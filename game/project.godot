@@ -1,0 +1,23 @@
+; Engine configuration file.
+; Age Evolution - Godot 4, Compatibility renderer (web-exportable)
+
+config_version=5
+
+[application]
+
+config/name="Age Evolution"
+config/description="Original spiritual successor to classic early-2000s browser 2D strategy games. Fully offline, data-driven."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "Mobile")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+renderer/rendering_method="compatibility"
+renderer/rendering_method.mobile="compatibility"
+textures/vram_compression/import_etc2_astc=true

@@ -1,0 +1,84 @@
+{
+ "name": "stone_warrior",
+ "status": "ok",
+ "file": "C:\\Users\\jensg\\agentic-coding\\age-evolution\\assets\\generated\\characters\\stone_warrior.png",
+ "files": {
+  "main": "C:\\Users\\jensg\\agentic-coding\\age-evolution\\assets\\generated\\characters\\stone_warrior.png"
+ },
+ "preview": "C:\\Users\\jensg\\agentic-coding\\age-evolution\\assets\\generated\\characters\\.spriteforge\\stone_warrior\\preview.png",
+ "problems": [],
+ "image": {
+  "width": 768,
+  "height": 768
+ },
+ "raw_stats": {
+  "width": 1024,
+  "height": 1024,
+  "coverage": 0.217,
+  "colour_spread": 0.301,
+  "touches_edge": 0.0,
+  "objects": 1,
+  "bbox": [
+   153,
+   38,
+   723,
+   992
+  ],
+  "soft_edge_share": 0.032
+ },
+ "candidates": [
+  {
+   "index": 0,
+   "clip": null,
+   "problems": [],
+   "file": "C:\\Users\\jensg\\agentic-coding\\age-evolution\\assets\\generated\\characters\\.spriteforge\\stone_warrior\\take_0.png"
+  },
+  {
+   "index": 1,
+   "clip": null,
+   "problems": [],
+   "file": "C:\\Users\\jensg\\agentic-coding\\age-evolution\\assets\\generated\\characters\\.spriteforge\\stone_warrior\\take_1.png"
+  }
+ ],
+ "chosen": 0,
+ "chosen_by": "first clean take",
+ "timings": {
+  "generation_s": 14.0,
+  "total_s": 15.4
+ },
+ "slowest_nodes": [],
+ "profile": "character",
+ "preset": "standard",
+ "kind": "character",
+ "style_preset": "cartoon",
+ "prompt": "a primitive stone-age warrior tribesman, muscular, wearing a brown leather loincloth and a matching shoulder strap, bare chest with simple tribal paint stripes, holding a wooden club with a stone head, short dark messy hair, determined expression, barefoot",
+ "model_prompt": "a primitive stone-age warrior tribesman, muscular, wearing a brown leather loincloth and a matching shoulder strap, bare chest with simple tribal paint stripes, holding a wooden club with a stone head, short dark messy hair, determined expression, barefoot, cartoon style, bold clean outlines, bright saturated colours, simple cel shading, original hand-drawn 2D cartoon in the style of classic early-2000s browser strategy games: strong clean black outlines, expressive silhouette, stylized proportions, simplified cel shading, bright readable colours, no photorealism, no pixel art, transparent background, side view. Full-body game character standing in a neutral relaxed pose, arms slightly away from the body, front view, facing the viewer, the whole figure from head to feet visible and centred, plain flat light grey background, no shadow, no text",
+ "seed": 2109172856,
+ "settings": {
+  "model": "flux-2-klein-4b-fp8.safetensors",
+  "text_encoder": "qwen_3_4b_fp8_mixed.safetensors",
+  "width": 1024,
+  "height": 1024,
+  "steps": 4,
+  "cfg": 1.0,
+  "candidates": 2,
+  "view": "front view, facing the viewer",
+  "remove_background": true,
+  "defringe": true,
+  "size": 768,
+  "padding": 0.06,
+  "anchor": "bottom",
+  "background": "plain flat light grey background",
+  "rank_by_clip": true,
+  "keep_candidates": true,
+  "sizes": [],
+  "normal_map": false,
+  "normal_strength": 1.0,
+  "normal_y": "up"
+ },
+ "settings_key": "db50e3465f3b",
+ "created": "2026-12-08 21:59",
+ "character": "stone_warrior",
+ "reference": "C:\\Users\\jensg\\agentic-coding\\age-evolution\\assets\\generated\\characters\\stone_warrior.png"
+}
+EXIT:0

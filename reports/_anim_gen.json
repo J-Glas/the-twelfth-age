@@ -1,0 +1,112 @@
+{
+ "name": "stone_warrior_walk",
+ "status": "ok",
+ "file": "C:\\Users\\jensg\\agentic-coding\\age-evolution\\assets\\generated\\stone_warrior_walk_sheet.png",
+ "files": {
+  "sheet": "C:\\Users\\jensg\\agentic-coding\\age-evolution\\assets\\generated\\stone_warrior_walk_sheet.png",
+  "atlas": "C:\\Users\\jensg\\agentic-coding\\age-evolution\\assets\\generated\\stone_warrior_walk.atlas.json",
+  "frames": [
+   "C:\\Users\\jensg\\agentic-coding\\age-evolution\\assets\\generated\\stone_warrior_walk\\walk_right_0.png",
+   "C:\\Users\\jensg\\agentic-coding\\age-evolution\\assets\\generated\\stone_warrior_walk\\walk_right_1.png",
+   "C:\\Users\\jensg\\agentic-coding\\age-evolution\\assets\\generated\\stone_warrior_walk\\walk_right_2.png",
+   "C:\\Users\\jensg\\agentic-coding\\age-evolution\\assets\\generated\\stone_warrior_walk\\walk_right_3.png"
+  ],
+  "gif": "C:\\Users\\jensg\\agentic-coding\\age-evolution\\assets\\generated\\stone_warrior_walk.gif"
+ },
+ "preview": "C:\\Users\\jensg\\agentic-coding\\age-evolution\\assets\\generated\\.spriteforge\\stone_warrior_walk\\preview.png",
+ "problems": [],
+ "sheet": {
+  "width": 1024,
+  "height": 256,
+  "frames": 4,
+  "cell": 256
+ },
+ "action": "walk",
+ "facing": "right",
+ "frames": [
+  {
+   "frame": 0,
+   "pose": "walking, the front leg stepping forward with the heel touching the ground and the back leg behind, arms swinging opposite to the legs",
+   "likeness": null,
+   "problems": [],
+   "take": 0
+  },
+  {
+   "frame": 1,
+   "pose": "walking, the legs passing each other under the body, one knee bent and lifted, the body slightly higher",
+   "likeness": null,
+   "problems": [],
+   "take": 0
+  },
+  {
+   "frame": 2,
+   "pose": "walking, the other leg now stepping forward with the heel touching the ground, arms swinging the other way",
+   "likeness": null,
+   "problems": [],
+   "take": 0
+  },
+  {
+   "frame": 3,
+   "pose": "walking, the legs passing each other again, the other knee bent and lifted, the body slightly higher",
+   "likeness": null,
+   "problems": [],
+   "take": 0
+  }
+ ],
+ "timings": {
+  "generation_s": 64.4,
+  "total_s": 67.5
+ },
+ "profile": "animation",
+ "preset": "standard",
+ "kind": "sheet",
+ "style_preset": "cartoon",
+ "prompt": "cartoon style, bold clean outlines, bright saturated colours, simple cel shading",
+ "seed": 565826526,
+ "character": {
+  "character": "stone_warrior",
+  "description": "a primitive stone-age warrior tribesman, muscular, wearing a brown leather loincloth and a matching shoulder strap, bare chest with simple tribal paint stripes, holding a wooden club with a stone head, short dark messy hair, determined expression, barefoot",
+  "reference": "C:\\Users\\jensg\\agentic-coding\\age-evolution\\assets/generated/characters\\stone_warrior.png"
+ },
+ "settings": {
+  "model": "flux-2-klein-4b-fp8.safetensors",
+  "text_encoder": "qwen_3_4b_fp8_mixed.safetensors",
+  "width": 1024,
+  "height": 1024,
+  "steps": 4,
+  "cfg": 1.0,
+  "candidates": 1,
+  "frame_candidates": 1,
+  "action": "walk",
+  "frames": 4,
+  "poses": null,
+  "facing": "right",
+  "cell": 256,
+  "fps": 8,
+  "remove_background": true,
+  "defringe": true,
+  "size": null,
+  "padding": 0.05,
+  "anchor": "bottom",
+  "background": "plain flat light grey background",
+  "rank_by_clip": true,
+  "keep_candidates": true,
+  "pixel_grid": null,
+  "pixel_colors": 16,
+  "pixel_palette": null,
+  "pixel_outline": false,
+  "lora": "pixel_art_sprite_klein4b.safetensors",
+  "lora_strength": 1.0,
+  "normal_map": false,
+  "normal_strength": 1.0,
+  "normal_y": "up"
+ },
+ "limited_by_vram": {
+  "frame_candidates": {
+   "asked": 2,
+   "used": 1
+  }
+ },
+ "settings_key": "d20a7ced5f1c"
+}
+EXIT:0

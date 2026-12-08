@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Age Evolution — Phase 01 asset preview</title>
+<style>
+  body { background:#1b1e27; color:#eee; font-family:system-ui,sans-serif; margin:2em; }
+  h1 { font-size:1.3em; }
+  .stage { background: repeating-conic-gradient(#2a2e3b 0 25%, #232632 0 50%) 0 0/24px 24px;
+           display:inline-block; padding:16px; border-radius:8px; }
+  img { image-rendering: auto; }
+  #anim { image-rendering: auto; }
+  .row { margin: 1em 0; }
+  code { background:#111; padding:2px 6px; border-radius:4px; }
+  #frames img { margin-right:4px; border:1px solid #444; }
+</style>
+</head>
+<body>
+<h1>Age Evolution — generated stone-age warrior</h1>
+<p>Character reference and walk animation produced locally (FLUX.2 Klein 4B, Apache-2.0) via Sprite Forge + ComfyUI on RTX 4060 Ti.</p>
+
+<div class="row"><h2>Character (static)</h2><div class="stage"><img id="char" src="../assets/approved/stone_warrior.png" alt="stone warrior"></div></div>
+
+<div class="row"><h2>Walk cycle (animated from sprite sheet)</h2><div class="stage"><img id="anim" src="../assets/approved/stone_warrior_walk_sheet.png" alt="walk sheet"></div></div>
+
+<div class="row"><h2>Individual frames</h2><div id="frames"></div></div>
+
+<script>
+// Animate the sprite sheet by shifting background-position using the atlas JSON.
+fetch('../assets/approved/stone_warrior_walk.atlas.json').then(r => r.json()).then(atlas => {
+  const img = document.getElementById('anim');
+  const frames = atlas.meta ? Object.keys(atlas.frames) : [];
+  let i = 0;
+  const fw = atlas.frames[frames[0]].frame.w, fh = atlas.frames[frames[0]].frame.h;
+  setInterval(() => {
+    const f = atlas.frames[frames[i % frames.length]].frame;
+    img.style.width = fw + 'px'; img.style.height = fh + 'px';
+    img.style.objectFit = 'none';
+    img.style.objectPosition = (-f.x) + 'px 0px';
+    // frames view
+    const fr = document.getElementById('frames');
+    if (i === 0 && fr.childElementCount === 0) {
+      frames.forEach(name => {
+        const im = document.createElement('img');
+        im.src = '../assets/approved/stone_warrior_walk_sheet.png';
+        const ff = atlas.frames[name].frame;
+        im.style.width = ff.w + 'px'; im.style.height = ff.h + 'px';
+        im.style.objectFit = 'none'; im.style.objectPosition = (-ff.x) + 'px 0px';
+        fr.appendChild(im);
+      });
+    }
+    i++;
+  }, 125);
+}).catch(e => { document.body.insertAdjacentHTML('beforeend', '<p>atlas not found yet: ' + e + '</p>'); });
+</script>
+</body>
+</html>

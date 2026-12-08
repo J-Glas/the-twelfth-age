@@ -1,0 +1,27 @@
+# Age Evolution - project-local ignores
+# All tools, venvs and generated models stay inside this directory and are NOT committed.
+
+# Python
+__pycache__/
+*.pyc
+
+# Godot
+tools/
+game/.godot/
+game/export/
+*.import
+
+# Generated assets are versioned only after approval
+assets/generated/
+!assets/generated/README.md
+assets/approved/
+
+# Reports scratch
+reports/_*.log
+reports/_*.tmp
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Node (Sprite Forge MCP)

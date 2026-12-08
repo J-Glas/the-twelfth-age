@@ -1,0 +1,111 @@
+{
+ "images": [
+  {
+   "file": "assets/approved\\stone_warrior.png",
+   "ok": true,
+   "problems": [],
+   "alpha_range": [
+    0,
+    255
+   ],
+   "size": [
+    153,
+    256
+   ]
+  },
+  {
+   "file": "assets/approved\\stone_warrior_walk_sheet.png",
+   "ok": true,
+   "problems": [],
+   "alpha_range": [
+    0,
+    255
+   ],
+   "size": [
+    584,
+    256
+   ]
+  },
+  {
+   "file": "assets/approved\\walk_right_0.png",
+   "ok": true,
+   "problems": [],
+   "alpha_range": [
+    0,
+    255
+   ],
+   "size": [
+    137,
+    256
+   ]
+  },
+  {
+   "file": "assets/approved\\walk_right_1.png",
+   "ok": true,
+   "problems": [],
+   "alpha_range": [
+    0,
+    255
+   ],
+   "size": [
+    112,
+    256
+   ]
+  },
+  {
+   "file": "assets/approved\\walk_right_2.png",
+   "ok": true,
+   "problems": [],
+   "alpha_range": [
+    0,
+    255
+   ],
+   "size": [
+    146,
+    256
+   ]
+  },
+  {
+   "file": "assets/approved\\walk_right_3.png",
+   "ok": true,
+   "problems": [],
+   "alpha_range": [
+    0,
+    255
+   ],
+   "size": [
+    146,
+    256
+   ]
+  }
+ ],
+ "animations": [
+  {
+   "frames": 4,
+   "raw_sizes": [
+    [
+     146,
+     256
+    ],
+    [
+     112,
+     256
+    ],
+    [
+     137,
+     256
+    ]
+   ],
+   "ok": true,
+   "problems": [],
+   "note": "frame sizes differ; compared after bottom-centre normalisation",
+   "frame_mean_abs_diff": [
+    42.77,
+    50.734,
+    37.777,
+    23.461
+   ]
+  }
+ ],
+ "ok": true
+}

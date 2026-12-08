@@ -1,0 +1,20 @@
+{
+  "_about": "Sprite Forge settings for Age Evolution. Original hand-drawn early-2000s browser-game cartoon style. Outputs land in assets/generated.",
+  "style": "original hand-drawn 2D cartoon in the style of classic early-2000s browser strategy games: strong clean black outlines, expressive silhouette, stylized proportions, simplified cel shading, bright readable colours, no photorealism, no pixel art, transparent background, side view",
+  "output_dir": "assets/generated",
+  "characters_dir": "assets/generated/characters",
+  "style_preset": "cartoon",
+  "profiles": {
+    "character": {
+      "params": {
+        "size": 768,
+        "candidates": 2
+      }
+    },
+    "animation": {
+      "params": {
+        "frames": 4
+      }
+    }
+  }
+}
