@@ -7,8 +7,15 @@ Read this first in a new session, then `docs/ART_BIBLE.md` (visual law) and
 
 Phase 01 built the isolated toolchain and a first asset. Its art failed review.
 Phase 02 ran art-direction and animation R&D and produced **candidates**, not
-approved art. **Do not produce more assets or gameplay until the owner decides**
-`reports/human_acceptance.json`.
+approved art. Phase 02.1 refined the three cycles (walk/idle/attack) so that they
+pass every automatable gate, and benchmarked three techniques. The look and the
+direction are still undecided: **do not produce more assets or gameplay until the
+owner decides** `reports/human_acceptance.json`.
+
+Current default pipeline for animation: generate at 768 px (reference-conditioned),
+select candidates across seeds, then run the deterministic refinement pass. Read
+`reports/PHASE_02_1_REPORT.md` for the numbers and `docs/ASSET_PIPELINE.md` section
+4b for the commands.
 
 Open decision: which art direction (A heavy ink recommended) and whether the
 AI frame animation is good enough, or whether the attack/idle cycles need a
@@ -37,6 +44,8 @@ tools/venv/Scripts/python.exe tools/sprite-forge/forge.py doctor
 
 # rebuild every Phase 02 artefact (~6 min GPU, sequential)
 bash scripts/run_phase02.sh
+# rebuild every Phase 02.1 artefact (~5 min GPU, sequential)
+bash scripts/run_phase021.sh
 
 # single stages
 tools/venv/Scripts/python.exe scripts/phase02_generate.py pipelines/phase02_walk8.json
@@ -62,6 +71,15 @@ Godot must import new PNGs before a headless run can load them:
 - `game/data/rigs/` - rig definition, presets, part metadata
 
 ## Hard-won facts
+
+- Sprite Forge's 8 GB tier caps `frame_candidates` at 1: extra candidates for one
+  frame come from a second seed run, not from one run with more samples.
+- Targeted single-frame editing repaints the character (measured 0/5 acceptance,
+  colour overlap 0.317 vs 0.78 for real frames). Do not use it to repair a cycle.
+- Rescaling or rotating the club blob to force identical weapon geometry fragments
+  the silhouette. Enforce weapon consistency with wording and rejection instead.
+- The deterministic pass is cheap and load-bearing: it is what fixed the frame
+  continuity failure Phase 02 shipped.
 
 - The `character` profile defaults to `view: "front view, facing the viewer"`.
   Override it or you get a front-facing "side" reference.

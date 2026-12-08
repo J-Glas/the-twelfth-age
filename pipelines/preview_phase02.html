@@ -145,6 +145,53 @@
 <p class="lead">Same character, same model and step count, only the style prompt differs. Each is shown native and at 64 px.</p>
 <div class="styles" id="stylestrip"></div>
 
+
+<h2>Phase 02.1 - animation refinement</h2>
+<p class="lead">
+  The same character, regenerated as a reference-conditioned cycle at 768 px, then passed through candidate
+  selection and deterministic post-processing (one scale, one ground line, one contour weight, one palette).
+  Toggle <code>before</code> to see the Phase 02 frame the refinement started from.
+</p>
+<div class="bar">
+  <div class="group">
+    <label>Cycle</label>
+    <button data-p21-anim="walk" class="active">walk</button>
+    <button data-p21-anim="idle">idle</button>
+    <button data-p21-anim="attack">attack</button>
+  </div>
+  <div class="group">
+    <label>Height</label>
+    <button data-p21-size="48">48</button>
+    <button data-p21-size="64" class="active">64</button>
+    <button data-p21-size="96">96</button>
+    <button data-p21-size="128">128</button>
+  </div>
+  <div class="group">
+    <label>Version</label>
+    <button data-p21-ver="after" class="active">refined (02.1)</button>
+    <button data-p21-ver="before">before (02)</button>
+  </div>
+  <div class="group">
+    <label>Frame</label>
+    <button id="p21-prev">prev</button>
+    <button id="p21-play" class="active">pause</button>
+    <button id="p21-next">next</button>
+    <span id="p21-label" class="pill">0 / 8</span>
+  </div>
+</div>
+<div class="panel" style="max-width:520px">
+  <div class="sub">Rendered at the chosen character height on a shared ground line. The GIFs on disk are
+    <code>reports/phase021_walk_ingame.gif</code> (64 px), <code>reports/phase021_walk_4x.gif</code> (256 px)
+    and <code>reports/phase021_walk_before_after.gif</code>.</div>
+  <div class="viewport"><img id="p21-img" alt="refined animation frame"><div class="ground"></div></div>
+  <div class="readout"><span id="p21-meta">-</span><span>256 px cell, 192 px character</span></div>
+</div>
+<p class="lead">
+  <a href="../reports/phase021_before_after.png">before/after sheet</a> ·
+  <a href="../reports/phase021_techniques.png">technique comparison</a> ·
+  <a href="../reports/phase021_benchmark.json">benchmark</a>
+</p>
+
 <script>
 const AI_ANIM = {
   walk:   { dir: "walk8",   count: 8 },
@@ -309,6 +356,79 @@ buildStyleStrip();
 buildTeamStrip();
 render();
 requestAnimationFrame(tick);
+
+// ---- Phase 02.1 refinement viewer -------------------------------------------
+const P21 = { anim: "walk", size: 64, ver: "after", frame: 0, playing: true };
+const P21_COUNT = { walk: 8, idle: 4, attack: 5 };
+const P21_DIR = { walk: "walk8", idle: "idle4", attack: "attack5" };
+const P21_FPS = { walk: 10, idle: 6, attack: 8 };
+let p21Acc = 0, p21Last = 0;
+
+function p21Path(i) {
+  const n = P21_COUNT[P21.anim];
+  if (P21.ver === "after") {
+    return `../assets/phase021/refined/${P21.anim}/${P21.anim}_${String(i % n).padStart(2, "0")}.png`;
+  }
+  const d = P21_DIR[P21.anim];
+  return `../assets/phase02/ai_anim/${d}/${d}_${String(i % n).padStart(2, "0")}.png`;
+}
+
+function p21Render() {
+  const n = P21_COUNT[P21.anim];
+  const img = document.getElementById("p21-img");
+  img.src = p21Path(P21.frame % n);
+  img.style.height = P21.size + "px";
+  document.getElementById("p21-label").textContent = `${P21.frame % n} / ${n}`;
+  document.getElementById("p21-meta").textContent =
+    `${P21.anim} - ${P21.ver === "after" ? "refined" : "Phase 02"} - ${P21.size} px`;
+}
+
+function p21Tick(ts) {
+  if (!p21Last) p21Last = ts;
+  const dt = (ts - p21Last) / 1000;
+  p21Last = ts;
+  if (P21.playing) {
+    p21Acc += dt * P21_FPS[P21.anim];
+    if (p21Acc >= 1) {
+      const n = P21_COUNT[P21.anim];
+      P21.frame = (P21.frame + Math.floor(p21Acc)) % n;
+      p21Acc %= 1;
+      p21Render();
+    }
+  }
+  requestAnimationFrame(p21Tick);
+}
+
+document.querySelectorAll("[data-p21-anim]").forEach(b => b.onclick = () => {
+  P21.anim = b.dataset.p21Anim; P21.frame = 0;
+  document.querySelectorAll("[data-p21-anim]").forEach(x => x.classList.toggle("active", x === b));
+  p21Render();
+});
+document.querySelectorAll("[data-p21-size]").forEach(b => b.onclick = () => {
+  P21.size = Number(b.dataset.p21Size);
+  document.querySelectorAll("[data-p21-size]").forEach(x => x.classList.toggle("active", x === b));
+  p21Render();
+});
+document.querySelectorAll("[data-p21-ver]").forEach(b => b.onclick = () => {
+  P21.ver = b.dataset.p21Ver;
+  document.querySelectorAll("[data-p21-ver]").forEach(x => x.classList.toggle("active", x === b));
+  p21Render();
+});
+document.getElementById("p21-play").onclick = e => {
+  P21.playing = !P21.playing;
+  e.target.textContent = P21.playing ? "pause" : "play";
+  e.target.classList.toggle("active", P21.playing);
+};
+document.getElementById("p21-prev").onclick = () => {
+  const n = P21_COUNT[P21.anim];
+  P21.frame = (P21.frame - 1 + n) % n; P21.playing = false; p21Render();
+};
+document.getElementById("p21-next").onclick = () => {
+  const n = P21_COUNT[P21.anim];
+  P21.frame = (P21.frame + 1) % n; P21.playing = false; p21Render();
+};
+p21Render();
+requestAnimationFrame(p21Tick);
 </script>
 </body>
 </html>

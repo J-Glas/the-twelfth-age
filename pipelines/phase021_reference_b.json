@@ -1,0 +1,41 @@
+{
+  "_about": "Phase 02.1 track T2 - reference-conditioned regeneration. Every frame is an edit of the canonical side reference (never of the previous frame), generated at 768x768 instead of 1024x1024 to cut VRAM and time, with 2 candidates per frame that are later selected or rejected by tests/phase021_select.py. The pose wording now restates proportion, weapon identity and foot contact, which is what drifted in Phase 02. This file's B run provides the second candidate set for rejection sampling, because Sprite Forge's 8 GB tier caps frame_candidates at 1 (see docs/DECISIONS.md).",
+  "base_params": {
+    "facing": "right",
+    "cell": 256,
+    "fps": 10,
+    "frame_candidates": 2,
+    "width": 768,
+    "height": 768,
+    "steps": 4,
+    "cfg": 1.0,
+    "padding": 0.05,
+    "anchor": "bottom",
+    "background": "plain flat light grey background"
+  },
+  "out": "assets/generated/phase021/anim_ref_b",
+  "jobs": [
+    {
+      "name": "ref2_walk8",
+      "profile": "animation",
+      "preset": "standard",
+      "seed": 4210111,
+      "character": "warrior_side_A",
+      "prompt": "keep the exact same body proportions, the same head size, the same thickness of the black ink outline and the same wooden club with its grey stone head - the club must be identical in shape and size in every frame and must stay gripped in the hand, both feet must stay visible and one foot must be planted on the ground line, the character faces right and walks to the right",
+      "params": {
+        "action": "walk",
+        "frames": 8
+      },
+      "poses": [
+        "walk contact pose: the near leg is forward with the heel on the ground and the far leg is straight back with the toe on the ground, the near arm swings back, the club gripped in the near hand points back and down",
+        "walk down pose: the weight sinks onto the forward near leg with the knee bent, the other leg straight behind with the toe on the ground, the club still gripped and hanging from the near hand",
+        "walk passing pose: the far leg swings past the near leg with the knee raised, the near foot planted flat on the ground, the body at its highest, the club hanging from the near hand",
+        "walk up pose: pushing off the near foot which is still on the ground, the far leg reaching forward with the toe up, the club gripped in the near hand",
+        "walk contact pose mirrored: the far leg is forward with the heel on the ground and the near leg straight back with the toe on the ground, the near arm swings forward with the club still in the hand",
+        "walk down pose mirrored: the weight sinks onto the forward far leg with the knee bent, the near leg straight behind with the toe on the ground, the club gripped and hanging from the near hand",
+        "walk passing pose mirrored: the near leg swings past the far leg with the knee raised, the far foot planted flat on the ground, the club hanging from the near hand",
+        "walk up pose mirrored: pushing off the far foot which is on the ground, the near leg reaching forward with the toe up, the club gripped in the near hand"
+      ]
+    }
+  ]
+}

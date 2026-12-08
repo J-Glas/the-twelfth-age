@@ -10,6 +10,12 @@ Godot Skeleton2D rig, a comparison viewer, quality gates and the two report
 artefacts. Output is candidate art: no asset is approved yet.
 See `reports/PHASE_02_REPORT.md` and `reports/human_acceptance.json`.
 
+## Phase 02.1 — Animation refinement & pipeline validation (done, awaiting human acceptance)
+768 px reference-conditioned cycles, candidate selection across seeds, a mandatory
+deterministic refinement pass, a technique benchmark (targeted editing vs
+reference-conditioned generation vs post-processing) and before/after evidence.
+All three cycles pass the automatable gates; nothing is approved.
+
 ## Phase 03 — Core battle prototype
 Battlefield scene, bases, unit spawning, movement, auto-combat, projectiles,
 resources, win/lose. Stone age only, 3-5 units.

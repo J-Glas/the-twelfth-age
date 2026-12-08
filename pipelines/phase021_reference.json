@@ -1,0 +1,72 @@
+{
+  "_about": "Phase 02.1 track T2 - reference-conditioned regeneration. Every frame is an edit of the canonical side reference (never of the previous frame), generated at 768x768 instead of 1024x1024 to cut VRAM and time, with 2 candidates per frame that are later selected or rejected by tests/phase021_select.py. The pose wording now restates proportion, weapon identity and foot contact, which is what drifted in Phase 02.",
+
+  "base_params": {
+    "facing": "right",
+    "cell": 256,
+    "fps": 10,
+    "frame_candidates": 2,
+    "width": 768,
+    "height": 768,
+    "steps": 4,
+    "cfg": 1.0,
+    "padding": 0.05,
+    "anchor": "bottom",
+    "background": "plain flat light grey background"
+  },
+
+  "out": "assets/generated/phase021/anim_ref",
+
+  "jobs": [
+    {
+      "name": "ref_walk8",
+      "profile": "animation",
+      "preset": "standard",
+      "seed": 4210101,
+      "character": "warrior_side_A",
+      "prompt": "keep the exact same body proportions, the same head size, the same thickness of the black ink outline and the same wooden club with its grey stone head - the club must be identical in shape and size in every frame and must stay gripped in the hand, both feet must stay visible and one foot must be planted on the ground line, the character faces right and walks to the right",
+      "params": { "action": "walk", "frames": 8 },
+      "poses": [
+        "walk contact pose: the near leg is forward with the heel on the ground and the far leg is straight back with the toe on the ground, the near arm swings back, the club gripped in the near hand points back and down",
+        "walk down pose: the weight sinks onto the forward near leg with the knee bent, the other leg straight behind with the toe on the ground, the club still gripped and hanging from the near hand",
+        "walk passing pose: the far leg swings past the near leg with the knee raised, the near foot planted flat on the ground, the body at its highest, the club hanging from the near hand",
+        "walk up pose: pushing off the near foot which is still on the ground, the far leg reaching forward with the toe up, the club gripped in the near hand",
+        "walk contact pose mirrored: the far leg is forward with the heel on the ground and the near leg straight back with the toe on the ground, the near arm swings forward with the club still in the hand",
+        "walk down pose mirrored: the weight sinks onto the forward far leg with the knee bent, the near leg straight behind with the toe on the ground, the club gripped and hanging from the near hand",
+        "walk passing pose mirrored: the near leg swings past the far leg with the knee raised, the far foot planted flat on the ground, the club hanging from the near hand",
+        "walk up pose mirrored: pushing off the far foot which is on the ground, the near leg reaching forward with the toe up, the club gripped in the near hand"
+      ]
+    },
+    {
+      "name": "ref_idle4",
+      "profile": "animation",
+      "preset": "standard",
+      "seed": 4210201,
+      "character": "warrior_side_A",
+      "prompt": "keep the exact same body proportions, head size, outline thickness and the identical wooden club resting on the shoulder - both feet planted flat, no leg movement at all, only the chest and shoulders move with the breath, the character faces right",
+      "params": { "action": "idle", "frames": 4 },
+      "poses": [
+        "idle pose: standing still in profile facing right, both feet planted flat on the ground line, knees straight, the club resting on the near shoulder, chest at rest",
+        "idle pose: exactly the same stance and the same club position, the chest expanded as the character inhales, the shoulders very slightly higher",
+        "idle pose: exactly the same stance and the same club position, chest at the highest point of the breath",
+        "idle pose: exactly the same stance and the same club position, chest falling as the character exhales, shoulders slightly down"
+      ]
+    },
+    {
+      "name": "ref_attack5",
+      "profile": "animation",
+      "preset": "standard",
+      "seed": 4210301,
+      "character": "warrior_side_A",
+      "prompt": "keep the exact same body proportions, head size, outline thickness and the identical club; only one arm is visible at a time in a side view - the far arm stays hidden behind the torso, do not show two arms, the club stays gripped in the near hand through the whole swing, the character faces right and strikes to the right",
+      "params": { "action": "attack", "frames": 5 },
+      "poses": [
+        "attack ready pose: facing right, both feet planted, the club held at chest height in the near hand, the far arm hidden behind the torso",
+        "attack windup pose: the club raised up and back behind the shoulder, the near elbow bent, the torso twisted slightly back, the far arm hidden",
+        "attack strike pose: the club swinging forward and down in front of the body, the near arm extending, the weight moving onto the front foot, the far arm hidden",
+        "attack impact pose: the club head at its lowest point in front of the knees, the body committed forward, the back leg trailing, the far arm hidden",
+        "attack recovery pose: the club lifted back to chest height in the near hand, the body straightening, both feet planted again, the far arm hidden"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+ "phase": "02.1",
+ "gpu": {
+  "card": "RTX 4060 Ti",
+  "vram_total_mb": 8188
+ },
+ "method": "every number comes from the run manifests written during this phase; no value is estimated",
+ "generation_resolution_px": 768,
+ "baseline_phase02_generation_resolution_px": 1024,
+ "tracks": {
+  "T1_targeted_editing": {
+   "gpu_seconds": 70.1,
+   "attempts": 5,
+   "accepted": 0,
+   "acceptance_rate": 0.0,
+   "mean_silhouette_iou": 0.663,
+   "mean_colour_overlap": 0.317,
+   "mean_colour_overlap_after_palette_lock": 0.457,
+   "usable_frames_per_gpu_hour": 0.0,
+   "verdict": "rejected as a repair path at these settings: shape survives, palette does not"
+  },
+  "T2_reference_conditioned_generation": {
+   "gpu_seconds": 262.6,
+   "peak_vram_mb": 7723,
+   "peak_vram_share_of_card": 0.943,
+   "frames_generated": 25,
+   "seconds_per_frame": 10.5,
+   "candidates_seen_by_selector": 25,
+   "candidates_passing_hard_gate": 23,
+   "hard_gate_pass_rate": 0.92,
+   "frames_accepted": 15,
+   "frames_without_acceptable_candidate": 2,
+   "usable_frames_per_gpu_hour": 205.6,
+   "verdict": "selected: generation plus measurement, no manual pixel work"
+  },
+  "T3_deterministic_post_processing": {
+   "gpu_seconds": 0.0,
+   "frames_processed": 17,
+   "fragments_removed": 1,
+   "weapons_reattached": 0,
+   "substitutions": 1,
+   "per_animation": {
+    "attack": {
+     "frames": 5,
+     "fragments_removed": 1,
+     "weapons_reattached": 0,
+     "substitutions": 0,
+     "gpu_seconds": 0.0
+    },
+    "idle": {
+     "frames": 4,
+     "fragments_removed": 0,
+     "weapons_reattached": 0,
+     "substitutions": 1,
+     "gpu_seconds": 0.0
+    },
+    "walk": {
+     "frames": 8,
+     "fragments_removed": 0,
+     "weapons_reattached": 0,
+     "substitutions": 0,
+     "gpu_seconds": 0.0
+    }
+   },
+   "usable_frames_per_gpu_hour": "unbounded (no GPU)",
+   "verdict": "selected: runs on CPU, removes the defects generation leaves behind"
+  }
+ },
+ "baseline": {
+  "ai_walk": {
+   "note": "Phase 02 baseline, 1024 px generation, no selection, no refinement"
+  },
+  "ai_idle": {
+   "note": "Phase 02 baseline, 1024 px generation, no selection, no refinement"
+  },
+  "ai_attack": {
+   "note": "Phase 02 baseline, 1024 px generation, no selection, no refinement"
+  }
+ },
+ "runs": [
+  {
+   "name": "ref_walk8",
+   "manifest": "reports/_phase02_021_ref.json",
+   "generation_s": 84.3,
+   "wall_s": 87.9,
+   "peak_vram_mb": 7696,
+   "frames": 8
+  },
+  {
+   "name": "ref_idle4",
+   "manifest": "reports/_phase02_021_ref.json",
+   "generation_s": 40.2,
+   "wall_s": 42.3,
+   "peak_vram_mb": 7649,
+   "frames": 4
+  },
+  {
+   "name": "ref_attack5",
+   "manifest": "reports/_phase02_021_ref.json",
+   "generation_s": 50.1,
+   "wall_s": 52.8,
+   "peak_vram_mb": 7689,
+   "frames": 5
+  },
+  {
+   "name": "ref2_walk8",
+   "manifest": "reports/_phase02_021_ref_b.json",
+   "generation_s": 88.0,
+   "wall_s": 92.5,
+   "peak_vram_mb": 7723,
+   "frames": 8
+  }
+ ]
+}

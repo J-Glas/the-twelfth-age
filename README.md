@@ -9,8 +9,10 @@ data-driven, with locally generated original cartoon art.
 Phase 01 (environment & asset pipeline) is complete but its art failed review.
 Phase 02 (art direction & animation R&D) produced candidate art, an 8-frame AI
 walk cycle, a reusable Godot Skeleton2D rig and automated quality gates — see
-`reports/PHASE_02_REPORT.md`. No asset is approved yet: the decision is open in
-`reports/human_acceptance.json`.
+`reports/PHASE_02_REPORT.md`. Phase 02.1 (animation refinement & pipeline
+validation) refined the walk/idle/attack cycles and benchmarked three techniques —
+see `reports/PHASE_02_1_REPORT.md`. No asset is approved yet: the decision is open
+in `reports/human_acceptance.json`.
 
 ## Quick start
 

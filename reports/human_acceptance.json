@@ -5,19 +5,51 @@
   "date": null,
   "items": {
     "art_direction_choice": {
-      "candidates": ["A - AE Heavy Ink", "B - AE Chibi Soft", "C - AE Papercut"],
+      "candidates": [
+        "A - AE Heavy Ink",
+        "B - AE Chibi Soft",
+        "C - AE Papercut"
+      ],
       "recommended": "A - AE Heavy Ink",
       "decision": "PENDING"
     },
-    "ai_frame_animation_walk": { "decision": "PENDING" },
-    "ai_frame_animation_idle": { "decision": "PENDING" },
-    "ai_frame_animation_attack": { "decision": "PENDING" },
-    "skeletal_rig": { "decision": "PENDING" },
-    "team_indicators": { "decision": "PENDING" }
+    "ai_frame_animation_walk": {
+      "decision": "PENDING"
+    },
+    "ai_frame_animation_idle": {
+      "decision": "PENDING"
+    },
+    "ai_frame_animation_attack": {
+      "decision": "PENDING"
+    },
+    "skeletal_rig": {
+      "decision": "PENDING"
+    },
+    "team_indicators": {
+      "decision": "PENDING"
+    },
+    "phase_02_1_refined_walk": {
+      "decision": "PENDING",
+      "variant": "assets/phase021/refined/walk",
+      "gates": "PASS / CANDIDATE"
+    },
+    "phase_02_1_refined_idle": {
+      "decision": "PENDING",
+      "variant": "assets/phase021/refined/idle",
+      "gates": "PASS / CANDIDATE",
+      "note": "frame 3 replaced by frame 1 (neighbour substitution), recorded in reports/_phase021_refine_idle.json"
+    },
+    "phase_02_1_refined_attack": {
+      "decision": "PENDING",
+      "variant": "assets/phase021/refined/attack",
+      "gates": "PASS / CANDIDATE",
+      "note": "frame 3 detached stone chip removed by the fragment pass"
+    }
   },
   "notes": [
     "The AI frames reach a readable 8-frame walk with the club present in every frame, but the club's size and angle drift.",
     "The rig keeps the club attached by construction (it is parented to the hand bone) but shows thin outlines, visible joints and detached silhouette pieces.",
-    "Nothing here is released art; Phase 03 work must wait for a decision in this file."
+    "Nothing here is released art; Phase 03 work must wait for a decision in this file.",
+    "Phase 02.1: the two Phase 02 baselines that failed continuity are superseded by the refined sets, but nothing is approved until this file says so."
   ]
 }

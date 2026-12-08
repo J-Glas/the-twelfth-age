@@ -37,7 +37,8 @@ tests/phase02_gates.py       Task D gates -> reports/phase02_gates.json
 One command rebuilds everything (~6 min GPU, sequential, local only):
 
 ```
-bash scripts/run_phase02.sh
+bash scripts/run_phase02.sh      # Phase 02: candidates, first animation, rig
+bash scripts/run_phase021.sh     # Phase 02.1: refined cycles, benchmark, evidence
 ```
 
 ## 1. Art direction candidates
@@ -129,6 +130,44 @@ tools/godot/Godot_v4.7.2-stable_win64_console.exe --path game res://scenes/phase
 New PNGs under `game/assets/` must be imported once before a headless run can
 load them: `godot --path game --headless --import`.
 
+## 4b. Phase 02.1 refinement chain (current default)
+
+Phase 02 stopped at "generate frames and normalise". Phase 02.1 inserts two stages
+that are now mandatory for animation work.
+
+```
+pipelines/phase021_reference.json     reference-conditioned cycles, 768 px,
+pipelines/phase021_reference_b.json   second seed pass for the walk (candidates)
+        |
+tests/phase021_select.py              scores every candidate, keeps the best
+        |                             acceptable one, counts rejections
+        |                             -> assets/generated/phase021/selected/<anim>
+pipelines/phase021_refine.py          reattach / defragment / register / re-ink /
+        |                             palette lock (+ `--substitute i=j` cycle repair)
+        v
+assets/phase021/refined/<anim>/       frames, sheet, atlas, in-game and 4x GIFs
+```
+
+Why each refinement step exists (all CPU, all deterministic):
+
+| step | fixes |
+|---|---|
+| weapon reattachment (max 14 px) | the club surviving cut-out as a floating island |
+| fragment removal | detached chips that break the silhouette |
+| one scale + body-centroid pivot + ground line | size flicker and vertical drift |
+| outline re-ink (outer 3 px) | inconsistent contour weight between frames |
+| palette lock (48 colours per cycle) | colour flicker |
+| neighbour substitution | a frame that no candidate can rescue |
+
+`spriteforge_styles/ae_*.json` still carries the style; the pose wording in the job
+lists carries what drifts (proportions, outline weight, club identity, foot
+contact). Note that the 8 GB tier caps `frame_candidates` at 1, which is why the
+second candidate comes from a second seed run.
+
+Measured throughput on the 4060 Ti: 10.5 s/frame at 768 px, 7723 MB peak,
+~205 usable frames per GPU hour after selection, 17 finished frames per unit
+(walk 8, idle 4, attack 5) in ~4.5 GPU minutes.
+
 ## 5. Quality gates
 
 ```
@@ -137,7 +176,12 @@ tools/venv/Scripts/python.exe tests/phase02_gates.py
 
 Measures identity, weapon persistence, ground alignment, continuity, readability
 at 64 px, outline quality, cost (VRAM, seconds/frame) and licence clearance, and
-prints a verdict per set. The best verdict is `CANDIDATE`: human acceptance is a
+prints a verdict per set. Phase 02.1 registers `p021_walk/idle/attack` next to the
+Phase 02 baselines so a before/after is readable from one file.
+
+Two gates are deliberately not automated: `facing_direction` (a `NOT VERIFIED`
+item whose cues are attached as evidence - the head cue is dominated by club
+position) and the look of the thing (human acceptance). The best verdict is `CANDIDATE`: human acceptance is a
 separate, manual step recorded in `reports/human_acceptance.json`.
 
 ## 6. Approval flow

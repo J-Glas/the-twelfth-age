@@ -29,9 +29,12 @@ Chosen from three candidates (section 3) because it is the only one that holds
 all of these at 64 px:
 
 - **One ink contour, constant width.** Every shape is wrapped by a single dark
-  contour (near-black brown, luminance < 95). Measured on the chosen walk frames:
-  ~3-4 px at a 192 px character, i.e. ~2 px at 96 px, and the boundary is 100 %
-  dark at 192 px. No double lines, no coloured outlines, no selection-line feel.
+  contour (near-black brown `#2a2018`, luminance < 95). Measured on the delivered
+  walk frames: ~3-4 px at a 192 px character, i.e. ~2 px at 96 px, and the
+  boundary is 100 % dark at 192 px. No double lines, no coloured outlines.
+  Since Phase 02.1 this is **enforced, not hoped for**: `pipelines/phase021_refine.py`
+  repaints the outer 3 px of every frame with the contour colour, so all frames of
+  a cycle carry the same contour weight even when the generator disagrees.
 - **Flat two-step cel shading.** Exactly two values per material plus the
   contour. No gradients, no airbrush, no specular highlights.
 - **Compact, exaggerated proportions.** Head between one quarter and one third of
@@ -65,6 +68,8 @@ photorealism, no gradients, no drop shadows, no outlines thinner than 1.5 px at
 | consecutive silhouette overlap | min IoU >= 0.40 | `continuity_overlap` |
 | survival of a 64 px downsample | one shape, contour still dark | `readable64_*` |
 | dark contour in a 2 px boundary band | >= 55 % of band pixels | `outline_dark_boundary` |
+| palette drift inside one cycle | one shared palette (48 colours) | `pipelines/phase021_refine.py` palette lock |
+| detached silhouette pieces | <= 2 % of area, weapon reattached | `outline_no_stray_islands` |
 | detached silhouette islands | <= 2 % of area | `outline_no_stray_islands` |
 
 Facing direction and "does it look good" stay human calls; the grounds are
@@ -106,6 +111,11 @@ project, so a candidate can be reproduced byte for byte.
   hand in the rig, because "the model forgets the club" is the observed failure.
 - Prefer frame animation for the final game assets; the rig exists for variants
   (team recolours, cheap new units) and is not yet visually equivalent.
+- A cycle is assembled from **selected candidates plus one deterministic pass**
+  (see `docs/ASSET_PIPELINE.md`): never ship raw generator output, never fix a
+  single frame by hand-editing pixels.
+- Facing direction is a human check. The gates attach silhouette cues as evidence
+  but no threshold there is authoritative; look at the 64 px GIF.
 
 ## 6. Review protocol
 

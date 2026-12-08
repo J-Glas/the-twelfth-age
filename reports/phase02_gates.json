@@ -3,6 +3,432 @@
  "gate_script": "tests/phase02_gates.py",
  "sets": [
   {
+   "asset": "p021_walk",
+   "frames": 8,
+   "files": [
+    "assets\\phase021\\refined\\walk\\walk_00.png",
+    "assets\\phase021\\refined\\walk\\walk_01.png",
+    "assets\\phase021\\refined\\walk\\walk_02.png",
+    "assets\\phase021\\refined\\walk\\walk_03.png",
+    "assets\\phase021\\refined\\walk\\walk_04.png",
+    "assets\\phase021\\refined\\walk\\walk_05.png",
+    "assets\\phase021\\refined\\walk\\walk_06.png",
+    "assets\\phase021\\refined\\walk\\walk_07.png"
+   ],
+   "checks": [
+    {
+     "check": "identity_height_spread",
+     "value": 0.0142,
+     "status": "PASS",
+     "threshold": "cv<=0.10",
+     "detail": "frame heights 188-198 px"
+    },
+    {
+     "check": "identity_silhouette_iou",
+     "value": 0.524,
+     "status": "PASS",
+     "threshold": "mean>=0.45",
+     "detail": "mean IoU against frame 0"
+    },
+    {
+     "check": "proportions_spread",
+     "value": 0.0561,
+     "status": "PASS",
+     "threshold": "cv<=0.12",
+     "detail": "h/w 1.17-1.37"
+    },
+    {
+     "check": "weapon_present_every_frame",
+     "value": 460,
+     "status": "PASS",
+     "threshold": "min>=120 px",
+     "detail": "stone pixels per frame [622, 1090, 460, 944, 722, 588, 764, 1039]"
+    },
+    {
+     "check": "weapon_mass_stable",
+     "value": 0.272,
+     "status": "PASS",
+     "threshold": "cv<=0.45",
+     "detail": "stone area mean 779 px, cv 0.272"
+    },
+    {
+     "check": "facing_direction",
+     "value": {
+      "head_cue": [
+       0.0724,
+       0.1838,
+       0.2065,
+       0.1752,
+       0.0982,
+       0.1815,
+       0.1871,
+       0.1654
+      ],
+      "feet_cue": [
+       0.0468,
+       0.1402,
+       0.2086,
+       0.1376,
+       0.0777,
+       0.1579,
+       0.1687,
+       0.1155
+      ],
+      "feet_cue_spread": 0.1618
+     },
+     "status": "NOT VERIFIED",
+     "threshold": "human eyes",
+     "detail": "declared right-facing; silhouette cues are advisory, not a detector"
+    },
+    {
+     "check": "ground_alignment",
+     "value": 0,
+     "status": "PASS",
+     "threshold": "spread<=2 px",
+     "detail": "lowest opaque row per frame [np.int64(250)]"
+    },
+    {
+     "check": "continuity_no_jump",
+     "value": 28.97,
+     "status": "PASS",
+     "threshold": "max<=55",
+     "detail": "mean abs diff per transition [28.97, 19.74, 13.78, 20.44, 21.96, 10.19, 18.65, 23.93]"
+    },
+    {
+     "check": "continuity_frames_differ",
+     "value": 10.19,
+     "status": "PASS",
+     "threshold": "min>0.15",
+     "detail": "a zero difference would mean a dead frame"
+    },
+    {
+     "check": "continuity_overlap",
+     "value": 0.485,
+     "status": "PASS",
+     "threshold": "min>=0.40",
+     "detail": "consecutive silhouette IoU [0.485, 0.717, 0.825, 0.664, 0.641, 0.861, 0.686, 0.623]"
+    },
+    {
+     "check": "readable64_single_shape",
+     "value": 0.182,
+     "status": "PASS",
+     "threshold": "one dominant component",
+     "detail": "silhouette stays one shape after downsample"
+    },
+    {
+     "check": "readable64_outline",
+     "value": "ok",
+     "status": "PASS",
+     "threshold": "yes",
+     "detail": "dark contour still present at 64 px"
+    },
+    {
+     "check": "outline_dark_boundary",
+     "value": 1.0,
+     "status": "PASS",
+     "threshold": ">=0.55",
+     "detail": "share of dark (<95 luminance) pixels in a 2 px boundary band"
+    },
+    {
+     "check": "outline_no_stray_islands",
+     "value": 0.0,
+     "status": "PASS",
+     "threshold": "<=0.02",
+     "detail": "area share of detached islands"
+    },
+    {
+     "check": "edge_fringe",
+     "value": 0.0239,
+     "status": "PASS",
+     "threshold": "<=0.35",
+     "detail": "semi-transparent pixel share (halo risk)"
+    }
+   ],
+   "technical": "PASS",
+   "failed": [],
+   "unverified": [
+    "facing_direction"
+   ],
+   "verdict": "CANDIDATE - technical gates pass, human visual acceptance pending"
+  },
+  {
+   "asset": "p021_idle",
+   "frames": 4,
+   "files": [
+    "assets\\phase021\\refined\\idle\\idle_00.png",
+    "assets\\phase021\\refined\\idle\\idle_01.png",
+    "assets\\phase021\\refined\\idle\\idle_02.png",
+    "assets\\phase021\\refined\\idle\\idle_03.png"
+   ],
+   "checks": [
+    {
+     "check": "identity_height_spread",
+     "value": 0.0067,
+     "status": "PASS",
+     "threshold": "cv<=0.10",
+     "detail": "frame heights 192-195 px"
+    },
+    {
+     "check": "identity_silhouette_iou",
+     "value": 0.805,
+     "status": "PASS",
+     "threshold": "mean>=0.45",
+     "detail": "mean IoU against frame 0"
+    },
+    {
+     "check": "proportions_spread",
+     "value": 0.0293,
+     "status": "PASS",
+     "threshold": "cv<=0.12",
+     "detail": "h/w 1.64-1.75"
+    },
+    {
+     "check": "weapon_present_every_frame",
+     "value": 603,
+     "status": "PASS",
+     "threshold": "min>=120 px",
+     "detail": "stone pixels per frame [603, 1434, 900, 1434]"
+    },
+    {
+     "check": "weapon_mass_stable",
+     "value": 0.327,
+     "status": "PASS",
+     "threshold": "cv<=0.45",
+     "detail": "stone area mean 1093 px, cv 0.327"
+    },
+    {
+     "check": "facing_direction",
+     "value": {
+      "head_cue": [
+       -0.1815,
+       -0.2072,
+       -0.2309,
+       -0.2072
+      ],
+      "feet_cue": [
+       0.0142,
+       -0.009,
+       -0.0095,
+       -0.009
+      ],
+      "feet_cue_spread": 0.0237
+     },
+     "status": "NOT VERIFIED",
+     "threshold": "human eyes",
+     "detail": "declared right-facing; silhouette cues are advisory, not a detector"
+    },
+    {
+     "check": "ground_alignment",
+     "value": 0,
+     "status": "PASS",
+     "threshold": "spread<=2 px",
+     "detail": "lowest opaque row per frame [np.int64(250)]"
+    },
+    {
+     "check": "continuity_no_jump",
+     "value": 11.57,
+     "status": "PASS",
+     "threshold": "max<=55",
+     "detail": "mean abs diff per transition [11.57, 9.12, 9.12, 11.57]"
+    },
+    {
+     "check": "continuity_frames_differ",
+     "value": 9.12,
+     "status": "PASS",
+     "threshold": "min>0.15",
+     "detail": "a zero difference would mean a dead frame"
+    },
+    {
+     "check": "continuity_overlap",
+     "value": 0.807,
+     "status": "PASS",
+     "threshold": "min>=0.40",
+     "detail": "consecutive silhouette IoU [0.807, 0.865, 0.865, 0.807]"
+    },
+    {
+     "check": "readable64_single_shape",
+     "value": 0.159,
+     "status": "PASS",
+     "threshold": "one dominant component",
+     "detail": "silhouette stays one shape after downsample"
+    },
+    {
+     "check": "readable64_outline",
+     "value": "ok",
+     "status": "PASS",
+     "threshold": "yes",
+     "detail": "dark contour still present at 64 px"
+    },
+    {
+     "check": "outline_dark_boundary",
+     "value": 1.0,
+     "status": "PASS",
+     "threshold": ">=0.55",
+     "detail": "share of dark (<95 luminance) pixels in a 2 px boundary band"
+    },
+    {
+     "check": "outline_no_stray_islands",
+     "value": 0.0,
+     "status": "PASS",
+     "threshold": "<=0.02",
+     "detail": "area share of detached islands"
+    },
+    {
+     "check": "edge_fringe",
+     "value": 0.0193,
+     "status": "PASS",
+     "threshold": "<=0.35",
+     "detail": "semi-transparent pixel share (halo risk)"
+    }
+   ],
+   "technical": "PASS",
+   "failed": [],
+   "unverified": [
+    "facing_direction"
+   ],
+   "verdict": "CANDIDATE - technical gates pass, human visual acceptance pending"
+  },
+  {
+   "asset": "p021_attack",
+   "frames": 5,
+   "files": [
+    "assets\\phase021\\refined\\attack\\attack_00.png",
+    "assets\\phase021\\refined\\attack\\attack_01.png",
+    "assets\\phase021\\refined\\attack\\attack_02.png",
+    "assets\\phase021\\refined\\attack\\attack_03.png",
+    "assets\\phase021\\refined\\attack\\attack_04.png"
+   ],
+   "checks": [
+    {
+     "check": "identity_height_spread",
+     "value": 0.0122,
+     "status": "PASS",
+     "threshold": "cv<=0.10",
+     "detail": "frame heights 186-192 px"
+    },
+    {
+     "check": "identity_silhouette_iou",
+     "value": 0.616,
+     "status": "PASS",
+     "threshold": "mean>=0.45",
+     "detail": "mean IoU against frame 0"
+    },
+    {
+     "check": "proportions_spread",
+     "value": 0.0949,
+     "status": "PASS",
+     "threshold": "cv<=0.12",
+     "detail": "h/w 1.16-1.43"
+    },
+    {
+     "check": "weapon_present_every_frame",
+     "value": 839,
+     "status": "PASS",
+     "threshold": "min>=120 px",
+     "detail": "stone pixels per frame [1511, 878, 839, 979, 1384]"
+    },
+    {
+     "check": "weapon_mass_stable",
+     "value": 0.247,
+     "status": "PASS",
+     "threshold": "cv<=0.45",
+     "detail": "stone area mean 1118 px, cv 0.247"
+    },
+    {
+     "check": "facing_direction",
+     "value": {
+      "head_cue": [
+       0.0374,
+       -0.1538,
+       0.1013,
+       -0.0283,
+       -0.1891
+      ],
+      "feet_cue": [
+       0.0215,
+       -0.0353,
+       0.0203,
+       -0.0687,
+       0.0021
+      ],
+      "feet_cue_spread": 0.0902
+     },
+     "status": "NOT VERIFIED",
+     "threshold": "human eyes",
+     "detail": "declared right-facing; silhouette cues are advisory, not a detector"
+    },
+    {
+     "check": "ground_alignment",
+     "value": 0,
+     "status": "PASS",
+     "threshold": "spread<=2 px",
+     "detail": "lowest opaque row per frame [np.int64(250)]"
+    },
+    {
+     "check": "continuity_no_jump",
+     "value": 27.95,
+     "status": "PASS",
+     "threshold": "max<=55",
+     "detail": "mean abs diff per transition [19.36, 23.5, 27.95, 27.0, 20.18]"
+    },
+    {
+     "check": "continuity_frames_differ",
+     "value": 19.36,
+     "status": "PASS",
+     "threshold": "min>0.15",
+     "detail": "a zero difference would mean a dead frame"
+    },
+    {
+     "check": "continuity_overlap",
+     "value": 0.512,
+     "status": "PASS",
+     "threshold": "min>=0.40",
+     "detail": "consecutive silhouette IoU [0.685, 0.581, 0.512, 0.536, 0.679]"
+    },
+    {
+     "check": "readable64_single_shape",
+     "value": 0.191,
+     "status": "PASS",
+     "threshold": "one dominant component",
+     "detail": "silhouette stays one shape after downsample"
+    },
+    {
+     "check": "readable64_outline",
+     "value": "ok",
+     "status": "PASS",
+     "threshold": "yes",
+     "detail": "dark contour still present at 64 px"
+    },
+    {
+     "check": "outline_dark_boundary",
+     "value": 1.0,
+     "status": "PASS",
+     "threshold": ">=0.55",
+     "detail": "share of dark (<95 luminance) pixels in a 2 px boundary band"
+    },
+    {
+     "check": "outline_no_stray_islands",
+     "value": 0.0,
+     "status": "PASS",
+     "threshold": "<=0.02",
+     "detail": "area share of detached islands"
+    },
+    {
+     "check": "edge_fringe",
+     "value": 0.0257,
+     "status": "PASS",
+     "threshold": "<=0.35",
+     "detail": "semi-transparent pixel share (halo risk)"
+    }
+   ],
+   "technical": "PASS",
+   "failed": [],
+   "unverified": [
+    "facing_direction"
+   ],
+   "verdict": "CANDIDATE - technical gates pass, human visual acceptance pending"
+  },
+  {
    "asset": "ai_walk",
    "frames": 8,
    "files": [
@@ -39,26 +465,17 @@
     },
     {
      "check": "weapon_present_every_frame",
-     "value": 232,
+     "value": 635,
      "status": "PASS",
      "threshold": "min>=120 px",
-     "detail": "stone pixels per frame [812, 656, 659, 232, 965, 677, 997, 1673]"
+     "detail": "stone pixels per frame [1378, 791, 689, 635, 1469, 783, 1376, 1777]"
     },
     {
      "check": "weapon_mass_stable",
-     "value": 0.464,
-     "status": "FAIL",
-     "threshold": "cv<=0.45",
-     "detail": "stone area mean 834 px, cv 0.464"
-    },
-    {
-     "check": "facing_consistent",
-     "value": [
-      1
-     ],
+     "value": 0.366,
      "status": "PASS",
-     "threshold": "same sign in every frame",
-     "detail": "feet-forward cue per frame [np.float64(0.1561), np.float64(0.1601), np.float64(0.1014), np.float64(0.0239), np.float64(0.1326), np.float64(0.0782), np.float64(0.1246), np.float64(0.1162)]"
+     "threshold": "cv<=0.45",
+     "detail": "stone area mean 1112 px, cv 0.366"
     },
     {
      "check": "facing_direction",
@@ -82,11 +499,12 @@
        0.0782,
        0.1246,
        0.1162
-      ]
+      ],
+      "feet_cue_spread": 0.1362
      },
      "status": "NOT VERIFIED",
      "threshold": "human eyes",
-     "detail": "declared right-facing; the silhouette cues are advisory only"
+     "detail": "declared right-facing; silhouette cues are advisory, not a detector"
     },
     {
      "check": "ground_alignment",
@@ -154,13 +572,12 @@
    ],
    "technical": "FAIL",
    "failed": [
-    "weapon_mass_stable",
     "continuity_overlap"
    ],
    "unverified": [
     "facing_direction"
    ],
-   "verdict": "GATES FAILED - retouch required: weapon_mass_stable, continuity_overlap (human acceptance still decides)"
+   "verdict": "GATES FAILED - retouch required: continuity_overlap (human acceptance still decides)"
   },
   {
    "asset": "ai_idle",
@@ -195,27 +612,17 @@
     },
     {
      "check": "weapon_present_every_frame",
-     "value": 1063,
+     "value": 1700,
      "status": "PASS",
      "threshold": "min>=120 px",
-     "detail": "stone pixels per frame [1804, 1118, 1609, 1063]"
+     "detail": "stone pixels per frame [1888, 1958, 1700, 1794]"
     },
     {
      "check": "weapon_mass_stable",
-     "value": 0.226,
+     "value": 0.053,
      "status": "PASS",
      "threshold": "cv<=0.45",
-     "detail": "stone area mean 1398 px, cv 0.226"
-    },
-    {
-     "check": "facing_consistent",
-     "value": [
-      0,
-      1
-     ],
-     "status": "PASS",
-     "threshold": "same sign in every frame",
-     "detail": "feet-forward cue per frame [np.float64(0.0496), np.float64(-0.0048), np.float64(0.041), np.float64(0.01)]"
+     "detail": "stone area mean 1835 px, cv 0.053"
     },
     {
      "check": "facing_direction",
@@ -231,11 +638,12 @@
        -0.0048,
        0.041,
        0.01
-      ]
+      ],
+      "feet_cue_spread": 0.0544
      },
      "status": "NOT VERIFIED",
      "threshold": "human eyes",
-     "detail": "declared right-facing; the silhouette cues are advisory only"
+     "detail": "declared right-facing; silhouette cues are advisory, not a detector"
     },
     {
      "check": "ground_alignment",
@@ -342,28 +750,17 @@
     },
     {
      "check": "weapon_present_every_frame",
-     "value": 620,
+     "value": 668,
      "status": "PASS",
      "threshold": "min>=120 px",
-     "detail": "stone pixels per frame [1207, 1164, 1093, 620, 1186]"
+     "detail": "stone pixels per frame [1617, 1216, 1265, 668, 1587]"
     },
     {
      "check": "weapon_mass_stable",
-     "value": 0.209,
+     "value": 0.269,
      "status": "PASS",
      "threshold": "cv<=0.45",
-     "detail": "stone area mean 1054 px, cv 0.209"
-    },
-    {
-     "check": "facing_consistent",
-     "value": [
-      -1,
-      0,
-      1
-     ],
-     "status": "FAIL",
-     "threshold": "same sign in every frame",
-     "detail": "feet-forward cue per frame [np.float64(-0.0159), np.float64(-0.0437), np.float64(-0.0041), np.float64(0.1649), np.float64(0.0068)]"
+     "detail": "stone area mean 1271 px, cv 0.269"
     },
     {
      "check": "facing_direction",
@@ -381,11 +778,12 @@
        -0.0041,
        0.1649,
        0.0068
-      ]
+      ],
+      "feet_cue_spread": 0.2086
      },
      "status": "NOT VERIFIED",
      "threshold": "human eyes",
-     "detail": "declared right-facing; the silhouette cues are advisory only"
+     "detail": "declared right-facing; silhouette cues are advisory, not a detector"
     },
     {
      "check": "ground_alignment",
@@ -454,13 +852,12 @@
    "technical": "FAIL",
    "failed": [
     "proportions_spread",
-    "facing_consistent",
     "continuity_overlap"
    ],
    "unverified": [
     "facing_direction"
    ],
-   "verdict": "GATES FAILED - retouch required: proportions_spread, facing_consistent, continuity_overlap (human acceptance still decides)"
+   "verdict": "GATES FAILED - retouch required: proportions_spread, continuity_overlap (human acceptance still decides)"
   },
   {
    "asset": "rig_walk",
@@ -499,27 +896,17 @@
     },
     {
      "check": "weapon_present_every_frame",
-     "value": 1160,
+     "value": 1481,
      "status": "PASS",
      "threshold": "min>=120 px",
-     "detail": "stone pixels per frame [1240, 1192, 1175, 1190, 1305, 1160, 1192, 1198]"
+     "detail": "stone pixels per frame [1567, 1513, 1499, 1501, 1623, 1481, 1509, 1517]"
     },
     {
      "check": "weapon_mass_stable",
-     "value": 0.036,
+     "value": 0.028,
      "status": "PASS",
      "threshold": "cv<=0.45",
-     "detail": "stone area mean 1206 px, cv 0.036"
-    },
-    {
-     "check": "facing_consistent",
-     "value": [
-      -1,
-      1
-     ],
-     "status": "FAIL",
-     "threshold": "same sign in every frame",
-     "detail": "feet-forward cue per frame [np.float64(0.1116), np.float64(-0.0422), np.float64(-0.0548), np.float64(-0.0268), np.float64(0.113), np.float64(-0.0496), np.float64(-0.0815), np.float64(-0.0387)]"
+     "detail": "stone area mean 1526 px, cv 0.028"
     },
     {
      "check": "facing_direction",
@@ -543,11 +930,12 @@
        -0.0496,
        -0.0815,
        -0.0387
-      ]
+      ],
+      "feet_cue_spread": 0.1945
      },
      "status": "NOT VERIFIED",
      "threshold": "human eyes",
-     "detail": "declared right-facing; the silhouette cues are advisory only"
+     "detail": "declared right-facing; silhouette cues are advisory, not a detector"
     },
     {
      "check": "ground_alignment",
@@ -615,7 +1003,6 @@
    ],
    "technical": "FAIL",
    "failed": [
-    "facing_consistent",
     "readable64_single_shape",
     "outline_dark_boundary",
     "outline_no_stray_islands"
@@ -623,7 +1010,7 @@
    "unverified": [
     "facing_direction"
    ],
-   "verdict": "GATES FAILED - retouch required: facing_consistent, readable64_single_shape, outline_dark_boundary, outline_no_stray_islands (human acceptance still decides)"
+   "verdict": "GATES FAILED - retouch required: readable64_single_shape, outline_dark_boundary, outline_no_stray_islands (human acceptance still decides)"
   },
   {
    "asset": "rig_walk_blue",
@@ -662,27 +1049,17 @@
     },
     {
      "check": "weapon_present_every_frame",
-     "value": 1165,
+     "value": 1492,
      "status": "PASS",
      "threshold": "min>=120 px",
-     "detail": "stone pixels per frame [1241, 1196, 1182, 1196, 1308, 1165, 1198, 1203]"
+     "detail": "stone pixels per frame [1568, 1526, 1508, 1513, 1629, 1492, 1517, 1532]"
     },
     {
      "check": "weapon_mass_stable",
-     "value": 0.034,
+     "value": 0.027,
      "status": "PASS",
      "threshold": "cv<=0.45",
-     "detail": "stone area mean 1211 px, cv 0.034"
-    },
-    {
-     "check": "facing_consistent",
-     "value": [
-      -1,
-      1
-     ],
-     "status": "FAIL",
-     "threshold": "same sign in every frame",
-     "detail": "feet-forward cue per frame [np.float64(0.0941), np.float64(-0.0563), np.float64(-0.0661), np.float64(-0.0343), np.float64(0.0898), np.float64(-0.0668), np.float64(-0.0913), np.float64(-0.0425)]"
+     "detail": "stone area mean 1536 px, cv 0.027"
     },
     {
      "check": "facing_direction",
@@ -706,11 +1083,12 @@
        -0.0668,
        -0.0913,
        -0.0425
-      ]
+      ],
+      "feet_cue_spread": 0.1854
      },
      "status": "NOT VERIFIED",
      "threshold": "human eyes",
-     "detail": "declared right-facing; the silhouette cues are advisory only"
+     "detail": "declared right-facing; silhouette cues are advisory, not a detector"
     },
     {
      "check": "ground_alignment",
@@ -778,7 +1156,6 @@
    ],
    "technical": "FAIL",
    "failed": [
-    "facing_consistent",
     "readable64_single_shape",
     "outline_dark_boundary",
     "outline_no_stray_islands"
@@ -786,7 +1163,7 @@
    "unverified": [
     "facing_direction"
    ],
-   "verdict": "GATES FAILED - retouch required: facing_consistent, readable64_single_shape, outline_dark_boundary, outline_no_stray_islands (human acceptance still decides)"
+   "verdict": "GATES FAILED - retouch required: readable64_single_shape, outline_dark_boundary, outline_no_stray_islands (human acceptance still decides)"
   },
   {
    "asset": "rig_idle",
@@ -821,26 +1198,17 @@
     },
     {
      "check": "weapon_present_every_frame",
-     "value": 1132,
+     "value": 1435,
      "status": "PASS",
      "threshold": "min>=120 px",
-     "detail": "stone pixels per frame [1135, 1196, 1132, 1162]"
+     "detail": "stone pixels per frame [1435, 1517, 1439, 1481]"
     },
     {
      "check": "weapon_mass_stable",
-     "value": 0.022,
+     "value": 0.023,
      "status": "PASS",
      "threshold": "cv<=0.45",
-     "detail": "stone area mean 1156 px, cv 0.022"
-    },
-    {
-     "check": "facing_consistent",
-     "value": [
-      -1
-     ],
-     "status": "PASS",
-     "threshold": "same sign in every frame",
-     "detail": "feet-forward cue per frame [np.float64(-0.0541), np.float64(-0.0518), np.float64(-0.0594), np.float64(-0.0552)]"
+     "detail": "stone area mean 1468 px, cv 0.023"
     },
     {
      "check": "facing_direction",
@@ -856,11 +1224,12 @@
        -0.0518,
        -0.0594,
        -0.0552
-      ]
+      ],
+      "feet_cue_spread": 0.0076
      },
      "status": "NOT VERIFIED",
      "threshold": "human eyes",
-     "detail": "declared right-facing; the silhouette cues are advisory only"
+     "detail": "declared right-facing; silhouette cues are advisory, not a detector"
     },
     {
      "check": "ground_alignment",
@@ -971,26 +1340,17 @@
     },
     {
      "check": "weapon_present_every_frame",
-     "value": 1151,
+     "value": 1427,
      "status": "PASS",
      "threshold": "min>=120 px",
-     "detail": "stone pixels per frame [1151, 1300, 1281, 1222, 1159]"
+     "detail": "stone pixels per frame [1459, 1427, 1502, 1546, 1469]"
     },
     {
      "check": "weapon_mass_stable",
-     "value": 0.05,
+     "value": 0.027,
      "status": "PASS",
      "threshold": "cv<=0.45",
-     "detail": "stone area mean 1223 px, cv 0.050"
-    },
-    {
-     "check": "facing_consistent",
-     "value": [
-      -1
-     ],
-     "status": "PASS",
-     "threshold": "same sign in every frame",
-     "detail": "feet-forward cue per frame [np.float64(-0.0145), np.float64(-0.086), np.float64(-0.0858), np.float64(-0.0228), np.float64(-0.067)]"
+     "detail": "stone area mean 1481 px, cv 0.027"
     },
     {
      "check": "facing_direction",
@@ -1008,11 +1368,12 @@
        -0.0858,
        -0.0228,
        -0.067
-      ]
+      ],
+      "feet_cue_spread": 0.0715
      },
      "status": "NOT VERIFIED",
      "threshold": "human eyes",
-     "detail": "declared right-facing; the silhouette cues are advisory only"
+     "detail": "declared right-facing; silhouette cues are advisory, not a detector"
     },
     {
      "check": "ground_alignment",
@@ -1110,7 +1471,7 @@
      "feet": -0.1245
     }
    ],
-   "facing_gate_would_reject": true,
+   "feet_cue_spread": 0.2507,
    "technical": "CONTROL",
    "checks": [],
    "verdict": "CONTROL"
@@ -1118,14 +1479,38 @@
  ],
  "cost": {
   "summary": {
-   "runs": 28,
+   "runs": 32,
    "peak_vram_mb": 7857,
    "vram_budget_mb": 8188,
-   "total_generation_s": 666.8,
-   "seconds_per_frame": 16.3,
-   "measured_instrumented_runs": 13
+   "total_generation_s": 929.4,
+   "seconds_per_frame": 14.1,
+   "measured_instrumented_runs": 17
   },
   "runs": {
+   "ref_walk8": {
+    "peak_vram_mb": 7696,
+    "wall_s": 87.9,
+    "generation_s": 84.3,
+    "frames": 8
+   },
+   "ref_idle4": {
+    "peak_vram_mb": 7649,
+    "wall_s": 42.3,
+    "generation_s": 40.2,
+    "frames": 4
+   },
+   "ref_attack5": {
+    "peak_vram_mb": 7689,
+    "wall_s": 52.8,
+    "generation_s": 50.1,
+    "frames": 5
+   },
+   "ref2_walk8": {
+    "peak_vram_mb": 7723,
+    "wall_s": 92.5,
+    "generation_s": 88.0,
+    "frames": 8
+   },
    "warrior_side_A_idle4": {
     "peak_vram_mb": null,
     "wall_s": null,

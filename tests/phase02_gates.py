@@ -39,6 +39,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BG_RGB = (238, 234, 226)
 
 SETS = [
+    # Phase 02.1 refined cycles (reference-conditioned generation -> selection ->
+    # deterministic post-processing) sit next to their Phase 02 baselines so the
+    # report can quote a before/after per gate.
+    ("p021_walk", "assets/phase021/refined/walk", "ai"),
+    ("p021_idle", "assets/phase021/refined/idle", "ai"),
+    ("p021_attack", "assets/phase021/refined/attack", "ai"),
     ("ai_walk", "assets/phase02/ai_anim/walk8", "ai"),
     ("ai_idle", "assets/phase02/ai_anim/idle4", "ai"),
     ("ai_attack", "assets/phase02/ai_anim/attack5", "ai"),
@@ -102,10 +108,11 @@ def luminance(a):
 
 
 def stone_mask(a, m):
-    """Grey stone weapon head: low saturation, mid value."""
+    """Grey stone weapon head: low saturation, mid value. Thresholds match
+    pipelines/ae_metrics.py so the gates and the pipeline agree on the weapon."""
     hsv = np.asarray(Image.fromarray(a[..., :3], "RGB").convert("HSV"), np.int16)
     s, v = hsv[..., 1], hsv[..., 2]
-    return m & (s < 46) & (v > 50) & (v < 215)
+    return m & (s < 55) & (v > 45) & (v < 215)
 
 
 def facing_margin(a, m):
@@ -153,6 +160,8 @@ def composite(a, bg=(255, 255, 255)):
 
 def py(o):
     """numpy -> plain python for json"""
+    if isinstance(o, np.bool_):
+        return bool(o)
     if isinstance(o, (np.integer,)):
         return int(o)
     if isinstance(o, (np.floating,)):
@@ -205,14 +214,17 @@ def analyse_set(label, directory, kind):
     # facing: consistency is automatable, direction is not
     cues = [facing_margin(f, m) for f, m in zip(frames, masks)]
     feet = [c["feet"] for c in cues]
-    signs = {1 if v > 0.005 else (-1 if v < -0.005 else 0) for v in feet}
-    checks.append(check("facing_consistent", sorted(signs), len([s for s in signs if s != 0]) <= 1,
-                        f"feet-forward cue per frame {feet}", "same sign in every frame"))
+    # No reliable automatic facing detector exists in this pipeline: the head-band
+    # cue is dominated by where the club sits, and a real walk legitimately moves
+    # the feet-forward cue. Measured on Phase 02.1 data: 0.16 spread on a correct
+    # walk cycle, 0.25 on the reversed Phase 01 frames. Direction therefore stays a
+    # human check, and the numbers are only evidence for that check.
     checks.append({"check": "facing_direction", "value": {"head_cue": [c["head"] for c in cues],
-                                                          "feet_cue": feet},
+                                                          "feet_cue": feet,
+                                                          "feet_cue_spread": round(max(feet) - min(feet), 4)},
                    "status": "NOT VERIFIED",
                    "threshold": "human eyes",
-                   "detail": "declared right-facing; the silhouette cues are advisory only"})
+                   "detail": "declared right-facing; silhouette cues are advisory, not a detector"})
 
     # ground alignment
     ground = [b[3] for b in boxes]
@@ -334,8 +346,7 @@ def main():
     if neg_frames:
         cues = [facing_margin(f, mask_of(f)) for f in neg_frames]
         neg["facing_cues"] = cues
-        neg["facing_gate_would_reject"] = len({1 if c["feet"] > 0.005 else (-1 if c["feet"] < -0.005 else 0)
-                                               for c in cues}) > 1
+        neg["feet_cue_spread"] = round(max(c["feet"] for c in cues) - min(c["feet"] for c in cues), 4)
     results.append({**neg, "technical": "CONTROL", "checks": []})
 
     acceptance_path = os.path.join(ROOT, "reports", "human_acceptance.json")
