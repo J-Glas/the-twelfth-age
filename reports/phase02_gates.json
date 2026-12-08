@@ -1,0 +1,1359 @@
+{
+ "phase": "02",
+ "gate_script": "tests/phase02_gates.py",
+ "sets": [
+  {
+   "asset": "ai_walk",
+   "frames": 8,
+   "files": [
+    "assets\\phase02\\ai_anim\\walk8\\walk8_00.png",
+    "assets\\phase02\\ai_anim\\walk8\\walk8_01.png",
+    "assets\\phase02\\ai_anim\\walk8\\walk8_02.png",
+    "assets\\phase02\\ai_anim\\walk8\\walk8_03.png",
+    "assets\\phase02\\ai_anim\\walk8\\walk8_04.png",
+    "assets\\phase02\\ai_anim\\walk8\\walk8_05.png",
+    "assets\\phase02\\ai_anim\\walk8\\walk8_06.png",
+    "assets\\phase02\\ai_anim\\walk8\\walk8_07.png"
+   ],
+   "checks": [
+    {
+     "check": "identity_height_spread",
+     "value": 0.0124,
+     "status": "PASS",
+     "threshold": "cv<=0.10",
+     "detail": "frame heights 187-194 px"
+    },
+    {
+     "check": "identity_silhouette_iou",
+     "value": 0.608,
+     "status": "PASS",
+     "threshold": "mean>=0.45",
+     "detail": "mean IoU against frame 0"
+    },
+    {
+     "check": "proportions_spread",
+     "value": 0.0744,
+     "status": "PASS",
+     "threshold": "cv<=0.12",
+     "detail": "h/w 1.16-1.49"
+    },
+    {
+     "check": "weapon_present_every_frame",
+     "value": 232,
+     "status": "PASS",
+     "threshold": "min>=120 px",
+     "detail": "stone pixels per frame [812, 656, 659, 232, 965, 677, 997, 1673]"
+    },
+    {
+     "check": "weapon_mass_stable",
+     "value": 0.464,
+     "status": "FAIL",
+     "threshold": "cv<=0.45",
+     "detail": "stone area mean 834 px, cv 0.464"
+    },
+    {
+     "check": "facing_consistent",
+     "value": [
+      1
+     ],
+     "status": "PASS",
+     "threshold": "same sign in every frame",
+     "detail": "feet-forward cue per frame [np.float64(0.1561), np.float64(0.1601), np.float64(0.1014), np.float64(0.0239), np.float64(0.1326), np.float64(0.0782), np.float64(0.1246), np.float64(0.1162)]"
+    },
+    {
+     "check": "facing_direction",
+     "value": {
+      "head_cue": [
+       0.1715,
+       0.2382,
+       0.2583,
+       0.0677,
+       0.1753,
+       0.1491,
+       0.2663,
+       -0.098
+      ],
+      "feet_cue": [
+       0.1561,
+       0.1601,
+       0.1014,
+       0.0239,
+       0.1326,
+       0.0782,
+       0.1246,
+       0.1162
+      ]
+     },
+     "status": "NOT VERIFIED",
+     "threshold": "human eyes",
+     "detail": "declared right-facing; the silhouette cues are advisory only"
+    },
+    {
+     "check": "ground_alignment",
+     "value": 0,
+     "status": "PASS",
+     "threshold": "spread<=2 px",
+     "detail": "lowest opaque row per frame [np.int64(250)]"
+    },
+    {
+     "check": "continuity_no_jump",
+     "value": 34.03,
+     "status": "PASS",
+     "threshold": "max<=55",
+     "detail": "mean abs diff per transition [15.97, 15.58, 26.56, 22.88, 15.79, 24.0, 34.03, 26.97]"
+    },
+    {
+     "check": "continuity_frames_differ",
+     "value": 15.58,
+     "status": "PASS",
+     "threshold": "min>0.15",
+     "detail": "a zero difference would mean a dead frame"
+    },
+    {
+     "check": "continuity_overlap",
+     "value": 0.346,
+     "status": "FAIL",
+     "threshold": "min>=0.40",
+     "detail": "consecutive silhouette IoU [0.715, 0.732, 0.434, 0.516, 0.723, 0.537, 0.346, 0.506]"
+    },
+    {
+     "check": "readable64_single_shape",
+     "value": 0.181,
+     "status": "PASS",
+     "threshold": "one dominant component",
+     "detail": "silhouette stays one shape after downsample"
+    },
+    {
+     "check": "readable64_outline",
+     "value": "ok",
+     "status": "PASS",
+     "threshold": "yes",
+     "detail": "dark contour still present at 64 px"
+    },
+    {
+     "check": "outline_dark_boundary",
+     "value": 0.777,
+     "status": "PASS",
+     "threshold": ">=0.55",
+     "detail": "share of dark (<95 luminance) pixels in a 2 px boundary band"
+    },
+    {
+     "check": "outline_no_stray_islands",
+     "value": 0.0,
+     "status": "PASS",
+     "threshold": "<=0.02",
+     "detail": "area share of detached islands"
+    },
+    {
+     "check": "edge_fringe",
+     "value": 0.0356,
+     "status": "PASS",
+     "threshold": "<=0.35",
+     "detail": "semi-transparent pixel share (halo risk)"
+    }
+   ],
+   "technical": "FAIL",
+   "failed": [
+    "weapon_mass_stable",
+    "continuity_overlap"
+   ],
+   "unverified": [
+    "facing_direction"
+   ],
+   "verdict": "GATES FAILED - retouch required: weapon_mass_stable, continuity_overlap (human acceptance still decides)"
+  },
+  {
+   "asset": "ai_idle",
+   "frames": 4,
+   "files": [
+    "assets\\phase02\\ai_anim\\idle4\\idle4_00.png",
+    "assets\\phase02\\ai_anim\\idle4\\idle4_01.png",
+    "assets\\phase02\\ai_anim\\idle4\\idle4_02.png",
+    "assets\\phase02\\ai_anim\\idle4\\idle4_03.png"
+   ],
+   "checks": [
+    {
+     "check": "identity_height_spread",
+     "value": 0.0078,
+     "status": "PASS",
+     "threshold": "cv<=0.10",
+     "detail": "frame heights 191-195 px"
+    },
+    {
+     "check": "identity_silhouette_iou",
+     "value": 0.59,
+     "status": "PASS",
+     "threshold": "mean>=0.45",
+     "detail": "mean IoU against frame 0"
+    },
+    {
+     "check": "proportions_spread",
+     "value": 0.0102,
+     "status": "PASS",
+     "threshold": "cv<=0.12",
+     "detail": "h/w 1.85-1.90"
+    },
+    {
+     "check": "weapon_present_every_frame",
+     "value": 1063,
+     "status": "PASS",
+     "threshold": "min>=120 px",
+     "detail": "stone pixels per frame [1804, 1118, 1609, 1063]"
+    },
+    {
+     "check": "weapon_mass_stable",
+     "value": 0.226,
+     "status": "PASS",
+     "threshold": "cv<=0.45",
+     "detail": "stone area mean 1398 px, cv 0.226"
+    },
+    {
+     "check": "facing_consistent",
+     "value": [
+      0,
+      1
+     ],
+     "status": "PASS",
+     "threshold": "same sign in every frame",
+     "detail": "feet-forward cue per frame [np.float64(0.0496), np.float64(-0.0048), np.float64(0.041), np.float64(0.01)]"
+    },
+    {
+     "check": "facing_direction",
+     "value": {
+      "head_cue": [
+       -0.1209,
+       -0.1453,
+       -0.2191,
+       -0.2035
+      ],
+      "feet_cue": [
+       0.0496,
+       -0.0048,
+       0.041,
+       0.01
+      ]
+     },
+     "status": "NOT VERIFIED",
+     "threshold": "human eyes",
+     "detail": "declared right-facing; the silhouette cues are advisory only"
+    },
+    {
+     "check": "ground_alignment",
+     "value": 0,
+     "status": "PASS",
+     "threshold": "spread<=2 px",
+     "detail": "lowest opaque row per frame [np.int64(250)]"
+    },
+    {
+     "check": "continuity_no_jump",
+     "value": 21.57,
+     "status": "PASS",
+     "threshold": "max<=55",
+     "detail": "mean abs diff per transition [21.57, 13.36, 11.61, 20.93]"
+    },
+    {
+     "check": "continuity_frames_differ",
+     "value": 11.61,
+     "status": "PASS",
+     "threshold": "min>0.15",
+     "detail": "a zero difference would mean a dead frame"
+    },
+    {
+     "check": "continuity_overlap",
+     "value": 0.592,
+     "status": "PASS",
+     "threshold": "min>=0.40",
+     "detail": "consecutive silhouette IoU [0.592, 0.762, 0.811, 0.604]"
+    },
+    {
+     "check": "readable64_single_shape",
+     "value": 0.162,
+     "status": "PASS",
+     "threshold": "one dominant component",
+     "detail": "silhouette stays one shape after downsample"
+    },
+    {
+     "check": "readable64_outline",
+     "value": "ok",
+     "status": "PASS",
+     "threshold": "yes",
+     "detail": "dark contour still present at 64 px"
+    },
+    {
+     "check": "outline_dark_boundary",
+     "value": 0.823,
+     "status": "PASS",
+     "threshold": ">=0.55",
+     "detail": "share of dark (<95 luminance) pixels in a 2 px boundary band"
+    },
+    {
+     "check": "outline_no_stray_islands",
+     "value": 0.0,
+     "status": "PASS",
+     "threshold": "<=0.02",
+     "detail": "area share of detached islands"
+    },
+    {
+     "check": "edge_fringe",
+     "value": 0.0296,
+     "status": "PASS",
+     "threshold": "<=0.35",
+     "detail": "semi-transparent pixel share (halo risk)"
+    }
+   ],
+   "technical": "PASS",
+   "failed": [],
+   "unverified": [
+    "facing_direction"
+   ],
+   "verdict": "CANDIDATE - technical gates pass, human visual acceptance pending"
+  },
+  {
+   "asset": "ai_attack",
+   "frames": 5,
+   "files": [
+    "assets\\phase02\\ai_anim\\attack5\\attack5_00.png",
+    "assets\\phase02\\ai_anim\\attack5\\attack5_01.png",
+    "assets\\phase02\\ai_anim\\attack5\\attack5_02.png",
+    "assets\\phase02\\ai_anim\\attack5\\attack5_03.png",
+    "assets\\phase02\\ai_anim\\attack5\\attack5_04.png"
+   ],
+   "checks": [
+    {
+     "check": "identity_height_spread",
+     "value": 0.0107,
+     "status": "PASS",
+     "threshold": "cv<=0.10",
+     "detail": "frame heights 189-195 px"
+    },
+    {
+     "check": "identity_silhouette_iou",
+     "value": 0.545,
+     "status": "PASS",
+     "threshold": "mean>=0.45",
+     "detail": "mean IoU against frame 0"
+    },
+    {
+     "check": "proportions_spread",
+     "value": 0.1412,
+     "status": "FAIL",
+     "threshold": "cv<=0.12",
+     "detail": "h/w 0.94-1.43"
+    },
+    {
+     "check": "weapon_present_every_frame",
+     "value": 620,
+     "status": "PASS",
+     "threshold": "min>=120 px",
+     "detail": "stone pixels per frame [1207, 1164, 1093, 620, 1186]"
+    },
+    {
+     "check": "weapon_mass_stable",
+     "value": 0.209,
+     "status": "PASS",
+     "threshold": "cv<=0.45",
+     "detail": "stone area mean 1054 px, cv 0.209"
+    },
+    {
+     "check": "facing_consistent",
+     "value": [
+      -1,
+      0,
+      1
+     ],
+     "status": "FAIL",
+     "threshold": "same sign in every frame",
+     "detail": "feet-forward cue per frame [np.float64(-0.0159), np.float64(-0.0437), np.float64(-0.0041), np.float64(0.1649), np.float64(0.0068)]"
+    },
+    {
+     "check": "facing_direction",
+     "value": {
+      "head_cue": [
+       -0.1533,
+       -0.1138,
+       0.2484,
+       0.2423,
+       -0.1335
+      ],
+      "feet_cue": [
+       -0.0159,
+       -0.0437,
+       -0.0041,
+       0.1649,
+       0.0068
+      ]
+     },
+     "status": "NOT VERIFIED",
+     "threshold": "human eyes",
+     "detail": "declared right-facing; the silhouette cues are advisory only"
+    },
+    {
+     "check": "ground_alignment",
+     "value": 0,
+     "status": "PASS",
+     "threshold": "spread<=2 px",
+     "detail": "lowest opaque row per frame [np.int64(250)]"
+    },
+    {
+     "check": "continuity_no_jump",
+     "value": 34.25,
+     "status": "PASS",
+     "threshold": "max<=55",
+     "detail": "mean abs diff per transition [18.0, 28.83, 29.32, 34.25, 19.66]"
+    },
+    {
+     "check": "continuity_frames_differ",
+     "value": 18.0,
+     "status": "PASS",
+     "threshold": "min>0.15",
+     "detail": "a zero difference would mean a dead frame"
+    },
+    {
+     "check": "continuity_overlap",
+     "value": 0.382,
+     "status": "FAIL",
+     "threshold": "min>=0.40",
+     "detail": "consecutive silhouette IoU [0.69, 0.471, 0.522, 0.382, 0.634]"
+    },
+    {
+     "check": "readable64_single_shape",
+     "value": 0.201,
+     "status": "PASS",
+     "threshold": "one dominant component",
+     "detail": "silhouette stays one shape after downsample"
+    },
+    {
+     "check": "readable64_outline",
+     "value": "ok",
+     "status": "PASS",
+     "threshold": "yes",
+     "detail": "dark contour still present at 64 px"
+    },
+    {
+     "check": "outline_dark_boundary",
+     "value": 0.774,
+     "status": "PASS",
+     "threshold": ">=0.55",
+     "detail": "share of dark (<95 luminance) pixels in a 2 px boundary band"
+    },
+    {
+     "check": "outline_no_stray_islands",
+     "value": 0.0,
+     "status": "PASS",
+     "threshold": "<=0.02",
+     "detail": "area share of detached islands"
+    },
+    {
+     "check": "edge_fringe",
+     "value": 0.0408,
+     "status": "PASS",
+     "threshold": "<=0.35",
+     "detail": "semi-transparent pixel share (halo risk)"
+    }
+   ],
+   "technical": "FAIL",
+   "failed": [
+    "proportions_spread",
+    "facing_consistent",
+    "continuity_overlap"
+   ],
+   "unverified": [
+    "facing_direction"
+   ],
+   "verdict": "GATES FAILED - retouch required: proportions_spread, facing_consistent, continuity_overlap (human acceptance still decides)"
+  },
+  {
+   "asset": "rig_walk",
+   "frames": 8,
+   "files": [
+    "assets\\phase02\\rig_anim\\neutral\\walk\\walk_00.png",
+    "assets\\phase02\\rig_anim\\neutral\\walk\\walk_01.png",
+    "assets\\phase02\\rig_anim\\neutral\\walk\\walk_02.png",
+    "assets\\phase02\\rig_anim\\neutral\\walk\\walk_03.png",
+    "assets\\phase02\\rig_anim\\neutral\\walk\\walk_04.png",
+    "assets\\phase02\\rig_anim\\neutral\\walk\\walk_05.png",
+    "assets\\phase02\\rig_anim\\neutral\\walk\\walk_06.png",
+    "assets\\phase02\\rig_anim\\neutral\\walk\\walk_07.png"
+   ],
+   "checks": [
+    {
+     "check": "identity_height_spread",
+     "value": 0.0099,
+     "status": "PASS",
+     "threshold": "cv<=0.10",
+     "detail": "frame heights 180-185 px"
+    },
+    {
+     "check": "identity_silhouette_iou",
+     "value": 0.569,
+     "status": "PASS",
+     "threshold": "mean>=0.45",
+     "detail": "mean IoU against frame 0"
+    },
+    {
+     "check": "proportions_spread",
+     "value": 0.0657,
+     "status": "PASS",
+     "threshold": "cv<=0.12",
+     "detail": "h/w 1.77-2.18"
+    },
+    {
+     "check": "weapon_present_every_frame",
+     "value": 1160,
+     "status": "PASS",
+     "threshold": "min>=120 px",
+     "detail": "stone pixels per frame [1240, 1192, 1175, 1190, 1305, 1160, 1192, 1198]"
+    },
+    {
+     "check": "weapon_mass_stable",
+     "value": 0.036,
+     "status": "PASS",
+     "threshold": "cv<=0.45",
+     "detail": "stone area mean 1206 px, cv 0.036"
+    },
+    {
+     "check": "facing_consistent",
+     "value": [
+      -1,
+      1
+     ],
+     "status": "FAIL",
+     "threshold": "same sign in every frame",
+     "detail": "feet-forward cue per frame [np.float64(0.1116), np.float64(-0.0422), np.float64(-0.0548), np.float64(-0.0268), np.float64(0.113), np.float64(-0.0496), np.float64(-0.0815), np.float64(-0.0387)]"
+    },
+    {
+     "check": "facing_direction",
+     "value": {
+      "head_cue": [
+       0.0147,
+       0.0051,
+       0.0174,
+       0.0253,
+       0.0316,
+       0.0142,
+       0.0064,
+       0.0182
+      ],
+      "feet_cue": [
+       0.1116,
+       -0.0422,
+       -0.0548,
+       -0.0268,
+       0.113,
+       -0.0496,
+       -0.0815,
+       -0.0387
+      ]
+     },
+     "status": "NOT VERIFIED",
+     "threshold": "human eyes",
+     "detail": "declared right-facing; the silhouette cues are advisory only"
+    },
+    {
+     "check": "ground_alignment",
+     "value": 0,
+     "status": "PASS",
+     "threshold": "spread<=2 px",
+     "detail": "lowest opaque row per frame [np.int64(194)]"
+    },
+    {
+     "check": "continuity_no_jump",
+     "value": 35.17,
+     "status": "PASS",
+     "threshold": "max<=55",
+     "detail": "mean abs diff per transition [25.73, 31.07, 18.58, 33.2, 29.91, 24.53, 23.56, 35.17]"
+    },
+    {
+     "check": "continuity_frames_differ",
+     "value": 18.58,
+     "status": "PASS",
+     "threshold": "min>0.15",
+     "detail": "a zero difference would mean a dead frame"
+    },
+    {
+     "check": "continuity_overlap",
+     "value": 0.564,
+     "status": "PASS",
+     "threshold": "min>=0.40",
+     "detail": "consecutive silhouette IoU [0.679, 0.646, 0.841, 0.614, 0.661, 0.739, 0.725, 0.564]"
+    },
+    {
+     "check": "readable64_single_shape",
+     "value": 0.331,
+     "status": "FAIL",
+     "threshold": "one dominant component",
+     "detail": "silhouette stays one shape after downsample"
+    },
+    {
+     "check": "readable64_outline",
+     "value": "ok",
+     "status": "PASS",
+     "threshold": "yes",
+     "detail": "dark contour still present at 64 px"
+    },
+    {
+     "check": "outline_dark_boundary",
+     "value": 0.435,
+     "status": "FAIL",
+     "threshold": ">=0.55",
+     "detail": "share of dark (<95 luminance) pixels in a 2 px boundary band"
+    },
+    {
+     "check": "outline_no_stray_islands",
+     "value": 0.1139,
+     "status": "FAIL",
+     "threshold": "<=0.02",
+     "detail": "area share of detached islands"
+    },
+    {
+     "check": "edge_fringe",
+     "value": 0.0,
+     "status": "PASS",
+     "threshold": "<=0.35",
+     "detail": "semi-transparent pixel share (halo risk)"
+    }
+   ],
+   "technical": "FAIL",
+   "failed": [
+    "facing_consistent",
+    "readable64_single_shape",
+    "outline_dark_boundary",
+    "outline_no_stray_islands"
+   ],
+   "unverified": [
+    "facing_direction"
+   ],
+   "verdict": "GATES FAILED - retouch required: facing_consistent, readable64_single_shape, outline_dark_boundary, outline_no_stray_islands (human acceptance still decides)"
+  },
+  {
+   "asset": "rig_walk_blue",
+   "frames": 8,
+   "files": [
+    "assets\\phase02\\rig_anim\\blue\\walk\\walk_00.png",
+    "assets\\phase02\\rig_anim\\blue\\walk\\walk_01.png",
+    "assets\\phase02\\rig_anim\\blue\\walk\\walk_02.png",
+    "assets\\phase02\\rig_anim\\blue\\walk\\walk_03.png",
+    "assets\\phase02\\rig_anim\\blue\\walk\\walk_04.png",
+    "assets\\phase02\\rig_anim\\blue\\walk\\walk_05.png",
+    "assets\\phase02\\rig_anim\\blue\\walk\\walk_06.png",
+    "assets\\phase02\\rig_anim\\blue\\walk\\walk_07.png"
+   ],
+   "checks": [
+    {
+     "check": "identity_height_spread",
+     "value": 0.0,
+     "status": "PASS",
+     "threshold": "cv<=0.10",
+     "detail": "frame heights 200-200 px"
+    },
+    {
+     "check": "identity_silhouette_iou",
+     "value": 0.562,
+     "status": "PASS",
+     "threshold": "mean>=0.45",
+     "detail": "mean IoU against frame 0"
+    },
+    {
+     "check": "proportions_spread",
+     "value": 0.06,
+     "status": "PASS",
+     "threshold": "cv<=0.12",
+     "detail": "h/w 1.94-2.35"
+    },
+    {
+     "check": "weapon_present_every_frame",
+     "value": 1165,
+     "status": "PASS",
+     "threshold": "min>=120 px",
+     "detail": "stone pixels per frame [1241, 1196, 1182, 1196, 1308, 1165, 1198, 1203]"
+    },
+    {
+     "check": "weapon_mass_stable",
+     "value": 0.034,
+     "status": "PASS",
+     "threshold": "cv<=0.45",
+     "detail": "stone area mean 1211 px, cv 0.034"
+    },
+    {
+     "check": "facing_consistent",
+     "value": [
+      -1,
+      1
+     ],
+     "status": "FAIL",
+     "threshold": "same sign in every frame",
+     "detail": "feet-forward cue per frame [np.float64(0.0941), np.float64(-0.0563), np.float64(-0.0661), np.float64(-0.0343), np.float64(0.0898), np.float64(-0.0668), np.float64(-0.0913), np.float64(-0.0425)]"
+    },
+    {
+     "check": "facing_direction",
+     "value": {
+      "head_cue": [
+       0.0111,
+       0.012,
+       0.0137,
+       0.0298,
+       0.0366,
+       0.0237,
+       0.0056,
+       0.0156
+      ],
+      "feet_cue": [
+       0.0941,
+       -0.0563,
+       -0.0661,
+       -0.0343,
+       0.0898,
+       -0.0668,
+       -0.0913,
+       -0.0425
+      ]
+     },
+     "status": "NOT VERIFIED",
+     "threshold": "human eyes",
+     "detail": "declared right-facing; the silhouette cues are advisory only"
+    },
+    {
+     "check": "ground_alignment",
+     "value": 0,
+     "status": "PASS",
+     "threshold": "spread<=2 px",
+     "detail": "lowest opaque row per frame [np.int64(209)]"
+    },
+    {
+     "check": "continuity_no_jump",
+     "value": 33.89,
+     "status": "PASS",
+     "threshold": "max<=55",
+     "detail": "mean abs diff per transition [24.49, 29.99, 17.71, 31.73, 28.33, 23.33, 22.63, 33.89]"
+    },
+    {
+     "check": "continuity_frames_differ",
+     "value": 17.71,
+     "status": "PASS",
+     "threshold": "min>0.15",
+     "detail": "a zero difference would mean a dead frame"
+    },
+    {
+     "check": "continuity_overlap",
+     "value": 0.556,
+     "status": "PASS",
+     "threshold": "min>=0.40",
+     "detail": "consecutive silhouette IoU [0.675, 0.638, 0.838, 0.607, 0.656, 0.733, 0.72, 0.556]"
+    },
+    {
+     "check": "readable64_single_shape",
+     "value": 0.31,
+     "status": "FAIL",
+     "threshold": "one dominant component",
+     "detail": "silhouette stays one shape after downsample"
+    },
+    {
+     "check": "readable64_outline",
+     "value": "ok",
+     "status": "PASS",
+     "threshold": "yes",
+     "detail": "dark contour still present at 64 px"
+    },
+    {
+     "check": "outline_dark_boundary",
+     "value": 0.443,
+     "status": "FAIL",
+     "threshold": ">=0.55",
+     "detail": "share of dark (<95 luminance) pixels in a 2 px boundary band"
+    },
+    {
+     "check": "outline_no_stray_islands",
+     "value": 0.1218,
+     "status": "FAIL",
+     "threshold": "<=0.02",
+     "detail": "area share of detached islands"
+    },
+    {
+     "check": "edge_fringe",
+     "value": 0.0,
+     "status": "PASS",
+     "threshold": "<=0.35",
+     "detail": "semi-transparent pixel share (halo risk)"
+    }
+   ],
+   "technical": "FAIL",
+   "failed": [
+    "facing_consistent",
+    "readable64_single_shape",
+    "outline_dark_boundary",
+    "outline_no_stray_islands"
+   ],
+   "unverified": [
+    "facing_direction"
+   ],
+   "verdict": "GATES FAILED - retouch required: facing_consistent, readable64_single_shape, outline_dark_boundary, outline_no_stray_islands (human acceptance still decides)"
+  },
+  {
+   "asset": "rig_idle",
+   "frames": 4,
+   "files": [
+    "assets\\phase02\\rig_anim\\blue\\idle\\idle_00.png",
+    "assets\\phase02\\rig_anim\\blue\\idle\\idle_01.png",
+    "assets\\phase02\\rig_anim\\blue\\idle\\idle_02.png",
+    "assets\\phase02\\rig_anim\\blue\\idle\\idle_03.png"
+   ],
+   "checks": [
+    {
+     "check": "identity_height_spread",
+     "value": 0.0,
+     "status": "PASS",
+     "threshold": "cv<=0.10",
+     "detail": "frame heights 200-200 px"
+    },
+    {
+     "check": "identity_silhouette_iou",
+     "value": 0.958,
+     "status": "PASS",
+     "threshold": "mean>=0.45",
+     "detail": "mean IoU against frame 0"
+    },
+    {
+     "check": "proportions_spread",
+     "value": 0.0056,
+     "status": "PASS",
+     "threshold": "cv<=0.12",
+     "detail": "h/w 2.56-2.60"
+    },
+    {
+     "check": "weapon_present_every_frame",
+     "value": 1132,
+     "status": "PASS",
+     "threshold": "min>=120 px",
+     "detail": "stone pixels per frame [1135, 1196, 1132, 1162]"
+    },
+    {
+     "check": "weapon_mass_stable",
+     "value": 0.022,
+     "status": "PASS",
+     "threshold": "cv<=0.45",
+     "detail": "stone area mean 1156 px, cv 0.022"
+    },
+    {
+     "check": "facing_consistent",
+     "value": [
+      -1
+     ],
+     "status": "PASS",
+     "threshold": "same sign in every frame",
+     "detail": "feet-forward cue per frame [np.float64(-0.0541), np.float64(-0.0518), np.float64(-0.0594), np.float64(-0.0552)]"
+    },
+    {
+     "check": "facing_direction",
+     "value": {
+      "head_cue": [
+       0.0093,
+       -0.0092,
+       0.0093,
+       0.0249
+      ],
+      "feet_cue": [
+       -0.0541,
+       -0.0518,
+       -0.0594,
+       -0.0552
+      ]
+     },
+     "status": "NOT VERIFIED",
+     "threshold": "human eyes",
+     "detail": "declared right-facing; the silhouette cues are advisory only"
+    },
+    {
+     "check": "ground_alignment",
+     "value": 0,
+     "status": "PASS",
+     "threshold": "spread<=2 px",
+     "detail": "lowest opaque row per frame [np.int64(209)]"
+    },
+    {
+     "check": "continuity_no_jump",
+     "value": 11.98,
+     "status": "PASS",
+     "threshold": "max<=55",
+     "detail": "mean abs diff per transition [11.56, 11.98, 5.49, 5.02]"
+    },
+    {
+     "check": "continuity_frames_differ",
+     "value": 5.02,
+     "status": "PASS",
+     "threshold": "min>0.15",
+     "detail": "a zero difference would mean a dead frame"
+    },
+    {
+     "check": "continuity_overlap",
+     "value": 0.913,
+     "status": "PASS",
+     "threshold": "min>=0.40",
+     "detail": "consecutive silhouette IoU [0.917, 0.913, 0.959, 0.962]"
+    },
+    {
+     "check": "readable64_single_shape",
+     "value": 0.345,
+     "status": "FAIL",
+     "threshold": "one dominant component",
+     "detail": "silhouette stays one shape after downsample"
+    },
+    {
+     "check": "readable64_outline",
+     "value": "ok",
+     "status": "PASS",
+     "threshold": "yes",
+     "detail": "dark contour still present at 64 px"
+    },
+    {
+     "check": "outline_dark_boundary",
+     "value": 0.47,
+     "status": "FAIL",
+     "threshold": ">=0.55",
+     "detail": "share of dark (<95 luminance) pixels in a 2 px boundary band"
+    },
+    {
+     "check": "outline_no_stray_islands",
+     "value": 0.1735,
+     "status": "FAIL",
+     "threshold": "<=0.02",
+     "detail": "area share of detached islands"
+    },
+    {
+     "check": "edge_fringe",
+     "value": 0.0,
+     "status": "PASS",
+     "threshold": "<=0.35",
+     "detail": "semi-transparent pixel share (halo risk)"
+    }
+   ],
+   "technical": "FAIL",
+   "failed": [
+    "readable64_single_shape",
+    "outline_dark_boundary",
+    "outline_no_stray_islands"
+   ],
+   "unverified": [
+    "facing_direction"
+   ],
+   "verdict": "GATES FAILED - retouch required: readable64_single_shape, outline_dark_boundary, outline_no_stray_islands (human acceptance still decides)"
+  },
+  {
+   "asset": "rig_attack",
+   "frames": 5,
+   "files": [
+    "assets\\phase02\\rig_anim\\blue\\attack\\attack_00.png",
+    "assets\\phase02\\rig_anim\\blue\\attack\\attack_01.png",
+    "assets\\phase02\\rig_anim\\blue\\attack\\attack_02.png",
+    "assets\\phase02\\rig_anim\\blue\\attack\\attack_03.png",
+    "assets\\phase02\\rig_anim\\blue\\attack\\attack_04.png"
+   ],
+   "checks": [
+    {
+     "check": "identity_height_spread",
+     "value": 0.0,
+     "status": "PASS",
+     "threshold": "cv<=0.10",
+     "detail": "frame heights 200-200 px"
+    },
+    {
+     "check": "identity_silhouette_iou",
+     "value": 0.551,
+     "status": "PASS",
+     "threshold": "mean>=0.45",
+     "detail": "mean IoU against frame 0"
+    },
+    {
+     "check": "proportions_spread",
+     "value": 0.0338,
+     "status": "PASS",
+     "threshold": "cv<=0.12",
+     "detail": "h/w 2.22-2.41"
+    },
+    {
+     "check": "weapon_present_every_frame",
+     "value": 1151,
+     "status": "PASS",
+     "threshold": "min>=120 px",
+     "detail": "stone pixels per frame [1151, 1300, 1281, 1222, 1159]"
+    },
+    {
+     "check": "weapon_mass_stable",
+     "value": 0.05,
+     "status": "PASS",
+     "threshold": "cv<=0.45",
+     "detail": "stone area mean 1223 px, cv 0.050"
+    },
+    {
+     "check": "facing_consistent",
+     "value": [
+      -1
+     ],
+     "status": "PASS",
+     "threshold": "same sign in every frame",
+     "detail": "feet-forward cue per frame [np.float64(-0.0145), np.float64(-0.086), np.float64(-0.0858), np.float64(-0.0228), np.float64(-0.067)]"
+    },
+    {
+     "check": "facing_direction",
+     "value": {
+      "head_cue": [
+       0.02,
+       0.1716,
+       -0.0161,
+       -0.0405,
+       0.0022
+      ],
+      "feet_cue": [
+       -0.0145,
+       -0.086,
+       -0.0858,
+       -0.0228,
+       -0.067
+      ]
+     },
+     "status": "NOT VERIFIED",
+     "threshold": "human eyes",
+     "detail": "declared right-facing; the silhouette cues are advisory only"
+    },
+    {
+     "check": "ground_alignment",
+     "value": 0,
+     "status": "PASS",
+     "threshold": "spread<=2 px",
+     "detail": "lowest opaque row per frame [np.int64(209)]"
+    },
+    {
+     "check": "continuity_no_jump",
+     "value": 48.58,
+     "status": "PASS",
+     "threshold": "max<=55",
+     "detail": "mean abs diff per transition [48.58, 27.13, 39.18, 28.64, 38.19]"
+    },
+    {
+     "check": "continuity_frames_differ",
+     "value": 27.13,
+     "status": "PASS",
+     "threshold": "min>0.15",
+     "detail": "a zero difference would mean a dead frame"
+    },
+    {
+     "check": "continuity_overlap",
+     "value": 0.445,
+     "status": "PASS",
+     "threshold": "min>=0.40",
+     "detail": "consecutive silhouette IoU [0.445, 0.689, 0.577, 0.69, 0.56]"
+    },
+    {
+     "check": "readable64_single_shape",
+     "value": 0.352,
+     "status": "FAIL",
+     "threshold": "one dominant component",
+     "detail": "silhouette stays one shape after downsample"
+    },
+    {
+     "check": "readable64_outline",
+     "value": "ok",
+     "status": "PASS",
+     "threshold": "yes",
+     "detail": "dark contour still present at 64 px"
+    },
+    {
+     "check": "outline_dark_boundary",
+     "value": 0.444,
+     "status": "FAIL",
+     "threshold": ">=0.55",
+     "detail": "share of dark (<95 luminance) pixels in a 2 px boundary band"
+    },
+    {
+     "check": "outline_no_stray_islands",
+     "value": 0.1616,
+     "status": "FAIL",
+     "threshold": "<=0.02",
+     "detail": "area share of detached islands"
+    },
+    {
+     "check": "edge_fringe",
+     "value": 0.0,
+     "status": "PASS",
+     "threshold": "<=0.35",
+     "detail": "semi-transparent pixel share (halo risk)"
+    }
+   ],
+   "technical": "FAIL",
+   "failed": [
+    "readable64_single_shape",
+    "outline_dark_boundary",
+    "outline_no_stray_islands"
+   ],
+   "unverified": [
+    "facing_direction"
+   ],
+   "verdict": "GATES FAILED - retouch required: readable64_single_shape, outline_dark_boundary, outline_no_stray_islands (human acceptance still decides)"
+  },
+  {
+   "asset": "phase01_walk_leftfacing",
+   "note": "control: the Phase 01 frames are named walk_right but face left",
+   "facing_cues": [
+    {
+     "head": 0.0138,
+     "feet": -0.0461
+    },
+    {
+     "head": 0.1717,
+     "feet": 0.1262
+    },
+    {
+     "head": 0.0034,
+     "feet": -0.0352
+    },
+    {
+     "head": 0.0276,
+     "feet": -0.1245
+    }
+   ],
+   "facing_gate_would_reject": true,
+   "technical": "CONTROL",
+   "checks": [],
+   "verdict": "CONTROL"
+  }
+ ],
+ "cost": {
+  "summary": {
+   "runs": 28,
+   "peak_vram_mb": 7857,
+   "vram_budget_mb": 8188,
+   "total_generation_s": 666.8,
+   "seconds_per_frame": 16.3,
+   "measured_instrumented_runs": 13
+  },
+  "runs": {
+   "warrior_side_A_idle4": {
+    "peak_vram_mb": null,
+    "wall_s": null,
+    "generation_s": 48.1,
+    "frames": 4
+   },
+   "warrior_side_A_attack5": {
+    "peak_vram_mb": null,
+    "wall_s": null,
+    "generation_s": 60.4,
+    "frames": 5
+   },
+   "part_head": {
+    "peak_vram_mb": 7614,
+    "wall_s": 14.0,
+    "generation_s": 12.2,
+    "frames": null
+   },
+   "part_torso": {
+    "peak_vram_mb": 7848,
+    "wall_s": 17.8,
+    "generation_s": 16.0,
+    "frames": null
+   },
+   "part_upper_arm": {
+    "peak_vram_mb": 7828,
+    "wall_s": 17.6,
+    "generation_s": 16.1,
+    "frames": null
+   },
+   "part_forearm_fist": {
+    "peak_vram_mb": 7815,
+    "wall_s": 17.5,
+    "generation_s": 16.0,
+    "frames": null
+   },
+   "part_thigh": {
+    "peak_vram_mb": 7811,
+    "wall_s": 17.5,
+    "generation_s": 16.0,
+    "frames": null
+   },
+   "part_shin_foot": {
+    "peak_vram_mb": 7820,
+    "wall_s": 17.6,
+    "generation_s": 16.1,
+    "frames": null
+   },
+   "part_club": {
+    "peak_vram_mb": 7812,
+    "wall_s": 17.5,
+    "generation_s": 16.0,
+    "frames": null
+   },
+   "part_torso_v2": {
+    "peak_vram_mb": 7824,
+    "wall_s": 15.6,
+    "generation_s": 14.1,
+    "frames": null
+   },
+   "part_upper_arm_v2": {
+    "peak_vram_mb": 7824,
+    "wall_s": 21.6,
+    "generation_s": 20.1,
+    "frames": null
+   },
+   "part_thigh_v2": {
+    "peak_vram_mb": 7845,
+    "wall_s": 17.8,
+    "generation_s": 16.3,
+    "frames": null
+   },
+   "part_club_v2": {
+    "peak_vram_mb": 7857,
+    "wall_s": 17.5,
+    "generation_s": 16.0,
+    "frames": null
+   },
+   "limb_upper_arm": {
+    "peak_vram_mb": 7800,
+    "wall_s": 19.6,
+    "generation_s": 18.1,
+    "frames": null
+   },
+   "limb_thigh": {
+    "peak_vram_mb": 7800,
+    "wall_s": 19.6,
+    "generation_s": 18.1,
+    "frames": null
+   },
+   "warrior_A_heavyink": {
+    "peak_vram_mb": null,
+    "wall_s": null,
+    "generation_s": 14.1,
+    "frames": null
+   },
+   "warrior_B_chibisoft": {
+    "peak_vram_mb": null,
+    "wall_s": null,
+    "generation_s": 18.1,
+    "frames": null
+   },
+   "warrior_C_papercut": {
+    "peak_vram_mb": null,
+    "wall_s": null,
+    "generation_s": 18.1,
+    "frames": null
+   },
+   "warrior2_A_heavyink": {
+    "peak_vram_mb": null,
+    "wall_s": null,
+    "generation_s": 18.1,
+    "frames": null
+   },
+   "warrior2_B_chibisoft": {
+    "peak_vram_mb": null,
+    "wall_s": null,
+    "generation_s": 18.1,
+    "frames": null
+   },
+   "warrior2_C_papercut": {
+    "peak_vram_mb": null,
+    "wall_s": null,
+    "generation_s": 18.1,
+    "frames": null
+   },
+   "warrior2_A_heavyink_turn": {
+    "peak_vram_mb": null,
+    "wall_s": null,
+    "generation_s": 26.1,
+    "frames": 4
+   },
+   "warrior2_B_chibisoft_turn": {
+    "peak_vram_mb": null,
+    "wall_s": null,
+    "generation_s": 24.0,
+    "frames": 4
+   },
+   "warrior2_C_papercut_turn": {
+    "peak_vram_mb": null,
+    "wall_s": null,
+    "generation_s": 24.1,
+    "frames": 4
+   },
+   "warrior2_A_turnfix_s1": {
+    "peak_vram_mb": null,
+    "wall_s": null,
+    "generation_s": 24.0,
+    "frames": 4
+   },
+   "warrior2_A_turnfix_s2": {
+    "peak_vram_mb": null,
+    "wall_s": null,
+    "generation_s": 24.0,
+    "frames": 4
+   },
+   "warrior2_A_turnfix_s3": {
+    "peak_vram_mb": null,
+    "wall_s": null,
+    "generation_s": 24.1,
+    "frames": 4
+   },
+   "warrior_side_A_walk8": {
+    "peak_vram_mb": null,
+    "wall_s": null,
+    "generation_s": 96.3,
+    "frames": 8
+   }
+  }
+ },
+ "licence": {
+  "models": {
+   "FLUX.2 Klein 4B fp8": "Apache-2.0",
+   "Qwen3 4B fp8 encoder": "Apache-2.0",
+   "FLUX.2 VAE": "Apache-2.0",
+   "BiRefNet": "MIT",
+   "CLIP ViT-B/32": "MIT"
+  },
+  "tools": {
+   "Godot 4.7.2": "MIT",
+   "ComfyUI v0.47.5": "GPL-3.0 (run locally)",
+   "Sprite Forge": "MIT",
+   "Pillow": "HPND",
+   "scipy/numpy": "BSD-3"
+  },
+  "commercial_use_of_outputs": "allowed (Apache-2.0 / MIT weights and tools, original output)",
+  "paid_api_used": false
+ },
+ "human_acceptance": {
+  "_about": "Human visual acceptance for Phase 02. This file is the only thing that can move an asset from CANDIDATE to APPROVED; tests/phase02_gates.py never approves anything on its own. Fill in reviewer, date and the per-item decision after actually looking at reports/art_direction_comparison.png, reports/animation_comparison.gif and pipelines/preview_phase02.html.",
+  "accepted": false,
+  "reviewer": null,
+  "date": null,
+  "items": {
+   "art_direction_choice": {
+    "candidates": [
+     "A - AE Heavy Ink",
+     "B - AE Chibi Soft",
+     "C - AE Papercut"
+    ],
+    "recommended": "A - AE Heavy Ink",
+    "decision": "PENDING"
+   },
+   "ai_frame_animation_walk": {
+    "decision": "PENDING"
+   },
+   "ai_frame_animation_idle": {
+    "decision": "PENDING"
+   },
+   "ai_frame_animation_attack": {
+    "decision": "PENDING"
+   },
+   "skeletal_rig": {
+    "decision": "PENDING"
+   },
+   "team_indicators": {
+    "decision": "PENDING"
+   }
+  },
+  "notes": [
+   "The AI frames reach a readable 8-frame walk with the club present in every frame, but the club's size and angle drift.",
+   "The rig keeps the club attached by construction (it is parented to the hand bone) but shows thin outlines, visible joints and detached silhouette pieces.",
+   "Nothing here is released art; Phase 03 work must wait for a decision in this file."
+  ]
+ },
+ "notes": [
+  "Photoshop-grade judgement is not automatable; the facing gate is a geometric heuristic and",
+  "the readability gate only proves the silhouette survives a downsample, not that it looks good.",
+  "The highest verdict this script can produce is CANDIDATE."
+ ]
+}

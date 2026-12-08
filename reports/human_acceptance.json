@@ -1,0 +1,23 @@
+{
+  "_about": "Human visual acceptance for Phase 02. This file is the only thing that can move an asset from CANDIDATE to APPROVED; tests/phase02_gates.py never approves anything on its own. Fill in reviewer, date and the per-item decision after actually looking at reports/art_direction_comparison.png, reports/animation_comparison.gif and pipelines/preview_phase02.html.",
+  "accepted": false,
+  "reviewer": null,
+  "date": null,
+  "items": {
+    "art_direction_choice": {
+      "candidates": ["A - AE Heavy Ink", "B - AE Chibi Soft", "C - AE Papercut"],
+      "recommended": "A - AE Heavy Ink",
+      "decision": "PENDING"
+    },
+    "ai_frame_animation_walk": { "decision": "PENDING" },
+    "ai_frame_animation_idle": { "decision": "PENDING" },
+    "ai_frame_animation_attack": { "decision": "PENDING" },
+    "skeletal_rig": { "decision": "PENDING" },
+    "team_indicators": { "decision": "PENDING" }
+  },
+  "notes": [
+    "The AI frames reach a readable 8-frame walk with the club present in every frame, but the club's size and angle drift.",
+    "The rig keeps the club attached by construction (it is parented to the hand bone) but shows thin outlines, visible joints and detached silhouette pieces.",
+    "Nothing here is released art; Phase 03 work must wait for a decision in this file."
+  ]
+}

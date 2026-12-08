@@ -1,0 +1,51 @@
+{
+  "_about": "Phase 02 Task B approach 1 - idle and attack cycles from the same chosen side reference, generated only after the 8-frame walk passed the Task D gates. Idle keeps the club resting on the shoulder so any club drift is a pure consistency error and easy to detect.",
+
+  "base_params": {
+    "facing": "right",
+    "cell": 256,
+    "fps": 8,
+    "frame_candidates": 2,
+    "steps": 4,
+    "cfg": 1.0,
+    "padding": 0.05,
+    "anchor": "bottom",
+    "background": "plain flat light grey background"
+  },
+
+  "out": "assets/generated/phase02/anim_ai",
+
+  "jobs": [
+    {
+      "name": "warrior_side_A_idle4",
+      "profile": "animation",
+      "preset": "standard",
+      "seed": 4200601,
+      "character": "warrior_side_A",
+      "prompt": "the stone-headed wooden club stays gripped in the same hand, the same brown loincloth, shoulder strap, proportions and thick black ink outline, the character faces right in a relaxed standing stance",
+      "params": { "action": "idle", "frames": 4 },
+      "poses": [
+        "idle breathing pose: standing still in profile facing right, both feet planted, knees straight, club gripped in the hand and resting against the shoulder, chest neutral",
+        "idle breathing pose: exactly the same stance, the chest slightly expanded as the character inhales, shoulders a little higher, club resting against the shoulder and not moving",
+        "idle breathing pose: exactly the same stance, chest at the highest point of the breath, head very slightly raised, club still resting against the shoulder",
+        "idle breathing pose: exactly the same stance, chest falling as the character exhales, shoulders dropping, club still resting against the shoulder"
+      ]
+    },
+    {
+      "name": "warrior_side_A_attack5",
+      "profile": "animation",
+      "preset": "standard",
+      "seed": 4200701,
+      "character": "warrior_side_A",
+      "prompt": "the stone-headed wooden club stays gripped in the same hand through the whole swing, the same brown loincloth, shoulder strap, proportions and thick black ink outline, the character faces right and strikes to the right",
+      "params": { "action": "attack", "frames": 5 },
+      "poses": [
+        "attack windup pose: the character faces right, the club raised back behind the shoulder with both knees slightly bent, weight on the back foot, body coiled",
+        "attack anticipation pose: the body twists further back, the club at its highest point behind the head, the front foot ready to plant",
+        "attack strike pose: the club swings forward and down in front of the body, the arm extended, the body twisted forward, weight moving onto the front foot",
+        "attack impact pose: the club head at the lowest point in front of the character, the body fully committed forward, back leg trailing, mouth open with effort",
+        "attack recovery pose: the character straightens up, the club lifted back to a ready position in front of the chest, weight back on both feet"
+      ]
+    }
+  ]
+}

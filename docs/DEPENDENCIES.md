@@ -13,6 +13,7 @@ Nothing is installed system-wide. No PATH/registry changes. All under `tools/`.
 | Python (project venv) | 3.15.2 (system, venv only) | python.org | PSF |
 | Pillow | 13.0.0 | PyPI | HPND (PIL) |
 | scipy / numpy / requests | pinned in tools/venv | PyPI | BSD / BSD / Apache-2.0 |
+| (Phase 02) no new dependency | - | - | scipy's `ndimage` (already present) covers island labelling and mask erosion in the gates and the rig prep |
 | PyTorch | 2.9.1+cu128, torchvision 0.24.1+cu128, torchaudio | download.pytorch.org/whl/cu128 | BSD-3 |
 
 Note: torch 2.14.x+cu130 on Python 3.15 caused a Windows access-violation crash inside

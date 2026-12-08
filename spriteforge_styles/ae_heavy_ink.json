@@ -1,0 +1,8 @@
+{
+  "id": "ae_heavy_ink",
+  "title": "AE Heavy Ink",
+  "description": "Phase 02 candidate A: woodcut-heavy uniform ink contour, flat hard cel shading, earth palette, blocky readable masses.",
+  "status": "experimental",
+  "prompt": "hand-drawn 2D game sprite with a very thick black ink contour of constant width wrapping every single shape, flat hard-edged two-step cel shading with no gradients, warm earth palette of ochre sienna umber and muted green, large readable masses with minimal interior detail, blocky angular silhouette, chunky limbs and oversized head and hands, hand-inked line quality, western european comic cartoon influence, absolutely not anime, no manga styling, no glossy eyes, no long eyelashes, no spiky hair, no beauty shading, not pixel art, not photorealistic, flat vector-like colour fills, eyes are simple western cartoon eyes, a plain white sclera with one small round pupil and a heavy black brow line, no glossy highlights, no eyelashes, no blush, no anime face structure",
+  "params": {}
+}

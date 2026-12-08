@@ -1,0 +1,38 @@
+{
+  "_about": "Phase 02 Task A - three art-direction candidates for the same prehistoric melee warrior. Same character description, same view, same model and step count; only the style preset differs. Pixel-art LoRAs are NOT active (they only switch on for sheet profiles when pixel_grid is set). Keep the Phase 01 assets untouched for comparison. The character profile has no pixel_grid parameter at all, so no pixel-art LoRA can be reached on this path.",
+  "character_description": "a prehistoric stone-age melee warrior, stocky compact body with short legs, oversized head and oversized hands, gripping a stone-headed wooden club in one raised hand, wearing a brown leather loincloth and a single shoulder strap, bare chest with two simple painted stripes, short messy dark hair, heavy brow, barefoot, calm determined expression",
+  "view": "strict 90-degree side profile view, the character's nose, chest and toes point to the right side of the image, only one eye visible, eye-level camera",
+  "base_params": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": 2,
+    "size": 768,
+    "steps": 4,
+    "cfg": 1.0,
+    "background": "plain flat mid grey background"
+  },
+  "out": "assets/generated/phase02/candidates",
+  "jobs": [
+    {
+      "name": "warrior_A_heavyink",
+      "profile": "character",
+      "preset": "standard",
+      "seed": 4200101,
+      "style_preset": "ae_heavy_ink"
+    },
+    {
+      "name": "warrior_B_chibisoft",
+      "profile": "character",
+      "preset": "standard",
+      "seed": 4200201,
+      "style_preset": "ae_chibi_soft"
+    },
+    {
+      "name": "warrior_C_papercut",
+      "profile": "character",
+      "preset": "standard",
+      "seed": 4200301,
+      "style_preset": "ae_papercut"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+ "head": {
+  "file": "parts/head.png",
+  "w": 38,
+  "h": 48,
+  "pivot": [
+   19.0,
+   46.1
+  ]
+ },
+ "torso": {
+  "file": "parts/torso.png",
+  "w": 58,
+  "h": 60,
+  "pivot": [
+   29.0,
+   58.2
+  ]
+ },
+ "upper_arm": {
+  "file": "parts/upper_arm.png",
+  "w": 14,
+  "h": 30,
+  "pivot": [
+   7.0,
+   3.0
+  ]
+ },
+ "forearm": {
+  "file": "parts/forearm.png",
+  "w": 44,
+  "h": 30,
+  "pivot": [
+   3.1,
+   15.0
+  ]
+ },
+ "thigh": {
+  "file": "parts/thigh.png",
+  "w": 26,
+  "h": 36,
+  "pivot": [
+   13.0,
+   3.6
+  ]
+ },
+ "shin_foot": {
+  "file": "parts/shin_foot.png",
+  "w": 39,
+  "h": 42,
+  "pivot": [
+   19.5,
+   2.9
+  ]
+ },
+ "club": {
+  "file": "parts/club.png",
+  "w": 122,
+  "h": 54,
+  "pivot": [
+   12.2,
+   27.0
+  ]
+ },
+ "hip_cloth": {
+  "file": "parts/hip_cloth.png",
+  "w": 40,
+  "h": 34,
+  "pivot": [
+   20.0,
+   4.1
+  ]
+ }
+}

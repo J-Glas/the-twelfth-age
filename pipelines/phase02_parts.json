@@ -1,0 +1,77 @@
+{
+  "_about": "Phase 02 Task B approach 2 - separate body parts for a reusable Godot Skeleton2D rig, in the same heavy-ink art direction so the rig and the AI sprite animation are visually comparable. Each part is generated as one isolated object, cut out, and sliced into the rig by pipelines/phase02_rig.py.",
+
+  "view": "side view, the part is seen from the side and faces right",
+
+  "base_params": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": 2,
+    "size": 256,
+    "steps": 4,
+    "cfg": 1.0,
+    "anchor": "center",
+    "background": "plain flat mid grey background"
+  },
+
+  "out": "assets/generated/phase02/parts",
+
+  "jobs": [
+    {
+      "name": "part_head",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4200801,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "an isolated cartoon head of a prehistoric warrior in complete side profile facing right, short messy dark hair, heavy black brow, large nose, calm determined expression, only the head, no neck, no body, single object"
+    },
+    {
+      "name": "part_torso",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4200802,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "an isolated cartoon torso of a stocky prehistoric warrior seen from the side facing right, bare chest with two white painted stripes, a brown leather cross strap, no head, no arms, no legs, single object"
+    },
+    {
+      "name": "part_upper_arm",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4200803,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "an isolated cartoon upper arm of a muscular prehistoric warrior, bare skin, seen from the side, only the upper arm from shoulder to elbow, no hand, no forearm, single object"
+    },
+    {
+      "name": "part_forearm_fist",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4200804,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "an isolated cartoon forearm ending in a closed fist, bare skin, seen from the side, only the forearm and the fist, no upper arm, single object"
+    },
+    {
+      "name": "part_thigh",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4200805,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "an isolated cartoon thigh of a prehistoric warrior wearing a brown leather loincloth, bare skin below the cloth hem, seen from the side, only the thigh from hip to knee, no shin, no foot, single object"
+    },
+    {
+      "name": "part_shin_foot",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4200806,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "an isolated cartoon lower leg with a bare foot, seen from the side with the toes pointing right, only the shin and the foot, no thigh, single object"
+    },
+    {
+      "name": "part_club",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4200807,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "an isolated cartoon stone club weapon seen from the side, a wooden handle with a chunky grey stone head, held upright with the handle at the bottom, no hand, no character, single object"
+    }
+  ]
+}

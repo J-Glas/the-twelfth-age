@@ -16,12 +16,18 @@ assets/generated/
 !assets/generated/README.md
 assets/approved/
 
-# Reports scratch
-reports/_*.log
-reports/_*.tmp
+# Raw Phase 02 generation output and per-run manifests (reproducible from pipelines/*.json,
+# which carry prompt, style preset, seed and every parameter)
+assets/generated/phase02/
+
+# Reports scratch: logs, capture frames, inspection sheets, generation manifests.
+# Committed on purpose: PHASE_*_REPORT.md, art_direction_comparison.png,
+# animation_comparison.gif, phase02_preview_godot.png, phase02_gates.json,
+# human_acceptance.json, validate_approved.json, preview_screenshot.png
+reports/_*
+reports/comfyui.log
+reports/comfyui.pid
 
 # OS
 Thumbs.db
 .DS_Store
-
-# Node (Sprite Forge MCP)

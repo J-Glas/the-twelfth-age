@@ -1,0 +1,42 @@
+{
+  "_about": "Phase 02 Task A step 3 - recover a side reference in the chosen direction (heavy ink) with the club still gripped in the hand. Three seeds, same graph, 2 candidates per direction. Selection is by inspection against the Task D gates (weapon persistence, single connected silhouette, ground alignment).",
+
+  "base_params": {
+    "directions": 4,
+    "mirror": true,
+    "cell": 512,
+    "frame_candidates": 2,
+    "steps": 4,
+    "cfg": 1.0,
+    "background": "plain flat light grey background"
+  },
+
+  "out": "assets/generated/phase02/turnaround_fix",
+
+  "jobs": [
+    {
+      "name": "warrior2_A_turnfix_s1",
+      "profile": "turnaround",
+      "preset": "standard",
+      "seed": 4200121,
+      "character": "warrior2_A_heavyink",
+      "prompt": "the stone club stays firmly gripped in the hand, the arm and the gripping hand are clearly visible holding the club up, keep the thick uniform black ink outline and the flat two-step cel shading"
+    },
+    {
+      "name": "warrior2_A_turnfix_s2",
+      "profile": "turnaround",
+      "preset": "standard",
+      "seed": 4200131,
+      "character": "warrior2_A_heavyink",
+      "prompt": "the stone club stays firmly gripped in the hand, the arm and the gripping hand are clearly visible holding the club up, keep the thick uniform black ink outline and the flat two-step cel shading"
+    },
+    {
+      "name": "warrior2_A_turnfix_s3",
+      "profile": "turnaround",
+      "preset": "standard",
+      "seed": 4200141,
+      "character": "warrior2_A_heavyink",
+      "prompt": "the stone club stays firmly gripped in the hand, the arm and the gripping hand are clearly visible holding the club up, keep the thick uniform black ink outline and the flat two-step cel shading"
+    }
+  ]
+}

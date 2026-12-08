@@ -1,0 +1,33 @@
+{
+ "name": "attack5",
+ "frames": 5,
+ "cell": 256,
+ "fps": 10.0,
+ "common_scale": 0.8727,
+ "target_height": 192,
+ "ground_line": 250,
+ "files": [
+  "assets/phase02\\ai_anim\\attack5\\attack5_00.png",
+  "assets/phase02\\ai_anim\\attack5\\attack5_01.png",
+  "assets/phase02\\ai_anim\\attack5\\attack5_02.png",
+  "assets/phase02\\ai_anim\\attack5\\attack5_03.png",
+  "assets/phase02\\ai_anim\\attack5\\attack5_04.png"
+ ],
+ "sheet": "assets/phase02\\ai_anim\\attack5\\attack5_sheet.png",
+ "teams": {
+  "blue": [
+   "assets/phase02\\team\\attack5_blue\\attack5_blue_00.png",
+   "assets/phase02\\team\\attack5_blue\\attack5_blue_01.png",
+   "assets/phase02\\team\\attack5_blue\\attack5_blue_02.png",
+   "assets/phase02\\team\\attack5_blue\\attack5_blue_03.png",
+   "assets/phase02\\team\\attack5_blue\\attack5_blue_04.png"
+  ],
+  "orange": [
+   "assets/phase02\\team\\attack5_orange\\attack5_orange_00.png",
+   "assets/phase02\\team\\attack5_orange\\attack5_orange_01.png",
+   "assets/phase02\\team\\attack5_orange\\attack5_orange_02.png",
+   "assets/phase02\\team\\attack5_orange\\attack5_orange_03.png",
+   "assets/phase02\\team\\attack5_orange\\attack5_orange_04.png"
+  ]
+ }
+}

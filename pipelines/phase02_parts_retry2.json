@@ -1,0 +1,37 @@
+{
+  "_about": "Phase 02 Task B approach 2 retry 2 - limbs only. Removed every character/character-role word: the model paints faces on anything described as a warrior. Purely anatomical limb descriptions of a tan-skinned cartoon body part.",
+
+  "view": "side view",
+
+  "base_params": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": 2,
+    "size": 256,
+    "steps": 4,
+    "cfg": 1.0,
+    "anchor": "center",
+    "background": "plain flat mid grey background"
+  },
+
+  "out": "assets/generated/phase02/parts_retry2",
+
+  "jobs": [
+    {
+      "name": "limb_upper_arm",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4201003,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "one simple cartoon human upper arm drawn as a rounded limb shape, tan skin, thick black outline, flat cel shading, a body part only, anatomical, no head, no face, no eyes, no mouth, no clothing, no hand, no forearm, single object"
+    },
+    {
+      "name": "limb_thigh",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4201005,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "one simple cartoon human thigh drawn as a rounded limb shape, tan skin, thick black outline, flat cel shading, a body part only, anatomical, no head, no face, no eyes, no mouth, no clothing, no knee, no foot, single object"
+    }
+  ]
+}

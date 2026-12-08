@@ -1,0 +1,43 @@
+{
+  "_about": "Phase 02 Task A round 2 - same three art directions, retuned for a true side elevation and western-cartoon eyes after round 1 produced three-quarter views with anime-style eyes. Round 1 assets are kept in assets/generated/phase02/candidates for comparison.",
+
+  "character_description": "a prehistoric stone-age melee warrior, stocky compact body with short legs, oversized head and oversized hands, gripping a stone-headed wooden club in one raised hand, wearing a brown leather loincloth and a single shoulder strap, bare chest with two simple painted stripes, short messy dark hair, heavy brow, barefoot, calm determined expression",
+
+  "view": "true side elevation, the camera is exactly 90 degrees to the character's body, the character moves to the right so we see the right side of the body, the near arm and near leg overlap the far arm and far leg, the head is a complete profile with the nose pointing right and only one eye visible, no chest turned towards the viewer, no three-quarter view",
+
+  "base_params": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": 2,
+    "size": 768,
+    "steps": 4,
+    "cfg": 1.0,
+    "background": "plain flat mid grey background"
+  },
+
+  "out": "assets/generated/phase02/candidates_r2",
+
+  "jobs": [
+    {
+      "name": "warrior2_A_heavyink",
+      "profile": "character",
+      "preset": "standard",
+      "seed": 4200111,
+      "style_preset": "ae_heavy_ink"
+    },
+    {
+      "name": "warrior2_B_chibisoft",
+      "profile": "character",
+      "preset": "standard",
+      "seed": 4200211,
+      "style_preset": "ae_chibi_soft"
+    },
+    {
+      "name": "warrior2_C_papercut",
+      "profile": "character",
+      "preset": "standard",
+      "seed": 4200311,
+      "style_preset": "ae_papercut"
+    }
+  ]
+}

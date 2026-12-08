@@ -1,0 +1,8 @@
+{
+  "id": "ae_papercut",
+  "title": "AE Papercut",
+  "description": "Phase 02 candidate C: silhouette-first paper-cut/graphic design, one heavy outline, two colours plus black and a single highlight per material, poster flatness.",
+  "status": "experimental",
+  "prompt": "bold graphic paper-cut style game sprite, shape-driven silhouette design, one heavy black outline around everything, only two flat colours plus black plus a single hard highlight per material, simplified anatomy built from basic rounded primitives, strong forward body lean, poster-like flatness with no texture, early-2000s web strategy game icon look, screen-print feel with slightly loose ink edges, absolutely not anime, no manga styling, no glossy eyes, no rendered shading, not pixel art, no photo texture, no airbrush, eyes are simple western cartoon eyes, a plain white sclera with one small round pupil and a heavy black brow line, no glossy highlights, no eyelashes, no blush, no anime face structure",
+  "params": {}
+}

@@ -1,0 +1,53 @@
+{
+  "_about": "Phase 02 Task B approach 2 retry - four parts came back with stray eyes or faces baked in (the model likes painting faces on objects). Same style, explicit 'no head, no face, no eyes' wording, two candidates each so the cleanest take can be chosen by inspection.",
+
+  "view": "side view, the part is seen from the side and faces right",
+
+  "base_params": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": 2,
+    "size": 256,
+    "steps": 4,
+    "cfg": 1.0,
+    "anchor": "center",
+    "background": "plain flat mid grey background"
+  },
+
+  "out": "assets/generated/phase02/parts_retry",
+
+  "jobs": [
+    {
+      "name": "part_torso_v2",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4200902,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a flat cartoon torso of a stocky prehistoric warrior seen from the side facing right, bare chest with two white painted stripes, a brown leather cross strap, cut off cleanly at the neck and at the hips, this is a body part not a character, no head, no face, no eyes, no mouth, no arms, no legs, single object"
+    },
+    {
+      "name": "part_upper_arm_v2",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4200903,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a flat cartoon upper arm of a muscular prehistoric warrior, bare skin, seen from the side, rounded at both ends, this is a limb part not a character, no hand, no forearm, no head, no face, no eyes, single object"
+    },
+    {
+      "name": "part_thigh_v2",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4200905,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a flat cartoon loincloth skirt with one bare thigh coming out of it, seen from the side facing right, brown leather cloth with a ragged hem, this is a body part not a character, no head, no face, no eyes, no shin, no foot, single object"
+    },
+    {
+      "name": "part_club_v2",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4200907,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a plain cartoon stone club weapon seen from the side, a wooden handle with a chunky faceless grey stone head, this is a prop not a character, no face, no eyes, no mouth, no hand, no character, single object"
+    }
+  ]
+}

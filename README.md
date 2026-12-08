@@ -6,7 +6,11 @@ data-driven, with locally generated original cartoon art.
 
 ## Status
 
-Phase 01 (Environment & Asset Pipeline) — see `reports/PHASE_01_REPORT.md`.
+Phase 01 (environment & asset pipeline) is complete but its art failed review.
+Phase 02 (art direction & animation R&D) produced candidate art, an 8-frame AI
+walk cycle, a reusable Godot Skeleton2D rig and automated quality gates — see
+`reports/PHASE_02_REPORT.md`. No asset is approved yet: the decision is open in
+`reports/human_acceptance.json`.
 
 ## Quick start
 
@@ -18,6 +22,9 @@ tools/godot/Godot_v4.7.2-stable_win64.exe --path game
 
 # ComfyUI (asset generation backend, localhost only)
 scripts/start_comfyui.sh        # starts ComfyUI on 127.0.0.1:8188
+
+# Phase 02 comparison preview (standalone HTML, no build)
+start pipelines/preview_phase02.html
 
 # Sprite Forge CLI (generation front-end)
 tools/venv/Scripts/python.exe tools/sprite-forge/forge.py doctor

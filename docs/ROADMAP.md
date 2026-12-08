@@ -1,24 +1,30 @@
 # ROADMAP — Age Evolution
 
-## Phase 01 — Environment & asset pipeline (current)
+## Phase 01 — Environment & asset pipeline (done; art rejected)
 Isolated toolchain, Godot, ComfyUI + FLUX.2 Klein 4B, Sprite Forge, first original
 stone-age warrior + walk animation, working preview, smoke tests, git checkpoint.
 
-## Phase 02 — Core battle prototype
+## Phase 02 — Art direction & animation R&D (done, awaiting human acceptance)
+Three art-direction candidates, an 8-frame AI walk plus idle/attack, a reusable
+Godot Skeleton2D rig, a comparison viewer, quality gates and the two report
+artefacts. Output is candidate art: no asset is approved yet.
+See `reports/PHASE_02_REPORT.md` and `reports/human_acceptance.json`.
+
+## Phase 03 — Core battle prototype
 Battlefield scene, bases, unit spawning, movement, auto-combat, projectiles,
 resources, win/lose. Stone age only, 3-5 units.
 
-## Phase 03 — Data-driven content & ages 1-3
+## Phase 04 — Data-driven content & ages 1-3
 JSON data for units/structures/tech; ages 1-3 fully playable; campaign skeleton.
 
-## Phase 04 — Full content (10 ages, 40+ units, 30+ structures)
+## Phase 05 — Full content (10 ages, 40+ units, 30+ structures)
 All ages, tech trees, endless mode.
 
-## Phase 05 — Enemy AI & polish
+## Phase 06 — Enemy AI & polish
 Strategic AI (economy, age timing, counters), animations polish, sound, UI polish.
 
-## Phase 06 — Persistence, campaign, meta progression
+## Phase 07 — Persistence, campaign, meta progression
 Local saves, unlocks, campaign map.
 
-## Phase 07 — Ports & release prep
+## Phase 08 — Ports & release prep
 Windows/Linux/macOS builds + web export; packaging; final QA.

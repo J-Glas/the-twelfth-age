@@ -1,0 +1,39 @@
+{
+  "_about": "Phase 02 Task B approach 1 - AI-generated sprite animation, 8-frame walk cycle from the chosen side reference. Every frame is a Klein edit of the same side-view reference; the pose text never removes the club, the loincloth or the strap, and each instruction restates the facing and the weapon. Pixel-art LoRA off (pixel_grid not set).",
+
+  "base_params": {
+    "facing": "right",
+    "cell": 256,
+    "fps": 10,
+    "frame_candidates": 2,
+    "steps": 4,
+    "cfg": 1.0,
+    "padding": 0.05,
+    "anchor": "bottom",
+    "background": "plain flat light grey background"
+  },
+
+  "out": "assets/generated/phase02/anim_ai",
+
+  "jobs": [
+    {
+      "name": "warrior_side_A_walk8",
+      "profile": "animation",
+      "preset": "standard",
+      "seed": 4200501,
+      "character": "warrior_side_A",
+      "prompt": "the stone-headed wooden club stays gripped in the same hand and stays attached to the arm in every frame, the same brown loincloth, shoulder strap, body proportions and thick black ink outline, the character faces right and walks to the right",
+      "params": { "action": "walk", "frames": 8 },
+      "poses": [
+        "walk contact pose: the near leg is forward with the heel down and the far leg is back with the toe down, the near arm swings back and the club in the near hand points back, weight on both feet",
+        "walk down pose: the weight sinks onto the forward near leg with the knee bent, the far leg is lifting behind with the toe trailing, the club still gripped in the near hand",
+        "walk passing pose: the far leg swings past the near leg with the knee raised, the body is at its highest, the club held low in the near hand",
+        "walk up pose: pushing off the near foot the body rises, the far leg reaches forward, the near arm swings forward, the club gripped in the near hand",
+        "walk contact pose mirrored: the far leg is forward with the heel down and the near leg is back with the toe down, the near arm swings forward with the club still in the hand",
+        "walk down pose mirrored: the weight sinks onto the forward far leg with the knee bent, the near leg lifts behind, the club gripped in the near hand",
+        "walk passing pose mirrored: the near leg swings past the far leg with the knee raised, the body at its highest, the club held low in the near hand",
+        "walk up pose mirrored: pushing off the far foot, the near leg reaches forward, the near arm swings back, the club stays gripped in the near hand"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "_about": "Phase 02 Task A step 2 - derive a true side view (facing right) from each of the three round-2 candidates with the turnaround profile (Klein edit graph). Only front and right are needed, so directions=4 with mirror=true generates two edits per candidate. Output frames are the raw per-direction cut-outs at generation resolution.",
+
+  "base_params": {
+    "directions": 4,
+    "mirror": true,
+    "cell": 512,
+    "frame_candidates": 2,
+    "steps": 4,
+    "cfg": 1.0,
+    "background": "plain flat light grey background"
+  },
+
+  "out": "assets/generated/phase02/turnaround",
+
+  "jobs": [
+    {
+      "name": "warrior2_A_heavyink_turn",
+      "profile": "turnaround",
+      "preset": "standard",
+      "seed": 4200111,
+      "character": "warrior2_A_heavyink",
+      "prompt": "keep the thick uniform black ink outline and the flat two-step cel shading exactly as they are"
+    },
+    {
+      "name": "warrior2_B_chibisoft_turn",
+      "profile": "turnaround",
+      "preset": "standard",
+      "seed": 4200211,
+      "character": "warrior2_B_chibisoft",
+      "prompt": "keep the rounded proportions, the tapered outline and the bright palette exactly as they are"
+    },
+    {
+      "name": "warrior2_C_papercut_turn",
+      "profile": "turnaround",
+      "preset": "standard",
+      "seed": 4200311,
+      "character": "warrior2_C_papercut",
+      "prompt": "keep the paper-cut flatness and the single heavy outline exactly as they are"
+    }
+  ]
+}

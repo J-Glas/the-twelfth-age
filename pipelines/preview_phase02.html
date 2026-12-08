@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Age Evolution - Phase 02 visual comparison</title>
+<style>
+  :root {
+    --bg: #eeeae2;
+    --panel: #f7f5f0;
+    --ink: #201c18;
+    --muted: #7a726a;
+    --line: #cdc5ba;
+    --blue: #2e6cd6;
+    --orange: #e27422;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 28px 60px;
+    background: var(--bg); color: var(--ink);
+    font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; font-weight: 600; }
+  h2 { font-size: 15px; margin: 28px 0 10px; font-weight: 600; letter-spacing: .01em; }
+  p.lead { margin: 0 0 8px; color: var(--muted); max-width: 90ch; }
+  .bar {
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; margin: 14px 0 18px;
+  }
+  .bar label { font-size: 13px; color: var(--muted); }
+  .bar select, .bar input[type=range] { font: inherit; }
+  .bar .group { display: flex; gap: 6px; align-items: center; }
+  button {
+    font: inherit; padding: 4px 10px; border-radius: 6px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+  }
+  button:hover { background: #f0ede7; }
+  button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .stage { display: flex; gap: 24px; flex-wrap: wrap; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px; flex: 1 1 320px; min-width: 300px;
+  }
+  .panel h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+  .panel .sub { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .viewport {
+    position: relative; background: var(--bg); border-radius: 6px;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 10px 0 0; min-height: 220px; overflow: hidden;
+  }
+  .viewport img { display: block; image-rendering: auto; }
+  .ground { position: absolute; left: 8px; right: 8px; bottom: 6px; height: 2px; background: var(--line); }
+  .readout { font-size: 12px; color: var(--muted); margin-top: 8px; display: flex; justify-content: space-between; }
+  .strip { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-end; }
+  .strip figure { margin: 0; text-align: center; }
+  .strip figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .strip .cell { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .styles { display: flex; gap: 18px; flex-wrap: wrap; }
+  .styles figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .styles .thumbs { display: flex; gap: 10px; align-items: flex-end; }
+  .styles figcaption { font-size: 12px; color: var(--muted); margin-top: 8px; max-width: 240px; }
+  .pill { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); }
+  .pill.b { color: #fff; background: var(--blue); border-color: var(--blue); }
+  .pill.o { color: #fff; background: var(--orange); border-color: var(--orange); }
+  code { background: #e6e1d8; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>Age Evolution - Phase 02 visual comparison</h1>
+<p class="lead">
+  AI frame animation (left) versus the reusable Godot Skeleton2D rig (right), both driven by the same
+  8-frame walk. Everything is shown at gameplay resolution, so silhouette and outline quality are judged
+  where the player sees them. Nothing here is approved art: it is candidate work awaiting human acceptance.
+</p>
+
+<div class="bar">
+  <div class="group">
+    <label>Animation</label>
+    <button data-anim="walk" class="active">walk</button>
+    <button data-anim="idle">idle</button>
+    <button data-anim="attack">attack</button>
+  </div>
+  <div class="group">
+    <label>Height</label>
+    <button data-size="48">48</button>
+    <button data-size="64" class="active">64</button>
+    <button data-size="96">96</button>
+    <button data-size="128">128</button>
+  </div>
+  <div class="group">
+    <label>Speed</label>
+    <select id="speed">
+      <option value="0.25">0.25x</option>
+      <option value="0.5">0.5x</option>
+      <option value="1" selected>1x</option>
+      <option value="2">2x</option>
+    </select>
+  </div>
+  <div class="group">
+    <label>Team</label>
+    <button data-team="blue" class="active">blue + triangle</button>
+    <button data-team="orange">orange + square</button>
+  </div>
+  <div class="group">
+    <label>Layout</label>
+    <button id="layout" class="active">side by side</button>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="group">
+    <label>Frame</label>
+    <button id="prev">prev</button>
+    <button id="play" class="active">pause</button>
+    <button id="next">next</button>
+    <input id="scrub" type="range" min="0" max="7" value="0" step="1" style="width:180px">
+    <span id="framelabel" class="pill">0 / 8</span>
+  </div>
+  <div class="group">
+    <label>Rig interpolation</label>
+    <span class="pill">smoothstep between keys</span>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="panel">
+    <h3>Approach 1 - AI-generated sprite frames</h3>
+    <div class="sub">FLUX.2 Klein 4B fp8, one Klein edit per key pose from the same side reference. Weapon baked into every frame.</div>
+    <div class="viewport"><img id="img-ai" alt="AI animation frame"><div class="ground"></div></div>
+    <div class="readout"><span id="meta-ai">-</span><span>native 256 px cell</span></div>
+  </div>
+  <div class="panel">
+    <h3>Approach 2 - reusable Skeleton2D rig</h3>
+    <div class="sub">Godot 4 Skeleton2D, 13 bones, 8 generated body parts, JSON presets. The club is parented to the hand bone.</div>
+    <div class="viewport"><img id="img-rig" alt="Rig animation frame"><div class="ground"></div></div>
+    <div class="readout"><span id="meta-rig">-</span><span>captured from Godot</span></div>
+  </div>
+</div>
+
+<h2>Team variants at gameplay size</h2>
+<p class="lead">Blue uses a triangle badge, orange a square badge: the marker survives greyscale and colour blindness, so colour is never the only channel.</p>
+<div class="strip" id="teamstrip"></div>
+
+<h2>Art direction candidates</h2>
+<p class="lead">Same character, same model and step count, only the style prompt differs. Each is shown native and at 64 px.</p>
+<div class="styles" id="stylestrip"></div>
+
+<script>
+const AI_ANIM = {
+  walk:   { dir: "walk8",   count: 8 },
+  idle:   { dir: "idle4",   count: 4 },
+  attack: { dir: "attack5", count: 5 },
+};
+const AI_ROOT = "../assets/phase02/ai_anim/";
+const AI_TEAM_ROOT = "../assets/phase02/team/";
+const RIG_ROOT = "../assets/phase02/rig_anim/";
+const STYLE_ROOT = "../assets/phase02/styles/";
+
+const state = { anim: "walk", size: 64, speed: 1, team: "blue", frame: 0, playing: true, stacked: false };
+let last = 0, acc = 0;
+
+const imgAi = document.getElementById("img-ai");
+const imgRig = document.getElementById("img-rig");
+const scrub = document.getElementById("scrub");
+const frameLabel = document.getElementById("framelabel");
+
+function aiPath(i) {
+  const a = AI_ANIM[state.anim];
+  if (state.team === "blue") return `${AI_ROOT}${a.dir}/${a.dir}_${String(i).padStart(2, "0")}.png`;
+  return `${AI_TEAM_ROOT}${a.dir}_${state.team}/${a.dir}_${state.team}_${String(i).padStart(2, "0")}.png`;
+}
+function rigPath(i) {
+  return `${RIG_ROOT}${state.team}/${state.anim}/${state.anim}_${String(i).padStart(2, "0")}.png`;
+}
+
+function render() {
+  const a = AI_ANIM[state.anim];
+  const i = state.frame % a.count;
+  imgAi.src = aiPath(i);
+  imgRig.src = rigPath(i);
+  imgAi.style.height = state.size + "px";
+  imgRig.style.height = state.size + "px";
+  scrub.max = a.count - 1;
+  scrub.value = i;
+  frameLabel.textContent = `${i} / ${a.count}`;
+  document.getElementById("meta-ai").textContent =
+    `${a.dir} - frame ${i + 1} of ${a.count} - team ${state.team}`;
+  document.getElementById("meta-rig").textContent =
+    `${state.anim} preset - key ${i + 1} of ${a.count} - team ${state.team}`;
+}
+
+function tick(ts) {
+  if (!last) last = ts;
+  const dt = (ts - last) / 1000;
+  last = ts;
+  if (state.playing) {
+    acc += dt * state.speed * 10; // 10 fps authored
+    if (acc >= 1) {
+      state.frame = (state.frame + Math.floor(acc)) % AI_ANIM[state.anim].count;
+      acc = acc % 1;
+      render();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+document.querySelectorAll("[data-anim]").forEach(b => b.onclick = () => {
+  state.anim = b.dataset.anim; state.frame = 0;
+  document.querySelectorAll("[data-anim]").forEach(x => x.classList.toggle("active", x === b));
+  render(); buildTeamStrip();
+});
+document.querySelectorAll("[data-size]").forEach(b => b.onclick = () => {
+  state.size = Number(b.dataset.size);
+  document.querySelectorAll("[data-size]").forEach(x => x.classList.toggle("active", x === b));
+  render();
+});
+document.querySelectorAll("[data-team]").forEach(b => b.onclick = () => {
+  state.team = b.dataset.team;
+  document.querySelectorAll("[data-team]").forEach(x => x.classList.toggle("active", x === b));
+  render(); buildTeamStrip();
+});
+document.getElementById("speed").onchange = e => { state.speed = Number(e.target.value); };
+document.getElementById("layout").onclick = e => {
+  state.stacked = !state.stacked;
+  e.target.textContent = state.stacked ? "stacked" : "side by side";
+  const stage = document.querySelector(".stage");
+  stage.style.flexDirection = state.stacked ? "column" : "row";
+};
+document.getElementById("play").onclick = e => {
+  state.playing = !state.playing;
+  e.target.classList.toggle("active", state.playing);
+  e.target.textContent = state.playing ? "pause" : "play";
+};
+document.getElementById("prev").onclick = () => {
+  const n = AI_ANIM[state.anim].count;
+  state.frame = (state.frame - 1 + n) % n;
+  state.playing = false; setPlayLabel(); render();
+};
+document.getElementById("next").onclick = () => {
+  const n = AI_ANIM[state.anim].count;
+  state.frame = (state.frame + 1) % n;
+  state.playing = false; setPlayLabel(); render();
+};
+function setPlayLabel() {
+  const b = document.getElementById("play");
+  b.classList.toggle("active", state.playing);
+  b.textContent = state.playing ? "pause" : "play";
+}
+scrub.oninput = () => { state.frame = Number(scrub.value); state.playing = false; setPlayLabel(); render(); };
+
+function buildTeamStrip() {
+  const host = document.getElementById("teamstrip");
+  host.innerHTML = "";
+  const frames = [0, Math.floor(AI_ANIM[state.anim].count / 2)];
+  ["blue", "orange"].forEach(team => {
+    const fig = document.createElement("figure");
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    const row = document.createElement("div");
+    row.style.display = "flex"; row.style.gap = "10px"; row.style.alignItems = "flex-end";
+    frames.forEach(i => {
+      const wrap = document.createElement("div");
+      const a = AI_ANIM[state.anim];
+      const ai = document.createElement("img");
+      ai.src = `${AI_TEAM_ROOT}${a.dir}_${team}/${a.dir}_${team}_${String(i).padStart(2, "0")}.png`;
+      ai.style.height = "96px";
+      const rig = document.createElement("img");
+      rig.src = `${RIG_ROOT}${team}/${state.anim}/${state.anim}_${String(i).padStart(2, "0")}.png`;
+      rig.style.height = "96px";
+      wrap.appendChild(ai); wrap.appendChild(rig);
+      row.appendChild(wrap);
+    });
+    cell.appendChild(row);
+    fig.appendChild(cell);
+    const cap = document.createElement("figcaption");
+    cap.innerHTML = `${team} <span class="pill ${team[0]}">${team === "blue" ? "triangle" : "square"}</span> - AI (left of each pair) and rig (right) at 96 px`;
+    fig.appendChild(cap);
+    host.appendChild(fig);
+  });
+}
+
+function buildStyleStrip() {
+  const data = [
+    ["A - AE Heavy Ink", "style_A_heavyink.png", "Chosen direction: single heavy contour, flat two-step cel, chunky readable mass."],
+    ["B - AE Chibi Soft", "style_B_chibisoft.png", "Rejected: anime eyes, blush and a thin tapered line fight the brief."],
+    ["C - AE Papercut", "style_C_papercut.png", "Runner-up: cleanest silhouette, but flatter and more generic."],
+    ["Phase 01 (rejected)", "phase01_reference.png", "Front-facing, thin contour, weapon and proportions inconsistent."],
+  ];
+  const host = document.getElementById("stylestrip");
+  data.forEach(([title, file, note]) => {
+    const fig = document.createElement("figure");
+    const thumbs = document.createElement("div");
+    thumbs.className = "thumbs";
+    [null, 64].forEach(h => {
+      const img = document.createElement("img");
+      img.src = STYLE_ROOT + file;
+      if (h) img.style.height = h + "px";
+      thumbs.appendChild(img);
+    });
+    fig.appendChild(thumbs);
+    const cap = document.createElement("figcaption");
+    cap.innerHTML = `<strong>${title}</strong><br><span class="pill">${note}</span>`;
+    fig.appendChild(cap);
+    host.appendChild(fig);
+  });
+}
+
+buildStyleStrip();
+buildTeamStrip();
+render();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
