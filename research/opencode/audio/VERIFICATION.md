@@ -238,7 +238,7 @@ this clone).
 
 | Claim | Status | Why |
 |---|---|---|
-| "The pack sounds good" | **NOT VERIFIED** | No human listening test has been done. `preview/audio_pack_preview.wav` exists so it can be done in 124 s. |
+| "The pack sounds good" | **NOT VERIFIED** | No human listening test has been done. `preview/audio_pack_preview.wav` exists so it can be done in 135 s. |
 | "Godot plays it correctly" | **NOT VERIFIED** | No Godot toolchain in this clone. |
 | "It is legally cleared" | **NOT VERIFIED** | `LICENSES.md` states the rights position (original synthesis, no third-party input). That is a factual record, not a legal opinion. |
 | "No harsh or fatiguing sounds" | **PROXY ONLY** | Measured by band share, second-difference and spectral centroid; harshness is ultimately a listening judgement. |

@@ -237,6 +237,16 @@ def write_report() -> str:
         "0.09-0.46 of peak) because a continuous noise bed cannot be folded "
         "like a decaying note. Fixed with the continuation crossfade described "
         "above.",
+        "The first unit-death takes started 20 ms late and the industrial one "
+        "ended in 280 ms of silence: both are inaudible defects that the "
+        "leading-silence and trailing-silence gates caught. The body now lands "
+        "on frame one and the gear settles at 0.6 s.",
+        "The manifest documented the supply selectors as pebble/coin/scrap/"
+        "credit while shipping stone/coin/industrial/futuristic, so an "
+        "integrator following the documentation would have called `scrap` and "
+        "got silence. The files were renamed and the generator branches on the "
+        "new kinds; the integrity gate fails on an orphan WAV, so the rename "
+        "could not leave both names on disk.",
     ]:
         L.append("- " + line)
     L.append("")

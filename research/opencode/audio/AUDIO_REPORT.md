@@ -220,6 +220,8 @@ These are defects the pipeline's own tests and gates found before the pack was a
 - Seven pairs of takes were the same take with a different seed (pulse carbine, plasma, grenade launch, stone pickup, industrial recruit, futuristic footstep, arrow impact across eras). Each was reworked to differ in structure, and the gate that found them was added to the report.
 - Footsteps peak-normalised to -13 dBFS measured -30 to -40 dBFS RMS, i.e. inaudible next to the -17 dBFS impacts. The family was switched to RMS normalisation and now spans 2.3 dB.
 - All five ambience beds failed the seam gate at first (wrap step 0.09-0.46 of peak) because a continuous noise bed cannot be folded like a decaying note. Fixed with the continuation crossfade described above.
+- The first unit-death takes started 20 ms late and the industrial one ended in 280 ms of silence: both are inaudible defects that the leading-silence and trailing-silence gates caught. The body now lands on frame one and the gear settles at 0.6 s.
+- The manifest documented the supply selectors as pebble/coin/scrap/credit while shipping stone/coin/industrial/futuristic, so an integrator following the documentation would have called `scrap` and got silence. The files were renamed and the generator branches on the new kinds; the integrity gate fails on an orphan WAV, so the rename could not leave both names on disk.
 
 ## Listen
 
