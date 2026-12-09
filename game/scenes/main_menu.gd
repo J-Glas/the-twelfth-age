@@ -1,0 +1,106 @@
+extends Control
+
+## Main menu. Its only job is to get the player into a match, and to be honest about what
+## this build is: a prototype whose art is partly provisional.
+
+const BLUE := Color(0.42, 0.64, 1.0)
+const ORANGE := Color(1.0, 0.66, 0.32)
+const INK := Color(0.92, 0.93, 0.96)
+const DIM := Color(0.60, 0.63, 0.70)
+
+
+func _ready() -> void:
+	anchor_right = 1.0
+	anchor_bottom = 1.0
+	_build()
+
+
+func _build() -> void:
+	var background := ColorRect.new()
+	background.color = Color(0.06, 0.07, 0.10)
+	background.anchor_right = 1.0
+	background.anchor_bottom = 1.0
+	add_child(background)
+
+	var horizon := ColorRect.new()
+	horizon.color = Color(0.13, 0.15, 0.20)
+	horizon.position = Vector2(0, 470)
+	horizon.size = Vector2(1280, 250)
+	add_child(horizon)
+
+	var box := VBoxContainer.new()
+	box.position = Vector2(120, 150)
+	box.size = Vector2(560, 420)
+	box.add_theme_constant_override("separation", 14)
+	add_child(box)
+
+	var title := Label.new()
+	title.text = "AGE EVOLUTION"
+	title.add_theme_font_size_override("font_size", 56)
+	title.add_theme_color_override("font_color", INK)
+	box.add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.text = "A side-view war of eras. Train, advance, and take the far base."
+	subtitle.add_theme_font_size_override("font_size", 17)
+	subtitle.add_theme_color_override("font_color", DIM)
+	box.add_child(subtitle)
+
+	var blurb := Label.new()
+	blurb.text = ("You hold the left base (blue). The enemy holds the right (orange).\n"
+		+ "Supplies trickle in; kills add a bounty. Advance through five eras to\n"
+		+ "unlock stronger units. Destroy the enemy base to win.")
+	blurb.add_theme_font_size_override("font_size", 15)
+	blurb.add_theme_color_override("font_color", DIM)
+	box.add_child(blurb)
+
+	var play := Button.new()
+	play.text = "Play"
+	play.add_theme_font_size_override("font_size", 22)
+	play.custom_minimum_size = Vector2(240, 48)
+	play.pressed.connect(_start_match)
+	box.add_child(play)
+
+	var quit := Button.new()
+	quit.text = "Quit"
+	quit.custom_minimum_size = Vector2(240, 36)
+	quit.pressed.connect(func() -> void: get_tree().quit())
+	box.add_child(quit)
+
+	var note := Label.new()
+	note.text = ("Prototype build. Art: " + _art_summary()
+		+ "\nProvisional cycles are marked as such in game/assets/units/units_manifest.json.")
+	note.add_theme_font_size_override("font_size", 13)
+	note.add_theme_color_override("font_color", DIM)
+	box.add_child(note)
+
+	var legend := Label.new()
+	legend.text = "Team identity: blue from the left, orange from the right, each with a ground ring and a badge."
+	legend.position = Vector2(120, 640)
+	legend.add_theme_font_size_override("font_size", 13)
+	legend.add_theme_color_override("font_color", ORANGE)
+	add_child(legend)
+
+
+func _art_summary() -> String:
+	var data := GameData.shared()
+	var accepted := 0
+	var total := 0
+	for unit_id in data.units.keys():
+		for cycle in ["idle", "walk", "attack", "hit", "death"]:
+			var status := data.review_status(unit_id, cycle)
+			if status == "MISSING":
+				continue
+			total += 1
+			if status == "ACCEPTED":
+				accepted += 1
+	return "%d of %d unit cycles human-accepted, the rest provisional." % [accepted, total]
+
+
+func _start_match() -> void:
+	get_tree().change_scene_to_file("res://scenes/battle.tscn")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ENTER:
+		_start_match()

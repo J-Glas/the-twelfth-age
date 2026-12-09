@@ -1,0 +1,70 @@
+{
+  "_about": "Defensive structures. The prototype ships one type - the turret - with one row per era, because a turret's whole character is its era. A turret stands in front of the base, counts toward its owner's population, fires on the nearest enemy in range and is destroyed before the base behind it (REQ-B08). Balance values are not copied from a script. `attack_range` is a gap between body edges, as in units.json.",
+  "structures": [
+    {
+      "id": "stone_turret",
+      "name": "Bone Watch",
+      "era_index": 0,
+      "kind": "turret",
+      "cost": 70,
+      "health": 180,
+      "damage": 10,
+      "attack_range": 150,
+      "attack_interval": 1.5,
+      "projectile_speed": 380,
+      "blurb": "A thrown rock with a schedule."
+    },
+    {
+      "id": "classical_turret",
+      "name": "Bronze Tower",
+      "era_index": 1,
+      "kind": "turret",
+      "cost": 110,
+      "health": 260,
+      "damage": 14,
+      "attack_range": 170,
+      "attack_interval": 1.5,
+      "projectile_speed": 420,
+      "blurb": "Tall enough to see the charge coming."
+    },
+    {
+      "id": "medieval_turret",
+      "name": "Stone Keep",
+      "era_index": 2,
+      "kind": "turret",
+      "cost": 160,
+      "health": 360,
+      "damage": 20,
+      "attack_range": 190,
+      "attack_interval": 1.5,
+      "projectile_speed": 480,
+      "blurb": "Arrows from above, all day."
+    },
+    {
+      "id": "industrial_turret",
+      "name": "Gun Emplacement",
+      "era_index": 3,
+      "kind": "turret",
+      "cost": 230,
+      "health": 480,
+      "damage": 28,
+      "attack_range": 220,
+      "attack_interval": 1.5,
+      "projectile_speed": 720,
+      "blurb": "One barrel, no patience."
+    },
+    {
+      "id": "futuristic_turret",
+      "name": "Hardlight Bastion",
+      "era_index": 4,
+      "kind": "turret",
+      "cost": 320,
+      "health": 640,
+      "damage": 40,
+      "attack_range": 250,
+      "attack_interval": 1.5,
+      "projectile_speed": 900,
+      "blurb": "A wall made of a decision."
+    }
+  ]
+}

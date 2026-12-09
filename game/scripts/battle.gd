@@ -1,0 +1,1083 @@
+extends Node2D
+class_name Battle
+
+## The battlefield: two bases, the units both sides train, projectiles, turrets, and the
+## rules that decide a match.
+##
+## Everything numeric comes from `res://data/*.json` (D8, REQ-B09). Simulated time is
+## advanced by `step(delta)` and `_process` only calls it, so a headless test can run ten
+## minutes of match in a fraction of a second through exactly the code the player runs
+## (D48).
+##
+## Distances are measured as `gap`: the empty pixels between two bodies, not the distance
+## between their centres. `attack_range` in the data is a gap, which makes "melee" a small
+## number and "ranged" a large one regardless of how wide a sprite happens to be.
+
+signal match_ended(result: String)
+signal refused(side: int, reason: String)
+
+const SIDE_PLAYER := 0
+const SIDE_ENEMY := 1
+const SIDES := [SIDE_PLAYER, SIDE_ENEMY]
+
+const CYCLES := ["idle", "walk", "attack", "hit", "death"]
+
+const TEAM_COLOURS := {
+	SIDE_PLAYER: Color(0.16, 0.42, 0.86),
+	SIDE_ENEMY: Color(0.91, 0.47, 0.13),
+}
+const TEAM_NAMES := {
+	SIDE_PLAYER: "blue",
+	SIDE_ENEMY: "orange",
+}
+
+
+class Fighter extends RefCounted:
+	## One thing on the battlefield: a unit, a turret, or a base. They share a shape
+	## because they share the rules - every one of them is targetable, damageable and
+	## able to strike back.
+	var kind: String = "unit"
+	var uid: int = 0
+	var unit_id: String = ""
+	var side: int = 0
+	var x: float = 0.0
+	var radius: float = 28.0
+	var health: float = 1.0
+	var max_health: float = 1.0
+	var damage: float = 0.0
+	var attack_range: float = 0.0
+	var attack_interval: float = 1.0
+	var move_speed: float = 0.0
+	var projectile: bool = false
+	var projectile_speed: float = 0.0
+	var splash_radius: float = 0.0
+	var bounty: float = 0.0
+	var alive: bool = true
+	var cooldown: float = 0.0
+	var state: String = "advance"
+	var target = null
+	var hurt_timer: float = 0.0
+	var death_timer: float = 0.0
+	var movable: bool = false
+	var node: Node2D = null
+	var anim: AnimatedSprite2D = null
+	var health_fill: ColorRect = null
+
+
+# --- state ----------------------------------------------------------------------------
+
+var data: GameData
+var entities: Array = []
+var bases: Dictionary = {}
+var economy: Dictionary = {}
+var projectiles: Array = []
+var floating: Array = []
+
+var match_time: float = 0.0
+var paused: bool = false
+var ended: bool = false
+var result: String = ""
+var ai_controlled: Dictionary = {SIDE_PLAYER: false, SIDE_ENEMY: true}
+
+var _ai_timer: Dictionary = {SIDE_PLAYER: 0.0, SIDE_ENEMY: 0.0}
+var _next_uid: int = 1
+var _frames_cache: Dictionary = {}
+var _rng := RandomNumberGenerator.new()
+var _unit_layer: Node2D
+var _projectile_layer: Node2D
+var _ground_y: float = 600.0
+var _unit_height: float = 132.0
+var _bounds: Dictionary = {}
+var hud: CanvasLayer = null
+
+
+func _ready() -> void:
+	if entities.is_empty() and bases.is_empty():
+		setup({})
+
+
+func _draw() -> void:
+	## The arena itself. A Node2D draws before its children, so three flat bands are the
+	## whole background; the Compatibility renderer draws them for free.
+	var width := float(_bounds.get("width", 1280))
+	var height := float(_bounds.get("height", 720))
+	draw_rect(Rect2(0, 0, width, height), Color(0.10, 0.12, 0.17))
+	draw_rect(Rect2(0, _ground_y - 96, width, 96), Color(0.13, 0.16, 0.22))
+	draw_rect(Rect2(0, _ground_y, width, height - _ground_y), Color(0.17, 0.15, 0.13))
+	draw_line(Vector2(0, _ground_y), Vector2(width, _ground_y), Color(0.32, 0.29, 0.23), 3.0)
+	# Era markers at both ends so the lane reads as a field rather than a void.
+	draw_line(Vector2(width * 0.5, _ground_y - 26), Vector2(width * 0.5, _ground_y),
+		Color(0.26, 0.26, 0.28), 2.0)
+
+
+# --- setup ------------------------------------------------------------------------------
+
+func setup(options: Dictionary = {}) -> void:
+	## (Re)build a fresh match. Safe to call on an already running battle.
+	data = GameData.shared()
+	_bounds = data.balance.get("battlefield", {})
+	_ground_y = float(_bounds.get("ground_y", 600))
+	_unit_height = float(_bounds.get("unit_display_height", 132))
+	_rng.seed = int(options.get("seed", 1))
+	match_time = 0.0
+	paused = false
+	ended = false
+	result = ""
+	_next_uid = 1
+	projectiles.clear()
+	floating.clear()
+	_ai_timer = {SIDE_PLAYER: 0.0, SIDE_ENEMY: 0.0}
+	ai_controlled = {
+		SIDE_PLAYER: bool(options.get("player_ai", false)),
+		SIDE_ENEMY: bool(options.get("enemy_ai", true)),
+	}
+
+	_clear_world()
+	_build_layers()
+	for side in SIDES:
+		_build_side(side)
+	_build_hud()
+	queue_redraw()
+	if options.get("no_hud", false) and hud != null:
+		hud.queue_free()
+		hud = null
+
+
+func _clear_world() -> void:
+	# Detach first, then free: a restart must not leave a frame in which two battlefields
+	# are both children of this node.
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	entities.clear()
+	bases.clear()
+	economy.clear()
+	hud = null
+
+
+func _build_layers() -> void:
+	_unit_layer = Node2D.new()
+	_unit_layer.name = "Units"
+	add_child(_unit_layer)
+	_projectile_layer = Node2D.new()
+	_projectile_layer.name = "Projectiles"
+	add_child(_projectile_layer)
+
+
+func _build_side(side: int) -> void:
+	var era_index := int(data.balance.get("match", {}).get("starting_era", 0))
+	var era := data.era(era_index)
+	economy[side] = {
+		"supplies": float(data.balance.get("economy", {}).get("starting_supplies", 150)),
+		"experience": 0.0,
+		"era_index": era_index,
+		"base_upgrades": 0,
+		"turrets_bought": 0,
+		"units_trained": 0,
+		"units_lost": 0,
+		"kills": 0,
+		"damage_dealt": 0.0,
+	}
+
+	var base := Fighter.new()
+	base.kind = "base"
+	base.side = side
+	base.uid = _next_uid
+	_next_uid += 1
+	base.x = float(_bounds.get("player_base_x" if side == SIDE_PLAYER else "enemy_base_x", 92))
+	base.radius = float(_bounds.get("base_radius", 70))
+	base.max_health = float(era.get("base_health", 1800))
+	base.health = base.max_health
+	base.attack_range = float(data.balance.get("match", {}).get("base_retaliation_range", 70))
+	base.damage = float(data.balance.get("match", {}).get("base_retaliation_damage", 12))
+	base.attack_interval = float(data.balance.get("match", {}).get("base_retaliation_interval", 1.6))
+	base.alive = true
+	bases[side] = base
+	entities.append(base)
+	_build_base_view(base)
+
+
+func _build_hud() -> void:
+	var script = load("res://scripts/hud.gd")
+	if script == null:
+		return
+	hud = script.new()
+	hud.name = "Hud"
+	hud.battle = self
+	add_child(hud)
+
+
+# --- public API used by the HUD, the AI and the tests -----------------------------------
+
+func supplies(side: int) -> float:
+	return float(economy.get(side, {}).get("supplies", 0.0))
+
+
+func experience(side: int) -> float:
+	return float(economy.get(side, {}).get("experience", 0.0))
+
+
+func era_index(side: int) -> int:
+	return int(economy.get(side, {}).get("era_index", 0))
+
+
+func base_of(side: int) -> Fighter:
+	return bases.get(side, null)
+
+
+func units_of(side: int) -> Array:
+	var out: Array = []
+	for e in entities:
+		if e.kind == "unit" and e.side == side and e.alive:
+			out.append(e)
+	return out
+
+
+func turrets_of(side: int) -> Array:
+	var out: Array = []
+	for e in entities:
+		if e.kind == "turret" and e.side == side and e.alive:
+			out.append(e)
+	return out
+
+
+func population(side: int) -> int:
+	return units_of(side).size() + turrets_of(side).size()
+
+
+func population_cap() -> int:
+	return int(data.balance.get("match", {}).get("population_cap", 12))
+
+
+func next_era_available(side: int) -> bool:
+	return era_index(side) + 1 < data.era_count()
+
+
+func era_advance_cost(side: int) -> float:
+	if not next_era_available(side):
+		return -1.0
+	return float(data.era(era_index(side) + 1).get("advance_cost", 0))
+
+
+func era_advance_experience(side: int) -> float:
+	if not next_era_available(side):
+		return -1.0
+	return float(data.era(era_index(side) + 1).get("advance_experience", 0))
+
+
+func can_train(side: int, unit_id: String) -> Dictionary:
+	## One place decides whether a purchase is legal, so the player, the AI and the tests
+	## cannot disagree about the rules (D52).
+	var row := data.unit(unit_id)
+	if row.is_empty():
+		return {"ok": false, "reason": "unknown unit"}
+	if int(row.get("era_index", 0)) > era_index(side):
+		return {"ok": false, "reason": "era locked"}
+	if supplies(side) < float(row.get("cost", 0)):
+		return {"ok": false, "reason": "not enough supplies"}
+	if population(side) >= population_cap():
+		return {"ok": false, "reason": "population full"}
+	if ended:
+		return {"ok": false, "reason": "match over"}
+	return {"ok": true, "reason": ""}
+
+
+func train_unit(side: int, unit_id: String) -> bool:
+	var check := can_train(side, unit_id)
+	if not bool(check["ok"]):
+		refused.emit(side, String(check["reason"]))
+		return false
+	var row := data.unit(unit_id)
+	economy[side]["supplies"] = supplies(side) - float(row["cost"])
+	economy[side]["units_trained"] = int(economy[side]["units_trained"]) + 1
+	_spawn_unit(side, unit_id)
+	return true
+
+
+func can_advance_era(side: int) -> Dictionary:
+	if not next_era_available(side):
+		return {"ok": false, "reason": "final era"}
+	if supplies(side) < era_advance_cost(side):
+		return {"ok": false, "reason": "not enough supplies"}
+	if experience(side) < era_advance_experience(side):
+		return {"ok": false, "reason": "not enough experience"}
+	if ended:
+		return {"ok": false, "reason": "match over"}
+	return {"ok": true, "reason": ""}
+
+
+func advance_era(side: int) -> bool:
+	var check := can_advance_era(side)
+	if not bool(check["ok"]):
+		refused.emit(side, String(check["reason"]))
+		return false
+	economy[side]["supplies"] = supplies(side) - era_advance_cost(side)
+	economy[side]["era_index"] = era_index(side) + 1
+	var era := data.era(era_index(side))
+	var base: Fighter = bases[side]
+	var new_max := float(era.get("base_health", base.max_health))
+	base.max_health = new_max
+	base.health = new_max
+	return true
+
+
+func base_upgrade_cost(side: int) -> float:
+	var section: Dictionary = data.balance.get("base", {})
+	var base_cost := float(section.get("upgrade_cost_base", 90))
+	var growth := float(section.get("upgrade_cost_growth", 1.6))
+	var bought := int(economy[side].get("base_upgrades", 0))
+	return round(base_cost * pow(growth, bought) + era_index(side) * base_cost * 0.5)
+
+
+func can_upgrade_base(side: int) -> Dictionary:
+	if ended:
+		return {"ok": false, "reason": "match over"}
+	if supplies(side) < base_upgrade_cost(side):
+		return {"ok": false, "reason": "not enough supplies"}
+	return {"ok": true, "reason": ""}
+
+
+func upgrade_base(side: int) -> bool:
+	var check := can_upgrade_base(side)
+	if not bool(check["ok"]):
+		refused.emit(side, String(check["reason"]))
+		return false
+	economy[side]["supplies"] = supplies(side) - base_upgrade_cost(side)
+	economy[side]["base_upgrades"] = int(economy[side]["base_upgrades"]) + 1
+	var base: Fighter = bases[side]
+	var fraction := float(data.balance.get("base", {}).get("upgrade_health_fraction", 0.15))
+	var gained := base.max_health * fraction
+	base.max_health += gained
+	base.health = min(base.max_health, base.health + gained * 2.0)
+	return true
+
+
+func turret_row(side: int) -> Dictionary:
+	return data.turret_for_era(era_index(side))
+
+
+func can_buy_turret(side: int) -> Dictionary:
+	var row := turret_row(side)
+	if row.is_empty():
+		return {"ok": false, "reason": "no turret for this era"}
+	if ended:
+		return {"ok": false, "reason": "match over"}
+	if turrets_of(side).size() >= int(_bounds.get("turret_max_slots", 3)):
+		return {"ok": false, "reason": "turret slots full"}
+	if population(side) >= population_cap():
+		return {"ok": false, "reason": "population full"}
+	if supplies(side) < float(row.get("cost", 0)):
+		return {"ok": false, "reason": "not enough supplies"}
+	return {"ok": true, "reason": ""}
+
+
+func buy_turret(side: int) -> bool:
+	var check := can_buy_turret(side)
+	if not bool(check["ok"]):
+		refused.emit(side, String(check["reason"]))
+		return false
+	var row := turret_row(side)
+	economy[side]["supplies"] = supplies(side) - float(row["cost"])
+	economy[side]["turrets_bought"] = int(economy[side]["turrets_bought"]) + 1
+	_spawn_turret(side, row)
+	return true
+
+
+func toggle_pause() -> void:
+	paused = not paused
+
+
+func restart() -> void:
+	setup({"seed": _rng.seed, "player_ai": ai_controlled[SIDE_PLAYER],
+		"enemy_ai": ai_controlled[SIDE_ENEMY]})
+
+
+# --- the simulation step ---------------------------------------------------------------
+
+func step(delta: float) -> void:
+	if ended or paused:
+		return
+	match_time += delta
+	_tick_economy(delta)
+	_tick_ai(delta)
+	_tick_fighters(delta)
+	_tick_projectiles(delta)
+	_tick_floating(delta)
+	_separate()
+	_check_end()
+
+
+func _process(delta: float) -> void:
+	step(delta)
+	_sync_views()
+
+
+func _tick_economy(delta: float) -> void:
+	var cap := float(data.balance.get("economy", {}).get("supply_cap", 900))
+	for side in SIDES:
+		var rate := float(data.era(era_index(side)).get("supply_per_second", 5.0))
+		economy[side]["supplies"] = min(cap, supplies(side) + rate * delta)
+
+
+func _tick_fighters(delta: float) -> void:
+	var finished: Array = []
+	for f in entities:
+		if f.kind == "base":
+			f.cooldown = max(0.0, f.cooldown - delta)
+			_base_retaliate(f)
+			continue
+		if not f.alive:
+			if f.kind == "unit":
+				f.death_timer += delta
+				if f.death_timer > 1.4:
+					finished.append(f)
+			continue
+		f.cooldown = max(0.0, f.cooldown - delta)
+		f.hurt_timer = max(0.0, f.hurt_timer - delta)
+		if f.movable:
+			_unit_think(f, delta)
+		else:
+			_turret_think(f)
+	for f in finished:
+		_remove(f)
+
+
+func _unit_think(f: Fighter, delta: float) -> void:
+	var target = _acquire_target(f)
+	f.target = target
+	if target == null:
+		f.state = "advance"
+		_move(f, delta)
+		return
+	if f.cooldown <= 0.0:
+		f.state = "attack"
+		_fire(f, target)
+	else:
+		f.state = "hold"
+
+
+func _turret_think(f: Fighter) -> void:
+	var target = _acquire_target(f)
+	f.target = target
+	if target != null and f.cooldown <= 0.0:
+		_fire(f, target)
+
+
+func _base_retaliate(base: Fighter) -> void:
+	if base.cooldown > 0.0:
+		return
+	var best = null
+	var best_gap := INF
+	for e in entities:
+		if e.kind == "base" or not e.alive or e.side == base.side:
+			continue
+		var gap: float = abs(e.x - base.x) - (e.radius + base.radius)
+		if gap <= base.attack_range and gap < best_gap:
+			best = e
+			best_gap = gap
+	if best != null:
+		base.cooldown = base.attack_interval
+		_apply_damage(base.side, best, base.damage, false)
+
+
+func _move(f: Fighter, delta: float) -> void:
+	var direction := 1.0 if f.side == SIDE_PLAYER else -1.0
+	f.x += direction * f.move_speed * delta
+	var low := 50.0
+	var high := float(_bounds.get("width", 1280)) - 50.0
+	f.x = clamp(f.x, low, high)
+
+
+func _acquire_target(self_ref: Fighter):
+	var best = null
+	var best_gap := INF
+	for e in entities:
+		if not e.alive or e.side == self_ref.side:
+			continue
+		var gap: float = abs(e.x - self_ref.x) - (e.radius + self_ref.radius)
+		if gap > self_ref.attack_range:
+			continue
+		# A base is the last thing to hit, never the first: prefer units and turrets at
+		# the same distance so a defender in front of the base soaks the damage.
+		var weight := 0.0 if e.kind == "base" else -1.0
+		var score: float = gap + weight
+		if score < best_gap:
+			best = e
+			best_gap = score
+	return best
+
+
+func _fire(attacker: Fighter, target: Fighter) -> void:
+	attacker.cooldown = attacker.attack_interval
+	if attacker.projectile:
+		projectiles.append({
+			"side": attacker.side,
+			"x": attacker.x,
+			"y": _projectile_height(attacker.side),
+			"target": target,
+			"speed": attacker.projectile_speed,
+			"damage": attacker.damage,
+			"splash": attacker.splash_radius,
+			"node": null,
+		})
+	else:
+		_apply_damage(attacker.side, target, attacker.damage, false)
+	if attacker.anim != null and attacker.kind == "unit":
+		_play(attacker, "attack", true)
+
+
+func _projectile_height(side: int) -> float:
+	return _ground_y - 78.0
+
+
+func _tick_projectiles(delta: float) -> void:
+	var done: Array = []
+	for p in projectiles:
+		var target = p["target"]
+		if target == null or not target.alive:
+			# A projectile whose target died in flight is discarded, not retargeted: a
+			# homing arrow that follows a new enemy reads as a bug.
+			done.append(p)
+			continue
+		var direction := 1.0 if p["x"] < target.x else -1.0
+		p["x"] += direction * float(p["speed"]) * delta
+		if abs(target.x - float(p["x"])) <= 10.0 or direction * (p["x"] - target.x) > 0.0:
+			_apply_damage(int(p["side"]), target, float(p["damage"]), true,
+				float(p["splash"]))
+			done.append(p)
+			continue
+		if p["node"] != null:
+			p["node"].position = Vector2(p["x"], float(p["y"]))
+	for p in done:
+		if p["node"] != null:
+			p["node"].queue_free()
+		projectiles.erase(p)
+
+
+func _apply_damage(attacker_side: int, target: Fighter, amount: float, is_ranged: bool,
+		splash: float = 0.0) -> void:
+	if target == null or not target.alive:
+		return
+	var dealt: float = min(amount, target.health)
+	target.health -= amount
+	var xp_per_point := float(data.balance.get("economy", {}).get(
+		"damage_experience_per_point", 0.5))
+	if economy.has(attacker_side):
+		economy[attacker_side]["experience"] = experience(attacker_side) + dealt * xp_per_point
+		economy[attacker_side]["damage_dealt"] = float(
+			economy[attacker_side]["damage_dealt"]) + dealt
+	if target.kind == "unit":
+		target.hurt_timer = 0.28
+		_spawn_damage_number(target, round(dealt))
+	if splash > 0.0:
+		for e in entities:
+			if e == target or not e.alive or e.side == target.side:
+				continue
+			if abs(e.x - target.x) <= splash + e.radius:
+				# Splash is a fraction of the direct hit: it clears a clump without
+				# replacing the single-target unit that is meant to do the damage.
+				var secondary: float = amount * 0.6
+				e.health -= secondary
+				if economy.has(attacker_side):
+					economy[attacker_side]["experience"] = experience(attacker_side) \
+						+ min(secondary, secondary) * xp_per_point
+				if e.health <= 0.0:
+					_kill(e, attacker_side)
+	if target.health <= 0.0:
+		_kill(target, attacker_side)
+
+
+func _kill(target: Fighter, killer_side: int) -> void:
+	if not target.alive:
+		return
+	target.alive = false
+	target.health = 0.0
+	if target.kind == "base":
+		_end_match(killer_side)
+		return
+	if economy.has(killer_side):
+		var bounty: float = float(target.bounty) * float(
+			data.balance.get("economy", {}).get("kill_bounty_multiplier", 1.0))
+		var cap := float(data.balance.get("economy", {}).get("supply_cap", 900))
+		economy[killer_side]["supplies"] = min(cap, supplies(killer_side) + bounty)
+		var fraction := float(data.balance.get("economy", {}).get(
+			"kill_experience_fraction", 0.6))
+		economy[killer_side]["experience"] = experience(killer_side) \
+			+ float(target.bounty) * fraction
+		economy[killer_side]["kills"] = int(economy[killer_side]["kills"]) + 1
+	if economy.has(target.side):
+		economy[target.side]["units_lost"] = int(economy[target.side]["units_lost"]) + 1
+	if target.kind == "unit":
+		_play(target, "death", true)
+		target.death_timer = 0.0
+	elif target.node != null:
+		target.node.queue_free()
+		target.node = null
+
+
+func _end_match(winner_side: int) -> void:
+	if ended:
+		return
+	ended = true
+	result = "victory" if winner_side == SIDE_PLAYER else "defeat"
+	match_ended.emit(result)
+
+
+func _check_end() -> void:
+	if ended:
+		return
+	for side in SIDES:
+		var base: Fighter = bases.get(side, null)
+		if base != null and base.health <= 0.0:
+			_end_match(SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER)
+			return
+	var limit := float(data.balance.get("match", {}).get("time_limit_seconds", 600))
+	if match_time >= limit:
+		# Time limit: the side with the healthier base wins; equal fractions are a draw.
+		ended = true
+		var player_fraction: float = bases[SIDE_PLAYER].health / bases[SIDE_PLAYER].max_health
+		var enemy_fraction: float = bases[SIDE_ENEMY].health / bases[SIDE_ENEMY].max_health
+		if abs(player_fraction - enemy_fraction) < 0.02:
+			result = "draw"
+		else:
+			result = "victory" if player_fraction > enemy_fraction else "defeat"
+		match_ended.emit(result)
+
+
+func _separate() -> void:
+	## Units that stop at the same range would otherwise stand inside each other. This is
+	## a cheap n^2 pass over at most a few dozen bodies, and it is enough (D49).
+	for side in SIDES:
+		var list := units_of(side)
+		for i in range(list.size()):
+			for j in range(i + 1, list.size()):
+				var a: Fighter = list[i]
+				var b: Fighter = list[j]
+				var overlap: float = (a.radius + b.radius) - abs(a.x - b.x)
+				if overlap <= 0.0 or not (a.alive and b.alive):
+					continue
+				var push := overlap * 0.5
+				if a.x <= b.x:
+					a.x -= push
+					b.x += push
+				else:
+					a.x += push
+					b.x -= push
+
+
+# --- spawning --------------------------------------------------------------------------
+
+func _spawn_unit(side: int, unit_id: String) -> void:
+	var row := data.unit(unit_id)
+	var f := Fighter.new()
+	f.kind = "unit"
+	f.unit_id = unit_id
+	f.side = side
+	f.uid = _next_uid
+	_next_uid += 1
+	f.x = float(_bounds.get("player_spawn_x" if side == SIDE_PLAYER else "enemy_spawn_x", 150))
+	f.radius = float(_bounds.get("unit_radius", 34))
+	f.max_health = float(row.get("health", 100))
+	f.health = f.max_health
+	f.damage = float(row.get("damage", 10))
+	f.attack_range = float(row.get("attack_range", 6))
+	f.attack_interval = float(row.get("attack_interval", 1.2))
+	f.move_speed = float(row.get("move_speed", 50))
+	f.projectile = bool(row.get("projectile", false))
+	f.projectile_speed = float(row.get("projectile_speed", 400))
+	f.splash_radius = float(row.get("splash_radius", 0))
+	f.bounty = float(row.get("bounty", 0))
+	f.movable = true
+	f.state = "advance"
+	entities.append(f)
+	_build_unit_view(f)
+
+
+func spawn_unit_at(side: int, unit_id: String, x: float) -> Fighter:
+	## Place a unit at an exact position. Used by the verification suites to make a combat
+	## scenario deterministic instead of waiting for two units to walk into each other.
+	_spawn_unit(side, unit_id)
+	var f: Fighter = entities[entities.size() - 1]
+	f.x = x
+	if f.node != null:
+		f.node.position = Vector2(f.x, _ground_y - _unit_height)
+	return f
+
+
+func force_damage(target: Fighter, amount: float, attacker_side: int = -1) -> void:
+	## Damage with no attacker by default: the verification suites use it to bring a base
+	## or a unit to a chosen health without simulating twenty seconds of combat first.
+	## Passing a side makes the kill credit that side, which is how a victory or a defeat
+	## is provoked deterministically.
+	_apply_damage(attacker_side, target, amount, false)
+
+
+func _spawn_turret(side: int, row: Dictionary) -> void:
+	var f := Fighter.new()
+	f.kind = "turret"
+	f.unit_id = String(row.get("id", ""))
+	f.side = side
+	f.uid = _next_uid
+	_next_uid += 1
+	var base_x: float = float(_bounds.get("player_base_x" if side == SIDE_PLAYER else "enemy_base_x", 92))
+	var offset := float(_bounds.get("turret_slot_offset", 92))
+	var slot := turrets_of(side).size()
+	var direction := 1.0 if side == SIDE_PLAYER else -1.0
+	f.x = base_x + direction * (offset + slot * 34.0)
+	f.radius = float(_bounds.get("turret_radius", 30))
+	f.max_health = float(row.get("health", 200))
+	f.health = f.max_health
+	f.damage = float(row.get("damage", 10))
+	f.attack_range = float(row.get("attack_range", 160))
+	f.attack_interval = float(row.get("attack_interval", 1.5))
+	f.projectile = true
+	f.projectile_speed = float(row.get("projectile_speed", 420))
+	f.bounty = float(row.get("cost", 70)) * 0.4
+	f.movable = false
+	entities.append(f)
+	_build_turret_view(f)
+
+
+func _remove(f: Fighter) -> void:
+	if f.node != null:
+		f.node.queue_free()
+		f.node = null
+	entities.erase(f)
+
+
+# --- AI --------------------------------------------------------------------------------
+
+func _tick_ai(delta: float) -> void:
+	var interval := float(data.balance.get("ai", {}).get("think_interval_seconds", 0.75))
+	for side in SIDES:
+		if not bool(ai_controlled.get(side, false)):
+			continue
+		_ai_timer[side] = float(_ai_timer[side]) - delta
+		if float(_ai_timer[side]) > 0.0:
+			continue
+		_ai_timer[side] = interval
+		_ai_decide(side)
+
+
+func _ai_decide(side: int) -> void:
+	## One policy, three priorities, no cheating: the AI calls exactly the same
+	## train_unit/advance_era/buy_turret the player does (D52), so the balance file tunes
+	## both sides at once.
+	##
+	## The subtle part is the savings reserve. A policy that spends whenever it can afford
+	## anything never accumulates an era's cost, so it sits in the first era for the whole
+	## match; a policy that stops spending entirely loses its army and its base. The reserve
+	## is the middle: once the experience gate is met, supplies below the era cost are not
+	## spendable, and everything above it still buys units.
+	if ended:
+		return
+	var cfg: Dictionary = data.balance.get("ai", {})
+	# Two identical policies meeting in the middle would freeze the lane: every unit dies in
+	# the same place at the same time and the match runs to the draw. A seeded hesitation
+	# breaks the symmetry without giving either side an advantage on average.
+	if _rng.randf() < float(cfg.get("hesitation_chance", 0.0)):
+		return
+
+	var army := units_of(side).size()
+	var min_army := int(cfg.get("min_army_before_era_up", 3))
+	var next_cost := era_advance_cost(side)
+	var reserve := 0.0
+
+	# 1. Era advance, when it is affordable and there is an army to survive the delay.
+	if next_cost > 0.0:
+		var affordable: bool = can_advance_era(side)["ok"]
+		if affordable and (army >= min_army or supplies(side) >= next_cost * 1.5):
+			advance_era(side)
+			return
+		var next_xp := era_advance_experience(side)
+		if experience(side) >= next_xp:
+			reserve = next_cost
+
+	# 2. One turret once the match has warmed up, without eating the army's budget.
+	if match_time > float(cfg.get("turret_after_seconds", 120.0)):
+		var max_turrets := int(cfg.get("max_turrets", 2))
+		if turrets_of(side).size() < max_turrets and can_buy_turret(side)["ok"]:
+			if supplies(side) - reserve >= float(turret_row(side).get("cost", 0)) * 1.6:
+				buy_turret(side)
+				return
+
+	# 3. Train the most expensive unit it can afford above the reserve: a legible
+	#    "best I can do right now".
+	for unit_id in data.roster(era_index(side)):
+		var row := data.unit(unit_id)
+		if supplies(side) - reserve < float(row.get("cost", 0)):
+			continue
+		if can_train(side, unit_id)["ok"]:
+			train_unit(side, unit_id)
+			return
+
+
+# --- views -----------------------------------------------------------------------------
+
+func _team_name(side: int) -> String:
+	return TEAM_NAMES.get(side, "blue")
+
+
+func _team_colour(side: int) -> Color:
+	return TEAM_COLOURS.get(side, Color.WHITE)
+
+
+func _placeholder_texture(side: int) -> Texture2D:
+	var colour := _team_colour(side)
+	var image := Image.create(56, 96, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	image.fill_rect(Rect2i(6, 10, 44, 84), colour.darkened(0.15))
+	image.fill_rect(Rect2i(14, 0, 28, 22), colour.lightened(0.25))
+	var outline := Color(0.05, 0.05, 0.07)
+	image.fill_rect(Rect2i(4, 8, 48, 2), outline)
+	image.fill_rect(Rect2i(4, 8, 2, 86), outline)
+	image.fill_rect(Rect2i(50, 8, 2, 86), outline)
+	return ImageTexture.create_from_image(image)
+
+
+func frames_for(unit_id: String, side: int) -> SpriteFrames:
+	var key := "%s|%d" % [unit_id, side]
+	if _frames_cache.has(key):
+		return _frames_cache[key]
+	var frames := SpriteFrames.new()
+	if frames.has_animation("default"):
+		frames.remove_animation("default")
+	var team := _team_name(side)
+	var base_fps := data.animation_fps()
+	var speeds := {"idle": base_fps * 0.6, "walk": base_fps * 1.2, "attack": base_fps * 1.4,
+		"hit": base_fps, "death": base_fps * 0.8}
+	for cycle in CYCLES:
+		frames.add_animation(cycle)
+		frames.set_animation_loop(cycle, cycle in ["idle", "walk"])
+		frames.set_animation_speed(cycle, float(speeds.get(cycle, base_fps)))
+		var info := data.cycle_info(unit_id, cycle)
+		var count := int(info.get("frames", 0))
+		var added := 0
+		for i in range(count):
+			var path := "res://assets/units/%s/%s/%s/%s_%02d.png" % [
+				unit_id, cycle, team, cycle, i]
+			if not ResourceLoader.exists(path):
+				continue
+			var texture := load(path)
+			if texture == null:
+				continue
+			frames.add_frame(cycle, texture)
+			added += 1
+		if added == 0:
+			# Missing art is not a crash: it is a placeholder and the match continues
+			# (REQ-C03, D51).
+			frames.add_frame(cycle, _placeholder_texture(side))
+	_frames_cache[key] = frames
+	return frames
+
+
+func _build_unit_view(f: Fighter) -> void:
+	var node := Node2D.new()
+	node.name = "Unit%d" % f.uid
+	var anim := AnimatedSprite2D.new()
+	anim.name = "Anim"
+	anim.centered = false
+	anim.sprite_frames = frames_for(f.unit_id, f.side)
+	anim.scale = Vector2(_unit_height / 256.0, _unit_height / 256.0)
+	anim.flip_h = f.side == SIDE_ENEMY
+	anim.position = Vector2(-_unit_height * 0.5, 0)
+	node.add_child(anim)
+	_add_ground_ring(node, f.side)
+	f.health_fill = _add_health_bar(node, f, 22.0)
+	node.position = Vector2(f.x, _ground_y - _unit_height)
+	_unit_layer.add_child(node)
+	f.node = node
+	f.anim = anim
+	anim.play("walk")
+
+
+func _build_turret_view(f: Fighter) -> void:
+	var node := Node2D.new()
+	node.name = "Turret%d" % f.uid
+	var body := Polygon2D.new()
+	var height := 96.0
+	body.polygon = PackedVector2Array([
+		Vector2(-22, 0), Vector2(22, 0), Vector2(30, -height * 0.62),
+		Vector2(0, -height), Vector2(-30, -height * 0.62),
+	])
+	body.color = _team_colour(f.side).darkened(0.25)
+	node.add_child(body)
+	var cap := Polygon2D.new()
+	cap.polygon = PackedVector2Array([
+		Vector2(-14, -height * 0.62), Vector2(14, -height * 0.62),
+		Vector2(0, -height * 1.04),
+	])
+	cap.color = _team_colour(f.side)
+	node.add_child(cap)
+	f.health_fill = _add_health_bar(node, f, -height - 16.0)
+	node.position = Vector2(f.x, _ground_y)
+	_unit_layer.add_child(node)
+	f.node = node
+
+
+func _build_base_view(base: Fighter) -> void:
+	var node := Node2D.new()
+	node.name = "Base%d" % base.side
+	var height := 230.0
+	var body := Polygon2D.new()
+	body.polygon = PackedVector2Array([
+		Vector2(-70, 0), Vector2(70, 0), Vector2(70, -height * 0.72),
+		Vector2(40, -height), Vector2(-40, -height), Vector2(-70, -height * 0.72),
+	])
+	body.color = _team_colour(base.side).darkened(0.35)
+	node.add_child(body)
+	var banner := Polygon2D.new()
+	var direction := 1.0 if base.side == SIDE_PLAYER else -1.0
+	banner.polygon = PackedVector2Array([
+		Vector2(0, -height * 0.9), Vector2(direction * 46, -height * 0.86),
+		Vector2(0, -height * 0.66),
+	])
+	banner.color = _team_colour(base.side)
+	node.add_child(banner)
+	var label := Label.new()
+	label.name = "BaseLabel"
+	label.text = "BASE %d" % int(round(base.max_health))
+	label.position = Vector2(-56, -height - 46)
+	label.add_theme_color_override("font_color", _team_colour(base.side).lightened(0.35))
+	node.add_child(label)
+	base.health_fill = _add_health_bar(node, base, -height - 18.0, 140.0)
+	node.position = Vector2(base.x, _ground_y)
+	add_child(node)
+	base.node = node
+
+
+func _add_ground_ring(node: Node2D, side: int) -> void:
+	var ring := Polygon2D.new()
+	ring.name = "TeamRing"
+	var points := PackedVector2Array()
+	for i in range(16):
+		var angle := TAU * float(i) / 16.0
+		points.append(Vector2(cos(angle) * 30.0, sin(angle) * 9.0))
+	ring.polygon = points
+	ring.color = _team_colour(side).lightened(0.1)
+	ring.position = Vector2(0, 0)
+	node.add_child(ring)
+
+
+func _add_health_bar(node: Node2D, f: Fighter, y: float = -12.0,
+		width: float = 76.0) -> ColorRect:
+	var background := ColorRect.new()
+	background.name = "HpBack"
+	background.color = Color(0.04, 0.04, 0.06, 0.85)
+	background.position = Vector2(-width * 0.5, y)
+	background.size = Vector2(width, 8)
+	node.add_child(background)
+	var margin := ColorRect.new()
+	margin.name = "HpMargin"
+	margin.color = Color(0.75, 0.75, 0.8, 0.5)
+	margin.position = Vector2(-width * 0.5 + 1, y + 1)
+	margin.size = Vector2(width - 2, 6)
+	node.add_child(margin)
+	var fill := ColorRect.new()
+	fill.name = "HpFill"
+	fill.color = _team_colour(f.side).lightened(0.15)
+	fill.position = Vector2(-width * 0.5 + 1, y + 1)
+	fill.size = Vector2(width - 2, 6)
+	node.add_child(fill)
+	return fill
+
+
+func _spawn_damage_number(target: Fighter, amount: float) -> void:
+	var label := Label.new()
+	label.text = str(int(amount))
+	label.add_theme_color_override("font_color", Color(1, 0.92, 0.55))
+	label.add_theme_font_size_override("font_size", 18)
+	label.position = Vector2(target.x - 8 + _rng.randf_range(-12.0, 12.0),
+		_ground_y - 128.0 + _rng.randf_range(-6.0, 6.0))
+	_unit_layer.add_child(label)
+	floating.append({"node": label, "t": 0.0, "y": float(label.position.y)})
+
+
+func _tick_floating(delta: float) -> void:
+	for entry in floating.duplicate():
+		entry["t"] = float(entry["t"]) + delta
+		var node: Label = entry["node"]
+		if is_instance_valid(node):
+			node.position = Vector2(node.position.x, float(entry["y"]) - float(entry["t"]) * 44.0)
+			node.modulate.a = clamp(1.0 - float(entry["t"]) / 0.9, 0.0, 1.0)
+		if float(entry["t"]) > 0.9:
+			if is_instance_valid(node):
+				node.queue_free()
+			floating.erase(entry)
+
+
+func _play(f: Fighter, animation: String, force: bool = false) -> void:
+	if f.anim == null:
+		return
+	if force or f.anim.animation != animation:
+		f.anim.play(animation)
+
+
+func _sync_views() -> void:
+	for f in entities:
+		if f.node == null or not is_instance_valid(f.node):
+			continue
+		if f.kind == "base":
+			continue
+		if f.kind == "unit":
+			f.node.position = Vector2(f.x, _ground_y - _unit_height)
+			if not f.alive:
+				_play(f, "death")
+			elif f.hurt_timer > 0.0:
+				_play(f, "hit", true)
+			elif f.state == "advance":
+				_play(f, "walk")
+			elif f.state == "attack":
+				pass
+			else:
+				_play(f, "idle")
+		if f.health_fill != null and is_instance_valid(f.health_fill):
+			var ratio: float = clamp(f.health / max(f.max_health, 0.001), 0.0, 1.0)
+			var width: float = f.health_fill.get_meta("full_width", 74.0)
+			if not f.health_fill.has_meta("full_width"):
+				f.health_fill.set_meta("full_width", f.health_fill.size.x)
+				width = f.health_fill.size.x
+			f.health_fill.size.x = width * ratio
+	for side in SIDES:
+		var base: Fighter = bases.get(side, null)
+		if base != null and base.node != null and is_instance_valid(base.node):
+			var label: Label = base.node.get_node_or_null("BaseLabel")
+			if label != null:
+				label.text = "BASE %d / %d" % [int(round(max(base.health, 0))),
+					int(round(base.max_health))]
+			if base.health_fill != null:
+				var base_width: float = base.health_fill.get_meta("full_width", 138.0)
+				if not base.health_fill.has_meta("full_width"):
+					base.health_fill.set_meta("full_width", base.health_fill.size.x)
+					base_width = base.health_fill.size.x
+				base.health_fill.size.x = base_width * clamp(
+					base.health / max(base.max_health, 0.001), 0.0, 1.0)
+
+
+# --- introspection ----------------------------------------------------------------------
+
+func snapshot() -> Dictionary:
+	var sides := {}
+	for side in SIDES:
+		var base: Fighter = bases.get(side, null)
+		sides["player" if side == SIDE_PLAYER else "enemy"] = {
+			"era": era_index(side),
+			"era_name": data.era_name(era_index(side)),
+			"supplies": round(supplies(side) * 10.0) / 10.0,
+			"experience": round(experience(side) * 10.0) / 10.0,
+			"units": units_of(side).size(),
+			"turrets": turrets_of(side).size(),
+			"kills": int(economy[side].get("kills", 0)),
+			"lost": int(economy[side].get("units_lost", 0)),
+			"base_health": int(round(base.health)) if base != null else 0,
+			"base_max_health": int(round(base.max_health)) if base != null else 0,
+		}
+	return {
+		"time": round(match_time * 100.0) / 100.0,
+		"paused": paused,
+		"ended": ended,
+		"result": result,
+		"sides": sides,
+		"entities": entities.size(),
+		"projectiles": projectiles.size(),
+	}

@@ -6,8 +6,9 @@ config_version=5
 [application]
 
 config/name="Age Evolution"
+config/version="0.3.0"
 config/description="Original spiritual successor to classic early-2000s browser 2D strategy games. Fully offline, data-driven."
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 
 [display]

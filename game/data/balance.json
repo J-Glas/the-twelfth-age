@@ -1,0 +1,54 @@
+{
+  "_about": "Global balance constants. Every number a designer might want to change lives here, so tuning never touches a script (REQ-B09). Values are the prototype's starting point, not a claim of good balance: docs/DEV_STATE.json records what was measured.",
+  "economy": {
+    "starting_supplies": 150,
+    "supply_cap": 1800,
+    "kill_bounty_multiplier": 1.0,
+    "damage_experience_per_point": 0.5,
+    "kill_experience_fraction": 0.6
+  },
+  "match": {
+    "population_cap": 12,
+    "time_limit_seconds": 600,
+    "fixed_timestep_hz": 60,
+    "base_retaliation_range": 24,
+    "base_retaliation_damage": 12,
+    "base_retaliation_interval": 1.6,
+    "starting_era": 0
+  },
+  "battlefield": {
+    "width": 1280,
+    "height": 720,
+    "ground_y": 580,
+    "player_base_x": 92,
+    "enemy_base_x": 1188,
+    "player_spawn_x": 150,
+    "enemy_spawn_x": 1130,
+    "turret_slot_offset": 92,
+    "turret_max_slots": 3,
+    "unit_display_height": 108,
+    "unit_radius": 40,
+    "turret_radius": 30,
+    "base_radius": 70,
+    "hud_bottom_panel_y": 604,
+    "hud_bottom_panel_height": 116
+  },
+  "ai": {
+    "think_interval_seconds": 0.75,
+    "early_reserve_supplies": 40,
+    "early_game_seconds": 90,
+    "min_army_before_era_up": 3,
+    "era_up_supply_ratio": 0.9,
+    "turret_after_seconds": 120,
+    "max_turrets": 2,
+    "hesitation_chance": 0.14,
+    "_about": "AI tuning. The AI uses the same purchase and era rules as the player (D52); only this policy differs. `hesitation_chance` makes two otherwise identical AIs diverge instead of trading units at the exact midpoint until the time limit."
+  },
+  "base": {
+    "_about": "A base can be reinforced explicitly, on top of the health it gains from era advancement (REQ-B07).",
+    "upgrade_cost_base": 90,
+    "upgrade_cost_growth": 1.6,
+    "upgrade_health_fraction": 0.15,
+    "upgrade_repair_fraction": 2.0
+  }
+}

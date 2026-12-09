@@ -1,0 +1,66 @@
+{
+  "_about": "The era ladder. Five eras are playable in the prototype; the list is ordered and the code reads it by index, so the remaining five ages of the ten-age plan are additional rows rather than a code change. `advance_cost` and `advance_experience` are what it costs to reach THIS era from the previous one; era 0 is free because it is where a match starts.",
+
+  "eras": [
+    {
+      "id": "stone",
+      "index": 0,
+      "name": "Stone Age",
+      "advance_cost": 0,
+      "advance_experience": 0,
+      "base_health": 1500,
+      "supply_per_second": 5.0,
+      "units": ["prehistoric_melee", "prehistoric_hunter", "prehistoric_ranged"],
+      "turret": "stone_turret",
+      "blurb": "Bone, hide and a club the size of a torso."
+    },
+    {
+      "id": "classical",
+      "index": 1,
+      "name": "Classical Age",
+      "advance_cost": 220,
+      "advance_experience": 70,
+      "base_health": 2100,
+      "supply_per_second": 6.2,
+      "units": ["classical_spearman", "prehistoric_melee"],
+      "turret": "classical_turret",
+      "blurb": "Bronze, formation and a reach that punishes a charge."
+    },
+    {
+      "id": "medieval",
+      "index": 2,
+      "name": "Medieval Age",
+      "advance_cost": 420,
+      "advance_experience": 170,
+      "base_health": 2800,
+      "supply_per_second": 7.4,
+      "units": ["medieval_knight", "medieval_armored", "medieval_archer", "medieval_crossbow"],
+      "turret": "medieval_turret",
+      "blurb": "Mail, a wall of shields and a crossbow that ends a knight."
+    },
+    {
+      "id": "industrial",
+      "index": 3,
+      "name": "Industrial Age",
+      "advance_cost": 700,
+      "advance_experience": 330,
+      "base_health": 3600,
+      "supply_per_second": 8.8,
+      "units": ["industrial_rifle", "industrial_grenadier", "medieval_knight"],
+      "turret": "industrial_turret",
+      "blurb": "Rifled barrels, a greatcoat, and shrapnel."
+    },
+    {
+      "id": "futuristic",
+      "index": 4,
+      "name": "Futuristic Age",
+      "advance_cost": 1100,
+      "advance_experience": 560,
+      "base_health": 4600,
+      "supply_per_second": 10.5,
+      "units": ["futuristic_scout", "futuristic_heavy", "industrial_grenadier"],
+      "turret": "futuristic_turret",
+      "blurb": "Hard light, an exo-frame, and a scout that never stands still."
+    }
+  ]
+}
