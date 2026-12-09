@@ -127,6 +127,17 @@ project, so a candidate can be reproduced byte for byte.
 4. Record the decision in `reports/human_acceptance.json`. Only that file can
    make an asset `APPROVED`; no script can.
 
+For the Phase 03 candidates the two surfaces are:
+
+- `reports/acceptance_phase03.html` - the sign-off form: one verdict per unit and
+  cycle, nothing else. Its result goes into `reports/human_acceptance_phase03.json`,
+  which the pipeline writes as all-`PENDING` and never edits.
+- `reports/gallery.html` - the review surface: every unit, cycle, team variant and
+  prop candidate plus the gate table, for context.
+
+`tests/phase03_qa.py` produces the numbers both pages link to; a cycle that fails a
+gate should not be reviewed as shippable even if it looks fine.
+
 ## 7. Archetype identities (Phase 03, all candidates)
 
 The direction is only worth keeping if it survives a ranged unit, an armoured

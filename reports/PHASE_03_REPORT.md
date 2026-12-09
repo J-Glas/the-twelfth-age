@@ -59,7 +59,7 @@ pipelines/phase03_evidence.py    comparison sheets, previews, acceptance page
 One command reproduces the post-processing, and the generation driver is resumable:
 `bash scripts/run_phase03.sh`.
 
-## 3. Measured cost of the whole phase
+## 3. Measured cost of the whole phase (core roster)
 
 | | value |
 |---|---|
@@ -73,6 +73,10 @@ One command reproduces the post-processing, and the generation driver is resumab
 | useful frames per GPU hour | 132 |
 | storage (committed candidates + generated cache) | 201.5 MB, i.e. 33.6 MB per unit |
 | wall time per unit | 653 s (10.9 min) with rework, ~8.8 min for a clean unit |
+
+These are the six required archetypes as committed in `026881a`; the final twelve-unit
+totals (138 jobs, 2.22 GPU hours, 288 accepted frames) are in section 11 and in
+`reports/OVERNIGHT_REPORT.md`.
 
 The 70 jobs include the rework this phase actually needed (idle rewrite, offhand
 clause, extra death attempts). A clean unit is 9 jobs / 41 generations.
