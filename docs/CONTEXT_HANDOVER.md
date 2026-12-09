@@ -12,8 +12,12 @@ cycles pass every automatable gate. Phase 03 proved the direction scales: six
 archetypes x five cycles, produced from a declarative unit specification, with
 automated gates and a measured cost model. **Nothing is approved art.** The
 art direction itself is owner-accepted (`reports/human_acceptance.json`), the
-Phase 03 candidates are not (`reports/human_acceptance_phase03.json`, all
-`PENDING`), and `assets/approved/` plus the game are untouched.
+Phase 03 candidates were reviewed by the owner and accepted, with two exceptions:
+`medieval_knight` and `classical_spearman` came back for a structural repair
+(`reports/human_acceptance_phase03.json` -> `revisions`, status
+`REVISED_PENDING_REVIEW`). The repaired units plus the era-scaled beard rule are
+described in `reports/PHASE03_REVISION_REPORT.md`; `assets/approved/` and the game
+are still untouched.
 
 What that means in practice:
 
@@ -22,7 +26,15 @@ What that means in practice:
 - `facing_direction` has no automated verdict and will not get one from outline
   statistics; a human must look at the 64 px GIF in
   `reports/acceptance_phase03.html`.
-- Do not wire any Phase 03 asset into `game/` before that file says ACCEPTED.
+- Do not wire any Phase 03 asset into `game/` before that file says ACCEPTED, and
+  not before the two `REVISED_PENDING_REVIEW` units are looked at again.
+- A beard is an age marker and lives in `units/templates/beards.json` (stone age >
+  classical > medieval); a unit opts in with `"beard": true`. A bearded unit needs
+  an open face, so a closed visor and a beard are mutually exclusive.
+- The head is the fragile part of a silhouette: tan jaw flaps on both sides of the
+  helmet and a skirt over the thighs is what made `medieval_knight` read as a
+  boot-and-legs swap. Head narrower than the shoulders, nothing sideways on the
+  helmet, skirt above the knee, shield above the knee.
 
 Current default pipeline for a unit: declare it in `units/specs/<id>.json`, run
 `scripts/phase03_produce.py`, then `bash scripts/run_phase03.sh`
@@ -103,6 +115,14 @@ Godot must import new PNGs before a headless run can load them:
   to the forge call). This matters when testing resumability.
 - The state file is written atomically; before that fix a concurrent reader could
   parse a half-written JSON.
+- The automatic reference score does not see the one-eye side-elevation rule: it
+  picked a two-eyed three-quarter head over a true profile for `medieval_knight`
+  and `medieval_crossbow`. Pin the candidate in the spec (`"reference": "a"`) when
+  that happens; the state keeps both the pin and the automatic choice.
+- What the owner sees as "head and legs swapped" is not detectable by silhouette
+  statistics (measured: the head/foot band ratio swings 0.4-3.2 within cycles of
+  accepted units). `tests/phase03_anatomy.py` gates only the declared open face
+  and records the rest as NOT VERIFIED.
 
 ## Hard-won facts
 

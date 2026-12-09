@@ -6,18 +6,28 @@
   "title": "Classical Spearman",
   "role": "melee",
   "era": "classical",
-  "distinctive_silhouette": "the vertical spear above the crested helmet",
+  "distinctive_silhouette": "the vertical spear above the single-crested helmet",
+  "beard": true,
+  "face_visible": true,
+  "revision": {
+    "status": "REVISED_PENDING_REVIEW",
+    "run": "phase03-revision-01",
+    "defect": "head and legs read as swapped; the crest split into two spikes above the helmet while the shield covered the hips, so the head read as a horned object and the legs as the arms",
+    "cause": "bad source generation at the reference stage: the crest was not constrained to one unbroken shape and the shield had no height constraint, so it sat over the legs; every cycle inherited it",
+    "fix": "reference regenerated with exactly one unbroken crest, a visible bearded profile face and a shield held at chest height clear of the knees; beard added per the era rule"
+  },
+  "reference": "a",
   "style_preset": "ae_heavy_ink",
   "seed": 4320101,
-  "character_prompt": "a classical bronze-age spearman, sturdy build, oval hoplite shield on the far arm, a long thrusting spear in the near hand, a bronze helmet with a horsehair crest, a short belted tunic, greaves on the shins, sandals",
+  "character_prompt": "a classical-era spearman, sturdy build, an open-faced bronze helmet with exactly one single unbroken horsehair crest running from front to back, the whole profile face visible below the helmet rim, the head clearly narrower than the shoulders, a long thrusting spear in the near hand, a round hoplite shield held high on the far arm at chest height so both legs stay visible below it, a short belted tunic, greaves on the shins, leather sandals",
   "tokens": {
     "weapon": "a long thrusting spear",
     "weapon_hand": "the near hand",
-    "armor": "a bronze helmet with a crest, a round shield and a short tunic",
-    "offhand": "a round hoplite shield on the far arm",
+    "armor": "a bronze helmet with one single unbroken crest, a round shield held high and a short tunic",
+    "offhand": "a round hoplite shield held high on the far arm at chest height, well clear of the knees",
     "carry": "upright in the near hand, the spear vertical beside the shoulder"
   },
-  "keep_clause": "keep the exact same body proportions, the same head size, the same thick black ink outline, the same flat two-step cel shading and the same single {weapon} in every frame, only one weapon and never a second copy of it, both feet visible, the character faces right",
+  "keep_clause": "keep the exact same body proportions, the same head size, the same thick black ink outline, the same flat two-step cel shading and the same single {weapon} in every frame, only one weapon and never a second copy of it, the helmet keeps one single unbroken crest running front to back, never horns and never a split or doubled crest, the profile face stays visible with one eye, the head stays narrower than the shoulders, the shield stays high at chest height and never covers the legs, both legs stay visible from hip to sandal, both feet visible, the character faces right",
   "cycles": {
     "idle": {
       "template": "idle",

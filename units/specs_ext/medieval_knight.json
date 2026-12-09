@@ -6,18 +6,28 @@
   "title": "Medieval Knight",
   "role": "heavy",
   "era": "medieval",
-  "distinctive_silhouette": "the plate silhouette and the very long blade",
+  "distinctive_silhouette": "the narrow open helmet above the plate shoulders and the very long blade",
+  "beard": true,
+  "face_visible": true,
+  "revision": {
+    "status": "REVISED_PENDING_REVIEW",
+    "run": "phase03-revision-01",
+    "defect": "head and legs read as swapped; the head carried two tan flaps at the jaw and no face, so at 64-128 px it read as a boot and became the same object as the sabatons",
+    "cause": "bad source generation at the reference stage: 'visored bascinet with a pointed snout' plus a tassets skirt over the thighs produced a helmet wider than the shoulders and legs hidden by the skirt; every cycle inherited it because all cycles are reference-conditioned",
+    "fix": "reference regenerated from a narrow open bascinet with the visor raised, a visible bearded profile face, tassets ending above the knee and dark leather boots; beard added per the era rule"
+  },
+  "reference": "a",
   "style_preset": "ae_heavy_ink",
   "seed": 4320301,
-  "character_prompt": "a medieval knight in full plate armour, broad shoulders, a visored bascinet with a pointed snout, a two-handed greatsword held in both hands, an armoured skirt of tassets, sabatons, a tall heavy stance",
+  "character_prompt": "a medieval knight in full plate armour, broad shoulders, a narrow open-faced steel bascinet with the visor raised above the brow so the whole profile face is visible, the head clearly narrower than the shoulders, a plain smooth helmet with nothing sticking out sideways, a two-handed greatsword held in both hands, a faulds and tassets skirt that stops above the knee so both legs are visible from hip to boot, steel greaves, dark brown leather boots, a tall heavy stance",
   "tokens": {
     "weapon": "a two-handed greatsword",
     "weapon_hand": "both hands",
-    "armor": "full plate armour with a visored bascinet",
+    "armor": "full plate armour with a narrow open bascinet, the visor raised",
     "offhand": "",
     "carry": "point down in both hands in front of the body, the blade resting near the ground"
   },
-  "keep_clause": "keep the exact same body proportions, the same head size, the same thick black ink outline, the same flat two-step cel shading and the same single {weapon} in every frame, only one weapon and never a second copy of it, both feet visible, the character faces right",
+  "keep_clause": "keep the exact same body proportions, the same head size, the same thick black ink outline, the same flat two-step cel shading and the same single {weapon} in every frame, only one weapon and never a second copy of it, the helmet stays a plain narrow open bascinet with a raised visor so the profile face is visible, no horn, no ear flap and no snout sticking out sideways from the head, the head stays narrower than the shoulders, the tassets end above the knee and both legs stay visible from hip to boot, the boots stay dark brown leather and clearly different from the skin and from the steel, both feet visible, the character faces right",
   "cycles": {
     "idle": {
       "template": "idle",

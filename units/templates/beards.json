@@ -1,0 +1,36 @@
+{
+  "_about": "Era-scaled beard rule (revision of Phase 03). Declared once here so the reference drawing and every frame prompt of a unit restate the same beard, and so beard length is a property of the age rather than of an individual spec. A unit opts in with \"beard\": true in its own spec; eras not listed here (industrial, futuristic) never get a beard. Order of the list is by primitiveness: prehistoric is the longest and shaggiest, classical is shorter, medieval is clearly bearded but groomed and shorter still.",
+  "version": 1,
+  "rule": "prehistoric beards are the longest and most primitive-looking; classical beards are shorter than prehistoric; medieval beards are clearly visible but groomed and shorter than prehistoric. The beard must not eat the silhouette: it stays inside the head width.",
+  "eras": {
+    "stone age": {
+      "length_rank": 3,
+      "label": "long / primitive",
+      "beard": "a very long thick shaggy wild beard from both ears down over the chest, bushy and unkempt, wider and longer than a groomed beard",
+      "hold": "the same long shaggy beard stays on the chin in every frame, the same shape and the same colour"
+    },
+    "prehistoric": {
+      "length_rank": 3,
+      "label": "long / primitive",
+      "beard": "a very long thick shaggy wild beard from both ears down over the chest, bushy and unkempt, wider and longer than a groomed beard",
+      "hold": "the same long shaggy beard stays on the chin in every frame, the same shape and the same colour"
+    },
+    "classical": {
+      "length_rank": 2,
+      "label": "short (shorter than prehistoric)",
+      "beard": "a short cropped brown beard along the jawline and chin, clearly shorter than a prehistoric beard",
+      "hold": "the same short cropped beard stays on the chin in every frame, the same shape and the same colour"
+    },
+    "medieval": {
+      "length_rank": 1,
+      "label": "short / groomed",
+      "beard": "a short neatly trimmed square-cut brown beard along the jaw and chin, groomed and close to the face",
+      "hold": "the same short groomed beard stays on the jaw in every frame, the same shape and the same colour"
+    }
+  },
+  "style_constraints": [
+    "the beard stays inside the head width so the side silhouette is unchanged",
+    "the beard never covers the weapon, the shield or the belt",
+    "a bearded face is an open face: no closed visor in front of it"
+  ]
+}

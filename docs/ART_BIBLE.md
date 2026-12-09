@@ -179,6 +179,62 @@ come out of Phase 03:
 - ≤ 48 colours per cycle after the palette lock;
 - feet planted, no floating frames, no frame cropped at the cell edge.
 
+## 7b. The beard rule (Phase 03 revision)
+
+Beards are an age marker, not a decoration: they are the one facial feature that
+survives the 64 px downscale in the same way the silhouette rules do, and they
+make the three early ages distinguishable without reading colour.
+
+| Era | Beard | Length rank |
+|---|---|---|
+| stone age / prehistoric | very long, thick, shaggy, ears to chest, bushy and unkempt | 3 (longest, most primitive) |
+| classical | short cropped beard along the jawline, clearly shorter than prehistoric | 2 |
+| medieval | short, neatly trimmed, square-cut, groomed and close to the face | 1 (shortest) |
+| industrial / futuristic | none | - |
+
+Declared once in `units/templates/beards.json`; a unit opts in with `"beard": true`
+in its spec and the production driver restates the era's wording in the reference
+prompt **and** in every frame instruction (`beard_clause` in
+`scripts/phase03_produce.py`). Two consequences are binding:
+
+- **A bearded face must be an open face.** A closed visor cannot show a beard, so
+  the units that opt in describe an open or raised helm. `medieval_armored` moved
+  from a great helm with a narrow eye slit to a round helmet with a nasal guard for
+  exactly this reason, and `medieval_knight` from a closed visored bascinet to the
+  same helmet with the visor raised.
+- **The beard stays inside the head width.** Beard length is vertical, never
+  lateral: a beard that widens the head eats the silhouette rule and reintroduces
+  the "head reads as an object" defect this revision exists to remove.
+
+Ordering is checked, not assumed: `tests/phase03_anatomy.py` records the warm dark
+hair share of the jaw band per unit and per era. It is reported as evidence and
+stays **NOT VERIFIED** as a gate, because a helmet, a hood and a beard occupy the
+same band.
+
+## 7c. Anatomy, the Phase 03 revision defect
+
+Two candidates came back after the Phase 03 review with the same complaint: the
+head and the legs read as swapped. Both were the same root cause, and it was not
+in the frames.
+
+| | `medieval_knight` | `classical_spearman` |
+|---|---|---|
+| Symptom | the head read as a boot, the legs disappeared | the crest read as horns, the legs as arms |
+| Cause | reference drawing: bascinet with a "pointed snout" plus tan jaw flaps on both sides of the head, and a tassets skirt over the thighs. The boots used the same tan, so head and feet became the same object at game scale | reference drawing: crest unconstrained, so it split into two spikes; the shield had no height, so it sat over the hips |
+| Why the gates missed it | every Phase 03 gate measures consistency *within* a cycle; none looked at what the head carries | as left |
+| Fix | reference regenerated: narrow open bascinet, visible bearded profile face, tassets above the knee, dark leather boots | reference regenerated: one unbroken crest, visible bearded profile face, shield at chest height clear of the knees |
+
+Both structural rules now live in the specs, so they are restated in every frame
+prompt rather than hoped for: *the head stays narrower than the shoulders*, *no
+horn, no ear flap and no snout sticks out sideways from the head*, *the skirt ends
+above the knee and both legs stay visible*, *the shield never covers the legs*.
+
+Reference selection also gained a pin (`"reference": "a"` in the spec). The
+automatic score measures framing and ink, not the one-eye side-elevation rule; a
+head turned towards the camera can outscore a true profile, which is what happened
+to `medieval_knight` and `medieval_crossbow`. A pin records the choice as data
+instead of repeating a manual step on every run.
+
 ## 8. Team variants, second revision
 
 Phase 02 tinted the leather. Phase 03 replaces that with a construction that does

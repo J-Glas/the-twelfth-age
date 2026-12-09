@@ -6,9 +6,11 @@
   "role": "ranged",
   "era": "medieval",
   "distinctive_silhouette": "the longbow taller than the character and the quiver on the back",
+  "beard": true,
+  "face_visible": true,
   "style_preset": "ae_heavy_ink",
   "seed": 4310301,
-  "character_prompt": "a medieval archer, lean wiry build, a tall wooden longbow as tall as the character held upright in the near hand, a leather jerkin, a laced hood, a quiver of arrows on the back, leather bracers, a short tunic, boots, alert expression",
+  "character_prompt": "a medieval archer, lean wiry build, a tall wooden longbow as tall as the character held upright in the near hand, a leather jerkin, a laced hood worn back off the face so the bearded profile face is visible, a quiver of arrows on the back, leather bracers, a short tunic, boots, alert expression",
   "tokens": {
     "weapon": "a tall wooden longbow as tall as the character",
     "weapon_hand": "the near hand",

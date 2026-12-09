@@ -122,8 +122,16 @@ def frame_metrics(a):
 
 def hist_similarity(a, b, bins=8):
     """Bhattacharyya overlap of the two images' colour histograms (0..1)."""
-    def hist(x):
-        m = mask_of(x)
+    return hist_overlap(a, mask_of(a), b, mask_of(b), bins=bins)
+
+
+def hist_overlap(a, mask_a, b, mask_b, bins=8):
+    """Bhattacharyya overlap of two colour histograms, each restricted to its own mask.
+
+    hist_similarity() compares two whole frames; the anatomy check needs to compare
+    two *regions* of the same frame, so the masks are passed in explicitly.
+    """
+    def hist(x, m):
         px = x[..., :3][m]
         if px.size == 0:
             return np.zeros(bins ** 3)
@@ -131,8 +139,63 @@ def hist_similarity(a, b, bins=8):
         flat = idx[:, 0] * bins * bins + idx[:, 1] * bins + idx[:, 2]
         h = np.bincount(flat, minlength=bins ** 3).astype(np.float64)
         return h / h.sum()
-    ha, hb = hist(a), hist(b)
+    ha, hb = hist(a, mask_a), hist(b, mask_b)
     return float(np.sqrt(ha * hb).sum())
+
+
+def anatomy(a, head_share=0.26, foot_share=0.10, jaw=(0.14, 0.26)):
+    """Head band, jaw band and foot band of one standing frame.
+
+    Records what a reviewer needs in order to see a silhouette the way the game
+    will: how wide the head band is against the foot band, how similar their paint
+    is, how much skin the head carries and how much warm dark hair sits in the jaw
+    band (the beard cue). These are recorded as evidence, never as a gate: two
+    accepted units score higher on the head/foot overlap than the two units the
+    owner flagged (heavy grey armour is grey at both ends), so a threshold on it
+    would measure the palette, not the anatomy. See tests/phase03_anatomy.py.
+    """
+    m = mask_of(a)
+    if not m.any():
+        return None
+    ys = np.nonzero(m)[0]
+    y0, y1 = int(ys.min()), int(ys.max())
+    h = y1 - y0 + 1
+    def band(lo, hi):
+        out = np.zeros_like(m)
+        out[y0 + int(lo * h): y0 + int(hi * h) + 1] = True
+        return out & m
+
+    head, foot, jawb = band(0.0, head_share), band(1.0 - foot_share, 1.0), band(jaw[0], jaw[1])
+
+    def width(b):
+        cols = np.nonzero(b.any(axis=0))[0]
+        return int(cols.max() - cols.min() + 1) if len(cols) else 0
+
+    def skin(b):
+        px = a[..., :3].astype(np.int16)[b]
+        if px.size == 0:
+            return 0.0
+        r, g, bl = px[:, 0], px[:, 1], px[:, 2]
+        hit = (r > 140) & (r > g + 12) & (g > bl) & (r - bl > 30) & (r < 250)
+        return float(hit.sum() / len(px))
+
+    def hair(b):
+        """Warm dark brown: beard or hair, as opposed to skin or steel."""
+        px = a[..., :3].astype(np.int16)[b]
+        if px.size == 0:
+            return 0.0
+        r, g, bl = px[:, 0], px[:, 1], px[:, 2]
+        hit = (45 <= r) & (r <= 175) & (20 <= g) & (g <= 120) & (bl <= 90) \
+            & (r > g + 8) & (g > bl) & (r - bl > 30)
+        return float(hit.sum() / len(px))
+
+    hw, fw = width(head), width(foot)
+    return {"head_width": hw, "foot_width": fw,
+            "head_over_foot": round(hw / float(max(1, fw)), 3),
+            "head_foot_colour_overlap": round(hist_overlap(a, head, a, foot), 4),
+            "head_skin_frac": round(skin(head), 4),
+            "jaw_hair_frac": round(hair(jawb), 4)}
+
 
 
 def normalise_for_compare(a, height=192, cell=256, ground_margin=6):
@@ -159,3 +222,35 @@ def flatten(a, bg=(238, 234, 226)):
     m = mask_of(a)
     base[m] = a[..., :3][m]
     return base
+
+def eye_blobs(a, head_share=0.36, min_area=18):
+    """Bright low-saturation blobs in the head band - the eye whites of a profile face.
+
+    The art direction asks for a true side elevation with exactly one visible eye
+    (docs/ART_BIBLE.md). That is a countable property, so the reference selector can
+    prefer a drawing that shows one eye over a drawing that shows two: two eyes mean
+    the head has turned towards the camera, whatever the prompt said.
+    """
+    m = mask_of(a)
+    if not m.any():
+        return []
+    ys = np.nonzero(m)[0]
+    y0, y1 = int(ys.min()), int(ys.max())
+    band = np.zeros_like(m)
+    band[y0: y0 + int(head_share * (y1 - y0 + 1)) + 1] = True
+    mx = a[..., :3].max(axis=2).astype(np.int16)
+    mn = a[..., :3].min(axis=2).astype(np.int16)
+    sat = np.where(mx > 0, (mx - mn) * 255 // np.maximum(mx, 1), 0)
+    bright = (mx > 195) & (sat < 70) & band & m
+    lab, n = ndimage.label(bright)
+    out = []
+    for i in range(1, n + 1):
+        blob = lab == i
+        area = int(blob.sum())
+        if area < min_area:
+            continue
+        bx = float(np.nonzero(blob)[1].mean())
+        by = float(np.nonzero(blob)[0].mean())
+        out.append({"area": area, "x": round(bx, 1), "y": round(by, 1)})
+    out.sort(key=lambda b: -b["area"])
+    return out

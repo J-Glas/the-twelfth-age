@@ -6,6 +6,8 @@
   "role": "melee",
   "era": "stone age",
   "distinctive_silhouette": "the oversized club and the bare chest with two painted stripes",
+  "beard": true,
+  "face_visible": true,
   "style_preset": "ae_heavy_ink",
   "seed": 4310001,
   "character_prompt": "a prehistoric stone-age melee warrior, compact stocky body with short legs, oversized head and oversized hands, gripping a huge stone-headed wooden club in one raised hand, wearing a brown leather loincloth with a shoulder strap and fur ankle wraps, bare chest with two simple painted stripes, short messy dark hair, heavy brow, barefoot, determined",

@@ -6,6 +6,8 @@
   "role": "ranged",
   "era": "stone age",
   "distinctive_silhouette": "the fan of javelins behind the shoulder and the shaggy fur cloak",
+  "beard": true,
+  "face_visible": true,
   "style_preset": "ae_heavy_ink",
   "seed": 4310101,
   "character_prompt": "a prehistoric stone-age javelin thrower, compact body with short legs, oversized head and hands, carrying a bundle of three long wooden javelins with flint tips, a shaggy fur shoulder cloak over one shoulder, a leather belt with a small pouch, bare legs and wrapped feet, short dark hair, sharp eyes, determined",

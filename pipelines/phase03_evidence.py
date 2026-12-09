@@ -224,12 +224,24 @@ def acceptance_page(units, out_path):
             <td class="verdict"><label><input type="radio" name="{unit}_{cycle}" value="ACCEPTED"> accept</label>
             <label><input type="radio" name="{unit}_{cycle}" value="REJECTED"> reject</label>
             <label><input type="radio" name="{unit}_{cycle}" value="PENDING" checked> pending</label></td></tr>""")
+        rev = spec.get("revision") or {}
+        badge = (f'<span class="badge rev">{rev["status"]}</span>' if rev
+                 else '<span class="badge">reviewed</span>')
+        note = ""
+        if rev:
+            note = (f'<div class="rev-note"><b>Revision required:</b> {rev.get("defect", "")}<br>'
+                    f'<b>Cause:</b> {rev.get("cause", "")}<br>'
+                    f'<b>Fix:</b> {rev.get("fix", "")}</div>')
+        beard = ""
+        if spec.get("beard"):
+            beard = f'<br><b>Beard rule:</b> era {spec.get("era")} - see units/templates/beards.json'
         blocks.append(f"""
 <section>
-  <h2>{spec['title']} <span class="id">{unit} &middot; {spec.get('roster', 'phase03')}</span></h2>
+  <h2>{spec['title']} {badge} <span class="id">{unit} &middot; {spec.get('roster', 'phase03')}</span></h2>
+  {note}
   <p class="meta"><b>Distinctive silhouette:</b> {spec['distinctive_silhouette']}<br>
      <b>Role / era:</b> {spec['role']} / {spec['era']} &middot; <b>Seed:</b> {spec['seed']} &middot;
-     <b>Style:</b> {spec['style_preset']}</p>
+     <b>Style:</b> {spec['style_preset']}{beard}</p>
   <div class="ref"><img src="{rel(ref)}"><span>chosen character reference</span></div>
   <table>{''.join(rows)}</table>
 </section>""")
@@ -251,6 +263,11 @@ def acceptance_page(units, out_path):
  .strip {{ white-space:nowrap; }}
  .verdict label {{ display:block; font-size:12px; color:#b9c0cc; }}
  p.legend {{ color:#8b93a1; }}
+ .badge {{ background:#2b3a2b; color:#b9e0b9; border-radius:4px; padding:1px 7px; font-size:11px;
+           font-weight:600; vertical-align:middle; }}
+ .badge.rev {{ background:#3a2f1e; color:#f0c47a; }}
+ .rev-note {{ border-left:3px solid #b8882f; background:#221d16; padding:8px 10px; margin:0 0 10px;
+              color:#d9cfbe; font-size:13px; }}
 </style></head><body>
 <h1>Phase 03 - human acceptance interface</h1>
 <p class="legend">Six archetypes, five cycles each. Open this file from the repository
@@ -267,6 +284,55 @@ asset stays <b>candidate</b> until a human sets the verdict. The verdicts are wr
     return out_path
 
 
+def merge_acceptance(units, path):
+    """Keep the human verdicts, add new units and restate the revision declarations.
+
+    Only a human changes a verdict, so an existing value is never overwritten here.
+    What this does write is the derived part: which units carry a declared revision
+    (units/<spec> -> revision) and the resulting per-unit status. A revised unit's
+    cycles are forced back to PENDING, because a repaired cycle has to be looked at
+    again - acceptance of the previous drawing does not carry over to a new one.
+    """
+    if os.path.isfile(path):
+        doc = json.load(open(path, encoding="utf-8"))
+    else:
+        doc = {"_about": "Human acceptance record for Phase 03 candidates. Written by "
+                         "pipelines/phase03_evidence.py as all-PENDING; only a human changes a value. "
+                         "A cycle is ACCEPTED only after the owner has looked at that animation in "
+                         "reports/acceptance_phase03.html.",
+               "phase": "03", "accepted": False, "reviewer": None, "date": None, "units": {}}
+    units_doc = doc.setdefault("units", {})
+    for unit in units:
+        rev = load_spec(unit).get("revision") or {}
+        entry = units_doc.setdefault(unit, {})
+        for cycle in CYCLE_ORDER:
+            if not frames_of(unit, cycle):
+                continue
+            if rev:
+                entry[cycle] = "PENDING"
+            else:
+                entry.setdefault(cycle, "PENDING")
+    doc["revisions"] = [{"unit": unit, **load_spec(unit)["revision"]}
+                        for unit in units if load_spec(unit).get("revision")]
+    doc["unit_status"] = {}
+    for unit in units:
+        rev = load_spec(unit).get("revision")
+        if rev:
+            doc["unit_status"][unit] = rev["status"]
+            continue
+        verdicts = units_doc.get(unit, {})
+        if any(v == "REJECTED" for v in verdicts.values()):
+            doc["unit_status"][unit] = "REJECTED"
+        elif verdicts and all(v == "ACCEPTED" for v in verdicts.values()):
+            doc["unit_status"][unit] = "ACCEPTED"
+        else:
+            doc["unit_status"][unit] = "PENDING"
+    doc["accepted"] = bool(doc["unit_status"]) and all(
+        v in ("ACCEPTED", "REVISED_PENDING_REVIEW") for v in doc["unit_status"].values())
+    json.dump(doc, open(path, "w", encoding="utf-8"), indent=1)
+    return doc
+
+
 def main():
     units = sorted(d for d in os.listdir(BASE) if os.path.isdir(os.path.join(BASE, d)))
     made = []
@@ -278,21 +344,7 @@ def main():
     made.append(stacked_gif(units, "attack", 64))
     made.append(acceptance_page(units, os.path.join(REPORTS, "acceptance_phase03.html")))
 
-    skeleton = {
-        "_about": "Human acceptance record for Phase 03 candidates. Generated as all-PENDING by "
-                  "pipelines/phase03_evidence.py; only a human changes a value. A cycle is ACCEPTED only "
-                  "after the owner has looked at that animation in reports/acceptance_phase03.html.",
-        "phase": "03",
-        "accepted": False,
-        "reviewer": None,
-        "date": None,
-        "units": {},
-    }
-    for unit in units:
-        skeleton["units"][unit] = {c: "PENDING" for c in CYCLE_ORDER if frames_of(unit, c)}
-    accept_json = os.path.join(REPORTS, "human_acceptance_phase03.json")
-    if not os.path.isfile(accept_json):
-        json.dump(skeleton, open(accept_json, "w", encoding="utf-8"), indent=1)
+    merge_acceptance(units, os.path.join(REPORTS, "human_acceptance_phase03.json"))
     for p in made:
         if p:
             print(os.path.relpath(p, ROOT))

@@ -41,6 +41,7 @@ from phase02_generate import build_argv, VramSampler  # noqa: E402
 
 SPECS = os.path.join(ROOT, "units", "specs")
 TEMPLATES = os.path.join(ROOT, "units", "templates", "cycles.json")
+BEARDS = os.path.join(ROOT, "units", "templates", "beards.json")
 DEFAULTS = os.path.join(ROOT, "pipelines", "phase03_defaults.json")
 STATE = os.path.join(ROOT, "reports", "_p03_state.json")
 
@@ -54,6 +55,10 @@ def load_defaults():
 
 def load_templates():
     return json.load(open(TEMPLATES, encoding="utf-8"))["cycles"]
+
+
+def load_beards():
+    return json.load(open(BEARDS, encoding="utf-8"))["eras"]
 
 
 def load_specs(only=None, specs_dir=None):
@@ -114,6 +119,38 @@ def offhand_clause(tokens):
     return f"{off} stays on the far arm in every frame, the same size and the same shape"
 
 
+def beard_entry(spec, beards):
+    """The era's beard declaration, or None when the unit does not wear one."""
+    if not spec.get("beard"):
+        return None
+    entry = beards.get(spec.get("era"))
+    if entry is None:
+        raise SystemExit(f"{spec['id']}: beard requested but era {spec.get('era')!r} has no beard entry")
+    return entry
+
+
+def beard_clause(spec, beards, part="beard"):
+    """Restate the era-scaled beard wherever it can drift.
+
+    Same reason the offhand clause exists: a piece of the character that no prompt
+    mentions does not survive an edit. The beard goes into the reference drawing
+    (`part="beard"`) and, separately, into every frame instruction (`part="hold"`),
+    because a beard that is only in the reference is re-invented per frame.
+    """
+    entry = beard_entry(spec, beards)
+    if entry is None:
+        return ""
+    if part == "hold":
+        return entry["hold"]
+    return f"the profile face is visible and carries {entry['beard']}"
+
+
+def ref_prompt(spec, beards):
+    """Character description plus the era-scaled beard, if the unit has one."""
+    clause = beard_clause(spec, beards)
+    return ", ".join(x for x in (spec["character_prompt"], clause) if x)
+
+
 def cycle_frames(spec, cycle, templates):
     entry = spec["cycles"][cycle]
     poses = entry.get("poses")
@@ -122,7 +159,7 @@ def cycle_frames(spec, cycle, templates):
     return templates[entry["template"]]["frames"]
 
 
-def jobs_for_unit(spec, defaults, templates, chosen_ref, stages=("ref", "cycles")):
+def jobs_for_unit(spec, defaults, templates, chosen_ref, beards, stages=("ref", "cycles")):
     """Expand one spec into the ordered list of Sprite Forge jobs."""
     spec_id = spec["id"]
     tokens = spec["tokens"]
@@ -141,7 +178,7 @@ def jobs_for_unit(spec, defaults, templates, chosen_ref, stages=("ref", "cycles"
                 "preset": "standard",
                 "seed": spec["seed"] + i,
                 "style_preset": spec.get("style_preset") or defaults["style_preset"],
-                "prompt": spec["character_prompt"],
+                "prompt": ref_prompt(spec, beards),
                 "view": defaults["view"],
                 "params": dict(defaults["character_params"]),
                 "out": out_ref,
@@ -155,6 +192,7 @@ def jobs_for_unit(spec, defaults, templates, chosen_ref, stages=("ref", "cycles"
             prompt = ", ".join(x for x in (
                 fill(spec["keep_clause"], tokens),
                 offhand_clause(tokens),
+                beard_clause(spec, beards, part="hold"),
                 cycle_hold(spec, cycle, templates, defaults),
                 defaults["keep_suffix"],
             ) if x)
@@ -235,7 +273,15 @@ def reference_score(png):
                              "touches_edge": bool(touch), "components": int(n)}
 
 
-def choose_reference(unit, defaults, state):
+def choose_reference(unit, defaults, state, pin=None):
+    """Pick the reference drawing. A spec may pin one candidate by name.
+
+    The automatic score measures framing and ink, not the art direction's facing
+    rule ("only one eye visible"): a head turned towards the camera can score
+    higher than a true profile. When that happens the spec pins the candidate
+    (`"reference": "a"`), so the choice is reproducible data rather than a manual
+    step repeated on every run.
+    """
     candidates = []
     for i in range(defaults["seeds"]["ref"]):
         name = f"{unit}_{chr(ord('a') + i)}"
@@ -247,8 +293,16 @@ def choose_reference(unit, defaults, state):
     if not candidates:
         return None
     candidates.sort(key=lambda c: (-c["score"], c["name"]))
-    state.setdefault("references", {})[unit] = {"candidates": candidates, "chosen": candidates[0]["name"]}
-    return candidates[0]["name"]
+    chosen = candidates[0]["name"]
+    record = {"candidates": candidates, "chosen": chosen}
+    if pin and any(c["name"] == pin for c in candidates):
+        record.update({"chosen": pin, "pinned": True,
+                       "automatic_choice": chosen,
+                       "why": "pinned in the unit spec: the automatic score does not measure the "
+                              "one-eye side-elevation rule, and this is the profile drawing"})
+        chosen = pin
+    state.setdefault("references", {})[unit] = record
+    return chosen
 
 
 # --------------------------------------------------------------------------- execution
@@ -291,6 +345,7 @@ def main():
 
     defaults = load_defaults()
     templates = load_templates()
+    beards = load_beards()
     stages = ("ref", "cycles") if a.stage == "all" else (a.stage,)
     only_cycles = {s.split("/")[1] for s in (a.only or []) if "/" in s}
 
@@ -306,10 +361,14 @@ def main():
             state["history"] = old.get("jobs", {})
 
     specs = load_specs(a.only, a.specs_dir)
+    for spec in specs:
+        pin = spec.get("reference")
+        if pin and os.path.isfile(os.path.join(ROOT, defaults["paths"]["characters"], pin + ".png")):
+            choose_reference(spec["id"], defaults, state, pin=pin)
     queue = []
     for spec in specs:
         chosen = state.get("references", {}).get(spec["id"], {}).get("chosen")
-        jobs = jobs_for_unit(spec, defaults, templates, chosen or f"{spec['id']}_a", stages)
+        jobs = jobs_for_unit(spec, defaults, templates, chosen or f"{spec['id']}_a", beards, stages)
         for job in jobs:
             if only_cycles and job.get("cycle") and job["cycle"] not in only_cycles:
                 continue

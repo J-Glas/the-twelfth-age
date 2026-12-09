@@ -7,9 +7,12 @@
   "role": "ranged",
   "era": "medieval",
   "distinctive_silhouette": "the wide T-shaped crossbow silhouette",
+  "beard": true,
+  "face_visible": true,
+  "reference": "a",
   "style_preset": "ae_heavy_ink",
   "seed": 4320201,
-  "character_prompt": "a medieval crossbowman, stocky build, a heavy crossbow with a windlass in the near hand, a padded jack, a kettle hat with a wide brim, a belt quiver of bolts, boots, steady expression",
+  "character_prompt": "a medieval crossbowman, stocky build, a heavy crossbow with a windlass in the near hand, a padded jack, a kettle hat with a wide brim tilted back so the bearded profile face is visible, a belt quiver of bolts, boots, steady expression",
   "tokens": {
     "weapon": "a heavy crossbow with a windlass",
     "weapon_hand": "the near hand",

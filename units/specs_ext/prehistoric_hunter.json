@@ -7,9 +7,11 @@
   "role": "ranged",
   "era": "stone age",
   "distinctive_silhouette": "the fur hood silhouette and the sling loop",
+  "beard": true,
+  "face_visible": true,
   "style_preset": "ae_heavy_ink",
   "seed": 4320001,
-  "character_prompt": "a prehistoric stone-age sling hunter, wiry compact body with short legs, oversized head and hands, a leather sling with a stone bullet in the near hand, a fur hood, a hide vest, wrapped shins, bare arms, short dark hair under the hood, alert crouched stance",
+  "character_prompt": "a prehistoric stone-age sling hunter, wiry compact body with short legs, oversized head and hands, a leather sling with a stone bullet in the near hand, a fur hood pushed back off the face so the bearded profile face is visible, a hide vest, wrapped shins, bare arms, short dark hair under the hood, alert crouched stance",
   "tokens": {
     "weapon": "a leather sling with a stone bullet",
     "weapon_hand": "the near hand",

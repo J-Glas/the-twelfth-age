@@ -1,5 +1,5 @@
 #!/bin/bash
-# Phase 03 post-processing: select -> refine -> deterministic idle -> teams -> QA -> evidence.
+# Phase 03 post-processing: select -> refine -> deterministic idle -> teams -> QA -> anatomy -> evidence.
 # No GPU work happens here; it only consumes what scripts/phase03_produce.py generated.
 # Usage: bash scripts/run_phase03.sh [specs-dir]
 set -u
@@ -35,6 +35,9 @@ $PY pipelines/phase03_teams.py || exit 1
 
 echo "== automated QA =="
 $PY tests/phase03_qa.py || true
+
+echo "== anatomy probe (declared open faces) =="
+$PY tests/phase03_anatomy.py || true
 
 echo "== evidence and acceptance page =="
 $PY pipelines/phase03_evidence.py || exit 1

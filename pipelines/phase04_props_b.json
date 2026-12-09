@@ -1,0 +1,173 @@
+{
+  "_about": "Phase 04 exploration, second batch - candidate structures, defences, ground tiles and scenery for the eras the first batch did not cover (classical, industrial, futuristic) plus three prehistoric and neutral scenery pieces. Same art direction and the same rules as phase04_props.json: one thick ink contour, flat two-step cel shading, warm earth palette, no gradients, nothing copied. Candidates only. The `tile` profile takes no `background` parameter, so tiles carry view params only.",
+  "base_params": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": 2,
+    "size": 768,
+    "steps": 4,
+    "cfg": 1.0
+  },
+  "out": "assets/generated/phase04/props",
+  "jobs": [
+    {
+      "name": "bld_classical_temple",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330101,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a small classical stone temple, four fluted columns on a stepped base, a triangular pediment with a simple round shield carving, a terracotta tile roof, warm pale limestone with ochre shadows",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "bld_classical_barracks",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330102,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a classical period barracks building, mud-brick walls with wooden posts, a flat roof with a low parapet, a row of spears stacked against the wall beside the door, warm sand and ochre tones",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "bld_industrial_depot",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330103,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "an industrial-era brick warehouse with a sawtooth roof and a tall chimney, iron doors, crates stacked beside the loading dock, dark red brick with warm ochre mortar",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "bld_futuristic_reactor",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330104,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a compact futuristic reactor building, a low armoured drum with two glowing cyan vents and a ring of cooling pipes, dark grey plating with a warm ochre trim",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "turret_classical_tower",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330111,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a small classical stone watchtower, square with a crenellated top and an open platform, a wooden ladder on the side, pale limestone with ochre mortar",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "turret_industrial_field_gun",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330112,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "an industrial-era field gun emplacement, a sandbag ring around a small wheeled cannon with a long barrel pointing to the left, olive drab metal and tan sandbags",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "turret_prehistoric_stone_thrower",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330113,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a prehistoric stone thrower, a wooden A-frame catapult with a hide sling and a heap of round stones beside it, lashed hide rope, weathered pale wood and grey stone",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "tile_ground_sand",
+      "profile": "tile",
+      "preset": "standard",
+      "seed": 4330121,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a seamless ground texture of dry pale sand with a few small pebbles and faint wind ripples, warm ochre and sand tones, flat two-step cel shading, top-down",
+      "params": {}
+    },
+    {
+      "name": "tile_ground_packed_earth",
+      "profile": "tile",
+      "preset": "standard",
+      "seed": 4330122,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a seamless ground texture of packed dry earth with faint wheel ruts and small stones, warm brown and ochre tones, flat two-step cel shading, top-down",
+      "params": {}
+    },
+    {
+      "name": "tile_ground_gravel_road",
+      "profile": "tile",
+      "preset": "standard",
+      "seed": 4330123,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a seamless ground texture of a gravel road with small angular stones and a hint of dark iron slag, grey and warm brown tones, flat two-step cel shading, top-down",
+      "params": {}
+    },
+    {
+      "name": "prop_standing_stones",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330131,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a small ring of weathered standing stones, three upright slabs of grey stone with simple carved marks, a flat altar stone in front, moss at the base",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "prop_ruined_column",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330132,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a broken classical stone column lying tilted on a square base, one fluted drum still standing, chipped pale limestone with ochre shadows",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "prop_campfire",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330133,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a small campfire, a ring of stones around orange flames and two logs, a hide mat and a water skin beside it, warm orange and brown tones",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "prop_crates_barrels",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330134,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a supply pile of two wooden crates and one barrel bound with iron hoops, a coil of rope on top, warm brown wood and dark iron",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    }
+  ]
+}
