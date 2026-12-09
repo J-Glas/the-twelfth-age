@@ -258,7 +258,21 @@ The Godot runs need the project-local engine:
 
 ---
 
-## 9. Honest limitations
+## 9. Local commits
+
+Three local commits on the independent clone, no push:
+
+| Commit | Subject |
+|---|---|
+| `8d1b11a` | `feat(research): independent design, balance, AI, audit and acceptance foundation` |
+| `4b26da2` | `docs(research): calibrate against the game and harden the simulator` |
+| `4bce68c` | `docs(research): confirm the candidate package with 60/100 seeds` |
+
+The original `../age-evolution` checkout was never modified, staged, committed or pushed.
+Its HEAD moved from `bea50b0` to `d144b0f` because the main agent continued working; this
+track stayed on the baseline it documented.
+
+## 10. Honest limitations
 
 - No graphical assets were generated, modified or approved.
 - No GPU, ComfyUI or image model was used.
