@@ -1307,7 +1307,7 @@
       "title": "A large path set must not kill the controller",
       "milestone": "J",
       "priority": 95,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-F05"
       ],
@@ -1318,7 +1318,7 @@
         "controller"
       ],
       "attempts": 0,
-      "notes": "Incident 2026-12-09 16:40: a session touched 821 paths; the controller then exited 1 with no run-ended line and left the tree dirty. The likely cause is the command line built for `git add -- <821 paths>` (~49 kB, over the Windows limit), which raises before the commit path can report anything. Fix: stage and revert in batches (or pass the pathspec on stdin with --pathspec-from-file), wrap the run loop so an unexpected exception is logged and recorded as a stop reason instead of a silent exit, and add a controller_check case with 900 synthetic paths."
+      "notes": "Incident 2026-12-09 16:40: a session touched 821 paths; the controller then exited 1 with no run-ended line and left the tree dirty. The likely cause is the command line built for `git add -- <821 paths>` (~49 kB, over the Windows limit), which raises before the commit path can report anything. Fix: stage and revert in batches (or pass the pathspec on stdin with --pathspec-from-file), wrap the run loop so an unexpected exception is logged and recorded as a stop reason instead of a silent exit, and add a controller_check case with 900 synthetic paths. | FIXED 2026-12-09: git_paths() hands paths to git in chunks of 40 (900 paths => 23 calls, all rc 0), revert_paths() resolves tracked/untracked first and checks out in chunks, and cmd_run() wraps the loop so an unexpected exception is logged and recorded as the stop reason instead of exiting 1 silently. Verified by tests/controller_check.py (44 checks) plus a 900-path staging probe."
     },
     {
       "id": "T-J07",
@@ -1339,5 +1339,5 @@
       "notes": "Incident 2026-12-09: three sessions ended on `stop reason interrupted` at 7.06 M tokens, one of them after regenerating 793 asset files for a task that names two cycles. The cap worked, but the prompt did not bound the blast radius. Fix: give every task an explicit 'touch at most these paths' line derived from its notes, have the runner warn when a session moves more than ~40 paths, and make a session that regenerates the whole asset set fail the task instead of reaching the suites."
     }
   ],
-  "updated": "2026-12-09T15:00:00Z"
+  "updated": "2026-12-09T15:55:00Z"
 }

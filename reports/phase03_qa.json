@@ -22509,28 +22509,28 @@
  "cost": {
   "jobs": 142,
   "generations": 142,
-  "wall_seconds": 8333.2,
-  "generation_seconds": 7783.5,
+  "wall_seconds": 8312.6,
+  "generation_seconds": 7765.1,
   "peak_vram_mb": 7902,
-  "median_vram_mb": 7696,
-  "candidates_evaluated": 598,
-  "candidates_rejected": 310,
-  "rejection_rate": 0.5184,
-  "accepted_frames": 288,
+  "median_vram_mb": 7693,
+  "candidates_evaluated": 600,
+  "candidates_rejected": 303,
+  "rejection_rate": 0.505,
+  "accepted_frames": 289,
   "units": 12,
-  "frames_per_unit": 24.0,
-  "gpu_hours": 2.315,
-  "accepted_frames_per_gpu_hour": 124.4,
-  "storage_mb": 413.8,
-  "per_unit_seconds": 694.4,
-  "per_unit_storage_mb": 34.5,
+  "frames_per_unit": 24.08,
+  "gpu_hours": 2.309,
+  "accepted_frames_per_gpu_hour": 125.2,
+  "storage_mb": 419.4,
+  "per_unit_seconds": 692.7,
+  "per_unit_storage_mb": 34.9,
   "by_roster": {
    "phase03": {
     "jobs": 72,
-    "wall_seconds": 4213.4,
+    "wall_seconds": 4192.8,
     "units": 6,
-    "accepted_frames": 144,
-    "rejection_rate": 0.5279
+    "accepted_frames": 145,
+    "rejection_rate": 0.5081
    },
    "extension": {
     "jobs": 70,
@@ -22541,38 +22541,38 @@
  },
  "forecast": {
   "basis": {
-   "per_unit_wall_seconds": 694.4,
-   "per_unit_storage_mb": 34.5,
-   "frames_per_unit": 24.0,
+   "per_unit_wall_seconds": 692.7,
+   "per_unit_storage_mb": 34.9,
+   "frames_per_unit": 24.08,
    "note": "straight extrapolation of the six measured units; a real production run adds rework for rejected units, which the rejection rate in this report bounds"
   },
   "rows": [
    {
     "units": 50,
-    "gpu_hours": 9.64,
-    "wall_clock_hours": 9.64,
-    "storage_gb": 1.68,
+    "gpu_hours": 9.62,
+    "wall_clock_hours": 9.62,
+    "storage_gb": 1.7,
     "jobs": 592,
-    "candidates_evaluated": 2492,
-    "useful_frames_per_gpu_hour": 124.4
+    "candidates_evaluated": 2500,
+    "useful_frames_per_gpu_hour": 125.2
    },
    {
     "units": 100,
-    "gpu_hours": 19.29,
-    "wall_clock_hours": 19.29,
-    "storage_gb": 3.37,
+    "gpu_hours": 19.24,
+    "wall_clock_hours": 19.24,
+    "storage_gb": 3.41,
     "jobs": 1183,
-    "candidates_evaluated": 4983,
-    "useful_frames_per_gpu_hour": 124.4
+    "candidates_evaluated": 5000,
+    "useful_frames_per_gpu_hour": 125.2
    },
    {
     "units": 200,
-    "gpu_hours": 38.58,
-    "wall_clock_hours": 38.58,
-    "storage_gb": 6.74,
+    "gpu_hours": 38.48,
+    "wall_clock_hours": 38.48,
+    "storage_gb": 6.82,
     "jobs": 2367,
-    "candidates_evaluated": 9967,
-    "useful_frames_per_gpu_hour": 124.4
+    "candidates_evaluated": 10000,
+    "useful_frames_per_gpu_hour": 125.2
    }
   ]
  },

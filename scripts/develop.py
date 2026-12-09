@@ -188,6 +188,21 @@ def git(*args: str) -> subprocess.CompletedProcess:
     return run(["git", *args])
 
 
+# Windows builds a child's command line into ~32 kB; a session that touches hundreds of paths
+# (one regenerated the whole asset set) overflowed it and killed the run loop with exit 1 and
+# no record of why. Paths are therefore handed to git in chunks (T-J06).
+PATH_CHUNK = 40
+
+
+def git_paths(verb: str, paths: list[str], *extra: str) -> list[subprocess.CompletedProcess]:
+    """git <verb> for many paths, in chunks, so no command line can overflow."""
+    results = []
+    for start in range(0, len(paths), PATH_CHUNK):
+        chunk = paths[start:start + PATH_CHUNK]
+        results.append(git(verb, *extra, "--", *chunk))
+    return results
+
+
 def pid_alive(pid: int) -> bool:
     if pid <= 0:
         return False
@@ -534,12 +549,18 @@ def session_changes(before: dict[str, str], after: dict[str, str]) -> list[str]:
 def revert_paths(paths: list[str]) -> None:
     """Undo exactly what this session touched. Nothing else is disturbed."""
     restored = removed = 0
+    tracked_paths: list[str] = []
+    untracked_paths: list[str] = []
     for path in paths:
-        tracked = git("ls-files", "--error-unmatch", "--", path)
-        if tracked.returncode == 0:
-            if git("checkout", "HEAD", "--", path).returncode == 0:
-                restored += 1
-            continue
+        if git("ls-files", "--error-unmatch", "--", path).returncode == 0:
+            tracked_paths.append(path)
+        else:
+            untracked_paths.append(path)
+    for result in git_paths("checkout", tracked_paths, "HEAD"):
+        if result.returncode != 0:
+            log(f"checkout reported: {(result.stderr or '').strip()[:160]}")
+    restored = len(tracked_paths)
+    for path in untracked_paths:
         target = ROOT / path
         if target.is_file() or target.is_symlink():
             target.unlink(missing_ok=True)
@@ -596,9 +617,9 @@ def stage_paths(paths: list[str] | None = None) -> tuple[bool, str, list[str]]:
     if secret_hits:
         return False, f"refusing to commit: secret-shaped content ({'; '.join(secret_hits)})", []
 
-    staged = run(["git", "add", "--", *selected])
-    if staged.returncode != 0:
-        return False, f"git add failed: {staged.stderr.strip()[:200]}", []
+    for result in git_paths("add", selected):
+        if result.returncode != 0:
+            return False, f"git add failed: {(result.stderr or '').strip()[:200]}", []
     return True, "staged", selected
 
 
@@ -877,6 +898,17 @@ def cmd_run(hours: float, until_complete: bool, max_sessions: int, dry_run: bool
         return 2
     try:
         return _run_loop(run_id, hours, until_complete, max_sessions, dry_run, only_task)
+    except Exception as exc:  # noqa: BLE001 - a crashed loop must still leave a record
+        # A session that moved 821 paths overflowed a git command line and the loop died with
+        # exit 1 and no stop reason, leaving the tree dirty and the run unexplained (T-J06).
+        # Whatever happens now, the run ends with a named reason instead of vanishing.
+        reason = f"crashed: {type(exc).__name__}: {exc}"
+        log(f"{badge('ORANGE CRASH', ORANGE)} the run loop raised {reason}")
+        try:
+            _finish(load(STATE_FILE), run_id, reason)
+        except Exception:  # noqa: BLE001 - never mask the original failure
+            log("could not record the stop reason")
+        return 1
     finally:
         release_lock(lock)
 
