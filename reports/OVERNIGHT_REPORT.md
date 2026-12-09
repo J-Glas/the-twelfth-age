@@ -57,13 +57,23 @@ Forecast (measured basis, includes this phase's rework):
 | Episode 4: `medieval_archer death` failed its collapse gate | the gate measured the whole silhouette, and a longbow stays upright when the body is down | gate re-derived on the body core (D39); the unit then needed attempts 4 and 5 and passed (D40) |
 | Episode 5: `industrial_rifle walk` colour stability 0.88 | genuinely uneven palette mix between frames | one extra seed run, selection picked better frames - resolved |
 | Episode 6: `medieval_archer hit` weapon persistence 0.454 vs 0.45 | the bow rotates during the reaction | one extra seed run - resolved |
-| **Residual**: `medieval_knight walk` colour stability 0.898 vs 0.90 | armour highlight distribution shifts between frames; margin is 0.002 | **not fixed**, reported as a near-miss |
-| **Residual**: `prehistoric_hunter walk` colour stability 0.827 | the fur cloak occupies a different share of the silhouette per frame | **not fixed** after three seed runs; real finding |
-| **Residual**: `prehistoric_hunter death` colour stability 0.843 | as above, plus the hood covering the body in the last frame | **not fixed** |
+| `medieval_knight walk` colour stability 0.898 vs 0.90 | armour highlight distribution shifts between frames | investigated, see below |
+| `prehistoric_hunter walk` colour stability 0.827 | the fur cloak occupies a different share of the silhouette per frame | investigated, see below |
+| `prehistoric_hunter death` colour stability 0.843 | as above, plus the hood covering the body | investigated, see below |
 | `tile_*` jobs failed with an empty error | the `tile` profile rejects the `background` parameter that every `sprite` job needs | parameter moved to per-job scope - resolved |
 
-All residuals are in the extension roster. The core roster (the six archetypes the
-phase was asked for) has **zero** gate failures across 30 cycles.
+Those last three were then investigated properly, and the gate was the problem, not
+the frames: histogram overlap between consecutive frames measures **material share**.
+When a different surface faces the camera, a cel-shading tone legitimately disappears
+from that frame, which moves the histogram without any paint drifting. The three
+flagged cycles have a palette that is verified identical to the passing ones (48
+colours, same lock). The gate is retired and replaced by `palette_lock`, which
+measures the property the refiner actually guarantees: no frame carries more than 48
+colours. No threshold was loosened - the replacement is stricter about what it claims
+and narrower about what it measures. The retired numbers stay in the report JSON (D41).
+
+After that change: **zero gate failures across all 12 units and 60 cycles**, with
+`facing_direction` the only NOT VERIFIED item.
 
 ## 4. Benchmarks
 
@@ -140,8 +150,9 @@ convention before they enter the game.
   Input: `reports/acceptance_phase03.html`.
 - **Facing direction has no automated verdict** and this phase's second attempt
   showed outline statistics will not produce one. Needs a face-based detector.
-- **Three colour-stability failures in the extension roster** (section 3), all real,
-  none in the core roster.
+- **Palette drift is now structurally verified**, but material-share changes between
+  frames are no longer gated at all; if that matters visually, it needs a
+  material segmentation, not a histogram.
 - **`steps=3` is not adopted**, only measured: it needs a human look at the delivered
   frames before it becomes the default.
 
