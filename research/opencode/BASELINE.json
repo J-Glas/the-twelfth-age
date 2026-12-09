@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "baseline_commit": "bea50b0b1a3fd427b520e4d7b196d630209d5f4a",
+  "baseline_subject": "feat(polish): Combat feedback: damage numbers, hit flash, live health bars",
+  "captured_at": "2026-12-09T13:40:09+01:00",
+  "source_repository": "C:\\Users\\jensg\\agentic-coding\\age-evolution",
+  "independent_clone": "C:\\Users\\jensg\\agentic-coding\\age-evolution-opencode",
+  "environment": {
+    "python": "3.15.2",
+    "godot": "4.7.2.stable.official.ed1daf0bf",
+    "platform": "Windows",
+    "gpu_used": false,
+    "network_used": false
+  },
+  "notes": [
+    "The clone was taken with git clone --local; it is a snapshot of committed files only.",
+    "The original working tree had uncommitted changes in docs/BACKLOG.json, docs/DEV_STATE.json, game/scripts/battle.gd, game/tests/scene_smoke.gd and an untracked reports/autonomous/ tree. Those changes are not in the clone and are not reviewed.",
+    "The original checkout was never modified, staged, committed or pushed.",
+    "All deliverables live under research/opencode/.",
+    "No ComfyUI, GPU inference, image generation, paid API, system configuration or second development environment was used."
+  ]
+}

@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+opencode_probe: start
+DEFECT PAUSE-01 pause blocks training  train_unit succeeded while paused
+DEFECT PAUSE-02 pause blocks era advance  advance_era succeeded while paused
+DEFECT PAUSE-03 pause blocks turret purchase  buy_turret succeeded while paused
+DEFECT PAUSE-04 pause blocks base upgrade  upgrade_base succeeded while paused
+ok    TURRET-01 three turrets exist
+ok    TURRET-02 a replacement turret can be bought
+ok    TURRET-03 three turrets are alive
+DEFECT TURRET-04 no two turrets share a position  [184, 252, 252]
+DEFECT TURRET-05 a dead turret leaves the entity list  entities still contains the dead turret
+DEFECT XP-01 splash XP counts actual damage  gained 82.9, correct upper bound 63.4 (secondary health was 10)
+ok    TIME-01 the time limit ends the match
+ok    TIME-02 equal bases at the limit are a draw
+{"checks":12,"failed":["PAUSE-01 pause blocks training (train_unit succeeded while paused)","PAUSE-02 pause blocks era advance (advance_era succeeded while paused)","PAUSE-03 pause blocks turret purchase (buy_turret succeeded while paused)","PAUSE-04 pause blocks base upgrade (upgrade_base succeeded while paused)","TURRET-04 no two turrets share a position ([184, 252, 252])","TURRET-05 a dead turret leaves the entity list (entities still contains the dead turret)","XP-01 splash XP counts actual damage (gained 82.9, correct upper bound 63.4 (secondary health was 10))"],"failures":7,"status":"DEFECTS_REPRODUCED","suite":"opencode_probe"}

@@ -1,0 +1,1050 @@
+{
+  "mode": "full",
+  "duel_trials": 200,
+  "personality_seeds_per_cell": 10,
+  "mono_seeds": 20,
+  "lead_seeds": 30,
+  "configs": {
+    "baseline": {
+      "duel_matrix": {
+        "file": "duel_matrix_baseline.json",
+        "cells": 240,
+        "seconds": 23.14
+      },
+      "personality_matrix": {
+        "file": "personality_matrix_baseline.json",
+        "cells": 36,
+        "seconds": 160.28,
+        "summary": {
+          "rusher": {
+            "mean_win_rate": 0.8333333333333334,
+            "min_win_rate": 0.0,
+            "max_win_rate": 1.0,
+            "duration_mean": 181.225,
+            "description": "Spends almost everything on cheap units and attacks before the opponent stabilises."
+          },
+          "economist": {
+            "mean_win_rate": 0.0,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.0,
+            "duration_mean": 517.0,
+            "description": "Builds turrets and base upgrades, repairs, and only pushes with a paid-for army."
+          },
+          "balanced": {
+            "mean_win_rate": 0.0,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.0,
+            "duration_mean": 517.0,
+            "description": "The reference opponent: army, economy and era are kept in proportion."
+          },
+          "technologist": {
+            "mean_win_rate": 0.39999999999999997,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.65,
+            "duration_mean": 513.5666666666667,
+            "description": "Banks supplies and experience toward the next era, accepting a smaller army."
+          },
+          "counter": {
+            "mean_win_rate": 0.0,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.0,
+            "duration_mean": 516.5875,
+            "description": "Reads the enemy's armour mix and buys the unit that beats it."
+          },
+          "siege": {
+            "mean_win_rate": 0.0,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.0,
+            "duration_mean": 517.0708333333333,
+            "description": "Escorts siege units, breaks turrets and the base, and is vulnerable to a fast flank."
+          }
+        }
+      },
+      "mono": {
+        "file": "mono_baseline.json",
+        "seconds": 20.01,
+        "rows": [
+          {
+            "unit_id": "classical_shield_bearer",
+            "era": 1,
+            "cost": 55.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 405.54999999999995
+          },
+          {
+            "unit_id": "classical_spearman",
+            "era": 1,
+            "cost": 45.0,
+            "matches": 20,
+            "wins": 20,
+            "win_rate": 1.0,
+            "ci_low": 0.8388748419471806,
+            "ci_high": 1.0,
+            "duration_p50": 141.2
+          },
+          {
+            "unit_id": "futuristic_heavy",
+            "era": 4,
+            "cost": 155.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "futuristic_scout",
+            "era": 4,
+            "cost": 105.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 142.4
+          },
+          {
+            "unit_id": "industrial_field_gun",
+            "era": 3,
+            "cost": 150.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 96.7
+          },
+          {
+            "unit_id": "industrial_grenadier",
+            "era": 3,
+            "cost": 118.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 179.85
+          },
+          {
+            "unit_id": "industrial_rifle",
+            "era": 3,
+            "cost": 96.0,
+            "matches": 20,
+            "wins": 20,
+            "win_rate": 1.0,
+            "ci_low": 0.8388748419471806,
+            "ci_high": 1.0,
+            "duration_p50": 133.05
+          },
+          {
+            "unit_id": "medieval_archer",
+            "era": 2,
+            "cost": 58.0,
+            "matches": 20,
+            "wins": 20,
+            "win_rate": 1.0,
+            "ci_low": 0.8388748419471806,
+            "ci_high": 1.0,
+            "duration_p50": 196.85000000000002
+          },
+          {
+            "unit_id": "medieval_armored",
+            "era": 2,
+            "cost": 92.0,
+            "matches": 20,
+            "wins": 20,
+            "win_rate": 1.0,
+            "ci_low": 0.8388748419471806,
+            "ci_high": 1.0,
+            "duration_p50": 200.4
+          },
+          {
+            "unit_id": "medieval_crossbow",
+            "era": 2,
+            "cost": 66.0,
+            "matches": 20,
+            "wins": 20,
+            "win_rate": 1.0,
+            "ci_low": 0.8388748419471806,
+            "ci_high": 1.0,
+            "duration_p50": 199.8
+          },
+          {
+            "unit_id": "medieval_knight",
+            "era": 2,
+            "cost": 75.0,
+            "matches": 20,
+            "wins": 20,
+            "win_rate": 1.0,
+            "ci_low": 0.8388748419471806,
+            "ci_high": 1.0,
+            "duration_p50": 93.7
+          },
+          {
+            "unit_id": "medieval_ram",
+            "era": 2,
+            "cost": 120.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 86.19999999999999
+          },
+          {
+            "unit_id": "medieval_trebuchet",
+            "era": 2,
+            "cost": 130.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 77.3
+          },
+          {
+            "unit_id": "prehistoric_hunter",
+            "era": 0,
+            "cost": 30.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 362.6
+          },
+          {
+            "unit_id": "prehistoric_melee",
+            "era": 0,
+            "cost": 20.0,
+            "matches": 20,
+            "wins": 20,
+            "win_rate": 1.0,
+            "ci_low": 0.8388748419471806,
+            "ci_high": 1.0,
+            "duration_p50": 102.45
+          },
+          {
+            "unit_id": "prehistoric_ranged",
+            "era": 0,
+            "cost": 26.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 354.2
+          }
+        ]
+      },
+      "lead": {
+        "file": "lead_baseline.json",
+        "seconds": 16.63,
+        "runs": [
+          {
+            "leader_side": 0,
+            "leader_wins": 30,
+            "leader_win_rate": 1.0,
+            "ci_low": 0.8864866068260312,
+            "ci_high": 0.9999999999999999,
+            "duration_p50": 600.0
+          },
+          {
+            "leader_side": 1,
+            "leader_wins": 30,
+            "leader_win_rate": 1.0,
+            "ci_low": 0.8864866068260312,
+            "ci_high": 0.9999999999999999,
+            "duration_p50": 600.0
+          }
+        ]
+      }
+    },
+    "defense_v2": {
+      "duel_matrix": {
+        "file": "duel_matrix_defense_v2.json",
+        "cells": 240,
+        "seconds": 16.46
+      },
+      "personality_matrix": {
+        "file": "personality_matrix_defense_v2.json",
+        "cells": 36,
+        "seconds": 105.18,
+        "summary": {
+          "rusher": {
+            "mean_win_rate": 0.0,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.0,
+            "duration_mean": 600.0,
+            "description": "Spends almost everything on cheap units and attacks before the opponent stabilises."
+          },
+          "economist": {
+            "mean_win_rate": 0.2833333333333333,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.5,
+            "duration_mean": 450.1583333333333,
+            "description": "Builds turrets and base upgrades, repairs, and only pushes with a paid-for army."
+          },
+          "balanced": {
+            "mean_win_rate": 0.375,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.55,
+            "duration_mean": 451.2916666666667,
+            "description": "The reference opponent: army, economy and era are kept in proportion."
+          },
+          "technologist": {
+            "mean_win_rate": 0.4166666666666667,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.75,
+            "duration_mean": 399.2375,
+            "description": "Banks supplies and experience toward the next era, accepting a smaller army."
+          },
+          "counter": {
+            "mean_win_rate": 0.43333333333333335,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.8,
+            "duration_mean": 411.20416666666665,
+            "description": "Reads the enemy's armour mix and buys the unit that beats it."
+          },
+          "siege": {
+            "mean_win_rate": 0.5750000000000001,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.85,
+            "duration_mean": 401.18333333333334,
+            "description": "Escorts siege units, breaks turrets and the base, and is vulnerable to a fast flank."
+          }
+        }
+      },
+      "mono": {
+        "file": "mono_defense_v2.json",
+        "seconds": 47.87,
+        "rows": [
+          {
+            "unit_id": "classical_shield_bearer",
+            "era": 1,
+            "cost": 55.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "classical_spearman",
+            "era": 1,
+            "cost": 45.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "futuristic_heavy",
+            "era": 4,
+            "cost": 155.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "futuristic_scout",
+            "era": 4,
+            "cost": 105.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 92.95
+          },
+          {
+            "unit_id": "industrial_field_gun",
+            "era": 3,
+            "cost": 150.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 92.5
+          },
+          {
+            "unit_id": "industrial_grenadier",
+            "era": 3,
+            "cost": 118.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "industrial_rifle",
+            "era": 3,
+            "cost": 96.0,
+            "matches": 20,
+            "wins": 15,
+            "win_rate": 0.75,
+            "ci_low": 0.531299122381256,
+            "ci_high": 0.8881382985923343,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "medieval_archer",
+            "era": 2,
+            "cost": 58.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "medieval_armored",
+            "era": 2,
+            "cost": 92.0,
+            "matches": 20,
+            "wins": 12,
+            "win_rate": 0.6,
+            "ci_low": 0.3865815007622531,
+            "ci_high": 0.781193467627183,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "medieval_crossbow",
+            "era": 2,
+            "cost": 66.0,
+            "matches": 20,
+            "wins": 1,
+            "win_rate": 0.05,
+            "ci_low": 0.008881448800795402,
+            "ci_high": 0.23613119344674205,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "medieval_knight",
+            "era": 2,
+            "cost": 75.0,
+            "matches": 20,
+            "wins": 4,
+            "win_rate": 0.2,
+            "ci_low": 0.08065766257979806,
+            "ci_high": 0.41601743225189364,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "medieval_ram",
+            "era": 2,
+            "cost": 120.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 80.6
+          },
+          {
+            "unit_id": "medieval_trebuchet",
+            "era": 2,
+            "cost": 130.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 73.2
+          },
+          {
+            "unit_id": "prehistoric_hunter",
+            "era": 0,
+            "cost": 30.0,
+            "matches": 20,
+            "wins": 2,
+            "win_rate": 0.1,
+            "ci_low": 0.027866481213768224,
+            "ci_high": 0.3010336452284873,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "prehistoric_melee",
+            "era": 0,
+            "cost": 20.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "prehistoric_ranged",
+            "era": 0,
+            "cost": 26.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          }
+        ]
+      },
+      "lead": {
+        "file": "lead_defense_v2.json",
+        "seconds": 11.06,
+        "runs": [
+          {
+            "leader_side": 0,
+            "leader_wins": 29,
+            "leader_win_rate": 0.9666666666666667,
+            "ci_low": 0.8332960900859082,
+            "ci_high": 0.9940914096183874,
+            "duration_p50": 600.0
+          },
+          {
+            "leader_side": 1,
+            "leader_wins": 30,
+            "leader_win_rate": 1.0,
+            "ci_low": 0.8864866068260312,
+            "ci_high": 0.9999999999999999,
+            "duration_p50": 600.0
+          }
+        ]
+      }
+    },
+    "defense_v3": {
+      "duel_matrix": {
+        "file": "duel_matrix_defense_v3.json",
+        "cells": 240,
+        "seconds": 20.69
+      },
+      "personality_matrix": {
+        "file": "personality_matrix_defense_v3.json",
+        "cells": 36,
+        "seconds": 108.74,
+        "summary": {
+          "rusher": {
+            "mean_win_rate": 0.0,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.0,
+            "duration_mean": 600.0,
+            "description": "Spends almost everything on cheap units and attacks before the opponent stabilises."
+          },
+          "economist": {
+            "mean_win_rate": 0.30833333333333335,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.5,
+            "duration_mean": 442.42083333333335,
+            "description": "Builds turrets and base upgrades, repairs, and only pushes with a paid-for army."
+          },
+          "balanced": {
+            "mean_win_rate": 0.35833333333333334,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.55,
+            "duration_mean": 436.625,
+            "description": "The reference opponent: army, economy and era are kept in proportion."
+          },
+          "technologist": {
+            "mean_win_rate": 0.425,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.85,
+            "duration_mean": 393.7291666666667,
+            "description": "Banks supplies and experience toward the next era, accepting a smaller army."
+          },
+          "counter": {
+            "mean_win_rate": 0.43333333333333335,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.85,
+            "duration_mean": 393.46250000000003,
+            "description": "Reads the enemy's armour mix and buys the unit that beats it."
+          },
+          "siege": {
+            "mean_win_rate": 0.5499999999999999,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.85,
+            "duration_mean": 386.8458333333333,
+            "description": "Escorts siege units, breaks turrets and the base, and is vulnerable to a fast flank."
+          }
+        }
+      },
+      "mono": {
+        "file": "mono_defense_v3.json",
+        "seconds": 47.24,
+        "rows": [
+          {
+            "unit_id": "classical_shield_bearer",
+            "era": 1,
+            "cost": 55.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "classical_spearman",
+            "era": 1,
+            "cost": 45.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "futuristic_heavy",
+            "era": 4,
+            "cost": 155.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "futuristic_scout",
+            "era": 4,
+            "cost": 105.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 78.69999999999999
+          },
+          {
+            "unit_id": "industrial_field_gun",
+            "era": 3,
+            "cost": 150.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 68.7
+          },
+          {
+            "unit_id": "industrial_grenadier",
+            "era": 3,
+            "cost": 118.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 74.30000000000001
+          },
+          {
+            "unit_id": "industrial_rifle",
+            "era": 3,
+            "cost": 96.0,
+            "matches": 20,
+            "wins": 17,
+            "win_rate": 0.85,
+            "ci_low": 0.6395811352592431,
+            "ci_high": 0.9476312541037835,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "medieval_archer",
+            "era": 2,
+            "cost": 58.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "medieval_armored",
+            "era": 2,
+            "cost": 92.0,
+            "matches": 20,
+            "wins": 15,
+            "win_rate": 0.75,
+            "ci_low": 0.531299122381256,
+            "ci_high": 0.8881382985923343,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "medieval_crossbow",
+            "era": 2,
+            "cost": 66.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "medieval_knight",
+            "era": 2,
+            "cost": 75.0,
+            "matches": 20,
+            "wins": 4,
+            "win_rate": 0.2,
+            "ci_low": 0.08065766257979806,
+            "ci_high": 0.41601743225189364,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "medieval_ram",
+            "era": 2,
+            "cost": 120.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 65.45
+          },
+          {
+            "unit_id": "medieval_trebuchet",
+            "era": 2,
+            "cost": 130.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 58.2
+          },
+          {
+            "unit_id": "prehistoric_hunter",
+            "era": 0,
+            "cost": 30.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "prehistoric_melee",
+            "era": 0,
+            "cost": 20.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "prehistoric_ranged",
+            "era": 0,
+            "cost": 26.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          }
+        ]
+      },
+      "lead": {
+        "file": "lead_defense_v3.json",
+        "seconds": 11.4,
+        "runs": [
+          {
+            "leader_side": 0,
+            "leader_wins": 29,
+            "leader_win_rate": 0.9666666666666667,
+            "ci_low": 0.8332960900859082,
+            "ci_high": 0.9940914096183874,
+            "duration_p50": 600.0
+          },
+          {
+            "leader_side": 1,
+            "leader_wins": 29,
+            "leader_win_rate": 0.9666666666666667,
+            "ci_low": 0.8332960900859082,
+            "ci_high": 0.9940914096183874,
+            "duration_p50": 600.0
+          }
+        ]
+      }
+    },
+    "depth_v1": {
+      "duel_matrix": {
+        "file": "duel_matrix_depth_v1.json",
+        "cells": 240,
+        "seconds": 20.37
+      },
+      "personality_matrix": {
+        "file": "personality_matrix_depth_v1.json",
+        "cells": 36,
+        "seconds": 161.42,
+        "summary": {
+          "rusher": {
+            "mean_win_rate": 0.8333333333333334,
+            "min_win_rate": 0.0,
+            "max_win_rate": 1.0,
+            "duration_mean": 308.75,
+            "description": "Spends almost everything on cheap units and attacks before the opponent stabilises."
+          },
+          "economist": {
+            "mean_win_rate": 0.016666666666666666,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.05,
+            "duration_mean": 539.875,
+            "description": "Builds turrets and base upgrades, repairs, and only pushes with a paid-for army."
+          },
+          "balanced": {
+            "mean_win_rate": 0.03333333333333333,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.05,
+            "duration_mean": 544.6708333333333,
+            "description": "The reference opponent: army, economy and era are kept in proportion."
+          },
+          "technologist": {
+            "mean_win_rate": 0.008333333333333333,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.05,
+            "duration_mean": 524.8874999999999,
+            "description": "Banks supplies and experience toward the next era, accepting a smaller army."
+          },
+          "counter": {
+            "mean_win_rate": 0.041666666666666664,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.1,
+            "duration_mean": 545.0875,
+            "description": "Reads the enemy's armour mix and buys the unit that beats it."
+          },
+          "siege": {
+            "mean_win_rate": 0.008333333333333333,
+            "min_win_rate": 0.0,
+            "max_win_rate": 0.05,
+            "duration_mean": 554.2291666666666,
+            "description": "Escorts siege units, breaks turrets and the base, and is vulnerable to a fast flank."
+          }
+        }
+      },
+      "mono": {
+        "file": "mono_depth_v1.json",
+        "seconds": 36.22,
+        "rows": [
+          {
+            "unit_id": "classical_shield_bearer",
+            "era": 1,
+            "cost": 55.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 515.3
+          },
+          {
+            "unit_id": "classical_spearman",
+            "era": 1,
+            "cost": 45.0,
+            "matches": 20,
+            "wins": 20,
+            "win_rate": 1.0,
+            "ci_low": 0.8388748419471806,
+            "ci_high": 1.0,
+            "duration_p50": 191.45
+          },
+          {
+            "unit_id": "futuristic_heavy",
+            "era": 4,
+            "cost": 155.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "futuristic_scout",
+            "era": 4,
+            "cost": 105.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 182.6
+          },
+          {
+            "unit_id": "industrial_field_gun",
+            "era": 3,
+            "cost": 150.0,
+            "matches": 20,
+            "wins": 10,
+            "win_rate": 0.5,
+            "ci_low": 0.2992980081982123,
+            "ci_high": 0.7007019918017877,
+            "duration_p50": 151.39999999999998
+          },
+          {
+            "unit_id": "industrial_grenadier",
+            "era": 3,
+            "cost": 118.0,
+            "matches": 20,
+            "wins": 2,
+            "win_rate": 0.1,
+            "ci_low": 0.027866481213768224,
+            "ci_high": 0.3010336452284873,
+            "duration_p50": 232.9
+          },
+          {
+            "unit_id": "industrial_rifle",
+            "era": 3,
+            "cost": 96.0,
+            "matches": 20,
+            "wins": 20,
+            "win_rate": 1.0,
+            "ci_low": 0.8388748419471806,
+            "ci_high": 1.0,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "medieval_archer",
+            "era": 2,
+            "cost": 58.0,
+            "matches": 20,
+            "wins": 20,
+            "win_rate": 1.0,
+            "ci_low": 0.8388748419471806,
+            "ci_high": 1.0,
+            "duration_p50": 315.45
+          },
+          {
+            "unit_id": "medieval_armored",
+            "era": 2,
+            "cost": 92.0,
+            "matches": 20,
+            "wins": 20,
+            "win_rate": 1.0,
+            "ci_low": 0.8388748419471806,
+            "ci_high": 1.0,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "medieval_crossbow",
+            "era": 2,
+            "cost": 66.0,
+            "matches": 20,
+            "wins": 20,
+            "win_rate": 1.0,
+            "ci_low": 0.8388748419471806,
+            "ci_high": 1.0,
+            "duration_p50": 600.0
+          },
+          {
+            "unit_id": "medieval_knight",
+            "era": 2,
+            "cost": 75.0,
+            "matches": 20,
+            "wins": 20,
+            "win_rate": 1.0,
+            "ci_low": 0.8388748419471806,
+            "ci_high": 1.0,
+            "duration_p50": 230.0
+          },
+          {
+            "unit_id": "medieval_ram",
+            "era": 2,
+            "cost": 120.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 190.4
+          },
+          {
+            "unit_id": "medieval_trebuchet",
+            "era": 2,
+            "cost": 130.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 90.3
+          },
+          {
+            "unit_id": "prehistoric_hunter",
+            "era": 0,
+            "cost": 30.0,
+            "matches": 20,
+            "wins": 0,
+            "win_rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.16112515805281938,
+            "duration_p50": 462.4
+          },
+          {
+            "unit_id": "prehistoric_melee",
+            "era": 0,
+            "cost": 20.0,
+            "matches": 20,
+            "wins": 20,
+            "win_rate": 1.0,
+            "ci_low": 0.8388748419471806,
+            "ci_high": 1.0,
+            "duration_p50": 124.9
+          },
+          {
+            "unit_id": "prehistoric_ranged",
+            "era": 0,
+            "cost": 26.0,
+            "matches": 20,
+            "wins": 4,
+            "win_rate": 0.2,
+            "ci_low": 0.08065766257979806,
+            "ci_high": 0.41601743225189364,
+            "duration_p50": 547.75
+          }
+        ]
+      },
+      "lead": {
+        "file": "lead_depth_v1.json",
+        "seconds": 10.81,
+        "runs": [
+          {
+            "leader_side": 0,
+            "leader_wins": 25,
+            "leader_win_rate": 0.8333333333333334,
+            "ci_low": 0.6643564949358398,
+            "ci_high": 0.9266345762815145,
+            "duration_p50": 554.15
+          },
+          {
+            "leader_side": 1,
+            "leader_wins": 23,
+            "leader_win_rate": 0.7666666666666667,
+            "ci_low": 0.5907167384187784,
+            "ci_high": 0.8820761185551049,
+            "duration_p50": 578.95
+          }
+        ]
+      }
+    }
+  },
+  "elapsed_seconds": 817.5
+}

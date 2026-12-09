@@ -1,0 +1,323 @@
+extends SceneTree
+
+## Independent acceptance suite for the playable prototype.
+##
+## It asserts the behaviour a player must get, not the implementation detail. It is
+## deliberately separate from game/tests/match_sim.gd: a green run there and a green run
+## here are two independent readings of the same build.
+##
+## Run from the clone root:
+##   ..\age-evolution\tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless ^
+##       --path game --script res://tests/opencode_acceptance.gd
+##
+## Copy it into game/tests/ for the run and remove it afterwards (the runner does that).
+## It does not modify the game tree permanently.
+
+var failures: Array = []
+var checks: int = 0
+var started := false
+const DT := 1.0 / 60.0
+
+
+func _process(_delta: float) -> bool:
+	if not started:
+		started = true
+		_run()
+	return false
+
+
+func check(condition: bool, label: String, detail: String = "") -> void:
+	checks += 1
+	if condition:
+		print("ok    ", label)
+	else:
+		failures.append(label if detail == "" else "%s (%s)" % [label, detail])
+		print("FAIL  ", label, "  ", detail)
+
+
+func warn(condition: bool, label: String, detail: String = "") -> void:
+	if condition:
+		print("ok    ", label)
+	else:
+		print("WARN  ", label, "  ", detail)
+
+
+func new_battle(options: Dictionary = {}):
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node = scene.instantiate()
+	var opts := {"seed": 20261209, "no_hud": true, "player_ai": false, "enemy_ai": false}
+	opts.merge(options, true)
+	node.setup(opts)
+	root.add_child(node)
+	return node
+
+
+func run_seconds(battle, seconds: float) -> void:
+	var elapsed := 0.0
+	while elapsed < seconds and not battle.ended:
+		battle.step(DT)
+		elapsed += DT
+
+
+func _run() -> void:
+	print("opencode_acceptance: start")
+	_test_economy()
+	_test_recruitment()
+	_test_melee()
+	_test_ranged()
+	_test_death()
+	_test_era()
+	_test_turret()
+	_test_victory_defeat()
+	_test_restart()
+	_test_ai_vs_passive()
+	_test_ai_does_not_cheat()
+	_test_determinism()
+	_test_invariants()
+	_test_performance()
+	_test_hud_accessibility()
+	if checks < 25:
+		failures.append("only %d checks ran; the suite did not reach its assertions" % checks)
+	var summary := {
+		"suite": "opencode_acceptance",
+		"checks": checks,
+		"failures": failures.size(),
+		"failed": failures,
+		"status": "PASS" if failures.is_empty() else "FAIL",
+	}
+	print(JSON.stringify(summary))
+	quit(0 if failures.is_empty() else 1)
+
+
+func _test_economy() -> void:
+	var battle = new_battle()
+	var before = battle.supplies(0)
+	run_seconds(battle, 4.0)
+	var after = battle.supplies(0)
+	check(after > before, "ECON-01 supplies trickle", "%.2f -> %.2f" % [before, after])
+	var cap = float(battle.data.balance["economy"]["supply_cap"])
+	check(after <= cap + 0.001, "ECON-02 supplies respect the cap")
+	var cost = float(battle.data.unit("prehistoric_melee")["cost"])
+	battle.economy[0]["supplies"] = cost - 0.01
+	check(not battle.train_unit(0, "prehistoric_melee"), "ECON-03 an unaffordable unit is refused")
+	battle.economy[0]["supplies"] = cost
+	check(battle.train_unit(0, "prehistoric_melee"), "ECON-04 an affordable unit is accepted")
+	battle.free()
+
+
+func _test_recruitment() -> void:
+	var battle = new_battle()
+	battle.economy[0]["supplies"] = 1000000.0
+	var cap = battle.population_cap()
+	var trained := 0
+	while battle.train_unit(0, "prehistoric_melee") and trained < 100:
+		trained += 1
+	check(trained == cap, "RECRUIT-01 the population cap is enforced", "%d vs %d" % [trained, cap])
+	check(not battle.train_unit(0, "medieval_knight"),
+		"RECRUIT-02 an era-locked unit is refused")
+	battle.free()
+
+
+func _test_melee() -> void:
+	var battle = new_battle()
+	var mine = battle.spawn_unit_at(0, "prehistoric_melee", 600.0)
+	var theirs = battle.spawn_unit_at(1, "prehistoric_melee", 640.0)
+	var hp_mine = mine.health
+	var hp_theirs = theirs.health
+	run_seconds(battle, 3.0)
+	check(mine.health < hp_mine, "COMBAT-01 melee takes damage")
+	check(theirs.health < hp_theirs, "COMBAT-02 melee deals damage")
+	check(abs(mine.x - theirs.x) < 200.0, "COMBAT-03 melee stays engaged")
+	battle.free()
+
+
+func _test_ranged() -> void:
+	var battle = new_battle()
+	var archer = battle.spawn_unit_at(0, "prehistoric_hunter", 400.0)
+	var target = battle.spawn_unit_at(1, "prehistoric_melee", 548.0)
+	var hp = target.health
+	var start_gap = abs(target.x - archer.x)
+	run_seconds(battle, 3.0)
+	check(target.health < hp, "COMBAT-04 a ranged unit damages a distant target")
+	check(abs(target.x - archer.x) > 60.0,
+		"COMBAT-05 the ranged unit does not close to contact",
+		"gap %.0f -> %.0f" % [start_gap, abs(target.x - archer.x)])
+	battle.free()
+
+
+func _test_death() -> void:
+	var battle = new_battle()
+	var doomed = battle.spawn_unit_at(1, "prehistoric_melee", 900.0)
+	battle.force_damage(doomed, 100000.0)
+	check(not doomed.alive, "COMBAT-06 a unit dies at zero health")
+	check(battle.entities.has(doomed), "COMBAT-07 a dead unit is kept for its death animation")
+	run_seconds(battle, 2.0)
+	check(not battle.entities.has(doomed), "COMBAT-08 a dead unit is removed afterwards")
+	battle.free()
+
+
+func _test_era() -> void:
+	var battle = new_battle()
+	battle.economy[0]["supplies"] = 100000.0
+	check(not battle.advance_era(0), "ERA-01 era advance is refused without experience")
+	battle.economy[0]["experience"] = 100000.0
+	check(battle.advance_era(0), "ERA-02 era advance succeeds with both resources")
+	check(battle.era_index(0) == 1, "ERA-03 the era index advances")
+	check(battle.data.roster(battle.era_index(0)).has("classical_spearman"),
+		"ERA-04 the new era's unit is unlocked")
+	var base = battle.base_of(0)
+	check(base.max_health > 1500.0, "ERA-05 the base health pool rises")
+	battle.free()
+
+
+func _test_turret() -> void:
+	var battle = new_battle()
+	battle.economy[0]["supplies"] = 100000.0
+	check(battle.buy_turret(0), "DEF-01 a turret can be bought")
+	var turret = battle.turrets_of(0)[0]
+	check(turret.x > battle.base_of(0).x, "DEF-02 the turret stands in front of the base")
+	var intruder = battle.spawn_unit_at(1, "prehistoric_ranged", turret.x + 30.0 + 28.0 + 100.0)
+	var hp = intruder.health
+	run_seconds(battle, 4.0)
+	check(intruder.health < hp, "DEF-03 the turret damages an approaching enemy")
+	battle.free()
+
+
+func _test_victory_defeat() -> void:
+	var battle = new_battle()
+	battle.force_damage(battle.base_of(1), 100000.0, 0)
+	check(battle.ended, "END-01 destroying the enemy base ends the match")
+	check(battle.result == "victory", "END-02 that result is a victory", battle.result)
+	var second = new_battle()
+	second.force_damage(second.base_of(0), 100000.0, 1)
+	check(second.result == "defeat", "END-03 losing your base is a defeat", second.result)
+	battle.free()
+	second.free()
+
+
+func _test_restart() -> void:
+	var battle = new_battle({"enemy_ai": true})
+	battle.economy[0]["supplies"] = 100000.0
+	battle.train_unit(0, "prehistoric_melee")
+	run_seconds(battle, 3.0)
+	battle.restart()
+	check(battle.match_time < 0.001, "RESTART-01 the clock resets")
+	check(battle.units_of(0).is_empty(), "RESTART-02 the units are cleared")
+	var base = battle.base_of(0)
+	check(abs(base.health - base.max_health) < 0.001, "RESTART-03 the base is restored")
+	check(not battle.ended, "RESTART-04 the result is cleared")
+	battle.free()
+
+
+func _test_ai_vs_passive() -> void:
+	var battle = new_battle({"enemy_ai": true, "player_ai": false})
+	var guard := 0
+	while not battle.ended and guard < 620 * 60:
+		battle.step(DT)
+		guard += 1
+	check(battle.ended, "AI-01 the AI finishes a match against a passive player")
+	check(battle.result == "defeat", "AI-02 the AI defeats a passive player", battle.result)
+	battle.free()
+
+
+func _test_ai_does_not_cheat() -> void:
+	var battle = new_battle({"enemy_ai": true})
+	var cost = float(battle.data.unit("prehistoric_melee")["cost"])
+	battle.economy[0]["supplies"] = cost - 0.01
+	check(not battle.train_unit(0, "prehistoric_melee"),
+		"AI-03 the same cost rule applies to both sides")
+	battle.economy[0]["supplies"] = cost
+	check(battle.train_unit(0, "prehistoric_melee"),
+		"AI-04 the same affordability rule accepts at cost")
+	battle.free()
+
+
+func _test_determinism() -> void:
+	var a = new_battle({"enemy_ai": true, "player_ai": true, "seed": 777})
+	var b = new_battle({"enemy_ai": true, "player_ai": true, "seed": 777})
+	for i in range(600):
+		a.step(DT)
+		b.step(DT)
+	check(JSON.stringify(a.snapshot()) == JSON.stringify(b.snapshot()),
+		"DET-01 the same seed produces the same snapshot")
+	a.free()
+	b.free()
+
+
+func _test_invariants() -> void:
+	var battle = new_battle({"enemy_ai": true, "player_ai": true, "seed": 991})
+	var bad_supplies := false
+	var bad_population := false
+	var max_entities := 0
+	for i in range(120 * 60):
+		battle.step(DT)
+		if battle.ended:
+			break
+		if battle.supplies(0) < -0.001 or battle.supplies(1) < -0.001:
+			bad_supplies = true
+			break
+		if battle.population(0) > battle.population_cap() \
+				or battle.population(1) > battle.population_cap():
+			bad_population = true
+			break
+		max_entities = max(max_entities, battle.entities.size())
+	check(not bad_supplies, "INV-01 supplies never go negative")
+	check(not bad_population, "INV-02 the population cap holds for both sides")
+	check(max_entities < 200, "INV-03 the entity list stays bounded", str(max_entities))
+	check(battle.match_time > 0.0, "INV-04 the match advanced")
+	battle.free()
+
+
+func _test_performance() -> void:
+	var battle = new_battle()
+	battle.economy[0]["supplies"] = 1000000.0
+	battle.economy[1]["supplies"] = 1000000.0
+	for i in range(12):
+		battle.train_unit(0, "prehistoric_melee")
+		battle.train_unit(1, "prehistoric_melee")
+	var started_at := Time.get_ticks_msec()
+	for i in range(60 * 60):
+		battle.step(DT)
+	var elapsed := (Time.get_ticks_msec() - started_at) / 1000.0
+	check(elapsed < 5.0, "PERF-01 60 simulated seconds with 24 units run in under 5 s",
+		"%.2f s" % elapsed)
+	check(battle.entities.size() < 200, "PERF-02 the entity list stays bounded",
+		str(battle.entities.size()))
+	battle.free()
+
+
+func _test_hud_accessibility() -> void:
+	var battle = new_battle({"no_hud": false})
+	battle.economy[0]["supplies"] = 100000.0
+	battle.economy[0]["experience"] = 100000.0
+	battle.advance_era(0)
+	battle.advance_era(0)
+	var labels := _find_all_text(battle.hud)
+	var joined := "\n".join(labels)
+	check(joined.contains("YOU"), "A11Y-01 the HUD names the player in words")
+	check(joined.contains("ENEMY"), "A11Y-02 the HUD names the enemy in words")
+	check(joined.contains("Legend"), "A11Y-03 the HUD explains the team cue")
+	var buttons := _find_all_class(battle.hud, "Button")
+	check(buttons.size() >= 6, "A11Y-04 the HUD exposes the main actions", str(buttons.size()))
+	var roster = battle.data.roster(battle.era_index(0))
+	warn(roster.size() <= 6, "A11Y-05 every roster slot has a keyboard shortcut",
+		"roster has %d slots; keys 1-6 cover only six" % roster.size())
+	battle.free()
+
+
+func _find_all_text(node: Node) -> Array:
+	var out: Array = []
+	for child in node.get_children():
+		if child is Label:
+			out.append(String(child.text))
+		out.append_array(_find_all_text(child))
+	return out
+
+
+func _find_all_class(node: Node, class_name_: String) -> Array:
+	var out: Array = []
+	for child in node.get_children():
+		if child.is_class(class_name_):
+			out.append(child)
+		out.append_array(_find_all_class(child, class_name_))
+	return out

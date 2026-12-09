@@ -1,0 +1,76 @@
+{
+  "kind": "lead_experiment",
+  "meta": {
+    "generated_at": "2026-12-09T12:03:53+00:00",
+    "python": "3.15.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "data": {
+      "sha256": "5ce2bacc684a7d0d8d43eec155f707aba2047f8071b622deac481b3104409350",
+      "units": 16,
+      "eras": 5,
+      "source": "C:\\Users\\jensg\\agentic-coding\\age-evolution-opencode\\game\\data"
+    },
+    "config": {
+      "name": "baseline",
+      "armor_enabled": false,
+      "upkeep_enabled": false,
+      "upkeep_rate": 0.0,
+      "upkeep_floor_fraction": 0.15,
+      "catchup_enabled": false,
+      "catchup_xp_per_era": 0.15,
+      "catchup_xp_per_health": 0.25,
+      "catchup_xp_cap": 1.5,
+      "catchup_era_discount_per_era": 0.1,
+      "catchup_era_discount_floor": 0.7,
+      "abilities_enabled": false,
+      "repair_enabled": false,
+      "base_last_stand": false,
+      "base_last_stand_bonus": 0.8,
+      "time_limit_seconds": 600.0,
+      "dt": 0.1,
+      "population_cap": 12,
+      "starting_era": null,
+      "starting_supplies": null,
+      "base_retaliation_range": null,
+      "base_retaliation_damage": null,
+      "base_retaliation_interval": null,
+      "base_health_scale": 1.0,
+      "era_up_full_heal": true,
+      "era_up_health_fraction_of_gain": 0.5,
+      "sudden_death_enabled": false,
+      "sudden_death_start": 480.0,
+      "sudden_death_structure_ramp": 2.0,
+      "kill_bounty_multiplier": 1.0,
+      "bounty_comeback_bonus": 0.0,
+      "ai_think_interval": 0.75,
+      "ai_hesitation_chance": 0.14,
+      "ai_min_army_before_era": 3,
+      "ai_threat_response": false,
+      "ai_smart_spending": false,
+      "player_income_multiplier": 1.0,
+      "enemy_income_multiplier": 1.0,
+      "armor_table_sha256": "74bf298fad757689c67cc560e8249679d87d7be10b362eec7fc9bc6a3a3e9e0a"
+    }
+  },
+  "era_lead": 1,
+  "supply_lead": 250.0,
+  "seeds": 30,
+  "runs": [
+    {
+      "leader_side": 0,
+      "leader_wins": 30,
+      "leader_win_rate": 1.0,
+      "ci_low": 0.8864866068260312,
+      "ci_high": 0.9999999999999999,
+      "duration_p50": 600.0
+    },
+    {
+      "leader_side": 1,
+      "leader_wins": 30,
+      "leader_win_rate": 1.0,
+      "ci_low": 0.8864866068260312,
+      "ci_high": 0.9999999999999999,
+      "duration_p50": 600.0
+    }
+  ]
+}

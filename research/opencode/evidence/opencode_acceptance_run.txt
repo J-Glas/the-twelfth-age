@@ -1,0 +1,51 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+opencode_acceptance: start
+ok    ECON-01 supplies trickle
+ok    ECON-02 supplies respect the cap
+ok    ECON-03 an unaffordable unit is refused
+ok    ECON-04 an affordable unit is accepted
+ok    RECRUIT-01 the population cap is enforced
+ok    RECRUIT-02 an era-locked unit is refused
+ok    COMBAT-01 melee takes damage
+ok    COMBAT-02 melee deals damage
+ok    COMBAT-03 melee stays engaged
+ok    COMBAT-04 a ranged unit damages a distant target
+ok    COMBAT-05 the ranged unit does not close to contact
+ok    COMBAT-06 a unit dies at zero health
+ok    COMBAT-07 a dead unit is kept for its death animation
+ok    COMBAT-08 a dead unit is removed afterwards
+ok    ERA-01 era advance is refused without experience
+ok    ERA-02 era advance succeeds with both resources
+ok    ERA-03 the era index advances
+ok    ERA-04 the new era's unit is unlocked
+ok    ERA-05 the base health pool rises
+ok    DEF-01 a turret can be bought
+ok    DEF-02 the turret stands in front of the base
+ok    DEF-03 the turret damages an approaching enemy
+ok    END-01 destroying the enemy base ends the match
+ok    END-02 that result is a victory
+ok    END-03 losing your base is a defeat
+ok    RESTART-01 the clock resets
+ok    RESTART-02 the units are cleared
+ok    RESTART-03 the base is restored
+ok    RESTART-04 the result is cleared
+ok    AI-01 the AI finishes a match against a passive player
+ok    AI-02 the AI defeats a passive player
+ok    AI-03 the same cost rule applies to both sides
+ok    AI-04 the same affordability rule accepts at cost
+ok    DET-01 the same seed produces the same snapshot
+ok    INV-01 supplies never go negative
+ok    INV-02 the population cap holds for both sides
+ok    INV-03 the entity list stays bounded
+ok    INV-04 the match advanced
+ok    PERF-01 60 simulated seconds with 24 units run in under 5 s
+ok    PERF-02 the entity list stays bounded
+ok    A11Y-01 the HUD names the player in words
+ok    A11Y-02 the HUD names the enemy in words
+ok    A11Y-03 the HUD explains the team cue
+ok    A11Y-04 the HUD exposes the main actions
+WARN  A11Y-05 every roster slot has a keyboard shortcut  roster has 8 slots; keys 1-6 cover only six
+{"checks":44,"failed":[],"failures":0,"status":"PASS","suite":"opencode_acceptance"}
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

@@ -1,0 +1,17 @@
+unit_id,mean_win_rate,min_win_rate,max_win_rate,cost,dps,health,armor_class,attack_type,power_per_supply
+classical_shield_bearer,0.4,0.0,1.0,55.0,7.06,210.0,shield,cut,0.7
+classical_spearman,0.3333,0.0,1.0,45.0,14.07,140.0,medium,pierce,0.9864
+futuristic_heavy,1.0,1.0,1.0,155.0,23.03,340.0,heavy,impact,0.5709
+futuristic_scout,0.4667,0.0,1.0,105.0,18.75,125.0,light,energy,0.4611
+industrial_field_gun,0.8472,0.0,1.0,150.0,14.67,240.0,light,blast,0.3955
+industrial_grenadier,0.5333,0.0,1.0,118.0,13.04,160.0,medium,blast,0.3871
+industrial_rifle,0.6,0.0,1.0,96.0,17.89,135.0,medium,ballistic,0.512
+medieval_archer,0.2667,0.0,1.0,58.0,11.2,92.0,light,pierce,0.5534
+medieval_armored,0.7082,0.0,1.0,92.0,13.33,300.0,shield,cut,0.6875
+medieval_crossbow,0.2,0.0,1.0,66.0,10.83,100.0,medium,pierce,0.4987
+medieval_knight,0.8667,0.0,1.0,75.0,20.83,210.0,heavy,cut,0.8819
+medieval_ram,0.8,0.0,1.0,120.0,10.0,380.0,shield,impact,0.5137
+medieval_trebuchet,0.7658,0.0,1.0,130.0,16.18,160.0,light,blast,0.3913
+prehistoric_hunter,0.0667,0.0,1.0,30.0,5.88,62.0,light,pierce,0.6366
+prehistoric_melee,0.1333,0.0,1.0,20.0,13.04,95.0,light,cut,1.7601
+prehistoric_ranged,0.0,0.0,0.0,26.0,5.33,55.0,light,impact,0.6587

@@ -1,0 +1,263 @@
+{
+  "kind": "reference_checks",
+  "quick": false,
+  "checks": 14,
+  "failed": [],
+  "results": [
+    {
+      "id": "DATA-01",
+      "pass": true,
+      "detail": "12 units"
+    },
+    {
+      "id": "DATA-02",
+      "pass": true,
+      "detail": "5 eras"
+    },
+    {
+      "id": "DATA-03",
+      "pass": true,
+      "detail": "unique unit ids"
+    },
+    {
+      "id": "DATA-04",
+      "pass": true,
+      "detail": "[0, 1, 2, 3, 4]"
+    },
+    {
+      "id": "DATA-05",
+      "pass": true,
+      "detail": "cap 1800.0 vs dearest 1100.0"
+    },
+    {
+      "id": "DATA-06",
+      "pass": true,
+      "detail": "12 units reachable"
+    },
+    {
+      "id": "DATA-07",
+      "pass": true,
+      "detail": "every era has a turret"
+    },
+    {
+      "id": "D1",
+      "kind": "duel",
+      "trials": 20,
+      "wins_a": 20,
+      "wins_b": 0,
+      "draws": 0,
+      "mean_duration": 8.97,
+      "checks": [
+        {
+          "name": "min_win_rate_a",
+          "pass": true,
+          "value": 1.0,
+          "expected": 0.9
+        },
+        {
+          "name": "duration_min",
+          "pass": true,
+          "value": 8.97,
+          "expected": 4.0
+        },
+        {
+          "name": "duration_max",
+          "pass": true,
+          "value": 8.97,
+          "expected": 18.0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "D2",
+      "kind": "duel",
+      "trials": 20,
+      "wins_a": 20,
+      "wins_b": 0,
+      "draws": 0,
+      "mean_duration": 6.97,
+      "checks": [
+        {
+          "name": "min_win_rate_a",
+          "pass": true,
+          "value": 1.0,
+          "expected": 0.9
+        },
+        {
+          "name": "duration_min",
+          "pass": true,
+          "value": 6.97,
+          "expected": 3.0
+        },
+        {
+          "name": "duration_max",
+          "pass": true,
+          "value": 6.97,
+          "expected": 15.0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "D3",
+      "kind": "duel",
+      "trials": 20,
+      "wins_a": 0,
+      "wins_b": 0,
+      "draws": 20,
+      "mean_duration": 12.48,
+      "checks": [
+        {
+          "name": "max_abs_win_difference",
+          "pass": true,
+          "value": 0,
+          "expected": 8
+        },
+        {
+          "name": "duration_min",
+          "pass": true,
+          "value": 12.48,
+          "expected": 5.0
+        },
+        {
+          "name": "duration_max",
+          "pass": true,
+          "value": 12.48,
+          "expected": 25.0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "D4",
+      "kind": "duel",
+      "trials": 20,
+      "wins_a": 20,
+      "wins_b": 0,
+      "draws": 0,
+      "mean_duration": 8.07,
+      "checks": [
+        {
+          "name": "min_win_rate_a",
+          "pass": true,
+          "value": 1.0,
+          "expected": 0.85
+        },
+        {
+          "name": "duration_min",
+          "pass": true,
+          "value": 8.07,
+          "expected": 3.0
+        },
+        {
+          "name": "duration_max",
+          "pass": true,
+          "value": 8.07,
+          "expected": 18.0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "M1",
+      "kind": "match",
+      "seeds": 5,
+      "wins": 5,
+      "losses": 0,
+      "draws": 0,
+      "mean_duration": 46.06,
+      "base_ends": 5,
+      "checks": [
+        {
+          "name": "min_player_win_rate",
+          "pass": true,
+          "value": 1.0,
+          "expected": 0.8
+        },
+        {
+          "name": "duration_min",
+          "pass": true,
+          "value": 46.06,
+          "expected": 20.0
+        },
+        {
+          "name": "duration_max",
+          "pass": true,
+          "value": 46.06,
+          "expected": 220.0
+        },
+        {
+          "name": "ended_by",
+          "pass": true,
+          "value": "5/5",
+          "expected": "base"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "M2",
+      "kind": "match",
+      "seeds": 5,
+      "wins": 2,
+      "losses": 2,
+      "draws": 1,
+      "mean_duration": 600.0,
+      "base_ends": 0,
+      "checks": [
+        {
+          "name": "duration_min",
+          "pass": true,
+          "value": 600.0,
+          "expected": 500.0
+        },
+        {
+          "name": "duration_max",
+          "pass": true,
+          "value": 600.0,
+          "expected": 620.0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "M3",
+      "kind": "match",
+      "seeds": 5,
+      "wins": 5,
+      "losses": 0,
+      "draws": 0,
+      "mean_duration": 102.64,
+      "base_ends": 5,
+      "checks": [
+        {
+          "name": "min_player_win_rate",
+          "pass": true,
+          "value": 1.0,
+          "expected": 0.8
+        },
+        {
+          "name": "duration_min",
+          "pass": true,
+          "value": 102.64,
+          "expected": 60.0
+        },
+        {
+          "name": "duration_max",
+          "pass": true,
+          "value": 102.64,
+          "expected": 220.0
+        },
+        {
+          "name": "ended_by",
+          "pass": true,
+          "value": "5/5",
+          "expected": "base"
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "status": "PASS"
+}

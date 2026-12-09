@@ -1,0 +1,5614 @@
+{
+  "personalities": {
+    "baseline": {
+      "name": "baseline",
+      "policies": [
+        "balanced",
+        "counter",
+        "economist",
+        "rusher",
+        "siege",
+        "technologist"
+      ],
+      "table": {
+        "balanced": {
+          "matches": 200,
+          "wins": 0,
+          "losses": 64,
+          "draws": 136,
+          "win_rate_all": 0.0,
+          "win_rate_decided": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.05662405979280534,
+          "draw_rate": 0.68,
+          "base_end_rate": 0.2,
+          "duration_p50_mean": 500.4
+        },
+        "counter": {
+          "matches": 200,
+          "wins": 0,
+          "losses": 58,
+          "draws": 142,
+          "win_rate_all": 0.0,
+          "win_rate_decided": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.062117855787202914,
+          "draw_rate": 0.71,
+          "base_end_rate": 0.2,
+          "duration_p50_mean": 499.90500000000003
+        },
+        "economist": {
+          "matches": 200,
+          "wins": 0,
+          "losses": 64,
+          "draws": 136,
+          "win_rate_all": 0.0,
+          "win_rate_decided": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.05662405979280534,
+          "draw_rate": 0.68,
+          "base_end_rate": 0.2,
+          "duration_p50_mean": 500.4
+        },
+        "rusher": {
+          "matches": 200,
+          "wins": 200,
+          "losses": 0,
+          "draws": 0,
+          "win_rate_all": 1.0,
+          "win_rate_decided": 1.0,
+          "ci_low": 0.9811546736227335,
+          "ci_high": 1.0,
+          "draw_rate": 0.0,
+          "base_end_rate": 1.0,
+          "duration_p50_mean": 97.47
+        },
+        "siege": {
+          "matches": 200,
+          "wins": 0,
+          "losses": 66,
+          "draws": 134,
+          "win_rate_all": 0.0,
+          "win_rate_decided": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.05500255701354129,
+          "draw_rate": 0.67,
+          "base_end_rate": 0.2,
+          "duration_p50_mean": 500.485
+        },
+        "technologist": {
+          "matches": 200,
+          "wins": 92,
+          "losses": 40,
+          "draws": 68,
+          "win_rate_all": 0.46,
+          "win_rate_decided": 0.696969696969697,
+          "ci_low": 0.6139164910834847,
+          "ci_high": 0.7688826959352455,
+          "draw_rate": 0.34,
+          "base_end_rate": 0.2,
+          "duration_p50_mean": 496.28000000000003
+        }
+      },
+      "matrix": {
+        "rusher": {
+          "economist": {
+            "win_rate_all": 1.0,
+            "a_wins": 20,
+            "b_wins": 0,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 102.0,
+            "ended_by_base": 1.0
+          },
+          "balanced": {
+            "win_rate_all": 1.0,
+            "a_wins": 20,
+            "b_wins": 0,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 102.0,
+            "ended_by_base": 1.0
+          },
+          "technologist": {
+            "win_rate_all": 1.0,
+            "a_wins": 20,
+            "b_wins": 0,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 81.4,
+            "ended_by_base": 1.0
+          },
+          "counter": {
+            "win_rate_all": 1.0,
+            "a_wins": 20,
+            "b_wins": 0,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 99.525,
+            "ended_by_base": 1.0
+          },
+          "siege": {
+            "win_rate_all": 1.0,
+            "a_wins": 20,
+            "b_wins": 0,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 102.42500000000001,
+            "ended_by_base": 1.0
+          }
+        },
+        "economist": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 20,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 102.0,
+            "ended_by_base": 1.0
+          },
+          "balanced": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "technologist": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 12,
+            "draws": 8,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "counter": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "siege": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          }
+        },
+        "balanced": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 20,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 102.0,
+            "ended_by_base": 1.0
+          },
+          "economist": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "technologist": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 12,
+            "draws": 8,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "counter": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "siege": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          }
+        },
+        "technologist": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 20,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 81.4,
+            "ended_by_base": 1.0
+          },
+          "economist": {
+            "win_rate_all": 0.6,
+            "a_wins": 12,
+            "b_wins": 0,
+            "draws": 8,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "balanced": {
+            "win_rate_all": 0.6,
+            "a_wins": 12,
+            "b_wins": 0,
+            "draws": 8,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "counter": {
+            "win_rate_all": 0.45,
+            "a_wins": 9,
+            "b_wins": 0,
+            "draws": 11,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "siege": {
+            "win_rate_all": 0.65,
+            "a_wins": 13,
+            "b_wins": 0,
+            "draws": 7,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          }
+        },
+        "counter": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 20,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 99.525,
+            "ended_by_base": 1.0
+          },
+          "economist": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "balanced": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "technologist": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 9,
+            "draws": 11,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "siege": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          }
+        },
+        "siege": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 20,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 102.42500000000001,
+            "ended_by_base": 1.0
+          },
+          "economist": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "balanced": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "technologist": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 13,
+            "draws": 7,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "counter": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          }
+        }
+      },
+      "seeds_per_cell": 10
+    },
+    "depth_v1": {
+      "name": "depth_v1",
+      "policies": [
+        "balanced",
+        "counter",
+        "economist",
+        "rusher",
+        "siege",
+        "technologist"
+      ],
+      "table": {
+        "balanced": {
+          "matches": 200,
+          "wins": 6,
+          "losses": 40,
+          "draws": 154,
+          "win_rate_all": 0.03,
+          "win_rate_decided": 0.13043478260869565,
+          "ci_low": 0.06117840362035115,
+          "ci_high": 0.25665857779073004,
+          "draw_rate": 0.77,
+          "base_end_rate": 0.2,
+          "duration_p50_mean": 533.605
+        },
+        "counter": {
+          "matches": 200,
+          "wins": 8,
+          "losses": 42,
+          "draws": 150,
+          "win_rate_all": 0.04,
+          "win_rate_decided": 0.16,
+          "ci_low": 0.08337420678033404,
+          "ci_high": 0.2851421606303499,
+          "draw_rate": 0.75,
+          "base_end_rate": 0.2,
+          "duration_p50_mean": 534.105
+        },
+        "economist": {
+          "matches": 200,
+          "wins": 4,
+          "losses": 44,
+          "draws": 152,
+          "win_rate_all": 0.02,
+          "win_rate_decided": 0.08333333333333333,
+          "ci_low": 0.032883756818091775,
+          "ci_high": 0.1955330179036728,
+          "draw_rate": 0.76,
+          "base_end_rate": 0.2,
+          "duration_p50_mean": 527.85
+        },
+        "rusher": {
+          "matches": 200,
+          "wins": 200,
+          "losses": 0,
+          "draws": 0,
+          "win_rate_all": 1.0,
+          "win_rate_decided": 1.0,
+          "ci_low": 0.9811546736227335,
+          "ci_high": 1.0,
+          "draw_rate": 0.0,
+          "base_end_rate": 1.0,
+          "duration_p50_mean": 250.5
+        },
+        "siege": {
+          "matches": 200,
+          "wins": 2,
+          "losses": 48,
+          "draws": 150,
+          "win_rate_all": 0.01,
+          "win_rate_decided": 0.04,
+          "ci_low": 0.011038884327619805,
+          "ci_high": 0.1346009068750702,
+          "draw_rate": 0.75,
+          "base_end_rate": 0.2,
+          "duration_p50_mean": 545.075
+        },
+        "technologist": {
+          "matches": 200,
+          "wins": 0,
+          "losses": 46,
+          "draws": 154,
+          "win_rate_all": 0.0,
+          "win_rate_decided": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.07707356308558039,
+          "draw_rate": 0.77,
+          "base_end_rate": 0.2,
+          "duration_p50_mean": 509.86499999999995
+        }
+      },
+      "matrix": {
+        "rusher": {
+          "economist": {
+            "win_rate_all": 1.0,
+            "a_wins": 20,
+            "b_wins": 0,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 239.25,
+            "ended_by_base": 1.0
+          },
+          "balanced": {
+            "win_rate_all": 1.0,
+            "a_wins": 20,
+            "b_wins": 0,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 268.025,
+            "ended_by_base": 1.0
+          },
+          "technologist": {
+            "win_rate_all": 1.0,
+            "a_wins": 20,
+            "b_wins": 0,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 149.32500000000002,
+            "ended_by_base": 1.0
+          },
+          "counter": {
+            "win_rate_all": 1.0,
+            "a_wins": 20,
+            "b_wins": 0,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 270.525,
+            "ended_by_base": 1.0
+          },
+          "siege": {
+            "win_rate_all": 1.0,
+            "a_wins": 20,
+            "b_wins": 0,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 325.375,
+            "ended_by_base": 1.0
+          }
+        },
+        "economist": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 20,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 239.25,
+            "ended_by_base": 1.0
+          },
+          "balanced": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "technologist": {
+            "win_rate_all": 0.05,
+            "a_wins": 1,
+            "b_wins": 0,
+            "draws": 19,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "counter": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 1,
+            "draws": 19,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "siege": {
+            "win_rate_all": 0.05,
+            "a_wins": 1,
+            "b_wins": 1,
+            "draws": 18,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          }
+        },
+        "balanced": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 20,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 268.025,
+            "ended_by_base": 1.0
+          },
+          "economist": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "technologist": {
+            "win_rate_all": 0.05,
+            "a_wins": 1,
+            "b_wins": 0,
+            "draws": 19,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "counter": {
+            "win_rate_all": 0.05,
+            "a_wins": 1,
+            "b_wins": 0,
+            "draws": 19,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "siege": {
+            "win_rate_all": 0.05,
+            "a_wins": 1,
+            "b_wins": 0,
+            "draws": 19,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          }
+        },
+        "technologist": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 20,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 149.32500000000002,
+            "ended_by_base": 1.0
+          },
+          "economist": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 1,
+            "draws": 19,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "balanced": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 1,
+            "draws": 19,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "counter": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 1,
+            "draws": 19,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "siege": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          }
+        },
+        "counter": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 20,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 270.525,
+            "ended_by_base": 1.0
+          },
+          "economist": {
+            "win_rate_all": 0.05,
+            "a_wins": 1,
+            "b_wins": 0,
+            "draws": 19,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "balanced": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 1,
+            "draws": 19,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "technologist": {
+            "win_rate_all": 0.05,
+            "a_wins": 1,
+            "b_wins": 0,
+            "draws": 19,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "siege": {
+            "win_rate_all": 0.1,
+            "a_wins": 2,
+            "b_wins": 0,
+            "draws": 18,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          }
+        },
+        "siege": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 20,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 325.375,
+            "ended_by_base": 1.0
+          },
+          "economist": {
+            "win_rate_all": 0.05,
+            "a_wins": 1,
+            "b_wins": 1,
+            "draws": 18,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "balanced": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 1,
+            "draws": 19,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "technologist": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "counter": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 2,
+            "draws": 18,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          }
+        }
+      },
+      "seeds_per_cell": 10
+    },
+    "defense_v2": {
+      "name": "defense_v2",
+      "policies": [
+        "balanced",
+        "counter",
+        "economist",
+        "rusher",
+        "siege",
+        "technologist"
+      ],
+      "table": {
+        "balanced": {
+          "matches": 200,
+          "wins": 70,
+          "losses": 90,
+          "draws": 40,
+          "win_rate_all": 0.35,
+          "win_rate_decided": 0.4375,
+          "ci_low": 0.3629909872161968,
+          "ci_high": 0.5149397871802415,
+          "draw_rate": 0.2,
+          "base_end_rate": 0.63,
+          "duration_p50_mean": 461.46000000000004
+        },
+        "counter": {
+          "matches": 200,
+          "wins": 84,
+          "losses": 76,
+          "draws": 40,
+          "win_rate_all": 0.42,
+          "win_rate_decided": 0.525,
+          "ci_low": 0.44794660704821093,
+          "ci_high": 0.6008810831932139,
+          "draw_rate": 0.2,
+          "base_end_rate": 0.79,
+          "duration_p50_mean": 415.695
+        },
+        "economist": {
+          "matches": 200,
+          "wins": 48,
+          "losses": 112,
+          "draws": 40,
+          "win_rate_all": 0.24,
+          "win_rate_decided": 0.3,
+          "ci_low": 0.23436363950797706,
+          "ci_high": 0.37501483856062506,
+          "draw_rate": 0.2,
+          "base_end_rate": 0.68,
+          "duration_p50_mean": 447.91
+        },
+        "rusher": {
+          "matches": 200,
+          "wins": 0,
+          "losses": 0,
+          "draws": 200,
+          "win_rate_all": 0.0,
+          "win_rate_decided": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "draw_rate": 1.0,
+          "base_end_rate": 0.0,
+          "duration_p50_mean": 600.0
+        },
+        "siege": {
+          "matches": 200,
+          "wins": 118,
+          "losses": 42,
+          "draws": 40,
+          "win_rate_all": 0.59,
+          "win_rate_decided": 0.7375,
+          "ci_low": 0.6643294227646624,
+          "ci_high": 0.7995336345288727,
+          "draw_rate": 0.2,
+          "base_end_rate": 0.7,
+          "duration_p50_mean": 413.06000000000006
+        },
+        "technologist": {
+          "matches": 200,
+          "wins": 80,
+          "losses": 80,
+          "draws": 40,
+          "win_rate_all": 0.4,
+          "win_rate_decided": 0.5,
+          "ci_low": 0.4234392476991226,
+          "ci_high": 0.5765607523008773,
+          "draw_rate": 0.2,
+          "base_end_rate": 0.62,
+          "duration_p50_mean": 425.825
+        }
+      },
+      "matrix": {
+        "rusher": {
+          "economist": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "balanced": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "technologist": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "counter": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "siege": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          }
+        },
+        "economist": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "balanced": {
+            "win_rate_all": 0.45,
+            "a_wins": 9,
+            "b_wins": 11,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 422.84999999999997,
+            "ended_by_base": 1.0
+          },
+          "technologist": {
+            "win_rate_all": 0.35,
+            "a_wins": 7,
+            "b_wins": 13,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 427.475,
+            "ended_by_base": 0.6
+          },
+          "counter": {
+            "win_rate_all": 0.2,
+            "a_wins": 4,
+            "b_wins": 16,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 403.625,
+            "ended_by_base": 0.95
+          },
+          "siege": {
+            "win_rate_all": 0.2,
+            "a_wins": 4,
+            "b_wins": 16,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 385.6,
+            "ended_by_base": 0.8500000000000001
+          }
+        },
+        "balanced": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "economist": {
+            "win_rate_all": 0.55,
+            "a_wins": 11,
+            "b_wins": 9,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 422.84999999999997,
+            "ended_by_base": 1.0
+          },
+          "technologist": {
+            "win_rate_all": 0.55,
+            "a_wins": 11,
+            "b_wins": 9,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 482.75,
+            "ended_by_base": 0.5
+          },
+          "counter": {
+            "win_rate_all": 0.2,
+            "a_wins": 4,
+            "b_wins": 16,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 395.57500000000005,
+            "ended_by_base": 1.0
+          },
+          "siege": {
+            "win_rate_all": 0.45,
+            "a_wins": 9,
+            "b_wins": 11,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 406.125,
+            "ended_by_base": 0.6499999999999999
+          }
+        },
+        "technologist": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "economist": {
+            "win_rate_all": 0.65,
+            "a_wins": 13,
+            "b_wins": 7,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 427.475,
+            "ended_by_base": 0.6
+          },
+          "balanced": {
+            "win_rate_all": 0.45,
+            "a_wins": 9,
+            "b_wins": 11,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 482.75,
+            "ended_by_base": 0.5
+          },
+          "counter": {
+            "win_rate_all": 0.75,
+            "a_wins": 15,
+            "b_wins": 5,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 312.29999999999995,
+            "ended_by_base": 1.0
+          },
+          "siege": {
+            "win_rate_all": 0.15,
+            "a_wins": 3,
+            "b_wins": 17,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 306.59999999999997,
+            "ended_by_base": 1.0
+          }
+        },
+        "counter": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "economist": {
+            "win_rate_all": 0.8,
+            "a_wins": 16,
+            "b_wins": 4,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 403.625,
+            "ended_by_base": 0.95
+          },
+          "balanced": {
+            "win_rate_all": 0.8,
+            "a_wins": 16,
+            "b_wins": 4,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 395.57500000000005,
+            "ended_by_base": 1.0
+          },
+          "technologist": {
+            "win_rate_all": 0.25,
+            "a_wins": 5,
+            "b_wins": 15,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 312.29999999999995,
+            "ended_by_base": 1.0
+          },
+          "siege": {
+            "win_rate_all": 0.25,
+            "a_wins": 5,
+            "b_wins": 15,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 366.975,
+            "ended_by_base": 1.0
+          }
+        },
+        "siege": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "economist": {
+            "win_rate_all": 0.8,
+            "a_wins": 16,
+            "b_wins": 4,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 385.6,
+            "ended_by_base": 0.8500000000000001
+          },
+          "balanced": {
+            "win_rate_all": 0.55,
+            "a_wins": 11,
+            "b_wins": 9,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 406.125,
+            "ended_by_base": 0.6499999999999999
+          },
+          "technologist": {
+            "win_rate_all": 0.85,
+            "a_wins": 17,
+            "b_wins": 3,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 306.59999999999997,
+            "ended_by_base": 1.0
+          },
+          "counter": {
+            "win_rate_all": 0.75,
+            "a_wins": 15,
+            "b_wins": 5,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 366.975,
+            "ended_by_base": 1.0
+          }
+        }
+      },
+      "seeds_per_cell": 10
+    },
+    "defense_v3": {
+      "name": "defense_v3",
+      "policies": [
+        "balanced",
+        "counter",
+        "economist",
+        "rusher",
+        "siege",
+        "technologist"
+      ],
+      "table": {
+        "balanced": {
+          "matches": 200,
+          "wins": 66,
+          "losses": 92,
+          "draws": 42,
+          "win_rate_all": 0.33,
+          "win_rate_decided": 0.4177215189873418,
+          "ci_low": 0.34366715919224095,
+          "ci_high": 0.49568179261864415,
+          "draw_rate": 0.21,
+          "base_end_rate": 0.64,
+          "duration_p50_mean": 447.32
+        },
+        "counter": {
+          "matches": 200,
+          "wins": 84,
+          "losses": 76,
+          "draws": 40,
+          "win_rate_all": 0.42,
+          "win_rate_decided": 0.525,
+          "ci_low": 0.44794660704821093,
+          "ci_high": 0.6008810831932139,
+          "draw_rate": 0.2,
+          "base_end_rate": 0.79,
+          "duration_p50_mean": 400.275
+        },
+        "economist": {
+          "matches": 200,
+          "wins": 54,
+          "losses": 106,
+          "draws": 40,
+          "win_rate_all": 0.27,
+          "win_rate_decided": 0.3375,
+          "ci_low": 0.26880525616204454,
+          "ci_high": 0.41381475726869477,
+          "draw_rate": 0.2,
+          "base_end_rate": 0.64,
+          "duration_p50_mean": 442.855
+        },
+        "rusher": {
+          "matches": 200,
+          "wins": 0,
+          "losses": 0,
+          "draws": 200,
+          "win_rate_all": 0.0,
+          "win_rate_decided": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "draw_rate": 1.0,
+          "base_end_rate": 0.0,
+          "duration_p50_mean": 600.0
+        },
+        "siege": {
+          "matches": 200,
+          "wins": 112,
+          "losses": 48,
+          "draws": 40,
+          "win_rate_all": 0.56,
+          "win_rate_decided": 0.7,
+          "ci_low": 0.6249851614393749,
+          "ci_high": 0.7656363604920229,
+          "draw_rate": 0.2,
+          "base_end_rate": 0.67,
+          "duration_p50_mean": 400.415
+        },
+        "technologist": {
+          "matches": 200,
+          "wins": 82,
+          "losses": 76,
+          "draws": 42,
+          "win_rate_all": 0.41,
+          "win_rate_decided": 0.5189873417721519,
+          "ci_low": 0.4415585434486676,
+          "ci_high": 0.5955147753642054,
+          "draw_rate": 0.21,
+          "base_end_rate": 0.62,
+          "duration_p50_mean": 422.95500000000004
+        }
+      },
+      "matrix": {
+        "rusher": {
+          "economist": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "balanced": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "technologist": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "counter": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "siege": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          }
+        },
+        "economist": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "balanced": {
+            "win_rate_all": 0.45,
+            "a_wins": 9,
+            "b_wins": 11,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 402.325,
+            "ended_by_base": 1.0
+          },
+          "technologist": {
+            "win_rate_all": 0.45,
+            "a_wins": 9,
+            "b_wins": 11,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 457.125,
+            "ended_by_base": 0.55
+          },
+          "counter": {
+            "win_rate_all": 0.15,
+            "a_wins": 3,
+            "b_wins": 17,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 384.54999999999995,
+            "ended_by_base": 0.95
+          },
+          "siege": {
+            "win_rate_all": 0.3,
+            "a_wins": 6,
+            "b_wins": 14,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 370.275,
+            "ended_by_base": 0.7
+          }
+        },
+        "balanced": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "economist": {
+            "win_rate_all": 0.55,
+            "a_wins": 11,
+            "b_wins": 9,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 402.325,
+            "ended_by_base": 1.0
+          },
+          "technologist": {
+            "win_rate_all": 0.45,
+            "a_wins": 9,
+            "b_wins": 10,
+            "draws": 1,
+            "matches": 20,
+            "duration_p50": 468.9,
+            "ended_by_base": 0.55
+          },
+          "counter": {
+            "win_rate_all": 0.2,
+            "a_wins": 4,
+            "b_wins": 16,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 375.32500000000005,
+            "ended_by_base": 1.0
+          },
+          "siege": {
+            "win_rate_all": 0.45,
+            "a_wins": 9,
+            "b_wins": 11,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 390.05,
+            "ended_by_base": 0.6499999999999999
+          }
+        },
+        "technologist": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "economist": {
+            "win_rate_all": 0.55,
+            "a_wins": 11,
+            "b_wins": 9,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 457.125,
+            "ended_by_base": 0.55
+          },
+          "balanced": {
+            "win_rate_all": 0.5,
+            "a_wins": 10,
+            "b_wins": 9,
+            "draws": 1,
+            "matches": 20,
+            "duration_p50": 468.9,
+            "ended_by_base": 0.55
+          },
+          "counter": {
+            "win_rate_all": 0.85,
+            "a_wins": 17,
+            "b_wins": 3,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 294.25,
+            "ended_by_base": 1.0
+          },
+          "siege": {
+            "win_rate_all": 0.15,
+            "a_wins": 3,
+            "b_wins": 17,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 294.5,
+            "ended_by_base": 1.0
+          }
+        },
+        "counter": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "economist": {
+            "win_rate_all": 0.85,
+            "a_wins": 17,
+            "b_wins": 3,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 384.54999999999995,
+            "ended_by_base": 0.95
+          },
+          "balanced": {
+            "win_rate_all": 0.8,
+            "a_wins": 16,
+            "b_wins": 4,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 375.32500000000005,
+            "ended_by_base": 1.0
+          },
+          "technologist": {
+            "win_rate_all": 0.15,
+            "a_wins": 3,
+            "b_wins": 17,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 294.25,
+            "ended_by_base": 1.0
+          },
+          "siege": {
+            "win_rate_all": 0.3,
+            "a_wins": 6,
+            "b_wins": 14,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 347.25,
+            "ended_by_base": 1.0
+          }
+        },
+        "siege": {
+          "rusher": {
+            "win_rate_all": 0.0,
+            "a_wins": 0,
+            "b_wins": 0,
+            "draws": 20,
+            "matches": 20,
+            "duration_p50": 600.0,
+            "ended_by_base": 0.0
+          },
+          "economist": {
+            "win_rate_all": 0.7,
+            "a_wins": 14,
+            "b_wins": 6,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 370.275,
+            "ended_by_base": 0.7
+          },
+          "balanced": {
+            "win_rate_all": 0.55,
+            "a_wins": 11,
+            "b_wins": 9,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 390.05,
+            "ended_by_base": 0.6499999999999999
+          },
+          "technologist": {
+            "win_rate_all": 0.85,
+            "a_wins": 17,
+            "b_wins": 3,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 294.5,
+            "ended_by_base": 1.0
+          },
+          "counter": {
+            "win_rate_all": 0.7,
+            "a_wins": 14,
+            "b_wins": 6,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 347.25,
+            "ended_by_base": 1.0
+          }
+        }
+      },
+      "seeds_per_cell": 10
+    },
+    "defense_v6": {
+      "name": "defense_v6",
+      "policies": [
+        "balanced",
+        "counter",
+        "economist",
+        "rusher",
+        "siege",
+        "technologist"
+      ],
+      "table": {
+        "balanced": {
+          "matches": 200,
+          "wins": 110,
+          "losses": 88,
+          "draws": 2,
+          "win_rate_all": 0.55,
+          "win_rate_decided": 0.5555555555555556,
+          "ci_low": 0.48593881312949433,
+          "ci_high": 0.6230576246119892,
+          "draw_rate": 0.01,
+          "base_end_rate": 0.99,
+          "duration_p50_mean": 605.435
+        },
+        "counter": {
+          "matches": 200,
+          "wins": 86,
+          "losses": 110,
+          "draws": 4,
+          "win_rate_all": 0.43,
+          "win_rate_decided": 0.4387755102040816,
+          "ci_low": 0.3711413282979408,
+          "ci_high": 0.508763471528737,
+          "draw_rate": 0.02,
+          "base_end_rate": 0.97,
+          "duration_p50_mean": 604.71
+        },
+        "economist": {
+          "matches": 200,
+          "wins": 114,
+          "losses": 80,
+          "draws": 6,
+          "win_rate_all": 0.57,
+          "win_rate_decided": 0.5876288659793815,
+          "ci_low": 0.5173124478459307,
+          "ci_high": 0.6545423302307644,
+          "draw_rate": 0.03,
+          "base_end_rate": 0.94,
+          "duration_p50_mean": 608.6099999999999
+        },
+        "rusher": {
+          "matches": 200,
+          "wins": 48,
+          "losses": 128,
+          "draws": 24,
+          "win_rate_all": 0.24,
+          "win_rate_decided": 0.2727272727272727,
+          "ci_low": 0.21231081518125483,
+          "ci_high": 0.3428529355767851,
+          "draw_rate": 0.12,
+          "base_end_rate": 1.0,
+          "duration_p50_mean": 606.6
+        },
+        "siege": {
+          "matches": 200,
+          "wins": 92,
+          "losses": 102,
+          "draws": 6,
+          "win_rate_all": 0.46,
+          "win_rate_decided": 0.4742268041237113,
+          "ci_low": 0.40514587415379133,
+          "ci_high": 0.5443086028824747,
+          "draw_rate": 0.03,
+          "base_end_rate": 0.97,
+          "duration_p50_mean": 607.045
+        },
+        "technologist": {
+          "matches": 200,
+          "wins": 124,
+          "losses": 66,
+          "draws": 10,
+          "win_rate_all": 0.62,
+          "win_rate_decided": 0.6526315789473685,
+          "ci_low": 0.5825109369173925,
+          "ci_high": 0.7167026593527984,
+          "draw_rate": 0.05,
+          "base_end_rate": 0.91,
+          "duration_p50_mean": 609.77
+        }
+      },
+      "matrix": {
+        "rusher": {
+          "economist": {
+            "win_rate_all": 0.4,
+            "a_wins": 8,
+            "b_wins": 10,
+            "draws": 2,
+            "matches": 20,
+            "duration_p50": 606.6,
+            "ended_by_base": 1.0
+          },
+          "balanced": {
+            "win_rate_all": 0.15,
+            "a_wins": 3,
+            "b_wins": 16,
+            "draws": 1,
+            "matches": 20,
+            "duration_p50": 606.6,
+            "ended_by_base": 1.0
+          },
+          "technologist": {
+            "win_rate_all": 0.1,
+            "a_wins": 2,
+            "b_wins": 14,
+            "draws": 4,
+            "matches": 20,
+            "duration_p50": 606.6,
+            "ended_by_base": 1.0
+          },
+          "counter": {
+            "win_rate_all": 0.3,
+            "a_wins": 6,
+            "b_wins": 12,
+            "draws": 2,
+            "matches": 20,
+            "duration_p50": 606.6,
+            "ended_by_base": 1.0
+          },
+          "siege": {
+            "win_rate_all": 0.25,
+            "a_wins": 5,
+            "b_wins": 12,
+            "draws": 3,
+            "matches": 20,
+            "duration_p50": 606.6,
+            "ended_by_base": 1.0
+          }
+        },
+        "economist": {
+          "rusher": {
+            "win_rate_all": 0.5,
+            "a_wins": 10,
+            "b_wins": 8,
+            "draws": 2,
+            "matches": 20,
+            "duration_p50": 606.6,
+            "ended_by_base": 1.0
+          },
+          "balanced": {
+            "win_rate_all": 0.55,
+            "a_wins": 11,
+            "b_wins": 9,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 605.5999999999999,
+            "ended_by_base": 1.0
+          },
+          "technologist": {
+            "win_rate_all": 0.3,
+            "a_wins": 6,
+            "b_wins": 13,
+            "draws": 1,
+            "matches": 20,
+            "duration_p50": 615.925,
+            "ended_by_base": 0.8
+          },
+          "counter": {
+            "win_rate_all": 0.9,
+            "a_wins": 18,
+            "b_wins": 2,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 601.9,
+            "ended_by_base": 1.0
+          },
+          "siege": {
+            "win_rate_all": 0.6,
+            "a_wins": 12,
+            "b_wins": 8,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 613.025,
+            "ended_by_base": 0.9
+          }
+        },
+        "balanced": {
+          "rusher": {
+            "win_rate_all": 0.8,
+            "a_wins": 16,
+            "b_wins": 3,
+            "draws": 1,
+            "matches": 20,
+            "duration_p50": 606.6,
+            "ended_by_base": 1.0
+          },
+          "economist": {
+            "win_rate_all": 0.45,
+            "a_wins": 9,
+            "b_wins": 11,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 605.5999999999999,
+            "ended_by_base": 1.0
+          },
+          "technologist": {
+            "win_rate_all": 0.5,
+            "a_wins": 10,
+            "b_wins": 10,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 609.2249999999999,
+            "ended_by_base": 0.95
+          },
+          "counter": {
+            "win_rate_all": 0.35,
+            "a_wins": 7,
+            "b_wins": 13,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 602.0,
+            "ended_by_base": 1.0
+          },
+          "siege": {
+            "win_rate_all": 0.65,
+            "a_wins": 13,
+            "b_wins": 7,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 603.75,
+            "ended_by_base": 1.0
+          }
+        },
+        "technologist": {
+          "rusher": {
+            "win_rate_all": 0.7,
+            "a_wins": 14,
+            "b_wins": 2,
+            "draws": 4,
+            "matches": 20,
+            "duration_p50": 606.6,
+            "ended_by_base": 1.0
+          },
+          "economist": {
+            "win_rate_all": 0.65,
+            "a_wins": 13,
+            "b_wins": 6,
+            "draws": 1,
+            "matches": 20,
+            "duration_p50": 615.925,
+            "ended_by_base": 0.8
+          },
+          "balanced": {
+            "win_rate_all": 0.5,
+            "a_wins": 10,
+            "b_wins": 10,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 609.2249999999999,
+            "ended_by_base": 0.95
+          },
+          "counter": {
+            "win_rate_all": 0.7,
+            "a_wins": 14,
+            "b_wins": 6,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 609.15,
+            "ended_by_base": 0.8500000000000001
+          },
+          "siege": {
+            "win_rate_all": 0.55,
+            "a_wins": 11,
+            "b_wins": 9,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 607.95,
+            "ended_by_base": 0.95
+          }
+        },
+        "counter": {
+          "rusher": {
+            "win_rate_all": 0.6,
+            "a_wins": 12,
+            "b_wins": 6,
+            "draws": 2,
+            "matches": 20,
+            "duration_p50": 606.6,
+            "ended_by_base": 1.0
+          },
+          "economist": {
+            "win_rate_all": 0.1,
+            "a_wins": 2,
+            "b_wins": 18,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 601.9,
+            "ended_by_base": 1.0
+          },
+          "balanced": {
+            "win_rate_all": 0.65,
+            "a_wins": 13,
+            "b_wins": 7,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 602.0,
+            "ended_by_base": 1.0
+          },
+          "technologist": {
+            "win_rate_all": 0.3,
+            "a_wins": 6,
+            "b_wins": 14,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 609.15,
+            "ended_by_base": 0.8500000000000001
+          },
+          "siege": {
+            "win_rate_all": 0.5,
+            "a_wins": 10,
+            "b_wins": 10,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 603.9,
+            "ended_by_base": 1.0
+          }
+        },
+        "siege": {
+          "rusher": {
+            "win_rate_all": 0.6,
+            "a_wins": 12,
+            "b_wins": 5,
+            "draws": 3,
+            "matches": 20,
+            "duration_p50": 606.6,
+            "ended_by_base": 1.0
+          },
+          "economist": {
+            "win_rate_all": 0.4,
+            "a_wins": 8,
+            "b_wins": 12,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 613.025,
+            "ended_by_base": 0.9
+          },
+          "balanced": {
+            "win_rate_all": 0.35,
+            "a_wins": 7,
+            "b_wins": 13,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 603.75,
+            "ended_by_base": 1.0
+          },
+          "technologist": {
+            "win_rate_all": 0.45,
+            "a_wins": 9,
+            "b_wins": 11,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 607.95,
+            "ended_by_base": 0.95
+          },
+          "counter": {
+            "win_rate_all": 0.5,
+            "a_wins": 10,
+            "b_wins": 10,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 603.9,
+            "ended_by_base": 1.0
+          }
+        }
+      },
+      "seeds_per_cell": 10
+    },
+    "defense_v7": {
+      "name": "defense_v7",
+      "policies": [
+        "balanced",
+        "counter",
+        "economist",
+        "rusher",
+        "siege",
+        "technologist"
+      ],
+      "table": {
+        "balanced": {
+          "matches": 200,
+          "wins": 92,
+          "losses": 98,
+          "draws": 10,
+          "win_rate_all": 0.46,
+          "win_rate_decided": 0.4842105263157895,
+          "ci_low": 0.41417047014498265,
+          "ci_high": 0.5548763992063769,
+          "draw_rate": 0.05,
+          "base_end_rate": 0.93,
+          "duration_p50_mean": 547.9950000000001
+        },
+        "counter": {
+          "matches": 200,
+          "wins": 90,
+          "losses": 92,
+          "draws": 18,
+          "win_rate_all": 0.45,
+          "win_rate_decided": 0.4945054945054945,
+          "ci_low": 0.42273691072850544,
+          "ci_high": 0.5665012279909626,
+          "draw_rate": 0.09,
+          "base_end_rate": 1.0,
+          "duration_p50_mean": 544.095
+        },
+        "economist": {
+          "matches": 200,
+          "wins": 126,
+          "losses": 62,
+          "draws": 12,
+          "win_rate_all": 0.63,
+          "win_rate_decided": 0.6702127659574468,
+          "ci_low": 0.6001898158986972,
+          "ci_high": 0.7334189900050258,
+          "draw_rate": 0.06,
+          "base_end_rate": 0.89,
+          "duration_p50_mean": 548.6850000000001
+        },
+        "rusher": {
+          "matches": 200,
+          "wins": 20,
+          "losses": 122,
+          "draws": 58,
+          "win_rate_all": 0.1,
+          "win_rate_decided": 0.14084507042253522,
+          "ci_low": 0.09306156574865002,
+          "ci_high": 0.20754883115224318,
+          "draw_rate": 0.29,
+          "base_end_rate": 1.0,
+          "duration_p50_mean": 546.6
+        },
+        "siege": {
+          "matches": 200,
+          "wins": 110,
+          "losses": 86,
+          "draws": 4,
+          "win_rate_all": 0.55,
+          "win_rate_decided": 0.5612244897959183,
+          "ci_low": 0.491236528471263,
+          "ci_high": 0.6288586717020592,
+          "draw_rate": 0.02,
+          "base_end_rate": 0.92,
+          "duration_p50_mean": 546.99
+        },
+        "technologist": {
+          "matches": 200,
+          "wins": 104,
+          "losses": 82,
+          "draws": 14,
+          "win_rate_all": 0.52,
+          "win_rate_decided": 0.5591397849462365,
+          "ci_low": 0.48730717575485916,
+          "ci_high": 0.6285789965104892,
+          "draw_rate": 0.07,
+          "base_end_rate": 0.96,
+          "duration_p50_mean": 546.945
+        }
+      },
+      "matrix": {
+        "rusher": {
+          "economist": {
+            "win_rate_all": 0.1,
+            "a_wins": 2,
+            "b_wins": 12,
+            "draws": 6,
+            "matches": 20,
+            "duration_p50": 546.6,
+            "ended_by_base": 1.0
+          },
+          "balanced": {
+            "win_rate_all": 0.2,
+            "a_wins": 4,
+            "b_wins": 11,
+            "draws": 5,
+            "matches": 20,
+            "duration_p50": 546.6,
+            "ended_by_base": 1.0
+          },
+          "technologist": {
+            "win_rate_all": 0.05,
+            "a_wins": 1,
+            "b_wins": 12,
+            "draws": 7,
+            "matches": 20,
+            "duration_p50": 546.6,
+            "ended_by_base": 1.0
+          },
+          "counter": {
+            "win_rate_all": 0.05,
+            "a_wins": 1,
+            "b_wins": 10,
+            "draws": 9,
+            "matches": 20,
+            "duration_p50": 546.6,
+            "ended_by_base": 1.0
+          },
+          "siege": {
+            "win_rate_all": 0.1,
+            "a_wins": 2,
+            "b_wins": 16,
+            "draws": 2,
+            "matches": 20,
+            "duration_p50": 546.6,
+            "ended_by_base": 1.0
+          }
+        },
+        "economist": {
+          "rusher": {
+            "win_rate_all": 0.6,
+            "a_wins": 12,
+            "b_wins": 2,
+            "draws": 6,
+            "matches": 20,
+            "duration_p50": 546.6,
+            "ended_by_base": 1.0
+          },
+          "balanced": {
+            "win_rate_all": 0.85,
+            "a_wins": 17,
+            "b_wins": 3,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 552.15,
+            "ended_by_base": 0.8
+          },
+          "technologist": {
+            "win_rate_all": 0.5,
+            "a_wins": 10,
+            "b_wins": 10,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 550.7750000000001,
+            "ended_by_base": 0.8500000000000001
+          },
+          "counter": {
+            "win_rate_all": 0.6,
+            "a_wins": 12,
+            "b_wins": 8,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 544.875,
+            "ended_by_base": 1.0
+          },
+          "siege": {
+            "win_rate_all": 0.6,
+            "a_wins": 12,
+            "b_wins": 8,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 549.025,
+            "ended_by_base": 0.8
+          }
+        },
+        "balanced": {
+          "rusher": {
+            "win_rate_all": 0.55,
+            "a_wins": 11,
+            "b_wins": 4,
+            "draws": 5,
+            "matches": 20,
+            "duration_p50": 546.6,
+            "ended_by_base": 1.0
+          },
+          "economist": {
+            "win_rate_all": 0.15,
+            "a_wins": 3,
+            "b_wins": 17,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 552.15,
+            "ended_by_base": 0.8
+          },
+          "technologist": {
+            "win_rate_all": 0.65,
+            "a_wins": 13,
+            "b_wins": 7,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 549.075,
+            "ended_by_base": 1.0
+          },
+          "counter": {
+            "win_rate_all": 0.55,
+            "a_wins": 11,
+            "b_wins": 9,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 543.075,
+            "ended_by_base": 1.0
+          },
+          "siege": {
+            "win_rate_all": 0.4,
+            "a_wins": 8,
+            "b_wins": 12,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 549.075,
+            "ended_by_base": 0.8500000000000001
+          }
+        },
+        "technologist": {
+          "rusher": {
+            "win_rate_all": 0.6,
+            "a_wins": 12,
+            "b_wins": 1,
+            "draws": 7,
+            "matches": 20,
+            "duration_p50": 546.6,
+            "ended_by_base": 1.0
+          },
+          "economist": {
+            "win_rate_all": 0.5,
+            "a_wins": 10,
+            "b_wins": 10,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 550.7750000000001,
+            "ended_by_base": 0.8500000000000001
+          },
+          "balanced": {
+            "win_rate_all": 0.35,
+            "a_wins": 7,
+            "b_wins": 13,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 549.075,
+            "ended_by_base": 1.0
+          },
+          "counter": {
+            "win_rate_all": 0.6,
+            "a_wins": 12,
+            "b_wins": 8,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 541.975,
+            "ended_by_base": 1.0
+          },
+          "siege": {
+            "win_rate_all": 0.55,
+            "a_wins": 11,
+            "b_wins": 9,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 546.3,
+            "ended_by_base": 0.95
+          }
+        },
+        "counter": {
+          "rusher": {
+            "win_rate_all": 0.5,
+            "a_wins": 10,
+            "b_wins": 1,
+            "draws": 9,
+            "matches": 20,
+            "duration_p50": 546.6,
+            "ended_by_base": 1.0
+          },
+          "economist": {
+            "win_rate_all": 0.4,
+            "a_wins": 8,
+            "b_wins": 12,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 544.875,
+            "ended_by_base": 1.0
+          },
+          "balanced": {
+            "win_rate_all": 0.45,
+            "a_wins": 9,
+            "b_wins": 11,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 543.075,
+            "ended_by_base": 1.0
+          },
+          "technologist": {
+            "win_rate_all": 0.4,
+            "a_wins": 8,
+            "b_wins": 12,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 541.975,
+            "ended_by_base": 1.0
+          },
+          "siege": {
+            "win_rate_all": 0.5,
+            "a_wins": 10,
+            "b_wins": 10,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 543.95,
+            "ended_by_base": 1.0
+          }
+        },
+        "siege": {
+          "rusher": {
+            "win_rate_all": 0.8,
+            "a_wins": 16,
+            "b_wins": 2,
+            "draws": 2,
+            "matches": 20,
+            "duration_p50": 546.6,
+            "ended_by_base": 1.0
+          },
+          "economist": {
+            "win_rate_all": 0.4,
+            "a_wins": 8,
+            "b_wins": 12,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 549.025,
+            "ended_by_base": 0.8
+          },
+          "balanced": {
+            "win_rate_all": 0.6,
+            "a_wins": 12,
+            "b_wins": 8,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 549.075,
+            "ended_by_base": 0.8500000000000001
+          },
+          "technologist": {
+            "win_rate_all": 0.45,
+            "a_wins": 9,
+            "b_wins": 11,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 546.3,
+            "ended_by_base": 0.95
+          },
+          "counter": {
+            "win_rate_all": 0.5,
+            "a_wins": 10,
+            "b_wins": 10,
+            "draws": 0,
+            "matches": 20,
+            "duration_p50": 543.95,
+            "ended_by_base": 1.0
+          }
+        }
+      },
+      "seeds_per_cell": 10
+    }
+  },
+  "mono": {
+    "baseline": [
+      {
+        "unit_id": "classical_spearman",
+        "era": 1,
+        "cost": 45.0,
+        "matches": 20,
+        "wins": 20,
+        "win_rate": 1.0,
+        "ci_low": 0.8388748419471806,
+        "ci_high": 1.0,
+        "duration_p50": 141.2
+      },
+      {
+        "unit_id": "industrial_rifle",
+        "era": 3,
+        "cost": 96.0,
+        "matches": 20,
+        "wins": 20,
+        "win_rate": 1.0,
+        "ci_low": 0.8388748419471806,
+        "ci_high": 1.0,
+        "duration_p50": 133.05
+      },
+      {
+        "unit_id": "medieval_archer",
+        "era": 2,
+        "cost": 58.0,
+        "matches": 20,
+        "wins": 20,
+        "win_rate": 1.0,
+        "ci_low": 0.8388748419471806,
+        "ci_high": 1.0,
+        "duration_p50": 196.85000000000002
+      },
+      {
+        "unit_id": "medieval_armored",
+        "era": 2,
+        "cost": 92.0,
+        "matches": 20,
+        "wins": 20,
+        "win_rate": 1.0,
+        "ci_low": 0.8388748419471806,
+        "ci_high": 1.0,
+        "duration_p50": 200.4
+      },
+      {
+        "unit_id": "medieval_crossbow",
+        "era": 2,
+        "cost": 66.0,
+        "matches": 20,
+        "wins": 20,
+        "win_rate": 1.0,
+        "ci_low": 0.8388748419471806,
+        "ci_high": 1.0,
+        "duration_p50": 199.8
+      },
+      {
+        "unit_id": "medieval_knight",
+        "era": 2,
+        "cost": 75.0,
+        "matches": 20,
+        "wins": 20,
+        "win_rate": 1.0,
+        "ci_low": 0.8388748419471806,
+        "ci_high": 1.0,
+        "duration_p50": 93.7
+      },
+      {
+        "unit_id": "prehistoric_melee",
+        "era": 0,
+        "cost": 20.0,
+        "matches": 20,
+        "wins": 20,
+        "win_rate": 1.0,
+        "ci_low": 0.8388748419471806,
+        "ci_high": 1.0,
+        "duration_p50": 102.45
+      },
+      {
+        "unit_id": "classical_shield_bearer",
+        "era": 1,
+        "cost": 55.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 405.54999999999995
+      },
+      {
+        "unit_id": "futuristic_heavy",
+        "era": 4,
+        "cost": 155.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "futuristic_scout",
+        "era": 4,
+        "cost": 105.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 142.4
+      },
+      {
+        "unit_id": "industrial_field_gun",
+        "era": 3,
+        "cost": 150.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 96.7
+      },
+      {
+        "unit_id": "industrial_grenadier",
+        "era": 3,
+        "cost": 118.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 179.85
+      },
+      {
+        "unit_id": "medieval_ram",
+        "era": 2,
+        "cost": 120.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 86.19999999999999
+      },
+      {
+        "unit_id": "medieval_trebuchet",
+        "era": 2,
+        "cost": 130.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 77.3
+      },
+      {
+        "unit_id": "prehistoric_hunter",
+        "era": 0,
+        "cost": 30.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 362.6
+      },
+      {
+        "unit_id": "prehistoric_ranged",
+        "era": 0,
+        "cost": 26.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 354.2
+      }
+    ],
+    "depth_v1": [
+      {
+        "unit_id": "classical_spearman",
+        "era": 1,
+        "cost": 45.0,
+        "matches": 20,
+        "wins": 20,
+        "win_rate": 1.0,
+        "ci_low": 0.8388748419471806,
+        "ci_high": 1.0,
+        "duration_p50": 191.45
+      },
+      {
+        "unit_id": "industrial_rifle",
+        "era": 3,
+        "cost": 96.0,
+        "matches": 20,
+        "wins": 20,
+        "win_rate": 1.0,
+        "ci_low": 0.8388748419471806,
+        "ci_high": 1.0,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "medieval_archer",
+        "era": 2,
+        "cost": 58.0,
+        "matches": 20,
+        "wins": 20,
+        "win_rate": 1.0,
+        "ci_low": 0.8388748419471806,
+        "ci_high": 1.0,
+        "duration_p50": 315.45
+      },
+      {
+        "unit_id": "medieval_armored",
+        "era": 2,
+        "cost": 92.0,
+        "matches": 20,
+        "wins": 20,
+        "win_rate": 1.0,
+        "ci_low": 0.8388748419471806,
+        "ci_high": 1.0,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "medieval_crossbow",
+        "era": 2,
+        "cost": 66.0,
+        "matches": 20,
+        "wins": 20,
+        "win_rate": 1.0,
+        "ci_low": 0.8388748419471806,
+        "ci_high": 1.0,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "medieval_knight",
+        "era": 2,
+        "cost": 75.0,
+        "matches": 20,
+        "wins": 20,
+        "win_rate": 1.0,
+        "ci_low": 0.8388748419471806,
+        "ci_high": 1.0,
+        "duration_p50": 230.0
+      },
+      {
+        "unit_id": "prehistoric_melee",
+        "era": 0,
+        "cost": 20.0,
+        "matches": 20,
+        "wins": 20,
+        "win_rate": 1.0,
+        "ci_low": 0.8388748419471806,
+        "ci_high": 1.0,
+        "duration_p50": 124.9
+      },
+      {
+        "unit_id": "industrial_field_gun",
+        "era": 3,
+        "cost": 150.0,
+        "matches": 20,
+        "wins": 10,
+        "win_rate": 0.5,
+        "ci_low": 0.2992980081982123,
+        "ci_high": 0.7007019918017877,
+        "duration_p50": 151.39999999999998
+      },
+      {
+        "unit_id": "prehistoric_ranged",
+        "era": 0,
+        "cost": 26.0,
+        "matches": 20,
+        "wins": 4,
+        "win_rate": 0.2,
+        "ci_low": 0.08065766257979806,
+        "ci_high": 0.41601743225189364,
+        "duration_p50": 547.75
+      },
+      {
+        "unit_id": "industrial_grenadier",
+        "era": 3,
+        "cost": 118.0,
+        "matches": 20,
+        "wins": 2,
+        "win_rate": 0.1,
+        "ci_low": 0.027866481213768224,
+        "ci_high": 0.3010336452284873,
+        "duration_p50": 232.9
+      },
+      {
+        "unit_id": "classical_shield_bearer",
+        "era": 1,
+        "cost": 55.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 515.3
+      },
+      {
+        "unit_id": "futuristic_heavy",
+        "era": 4,
+        "cost": 155.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "futuristic_scout",
+        "era": 4,
+        "cost": 105.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 182.6
+      },
+      {
+        "unit_id": "medieval_ram",
+        "era": 2,
+        "cost": 120.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 190.4
+      },
+      {
+        "unit_id": "medieval_trebuchet",
+        "era": 2,
+        "cost": 130.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 90.3
+      },
+      {
+        "unit_id": "prehistoric_hunter",
+        "era": 0,
+        "cost": 30.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 462.4
+      }
+    ],
+    "defense_v2": [
+      {
+        "unit_id": "industrial_rifle",
+        "era": 3,
+        "cost": 96.0,
+        "matches": 20,
+        "wins": 15,
+        "win_rate": 0.75,
+        "ci_low": 0.531299122381256,
+        "ci_high": 0.8881382985923343,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "medieval_armored",
+        "era": 2,
+        "cost": 92.0,
+        "matches": 20,
+        "wins": 12,
+        "win_rate": 0.6,
+        "ci_low": 0.3865815007622531,
+        "ci_high": 0.781193467627183,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "medieval_knight",
+        "era": 2,
+        "cost": 75.0,
+        "matches": 20,
+        "wins": 4,
+        "win_rate": 0.2,
+        "ci_low": 0.08065766257979806,
+        "ci_high": 0.41601743225189364,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "prehistoric_hunter",
+        "era": 0,
+        "cost": 30.0,
+        "matches": 20,
+        "wins": 2,
+        "win_rate": 0.1,
+        "ci_low": 0.027866481213768224,
+        "ci_high": 0.3010336452284873,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "medieval_crossbow",
+        "era": 2,
+        "cost": 66.0,
+        "matches": 20,
+        "wins": 1,
+        "win_rate": 0.05,
+        "ci_low": 0.008881448800795402,
+        "ci_high": 0.23613119344674205,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "classical_shield_bearer",
+        "era": 1,
+        "cost": 55.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "classical_spearman",
+        "era": 1,
+        "cost": 45.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "futuristic_heavy",
+        "era": 4,
+        "cost": 155.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "futuristic_scout",
+        "era": 4,
+        "cost": 105.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 92.95
+      },
+      {
+        "unit_id": "industrial_field_gun",
+        "era": 3,
+        "cost": 150.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 92.5
+      },
+      {
+        "unit_id": "industrial_grenadier",
+        "era": 3,
+        "cost": 118.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "medieval_archer",
+        "era": 2,
+        "cost": 58.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "medieval_ram",
+        "era": 2,
+        "cost": 120.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 80.6
+      },
+      {
+        "unit_id": "medieval_trebuchet",
+        "era": 2,
+        "cost": 130.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 73.2
+      },
+      {
+        "unit_id": "prehistoric_melee",
+        "era": 0,
+        "cost": 20.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "prehistoric_ranged",
+        "era": 0,
+        "cost": 26.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      }
+    ],
+    "defense_v3": [
+      {
+        "unit_id": "industrial_rifle",
+        "era": 3,
+        "cost": 96.0,
+        "matches": 20,
+        "wins": 17,
+        "win_rate": 0.85,
+        "ci_low": 0.6395811352592431,
+        "ci_high": 0.9476312541037835,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "medieval_armored",
+        "era": 2,
+        "cost": 92.0,
+        "matches": 20,
+        "wins": 15,
+        "win_rate": 0.75,
+        "ci_low": 0.531299122381256,
+        "ci_high": 0.8881382985923343,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "medieval_knight",
+        "era": 2,
+        "cost": 75.0,
+        "matches": 20,
+        "wins": 4,
+        "win_rate": 0.2,
+        "ci_low": 0.08065766257979806,
+        "ci_high": 0.41601743225189364,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "classical_shield_bearer",
+        "era": 1,
+        "cost": 55.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "classical_spearman",
+        "era": 1,
+        "cost": 45.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "futuristic_heavy",
+        "era": 4,
+        "cost": 155.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "futuristic_scout",
+        "era": 4,
+        "cost": 105.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 78.69999999999999
+      },
+      {
+        "unit_id": "industrial_field_gun",
+        "era": 3,
+        "cost": 150.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 68.7
+      },
+      {
+        "unit_id": "industrial_grenadier",
+        "era": 3,
+        "cost": 118.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 74.30000000000001
+      },
+      {
+        "unit_id": "medieval_archer",
+        "era": 2,
+        "cost": 58.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "medieval_crossbow",
+        "era": 2,
+        "cost": 66.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "medieval_ram",
+        "era": 2,
+        "cost": 120.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 65.45
+      },
+      {
+        "unit_id": "medieval_trebuchet",
+        "era": 2,
+        "cost": 130.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 58.2
+      },
+      {
+        "unit_id": "prehistoric_hunter",
+        "era": 0,
+        "cost": 30.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "prehistoric_melee",
+        "era": 0,
+        "cost": 20.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      },
+      {
+        "unit_id": "prehistoric_ranged",
+        "era": 0,
+        "cost": 26.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 600.0
+      }
+    ],
+    "defense_v6": [
+      {
+        "unit_id": "classical_spearman",
+        "era": 1,
+        "cost": 45.0,
+        "matches": 20,
+        "wins": 18,
+        "win_rate": 0.9,
+        "ci_low": 0.6989663547715128,
+        "ci_high": 0.9721335187862319,
+        "duration_p50": 606.6
+      },
+      {
+        "unit_id": "classical_shield_bearer",
+        "era": 1,
+        "cost": 55.0,
+        "matches": 20,
+        "wins": 17,
+        "win_rate": 0.85,
+        "ci_low": 0.6395811352592431,
+        "ci_high": 0.9476312541037835,
+        "duration_p50": 606.6
+      },
+      {
+        "unit_id": "futuristic_heavy",
+        "era": 4,
+        "cost": 155.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 601.5
+      },
+      {
+        "unit_id": "futuristic_scout",
+        "era": 4,
+        "cost": 105.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 126.65
+      },
+      {
+        "unit_id": "industrial_field_gun",
+        "era": 3,
+        "cost": 160.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 77.9
+      },
+      {
+        "unit_id": "industrial_grenadier",
+        "era": 3,
+        "cost": 118.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 89.9
+      },
+      {
+        "unit_id": "industrial_rifle",
+        "era": 3,
+        "cost": 96.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 574.6
+      },
+      {
+        "unit_id": "medieval_archer",
+        "era": 2,
+        "cost": 58.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 570.0999999999999
+      },
+      {
+        "unit_id": "medieval_armored",
+        "era": 2,
+        "cost": 92.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 605.9
+      },
+      {
+        "unit_id": "medieval_crossbow",
+        "era": 2,
+        "cost": 66.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 582.9
+      },
+      {
+        "unit_id": "medieval_knight",
+        "era": 2,
+        "cost": 75.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 606.6
+      },
+      {
+        "unit_id": "medieval_ram",
+        "era": 2,
+        "cost": 120.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 77.8
+      },
+      {
+        "unit_id": "medieval_trebuchet",
+        "era": 2,
+        "cost": 150.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 67.0
+      },
+      {
+        "unit_id": "prehistoric_hunter",
+        "era": 0,
+        "cost": 30.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 552.2
+      },
+      {
+        "unit_id": "prehistoric_melee",
+        "era": 0,
+        "cost": 20.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 606.6
+      },
+      {
+        "unit_id": "prehistoric_ranged",
+        "era": 0,
+        "cost": 26.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 560.7
+      }
+    ],
+    "defense_v7": [
+      {
+        "unit_id": "classical_shield_bearer",
+        "era": 1,
+        "cost": 55.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 522.3
+      },
+      {
+        "unit_id": "classical_spearman",
+        "era": 1,
+        "cost": 52.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 544.45
+      },
+      {
+        "unit_id": "futuristic_heavy",
+        "era": 4,
+        "cost": 155.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 510.35
+      },
+      {
+        "unit_id": "futuristic_scout",
+        "era": 4,
+        "cost": 105.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 245.14999999999998
+      },
+      {
+        "unit_id": "industrial_field_gun",
+        "era": 3,
+        "cost": 160.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 67.25
+      },
+      {
+        "unit_id": "industrial_grenadier",
+        "era": 3,
+        "cost": 118.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 72.65
+      },
+      {
+        "unit_id": "industrial_rifle",
+        "era": 3,
+        "cost": 96.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 517.65
+      },
+      {
+        "unit_id": "medieval_archer",
+        "era": 2,
+        "cost": 58.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 521.05
+      },
+      {
+        "unit_id": "medieval_armored",
+        "era": 2,
+        "cost": 92.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 534.15
+      },
+      {
+        "unit_id": "medieval_crossbow",
+        "era": 2,
+        "cost": 66.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 517.2
+      },
+      {
+        "unit_id": "medieval_knight",
+        "era": 2,
+        "cost": 75.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 546.6
+      },
+      {
+        "unit_id": "medieval_ram",
+        "era": 2,
+        "cost": 120.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 61.849999999999994
+      },
+      {
+        "unit_id": "medieval_trebuchet",
+        "era": 2,
+        "cost": 150.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 55.9
+      },
+      {
+        "unit_id": "prehistoric_hunter",
+        "era": 0,
+        "cost": 30.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 546.6
+      },
+      {
+        "unit_id": "prehistoric_melee",
+        "era": 0,
+        "cost": 20.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 546.6
+      },
+      {
+        "unit_id": "prehistoric_ranged",
+        "era": 0,
+        "cost": 26.0,
+        "matches": 20,
+        "wins": 0,
+        "win_rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.16112515805281938,
+        "duration_p50": 514.1500000000001
+      }
+    ]
+  },
+  "duels": {
+    "baseline": {
+      "name": "baseline",
+      "trials": 200,
+      "ranked": [
+        {
+          "unit": "futuristic_heavy",
+          "mean_win_rate": 1.0,
+          "min_win_rate": 1.0,
+          "max_win_rate": 1.0,
+          "cost": 155.0,
+          "dps": 23.03,
+          "health": 340.0,
+          "armor_class": "heavy",
+          "attack_type": "impact",
+          "power_per_supply": 0.5709
+        },
+        {
+          "unit": "industrial_field_gun",
+          "mean_win_rate": 0.9333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 150.0,
+          "dps": 14.67,
+          "health": 240.0,
+          "armor_class": "light",
+          "attack_type": "blast",
+          "power_per_supply": 0.3955
+        },
+        {
+          "unit": "medieval_trebuchet",
+          "mean_win_rate": 0.8666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 130.0,
+          "dps": 16.18,
+          "health": 160.0,
+          "armor_class": "light",
+          "attack_type": "blast",
+          "power_per_supply": 0.3913
+        },
+        {
+          "unit": "medieval_ram",
+          "mean_win_rate": 0.8,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 120.0,
+          "dps": 10.0,
+          "health": 380.0,
+          "armor_class": "shield",
+          "attack_type": "impact",
+          "power_per_supply": 0.5137
+        },
+        {
+          "unit": "medieval_knight",
+          "mean_win_rate": 0.7333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 75.0,
+          "dps": 20.83,
+          "health": 210.0,
+          "armor_class": "heavy",
+          "attack_type": "cut",
+          "power_per_supply": 0.8819
+        },
+        {
+          "unit": "medieval_armored",
+          "mean_win_rate": 0.6666666666666666,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 92.0,
+          "dps": 13.33,
+          "health": 300.0,
+          "armor_class": "shield",
+          "attack_type": "cut",
+          "power_per_supply": 0.6875
+        },
+        {
+          "unit": "industrial_rifle",
+          "mean_win_rate": 0.6,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 96.0,
+          "dps": 17.89,
+          "health": 135.0,
+          "armor_class": "medium",
+          "attack_type": "ballistic",
+          "power_per_supply": 0.512
+        },
+        {
+          "unit": "futuristic_scout",
+          "mean_win_rate": 0.5333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 105.0,
+          "dps": 18.75,
+          "health": 125.0,
+          "armor_class": "light",
+          "attack_type": "energy",
+          "power_per_supply": 0.4611
+        },
+        {
+          "unit": "industrial_grenadier",
+          "mean_win_rate": 0.4666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 118.0,
+          "dps": 13.04,
+          "health": 160.0,
+          "armor_class": "medium",
+          "attack_type": "blast",
+          "power_per_supply": 0.3871
+        },
+        {
+          "unit": "classical_spearman",
+          "mean_win_rate": 0.4,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 45.0,
+          "dps": 14.07,
+          "health": 140.0,
+          "armor_class": "medium",
+          "attack_type": "pierce",
+          "power_per_supply": 0.9864
+        },
+        {
+          "unit": "medieval_crossbow",
+          "mean_win_rate": 0.3333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 66.0,
+          "dps": 10.83,
+          "health": 100.0,
+          "armor_class": "medium",
+          "attack_type": "pierce",
+          "power_per_supply": 0.4987
+        },
+        {
+          "unit": "classical_shield_bearer",
+          "mean_win_rate": 0.26666666666666666,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 55.0,
+          "dps": 7.06,
+          "health": 210.0,
+          "armor_class": "shield",
+          "attack_type": "cut",
+          "power_per_supply": 0.7
+        },
+        {
+          "unit": "medieval_archer",
+          "mean_win_rate": 0.2,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 58.0,
+          "dps": 11.2,
+          "health": 92.0,
+          "armor_class": "light",
+          "attack_type": "pierce",
+          "power_per_supply": 0.5534
+        },
+        {
+          "unit": "prehistoric_melee",
+          "mean_win_rate": 0.13333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 20.0,
+          "dps": 13.04,
+          "health": 95.0,
+          "armor_class": "light",
+          "attack_type": "cut",
+          "power_per_supply": 1.7601
+        },
+        {
+          "unit": "prehistoric_hunter",
+          "mean_win_rate": 0.06666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 30.0,
+          "dps": 5.88,
+          "health": 62.0,
+          "armor_class": "light",
+          "attack_type": "pierce",
+          "power_per_supply": 0.6366
+        },
+        {
+          "unit": "prehistoric_ranged",
+          "mean_win_rate": 0.0,
+          "min_win_rate": 0.0,
+          "max_win_rate": 0.0,
+          "cost": 26.0,
+          "dps": 5.33,
+          "health": 55.0,
+          "armor_class": "light",
+          "attack_type": "impact",
+          "power_per_supply": 0.6587
+        }
+      ],
+      "top_matchups": [
+        {
+          "a": "classical_shield_bearer",
+          "b": "medieval_archer",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 18.704099999999688
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_hunter",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 14.603799999999778
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_melee",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 15.600999999999756
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_ranged",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 13.347099999999806
+        },
+        {
+          "a": "classical_spearman",
+          "b": "classical_shield_bearer",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 18.541699999999693
+        },
+        {
+          "a": "classical_spearman",
+          "b": "medieval_archer",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 10.017699999999875
+        },
+        {
+          "a": "classical_spearman",
+          "b": "medieval_crossbow",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 11.780799999999838
+        },
+        {
+          "a": "classical_spearman",
+          "b": "prehistoric_hunter",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 8.200799999999914
+        }
+      ],
+      "bottom_matchups": [
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_archer",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 5.56329999999997
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_armored",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 8.967999999999897
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_crossbow",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 6.308599999999953
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_knight",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 6.795499999999943
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_ram",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 11.008599999999854
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_trebuchet",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 1.4358000000000006
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "prehistoric_hunter",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 10.575199999999864
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "prehistoric_melee",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 8.088299999999917
+        }
+      ]
+    },
+    "depth_v1": {
+      "name": "depth_v1",
+      "trials": 200,
+      "ranked": [
+        {
+          "unit": "futuristic_heavy",
+          "mean_win_rate": 1.0,
+          "min_win_rate": 1.0,
+          "max_win_rate": 1.0,
+          "cost": 155.0,
+          "dps": 23.03,
+          "health": 340.0,
+          "armor_class": "heavy",
+          "attack_type": "impact",
+          "power_per_supply": 0.5709
+        },
+        {
+          "unit": "medieval_knight",
+          "mean_win_rate": 0.8666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 75.0,
+          "dps": 20.83,
+          "health": 210.0,
+          "armor_class": "heavy",
+          "attack_type": "cut",
+          "power_per_supply": 0.8819
+        },
+        {
+          "unit": "industrial_field_gun",
+          "mean_win_rate": 0.8472361809045226,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 150.0,
+          "dps": 14.67,
+          "health": 240.0,
+          "armor_class": "light",
+          "attack_type": "blast",
+          "power_per_supply": 0.3955
+        },
+        {
+          "unit": "medieval_ram",
+          "mean_win_rate": 0.8,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 120.0,
+          "dps": 10.0,
+          "health": 380.0,
+          "armor_class": "shield",
+          "attack_type": "impact",
+          "power_per_supply": 0.5137
+        },
+        {
+          "unit": "medieval_trebuchet",
+          "mean_win_rate": 0.7658489658489658,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 130.0,
+          "dps": 16.18,
+          "health": 160.0,
+          "armor_class": "light",
+          "attack_type": "blast",
+          "power_per_supply": 0.3913
+        },
+        {
+          "unit": "medieval_armored",
+          "mean_win_rate": 0.7081632653061225,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 92.0,
+          "dps": 13.33,
+          "health": 300.0,
+          "armor_class": "shield",
+          "attack_type": "cut",
+          "power_per_supply": 0.6875
+        },
+        {
+          "unit": "industrial_rifle",
+          "mean_win_rate": 0.6,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 96.0,
+          "dps": 17.89,
+          "health": 135.0,
+          "armor_class": "medium",
+          "attack_type": "ballistic",
+          "power_per_supply": 0.512
+        },
+        {
+          "unit": "industrial_grenadier",
+          "mean_win_rate": 0.5333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 118.0,
+          "dps": 13.04,
+          "health": 160.0,
+          "armor_class": "medium",
+          "attack_type": "blast",
+          "power_per_supply": 0.3871
+        },
+        {
+          "unit": "futuristic_scout",
+          "mean_win_rate": 0.4666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 105.0,
+          "dps": 18.75,
+          "health": 125.0,
+          "armor_class": "light",
+          "attack_type": "energy",
+          "power_per_supply": 0.4611
+        },
+        {
+          "unit": "classical_shield_bearer",
+          "mean_win_rate": 0.4,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 55.0,
+          "dps": 7.06,
+          "health": 210.0,
+          "armor_class": "shield",
+          "attack_type": "cut",
+          "power_per_supply": 0.7
+        },
+        {
+          "unit": "classical_spearman",
+          "mean_win_rate": 0.3333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 45.0,
+          "dps": 14.07,
+          "health": 140.0,
+          "armor_class": "medium",
+          "attack_type": "pierce",
+          "power_per_supply": 0.9864
+        },
+        {
+          "unit": "medieval_archer",
+          "mean_win_rate": 0.26666666666666666,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 58.0,
+          "dps": 11.2,
+          "health": 92.0,
+          "armor_class": "light",
+          "attack_type": "pierce",
+          "power_per_supply": 0.5534
+        },
+        {
+          "unit": "medieval_crossbow",
+          "mean_win_rate": 0.2,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 66.0,
+          "dps": 10.83,
+          "health": 100.0,
+          "armor_class": "medium",
+          "attack_type": "pierce",
+          "power_per_supply": 0.4987
+        },
+        {
+          "unit": "prehistoric_melee",
+          "mean_win_rate": 0.13333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 20.0,
+          "dps": 13.04,
+          "health": 95.0,
+          "armor_class": "light",
+          "attack_type": "cut",
+          "power_per_supply": 1.7601
+        },
+        {
+          "unit": "prehistoric_hunter",
+          "mean_win_rate": 0.06666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 30.0,
+          "dps": 5.88,
+          "health": 62.0,
+          "armor_class": "light",
+          "attack_type": "pierce",
+          "power_per_supply": 0.6366
+        },
+        {
+          "unit": "prehistoric_ranged",
+          "mean_win_rate": 0.0,
+          "min_win_rate": 0.0,
+          "max_win_rate": 0.0,
+          "cost": 26.0,
+          "dps": 5.33,
+          "health": 55.0,
+          "armor_class": "light",
+          "attack_type": "impact",
+          "power_per_supply": 0.6587
+        }
+      ],
+      "top_matchups": [
+        {
+          "a": "classical_shield_bearer",
+          "b": "classical_spearman",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 22.9520999999996
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "medieval_archer",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 17.004099999999724
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "medieval_crossbow",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 21.045399999999642
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_hunter",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 12.903799999999814
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_melee",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 13.900999999999792
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_ranged",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 11.647099999999842
+        },
+        {
+          "a": "classical_spearman",
+          "b": "medieval_archer",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 10.017699999999875
+        },
+        {
+          "a": "classical_spearman",
+          "b": "medieval_crossbow",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 10.420799999999867
+        }
+      ],
+      "bottom_matchups": [
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_archer",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 5.56329999999997
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_armored",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 8.967999999999897
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_crossbow",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 3.9086000000000025
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_knight",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 5.595499999999969
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_ram",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 14.00859999999979
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_trebuchet",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 1.4358000000000006
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "prehistoric_hunter",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 8.8751999999999
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "prehistoric_melee",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 6.92829999999994
+        }
+      ]
+    },
+    "defense_v2": {
+      "name": "defense_v2",
+      "trials": 200,
+      "ranked": [
+        {
+          "unit": "futuristic_heavy",
+          "mean_win_rate": 1.0,
+          "min_win_rate": 1.0,
+          "max_win_rate": 1.0,
+          "cost": 155.0,
+          "dps": 23.03,
+          "health": 340.0,
+          "armor_class": "heavy",
+          "attack_type": "impact",
+          "power_per_supply": 0.5709
+        },
+        {
+          "unit": "medieval_knight",
+          "mean_win_rate": 0.8666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 75.0,
+          "dps": 20.83,
+          "health": 210.0,
+          "armor_class": "heavy",
+          "attack_type": "cut",
+          "power_per_supply": 0.8819
+        },
+        {
+          "unit": "industrial_field_gun",
+          "mean_win_rate": 0.8472361809045226,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 150.0,
+          "dps": 14.67,
+          "health": 240.0,
+          "armor_class": "light",
+          "attack_type": "blast",
+          "power_per_supply": 0.3955
+        },
+        {
+          "unit": "medieval_ram",
+          "mean_win_rate": 0.8,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 120.0,
+          "dps": 10.0,
+          "health": 380.0,
+          "armor_class": "shield",
+          "attack_type": "impact",
+          "power_per_supply": 0.5137
+        },
+        {
+          "unit": "medieval_trebuchet",
+          "mean_win_rate": 0.7658489658489658,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 130.0,
+          "dps": 16.18,
+          "health": 160.0,
+          "armor_class": "light",
+          "attack_type": "blast",
+          "power_per_supply": 0.3913
+        },
+        {
+          "unit": "medieval_armored",
+          "mean_win_rate": 0.7081632653061225,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 92.0,
+          "dps": 13.33,
+          "health": 300.0,
+          "armor_class": "shield",
+          "attack_type": "cut",
+          "power_per_supply": 0.6875
+        },
+        {
+          "unit": "industrial_rifle",
+          "mean_win_rate": 0.6,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 96.0,
+          "dps": 17.89,
+          "health": 135.0,
+          "armor_class": "medium",
+          "attack_type": "ballistic",
+          "power_per_supply": 0.512
+        },
+        {
+          "unit": "industrial_grenadier",
+          "mean_win_rate": 0.5333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 118.0,
+          "dps": 13.04,
+          "health": 160.0,
+          "armor_class": "medium",
+          "attack_type": "blast",
+          "power_per_supply": 0.3871
+        },
+        {
+          "unit": "futuristic_scout",
+          "mean_win_rate": 0.4666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 105.0,
+          "dps": 18.75,
+          "health": 125.0,
+          "armor_class": "light",
+          "attack_type": "energy",
+          "power_per_supply": 0.4611
+        },
+        {
+          "unit": "classical_shield_bearer",
+          "mean_win_rate": 0.4,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 55.0,
+          "dps": 7.06,
+          "health": 210.0,
+          "armor_class": "shield",
+          "attack_type": "cut",
+          "power_per_supply": 0.7
+        },
+        {
+          "unit": "classical_spearman",
+          "mean_win_rate": 0.3333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 45.0,
+          "dps": 14.07,
+          "health": 140.0,
+          "armor_class": "medium",
+          "attack_type": "pierce",
+          "power_per_supply": 0.9864
+        },
+        {
+          "unit": "medieval_archer",
+          "mean_win_rate": 0.26666666666666666,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 58.0,
+          "dps": 11.2,
+          "health": 92.0,
+          "armor_class": "light",
+          "attack_type": "pierce",
+          "power_per_supply": 0.5534
+        },
+        {
+          "unit": "medieval_crossbow",
+          "mean_win_rate": 0.2,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 66.0,
+          "dps": 10.83,
+          "health": 100.0,
+          "armor_class": "medium",
+          "attack_type": "pierce",
+          "power_per_supply": 0.4987
+        },
+        {
+          "unit": "prehistoric_melee",
+          "mean_win_rate": 0.13333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 20.0,
+          "dps": 13.04,
+          "health": 95.0,
+          "armor_class": "light",
+          "attack_type": "cut",
+          "power_per_supply": 1.7601
+        },
+        {
+          "unit": "prehistoric_hunter",
+          "mean_win_rate": 0.06666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 30.0,
+          "dps": 5.88,
+          "health": 62.0,
+          "armor_class": "light",
+          "attack_type": "pierce",
+          "power_per_supply": 0.6366
+        },
+        {
+          "unit": "prehistoric_ranged",
+          "mean_win_rate": 0.0,
+          "min_win_rate": 0.0,
+          "max_win_rate": 0.0,
+          "cost": 26.0,
+          "dps": 5.33,
+          "health": 55.0,
+          "armor_class": "light",
+          "attack_type": "impact",
+          "power_per_supply": 0.6587
+        }
+      ],
+      "top_matchups": [
+        {
+          "a": "classical_shield_bearer",
+          "b": "classical_spearman",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 22.9520999999996
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "medieval_archer",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 17.004099999999724
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "medieval_crossbow",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 21.045399999999642
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_hunter",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 12.903799999999814
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_melee",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 13.900999999999792
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_ranged",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 11.647099999999842
+        },
+        {
+          "a": "classical_spearman",
+          "b": "medieval_archer",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 10.017699999999875
+        },
+        {
+          "a": "classical_spearman",
+          "b": "medieval_crossbow",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 10.420799999999867
+        }
+      ],
+      "bottom_matchups": [
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_archer",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 5.56329999999997
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_armored",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 8.967999999999897
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_crossbow",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 3.9086000000000025
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_knight",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 5.595499999999969
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_ram",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 14.00859999999979
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_trebuchet",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 1.4358000000000006
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "prehistoric_hunter",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 8.8751999999999
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "prehistoric_melee",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 6.92829999999994
+        }
+      ]
+    },
+    "defense_v3": {
+      "name": "defense_v3",
+      "trials": 200,
+      "ranked": [
+        {
+          "unit": "futuristic_heavy",
+          "mean_win_rate": 1.0,
+          "min_win_rate": 1.0,
+          "max_win_rate": 1.0,
+          "cost": 155.0,
+          "dps": 23.03,
+          "health": 340.0,
+          "armor_class": "heavy",
+          "attack_type": "impact",
+          "power_per_supply": 0.5709
+        },
+        {
+          "unit": "medieval_knight",
+          "mean_win_rate": 0.8666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 75.0,
+          "dps": 20.83,
+          "health": 210.0,
+          "armor_class": "heavy",
+          "attack_type": "cut",
+          "power_per_supply": 0.8819
+        },
+        {
+          "unit": "industrial_field_gun",
+          "mean_win_rate": 0.8472361809045226,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 150.0,
+          "dps": 14.67,
+          "health": 240.0,
+          "armor_class": "light",
+          "attack_type": "blast",
+          "power_per_supply": 0.3955
+        },
+        {
+          "unit": "medieval_ram",
+          "mean_win_rate": 0.8,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 120.0,
+          "dps": 10.0,
+          "health": 380.0,
+          "armor_class": "shield",
+          "attack_type": "impact",
+          "power_per_supply": 0.5137
+        },
+        {
+          "unit": "medieval_trebuchet",
+          "mean_win_rate": 0.7658489658489658,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 130.0,
+          "dps": 16.18,
+          "health": 160.0,
+          "armor_class": "light",
+          "attack_type": "blast",
+          "power_per_supply": 0.3913
+        },
+        {
+          "unit": "medieval_armored",
+          "mean_win_rate": 0.7081632653061225,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 92.0,
+          "dps": 13.33,
+          "health": 300.0,
+          "armor_class": "shield",
+          "attack_type": "cut",
+          "power_per_supply": 0.6875
+        },
+        {
+          "unit": "industrial_rifle",
+          "mean_win_rate": 0.6,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 96.0,
+          "dps": 17.89,
+          "health": 135.0,
+          "armor_class": "medium",
+          "attack_type": "ballistic",
+          "power_per_supply": 0.512
+        },
+        {
+          "unit": "industrial_grenadier",
+          "mean_win_rate": 0.5333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 118.0,
+          "dps": 13.04,
+          "health": 160.0,
+          "armor_class": "medium",
+          "attack_type": "blast",
+          "power_per_supply": 0.3871
+        },
+        {
+          "unit": "futuristic_scout",
+          "mean_win_rate": 0.4666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 105.0,
+          "dps": 18.75,
+          "health": 125.0,
+          "armor_class": "light",
+          "attack_type": "energy",
+          "power_per_supply": 0.4611
+        },
+        {
+          "unit": "classical_shield_bearer",
+          "mean_win_rate": 0.4,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 55.0,
+          "dps": 7.06,
+          "health": 210.0,
+          "armor_class": "shield",
+          "attack_type": "cut",
+          "power_per_supply": 0.7
+        },
+        {
+          "unit": "classical_spearman",
+          "mean_win_rate": 0.3333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 45.0,
+          "dps": 14.07,
+          "health": 140.0,
+          "armor_class": "medium",
+          "attack_type": "pierce",
+          "power_per_supply": 0.9864
+        },
+        {
+          "unit": "medieval_archer",
+          "mean_win_rate": 0.26666666666666666,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 58.0,
+          "dps": 11.2,
+          "health": 92.0,
+          "armor_class": "light",
+          "attack_type": "pierce",
+          "power_per_supply": 0.5534
+        },
+        {
+          "unit": "medieval_crossbow",
+          "mean_win_rate": 0.2,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 66.0,
+          "dps": 10.83,
+          "health": 100.0,
+          "armor_class": "medium",
+          "attack_type": "pierce",
+          "power_per_supply": 0.4987
+        },
+        {
+          "unit": "prehistoric_melee",
+          "mean_win_rate": 0.13333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 20.0,
+          "dps": 13.04,
+          "health": 95.0,
+          "armor_class": "light",
+          "attack_type": "cut",
+          "power_per_supply": 1.7601
+        },
+        {
+          "unit": "prehistoric_hunter",
+          "mean_win_rate": 0.06666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 30.0,
+          "dps": 5.88,
+          "health": 62.0,
+          "armor_class": "light",
+          "attack_type": "pierce",
+          "power_per_supply": 0.6366
+        },
+        {
+          "unit": "prehistoric_ranged",
+          "mean_win_rate": 0.0,
+          "min_win_rate": 0.0,
+          "max_win_rate": 0.0,
+          "cost": 26.0,
+          "dps": 5.33,
+          "health": 55.0,
+          "armor_class": "light",
+          "attack_type": "impact",
+          "power_per_supply": 0.6587
+        }
+      ],
+      "top_matchups": [
+        {
+          "a": "classical_shield_bearer",
+          "b": "classical_spearman",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 22.9520999999996
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "medieval_archer",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 17.004099999999724
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "medieval_crossbow",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 21.045399999999642
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_hunter",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 12.903799999999814
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_melee",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 13.900999999999792
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_ranged",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 11.647099999999842
+        },
+        {
+          "a": "classical_spearman",
+          "b": "medieval_archer",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 10.017699999999875
+        },
+        {
+          "a": "classical_spearman",
+          "b": "medieval_crossbow",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 10.420799999999867
+        }
+      ],
+      "bottom_matchups": [
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_archer",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 5.56329999999997
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_armored",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 8.967999999999897
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_crossbow",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 3.9086000000000025
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_knight",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 5.595499999999969
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_ram",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 14.00859999999979
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_trebuchet",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 1.4358000000000006
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "prehistoric_hunter",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 8.8751999999999
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "prehistoric_melee",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 6.92829999999994
+        }
+      ]
+    },
+    "defense_v6": {
+      "name": "defense_v6",
+      "trials": 200,
+      "ranked": [
+        {
+          "unit": "futuristic_heavy",
+          "mean_win_rate": 1.0,
+          "min_win_rate": 1.0,
+          "max_win_rate": 1.0,
+          "cost": 155.0,
+          "dps": 23.03,
+          "health": 340.0,
+          "armor_class": "heavy",
+          "attack_type": "impact",
+          "power_per_supply": 0.5709
+        },
+        {
+          "unit": "medieval_knight",
+          "mean_win_rate": 0.8666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 75.0,
+          "dps": 20.83,
+          "health": 210.0,
+          "armor_class": "heavy",
+          "attack_type": "cut",
+          "power_per_supply": 0.8819
+        },
+        {
+          "unit": "medieval_ram",
+          "mean_win_rate": 0.8666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 120.0,
+          "dps": 8.0,
+          "health": 380.0,
+          "armor_class": "shield",
+          "attack_type": "impact",
+          "power_per_supply": 0.4595
+        },
+        {
+          "unit": "industrial_field_gun",
+          "mean_win_rate": 0.8,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 160.0,
+          "dps": 11.88,
+          "health": 220.0,
+          "armor_class": "light",
+          "attack_type": "blast",
+          "power_per_supply": 0.3195
+        },
+        {
+          "unit": "medieval_armored",
+          "mean_win_rate": 0.8,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 92.0,
+          "dps": 13.33,
+          "health": 300.0,
+          "armor_class": "shield",
+          "attack_type": "cut",
+          "power_per_supply": 0.6875
+        },
+        {
+          "unit": "industrial_rifle",
+          "mean_win_rate": 0.6666666666666666,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 96.0,
+          "dps": 17.89,
+          "health": 135.0,
+          "armor_class": "medium",
+          "attack_type": "ballistic",
+          "power_per_supply": 0.512
+        },
+        {
+          "unit": "industrial_grenadier",
+          "mean_win_rate": 0.6,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 118.0,
+          "dps": 13.04,
+          "health": 160.0,
+          "armor_class": "medium",
+          "attack_type": "blast",
+          "power_per_supply": 0.3871
+        },
+        {
+          "unit": "medieval_trebuchet",
+          "mean_win_rate": 0.5217687074829932,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 150.0,
+          "dps": 10.0,
+          "health": 140.0,
+          "armor_class": "light",
+          "attack_type": "blast",
+          "power_per_supply": 0.2494
+        },
+        {
+          "unit": "futuristic_scout",
+          "mean_win_rate": 0.477891156462585,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 105.0,
+          "dps": 18.75,
+          "health": 125.0,
+          "armor_class": "light",
+          "attack_type": "energy",
+          "power_per_supply": 0.4611
+        },
+        {
+          "unit": "classical_shield_bearer",
+          "mean_win_rate": 0.4,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 55.0,
+          "dps": 7.06,
+          "health": 210.0,
+          "armor_class": "shield",
+          "attack_type": "cut",
+          "power_per_supply": 0.7
+        },
+        {
+          "unit": "classical_spearman",
+          "mean_win_rate": 0.3333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 45.0,
+          "dps": 14.07,
+          "health": 140.0,
+          "armor_class": "medium",
+          "attack_type": "pierce",
+          "power_per_supply": 0.9864
+        },
+        {
+          "unit": "medieval_archer",
+          "mean_win_rate": 0.26666666666666666,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 58.0,
+          "dps": 11.2,
+          "health": 92.0,
+          "armor_class": "light",
+          "attack_type": "pierce",
+          "power_per_supply": 0.5534
+        },
+        {
+          "unit": "medieval_crossbow",
+          "mean_win_rate": 0.2,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 66.0,
+          "dps": 10.83,
+          "health": 100.0,
+          "armor_class": "medium",
+          "attack_type": "pierce",
+          "power_per_supply": 0.4987
+        },
+        {
+          "unit": "prehistoric_melee",
+          "mean_win_rate": 0.13333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 20.0,
+          "dps": 13.04,
+          "health": 95.0,
+          "armor_class": "light",
+          "attack_type": "cut",
+          "power_per_supply": 1.7601
+        },
+        {
+          "unit": "prehistoric_hunter",
+          "mean_win_rate": 0.06666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 30.0,
+          "dps": 5.88,
+          "health": 62.0,
+          "armor_class": "light",
+          "attack_type": "pierce",
+          "power_per_supply": 0.6366
+        },
+        {
+          "unit": "prehistoric_ranged",
+          "mean_win_rate": 0.0,
+          "min_win_rate": 0.0,
+          "max_win_rate": 0.0,
+          "cost": 26.0,
+          "dps": 5.33,
+          "health": 55.0,
+          "armor_class": "light",
+          "attack_type": "impact",
+          "power_per_supply": 0.6587
+        }
+      ],
+      "top_matchups": [
+        {
+          "a": "classical_shield_bearer",
+          "b": "classical_spearman",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 22.9410999999996
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "medieval_archer",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 16.989399999999726
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "medieval_crossbow",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 21.06869999999964
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_hunter",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 12.896699999999814
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_melee",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 13.889299999999794
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_ranged",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 11.644099999999842
+        },
+        {
+          "a": "classical_spearman",
+          "b": "medieval_archer",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 10.007199999999875
+        },
+        {
+          "a": "classical_spearman",
+          "b": "medieval_crossbow",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 10.414099999999866
+        }
+      ],
+      "bottom_matchups": [
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_archer",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 5.578099999999969
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_armored",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 8.975399999999897
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_crossbow",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 3.901400000000003
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_knight",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 5.5797999999999695
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_ram",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 14.012399999999792
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_trebuchet",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 5.08479999999998
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "prehistoric_hunter",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 8.8727999999999
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "prehistoric_melee",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 6.92219999999994
+        }
+      ]
+    },
+    "defense_v7": {
+      "name": "defense_v7",
+      "trials": 200,
+      "ranked": [
+        {
+          "unit": "futuristic_heavy",
+          "mean_win_rate": 1.0,
+          "min_win_rate": 1.0,
+          "max_win_rate": 1.0,
+          "cost": 155.0,
+          "dps": 23.03,
+          "health": 340.0,
+          "armor_class": "heavy",
+          "attack_type": "impact",
+          "power_per_supply": 0.5709
+        },
+        {
+          "unit": "medieval_knight",
+          "mean_win_rate": 0.8666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 75.0,
+          "dps": 20.83,
+          "health": 210.0,
+          "armor_class": "heavy",
+          "attack_type": "cut",
+          "power_per_supply": 0.8819
+        },
+        {
+          "unit": "medieval_ram",
+          "mean_win_rate": 0.8666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 120.0,
+          "dps": 8.0,
+          "health": 380.0,
+          "armor_class": "shield",
+          "attack_type": "impact",
+          "power_per_supply": 0.4595
+        },
+        {
+          "unit": "industrial_field_gun",
+          "mean_win_rate": 0.8,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 160.0,
+          "dps": 11.88,
+          "health": 220.0,
+          "armor_class": "light",
+          "attack_type": "blast",
+          "power_per_supply": 0.3195
+        },
+        {
+          "unit": "medieval_armored",
+          "mean_win_rate": 0.8,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 92.0,
+          "dps": 13.33,
+          "health": 300.0,
+          "armor_class": "shield",
+          "attack_type": "cut",
+          "power_per_supply": 0.6875
+        },
+        {
+          "unit": "industrial_rifle",
+          "mean_win_rate": 0.6666666666666666,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 96.0,
+          "dps": 17.89,
+          "health": 135.0,
+          "armor_class": "medium",
+          "attack_type": "ballistic",
+          "power_per_supply": 0.512
+        },
+        {
+          "unit": "industrial_grenadier",
+          "mean_win_rate": 0.6,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 118.0,
+          "dps": 13.04,
+          "health": 160.0,
+          "armor_class": "medium",
+          "attack_type": "blast",
+          "power_per_supply": 0.3871
+        },
+        {
+          "unit": "medieval_trebuchet",
+          "mean_win_rate": 0.5221088435374149,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 150.0,
+          "dps": 10.0,
+          "health": 140.0,
+          "armor_class": "light",
+          "attack_type": "blast",
+          "power_per_supply": 0.2494
+        },
+        {
+          "unit": "futuristic_scout",
+          "mean_win_rate": 0.4774957698815567,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 105.0,
+          "dps": 18.75,
+          "health": 125.0,
+          "armor_class": "light",
+          "attack_type": "energy",
+          "power_per_supply": 0.4611
+        },
+        {
+          "unit": "classical_shield_bearer",
+          "mean_win_rate": 0.4,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 55.0,
+          "dps": 7.06,
+          "health": 210.0,
+          "armor_class": "shield",
+          "attack_type": "cut",
+          "power_per_supply": 0.7
+        },
+        {
+          "unit": "medieval_archer",
+          "mean_win_rate": 0.3333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 58.0,
+          "dps": 11.2,
+          "health": 92.0,
+          "armor_class": "light",
+          "attack_type": "pierce",
+          "power_per_supply": 0.5534
+        },
+        {
+          "unit": "classical_spearman",
+          "mean_win_rate": 0.26666666666666666,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 52.0,
+          "dps": 11.85,
+          "health": 140.0,
+          "armor_class": "medium",
+          "attack_type": "pierce",
+          "power_per_supply": 0.7833
+        },
+        {
+          "unit": "medieval_crossbow",
+          "mean_win_rate": 0.2,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 66.0,
+          "dps": 10.83,
+          "health": 100.0,
+          "armor_class": "medium",
+          "attack_type": "pierce",
+          "power_per_supply": 0.4987
+        },
+        {
+          "unit": "prehistoric_melee",
+          "mean_win_rate": 0.13333333333333333,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 20.0,
+          "dps": 13.04,
+          "health": 95.0,
+          "armor_class": "light",
+          "attack_type": "impact",
+          "power_per_supply": 1.7601
+        },
+        {
+          "unit": "prehistoric_hunter",
+          "mean_win_rate": 0.06666666666666667,
+          "min_win_rate": 0.0,
+          "max_win_rate": 1.0,
+          "cost": 30.0,
+          "dps": 5.88,
+          "health": 62.0,
+          "armor_class": "light",
+          "attack_type": "pierce",
+          "power_per_supply": 0.6366
+        },
+        {
+          "unit": "prehistoric_ranged",
+          "mean_win_rate": 0.0,
+          "min_win_rate": 0.0,
+          "max_win_rate": 0.0,
+          "cost": 26.0,
+          "dps": 5.33,
+          "health": 55.0,
+          "armor_class": "light",
+          "attack_type": "impact",
+          "power_per_supply": 0.6587
+        }
+      ],
+      "top_matchups": [
+        {
+          "a": "classical_shield_bearer",
+          "b": "classical_spearman",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 22.9691999999996
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "medieval_archer",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 16.994999999999727
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "medieval_crossbow",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 21.08449999999964
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_hunter",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 12.910999999999813
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_melee",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 13.888799999999792
+        },
+        {
+          "a": "classical_shield_bearer",
+          "b": "prehistoric_ranged",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 11.64649999999984
+        },
+        {
+          "a": "classical_spearman",
+          "b": "medieval_crossbow",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 10.435699999999867
+        },
+        {
+          "a": "classical_spearman",
+          "b": "prehistoric_hunter",
+          "win_rate": 1.0,
+          "ci": [
+            0.9811546736227335,
+            1.0
+          ],
+          "duration": 8.190899999999914
+        }
+      ],
+      "bottom_matchups": [
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_archer",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 5.56749999999997
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_armored",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 8.961899999999899
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_crossbow",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 3.8910000000000027
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_knight",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 5.583899999999969
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_ram",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 14.00819999999979
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "medieval_trebuchet",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 5.087099999999979
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "prehistoric_hunter",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 8.8903999999999
+        },
+        {
+          "a": "prehistoric_ranged",
+          "b": "prehistoric_melee",
+          "win_rate": 0.0,
+          "ci": [
+            1.734723475976807e-18,
+            0.018845326377266575
+          ],
+          "duration": 9.233999999999892
+        }
+      ]
+    }
+  },
+  "lead": {
+    "baseline": [
+      {
+        "leader_side": 0,
+        "leader_wins": 30,
+        "leader_win_rate": 1.0,
+        "ci_low": 0.8864866068260312,
+        "ci_high": 0.9999999999999999,
+        "duration_p50": 600.0
+      },
+      {
+        "leader_side": 1,
+        "leader_wins": 30,
+        "leader_win_rate": 1.0,
+        "ci_low": 0.8864866068260312,
+        "ci_high": 0.9999999999999999,
+        "duration_p50": 600.0
+      }
+    ],
+    "depth_v1": [
+      {
+        "leader_side": 0,
+        "leader_wins": 25,
+        "leader_win_rate": 0.8333333333333334,
+        "ci_low": 0.6643564949358398,
+        "ci_high": 0.9266345762815145,
+        "duration_p50": 554.15
+      },
+      {
+        "leader_side": 1,
+        "leader_wins": 23,
+        "leader_win_rate": 0.7666666666666667,
+        "ci_low": 0.5907167384187784,
+        "ci_high": 0.8820761185551049,
+        "duration_p50": 578.95
+      }
+    ],
+    "defense_v2": [
+      {
+        "leader_side": 0,
+        "leader_wins": 29,
+        "leader_win_rate": 0.9666666666666667,
+        "ci_low": 0.8332960900859082,
+        "ci_high": 0.9940914096183874,
+        "duration_p50": 600.0
+      },
+      {
+        "leader_side": 1,
+        "leader_wins": 30,
+        "leader_win_rate": 1.0,
+        "ci_low": 0.8864866068260312,
+        "ci_high": 0.9999999999999999,
+        "duration_p50": 600.0
+      }
+    ],
+    "defense_v3": [
+      {
+        "leader_side": 0,
+        "leader_wins": 29,
+        "leader_win_rate": 0.9666666666666667,
+        "ci_low": 0.8332960900859082,
+        "ci_high": 0.9940914096183874,
+        "duration_p50": 600.0
+      },
+      {
+        "leader_side": 1,
+        "leader_wins": 29,
+        "leader_win_rate": 0.9666666666666667,
+        "ci_low": 0.8332960900859082,
+        "ci_high": 0.9940914096183874,
+        "duration_p50": 600.0
+      }
+    ],
+    "defense_v6": [
+      {
+        "leader_side": 0,
+        "leader_wins": 20,
+        "leader_win_rate": 0.6666666666666666,
+        "ci_low": 0.4878005164454384,
+        "ci_high": 0.8076950191632386,
+        "duration_p50": 593.4
+      },
+      {
+        "leader_side": 1,
+        "leader_wins": 23,
+        "leader_win_rate": 0.7666666666666667,
+        "ci_low": 0.5907167384187784,
+        "ci_high": 0.8820761185551049,
+        "duration_p50": 589.9
+      }
+    ],
+    "defense_v7": [
+      {
+        "leader_side": 0,
+        "leader_wins": 25,
+        "leader_win_rate": 0.8333333333333334,
+        "ci_low": 0.6643564949358398,
+        "ci_high": 0.9266345762815145,
+        "duration_p50": 550.0
+      },
+      {
+        "leader_side": 1,
+        "leader_wins": 19,
+        "leader_win_rate": 0.6333333333333333,
+        "ci_low": 0.4551356365479487,
+        "ci_high": 0.7812607919389929,
+        "duration_p50": 551.2
+      }
+    ]
+  }
+}

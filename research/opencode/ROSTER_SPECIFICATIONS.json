@@ -1,0 +1,2746 @@
+{
+  "schema": 1,
+  "kind": "age_evolution_roster_specifications",
+  "generated_by": "research/opencode/tools/build_roster.py",
+  "source_of_truth": "game/data/*.json and units/specs/*.json for the prototype block; design tables in this tool for the canonical block",
+  "constraints": {
+    "preserve": [
+      "the five prototype era indices 0..4",
+      "the twelve existing unit ids and their shipped stats",
+      "the era-scaled beard rule (stone 3, classical 2, medieval 1, none after)",
+      "blue disc / orange diamond plus ground ring team identity",
+      "AE Heavy Ink: one contour, two-step cel shading, side view, right-facing source"
+    ],
+    "do_not": [
+      "generate graphical assets from this file",
+      "change game/data automatically",
+      "claim canonical stats are balanced before a simulation run"
+    ]
+  },
+  "prototype": {
+    "status": "frozen_prototype",
+    "about": "The five eras and twelve units that exist in the shipped prototype. Copied from game/data; do not edit here without editing the source.",
+    "eras": [
+      {
+        "id": "stone",
+        "index": 0,
+        "name": "Stone Age",
+        "advance_cost": 0,
+        "advance_experience": 0,
+        "base_health": 1500,
+        "supply_per_second": 5.0,
+        "units": [
+          "prehistoric_melee",
+          "prehistoric_hunter",
+          "prehistoric_ranged"
+        ],
+        "turret": "stone_turret",
+        "blurb": "Bone, hide and a club the size of a torso."
+      },
+      {
+        "id": "classical",
+        "index": 1,
+        "name": "Classical Age",
+        "advance_cost": 220,
+        "advance_experience": 70,
+        "base_health": 2100,
+        "supply_per_second": 6.2,
+        "units": [
+          "classical_spearman",
+          "prehistoric_melee"
+        ],
+        "turret": "classical_turret",
+        "blurb": "Bronze, formation and a reach that punishes a charge."
+      },
+      {
+        "id": "medieval",
+        "index": 2,
+        "name": "Medieval Age",
+        "advance_cost": 420,
+        "advance_experience": 170,
+        "base_health": 2800,
+        "supply_per_second": 7.4,
+        "units": [
+          "medieval_knight",
+          "medieval_armored",
+          "medieval_archer",
+          "medieval_crossbow"
+        ],
+        "turret": "medieval_turret",
+        "blurb": "Mail, a wall of shields and a crossbow that ends a knight."
+      },
+      {
+        "id": "industrial",
+        "index": 3,
+        "name": "Industrial Age",
+        "advance_cost": 700,
+        "advance_experience": 330,
+        "base_health": 3600,
+        "supply_per_second": 8.8,
+        "units": [
+          "industrial_rifle",
+          "industrial_grenadier",
+          "medieval_knight"
+        ],
+        "turret": "industrial_turret",
+        "blurb": "Rifled barrels, a greatcoat, and shrapnel."
+      },
+      {
+        "id": "futuristic",
+        "index": 4,
+        "name": "Futuristic Age",
+        "advance_cost": 1100,
+        "advance_experience": 560,
+        "base_health": 4600,
+        "supply_per_second": 10.5,
+        "units": [
+          "futuristic_scout",
+          "futuristic_heavy",
+          "industrial_grenadier"
+        ],
+        "turret": "futuristic_turret",
+        "blurb": "Hard light, an exo-frame, and a scout that never stands still."
+      }
+    ],
+    "units": [
+      {
+        "id": "prehistoric_melee",
+        "name": "Club Warrior",
+        "era_index": 0,
+        "role": "vanguard",
+        "role_class": "melee",
+        "cost": 20,
+        "health": 95,
+        "damage": 15,
+        "attack_range": 6,
+        "attack_interval": 1.15,
+        "move_speed": 52,
+        "projectile": false,
+        "projectile_speed": 0,
+        "splash_radius": 0,
+        "bounty": 9,
+        "dps": 13.043,
+        "counterplay": "Dies to reach, armour and blast; must close distance to do anything.",
+        "art": {
+          "status": "existing_prototype",
+          "spec_path": "units/specs/prehistoric_melee.json",
+          "beard": true,
+          "face_visible": true,
+          "distinctive_silhouette": "the oversized club and the bare chest with two painted stripes",
+          "style_preset": "ae_heavy_ink"
+        }
+      },
+      {
+        "id": "prehistoric_hunter",
+        "name": "Bone Hunter",
+        "era_index": 0,
+        "role": "skirmisher",
+        "role_class": "ranged",
+        "cost": 30,
+        "health": 62,
+        "damage": 10,
+        "attack_range": 150,
+        "attack_interval": 1.7,
+        "move_speed": 58,
+        "projectile": true,
+        "projectile_speed": 420,
+        "splash_radius": 0,
+        "bounty": 12,
+        "dps": 5.882,
+        "counterplay": "Long range but paper health; dies to any fast unit that closes.",
+        "art": {
+          "status": "existing_prototype",
+          "spec_path": "units/specs_ext/prehistoric_hunter.json",
+          "beard": true,
+          "face_visible": true,
+          "distinctive_silhouette": "the fur hood silhouette and the sling loop",
+          "style_preset": "ae_heavy_ink"
+        }
+      },
+      {
+        "id": "prehistoric_ranged",
+        "name": "Sling Scout",
+        "era_index": 0,
+        "role": "skirmisher",
+        "role_class": "ranged",
+        "cost": 26,
+        "health": 55,
+        "damage": 8,
+        "attack_range": 165,
+        "attack_interval": 1.5,
+        "move_speed": 50,
+        "projectile": true,
+        "projectile_speed": 460,
+        "splash_radius": 0,
+        "bounty": 10,
+        "dps": 5.333,
+        "counterplay": "Cheap chip damage; cannot stop a line on its own.",
+        "art": {
+          "status": "existing_prototype",
+          "spec_path": "units/specs/prehistoric_ranged.json",
+          "beard": true,
+          "face_visible": true,
+          "distinctive_silhouette": "the fan of javelins behind the shoulder and the shaggy fur cloak",
+          "style_preset": "ae_heavy_ink"
+        }
+      },
+      {
+        "id": "classical_spearman",
+        "name": "Bronze Spearman",
+        "era_index": 1,
+        "role": "line",
+        "role_class": "melee",
+        "cost": 45,
+        "health": 140,
+        "damage": 19,
+        "attack_range": 30,
+        "attack_interval": 1.35,
+        "move_speed": 48,
+        "projectile": false,
+        "projectile_speed": 0,
+        "splash_radius": 0,
+        "bounty": 15,
+        "dps": 14.074,
+        "counterplay": "Reach punishes a club rush; loses to impact and blast.",
+        "art": {
+          "status": "existing_prototype",
+          "spec_path": "units/specs_ext/classical_spearman.json",
+          "beard": true,
+          "face_visible": true,
+          "distinctive_silhouette": "the vertical spear above the single-crested helmet",
+          "style_preset": "ae_heavy_ink"
+        }
+      },
+      {
+        "id": "medieval_knight",
+        "name": "Knight",
+        "era_index": 2,
+        "role": "vanguard",
+        "role_class": "melee",
+        "cost": 75,
+        "health": 210,
+        "damage": 25,
+        "attack_range": 6,
+        "attack_interval": 1.2,
+        "move_speed": 55,
+        "projectile": false,
+        "projectile_speed": 0,
+        "splash_radius": 0,
+        "bounty": 24,
+        "dps": 20.833,
+        "counterplay": "Fast heavy hitter; cut damage is poor against shields.",
+        "art": {
+          "status": "existing_prototype",
+          "spec_path": "units/specs_ext/medieval_knight.json",
+          "beard": true,
+          "face_visible": true,
+          "distinctive_silhouette": "the narrow open helmet above the plate shoulders and the very long blade",
+          "style_preset": "ae_heavy_ink"
+        }
+      },
+      {
+        "id": "medieval_armored",
+        "name": "Man-at-Arms",
+        "era_index": 2,
+        "role": "line",
+        "role_class": "melee",
+        "cost": 92,
+        "health": 300,
+        "damage": 20,
+        "attack_range": 6,
+        "attack_interval": 1.5,
+        "move_speed": 38,
+        "projectile": false,
+        "projectile_speed": 0,
+        "splash_radius": 0,
+        "bounty": 28,
+        "dps": 13.333,
+        "counterplay": "Soaks cut and pierce; slow enough for siege and blast.",
+        "art": {
+          "status": "existing_prototype",
+          "spec_path": "units/specs/medieval_armored.json",
+          "beard": true,
+          "face_visible": true,
+          "distinctive_silhouette": "the kite shield and the mail texture",
+          "style_preset": "ae_heavy_ink"
+        }
+      },
+      {
+        "id": "medieval_archer",
+        "name": "Longbowman",
+        "era_index": 2,
+        "role": "skirmisher",
+        "role_class": "ranged",
+        "cost": 58,
+        "health": 92,
+        "damage": 14,
+        "attack_range": 180,
+        "attack_interval": 1.25,
+        "move_speed": 50,
+        "projectile": true,
+        "projectile_speed": 480,
+        "splash_radius": 0,
+        "bounty": 18,
+        "dps": 11.2,
+        "counterplay": "Long range, low health; dies to cavalry and splash.",
+        "art": {
+          "status": "existing_prototype",
+          "spec_path": "units/specs/medieval_archer.json",
+          "beard": true,
+          "face_visible": true,
+          "distinctive_silhouette": "the longbow taller than the character and the quiver on the back",
+          "style_preset": "ae_heavy_ink"
+        }
+      },
+      {
+        "id": "medieval_crossbow",
+        "name": "Crossbowman",
+        "era_index": 2,
+        "role": "skirmisher",
+        "role_class": "ranged",
+        "cost": 66,
+        "health": 100,
+        "damage": 26,
+        "attack_range": 210,
+        "attack_interval": 2.4,
+        "move_speed": 42,
+        "projectile": true,
+        "projectile_speed": 620,
+        "splash_radius": 0,
+        "bounty": 20,
+        "dps": 10.833,
+        "counterplay": "High burst, long reload; poor against shields.",
+        "art": {
+          "status": "existing_prototype",
+          "spec_path": "units/specs_ext/medieval_crossbow.json",
+          "beard": true,
+          "face_visible": true,
+          "distinctive_silhouette": "the wide T-shaped crossbow silhouette",
+          "style_preset": "ae_heavy_ink"
+        }
+      },
+      {
+        "id": "industrial_rifle",
+        "name": "Rifleman",
+        "era_index": 3,
+        "role": "skirmisher",
+        "role_class": "ranged",
+        "cost": 96,
+        "health": 135,
+        "damage": 17,
+        "attack_range": 200,
+        "attack_interval": 0.95,
+        "move_speed": 55,
+        "projectile": true,
+        "projectile_speed": 760,
+        "splash_radius": 0,
+        "bounty": 30,
+        "dps": 17.895,
+        "counterplay": "Volume of fire; melts to blast and armour if it cannot keep range.",
+        "art": {
+          "status": "existing_prototype",
+          "spec_path": "units/specs/industrial_rifle.json",
+          "beard": false,
+          "face_visible": false,
+          "distinctive_silhouette": "the long rifle with bayonet, the greatcoat and the peaked cap",
+          "style_preset": "ae_heavy_ink"
+        }
+      },
+      {
+        "id": "industrial_grenadier",
+        "name": "Grenadier",
+        "era_index": 3,
+        "role": "siege",
+        "role_class": "ranged",
+        "cost": 118,
+        "health": 160,
+        "damage": 30,
+        "attack_range": 170,
+        "attack_interval": 2.3,
+        "move_speed": 40,
+        "projectile": true,
+        "projectile_speed": 340,
+        "splash_radius": 55,
+        "bounty": 36,
+        "dps": 13.043,
+        "counterplay": "The only shipped splash unit; slow shell, big answer to clumps.",
+        "art": {
+          "status": "existing_prototype",
+          "spec_path": "units/specs_ext/industrial_grenadier.json",
+          "beard": false,
+          "face_visible": false,
+          "distinctive_silhouette": "the short fat barrel and the boxy helmet",
+          "style_preset": "ae_heavy_ink"
+        }
+      },
+      {
+        "id": "futuristic_scout",
+        "name": "Skirmisher",
+        "era_index": 4,
+        "role": "skirmisher",
+        "role_class": "ranged",
+        "cost": 105,
+        "health": 125,
+        "damage": 15,
+        "attack_range": 165,
+        "attack_interval": 0.8,
+        "move_speed": 78,
+        "projectile": true,
+        "projectile_speed": 900,
+        "splash_radius": 0,
+        "bounty": 32,
+        "dps": 18.75,
+        "counterplay": "Fastest unit; punishes slow compositions, dies to a wall.",
+        "art": {
+          "status": "existing_prototype",
+          "spec_path": "units/specs_ext/futuristic_scout.json",
+          "beard": false,
+          "face_visible": false,
+          "distinctive_silhouette": "the narrow silhouette and the long thin barrel",
+          "style_preset": "ae_heavy_ink"
+        }
+      },
+      {
+        "id": "futuristic_heavy",
+        "name": "Exo Heavy",
+        "era_index": 4,
+        "role": "vanguard",
+        "role_class": "melee",
+        "cost": 155,
+        "health": 340,
+        "damage": 38,
+        "attack_range": 8,
+        "attack_interval": 1.65,
+        "move_speed": 34,
+        "projectile": false,
+        "projectile_speed": 0,
+        "splash_radius": 0,
+        "bounty": 48,
+        "dps": 23.03,
+        "counterplay": "Walks through a line; cannot catch anything that runs.",
+        "art": {
+          "status": "existing_prototype",
+          "spec_path": "units/specs/futuristic_heavy.json",
+          "beard": false,
+          "face_visible": false,
+          "distinctive_silhouette": "the oversized pauldrons, the visor and the shoulder-mounted cannon",
+          "style_preset": "ae_heavy_ink"
+        }
+      }
+    ],
+    "structures": [
+      {
+        "id": "stone_turret",
+        "name": "Bone Watch",
+        "era_index": 0,
+        "kind": "turret",
+        "cost": 70,
+        "health": 180,
+        "damage": 10,
+        "attack_range": 150,
+        "attack_interval": 1.5,
+        "projectile_speed": 380,
+        "blurb": "A thrown rock with a schedule."
+      },
+      {
+        "id": "classical_turret",
+        "name": "Bronze Tower",
+        "era_index": 1,
+        "kind": "turret",
+        "cost": 110,
+        "health": 260,
+        "damage": 14,
+        "attack_range": 170,
+        "attack_interval": 1.5,
+        "projectile_speed": 420,
+        "blurb": "Tall enough to see the charge coming."
+      },
+      {
+        "id": "medieval_turret",
+        "name": "Stone Keep",
+        "era_index": 2,
+        "kind": "turret",
+        "cost": 160,
+        "health": 360,
+        "damage": 20,
+        "attack_range": 190,
+        "attack_interval": 1.5,
+        "projectile_speed": 480,
+        "blurb": "Arrows from above, all day."
+      },
+      {
+        "id": "industrial_turret",
+        "name": "Gun Emplacement",
+        "era_index": 3,
+        "kind": "turret",
+        "cost": 230,
+        "health": 480,
+        "damage": 28,
+        "attack_range": 220,
+        "attack_interval": 1.5,
+        "projectile_speed": 720,
+        "blurb": "One barrel, no patience."
+      },
+      {
+        "id": "futuristic_turret",
+        "name": "Hardlight Bastion",
+        "era_index": 4,
+        "kind": "turret",
+        "cost": 320,
+        "health": 640,
+        "damage": 40,
+        "attack_range": 250,
+        "attack_interval": 1.5,
+        "projectile_speed": 900,
+        "blurb": "A wall made of a decision."
+      }
+    ],
+    "balance": {
+      "economy": {
+        "starting_supplies": 150,
+        "supply_cap": 1800,
+        "kill_bounty_multiplier": 1.0,
+        "damage_experience_per_point": 0.5,
+        "kill_experience_fraction": 0.6
+      },
+      "match": {
+        "population_cap": 12,
+        "time_limit_seconds": 600,
+        "fixed_timestep_hz": 60,
+        "base_retaliation_range": 24,
+        "base_retaliation_damage": 12,
+        "base_retaliation_interval": 1.6,
+        "starting_era": 0
+      },
+      "battlefield": {
+        "width": 1280,
+        "height": 720,
+        "ground_y": 580,
+        "player_base_x": 92,
+        "enemy_base_x": 1188,
+        "player_spawn_x": 150,
+        "enemy_spawn_x": 1130,
+        "turret_slot_offset": 92,
+        "turret_max_slots": 3,
+        "unit_display_height": 108,
+        "unit_radius": 40,
+        "turret_radius": 30,
+        "base_radius": 70,
+        "hud_bottom_panel_y": 604,
+        "hud_bottom_panel_height": 116
+      },
+      "ai": {
+        "think_interval_seconds": 0.75,
+        "early_reserve_supplies": 40,
+        "early_game_seconds": 90,
+        "min_army_before_era_up": 3,
+        "era_up_supply_ratio": 0.9,
+        "turret_after_seconds": 120,
+        "max_turrets": 2,
+        "hesitation_chance": 0.14,
+        "_about": "AI tuning. The AI uses the same purchase and era rules as the player (D52); only this policy differs. `hesitation_chance` makes two otherwise identical AIs diverge instead of trading units at the exact midpoint until the time limit."
+      },
+      "base": {
+        "_about": "A base can be reinforced explicitly, on top of the health it gains from era advancement (REQ-B07).",
+        "upgrade_cost_base": 90,
+        "upgrade_cost_growth": 1.6,
+        "upgrade_health_fraction": 0.15,
+        "upgrade_repair_fraction": 2.0
+      }
+    }
+  },
+  "canonical": {
+    "status": "candidate_design",
+    "about": "The ten-era design ladder. Existing units are anchored to their prototype stats and marked for rebalance; new units are candidates inside a stated power band. This block is not implemented.",
+    "eras": [
+      {
+        "canonical_index": 1,
+        "prototype_index": 0,
+        "id": "stone",
+        "name": "Stone Age",
+        "identity": "Cheap swarm, no armour, short reach. The age of body count.",
+        "strategic_question": "Can you win before the opponent's first real unit?",
+        "unlock": {
+          "advance_cost": 0,
+          "advance_experience": 0
+        },
+        "economy": {
+          "supply_per_second": 5.0,
+          "base_health": 1500,
+          "population_cap": 12
+        },
+        "strengths": [
+          "cheapest bodies",
+          "fast first contact",
+          "forgiving economy"
+        ],
+        "weaknesses": [
+          "no armour",
+          "no siege",
+          "short range",
+          "dies to splash"
+        ],
+        "art_direction": {
+          "palette": [
+            "ochre",
+            "sienna",
+            "umber",
+            "bone",
+            "muted green"
+          ],
+          "materials": [
+            "hide",
+            "fur",
+            "bone",
+            "stone",
+            "wood"
+          ],
+          "silhouette_rule": "oversized club head breaks the head line; bare chest and fur ankle wraps",
+          "beard_rank": 3,
+          "beard": "very long, thick, shaggy, ears to chest",
+          "notes": "The most primitive silhouette; the club is the readable weapon."
+        },
+        "units": [
+          {
+            "id": "prehistoric_melee",
+            "name": "Club Warrior",
+            "canonical_era": 1,
+            "prototype_era_index": 0,
+            "role": "vanguard",
+            "role_class": "melee",
+            "cost": 20,
+            "health": 95,
+            "damage": 15,
+            "attack_range": 6,
+            "attack_interval": 1.15,
+            "move_speed": 52,
+            "projectile": false,
+            "projectile_speed": 0,
+            "splash_radius": 0,
+            "bounty": 9,
+            "attack_type": "cut",
+            "armor_class": "light",
+            "dps": 13.043,
+            "tier": 1,
+            "structure_multiplier": 1.0,
+            "prefer_structure": false,
+            "rebalance_required": false,
+            "balance_note": "Anchored prototype stats; already close to the band.",
+            "counterplay": "Dies to reach, armour and blast; must close distance to do anything.",
+            "art": {
+              "status": "existing_prototype",
+              "spec_path": "units/specs/prehistoric_melee.json",
+              "beard": true,
+              "face_visible": true,
+              "distinctive_silhouette": "the oversized club and the bare chest with two painted stripes",
+              "style_preset": "ae_heavy_ink"
+            }
+          },
+          {
+            "id": "prehistoric_hunter",
+            "name": "Bone Hunter",
+            "canonical_era": 1,
+            "prototype_era_index": 0,
+            "role": "skirmisher",
+            "role_class": "ranged",
+            "cost": 30,
+            "health": 62,
+            "damage": 10,
+            "attack_range": 150,
+            "attack_interval": 1.7,
+            "move_speed": 58,
+            "projectile": true,
+            "projectile_speed": 420,
+            "splash_radius": 0,
+            "bounty": 12,
+            "attack_type": "pierce",
+            "armor_class": "light",
+            "dps": 5.882,
+            "tier": 1,
+            "structure_multiplier": 1.0,
+            "prefer_structure": false,
+            "rebalance_required": false,
+            "balance_note": "Anchored prototype stats; already close to the band.",
+            "counterplay": "Long range but paper health; dies to any fast unit that closes.",
+            "art": {
+              "status": "existing_prototype",
+              "spec_path": "units/specs_ext/prehistoric_hunter.json",
+              "beard": true,
+              "face_visible": true,
+              "distinctive_silhouette": "the fur hood silhouette and the sling loop",
+              "style_preset": "ae_heavy_ink"
+            }
+          },
+          {
+            "id": "prehistoric_ranged",
+            "name": "Sling Scout",
+            "canonical_era": 1,
+            "prototype_era_index": 0,
+            "role": "skirmisher",
+            "role_class": "ranged",
+            "cost": 26,
+            "health": 55,
+            "damage": 8,
+            "attack_range": 165,
+            "attack_interval": 1.5,
+            "move_speed": 50,
+            "projectile": true,
+            "projectile_speed": 460,
+            "splash_radius": 0,
+            "bounty": 10,
+            "attack_type": "impact",
+            "armor_class": "light",
+            "dps": 5.333,
+            "tier": 1,
+            "structure_multiplier": 1.0,
+            "prefer_structure": false,
+            "rebalance_required": false,
+            "balance_note": "Anchored prototype stats; already close to the band.",
+            "counterplay": "Cheap chip damage; cannot stop a line on its own.",
+            "art": {
+              "status": "existing_prototype",
+              "spec_path": "units/specs/prehistoric_ranged.json",
+              "beard": true,
+              "face_visible": true,
+              "distinctive_silhouette": "the fan of javelins behind the shoulder and the shaggy fur cloak",
+              "style_preset": "ae_heavy_ink"
+            }
+          }
+        ],
+        "structures": [
+          {
+            "id": "stone_turret",
+            "name": "Bone Watch",
+            "era_index": 0,
+            "kind": "turret",
+            "cost": 70,
+            "health": 180,
+            "damage": 10,
+            "attack_range": 150,
+            "attack_interval": 1.5,
+            "projectile_speed": 380,
+            "blurb": "A thrown rock with a schedule."
+          }
+        ],
+        "abilities": [
+          "rally"
+        ],
+        "power_band": {
+          "cost": [
+            18,
+            32
+          ],
+          "health": [
+            50,
+            100
+          ],
+          "dps": [
+            7,
+            14
+          ]
+        },
+        "status": "prototype_anchor"
+      },
+      {
+        "canonical_index": 2,
+        "prototype_index": 1,
+        "id": "classical",
+        "name": "Classical Age",
+        "identity": "Formation and reach. The shield line makes raw body count insufficient.",
+        "strategic_question": "Do you answer the shield with impact, or go around it with range?",
+        "unlock": {
+          "advance_cost": 220,
+          "advance_experience": 70
+        },
+        "economy": {
+          "supply_per_second": 6.2,
+          "base_health": 2100,
+          "population_cap": 13
+        },
+        "strengths": [
+          "shield line",
+          "long melee reach",
+          "first disciplined formation"
+        ],
+        "weaknesses": [
+          "slow",
+          "vulnerable to blast",
+          "few ranged options"
+        ],
+        "art_direction": {
+          "palette": [
+            "bronze",
+            "linen",
+            "leather",
+            "dark red"
+          ],
+          "materials": [
+            "bronze",
+            "linen",
+            "leather",
+            "wood"
+          ],
+          "silhouette_rule": "one unbroken crest; round shield at chest height, clear of the knees",
+          "beard_rank": 2,
+          "beard": "short cropped beard along the jawline, clearly shorter than prehistoric",
+          "notes": "Bronze reads as a new material; the crest must not split into horns."
+        },
+        "units": [
+          {
+            "id": "classical_spearman",
+            "name": "Bronze Spearman",
+            "canonical_era": 2,
+            "prototype_era_index": 1,
+            "role": "line",
+            "role_class": "melee",
+            "cost": 45,
+            "health": 140,
+            "damage": 19,
+            "attack_range": 30,
+            "attack_interval": 1.35,
+            "move_speed": 48,
+            "projectile": false,
+            "projectile_speed": 0,
+            "splash_radius": 0,
+            "bounty": 15,
+            "attack_type": "pierce",
+            "armor_class": "medium",
+            "dps": 14.074,
+            "tier": 2,
+            "structure_multiplier": 1.0,
+            "prefer_structure": false,
+            "rebalance_required": false,
+            "balance_note": "Anchored prototype stats; already close to the band.",
+            "counterplay": "Reach punishes a club rush; loses to impact and blast.",
+            "art": {
+              "status": "existing_prototype",
+              "spec_path": "units/specs_ext/classical_spearman.json",
+              "beard": true,
+              "face_visible": true,
+              "distinctive_silhouette": "the vertical spear above the single-crested helmet",
+              "style_preset": "ae_heavy_ink"
+            }
+          },
+          {
+            "id": "classical_shield_bearer",
+            "name": "Shield Bearer",
+            "canonical_era": 2,
+            "role": "line",
+            "role_class": "melee",
+            "cost": 55,
+            "health": 210,
+            "damage": 12,
+            "attack_range": 6,
+            "attack_interval": 1.7,
+            "move_speed": 34,
+            "projectile": false,
+            "projectile_speed": 0,
+            "splash_radius": 0,
+            "bounty": 16,
+            "attack_type": "cut",
+            "armor_class": "shield",
+            "tier": 2,
+            "structure_multiplier": 1.0,
+            "prefer_structure": false,
+            "counterplay": "A slow wall that soaks pierce; impact and blast answer it.",
+            "dps": 7.059,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a tall round shield covering the chest, a short spear over the rim",
+              "beard": true,
+              "face_visible": true,
+              "prompt_brief": "classical bronze-age shield bearer, round wooden shield with bronze rim, short spear, linen tunic, crested open helmet, short cropped beard, side view facing right",
+              "tokens": {
+                "weapon": "a short bronze-tipped spear",
+                "weapon_hand": "the near hand",
+                "armor": "a linen tunic and a bronze round shield",
+                "offhand": "the round shield on the far arm",
+                "carry": "the spear upright at the near side, the shield covering the chest"
+              },
+              "art_requirements": [
+                "shield never covers the knees",
+                "one unbroken crest",
+                "beard inside the head width"
+              ]
+            }
+          },
+          {
+            "id": "classical_archer",
+            "name": "Bronze Archer",
+            "canonical_era": 2,
+            "role": "skirmisher",
+            "role_class": "ranged",
+            "cost": 50,
+            "health": 80,
+            "damage": 13,
+            "attack_range": 170,
+            "attack_interval": 1.4,
+            "move_speed": 52,
+            "projectile": true,
+            "projectile_speed": 460,
+            "splash_radius": 0,
+            "bounty": 14,
+            "attack_type": "pierce",
+            "armor_class": "light",
+            "tier": 2,
+            "structure_multiplier": 0.8,
+            "prefer_structure": false,
+            "counterplay": "Outranges the shield line; dies to any fast melee that reaches it.",
+            "dps": 9.286,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a short recurve bow held vertically, a quiver on the back",
+              "beard": true,
+              "face_visible": true,
+              "prompt_brief": "classical bronze-age archer, short recurve bow, linen tunic, leather bracer, simple open helmet, short cropped beard, side view facing right",
+              "tokens": {
+                "weapon": "a short recurve bow",
+                "weapon_hand": "the near hand",
+                "armor": "a linen tunic and a leather bracer",
+                "offhand": "a quiver on the back",
+                "carry": "the bow held vertically in front of the near shoulder"
+              },
+              "art_requirements": [
+                "bow taller than the torso",
+                "quiver visible in every frame",
+                "no second bow"
+              ]
+            }
+          }
+        ],
+        "structures": [
+          {
+            "id": "classical_turret",
+            "name": "Bronze Tower",
+            "era_index": 1,
+            "kind": "turret",
+            "cost": 110,
+            "health": 260,
+            "damage": 14,
+            "attack_range": 170,
+            "attack_interval": 1.5,
+            "projectile_speed": 420,
+            "blurb": "Tall enough to see the charge coming."
+          }
+        ],
+        "abilities": [
+          "rally",
+          "volley"
+        ],
+        "power_band": {
+          "cost": [
+            40,
+            65
+          ],
+          "health": [
+            75,
+            215
+          ],
+          "dps": [
+            8,
+            18
+          ]
+        },
+        "status": "prototype_anchor"
+      },
+      {
+        "canonical_index": 3,
+        "prototype_index": 2,
+        "id": "medieval",
+        "name": "Medieval Age",
+        "identity": "Armour versus reach. The first siege unit makes a static defence breakable.",
+        "strategic_question": "Do you pay for armour, or for the weapon that defeats it?",
+        "unlock": {
+          "advance_cost": 420,
+          "advance_experience": 170
+        },
+        "economy": {
+          "supply_per_second": 7.4,
+          "base_health": 2800,
+          "population_cap": 14
+        },
+        "strengths": [
+          "widest roster",
+          "heavy armour",
+          "first siege"
+        ],
+        "weaknesses": [
+          "expensive",
+          "slow heavy units",
+          "siege is fragile"
+        ],
+        "art_direction": {
+          "palette": [
+            "mail grey",
+            "plate steel",
+            "heraldic blue",
+            "leather brown"
+          ],
+          "materials": [
+            "mail",
+            "plate",
+            "wood",
+            "canvas"
+          ],
+          "silhouette_rule": "kite shield on the far arm; open or raised helm so the beard is visible",
+          "beard_rank": 1,
+          "beard": "short, neatly trimmed, square-cut, groomed and close to the face",
+          "notes": "A closed visor cannot show a beard; the face stays open."
+        },
+        "units": [
+          {
+            "id": "medieval_knight",
+            "name": "Knight",
+            "canonical_era": 3,
+            "prototype_era_index": 2,
+            "role": "vanguard",
+            "role_class": "melee",
+            "cost": 75,
+            "health": 210,
+            "damage": 25,
+            "attack_range": 6,
+            "attack_interval": 1.2,
+            "move_speed": 55,
+            "projectile": false,
+            "projectile_speed": 0,
+            "splash_radius": 0,
+            "bounty": 24,
+            "attack_type": "cut",
+            "armor_class": "heavy",
+            "dps": 20.833,
+            "tier": 3,
+            "structure_multiplier": 1.0,
+            "prefer_structure": false,
+            "rebalance_required": false,
+            "balance_note": "Anchored prototype stats; already close to the band.",
+            "counterplay": "Fast heavy hitter; cut damage is poor against shields.",
+            "art": {
+              "status": "existing_prototype",
+              "spec_path": "units/specs_ext/medieval_knight.json",
+              "beard": true,
+              "face_visible": true,
+              "distinctive_silhouette": "the narrow open helmet above the plate shoulders and the very long blade",
+              "style_preset": "ae_heavy_ink"
+            }
+          },
+          {
+            "id": "medieval_armored",
+            "name": "Man-at-Arms",
+            "canonical_era": 3,
+            "prototype_era_index": 2,
+            "role": "line",
+            "role_class": "melee",
+            "cost": 92,
+            "health": 300,
+            "damage": 20,
+            "attack_range": 6,
+            "attack_interval": 1.5,
+            "move_speed": 38,
+            "projectile": false,
+            "projectile_speed": 0,
+            "splash_radius": 0,
+            "bounty": 28,
+            "attack_type": "cut",
+            "armor_class": "shield",
+            "dps": 13.333,
+            "tier": 3,
+            "structure_multiplier": 1.0,
+            "prefer_structure": false,
+            "rebalance_required": false,
+            "balance_note": "Anchored prototype stats; already close to the band.",
+            "counterplay": "Soaks cut and pierce; slow enough for siege and blast.",
+            "art": {
+              "status": "existing_prototype",
+              "spec_path": "units/specs/medieval_armored.json",
+              "beard": true,
+              "face_visible": true,
+              "distinctive_silhouette": "the kite shield and the mail texture",
+              "style_preset": "ae_heavy_ink"
+            }
+          },
+          {
+            "id": "medieval_archer",
+            "name": "Longbowman",
+            "canonical_era": 3,
+            "prototype_era_index": 2,
+            "role": "skirmisher",
+            "role_class": "ranged",
+            "cost": 58,
+            "health": 92,
+            "damage": 14,
+            "attack_range": 180,
+            "attack_interval": 1.25,
+            "move_speed": 50,
+            "projectile": true,
+            "projectile_speed": 480,
+            "splash_radius": 0,
+            "bounty": 18,
+            "attack_type": "pierce",
+            "armor_class": "light",
+            "dps": 11.2,
+            "tier": 3,
+            "structure_multiplier": 1.0,
+            "prefer_structure": false,
+            "rebalance_required": false,
+            "balance_note": "Anchored prototype stats; already close to the band.",
+            "counterplay": "Long range, low health; dies to cavalry and splash.",
+            "art": {
+              "status": "existing_prototype",
+              "spec_path": "units/specs/medieval_archer.json",
+              "beard": true,
+              "face_visible": true,
+              "distinctive_silhouette": "the longbow taller than the character and the quiver on the back",
+              "style_preset": "ae_heavy_ink"
+            }
+          },
+          {
+            "id": "medieval_crossbow",
+            "name": "Crossbowman",
+            "canonical_era": 3,
+            "prototype_era_index": 2,
+            "role": "skirmisher",
+            "role_class": "ranged",
+            "cost": 66,
+            "health": 100,
+            "damage": 26,
+            "attack_range": 210,
+            "attack_interval": 2.4,
+            "move_speed": 42,
+            "projectile": true,
+            "projectile_speed": 620,
+            "splash_radius": 0,
+            "bounty": 20,
+            "attack_type": "pierce",
+            "armor_class": "medium",
+            "dps": 10.833,
+            "tier": 3,
+            "structure_multiplier": 1.0,
+            "prefer_structure": false,
+            "rebalance_required": false,
+            "balance_note": "Anchored prototype stats; already close to the band.",
+            "counterplay": "High burst, long reload; poor against shields.",
+            "art": {
+              "status": "existing_prototype",
+              "spec_path": "units/specs_ext/medieval_crossbow.json",
+              "beard": true,
+              "face_visible": true,
+              "distinctive_silhouette": "the wide T-shaped crossbow silhouette",
+              "style_preset": "ae_heavy_ink"
+            }
+          },
+          {
+            "id": "medieval_trebuchet",
+            "name": "Trebuchet",
+            "canonical_era": 3,
+            "role": "siege",
+            "role_class": "siege",
+            "cost": 140,
+            "health": 160,
+            "damage": 45,
+            "attack_range": 400,
+            "attack_interval": 3.6,
+            "move_speed": 24,
+            "projectile": true,
+            "projectile_speed": 300,
+            "splash_radius": 55,
+            "bounty": 34,
+            "attack_type": "blast",
+            "armor_class": "light",
+            "tier": 3,
+            "structure_multiplier": 2.0,
+            "prefer_structure": true,
+            "counterplay": "Outranges the line and hits the base from behind it; dies to anything that reaches it.",
+            "dps": 12.5,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a tall A-frame with a raised counterweight arm, a sling and a crew of one",
+              "beard": true,
+              "face_visible": true,
+              "prompt_brief": "medieval siege engineer with a wooden trebuchet, A-frame, counterweight, rope and sling, short groomed beard, side view facing right, the machine is the dominant silhouette",
+              "tokens": {
+                "weapon": "a wooden trebuchet with a counterweight arm",
+                "weapon_hand": "the near hand on the winch",
+                "armor": "a leather apron and a wool tunic",
+                "offhand": "a wooden mallet on the belt",
+                "carry": "the trebuchet stands on its own frame, the arm raised behind the shoulder"
+              },
+              "art_requirements": [
+                "machine silhouette readable at 64 px",
+                "one arm, one sling",
+                "crew visible beside it"
+              ]
+            }
+          }
+        ],
+        "structures": [
+          {
+            "id": "medieval_turret",
+            "name": "Stone Keep",
+            "era_index": 2,
+            "kind": "turret",
+            "cost": 160,
+            "health": 360,
+            "damage": 20,
+            "attack_range": 190,
+            "attack_interval": 1.5,
+            "projectile_speed": 480,
+            "blurb": "Arrows from above, all day."
+          }
+        ],
+        "abilities": [
+          "rally",
+          "volley",
+          "fortify"
+        ],
+        "power_band": {
+          "cost": [
+            55,
+            145
+          ],
+          "health": [
+            90,
+            320
+          ],
+          "dps": [
+            9,
+            26
+          ]
+        },
+        "status": "prototype_anchor"
+      },
+      {
+        "canonical_index": 4,
+        "prototype_index": null,
+        "id": "gunpowder",
+        "name": "Gunpowder Age",
+        "identity": "Pike and shot. Ranged volume arrives; artillery outranges the line.",
+        "strategic_question": "Do you hold the line with pikes or race to artillery?",
+        "unlock": {
+          "advance_cost": 580,
+          "advance_experience": 280
+        },
+        "economy": {
+          "supply_per_second": 8.2,
+          "base_health": 3200,
+          "population_cap": 15
+        },
+        "strengths": [
+          "ranged volume",
+          "first long-range artillery",
+          "cheap shot"
+        ],
+        "weaknesses": [
+          "reload windows",
+          "fragile gunners",
+          "smoke and formation"
+        ],
+        "art_direction": {
+          "palette": [
+            "buff leather",
+            "iron grey",
+            "powder black",
+            "faded red"
+          ],
+          "materials": [
+            "buff coat",
+            "iron",
+            "wood",
+            "brass"
+          ],
+          "silhouette_rule": "long horizontal musket plus bayonet; tricorn or broad hat breaks the head line",
+          "beard_rank": 0,
+          "beard": "none",
+          "notes": "The horizontal musket is the era's readable prop."
+        },
+        "units": [
+          {
+            "id": "gunpowder_arquebusier",
+            "name": "Arquebusier",
+            "canonical_era": 4,
+            "role": "skirmisher",
+            "role_class": "ranged",
+            "cost": 95,
+            "health": 110,
+            "damage": 26,
+            "attack_range": 230,
+            "attack_interval": 2.2,
+            "move_speed": 45,
+            "projectile": true,
+            "projectile_speed": 700,
+            "splash_radius": 0,
+            "bounty": 26,
+            "attack_type": "pierce",
+            "armor_class": "light",
+            "tier": 4,
+            "structure_multiplier": 0.8,
+            "prefer_structure": false,
+            "counterplay": "Long-range burst; the reload is the window for a charge.",
+            "dps": 11.818,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a long horizontal matchlock musket with a forked rest, a broad hat",
+              "beard": false,
+              "face_visible": true,
+              "prompt_brief": "gunpowder-age arquebusier, long matchlock musket, forked rest, buff coat, broad hat, bandolier, side view facing right",
+              "tokens": {
+                "weapon": "a long matchlock musket",
+                "weapon_hand": "both hands on the stock",
+                "armor": "a buff coat and a bandolier",
+                "offhand": "a forked rest",
+                "carry": "the musket horizontal at chest height, the barrel pointing right"
+              },
+              "art_requirements": [
+                "musket stays horizontal in every frame",
+                "one barrel",
+                "no bayonet"
+              ]
+            }
+          },
+          {
+            "id": "gunpowder_pikeman",
+            "name": "Pikeman",
+            "canonical_era": 4,
+            "role": "line",
+            "role_class": "melee",
+            "cost": 100,
+            "health": 260,
+            "damage": 22,
+            "attack_range": 38,
+            "attack_interval": 1.6,
+            "move_speed": 42,
+            "projectile": false,
+            "projectile_speed": 0,
+            "splash_radius": 0,
+            "bounty": 28,
+            "attack_type": "pierce",
+            "armor_class": "medium",
+            "tier": 4,
+            "structure_multiplier": 1.0,
+            "prefer_structure": false,
+            "counterplay": "Long reach protects the gunners; impact and blast break the formation.",
+            "dps": 13.75,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "an extremely long pike, a morion helmet and a breastplate",
+              "beard": false,
+              "face_visible": true,
+              "prompt_brief": "gunpowder-age pikeman, very long pike, morion helmet, breastplate over a buff coat, side view facing right",
+              "tokens": {
+                "weapon": "a very long pike",
+                "weapon_hand": "both hands on the shaft",
+                "armor": "a breastplate over a buff coat",
+                "offhand": "a dagger on the belt",
+                "carry": "the pike angled forward at shoulder height, the tip clear of the ground"
+              },
+              "art_requirements": [
+                "pike is the tallest element",
+                "one pike",
+                "helmet does not read as horns"
+              ]
+            }
+          },
+          {
+            "id": "gunpowder_culverin",
+            "name": "Culverin",
+            "canonical_era": 4,
+            "role": "siege",
+            "role_class": "siege",
+            "cost": 155,
+            "health": 190,
+            "damage": 50,
+            "attack_range": 360,
+            "attack_interval": 3.2,
+            "move_speed": 26,
+            "projectile": true,
+            "projectile_speed": 380,
+            "splash_radius": 45,
+            "bounty": 38,
+            "attack_type": "blast",
+            "armor_class": "light",
+            "tier": 4,
+            "structure_multiplier": 2.0,
+            "prefer_structure": true,
+            "counterplay": "Outranges the line; a fast unit that reaches the crew ends it.",
+            "dps": 15.625,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a long bronze cannon on a wheeled carriage, a crew of one",
+              "beard": false,
+              "face_visible": true,
+              "prompt_brief": "gunpowder-age gunner with a long bronze culverin on a wooden carriage, rammer and powder ladle, side view facing right, the cannon is the dominant silhouette",
+              "tokens": {
+                "weapon": "a long bronze culverin on a wheeled carriage",
+                "weapon_hand": "the near hand on the rammer",
+                "armor": "a leather apron and a buff coat",
+                "offhand": "a powder ladle",
+                "carry": "the barrel horizontal, the muzzle pointing right, the wheels on the ground"
+              },
+              "art_requirements": [
+                "one barrel, one carriage",
+                "muzzle clear of the frame",
+                "crew visible"
+              ]
+            }
+          }
+        ],
+        "structures": [
+          {
+            "id": "gunpowder_bastion",
+            "name": "Star Bastion",
+            "canonical_era": 4,
+            "cost": 240,
+            "health": 520,
+            "damage": 34,
+            "attack_range": 260,
+            "attack_interval": 1.6,
+            "projectile_speed": 800,
+            "attack_type": "ballistic",
+            "blurb": "Angled walls and a long gun; the first turret that outranges a line."
+          }
+        ],
+        "abilities": [],
+        "power_band": {
+          "cost": [
+            90,
+            165
+          ],
+          "health": [
+            110,
+            360
+          ],
+          "dps": [
+            16,
+            31
+          ]
+        },
+        "status": "future_candidate"
+      },
+      {
+        "canonical_index": 5,
+        "prototype_index": 3,
+        "id": "industrial",
+        "name": "Industrial Age",
+        "identity": "Volume of fire and shrapnel. Entrenchment and splash define the fight.",
+        "strategic_question": "Do you clump for defence and eat a grenade, or spread and lose the line?",
+        "unlock": {
+          "advance_cost": 700,
+          "advance_experience": 330
+        },
+        "economy": {
+          "supply_per_second": 8.8,
+          "base_health": 3600,
+          "population_cap": 16
+        },
+        "strengths": [
+          "sustained ranged DPS",
+          "splash",
+          "cheap field gun"
+        ],
+        "weaknesses": [
+          "fragile to a fast push",
+          "no armour",
+          "slow siege"
+        ],
+        "art_direction": {
+          "palette": [
+            "olive drab",
+            "brass",
+            "coal black",
+            "rust"
+          ],
+          "materials": [
+            "greatcoat",
+            "brass",
+            "steel",
+            "canvas"
+          ],
+          "silhouette_rule": "long rifle with bayonet; greatcoat hem; pack breaks the back line",
+          "beard_rank": 0,
+          "beard": "none",
+          "notes": "The greatcoat and rifle are the silhouette; no beard from this era on."
+        },
+        "units": [
+          {
+            "id": "industrial_rifle",
+            "name": "Rifleman",
+            "canonical_era": 5,
+            "prototype_era_index": 3,
+            "role": "skirmisher",
+            "role_class": "ranged",
+            "cost": 96,
+            "health": 135,
+            "damage": 17,
+            "attack_range": 200,
+            "attack_interval": 0.95,
+            "move_speed": 55,
+            "projectile": true,
+            "projectile_speed": 760,
+            "splash_radius": 0,
+            "bounty": 30,
+            "attack_type": "ballistic",
+            "armor_class": "medium",
+            "dps": 17.895,
+            "tier": 5,
+            "structure_multiplier": 1.0,
+            "prefer_structure": false,
+            "rebalance_required": true,
+            "balance_note": "Prototype stats are anchored. Rebalance to the canonical power band when eras 4 and 6-9 are inserted; do not treat these values as endgame balance.",
+            "counterplay": "Volume of fire; melts to blast and armour if it cannot keep range.",
+            "art": {
+              "status": "existing_prototype",
+              "spec_path": "units/specs/industrial_rifle.json",
+              "beard": false,
+              "face_visible": false,
+              "distinctive_silhouette": "the long rifle with bayonet, the greatcoat and the peaked cap",
+              "style_preset": "ae_heavy_ink"
+            }
+          },
+          {
+            "id": "industrial_grenadier",
+            "name": "Grenadier",
+            "canonical_era": 5,
+            "prototype_era_index": 3,
+            "role": "siege",
+            "role_class": "ranged",
+            "cost": 118,
+            "health": 160,
+            "damage": 30,
+            "attack_range": 170,
+            "attack_interval": 2.3,
+            "move_speed": 40,
+            "projectile": true,
+            "projectile_speed": 340,
+            "splash_radius": 55,
+            "bounty": 36,
+            "attack_type": "blast",
+            "armor_class": "medium",
+            "dps": 13.043,
+            "tier": 5,
+            "structure_multiplier": 1.0,
+            "prefer_structure": false,
+            "rebalance_required": true,
+            "balance_note": "Prototype stats are anchored. Rebalance to the canonical power band when eras 4 and 6-9 are inserted; do not treat these values as endgame balance.",
+            "counterplay": "The only shipped splash unit; slow shell, big answer to clumps.",
+            "art": {
+              "status": "existing_prototype",
+              "spec_path": "units/specs_ext/industrial_grenadier.json",
+              "beard": false,
+              "face_visible": false,
+              "distinctive_silhouette": "the short fat barrel and the boxy helmet",
+              "style_preset": "ae_heavy_ink"
+            }
+          },
+          {
+            "id": "industrial_field_gun",
+            "name": "Field Gun",
+            "canonical_era": 5,
+            "role": "siege",
+            "role_class": "siege",
+            "cost": 150,
+            "health": 240,
+            "damage": 44,
+            "attack_range": 280,
+            "attack_interval": 3.0,
+            "move_speed": 28,
+            "projectile": true,
+            "projectile_speed": 360,
+            "splash_radius": 40,
+            "bounty": 40,
+            "attack_type": "blast",
+            "armor_class": "light",
+            "tier": 5,
+            "structure_multiplier": 1.8,
+            "prefer_structure": true,
+            "counterplay": "Breaks turrets from outside their range; fragile if reached.",
+            "dps": 14.667,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a long field gun with a shield plate and two spoked wheels",
+              "beard": false,
+              "face_visible": true,
+              "prompt_brief": "industrial-age field gun crew, long steel field gun with a shield plate and spoked wheels, greatcoat, side view facing right",
+              "tokens": {
+                "weapon": "a long steel field gun",
+                "weapon_hand": "the near hand on the breech",
+                "armor": "a greatcoat and a leather apron",
+                "offhand": "a rammer",
+                "carry": "the barrel horizontal, the wheels on the ground, the muzzle pointing right"
+              },
+              "art_requirements": [
+                "one barrel",
+                "shield plate does not cover the crew",
+                "wheels on the ground line"
+              ]
+            }
+          }
+        ],
+        "structures": [
+          {
+            "id": "industrial_turret",
+            "name": "Gun Emplacement",
+            "era_index": 3,
+            "kind": "turret",
+            "cost": 230,
+            "health": 480,
+            "damage": 28,
+            "attack_range": 220,
+            "attack_interval": 1.5,
+            "projectile_speed": 720,
+            "blurb": "One barrel, no patience."
+          }
+        ],
+        "abilities": [
+          "rally",
+          "volley",
+          "fortify",
+          "repair"
+        ],
+        "power_band": {
+          "cost": [
+            95,
+            175
+          ],
+          "health": [
+            130,
+            430
+          ],
+          "dps": [
+            18,
+            36
+          ]
+        },
+        "status": "prototype_anchor"
+      },
+      {
+        "canonical_index": 6,
+        "prototype_index": null,
+        "id": "modern",
+        "name": "Modern Age",
+        "identity": "Combined arms. Mobility and precision make static lines obsolete.",
+        "strategic_question": "Do you buy the fast flank or the heavy anchor?",
+        "unlock": {
+          "advance_cost": 1000,
+          "advance_experience": 520
+        },
+        "economy": {
+          "supply_per_second": 10.0,
+          "base_health": 4300,
+          "population_cap": 18
+        },
+        "strengths": [
+          "mobility",
+          "precision ranged",
+          "armoured transport"
+        ],
+        "weaknesses": [
+          "expensive",
+          "no energy weapons yet",
+          "weak to massed cheap units"
+        ],
+        "art_direction": {
+          "palette": [
+            "olive",
+            "gunmetal",
+            "desert tan",
+            "signal orange"
+          ],
+          "materials": [
+            "nylon",
+            "steel",
+            "composite",
+            "rubber"
+          ],
+          "silhouette_rule": "bullpup rifle, helmet with a visor, radio antenna; compact and asymmetric",
+          "beard_rank": 0,
+          "beard": "none",
+          "notes": "Modern gear is compact; the antenna and visor are the era cue."
+        },
+        "units": [
+          {
+            "id": "modern_rifleman",
+            "name": "Modern Rifleman",
+            "canonical_era": 6,
+            "role": "skirmisher",
+            "role_class": "ranged",
+            "cost": 170,
+            "health": 230,
+            "damage": 30,
+            "attack_range": 240,
+            "attack_interval": 1.0,
+            "move_speed": 52,
+            "projectile": true,
+            "projectile_speed": 850,
+            "splash_radius": 0,
+            "bounty": 46,
+            "attack_type": "ballistic",
+            "armor_class": "medium",
+            "tier": 6,
+            "structure_multiplier": 0.8,
+            "prefer_structure": false,
+            "counterplay": "Sustained precision; armour and smoke break the line of fire.",
+            "dps": 30.0,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a bullpup rifle, a visored helmet and a radio antenna",
+              "beard": false,
+              "face_visible": false,
+              "prompt_brief": "modern infantryman, bullpup rifle, visored helmet, plate carrier, radio antenna, side view facing right",
+              "tokens": {
+                "weapon": "a bullpup rifle",
+                "weapon_hand": "both hands on the rifle",
+                "armor": "a plate carrier and a visored helmet",
+                "offhand": "a radio antenna on the back",
+                "carry": "the rifle horizontal at chest height, the muzzle pointing right"
+              },
+              "art_requirements": [
+                "rifle stays horizontal",
+                "visor is a shape not a face",
+                "one antenna"
+              ]
+            }
+          },
+          {
+            "id": "modern_apc",
+            "name": "Armoured Carrier",
+            "canonical_era": 6,
+            "role": "line",
+            "role_class": "melee",
+            "cost": 240,
+            "health": 520,
+            "damage": 24,
+            "attack_range": 40,
+            "attack_interval": 1.8,
+            "move_speed": 40,
+            "projectile": false,
+            "projectile_speed": 0,
+            "splash_radius": 0,
+            "bounty": 60,
+            "attack_type": "impact",
+            "armor_class": "heavy",
+            "tier": 6,
+            "structure_multiplier": 1.2,
+            "prefer_structure": false,
+            "counterplay": "A mobile wall; energy and blast answer it, cheap units cannot.",
+            "dps": 13.333,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a boxy armoured carrier with tracks and a small turret",
+              "beard": false,
+              "face_visible": false,
+              "prompt_brief": "modern armoured personnel carrier, boxy hull, tracks, small remote turret, side view facing right, no human face",
+              "tokens": {
+                "weapon": "a small remote turret",
+                "weapon_hand": "none",
+                "armor": "a boxy steel hull with tracks",
+                "offhand": "smoke launchers",
+                "carry": "the turret on the roof, the tracks on the ground line"
+              },
+              "art_requirements": [
+                "tracks on the ground",
+                "one turret",
+                "no face on the hull"
+              ]
+            }
+          },
+          {
+            "id": "modern_mortar",
+            "name": "Mortar Team",
+            "canonical_era": 6,
+            "role": "siege",
+            "role_class": "siege",
+            "cost": 220,
+            "health": 180,
+            "damage": 55,
+            "attack_range": 380,
+            "attack_interval": 3.4,
+            "move_speed": 24,
+            "projectile": true,
+            "projectile_speed": 340,
+            "splash_radius": 70,
+            "bounty": 54,
+            "attack_type": "blast",
+            "armor_class": "light",
+            "tier": 6,
+            "structure_multiplier": 1.8,
+            "prefer_structure": true,
+            "counterplay": "Indirect fire breaks clumps and turrets; a fast push kills the crew.",
+            "dps": 16.176,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a heavy mortar tube on a bipod, two crew, a base plate",
+              "beard": false,
+              "face_visible": true,
+              "prompt_brief": "modern mortar team, heavy mortar tube on a bipod with a base plate, two crew in helmets, side view facing right",
+              "tokens": {
+                "weapon": "a heavy mortar tube",
+                "weapon_hand": "the near hand on the bipod",
+                "armor": "helmets and plate carriers",
+                "offhand": "a shell crate",
+                "carry": "the tube angled up and forward, the base plate on the ground"
+              },
+              "art_requirements": [
+                "one tube",
+                "base plate on the ground line",
+                "crew readable"
+              ]
+            }
+          }
+        ],
+        "structures": [
+          {
+            "id": "modern_sentry",
+            "name": "Sentry Nest",
+            "canonical_era": 6,
+            "cost": 320,
+            "health": 700,
+            "damage": 44,
+            "attack_range": 300,
+            "attack_interval": 1.4,
+            "projectile_speed": 950,
+            "attack_type": "ballistic",
+            "blurb": "A sandbagged automatic weapon; fast, precise, still blind to siege."
+          }
+        ],
+        "abilities": [],
+        "power_band": {
+          "cost": [
+            150,
+            275
+          ],
+          "health": [
+            180,
+            560
+          ],
+          "dps": [
+            24,
+            48
+          ]
+        },
+        "status": "future_candidate"
+      },
+      {
+        "canonical_index": 7,
+        "prototype_index": null,
+        "id": "information",
+        "name": "Information Age",
+        "identity": "Drones, electronic warfare and stealth. Information is the weapon.",
+        "strategic_question": "Do you blind the enemy, or overwhelm the screen with bodies?",
+        "unlock": {
+          "advance_cost": 1400,
+          "advance_experience": 760
+        },
+        "economy": {
+          "supply_per_second": 11.2,
+          "base_health": 5000,
+          "population_cap": 20
+        },
+        "strengths": [
+          "drone range",
+          "debuff support",
+          "fast skirmishers"
+        ],
+        "weaknesses": [
+          "fragile support",
+          "high cost",
+          "bad in a straight melee"
+        ],
+        "art_direction": {
+          "palette": [
+            "cool grey",
+            "cyan",
+            "matte black",
+            "white"
+          ],
+          "materials": [
+            "carbon fibre",
+            "polymer",
+            "glass",
+            "LED"
+          ],
+          "silhouette_rule": "drone controller with a raised antenna; angular visor and cable bundle",
+          "beard_rank": 0,
+          "beard": "none",
+          "notes": "Cyan light is the era cue, but shape must carry it without colour."
+        },
+        "units": [
+          {
+            "id": "info_drone_operator",
+            "name": "Drone Operator",
+            "canonical_era": 7,
+            "role": "skirmisher",
+            "role_class": "ranged",
+            "cost": 250,
+            "health": 220,
+            "damage": 26,
+            "attack_range": 280,
+            "attack_interval": 0.9,
+            "move_speed": 55,
+            "projectile": true,
+            "projectile_speed": 900,
+            "splash_radius": 0,
+            "bounty": 58,
+            "attack_type": "energy",
+            "armor_class": "light",
+            "tier": 7,
+            "structure_multiplier": 0.8,
+            "prefer_structure": false,
+            "counterplay": "Long-range chip; the operator is fragile if the drone screen is broken.",
+            "dps": 28.889,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a controller with a raised antenna, a small drone above the shoulder",
+              "beard": false,
+              "face_visible": true,
+              "prompt_brief": "information-age drone operator, controller with antenna, small quadcopter drone above the shoulder, angular visor, side view facing right",
+              "tokens": {
+                "weapon": "a drone controller",
+                "weapon_hand": "both hands on the controller",
+                "armor": "a carbon-fibre vest and an angular visor",
+                "offhand": "a small drone above the shoulder",
+                "carry": "the controller at chest height, the drone hovering above the shoulder"
+              },
+              "art_requirements": [
+                "one drone",
+                "antenna is a straight shape",
+                "drone does not merge with the head"
+              ]
+            }
+          },
+          {
+            "id": "info_cyber_infantry",
+            "name": "Cyber Infantry",
+            "canonical_era": 7,
+            "role": "vanguard",
+            "role_class": "melee",
+            "cost": 260,
+            "health": 380,
+            "damage": 40,
+            "attack_range": 8,
+            "attack_interval": 1.2,
+            "move_speed": 48,
+            "projectile": false,
+            "projectile_speed": 0,
+            "splash_radius": 0,
+            "bounty": 62,
+            "attack_type": "energy",
+            "armor_class": "medium",
+            "tier": 7,
+            "structure_multiplier": 0.9,
+            "prefer_structure": false,
+            "counterplay": "Fast energy bruiser; impact and shields blunt it.",
+            "dps": 33.333,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a cable bundle from the neck to the back, a hardlight blade",
+              "beard": false,
+              "face_visible": true,
+              "prompt_brief": "information-age cyber infantry, cable bundle from neck to back, hardlight blade, angular armour, side view facing right",
+              "tokens": {
+                "weapon": "a hardlight blade",
+                "weapon_hand": "the near hand",
+                "armor": "angular composite armour",
+                "offhand": "a cable bundle on the back",
+                "carry": "the blade low at the near side, the cable bundle behind the shoulder"
+              },
+              "art_requirements": [
+                "one blade",
+                "cable bundle does not read as a second arm",
+                "visor is a shape"
+              ]
+            }
+          },
+          {
+            "id": "info_ew_operator",
+            "name": "EW Operator",
+            "canonical_era": 7,
+            "role": "support",
+            "role_class": "support",
+            "cost": 230,
+            "health": 200,
+            "damage": 12,
+            "attack_range": 220,
+            "attack_interval": 2.0,
+            "move_speed": 46,
+            "projectile": true,
+            "projectile_speed": 800,
+            "splash_radius": 0,
+            "bounty": 52,
+            "attack_type": "energy",
+            "armor_class": "light",
+            "tier": 7,
+            "structure_multiplier": 0.5,
+            "prefer_structure": false,
+            "counterplay": "Debuffs the enemy's damage; useless alone, must be protected.",
+            "ability": {
+              "id": "jam",
+              "effect": "enemy damage -15 % while alive",
+              "status": "future"
+            },
+            "dps": 6.0,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a backpack dish and a handheld jammer, a long coat",
+              "beard": false,
+              "face_visible": true,
+              "prompt_brief": "information-age electronic warfare operator, backpack dish, handheld jammer, long coat, side view facing right",
+              "tokens": {
+                "weapon": "a handheld jammer",
+                "weapon_hand": "the near hand",
+                "armor": "a long coat and a carbon vest",
+                "offhand": "a backpack dish",
+                "carry": "the jammer at chest height, the dish above the shoulder"
+              },
+              "art_requirements": [
+                "one dish",
+                "dish is a shape not a glow",
+                "no second weapon"
+              ]
+            }
+          }
+        ],
+        "structures": [
+          {
+            "id": "info_ew_tower",
+            "name": "EW Tower",
+            "canonical_era": 7,
+            "cost": 380,
+            "health": 800,
+            "damage": 38,
+            "attack_range": 340,
+            "attack_interval": 1.2,
+            "projectile_speed": 1000,
+            "attack_type": "energy",
+            "blurb": "Jams and fires; the support structure of the information age."
+          }
+        ],
+        "abilities": [
+          "rally",
+          "volley",
+          "fortify",
+          "repair",
+          "sabotage"
+        ],
+        "power_band": {
+          "cost": [
+            200,
+            350
+          ],
+          "health": [
+            200,
+            680
+          ],
+          "dps": [
+            30,
+            60
+          ]
+        },
+        "status": "future_candidate"
+      },
+      {
+        "canonical_index": 8,
+        "prototype_index": null,
+        "id": "robotic",
+        "name": "Robotic Age",
+        "identity": "Autonomous walkers and repair swarms. Attrition becomes industrial.",
+        "strategic_question": "Do you kill the repair or the thing it repairs?",
+        "unlock": {
+          "advance_cost": 1900,
+          "advance_experience": 1050
+        },
+        "economy": {
+          "supply_per_second": 12.4,
+          "base_health": 5700,
+          "population_cap": 22
+        },
+        "strengths": [
+          "heavy walkers",
+          "repair",
+          "long-range railgun"
+        ],
+        "weaknesses": [
+          "slow",
+          "vulnerable to energy",
+          "expensive losses"
+        ],
+        "art_direction": {
+          "palette": [
+            "white",
+            "servo grey",
+            "warning yellow",
+            "black"
+          ],
+          "materials": [
+            "ceramic plate",
+            "servo",
+            "cable",
+            "lens"
+          ],
+          "silhouette_rule": "walker legs or a shoulder rail; a single lens reads as the head",
+          "beard_rank": 0,
+          "beard": "none",
+          "notes": "No human face; the head is a lens and must not read as a face."
+        },
+        "units": [
+          {
+            "id": "robotic_walker",
+            "name": "Combat Walker",
+            "canonical_era": 8,
+            "role": "line",
+            "role_class": "melee",
+            "cost": 360,
+            "health": 800,
+            "damage": 55,
+            "attack_range": 12,
+            "attack_interval": 1.9,
+            "move_speed": 34,
+            "projectile": false,
+            "projectile_speed": 0,
+            "splash_radius": 0,
+            "bounty": 84,
+            "attack_type": "impact",
+            "armor_class": "heavy",
+            "tier": 8,
+            "structure_multiplier": 1.2,
+            "prefer_structure": false,
+            "counterplay": "A walking wall; energy and siege answer it, cheap units feed it.",
+            "dps": 28.947,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "two reverse-jointed legs, a single lens head, a heavy front plate",
+              "beard": false,
+              "face_visible": false,
+              "prompt_brief": "robotic-age combat walker, reverse-jointed legs, single lens head, heavy front plate, side view facing right, no human face",
+              "tokens": {
+                "weapon": "a heavy front-mounted cannon",
+                "weapon_hand": "none",
+                "armor": "ceramic plate over a servo frame",
+                "offhand": "a stabiliser fin",
+                "carry": "the cannon on the front torso, the legs on the ground line"
+              },
+              "art_requirements": [
+                "single lens, not a face",
+                "two legs, both visible",
+                "one cannon"
+              ]
+            }
+          },
+          {
+            "id": "robotic_railgun",
+            "name": "Railgun Platform",
+            "canonical_era": 8,
+            "role": "siege",
+            "role_class": "siege",
+            "cost": 400,
+            "health": 300,
+            "damage": 90,
+            "attack_range": 420,
+            "attack_interval": 4.0,
+            "move_speed": 20,
+            "projectile": true,
+            "projectile_speed": 1200,
+            "splash_radius": 30,
+            "bounty": 92,
+            "attack_type": "energy",
+            "armor_class": "light",
+            "tier": 8,
+            "structure_multiplier": 2.0,
+            "prefer_structure": true,
+            "counterplay": "Long-range structure killer; a fast unit that reaches the platform ends it.",
+            "dps": 22.5,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "two long parallel rails on a low tripod, a glowing capacitor bank",
+              "beard": false,
+              "face_visible": false,
+              "prompt_brief": "robotic-age railgun platform, two long parallel rails on a low tripod, capacitor bank, side view facing right, no human face",
+              "tokens": {
+                "weapon": "a twin-rail railgun",
+                "weapon_hand": "none",
+                "armor": "a low armoured tripod",
+                "offhand": "a capacitor bank",
+                "carry": "the rails horizontal, the muzzle pointing right, the tripod on the ground"
+              },
+              "art_requirements": [
+                "two rails, one barrel",
+                "capacitor is a shape not a glow",
+                "tripod on the ground"
+              ]
+            }
+          },
+          {
+            "id": "robotic_repair_drone",
+            "name": "Repair Drone",
+            "canonical_era": 8,
+            "role": "support",
+            "role_class": "support",
+            "cost": 280,
+            "health": 220,
+            "damage": 0,
+            "attack_range": 120,
+            "attack_interval": 2.0,
+            "move_speed": 50,
+            "projectile": false,
+            "projectile_speed": 0,
+            "splash_radius": 0,
+            "bounty": 64,
+            "attack_type": "energy",
+            "armor_class": "light",
+            "tier": 8,
+            "structure_multiplier": 0.0,
+            "prefer_structure": false,
+            "counterplay": "Heals the line; kill it first or the fight never ends.",
+            "ability": {
+              "id": "repair_aura",
+              "effect": "heals the nearest damaged ally 18 HP/s",
+              "status": "future"
+            },
+            "dps": 0.0,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a hovering disc with two repair arms and a single lens",
+              "beard": false,
+              "face_visible": false,
+              "prompt_brief": "robotic repair drone, hovering disc, two articulated repair arms, single lens, side view facing right, no human face",
+              "tokens": {
+                "weapon": "two repair arms",
+                "weapon_hand": "none",
+                "armor": "a ceramic disc chassis",
+                "offhand": "a tool cluster",
+                "carry": "hovering above the ground, arms folded forward"
+              },
+              "art_requirements": [
+                "no legs, clearly hovering",
+                "one lens",
+                "two arms, not four"
+              ]
+            }
+          }
+        ],
+        "structures": [
+          {
+            "id": "robotic_autoturret",
+            "name": "Autoturret",
+            "canonical_era": 8,
+            "cost": 460,
+            "health": 1000,
+            "damage": 60,
+            "attack_range": 380,
+            "attack_interval": 1.3,
+            "projectile_speed": 1200,
+            "attack_type": "energy",
+            "blurb": "Self-repairing and tireless; the answer to a walker push."
+          }
+        ],
+        "abilities": [],
+        "power_band": {
+          "cost": [
+            260,
+            450
+          ],
+          "health": [
+            220,
+            900
+          ],
+          "dps": [
+            38,
+            78
+          ]
+        },
+        "status": "future_candidate"
+      },
+      {
+        "canonical_index": 9,
+        "prototype_index": null,
+        "id": "exotic",
+        "name": "Exotic Age",
+        "identity": "Energy shields, gravity and phase. Defence and burst become exotic.",
+        "strategic_question": "Do you break the shield with impact, or outlast it with sustain?",
+        "unlock": {
+          "advance_cost": 2500,
+          "advance_experience": 1400
+        },
+        "economy": {
+          "supply_per_second": 13.6,
+          "base_health": 6400,
+          "population_cap": 24
+        },
+        "strengths": [
+          "energy shields",
+          "gravity artillery",
+          "phase skirmishers"
+        ],
+        "weaknesses": [
+          "extreme cost",
+          "shield downtime",
+          "few bodies"
+        ],
+        "art_direction": {
+          "palette": [
+            "violet",
+            "cyan",
+            "white",
+            "deep blue"
+          ],
+          "materials": [
+            "hard light",
+            "alloy",
+            "crystal",
+            "field emitter"
+          ],
+          "silhouette_rule": "a coil or halo that breaks the head line; shield projector on the far arm",
+          "beard_rank": 0,
+          "beard": "none",
+          "notes": "The halo must be a shape, not a glow; it has to survive a greyscale export."
+        },
+        "units": [
+          {
+            "id": "exotic_plasma_trooper",
+            "name": "Plasma Trooper",
+            "canonical_era": 9,
+            "role": "skirmisher",
+            "role_class": "ranged",
+            "cost": 380,
+            "health": 420,
+            "damage": 48,
+            "attack_range": 250,
+            "attack_interval": 1.1,
+            "move_speed": 50,
+            "projectile": true,
+            "projectile_speed": 1000,
+            "splash_radius": 20,
+            "bounty": 96,
+            "attack_type": "energy",
+            "armor_class": "medium",
+            "tier": 9,
+            "structure_multiplier": 1.0,
+            "prefer_structure": false,
+            "counterplay": "High energy burst; shields and impact blunt it.",
+            "dps": 43.636,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a plasma coil on the back, a vented rifle, a smooth sealed helm",
+              "beard": false,
+              "face_visible": false,
+              "prompt_brief": "exotic-age plasma trooper, plasma coil backpack, vented plasma rifle, smooth sealed helm, side view facing right",
+              "tokens": {
+                "weapon": "a vented plasma rifle",
+                "weapon_hand": "both hands on the rifle",
+                "armor": "a smooth sealed helm and alloy plate",
+                "offhand": "a plasma coil on the back",
+                "carry": "the rifle horizontal at chest height, the coil behind the shoulder"
+              },
+              "art_requirements": [
+                "one coil",
+                "rifle stays horizontal",
+                "helm has no face"
+              ]
+            }
+          },
+          {
+            "id": "exotic_shield_trooper",
+            "name": "Shield Trooper",
+            "canonical_era": 9,
+            "role": "line",
+            "role_class": "melee",
+            "cost": 420,
+            "health": 720,
+            "damage": 40,
+            "attack_range": 30,
+            "attack_interval": 1.5,
+            "move_speed": 38,
+            "projectile": false,
+            "projectile_speed": 0,
+            "splash_radius": 0,
+            "bounty": 104,
+            "attack_type": "impact",
+            "armor_class": "shield",
+            "tier": 9,
+            "structure_multiplier": 1.0,
+            "prefer_structure": false,
+            "counterplay": "A hardlight wall; impact and siege break it, cut and pierce do not.",
+            "dps": 26.667,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a projected hardlight shield on the far arm, a heavy gauntlet",
+              "beard": false,
+              "face_visible": false,
+              "prompt_brief": "exotic-age shield trooper, projected hardlight shield on the far arm, heavy gauntlet, sealed helm, side view facing right",
+              "tokens": {
+                "weapon": "a heavy gauntlet",
+                "weapon_hand": "the near hand",
+                "armor": "alloy plate and a sealed helm",
+                "offhand": "a projected hardlight shield",
+                "carry": "the shield on the far arm at chest height, the gauntlet low at the near side"
+              },
+              "art_requirements": [
+                "shield is a shape, not only a glow",
+                "one shield",
+                "shield does not cover the legs"
+              ]
+            }
+          },
+          {
+            "id": "exotic_gravity_mortar",
+            "name": "Gravity Mortar",
+            "canonical_era": 9,
+            "role": "siege",
+            "role_class": "siege",
+            "cost": 460,
+            "health": 320,
+            "damage": 85,
+            "attack_range": 430,
+            "attack_interval": 4.2,
+            "move_speed": 22,
+            "projectile": true,
+            "projectile_speed": 360,
+            "splash_radius": 90,
+            "bounty": 112,
+            "attack_type": "blast",
+            "armor_class": "light",
+            "tier": 9,
+            "structure_multiplier": 2.2,
+            "prefer_structure": true,
+            "counterplay": "Huge splash and structure damage; the slow projectile is dodgeable by fast units.",
+            "dps": 20.238,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a floating gravity ring above a short mortar tube",
+              "beard": false,
+              "face_visible": true,
+              "prompt_brief": "exotic-age gravity mortar team, floating gravity ring above a short mortar tube, crew in sealed suits, side view facing right",
+              "tokens": {
+                "weapon": "a short gravity mortar tube",
+                "weapon_hand": "the near hand on the ring",
+                "armor": "sealed suits and alloy plate",
+                "offhand": "a gravity ring above the tube",
+                "carry": "the ring floating above the tube, the base on the ground"
+              },
+              "art_requirements": [
+                "ring is a shape, not a glow",
+                "one tube",
+                "base on the ground line"
+              ]
+            }
+          }
+        ],
+        "structures": [
+          {
+            "id": "exotic_phase_bastion",
+            "name": "Phase Bastion",
+            "canonical_era": 9,
+            "cost": 540,
+            "health": 1200,
+            "damage": 75,
+            "attack_range": 420,
+            "attack_interval": 1.5,
+            "projectile_speed": 1300,
+            "attack_type": "energy",
+            "blurb": "Phases out of damage between shots; the last static defence."
+          }
+        ],
+        "abilities": [],
+        "power_band": {
+          "cost": [
+            340,
+            570
+          ],
+          "health": [
+            300,
+            1100
+          ],
+          "dps": [
+            48,
+            95
+          ]
+        },
+        "status": "future_candidate"
+      },
+      {
+        "canonical_index": 10,
+        "prototype_index": 4,
+        "id": "futuristic",
+        "name": "Futuristic Age",
+        "identity": "Hard light and exo-frames. The endgame is decisive power, not attrition.",
+        "strategic_question": "Can you land the one push before the opponent's endgame arrives?",
+        "unlock": {
+          "advance_cost": 3200,
+          "advance_experience": 1800
+        },
+        "economy": {
+          "supply_per_second": 15.0,
+          "base_health": 7200,
+          "population_cap": 26
+        },
+        "strengths": [
+          "exo heavies",
+          "fast skirmishers",
+          "hardlight siege"
+        ],
+        "weaknesses": [
+          "highest cost",
+          "few units",
+          "one mistake is fatal"
+        ],
+        "art_direction": {
+          "palette": [
+            "hard light cyan",
+            "olive exo",
+            "grey",
+            "black"
+          ],
+          "materials": [
+            "exo-frame",
+            "hard light",
+            "ceramic",
+            "cable"
+          ],
+          "silhouette_rule": "shoulder cannon plus two huge pauldrons; the cannon is never duplicated",
+          "beard_rank": 0,
+          "beard": "none",
+          "notes": "Preserve the Phase 03 futuristic_heavy silhouette rule."
+        },
+        "units": [
+          {
+            "id": "futuristic_scout",
+            "name": "Skirmisher",
+            "canonical_era": 10,
+            "prototype_era_index": 4,
+            "role": "skirmisher",
+            "role_class": "ranged",
+            "cost": 105,
+            "health": 125,
+            "damage": 15,
+            "attack_range": 165,
+            "attack_interval": 0.8,
+            "move_speed": 78,
+            "projectile": true,
+            "projectile_speed": 900,
+            "splash_radius": 0,
+            "bounty": 32,
+            "attack_type": "energy",
+            "armor_class": "light",
+            "dps": 18.75,
+            "tier": 10,
+            "structure_multiplier": 1.0,
+            "prefer_structure": false,
+            "rebalance_required": true,
+            "balance_note": "Prototype stats are anchored. Rebalance to the canonical power band when eras 4 and 6-9 are inserted; do not treat these values as endgame balance.",
+            "counterplay": "Fastest unit; punishes slow compositions, dies to a wall.",
+            "art": {
+              "status": "existing_prototype",
+              "spec_path": "units/specs_ext/futuristic_scout.json",
+              "beard": false,
+              "face_visible": false,
+              "distinctive_silhouette": "the narrow silhouette and the long thin barrel",
+              "style_preset": "ae_heavy_ink"
+            }
+          },
+          {
+            "id": "futuristic_heavy",
+            "name": "Exo Heavy",
+            "canonical_era": 10,
+            "prototype_era_index": 4,
+            "role": "vanguard",
+            "role_class": "melee",
+            "cost": 155,
+            "health": 340,
+            "damage": 38,
+            "attack_range": 8,
+            "attack_interval": 1.65,
+            "move_speed": 34,
+            "projectile": false,
+            "projectile_speed": 0,
+            "splash_radius": 0,
+            "bounty": 48,
+            "attack_type": "impact",
+            "armor_class": "heavy",
+            "dps": 23.03,
+            "tier": 10,
+            "structure_multiplier": 1.0,
+            "prefer_structure": false,
+            "rebalance_required": true,
+            "balance_note": "Prototype stats are anchored. Rebalance to the canonical power band when eras 4 and 6-9 are inserted; do not treat these values as endgame balance.",
+            "counterplay": "Walks through a line; cannot catch anything that runs.",
+            "art": {
+              "status": "existing_prototype",
+              "spec_path": "units/specs/futuristic_heavy.json",
+              "beard": false,
+              "face_visible": false,
+              "distinctive_silhouette": "the oversized pauldrons, the visor and the shoulder-mounted cannon",
+              "style_preset": "ae_heavy_ink"
+            }
+          },
+          {
+            "id": "futuristic_lancer",
+            "name": "Hardlight Lancer",
+            "canonical_era": 10,
+            "role": "siege",
+            "role_class": "siege",
+            "cost": 520,
+            "health": 560,
+            "damage": 70,
+            "attack_range": 300,
+            "attack_interval": 1.6,
+            "move_speed": 46,
+            "projectile": true,
+            "projectile_speed": 1100,
+            "splash_radius": 0,
+            "bounty": 130,
+            "attack_type": "energy",
+            "armor_class": "heavy",
+            "tier": 10,
+            "structure_multiplier": 1.8,
+            "prefer_structure": true,
+            "counterplay": "Mobile structure killer; impact and a shield line stop it.",
+            "dps": 43.75,
+            "prototype_era_index": null,
+            "rebalance_required": false,
+            "balance_status": "candidate_unvalidated",
+            "art": {
+              "status": "candidate_new",
+              "style_preset": "ae_heavy_ink",
+              "distinctive_silhouette": "a long hardlight lance under the arm, two narrow pauldrons",
+              "beard": false,
+              "face_visible": false,
+              "prompt_brief": "futuristic hardlight lancer, long hardlight lance under the near arm, narrow pauldrons, sealed helm, side view facing right",
+              "tokens": {
+                "weapon": "a long hardlight lance",
+                "weapon_hand": "the near hand",
+                "armor": "an exo-frame with narrow pauldrons",
+                "offhand": "a targeting lens",
+                "carry": "the lance under the near arm, the tip pointing right, clear of the ground"
+              },
+              "art_requirements": [
+                "one lance",
+                "lance does not read as a second leg",
+                "pauldrons do not merge with the head"
+              ]
+            }
+          }
+        ],
+        "structures": [
+          {
+            "id": "futuristic_turret",
+            "name": "Hardlight Bastion",
+            "era_index": 4,
+            "kind": "turret",
+            "cost": 320,
+            "health": 640,
+            "damage": 40,
+            "attack_range": 250,
+            "attack_interval": 1.5,
+            "projectile_speed": 900,
+            "blurb": "A wall made of a decision."
+          }
+        ],
+        "abilities": [],
+        "power_band": {
+          "cost": [
+            380,
+            680
+          ],
+          "health": [
+            400,
+            1400
+          ],
+          "dps": [
+            60,
+            120
+          ]
+        },
+        "status": "prototype_anchor"
+      }
+    ],
+    "migration": {
+      "warning": "Do not apply this while the prototype acceptance suite is running. Inserting eras changes every unit era_index and every test that assumes five eras.",
+      "steps": [
+        "Freeze the prototype data as a named baseline.",
+        "Insert Gunpowder at canonical 4 and shift Industrial from prototype 3 to canonical 5.",
+        "Map Futuristic from prototype 4 to canonical 10.",
+        "Reorder game/data/ages.json and update every units.json era_index in one commit.",
+        "Update tests/balance_check.py (five eras -> ten) and the AI roster.",
+        "Re-run the simulator on the canonical roster before shipping any number."
+      ]
+    }
+  },
+  "validation": {
+    "errors": [],
+    "status": "PASS"
+  }
+}

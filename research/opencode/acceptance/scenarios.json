@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "kind": "age_evolution_reference_scenarios",
+  "about": "Deterministic reference scenarios for the independent simulator. They are design assertions plus measured bands, not a claim that the shipped game already matches the simulator. The game-side acceptance suite is research/opencode/acceptance/opencode_acceptance.gd; this file is the balance-model gate.",
+  "notes": [
+    "A duel is run at a fixed gap with a fixed seed; the seed only varies the initial attack phase.",
+    "A match is run with the named policy on each side; the simulator's RNG is per side and seeded.",
+    "Ranges are deliberately wide. A narrow band would encode one simulator run as truth.",
+    "The baseline rush scenario is a regression reference for the shipped rules, not a balance target."
+  ],
+  "data_invariants": {
+    "units": 12,
+    "eras": 5,
+    "unique_unit_ids": true,
+    "unique_era_indices": true,
+    "supply_cap_above_dearest_era": true,
+    "every_unit_reachable": true,
+    "every_era_has_a_turret": true
+  },
+  "duels": [
+    {
+      "id": "D1",
+      "a": "prehistoric_melee",
+      "b": "prehistoric_hunter",
+      "config": "baseline",
+      "start_gap": 320,
+      "trials": 20,
+      "expect": {"min_win_rate_a": 0.90, "duration_min": 4.0, "duration_max": 18.0},
+      "why": "A club that closes on an unarmoured thrower should win; this is the basic melee-vs-ranged check."
+    },
+    {
+      "id": "D2",
+      "a": "futuristic_heavy",
+      "b": "prehistoric_melee",
+      "config": "baseline",
+      "start_gap": 320,
+      "trials": 20,
+      "expect": {"min_win_rate_a": 0.90, "duration_min": 3.0, "duration_max": 15.0},
+      "why": "A tier-5 heavy against a tier-1 club is the tier-gap sanity check; it must not be close."
+    },
+    {
+      "id": "D3",
+      "a": "medieval_knight",
+      "b": "medieval_knight",
+      "config": "baseline",
+      "start_gap": 320,
+      "trials": 20,
+      "expect": {"max_abs_win_difference": 8, "duration_min": 5.0, "duration_max": 25.0},
+      "why": "A mirror duel must not have a systematic side; a draw or a split is acceptable."
+    },
+    {
+      "id": "D4",
+      "a": "prehistoric_melee",
+      "b": "prehistoric_ranged",
+      "config": "baseline",
+      "start_gap": 320,
+      "trials": 20,
+      "expect": {"min_win_rate_a": 0.85, "duration_min": 3.0, "duration_max": 18.0},
+      "why": "The cheapest ranged unit must not out-kite a club at close range; range is not free."
+    }
+  ],
+  "matches": [
+    {
+      "id": "M1",
+      "config": "baseline",
+      "policy_player": "rusher",
+      "policy_enemy": "passive",
+      "seeds": 5,
+      "expect": {"min_player_win_rate": 0.80, "duration_min": 20.0, "duration_max": 220.0, "ended_by": "base"},
+      "why": "An AI that spends its economy must beat a player who does nothing, and it must do so by destroying the base."
+    },
+    {
+      "id": "M2",
+      "config": "baseline",
+      "policy_player": "balanced",
+      "policy_enemy": "balanced",
+      "seeds": 5,
+      "expect": {"duration_min": 500.0, "duration_max": 620.0, "winner_any": true},
+      "why": "A full mirror match must terminate within the regulation window with a reported result."
+    },
+    {
+      "id": "M3",
+      "config": "baseline",
+      "policy_player": "rusher",
+      "policy_enemy": "balanced",
+      "seeds": 5,
+      "expect": {"min_player_win_rate": 0.80, "duration_min": 60.0, "duration_max": 220.0, "ended_by": "base"},
+      "why": "Regression reference for the measured baseline rush. This is the defect the design package must fix, not a target."
+    }
+  ]
+}
