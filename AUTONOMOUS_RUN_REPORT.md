@@ -157,8 +157,10 @@ D71/D72); the requirement ledger is a function of the plan instead of accumulate
    selection mixes takes. `artq` reports this as **FAIL**, not as a green suite.
 2. **Windowed rendering and a fresh screenshot are PENDING** (D67). `reports/export_build_screenshot.png`
    is from an earlier interactive run and is not presented as current.
-3. **Controller robustness:** a 821-path session killed the run loop silently (T-J06), and three
-   sessions hit the 7 M token cap on work that should have been bounded (T-J07). Both queued.
+3. **Controller robustness:** the 821-path session killed the run loop silently; **T-J06 is fixed** in
+   this run (paths go to git in chunks of 40, and an unexpected exception is recorded as the stop
+   reason instead of a silent exit 1). Three sessions still hit the 7 M token cap on work that
+   should have been bounded — queued as T-J07.
 4. **Owner actions:** the human visual verdict for the seven provisional cycles (OA-1) and the
    Kopia backup password/lifecycle (OA-2). Neither blocks development, neither is claimed.
 
@@ -169,7 +171,7 @@ D71/D72); the requirement ledger is a function of the plan instead of accumulate
 Working tree clean · branch pushed and the remote head verified byte-identical to local · no
 controller running, no lock held, no orphaned Godot process, ComfyUI stopped · `docs/DEV_STATE.json`
 carries 62/64 requirements at TEST_VERIFIED or above with the two open items named ·
-`docs/BACKLOG.json` has 69 tasks, 67 done and the seven queued follow-ups, so the next session
+`docs/BACKLOG.json` has 69 tasks, 68 done and the seven queued follow-ups, so the next session
 starts from a plan rather than from scratch. Every number in this report is produced by a committed
 suite; nothing was measured by hand.
 
@@ -184,7 +186,7 @@ suite; nothing was measured by hand.
 | The ledger lagged behind reality | Requirement statuses lost each iteration | `update_state` wrote uncommitted state that the next checkout discarded; the fix only takes effect in a **new** process | Ledger derived from the plan (D71), reconciled for this report |
 | Every suite flashed a console; the export opened a game window | Owner's desktop taken repeatedly | Console child of a console-less parent | Windowless launchers + `-Interactive` opt-in (D67) |
 | `artq` reported PASS with 0 checks while gates failed | A false green | `tests/phase03_qa.py` exits 0 whatever the gates say | `artq` now reads the report it wrote: FAIL, 912 checks |
-| A session regenerated 793 asset files and overran 7 M tokens | Unverified art storm; the controller exited 1 with the tree dirty | Per-frame selection diagnosis, unbounded scope, 821-path `git add` | Work reverted as unverified, diagnosis kept in T-J02, bounded scope + batched staging queued (T-J06, T-J07) |
+| A session regenerated 793 asset files and overran 7 M tokens | Unverified art storm; the controller exited 1 with the tree dirty | Per-frame selection diagnosis, unbounded scope, 821-path `git add` | Work reverted as unverified, diagnosis kept in T-J02, batched staging fixed and verified (T-J06), scope bound queued (T-J07) |
 
 The T-J02 diagnosis is the one piece of that lost work worth keeping: the cycle jumps because the
 per-frame selector votes independently, so adjacent frames come from different takes (a single take
