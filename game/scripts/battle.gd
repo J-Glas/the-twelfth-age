@@ -1089,3 +1089,46 @@ func snapshot() -> Dictionary:
 		"entities": entities.size(),
 		"projectiles": projectiles.size(),
 	}
+
+
+func state_lines() -> PackedStringArray:
+	## One canonical text rendering of everything the simulation decided, and of nothing else
+	## (REQ-G01, G08).
+	##
+	## This is the single definition of "the state" used by the fingerprint: `state_fingerprint()`
+	## digests it once at the end of a run, and the golden-match driver folds it after every
+	## step to build the trace digest. Two renderings would be two claims about what was
+	## compared. Floats are formatted at a fixed precision, because the claim is about the
+	## simulation and not about the last bit of a float. View state - nodes, sprites, floating
+	## damage numbers - and the RNG's internal word are deliberately excluded: they do not
+	## decide the outcome, and hashing them would make a purely visual change look like a
+	## behavioural regression.
+	var lines := PackedStringArray()
+	lines.append("time=%.4f ended=%s result=%s paused=%s" % [
+		match_time, str(ended), result, str(paused)])
+	for side in SIDES:
+		var e: Dictionary = economy.get(side, {})
+		lines.append(
+			"side=%d era=%d supplies=%.4f xp=%.4f upgrades=%d turrets_bought=%d trained=%d lost=%d kills=%d damage=%.4f"
+			% [side, era_index(side), supplies(side), experience(side),
+				int(e.get("base_upgrades", 0)), int(e.get("turrets_bought", 0)),
+				int(e.get("units_trained", 0)), int(e.get("units_lost", 0)),
+				int(e.get("kills", 0)), float(e.get("damage_dealt", 0.0))])
+	for f in entities:
+		lines.append(
+			"entity uid=%d kind=%s unit=%s side=%d x=%.4f hp=%.4f max_hp=%.4f cd=%.4f state=%s alive=%s"
+			% [f.uid, f.kind, f.unit_id, f.side, f.x, f.health, f.max_health, f.cooldown,
+				f.state, str(f.alive)])
+	for p in projectiles:
+		var target = p.get("target", null)
+		lines.append("projectile side=%d x=%.4f damage=%.4f target_uid=%d" % [
+			int(p["side"]), float(p["x"]), float(p["damage"]),
+			target.uid if target != null else -1])
+	return lines
+
+
+func state_fingerprint() -> String:
+	## The digest of the state as it stands now. Equal across runs and across processes for the
+	## same seed and the same sequence of calls; a change to the rules that alters the match
+	## changes it.
+	return "\n".join(state_lines()).sha256_text()

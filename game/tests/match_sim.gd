@@ -54,6 +54,7 @@ func _run_all() -> void:
 	_test_victory_and_defeat()
 	_test_ai_vs_passive_player()
 	_test_ai_vs_ai_completes()
+	_test_deterministic_fingerprint()
 	_test_full_population_step_time()
 
 	# A suite that dies on a script error before reaching its assertions would otherwise
@@ -324,6 +325,123 @@ func _test_ai_vs_ai_completes() -> void:
 	check(snap["sides"]["player"]["era"] >= 0 and snap["sides"]["enemy"]["era"] >= 0,
 		"REQ-B04 both sides have a progression state")
 	battle.free()
+
+
+# --- deterministic fingerprint (task T-G01) ----------------------------------------------
+#
+# REQ-G01 asks that the same seed and the same input script produce the same match, twice in
+# one process and once in a second process. REQ-G08 asks that a committed golden value makes
+# a change of outcome fail loudly. The match itself lives in
+# `res://data/golden_match_scenario.json` and is played by `res://tests/fingerprint_scenario.gd`,
+# which the second process runs too: one scenario, one answer.
+
+func _test_deterministic_fingerprint() -> void:
+	var runner = load("res://tests/fingerprint_scenario.gd").new()
+	var first: Dictionary = runner.run(root)
+	var second: Dictionary = runner.run(root)
+	check(String(first["fingerprint"]) != "",
+		"REQ-G01 the fingerprint scenario produced a fingerprint", String(first.get("error", "")))
+	check(String(first["fingerprint"]) == String(second["fingerprint"]),
+		"REQ-G01 two runs in one process produce the same fingerprint",
+		"%s vs %s" % [first["fingerprint"], second["fingerprint"]])
+
+	# A digest of the closing state alone is reproducible and blind: this scenario wipes out
+	# both armies, so a change to damage, attack interval or move speed can leave the last
+	# frame identical while a different fight produced it. The fingerprint must therefore be a
+	# digest of the trajectory, and this check fails if anyone reduces it back to a snapshot.
+	check(String(first["final_state_fingerprint"])
+			== String(second["final_state_fingerprint"]),
+		"REQ-G01 two runs in one process produce the same closing state")
+	check(String(first["fingerprint"]) != String(first["final_state_fingerprint"]),
+		"REQ-G01 the fingerprint folds the trajectory, not only the closing state",
+		"%s vs %s" % [first["fingerprint"], first["final_state_fingerprint"]])
+	check(int(first["steps_folded"]) == int(first["steps"]),
+		"REQ-G01 every step of the scenario was folded",
+		"%d of %d" % [int(first["steps_folded"]), int(first["steps"])])
+	# A trace digest that ignored its input would also differ from a snapshot digest by
+	# accident. Shortening the same match by one step has to produce a different number.
+	var shorter: Dictionary = runner.run(root, {"steps": int(first["steps"]) - 1})
+	check(String(shorter["fingerprint"]) != String(first["fingerprint"]),
+		"REQ-G01 the fingerprint depends on every step it folds",
+		"%s vs %s" % [shorter["fingerprint"], first["fingerprint"]])
+
+	# The digest of a match nothing happened in would be reproducible and worthless. These
+	# two checks keep the scenario an actual fight with an era advance in it.
+	var sides: Dictionary = first.get("outcome", {}).get("sides", {})
+	var kills: int = int(sides.get("player", {}).get("kills", 0)) \
+		+ int(sides.get("enemy", {}).get("kills", 0))
+	check(kills > 0, "REQ-G01 the fingerprinted match is a real fight", str(kills))
+	check(int(sides.get("player", {}).get("era", 0)) > 0
+		or int(sides.get("enemy", {}).get("era", 0)) > 0,
+		"REQ-G01 the fingerprinted match reaches an era advance")
+
+	var other: Dictionary = _fingerprint_from_second_process()
+	check(String(other.get("fingerprint", "")) != "",
+		"REQ-G01 a second process produced a fingerprint", String(other.get("error", "")))
+	check(String(other.get("fingerprint", "")) == String(first["fingerprint"]),
+		"REQ-G01 a second process produces the same fingerprint",
+		"%s vs %s" % [other.get("fingerprint", ""), first["fingerprint"]])
+	check(String(other.get("final_state_fingerprint", ""))
+			== String(first["final_state_fingerprint"]),
+		"REQ-G01 a second process produces the same closing state",
+		"%s vs %s" % [other.get("final_state_fingerprint", ""),
+			first["final_state_fingerprint"]])
+	check(int(other.get("steps_folded", -1)) == int(first["steps_folded"]),
+		"REQ-G01 a second process folded the same number of steps",
+		"%s vs %s" % [other.get("steps_folded", -1), first["steps_folded"]])
+
+	var golden: Dictionary = runner.read_golden()
+	check(not golden.is_empty(), "REQ-G08 the committed golden match exists",
+		runner.golden_path())
+	# The record is pinned to the scenario file as well as to the outcome: editing the match
+	# definition without re-recording it is a change too.
+	check(String(golden.get("scenario_sha256", "")) == String(first["scenario_sha256"]),
+		"REQ-G08 the golden match was recorded from the current scenario",
+		"recorded %s, now %s" % [golden.get("scenario_sha256", ""), first["scenario_sha256"]])
+	check(String(golden.get("fingerprint", "")) == String(first["fingerprint"]),
+		"REQ-G08 the outcome matches the committed golden match",
+		"recorded %s, now %s" % [golden.get("fingerprint", ""), first["fingerprint"]])
+	check(String(golden.get("final_state_fingerprint", ""))
+			== String(first["final_state_fingerprint"]),
+		"REQ-G08 the closing state matches the committed golden match",
+		"recorded %s, now %s" % [golden.get("final_state_fingerprint", ""),
+			first["final_state_fingerprint"]])
+	# A record written by a run of a different length would compare two different matches.
+	check(int(golden.get("steps_folded", -1)) == int(first["steps_folded"]),
+		"REQ-G08 the golden match folded the same number of steps",
+		"recorded %s, now %s" % [golden.get("steps_folded", -1), first["steps_folded"]])
+
+
+func _fingerprint_from_second_process() -> Dictionary:
+	## A fingerprint that only reproduces in the process that recorded it proves little. This
+	## starts the same scenario in a fresh Godot and reads back what it recorded. The child
+	## writes to a temp file rather than to a pipe: stdout capture of a child process is not
+	## dependable on every platform, and a determinism check must not fail over plumbing.
+	var out_path := OS.get_temp_dir().path_join(
+		"ae_golden_fingerprint_%d.json" % OS.get_process_id())
+	if FileAccess.file_exists(out_path):
+		DirAccess.remove_absolute(out_path)
+	var args := [
+		"--headless",
+		"--path", ProjectSettings.globalize_path("res://"),
+		"--script", "res://tests/match_fingerprint.gd",
+		"--", "--out=%s" % out_path,
+	]
+	var output: Array = []
+	var code := OS.execute(OS.get_executable_path(), args, output, true)
+	var line := ""
+	if FileAccess.file_exists(out_path):
+		line = FileAccess.get_file_as_string(out_path).strip_edges()
+		DirAccess.remove_absolute(out_path)
+	for candidate in output:
+		if line == "" and String(candidate).strip_edges().begins_with("{"):
+			line = String(candidate).strip_edges()
+	if line == "":
+		return {"error": "second process exited %d and recorded nothing" % code}
+	var parsed = JSON.parse_string(line)
+	if typeof(parsed) != TYPE_DICTIONARY or not parsed.has("result"):
+		return {"error": "second process wrote an unreadable line"}
+	return parsed["result"]
 
 
 # --- performance baseline (task T-D07) ---------------------------------------------------

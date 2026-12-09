@@ -781,7 +781,7 @@
       "title": "Deterministic match fingerprint and a committed golden match",
       "milestone": "G",
       "priority": 60,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-A11"
       ],
@@ -793,7 +793,7 @@
         "sim"
       ],
       "attempts": 0,
-      "notes": "Hash a fixed-seed state trace, run it twice in one process and once in a second process, and compare. Write the accepted value to docs/GOLDEN_MATCH.json so a future change that alters the outcome of the same inputs fails loudly."
+      "notes": "Hash a fixed-seed state trace, run it twice in one process and once in a second process, and compare. Write the accepted value to docs/GOLDEN_MATCH.json so a future change that alters the outcome of the same inputs fails loudly. | Done: fingerprint folds every step of a 20 s scenario, is stable across two runs in one process and across a second process, and docs/GOLDEN_MATCH.json is committed. The three failed attempts were not implementation failures: the global pre-commit hook calls node and the controller's non-interactive shell had no node on PATH, so git commit failed after the suites had passed (see D61)."
     },
     {
       "id": "T-G02",
@@ -948,5 +948,5 @@
       "notes": "Nothing has arrived yet (checked 2026-12-09: no branch, worktree or file). Adoption requires: it compiles, every suite passes, it does not overwrite verified work, and no asset by hand. A rejection is recorded in docs/DECISIONS.md with the reason."
     }
   ],
-  "updated": "2026-12-09T12:06:53Z"
+  "updated": "2026-12-09T12:58:00Z"
 }

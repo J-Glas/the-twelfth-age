@@ -1,0 +1,21 @@
+{
+  "_about": "The fixed-seed match a fingerprint is taken from (REQ-G01, REQ-G08). Both sides are driven by this input script rather than by the AI, so the outcome depends only on the seed, the data files and the rules. `step` counts simulation steps at `step_seconds` each; actions listed for a step are applied before that step runs. Editing this file changes the match, so docs/GOLDEN_MATCH.json has to be re-recorded with it - the sim suite compares the hash of this file as well as the fingerprint.",
+  "schema": 1,
+  "seed": 20260101,
+  "steps": 3600,
+  "step_seconds": 0.0166666666666667,
+  "actions": [
+    {"step": 0, "action": "train", "side": "player", "unit": "prehistoric_melee"},
+    {"step": 0, "action": "train", "side": "enemy", "unit": "prehistoric_melee"},
+    {"step": 0, "action": "train", "side": "player", "unit": "prehistoric_hunter"},
+    {"step": 0, "action": "train", "side": "enemy", "unit": "prehistoric_ranged"},
+    {"step": 360, "action": "train", "side": "player", "unit": "prehistoric_melee"},
+    {"step": 360, "action": "train", "side": "enemy", "unit": "prehistoric_hunter"},
+    {"step": 720, "action": "upgrade_base", "side": "player"},
+    {"step": 720, "action": "buy_turret", "side": "enemy"},
+    {"step": 1080, "action": "buy_turret", "side": "player"},
+    {"step": 3240, "action": "advance_era", "side": "enemy"},
+    {"step": 1800, "action": "train", "side": "player", "unit": "prehistoric_melee"},
+    {"step": 1800, "action": "train", "side": "enemy", "unit": "prehistoric_melee"}
+  ]
+}
