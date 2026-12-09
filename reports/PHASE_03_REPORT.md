@@ -175,14 +175,31 @@ Results (`reports/phase03_qa.json`, per unit/cycle):
   signs within a single cycle. A walk legitimately moves the foot cue; an attack
   moves both cues.
 
+A third cue was added after those measurements: the **eye offset** - the position of
+the bright, low-saturation blob (eye white) relative to the head box, which is a
+direct facing cue rather than an outline statistic. Result: it is the first cue that
+is actually specific, and it still cannot carry the gate:
+
+- it holds one sign across all walk frames of the unhelmeted units
+  (`prehistoric_melee` +0.34 to +0.36, `medieval_armored` +0.07 to +0.09);
+- it does not exist at all on helmets and visors (no eye blob in 27 of the 60
+  measured cycles);
+- where a helmet has a bright visor or highlight, the blob it finds is not an eye:
+  `futuristic_scout` measures +1 sign in idle and -1 in attack and hit, i.e. the same
+  cue contradicts itself on the same unit.
+
 A metric that is perfectly sensitive to mirroring but not specific to facing
-measures limb position, not direction. The gate therefore stays `NOT VERIFIED`
+measures limb position, not direction - and a face cue that only exists on half the
+roster cannot certify the roster. The gate therefore stays `NOT VERIFIED`
 for all 27 measured cycles, with the raw numbers attached as evidence, and
 direction is constrained at generation time instead (view wording, the animation
 profile's own turn edit, a "faces right" clause in every frame prompt) plus a
-mandatory human look at the 64 px GIF. This is the second attempted method
-(D25 was the first); a third attempt should wait for a detector that can see the
-face, not just the outline.
+mandatory human look at the 64 px GIF. This is the third attempted method (D25 was the first, two silhouette cues the
+second, the eye cue the third). The next attempt has to be a trained face/eye
+detector, not a hand-written statistic: the interesting result here is that the cue
+that works (the eye) only works where a face exists, and that the signal that
+replaces it on helmets has to come from the visor geometry, which becomes a
+per-archetype rule rather than a generic gate.
 
 ## 7. Reproducibility
 

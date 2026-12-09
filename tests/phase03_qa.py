@@ -65,10 +65,44 @@ PROFILES = {
 }
 
 
-def facing_probe(mask):
-    """Two silhouette cues for facing plus the same two on the mirrored frame."""
+def eye_cue(mask, rgb):
+    """Third attempt: where is the eye, relative to the head box?
+
+    A profile face carries one eye near the front of the head, so the offset of the
+    eye whites from the head's horizontal centre is a direct facing cue - the first
+    two cues were outline statistics and measured limb position instead. It only
+    exists when the character has a visible face: helmets, visors and hoods hide it.
+    """
+    from scipy import ndimage
+    ys, xs = np.nonzero(mask)
+    if len(ys) == 0:
+        return None
+    y0, y1 = ys.min(), ys.max()
+    h = y1 - y0 + 1
+    band = np.zeros_like(mask)
+    band[y0:y0 + int(0.36 * h) + 1] = True
+    mx = rgb.max(axis=2).astype(np.int16)
+    mn = rgb.min(axis=2).astype(np.int16)
+    sat = np.where(mx > 0, (mx - mn) * 255 // np.maximum(mx, 1), 0)
+    bright = (mx > 195) & (sat < 70) & band & mask
+    lab, n = ndimage.label(bright)
+    if n == 0:
+        return None
+    sizes = ndimage.sum(bright, lab, range(1, n + 1))
+    if sizes.max() < 15:
+        return None
+    blob = lab == (1 + int(np.argmax(sizes)))
+    bx = float(np.nonzero(blob)[1].mean())
+    cols = np.nonzero(band & mask)[1]
+    width = max(1.0, float(cols.max() - cols.min()))
+    return round((bx - (cols.min() + cols.max()) / 2.0) / width, 4)
+
+
+def facing_probe(mask, rgb=None):
+    """Facing cues on the frame and on its mirror: two silhouette metrics + the eye."""
     out = {}
     for tag, m in (("frame", mask), ("mirror", mask[:, ::-1])):
+        rgb_m = None if rgb is None else (rgb if tag == "frame" else rgb[:, ::-1])
         ys, xs = np.nonzero(m)
         if len(xs) == 0:
             return None
@@ -89,7 +123,8 @@ def facing_probe(mask):
         else:
             head = None
         out[tag] = {"feet_skew": None if feet_skew is None else round(feet_skew, 4),
-                    "head_thickness": None if head is None else round(head, 4)}
+                    "head_thickness": None if head is None else round(head, 4),
+                    "eye_offset": None if rgb_m is None else eye_cue(m, rgb_m)}
     return out
 
 
@@ -119,7 +154,7 @@ def frame_report(png):
         "ground": fm["ground"], "colours": colours, "bottom_share": round(bottom_share, 4),
         "core_height": (M.body_core(m) or {}).get("height"),
         "core_aspect": (M.body_core(m) or {}).get("aspect"),
-        "facing": facing_probe(m),
+        "facing": facing_probe(m, a[..., :3]),
     }
 
 
@@ -181,8 +216,9 @@ def cycle_qa(unit, cycle):
     ingame = [ingame_report(Image.open(f).convert("RGBA"), r["height"]) for f, r in zip(files, reports)]
 
     facing_frames = [r["facing"] for r in reports if r["facing"]]
-    sens = {"feet_skew": True, "head_thickness": True}
-    signs = {"feet_skew": set(), "head_thickness": set()}
+    sens = {"feet_skew": True, "head_thickness": True, "eye_offset": True}
+    signs = {"feet_skew": set(), "head_thickness": set(), "eye_offset": set()}
+    eye_available = 0
     for f in facing_frames:
         for key in sens:
             a, b = f["frame"][key], f["mirror"][key]
@@ -190,6 +226,8 @@ def cycle_qa(unit, cycle):
                 continue
             if abs(a) < 1e-6 or abs(a + b) > 1e-6:
                 sens[key] = False
+            if key == "eye_offset":
+                eye_available += 1
             if abs(a) >= 0.02:
                 signs[key].add(np.sign(a))
 
@@ -254,14 +292,20 @@ def cycle_qa(unit, cycle):
         "facing_direction": {
             "value": {"sensitive_to_mirroring": sens,
                       "signs_on_known_right_facing_frames": {k: sorted(int(s) for s in v) for k, v in signs.items()},
-                      "frames_measured": len(facing_frames)},
-            "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+                      "frames_measured": len(facing_frames),
+                      "eye_cue_frames": eye_available},
+            "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that "
+                     "is available on the whole roster",
             "status": "NOT VERIFIED",
-            "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both "
-                      "signs on frames that are known to face right (not specific), so neither can "
-                      "certify direction. Facing is constrained at generation time and must be "
-                      "confirmed by a human in the acceptance interface."
-                      if any(len(v) > 1 for v in signs.values()) else "not enough frames to validate the metric"},
+            "reason": ("eyeless: the face cue is unavailable on this cycle, so it cannot certify it"
+                       if eye_available == 0 else
+                       "face cue consistent on this cycle, but it only exists on unhelmeted units, "
+                       "so it cannot cover the roster") if len(signs["eye_offset"]) <= 1 else
+                      "the face cue is inconsistent on this cycle as well",
+            "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative "
+                    "to the head box. The eye cue is the only one that is specific - it holds one "
+                    "sign across walk frames on unhelmeted units (prehistoric_melee, "
+                    "medieval_armored) - but it simply does not exist on helmets and visors."},
     }
     if cycle == "death":
         tol = 0.08

@@ -115,7 +115,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -123,13 +124,16 @@
         ],
         "head_thickness": [
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -150,11 +154,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1105,
-        "head_thickness": 0.0652
+        "head_thickness": 0.0652,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1105,
-        "head_thickness": -0.0652
+        "head_thickness": -0.0652,
+        "eye_offset": null
        }
       }
      },
@@ -175,11 +181,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1105,
-        "head_thickness": 0.1168
+        "head_thickness": 0.1168,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1105,
-        "head_thickness": -0.1168
+        "head_thickness": -0.1168,
+        "eye_offset": null
        }
       }
      },
@@ -200,11 +208,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1105,
-        "head_thickness": 0.0714
+        "head_thickness": 0.0714,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1105,
-        "head_thickness": -0.0714
+        "head_thickness": -0.0714,
+        "eye_offset": null
        }
       }
      },
@@ -225,11 +235,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1105,
-        "head_thickness": 0.1168
+        "head_thickness": 0.1168,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1105,
-        "head_thickness": -0.1168
+        "head_thickness": -0.1168,
+        "eye_offset": null
        }
       }
      }
@@ -357,7 +369,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -365,13 +378,16 @@
         ],
         "head_thickness": [
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 8
+       "frames_measured": 8,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -392,11 +408,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1559,
-        "head_thickness": 0.159
+        "head_thickness": 0.159,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1559,
-        "head_thickness": -0.159
+        "head_thickness": -0.159,
+        "eye_offset": null
        }
       }
      },
@@ -417,11 +435,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1518,
-        "head_thickness": 0.1467
+        "head_thickness": 0.1467,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1518,
-        "head_thickness": -0.1467
+        "head_thickness": -0.1467,
+        "eye_offset": null
        }
       }
      },
@@ -442,11 +462,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1855,
-        "head_thickness": 0.1159
+        "head_thickness": 0.1159,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1855,
-        "head_thickness": -0.1159
+        "head_thickness": -0.1159,
+        "eye_offset": null
        }
       }
      },
@@ -467,11 +489,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1086,
-        "head_thickness": 0.1167
+        "head_thickness": 0.1167,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1086,
-        "head_thickness": -0.1167
+        "head_thickness": -0.1167,
+        "eye_offset": null
        }
       }
      },
@@ -492,11 +516,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1206,
-        "head_thickness": 0.1009
+        "head_thickness": 0.1009,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1206,
-        "head_thickness": -0.1009
+        "head_thickness": -0.1009,
+        "eye_offset": null
        }
       }
      },
@@ -517,11 +543,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0952,
-        "head_thickness": 0.087
+        "head_thickness": 0.087,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0952,
-        "head_thickness": -0.087
+        "head_thickness": -0.087,
+        "eye_offset": null
        }
       }
      },
@@ -542,11 +570,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1068,
-        "head_thickness": 0.1176
+        "head_thickness": 0.1176,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1068,
-        "head_thickness": -0.1176
+        "head_thickness": -0.1176,
+        "eye_offset": null
        }
       }
      },
@@ -567,11 +597,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0589,
-        "head_thickness": 0.1988
+        "head_thickness": 0.1988,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0589,
-        "head_thickness": -0.1988
+        "head_thickness": -0.1988,
+        "eye_offset": null
        }
       }
      }
@@ -693,7 +725,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -701,13 +734,16 @@
         ],
         "head_thickness": [
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 5
+       "frames_measured": 5,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -728,11 +764,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1269,
-        "head_thickness": 0.1311
+        "head_thickness": 0.1311,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1269,
-        "head_thickness": -0.1311
+        "head_thickness": -0.1311,
+        "eye_offset": null
        }
       }
      },
@@ -753,11 +791,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1299,
-        "head_thickness": 0.0563
+        "head_thickness": 0.0563,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1299,
-        "head_thickness": -0.0563
+        "head_thickness": -0.0563,
+        "eye_offset": null
        }
       }
      },
@@ -778,11 +818,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1442,
-        "head_thickness": 0.062
+        "head_thickness": 0.062,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1442,
-        "head_thickness": -0.062
+        "head_thickness": -0.062,
+        "eye_offset": null
        }
       }
      },
@@ -803,11 +845,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0589,
-        "head_thickness": 0.1556
+        "head_thickness": 0.1556,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0589,
-        "head_thickness": -0.1556
+        "head_thickness": -0.1556,
+        "eye_offset": null
        }
       }
      },
@@ -828,11 +872,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0716,
-        "head_thickness": 0.0526
+        "head_thickness": 0.0526,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0716,
-        "head_thickness": -0.0526
+        "head_thickness": -0.0526,
+        "eye_offset": null
        }
       }
      }
@@ -950,7 +996,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -959,13 +1006,16 @@
         "head_thickness": [
          -1,
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 3
+       "frames_measured": 3,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -986,11 +1036,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1049,
-        "head_thickness": 0.1791
+        "head_thickness": 0.1791,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1049,
-        "head_thickness": -0.1791
+        "head_thickness": -0.1791,
+        "eye_offset": null
        }
       }
      },
@@ -1011,11 +1063,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1856,
-        "head_thickness": -0.1886
+        "head_thickness": -0.1886,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1856,
-        "head_thickness": 0.1886
+        "head_thickness": 0.1886,
+        "eye_offset": null
        }
       }
      },
@@ -1036,11 +1090,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1337,
-        "head_thickness": 0.1233
+        "head_thickness": 0.1233,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1337,
-        "head_thickness": -0.1233
+        "head_thickness": -0.1233,
+        "eye_offset": null
        }
       }
      }
@@ -1160,7 +1216,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -1169,13 +1226,16 @@
         "head_thickness": [
          -1,
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      },
      "death_collapse": {
       "value": {
@@ -1216,11 +1276,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1281,
-        "head_thickness": 0.2213
+        "head_thickness": 0.2213,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1281,
-        "head_thickness": -0.2213
+        "head_thickness": -0.2213,
+        "eye_offset": null
        }
       }
      },
@@ -1241,11 +1303,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1346,
-        "head_thickness": -0.4422
+        "head_thickness": -0.4422,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1346,
-        "head_thickness": 0.4422
+        "head_thickness": 0.4422,
+        "eye_offset": null
        }
       }
      },
@@ -1266,11 +1330,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0722,
-        "head_thickness": 0.8349
+        "head_thickness": 0.8349,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0722,
-        "head_thickness": -0.8349
+        "head_thickness": -0.8349,
+        "eye_offset": null
        }
       }
      },
@@ -1291,11 +1357,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1542,
-        "head_thickness": -0.0949
+        "head_thickness": -0.0949,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1542,
-        "head_thickness": 0.0949
+        "head_thickness": 0.0949,
+        "eye_offset": null
        }
       }
      }
@@ -1417,7 +1485,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -1425,13 +1494,16 @@
         ],
         "head_thickness": [
          -1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -1452,11 +1524,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.2013,
-        "head_thickness": -0.3105
+        "head_thickness": -0.3105,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.2013,
-        "head_thickness": 0.3105
+        "head_thickness": 0.3105,
+        "eye_offset": null
        }
       }
      },
@@ -1477,11 +1551,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.2013,
-        "head_thickness": -0.351
+        "head_thickness": -0.351,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.2013,
-        "head_thickness": 0.351
+        "head_thickness": 0.351,
+        "eye_offset": null
        }
       }
      },
@@ -1502,11 +1578,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.2013,
-        "head_thickness": -0.3069
+        "head_thickness": -0.3069,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.2013,
-        "head_thickness": 0.3069
+        "head_thickness": 0.3069,
+        "eye_offset": null
        }
       }
      },
@@ -1527,11 +1605,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.2013,
-        "head_thickness": -0.351
+        "head_thickness": -0.351,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.2013,
-        "head_thickness": 0.351
+        "head_thickness": 0.351,
+        "eye_offset": null
        }
       }
      }
@@ -1659,7 +1739,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -1668,13 +1749,16 @@
         "head_thickness": [
          -1,
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 8
+       "frames_measured": 8,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -1695,11 +1779,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0091,
-        "head_thickness": 0.0927
+        "head_thickness": 0.0927,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0091,
-        "head_thickness": -0.0927
+        "head_thickness": -0.0927,
+        "eye_offset": null
        }
       }
      },
@@ -1720,11 +1806,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0019,
-        "head_thickness": 0.0282
+        "head_thickness": 0.0282,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0019,
-        "head_thickness": -0.0282
+        "head_thickness": -0.0282,
+        "eye_offset": null
        }
       }
      },
@@ -1745,11 +1833,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0181,
-        "head_thickness": 0.0147
+        "head_thickness": 0.0147,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0181,
-        "head_thickness": -0.0147
+        "head_thickness": -0.0147,
+        "eye_offset": null
        }
       }
      },
@@ -1770,11 +1860,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0669,
-        "head_thickness": -0.3771
+        "head_thickness": -0.3771,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0669,
-        "head_thickness": 0.3771
+        "head_thickness": 0.3771,
+        "eye_offset": null
        }
       }
      },
@@ -1795,11 +1887,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0805,
-        "head_thickness": -0.304
+        "head_thickness": -0.304,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0805,
-        "head_thickness": 0.304
+        "head_thickness": 0.304,
+        "eye_offset": null
        }
       }
      },
@@ -1820,11 +1914,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0183,
-        "head_thickness": 0.1247
+        "head_thickness": 0.1247,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0183,
-        "head_thickness": -0.1247
+        "head_thickness": -0.1247,
+        "eye_offset": null
        }
       }
      },
@@ -1845,11 +1941,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0172,
-        "head_thickness": 0.1626
+        "head_thickness": 0.1626,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0172,
-        "head_thickness": -0.1626
+        "head_thickness": -0.1626,
+        "eye_offset": null
        }
       }
      },
@@ -1870,11 +1968,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0556,
-        "head_thickness": -0.3648
+        "head_thickness": -0.3648,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0556,
-        "head_thickness": 0.3648
+        "head_thickness": 0.3648,
+        "eye_offset": null
        }
       }
      }
@@ -1996,7 +2096,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": false
+        "head_thickness": false,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -2005,13 +2106,18 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 5
+       "frames_measured": 5,
+       "eye_cue_frames": 3
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -2032,11 +2138,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0385,
-        "head_thickness": -0.1194
+        "head_thickness": -0.1194,
+        "eye_offset": 0.429
        },
        "mirror": {
         "feet_skew": 0.0385,
-        "head_thickness": 0.1194
+        "head_thickness": 0.1194,
+        "eye_offset": -0.429
        }
       }
      },
@@ -2057,11 +2165,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0681,
-        "head_thickness": 0.0387
+        "head_thickness": 0.0387,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0681,
-        "head_thickness": -0.0387
+        "head_thickness": -0.0387,
+        "eye_offset": null
        }
       }
      },
@@ -2082,11 +2192,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0991,
-        "head_thickness": -0.0635
+        "head_thickness": -0.0635,
+        "eye_offset": 0.3521
        },
        "mirror": {
         "feet_skew": 0.0991,
-        "head_thickness": 0.0635
+        "head_thickness": 0.0635,
+        "eye_offset": -0.3521
        }
       }
      },
@@ -2107,11 +2219,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0809,
-        "head_thickness": 0.3063
+        "head_thickness": 0.3063,
+        "eye_offset": 0.3714
        },
        "mirror": {
         "feet_skew": 0.0809,
-        "head_thickness": -0.3063
+        "head_thickness": -0.3063,
+        "eye_offset": -0.3714
        }
       }
      },
@@ -2132,11 +2246,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0432,
-        "head_thickness": 0.0
+        "head_thickness": 0.0,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0432,
-        "head_thickness": 0.0
+        "head_thickness": 0.0,
+        "eye_offset": null
        }
       }
      }
@@ -2254,7 +2370,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -2264,13 +2381,16 @@
         "head_thickness": [
          -1,
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 3
+       "frames_measured": 3,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -2291,11 +2411,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1611,
-        "head_thickness": -0.3114
+        "head_thickness": -0.3114,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1611,
-        "head_thickness": 0.3114
+        "head_thickness": 0.3114,
+        "eye_offset": null
        }
       }
      },
@@ -2316,11 +2438,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0296,
-        "head_thickness": -0.1575
+        "head_thickness": -0.1575,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0296,
-        "head_thickness": 0.1575
+        "head_thickness": 0.1575,
+        "eye_offset": null
        }
       }
      },
@@ -2341,11 +2465,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0361,
-        "head_thickness": 0.0541
+        "head_thickness": 0.0541,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0361,
-        "head_thickness": -0.0541
+        "head_thickness": -0.0541,
+        "eye_offset": null
        }
       }
      }
@@ -2465,7 +2591,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -2475,13 +2602,16 @@
         "head_thickness": [
          -1,
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      },
      "death_collapse": {
       "value": {
@@ -2522,11 +2652,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0835,
-        "head_thickness": -0.5933
+        "head_thickness": -0.5933,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0835,
-        "head_thickness": 0.5933
+        "head_thickness": 0.5933,
+        "eye_offset": null
        }
       }
      },
@@ -2547,11 +2679,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.2029,
-        "head_thickness": -0.3528
+        "head_thickness": -0.3528,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.2029,
-        "head_thickness": 0.3528
+        "head_thickness": 0.3528,
+        "eye_offset": null
        }
       }
      },
@@ -2572,11 +2706,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0061,
-        "head_thickness": 0.589
+        "head_thickness": 0.589,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0061,
-        "head_thickness": -0.589
+        "head_thickness": -0.589,
+        "eye_offset": null
        }
       }
      },
@@ -2597,11 +2733,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0765,
-        "head_thickness": 0.1333
+        "head_thickness": 0.1333,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0765,
-        "head_thickness": -0.1333
+        "head_thickness": -0.1333,
+        "eye_offset": null
        }
       }
      }
@@ -2723,7 +2861,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -2731,13 +2870,18 @@
         ],
         "head_thickness": [
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 4
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -2758,11 +2902,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.2486,
-        "head_thickness": 0.2083
+        "head_thickness": 0.2083,
+        "eye_offset": 0.2653
        },
        "mirror": {
         "feet_skew": -0.2486,
-        "head_thickness": -0.2083
+        "head_thickness": -0.2083,
+        "eye_offset": -0.2653
        }
       }
      },
@@ -2783,11 +2929,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.2486,
-        "head_thickness": 0.1915
+        "head_thickness": 0.1915,
+        "eye_offset": 0.2648
        },
        "mirror": {
         "feet_skew": -0.2486,
-        "head_thickness": -0.1915
+        "head_thickness": -0.1915,
+        "eye_offset": -0.2648
        }
       }
      },
@@ -2808,11 +2956,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.2486,
-        "head_thickness": 0.2124
+        "head_thickness": 0.2124,
+        "eye_offset": 0.2363
        },
        "mirror": {
         "feet_skew": -0.2486,
-        "head_thickness": -0.2124
+        "head_thickness": -0.2124,
+        "eye_offset": -0.2363
        }
       }
      },
@@ -2833,11 +2983,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.2486,
-        "head_thickness": 0.1915
+        "head_thickness": 0.1915,
+        "eye_offset": 0.2648
        },
        "mirror": {
         "feet_skew": -0.2486,
-        "head_thickness": -0.1915
+        "head_thickness": -0.1915,
+        "eye_offset": -0.2648
        }
       }
      }
@@ -2965,7 +3117,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -2975,13 +3128,19 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         -1,
+         1
         ]
        },
-       "frames_measured": 8
+       "frames_measured": 8,
+       "eye_cue_frames": 8
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "the face cue is inconsistent on this cycle as well",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -3002,11 +3161,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1351,
-        "head_thickness": 0.0846
+        "head_thickness": 0.0846,
+        "eye_offset": 0.2736
        },
        "mirror": {
         "feet_skew": 0.1351,
-        "head_thickness": -0.0846
+        "head_thickness": -0.0846,
+        "eye_offset": -0.2736
        }
       }
      },
@@ -3027,11 +3188,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.098,
-        "head_thickness": 0.205
+        "head_thickness": 0.205,
+        "eye_offset": 0.2311
        },
        "mirror": {
         "feet_skew": 0.098,
-        "head_thickness": -0.205
+        "head_thickness": -0.205,
+        "eye_offset": -0.2311
        }
       }
      },
@@ -3052,11 +3215,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1258,
-        "head_thickness": 0.7441
+        "head_thickness": 0.7441,
+        "eye_offset": -0.1502
        },
        "mirror": {
         "feet_skew": 0.1258,
-        "head_thickness": -0.7441
+        "head_thickness": -0.7441,
+        "eye_offset": 0.1502
        }
       }
      },
@@ -3077,11 +3242,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.099,
-        "head_thickness": 0.9464
+        "head_thickness": 0.9464,
+        "eye_offset": -0.1375
        },
        "mirror": {
         "feet_skew": 0.099,
-        "head_thickness": -0.9464
+        "head_thickness": -0.9464,
+        "eye_offset": 0.1375
        }
       }
      },
@@ -3102,11 +3269,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1025,
-        "head_thickness": -0.0559
+        "head_thickness": -0.0559,
+        "eye_offset": 0.2776
        },
        "mirror": {
         "feet_skew": -0.1025,
-        "head_thickness": 0.0559
+        "head_thickness": 0.0559,
+        "eye_offset": -0.2776
        }
       }
      },
@@ -3127,11 +3296,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0696,
-        "head_thickness": -0.0827
+        "head_thickness": -0.0827,
+        "eye_offset": 0.2754
        },
        "mirror": {
         "feet_skew": 0.0696,
-        "head_thickness": 0.0827
+        "head_thickness": 0.0827,
+        "eye_offset": -0.2754
        }
       }
      },
@@ -3152,11 +3323,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1333,
-        "head_thickness": 0.0337
+        "head_thickness": 0.0337,
+        "eye_offset": 0.2695
        },
        "mirror": {
         "feet_skew": 0.1333,
-        "head_thickness": -0.0337
+        "head_thickness": -0.0337,
+        "eye_offset": -0.2695
        }
       }
      },
@@ -3177,11 +3350,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.137,
-        "head_thickness": 0.2152
+        "head_thickness": 0.2152,
+        "eye_offset": 0.2604
        },
        "mirror": {
         "feet_skew": 0.137,
-        "head_thickness": -0.2152
+        "head_thickness": -0.2152,
+        "eye_offset": -0.2604
        }
       }
      }
@@ -3303,7 +3478,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -3311,13 +3487,18 @@
         ],
         "head_thickness": [
          1
+        ],
+        "eye_offset": [
+         -1
         ]
        },
-       "frames_measured": 5
+       "frames_measured": 5,
+       "eye_cue_frames": 5
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -3338,11 +3519,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.2143,
-        "head_thickness": 0.8271
+        "head_thickness": 0.8271,
+        "eye_offset": -0.1942
        },
        "mirror": {
         "feet_skew": 0.2143,
-        "head_thickness": -0.8271
+        "head_thickness": -0.8271,
+        "eye_offset": 0.1942
        }
       }
      },
@@ -3363,11 +3546,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1867,
-        "head_thickness": 0.3487
+        "head_thickness": 0.3487,
+        "eye_offset": -0.0834
        },
        "mirror": {
         "feet_skew": 0.1867,
-        "head_thickness": -0.3487
+        "head_thickness": -0.3487,
+        "eye_offset": 0.0834
        }
       }
      },
@@ -3388,11 +3573,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.2637,
-        "head_thickness": 0.4651
+        "head_thickness": 0.4651,
+        "eye_offset": -0.2268
        },
        "mirror": {
         "feet_skew": 0.2637,
-        "head_thickness": -0.4651
+        "head_thickness": -0.4651,
+        "eye_offset": 0.2268
        }
       }
      },
@@ -3413,11 +3600,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.2493,
-        "head_thickness": 0.7339
+        "head_thickness": 0.7339,
+        "eye_offset": -0.2226
        },
        "mirror": {
         "feet_skew": 0.2493,
-        "head_thickness": -0.7339
+        "head_thickness": -0.7339,
+        "eye_offset": 0.2226
        }
       }
      },
@@ -3438,11 +3627,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0785,
-        "head_thickness": 0.6926
+        "head_thickness": 0.6926,
+        "eye_offset": -0.1444
        },
        "mirror": {
         "feet_skew": 0.0785,
-        "head_thickness": -0.6926
+        "head_thickness": -0.6926,
+        "eye_offset": 0.1444
        }
       }
      }
@@ -3560,7 +3751,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -3568,13 +3760,18 @@
         ],
         "head_thickness": [
          1
+        ],
+        "eye_offset": [
+         -1
         ]
        },
-       "frames_measured": 3
+       "frames_measured": 3,
+       "eye_cue_frames": 3
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -3595,11 +3792,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1667,
-        "head_thickness": 0.5508
+        "head_thickness": 0.5508,
+        "eye_offset": -0.0862
        },
        "mirror": {
         "feet_skew": 0.1667,
-        "head_thickness": -0.5508
+        "head_thickness": -0.5508,
+        "eye_offset": 0.0862
        }
       }
      },
@@ -3620,11 +3819,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.073,
-        "head_thickness": 0.5457
+        "head_thickness": 0.5457,
+        "eye_offset": -0.0914
        },
        "mirror": {
         "feet_skew": 0.073,
-        "head_thickness": -0.5457
+        "head_thickness": -0.5457,
+        "eye_offset": 0.0914
        }
       }
      },
@@ -3645,11 +3846,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.231,
-        "head_thickness": 0.6461
+        "head_thickness": 0.6461,
+        "eye_offset": -0.1265
        },
        "mirror": {
         "feet_skew": 0.231,
-        "head_thickness": -0.6461
+        "head_thickness": -0.6461,
+        "eye_offset": 0.1265
        }
       }
      }
@@ -3769,7 +3972,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -3779,13 +3983,18 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 4
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      },
      "death_collapse": {
       "value": {
@@ -3826,11 +4035,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0088,
-        "head_thickness": -0.4745
+        "head_thickness": -0.4745,
+        "eye_offset": 0.1879
        },
        "mirror": {
         "feet_skew": 0.0088,
-        "head_thickness": 0.4745
+        "head_thickness": 0.4745,
+        "eye_offset": -0.1879
        }
       }
      },
@@ -3851,11 +4062,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.2463,
-        "head_thickness": 0.2696
+        "head_thickness": 0.2696,
+        "eye_offset": 0.264
        },
        "mirror": {
         "feet_skew": -0.2463,
-        "head_thickness": -0.2696
+        "head_thickness": -0.2696,
+        "eye_offset": -0.264
        }
       }
      },
@@ -3876,11 +4089,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.025,
-        "head_thickness": -0.3803
+        "head_thickness": -0.3803,
+        "eye_offset": 0.3524
        },
        "mirror": {
         "feet_skew": -0.025,
-        "head_thickness": 0.3803
+        "head_thickness": 0.3803,
+        "eye_offset": -0.3524
        }
       }
      },
@@ -3901,11 +4116,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0833,
-        "head_thickness": -0.483
+        "head_thickness": -0.483,
+        "eye_offset": 0.3572
        },
        "mirror": {
         "feet_skew": 0.0833,
-        "head_thickness": 0.483
+        "head_thickness": 0.483,
+        "eye_offset": -0.3572
        }
       }
      }
@@ -4027,7 +4244,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -4035,13 +4253,16 @@
         ],
         "head_thickness": [
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -4062,11 +4283,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1681,
-        "head_thickness": 0.2331
+        "head_thickness": 0.2331,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1681,
-        "head_thickness": -0.2331
+        "head_thickness": -0.2331,
+        "eye_offset": null
        }
       }
      },
@@ -4087,11 +4310,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1681,
-        "head_thickness": 0.2462
+        "head_thickness": 0.2462,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1681,
-        "head_thickness": -0.2462
+        "head_thickness": -0.2462,
+        "eye_offset": null
        }
       }
      },
@@ -4112,11 +4337,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1681,
-        "head_thickness": 0.2576
+        "head_thickness": 0.2576,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1681,
-        "head_thickness": -0.2576
+        "head_thickness": -0.2576,
+        "eye_offset": null
        }
       }
      },
@@ -4137,11 +4364,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1681,
-        "head_thickness": 0.2462
+        "head_thickness": 0.2462,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1681,
-        "head_thickness": -0.2462
+        "head_thickness": -0.2462,
+        "eye_offset": null
        }
       }
      }
@@ -4269,7 +4498,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -4278,13 +4508,16 @@
         ],
         "head_thickness": [
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 8
+       "frames_measured": 8,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -4305,11 +4538,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0652,
-        "head_thickness": 0.2973
+        "head_thickness": 0.2973,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0652,
-        "head_thickness": -0.2973
+        "head_thickness": -0.2973,
+        "eye_offset": null
        }
       }
      },
@@ -4330,11 +4565,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0238,
-        "head_thickness": 0.194
+        "head_thickness": 0.194,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0238,
-        "head_thickness": -0.194
+        "head_thickness": -0.194,
+        "eye_offset": null
        }
       }
      },
@@ -4355,11 +4592,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0107,
-        "head_thickness": 0.2126
+        "head_thickness": 0.2126,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0107,
-        "head_thickness": -0.2126
+        "head_thickness": -0.2126,
+        "eye_offset": null
        }
       }
      },
@@ -4380,11 +4619,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0485,
-        "head_thickness": 0.2886
+        "head_thickness": 0.2886,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0485,
-        "head_thickness": -0.2886
+        "head_thickness": -0.2886,
+        "eye_offset": null
        }
       }
      },
@@ -4405,11 +4646,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1085,
-        "head_thickness": 0.3793
+        "head_thickness": 0.3793,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.1085,
-        "head_thickness": -0.3793
+        "head_thickness": -0.3793,
+        "eye_offset": null
        }
       }
      },
@@ -4430,11 +4673,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0911,
-        "head_thickness": 0.3043
+        "head_thickness": 0.3043,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0911,
-        "head_thickness": -0.3043
+        "head_thickness": -0.3043,
+        "eye_offset": null
        }
       }
      },
@@ -4455,11 +4700,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0178,
-        "head_thickness": 0.4058
+        "head_thickness": 0.4058,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0178,
-        "head_thickness": -0.4058
+        "head_thickness": -0.4058,
+        "eye_offset": null
        }
       }
      },
@@ -4480,11 +4727,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0852,
-        "head_thickness": 0.3175
+        "head_thickness": 0.3175,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0852,
-        "head_thickness": -0.3175
+        "head_thickness": -0.3175,
+        "eye_offset": null
        }
       }
      }
@@ -4606,7 +4855,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -4614,13 +4864,16 @@
         ],
         "head_thickness": [
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 5
+       "frames_measured": 5,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -4641,11 +4894,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1181,
-        "head_thickness": 0.3617
+        "head_thickness": 0.3617,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.1181,
-        "head_thickness": -0.3617
+        "head_thickness": -0.3617,
+        "eye_offset": null
        }
       }
      },
@@ -4666,11 +4921,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1616,
-        "head_thickness": 0.5124
+        "head_thickness": 0.5124,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.1616,
-        "head_thickness": -0.5124
+        "head_thickness": -0.5124,
+        "eye_offset": null
        }
       }
      },
@@ -4691,11 +4948,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.2085,
-        "head_thickness": 0.2973
+        "head_thickness": 0.2973,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.2085,
-        "head_thickness": -0.2973
+        "head_thickness": -0.2973,
+        "eye_offset": null
        }
       }
      },
@@ -4716,11 +4975,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1944,
-        "head_thickness": 0.2885
+        "head_thickness": 0.2885,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.1944,
-        "head_thickness": -0.2885
+        "head_thickness": -0.2885,
+        "eye_offset": null
        }
       }
      },
@@ -4741,11 +5002,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.2325,
-        "head_thickness": 0.0894
+        "head_thickness": 0.0894,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.2325,
-        "head_thickness": -0.0894
+        "head_thickness": -0.0894,
+        "eye_offset": null
        }
       }
      }
@@ -4863,7 +5126,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -4872,13 +5136,16 @@
         ],
         "head_thickness": [
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 3
+       "frames_measured": 3,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -4899,11 +5166,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0442,
-        "head_thickness": 0.566
+        "head_thickness": 0.566,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0442,
-        "head_thickness": -0.566
+        "head_thickness": -0.566,
+        "eye_offset": null
        }
       }
      },
@@ -4924,11 +5193,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0885,
-        "head_thickness": 0.0872
+        "head_thickness": 0.0872,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0885,
-        "head_thickness": -0.0872
+        "head_thickness": -0.0872,
+        "eye_offset": null
        }
       }
      },
@@ -4949,11 +5220,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1708,
-        "head_thickness": 0.4026
+        "head_thickness": 0.4026,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.1708,
-        "head_thickness": -0.4026
+        "head_thickness": -0.4026,
+        "eye_offset": null
        }
       }
      }
@@ -5073,7 +5346,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -5083,13 +5357,16 @@
         "head_thickness": [
          -1,
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      },
      "death_collapse": {
       "value": {
@@ -5130,11 +5407,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0045,
-        "head_thickness": -0.3139
+        "head_thickness": -0.3139,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0045,
-        "head_thickness": 0.3139
+        "head_thickness": 0.3139,
+        "eye_offset": null
        }
       }
      },
@@ -5155,11 +5434,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0983,
-        "head_thickness": 0.2604
+        "head_thickness": 0.2604,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0983,
-        "head_thickness": -0.2604
+        "head_thickness": -0.2604,
+        "eye_offset": null
        }
       }
      },
@@ -5180,11 +5461,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0293,
-        "head_thickness": -0.6254
+        "head_thickness": -0.6254,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0293,
-        "head_thickness": 0.6254
+        "head_thickness": 0.6254,
+        "eye_offset": null
        }
       }
      },
@@ -5205,11 +5488,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.3768,
-        "head_thickness": -0.7099
+        "head_thickness": -0.7099,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.3768,
-        "head_thickness": 0.7099
+        "head_thickness": 0.7099,
+        "eye_offset": null
        }
       }
      }
@@ -5331,7 +5616,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -5339,13 +5625,16 @@
         ],
         "head_thickness": [
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -5366,11 +5655,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0669,
-        "head_thickness": 0.5638
+        "head_thickness": 0.5638,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0669,
-        "head_thickness": -0.5638
+        "head_thickness": -0.5638,
+        "eye_offset": null
        }
       }
      },
@@ -5391,11 +5682,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0669,
-        "head_thickness": 0.5644
+        "head_thickness": 0.5644,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0669,
-        "head_thickness": -0.5644
+        "head_thickness": -0.5644,
+        "eye_offset": null
        }
       }
      },
@@ -5416,11 +5709,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0669,
-        "head_thickness": 0.5638
+        "head_thickness": 0.5638,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0669,
-        "head_thickness": -0.5638
+        "head_thickness": -0.5638,
+        "eye_offset": null
        }
       }
      },
@@ -5441,11 +5736,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0669,
-        "head_thickness": 0.5644
+        "head_thickness": 0.5644,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0669,
-        "head_thickness": -0.5644
+        "head_thickness": -0.5644,
+        "eye_offset": null
        }
       }
      }
@@ -5573,7 +5870,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -5581,13 +5879,16 @@
         ],
         "head_thickness": [
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 8
+       "frames_measured": 8,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -5608,11 +5909,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0879,
-        "head_thickness": 0.1333
+        "head_thickness": 0.1333,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0879,
-        "head_thickness": -0.1333
+        "head_thickness": -0.1333,
+        "eye_offset": null
        }
       }
      },
@@ -5633,11 +5936,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0611,
-        "head_thickness": 0.0851
+        "head_thickness": 0.0851,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0611,
-        "head_thickness": -0.0851
+        "head_thickness": -0.0851,
+        "eye_offset": null
        }
       }
      },
@@ -5658,11 +5963,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0486,
-        "head_thickness": 0.9775
+        "head_thickness": 0.9775,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0486,
-        "head_thickness": -0.9775
+        "head_thickness": -0.9775,
+        "eye_offset": null
        }
       }
      },
@@ -5683,11 +5990,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0932,
-        "head_thickness": 0.478
+        "head_thickness": 0.478,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0932,
-        "head_thickness": -0.478
+        "head_thickness": -0.478,
+        "eye_offset": null
        }
       }
      },
@@ -5708,11 +6017,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1626,
-        "head_thickness": 0.7156
+        "head_thickness": 0.7156,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.1626,
-        "head_thickness": -0.7156
+        "head_thickness": -0.7156,
+        "eye_offset": null
        }
       }
      },
@@ -5733,11 +6044,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0579,
-        "head_thickness": 0.2816
+        "head_thickness": 0.2816,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0579,
-        "head_thickness": -0.2816
+        "head_thickness": -0.2816,
+        "eye_offset": null
        }
       }
      },
@@ -5758,11 +6071,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0698,
-        "head_thickness": 0.1364
+        "head_thickness": 0.1364,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0698,
-        "head_thickness": -0.1364
+        "head_thickness": -0.1364,
+        "eye_offset": null
        }
       }
      },
@@ -5783,11 +6098,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1052,
-        "head_thickness": 0.587
+        "head_thickness": 0.587,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.1052,
-        "head_thickness": -0.587
+        "head_thickness": -0.587,
+        "eye_offset": null
        }
       }
      }
@@ -5909,7 +6226,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -5917,13 +6235,16 @@
         ],
         "head_thickness": [
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 5
+       "frames_measured": 5,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -5944,11 +6265,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0373,
-        "head_thickness": 0.7056
+        "head_thickness": 0.7056,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0373,
-        "head_thickness": -0.7056
+        "head_thickness": -0.7056,
+        "eye_offset": null
        }
       }
      },
@@ -5969,11 +6292,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0097,
-        "head_thickness": 0.1762
+        "head_thickness": 0.1762,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0097,
-        "head_thickness": -0.1762
+        "head_thickness": -0.1762,
+        "eye_offset": null
        }
       }
      },
@@ -5994,11 +6319,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1133,
-        "head_thickness": 0.0791
+        "head_thickness": 0.0791,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.1133,
-        "head_thickness": -0.0791
+        "head_thickness": -0.0791,
+        "eye_offset": null
        }
       }
      },
@@ -6019,11 +6346,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0757,
-        "head_thickness": 0.4881
+        "head_thickness": 0.4881,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0757,
-        "head_thickness": -0.4881
+        "head_thickness": -0.4881,
+        "eye_offset": null
        }
       }
      },
@@ -6044,11 +6373,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0435,
-        "head_thickness": 0.7321
+        "head_thickness": 0.7321,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0435,
-        "head_thickness": -0.7321
+        "head_thickness": -0.7321,
+        "eye_offset": null
        }
       }
      }
@@ -6166,7 +6497,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -6175,13 +6507,16 @@
         "head_thickness": [
          -1,
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 3
+       "frames_measured": 3,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -6202,11 +6537,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1277,
-        "head_thickness": -0.3878
+        "head_thickness": -0.3878,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.1277,
-        "head_thickness": 0.3878
+        "head_thickness": 0.3878,
+        "eye_offset": null
        }
       }
      },
@@ -6227,11 +6564,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1139,
-        "head_thickness": 0.5551
+        "head_thickness": 0.5551,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.1139,
-        "head_thickness": -0.5551
+        "head_thickness": -0.5551,
+        "eye_offset": null
        }
       }
      },
@@ -6252,11 +6591,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1686,
-        "head_thickness": -0.3663
+        "head_thickness": -0.3663,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.1686,
-        "head_thickness": 0.3663
+        "head_thickness": 0.3663,
+        "eye_offset": null
        }
       }
      }
@@ -6376,7 +6717,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -6386,13 +6728,18 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 1
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      },
      "death_collapse": {
       "value": {
@@ -6433,11 +6780,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1208,
-        "head_thickness": -0.3718
+        "head_thickness": -0.3718,
+        "eye_offset": 0.3289
        },
        "mirror": {
         "feet_skew": -0.1208,
-        "head_thickness": 0.3718
+        "head_thickness": 0.3718,
+        "eye_offset": -0.3289
        }
       }
      },
@@ -6458,11 +6807,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0319,
-        "head_thickness": 0.2549
+        "head_thickness": 0.2549,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0319,
-        "head_thickness": -0.2549
+        "head_thickness": -0.2549,
+        "eye_offset": null
        }
       }
      },
@@ -6483,11 +6834,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.023,
-        "head_thickness": 0.0027
+        "head_thickness": 0.0027,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.023,
-        "head_thickness": -0.0027
+        "head_thickness": -0.0027,
+        "eye_offset": null
        }
       }
      },
@@ -6508,11 +6861,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0243,
-        "head_thickness": -0.1466
+        "head_thickness": -0.1466,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0243,
-        "head_thickness": 0.1466
+        "head_thickness": 0.1466,
+        "eye_offset": null
        }
       }
      }
@@ -6634,7 +6989,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -6642,13 +6998,16 @@
         ],
         "head_thickness": [
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -6669,11 +7028,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1813,
-        "head_thickness": 0.5017
+        "head_thickness": 0.5017,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1813,
-        "head_thickness": -0.5017
+        "head_thickness": -0.5017,
+        "eye_offset": null
        }
       }
      },
@@ -6694,11 +7055,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1813,
-        "head_thickness": 0.4992
+        "head_thickness": 0.4992,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1813,
-        "head_thickness": -0.4992
+        "head_thickness": -0.4992,
+        "eye_offset": null
        }
       }
      },
@@ -6719,11 +7082,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1813,
-        "head_thickness": 0.5
+        "head_thickness": 0.5,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1813,
-        "head_thickness": -0.5
+        "head_thickness": -0.5,
+        "eye_offset": null
        }
       }
      },
@@ -6744,11 +7109,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1813,
-        "head_thickness": 0.4992
+        "head_thickness": 0.4992,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1813,
-        "head_thickness": -0.4992
+        "head_thickness": -0.4992,
+        "eye_offset": null
        }
       }
      }
@@ -6876,7 +7243,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -6886,13 +7254,18 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 8
+       "frames_measured": 8,
+       "eye_cue_frames": 1
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -6913,11 +7286,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0664,
-        "head_thickness": 0.5679
+        "head_thickness": 0.5679,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0664,
-        "head_thickness": -0.5679
+        "head_thickness": -0.5679,
+        "eye_offset": null
        }
       }
      },
@@ -6938,11 +7313,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0959,
-        "head_thickness": 0.4966
+        "head_thickness": 0.4966,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0959,
-        "head_thickness": -0.4966
+        "head_thickness": -0.4966,
+        "eye_offset": null
        }
       }
      },
@@ -6963,11 +7340,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0312,
-        "head_thickness": 0.1439
+        "head_thickness": 0.1439,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0312,
-        "head_thickness": -0.1439
+        "head_thickness": -0.1439,
+        "eye_offset": null
        }
       }
      },
@@ -6988,11 +7367,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0534,
-        "head_thickness": 0.4974
+        "head_thickness": 0.4974,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0534,
-        "head_thickness": -0.4974
+        "head_thickness": -0.4974,
+        "eye_offset": null
        }
       }
      },
@@ -7013,11 +7394,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0298,
-        "head_thickness": 0.4781
+        "head_thickness": 0.4781,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0298,
-        "head_thickness": -0.4781
+        "head_thickness": -0.4781,
+        "eye_offset": null
        }
       }
      },
@@ -7038,11 +7421,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0345,
-        "head_thickness": 0.5172
+        "head_thickness": 0.5172,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0345,
-        "head_thickness": -0.5172
+        "head_thickness": -0.5172,
+        "eye_offset": null
        }
       }
      },
@@ -7063,11 +7448,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.019,
-        "head_thickness": 0.5832
+        "head_thickness": 0.5832,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.019,
-        "head_thickness": -0.5832
+        "head_thickness": -0.5832,
+        "eye_offset": null
        }
       }
      },
@@ -7088,11 +7475,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0301,
-        "head_thickness": -0.5798
+        "head_thickness": -0.5798,
+        "eye_offset": 0.0712
        },
        "mirror": {
         "feet_skew": -0.0301,
-        "head_thickness": 0.5798
+        "head_thickness": 0.5798,
+        "eye_offset": -0.0712
        }
       }
      }
@@ -7214,7 +7603,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -7223,13 +7613,16 @@
         "head_thickness": [
          -1,
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 5
+       "frames_measured": 5,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -7250,11 +7643,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0004,
-        "head_thickness": 0.1499
+        "head_thickness": 0.1499,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0004,
-        "head_thickness": -0.1499
+        "head_thickness": -0.1499,
+        "eye_offset": null
        }
       }
      },
@@ -7275,11 +7670,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.2328,
-        "head_thickness": -0.4109
+        "head_thickness": -0.4109,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.2328,
-        "head_thickness": 0.4109
+        "head_thickness": 0.4109,
+        "eye_offset": null
        }
       }
      },
@@ -7300,11 +7697,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.202,
-        "head_thickness": -0.0926
+        "head_thickness": -0.0926,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.202,
-        "head_thickness": 0.0926
+        "head_thickness": 0.0926,
+        "eye_offset": null
        }
       }
      },
@@ -7325,11 +7724,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0506,
-        "head_thickness": -0.3548
+        "head_thickness": -0.3548,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0506,
-        "head_thickness": 0.3548
+        "head_thickness": 0.3548,
+        "eye_offset": null
        }
       }
      },
@@ -7350,11 +7751,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1381,
-        "head_thickness": 0.9022
+        "head_thickness": 0.9022,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.1381,
-        "head_thickness": -0.9022
+        "head_thickness": -0.9022,
+        "eye_offset": null
        }
       }
      }
@@ -7472,7 +7875,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -7481,13 +7885,16 @@
         ],
         "head_thickness": [
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 3
+       "frames_measured": 3,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -7508,11 +7915,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0658,
-        "head_thickness": 0.4844
+        "head_thickness": 0.4844,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0658,
-        "head_thickness": -0.4844
+        "head_thickness": -0.4844,
+        "eye_offset": null
        }
       }
      },
@@ -7533,11 +7942,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0006,
-        "head_thickness": 0.4872
+        "head_thickness": 0.4872,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0006,
-        "head_thickness": -0.4872
+        "head_thickness": -0.4872,
+        "eye_offset": null
        }
       }
      },
@@ -7558,11 +7969,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.066,
-        "head_thickness": 0.1471
+        "head_thickness": 0.1471,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.066,
-        "head_thickness": -0.1471
+        "head_thickness": -0.1471,
+        "eye_offset": null
        }
       }
      }
@@ -7682,7 +8095,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": false
+        "head_thickness": false,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -7692,13 +8106,18 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 3
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      },
      "death_collapse": {
       "value": {
@@ -7739,11 +8158,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0413,
-        "head_thickness": 0.2203
+        "head_thickness": 0.2203,
+        "eye_offset": 0.1128
        },
        "mirror": {
         "feet_skew": -0.0413,
-        "head_thickness": -0.2203
+        "head_thickness": -0.2203,
+        "eye_offset": -0.1128
        }
       }
      },
@@ -7764,11 +8185,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0058,
-        "head_thickness": 0.0818
+        "head_thickness": 0.0818,
+        "eye_offset": 0.3135
        },
        "mirror": {
         "feet_skew": 0.0058,
-        "head_thickness": -0.0818
+        "head_thickness": -0.0818,
+        "eye_offset": -0.3135
        }
       }
      },
@@ -7789,11 +8212,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0288,
-        "head_thickness": -0.4832
+        "head_thickness": -0.4832,
+        "eye_offset": -0.0102
        },
        "mirror": {
         "feet_skew": 0.0288,
-        "head_thickness": 0.4832
+        "head_thickness": 0.4832,
+        "eye_offset": 0.0102
        }
       }
      },
@@ -7814,11 +8239,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0259,
-        "head_thickness": 0.0
+        "head_thickness": 0.0,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0259,
-        "head_thickness": 0.0
+        "head_thickness": 0.0,
+        "eye_offset": null
        }
       }
      }
@@ -7940,7 +8367,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -7948,13 +8376,16 @@
         ],
         "head_thickness": [
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -7975,11 +8406,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1388,
-        "head_thickness": 0.5936
+        "head_thickness": 0.5936,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1388,
-        "head_thickness": -0.5936
+        "head_thickness": -0.5936,
+        "eye_offset": null
        }
       }
      },
@@ -8000,11 +8433,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1388,
-        "head_thickness": 0.6425
+        "head_thickness": 0.6425,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1388,
-        "head_thickness": -0.6425
+        "head_thickness": -0.6425,
+        "eye_offset": null
        }
       }
      },
@@ -8025,11 +8460,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1388,
-        "head_thickness": 0.5936
+        "head_thickness": 0.5936,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1388,
-        "head_thickness": -0.5936
+        "head_thickness": -0.5936,
+        "eye_offset": null
        }
       }
      },
@@ -8050,11 +8487,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1388,
-        "head_thickness": 0.6425
+        "head_thickness": 0.6425,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1388,
-        "head_thickness": -0.6425
+        "head_thickness": -0.6425,
+        "eye_offset": null
        }
       }
      }
@@ -8182,7 +8621,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -8190,13 +8630,18 @@
         ],
         "head_thickness": [
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 8
+       "frames_measured": 8,
+       "eye_cue_frames": 8
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -8217,11 +8662,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1508,
-        "head_thickness": 0.6354
+        "head_thickness": 0.6354,
+        "eye_offset": 0.0806
        },
        "mirror": {
         "feet_skew": -0.1508,
-        "head_thickness": -0.6354
+        "head_thickness": -0.6354,
+        "eye_offset": -0.0806
        }
       }
      },
@@ -8242,11 +8689,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0863,
-        "head_thickness": 0.6548
+        "head_thickness": 0.6548,
+        "eye_offset": 0.0744
        },
        "mirror": {
         "feet_skew": -0.0863,
-        "head_thickness": -0.6548
+        "head_thickness": -0.6548,
+        "eye_offset": -0.0744
        }
       }
      },
@@ -8267,11 +8716,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.052,
-        "head_thickness": 0.5618
+        "head_thickness": 0.5618,
+        "eye_offset": 0.0781
        },
        "mirror": {
         "feet_skew": -0.052,
-        "head_thickness": -0.5618
+        "head_thickness": -0.5618,
+        "eye_offset": -0.0781
        }
       }
      },
@@ -8292,11 +8743,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0205,
-        "head_thickness": 0.6111
+        "head_thickness": 0.6111,
+        "eye_offset": 0.089
        },
        "mirror": {
         "feet_skew": -0.0205,
-        "head_thickness": -0.6111
+        "head_thickness": -0.6111,
+        "eye_offset": -0.089
        }
       }
      },
@@ -8317,11 +8770,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1368,
-        "head_thickness": 0.6084
+        "head_thickness": 0.6084,
+        "eye_offset": 0.0868
        },
        "mirror": {
         "feet_skew": -0.1368,
-        "head_thickness": -0.6084
+        "head_thickness": -0.6084,
+        "eye_offset": -0.0868
        }
       }
      },
@@ -8342,11 +8797,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1125,
-        "head_thickness": 0.6279
+        "head_thickness": 0.6279,
+        "eye_offset": 0.0777
        },
        "mirror": {
         "feet_skew": -0.1125,
-        "head_thickness": -0.6279
+        "head_thickness": -0.6279,
+        "eye_offset": -0.0777
        }
       }
      },
@@ -8367,11 +8824,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0583,
-        "head_thickness": 0.6338
+        "head_thickness": 0.6338,
+        "eye_offset": 0.0735
        },
        "mirror": {
         "feet_skew": -0.0583,
-        "head_thickness": -0.6338
+        "head_thickness": -0.6338,
+        "eye_offset": -0.0735
        }
       }
      },
@@ -8392,11 +8851,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.048,
-        "head_thickness": 0.5446
+        "head_thickness": 0.5446,
+        "eye_offset": 0.097
        },
        "mirror": {
         "feet_skew": -0.048,
-        "head_thickness": -0.5446
+        "head_thickness": -0.5446,
+        "eye_offset": -0.097
        }
       }
      }
@@ -8518,7 +8979,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -8526,13 +8988,19 @@
         ],
         "head_thickness": [
          1
+        ],
+        "eye_offset": [
+         -1,
+         1
         ]
        },
-       "frames_measured": 5
+       "frames_measured": 5,
+       "eye_cue_frames": 5
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "the face cue is inconsistent on this cycle as well",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -8553,11 +9021,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0001,
-        "head_thickness": 0.7402
+        "head_thickness": 0.7402,
+        "eye_offset": -0.1959
        },
        "mirror": {
         "feet_skew": 0.0001,
-        "head_thickness": -0.7402
+        "head_thickness": -0.7402,
+        "eye_offset": 0.1959
        }
       }
      },
@@ -8578,11 +9048,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0472,
-        "head_thickness": 0.1829
+        "head_thickness": 0.1829,
+        "eye_offset": 0.2788
        },
        "mirror": {
         "feet_skew": -0.0472,
-        "head_thickness": -0.1829
+        "head_thickness": -0.1829,
+        "eye_offset": -0.2788
        }
       }
      },
@@ -8603,11 +9075,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.042,
-        "head_thickness": 0.2881
+        "head_thickness": 0.2881,
+        "eye_offset": 0.0447
        },
        "mirror": {
         "feet_skew": -0.042,
-        "head_thickness": -0.2881
+        "head_thickness": -0.2881,
+        "eye_offset": -0.0447
        }
       }
      },
@@ -8628,11 +9102,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0098,
-        "head_thickness": 0.3077
+        "head_thickness": 0.3077,
+        "eye_offset": 0.1799
        },
        "mirror": {
         "feet_skew": 0.0098,
-        "head_thickness": -0.3077
+        "head_thickness": -0.3077,
+        "eye_offset": -0.1799
        }
       }
      },
@@ -8653,11 +9129,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1352,
-        "head_thickness": 0.521
+        "head_thickness": 0.521,
+        "eye_offset": 0.2889
        },
        "mirror": {
         "feet_skew": -0.1352,
-        "head_thickness": -0.521
+        "head_thickness": -0.521,
+        "eye_offset": -0.2889
        }
       }
      }
@@ -8775,7 +9253,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -8785,13 +9264,16 @@
         "head_thickness": [
          -1,
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 3
+       "frames_measured": 3,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -8812,11 +9294,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1774,
-        "head_thickness": 0.6335
+        "head_thickness": 0.6335,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1774,
-        "head_thickness": -0.6335
+        "head_thickness": -0.6335,
+        "eye_offset": null
        }
       }
      },
@@ -8837,11 +9321,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.026,
-        "head_thickness": 0.4181
+        "head_thickness": 0.4181,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.026,
-        "head_thickness": -0.4181
+        "head_thickness": -0.4181,
+        "eye_offset": null
        }
       }
      },
@@ -8862,11 +9348,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1622,
-        "head_thickness": -0.115
+        "head_thickness": -0.115,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1622,
-        "head_thickness": 0.115
+        "head_thickness": 0.115,
+        "eye_offset": null
        }
       }
      }
@@ -8986,7 +9474,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -8995,13 +9484,18 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         -1
         ]
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 2
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      },
      "death_collapse": {
       "value": {
@@ -9042,11 +9536,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1473,
-        "head_thickness": 0.512
+        "head_thickness": 0.512,
+        "eye_offset": -0.329
        },
        "mirror": {
         "feet_skew": -0.1473,
-        "head_thickness": -0.512
+        "head_thickness": -0.512,
+        "eye_offset": 0.329
        }
       }
      },
@@ -9067,11 +9563,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.146,
-        "head_thickness": 0.605
+        "head_thickness": 0.605,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.146,
-        "head_thickness": -0.605
+        "head_thickness": -0.605,
+        "eye_offset": null
        }
       }
      },
@@ -9092,11 +9590,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0395,
-        "head_thickness": 0.1462
+        "head_thickness": 0.1462,
+        "eye_offset": -0.3848
        },
        "mirror": {
         "feet_skew": -0.0395,
-        "head_thickness": -0.1462
+        "head_thickness": -0.1462,
+        "eye_offset": 0.3848
        }
       }
      },
@@ -9117,11 +9617,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0153,
-        "head_thickness": -0.2647
+        "head_thickness": -0.2647,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0153,
-        "head_thickness": 0.2647
+        "head_thickness": 0.2647,
+        "eye_offset": null
        }
       }
      }
@@ -9243,7 +9745,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -9251,13 +9754,18 @@
         ],
         "head_thickness": [
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 2
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -9278,11 +9786,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1144,
-        "head_thickness": 0.0442
+        "head_thickness": 0.0442,
+        "eye_offset": 0.2784
        },
        "mirror": {
         "feet_skew": -0.1144,
-        "head_thickness": -0.0442
+        "head_thickness": -0.0442,
+        "eye_offset": -0.2784
        }
       }
      },
@@ -9303,11 +9813,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1144,
-        "head_thickness": 0.0092
+        "head_thickness": 0.0092,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1144,
-        "head_thickness": -0.0092
+        "head_thickness": -0.0092,
+        "eye_offset": null
        }
       }
      },
@@ -9328,11 +9840,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1144,
-        "head_thickness": 0.0826
+        "head_thickness": 0.0826,
+        "eye_offset": 0.279
        },
        "mirror": {
         "feet_skew": -0.1144,
-        "head_thickness": -0.0826
+        "head_thickness": -0.0826,
+        "eye_offset": -0.279
        }
       }
      },
@@ -9353,11 +9867,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1144,
-        "head_thickness": 0.0092
+        "head_thickness": 0.0092,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1144,
-        "head_thickness": -0.0092
+        "head_thickness": -0.0092,
+        "eye_offset": null
        }
       }
      }
@@ -9485,7 +10001,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -9494,13 +10011,18 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 8
+       "frames_measured": 8,
+       "eye_cue_frames": 8
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -9521,11 +10043,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1161,
-        "head_thickness": 0.0926
+        "head_thickness": 0.0926,
+        "eye_offset": 0.2739
        },
        "mirror": {
         "feet_skew": 0.1161,
-        "head_thickness": -0.0926
+        "head_thickness": -0.0926,
+        "eye_offset": -0.2739
        }
       }
      },
@@ -9546,11 +10070,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1333,
-        "head_thickness": 0.0727
+        "head_thickness": 0.0727,
+        "eye_offset": 0.2758
        },
        "mirror": {
         "feet_skew": 0.1333,
-        "head_thickness": -0.0727
+        "head_thickness": -0.0727,
+        "eye_offset": -0.2758
        }
       }
      },
@@ -9571,11 +10097,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0426,
-        "head_thickness": 0.0848
+        "head_thickness": 0.0848,
+        "eye_offset": 0.121
        },
        "mirror": {
         "feet_skew": 0.0426,
-        "head_thickness": -0.0848
+        "head_thickness": -0.0848,
+        "eye_offset": -0.121
        }
       }
      },
@@ -9596,11 +10124,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1304,
-        "head_thickness": 0.1132
+        "head_thickness": 0.1132,
+        "eye_offset": 0.2991
        },
        "mirror": {
         "feet_skew": 0.1304,
-        "head_thickness": -0.1132
+        "head_thickness": -0.1132,
+        "eye_offset": -0.2991
        }
       }
      },
@@ -9621,11 +10151,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0322,
-        "head_thickness": 0.5897
+        "head_thickness": 0.5897,
+        "eye_offset": 0.0891
        },
        "mirror": {
         "feet_skew": 0.0322,
-        "head_thickness": -0.5897
+        "head_thickness": -0.5897,
+        "eye_offset": -0.0891
        }
       }
      },
@@ -9646,11 +10178,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0393,
-        "head_thickness": 0.0185
+        "head_thickness": 0.0185,
+        "eye_offset": 0.2775
        },
        "mirror": {
         "feet_skew": 0.0393,
-        "head_thickness": -0.0185
+        "head_thickness": -0.0185,
+        "eye_offset": -0.2775
        }
       }
      },
@@ -9671,11 +10205,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0198,
-        "head_thickness": 0.1071
+        "head_thickness": 0.1071,
+        "eye_offset": 0.2727
        },
        "mirror": {
         "feet_skew": 0.0198,
-        "head_thickness": -0.1071
+        "head_thickness": -0.1071,
+        "eye_offset": -0.2727
        }
       }
      },
@@ -9696,11 +10232,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0099,
-        "head_thickness": -0.1366
+        "head_thickness": -0.1366,
+        "eye_offset": 0.1084
        },
        "mirror": {
         "feet_skew": 0.0099,
-        "head_thickness": 0.1366
+        "head_thickness": 0.1366,
+        "eye_offset": -0.1084
        }
       }
      }
@@ -9822,7 +10360,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -9831,13 +10370,19 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         -1,
+         1
         ]
        },
-       "frames_measured": 5
+       "frames_measured": 5,
+       "eye_cue_frames": 5
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "the face cue is inconsistent on this cycle as well",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -9858,11 +10403,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0099,
-        "head_thickness": -0.0405
+        "head_thickness": -0.0405,
+        "eye_offset": 0.1042
        },
        "mirror": {
         "feet_skew": 0.0099,
-        "head_thickness": 0.0405
+        "head_thickness": 0.0405,
+        "eye_offset": -0.1042
        }
       }
      },
@@ -9883,11 +10430,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1918,
-        "head_thickness": 0.1327
+        "head_thickness": 0.1327,
+        "eye_offset": -0.1435
        },
        "mirror": {
         "feet_skew": 0.1918,
-        "head_thickness": -0.1327
+        "head_thickness": -0.1327,
+        "eye_offset": 0.1435
        }
       }
      },
@@ -9908,11 +10457,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.2065,
-        "head_thickness": -0.0444
+        "head_thickness": -0.0444,
+        "eye_offset": -0.096
        },
        "mirror": {
         "feet_skew": 0.2065,
-        "head_thickness": 0.0444
+        "head_thickness": 0.0444,
+        "eye_offset": 0.096
        }
       }
      },
@@ -9933,11 +10484,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1663,
-        "head_thickness": 0.113
+        "head_thickness": 0.113,
+        "eye_offset": -0.048
        },
        "mirror": {
         "feet_skew": 0.1663,
-        "head_thickness": -0.113
+        "head_thickness": -0.113,
+        "eye_offset": 0.048
        }
       }
      },
@@ -9958,11 +10511,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0758,
-        "head_thickness": 0.5029
+        "head_thickness": 0.5029,
+        "eye_offset": -0.053
        },
        "mirror": {
         "feet_skew": 0.0758,
-        "head_thickness": -0.5029
+        "head_thickness": -0.5029,
+        "eye_offset": 0.053
        }
       }
      }
@@ -10080,7 +10635,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -10090,13 +10646,18 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 3
+       "frames_measured": 3,
+       "eye_cue_frames": 2
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -10117,11 +10678,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0938,
-        "head_thickness": 0.0357
+        "head_thickness": 0.0357,
+        "eye_offset": 0.2758
        },
        "mirror": {
         "feet_skew": -0.0938,
-        "head_thickness": -0.0357
+        "head_thickness": -0.0357,
+        "eye_offset": -0.2758
        }
       }
      },
@@ -10142,11 +10705,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.2266,
-        "head_thickness": -0.187
+        "head_thickness": -0.187,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.2266,
-        "head_thickness": 0.187
+        "head_thickness": 0.187,
+        "eye_offset": null
        }
       }
      },
@@ -10167,11 +10732,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1365,
-        "head_thickness": 0.2994
+        "head_thickness": 0.2994,
+        "eye_offset": -0.0077
        },
        "mirror": {
         "feet_skew": 0.1365,
-        "head_thickness": -0.2994
+        "head_thickness": -0.2994,
+        "eye_offset": 0.0077
        }
       }
      }
@@ -10291,7 +10858,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -10300,13 +10868,19 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         -1,
+         1
         ]
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 3
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "the face cue is inconsistent on this cycle as well",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      },
      "death_collapse": {
       "value": {
@@ -10347,11 +10921,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0273,
-        "head_thickness": -0.9633
+        "head_thickness": -0.9633,
+        "eye_offset": 0.195
        },
        "mirror": {
         "feet_skew": -0.0273,
-        "head_thickness": 0.9633
+        "head_thickness": 0.9633,
+        "eye_offset": -0.195
        }
       }
      },
@@ -10372,11 +10948,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0105,
-        "head_thickness": 0.1223
+        "head_thickness": 0.1223,
+        "eye_offset": 0.1869
        },
        "mirror": {
         "feet_skew": -0.0105,
-        "head_thickness": -0.1223
+        "head_thickness": -0.1223,
+        "eye_offset": -0.1869
        }
       }
      },
@@ -10397,11 +10975,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0132,
-        "head_thickness": -0.2971
+        "head_thickness": -0.2971,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0132,
-        "head_thickness": 0.2971
+        "head_thickness": 0.2971,
+        "eye_offset": null
        }
       }
      },
@@ -10422,11 +11002,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0066,
-        "head_thickness": -0.072
+        "head_thickness": -0.072,
+        "eye_offset": -0.2479
        },
        "mirror": {
         "feet_skew": -0.0066,
-        "head_thickness": 0.072
+        "head_thickness": 0.072,
+        "eye_offset": 0.2479
        }
       }
      }
@@ -10548,7 +11130,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -10556,13 +11139,16 @@
         ],
         "head_thickness": [
          -1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -10583,11 +11169,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.2563,
-        "head_thickness": -0.0293
+        "head_thickness": -0.0293,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.2563,
-        "head_thickness": 0.0293
+        "head_thickness": 0.0293,
+        "eye_offset": null
        }
       }
      },
@@ -10608,11 +11196,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.2563,
-        "head_thickness": -0.0295
+        "head_thickness": -0.0295,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.2563,
-        "head_thickness": 0.0295
+        "head_thickness": 0.0295,
+        "eye_offset": null
        }
       }
      },
@@ -10633,11 +11223,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.2563,
-        "head_thickness": -0.0211
+        "head_thickness": -0.0211,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.2563,
-        "head_thickness": 0.0211
+        "head_thickness": 0.0211,
+        "eye_offset": null
        }
       }
      },
@@ -10658,11 +11250,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.2563,
-        "head_thickness": -0.0295
+        "head_thickness": -0.0295,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.2563,
-        "head_thickness": 0.0295
+        "head_thickness": 0.0295,
+        "eye_offset": null
        }
       }
      }
@@ -10790,7 +11384,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -10800,13 +11395,16 @@
         "head_thickness": [
          -1,
          1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 8
+       "frames_measured": 8,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -10827,11 +11425,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1069,
-        "head_thickness": 0.3275
+        "head_thickness": 0.3275,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.1069,
-        "head_thickness": -0.3275
+        "head_thickness": -0.3275,
+        "eye_offset": null
        }
       }
      },
@@ -10852,11 +11452,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0469,
-        "head_thickness": 0.4667
+        "head_thickness": 0.4667,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0469,
-        "head_thickness": -0.4667
+        "head_thickness": -0.4667,
+        "eye_offset": null
        }
       }
      },
@@ -10877,11 +11479,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0378,
-        "head_thickness": 0.0388
+        "head_thickness": 0.0388,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0378,
-        "head_thickness": -0.0388
+        "head_thickness": -0.0388,
+        "eye_offset": null
        }
       }
      },
@@ -10902,11 +11506,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0616,
-        "head_thickness": 0.5269
+        "head_thickness": 0.5269,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0616,
-        "head_thickness": -0.5269
+        "head_thickness": -0.5269,
+        "eye_offset": null
        }
       }
      },
@@ -10927,11 +11533,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0321,
-        "head_thickness": 0.4831
+        "head_thickness": 0.4831,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0321,
-        "head_thickness": -0.4831
+        "head_thickness": -0.4831,
+        "eye_offset": null
        }
       }
      },
@@ -10952,11 +11560,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0918,
-        "head_thickness": -0.1111
+        "head_thickness": -0.1111,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0918,
-        "head_thickness": 0.1111
+        "head_thickness": 0.1111,
+        "eye_offset": null
        }
       }
      },
@@ -10977,11 +11587,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0825,
-        "head_thickness": 0.3134
+        "head_thickness": 0.3134,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0825,
-        "head_thickness": -0.3134
+        "head_thickness": -0.3134,
+        "eye_offset": null
        }
       }
      },
@@ -11002,11 +11614,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0136,
-        "head_thickness": 0.079
+        "head_thickness": 0.079,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.0136,
-        "head_thickness": -0.079
+        "head_thickness": -0.079,
+        "eye_offset": null
        }
       }
      }
@@ -11128,7 +11742,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -11137,13 +11752,19 @@
         ],
         "head_thickness": [
          1
+        ],
+        "eye_offset": [
+         -1,
+         1
         ]
        },
-       "frames_measured": 5
+       "frames_measured": 5,
+       "eye_cue_frames": 5
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "the face cue is inconsistent on this cycle as well",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -11164,11 +11785,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0448,
-        "head_thickness": 0.0708
+        "head_thickness": 0.0708,
+        "eye_offset": -0.2527
        },
        "mirror": {
         "feet_skew": 0.0448,
-        "head_thickness": -0.0708
+        "head_thickness": -0.0708,
+        "eye_offset": 0.2527
        }
       }
      },
@@ -11189,11 +11812,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0466,
-        "head_thickness": 0.0472
+        "head_thickness": 0.0472,
+        "eye_offset": 0.3259
        },
        "mirror": {
         "feet_skew": -0.0466,
-        "head_thickness": -0.0472
+        "head_thickness": -0.0472,
+        "eye_offset": -0.3259
        }
       }
      },
@@ -11214,11 +11839,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0173,
-        "head_thickness": 0.0215
+        "head_thickness": 0.0215,
+        "eye_offset": 0.3256
        },
        "mirror": {
         "feet_skew": -0.0173,
-        "head_thickness": -0.0215
+        "head_thickness": -0.0215,
+        "eye_offset": -0.3256
        }
       }
      },
@@ -11239,11 +11866,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0643,
-        "head_thickness": 0.1256
+        "head_thickness": 0.1256,
+        "eye_offset": 0.2235
        },
        "mirror": {
         "feet_skew": -0.0643,
-        "head_thickness": -0.1256
+        "head_thickness": -0.1256,
+        "eye_offset": -0.2235
        }
       }
      },
@@ -11264,11 +11893,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1969,
-        "head_thickness": 0.4314
+        "head_thickness": 0.4314,
+        "eye_offset": 0.189
        },
        "mirror": {
         "feet_skew": 0.1969,
-        "head_thickness": -0.4314
+        "head_thickness": -0.4314,
+        "eye_offset": -0.189
        }
       }
      }
@@ -11386,7 +12017,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -11394,13 +12026,18 @@
         ],
         "head_thickness": [
          -1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 3
+       "frames_measured": 3,
+       "eye_cue_frames": 3
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -11421,11 +12058,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1115,
-        "head_thickness": -0.0174
+        "head_thickness": -0.0174,
+        "eye_offset": 0.3088
        },
        "mirror": {
         "feet_skew": -0.1115,
-        "head_thickness": 0.0174
+        "head_thickness": 0.0174,
+        "eye_offset": -0.3088
        }
       }
      },
@@ -11446,11 +12085,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1829,
-        "head_thickness": -0.0017
+        "head_thickness": -0.0017,
+        "eye_offset": 0.1195
        },
        "mirror": {
         "feet_skew": -0.1829,
-        "head_thickness": 0.0017
+        "head_thickness": 0.0017,
+        "eye_offset": -0.1195
        }
       }
      },
@@ -11471,11 +12112,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1126,
-        "head_thickness": -0.2972
+        "head_thickness": -0.2972,
+        "eye_offset": 0.3578
        },
        "mirror": {
         "feet_skew": -0.1126,
-        "head_thickness": 0.2972
+        "head_thickness": 0.2972,
+        "eye_offset": -0.3578
        }
       }
      }
@@ -11595,7 +12238,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -11603,13 +12247,18 @@
         ],
         "head_thickness": [
          -1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 4
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      },
      "death_collapse": {
       "value": {
@@ -11650,11 +12299,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1382,
-        "head_thickness": -0.1971
+        "head_thickness": -0.1971,
+        "eye_offset": 0.3484
        },
        "mirror": {
         "feet_skew": -0.1382,
-        "head_thickness": 0.1971
+        "head_thickness": 0.1971,
+        "eye_offset": -0.3484
        }
       }
      },
@@ -11675,11 +12326,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.2045,
-        "head_thickness": -0.0137
+        "head_thickness": -0.0137,
+        "eye_offset": 0.194
        },
        "mirror": {
         "feet_skew": -0.2045,
-        "head_thickness": 0.0137
+        "head_thickness": 0.0137,
+        "eye_offset": -0.194
        }
       }
      },
@@ -11700,11 +12353,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0119,
-        "head_thickness": -0.6217
+        "head_thickness": -0.6217,
+        "eye_offset": 0.3382
        },
        "mirror": {
         "feet_skew": 0.0119,
-        "head_thickness": 0.6217
+        "head_thickness": 0.6217,
+        "eye_offset": -0.3382
        }
       }
      },
@@ -11725,11 +12380,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0081,
-        "head_thickness": -0.8033
+        "head_thickness": -0.8033,
+        "eye_offset": 0.356
        },
        "mirror": {
         "feet_skew": 0.0081,
-        "head_thickness": 0.8033
+        "head_thickness": 0.8033,
+        "eye_offset": -0.356
        }
       }
      }
@@ -11851,7 +12508,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -11859,13 +12517,16 @@
         ],
         "head_thickness": [
          -1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -11886,11 +12547,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.026,
-        "head_thickness": -0.0383
+        "head_thickness": -0.0383,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.026,
-        "head_thickness": 0.0383
+        "head_thickness": 0.0383,
+        "eye_offset": null
        }
       }
      },
@@ -11911,11 +12574,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.026,
-        "head_thickness": -0.0476
+        "head_thickness": -0.0476,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.026,
-        "head_thickness": 0.0476
+        "head_thickness": 0.0476,
+        "eye_offset": null
        }
       }
      },
@@ -11936,11 +12601,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.026,
-        "head_thickness": -0.0342
+        "head_thickness": -0.0342,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.026,
-        "head_thickness": 0.0342
+        "head_thickness": 0.0342,
+        "eye_offset": null
        }
       }
      },
@@ -11961,11 +12628,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.026,
-        "head_thickness": -0.0476
+        "head_thickness": -0.0476,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.026,
-        "head_thickness": 0.0476
+        "head_thickness": 0.0476,
+        "eye_offset": null
        }
       }
      }
@@ -12093,7 +12762,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -12102,13 +12772,18 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 8
+       "frames_measured": 8,
+       "eye_cue_frames": 8
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -12129,11 +12804,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0573,
-        "head_thickness": 0.0199
+        "head_thickness": 0.0199,
+        "eye_offset": 0.287
        },
        "mirror": {
         "feet_skew": 0.0573,
-        "head_thickness": -0.0199
+        "head_thickness": -0.0199,
+        "eye_offset": -0.287
        }
       }
      },
@@ -12154,11 +12831,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0408,
-        "head_thickness": 0.0662
+        "head_thickness": 0.0662,
+        "eye_offset": 0.287
        },
        "mirror": {
         "feet_skew": 0.0408,
-        "head_thickness": -0.0662
+        "head_thickness": -0.0662,
+        "eye_offset": -0.287
        }
       }
      },
@@ -12179,11 +12858,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0316,
-        "head_thickness": -0.037
+        "head_thickness": -0.037,
+        "eye_offset": 0.287
        },
        "mirror": {
         "feet_skew": 0.0316,
-        "head_thickness": 0.037
+        "head_thickness": 0.037,
+        "eye_offset": -0.287
        }
       }
      },
@@ -12204,11 +12885,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1739,
-        "head_thickness": -0.085
+        "head_thickness": -0.085,
+        "eye_offset": 0.2874
        },
        "mirror": {
         "feet_skew": 0.1739,
-        "head_thickness": 0.085
+        "head_thickness": 0.085,
+        "eye_offset": -0.2874
        }
       }
      },
@@ -12229,11 +12912,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0493,
-        "head_thickness": 0.103
+        "head_thickness": 0.103,
+        "eye_offset": 0.2816
        },
        "mirror": {
         "feet_skew": 0.0493,
-        "head_thickness": -0.103
+        "head_thickness": -0.103,
+        "eye_offset": -0.2816
        }
       }
      },
@@ -12254,11 +12939,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0194,
-        "head_thickness": 0.0414
+        "head_thickness": 0.0414,
+        "eye_offset": 0.2829
        },
        "mirror": {
         "feet_skew": -0.0194,
-        "head_thickness": -0.0414
+        "head_thickness": -0.0414,
+        "eye_offset": -0.2829
        }
       }
      },
@@ -12279,11 +12966,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0584,
-        "head_thickness": -0.0744
+        "head_thickness": -0.0744,
+        "eye_offset": 0.2879
        },
        "mirror": {
         "feet_skew": 0.0584,
-        "head_thickness": 0.0744
+        "head_thickness": 0.0744,
+        "eye_offset": -0.2879
        }
       }
      },
@@ -12304,11 +12993,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0424,
-        "head_thickness": 0.0494
+        "head_thickness": 0.0494,
+        "eye_offset": 0.2842
        },
        "mirror": {
         "feet_skew": 0.0424,
-        "head_thickness": -0.0494
+        "head_thickness": -0.0494,
+        "eye_offset": -0.2842
        }
       }
      }
@@ -12430,7 +13121,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -12440,13 +13132,18 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 5
+       "frames_measured": 5,
+       "eye_cue_frames": 3
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -12467,11 +13164,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0231,
-        "head_thickness": 0.3532
+        "head_thickness": 0.3532,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0231,
-        "head_thickness": -0.3532
+        "head_thickness": -0.3532,
+        "eye_offset": null
        }
       }
      },
@@ -12492,11 +13191,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1941,
-        "head_thickness": 0.3144
+        "head_thickness": 0.3144,
+        "eye_offset": 0.01
        },
        "mirror": {
         "feet_skew": 0.1941,
-        "head_thickness": -0.3144
+        "head_thickness": -0.3144,
+        "eye_offset": -0.01
        }
       }
      },
@@ -12517,11 +13218,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1431,
-        "head_thickness": -0.5985
+        "head_thickness": -0.5985,
+        "eye_offset": 0.3254
        },
        "mirror": {
         "feet_skew": 0.1431,
-        "head_thickness": 0.5985
+        "head_thickness": 0.5985,
+        "eye_offset": -0.3254
        }
       }
      },
@@ -12542,11 +13245,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0299,
-        "head_thickness": 0.1858
+        "head_thickness": 0.1858,
+        "eye_offset": 0.267
        },
        "mirror": {
         "feet_skew": 0.0299,
-        "head_thickness": -0.1858
+        "head_thickness": -0.1858,
+        "eye_offset": -0.267
        }
       }
      },
@@ -12567,11 +13272,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1323,
-        "head_thickness": 0.5906
+        "head_thickness": 0.5906,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.1323,
-        "head_thickness": -0.5906
+        "head_thickness": -0.5906,
+        "eye_offset": null
        }
       }
      }
@@ -12689,7 +13396,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -12698,13 +13406,18 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 3
+       "frames_measured": 3,
+       "eye_cue_frames": 1
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -12725,11 +13438,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1354,
-        "head_thickness": -0.5231
+        "head_thickness": -0.5231,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.1354,
-        "head_thickness": 0.5231
+        "head_thickness": 0.5231,
+        "eye_offset": null
        }
       }
      },
@@ -12750,11 +13465,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0179,
-        "head_thickness": 0.1888
+        "head_thickness": 0.1888,
+        "eye_offset": 0.128
        },
        "mirror": {
         "feet_skew": 0.0179,
-        "head_thickness": -0.1888
+        "head_thickness": -0.1888,
+        "eye_offset": -0.128
        }
       }
      },
@@ -12775,11 +13492,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0148,
-        "head_thickness": 0.7333
+        "head_thickness": 0.7333,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0148,
-        "head_thickness": -0.7333
+        "head_thickness": -0.7333,
+        "eye_offset": null
        }
       }
      }
@@ -12899,7 +13618,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -12907,13 +13627,18 @@
         ],
         "head_thickness": [
          -1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 3
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      },
      "death_collapse": {
       "value": {
@@ -12954,11 +13679,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0828,
-        "head_thickness": -0.6633
+        "head_thickness": -0.6633,
+        "eye_offset": 0.3638
        },
        "mirror": {
         "feet_skew": -0.0828,
-        "head_thickness": 0.6633
+        "head_thickness": 0.6633,
+        "eye_offset": -0.3638
        }
       }
      },
@@ -12979,11 +13706,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0366,
-        "head_thickness": 0.015
+        "head_thickness": 0.015,
+        "eye_offset": 0.281
        },
        "mirror": {
         "feet_skew": -0.0366,
-        "head_thickness": -0.015
+        "head_thickness": -0.015,
+        "eye_offset": -0.281
        }
       }
      },
@@ -13004,11 +13733,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0075,
-        "head_thickness": -0.3726
+        "head_thickness": -0.3726,
+        "eye_offset": 0.2975
        },
        "mirror": {
         "feet_skew": 0.0075,
-        "head_thickness": 0.3726
+        "head_thickness": 0.3726,
+        "eye_offset": -0.2975
        }
       }
      },
@@ -13029,11 +13760,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.2019,
-        "head_thickness": -0.6812
+        "head_thickness": -0.6812,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.2019,
-        "head_thickness": 0.6812
+        "head_thickness": 0.6812,
+        "eye_offset": null
        }
       }
      }
@@ -13155,19 +13888,25 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [],
         "head_thickness": [
          1
+        ],
+        "eye_offset": [
+         -1
         ]
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 4
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -13188,11 +13927,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.005,
-        "head_thickness": 0.8041
+        "head_thickness": 0.8041,
+        "eye_offset": -0.0583
        },
        "mirror": {
         "feet_skew": 0.005,
-        "head_thickness": -0.8041
+        "head_thickness": -0.8041,
+        "eye_offset": 0.0583
        }
       }
      },
@@ -13213,11 +13954,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.005,
-        "head_thickness": 0.8254
+        "head_thickness": 0.8254,
+        "eye_offset": -0.0599
        },
        "mirror": {
         "feet_skew": 0.005,
-        "head_thickness": -0.8254
+        "head_thickness": -0.8254,
+        "eye_offset": 0.0599
        }
       }
      },
@@ -13238,11 +13981,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.005,
-        "head_thickness": 0.8041
+        "head_thickness": 0.8041,
+        "eye_offset": -0.0596
        },
        "mirror": {
         "feet_skew": 0.005,
-        "head_thickness": -0.8041
+        "head_thickness": -0.8041,
+        "eye_offset": 0.0596
        }
       }
      },
@@ -13263,11 +14008,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.005,
-        "head_thickness": 0.8254
+        "head_thickness": 0.8254,
+        "eye_offset": -0.0599
        },
        "mirror": {
         "feet_skew": 0.005,
-        "head_thickness": -0.8254
+        "head_thickness": -0.8254,
+        "eye_offset": 0.0599
        }
       }
      }
@@ -13395,7 +14142,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -13405,13 +14153,18 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 8
+       "frames_measured": 8,
+       "eye_cue_frames": 8
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -13432,11 +14185,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0016,
-        "head_thickness": -0.4553
+        "head_thickness": -0.4553,
+        "eye_offset": 0.3573
        },
        "mirror": {
         "feet_skew": -0.0016,
-        "head_thickness": 0.4553
+        "head_thickness": 0.4553,
+        "eye_offset": -0.3573
        }
       }
      },
@@ -13457,11 +14212,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0414,
-        "head_thickness": -0.712
+        "head_thickness": -0.712,
+        "eye_offset": 0.3517
        },
        "mirror": {
         "feet_skew": -0.0414,
-        "head_thickness": 0.712
+        "head_thickness": 0.712,
+        "eye_offset": -0.3517
        }
       }
      },
@@ -13482,11 +14239,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0077,
-        "head_thickness": 0.0584
+        "head_thickness": 0.0584,
+        "eye_offset": 0.3466
        },
        "mirror": {
         "feet_skew": -0.0077,
-        "head_thickness": -0.0584
+        "head_thickness": -0.0584,
+        "eye_offset": -0.3466
        }
       }
      },
@@ -13507,11 +14266,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1097,
-        "head_thickness": 0.1499
+        "head_thickness": 0.1499,
+        "eye_offset": 0.3358
        },
        "mirror": {
         "feet_skew": 0.1097,
-        "head_thickness": -0.1499
+        "head_thickness": -0.1499,
+        "eye_offset": -0.3358
        }
       }
      },
@@ -13532,11 +14293,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1367,
-        "head_thickness": 0.1452
+        "head_thickness": 0.1452,
+        "eye_offset": 0.0645
        },
        "mirror": {
         "feet_skew": 0.1367,
-        "head_thickness": -0.1452
+        "head_thickness": -0.1452,
+        "eye_offset": -0.0645
        }
       }
      },
@@ -13557,11 +14320,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.006,
-        "head_thickness": 0.3721
+        "head_thickness": 0.3721,
+        "eye_offset": 0.2181
        },
        "mirror": {
         "feet_skew": -0.006,
-        "head_thickness": -0.3721
+        "head_thickness": -0.3721,
+        "eye_offset": -0.2181
        }
       }
      },
@@ -13582,11 +14347,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0032,
-        "head_thickness": 0.3516
+        "head_thickness": 0.3516,
+        "eye_offset": 0.2157
        },
        "mirror": {
         "feet_skew": 0.0032,
-        "head_thickness": -0.3516
+        "head_thickness": -0.3516,
+        "eye_offset": -0.2157
        }
       }
      },
@@ -13607,11 +14374,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0062,
-        "head_thickness": 0.074
+        "head_thickness": 0.074,
+        "eye_offset": 0.3536
        },
        "mirror": {
         "feet_skew": 0.0062,
-        "head_thickness": -0.074
+        "head_thickness": -0.074,
+        "eye_offset": -0.3536
        }
       }
      }
@@ -13733,7 +14502,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -13743,13 +14513,19 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         -1,
+         1
         ]
        },
-       "frames_measured": 5
+       "frames_measured": 5,
+       "eye_cue_frames": 5
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "the face cue is inconsistent on this cycle as well",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -13770,11 +14546,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0752,
-        "head_thickness": 0.5228
+        "head_thickness": 0.5228,
+        "eye_offset": 0.1994
        },
        "mirror": {
         "feet_skew": -0.0752,
-        "head_thickness": -0.5228
+        "head_thickness": -0.5228,
+        "eye_offset": -0.1994
        }
       }
      },
@@ -13795,11 +14573,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1565,
-        "head_thickness": 0.0389
+        "head_thickness": 0.0389,
+        "eye_offset": -0.137
        },
        "mirror": {
         "feet_skew": 0.1565,
-        "head_thickness": -0.0389
+        "head_thickness": -0.0389,
+        "eye_offset": 0.137
        }
       }
      },
@@ -13820,11 +14600,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1098,
-        "head_thickness": -0.3857
+        "head_thickness": -0.3857,
+        "eye_offset": -0.0043
        },
        "mirror": {
         "feet_skew": 0.1098,
-        "head_thickness": 0.3857
+        "head_thickness": 0.3857,
+        "eye_offset": 0.0043
        }
       }
      },
@@ -13845,11 +14627,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0854,
-        "head_thickness": 0.153
+        "head_thickness": 0.153,
+        "eye_offset": 0.0922
        },
        "mirror": {
         "feet_skew": 0.0854,
-        "head_thickness": -0.153
+        "head_thickness": -0.153,
+        "eye_offset": -0.0922
        }
       }
      },
@@ -13870,11 +14654,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0084,
-        "head_thickness": 0.0735
+        "head_thickness": 0.0735,
+        "eye_offset": 0.3583
        },
        "mirror": {
         "feet_skew": -0.0084,
-        "head_thickness": -0.0735
+        "head_thickness": -0.0735,
+        "eye_offset": -0.3583
        }
       }
      }
@@ -13992,7 +14778,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -14002,13 +14789,18 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 3
+       "frames_measured": 3,
+       "eye_cue_frames": 3
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -14029,11 +14821,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0154,
-        "head_thickness": 0.1798
+        "head_thickness": 0.1798,
+        "eye_offset": 0.1156
        },
        "mirror": {
         "feet_skew": -0.0154,
-        "head_thickness": -0.1798
+        "head_thickness": -0.1798,
+        "eye_offset": -0.1156
        }
       }
      },
@@ -14054,11 +14848,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.126,
-        "head_thickness": 0.1763
+        "head_thickness": 0.1763,
+        "eye_offset": 0.2471
        },
        "mirror": {
         "feet_skew": -0.126,
-        "head_thickness": -0.1763
+        "head_thickness": -0.1763,
+        "eye_offset": -0.2471
        }
       }
      },
@@ -14079,11 +14875,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.079,
-        "head_thickness": -0.2561
+        "head_thickness": -0.2561,
+        "eye_offset": 0.0564
        },
        "mirror": {
         "feet_skew": 0.079,
-        "head_thickness": 0.2561
+        "head_thickness": 0.2561,
+        "eye_offset": -0.0564
        }
       }
      }
@@ -14203,7 +15001,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -14212,13 +15011,18 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 2
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      },
      "death_collapse": {
       "value": {
@@ -14259,11 +15063,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1207,
-        "head_thickness": -0.3045
+        "head_thickness": -0.3045,
+        "eye_offset": 0.3437
        },
        "mirror": {
         "feet_skew": -0.1207,
-        "head_thickness": 0.3045
+        "head_thickness": 0.3045,
+        "eye_offset": -0.3437
        }
       }
      },
@@ -14284,11 +15090,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0103,
-        "head_thickness": 0.446
+        "head_thickness": 0.446,
+        "eye_offset": 0.2454
        },
        "mirror": {
         "feet_skew": -0.0103,
-        "head_thickness": -0.446
+        "head_thickness": -0.446,
+        "eye_offset": -0.2454
        }
       }
      },
@@ -14309,11 +15117,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.017,
-        "head_thickness": -0.5496
+        "head_thickness": -0.5496,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": 0.017,
-        "head_thickness": 0.5496
+        "head_thickness": 0.5496,
+        "eye_offset": null
        }
       }
      },
@@ -14334,11 +15144,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0862,
-        "head_thickness": -0.839
+        "head_thickness": -0.839,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0862,
-        "head_thickness": 0.839
+        "head_thickness": 0.839,
+        "eye_offset": null
        }
       }
      }
@@ -14460,7 +15272,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -14468,13 +15281,16 @@
         ],
         "head_thickness": [
          -1
-        ]
+        ],
+        "eye_offset": []
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 0
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "not enough frames to validate the metric"
+      "reason": "eyeless: the face cue is unavailable on this cycle, so it cannot certify it",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -14495,11 +15311,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0742,
-        "head_thickness": -0.3218
+        "head_thickness": -0.3218,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0742,
-        "head_thickness": 0.3218
+        "head_thickness": 0.3218,
+        "eye_offset": null
        }
       }
      },
@@ -14520,11 +15338,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0742,
-        "head_thickness": -0.3294
+        "head_thickness": -0.3294,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0742,
-        "head_thickness": 0.3294
+        "head_thickness": 0.3294,
+        "eye_offset": null
        }
       }
      },
@@ -14545,11 +15365,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0742,
-        "head_thickness": -0.3217
+        "head_thickness": -0.3217,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0742,
-        "head_thickness": 0.3217
+        "head_thickness": 0.3217,
+        "eye_offset": null
        }
       }
      },
@@ -14570,11 +15392,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0742,
-        "head_thickness": -0.3294
+        "head_thickness": -0.3294,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0742,
-        "head_thickness": 0.3294
+        "head_thickness": 0.3294,
+        "eye_offset": null
        }
       }
      }
@@ -14702,7 +15526,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -14711,13 +15536,18 @@
         ],
         "head_thickness": [
          -1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 8
+       "frames_measured": 8,
+       "eye_cue_frames": 8
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -14738,11 +15568,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.091,
-        "head_thickness": -0.387
+        "head_thickness": -0.387,
+        "eye_offset": 0.3634
        },
        "mirror": {
         "feet_skew": -0.091,
-        "head_thickness": 0.387
+        "head_thickness": 0.387,
+        "eye_offset": -0.3634
        }
       }
      },
@@ -14763,11 +15595,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.09,
-        "head_thickness": -0.412
+        "head_thickness": -0.412,
+        "eye_offset": 0.3673
        },
        "mirror": {
         "feet_skew": -0.09,
-        "head_thickness": 0.412
+        "head_thickness": 0.412,
+        "eye_offset": -0.3673
        }
       }
      },
@@ -14788,11 +15622,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0105,
-        "head_thickness": -0.4051
+        "head_thickness": -0.4051,
+        "eye_offset": 0.3782
        },
        "mirror": {
         "feet_skew": -0.0105,
-        "head_thickness": 0.4051
+        "head_thickness": 0.4051,
+        "eye_offset": -0.3782
        }
       }
      },
@@ -14813,11 +15649,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0214,
-        "head_thickness": -0.387
+        "head_thickness": -0.387,
+        "eye_offset": 0.3647
        },
        "mirror": {
         "feet_skew": -0.0214,
-        "head_thickness": 0.387
+        "head_thickness": 0.387,
+        "eye_offset": -0.3647
        }
       }
      },
@@ -14838,11 +15676,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.007,
-        "head_thickness": -0.3763
+        "head_thickness": -0.3763,
+        "eye_offset": 0.3634
        },
        "mirror": {
         "feet_skew": -0.007,
-        "head_thickness": 0.3763
+        "head_thickness": 0.3763,
+        "eye_offset": -0.3634
        }
       }
      },
@@ -14863,11 +15703,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0409,
-        "head_thickness": -0.3407
+        "head_thickness": -0.3407,
+        "eye_offset": 0.359
        },
        "mirror": {
         "feet_skew": -0.0409,
-        "head_thickness": 0.3407
+        "head_thickness": 0.3407,
+        "eye_offset": -0.359
        }
       }
      },
@@ -14888,11 +15730,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0396,
-        "head_thickness": -0.3897
+        "head_thickness": -0.3897,
+        "eye_offset": 0.3642
        },
        "mirror": {
         "feet_skew": 0.0396,
-        "head_thickness": 0.3897
+        "head_thickness": 0.3897,
+        "eye_offset": -0.3642
        }
       }
      },
@@ -14913,11 +15757,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.013,
-        "head_thickness": -0.3959
+        "head_thickness": -0.3959,
+        "eye_offset": 0.3664
        },
        "mirror": {
         "feet_skew": 0.013,
-        "head_thickness": 0.3959
+        "head_thickness": 0.3959,
+        "eye_offset": -0.3664
        }
       }
      }
@@ -15039,7 +15885,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -15048,13 +15895,18 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 5
+       "frames_measured": 5,
+       "eye_cue_frames": 5
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -15075,11 +15927,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.1115,
-        "head_thickness": 0.4533
+        "head_thickness": 0.4533,
+        "eye_offset": 0.0667
        },
        "mirror": {
         "feet_skew": 0.1115,
-        "head_thickness": -0.4533
+        "head_thickness": -0.4533,
+        "eye_offset": -0.0667
        }
       }
      },
@@ -15100,11 +15954,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0599,
-        "head_thickness": 0.3186
+        "head_thickness": 0.3186,
+        "eye_offset": 0.1042
        },
        "mirror": {
         "feet_skew": 0.0599,
-        "head_thickness": -0.3186
+        "head_thickness": -0.3186,
+        "eye_offset": -0.1042
        }
       }
      },
@@ -15125,11 +15981,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0525,
-        "head_thickness": -0.4004
+        "head_thickness": -0.4004,
+        "eye_offset": 0.3643
        },
        "mirror": {
         "feet_skew": 0.0525,
-        "head_thickness": 0.4004
+        "head_thickness": 0.4004,
+        "eye_offset": -0.3643
        }
       }
      },
@@ -15150,11 +16008,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0943,
-        "head_thickness": 0.2945
+        "head_thickness": 0.2945,
+        "eye_offset": 0.2009
        },
        "mirror": {
         "feet_skew": 0.0943,
-        "head_thickness": -0.2945
+        "head_thickness": -0.2945,
+        "eye_offset": -0.2009
        }
       }
      },
@@ -15175,11 +16035,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0014,
-        "head_thickness": -0.3208
+        "head_thickness": -0.3208,
+        "eye_offset": 0.3606
        },
        "mirror": {
         "feet_skew": 0.0014,
-        "head_thickness": 0.3208
+        "head_thickness": 0.3208,
+        "eye_offset": -0.3606
        }
       }
      }
@@ -15297,7 +16159,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -15307,13 +16170,18 @@
         "head_thickness": [
          -1,
          1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 3
+       "frames_measured": 3,
+       "eye_cue_frames": 3
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
@@ -15334,11 +16202,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.106,
-        "head_thickness": 0.124
+        "head_thickness": 0.124,
+        "eye_offset": 0.1249
        },
        "mirror": {
         "feet_skew": 0.106,
-        "head_thickness": -0.124
+        "head_thickness": -0.124,
+        "eye_offset": -0.1249
        }
       }
      },
@@ -15359,11 +16229,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.1222,
-        "head_thickness": -0.0651
+        "head_thickness": -0.0651,
+        "eye_offset": 0.2384
        },
        "mirror": {
         "feet_skew": -0.1222,
-        "head_thickness": 0.0651
+        "head_thickness": 0.0651,
+        "eye_offset": -0.2384
        }
       }
      },
@@ -15384,11 +16256,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0759,
-        "head_thickness": 0.1416
+        "head_thickness": 0.1416,
+        "eye_offset": 0.1173
        },
        "mirror": {
         "feet_skew": 0.0759,
-        "head_thickness": -0.1416
+        "head_thickness": -0.1416,
+        "eye_offset": -0.1173
        }
       }
      }
@@ -15508,7 +16382,8 @@
       "value": {
        "sensitive_to_mirroring": {
         "feet_skew": true,
-        "head_thickness": true
+        "head_thickness": true,
+        "eye_offset": true
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
@@ -15517,13 +16392,18 @@
         ],
         "head_thickness": [
          -1
+        ],
+        "eye_offset": [
+         1
         ]
        },
-       "frames_measured": 4
+       "frames_measured": 4,
+       "eye_cue_frames": 2
       },
-      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      },
      "death_collapse": {
       "value": {
@@ -15564,11 +16444,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0218,
-        "head_thickness": -0.1156
+        "head_thickness": -0.1156,
+        "eye_offset": 0.3474
        },
        "mirror": {
         "feet_skew": -0.0218,
-        "head_thickness": 0.1156
+        "head_thickness": 0.1156,
+        "eye_offset": -0.3474
        }
       }
      },
@@ -15589,11 +16471,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0989,
-        "head_thickness": -0.4338
+        "head_thickness": -0.4338,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0989,
-        "head_thickness": 0.4338
+        "head_thickness": 0.4338,
+        "eye_offset": null
        }
       }
      },
@@ -15614,11 +16498,13 @@
       "facing": {
        "frame": {
         "feet_skew": -0.0733,
-        "head_thickness": -0.368
+        "head_thickness": -0.368,
+        "eye_offset": 0.3943
        },
        "mirror": {
         "feet_skew": 0.0733,
-        "head_thickness": 0.368
+        "head_thickness": 0.368,
+        "eye_offset": -0.3943
        }
       }
      },
@@ -15639,11 +16525,13 @@
       "facing": {
        "frame": {
         "feet_skew": 0.0067,
-        "head_thickness": -0.5435
+        "head_thickness": -0.5435,
+        "eye_offset": null
        },
        "mirror": {
         "feet_skew": -0.0067,
-        "head_thickness": 0.5435
+        "head_thickness": 0.5435,
+        "eye_offset": null
        }
       }
      }
@@ -15666,9 +16554,9 @@
   "frames_per_unit": 24.0,
   "gpu_hours": 2.218,
   "accepted_frames_per_gpu_hour": 129.8,
-  "storage_mb": 396.6,
+  "storage_mb": 398.2,
   "per_unit_seconds": 665.5,
-  "per_unit_storage_mb": 33.0,
+  "per_unit_storage_mb": 33.2,
   "by_roster": {
    "phase03": {
     "jobs": 70,
@@ -15687,7 +16575,7 @@
  "forecast": {
   "basis": {
    "per_unit_wall_seconds": 665.5,
-   "per_unit_storage_mb": 33.0,
+   "per_unit_storage_mb": 33.2,
    "frames_per_unit": 24.0,
    "note": "straight extrapolation of the six measured units; a real production run adds rework for rejected units, which the rejection rate in this report bounds"
   },
@@ -15696,7 +16584,7 @@
     "units": 50,
     "gpu_hours": 9.24,
     "wall_clock_hours": 9.24,
-    "storage_gb": 1.61,
+    "storage_gb": 1.62,
     "jobs": 575,
     "candidates_evaluated": 2383,
     "useful_frames_per_gpu_hour": 129.8
@@ -15705,7 +16593,7 @@
     "units": 100,
     "gpu_hours": 18.49,
     "wall_clock_hours": 18.49,
-    "storage_gb": 3.22,
+    "storage_gb": 3.24,
     "jobs": 1150,
     "candidates_evaluated": 4767,
     "useful_frames_per_gpu_hour": 129.8
@@ -15714,7 +16602,7 @@
     "units": 200,
     "gpu_hours": 36.97,
     "wall_clock_hours": 36.97,
-    "storage_gb": 6.45,
+    "storage_gb": 6.48,
     "jobs": 2300,
     "candidates_evaluated": 9533,
     "useful_frames_per_gpu_hour": 129.8

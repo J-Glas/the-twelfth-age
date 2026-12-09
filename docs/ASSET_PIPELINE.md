@@ -277,7 +277,10 @@ every frame and on its mirror:
 Both flip their sign exactly under mirroring, which makes them *sensitive*. On
 frames that are known to face right they take both signs within one cycle, so
 they are not *specific*: a walk legitimately moves the foot cue and an attack
-legitimately moves both. The report therefore keeps `facing_direction` at
+legitimately moves both. A third cue - the offset of the eye whites from the head
+box centre - is specific where it exists (it holds one sign across the walk frames
+of the unhelmeted units) but does not exist on helmets, and where a bright visor is
+present it locks onto that instead and contradicts itself. The report therefore keeps `facing_direction` at
 **NOT VERIFIED** with the measurements attached, and the direction is constrained
 at generation time (view wording, the animation profile's own turn edit, a
 "faces right" clause in every frame prompt) plus human review in
