@@ -176,11 +176,11 @@
   ],
   "latestBuild": {
     "path": "game/export/windows/AgeEvolution.exe",
-    "sizeMb": 110.4,
-    "pcKEmbedded": true,
+    "sizeMb": 110.5,
+    "pckEmbedded": true,
     "engine": "4.7.2.stable.official.ed1daf0bf",
-    "verifiedAt": "2026-12-09T13:02:00Z",
-    "evidence": "scripts/verify_export.ps1: headless self-test played 600 s to a decision and restarted; windowed start rendered; reports/export_build_screenshot.png"
+    "verifiedAt": "2026-12-09T14:45:00Z",
+    "evidence": "scripts/verify_export.ps1: the built binary played 600.02 s headless to a decision and restarted; the pack carries THIRD_PARTY_NOTICES.txt; version resource and packed settings both name Age Evolution 0.3.0 and the copyright. Windowed rendering PENDING (D67)."
   },
   "recentCommits": [
     "198d220 chore(project): The end of a match is presented, and an era advance is announced",

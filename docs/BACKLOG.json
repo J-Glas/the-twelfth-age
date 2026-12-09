@@ -1231,7 +1231,7 @@
       "id": "T-J02",
       "title": "The walk cycle must move continuously, not jump between frames",
       "milestone": "J",
-      "priority": 91,
+      "priority": 94,
       "status": "pending",
       "requires": [
         "T-C01"
@@ -1267,7 +1267,7 @@
       "id": "T-J04",
       "title": "An AI-vs-AI match must be decided by play, not by the time limit",
       "milestone": "J",
-      "priority": 93,
+      "priority": 91,
       "status": "pending",
       "requires": [
         "T-G08"
@@ -1287,7 +1287,7 @@
       "id": "T-J05",
       "title": "Adopt the researched mechanics one at a time, each behind its own gate",
       "milestone": "J",
-      "priority": 94,
+      "priority": 93,
       "status": "pending",
       "requires": [
         "T-G09"
@@ -1303,5 +1303,5 @@
       "notes": "The research proposes a recruit queue with build time, upkeep and catch-up, a no-draw overtime, a siege unit, attack_type/armor_class fields with neutral defaults, six AI personalities and a settings/UI-scale surface. Held as design targets (D64). Take them one per task, smallest first (attack_type/armor_class with neutral defaults changes no behaviour and makes counters expressible), each with its data declared in game/data and its effect measured by the duel matrix before it is kept. Nothing is adopted because a document recommends it."
     }
   ],
-  "updated": "2026-12-09T14:00:00Z"
+  "updated": "2026-12-09T14:10:00Z"
 }
