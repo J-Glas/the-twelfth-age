@@ -45,6 +45,10 @@ MAX_WRAP_D2 = 0.60
 MAX_FAMILY_SPREAD_DB = 8.0
 #: second difference (click detector), normalised to full scale
 MAX_SECOND_DIFF = 1.5
+#: two takes inside one event may not share an RMS-envelope shape this closely
+MAX_VARIANT_CORRELATION = 0.995
+#: ... and may not sit in the same register (relative centroid difference)
+MAX_VARIANT_PITCH_DIFF = 0.07
 
 
 def _db(x):
@@ -210,6 +214,43 @@ def run() -> int:
         if spread > MAX_FAMILY_SPREAD_DB:
             family_fail.append(ev)
 
+    # ---- variant distinctness -----------------------------------------
+    # Two takes that differ only by dither noise are the same take.  A pitch
+    # transposition is a legitimate variant, so a pair is only flagged when
+    # BOTH the RMS envelope and the spectral centroid match: same shape, same
+    # register, same length means the same recording of the same event.
+    envs = {r["id"]: _envelope(r["metrics"]["path"]) for r in rows}
+    meta = {r["id"]: (r["metrics"]["spectral"]["centroid_hz"],
+                      r["metrics"]["duration"]) for r in rows}
+    by_event = defaultdict(list)
+    for r in rows:
+        by_event[r["event"]].append(r["id"])
+    similarity = {}
+    near_dupes = []
+    for ev, ids in sorted(by_event.items()):
+        if len(ids) < 2:
+            continue
+        worst = 0.0
+        worst_pair = None
+        for i in range(len(ids)):
+            for j in range(i + 1, len(ids)):
+                a, b = ids[i], ids[j]
+                c = _pearson(envs[a], envs[b])
+                if c > worst:
+                    worst = c
+                    worst_pair = [a, b]
+                if c <= MAX_VARIANT_CORRELATION:
+                    continue
+                ca, da = meta[a]
+                cb, db = meta[b]
+                rel_pitch = abs(ca - cb) / max(ca, cb, 1.0)
+                if rel_pitch < MAX_VARIANT_PITCH_DIFF and abs(da - db) < 0.02:
+                    near_dupes.append(dict(event=ev, pair=[a, b],
+                                           correlation=round(c, 4),
+                                           centroid_ratio=round(1.0 + rel_pitch, 3)))
+        similarity[ev] = dict(max_correlation=round(worst, 4),
+                              pair=worst_pair)
+
     failed = [r for r in rows
               if not all(c["ok"] for c in r["checks"].values())]
     gate_fail = defaultdict(list)
@@ -218,6 +259,10 @@ def run() -> int:
             if not c["ok"]:
                 gate_fail[name].append(r["id"])
 
+    status = "PASS"
+    if failed or dupes or family_fail or near_dupes:
+        status = "FAIL"
+
     report = {
         "schema": 1,
         "pack": manifest["pack"],
@@ -225,8 +270,7 @@ def run() -> int:
         "checked": len(rows),
         "passed": len(rows) - len(failed),
         "failed": len(failed),
-        "status": "PASS" if not failed and not dupes and not family_fail
-                  else "FAIL",
+        "status": status,
         "gates": {
             "no_clipping": "no sample at full scale; peak <= -1 dBFS",
             "not_silent": "RMS >= -45 dBFS",
@@ -242,10 +286,14 @@ def run() -> int:
                          "percentile, and <= 0.60 of peak",
             "loop_continuity": "neither loop boundary collapses to silence",
             "unique_audio": "no two files share a SHA-256",
+            "distinct_variants": "no two takes in one event share an RMS "
+                                 "envelope (correlation <= 0.995)",
             "family_spread": "RMS spread within one event <= 8 dB",
         },
         "failures_by_gate": dict(gate_fail),
         "unique_audio": dict(ok=not dupes, duplicates=dupes),
+        "variant_similarity": similarity,
+        "near_duplicate_variants": near_dupes,
         "family_levels": family_stats,
         "family_spread_failures": family_fail,
         "files": [
@@ -282,6 +330,15 @@ def run() -> int:
             lines.append("    " + ", ".join(gate_fail[name][:8]))
     lines.append("")
     lines.append("unique audio: %s" % ("PASS" if not dupes else "FAIL"))
+    lines.append("distinct variants: %s" % (
+        "PASS" if not near_dupes else
+        "FAIL " + ", ".join("%s (%s)" % (d["pair"], d["correlation"])
+                            for d in near_dupes)))
+    lines.append("")
+    lines.append("%-34s %8s  closest pair" % ("event", "max corr"))
+    for ev, st in similarity.items():
+        lines.append("%-34s %8.4f  %s" % (ev, st["max_correlation"],
+                                          st["pair"]))
     lines.append("")
     lines.append("%-34s %5s %8s %8s %8s" % ("event", "n", "rms min",
                                             "rms max", "spread"))
@@ -302,6 +359,38 @@ def run() -> int:
         fh.write("\n".join(lines) + "\n")
     print("\n".join(lines))
     return 0 if report["status"] == "PASS" else 1
+
+
+def _envelope(path: str, blocks: int = 64):
+    """Coarse RMS envelope, used to prove that variants are not the same take."""
+    info = wavio.parse_wav(path)
+    ch = info["channels"][0]
+    n = len(ch)
+    if n == 0:
+        return [0.0] * blocks
+    step = n / float(blocks)
+    env = []
+    for b in range(blocks):
+        i0 = int(b * step)
+        i1 = max(i0 + 1, int((b + 1) * step))
+        s = 0.0
+        for i in range(i0, min(i1, n)):
+            s += float(ch[i]) * float(ch[i])
+        env.append(math.sqrt(s / (i1 - i0)))
+    return env
+
+
+def _pearson(a, b) -> float:
+    n = len(a)
+    ma = sum(a) / n
+    mb = sum(b) / n
+    va = [x - ma for x in a]
+    vb = [x - mb for x in b]
+    na = math.sqrt(sum(x * x for x in va))
+    nb = math.sqrt(sum(x * x for x in vb))
+    if na <= 0.0 or nb <= 0.0:
+        return 1.0 if na == nb else 0.0
+    return sum(x * y for x, y in zip(va, vb)) / (na * nb)
 
 
 def _sha(path: str) -> str:

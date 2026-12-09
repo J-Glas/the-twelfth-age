@@ -300,31 +300,37 @@ def _whoosh(dur: float, rng: dsp.Rng, f_start: float, f_end: float,
 
 def arrow_release(kind: str, variant: int, rng: dsp.Rng) -> array:
     """Bow, sling, crossbow, grenade launch or energy bolt leaving the hand."""
+    vp = (0.90, 1.0, 1.10)[(variant - 1) % 3]
     if kind == "sling":
         dur = 0.34
         out = dsp.zeros(dsp.n_samples(dur))
-        _place(out, _whoosh(0.30, rng, 320.0, 900.0, q=1.6), 0.0, 0.9)
+        _place(out, _whoosh(0.30, rng, 320.0 * vp, 900.0 * vp, q=1.6),
+               0.0, 0.9)
         snap = dsp.noise_burst(int(0.02 * SR), rng, 0.0002, 0.003,
                                hp=900.0, lp=4200.0)
         _place(out, snap, 0.004, 0.55)
         rope = dsp.modal(int(0.16 * SR),
-                         ((188.0, 0.05, 0.6), (376.0, 0.03, 0.3)),
+                         ((188.0 * vp, 0.05, 0.6), (376.0 * vp, 0.03, 0.3)),
                          rng, detune=0.01)
         _place(out, rope, 0.004, 0.35)
         dsp.add(out, dsp.reverb(out, wet=0.10, size=0.8, damping=0.5), 0, 1.0)
         return out
 
     if kind == "bow":
-        dur = 0.55
+        dur = 0.55 * (1.0, 0.88)[(variant - 1) % 2]
+        vp = (1.0, 0.86)[(variant - 1) % 2]
         out = dsp.zeros(dsp.n_samples(dur))
-        string = dsp.karplus_strong(int(0.40 * SR), 174.0 * (1 + 0.03 * variant),
-                                    rng, decay=0.9955, brightness=0.6)
+        string = dsp.karplus_strong(int(0.40 * SR * (1.0, 0.85)[(variant - 1) % 2]),
+                                    174.0 * vp, rng,
+                                    decay=(0.9955, 0.993)[(variant - 1) % 2],
+                                    brightness=(0.6, 0.45)[(variant - 1) % 2])
         env = dsp.perc_env(len(string), 0.0008, 0.10)
         for i in range(len(string)):
             string[i] *= env[i]
         _place(out, string, 0.0, 0.55)
-        _place(out, _whoosh(0.34, rng, 420.0, 1500.0, q=1.1), 0.006, 0.55)
-        creak = _creak(0.09, rng, 380.0, 260.0, 1.3)
+        _place(out, _whoosh(0.34 * (1.0, 0.9)[(variant - 1) % 2], rng,
+                            420.0 * vp, 1500.0 * vp, q=1.1), 0.006, 0.55)
+        creak = _creak(0.09, rng, 380.0 * vp, 260.0 * vp, 1.3)
         _place(out, creak, 0.0, 0.5)
         dsp.add(out, dsp.reverb(out, wet=0.09, size=0.9, damping=0.55), 0, 1.0)
         return out
@@ -336,13 +342,14 @@ def arrow_release(kind: str, variant: int, rng: dsp.Rng) -> array:
                                 hp=700.0, lp=6500.0)
         _place(out, clack, 0.0, 0.8)
         latch = dsp.modal(int(0.12 * SR),
-                          ((820.0, 0.02, 0.5), (1310.0, 0.015, 0.35),
-                           (2140.0, 0.01, 0.2)), rng, detune=0.004)
+                          ((820.0 * vp, 0.02, 0.5), (1310.0 * vp, 0.015, 0.35),
+                           (2140.0 * vp, 0.01, 0.2)), rng, detune=0.004)
         _place(out, latch, 0.002, 0.5)
-        string = dsp.karplus_strong(int(0.22 * SR), 126.0, rng, decay=0.993,
+        string = dsp.karplus_strong(int(0.22 * SR), 126.0 * vp, rng, decay=0.993,
                                     brightness=0.4)
         _place(out, string, 0.004, 0.35)
-        _place(out, _whoosh(0.30, rng, 500.0, 1700.0, q=1.3), 0.012, 0.4)
+        _place(out, _whoosh(0.30, rng, 500.0 * vp, 1700.0 * vp, q=1.3),
+               0.012, 0.4)
         dsp.add(out, dsp.reverb(out, wet=0.08, size=0.8, damping=0.5), 0, 1.0)
         return out
 
@@ -350,29 +357,31 @@ def arrow_release(kind: str, variant: int, rng: dsp.Rng) -> array:
         dur = 0.62
         out = dsp.zeros(dsp.n_samples(dur))
         puff = dsp.noise_burst(int(0.20 * SR), rng, 0.004, 0.035,
-                               lp=1600.0, hp=120.0, color="pink")
+                               lp=1600.0 * vp, hp=120.0, color="pink")
         _place(out, puff, 0.0, 0.7)
-        thump = dsp.sine_sweep(int(0.22 * SR), 110.0, 46.0, amp=0.9)
+        thump = dsp.sine_sweep(int(0.22 * SR), 110.0 * vp, 46.0 * vp, amp=0.9)
         env = dsp.perc_env(len(thump), 0.003, 0.05)
         for i in range(len(thump)):
             thump[i] *= env[i]
         _place(out, thump, 0.0, 0.85)
         clank = dsp.modal(int(0.25 * SR),
-                          ((640.0, 0.04, 0.4), (1180.0, 0.03, 0.3),
-                           (1830.0, 0.02, 0.2)), rng, detune=0.008)
+                          ((640.0 * vp, 0.04, 0.4), (1180.0 * vp, 0.03, 0.3),
+                           (1830.0 * vp, 0.02, 0.2)), rng, detune=0.008)
         _place(out, clank, 0.008, 0.35)
         dsp.add(out, dsp.reverb(out, wet=0.12, size=1.0, damping=0.45), 0, 1.0)
         return out
 
     # energy bolt
     dur = 0.46
+    zd = 0.18 * (1.0, 1.28)[(variant - 1) % 2]
     out = dsp.zeros(dsp.n_samples(dur))
-    zap = dsp.sine_sweep(int(0.18 * SR), 2600.0, 260.0, amp=0.8, curve="exp")
+    zap = dsp.sine_sweep(int(zd * SR), 2600.0 * vp, 260.0 * vp, amp=0.8,
+                         curve="exp")
     env = dsp.perc_env(len(zap), 0.0008, 0.035)
     for i in range(len(zap)):
         zap[i] *= env[i]
     _place(out, zap, 0.0, 0.55)
-    buzz = dsp.square(int(0.12 * SR), lambda t: 1400.0 * (0.3 ** (t / 0.12)),
+    buzz = dsp.square(int(0.12 * SR), lambda t: 1400.0 * vp * (0.3 ** (t / 0.12)),
                       amp=0.25)
     env2 = dsp.perc_env(len(buzz), 0.001, 0.03)
     for i in range(len(buzz)):
@@ -380,7 +389,7 @@ def arrow_release(kind: str, variant: int, rng: dsp.Rng) -> array:
     _place(out, buzz, 0.002, 0.3)
     air = _whoosh(0.36, rng, 900.0, 3000.0, q=2.2)
     _place(out, air, 0.01, 0.28)
-    shimmer = dsp.sine(int(0.30 * SR), 3150.0, amp=0.12)
+    shimmer = dsp.sine(int(0.30 * SR), 3150.0 * vp, amp=0.12)
     env3 = dsp.perc_env(len(shimmer), 0.004, 0.08)
     for i in range(len(shimmer)):
         shimmer[i] *= env3[i]
@@ -390,8 +399,10 @@ def arrow_release(kind: str, variant: int, rng: dsp.Rng) -> array:
     return out
 
 
-def arrow_impact(kind: str, variant: int, rng: dsp.Rng) -> array:
+def arrow_impact(kind: str, era: Era, variant: int, rng: dsp.Rng) -> array:
     """Arrow or bolt striking a body, or an energy bolt discharging."""
+    vp = (0.86, 1.0, 1.16)[(variant - 1) % 3]
+    ep = 0.78 + 0.09 * era.index
     if kind == "energy":
         dur = 0.55
         out = dsp.zeros(dsp.n_samples(dur))
@@ -399,8 +410,9 @@ def arrow_impact(kind: str, variant: int, rng: dsp.Rng) -> array:
                                 hp=1400.0, lp=9000.0)
         _place(out, burst, 0.0, 0.7)
         tone = dsp.modal(int(0.45 * SR),
-                         ((480.0, 0.12, 0.5), (960.0, 0.09, 0.35),
-                          (1720.0, 0.06, 0.22), (2680.0, 0.04, 0.12)),
+                         ((480.0 * vp, 0.12, 0.5), (960.0 * vp, 0.09, 0.35),
+                          (1720.0 * vp, 0.06, 0.22),
+                          (2680.0 * vp, 0.04, 0.12)),
                          rng, detune=0.004)
         _place(out, tone, 0.0, 0.5)
         crackle = dsp.noise_burst(int(0.30 * SR), rng, 0.001, 0.04,
@@ -412,19 +424,22 @@ def arrow_impact(kind: str, variant: int, rng: dsp.Rng) -> array:
         dsp.soft_saturate(out, 1.3, makeup=0.95)
         return out
 
-    dur = 0.40 + rng.uniform(0.0, 0.08)
+    dur = 0.36 + 0.02 * era.index + rng.uniform(0.0, 0.08)
+    decay = 0.82 + 0.10 * era.index
     out = dsp.zeros(dsp.n_samples(dur))
     thunk = dsp.modal(int(0.34 * SR),
-                      ((196.0, 0.055, 0.8), (392.0, 0.040, 0.45),
-                       (780.0, 0.025, 0.25), (1310.0, 0.015, 0.12)),
-                      rng, detune=0.012)
+                      ((196.0 * vp * ep, 0.055 * decay, 0.8),
+                       (392.0 * vp * ep, 0.040 * decay, 0.45),
+                       (780.0 * vp * ep, 0.025 * decay, 0.25),
+                       (1310.0 * vp * ep, 0.015 * decay, 0.12)),
+                      rng, detune=0.012 + 0.004 * era.index)
     _place(out, thunk, 0.0, 0.85)
     hit = dsp.noise_burst(int(0.03 * SR), rng, 0.0002, 0.004,
                           hp=800.0, lp=5200.0)
     _place(out, hit, 0.0, 0.55)
     # 5. the shaft's own tick against the target
     tick = dsp.noise_burst(int(0.018 * SR), rng, 0.0002, 0.0025,
-                           hp=2400.0, lp=8000.0)
+                           hp=2400.0 * ep, lp=8000.0)
     _place(out, tick, 0.0, 0.30)
 
     # shaft rattle
@@ -432,13 +447,13 @@ def arrow_impact(kind: str, variant: int, rng: dsp.Rng) -> array:
         _place(out, dsp.noise_burst(int(0.02 * SR), rng, 0.0004, 0.003,
                                     hp=1600.0, lp=7000.0),
                0.012 + rng.uniform(0.0, 0.05), 0.18)
-    weight = dsp.sine_sweep(int(0.14 * SR), 120.0, 55.0, amp=0.5)
+    weight = dsp.sine_sweep(int(0.14 * SR), 120.0 * ep, 55.0, amp=0.5)
     env = dsp.perc_env(len(weight), 0.002, 0.04)
     for i in range(len(weight)):
         weight[i] *= env[i]
     _place(out, weight, 0.0, 0.45)
     dsp.add(out, dsp.reverb(out, wet=0.10, size=0.9, damping=0.5), 0, 1.0)
-    return _finish_impact(out, ERA_BY_ID["medieval"], 0.8)
+    return _finish_impact(out, era, 0.8)
 
 
 # --------------------------------------------------------------------------
@@ -449,23 +464,27 @@ def arrow_impact(kind: str, variant: int, rng: dsp.Rng) -> array:
 def gunfire(kind: str, variant: int, rng: dsp.Rng) -> array:
     """Industrial rifle, emplacement gun, or futuristic pulse carbine."""
     if kind == "pulse":
+        # the carbine's two takes differ in pitch and pulse length, not only
+        # in noise: variant 1 is short and high, variant 2 lower and longer
+        vp = (1.0, 0.86)[(variant - 1) % 2]
         dur = 0.40
         out = dsp.zeros(dsp.n_samples(dur))
-        chirp = dsp.square(int(0.09 * SR),
-                           lambda t: 1800.0 * (0.18 ** (t / 0.09)), amp=0.5)
+        chirp = dsp.square(int((0.09 if variant % 2 else 0.12) * SR),
+                           lambda t: 1800.0 * vp * (0.18 ** (t / 0.09)),
+                           amp=0.5)
         env = dsp.perc_env(len(chirp), 0.0005, 0.02)
         for i in range(len(chirp)):
             chirp[i] *= env[i]
         _place(out, chirp, 0.0, 0.55)
         snap = dsp.noise_burst(int(0.05 * SR), rng, 0.0002, 0.006,
-                               hp=1800.0, lp=12000.0)
+                               hp=1800.0 * vp, lp=12000.0)
         _place(out, snap, 0.0, 0.5)
-        sub = dsp.sine_sweep(int(0.16 * SR), 160.0, 48.0, amp=0.6)
+        sub = dsp.sine_sweep(int(0.16 * SR), 160.0 * vp, 48.0, amp=0.6)
         env2 = dsp.perc_env(len(sub), 0.001, 0.045)
         for i in range(len(sub)):
             sub[i] *= env2[i]
         _place(out, sub, 0.0, 0.5)
-        whine = dsp.sine(int(0.26 * SR), 2480.0, amp=0.12)
+        whine = dsp.sine(int(0.26 * SR), 2480.0 * vp, amp=0.12)
         env3 = dsp.perc_env(len(whine), 0.004, 0.06)
         for i in range(len(whine)):
             whine[i] *= env3[i]
@@ -475,24 +494,26 @@ def gunfire(kind: str, variant: int, rng: dsp.Rng) -> array:
         return out
 
     heavy = kind == "heavy"
+    vp = (1.0, 0.93, 1.07)[(variant - 1) % 3]
     dur = (0.90 if heavy else 0.62) + rng.uniform(0.0, 0.06)
     out = dsp.zeros(dsp.n_samples(dur))
     # crack
     crack = dsp.noise_burst(int(0.020 * SR), rng, 0.0001, 0.0030,
-                            hp=1500.0 if not heavy else 1000.0,
+                            hp=1500.0 * vp if not heavy else 1000.0 * vp,
                             lp=17000.0, color="white")
     _place(out, crack, 0.0, 1.0)
     # the bright part of the blast, the part a rifle shot is recognised by
     sizzle = dsp.noise_burst(int(0.10 * SR), rng, 0.0002, 0.022,
-                             hp=3400.0, lp=15000.0)
+                             hp=3400.0 * vp, lp=15000.0)
     _place(out, sizzle, 0.0005, 0.55)
     # blast body
     blast = dsp.noise_burst(int(0.22 * SR), rng, 0.0008, 0.024,
-                            lp=4200.0 if not heavy else 3000.0,
+                            lp=(4200.0 if not heavy else 3000.0) * vp,
                             hp=110.0, color="pink")
     _place(out, blast, 0.001, 0.80)
     # muzzle weight
-    boom = dsp.sine_sweep(int(0.30 * SR), 150.0 if not heavy else 105.0,
+    boom = dsp.sine_sweep(int(0.30 * SR),
+                          (150.0 if not heavy else 105.0) * vp,
                           42.0, amp=1.0)
     env = dsp.perc_env(len(boom), 0.001, 0.055 if not heavy else 0.085)
     for i in range(len(boom)):
@@ -513,17 +534,18 @@ def gunfire(kind: str, variant: int, rng: dsp.Rng) -> array:
 
 
 def energy_weapon(kind: str, variant: int, rng: dsp.Rng) -> array:
+    vp = (0.86, 1.0, 1.15)[(variant - 1) % 3]
     if kind == "laser":
         dur = 0.34
         out = dsp.zeros(dsp.n_samples(dur))
-        core = dsp.sine_sweep(int(0.12 * SR), 4200.0, 620.0, amp=0.7)
+        core = dsp.sine_sweep(int(0.12 * SR), 4200.0 * vp, 620.0 * vp, amp=0.7)
         env = dsp.perc_env(len(core), 0.0004, 0.028)
         for i in range(len(core)):
             core[i] *= env[i]
         _place(out, core, 0.0, 0.6)
         _place(out, dsp.noise_burst(int(0.06 * SR), rng, 0.0002, 0.006,
-                                    hp=3000.0, lp=14000.0), 0.0, 0.35)
-        tail = dsp.sine(int(0.26 * SR), 1180.0, amp=0.15)
+                                    hp=3000.0 * vp, lp=14000.0), 0.0, 0.35)
+        tail = dsp.sine(int(0.26 * SR), 1180.0 * vp, amp=0.15)
         env2 = dsp.perc_env(len(tail), 0.002, 0.05)
         for i in range(len(tail)):
             tail[i] *= env2[i]
@@ -535,15 +557,16 @@ def energy_weapon(kind: str, variant: int, rng: dsp.Rng) -> array:
     if kind == "plasma":
         dur = 0.62
         out = dsp.zeros(dsp.n_samples(dur))
-        hit = _fm_hit(int(0.50 * SR), rng, 210.0, 1.414, 3.2, 0.09)
+        hit = _fm_hit(int(0.50 * SR), rng, 210.0 * vp, 1.414,
+                      3.2, 0.09 * (1.0 + 0.12 * (variant - 1)))
         env = dsp.perc_env(len(hit), 0.0008, 0.07)
         for i in range(len(hit)):
             hit[i] *= env[i]
         _place(out, hit, 0.0, 0.6)
         burst = dsp.noise_burst(int(0.14 * SR), rng, 0.0004, 0.016,
-                                lp=4200.0, hp=240.0)
+                                lp=4200.0 * vp, hp=240.0)
         _place(out, burst, 0.0, 0.6)
-        sub = dsp.sine_sweep(int(0.28 * SR), 130.0, 40.0, amp=0.8)
+        sub = dsp.sine_sweep(int(0.28 * SR), 130.0 * vp, 40.0, amp=0.8)
         env2 = dsp.perc_env(len(sub), 0.002, 0.06)
         for i in range(len(sub)):
             sub[i] *= env2[i]
@@ -556,17 +579,18 @@ def energy_weapon(kind: str, variant: int, rng: dsp.Rng) -> array:
         dur = 0.72
         out = dsp.zeros(dsp.n_samples(dur))
         ring = dsp.modal(int(0.68 * SR),
-                         ((742.0, 0.30, 0.7), (1483.0, 0.24, 0.5),
-                          (2213.0, 0.18, 0.36), (3120.0, 0.12, 0.24),
-                          (4180.0, 0.08, 0.14)), rng, detune=0.003)
+                         ((742.0 * vp, 0.30, 0.7), (1483.0 * vp, 0.24, 0.5),
+                          (2213.0 * vp, 0.18, 0.36), (3120.0 * vp, 0.12, 0.24),
+                          (4180.0 * vp, 0.08, 0.14)), rng, detune=0.003)
         _place(out, ring, 0.0, 0.55)
-        sweep = dsp.sine_sweep(int(0.30 * SR), 520.0, 2600.0, amp=0.25)
+        sweep = dsp.sine_sweep(int(0.30 * SR), 520.0 * vp, 2600.0 * vp,
+                               amp=0.25)
         env = dsp.perc_env(len(sweep), 0.004, 0.08)
         for i in range(len(sweep)):
             sweep[i] *= env[i]
         _place(out, sweep, 0.0, 0.5)
         noise = dsp.noise_burst(int(0.08 * SR), rng, 0.0005, 0.010,
-                                hp=2600.0, lp=13000.0)
+                                hp=2600.0 * vp, lp=13000.0)
         _place(out, noise, 0.0, 0.4)
         dsp.add(out, dsp.reverb(out, wet=0.26, size=1.6, damping=0.28), 0, 1.0)
         return out
@@ -642,14 +666,16 @@ def footstep(era: Era, variant: int, rng: dsp.Rng) -> array:
                            rng, detune=0.01)
         _place(out, jingle, 0.006, 0.18 * weight)
     elif era.id == "medieval":
+        vp = (1.0, 0.90, 1.12)[variant % 3]
+        glen = 0.12 * (1.0, 1.35, 0.8)[variant % 3]
         click = dsp.noise_burst(int(0.025 * SR), rng, 0.0002, 0.0035,
-                                hp=900.0, lp=7000.0)
+                                hp=900.0 * vp, lp=7000.0 * vp)
         _place(out, click, 0.0, 0.6 * weight)
         slap = dsp.noise_burst(int(0.08 * SR), rng, 0.0008, 0.012,
-                               lp=3200.0, hp=200.0, color="pink")
+                               lp=3200.0 * vp, hp=200.0, color="pink")
         _place(out, slap, 0.0, 0.45 * weight)
-        grit = dsp.noise_burst(int(0.12 * SR), rng, 0.002, 0.03,
-                               lp=2400.0, hp=400.0, color="pink")
+        grit = dsp.noise_burst(int(glen * SR), rng, 0.002, 0.03,
+                               lp=2400.0 * vp, hp=400.0 * vp, color="pink")
         _place(out, grit, 0.004, 0.2 * weight)
     elif era.id == "industrial":
         crunch = dsp.noise_burst(int(0.11 * SR), rng, 0.0006, 0.020,
@@ -669,14 +695,18 @@ def footstep(era: Era, variant: int, rng: dsp.Rng) -> array:
             thud[i] *= env[i]
         _place(out, thud, 0.0, 0.3 * weight)
     else:  # futuristic
-        servo = dsp.square(int(0.14 * SR),
-                           lambda t: 210.0 * (0.55 ** (t / 0.14)), amp=0.18)
+        vp = (1.0, 0.87, 1.16)[variant % 3]
+        slen = 0.14 * (1.0, 1.3, 0.85)[variant % 3]
+        servo = dsp.square(int(slen * SR),
+                           lambda t: 210.0 * vp * (0.55 ** (t / slen)),
+                           amp=0.18)
         env = dsp.perc_env(len(servo), 0.004, 0.035)
         for i in range(len(servo)):
             servo[i] *= env[i]
         _place(out, servo, 0.0, 0.5 * weight)
         tick = dsp.modal(int(0.10 * SR),
-                         ((1480.0, 0.012, 0.3), (2210.0, 0.009, 0.2)),
+                         ((1480.0 * vp, 0.012, 0.3),
+                          (2210.0 * vp, 0.009, 0.2)),
                          rng, detune=0.004)
         _place(out, tick, 0.012, 0.4 * weight)
         air = dsp.noise_burst(int(0.12 * SR), rng, 0.002, 0.024,
@@ -747,20 +777,22 @@ def recruit(era: Era, variant: int, rng: dsp.Rng) -> array:
                                               (1046.0, 0.08, 0.12)),
                               rng, detune=0.004), 0.0, 0.3)
     elif era.id == "industrial":
-        # snare roll then a whistle
-        for k in range(6):
+        # snare roll then a whistle; the two takes differ in roll length and
+        # whistle pitch so a mass recruit does not sound like one file
+        vp = (1.0, 0.87)[(variant - 1) % 2]
+        for k in range(5 + variant):
             t = k * 0.055
             sn = dsp.noise_burst(int(0.05 * SR), rng, 0.0005, 0.006,
                                  hp=1200.0, lp=7000.0)
             _place(out, sn, t, 0.30 + 0.08 * k)
         whistle_n = int(0.9 * SR)
-        w = dsp.sine(whistle_n, 1180.0, amp=0.30)
+        w = dsp.sine(whistle_n, 1180.0 * vp, amp=0.30)
         for i in range(whistle_n):
             t = i / SR
             w[i] *= 0.5 + 0.5 * math.sin(TAU * 7.0 * t)
             w[i] *= math.sin(math.pi * min(1.0, i / whistle_n)) ** 0.5
         _place(out, w, 0.34, 0.6)
-        thud = dsp.sine_sweep(int(0.2 * SR), 120.0, 50.0, amp=0.5)
+        thud = dsp.sine_sweep(int(0.2 * SR), 120.0 * vp, 50.0, amp=0.5)
         env = dsp.perc_env(len(thud), 0.002, 0.05)
         for i in range(len(thud)):
             thud[i] *= env[i]
@@ -784,6 +816,14 @@ def recruit(era: Era, variant: int, rng: dsp.Rng) -> array:
             sub[i] *= env[i]
         _place(out, sub, 0.0, 0.5)
 
+    # ------------------------------------------------------------- effects
+    # a final bell so the fanfare resolves instead of stopping short
+    if era.id == "futuristic":
+        root = 523.25 if variant % 2 == 0 else 587.33
+        tail_bell = dsp.modal(int(1.5 * SR),
+                              ((root, 0.7, 0.28), (root * 2.01, 0.5, 0.16),
+                               (root * 3.02, 0.3, 0.09)), rng, detune=0.003)
+        _place(out, tail_bell, 0.55, 0.6)
     dsp.add(out, dsp.reverb(out, wet=0.18 + 0.05 * era.index, size=1.1,
                             damping=0.35), 0, 1.0)
     dsp.dc_block(out, 28.0)
@@ -791,13 +831,15 @@ def recruit(era: Era, variant: int, rng: dsp.Rng) -> array:
     return out
 
 
-def resource_collect(kind: str, variant: int, rng: dsp.Rng) -> array:
+def resource_collect(kind: str, era: Era, variant: int, rng: dsp.Rng) -> array:
     dur = 0.55
     n = dsp.n_samples(dur)
     out = dsp.zeros(n)
 
     if kind == "stone":
-        for k, (f, a) in enumerate(((880.0, 0.5), (1320.0, 0.3), (1760.0, 0.15))):
+        base = 880.0 * (1.0, 1.09, 0.92)[(variant - 1) % 3]
+        for k, (f, a) in enumerate(((base, 0.5), (base * 1.5, 0.3),
+                                    (base * 2.0, 0.15))):
             v = dsp.sine(int(0.26 * SR), f, amp=a)
             env = dsp.perc_env(len(v), 0.001, 0.05 + 0.02 * k)
             for i in range(len(v)):
@@ -806,31 +848,44 @@ def resource_collect(kind: str, variant: int, rng: dsp.Rng) -> array:
         _place(out, dsp.noise_burst(int(0.03 * SR), rng, 0.0002, 0.003,
                                     hp=2200.0, lp=9000.0), 0.0, 0.3)
     elif kind in ("coin", "industrial"):
-        f0 = 1480.0 * (1.0 + 0.06 * variant)
-        for det in (1.0, 1.004, 1.5):
-            v = dsp.sine(int(0.30 * SR), f0 * det, amp=0.4)
-            env = dsp.perc_env(len(v), 0.0008, 0.055)
-            for i in range(len(v)):
-                v[i] *= env[i]
-            _place(out, v, 0.0, 0.6)
-        _place(out, dsp.noise_burst(int(0.02 * SR), rng, 0.0002, 0.0025,
-                                    hp=3000.0, lp=12000.0), 0.0, 0.35)
+        # a classical coin rings once and short; the medieval coin is struck
+        # twice and rings longer, which is also what makes the two eras read
+        # differently at a glance in the HUD
+        f0 = (1380.0 + 140.0 * era.index) * (1.0 + 0.05 * (variant - 1))
+        tau = 0.045 + 0.022 * era.index
+        strikes = (0.0,) if era.id == "classical" else (0.0, 0.038)
+        for st in strikes:
+            for det in (1.0, 1.004, 1.5):
+                v = dsp.sine(int(0.30 * SR), f0 * det, amp=0.4)
+                env = dsp.perc_env(len(v), 0.0008, tau)
+                for i in range(len(v)):
+                    v[i] *= env[i]
+                _place(out, v, st, 0.6 if st == 0.0 else 0.35)
+            _place(out, dsp.noise_burst(int(0.02 * SR), rng, 0.0002, 0.0025,
+                                        hp=3000.0, lp=12000.0), st,
+                   0.35 if st == 0.0 else 0.2)
         if kind == "industrial":
             _place(out, dsp.noise_burst(int(0.18 * SR), rng, 0.004, 0.03,
                                         lp=1600.0, hp=400.0, color="pink"),
                    0.03, 0.18)
     else:  # futuristic
-        for k, f in enumerate((1046.5, 1568.0)):
+        base = 1046.5 if variant % 2 else 1318.5
+        for k, f in enumerate((base, base * 1.5)):
             v = dsp.sine(int(0.22 * SR), f, amp=0.4)
             env = dsp.perc_env(len(v), 0.002, 0.035)
             for i in range(len(v)):
                 v[i] *= env[i]
             _place(out, v, k * 0.075, 0.7)
-        shimmer = dsp.sine(int(0.35 * SR), 3136.0, amp=0.10)
+        shimmer = dsp.sine(int(0.35 * SR), base * 3.0, amp=0.10)
         env = dsp.perc_env(len(shimmer), 0.004, 0.06)
         for i in range(len(shimmer)):
             shimmer[i] *= env[i]
         _place(out, shimmer, 0.05, 0.4)
+        # a short filtered noise swoosh keeps the two variants from being the
+        # same two blips at a different pitch
+        swoosh = dsp.noise_burst(int(0.12 * SR), rng, 0.01, 0.03,
+                                 hp=2000.0, lp=12000.0)
+        _place(out, swoosh, 0.0, 0.18)
 
     dsp.add(out, dsp.reverb(out, wet=0.12, size=0.9, damping=0.4), 0, 1.0)
     dsp.dc_block(out, 40.0)
@@ -940,11 +995,13 @@ def base_damage(era: Era, variant: int, rng: dsp.Rng) -> array:
 
 def turret_fire(era: Era, variant: int, rng: dsp.Rng) -> array:
     """The era's defensive structure discharging."""
+    vp = (1.0, 0.90)[(variant - 1) % 2]
     if era.id == "stone":
         dur = 0.55
         out = dsp.zeros(dsp.n_samples(dur))
-        _place(out, _whoosh(0.34, rng, 260.0, 720.0, q=1.5), 0.0, 0.7)
-        thud = dsp.sine_sweep(int(0.16 * SR), 150.0, 60.0, amp=0.5)
+        _place(out, _whoosh(0.34, rng, 260.0 * vp, 720.0 * vp, q=1.5),
+               0.0, 0.7)
+        thud = dsp.sine_sweep(int(0.16 * SR), 150.0 * vp, 60.0, amp=0.5)
         env = dsp.perc_env(len(thud), 0.002, 0.035)
         for i in range(len(thud)):
             thud[i] *= env[i]
@@ -957,22 +1014,23 @@ def turret_fire(era: Era, variant: int, rng: dsp.Rng) -> array:
         _place(out, dsp.noise_burst(int(0.03 * SR), rng, 0.0002, 0.004,
                                     hp=700.0, lp=6000.0), 0.0, 0.7)
         latch = dsp.modal(int(0.14 * SR),
-                          ((760.0, 0.025, 0.5), (1240.0, 0.018, 0.35),
-                           (2060.0, 0.012, 0.2)), rng, detune=0.005)
+                          ((760.0 * vp, 0.025, 0.5), (1240.0 * vp, 0.018, 0.35),
+                           (2060.0 * vp, 0.012, 0.2)), rng, detune=0.005)
         _place(out, latch, 0.002, 0.55)
-        _place(out, _whoosh(0.28, rng, 480.0, 1500.0, q=1.2), 0.008, 0.35)
+        _place(out, _whoosh(0.28, rng, 480.0 * vp, 1500.0 * vp, q=1.2),
+               0.008, 0.35)
     elif era.id == "medieval":
         dur = 0.62
         out = dsp.zeros(dsp.n_samples(dur))
         for k in range(2):
             nd = int(0.36 * SR)
-            s = dsp.karplus_strong(nd, 168.0 + 9 * k, rng, decay=0.996,
+            s = dsp.karplus_strong(nd, (168.0 + 9 * k) * vp, rng, decay=0.996,
                                    brightness=0.6)
             env = dsp.perc_env(nd, 0.0008, 0.07)
             for i in range(nd):
                 s[i] *= env[i]
             _place(out, s, k * 0.06, 0.45)
-            _place(out, _whoosh(0.25, rng, 550.0, 1700.0, q=1.3),
+            _place(out, _whoosh(0.25, rng, 550.0 * vp, 1700.0 * vp, q=1.3),
                    k * 0.06, 0.28)
             _place(out, dsp.noise_burst(int(0.02 * SR), rng, 0.0002, 0.0025,
                                         hp=1500.0, lp=8000.0),
@@ -986,7 +1044,7 @@ def turret_fire(era: Era, variant: int, rng: dsp.Rng) -> array:
         blast = dsp.noise_burst(int(0.24 * SR), rng, 0.001, 0.028,
                                 lp=2000.0, hp=100.0, color="pink")
         _place(out, blast, 0.001, 0.8)
-        boom = dsp.sine_sweep(int(0.40 * SR), 130.0, 38.0, amp=0.9)
+        boom = dsp.sine_sweep(int(0.40 * SR), 130.0 * vp, 38.0, amp=0.9)
         env = dsp.perc_env(len(boom), 0.002, 0.07)
         for i in range(len(boom)):
             boom[i] *= env[i]
@@ -998,7 +1056,7 @@ def turret_fire(era: Era, variant: int, rng: dsp.Rng) -> array:
     else:
         dur = 0.62
         out = dsp.zeros(dsp.n_samples(dur))
-        pulse = dsp.sine_sweep(int(0.22 * SR), 2800.0, 480.0, amp=0.6)
+        pulse = dsp.sine_sweep(int(0.22 * SR), 2800.0 * vp, 480.0 * vp, amp=0.6)
         env = dsp.perc_env(len(pulse), 0.0008, 0.045)
         for i in range(len(pulse)):
             pulse[i] *= env[i]
@@ -1024,7 +1082,8 @@ def turret_fire(era: Era, variant: int, rng: dsp.Rng) -> array:
 
 def structure_destroy(era: Era, variant: int, rng: dsp.Rng) -> array:
     """A turret coming apart: crack, collapse, debris, settling dust."""
-    dur = 2.9 + 0.1 * era.index
+    vp = (1.0, 0.90)[(variant - 1) % 2]
+    dur = (2.9 if variant == 1 else 3.15) + 0.1 * era.index
     n = dsp.n_samples(dur)
     out = dsp.zeros(n)
 
@@ -1032,14 +1091,14 @@ def structure_destroy(era: Era, variant: int, rng: dsp.Rng) -> array:
     crack = dsp.noise_burst(int(0.05 * SR), rng, 0.0002, 0.006,
                             hp=300.0, lp=era.noise_lp)
     _place(out, crack, 0.0, 0.9)
-    body = dsp.modal(int(0.9 * SR), _modes(era, 0.8, 0.8, 0.9),
+    body = dsp.modal(int(0.9 * SR), _modes(era, 0.8 * vp, 0.8, 0.9),
                      rng, detune=era.detune * 1.2)
     _place(out, body, 0.0, 0.6)
 
     # 2. the collapse: brown rumble swelling then falling away
-    rumble_n = int(1.35 * SR)
+    rumble_n = int((1.15 if variant == 1 else 1.5) * SR)
     rumble = dsp.brown(rumble_n, rng)
-    dsp.biquad(rumble, "lp", 420.0, 0.8)
+    dsp.biquad(rumble, "lp", 420.0 * vp, 0.8)
     for i in range(rumble_n):
         t = i / rumble_n
         env = math.sin(math.pi * min(1.0, t * 1.15)) ** 0.7
@@ -1048,18 +1107,18 @@ def structure_destroy(era: Era, variant: int, rng: dsp.Rng) -> array:
 
     # 3. structural groans while it goes
     for t in (0.12, 0.42, 0.75):
-        _place(out, _creak(0.42, rng, 280.0, 130.0, 1.4), t, 0.5)
+        _place(out, _creak(0.42, rng, 280.0 * vp, 130.0, 1.4), t, 0.5)
 
     # 4. debris: many grains, denser early
-    for k in range(14):
+    for k in range(14 if variant == 1 else 19):
         t = 0.20 + (rng.random() ** 1.5) * 1.9
         g = dsp.noise_burst(int(0.03 * SR), rng, 0.0003, 0.004,
-                            hp=700.0 + 500.0 * rng.random(),
+                            hp=(700.0 + 500.0 * rng.random()) * vp,
                             lp=7000.0, color="pink")
         _place(out, g, t, 0.22 * (0.4 + rng.random()))
 
     # 5. the settle
-    settle = dsp.sine_sweep(int(0.5 * SR), 78.0, 32.0, amp=0.7)
+    settle = dsp.sine_sweep(int(0.5 * SR), 78.0 * vp, 32.0, amp=0.7)
     env = dsp.perc_env(len(settle), 0.006, 0.14)
     for i in range(len(settle)):
         settle[i] *= env[i]

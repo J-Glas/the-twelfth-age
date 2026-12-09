@@ -64,7 +64,8 @@ def render(sound: Sound, rng: dsp.Rng):
     if g == "arrow_release":
         return [voices.arrow_release(a["kind"], a["variant"], rng)]
     if g == "arrow_impact":
-        return [voices.arrow_impact(a["kind"], a["variant"], rng)]
+        return [voices.arrow_impact(a["kind"], ERA_BY_ID[a["era"]],
+                                    a["variant"], rng)]
     if g == "gunfire":
         return [voices.gunfire(a["kind"], a["variant"], rng)]
     if g == "energy_weapon":
@@ -74,7 +75,8 @@ def render(sound: Sound, rng: dsp.Rng):
     if g == "recruit":
         return [voices.recruit(era, a["variant"], rng)]
     if g == "resource_collect":
-        return [voices.resource_collect(a["kind"], a["variant"], rng)]
+        return [voices.resource_collect(a["kind"], ERA_BY_ID[a["era"]],
+                                        a["variant"], rng)]
     if g == "menu":
         return [voices.menu(a["kind"], a["variant"], rng)]
     if g == "base_damage":

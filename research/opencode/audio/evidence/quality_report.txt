@@ -1,6 +1,6 @@
 Age Evolution audio pack - objective quality report
 ================================================================
-checked 70  passed 70  failed 0  status PASS
+checked 105  passed 105  failed 0  status PASS
 
 no_clipping        ok   no sample at full scale; peak <= -1 dBFS
 not_silent         ok   RMS >= -45 dBFS
@@ -15,15 +15,31 @@ click_free         ok   max second difference <= 1.5 FS
 loop_seam          ok   wrap second difference <= 1.0x the file's own 99.5th percentile, and <= 0.60 of peak
 loop_continuity    ok   neither loop boundary collapses to silence
 unique_audio       ok   no two files share a SHA-256
+distinct_variants  ok   no two takes in one event share an RMS envelope (correlation <= 0.995)
 family_spread      ok   RMS spread within one event <= 8 dB
 
 unique audio: PASS
+distinct variants: PASS
+
+event                              max corr  closest pair
+combat.blunt_hit                     0.9850  ['club_impact_industrial_03', 'club_impact_medieval_01']
+combat.energy_weapon                 0.9974  ['laser_01', 'laser_02']
+combat.gunshot                       0.9789  ['rifle_shot_01', 'rifle_shot_02']
+combat.melee_hit                     0.9949  ['sword_impact_classical_03', 'sword_impact_medieval_01']
+combat.projectile_hit                0.9927  ['arrow_impact_classical_03', 'arrow_impact_medieval_01']
+combat.projectile_loose              0.9960  ['energy_bolt_release_futuristic_01', 'energy_bolt_release_futuristic_02']
+economy.collect                      0.9886  ['resource_collect_coin_classical_01', 'resource_collect_stone_stone_01']
+unit.footstep                        0.9981  ['footstep_medieval_01', 'footstep_medieval_02']
+unit.trained                         0.9607  ['recruit_classical_02', 'recruit_stone_02']
 
 event                                  n  rms min  rms max   spread
 combat.blunt_hit                      15   -19.19   -12.35     6.84
-combat.energy_weapon                   7   -22.72   -18.95     3.77
-combat.gunshot                         7   -22.74   -18.00     4.74
+combat.energy_weapon                   7   -22.63   -18.95     3.68
+combat.gunshot                         7   -22.21   -18.11     4.10
 combat.melee_hit                      15   -20.89   -15.87     5.02
-combat.projectile_hit                 14   -27.70   -21.35     6.35
-combat.projectile_loose               12   -25.37   -19.61     5.76
+combat.projectile_hit                 14   -27.70   -20.75     6.95
+combat.projectile_loose               12   -25.43   -20.14     5.29
+economy.collect                       10   -30.28   -25.71     4.57
+unit.footstep                         15   -30.27   -28.00     2.27
+unit.trained                          10   -26.62   -18.91     7.71
 

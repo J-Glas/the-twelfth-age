@@ -37,7 +37,7 @@ CATEGORY_MIX = {
     "weapon": dict(bus="SFX", mode="peak", target=-5.0, ceiling=-1.0,
                    rec_db=0.0, polyphony=6, jitter=0.04, cooldown_ms=40,
                    family="combat"),
-    "footstep": dict(bus="SFX", mode="peak", target=-13.0, ceiling=-3.0,
+    "footstep": dict(bus="SFX", mode="rms", target=-28.0, ceiling=-3.0,
                      rec_db=-6.0, polyphony=6, jitter=0.10, cooldown_ms=90,
                      family="world"),
     "recruit": dict(bus="SFX", mode="peak", target=-6.0, ceiling=-1.0,
@@ -306,7 +306,7 @@ def build_projectiles() -> list:
                     id="%s_release_%s_%02d" % (kind, era_id, v),
                     event="combat.projectile_loose", category="projectile",
                     gen="arrow_release", era=era_id, selector_value=era_id,
-                    variant=v, gen_args=dict(kind=kind, variant=v),
+                    variant=v, gen_args=dict(kind=kind, variant=v, era=era_id),
                     description="%s release, variant %d." % (
                         kind.capitalize(), v),
                     tags=("ranged", kind, era_id),
@@ -320,7 +320,7 @@ def build_projectiles() -> list:
                     id="%s_impact_%s_%02d" % (kind, era_id, v),
                     event="combat.projectile_hit", category="projectile",
                     gen="arrow_impact", era=era_id, selector_value=era_id,
-                    variant=v, gen_args=dict(kind=kind, variant=v),
+                    variant=v, gen_args=dict(kind=kind, variant=v, era=era_id),
                     description="%s impact, variant %d." % (
                         kind.capitalize(), v),
                     tags=("ranged", "impact", kind, era_id),
@@ -418,7 +418,7 @@ def build_economy() -> list:
                 event="economy.collect", category="economy",
                 gen="resource_collect", era=era.id,
                 selector_value=kind, variant=v,
-                gen_args=dict(kind=kind, variant=v),
+                gen_args=dict(kind=kind, variant=v, era=era.id),
                 description="Supply pickup, %s flavour, variant %d." % (
                     kind, v),
                 tags=("economy", kind, era.id),
