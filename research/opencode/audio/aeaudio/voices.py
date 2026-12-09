@@ -916,27 +916,28 @@ def resource_collect(kind: str, era: Era, variant: int, rng: dsp.Rng) -> array:
 
 
 def menu(kind: str, variant: int, rng: dsp.Rng) -> array:
+    vp = (1.0, 1.18, 0.86)[(variant - 1) % 3]
     if kind == "hover":
-        dur = 0.11
+        dur = 0.11 if variant == 1 else 0.09
         out = dsp.zeros(dsp.n_samples(dur))
-        v = dsp.sine(int(0.09 * SR), 1860.0 * (1 + 0.02 * variant), amp=0.5)
-        env = dsp.perc_env(len(v), 0.002, 0.020)
+        v = dsp.sine(int(0.09 * SR), 1860.0 * vp, amp=0.5)
+        env = dsp.perc_env(len(v), 0.002, 0.020 if variant == 1 else 0.014)
         for i in range(len(v)):
             v[i] *= env[i]
         _place(out, v, 0.0, 0.6)
         _place(out, dsp.noise_burst(int(0.012 * SR), rng, 0.0002, 0.0015,
-                                    hp=3000.0, lp=12000.0), 0.0, 0.2)
+                                    hp=3000.0 * vp, lp=12000.0), 0.0, 0.2)
     elif kind == "click":
         dur = 0.20
         out = dsp.zeros(dsp.n_samples(dur))
-        for k, f in enumerate((1320.0, 990.0)):
+        for k, f in enumerate((1320.0 * vp, 990.0 * vp)):
             v = dsp.sine(int(0.15 * SR), f, amp=0.45)
             env = dsp.perc_env(len(v), 0.001, 0.028)
             for i in range(len(v)):
                 v[i] *= env[i]
             _place(out, v, k * 0.035, 0.8)
         _place(out, dsp.noise_burst(int(0.015 * SR), rng, 0.0002, 0.002,
-                                    hp=2500.0, lp=11000.0), 0.0, 0.25)
+                                    hp=2500.0 * vp, lp=11000.0), 0.0, 0.25)
     elif kind == "back":
         dur = 0.22
         out = dsp.zeros(dsp.n_samples(dur))
@@ -1189,6 +1190,16 @@ def era_advance(to_index: int, rng: dsp.Rng) -> array:
     n = dsp.n_samples(dur)
     out = dsp.zeros(n)
 
+    # 0. the world reacts at once: a low swell onset so the event is heard on
+    #    the frame it fires, before the build-up becomes audible
+    onset = dsp.sine_sweep(int(0.55 * SR), 92.0, 40.0, amp=0.5)
+    oenv = dsp.perc_env(len(onset), 0.002, 0.10)
+    for i in range(len(onset)):
+        onset[i] *= oenv[i]
+    _place(out, onset, 0.0, 0.45)
+    _place(out, dsp.noise_burst(int(0.06 * SR), rng, 0.0003, 0.007,
+                                hp=1100.0, lp=9000.0), 0.0, 0.40)
+
     # 1. swell: filtered noise + rising fifth, 0 -> 1.55 s
     swell_n = int(1.55 * SR)
     swell = dsp.pink(swell_n, rng)
@@ -1258,6 +1269,15 @@ def era_advance(to_index: int, rng: dsp.Rng) -> array:
                      rng, detune=0.004)
     _place(out, bell, 1.78, 0.7)
 
+    # 5. a held low fifth that carries the fanfare to the end of the file, so
+    #    the event does not stop dead while the next scene is still loading
+    hold = dsp.sine(int(3.35 * SR), root * 0.5, amp=0.16)
+    dsp.add(hold, dsp.sine(len(hold), root * 0.75, amp=0.07))
+    henv = dsp.adsr(len(hold), 0.06, 0.4, 0.85, 1.5)
+    for i in range(len(hold)):
+        hold[i] *= henv[i]
+    _place(out, hold, 1.62, 0.9)
+
     dsp.add(out, dsp.reverb(out, wet=0.24, size=1.6, damping=0.35), 0, 1.0)
     dsp.dc_block(out, 26.0)
     dsp.fade(out, 0.01, 0.4)
@@ -1308,11 +1328,15 @@ def jingle(kind: str, variant: int, rng: dsp.Rng) -> array:
                     (0.70, 174.61, (1.0, 1.19, 1.5)),
                     (1.40, 146.83, (1.0, 1.19, 1.41)),
                     (2.10, 130.81, (1.0, 1.19, 1.5)))
+            tolls = ()
         else:
+            # the second defeat is slower and lower, with a tolling bell on each
+            # chord: the two stingers must not be the same take at a new pitch
             prog = ((0.0, 174.61, (1.0, 1.19, 1.5)),
-                    (0.75, 155.56, (1.0, 1.19, 1.41)),
-                    (1.50, 138.59, (1.0, 1.12, 1.41)),
-                    (2.25, 116.54, (1.0, 1.06, 1.41)))
+                    (0.95, 155.56, (1.0, 1.19, 1.41)),
+                    (1.85, 138.59, (1.0, 1.12, 1.41)),
+                    (2.85, 116.54, (1.0, 1.06, 1.41)))
+            tolls = (0.0, 0.95, 1.85, 2.85)
         for start, root, ratios in prog:
             hold = 0.66 if start < 2.0 else 2.4
             for r in ratios:
@@ -1330,12 +1354,19 @@ def jingle(kind: str, variant: int, rng: dsp.Rng) -> array:
             for i in range(len(tb)):
                 tb[i] *= env[i]
             _place(out, tb, start, 0.5)
-        # low drone underneath
-        drone = dsp.sine(n, 65.41, amp=0.07)
+        # low drone underneath, fading in and out with the progression
+        drone = dsp.sine(n, 65.41, amp=0.09)
         for i in range(n):
             drone[i] *= min(1.0, i / (0.4 * SR)) * max(
-                0.0, 1.0 - max(0.0, (i / SR - 3.6) / 1.6))
+                0.0, 1.0 - max(0.0, (i / SR - 3.8) / 1.4))
         dsp.add(out, drone)
+        # tolling bell on each chord for the slower second take
+        toll_f = 98.0
+        for start in tolls:
+            toll = dsp.modal(int(2.0 * SR),
+                             ((toll_f, 0.9, 0.22), (toll_f * 2.02, 0.6, 0.12),
+                              (toll_f * 2.97, 0.4, 0.07)), rng, detune=0.003)
+            _place(out, toll, start, 0.7)
         # a dissonant shadow over the last chord
         shadow = dsp.modal(int(2.2 * SR),
                            ((155.56, 1.4, 0.10), (164.81, 1.2, 0.07)),

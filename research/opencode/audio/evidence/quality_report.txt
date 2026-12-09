@@ -1,6 +1,6 @@
 Age Evolution audio pack - objective quality report
 ================================================================
-checked 135  passed 135  failed 0  status PASS
+checked 150  passed 150  failed 0  status PASS
 
 no_clipping        ok   no sample at full scale; peak <= -1 dBFS
 not_silent         ok   RMS >= -45 dBFS
@@ -30,8 +30,13 @@ combat.melee_hit                     0.9949  ['sword_impact_classical_03', 'swor
 combat.projectile_hit                0.9927  ['arrow_impact_classical_03', 'arrow_impact_medieval_01']
 combat.projectile_loose              0.9960  ['energy_bolt_release_futuristic_01', 'energy_bolt_release_futuristic_02']
 economy.collect                      0.9886  ['resource_collect_coin_classical_01', 'resource_collect_stone_stone_01']
+progression.era_advanced             0.9942  ['era_advance_futuristic_01', 'era_advance_industrial_01']
+result.defeat                        0.9159  ['defeat_01', 'defeat_02']
+result.victory                       0.9924  ['victory_01', 'victory_02']
 structure.destroyed                  0.9544  ['structure_destroy_futuristic_02', 'structure_destroy_industrial_02']
 turret.fire                          0.9897  ['turret_fire_medieval_01', 'turret_fire_medieval_02']
+ui.click                             0.9989  ['menu_click_01', 'menu_click_02']
+ui.hover                             0.9969  ['menu_hover_01', 'menu_hover_02']
 unit.footstep                        0.9981  ['footstep_medieval_01', 'footstep_medieval_02']
 unit.trained                         0.9760  ['recruit_industrial_01', 'recruit_industrial_02']
 
@@ -44,8 +49,16 @@ combat.melee_hit                      15   -20.89   -15.87     5.02
 combat.projectile_hit                 14   -27.70   -20.75     6.95
 combat.projectile_loose               12   -26.35   -20.01     6.34
 economy.collect                       10   -30.28   -25.71     4.57
+progression.era_advanced               4   -25.79   -23.84     1.95
+result.defeat                          2   -21.64   -20.19     1.45
+result.victory                         2   -22.16   -21.78     0.38
 structure.destroyed                   10   -17.96   -16.88     1.08
 turret.fire                           10   -22.34   -18.74     3.60
+ui.back                                1   -27.48   -27.48     0.00
+ui.click                               2   -27.34   -27.11     0.23
+ui.confirm                             1   -26.23   -26.23     0.00
+ui.denied                              1   -26.46   -26.46     0.00
+ui.hover                               2   -27.48   -27.07     0.41
 unit.footstep                         15   -30.27   -28.00     2.27
 unit.trained                          10   -24.81   -18.91     5.90
 
