@@ -6,6 +6,10 @@ extends CanvasLayer
 ## Every status carries a text label as well as a colour (REQ-C04, REQ-D03): the team
 ## legend says "you" and "enemy" in words, and a refused purchase prints its reason
 ## instead of only flashing red.
+##
+## The recruitment bar is built from cards and not from bare buttons (REQ-I03): each card
+## states the unit's name, its cost, its role as characters and the key that trains it, and
+## an unavailable card carries the reason the battle's own can_train() gave.
 
 const BLUE := Color(0.42, 0.64, 1.0)
 const ORANGE := Color(1.0, 0.66, 0.32)
@@ -19,7 +23,12 @@ var _player_info: Label
 var _enemy_info: Label
 var _timer: Label
 var _notice: Label
-var _button_row: HFlowContainer
+var _roster_scroll: ScrollContainer
+var _roster_row: HBoxContainer
+## The recruitment cards of the era on show, in roster order. The bar is rebuilt when the era
+## changes and the cards are re-asked every frame, so a card never states a price the player
+## has already been charged or a reason that has stopped being true (REQ-I03).
+var _cards: Array = []
 var _roster_era: int = -1
 var _end_panel: Control
 var _end_label: Label
@@ -89,8 +98,23 @@ func _bottom_bar() -> void:
 	_button(actions, "Restart (R)", func() -> void: battle.restart())
 	_button(actions, "Menu (Esc)", func() -> void: _to_menu())
 
-	_button_row = HFlowContainer.new()
-	column.add_child(_button_row)
+	# The roster grows as eras unlock, and a card is wider than a plain button was: the row
+	# scrolls sideways rather than wrapping a card out of the panel, so the twelfth unit of
+	# the final era is still reachable instead of being clipped away by the bar's height.
+	var section: Dictionary = battle.data.recruitment()
+	var card_height: float = float(section.get("card_min_height", 52))
+	_roster_scroll = ScrollContainer.new()
+	_roster_scroll.name = "RosterScroll"
+	_roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_roster_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_roster_scroll.custom_minimum_size = Vector2(0, card_height)
+	column.add_child(_roster_scroll)
+
+	_roster_row = HBoxContainer.new()
+	_roster_row.name = "RosterRow"
+	_roster_row.add_theme_constant_override("separation", 6)
+	_roster_scroll.add_child(_roster_row)
+
 	var marker_note := Label.new()
 	marker_note.name = "ProvisionalNote"
 	marker_note.text = "~ marked units use provisional art; their human review is still pending."
@@ -150,47 +174,42 @@ func _handle_keys() -> void:
 	if Input.is_action_just_pressed("ui_cancel"):
 		_to_menu()
 		return
-	if Input.is_key_pressed(KEY_SPACE) and not _key_was_down("space"):
+	if _just_pressed("space", KEY_SPACE):
 		battle.toggle_pause()
-	for i in range(1, 7):
-		var key := KEY_0 + i
-		if Input.is_key_pressed(key) and not _key_was_down("num%d" % i):
-			_train_slot(i - 1)
-	if Input.is_key_pressed(KEY_E) and not _key_was_down("e"):
+	# The shortcuts are the ones the cards print, so the key a player reads on a card is the
+	# key that trains it (REQ-I03): both come from the same declaration in balance.json.
+	for card in _cards:
+		var code := RosterCard.keycode_for(card.shortcut)
+		if code >= 0 and _just_pressed("shortcut_%s" % card.shortcut, code):
+			_train(card.unit_id)
+	if _just_pressed("e", KEY_E):
 		_advance_era()
-	if Input.is_key_pressed(KEY_T) and not _key_was_down("t"):
+	if _just_pressed("t", KEY_T):
 		_buy_turret()
-	if Input.is_key_pressed(KEY_B) and not _key_was_down("b"):
+	if _just_pressed("b", KEY_B):
 		_upgrade_base()
-	if Input.is_key_pressed(KEY_R) and not _key_was_down("r"):
+	if _just_pressed("r", KEY_R):
 		battle.restart()
-	if Input.is_key_pressed(KEY_V) and not _key_was_down("v"):
+	if _just_pressed("v", KEY_V):
 		_toggle_effects()
 
 
 var _key_state: Dictionary = {}
 
 
-func _key_was_down(name: String) -> bool:
-	var key_map := {
-		"space": KEY_SPACE, "e": KEY_E, "t": KEY_T, "b": KEY_B, "r": KEY_R,
-		"v": KEY_V,
-	}
-	for i in range(1, 7):
-		key_map["num%d" % i] = KEY_0 + i
-	var code: int = key_map.get(name, -1)
-	if code < 0:
-		return true
+func _just_pressed(name: String, code: int) -> bool:
+	## True on the frame the key goes down, so holding a key trains one unit and not a stream
+	## of them.
 	var down := Input.is_key_pressed(code)
 	var was := bool(_key_state.get(name, false))
 	_key_state[name] = down
-	return was
+	return down and not was
 
 
-func _train_slot(index: int) -> void:
-	var roster := battle.data.roster(battle.era_index(Battle.SIDE_PLAYER))
-	if index >= 0 and index < roster.size():
-		_train(roster[index])
+## The cards on the bar, in roster order. The smoke suite reads them to hold every era's
+## roster to REQ-I03 without re-deriving the bar in the checker.
+func roster_cards() -> Array:
+	return _cards
 
 
 ## The simulation refuses every purchase while it is paused (REQ-H01), so the HUD does not
@@ -256,6 +275,7 @@ func _refresh() -> void:
 		_timer.text += "  PAUSED"
 	if battle.era_index(Battle.SIDE_PLAYER) != _roster_era:
 		_rebuild_roster()
+	_refresh_cards()
 
 
 func _supplies_for_era() -> String:
@@ -273,22 +293,41 @@ func _xp_needed() -> String:
 
 
 func _rebuild_roster() -> void:
+	## One card per unlocked unit, in the order the roster sells them. Everything the card
+	## prints is data: the name and the cost from units.json, the role and its glyph from
+	## balance.json's recruitment section, the shortcut from the declaration there so no two
+	## cards on the bar share a key (REQ-I03).
 	_roster_era = battle.era_index(Battle.SIDE_PLAYER)
-	for child in _button_row.get_children():
+	for child in _roster_row.get_children():
+		_roster_row.remove_child(child)
 		child.queue_free()
+	_cards.clear()
+	var section: Dictionary = battle.data.recruitment()
+	var card_width: float = float(section.get("card_min_width", 132))
 	var roster := battle.data.roster(_roster_era)
-	var slot := 1
+	var slot := 0
 	for unit_id in roster:
 		var row := battle.data.unit(unit_id)
-		var marker := "~" if battle.data.is_provisional(unit_id) else ""
-		var text := "%d  %s  %d%s" % [slot, row.get("name", unit_id),
-			int(row.get("cost", 0)), marker]
+		var role_id := battle.data.unit_role(unit_id)
+		var card := RosterCard.new()
+		card.custom_minimum_size = Vector2(card_width, 0)
+		card.setup(row, battle.data.shortcut_for_slot(slot), role_id,
+			battle.data.role_glyph(role_id), battle.data.is_provisional(unit_id))
 		var chosen: String = unit_id
-		var button := _button(_button_row, text, func() -> void:
-			_train(chosen))
-		button.tooltip_text = String(row.get("blurb", "")) + (
-			"  (art is provisional: human review pending)" if marker == "~" else "")
+		card.button.pressed.connect(func() -> void: _train(chosen))
+		_roster_row.add_child(card)
+		_cards.append(card)
 		slot += 1
+	_refresh_cards()
+
+
+func _refresh_cards() -> void:
+	## What the battle says about each purchase right now. The reason is the battle's own
+	## wording from can_train(), so a card can never explain a refusal the rules do not make.
+	var ready_text := String(battle.data.recruitment().get("available_text", "ready"))
+	for card in _cards:
+		var check := battle.can_train(Battle.SIDE_PLAYER, card.unit_id)
+		card.set_reason(String(check["reason"]), ready_text)
 
 
 func _on_refused(_side: int, reason: String) -> void:

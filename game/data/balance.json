@@ -31,8 +31,8 @@
     "unit_radius": 40,
     "turret_radius": 30,
     "base_radius": 70,
-    "hud_bottom_panel_y": 604,
-    "hud_bottom_panel_height": 116
+    "hud_bottom_panel_y": 592,
+    "hud_bottom_panel_height": 128
   },
   "ai": {
     "think_interval_seconds": 0.75,
@@ -99,6 +99,20 @@
     "_about": "The bar an era's roster is held to, so an era offers a decision instead of one answer (REQ-G10, D67). A roster of two or more units passes with either at least `distinct_roles_minimum` different roles or a cost spread of `cost_spread_minimum` or more between its cheapest and dearest entry. tests/balance_check.py refuses a value below what the requirement states, so the bar can be raised here and never softened.",
     "distinct_roles_minimum": 2,
     "cost_spread_minimum": 2.0
+  },
+  "recruitment": {
+    "_about": "The recruitment bar explains itself (REQ-I03): each card names its unit, states the cost it costs, draws its role as characters and names the key that trains it. `shortcut_keys` is one declared key per card, read in roster order, so no two cards on the bar can share one; it holds twelve, which is the whole roster the final era unlocks, so the longest bar the game builds still gives every card its own key. `role_glyphs` maps a unit's role to the characters drawn on its card, so the role reads without an image and without depending on colour. `siege_splash_radius` is what makes a ranged row read as siege: a unit whose splash reaches that radius damages an area, and the card says so instead of calling it ranged. `card_min_width` is the width one card asks for, and `available_text` is what an affordable card says in the place where an unavailable one states its reason.",
+    "shortcut_keys": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "Q", "W"],
+    "role_glyphs": {
+      "melee": "><",
+      "ranged": "->",
+      "siege": "*>"
+    },
+    "fallback_glyph": "??",
+    "siege_splash_radius": 40,
+    "card_min_width": 132,
+    "card_min_height": 52,
+    "available_text": "ready"
   },
   "base": {
     "_about": "A base can be reinforced explicitly, on top of the health it gains from era advancement (REQ-B07).",

@@ -1,0 +1,97 @@
+extends VBoxContainer
+class_name RosterCard
+
+## One entry of the recruitment bar (REQ-I03). The card states what the unit costs, what it
+## is for and which key trains it before the player spends anything, and when the purchase is
+## not legal it says why instead of only greying out.
+##
+## The card holds no rule of its own: the cost, the role and the shortcut come from
+## `game/data`, and the reason comes from `Battle.can_train()`, which the HUD passes in on
+## every refresh. A card that decided affordability for itself would be a second opinion
+## about the rules, which is what D52 exists to prevent.
+
+const INFO_FONT_SIZE := 11
+
+const READY_COLOUR := Color(0.62, 0.65, 0.72)
+const BLOCKED_COLOUR := Color(1.0, 0.72, 0.36)
+
+## The digits and letters a shortcut may be made of, in the order the keyboard lays them
+## out: KEY_0..KEY_9 and KEY_A..KEY_Z are consecutive, so an index is a key code.
+const DIGITS := "0123456789"
+const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+var unit_id: String = ""
+## The key this card answers to, as declared in balance.json.
+var shortcut: String = ""
+## The price in supplies, straight from the unit row.
+var cost: int = 0
+## melee, ranged or siege, as the data defines it.
+var role_id: String = ""
+## The role as characters, so it reads without an image and without colour.
+var role_glyph: String = ""
+## Empty while the purchase is legal; the battle's own reason while it is not.
+var reason: String = ""
+
+var button: Button
+var info_label: Label
+
+var _blurb: String = ""
+
+
+func setup(row: Dictionary, shortcut_text: String, role_: String, glyph: String,
+		provisional: bool) -> void:
+	unit_id = String(row.get("id", ""))
+	shortcut = shortcut_text
+	cost = int(row.get("cost", 0))
+	role_id = role_
+	role_glyph = glyph
+	name = "Card_%s" % unit_id
+	var marker := " ~" if provisional else ""
+	_blurb = String(row.get("blurb", ""))
+	if provisional:
+		_blurb += "  (art is provisional: human review pending)"
+
+	button = Button.new()
+	button.name = "Buy"
+	button.text = "%s  %s  %d%s" % [shortcut, String(row.get("name", unit_id)), cost, marker]
+	button.tooltip_text = _blurb
+	add_child(button)
+
+	info_label = Label.new()
+	info_label.name = "Info"
+	info_label.add_theme_font_size_override("font_size", INFO_FONT_SIZE)
+	info_label.add_theme_color_override("font_color", READY_COLOUR)
+	info_label.text = "%s %s" % [role_glyph, role_id]
+	add_child(info_label)
+
+
+func set_reason(reason_text: String, ready_text: String) -> void:
+	## The state the battle reports, in words. Called on every refresh, so it only touches the
+	## label when the wording actually changed.
+	reason = reason_text
+	var state := reason_text if reason_text != "" else ready_text
+	var text := "%s %s  —  %s" % [role_glyph, role_id, state]
+	if info_label.text != text:
+		info_label.text = text
+		info_label.add_theme_color_override("font_color",
+			BLOCKED_COLOUR if reason_text != "" else READY_COLOUR)
+	button.disabled = reason_text != ""
+	button.tooltip_text = _blurb if reason_text == "" else \
+		"%s\nUnavailable: %s" % [_blurb, reason_text]
+
+
+func is_available() -> bool:
+	return reason == ""
+
+
+static func keycode_for(shortcut_text: String) -> int:
+	## The key a card answers to, from the declaration in the data. -1 for anything that is
+	## not a single key, so a typo costs one shortcut instead of binding something else.
+	var text := shortcut_text.to_upper()
+	if text.length() != 1:
+		return -1
+	if DIGITS.contains(text):
+		return KEY_0 + DIGITS.find(text)
+	if LETTERS.contains(text):
+		return KEY_A + LETTERS.find(text)
+	return -1

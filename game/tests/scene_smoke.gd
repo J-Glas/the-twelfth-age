@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Scene and data smoke verification (REQ-A01, A02, A08, A10, A12, B03, C03, C04, D02, D03,
-## G05, G06, H05, I01).
+## G05, G06, H05, I01, I03).
 ##
 ## Run:
 ##   tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game \
@@ -13,7 +13,7 @@ extends SceneTree
 ## every status. A green run here plus a green match_sim run is what "the game works
 ## headless" means.
 
-const EXPECTED_MIN_CHECKS := 280
+const EXPECTED_MIN_CHECKS := 455
 
 const FATAL := preload("res://scripts/fatal_data.gd")
 
@@ -62,6 +62,7 @@ func _run_all() -> void:
 	_test_combat_feedback()
 	_test_combat_contact()
 	_test_hud()
+	_test_recruitment()
 	_test_end_overlay()
 	_test_team_identity()
 	_test_depth_ordering()
@@ -635,6 +636,163 @@ func _test_hud() -> void:
 				battle.data.roster(0)[0]).get("cost", 0)))):
 			roster_buttons += 1
 	check(roster_buttons >= 1, "REQ-B03 a recruitment button shows a cost")
+	battle.free()
+
+
+func _test_recruitment() -> void:
+	# REQ-I03: the bar explains itself. The claim is read from the data first - a shortcut is
+	# declared for every card the bar can build and no two are the same, every role the roster
+	# shows has its own glyph - and then from the cards themselves, for every era's roster: the
+	# cost is the one the unit row charges, the role is the one the data gives it and is drawn
+	# as characters rather than an image, the shortcut is printed on the card that answers to
+	# it and nobody shares one, and a refused purchase carries the battle's own reason.
+	# Both directions are provoked: an affordable card has to say it is available, and a card
+	# the battle refuses has to say why, so a bar that greys everything out fails as loudly as
+	# one that never greys anything.
+	var data := GameData.shared()
+	var section: Dictionary = data.recruitment()
+	check(not section.is_empty(), "REQ-I03 the recruitment bar is described in the balance data",
+		str(data.warnings))
+	var keys: Array = section.get("shortcut_keys", [])
+	check(keys.size() >= data.units.size(),
+		"REQ-I03 a shortcut is declared for every unit the bar can show",
+		"%d keys for %d units" % [keys.size(), data.units.size()])
+	var declared := {}
+	var repeated: Array = []
+	for entry in keys:
+		if declared.has(String(entry)):
+			repeated.append(String(entry))
+		declared[String(entry)] = true
+	check(repeated.is_empty(), "REQ-I03 no shortcut is declared twice", str(repeated))
+	var glyphs: Dictionary = section.get("role_glyphs", {})
+	var unglyphed: Array = []
+	for unit_id in data.units.keys():
+		var role := data.unit_role(unit_id)
+		if role == "" or not glyphs.has(role) or String(glyphs.get(role, "")) == "":
+			unglyphed.append("%s=%s" % [unit_id, role])
+	check(unglyphed.is_empty(), "REQ-I03 every role the bar shows has a glyph of its own",
+		str(unglyphed))
+	check(data.unit_role("industrial_grenadier") == "siege",
+		"REQ-I03 a unit that damages an area reads as siege, not as ranged",
+		data.unit_role("industrial_grenadier"))
+	check(String(glyphs.get(data.unit_role("prehistoric_melee"), ""))
+		!= String(glyphs.get(data.unit_role("prehistoric_hunter"), "")),
+		"REQ-I03 a melee card and a ranged card do not carry the same glyph")
+
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 7, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	if battle.hud != null:
+		# The bar is built on the HUD's first refresh, so the checker asks for it rather than
+		# depending on a frame having been processed.
+		battle.hud._refresh()
+	check(battle.hud != null and not battle.hud.roster_cards().is_empty(),
+		"REQ-I03 the bar builds a card per unlocked unit")
+	if battle.hud == null:
+		battle.free()
+		return
+	var battlefield: Dictionary = data.balance.get("battlefield", {})
+	check(float(battlefield.get("hud_bottom_panel_y", 0.0))
+		> float(battlefield.get("ground_y", 0.0)),
+		"REQ-I03 the bar sits below the ground line it must not cover",
+		"%s vs %s" % [battlefield.get("hud_bottom_panel_y"), battlefield.get("ground_y")])
+
+	for era_index in range(data.era_count()):
+		battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+		battle.economy[Battle.SIDE_PLAYER]["experience"] = 100000.0
+		if era_index > 0 and not battle.advance_era(Battle.SIDE_PLAYER):
+			check(false, "REQ-I03 the player can reach era %d to read its bar" % era_index)
+			continue
+		battle.hud._refresh()
+		var roster := data.roster(era_index)
+		var cards: Array = battle.hud.roster_cards()
+		check(cards.size() == roster.size(),
+			"REQ-I03 era %d shows one card per roster entry" % era_index,
+			"%d of %d" % [cards.size(), roster.size()])
+		var shortcuts := {}
+		var affordable_silent: Array = []
+		for position in range(mini(cards.size(), roster.size())):
+			var card = cards[position]
+			var unit_id := String(roster[position])
+			var row := data.unit(unit_id)
+			var label := "REQ-I03 era %d %s" % [era_index, unit_id]
+			var cost := int(row.get("cost", -1))
+			check(String(card.unit_id) == unit_id and int(card.cost) == cost
+				and String(card.button.text).contains(str(cost)),
+				"%s card states the cost its unit row charges" % label,
+				"%s/%d vs %s/%d" % [card.unit_id, int(card.cost), unit_id, cost])
+			check(String(card.role_id) == data.unit_role(unit_id)
+				and String(card.role_glyph) == data.role_glyph(String(card.role_id))
+				and String(card.info_label.text).contains(String(card.role_glyph))
+				and _find_all(card, "TextureRect").is_empty()
+				and _find_all(card, "Sprite2D").is_empty(),
+				"%s card draws its role with characters, not an image" % label,
+				"%s %s" % [card.role_glyph, card.role_id])
+			var shortcut := String(card.shortcut)
+			check(shortcut != "" and keys.has(shortcut) and RosterCard.keycode_for(shortcut) >= 0
+				and String(card.button.text).contains(shortcut),
+				"%s card prints a declared shortcut that is a real key" % label, shortcut)
+			check(shortcut != "" and not shortcuts.has(shortcut),
+				"%s card has a shortcut no other card on the bar has" % label, shortcut)
+			shortcuts[shortcut] = unit_id
+			var verdict := battle.can_train(Battle.SIDE_PLAYER, unit_id)
+			if bool(verdict["ok"]) and not card.is_available():
+				affordable_silent.append("%s: %s" % [unit_id, card.reason])
+		check(affordable_silent.is_empty(),
+			"REQ-I03 era %d lets an affordable card say it is available" % era_index,
+			str(affordable_silent))
+
+	# The card is a control, not a picture: pressing it spends what it printed.
+	var first = battle.hud.roster_cards()[0]
+	var supplies_before := battle.supplies(Battle.SIDE_PLAYER)
+	var units_before := battle.population(Battle.SIDE_PLAYER)
+	first.button.pressed.emit()
+	check(is_equal_approx(battle.supplies(Battle.SIDE_PLAYER),
+		supplies_before - float(first.cost))
+		and battle.population(Battle.SIDE_PLAYER) == units_before + 1,
+		"REQ-I03 pressing a card buys the unit its cost promised",
+		"%0.1f vs %0.1f" % [battle.supplies(Battle.SIDE_PLAYER), supplies_before])
+
+	# What an unavailable card says. Supplies are taken away and the bar is asked again: every
+	# card the battle now refuses has to state that reason in words, not only grey out.
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 0.0
+	battle.hud._refresh()
+	var silent: Array = []
+	var misquoted: Array = []
+	var pressable: Array = []
+	for card in battle.hud.roster_cards():
+		var verdict := battle.can_train(Battle.SIDE_PLAYER, card.unit_id)
+		if bool(verdict["ok"]):
+			continue
+		if String(card.reason) == "" or not String(card.info_label.text).contains(
+				String(card.reason)):
+			silent.append(String(card.unit_id))
+		if String(card.reason) != String(verdict["reason"]):
+			misquoted.append("%s: %s vs %s" % [card.unit_id, card.reason, verdict["reason"]])
+		if not card.button.disabled:
+			pressable.append(String(card.unit_id))
+	check(battle.hud.roster_cards()[0].reason == "not enough supplies"
+		and silent.is_empty(),
+		"REQ-I03 a card the battle refuses states why it is unavailable", str(silent))
+	check(misquoted.is_empty(), "REQ-I03 the reason a card states is the battle's own",
+		str(misquoted))
+	check(pressable.is_empty(), "REQ-I03 an unavailable card cannot be pressed", str(pressable))
+
+	# A second rule, so the reason is read from the battle and not from the price alone.
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+	var cap := battle.population_cap()
+	while battle.population(Battle.SIDE_PLAYER) < cap:
+		battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 300.0)
+	battle.hud._refresh()
+	var full_reasons: Array = []
+	for card in battle.hud.roster_cards():
+		if String(card.reason) == "population full":
+			full_reasons.append(String(card.info_label.text))
+	check(not full_reasons.is_empty(),
+		"REQ-I03 a full population is stated on the card, not only greyed in",
+		String(battle.hud.roster_cards()[0].info_label.text))
 	battle.free()
 
 

@@ -265,6 +265,44 @@ func roster(era_index: int) -> Array:
 	return ids
 
 
+func recruitment() -> Dictionary:
+	## What the recruitment bar is built from (REQ-I03): the declared shortcuts, the glyph
+	## each role is drawn with, and the card's own geometry. Read from balance.json so a key
+	## or a glyph can be changed without touching a script.
+	return balance.get("recruitment", {})
+
+
+func shortcut_for_slot(slot: int) -> String:
+	## The key that trains the card in this position of the roster. Position rather than unit,
+	## because the same body is sold in more than one era at different prices and two cards
+	## that both answer to "2" would be a bar that lies about its own shortcuts.
+	var keys: Array = recruitment().get("shortcut_keys", [])
+	if slot < 0 or slot >= keys.size():
+		return ""
+	return String(keys[slot])
+
+
+func unit_role(unit_id: String) -> String:
+	## The role the card names. A ranged row whose splash reaches the balance threshold
+	## damages an area, and calling that "ranged" hides what the player is buying.
+	var row := unit(unit_id)
+	var role := String(row.get("role", ""))
+	var siege := float(recruitment().get("siege_splash_radius", 0.0))
+	if role == "" or role == "melee" or siege <= 0.0:
+		return role
+	if float(row.get("splash_radius", 0.0)) < siege:
+		return role
+	return "siege"
+
+
+func role_glyph(role: String) -> String:
+	## The role as characters. Never an image: a glyph costs no asset and cannot go missing
+	## from the export.
+	var section := recruitment()
+	var glyphs: Dictionary = section.get("role_glyphs", {})
+	return String(glyphs.get(role, section.get("fallback_glyph", "?")))
+
+
 func turret_for_era(era_index: int) -> Dictionary:
 	var row := era(era_index)
 	var id: String = row.get("turret", "")
