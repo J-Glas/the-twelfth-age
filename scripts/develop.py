@@ -50,7 +50,7 @@ SUITES_RESULT = ROOT / "reports" / "_suites.json"
 RESERVE_SECONDS = 300          # kept back for final suites, commit and cleanup
 SESSION_MAX_SECONDS = 1500     # one task-level session is bounded even with hours left
 SESSION_MAX_TURNS = 120
-SESSION_MAX_TOKENS = 1_400_000
+SESSION_MAX_TOKENS = int(os.environ.get("AGEEVO_SESSION_MAX_TOKENS", "7000000"))
 MAX_ATTEMPTS = 3
 STAGNATION_LIMIT = 3
 PUSH_EVERY_N_COMMITS = 5
@@ -365,14 +365,19 @@ def read_usage(out_dir: Path) -> tuple[int, float, str]:
     except json.JSONDecodeError:
         return 0, 0.0, ""
     usage = payload.get("usage") or payload.get("tokenUsage") or {}
+    tokens = 0
     if isinstance(usage, dict):
-        tokens = int(usage.get("total") or usage.get("totalTokens") or 0)
+        # The CLI writes input_tokens/output_tokens/total_tokens (and cached_input_tokens,
+        # which is already part of input). Older shapes used total/prompt/completion; both
+        # are read so an upgrade does not silently record zero.
+        tokens = int(usage.get("total_tokens") or usage.get("total")
+                     or usage.get("totalTokens") or 0)
         if not tokens:
-            tokens = int(usage.get("prompt", 0)) + int(usage.get("completion", 0))
-    else:
-        tokens = 0
-    cost = float(payload.get("cost") or payload.get("costUsd") or 0.0)
-    reason = str(payload.get("stopReason") or payload.get("stop_reason") or "")
+            tokens = (int(usage.get("input_tokens", 0) or usage.get("prompt", 0) or 0)
+                      + int(usage.get("output_tokens", 0) or usage.get("completion", 0) or 0))
+    cost = float(payload.get("cost_usd") or payload.get("cost") or payload.get("costUsd") or 0.0)
+    outcome = str(payload.get("outcome") or "")
+    reason = str(payload.get("stop_reason") or payload.get("stopReason") or outcome or "")
     return tokens, cost, reason
 
 
@@ -404,11 +409,14 @@ def run_session(task: Task, state: dict, run_id: str, index: int,
                                              encoding="utf-8")
     tokens, cost, stop_reason = read_usage(session_dir)
     tail = [line for line in stdout.strip().splitlines()[-8:]]
+    hit_limit = timed_out or code == 124 or code == 3 or stop_reason in (
+        "interrupted", "token_limit", "time_limit", "max_turns")
     log(f"session {index} finished in {elapsed:.0f}s, exit {code}, {tokens} tokens, "
-        f"${cost:.4f}, stop reason {stop_reason or 'n/a'}")
-    return SessionResult(ok=code == 0 and not timed_out, exit_code=code,
-                         timed_out=timed_out or code == 124, tokens=tokens, cost_usd=cost,
-                         output_dir=session_dir, stdout_tail=tail, stop_reason=stop_reason)
+        f"${cost:.4f}, stop reason {stop_reason or 'n/a'}"
+        + (" (stopped on a limit: the work is verified, not assumed)" if hit_limit else ""))
+    return SessionResult(ok=code == 0, exit_code=code, timed_out=hit_limit, tokens=tokens,
+                         cost_usd=cost, output_dir=session_dir, stdout_tail=tail,
+                         stop_reason=stop_reason)
 
 
 # --- git -------------------------------------------------------------------------------
@@ -729,7 +737,12 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
             _finish(state, run_id, "paid usage detected - stopped")
             return 4
 
-        if not session.ok and not (task.verify and session.timed_out):
+        # Restore the files the controller owns: a session that edited its own status file
+        # has not changed reality, and the record must describe what was verified, not what
+        # was claimed. This runs before the suites so they judge the tracked state.
+        git("checkout", "HEAD", "--", "docs/BACKLOG.json", "docs/DEV_STATE.json")
+
+        if not session.ok and not session.timed_out:
             consecutive_failures += 1
             task.attempts += 1
             backup = min(30 * (2 ** (consecutive_failures - 1)), 300)
@@ -743,6 +756,9 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
                 log(f"{badge('ORANGE BLOCKED', ORANGE)} {task.id} blocked after "
                     f"{task.attempts} attempts")
             write_backlog(backlog, tasks)
+            if changed_paths():
+                revert_work()
+            update_state(state, task, {"status": "NOT_RUN", "suites": []}, {}, session)
             time.sleep(min(backup, max(5, budget)))
             if consecutive_failures >= 3 and not changed_paths():
                 _finish(state, run_id, "repeated session failures with no changes")
