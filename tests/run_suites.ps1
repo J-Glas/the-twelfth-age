@@ -1,0 +1,145 @@
+<#
+.SYNOPSIS
+    Run the deterministic verification suites for Age Evolution.
+
+.DESCRIPTION
+    This script is the single place that knows how a suite is executed. Tasks in
+    docs/BACKLOG.json name a suite ("smoke", "sim", "balance", "assets", "export") and the
+    autonomous controller calls this script; adding a suite is an edit here, not in thirty
+    task records.
+
+    Every suite prints its own machine-readable JSON line. This wrapper collects them,
+    writes reports/_suites.json (git-ignored, it is a run artefact) and exits non-zero if
+    any suite failed, so a caller cannot mistake a red run for a green one.
+
+.PARAMETER Suite
+    all (default), smoke, sim, balance, assets or export.
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite smoke
+#>
+param(
+    [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export')]
+    [string]$Suite = 'all'
+)
+
+$ErrorActionPreference = 'Stop'
+
+# Native tools write progress and warnings to stderr, and with ErrorActionPreference=Stop
+# PowerShell 5.1 turns a native stderr line into a terminating error. This wrapper keeps
+# stderr as data, which is what it is.
+function Invoke-Native {
+    param([string]$Exe, [string[]]$Arguments)
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $out = & $Exe @Arguments 2>&1
+        return @{ Output = @($out); Code = $LASTEXITCODE }
+    }
+    finally {
+        $ErrorActionPreference = $previous
+    }
+}
+
+$root = Split-Path -Parent $PSScriptRoot
+Push-Location $root
+try {
+    $godot = Join-Path $root 'tools/godot/Godot_v4.7.2-stable_win64_console.exe'
+    $python = Join-Path $root 'tools/venv/Scripts/python.exe'
+    if (-not (Test-Path $python)) { $python = 'python' }
+
+    $suites = if ($Suite -eq 'all') {
+        @('balance', 'assets', 'smoke', 'sim', 'export')
+    } else {
+        @($Suite)
+    }
+
+    $results = @()
+    foreach ($name in $suites) {
+        Write-Host ""
+        Write-Host "=== suite: $name ===" -ForegroundColor Cyan
+        $started = Get-Date
+        $output = @()
+        $code = 0
+
+        switch ($name) {
+            'smoke' {
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/scene_smoke.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'sim' {
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/match_sim.gd', '--', '--seed=12345')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'balance' {
+                $r = Invoke-Native $python @('tests/balance_check.py')
+                $output = $r.Output; $code = $r.Code
+            }
+            'assets' {
+                $r = Invoke-Native $python @('tests/asset_integrity.py')
+                $output = $r.Output; $code = $r.Code
+            }
+            'export' {
+                $script = Join-Path $root 'scripts/verify_export.ps1'
+                if (Test-Path $script) {
+                    $r = Invoke-Native 'powershell' @('-ExecutionPolicy', 'Bypass', '-File', $script)
+                    $output = $r.Output; $code = $r.Code
+                } else {
+                    $code = 1
+                    $output = @('scripts/verify_export.ps1 is missing')
+                }
+            }
+        }
+
+        $duration = [math]::Round(((Get-Date) - $started).TotalSeconds, 1)
+        if (-not $Quiet) { $output | Where-Object { $_ -notmatch '^(WARNING|ERROR): |^   at: ' } | Write-Host }
+
+        $json = $null
+        foreach ($line in $output) {
+            if ($line -is [string] -and $line.TrimStart().StartsWith('{')) {
+                try { $json = $line | ConvertFrom-Json } catch { $json = $null }
+            }
+        }
+        # Exit code 3 means BLOCKED (a prerequisite the project cannot legally supply
+        # itself, such as the Godot export templates). BLOCKED is not PASS and it is not a
+        # code failure either: it is named, reported, and it does not mask the other suites.
+        $status = if ($code -eq 0) { 'PASS' } elseif ($code -eq 3) { 'BLOCKED' } else { 'FAIL' }
+        $checks = if ($json -and $json.PSObject.Properties.Name -contains 'checks') { $json.checks } else { 0 }
+        $results += [pscustomobject]@{
+            suite    = $name
+            status   = $status
+            exitCode = $code
+            checks   = $checks
+            seconds  = $duration
+        }
+        $colour = switch ($status) { 'PASS' { 'Green' } 'BLOCKED' { 'Yellow' } default { 'Red' } }
+        Write-Host ("-> {0}: {1} ({2} checks, {3}s)" -f $name, $status, $checks, $duration) -ForegroundColor $colour
+    }
+
+    $reportDir = Join-Path $root 'reports'
+    if (-not (Test-Path $reportDir)) { New-Item -ItemType Directory -Path $reportDir | Out-Null }
+    $payload = [pscustomobject]@{
+        generatedAt = (Get-Date).ToString('o')
+        suites      = $results
+        status      = if (@($results | Where-Object { $_.status -eq 'FAIL' }).Count -eq 0) {
+            if (@($results | Where-Object { $_.status -eq 'BLOCKED' }).Count -gt 0) { 'PASS_WITH_BLOCKED' } else { 'PASS' }
+        } else { 'FAIL' }
+    }
+    $payload | ConvertTo-Json -Depth 5 | Set-Content -Path (Join-Path $reportDir '_suites.json') -Encoding UTF8
+
+    Write-Host ""
+    $overallColour = switch ($payload.status) { 'PASS' { 'Green' } 'PASS_WITH_BLOCKED' { 'Yellow' } default { 'Red' } }
+    Write-Host ("OVERALL: {0}" -f $payload.status) -ForegroundColor $overallColour
+    if ($payload.status -eq 'FAIL') { exit 1 }
+    if ($payload.status -eq 'PASS_WITH_BLOCKED') { exit 3 }
+    exit 0
+}
+finally {
+    Pop-Location
+}

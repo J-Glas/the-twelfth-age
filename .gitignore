@@ -39,3 +39,6 @@ reports/comfyui.pid
 Thumbs.db
 .DS_Store
 desktop.ini
+
+# Autonomous controller runtime state (lock, stop flag).
+rules/

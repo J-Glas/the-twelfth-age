@@ -1,0 +1,166 @@
+"""Deterministic checks on the balance data (REQ-B06, B09, D01).
+
+This is not a playtest. It answers questions that are objectively answerable from
+`game/data/`: are the eras coherent, does every era unlock something playable, do two units
+have the same identity, is a tuned number hiding in a script instead of in the data.
+
+Run:
+    tools/venv/Scripts/python.exe tests/balance_check.py
+Exit code 0 means every check passed; 1 means at least one failed.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "game" / "data"
+SCRIPTS = ROOT / "game" / "scripts"
+
+failures: list[str] = []
+checks = 0
+
+
+def check(condition: bool, label: str, detail: str = "") -> None:
+    global checks
+    checks += 1
+    if condition:
+        print(f"ok    {label}")
+    else:
+        failures.append(label if not detail else f"{label} ({detail})")
+        print(f"FAIL  {label}  {detail}")
+
+
+def load(name: str) -> dict:
+    path = DATA / name
+    if not path.is_file():
+        failures.append(f"missing data file {name}")
+        return {}
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:  # pragma: no cover - only on a broken edit
+        failures.append(f"{name} is not valid JSON: {exc}")
+        return {}
+
+
+def main() -> int:
+    balance = load("balance.json")
+    ages = load("ages.json")
+    units = load("units.json")
+    structures = load("structures.json")
+
+    eras = ages.get("eras", [])
+    unit_rows = units.get("units", [])
+    structure_rows = structures.get("structures", [])
+    by_id = {row["id"]: row for row in unit_rows}
+
+    # --- shape -------------------------------------------------------------------------
+    for section in ("economy", "match", "battlefield", "ai", "base"):
+        check(section in balance, f"balance has a {section} section")
+    check(len(eras) == 5, "five playable eras", str(len(eras)))
+    check(len(unit_rows) == 12, "twelve units", str(len(unit_rows)))
+
+    # --- eras --------------------------------------------------------------------------
+    indices = [int(era.get("index", -1)) for era in eras]
+    check(indices == list(range(len(eras))), "era indices are 0..n-1 in order", str(indices))
+    previous_cost = -1.0
+    previous_health = -1.0
+    previous_rate = -1.0
+    for era in eras:
+        cost = float(era.get("advance_cost", 0))
+        check(cost >= previous_cost, f"era {era['id']} does not get cheaper", str(cost))
+        previous_cost = cost
+        health = float(era.get("base_health", 0))
+        check(health > previous_health, f"era {era['id']} raises base health", str(health))
+        previous_health = health
+        rate = float(era.get("supply_per_second", 0))
+        check(rate > previous_rate, f"era {era['id']} raises the supply rate", str(rate))
+        previous_rate = rate
+        check(len(era.get("units", [])) >= 1, f"era {era['id']} unlocks at least one unit")
+        check(era.get("turret", "") in {row["id"] for row in structure_rows},
+              f"era {era['id']} names a defined turret")
+
+    # A cap below the most expensive era makes that era unreachable, and an AI that banks
+    # toward an unaffordable era stops buying units entirely. This is exactly the failure
+    # the first autonomous run hit, so it is a check now.
+    cap = float(balance.get("economy", {}).get("supply_cap", 0))
+    dearest = max(float(era.get("advance_cost", 0)) for era in eras)
+    check(cap > dearest * 1.15,
+          "the supply cap leaves room above the most expensive era", f"{cap} vs {dearest}")
+
+    # --- unit / era consistency --------------------------------------------------------
+    for era in eras:
+        for unit_id in era.get("units", []):
+            check(unit_id in by_id, f"era {era['id']} lists a defined unit", unit_id)
+            if unit_id in by_id:
+                check(int(by_id[unit_id]["era_index"]) <= int(era["index"]),
+                      f"{unit_id} is not listed before its era unlocks it")
+
+    unlocked_ever = set()
+    for era in eras:
+        unlocked_ever.update(era.get("units", []))
+    for row in unit_rows:
+        check(row["id"] in unlocked_ever,
+              f"{row['id']} is reachable through some era roster")
+
+    # --- unit identity -----------------------------------------------------------------
+    for row in unit_rows:
+        for field in ("cost", "health", "damage", "attack_range", "attack_interval",
+                      "move_speed", "bounty"):
+            check(float(row.get(field, -1)) > 0, f"{row['id']} has a positive {field}")
+        gap = float(row["attack_range"])
+        if row.get("projectile"):
+            check(gap >= 100.0, f"{row['id']} is ranged but has a short range", str(gap))
+        else:
+            check(gap <= 40.0, f"{row['id']} is melee but has a long range", str(gap))
+
+    signatures: dict[tuple, str] = {}
+    for row in unit_rows:
+        signature = (
+            row["cost"], row["health"], row["damage"], row["attack_range"],
+            row["attack_interval"], row["move_speed"], bool(row["projectile"]),
+        )
+        check(signature not in signatures, f"{row['id']} has a distinct stat line",
+              signatures.get(signature, ""))
+        signatures[signature] = row["id"]
+
+    roles = {row["role"] for row in unit_rows}
+    check({"melee", "ranged"} <= roles, "both melee and ranged units exist", str(roles))
+
+    # --- structures --------------------------------------------------------------------
+    for row in structure_rows:
+        for field in ("cost", "health", "damage", "attack_range", "attack_interval"):
+            check(float(row.get(field, -1)) > 0, f"{row['id']} has a positive {field}")
+
+    # --- no tuning hidden in a script (REQ-B09) ----------------------------------------
+    script_text = "\n".join(
+        path.read_text(encoding="utf-8", errors="replace")
+        for path in sorted(SCRIPTS.glob("*.gd"))
+    )
+    for row in unit_rows:
+        check(row["id"] not in script_text,
+              f"{row['id']} is referenced by id only through data, not in a script")
+    for row in structure_rows:
+        check(row["id"] not in script_text,
+              f"{row['id']} is referenced by id only through data, not in a script")
+    # A tuned stat written into GDScript would show up as an assignment of a number to a
+    # field the data owns. This looks for the plain shape `damage = 17` in a script.
+    for field in ("cost", "bounty", "attack_interval"):
+        hits = re.findall(rf"\b{field}\s*=\s*[0-9]", script_text)
+        check(not hits, f"no script hard-codes a {field} value", str(hits))
+
+    print(json.dumps({
+        "suite": "balance",
+        "checks": checks,
+        "failures": len(failures),
+        "failed": failures,
+        "status": "PASS" if not failures else "FAIL",
+    }))
+    return 0 if not failures else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

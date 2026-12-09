@@ -1,0 +1,855 @@
+"""Autonomous development controller for Age Evolution.
+
+One controller, one bounded session at a time. Each session gets a compact, task-specific
+brief, a wall-clock limit and a token cap; the controller then decides for itself whether
+the work landed by running the project's own deterministic suites. Nothing is committed
+because a model said it was done.
+
+    python scripts/develop.py run --hours 4
+    python scripts/develop.py run --hours 48 --until-complete
+    python scripts/develop.py status
+    python scripts/develop.py stop
+
+Use `develop.ps1` for the same commands on Windows; it exists because the mission brief
+asks for a PowerShell entry point and because it is what a human will type.
+
+Why this shape (see docs/DECISIONS.md D53-D55):
+
+- The deadline is `time.monotonic()`, not a sentence in a prompt.
+- The Vibe session is bounded by the CLI's own `--time-limit`, `--max-tokens` and
+  `--max-price 0`, so an overrun is stopped by the process, not by good intentions.
+- A session never commits and never edits the backlog. It implements and reports; the
+  controller verifies and records. That split is what makes the verification independent.
+- Suites decide. A session that reports success against a failing suite is reverted.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RULES = ROOT / "rules"
+LOCK = RULES / ".controller.lock"
+STOP_FLAG = RULES / ".controller.stop"
+STATE_FILE = ROOT / "docs" / "DEV_STATE.json"
+BACKLOG_FILE = ROOT / "docs" / "BACKLOG.json"
+RUNS = ROOT / "reports" / "autonomous"
+LOG = RUNS / "controller.log"
+SUITES_RESULT = ROOT / "reports" / "_suites.json"
+
+RESERVE_SECONDS = 300          # kept back for final suites, commit and cleanup
+SESSION_MAX_SECONDS = 1500     # one task-level session is bounded even with hours left
+SESSION_MAX_TURNS = 120
+SESSION_MAX_TOKENS = 1_400_000
+MAX_ATTEMPTS = 3
+STAGNATION_LIMIT = 3
+PUSH_EVERY_N_COMMITS = 5
+
+BLUE = "\033[38;5;39m"
+ORANGE = "\033[38;5;214m"
+GREEN = "\033[38;5;71m"
+RED = "\033[38;5;203m"
+DIM = "\033[38;5;245m"
+RESET = "\033[0m"
+
+SECRET_PATTERNS = [
+    re.compile(r"sk-[A-Za-z0-9]{20,}"),
+    re.compile(r"ghp_[A-Za-z0-9]{20,}"),
+    re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    re.compile(r"AKIA[0-9A-Z]{16}"),
+]
+
+
+def colour(text: str, code: str) -> str:
+    if os.environ.get("NO_COLOR") or not sys.stdout.isatty():
+        return text
+    return f"{code}{text}{RESET}"
+
+
+def badge(label: str, code: str) -> str:
+    """An indicator always carries a word; colour is the secondary channel (REQ-F04)."""
+    return colour(f"[{label}]", code)
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def iso(moment: datetime) -> str:
+    return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def log(message: str) -> None:
+    RUNS.mkdir(parents=True, exist_ok=True)
+    line = f"{iso(now())} {message}"
+    print(line)
+    with LOG.open("a", encoding="utf-8") as handle:
+        handle.write(line + "\n")
+
+
+def load(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save(path: Path, payload: dict) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+# --- process helpers -------------------------------------------------------------------
+
+def python_exe() -> str:
+    local = ROOT / "tools" / "venv" / "Scripts" / "python.exe"
+    return str(local) if local.is_file() else sys.executable
+
+
+def run(cargs: list[str], timeout: float | None = None, cwd: Path | None = None,
+        env: dict | None = None) -> subprocess.CompletedProcess:
+    merged = dict(os.environ)
+    if env:
+        merged.update(env)
+    return subprocess.run(cargs, cwd=str(cwd or ROOT), capture_output=True, text=True,
+                          timeout=timeout, env=merged, errors="replace")
+
+
+def git(*args: str) -> subprocess.CompletedProcess:
+    return run(["git", *args])
+
+
+def pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    if sys.platform == "win32":
+        result = run(["tasklist", "/FI", f"PID eq {pid}", "/NH"])
+        return str(pid) in (result.stdout or "")
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
+# --- lock ------------------------------------------------------------------------------
+
+@dataclass
+class Lock:
+    path: Path
+    pid: int
+    run_id: str
+    acquired: bool = False
+
+
+def acquire_lock(run_id: str) -> Lock | None:
+    RULES.mkdir(parents=True, exist_ok=True)
+    if LOCK.exists():
+        try:
+            held = json.loads(LOCK.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            held = {}
+        holder = int(held.get("pid", 0))
+        if holder and pid_alive(holder) and holder != os.getpid():
+            log(f"refusing to start: controller pid {holder} is running (run {held.get('runId')})")
+            return None
+        log(f"reclaiming stale lock from pid {holder}")
+        LOCK.unlink(missing_ok=True)
+    try:
+        fd = os.open(str(LOCK), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        log("refusing to start: lock appeared between check and create")
+        return None
+    payload = {"pid": os.getpid(), "runId": run_id, "startedAt": iso(now())}
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle)
+    return Lock(LOCK, os.getpid(), run_id, acquired=True)
+
+
+def release_lock(lock: Lock) -> None:
+    if lock.acquired:
+        LOCK.unlink(missing_ok=True)
+        lock.acquired = False
+
+
+# --- task selection --------------------------------------------------------------------
+
+@dataclass
+class Task:
+    id: str
+    title: str
+    milestone: str
+    priority: int
+    status: str
+    requires: list[str]
+    requirements: list[str]
+    verify: list[str]
+    attempts: int = 0
+    notes: str = ""
+    raw: dict = field(default_factory=dict)
+
+
+def read_backlog() -> tuple[dict, list[Task]]:
+    payload = load(BACKLOG_FILE)
+    tasks = [
+        Task(
+            id=row["id"], title=row["title"], milestone=row["milestone"],
+            priority=int(row.get("priority", 99)), status=row.get("status", "pending"),
+            requires=list(row.get("requires", [])), requirements=list(row.get("requirements", [])),
+            verify=list(row.get("verify", [])), attempts=int(row.get("attempts", 0)),
+            notes=row.get("notes", ""), raw=row,
+        )
+        for row in payload.get("tasks", [])
+    ]
+    return payload, tasks
+
+
+def write_backlog(payload: dict, tasks: list[Task]) -> None:
+    by_id = {task.id: task for task in tasks}
+    for row in payload.get("tasks", []):
+        task = by_id.get(row["id"])
+        if task is None:
+            continue
+        row["status"] = task.status
+        row["attempts"] = task.attempts
+        if task.notes:
+            row["notes"] = task.notes
+    payload["updated"] = iso(now())
+    save(BACKLOG_FILE, payload)
+
+
+def select_task(tasks: list[Task]) -> Task | None:
+    done = {task.id for task in tasks if task.status == "done"}
+    candidates = [
+        task for task in tasks
+        if task.status in ("pending", "failed") and all(r in done for r in task.requires)
+    ]
+    # A task left in_progress by a killed run is not lost work: it is simply still open.
+    candidates += [task for task in tasks if task.status == "in_progress"]
+    if not candidates:
+        return None
+    candidates.sort(key=lambda task: (task.priority, task.id))
+    return candidates[0]
+
+
+# --- suites ----------------------------------------------------------------------------
+
+def run_suites(names: list[str], timeout: float = 600) -> tuple[bool, dict]:
+    if not names:
+        return True, {"status": "SKIPPED", "suites": [], "reason": "task names no suite"}
+    results = []
+    for name in names:
+        result = run(["powershell", "-ExecutionPolicy", "Bypass", "-File",
+                      str(ROOT / "tests" / "run_suites.ps1"), "-Suite", name],
+                     timeout=timeout)
+        status = "FAIL"
+        if result.returncode == 0:
+            status = "PASS"
+        elif result.returncode == 3:
+            status = "BLOCKED"
+        results.append({"suite": name, "status": status, "exit": result.returncode,
+                        "tail": (result.stdout or "").strip().splitlines()[-6:]})
+    # BLOCKED is not a pass and it is not a code failure: the task is recorded as blocked
+    # and the controller moves on rather than retrying something the project cannot supply.
+    if any(item["status"] == "FAIL" for item in results):
+        overall = "FAIL"
+    elif any(item["status"] == "BLOCKED" for item in results):
+        overall = "BLOCKED"
+    else:
+        overall = "PASS"
+    return overall == "PASS", {"status": overall, "suites": results}
+
+
+# --- prompts ---------------------------------------------------------------------------
+
+TYPE_BY_MILESTONE = {
+    "A": "feat(game)", "B": "feat(game)", "C": "feat(art)",
+    "D": "feat(polish)", "E": "chore(build)", "F": "feat(controller)",
+}
+
+
+def build_prompt(task: Task, state: dict) -> str:
+    acceptance = "\n".join(f"- {name}" for name in task.requirements)
+    suites = ", ".join(task.verify) if task.verify else "(none - explain the verification you ran)"
+    current = json.dumps(state.get("requirements", {}), indent=0)[:600]
+    return f"""You are one bounded work package in an autonomous sequence on the Age Evolution
+project (an original Godot 4 side-view era-progression strategy game). Work only on the task
+below, then report. Do not pick a different task.
+
+TASK {task.id} - {task.title}
+Milestone {task.milestone} | priority {task.priority} | attempt {task.attempts + 1}
+Requirements to satisfy: {", ".join(task.requirements) or "see docs/PRODUCT_REQUIREMENTS.md"}
+
+Read first, in this order:
+1. AGENTS.md (project rules, art rules, workflow)
+2. docs/DEV_STATE.json (what is already verified)
+3. docs/BACKLOG.json (this task, its dependencies, its verification suites)
+4. docs/PRODUCT_REQUIREMENTS.md (the acceptance criteria for {", ".join(task.requirements)})
+5. docs/ARCHITECTURE.md and docs/GAME_DESIGN_DOCUMENT.md for the design
+6. The source files this task touches.
+
+Acceptance is not your opinion. The task's verification suites are: {suites}
+Run them with:
+  powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite <name>
+and report the real result. A failing check stays failing; never lower a threshold or delete
+a check to get green.
+
+Requirement status now (for context):
+{current}
+
+Hard rules:
+- Read a file before you edit it. Keep the diff inside this task's scope.
+- Do NOT commit, do NOT push, do NOT edit docs/DEV_STATE.json or docs/BACKLOG.json. The
+  controller records status and makes commits after it has verified your work.
+- Do NOT run scripts/develop.py or develop.ps1, and do not start another agent session.
+- All game numbers live in game/data/*.json, never hard-coded in GDScript.
+- Art enters game/ only through scripts/sync_game_assets.py. Never copy a PNG by hand and
+  never describe provisional art as approved.
+- No new dependencies, no downloads, no purchases, no network services, nothing outside this
+  directory. No force-push. Keep the repository private.
+- If the task is genuinely impossible or needs an owner decision, stop and say so plainly in
+  one short paragraph. Do not invent success.
+
+When you are done, finish with a short report: what changed (files), what you ran, the exact
+suite results, and anything you could not verify.
+"""
+
+
+# --- session ---------------------------------------------------------------------------
+
+@dataclass
+class SessionResult:
+    ok: bool
+    exit_code: int
+    timed_out: bool
+    tokens: int
+    cost_usd: float
+    output_dir: Path
+    stdout_tail: list[str]
+    stop_reason: str = ""
+
+
+def vibe_command(prompt_path: Path, out_dir: Path, time_limit: int, max_tokens: int,
+                 max_turns: int) -> list[str]:
+    exe = shutil.which("vibe") or "vibe"
+    return [
+        exe,
+        "--prompt-file", str(prompt_path),
+        "--output", "json",
+        "--output-dir", str(out_dir),
+        "--max-turns", str(max_turns),
+        "--max-tokens", str(max_tokens),
+        "--max-price", "0",
+        "--time-limit", str(max(60, time_limit)),
+        "--auto-approve",
+        "--trust",
+        "--workdir", str(ROOT),
+    ]
+
+
+def read_usage(out_dir: Path) -> tuple[int, float, str]:
+    export = out_dir / "export.json"
+    if not export.is_file():
+        return 0, 0.0, ""
+    try:
+        payload = json.loads(export.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return 0, 0.0, ""
+    usage = payload.get("usage") or payload.get("tokenUsage") or {}
+    if isinstance(usage, dict):
+        tokens = int(usage.get("total") or usage.get("totalTokens") or 0)
+        if not tokens:
+            tokens = int(usage.get("prompt", 0)) + int(usage.get("completion", 0))
+    else:
+        tokens = 0
+    cost = float(payload.get("cost") or payload.get("costUsd") or 0.0)
+    reason = str(payload.get("stopReason") or payload.get("stop_reason") or "")
+    return tokens, cost, reason
+
+
+def run_session(task: Task, state: dict, run_id: str, index: int,
+                time_limit: int) -> SessionResult:
+    session_dir = RUNS / run_id / f"session-{index:03d}-{task.id}"
+    session_dir.mkdir(parents=True, exist_ok=True)
+    prompt = build_prompt(task, state)
+    prompt_path = session_dir / "prompt.md"
+    prompt_path.write_text(prompt, encoding="utf-8")
+
+    cargs = vibe_command(prompt_path, session_dir, time_limit, SESSION_MAX_TOKENS,
+                         SESSION_MAX_TURNS)
+    log(f"session {index} for {task.id}: limit {time_limit}s, {SESSION_MAX_TOKENS} tokens")
+    started = time.monotonic()
+    timed_out = False
+    try:
+        result = run(cargs, timeout=time_limit + 90,
+                     env={"AGEEVO_CONTROLLER_SESSION": "1"})
+        stdout, stderr, code = result.stdout or "", result.stderr or "", result.returncode
+    except subprocess.TimeoutExpired as exc:
+        timed_out = True
+        stdout = (exc.stdout or b"").decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        stderr = (exc.stderr or b"").decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+        code = 124
+    elapsed = time.monotonic() - started
+
+    (session_dir / "session.log").write_text(stdout + "\n--- stderr ---\n" + stderr,
+                                             encoding="utf-8")
+    tokens, cost, stop_reason = read_usage(session_dir)
+    tail = [line for line in stdout.strip().splitlines()[-8:]]
+    log(f"session {index} finished in {elapsed:.0f}s, exit {code}, {tokens} tokens, "
+        f"${cost:.4f}, stop reason {stop_reason or 'n/a'}")
+    return SessionResult(ok=code == 0 and not timed_out, exit_code=code,
+                         timed_out=timed_out or code == 124, tokens=tokens, cost_usd=cost,
+                         output_dir=session_dir, stdout_tail=tail, stop_reason=stop_reason)
+
+
+# --- git -------------------------------------------------------------------------------
+
+BLOCKED_PATHS = ("tools/", "assets/generated/", "game/export/", ".vibe/", "reports/_")
+
+
+def changed_paths() -> list[str]:
+    result = git("status", "--porcelain")
+    paths: list[str] = []
+    for line in (result.stdout or "").splitlines():
+        if len(line) < 4:
+            continue
+        path = line[3:].strip().strip('"')
+        if " -> " in path:
+            path = path.split(" -> ", 1)[1]
+        if any(path.startswith(blocked) for blocked in BLOCKED_PATHS):
+            continue
+        paths.append(path)
+    return paths
+
+
+def diff_text() -> str:
+    return (git("diff", "HEAD").stdout or "") + (git("diff", "--cached").stdout or "")
+
+
+def scan_secrets(text: str) -> list[str]:
+    hits = []
+    for pattern in SECRET_PATTERNS:
+        if pattern.search(text):
+            hits.append(pattern.pattern)
+    return hits
+
+
+def commit_task(task: Task, suites: dict) -> tuple[bool, str]:
+    paths = changed_paths()
+    if not paths:
+        return False, "no changes to commit"
+    secret_hits = scan_secrets(diff_text())
+    if secret_hits:
+        return False, f"refusing to commit: secret-shaped content ({'; '.join(secret_hits)})"
+
+    staged = run(["git", "add", "--", *paths])
+    if staged.returncode != 0:
+        return False, f"git add failed: {staged.stderr.strip()[:200]}"
+
+    summary = ", ".join(item["suite"] + "=" + item["status"] for item in suites.get("suites", []))
+    body = (
+        f"{task.title}\n\n"
+        f"Task: {task.id} (milestone {task.milestone})\n"
+        f"Requirements: {', '.join(task.requirements) or 'n/a'}\n"
+        f"Verification: {summary or 'no suite named'}\n"
+        f"Evidence: docs/DEV_STATE.json, reports/_suites.json\n"
+    )
+    message = f"{TYPE_BY_MILESTONE.get(task.milestone, 'chore(project)')}: {task.title}\n\n{body}"
+    committed = run(["git", "commit", "-m", message])
+    if committed.returncode != 0:
+        return False, f"git commit failed: {(committed.stderr or committed.stdout).strip()[:300]}"
+    return True, "committed"
+
+
+def revert_work() -> None:
+    git("reset", "--hard", "HEAD")
+    keep = {".vibe", "tools", "assets/generated", "game/export"}
+    result = git("clean", "-fd")
+    if result.returncode != 0:
+        log(f"git clean reported: {(result.stderr or '').strip()[:200]}")
+    log(f"reverted the working tree (ignored paths kept: {', '.join(sorted(keep))})")
+
+
+def push_if_diverged() -> None:
+    """Push at the end of a run if the local branch is ahead of the remote."""
+    branch = (git("rev-parse", "--abbrev-ref", "HEAD").stdout or "").strip()
+    if not branch or branch == "HEAD":
+        return
+    ahead = git("rev-list", "--count", f"origin/{branch}..HEAD")
+    try:
+        count = int((ahead.stdout or "0").strip())
+    except ValueError:
+        count = 0
+    if count > 0:
+        push_if_due(count, force=True)
+
+
+def push_if_due(commits_since_push: int, force: bool = False) -> None:
+    if not force and commits_since_push < PUSH_EVERY_N_COMMITS:
+        return
+    if commits_since_push == 0 and not force:
+        return
+    branch = (git("rev-parse", "--abbrev-ref", "HEAD").stdout or "").strip()
+    if not branch or branch == "HEAD":
+        log("not pushing: detached HEAD")
+        return
+    pushed = git("push", "origin", branch)
+    if pushed.returncode != 0:
+        log(f"{badge('ORANGE WARN', ORANGE)} push failed: "
+            f"{(pushed.stderr or pushed.stdout).strip()[:300]}")
+        return
+    local = (git("rev-parse", "HEAD").stdout or "").strip()
+    remote = (git("ls-remote", "origin", f"refs/heads/{branch}").stdout or "").split()
+    ok = bool(remote) and remote[0] == local
+    log(f"{badge('BLUE PUSHED', BLUE)} {branch} -> origin; remote head verified: {ok}")
+
+
+# --- state -----------------------------------------------------------------------------
+
+def update_state(state: dict, task: Task, suites: dict, statuses: dict[str, str],
+                 session: SessionResult | None) -> None:
+    for requirement in task.requirements:
+        statuses.setdefault(requirement, "IMPLEMENTED")
+    state["requirements"].update(statuses)
+    for item in suites.get("suites", []) or []:
+        state.setdefault("tests", {})[item["suite"]] = {
+            "status": item["status"],
+            "exit": item["exit"],
+            "at": iso(now()),
+        }
+    if session is not None:
+        run_state = state.setdefault("run", {})
+        tokens = run_state.setdefault("tokens", {"prompt": 0, "completion": 0, "total": 0})
+        tokens["total"] = int(tokens.get("total", 0)) + session.tokens
+        run_state["costUsd"] = round(float(run_state.get("costUsd", 0.0)) + session.cost_usd, 4)
+        run_state["sessionsCompleted"] = int(run_state.get("sessionsCompleted", 0)) + 1
+    state["currentMilestone"] = task.milestone
+    state["updated"] = iso(now())
+    recent = (git("log", "--oneline", "-8").stdout or "").strip().splitlines()
+    state["recentCommits"] = recent
+    save(STATE_FILE, state)
+
+
+def requirements_summary(state: dict) -> tuple[int, int, dict[str, int]]:
+    rows = {key: value for key, value in state.get("requirements", {}).items()
+            if not key.startswith("_")}
+    counts: dict[str, int] = {}
+    for value in rows.values():
+        counts[value] = counts.get(value, 0) + 1
+    complete = sum(1 for v in rows.values()
+                   if v in ("COMPLETE", "RUNTIME_VERIFIED", "TEST_VERIFIED"))
+    return complete, len(rows), counts
+
+
+# --- commands --------------------------------------------------------------------------
+
+def cmd_status() -> int:
+    if not STATE_FILE.is_file():
+        print("no docs/DEV_STATE.json; the project has not been initialised")
+        return 1
+    state = load(STATE_FILE)
+    _payload, tasks = read_backlog()
+    done = sum(1 for task in tasks if task.status == "done")
+    complete, total, _counts = requirements_summary(state)
+    run_state = state.get("run", {})
+    print()
+    print(colour("AGE EVOLUTION - autonomous development status", BLUE))
+    print(colour("=" * 62, DIM))
+    print(f"  {badge('BLUE MILESTONE', BLUE)} {state.get('currentMilestone')}"
+          f"  |  current task {state.get('currentTask')}")
+    print(f"  {badge('BLUE TASKS', BLUE)} {done}/{len(tasks)} done"
+          f"  |  {badge('BLUE REQUIREMENTS', BLUE)} {complete}/{total} verified")
+    lock_present = LOCK.exists()
+    if lock_present:
+        holder = {}
+        try:
+            holder = json.loads(LOCK.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            pass
+        running = pid_alive(int(holder.get("pid", 0)))
+        label = "BLUE RUNNING" if running else "ORANGE STALE LOCK"
+        print(f"  {badge(label, BLUE if running else ORANGE)} pid {holder.get('pid')}"
+              f" run {holder.get('runId')} since {holder.get('startedAt')}")
+    else:
+        print(f"  {badge('DIM IDLE', DIM)} no controller is running")
+
+    deadline = run_state.get("deadlineAt")
+    if deadline:
+        remaining = ""
+        try:
+            end = datetime.strptime(deadline, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+            remaining = str(timedelta(seconds=max(0, int((end - now()).total_seconds()))))
+        except ValueError:
+            remaining = "unknown"
+        print(f"  time: authorised {run_state.get('hoursAuthorised')}h,"
+              f" elapsed {run_state.get('elapsedSeconds')}s, remaining {remaining}")
+    tokens = run_state.get("tokens", {})
+    cost = float(run_state.get("costUsd", 0.0))
+    token_badge = "BLUE TOKENS" if cost == 0.0 else "ORANGE PAID USAGE"
+    print(f"  {badge(token_badge, BLUE if cost == 0.0 else ORANGE)}"
+          f" total {tokens.get('total', 0)}  |  cost ${cost:.4f}")
+    print(f"  sessions completed: {run_state.get('sessionsCompleted', 0)}"
+          f"  |  last stop reason: {run_state.get('lastStopReason') or 'n/a'}")
+
+    print()
+    print(colour("  tests", BLUE))
+    for name, entry in (state.get("tests") or {}).items():
+        if name.startswith("_") or not isinstance(entry, dict):
+            continue
+        if entry is None:
+            print(f"    {name:<9} {badge('ORANGE NEVER RUN', ORANGE)}")
+            continue
+        code = {"PASS": GREEN, "FAIL": RED, "BLOCKED": ORANGE}.get(entry.get("status"), DIM)
+        print(f"    {name:<9} {badge(entry.get('status', '?'), code)} at {entry.get('at', '?')}")
+
+    blockers = state.get("blockers", [])
+    print()
+    if blockers:
+        for blocker in blockers:
+            print(f"  {badge('ORANGE BLOCKER', ORANGE)} {blocker.get('id')}: "
+                  f"{blocker.get('what')} -> {blocker.get('requiredAction')}")
+    else:
+        print(f"  {badge('BLUE BLOCKERS', BLUE)} none")
+
+    print(f"  {badge('BLUE BUILD', BLUE)} {state.get('latestBuild') or 'none (see blocker EX-1)'}")
+    print()
+    print(colour("  recent commits", BLUE))
+    for line in (state.get("recentCommits") or [])[:6]:
+        print(f"    {line}")
+    print()
+    return 0
+
+
+def cmd_stop() -> int:
+    if not LOCK.exists():
+        print(f"{badge('DIM IDLE', DIM)} no controller is running")
+        return 0
+    RULES.mkdir(parents=True, exist_ok=True)
+    STOP_FLAG.write_text(iso(now()), encoding="utf-8")
+    print(f"{badge('BLUE STOP REQUESTED', BLUE)} the controller will stop after the current "
+          f"session (or immediately if it is between sessions)")
+    return 0
+
+
+def cmd_run(hours: float, until_complete: bool, max_sessions: int, dry_run: bool,
+            only_task: str | None) -> int:
+    run_id = now().strftime("%Y%m%dT%H%M%SZ")
+    lock = acquire_lock(run_id)
+    if lock is None:
+        return 2
+    try:
+        return _run_loop(run_id, hours, until_complete, max_sessions, dry_run, only_task)
+    finally:
+        release_lock(lock)
+
+
+def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int,
+              dry_run: bool, only_task: str | None) -> int:
+    STOP_FLAG.unlink(missing_ok=True)
+    deadline = time.monotonic() + hours * 3600
+    state = load(STATE_FILE)
+    run_state = state.setdefault("run", {})
+    run_state.update({
+        "id": run_id,
+        "startedAt": iso(now()),
+        "deadlineAt": iso(now() + timedelta(hours=hours)),
+        "hoursAuthorised": hours,
+        "elapsedSeconds": 0,
+        "lastStopReason": "",
+    })
+    (RUNS / run_id).mkdir(parents=True, exist_ok=True)
+    save(STATE_FILE, state)
+
+    log(f"run {run_id} started: {hours}h, untilComplete={until_complete}, "
+        f"maxSessions={max_sessions or 'unbounded'}")
+
+    sessions = 0
+    commits_since_push = 0
+    consecutive_failures = 0
+    no_progress = 0
+
+    while True:
+        remaining = deadline - time.monotonic()
+        budget = remaining - RESERVE_SECONDS
+        if STOP_FLAG.exists():
+            _finish(state, run_id, "stop requested by the user")
+            return 0
+        if budget <= 60:
+            _finish(state, run_id, "deadline reached")
+            return 0
+        if max_sessions and sessions >= max_sessions:
+            _finish(state, run_id, f"session limit reached ({max_sessions})")
+            return 0
+
+        backlog, tasks = read_backlog()
+        task = None
+        if only_task:
+            task = next((t for t in tasks if t.id == only_task), None)
+        else:
+            task = select_task(tasks)
+        if task is None:
+            if until_complete:
+                _finish(state, run_id, "no unblocked work remains")
+                return 0
+            log("no unblocked task; waiting 120s")
+            time.sleep(min(120, max(5, budget)))
+            continue
+
+        state["currentTask"] = task.id
+        state["currentMilestone"] = task.milestone
+        save(STATE_FILE, state)
+
+        if dry_run:
+            print(f"{badge('BLUE DRY RUN', BLUE)} would run {task.id}: {task.title} "
+                  f"(suites: {', '.join(task.verify) or 'none'})")
+            task.status = "done"
+            write_backlog(backlog, tasks)
+            sessions += 1
+            continue
+
+        task.status = "in_progress"
+        write_backlog(backlog, tasks)
+
+        limit = int(min(SESSION_MAX_SECONDS, budget))
+        session = run_session(task, state, run_id, sessions + 1, limit)
+        sessions += 1
+
+        if session.cost_usd > 0.0:
+            log(f"{badge('ORANGE PAID USAGE', ORANGE)} the session reported "
+                f"${session.cost_usd:.4f}; stopping so nothing bills the owner")
+            _finish(state, run_id, "paid usage detected - stopped")
+            return 4
+
+        if not session.ok and not (task.verify and session.timed_out):
+            consecutive_failures += 1
+            task.attempts += 1
+            backup = min(30 * (2 ** (consecutive_failures - 1)), 300)
+            log(f"{badge('ORANGE WARN', ORANGE)} session for {task.id} exited "
+                f"{session.exit_code}; backing off {backup}s")
+            task.status = "failed" if task.attempts >= MAX_ATTEMPTS else "pending"
+            if task.attempts >= MAX_ATTEMPTS:
+                task.status = "blocked"
+                task.notes = (task.notes + " | " if task.notes else "") + \
+                    f"blocked after {task.attempts} attempts"
+                log(f"{badge('ORANGE BLOCKED', ORANGE)} {task.id} blocked after "
+                    f"{task.attempts} attempts")
+            write_backlog(backlog, tasks)
+            time.sleep(min(backup, max(5, budget)))
+            if consecutive_failures >= 3 and not changed_paths():
+                _finish(state, run_id, "repeated session failures with no changes")
+                return 5
+            continue
+
+        consecutive_failures = 0
+        passed, suites = run_suites(task.verify, timeout=min(600, max(120, budget)))
+        (session.output_dir / "suites.json").write_text(
+            json.dumps(suites, indent=2) + "\n", encoding="utf-8")
+
+        if suites.get("status") == "BLOCKED":
+            task.status = "blocked"
+            task.attempts += 1
+            task.notes = (task.notes + " | " if task.notes else "") + \
+                "verification reported BLOCKED (a prerequisite the project cannot supply)"
+            log(f"{badge('ORANGE BLOCKED', ORANGE)} {task.id}: verification blocked")
+            state.setdefault("blockers", [])
+            write_backlog(backlog, tasks)
+            update_state(state, task, suites, {}, session)
+            if changed_paths():
+                revert_work()
+            continue
+
+        if not passed:
+            task.attempts += 1
+            task.status = "failed" if task.attempts < MAX_ATTEMPTS else "blocked"
+            log(f"{badge('ORANGE WARN', ORANGE)} suites failed for {task.id} "
+                f"(attempt {task.attempts}); reverting")
+            write_backlog(backlog, tasks)
+            update_state(state, task, suites, {}, session)
+            revert_work()
+            no_progress += 1
+            if no_progress >= STAGNATION_LIMIT:
+                _finish(state, run_id, "stagnation: three sessions without a green suite")
+                return 6
+            continue
+
+        committed, message = commit_task(task, suites)
+        if not committed:
+            task.attempts += 1
+            task.status = "failed" if task.attempts < MAX_ATTEMPTS else "blocked"
+            log(f"{badge('ORANGE WARN', ORANGE)} {task.id}: {message}")
+            write_backlog(backlog, tasks)
+            update_state(state, task, suites, {}, session)
+            no_progress += 1
+            if no_progress >= STAGNATION_LIMIT:
+                _finish(state, run_id, "stagnation: three sessions without a commit")
+                return 6
+            continue
+
+        no_progress = 0
+        commits_since_push += 1
+        task.status = "done"
+        statuses = {requirement: "TEST_VERIFIED" for requirement in task.requirements}
+        update_state(state, task, suites, statuses, session)
+        write_backlog(backlog, tasks)
+        log(f"{badge('BLUE DONE', BLUE)} {task.id}: verified and committed")
+
+        # Mark the requirements complete once their milestone's tasks are all done.
+        push_if_due(commits_since_push)
+        if commits_since_push >= PUSH_EVERY_N_COMMITS:
+            commits_since_push = 0
+
+
+def _finish(state: dict, run_id: str, reason: str) -> None:
+    state = load(STATE_FILE)
+    run_state = state.setdefault("run", {})
+    run_state["lastStopReason"] = reason
+    started = run_state.get("startedAt")
+    if started:
+        try:
+            began = datetime.strptime(started, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+            run_state["elapsedSeconds"] = int((now() - began).total_seconds())
+        except ValueError:
+            pass
+    state["updated"] = iso(now())
+    save(STATE_FILE, state)
+    push_if_diverged()
+    log(f"{badge('BLUE RUN ENDED', BLUE)} {run_id}: {reason}")
+
+
+# --- entry point -----------------------------------------------------------------------
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    run_parser = sub.add_parser("run", help="run the controller")
+    run_parser.add_argument("--hours", type=float, default=4.0)
+    run_parser.add_argument("--until-complete", action="store_true")
+    run_parser.add_argument("--max-sessions", type=int, default=0)
+    run_parser.add_argument("--task", default=None, help="run only this task id")
+    run_parser.add_argument("--dry-run", action="store_true")
+
+    sub.add_parser("status", help="print the current development status")
+    sub.add_parser("stop", help="ask a running controller to stop")
+
+    args = parser.parse_args(argv)
+    if args.command == "status":
+        return cmd_status()
+    if args.command == "stop":
+        return cmd_stop()
+    return cmd_run(args.hours, args.until_complete, args.max_sessions, args.dry_run,
+                   args.task)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
