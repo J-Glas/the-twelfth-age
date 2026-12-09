@@ -93,17 +93,45 @@
       "spread": 6.0,
       "rise": 4.0,
       "flatness": 0.75
+    },
+    "footfall": {
+      "lifetime_seconds": 0.5,
+      "particles": 3,
+      "radius": 7.0,
+      "spread": 7.0,
+      "rise": 10.0,
+      "flatness": 0.35
+    },
+    "structure": {
+      "lifetime_seconds": 0.55,
+      "particles": 6,
+      "radius": 10.0,
+      "spread": 18.0,
+      "rise": 26.0,
+      "flatness": 0.8
+    },
+    "recruit": {
+      "lifetime_seconds": 0.5,
+      "particles": 5,
+      "radius": 9.0,
+      "spread": 12.0,
+      "rise": 30.0,
+      "flatness": 0.7
     }
   },
   "duel": {
     "_about": "Thresholds the duel matrix is judged against (REQ-G03, REQ-G04, D63). The matrix itself is measured by the `duel` suite; these two numbers are the designer's bar, so they live here and not in the checker.",
-    "dominance_ceiling": 0.70,
+    "dominance_ceiling": 0.7,
     "counter_pairs_minimum": 4
   },
   "combat": {
     "_about": "What an attack counts as and what a body counts as when it is struck (REQ-H07, D73). Every unit and structure row declares `attack_type` and `armor_class`; the multiplier for one against the other is looked up here by game_data.gd and applied in battle.gd, so a counter is a data edit rather than a special case in a script. Both vocabularies hold exactly one entry today and every multiplier is 1.0: the mechanism is adopted with a neutral baseline, which is why it changed no duel result. Three rules keep that honest and are enforced by tests/balance_check.py and the smoke suite: a type or class may not be declared that no row uses (the vocabulary may not run ahead of the measurement), every attack type needs an explicit multiplier against every armour class (no implicit default cell), and the neutral cell must stay 1.0 (the baseline is not a tuning knob). A non-neutral multiplier is adopted only together with the duel-matrix measurement that justifies it - `duel` before, `duel` after, both numbers in reports/.",
-    "attack_types": ["neutral"],
-    "armor_classes": ["neutral"],
+    "attack_types": [
+      "neutral"
+    ],
+    "armor_classes": [
+      "neutral"
+    ],
     "default_attack_type": "neutral",
     "default_armor_class": "neutral",
     "multipliers": {
@@ -119,7 +147,20 @@
   },
   "recruitment": {
     "_about": "The recruitment bar explains itself (REQ-I03): each card names its unit, states the cost it costs, draws its role as characters and names the key that trains it. `shortcut_keys` is one declared key per card, read in roster order, so no two cards on the bar can share one; it holds twelve, which is the whole roster the final era unlocks, so the longest bar the game builds still gives every card its own key. `role_glyphs` maps a unit's role to the characters drawn on its card, so the role reads without an image and without depending on colour. `siege_splash_radius` is what makes a ranged row read as siege: a unit whose splash reaches that radius damages an area, and the card says so instead of calling it ranged. `card_min_width` is the width one card asks for, and `available_text` is what an affordable card says in the place where an unavailable one states its reason.",
-    "shortcut_keys": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "Q", "W"],
+    "shortcut_keys": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "0",
+      "Q",
+      "W"
+    ],
     "role_glyphs": {
       "melee": "><",
       "ranged": "->",
@@ -142,5 +183,13 @@
   "presentation": {
     "_about": "How long a moment stays on screen (REQ-I04). `era_banner_seconds` is how long the era banner is up before it takes itself away: long enough to read the era's name and blurb, short enough that it is gone before the next fight starts. It is read by the HUD and never by the simulation, so changing it cannot change a match.",
     "era_banner_seconds": 2.0
+  },
+  "visuals": {
+    "_about": "The visual settings a match starts with. They are options, not rules: the field shakes, flashes and throws dust because these say so, and turning one off changes nothing a hit box, a roll or a health pool depends on (REQ-L04). screen_shake, hit_flash and projectile_trails are on/off; shake_scale and particle_scale multiply, so a player who wants a calmer field can turn the motion down without losing what a hit tells them.",
+    "screen_shake": true,
+    "shake_scale": 1.0,
+    "hit_flash": true,
+    "projectile_trails": true,
+    "particle_scale": 1.0
   }
 }

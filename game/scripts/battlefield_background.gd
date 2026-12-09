@@ -16,6 +16,11 @@ class_name BattlefieldBackground
 
 const LAYERS := ["Sky", "Sun", "Far", "Mid", "Ground", "Grain"]
 
+## How far above the ground line the painted ground band starts. A band that began exactly on
+## the line would cut the units' contact shadows in half; a few pixels of overlap lets the
+## generated surface run under their feet instead of stopping at them.
+const GROUND_BAND_LIFT := 28.0
+
 ## The colour keys an era row has to carry. They are names, not values: the values live in
 ## the data, and the smoke suite reports a key this file needs and the data omits.
 const COLOUR_KEYS := [
@@ -38,6 +43,17 @@ var missing_colours: PackedStringArray = []
 ## Standing shapes drawn on the far ridge for this era. Counted rather than asserted, so a
 ## test can tell the data reached the drawing (REQ-K04) without reading pixels.
 var scenery_drawn: int = 0
+## Whether a generated plate is standing in for the drawn stack (REQ-L01). A test can read
+## this instead of a pixel.
+var art_active: bool = false
+## Set false to see the drawn shapes again: the fallback is one flag, not a rebuild.
+var art_enabled: bool = true
+## How far the layers slide against each other, in pixels. Only a visual impression of
+## depth; it is fed from impact shake and never from the simulation.
+var parallax: Vector2 = Vector2.ZERO
+var _art_field: Sprite2D
+var _art_ground: Sprite2D
+var _art_line: Line2D
 
 
 func build(bounds: Dictionary, era: String, row: Dictionary, composition: Dictionary,
@@ -55,6 +71,7 @@ func build(bounds: Dictionary, era: String, row: Dictionary, composition: Dictio
 	_build_mid(row, composition)
 	_build_ground(row, composition)
 	_build_grain(row, composition)
+	_build_art(row)
 
 
 func layer_count() -> int:
@@ -364,3 +381,79 @@ func _ridge_points(dunes: Array, base_y: float) -> PackedVector2Array:
 		for point in _hump_points(dune, base_y):
 			points.append(point)
 	return points
+
+
+# --- generated plate ------------------------------------------------------------------------
+
+func set_parallax(offset: Vector2) -> void:
+	## Slide the plate against the ground band. Two depths are enough to read as distance
+	## without the field appearing to swim.
+	parallax = offset
+	if _art_field != null and is_instance_valid(_art_field):
+		_art_field.position = Vector2(-view_size.x * 0.015, -view_size.y * 0.015) + offset * 0.25
+	if _art_ground != null and is_instance_valid(_art_ground):
+		_art_ground.position = Vector2(-20.0, ground_y - GROUND_BAND_LIFT) + offset * 0.6
+	if _art_line != null and is_instance_valid(_art_line):
+		_art_line.position = offset * 0.6
+
+
+func _build_art(row: Dictionary) -> void:
+	## A generated plate for this era, when one was staged and imported; otherwise the drawn
+	## stack stays as the fallback and nothing else changes.
+	_clear_art()
+	var plate: Texture2D = ArtLibrary.field_plate(era_id) if art_enabled else null
+	if plate == null:
+		for layer_name in layers.keys():
+			layer(layer_name).visible = true
+		return
+	art_active = true
+	for layer_name in layers.keys():
+		# The drawn shapes stay in the tree — a test can still count what the data asked for —
+		# but they are not painted, so they cannot show through the plate.
+		layer(layer_name).visible = false
+	# A hair larger than the field, so a parallax slide never opens an edge.
+	_art_field = _make_sprite("ArtField", plate)
+	_art_field.centered = false
+	_art_field.scale = Vector2(view_size.x / float(plate.get_width()),
+		view_size.y / float(plate.get_height())) * 1.03
+	_art_field.position = Vector2(-view_size.x * 0.015, -view_size.y * 0.015)
+
+	var tile: Texture2D = ArtLibrary.ground_tile(era_id)
+	if tile != null:
+		_art_ground = _make_sprite("ArtGround", tile)
+		_art_ground.centered = false
+		_art_ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		_art_ground.region_enabled = true
+		_art_ground.region_rect = Rect2(0.0, 0.0, view_size.x + 40.0,
+			maxf(view_size.y - (ground_y - GROUND_BAND_LIFT), 1.0))
+		_art_ground.position = Vector2(-20.0, ground_y - GROUND_BAND_LIFT)
+
+	# The line the units stand on is gameplay geometry, so it is drawn as ink even over a
+	# painted plate: the eye must never have to guess where the bodies are planted.
+	var ink := _colour(row, "ground_line")
+	if ink.r >= 0.0:
+		_art_line = Line2D.new()
+		_art_line.name = "ArtGroundLine"
+		_art_line.points = PackedVector2Array([Vector2(0.0, ground_y), Vector2(view_size.x, ground_y)])
+		_art_line.width = 3.0
+		_art_line.default_color = ink.darkened(0.55)
+		add_child(_art_line)
+
+
+func _make_sprite(node_name: String, texture: Texture2D) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.name = node_name
+	sprite.texture = texture
+	add_child(sprite)
+	return sprite
+
+
+func _clear_art() -> void:
+	## Rebuilding for a new era replaces the plate instead of stacking a second one.
+	for node in [_art_field, _art_ground, _art_line]:
+		if node != null and is_instance_valid(node):
+			node.queue_free()
+	_art_field = null
+	_art_ground = null
+	_art_line = null
+	art_active = false

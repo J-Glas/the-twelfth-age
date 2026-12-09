@@ -1,0 +1,134 @@
+{
+  "_about": "Phase 05 structures: one main base and one defensive turret per era, generated with the `sprite` profile so BiRefNet cuts them out and defringes the edge. Side view, gun muzzle pointing right; the game mirrors the enemy copy at runtime exactly as it mirrors a unit. Every take is a CANDIDATE: pipelines/phase05_prepare.py measures it before anything enters game/. The turret's `muzzle` fraction in game/data/visuals.json stays the authority for where a shot leaves the building, so the art is drawn to that shape rather than the shape being moved to the art.",
+  "base_params": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": 2,
+    "size": 512,
+    "steps": 4,
+    "cfg": 1.0
+  },
+  "out": "assets/generated/phase05/structures",
+  "jobs": [
+    {
+      "name": "base_stone",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4520001,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a stone-age chieftain's hall: a long low tent of stretched mammoth hide over a row of heavy lashed wooden poles, a deep dark doorway in the middle, a stone ring of hearth stones in front, two huge curved mammoth tusks flanking the entrance, a tall pole with a ragged hide banner, weathered brown hide and pale bone and grey stone",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "base_classical",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4520002,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a bronze-age hill fort gatehouse: a thick wall of fitted limestone blocks topped by a timber palisade, a wide arched gateway with a heavy plank gate, round bronze shields hanging along the wall, a red pennant on a short mast, warm sandstone and dark timber and bronze",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "base_medieval",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4520003,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a small medieval castle keep: a square grey stone tower with crenellated battlements, a narrow arched door with an iron-bound gate, two arrow slits, a side turret with a conical slate roof, a blue-and-white banner on a pole at the top, weathered stone with ochre mortar",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "base_industrial",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4520004,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a nineteenth-century brick fortress: a squat fortified blockhouse of dark red brick with riveted iron corner plates, an arched iron gate, sandbags stacked along the base, a thin smokestack with a wisp of smoke, a searchlight on the roof, soot-stained black iron and red brick",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "base_futuristic",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4520005,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a futuristic command bastion: an angular armoured block of dark slate plating with hard edges and bevelled joins, a recessed glowing cyan doorway, an exposed energy core in a ring housing on the roof, two antenna masts, cooling fins along the flank, dark grey metal with cyan light",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "turret_stone",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4520111,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a stone-age watchtower: three lashed log legs tied with hide rope supporting a small platform, a sling-loaded basket of stones on the platform, a bone-tipped spear leaning on the rail, a shard of antler and a skull trophy lashed to the frame, the throwing arm aimed to the right, weathered pale wood and bone",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "turret_classical",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4520112,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a bronze-age ballista tower: a square stone plinth carrying a timber frame, a tensioned wooden ballista with bronze fittings mounted on top, its bolt aimed to the right, a rack of bolts along the rail, two bronze shields on the front face, pale limestone and dark wood and green-patinated bronze",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "turret_medieval",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4520113,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a small round medieval stone tower: circular masonry with crenellated top, a narrow arched arrow slit facing right, a wooden hoarding balcony on brackets, a slate conical roof behind, a small crossbow leaning in the embrasure pointing right, weathered grey stone with moss",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "turret_industrial",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4520114,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "an industrial artillery emplacement: a low sandbagged revetment of stacked sacks with an iron shield plate mounted on top, a rifled field gun barrel protruding to the right through the shield, a stack of shells beside it, a small range-finder sight, dark sooty iron and khaki sandbags and red brick",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    },
+    {
+      "name": "turret_futuristic",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4520115,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a futuristic hardlight turret: a squat armoured drum of dark slate plating on three splayed legs, a single heavy cannon barrel made of segmented metal aiming right, a glowing cyan energy core recessed in the housing behind the barrel, thin cooling fins on the flank, dark grey metal and cyan light",
+      "params": {
+        "view": "side view",
+        "background": "plain flat light grey background"
+      }
+    }
+  ]
+}

@@ -53,7 +53,10 @@ const FX_SECTION := "fx"
 const FX_DUST := "dust"
 const FX_DEBRIS := "debris"
 const FX_MUZZLE := "muzzle"
-const FX_KINDS := [FX_DUST, FX_DEBRIS, FX_MUZZLE]
+const FX_FOOTFALL := "footfall"
+const FX_STRUCTURE := "structure"
+const FX_RECRUIT := "recruit"
+const FX_KINDS := [FX_DUST, FX_DEBRIS, FX_MUZZLE, FX_FOOTFALL, FX_STRUCTURE, FX_RECRUIT]
 
 
 class Fighter extends RefCounted:
@@ -139,6 +142,19 @@ var _fx_window_count: int = 0
 ## contact effects (REQ-I02). It is a display setting: it changes what is on screen and
 ## nothing about the simulation, because every effect draws from `_fx_rng`.
 var show_effects: bool = true
+## Visual-only knobs, read from `balance.json` -> `visuals`. Each one changes what is on
+## screen and nothing else: no roll, hit box, health value or AI decision reads them
+## (REQ-H01). A player who wants a calmer field turns them off.
+var shake_enabled: bool = true
+var shake_scale: float = 1.0
+var flash_enabled: bool = true
+var trail_enabled: bool = true
+var particle_scale: float = 1.0
+## How hard the field is currently being kicked, in pixels, and the phase of the wobble.
+var _shake: float = 0.0
+var _shake_phase: float = 0.0
+## Last footfall per unit id, so a marching line does not shake the ground every frame.
+var _footstep_at: Dictionary = {}
 var _unit_layer: Node2D
 var _projectile_layer: Node2D
 var _effect_layer: Node2D
@@ -199,6 +215,15 @@ func setup(options: Dictionary = {}) -> void:
 	_rng.seed = int(options.get("seed", 1))
 	_fx_rng.seed = int(options.get("seed", 1)) ^ FX_SEED_SALT
 	show_effects = bool(options.get("show_effects", true))
+	var visuals: Dictionary = data.balance.get("visuals", {})
+	shake_enabled = bool(options.get("screen_shake", visuals.get("screen_shake", true)))
+	shake_scale = float(options.get("shake_scale", visuals.get("shake_scale", 1.0)))
+	flash_enabled = bool(options.get("hit_flash", visuals.get("hit_flash", true)))
+	trail_enabled = bool(options.get("projectile_trails", visuals.get("projectile_trails", true)))
+	particle_scale = float(options.get("particles", visuals.get("particle_scale", 1.0)))
+	_footstep_at.clear()
+	_shake = 0.0
+	position = Vector2.ZERO
 	match_time = 0.0
 	paused = false
 	ended = false
@@ -433,6 +458,7 @@ func train_unit(side: int, unit_id: String) -> bool:
 	economy[side]["supplies"] = supplies(side) - float(row["cost"])
 	economy[side]["units_trained"] = int(economy[side]["units_trained"]) + 1
 	_spawn_unit(side, unit_id)
+	_spawn_recruit(side)
 	return true
 
 
@@ -474,6 +500,8 @@ func advance_era(side: int) -> bool:
 	# follows the same rule, so it is emitted here rather than inferred by an observer that
 	# would have to remember the previous era itself (REQ-I04).
 	_refresh_background()
+	_spawn_era_change(side)
+	_kick(3.0)
 	era_advanced.emit(side, era_index(side))
 	return true
 
@@ -622,6 +650,7 @@ func _process(delta: float) -> void:
 	step(delta)
 	_sync_views()
 	_refresh_structure_damage()
+	_tick_shake(delta)
 
 
 func _tick_economy(delta: float) -> void:
@@ -662,6 +691,7 @@ func _unit_think(f: Fighter, delta: float) -> void:
 	if target == null:
 		f.state = "advance"
 		_move(f, delta)
+		_spawn_footfall(f)
 		return
 	if f.cooldown <= 0.0:
 		f.state = "attack"
@@ -773,6 +803,17 @@ func _build_projectile_view(attacker: Fighter) -> Node2D:
 		halo.color = _team_colour(attacker.side).lightened(0.75)
 		halo.modulate.a = 0.45
 		arrow.add_child(halo)
+	if trail_enabled:
+		# A short fading tail makes a fast shot readable at speed; it lives in world space
+		# (top_level) so it stays behind the arrow as the arrow moves.
+		var trail := Line2D.new()
+		trail.name = "Trail"
+		trail.top_level = true
+		trail.width = maxf(width * 0.55, 2.0)
+		trail.default_color = Color(_team_colour(attacker.side).lightened(0.5), 0.55)
+		trail.points = PackedVector2Array()
+		_projectile_layer.add_child(trail)
+		arrow.set_meta("trail", trail)
 	arrow.position = Vector2(attacker.x, _projectile_height(attacker.side))
 	_projectile_layer.add_child(arrow)
 	return arrow
@@ -796,8 +837,18 @@ func _tick_projectiles(delta: float) -> void:
 			continue
 		if p["node"] != null:
 			p["node"].position = Vector2(p["x"], float(p["y"]))
+			var trail = p["node"].get_meta("trail", null)
+			if trail != null and is_instance_valid(trail):
+				var points: PackedVector2Array = (trail as Line2D).points
+				points.append(Vector2(p["x"], float(p["y"])))
+				while points.size() > 6:
+					points.remove_at(0)
+				(trail as Line2D).points = points
 	for p in done:
 		if p["node"] != null:
+			var trail = p["node"].get_meta("trail", null)
+			if trail != null and is_instance_valid(trail):
+				(trail as Node).queue_free()
 			p["node"].queue_free()
 		projectiles.erase(p)
 
@@ -821,6 +872,11 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float, is_ranged
 	if target.kind == "unit":
 		target.hurt_timer = 0.28
 		_spawn_damage_number(target, round(dealt))
+	else:
+		# A building taking a hit throws its own material: the same effect family, in the
+		# colour of the thing being hit (REQ-L04).
+		_spawn_structure_hit(target)
+		_kick(1.2 + min(dealt, 40.0) * 0.05)
 	if splash > 0.0:
 		for e in entities.duplicate():
 			# The blast clears the attacker's opponents around the impact point. It never
@@ -869,6 +925,7 @@ func _kill(target: Fighter, killer_side: int) -> void:
 	if target.kind == "unit":
 		_play(target, "death", true)
 		_spawn_death_debris(target)
+		_kick(0.9)
 		target.death_timer = 0.0
 	else:
 		# A turret has no death cycle to play out, so it leaves the field at once - and it
@@ -1160,6 +1217,7 @@ func _cycle_speed(unit_id: String, cycle: String, frame_count: int, base_fps: fl
 func _build_unit_view(f: Fighter) -> void:
 	var node := Node2D.new()
 	node.name = "Unit%d" % f.uid
+	node.add_child(_contact_shadow(f))
 	var anim := AnimatedSprite2D.new()
 	anim.name = "Anim"
 	anim.centered = false
@@ -1227,6 +1285,7 @@ func _build_turret_view(f: Fighter) -> void:
 	# The era is exposed on the node so a test can read which shape was drawn without a pixel.
 	node.set_meta("era_visual", String(profile.get("name", "")))
 	node.set_meta("damage", "sound")
+	node.set_meta("art", _add_structure_art(node, "turret", f.side, height, width))
 	f.health_fill = _add_health_bar(node, f, -height - 16.0)
 	node.position = Vector2(f.x, _ground_y)
 	node.z_index = _lane_z(f.x)
@@ -1277,12 +1336,83 @@ func _build_base_view(base: Fighter) -> void:
 	base.health_fill = _add_health_bar(node, base, -height - 18.0, 140.0)
 	node.set_meta("era_visual", String(profile.get("name", "")))
 	node.set_meta("damage", "sound")
+	node.set_meta("art", _add_structure_art(node, "base", base.side, height, width))
 	node.position = Vector2(base.x, _ground_y)
 	# A base is a structure, not a body on the lane: it stays behind the units that fight in
 	# front of it, whichever end of the field it stands on (REQ-G06).
 	node.z_index = _structure_z()
 	add_child(node)
 	base.node = node
+
+
+func _add_structure_art(node: Node2D, kind: String, side: int, height: float,
+		width: float) -> bool:
+	## The generated building for this era, when one was staged and imported (REQ-L01).
+	## Returns whether it drew one. The drawn silhouette stays in the tree as the fallback and
+	## as what a test can read, but it is not painted: two materials for one building would
+	## read as a defect rather than as art direction.
+	var era := String(data.era(era_index(side)).get("id", ""))
+	var texture: Texture2D = ArtLibrary.structure(kind, era)
+	if texture == null:
+		return false
+	var sprite := Sprite2D.new()
+	sprite.name = "Art"
+	sprite.texture = texture
+	sprite.centered = false
+	# The take is fitted inside the footprint the era already declared — its height and the
+	# width the drawn shape used — so a detailed drawing of a wide building cannot grow past
+	# the hit box the rules give it. The smaller of the two scales wins, which keeps the
+	# picture's proportions and its place on the field.
+	var scale_factor: float = minf(height / float(maxi(texture.get_height(), 1)),
+		width / float(maxi(texture.get_width(), 1)))
+	sprite.scale = Vector2(scale_factor, scale_factor)
+	var drawn_height := float(texture.get_height()) * scale_factor
+	sprite.position = Vector2(-float(texture.get_width()) * scale_factor * 0.5, -drawn_height)
+	sprite.flip_h = side == SIDE_ENEMY
+	sprite.set_meta("team_tint", _team_tint(side))
+	sprite.modulate = _team_tint(side)
+	node.add_child(sprite)
+	node.add_child(_team_pennant(side, width * 0.42, drawn_height))
+	for shape_name in ["Body", "Detail"]:
+		var shape := node.get_node_or_null(shape_name)
+		if shape != null:
+			(shape as Polygon2D).visible = false
+	return true
+
+
+func _team_tint(side: int) -> Color:
+	## A restrained accent: the plate keeps its own palette, and the side is still unmistakable
+	## because the tint sits under a badge with a shape of its own, not on colour alone.
+	return Color(1.0, 1.0, 1.0).lerp(_team_colour(side), 0.16)
+
+
+func _team_pennant(side: int, x_offset: float, drawn_height: float) -> Node2D:
+	## A banner planted on the ground beside the building, never floating above it: a marker
+	## that hangs in the air reads as a defect however good the drawing under it is. Blue flies
+	## a square pennant, orange a triangular one, so the side reads from the marker's silhouette
+	## before it reads from its colour (REQ-I02).
+	var pole := Node2D.new()
+	pole.name = "TeamPennant"
+	var colour := _team_colour(side)
+	var shaft_height: float = clampf(drawn_height * 0.92, 42.0, 170.0)
+	var tall := 18.0
+	var flag := Polygon2D.new()
+	if side == SIDE_PLAYER:
+		flag.polygon = PackedVector2Array([Vector2(0.0, -tall), Vector2(tall * 1.3, -tall),
+			Vector2(tall * 1.3, 0.0), Vector2(0.0, 0.0)])
+	else:
+		flag.polygon = PackedVector2Array([Vector2(0.0, -tall), Vector2(tall * 1.6, -tall * 0.5),
+			Vector2(0.0, 0.0)])
+	flag.color = colour
+	flag.position = Vector2(0.0, -shaft_height)
+	pole.add_child(flag)
+	var shaft := Line2D.new()
+	shaft.points = PackedVector2Array([Vector2(0.0, -shaft_height), Vector2(0.0, 0.0)])
+	shaft.width = 2.5
+	shaft.default_color = colour.darkened(0.45)
+	pole.add_child(shaft)
+	pole.position = Vector2(x_offset, -2.0)
+	return pole
 
 
 func _refresh_structure_damage() -> void:
@@ -1303,6 +1433,14 @@ func _refresh_structure_damage() -> void:
 		var body := node.get_node_or_null("Body")
 		if body != null:
 			(body as Polygon2D).color = _team_colour(base.side).darkened(0.38 if state == "sound" else 0.50)
+		var art := node.get_node_or_null("Art") as Sprite2D
+		if art != null:
+			# Worn paint, not a second drawing: soot and a slight list as the building is
+			# beaten down, always from the same declared state thresholds (REQ-K02).
+			var soot := 0.0 if state == "sound" else (0.18 if state == "damaged" else 0.34)
+			var tint: Color = art.get_meta("team_tint", Color(1, 1, 1))
+			art.modulate = tint.darkened(soot)
+			art.rotation = 0.0 if state == "sound" else 0.02
 
 
 func _add_ground_ring(node: Node2D, side: int) -> void:
@@ -1430,7 +1568,9 @@ func _spawn_effect(kind: String, x: float, y: float, colour: Color) -> Node2D:
 	var node := Node2D.new()
 	node.name = "Fx_%s" % kind
 	node.position = Vector2(x, y)
-	var particles := maxi(int(row.get("particles", 4)), 1)
+	# The particle count is a display setting and never a rule: halving it changes how busy
+	# the field looks and nothing else (REQ-L04).
+	var particles := maxi(int(round(float(row.get("particles", 4)) * particle_scale)), 1)
 	var spread := float(row.get("spread", 16.0))
 	var radius := float(row.get("radius", 14.0))
 	var flatness := float(row.get("flatness", 0.55))
@@ -1464,6 +1604,86 @@ func _spawn_effect(kind: String, x: float, y: float, colour: Color) -> Node2D:
 	})
 	fx_spawns += 1
 	return node
+
+
+func _kick(strength: float) -> void:
+	## Ask the field to shake. A setting, not a rule: turned off, nothing here runs and the
+	## match is identical (REQ-L04).
+	if not shake_enabled or not show_effects:
+		return
+	_shake = minf(7.0, maxf(_shake, strength))
+
+
+func _tick_shake(delta: float) -> void:
+	## A decaying wobble on the whole field. The backdrop slides a little against the ground
+	## band, which is what makes the two layers read as two depths rather than one picture.
+	if _shake <= 0.0:
+		if not position.is_zero_approx():
+			position = Vector2.ZERO
+		if _background != null and is_instance_valid(_background) and _background.parallax != Vector2.ZERO:
+			_background.set_parallax(Vector2.ZERO)
+		return
+	_shake = maxf(0.0, _shake - delta * 14.0)
+	_shake_phase += delta * 43.0
+	var amount: float = _shake * shake_scale
+	var offset := Vector2(sin(_shake_phase * 1.7) * amount, cos(_shake_phase * 2.3) * amount * 0.55)
+	position = offset
+	if _background != null and is_instance_valid(_background):
+		_background.set_parallax(offset * 0.5)
+
+
+func _contact_shadow(f: Fighter) -> Node2D:
+	## A flattened disc under every body, drawn from the same alpha for both sides: the thing
+	## that makes a sprite stand ON the ground instead of float above it. Static, free, and
+	## independent of the effect budget.
+	var shadow := Polygon2D.new()
+	shadow.name = "ContactShadow"
+	var points := PackedVector2Array()
+	var width: float = maxf(f.radius * 0.85, 12.0)
+	for i in range(14):
+		var angle := TAU * float(i) / 14.0
+		points.append(Vector2(cos(angle) * width, sin(angle) * width * 0.24))
+	shadow.polygon = points
+	shadow.color = Color(0.05, 0.04, 0.05, 0.26)
+	shadow.position = Vector2(0.0, -2.0)
+	return shadow
+
+
+func _spawn_footfall(f: Fighter) -> void:
+	## A marching line has to touch the ground. One puff per unit every three quarters of a
+	## second: enough to read as walking, far below the effect budget's ceiling when the whole
+	## lane is moving, and charged against it like any other effect.
+	var last: float = float(_footstep_at.get(f.uid, -10.0))
+	if match_time - last < 0.75:
+		return
+	_footstep_at[f.uid] = match_time
+	var toward: float = -8.0 if f.side == SIDE_PLAYER else 8.0
+	_spawn_effect(FX_FOOTFALL, f.x + toward, _ground_y - 3.0, _dust_colour())
+
+
+func _spawn_structure_hit(target: Fighter) -> void:
+	## Rubble at the foot of a building that was struck, in its own team's colour so a hit on
+	## your own base is legible at a glance.
+	var height: float = _unit_height * (0.9 if target.kind == "base" else 0.55)
+	_spawn_effect(FX_STRUCTURE, target.x, _ground_y - height,
+		_team_colour(target.side).lightened(0.25))
+
+
+func _spawn_recruit(side: int) -> void:
+	## A unit arriving at its own end of the field, so training has a moment and not only a
+	## cost and a count.
+	var x: float = float(_bounds.get("player_spawn_x" if side == SIDE_PLAYER else "enemy_spawn_x", 150))
+	_spawn_effect(FX_RECRUIT, x, _ground_y - _unit_height * 0.5,
+		_team_colour(side).lightened(0.35))
+
+
+func _spawn_era_change(side: int) -> void:
+	## The era changed for one side, and the whole field is re-dressed: three puffs along the
+	## lane say that the ground itself has moved under the battle.
+	var x: float = float(_bounds.get("player_base_x" if side == SIDE_PLAYER else "enemy_base_x", 92))
+	for i in range(3):
+		_spawn_effect(FX_DUST, x + (92.0 if side == SIDE_PLAYER else -92.0) * float(i + 1),
+			_ground_y - 6.0, _dust_colour())
 
 
 func _spawn_impact_dust(attacker: Fighter, target: Fighter) -> void:
@@ -1551,7 +1771,7 @@ func _sync_views() -> void:
 			else:
 				_play(f, "idle")
 			if f.anim != null and is_instance_valid(f.anim):
-				f.anim.modulate = HIT_FLASH_COLOUR if (f.hurt_timer > 0.0 and f.alive) \
+				f.anim.modulate = HIT_FLASH_COLOUR if (flash_enabled and f.hurt_timer > 0.0 and f.alive) \
 					else Color.WHITE
 		if f.health_fill != null and is_instance_valid(f.health_fill):
 			var ratio: float = clamp(f.health / max(f.max_health, 0.001), 0.0, 1.0)

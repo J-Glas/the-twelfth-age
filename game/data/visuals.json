@@ -63,6 +63,7 @@
       "turret": {
         "name": "lashed frame",
         "height": 104,
+        "width": 62,
         "outline": [
           [
             -0.55,
@@ -206,6 +207,7 @@
       "turret": {
         "name": "ballista tower",
         "height": 112,
+        "width": 72,
         "outline": [
           [
             -0.6,
@@ -373,6 +375,7 @@
       "turret": {
         "name": "crossbow tower",
         "height": 118,
+        "width": 66,
         "outline": [
           [
             -0.52,
@@ -520,6 +523,7 @@
       "turret": {
         "name": "gun emplacement",
         "height": 110,
+        "width": 96,
         "outline": [
           [
             -0.58,
@@ -659,6 +663,7 @@
       "turret": {
         "name": "hard-light pylon",
         "height": 122,
+        "width": 92,
         "outline": [
           [
             -0.3,

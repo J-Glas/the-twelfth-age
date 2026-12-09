@@ -1,0 +1,74 @@
+{
+  "_about": "Phase 05 environment takes: one panoramic battlefield backdrop and one seamless ground texture per era. Generated with the project-local FLUX.2 Klein 4B through ComfyUI's HTTP API (no background removal: a landscape is the subject). Every take is a CANDIDATE; the game uses them only after pipelines/phase05_prepare.py has measured and normalised them. The wording keeps the lower third empty so the lane the units fight on stays readable (REQ-I01).",
+  "width": 1536,
+  "height": 768,
+  "steps": 4,
+  "cfg": 1.0,
+  "tile_width": 1024,
+  "tile_height": 1024,
+  "style": "hand-painted 2D strategy game art in the AE Heavy Ink direction, deliberate dark ink outlines, flat two-step cel shading, muted earthy palette, western comic illustration influence",
+  "negative_free": "no anime, no manga, no glossy rendering, no photo realism, no text, no letters, no user interface, no watermark, no people in the foreground",
+  "backdrops": [
+    {
+      "era": "stone",
+      "seed": 4510001,
+      "prompt": "a wide prehistoric battlefield valley seen side-on: three layered ridges of dark volcanic rock receding into warm haze, a line of mammoth silhouettes and bare bones on the far horizon, scattered dead pines and boulders on the middle band, dry ochre grass plain, a broad empty foreground band of packed earth and small stones, low warm sun from the left, panoramic 2D side-scrolling game background painted as flat colour bands with deliberate dark ink separation between depth layers"
+    },
+    {
+      "era": "classical",
+      "seed": 4510002,
+      "prompt": "a wide bronze-age battlefield valley seen side-on: distant limestone mountains under a pale blue sky, cypress trees and a marble temple ruin on the middle ridge, dry grass and olive scrub, a broad empty foreground band of dusty earth and flat stones, warm afternoon light, panoramic 2D side-scrolling game background painted as flat colour bands with deliberate dark ink separation between depth layers"
+    },
+    {
+      "era": "medieval",
+      "seed": 4510003,
+      "prompt": "a wide medieval battlefield valley seen side-on: distant grey castle towers and a walled village on rolling hills, dark pine forest on the middle ridge, ploughed fields and a wooden fence, a broad empty foreground band of trampled grass and mud, overcast silver light with one break of sun, panoramic 2D side-scrolling game background painted as flat colour bands with deliberate dark ink separation between depth layers"
+    },
+    {
+      "era": "industrial",
+      "seed": 4510004,
+      "prompt": "a wide industrial-era battlefield valley seen side-on: distant brick factory chimneys and iron truss bridges in grey smog, coal heaps, telegraph poles and a railway embankment on the middle ridge, sparse dead grass, a broad empty foreground band of earth rutted by cart wheels and iron rails, cold grey-blue light with ember glow, panoramic 2D side-scrolling game background painted as flat colour bands with deliberate dark ink separation between depth layers"
+    },
+    {
+      "era": "futuristic",
+      "seed": 4510005,
+      "prompt": "a wide futuristic battlefield plateau seen side-on: distant angular arcology towers and a rising ring structure on a dark violet horizon, glowing cyan energy pylons and antenna masts on the middle ridge, scorched ground with faint luminous cracks, a broad empty foreground band of dark metal deck plating and gravel, cold violet sky with a hard horizon line, panoramic 2D side-scrolling game background painted as flat colour bands with deliberate dark ink separation between depth layers"
+    }
+  ],
+  "ground_textures": [
+    {
+      "era": "stone",
+      "seed": 4510101,
+      "prompt": "seamless tileable texture of dry cracked ochre earth, small flat stones, sparse tufts of dead grass, matte flat paint with thin dark ink strokes, no directional light, even tone, the pattern filling the whole square evenly to every edge"
+    },
+    {
+      "era": "classical",
+      "seed": 4510102,
+      "prompt": "seamless tileable texture of dusty packed earth with scattered flat limestone chips and short dry grass, matte flat paint with thin dark ink strokes, no directional light, even tone, the pattern filling the whole square evenly to every edge"
+    },
+    {
+      "era": "medieval",
+      "seed": 4510103,
+      "prompt": "seamless tileable texture of trampled dark green grass with patches of brown mud and small embedded stones, matte flat paint with thin dark ink strokes, no directional light, even tone, the pattern filling the whole square evenly to every edge"
+    },
+    {
+      "era": "industrial",
+      "seed": 4510104,
+      "prompt": "seamless tileable texture of sooty grey earth with coal dust, iron filings, small rivets and broken brick fragments, matte flat paint with thin dark ink strokes, no directional light, even tone, the pattern filling the whole square evenly to every edge"
+    },
+    {
+      "era": "futuristic",
+      "seed": 4510105,
+      "prompt": "seamless tileable texture of dark grey metal deck plating with rivet seams, scorched patches and faint cyan luminous cracks, matte flat paint with thin dark ink strokes, no directional light, even tone, the pattern filling the whole square evenly to every edge"
+    }
+  ],
+  "keyart_width": 1536,
+  "keyart_height": 864,
+  "keyart": [
+    {
+      "era": "keyart",
+      "seed": 4519001,
+      "prompt": "a wide key illustration for a strategy game about ages of war: five small armies seen in strict silhouette marching in a line from left to right, a club-armed prehistoric warrior, a bronze spearman, a medieval knight, an industrial rifleman and a futuristic soldier in an exo-frame, each on its own strip of ground, the ground rising in five subtle steps from bare rock to metal deck, a single warm sun low behind them, dark ink outlines, flat two-step cel shading, muted earthy palette, empty sky in the upper half, no text, no logo, no frame"
+    }
+  ]
+}

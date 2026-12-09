@@ -1,0 +1,118 @@
+{
+ "_about": "Art synced from assets/phase05 into the Godot project. Every entry is PROVISIONAL: the game uses it, and nothing here claims a human accepted it. Approval would be a human edit in reports/human_acceptance_phase03.json.",
+ "art": {
+  "battlefield/field_classical.png": {
+   "bytes": 967034,
+   "sha256": "51f6bde06b138c42f28d0393c2661ea577e05a18366f27f1de33bbb58c32644b",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/field_futuristic.png": {
+   "bytes": 775725,
+   "sha256": "916e96fc4b2c2ca70101f52a843a28804d49ca1cbcc266eb9650b3ab8cc7d287",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/field_industrial.png": {
+   "bytes": 1100889,
+   "sha256": "96226c535f8ef908dfa31e2936728d50c5d119f7960b0ad3734ae692ef0ffe9e",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/field_medieval.png": {
+   "bytes": 1020262,
+   "sha256": "d6657032a09d618bb33b7e08ba775dcede75b5b20324a40e1aa707dde99e3615",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/field_stone.png": {
+   "bytes": 918708,
+   "sha256": "5f4c2c6ca966b2b3fafdaf9de307b41aaae9c29c2879587ce2aedc4f07852e19",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/ground_classical.png": {
+   "bytes": 201355,
+   "sha256": "3aa75e73022a8771c7b31264d6c4d5ce9e41628368a5b469a9282b3526caf43a",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/ground_futuristic.png": {
+   "bytes": 137487,
+   "sha256": "0554f47bc1f31b9824e3b80d0b09709e8ed946277d1203ae9a8ca1e3a93fb586",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/ground_industrial.png": {
+   "bytes": 159326,
+   "sha256": "f146e717d5f038afda287caf10a7b41014d602b7f13b24213074cab2e5ead7c9",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/ground_medieval.png": {
+   "bytes": 239325,
+   "sha256": "233553c2f72b7b2bd8502495964ccdd3fc2ee9b6cdc32f4b5f5fe3bc331b3593",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/ground_stone.png": {
+   "bytes": 203283,
+   "sha256": "46a0a4f48fc444ee1f06ab3a94bbc1a3018c48a60730fd84690623b4cedb1a79",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_classical.png": {
+   "bytes": 33764,
+   "sha256": "eb4df7f8c7b0c080834b2990949f9f97d8c7559fe96ecd5c0ded0e28c3c4bf2e",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_futuristic.png": {
+   "bytes": 45683,
+   "sha256": "bd24f48ca29007c16b4a9758b629fafb8cf147c5d45ab9ee8cb4a2e5bade0902",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_industrial.png": {
+   "bytes": 52384,
+   "sha256": "b0be4599c383c22b5eb0dcc9e25c878adace33a45a87ccaa1dd2a0e640ddc4c6",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_medieval.png": {
+   "bytes": 56286,
+   "sha256": "30e4b2b23f6a30180bc3f0745fc55afc454869ebf1d973d9fd8f664ced18206f",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_stone.png": {
+   "bytes": 25725,
+   "sha256": "a114d80146e3027393f9530bf9bb1baab1badcc42103259752e00e8e883107c2",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_classical.png": {
+   "bytes": 9788,
+   "sha256": "f6e78a5ba555f13c2738304a7a700feb605e7b635717db4e37075794912e1f51",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_futuristic.png": {
+   "bytes": 10350,
+   "sha256": "22d19cddaffbe85166452a65e17e083eefe2094d5d00f49dd03ab568d2db5d26",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_industrial.png": {
+   "bytes": 11866,
+   "sha256": "3f1176689c456db39bf486f2d25d94ee6e6a8dcfc4839a21d5c4e93e90a97789",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_medieval.png": {
+   "bytes": 14721,
+   "sha256": "1e3296189d2eff4ecff03ed65cdf6290e1f8196d7448884d95e38db67abb2274",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_stone.png": {
+   "bytes": 6524,
+   "sha256": "0b801c973a710c83de98421a3af87c456a587e16778a109cd2c15fa4cefb4a94",
+   "status": "PROVISIONAL"
+  },
+  "ui/menu_keyart.png": {
+   "bytes": 663384,
+   "sha256": "b07410b2a40c6ee70b34c9692f0dcdfc1f8d7b3b5366c7895122f4e11ff50742",
+   "status": "PROVISIONAL"
+  }
+ },
+ "counts": {
+  "backdrops": 5,
+  "ground": 5,
+  "structures": 10,
+  "total": 21,
+  "ui": 1
+ },
+ "prepared_from": "assets/phase05/phase05_manifest.json"
+}

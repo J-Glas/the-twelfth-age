@@ -1,0 +1,406 @@
+{
+ "_about": "Staged phase 05 art prepared from local generation takes. CANDIDATE only: the game may use these as PROVISIONAL art, and nothing here is approved.",
+ "generated_from": "reports\\_p05_environment.json",
+ "field_px": [
+  1280,
+  720
+ ],
+ "ground_y": 580,
+ "counts": {
+  "backdrops": 5,
+  "ground": 5,
+  "structures": 10,
+  "keyart": 1
+ },
+ "backdrops": {
+  "stone": {
+   "file": "assets\\phase05\\battlefield\\field_stone.png",
+   "source": "assets\\generated\\phase05\\backdrops\\stone_001.png",
+   "field_px": [
+    1280,
+    720
+   ],
+   "mean_luma_above_ground": 114.21,
+   "mean_luma_below_ground": 65.67,
+   "ground_tone": [
+    28,
+    30,
+    38
+   ],
+   "ground_pull_at_line": 0.34
+  },
+  "classical": {
+   "file": "assets\\phase05\\battlefield\\field_classical.png",
+   "source": "assets\\generated\\phase05\\backdrops\\classical_001.png",
+   "field_px": [
+    1280,
+    720
+   ],
+   "mean_luma_above_ground": 164.26,
+   "mean_luma_below_ground": 132.23,
+   "ground_tone": [
+    28,
+    30,
+    38
+   ],
+   "ground_pull_at_line": 0.34
+  },
+  "medieval": {
+   "file": "assets\\phase05\\battlefield\\field_medieval.png",
+   "source": "assets\\generated\\phase05\\backdrops\\medieval_001.png",
+   "field_px": [
+    1280,
+    720
+   ],
+   "mean_luma_above_ground": 130.47,
+   "mean_luma_below_ground": 59.79,
+   "ground_tone": [
+    28,
+    30,
+    38
+   ],
+   "ground_pull_at_line": 0.34
+  },
+  "industrial": {
+   "file": "assets\\phase05\\battlefield\\field_industrial.png",
+   "source": "assets\\generated\\phase05\\backdrops\\industrial_001.png",
+   "field_px": [
+    1280,
+    720
+   ],
+   "mean_luma_above_ground": 104.34,
+   "mean_luma_below_ground": 48.96,
+   "ground_tone": [
+    28,
+    30,
+    38
+   ],
+   "ground_pull_at_line": 0.34
+  },
+  "futuristic": {
+   "file": "assets\\phase05\\battlefield\\field_futuristic.png",
+   "source": "assets\\generated\\phase05\\backdrops\\futuristic_001.png",
+   "field_px": [
+    1280,
+    720
+   ],
+   "mean_luma_above_ground": 89.34,
+   "mean_luma_below_ground": 44.82,
+   "ground_tone": [
+    28,
+    30,
+    38
+   ],
+   "ground_pull_at_line": 0.34
+  }
+ },
+ "ground": {
+  "stone": {
+   "file": "assets\\phase05\\battlefield\\ground_stone.png",
+   "source": "assets\\generated\\phase05\\ground\\stone_001.png",
+   "size_px": [
+    512,
+    256
+   ],
+   "method": "mirror-halved",
+   "seam_energy_x": 0.0,
+   "interior_energy": 14.46,
+   "seamless": true,
+   "tone_match": {
+    "plate": 77.15,
+    "tile_before": 131.41,
+    "factor": 0.587
+   }
+  },
+  "classical": {
+   "file": "assets\\phase05\\battlefield\\ground_classical.png",
+   "source": "assets\\generated\\phase05\\ground\\classical_001.png",
+   "size_px": [
+    512,
+    256
+   ],
+   "method": "mirror-halved",
+   "seam_energy_x": 0.0,
+   "interior_energy": 9.88,
+   "seamless": true,
+   "tone_match": {
+    "plate": 180.63,
+    "tile_before": 119.68,
+    "factor": 1.509
+   }
+  },
+  "medieval": {
+   "file": "assets\\phase05\\battlefield\\ground_medieval.png",
+   "source": "assets\\generated\\phase05\\ground\\medieval_001.png",
+   "size_px": [
+    512,
+    256
+   ],
+   "method": "mirror-halved",
+   "seam_energy_x": 0.0,
+   "interior_energy": 9.09,
+   "seamless": true,
+   "tone_match": {
+    "plate": 86.77,
+    "tile_before": 71.17,
+    "factor": 1.219
+   }
+  },
+  "industrial": {
+   "file": "assets\\phase05\\battlefield\\ground_industrial.png",
+   "source": "assets\\generated\\phase05\\ground\\industrial_001.png",
+   "size_px": [
+    512,
+    256
+   ],
+   "method": "mirror-halved",
+   "seam_energy_x": 0.0,
+   "interior_energy": 8.27,
+   "seamless": true,
+   "tone_match": {
+    "plate": 30.58,
+    "tile_before": 102.56,
+    "factor": 0.55
+   }
+  },
+  "futuristic": {
+   "file": "assets\\phase05\\battlefield\\ground_futuristic.png",
+   "source": "assets\\generated\\phase05\\ground\\futuristic_001.png",
+   "size_px": [
+    512,
+    256
+   ],
+   "method": "mirror-halved",
+   "seam_energy_x": 0.0,
+   "interior_energy": 4.55,
+   "seamless": true,
+   "tone_match": {
+    "plate": 48.19,
+    "tile_before": 69.41,
+    "factor": 0.694
+   }
+  }
+ },
+ "structures": {
+  "base_stone": {
+   "file": "assets\\phase05\\structures\\base_stone.png",
+   "source": "assets\\generated\\phase05\\structures\\base_stone.png",
+   "kind": "base",
+   "era": "stone",
+   "source_px": [
+    451,
+    391
+   ],
+   "game_px": [
+    150,
+    130
+   ],
+   "footprint_px": [
+    150,
+    210
+   ],
+   "scale": 0.3326,
+   "alpha_coverage": 0.3317,
+   "opaque_fraction_of_crop": 0.5047
+  },
+  "turret_stone": {
+   "file": "assets\\phase05\\structures\\turret_stone.png",
+   "source": "assets\\generated\\phase05\\structures\\turret_stone.png",
+   "kind": "turret",
+   "era": "stone",
+   "source_px": [
+    441,
+    451
+   ],
+   "game_px": [
+    62,
+    63
+   ],
+   "footprint_px": [
+    62,
+    104
+   ],
+   "scale": 0.1406,
+   "alpha_coverage": 0.2435,
+   "opaque_fraction_of_crop": 0.3664
+  },
+  "base_classical": {
+   "file": "assets\\phase05\\structures\\base_classical.png",
+   "source": "assets\\generated\\phase05\\structures\\base_classical.png",
+   "kind": "base",
+   "era": "classical",
+   "source_px": [
+    451,
+    369
+   ],
+   "game_px": [
+    160,
+    131
+   ],
+   "footprint_px": [
+    160,
+    224
+   ],
+   "scale": 0.3548,
+   "alpha_coverage": 0.3826,
+   "opaque_fraction_of_crop": 0.6133
+  },
+  "turret_classical": {
+   "file": "assets\\phase05\\structures\\turret_classical.png",
+   "source": "assets\\generated\\phase05\\structures\\turret_classical.png",
+   "kind": "turret",
+   "era": "classical",
+   "source_px": [
+    434,
+    451
+   ],
+   "game_px": [
+    72,
+    75
+   ],
+   "footprint_px": [
+    72,
+    112
+   ],
+   "scale": 0.1659,
+   "alpha_coverage": 0.3587,
+   "opaque_fraction_of_crop": 0.507
+  },
+  "base_medieval": {
+   "file": "assets\\phase05\\structures\\base_medieval.png",
+   "source": "assets\\generated\\phase05\\structures\\base_medieval.png",
+   "kind": "base",
+   "era": "medieval",
+   "source_px": [
+    298,
+    451
+   ],
+   "game_px": [
+    156,
+    236
+   ],
+   "footprint_px": [
+    168,
+    236
+   ],
+   "scale": 0.5233,
+   "alpha_coverage": 0.3713,
+   "opaque_fraction_of_crop": 0.7297
+  },
+  "turret_medieval": {
+   "file": "assets\\phase05\\structures\\turret_medieval.png",
+   "source": "assets\\generated\\phase05\\structures\\turret_medieval.png",
+   "kind": "turret",
+   "era": "medieval",
+   "source_px": [
+    283,
+    451
+   ],
+   "game_px": [
+    66,
+    105
+   ],
+   "footprint_px": [
+    66,
+    118
+   ],
+   "scale": 0.2332,
+   "alpha_coverage": 0.3512,
+   "opaque_fraction_of_crop": 0.7377
+  },
+  "base_industrial": {
+   "file": "assets\\phase05\\structures\\base_industrial.png",
+   "source": "assets\\generated\\phase05\\structures\\base_industrial.png",
+   "kind": "base",
+   "era": "industrial",
+   "source_px": [
+    425,
+    451
+   ],
+   "game_px": [
+    176,
+    187
+   ],
+   "footprint_px": [
+    176,
+    240
+   ],
+   "scale": 0.4141,
+   "alpha_coverage": 0.4407,
+   "opaque_fraction_of_crop": 0.6097
+  },
+  "turret_industrial": {
+   "file": "assets\\phase05\\structures\\turret_industrial.png",
+   "source": "assets\\generated\\phase05\\structures\\turret_industrial.png",
+   "kind": "turret",
+   "era": "industrial",
+   "source_px": [
+    451,
+    286
+   ],
+   "game_px": [
+    96,
+    61
+   ],
+   "footprint_px": [
+    96,
+    110
+   ],
+   "scale": 0.2129,
+   "alpha_coverage": 0.3158,
+   "opaque_fraction_of_crop": 0.6644
+  },
+  "base_futuristic": {
+   "file": "assets\\phase05\\structures\\base_futuristic.png",
+   "source": "assets\\generated\\phase05\\structures\\base_futuristic.png",
+   "kind": "base",
+   "era": "futuristic",
+   "source_px": [
+    413,
+    451
+   ],
+   "game_px": [
+    172,
+    188
+   ],
+   "footprint_px": [
+    172,
+    244
+   ],
+   "scale": 0.4165,
+   "alpha_coverage": 0.435,
+   "opaque_fraction_of_crop": 0.6189
+  },
+  "turret_futuristic": {
+   "file": "assets\\phase05\\structures\\turret_futuristic.png",
+   "source": "assets\\generated\\phase05\\structures\\turret_futuristic.png",
+   "kind": "turret",
+   "era": "futuristic",
+   "source_px": [
+    451,
+    304
+   ],
+   "game_px": [
+    92,
+    62
+   ],
+   "footprint_px": [
+    92,
+    122
+   ],
+   "scale": 0.204,
+   "alpha_coverage": 0.3161,
+   "opaque_fraction_of_crop": 0.6241
+  }
+ },
+ "keyart": {
+  "menu": {
+   "file": "assets\\phase05\\ui\\menu_keyart.png",
+   "source": "assets\\generated\\phase05\\keyart\\keyart_001.png",
+   "px": [
+    1280,
+    720
+   ]
+  }
+ }
+}

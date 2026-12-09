@@ -35,6 +35,12 @@ ACCEPTANCE = ROOT / "reports" / "human_acceptance_phase03.json"
 TARGET = ROOT / "game" / "assets" / "units"
 MANIFEST = TARGET / "units_manifest.json"
 
+# Phase 05 art: the battlefield plates, ground bands, structures and menu plate prepared by
+# pipelines/phase05_prepare.py. It enters game/ through this script like every other asset.
+PHASE05 = ROOT / "assets" / "phase05"
+ART_TARGET = ROOT / "game" / "assets"
+ART_MANIFEST = ART_TARGET / "art_manifest.json"
+
 CYCLES = ("idle", "walk", "attack", "hit", "death")
 TEAMS = ("blue", "orange")
 
@@ -173,6 +179,80 @@ def check(operations: list[dict], manifest: dict) -> list[str]:
     return problems
 
 
+def plan_phase05() -> tuple[list[dict], dict]:
+    """The staged environment, structure and menu art, and the manifest it produces.
+
+    Same rule as the units: the tree on disk is derived, never authored. Everything here is
+    `PROVISIONAL` because no human has accepted it; a script may not approve art (D17).
+    """
+    operations: list[dict] = []
+    art: dict[str, dict] = {}
+    if not PHASE05.is_dir():
+        return operations, {"art": art}
+    for source in sorted(PHASE05.rglob("*.png")):
+        relative = source.relative_to(PHASE05)
+        target = ART_TARGET / relative
+        operations.append({"source": source, "target": target})
+        art[relative.as_posix()] = {
+            "bytes": source.stat().st_size,
+            "sha256": sha256(source),
+            "status": "PROVISIONAL",
+        }
+    prepared = PHASE05 / "phase05_manifest.json"
+    manifest = {
+        "_about": "Art synced from assets/phase05 into the Godot project. Every entry is "
+                  "PROVISIONAL: the game uses it, and nothing here claims a human accepted "
+                  "it. Approval would be a human edit in reports/human_acceptance_phase03.json.",
+        "prepared_from": prepared.relative_to(ROOT).as_posix() if prepared.is_file() else None,
+        "counts": {
+            "backdrops": sum(1 for name in art if name.startswith("battlefield/field_")),
+            "ground": sum(1 for name in art if name.startswith("battlefield/ground_")),
+            "structures": sum(1 for name in art if name.startswith("structures/")),
+            "ui": sum(1 for name in art if name.startswith("ui/")),
+            "total": len(art),
+        },
+        "art": art,
+    }
+    return operations, manifest
+
+
+def apply_phase05(operations: list[dict], manifest: dict) -> dict:
+    copied = unchanged = pruned = 0
+    wanted = {op["target"] for op in operations}
+    for op in operations:
+        target: Path = op["target"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.is_file() and filecmp.cmp(op["source"], target, shallow=False):
+            unchanged += 1
+            continue
+        shutil.copy2(op["source"], target)
+        copied += 1
+    for directory in {op["target"].parent for op in operations}:
+        for existing in sorted(directory.glob("*.png")):
+            if existing not in wanted:
+                existing.unlink()
+                pruned += 1
+    ART_MANIFEST.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return {"copied": copied, "unchanged": unchanged, "pruned": pruned, "total": len(operations)}
+
+
+def check_phase05(operations: list[dict], manifest: dict) -> list[str]:
+    problems: list[str] = []
+    for op in operations:
+        target: Path = op["target"]
+        if not target.is_file():
+            problems.append(f"missing: {target.relative_to(ROOT).as_posix()}")
+        elif not filecmp.cmp(op["source"], target, shallow=False):
+            problems.append(f"stale: {target.relative_to(ROOT).as_posix()}")
+    if not ART_MANIFEST.is_file():
+        problems.append(f"missing: {ART_MANIFEST.relative_to(ROOT).as_posix()}")
+    else:
+        on_disk = json.loads(ART_MANIFEST.read_text(encoding="utf-8"))
+        if on_disk.get("art") != manifest.get("art"):
+            problems.append("stale: art_manifest.json art table differs from the sync")
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="verify only; copy nothing")
@@ -184,15 +264,16 @@ def main(argv: list[str] | None = None) -> int:
         print("no cycles found under assets/phase03", file=sys.stderr)
         return 1
 
+    art_operations, art_manifest = plan_phase05()
     if args.check:
-        problems = check(operations, manifest)
+        problems = check(operations, manifest) + check_phase05(art_operations, art_manifest)
         for problem in problems[:20]:
             print(problem, file=sys.stderr)
         if problems:
             print(f"{len(problems)} problem(s)", file=sys.stderr)
             return 1
         print(f"asset sync is up to date: {len(operations)} frames, "
-              f"{len(manifest['units'])} units")
+              f"{len(manifest['units'])} units, {len(art_operations)} art files")
         return 0
 
     result = apply(operations, manifest)
@@ -209,6 +290,13 @@ def main(argv: list[str] | None = None) -> int:
         f"{result['pruned']} pruned); {accepted}/{total} cycles ACCEPTED, "
         f"the rest PROVISIONAL"
     )
+    if art_operations:
+        art = apply_phase05(art_operations, art_manifest)
+        print(
+            f"synced {art['total']} phase 05 art files into game/assets "
+            f"({art['copied']} copied, {art['unchanged']} unchanged, "
+            f"{art['pruned']} pruned); all PROVISIONAL"
+        )
     return 0
 
 
