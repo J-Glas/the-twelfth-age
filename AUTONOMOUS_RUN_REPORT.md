@@ -151,6 +151,9 @@ sake. `balance.json` gained one new section — `visuals` — read only by the v
    icon.
 6. **The pause sheet is dense** at 545 px tall on a 720 px field; it fits, but it is a lot of
    controls in one column.
+7. **The burning-base smoke is a puff, not a plume.** The REQ-I02 gate caps an effect's life
+   below a second and refused the first 1.6 s row; 0.9 s reads as smoke, but a real plume would
+   need an effect kind with a longer declared life and its own budget line.
 
 ## 9. The incident: a second agent in the same working tree
 
@@ -180,6 +183,14 @@ What that cost and what was done about it:
 - **ComfyUI was left running** at the end rather than stopped: the other agent may still need
   it, and killing a GPU service another agent is using is exactly the kind of interference the
   workspace rules forbid. `scripts/stop_all.sh` is the documented way to stop it.
+- **One commit swept its staged files.** For the commit `9f3b596` the other agent had already
+  put its own `assets/phase06/` tree and `reports/phase06/` into the index; this agent's
+  `git add` added two files on top and the commit carried both sets. Nothing of theirs was
+  altered, reverted or deleted — the tree went to the remote exactly as they had staged it —
+  but attributing their work to a commit of mine is not the process this repository documents.
+  From that point every commit was made with an explicit path (`git commit -- <path>`), which
+  bypasses the index and cannot pick up a staged file that is not named. Nothing was rewritten
+  afterwards, because rewriting a pushed history is forbidden and the content itself is sound.
 
 ## 10. The controller
 

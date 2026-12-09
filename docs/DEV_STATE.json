@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-09T19:00:04Z",
+  "updated": "2026-12-09T19:15:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
   "currentMilestone": "L",
-  "currentTask": "T-L08",
+  "currentTask": "T-L05",
   "run": {
     "id": "20261209T162100Z",
     "startedAt": "2026-12-09T16:21:00Z",
@@ -106,56 +106,56 @@
     "smoke": {
       "status": "PASS",
       "exit": 0,
-      "checks": 659,
-      "at": "2026-12-09T19:00:04Z"
+      "checks": 662,
+      "at": "2026-12-09T19:15:00Z"
     },
     "sim": {
       "status": "PASS",
       "exit": 0,
       "checks": 85,
-      "at": "2026-12-09T19:00:04Z"
+      "at": "2026-12-09T19:15:00Z"
     },
     "balance": {
       "status": "PASS",
       "exit": 0,
       "checks": 328,
-      "at": "2026-12-09T19:00:04Z"
+      "at": "2026-12-09T19:15:00Z"
     },
     "assets": {
       "status": "PASS",
       "exit": 0,
       "checks": 476,
-      "at": "2026-12-09T19:00:04Z"
+      "at": "2026-12-09T19:15:00Z"
     },
     "export": {
       "status": "PASS",
       "exit": 0,
       "checks": 20,
-      "at": "2026-12-09T18:40:00Z"
+      "at": "2026-12-09T19:15:00Z"
     },
     "duel": {
       "status": "PASS",
       "exit": 0,
       "checks": 40,
-      "at": "2026-12-09T19:00:04Z"
+      "at": "2026-12-09T19:15:00Z"
     },
     "perf": {
       "status": "PASS",
       "exit": 0,
       "checks": 14,
-      "at": "2026-12-09T19:00:04Z"
+      "at": "2026-12-09T19:15:00Z"
     },
     "probe": {
       "status": "PASS",
       "exit": 0,
       "checks": 12,
-      "at": "2026-12-09T19:00:04Z"
+      "at": "2026-12-09T19:15:00Z"
     },
     "acceptance": {
       "status": "PASS",
       "exit": 0,
       "checks": 44,
-      "at": "2026-12-09T19:00:04Z"
+      "at": "2026-12-09T19:15:00Z"
     },
     "controller": {
       "status": "PASS",
@@ -200,8 +200,8 @@
     "sizeMb": 117.2,
     "pckEmbedded": true,
     "engine": "4.7.2.stable.official.ed1daf0bf",
-    "verifiedAt": "2026-12-09T18:42:00Z",
-    "evidence": "scripts/verify_export.ps1 / the export suite on the rebuilt binary: played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly; the pack carries THIRD_PARTY_NOTICES.txt and the new audio, and the artefact still names itself Age Evolution 0.3.0. Windowed rendering is PENDING: background mode never opens a window."
+    "verifiedAt": "2026-12-09T19:15:00Z",
+    "evidence": "Rebuilt after the props, portraits, icons, audio, tooltips and base smoke entered the project; the export suite ran it headless: played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly, pack carries THIRD_PARTY_NOTICES.txt and the nine audio cues, artefact still names itself Age Evolution 0.3.0. Windowed rendering PENDING - background mode never opens a window, so this is not evidence that it draws."
   },
   "recentCommits": [
     "docs(report): the visual alpha run, what it measured and what it did not verify",
