@@ -123,3 +123,8 @@ requirement measures the observable property and the subjective part stays a hum
 | REQ-I02 | Contact is legible | Impact dust, death debris and a launch flash, each self-freeing, depth-ordered, bounded and unable to change the simulation | `smoke` suite |
 | REQ-I03 | The recruitment UI explains itself | Every roster entry states cost, role, shortcut and why it is unavailable | `smoke` suite |
 | REQ-I04 | Results and era advances are presented | The end panel states outcome, era, units and time with both actions; an era banner names the era and hides itself | `smoke` suite |
+| REQ-K01 | Every era's turret is a distinct silhouette | Five eras, five drawn turret styles from game/data/structures.json and the palette, muzzle matching the projectile origin | `smoke` suite |
+| REQ-K02 | Every era's base reads as that era | The base escalates with era and shows its damage state, same code path for both sides | `smoke` suite |
+| REQ-K03 | A projectile looks like what fired it | Per-unit projectile visual, streak length monotonic in projectile_speed, frees itself on impact | `smoke` suite |
+| REQ-K04 | The battlefield gains depth | Two parallax bands behind the play line, gameplay geometry unchanged | `smoke` suite |
+| REQ-K05 | The build carries an original icon and glyphs | Icon and glyph set packaged, original, inside the pack | `assets` + `export` suites |

@@ -11,7 +11,8 @@
     "G": "Alpha 0.1: deterministic replay, measurable unit matchups, real balance, animation timing, visual depth, performance budget",
     "H": "Independent verification and defect repair: the OpenCode research deliverables (age-evolution-opencode commit 7544bea) reproduced against this tree, the P0 defects repaired, licensing and release metadata made shipable, asset gates reconciled with the art bible, and the measured balance candidate evaluated in the game, not accepted from the model",
     "I": "Presentation and game feel: the battlefield reads as a place rather than three flat rectangles, combat feedback is legible at a glance, the recruitment UI explains itself, and the end of a match is presented as a result rather than a string",
-    "J": "Follow-ups from the 2026-12-09 run: the findings that are real, measured and deliberately not fixed in the window - the controller's own invariants, the walk template's temporal continuity, two stubborn pixel-gate failures, the AI mirror that ends in a draw, and the researched mechanics that were held back as design targets"
+    "J": "Follow-ups from the 2026-12-09 run: the findings that are real, measured and deliberately not fixed in the window - the controller's own invariants, the walk template's temporal continuity, two stubborn pixel-gate failures, the AI mirror that ends in a draw, and the researched mechanics that were held back as design targets",
+    "K": "Visual breadth on what already exists: the turret, the base and the projectile are the three things a player looks at constantly and none of them has art - a turret is drawn as a shape and the prototype has no turret or base sprite at all. K gives each era its own silhouette for all three, from data, with the same gates as the units"
   },
   "suites": [
     "smoke",
@@ -1337,7 +1338,120 @@
       ],
       "attempts": 0,
       "notes": "Incident 2026-12-09: three sessions ended on `stop reason interrupted` at 7.06 M tokens, one of them after regenerating 793 asset files for a task that names two cycles. The cap worked, but the prompt did not bound the blast radius. Fix: give every task an explicit 'touch at most these paths' line derived from its notes, have the runner warn when a session moves more than ~40 paths, and make a session that regenerates the whole asset set fail the task instead of reaching the suites."
+    },
+    {
+      "id": "T-K01",
+      "title": "Every era's turret is a distinct silhouette, drawn from data",
+      "milestone": "K",
+      "priority": 100,
+      "status": "pending",
+      "requires": [
+        "T-B08",
+        "T-I01"
+      ],
+      "requirements": [
+        "REQ-K01"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": "game/data/structures.json already carries one turret row per era (stone -> futuristic), but nothing draws them beyond a generic shape: there is no turret art in game/assets at all. Build a drawn turret that takes its proportions, colour and muzzle style from the era's row plus the era palette, so a stone turret reads as a lashed frame and a futuristic one as a hard-light emplacement. No textures, Compatibility renderer. smoke asserts: one turret node per purchased turret, the drawing parameters differ between all five eras, the fired projectile's origin matches the drawn muzzle, and the drawn footprint stays inside turret_radius from balance.json so collision is untouched."
+    },
+    {
+      "id": "T-K02",
+      "title": "Every era's base reads as that era",
+      "milestone": "K",
+      "priority": 101,
+      "status": "pending",
+      "requires": [
+        "T-B07",
+        "T-I01"
+      ],
+      "requirements": [
+        "REQ-K02"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": "The base is the health bar the whole match is about and it is currently a rectangle plus a number. Draw a base whose structure escalates with era (a hide tent, a stone wall, a keep, a foundry, a reactor) from ages.json and the palette, with damage states that are visible at a glance (cracks, embers) driven by the health fraction, and the team identity ring kept. smoke asserts the base exposes its era and health fraction, that the damage state changes at the declared thresholds, and that both bases use the same code path (no player-only art)."
+    },
+    {
+      "id": "T-K03",
+      "title": "A projectile looks like what fired it",
+      "milestone": "K",
+      "priority": 102,
+      "status": "pending",
+      "requires": [
+        "T-A06",
+        "T-I02"
+      ],
+      "requirements": [
+        "REQ-K03"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": "Every ranged unit fires the same dot. Derive a projectile visual per unit from units.json (role, era, projectile_speed) - an arrow, a bolt, a sling stone, a rifle round, a grenade, a plasma bolt - drawn as a short streak whose length follows projectile_speed, with the existing effect budget. smoke asserts: each ranged unit maps to a declared visual, the visual is distinct across eras, the streak length is monotonic in projectile_speed, and the projectile frees itself on impact."
+    },
+    {
+      "id": "T-K04",
+      "title": "The battlefield gains depth without moving the ground line",
+      "milestone": "K",
+      "priority": 103,
+      "status": "pending",
+      "requires": [
+        "T-I01"
+      ],
+      "requirements": [
+        "REQ-K04"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": "The layered background from T-I01 is flat. Add two parallax bands behind the play line whose offsets move with a slow camera drift (or a fixed, era-specific offset where the camera does not move), keeping balance.json ground_y and every gameplay coordinate untouched. smoke asserts: the bands sit behind the play line in the z order, their offsets are functions of declared data, nothing overlaps the unit band, and the drawn geometry of the ground line is unchanged."
+    },
+    {
+      "id": "T-K05",
+      "title": "The game has an icon and a packaged UI glyph set",
+      "milestone": "K",
+      "priority": 104,
+      "status": "pending",
+      "requires": [
+        "T-E01",
+        "T-I03"
+      ],
+      "requirements": [
+        "REQ-K05"
+      ],
+      "verify": [
+        "assets",
+        "export"
+      ],
+      "attempts": 0,
+      "notes": "The build ships with the engine's default icon and the UI uses characters where a glyph would read faster. Add an original icon (drawn deterministically by a committed script, no borrowed assets) plus a small glyph set for supplies, experience, population, era and the three unit roles, packaged through export_presets.cfg. assets asserts the files exist, are original and are inside the pack; export asserts the built binary carries them and the icon is set."
+    },
+    {
+      "id": "T-K06",
+      "title": "Rebuild the walk cycle at the template, not at the selector",
+      "milestone": "K",
+      "priority": 105,
+      "status": "pending",
+      "requires": [
+        "T-J02"
+      ],
+      "requirements": [
+        "REQ-H04"
+      ],
+      "verify": [
+        "artq"
+      ],
+      "attempts": 0,
+      "notes": "T-J02's four attempts all failed the same way, so the fix is upstream: the walk_swing template moves the club through too wide an arc for adjacent frames to overlap after refinement. Give the walk its own pose list with smaller per-frame deltas (or more frames across the swing, or a stable club hand), then generate and select a single take per cycle (the whole-take selector T-J02 measured: walk 0.4381 raw against the 0.40 floor, which refinement then lost). Prove it with the artq suite on prehistoric_melee walk and attack before touching any other unit. Budget honestly: ~35 s of GPU per frame."
     }
   ],
-  "updated": "2026-12-09T16:20:00Z"
+  "updated": "2026-12-09T16:30:00Z"
 }
