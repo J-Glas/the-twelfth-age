@@ -185,11 +185,20 @@ def rel(png):
     return os.path.relpath(png, REPORTS).replace(os.sep, "/")
 
 
+def load_spec(unit):
+    for d in ("specs", "specs_ext"):
+        path = os.path.join(ROOT, "units", d, unit + ".json")
+        if os.path.isfile(path):
+            return json.load(open(path, encoding="utf-8"))
+    return {"title": unit, "distinctive_silhouette": "", "role": "", "era": "", "seed": "",
+            "style_preset": "", "roster": ""}
+
+
 def acceptance_page(units, out_path):
     """Self-contained review page: nothing is approved here, the owner signs off in JSON."""
     blocks = []
     for unit in units:
-        spec = json.load(open(os.path.join(ROOT, "units", "specs", unit + ".json"), encoding="utf-8"))
+        spec = load_spec(unit)
         # the chosen reference lives in the git-ignored generated tree; keep a copy
         # next to the candidate so the review page works from a fresh clone
         chosen = json.load(open(os.path.join(REPORTS, "_p03_state.json"), encoding="utf-8"))             ["references"][unit]["chosen"]
@@ -217,7 +226,7 @@ def acceptance_page(units, out_path):
             <label><input type="radio" name="{unit}_{cycle}" value="PENDING" checked> pending</label></td></tr>""")
         blocks.append(f"""
 <section>
-  <h2>{spec['title']} <span class="id">{unit}</span></h2>
+  <h2>{spec['title']} <span class="id">{unit} &middot; {spec.get('roster', 'phase03')}</span></h2>
   <p class="meta"><b>Distinctive silhouette:</b> {spec['distinctive_silhouette']}<br>
      <b>Role / era:</b> {spec['role']} / {spec['era']} &middot; <b>Seed:</b> {spec['seed']} &middot;
      <b>Style:</b> {spec['style_preset']}</p>

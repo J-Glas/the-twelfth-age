@@ -38,7 +38,8 @@
         "attack guard pose: the blade recovered to a high guard, the hands together in front of the visor",
         "attack recovery pose: the greatsword lowered to the resting position in front of the body"
       ],
-      "seeds": 2
+      "seeds": 3,
+      "note": "three attempts: the first two failed a consistency gate"
     },
     "hit": {
       "template": "hit",

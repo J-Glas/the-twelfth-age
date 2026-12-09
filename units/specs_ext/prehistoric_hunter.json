@@ -27,7 +27,8 @@
     "walk": {
       "template": "walk_carry",
       "poses": null,
-      "seeds": 2
+      "seeds": 3,
+      "note": "three attempts: the first two failed a consistency gate"
     },
     "attack": {
       "template": "attack_custom",

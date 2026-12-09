@@ -11,8 +11,15 @@ Phase 02 (art direction & animation R&D) produced candidate art, an 8-frame AI
 walk cycle, a reusable Godot Skeleton2D rig and automated quality gates — see
 `reports/PHASE_02_REPORT.md`. Phase 02.1 (animation refinement & pipeline
 validation) refined the walk/idle/attack cycles and benchmarked three techniques —
-see `reports/PHASE_02_1_REPORT.md`. No asset is approved yet: the decision is open
-in `reports/human_acceptance.json`.
+see `reports/PHASE_02_1_REPORT.md`.
+
+Phase 03 (multi-archetype production & scalability) produced six candidate
+archetypes x idle/walk/attack/hit/death from a declarative unit specification, with
+automated gates, team variants and a measured cost model — see
+`reports/PHASE_03_REPORT.md`. The art direction is owner-accepted
+(`reports/human_acceptance.json`); no individual asset is approved. Review and sign
+off in `reports/acceptance_phase03.html` ->
+`reports/human_acceptance_phase03.json` (all verdicts start as PENDING).
 
 ## Quick start
 
@@ -27,6 +34,13 @@ scripts/start_comfyui.sh        # starts ComfyUI on 127.0.0.1:8188
 
 # Phase 02 comparison preview (standalone HTML, no build)
 start pipelines/preview_phase02.html
+
+# Phase 03 human acceptance interface (open from the repo, images are relative)
+start reports/acceptance_phase03.html
+
+# Phase 03 production: declare a unit, generate, then gate + evidence
+tools/venv/Scripts/python.exe scripts/phase03_produce.py --only medieval_archer
+bash scripts/run_phase03.sh
 
 # Sprite Forge CLI (generation front-end)
 tools/venv/Scripts/python.exe tools/sprite-forge/forge.py doctor

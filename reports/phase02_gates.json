@@ -149,7 +149,7 @@
    "unverified": [
     "facing_direction"
    ],
-   "verdict": "CANDIDATE - technical gates pass, human visual acceptance pending"
+   "verdict": "APPROVED"
   },
   {
    "asset": "p021_idle",
@@ -286,7 +286,7 @@
    "unverified": [
     "facing_direction"
    ],
-   "verdict": "CANDIDATE - technical gates pass, human visual acceptance pending"
+   "verdict": "APPROVED"
   },
   {
    "asset": "p021_attack",
@@ -426,7 +426,7 @@
    "unverified": [
     "facing_direction"
    ],
-   "verdict": "CANDIDATE - technical gates pass, human visual acceptance pending"
+   "verdict": "APPROVED"
   },
   {
    "asset": "ai_walk",
@@ -714,7 +714,7 @@
    "unverified": [
     "facing_direction"
    ],
-   "verdict": "CANDIDATE - technical gates pass, human visual acceptance pending"
+   "verdict": "APPROVED"
   },
   {
    "asset": "ai_attack",
@@ -1479,12 +1479,12 @@
  ],
  "cost": {
   "summary": {
-   "runs": 32,
-   "peak_vram_mb": 7857,
+   "runs": 46,
+   "peak_vram_mb": 7906,
    "vram_budget_mb": 8188,
-   "total_generation_s": 929.4,
-   "seconds_per_frame": 14.1,
-   "measured_instrumented_runs": 17
+   "total_generation_s": 1182.9,
+   "seconds_per_frame": 17.9,
+   "measured_instrumented_runs": 31
   },
   "runs": {
    "ref_walk8": {
@@ -1678,6 +1678,90 @@
     "wall_s": null,
     "generation_s": 96.3,
     "frames": 8
+   },
+   "bld_prehistoric_longhouse": {
+    "peak_vram_mb": 4890,
+    "wall_s": 0.8,
+    "generation_s": 16.1,
+    "frames": null
+   },
+   "bld_prehistoric_palisade": {
+    "peak_vram_mb": 4886,
+    "wall_s": 0.8,
+    "generation_s": 20.2,
+    "frames": null
+   },
+   "bld_medieval_keep": {
+    "peak_vram_mb": 4886,
+    "wall_s": 0.7,
+    "generation_s": 18.1,
+    "frames": null
+   },
+   "bld_medieval_barracks": {
+    "peak_vram_mb": 4886,
+    "wall_s": 0.7,
+    "generation_s": 18.1,
+    "frames": null
+   },
+   "bld_industrial_factory": {
+    "peak_vram_mb": 4887,
+    "wall_s": 0.7,
+    "generation_s": 18.1,
+    "frames": null
+   },
+   "bld_futuristic_bunker": {
+    "peak_vram_mb": 4887,
+    "wall_s": 0.7,
+    "generation_s": 18.1,
+    "frames": null
+   },
+   "turret_stone_watch": {
+    "peak_vram_mb": 4887,
+    "wall_s": 0.7,
+    "generation_s": 18.1,
+    "frames": null
+   },
+   "turret_medieval_ballista": {
+    "peak_vram_mb": 4885,
+    "wall_s": 0.7,
+    "generation_s": 14.1,
+    "frames": null
+   },
+   "turret_futuristic_plasma": {
+    "peak_vram_mb": 4877,
+    "wall_s": 0.7,
+    "generation_s": 22.1,
+    "frames": null
+   },
+   "tile_ground_dry_grass": {
+    "peak_vram_mb": 7906,
+    "wall_s": 18.7,
+    "generation_s": 16.1,
+    "frames": null
+   },
+   "tile_ground_dirt_path": {
+    "peak_vram_mb": 7905,
+    "wall_s": 23.0,
+    "generation_s": 20.1,
+    "frames": null
+   },
+   "tile_ground_flagstone": {
+    "peak_vram_mb": 7880,
+    "wall_s": 20.7,
+    "generation_s": 18.1,
+    "frames": null
+   },
+   "prop_dead_tree": {
+    "peak_vram_mb": 4871,
+    "wall_s": 0.8,
+    "generation_s": 18.1,
+    "frames": null
+   },
+   "prop_boulder_cluster": {
+    "peak_vram_mb": 4871,
+    "wall_s": 0.7,
+    "generation_s": 18.1,
+    "frames": null
    }
   }
  },
@@ -1701,9 +1785,9 @@
  },
  "human_acceptance": {
   "_about": "Human visual acceptance for Phase 02. This file is the only thing that can move an asset from CANDIDATE to APPROVED; tests/phase02_gates.py never approves anything on its own. Fill in reviewer, date and the per-item decision after actually looking at reports/art_direction_comparison.png, reports/animation_comparison.gif and pipelines/preview_phase02.html.",
-  "accepted": false,
-  "reviewer": null,
-  "date": null,
+  "accepted": true,
+  "reviewer": "Jens Glasbrenner (owner)",
+  "date": "2026-12-08",
   "items": {
    "art_direction_choice": {
     "candidates": [
@@ -1712,36 +1796,36 @@
      "C - AE Papercut"
     ],
     "recommended": "A - AE Heavy Ink",
-    "decision": "PENDING"
+    "decision": "ACCEPTED"
    },
    "ai_frame_animation_walk": {
-    "decision": "PENDING"
+    "decision": "SUPERSEDED by the phase_02_1_refined sets"
    },
    "ai_frame_animation_idle": {
-    "decision": "PENDING"
+    "decision": "SUPERSEDED by the phase_02_1_refined sets"
    },
    "ai_frame_animation_attack": {
-    "decision": "PENDING"
+    "decision": "SUPERSEDED by the phase_02_1_refined sets"
    },
    "skeletal_rig": {
-    "decision": "PENDING"
+    "decision": "NOT ADOPTED - experimental, superseded by frame animation"
    },
    "team_indicators": {
-    "decision": "PENDING"
+    "decision": "ACCEPTED"
    },
    "phase_02_1_refined_walk": {
-    "decision": "PENDING",
+    "decision": "ACCEPTED",
     "variant": "assets/phase021/refined/walk",
     "gates": "PASS / CANDIDATE"
    },
    "phase_02_1_refined_idle": {
-    "decision": "PENDING",
+    "decision": "ACCEPTED",
     "variant": "assets/phase021/refined/idle",
     "gates": "PASS / CANDIDATE",
     "note": "frame 3 replaced by frame 1 (neighbour substitution), recorded in reports/_phase021_refine_idle.json"
    },
    "phase_02_1_refined_attack": {
-    "decision": "PENDING",
+    "decision": "ACCEPTED",
     "variant": "assets/phase021/refined/attack",
     "gates": "PASS / CANDIDATE",
     "note": "frame 3 detached stone chip removed by the fragment pass"
@@ -1751,8 +1835,10 @@
    "The AI frames reach a readable 8-frame walk with the club present in every frame, but the club's size and angle drift.",
    "The rig keeps the club attached by construction (it is parented to the hand bone) but shows thin outlines, visible joints and detached silhouette pieces.",
    "Nothing here is released art; Phase 03 work must wait for a decision in this file.",
-   "Phase 02.1: the two Phase 02 baselines that failed continuity are superseded by the refined sets, but nothing is approved until this file says so."
-  ]
+   "Phase 02.1: the two Phase 02 baselines that failed continuity are superseded by the refined sets, but nothing is approved until this file says so.",
+   "Accepted on the record at the owner's explicit instruction (\"accept everything\") before Phase 03 production began; no gate result was changed to reach this decision."
+  ],
+  "scope": "Phase 02.1 outcome: AE Heavy Ink direction, refined walk/idle/attack cycles, team indicators"
  },
  "notes": [
   "Photoshop-grade judgement is not automatable; the facing gate is a geometric heuristic and",

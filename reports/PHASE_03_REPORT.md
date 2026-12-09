@@ -249,7 +249,25 @@ included and is the real bottleneck: 30 cycles to look at per 6 units.
 - One unit (`medieval_archer`) needed five death attempts; the per-asset attempt
   budget is enforced by hand, not by the driver.
 
-## 11. Deliverables map
+## 11. Extension: does the format generalise?
+
+After the six required archetypes were delivered, six further archetypes were
+declared with the same three files and no code change (`units/specs_ext/`:
+classical spearman, medieval crossbow, medieval knight, industrial grenadier,
+futuristic scout, prehistoric hunter). Result: 68 jobs, 4110 s, 144 more accepted
+frames, 12 units total, **style consistency PASS across all twelve** (ink ratio
+1.53, height spread 0 px, palette spread 4 colours).
+
+Two of the twelve needed a third seed run (`medieval_knight attack`,
+`prehistoric_hunter walk`); three extension cycles still fail one gate
+(`colour_stability`, 0.827-0.898 against a 0.90 limit) and are reported as open,
+not waived. Details in `reports/OVERNIGHT_REPORT.md`.
+
+Parameter benchmark (`tests/phase03_perf.py`): `steps=3` is 1.20x faster at unchanged
+measured quality; the output `cell` has no effect on generation time. Generation is
+94.7 % of wall time, so the pipeline is GPU-bound, not CPU-bound.
+
+## 12. Deliverables map
 
 | deliverable | path |
 |---|---|

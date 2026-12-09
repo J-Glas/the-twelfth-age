@@ -16,7 +16,13 @@ deterministic refinement pass, a technique benchmark (targeted editing vs
 reference-conditioned generation vs post-processing) and before/after evidence.
 All three cycles pass the automatable gates; nothing is approved.
 
-## Phase 03 — Core battle prototype
+## Phase 03 — Multi-archetype asset production & scalability (done, candidates only)
+Six archetypes x five cycles from a declarative unit specification, deterministic
+refinement, team variants, automated gates, cost model and forecast. Facing has no
+automated verdict. Nothing is approved: `reports/PHASE_03_REPORT.md` and
+`reports/human_acceptance_phase03.json`.
+
+## Phase 03b — Core battle prototype
 Battlefield scene, bases, unit spawning, movement, auto-combat, projectiles,
 resources, win/lose. Stone age only, 3-5 units.
 

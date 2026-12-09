@@ -1,25 +1,32 @@
 # CONTEXT HANDOVER - Age Evolution
 
-Read this first in a new session, then `docs/ART_BIBLE.md` (visual law) and
-`reports/PHASE_02_REPORT.md` (what Phase 02 concluded).
+Read this first in a new session, then `docs/ART_BIBLE.md` (visual law),
+`reports/PHASE_03_REPORT.md` (what Phase 03 concluded) and
+`docs/ASSET_PIPELINE.md` section 8 (how a unit is produced).
 
 ## Where the project stands
 
-Phase 01 built the isolated toolchain and a first asset. Its art failed review.
-Phase 02 ran art-direction and animation R&D and produced **candidates**, not
-approved art. Phase 02.1 refined the three cycles (walk/idle/attack) so that they
-pass every automatable gate, and benchmarked three techniques. The look and the
-direction are still undecided: **do not produce more assets or gameplay until the
-owner decides** `reports/human_acceptance.json`.
+Phase 01 built the isolated toolchain and a first asset; its art failed review.
+Phase 02 ran art-direction and animation R&D. Phase 02.1 made the three original
+cycles pass every automatable gate. Phase 03 proved the direction scales: six
+archetypes x five cycles, produced from a declarative unit specification, with
+automated gates and a measured cost model. **Nothing is approved art.** The
+art direction itself is owner-accepted (`reports/human_acceptance.json`), the
+Phase 03 candidates are not (`reports/human_acceptance_phase03.json`, all
+`PENDING`), and `assets/approved/` plus the game are untouched.
 
-Current default pipeline for animation: generate at 768 px (reference-conditioned),
-select candidates across seeds, then run the deterministic refinement pass. Read
-`reports/PHASE_02_1_REPORT.md` for the numbers and `docs/ASSET_PIPELINE.md` section
-4b for the commands.
+What that means in practice:
 
-Open decision: which art direction (A heavy ink recommended) and whether the
-AI frame animation is good enough, or whether the attack/idle cycles need a
-retouch pass first.
+- The direction (AE Heavy Ink) and the frame-animation technique are decided.
+- Which of the 30 Phase 03 cycles a human will ship is not decided.
+- `facing_direction` has no automated verdict and will not get one from outline
+  statistics; a human must look at the 64 px GIF in
+  `reports/acceptance_phase03.html`.
+- Do not wire any Phase 03 asset into `game/` before that file says ACCEPTED.
+
+Current default pipeline for a unit: declare it in `units/specs/<id>.json`, run
+`scripts/phase03_produce.py`, then `bash scripts/run_phase03.sh`
+(select -> refine -> deterministic idle -> team variants -> QA -> evidence).
 
 ## Verified environment (2026-12-08)
 
@@ -47,6 +54,13 @@ bash scripts/run_phase02.sh
 # rebuild every Phase 02.1 artefact (~5 min GPU, sequential)
 bash scripts/run_phase021.sh
 
+# Phase 03: generate one unit / all units, then post-process + gate + evidence
+tools/venv/Scripts/python.exe scripts/phase03_produce.py --only medieval_archer/walk
+tools/venv/Scripts/python.exe scripts/phase03_produce.py --specs-dir units/specs_ext
+bash scripts/run_phase03.sh
+tools/venv/Scripts/python.exe tests/phase03_stress.py     # resume/cache proof (uses the GPU)
+tools/venv/Scripts/python.exe tests/phase03_perf.py       # cell/steps benchmark (uses the GPU)
+
 # single stages
 tools/venv/Scripts/python.exe scripts/phase02_generate.py pipelines/phase02_walk8.json
 tools/venv/Scripts/python.exe pipelines/phase02_anim.py <frame_dir> --name walk8 --target-height 192 --fps 10
@@ -69,6 +83,26 @@ Godot must import new PNGs before a headless run can load them:
   Sprite Forge's own presets)
 - `pipelines/phase02_*.json` - complete job records (prompt, preset, seed, params)
 - `game/data/rigs/` - rig definition, presets, part metadata
+
+## Phase 03 facts worth not re-learning
+
+- An idle cannot be generated frame by frame: four independent idle frames overlap
+  0.55-0.97 depending on the unit, with the weapon changing angle and sometimes
+  doubling. `pipelines/phase03_idle.py` takes one accepted drawing and scales it by
+  at most 0.7 % about the ground anchor; overlap 0.98-0.99, no GPU cost.
+- Every frame instruction needs a weapon-hold sentence; the pose text only
+  describes the body. A hold that names the wrong carry position produces a second
+  weapon (measured: two plasma cannons, one on the shoulder and one on the ground).
+- Offhand equipment has to be restated too, or it appears in 3 of 8 walk frames
+  (measured on `medieval_armored`, fixed by `offhand_clause`).
+- A death is a sequence: select it per seed run, not per frame, and measure the
+  **body core** (silhouette opened with a 4 px disc) - a longbow keeps the
+  silhouette tall while the character is already lying down.
+- `--force` only bypasses this project's state file; Sprite Forge has its own
+  manifest cache, so a real regeneration needs `--regen` (which appends `--force`
+  to the forge call). This matters when testing resumability.
+- The state file is written atomically; before that fix a concurrent reader could
+  parse a half-written JSON.
 
 ## Hard-won facts
 
