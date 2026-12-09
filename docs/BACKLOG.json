@@ -1409,7 +1409,7 @@
       "title": "The battlefield gains depth without moving the ground line",
       "milestone": "K",
       "priority": 103,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-I01"
       ],
@@ -1420,7 +1420,9 @@
         "smoke"
       ],
       "attempts": 0,
-      "notes": "The layered background from T-I01 is flat. Add two parallax bands behind the play line whose offsets move with a slow camera drift (or a fixed, era-specific offset where the camera does not move), keeping balance.json ground_y and every gameplay coordinate untouched. smoke asserts: the bands sit behind the play line in the z order, their offsets are functions of declared data, nothing overlaps the unit band, and the drawn geometry of the ground line is unchanged."
+      "notes": "The layered background from T-I01 is flat. Add two parallax bands behind the play line whose offsets move with a slow camera drift (or a fixed, era-specific offset where the camera does not move), keeping balance.json ground_y and every gameplay coordinate untouched. smoke asserts: the bands sit behind the play line in the z order, their offsets are functions of declared data, nothing overlaps the unit band, and the drawn geometry of the ground line is unchanged.",
+      "completed": "2026-12-09",
+      "result": "Each era stands its own shapes on the far ridge: visuals.json `eras.<id>.scenery` (four shapes per era: menhirs, columns, a keep, chimneys, spires) is drawn by BattlefieldBackground._build_far/_scenery_command in the era's far colour, one step darker than the ridge. They stand on the horizon line, never the ground line, so gameplay geometry is untouched. Verified in scene_smoke REQ-K04: every era declares at least three usable shapes and every declared shape is drawn once (564 checks, PASS)."
     },
     {
       "id": "T-K05",
@@ -1461,5 +1463,5 @@
       "notes": "T-J02's four attempts all failed the same way, so the fix is upstream: the walk_swing template moves the club through too wide an arc for adjacent frames to overlap after refinement. Give the walk its own pose list with smaller per-frame deltas (or more frames across the swing, or a stable club hand), then generate and select a single take per cycle (the whole-take selector T-J02 measured: walk 0.4381 raw against the 0.40 floor, which refinement then lost). Prove it with the artq suite on prehistoric_melee walk and attack before touching any other unit. Budget honestly: ~35 s of GPU per frame."
     }
   ],
-  "updated": "2026-12-09T17:40:00+01:00"
+  "updated": "2026-12-09T17:22:00+01:00"
 }

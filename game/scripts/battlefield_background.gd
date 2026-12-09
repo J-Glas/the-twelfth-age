@@ -35,18 +35,23 @@ var ground_y: float = 0.0
 var layers: Dictionary = {}
 ## Colour keys the era row did not supply, in the order they were asked for.
 var missing_colours: PackedStringArray = []
+## Standing shapes drawn on the far ridge for this era. Counted rather than asserted, so a
+## test can tell the data reached the drawing (REQ-K04) without reading pixels.
+var scenery_drawn: int = 0
 
 
-func build(bounds: Dictionary, era: String, row: Dictionary, composition: Dictionary) -> void:
+func build(bounds: Dictionary, era: String, row: Dictionary, composition: Dictionary,
+		scenery: Array = []) -> void:
 	## (Re)build the whole stack for one era. Safe to call on a running match; the layer
 	## nodes are reused, so the stack has the same shape before and after an era advance.
 	era_id = era
 	view_size = Vector2(float(bounds.get("width", 0.0)), float(bounds.get("height", 0.0)))
 	ground_y = float(bounds.get("ground_y", 0.0))
 	missing_colours.clear()
+	scenery_drawn = 0
 	_build_sky(row, composition)
 	_build_sun(row, composition)
-	_build_far(row, composition)
+	_build_far(row, composition, scenery)
 	_build_mid(row, composition)
 	_build_ground(row, composition)
 	_build_grain(row, composition)
@@ -138,7 +143,7 @@ func _build_sun(row: Dictionary, composition: Dictionary) -> void:
 	_set_commands("Sun", commands)
 
 
-func _build_far(row: Dictionary, composition: Dictionary) -> void:
+func _build_far(row: Dictionary, composition: Dictionary, scenery: Array = []) -> void:
 	## The distant ridge: silhouette peaks standing on the horizon, with a lit rim on the
 	## side the light is on so the shape separates from the sky behind it.
 	var fill := _colour(row, "far_fill")
@@ -167,7 +172,41 @@ func _build_far(row: Dictionary, composition: Dictionary) -> void:
 					"colour": rim,
 					"width": rim_width,
 				})
+	# What the era put on the horizon: standing shapes in the far colour, one step darker than
+	# the ridge so they read as nearer stone against the sky. They stand on the horizon line,
+	# never on the ground line, so none of this moves gameplay geometry (REQ-K04).
+	for item in scenery:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var command := _scenery_command(item as Dictionary, base, fill.darkened(0.14))
+		if not command.is_empty():
+			commands.append(command)
+			scenery_drawn += 1
 	_set_commands("Far", commands)
+
+
+func _scenery_command(item: Dictionary, base: float, fill: Color) -> Dictionary:
+	## One standing silhouette, sized as a fraction of the view so it scales with the window.
+	var width := view_size.x * float(item.get("width", 0.0))
+	var height := view_size.y * float(item.get("height", 0.0))
+	if fill.r < 0.0 or width <= 0.0 or height <= 0.0:
+		return {}
+	var centre_x := view_size.x * float(item.get("x", 0.5))
+	var half := width * 0.5
+	var top := base - height
+	var points: PackedVector2Array
+	if String(item.get("kind", "upright")) == "tapered":
+		var shoulder := half * 0.42
+		points = PackedVector2Array([
+			Vector2(centre_x - half, base), Vector2(centre_x - shoulder, top),
+			Vector2(centre_x + shoulder, top), Vector2(centre_x + half, base),
+		])
+	else:
+		points = PackedVector2Array([
+			Vector2(centre_x - half, base), Vector2(centre_x - half, top),
+			Vector2(centre_x + half, top), Vector2(centre_x + half, base),
+		])
+	return {"kind": "polygon", "points": points, "colour": fill}
 
 
 func _build_mid(row: Dictionary, composition: Dictionary) -> void:

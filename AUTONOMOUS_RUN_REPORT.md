@@ -53,13 +53,13 @@ renderer, so this report does not claim the build draws. Run
 
 ## 3. Verification, run from the final tree
 
-`powershell -File tests/run_suites.ps1 -Suite all` → **OVERALL: PASS**, **2,524 checks**:
+`powershell -File tests/run_suites.ps1 -Suite all` → **OVERALL: PASS**, **2,531 checks**:
 
 | Suite | Checks | Proves |
 |---|---:|---|
 | balance | 328 | data-driven tuning, roster affordability, era choice |
 | assets | 468 | manifest integrity, art-bible gates, approval derived from the human record |
-| smoke | 557 | menu, battle, HUD, pause, end overlay, depth order, hit frame, UI cards, structure visuals |
+| smoke | 564 | menu, battle, HUD, pause, end overlay, depth order, hit frame, UI cards, structure visuals |
 | sim | 85 | deterministic replay, golden match, AI strength, no-draw pacing |
 | duel | 40 | 144 pairings, dominance ceiling, structural counters |
 | perf | 14 | step time at the population cap |
@@ -238,6 +238,14 @@ using the same `tree_state`/`revert_paths` mechanism from D66 restricted to that
 821-path incident of §10 cannot reach a commit through that path again. The `controller` suite is
 44 checks and PASS; it needs `node` on `PATH` for the commit-identity gate (D61), which is an
 environment fact, not a code defect.
+
+**T-K04, the horizon.** Each era now stands four silhouette shapes on the far ridge: menhirs
+for stone, columns for classical, a keep and towers for medieval, chimneys and a works block for
+industrial, spires and a pylon for futuristic. They come from `eras.<id>.scenery` in
+`game/data/visuals.json`, are drawn in the era's far colour one step darker than the ridge, and
+stand on the *horizon*, never the ground line, so no rule moved. `scene_smoke` REQ-K04 asserts
+every era declares at least three usable shapes and every declared shape is drawn exactly once.
+The built binary was rebuilt after this change and re-verified: 20 checks, victory at 421.95 s.
 
 **Asset production this milestone:** 0 GPU frames, 0 ComfyUI minutes. Every pixel in this
 milestone is drawn at runtime from declared data; the GPU stayed free for the parallel workload

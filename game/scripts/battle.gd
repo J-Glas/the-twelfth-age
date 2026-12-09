@@ -176,8 +176,10 @@ func _refresh_background() -> void:
 	if _background == null or not is_instance_valid(_background) or data == null or data_failed:
 		return
 	var era_of_field := field_era()
+	var era_row := data.visuals_for_era(era_of_field)
 	_background.build(_bounds, String(data.era(era_of_field).get("id", "")),
-		data.palette_for_era(era_of_field), data.palette_composition())
+		data.palette_for_era(era_of_field), data.palette_composition(),
+		(era_row.get("scenery", []) as Array))
 
 
 # --- setup ------------------------------------------------------------------------------

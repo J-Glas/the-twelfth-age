@@ -13,7 +13,7 @@ extends SceneTree
 ## every status. A green run here plus a green match_sim run is what "the game works
 ## headless" means.
 
-const EXPECTED_MIN_CHECKS := 530
+const EXPECTED_MIN_CHECKS := 545
 
 const FATAL := preload("res://scripts/fatal_data.gd")
 
@@ -1104,6 +1104,20 @@ func _test_structure_visuals() -> void:
 	check(names.size() == data.era_count(),
 		"REQ-K01 no two eras share a base-and-turret silhouette", str(names.keys()))
 
+	# REQ-K04: depth without moving the ground line. Each era stands its own shapes on the
+	# far ridge; they are drawn on the horizon, so the ground a unit fights on is untouched.
+	for era_index in range(data.era_count()):
+		var era_id := String(data.era(era_index).get("id", ""))
+		var scenery: Array = data.visuals_for_era(era_index).get("scenery", [])
+		var usable := 0
+		for item in scenery:
+			if typeof(item) != TYPE_DICTIONARY:
+				continue
+			if float((item as Dictionary).get("width", 0.0)) > 0.0 					and float((item as Dictionary).get("height", 0.0)) > 0.0:
+				usable += 1
+		check(usable >= 3, "REQ-K04 %s stands at least three shapes on its horizon" % era_id,
+			"%d of %d" % [usable, scenery.size()])
+
 	var ranged := 0
 	for unit_row in data.unit_rows:
 		if not bool((unit_row as Dictionary).get("projectile", false)):
@@ -1133,6 +1147,18 @@ func _test_structure_visuals() -> void:
 			"%s vs %s" % [drawn, expected])
 		check(String(base.node.get_meta("damage", "")) == "sound",
 			"REQ-K02 base %d starts undamaged" % int(side))
+	# The data reached the drawing: the far ridge carries this era's scenery, and the horizon
+	# it stands on is above the ground line the rules measure.
+	var backdrop := battle.background()
+	check(backdrop != null and backdrop.scenery_drawn > 0,
+		"REQ-K04 the far ridge is drawn from the era's scenery rows",
+		str(backdrop.scenery_drawn if backdrop != null else -1))
+	if backdrop != null:
+		check(backdrop.scenery_drawn == (data.visuals_for_era(battle.era_index(Battle.SIDE_PLAYER))
+			.get("scenery", []) as Array).size(),
+			"REQ-K04 every declared shape is drawn once",
+			"%d vs %d" % [backdrop.scenery_drawn,
+				(data.visuals_for_era(battle.era_index(Battle.SIDE_PLAYER)).get("scenery", []) as Array).size()])
 	# Wearing a base down has to show: the overlay turns on and the body darkens.
 	var player_base = battle.bases[Battle.SIDE_PLAYER]
 	if player_base.node != null:
