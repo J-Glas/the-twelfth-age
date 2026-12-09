@@ -75,9 +75,10 @@ announces itself. Requirements `REQ-I01`-`REQ-I04`, tasks `T-I01`-`T-I04`.
 
 The findings that are real, measured and were deliberately not fixed in the 2026-12-09 window:
 the controller's own invariant suite and the ledger persistence it exposed (`T-J01`), the walk
-template's temporal continuity and the grenadier's detached fragment, both still red on the
-pixel gates (`T-J02`, `T-J03`), the AI mirror that ends in a draw (`T-J04`), and the researched
-mechanics adopted one at a time behind a measurement (`T-J05`).
+template's temporal continuity still red on the pixel gate (`T-J02`), the grenadier's detached
+fragment, now a bounded declared exception with its evidence in the report (`T-J03`, D72), the AI
+mirror that ends in a draw (`T-J04`), and the researched mechanics adopted one at a time behind a
+measurement (`T-J05`).
 
 ## Later (not in prototype scope)
 

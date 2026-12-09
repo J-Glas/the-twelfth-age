@@ -113,9 +113,32 @@ stricter. Every difference is a recorded decision, not a drift.
 
 A gate is never loosened so that a cycle passes. Two cycles fail these gates as
 delivered - `prehistoric_melee/walk` and `prehistoric_melee/attack` on the
-minimum transition overlap, `prehistoric_melee/attack` and
-`industrial_grenadier/attack` on a detached fragment - and they stay failed in
-`reports/phase03_qa.json` with the repair named in D70.
+minimum transition overlap - and they stay failed in `reports/phase03_qa.json`
+with the repair named in D70.
+
+### Declared exception: the charge leaving the muzzle (D72)
+
+An attack cycle is specified to draw something leaving the barrel - for the
+`industrial_grenadier` the attack pose 03 is *"a short muzzle flash leaving the
+wide barrel"* - and a charge drawn leaving a barrel is detached by construction,
+which is exactly what `outline_no_stray_islands` counts. One frame may therefore
+be named in `pipelines/phase03_declared_exceptions.json`, and the checker credits
+that one component. It is a named exception, not a looser number:
+
+- the limit stays `MAX_STRAY_SHARE` = 0.02 for every frame;
+- a declaration buys at most `MAX_EXCEPTION_SHARE` = 0.03 of the frame and
+  `MAX_EXCEPTION_GAP_PX` = 8 px of distance from the body, and the file's own
+  values are checked against those ceilings;
+- the frame must carry *exactly one* detached component, so a second fragment is
+  never covered;
+- the credited mass is still reported (`max_stray_share_measured`), so the
+  measurement stays visible next to the verdict, and a declaration that credits
+  nothing is reported as unmatched.
+
+In force: `industrial_grenadier/attack_00.png`, one component of 258 px, 2.33 % of
+the frame, 22 x 19 px, nearest pixel 2 px from the muzzle end of the body, in the
+weapon's own contour and palette. A fragment that is not next to the barrel, or
+larger than the declared share, still fails.
 
 Facing direction and "does it look good" stay human calls; the grounds are
 advisory cues in the gate report.

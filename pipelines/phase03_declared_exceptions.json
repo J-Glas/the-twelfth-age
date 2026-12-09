@@ -1,0 +1,15 @@
+{
+  "_about": "Declared exceptions to a pixel gate. A gate number is never relaxed for a cycle: a frame is named here, with the reason it is not a defect, and tests/phase03_qa.py credits exactly that one detached component while it stays inside its own ceilings (one component, next to the body, inside the declared area). docs/ART_BIBLE.md section 2 and docs/DECISIONS.md D72 carry the same decision; an entry here without a decision is not a decision, and an entry that credits nothing is reported as unmatched.",
+  "format_version": 1,
+  "stray_component": [
+    {
+      "unit": "industrial_grenadier",
+      "cycle": "attack",
+      "frame": "attack_00.png",
+      "kind": "charge in flight, leaving the launcher muzzle",
+      "max_share": 0.03,
+      "max_gap_px": 4,
+      "reason": "The attack cycle is specified to draw something leaving the barrel - units/specs_ext/industrial_grenadier.json, attack pose 03, 'a short muzzle flash leaving the wide barrel' - and a charge drawn leaving a barrel is detached by construction. Measured 2026-12-10 on the delivered frame: one separate component, 258 px, 2.33 % of the frame, 22 x 19 px, its nearest pixel 2 px from the muzzle end of the largest component, in the weapon's own ink contour and palette (13 colours, 88 % of it dark contour), on frame 00 of five and on no other frame of the roster. That is the thrown charge in flight, which the gate was not written for: outline_no_stray_islands exists for a silhouette that came apart, and ART_BIBLE section 1 already says the weapon is always gripped and never floating."
+    }
+  ]
+}

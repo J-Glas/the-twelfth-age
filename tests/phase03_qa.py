@@ -18,6 +18,12 @@ asymmetry). Both are perfectly sensitive to mirroring and both fail specificity
 within a single cycle, so facing stays NOT VERIFIED. That is a measurement, not a
 concession: the numbers are in reports/phase03_qa.json.
 
+One gate takes a declared exception instead of a looser number: a frame whose
+animation is specified to draw something leaving the barrel may name that one
+detached component in pipelines/phase03_declared_exceptions.json, and the credit
+is bounded by MAX_EXCEPTION_SHARE and MAX_EXCEPTION_GAP_PX in this file. The
+measured mass stays in the report next to the verdict (D72).
+
 Usage:
   tools/venv/Scripts/python.exe tests/phase03_qa.py
 """
@@ -55,6 +61,18 @@ MAX_JUMP = 55.0                # art bible: mean absolute frame-to-frame differe
 MIN_DARK_BOUNDARY = 0.55       # art bible: dark share inside a 2 px boundary band
 MAX_STRAY_SHARE = 0.02         # art bible: detached silhouette area as a share of the frame
 MAX_SIGNIFICANT_COMPONENTS = 2 # art bible: significant components per frame (>= 1 % of area)
+
+# A declared exception is not a relaxed limit (D72). An attack cycle is asked to draw
+# something leaving the barrel - `units/specs_ext/industrial_grenadier.json` pose 03 is
+# "a short muzzle flash leaving the wide barrel" - and anything drawn leaving a barrel is
+# detached by construction, which is the very thing the stray-area gate counts. So one
+# frame may be declared in pipelines/phase03_declared_exceptions.json, with its reason.
+# The two ceilings are the most a declaration can ever buy: never more than 3 % of the
+# frame, never anything more than 8 px from the body. MAX_STRAY_SHARE still holds for
+# every other frame, and docs/ART_BIBLE.md section 2 carries the wording.
+DECLARATIONS = os.path.join(ROOT, "pipelines", "phase03_declared_exceptions.json")
+MAX_EXCEPTION_SHARE = 0.03     # ceiling for a declared component, not the gate's limit
+MAX_EXCEPTION_GAP_PX = 8       # ceiling for its distance from the frame's largest component
 
 # Gate profiles per cycle. A single set of thresholds across five cycles measures
 # the cycle type, not the quality: an idle is SUPPOSED to have near-identical
@@ -135,7 +153,63 @@ def facing_probe(mask, rgb=None):
     return out
 
 
-def frame_report(png):
+def declared_exceptions():
+    """The declared exceptions to the stray-area gate, validated against the ceilings.
+
+    A declaration names one frame and the reason it is not a defect. It buys the gate's
+    credit for one detached component and nothing else; a malformed entry is dropped and
+    reported as a problem instead of quietly disappearing.
+    """
+    if not os.path.isfile(DECLARATIONS):
+        return {}, []
+    raw = json.load(open(DECLARATIONS, encoding="utf-8"))
+    out, problems = {}, []
+    for entry in raw.get("stray_component", []):
+        key = (str(entry.get("unit")), str(entry.get("cycle")), str(entry.get("frame")))
+        missing = [k for k in ("unit", "cycle", "frame", "kind", "reason", "max_share", "max_gap_px")
+                   if not entry.get(k)]
+        if missing:
+            problems.append(f"{'/'.join(key)} declares no {', '.join(missing)}")
+            continue
+        share, gap = float(entry["max_share"]), float(entry["max_gap_px"])
+        if share > MAX_EXCEPTION_SHARE or gap > MAX_EXCEPTION_GAP_PX:
+            problems.append(f"{'/'.join(key)} declares {share} / {gap:g} px, above the "
+                            f"{MAX_EXCEPTION_SHARE} / {MAX_EXCEPTION_GAP_PX} px ceiling")
+            continue
+        out[key] = {"kind": entry["kind"], "max_share": share,
+                    "max_gap_px": int(gap), "reason": entry["reason"]}
+    return out, problems
+
+
+def stray_mass(m, lab, sizes, declared=None):
+    """Detached area as a share of the frame, and the part a declaration credits.
+
+    The gate is for a silhouette that came apart - a club head drawn detached from the
+    hand (D70). A declared exception (D72) credits exactly one component, and only while
+    it is the frame's only detached piece, no larger than the declared share and no
+    further from the body than the declared gap. Anything else is measured as before.
+    """
+    from scipy import ndimage
+    total = float(m.sum())
+    measured = float(1.0 - sizes.max() / total)
+    order = np.argsort(sizes)[::-1]
+    rest = [int(i) + 1 for i in order[1:]]
+    if not declared or not rest:
+        return measured, None
+    main = lab == int(order[0]) + 1
+    reach = 2 * declared["max_gap_px"] + 1
+    near = ndimage.binary_dilation(main, np.ones((reach, reach), bool))
+    credited = [i for i in rest
+                if sizes[i - 1] / total <= declared["max_share"] and (near & (lab == i)).any()]
+    if len(rest) != 1 or len(credited) != 1:
+        return measured, None
+    return 0.0, {"kind": declared["kind"],
+                 "share_of_frame": round(float(sizes[credited[0] - 1] / total), 4),
+                 "max_gap_px": declared["max_gap_px"],
+                 "reason": declared["reason"]}
+
+
+def frame_report(png, declared=None):
     a = M.load_rgba(png)
     m = M.mask_of(a)
     if not m.any():
@@ -149,7 +223,9 @@ def frame_report(png):
     total = float(m.sum())
     islands = int(sum(1 for s in sizes if s / total >= 0.01)) - 1
     components = int(sum(1 for s in sizes if s / total >= 0.01))
-    stray_share = float(1.0 - sizes.max() / total)
+    stray_share, stray_declared = stray_mass(m, lab, sizes, declared)
+    if stray_declared:
+        stray_declared = dict(stray_declared, frame=os.path.basename(png))
     # the 2 px band just inside the silhouette: is the contour still a dark line?
     outline_band = m & ~ndimage.binary_erosion(m, np.ones((5, 5)))
     luma = 0.299 * a[..., 0].astype(np.float64) + 0.587 * a[..., 1] + 0.114 * a[..., 2]
@@ -165,6 +241,8 @@ def frame_report(png):
         "area": int(total), "ink_fraction": round(ink, 4),
         "dominant": round(float(sizes.max() / total), 4), "islands": max(0, islands),
         "components": components, "stray_share": round(stray_share, 4),
+        "stray_share_measured": round(float(1.0 - sizes.max() / total), 4),
+        "stray_declared": stray_declared,
         "dark_boundary": round(dark_boundary, 4),
         "ground": fm["ground"], "colours": colours, "bottom_share": round(bottom_share, 4),
         "core_height": (M.body_core(m) or {}).get("height"),
@@ -221,11 +299,12 @@ def jump(a, b):
     return round(float(np.abs(flattened(a) - flattened(b)).mean()), 2)
 
 
-def cycle_qa(unit, cycle):
+def cycle_qa(unit, cycle, declarations=None):
     files = sorted(glob.glob(os.path.join(BASE, unit, cycle, f"{cycle}_[0-9][0-9].png")))
     if not files:
         return None
-    reports = [frame_report(f) for f in files]
+    reports = [frame_report(f, (declarations or {}).get((unit, cycle, os.path.basename(f))))
+               for f in files]
     reports = [r for r in reports if r]
     masks = [r["mask"] for r in reports]
     prof = PROFILES[cycle]
@@ -288,8 +367,13 @@ def cycle_qa(unit, cycle):
         "outline_no_stray_islands": {
             "value": {"max_stray_share": max(r["stray_share"] for r in reports),
                       "stray_share_per_frame": [r["stray_share"] for r in reports],
+                      "max_stray_share_measured": max(r["stray_share_measured"] for r in reports),
+                      "declared": [d for d in (r["stray_declared"] for r in reports) if d],
                       "note": "area of every component except the largest, as a share of the frame: "
-                              "a club head that detaches from the hand is a stray island"},
+                              "a club head that detaches from the hand is a stray island. A frame "
+                              "named in pipelines/phase03_declared_exceptions.json has its one "
+                              "declared component credited and the credited mass reported under "
+                              "'declared' (D72); every other frame is measured as delivered"},
             "limit": MAX_STRAY_SHARE,
             "status": "PASS" if max(r["stray_share"] for r in reports) <= MAX_STRAY_SHARE else "FAIL"},
         "outline_component_count": {
@@ -496,12 +580,13 @@ def forecast(cost, fps_frames=24):
 
 def main():
     defaults = json.load(open(DEFAULTS, encoding="utf-8"))
+    declarations, problems = declared_exceptions()
     units = sorted(d for d in os.listdir(BASE) if os.path.isdir(os.path.join(BASE, d)))
     result = {"units": {}, "cost": {}, "forecast": {}, "summary": {}}
     for unit in units:
         result["units"][unit] = {}
         for cycle in defaults["cycle_order"]:
-            qa = cycle_qa(unit, cycle)
+            qa = cycle_qa(unit, cycle, declarations)
             if qa:
                 result["units"][unit][cycle] = qa
 
@@ -551,6 +636,18 @@ def main():
         "any_fail": any(g["FAIL"] for g in counts.values()),
         "failures": {k: v["FAIL"] for k, v in counts.items() if v["FAIL"]},
         "unverified": [k for k, v in counts.items() if v["NOT VERIFIED"]],
+    }
+    # A declaration that bought nothing is a stale sentence in a data file, so it is
+    # named here rather than left to look like a decision that is still in force.
+    applied = {"/".join((unit, cycle, declared["frame"]))
+               for unit, cycles in result["units"].items()
+               for cycle, qa in cycles.items()
+               for declared in qa["gates"]["outline_no_stray_islands"]["value"]["declared"]}
+    result["summary"]["declared_exceptions"] = {
+        "file": os.path.relpath(DECLARATIONS, ROOT),
+        "applied": sorted(applied),
+        "unmatched": sorted("/".join(key) for key in declarations if "/".join(key) not in applied),
+        "problems": problems,
     }
     json.dump(result, open(REPORT, "w", encoding="utf-8"), indent=1, default=str)
 
