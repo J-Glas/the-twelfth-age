@@ -18,9 +18,11 @@ is arithmetic: oscillators, noise, filters and envelopes, synthesised at
 | `ambience/` | Seamless environmental beds, one per era |
 | `music/` | Seamless original music themes, one per era |
 | `SOUND_MANIFEST.json` | Machine-readable manifest: events, mappings, levels, loops, hashes |
-| `preview/` | One 124 s review reel plus a cue sheet, for a human listen-through |
+| `preview/` | One review reel plus a cue sheet, for a human listen-through |
 | `evidence/` | Objective quality report and inspection images |
 | `GODOT_INTEGRATION.md` | How to wire this into the game without editing the game now |
+| `godot/AudioDirector.gd` | Drop-in autoload that reads the manifest (Godot 4.x) |
+| `tools/sync_audio.ps1` | Opt-in, copy-only sync into a Godot project; refuses an unsafe path |
 | `VERIFICATION.md` | Requirement-by-requirement trace: what was measured, with what command |
 | `LICENSES.md` | Rights position of the audio |
 | `AUDIO_REPORT.md` | What was produced, how it was measured, what it sounds like |

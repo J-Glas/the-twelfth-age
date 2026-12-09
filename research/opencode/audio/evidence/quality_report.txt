@@ -44,7 +44,7 @@ combat.gunshot                       0.9789  ['rifle_shot_01', 'rifle_shot_02']
 combat.melee_hit                     0.9949  ['sword_impact_classical_03', 'sword_impact_medieval_01']
 combat.projectile_hit                0.9927  ['arrow_impact_classical_03', 'arrow_impact_medieval_01']
 combat.projectile_loose              0.9960  ['energy_bolt_release_futuristic_01', 'energy_bolt_release_futuristic_02']
-economy.collect                      0.9886  ['resource_collect_coin_classical_01', 'resource_collect_stone_stone_01']
+economy.collect                      0.9887  ['resource_collect_coin_classical_01', 'resource_collect_pebble_stone_01']
 music.theme                          0.5124  ['music_futuristic_loop', 'music_industrial_loop']
 progression.era_advanced             0.9942  ['era_advance_futuristic_01', 'era_advance_industrial_01']
 result.defeat                        0.9159  ['defeat_01', 'defeat_02']
@@ -68,7 +68,7 @@ combat.gunshot                         7   -22.21   -18.11     4.10
 combat.melee_hit                      15   -20.89   -15.87     5.02
 combat.projectile_hit                 14   -27.70   -20.75     6.95
 combat.projectile_loose               12   -26.35   -20.01     6.34
-economy.collect                       10   -30.28   -25.71     4.57
+economy.collect                       10   -31.00   -25.53     5.47
 music.theme                            5   -18.39   -18.00     0.39
 progression.era_advanced               4   -25.79   -23.84     1.95
 result.defeat                          2   -21.64   -20.19     1.45

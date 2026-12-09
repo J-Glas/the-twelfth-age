@@ -147,7 +147,7 @@ EVENTS = {
     "economy.collect": dict(
         selector="resource", category="economy", bus="UI",
         description="Supplies are collected: pebble, coin, scrap or credit.",
-        notes="Selector values: stone, coin, scrap, credit."),
+        notes="Selector values: pebble, coin, scrap, credit."),
     "progression.era_advanced": dict(
         selector="era", category="progression", bus="SFX",
         description="The player enters a new age.",
@@ -279,8 +279,8 @@ _PROJECTILE_HIT_ERA = {
     "industrial": "arrow", "futuristic": "energy",
 }
 _RESOURCE_KIND = {
-    "stone": "stone", "classical": "coin", "medieval": "coin",
-    "industrial": "industrial", "futuristic": "futuristic",
+    "stone": "pebble", "classical": "coin", "medieval": "coin",
+    "industrial": "scrap", "futuristic": "credit",
 }
 
 

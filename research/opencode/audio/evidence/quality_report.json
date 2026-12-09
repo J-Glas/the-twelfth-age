@@ -227,10 +227,10 @@
    ]
   },
   "economy.collect": {
-   "max_correlation": 0.9886,
+   "max_correlation": 0.9887,
    "pair": [
     "resource_collect_coin_classical_01",
-    "resource_collect_stone_stone_01"
+    "resource_collect_pebble_stone_01"
    ]
   },
   "music.theme": {
@@ -376,9 +376,9 @@
   },
   "economy.collect": {
    "count": 10,
-   "rms_min": -30.28,
-   "rms_max": -25.71,
-   "spread_db": 4.57
+   "rms_min": -31.0,
+   "rms_max": -25.53,
+   "spread_db": 5.47
   },
   "music.theme": {
    "count": 5,
@@ -16783,8 +16783,8 @@
    }
   },
   {
-   "id": "resource_collect_futuristic_futuristic_01",
-   "file": "sfx/economy/resource_collect_futuristic_futuristic_01.wav",
+   "id": "resource_collect_credit_futuristic_01",
+   "file": "sfx/economy/resource_collect_credit_futuristic_01.wav",
    "event": "economy.collect",
    "category": "economy",
    "era": "futuristic",
@@ -16833,7 +16833,7 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -26.28,
+     "value": -25.85,
      "limit": {
       "min": -45.0
      }
@@ -16845,14 +16845,14 @@
     },
     "click_free": {
      "ok": true,
-     "value": 0.244537353515625,
+     "value": 0.240386962890625,
      "limit": 1.5
     },
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 7425.5,
-      "energy": 642.072495
+      "centroid": 7314.2,
+      "energy": 692.678393
      },
      "limit": {
       "centroid": [
@@ -16877,7 +16877,7 @@
     },
     "tail": {
      "ok": true,
-     "value": 47.8,
+     "value": 47.78,
      "limit": 250.0
     }
    },
@@ -16885,44 +16885,44 @@
     "duration": 0.55,
     "channels": 1,
     "peak_dbfs": -9.0,
-    "rms_dbfs": -26.28,
-    "crest_db": 17.28,
-    "dc": -1.3689187796330654e-06,
+    "rms_dbfs": -25.85,
+    "crest_db": 16.85,
+    "dc": -1.2858777507215008e-06,
     "clipped": 0,
     "lead_ms": 0.15873015873015872,
-    "tail_ms": 47.80045351473923,
-    "second_diff": 0.244537353515625,
+    "tail_ms": 47.77777777777778,
+    "second_diff": 0.240386962890625,
     "spectral": {
-     "centroid_hz": 7425.5,
-     "rolloff85_hz": 7170.6,
+     "centroid_hz": 7314.2,
+     "rolloff85_hz": 6330.8,
      "low_share": 0.0,
-     "mid_share": 0.7185,
-     "high_share": 0.2815,
-     "flatness": 0.41,
+     "mid_share": 0.7428,
+     "high_share": 0.2572,
+     "flatness": 0.4179,
      "peak_hz": 1055.1,
-     "total_energy": 642.072495
+     "total_energy": 692.678393
     },
     "seam": {
      "jump": 0.0,
      "wrap_d2": 9e-05,
      "d2_median": 0.0006,
-     "d2_p995": 0.33072,
-     "d2_max": 0.68923,
+     "d2_p995": 0.32746,
+     "d2_max": 0.67753,
      "d2_ratio": 0.0001,
-     "local_rms": 0.19131,
-     "seam_limit": 0.09566,
+     "local_rms": 0.20036,
+     "seam_limit": 0.10018,
      "seam_score": 0.0009,
-     "head_db": -7.01,
-     "tail_db": -86.93
+     "head_db": -6.54,
+     "tail_db": -87.22
     },
     "lr_corr": null,
-    "min_window_db": -25.86,
+    "min_window_db": -25.44,
     "window_dip_db": -0.41
    }
   },
   {
-   "id": "resource_collect_futuristic_futuristic_02",
-   "file": "sfx/economy/resource_collect_futuristic_futuristic_02.wav",
+   "id": "resource_collect_credit_futuristic_02",
+   "file": "sfx/economy/resource_collect_credit_futuristic_02.wav",
    "event": "economy.collect",
    "category": "economy",
    "era": "futuristic",
@@ -16971,7 +16971,7 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -27.45,
+     "value": -26.72,
      "limit": {
       "min": -45.0
      }
@@ -16983,14 +16983,14 @@
     },
     "click_free": {
      "ok": true,
-     "value": 0.2392578125,
+     "value": 0.218231201171875,
      "limit": 1.5
     },
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 7147.0,
-      "energy": 938.555177
+      "centroid": 6933.2,
+      "energy": 1129.817697
      },
      "limit": {
       "centroid": [
@@ -17015,7 +17015,7 @@
     },
     "tail": {
      "ok": true,
-     "value": 68.32,
+     "value": 66.83,
      "limit": 250.0
     }
    },
@@ -17023,320 +17023,44 @@
     "duration": 0.55,
     "channels": 1,
     "peak_dbfs": -9.0,
-    "rms_dbfs": -27.45,
-    "crest_db": 18.45,
-    "dc": -1.1311194695681303e-06,
+    "rms_dbfs": -26.72,
+    "crest_db": 17.72,
+    "dc": -1.1776727736549165e-06,
     "clipped": 0,
     "lead_ms": 0.15873015873015872,
-    "tail_ms": 68.3219954648526,
-    "second_diff": 0.2392578125,
+    "tail_ms": 66.82539682539682,
+    "second_diff": 0.218231201171875,
     "spectral": {
-     "centroid_hz": 7147.0,
-     "rolloff85_hz": 1356.6,
+     "centroid_hz": 6933.2,
+     "rolloff85_hz": 2777.8,
      "low_share": 0.0,
-     "mid_share": 0.8564,
-     "high_share": 0.1436,
-     "flatness": 0.3841,
+     "mid_share": 0.8379,
+     "high_share": 0.1621,
+     "flatness": 0.3783,
      "peak_hz": 1313.5,
-     "total_energy": 938.555177
+     "total_energy": 1129.817697
     },
     "seam": {
-     "jump": 0.0,
+     "jump": 9e-05,
      "wrap_d2": 0.0,
      "d2_median": 0.0006,
-     "d2_p995": 0.28565,
-     "d2_max": 0.67435,
+     "d2_p995": 0.31283,
+     "d2_max": 0.61509,
      "d2_ratio": 0.0,
-     "local_rms": 0.20388,
-     "seam_limit": 0.10194,
+     "local_rms": 0.2226,
+     "seam_limit": 0.1113,
      "seam_score": 0.0,
-     "head_db": -8.17,
-     "tail_db": -86.75
+     "head_db": -7.35,
+     "tail_db": -86.78
     },
     "lr_corr": null,
-    "min_window_db": -27.04,
+    "min_window_db": -26.31,
     "window_dip_db": -0.41
    }
   },
   {
-   "id": "resource_collect_industrial_industrial_01",
-   "file": "sfx/economy/resource_collect_industrial_industrial_01.wav",
-   "event": "economy.collect",
-   "category": "economy",
-   "era": "industrial",
-   "loop": false,
-   "status": "PASS",
-   "checks": {
-    "format": {
-     "ok": true,
-     "value": {
-      "bits": 16,
-      "rate": 44100,
-      "channels": 1
-     },
-     "limit": {
-      "bits": 16,
-      "rate": 44100,
-      "channels": 1
-     }
-    },
-    "duration": {
-     "ok": true,
-     "value": 0.55,
-     "limit": {
-      "expected": 0.55,
-      "tol": 0.002
-     }
-    },
-    "duration_range": {
-     "ok": true,
-     "value": 0.55,
-     "limit": {
-      "min": 0.3,
-      "max": 0.8
-     }
-    },
-    "no_clipping": {
-     "ok": true,
-     "value": {
-      "clipped": 0,
-      "peak": -9.0
-     },
-     "limit": {
-      "clipped": 0,
-      "peak_max": -1.0
-     }
-    },
-    "not_silent": {
-     "ok": true,
-     "value": -27.72,
-     "limit": {
-      "min": -45.0
-     }
-    },
-    "dc_offset": {
-     "ok": true,
-     "value": -1e-06,
-     "limit": 0.002
-    },
-    "click_free": {
-     "ok": true,
-     "value": 0.1082763671875,
-     "limit": 1.5
-    },
-    "spectrum": {
-     "ok": true,
-     "value": {
-      "centroid": 3119.6,
-      "energy": 1616.951731
-     },
-     "limit": {
-      "centroid": [
-       40.0,
-       12000.0
-      ],
-      "energy": ">0"
-     }
-    },
-    "peak_target": {
-     "ok": true,
-     "value": -9.0,
-     "limit": {
-      "target": -9.0,
-      "tol": 0.6
-     }
-    },
-    "attack": {
-     "ok": true,
-     "value": 0.11,
-     "limit": 8.0
-    },
-    "tail": {
-     "ok": true,
-     "value": 83.11,
-     "limit": 250.0
-    }
-   },
-   "metrics": {
-    "duration": 0.55,
-    "channels": 1,
-    "peak_dbfs": -9.0,
-    "rms_dbfs": -27.72,
-    "crest_db": 18.72,
-    "dc": -7.524020498350856e-07,
-    "clipped": 0,
-    "lead_ms": 0.11337868480725624,
-    "tail_ms": 83.10657596371881,
-    "second_diff": 0.1082763671875,
-    "spectral": {
-     "centroid_hz": 3119.6,
-     "rolloff85_hz": 2691.7,
-     "low_share": 0.0,
-     "mid_share": 0.7293,
-     "high_share": 0.2707,
-     "flatness": 0.1146,
-     "peak_hz": 1808.8,
-     "total_energy": 1616.951731
-    },
-    "seam": {
-     "jump": 0.0,
-     "wrap_d2": 9e-05,
-     "d2_median": 0.00086,
-     "d2_p995": 0.09555,
-     "d2_max": 0.30515,
-     "d2_ratio": 0.0003,
-     "local_rms": 0.23748,
-     "seam_limit": 0.11874,
-     "seam_score": 0.0007,
-     "head_db": -7.31,
-     "tail_db": -86.52
-    },
-    "lr_corr": null,
-    "min_window_db": -27.3,
-    "window_dip_db": -0.41
-   }
-  },
-  {
-   "id": "resource_collect_industrial_industrial_02",
-   "file": "sfx/economy/resource_collect_industrial_industrial_02.wav",
-   "event": "economy.collect",
-   "category": "economy",
-   "era": "industrial",
-   "loop": false,
-   "status": "PASS",
-   "checks": {
-    "format": {
-     "ok": true,
-     "value": {
-      "bits": 16,
-      "rate": 44100,
-      "channels": 1
-     },
-     "limit": {
-      "bits": 16,
-      "rate": 44100,
-      "channels": 1
-     }
-    },
-    "duration": {
-     "ok": true,
-     "value": 0.55,
-     "limit": {
-      "expected": 0.55,
-      "tol": 0.002
-     }
-    },
-    "duration_range": {
-     "ok": true,
-     "value": 0.55,
-     "limit": {
-      "min": 0.3,
-      "max": 0.8
-     }
-    },
-    "no_clipping": {
-     "ok": true,
-     "value": {
-      "clipped": 0,
-      "peak": -9.0
-     },
-     "limit": {
-      "clipped": 0,
-      "peak_max": -1.0
-     }
-    },
-    "not_silent": {
-     "ok": true,
-     "value": -25.71,
-     "limit": {
-      "min": -45.0
-     }
-    },
-    "dc_offset": {
-     "ok": true,
-     "value": -0.0,
-     "limit": 0.002
-    },
-    "click_free": {
-     "ok": true,
-     "value": 0.14068603515625,
-     "limit": 1.5
-    },
-    "spectrum": {
-     "ok": true,
-     "value": {
-      "centroid": 3127.1,
-      "energy": 1844.025095
-     },
-     "limit": {
-      "centroid": [
-       40.0,
-       12000.0
-      ],
-      "energy": ">0"
-     }
-    },
-    "peak_target": {
-     "ok": true,
-     "value": -9.0,
-     "limit": {
-      "target": -9.0,
-      "tol": 0.6
-     }
-    },
-    "attack": {
-     "ok": true,
-     "value": 0.11,
-     "limit": 8.0
-    },
-    "tail": {
-     "ok": true,
-     "value": 56.62,
-     "limit": 250.0
-    }
-   },
-   "metrics": {
-    "duration": 0.55,
-    "channels": 1,
-    "peak_dbfs": -9.0,
-    "rms_dbfs": -25.71,
-    "crest_db": 16.71,
-    "dc": -4.4414368493609563e-07,
-    "clipped": 0,
-    "lead_ms": 0.11337868480725624,
-    "tail_ms": 56.621315192743765,
-    "second_diff": 0.14068603515625,
-    "spectral": {
-     "centroid_hz": 3127.1,
-     "rolloff85_hz": 2820.8,
-     "low_share": 0.0,
-     "mid_share": 0.8191,
-     "high_share": 0.1809,
-     "flatness": 0.115,
-     "peak_hz": 1894.9,
-     "total_energy": 1844.025095
-    },
-    "seam": {
-     "jump": 0.0,
-     "wrap_d2": 9e-05,
-     "d2_median": 0.00181,
-     "d2_p995": 0.09281,
-     "d2_max": 0.39653,
-     "d2_ratio": 0.0002,
-     "local_rms": 0.27249,
-     "seam_limit": 0.13624,
-     "seam_score": 0.0006,
-     "head_db": -6.32,
-     "tail_db": -86.71
-    },
-    "lr_corr": null,
-    "min_window_db": -25.3,
-    "window_dip_db": -0.41
-   }
-  },
-  {
-   "id": "resource_collect_stone_stone_01",
-   "file": "sfx/economy/resource_collect_stone_stone_01.wav",
+   "id": "resource_collect_pebble_stone_01",
+   "file": "sfx/economy/resource_collect_pebble_stone_01.wav",
    "event": "economy.collect",
    "category": "economy",
    "era": "stone",
@@ -17385,7 +17109,7 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -28.6,
+     "value": -28.63,
      "limit": {
       "min": -45.0
      }
@@ -17397,14 +17121,14 @@
     },
     "click_free": {
      "ok": true,
-     "value": 0.08404541015625,
+     "value": 0.0826416015625,
      "limit": 1.5
     },
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 2053.6,
-      "energy": 1082.769736
+      "centroid": 2010.5,
+      "energy": 1082.683971
      },
      "limit": {
       "centroid": [
@@ -17424,7 +17148,7 @@
     },
     "attack": {
      "ok": true,
-     "value": 0.14,
+     "value": 0.11,
      "limit": 8.0
     },
     "tail": {
@@ -17437,44 +17161,44 @@
     "duration": 0.55,
     "channels": 1,
     "peak_dbfs": -9.0,
-    "rms_dbfs": -28.6,
-    "crest_db": 19.61,
-    "dc": -3.61102656024531e-06,
+    "rms_dbfs": -28.63,
+    "crest_db": 19.63,
+    "dc": -3.560698663935271e-06,
     "clipped": 0,
-    "lead_ms": 0.13605442176870747,
+    "lead_ms": 0.11337868480725624,
     "tail_ms": 67.59637188208617,
-    "second_diff": 0.08404541015625,
+    "second_diff": 0.0826416015625,
     "spectral": {
-     "centroid_hz": 2053.6,
+     "centroid_hz": 2010.5,
      "rolloff85_hz": 1335.1,
      "low_share": 0.0,
-     "mid_share": 0.9993,
-     "high_share": 0.0007,
-     "flatness": 0.091,
+     "mid_share": 0.9995,
+     "high_share": 0.0005,
+     "flatness": 0.0884,
      "peak_hz": 882.9,
-     "total_energy": 1082.769736
+     "total_energy": 1082.683971
     },
     "seam": {
-     "jump": 0.0,
-     "wrap_d2": 9e-05,
+     "jump": 9e-05,
+     "wrap_d2": 0.00026,
      "d2_median": 0.00017,
-     "d2_p995": 0.03956,
-     "d2_max": 0.23686,
-     "d2_ratio": 0.0004,
-     "local_rms": 0.2216,
-     "seam_limit": 0.1108,
-     "seam_score": 0.0008,
-     "head_db": -7.55,
-     "tail_db": -87.5
+     "d2_p995": 0.0412,
+     "d2_max": 0.23293,
+     "d2_ratio": 0.0011,
+     "local_rms": 0.22099,
+     "seam_limit": 0.1105,
+     "seam_score": 0.0023,
+     "head_db": -7.61,
+     "tail_db": -87.46
     },
     "lr_corr": null,
-    "min_window_db": -28.19,
+    "min_window_db": -28.21,
     "window_dip_db": -0.41
    }
   },
   {
-   "id": "resource_collect_stone_stone_02",
-   "file": "sfx/economy/resource_collect_stone_stone_02.wav",
+   "id": "resource_collect_pebble_stone_02",
+   "file": "sfx/economy/resource_collect_pebble_stone_02.wav",
    "event": "economy.collect",
    "category": "economy",
    "era": "stone",
@@ -17523,26 +17247,26 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -30.28,
+     "value": -31.0,
      "limit": {
       "min": -45.0
      }
     },
     "dc_offset": {
      "ok": true,
-     "value": -4e-06,
+     "value": -3e-06,
      "limit": 0.002
     },
     "click_free": {
      "ok": true,
-     "value": 0.07879638671875,
+     "value": 0.107177734375,
      "limit": 1.5
     },
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 2284.5,
-      "energy": 674.6787
+      "centroid": 2371.1,
+      "energy": 573.295087
      },
      "limit": {
       "centroid": [
@@ -17567,7 +17291,7 @@
     },
     "tail": {
      "ok": true,
-     "value": 48.23,
+     "value": 62.77,
      "limit": 250.0
     }
    },
@@ -17575,38 +17299,314 @@
     "duration": 0.55,
     "channels": 1,
     "peak_dbfs": -9.0,
-    "rms_dbfs": -30.28,
-    "crest_db": 21.28,
-    "dc": -4.164633419655741e-06,
+    "rms_dbfs": -31.0,
+    "crest_db": 22.0,
+    "dc": -2.8158457985466913e-06,
     "clipped": 0,
     "lead_ms": 0.13605442176870747,
-    "tail_ms": 48.2312925170068,
-    "second_diff": 0.07879638671875,
+    "tail_ms": 62.76643990929705,
+    "second_diff": 0.107177734375,
     "spectral": {
-     "centroid_hz": 2284.5,
+     "centroid_hz": 2371.1,
      "rolloff85_hz": 1442.7,
      "low_share": 0.0,
      "mid_share": 0.9988,
      "high_share": 0.0012,
-     "flatness": 0.1036,
+     "flatness": 0.1044,
      "peak_hz": 969.0,
-     "total_energy": 674.6787
+     "total_energy": 573.295087
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 0.0,
+     "d2_median": 0.00026,
+     "d2_p995": 0.0406,
+     "d2_max": 0.30206,
+     "d2_ratio": 0.0,
+     "local_rms": 0.17186,
+     "seam_limit": 0.08593,
+     "seam_score": 0.0,
+     "head_db": -8.74,
+     "tail_db": -87.71
+    },
+    "lr_corr": null,
+    "min_window_db": -30.58,
+    "window_dip_db": -0.41
+   }
+  },
+  {
+   "id": "resource_collect_scrap_industrial_01",
+   "file": "sfx/economy/resource_collect_scrap_industrial_01.wav",
+   "event": "economy.collect",
+   "category": "economy",
+   "era": "industrial",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 0.55,
+     "limit": {
+      "expected": 0.55,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 0.55,
+     "limit": {
+      "min": 0.3,
+      "max": 0.8
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -9.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -27.25,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -0.0,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.125091552734375,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 3087.6,
+      "energy": 1801.443238
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -9.0,
+     "limit": {
+      "target": -9.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.11,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 56.42,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 0.55,
+    "channels": 1,
+    "peak_dbfs": -9.0,
+    "rms_dbfs": -27.25,
+    "crest_db": 18.25,
+    "dc": -3.1958214156874873e-07,
+    "clipped": 0,
+    "lead_ms": 0.11337868480725624,
+    "tail_ms": 56.4172335600907,
+    "second_diff": 0.125091552734375,
+    "spectral": {
+     "centroid_hz": 3087.6,
+     "rolloff85_hz": 2691.7,
+     "low_share": 0.0,
+     "mid_share": 0.7292,
+     "high_share": 0.2707,
+     "flatness": 0.1154,
+     "peak_hz": 1808.8,
+     "total_energy": 1801.443238
     },
     "seam": {
      "jump": 9e-05,
-     "wrap_d2": 0.00017,
-     "d2_median": 0.00026,
-     "d2_p995": 0.03931,
-     "d2_max": 0.22209,
-     "d2_ratio": 0.0008,
-     "local_rms": 0.18661,
-     "seam_limit": 0.09331,
-     "seam_score": 0.0018,
-     "head_db": -8.0,
-     "tail_db": -87.15
+     "wrap_d2": 9e-05,
+     "d2_median": 0.00095,
+     "d2_p995": 0.08738,
+     "d2_max": 0.35254,
+     "d2_ratio": 0.0002,
+     "local_rms": 0.2506,
+     "seam_limit": 0.1253,
+     "seam_score": 0.0007,
+     "head_db": -6.85,
+     "tail_db": -86.35
     },
     "lr_corr": null,
-    "min_window_db": -29.87,
+    "min_window_db": -26.84,
+    "window_dip_db": -0.41
+   }
+  },
+  {
+   "id": "resource_collect_scrap_industrial_02",
+   "file": "sfx/economy/resource_collect_scrap_industrial_02.wav",
+   "event": "economy.collect",
+   "category": "economy",
+   "era": "industrial",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 0.55,
+     "limit": {
+      "expected": 0.55,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 0.55,
+     "limit": {
+      "min": 0.3,
+      "max": 0.8
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -9.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -25.53,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -0.0,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.1309814453125,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 3206.5,
+      "energy": 1924.707808
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -9.0,
+     "limit": {
+      "target": -9.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.16,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 56.62,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 0.55,
+    "channels": 1,
+    "peak_dbfs": -9.0,
+    "rms_dbfs": -25.53,
+    "crest_db": 16.53,
+    "dc": -2.42832099695939e-07,
+    "clipped": 0,
+    "lead_ms": 0.15873015873015872,
+    "tail_ms": 56.621315192743765,
+    "second_diff": 0.1309814453125,
+    "spectral": {
+     "centroid_hz": 3206.5,
+     "rolloff85_hz": 2820.8,
+     "low_share": 0.0,
+     "mid_share": 0.8185,
+     "high_share": 0.1815,
+     "flatness": 0.1228,
+     "peak_hz": 1894.9,
+     "total_energy": 1924.707808
+    },
+    "seam": {
+     "jump": 0.00017,
+     "wrap_d2": 0.00026,
+     "d2_median": 0.00181,
+     "d2_p995": 0.1015,
+     "d2_max": 0.36917,
+     "d2_ratio": 0.0007,
+     "local_rms": 0.27819,
+     "seam_limit": 0.1391,
+     "seam_score": 0.0019,
+     "head_db": -6.16,
+     "tail_db": -87.11
+    },
+    "lr_corr": null,
+    "min_window_db": -25.12,
     "window_dip_db": -0.41
    }
   },

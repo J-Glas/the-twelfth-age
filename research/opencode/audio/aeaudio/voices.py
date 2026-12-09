@@ -858,7 +858,7 @@ def resource_collect(kind: str, era: Era, variant: int, rng: dsp.Rng) -> array:
     n = dsp.n_samples(dur)
     out = dsp.zeros(n)
 
-    if kind == "stone":
+    if kind == "pebble":
         base = 880.0 * (1.0, 1.09, 0.92)[(variant - 1) % 3]
         for k, (f, a) in enumerate(((base, 0.5), (base * 1.5, 0.3),
                                     (base * 2.0, 0.15))):
@@ -869,10 +869,9 @@ def resource_collect(kind: str, era: Era, variant: int, rng: dsp.Rng) -> array:
             _place(out, v, 0.0, 0.7)
         _place(out, dsp.noise_burst(int(0.03 * SR), rng, 0.0002, 0.003,
                                     hp=2200.0, lp=9000.0), 0.0, 0.3)
-    elif kind in ("coin", "industrial"):
+    elif kind in ("coin", "scrap"):
         # a classical coin rings once and short; the medieval coin is struck
-        # twice and rings longer, which is also what makes the two eras read
-        # differently at a glance in the HUD
+        # twice and rings longer; industrial scrap is a clink plus a rustle
         f0 = (1380.0 + 140.0 * era.index) * (1.0 + 0.05 * (variant - 1))
         tau = 0.045 + 0.022 * era.index
         strikes = (0.0,) if era.id == "classical" else (0.0, 0.038)
@@ -886,7 +885,7 @@ def resource_collect(kind: str, era: Era, variant: int, rng: dsp.Rng) -> array:
             _place(out, dsp.noise_burst(int(0.02 * SR), rng, 0.0002, 0.0025,
                                         hp=3000.0, lp=12000.0), st,
                    0.35 if st == 0.0 else 0.2)
-        if kind == "industrial":
+        if kind == "scrap":
             _place(out, dsp.noise_burst(int(0.18 * SR), rng, 0.004, 0.03,
                                         lp=1600.0, hp=400.0, color="pink"),
                    0.03, 0.18)

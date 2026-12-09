@@ -198,7 +198,7 @@ Verdict: **PASS**.
 ## 9. Machine-readable manifest
 
 `SOUND_MANIFEST.json`: 25 events, 190 sounds, content hash
-`d7f51da2cddfda53a7da5ec95369e233512a01f11e02d07da7616ee84643f295`.
+`074908c6dd6e442ce92a621c0ca73b494fa53f927570f52046a464f103e1f00b`.
 Each sound carries event, bus, selector, era, loop flag, measured duration,
 peak/RMS/crest, `recommended_db`, polyphony, pitch jitter, cooldown, spectral
 summary, seam metrics and SHA-256. Each event carries a `selector_map` from era

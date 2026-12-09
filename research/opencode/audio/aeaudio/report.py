@@ -243,8 +243,15 @@ def write_report() -> str:
 
     L.append("## Listen")
     L.append("")
-    L.append("`preview/audio_pack_preview.wav` is a 124 s review reel: 50 cues "
-             "walking through every family at its intended runtime trim, with "
+    _prev = os.path.join(ROOT, "preview", "audio_pack_preview_cues.json")
+    _prev_s = ""
+    if os.path.exists(_prev):
+        with open(_prev, encoding="utf-8") as fh:
+            _d = json.load(fh)
+        _prev_s = "%.0f s, %d cues" % (_d["duration_s"], len(_d["cues"]))
+    L.append("`preview/audio_pack_preview.wav` is a review reel"
+             + (" (%s)" % _prev_s if _prev_s else "")
+             + ": every family at its intended runtime trim, with "
              "`preview/audio_pack_preview_cues.json` giving the start time, id "
              "and trim of each cue. It is the fastest way to judge the pack, "
              "and it is deliberately the only place where a human ear can "

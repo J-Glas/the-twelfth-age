@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "file": "audio_pack_preview.wav",
- "duration_s": 134.372,
+ "duration_s": 135.322,
  "sample_rate": 44100,
  "channels": 1,
  "about": "Review reel: every family at its intended runtime trim, mono summary for size. Times are seconds from the start of the file.",
@@ -253,7 +253,7 @@
   },
   {
    "label": "pickup - pebble",
-   "id": "resource_collect_stone_stone_01",
+   "id": "resource_collect_pebble_stone_01",
    "start_s": 49.832,
    "duration_s": 0.55,
    "trim_db": -4.0
@@ -266,121 +266,128 @@
    "trim_db": -4.0
   },
   {
-   "label": "pickup - credit",
-   "id": "resource_collect_futuristic_futuristic_01",
+   "label": "pickup - scrap",
+   "id": "resource_collect_scrap_industrial_01",
    "start_s": 51.732,
+   "duration_s": 0.55,
+   "trim_db": -4.0
+  },
+  {
+   "label": "pickup - credit",
+   "id": "resource_collect_credit_futuristic_01",
+   "start_s": 52.682,
    "duration_s": 0.55,
    "trim_db": -4.0
   },
   {
    "label": "unit death - medieval",
    "id": "unit_death_medieval_01",
-   "start_s": 53.082,
+   "start_s": 54.032,
    "duration_s": 0.94,
    "trim_db": -2.0
   },
   {
    "label": "unit death - futuristic",
    "id": "unit_death_futuristic_01",
-   "start_s": 54.422,
+   "start_s": 55.372,
    "duration_s": 1.0,
    "trim_db": -2.0
   },
   {
    "label": "structure built - stone",
    "id": "structure_build_stone_01",
-   "start_s": 56.222,
+   "start_s": 57.172,
    "duration_s": 1.45,
    "trim_db": -4.0
   },
   {
    "label": "base destroyed - medieval",
    "id": "base_destroy_medieval_01",
-   "start_s": 58.172,
+   "start_s": 59.122,
    "duration_s": 4.4,
    "trim_db": 0.0
   },
   {
    "label": "refusal",
    "id": "menu_denied_01",
-   "start_s": 63.372,
+   "start_s": 64.322,
    "duration_s": 0.3,
    "trim_db": -8.0
   },
   {
    "label": "era advance - medieval",
    "id": "era_advance_medieval_01",
-   "start_s": 64.272,
+   "start_s": 65.222,
    "duration_s": 5.0,
    "trim_db": 0.0
   },
   {
    "label": "victory",
    "id": "victory_01",
-   "start_s": 69.872,
+   "start_s": 70.822,
    "duration_s": 5.0,
    "trim_db": -2.0
   },
   {
    "label": "defeat",
    "id": "defeat_02",
-   "start_s": 75.672,
+   "start_s": 76.622,
    "duration_s": 5.2,
    "trim_db": -2.0
   },
   {
    "label": "music - stone (excerpt)",
    "id": "music_stone_loop",
-   "start_s": 81.872,
+   "start_s": 82.822,
    "duration_s": 7.0,
    "trim_db": -8.0
   },
   {
    "label": "music - medieval (excerpt)",
    "id": "music_medieval_loop",
-   "start_s": 89.472,
+   "start_s": 90.422,
    "duration_s": 7.0,
    "trim_db": -8.0
   },
   {
    "label": "music - industrial (excerpt)",
    "id": "music_industrial_loop",
-   "start_s": 97.072,
+   "start_s": 98.022,
    "duration_s": 7.0,
    "trim_db": -8.0
   },
   {
    "label": "music - futuristic (excerpt)",
    "id": "music_futuristic_loop",
-   "start_s": 104.672,
+   "start_s": 105.622,
    "duration_s": 7.0,
    "trim_db": -8.0
   },
   {
    "label": "ambience - stone (excerpt)",
    "id": "ambience_stone_loop",
-   "start_s": 112.272,
+   "start_s": 113.222,
    "duration_s": 5.0,
    "trim_db": -10.0
   },
   {
    "label": "ambience - medieval (excerpt)",
    "id": "ambience_medieval_loop",
-   "start_s": 117.672,
+   "start_s": 118.622,
    "duration_s": 5.0,
    "trim_db": -10.0
   },
   {
    "label": "ambience - industrial (excerpt)",
    "id": "ambience_industrial_loop",
-   "start_s": 123.072,
+   "start_s": 124.022,
    "duration_s": 5.0,
    "trim_db": -10.0
   },
   {
    "label": "ambience - futuristic (excerpt)",
    "id": "ambience_futuristic_loop",
-   "start_s": 128.472,
+   "start_s": 129.422,
    "duration_s": 5.0,
    "trim_db": -10.0
   }
