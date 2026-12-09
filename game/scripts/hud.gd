@@ -240,7 +240,11 @@ func _build_pause_sheet() -> Control:
 	actions.name = "Actions"
 	actions.add_theme_constant_override("separation", 6)
 	column.add_child(actions)
-	_button(actions, "Resume (Space)", func() -> void: battle.toggle_pause())
+	_button(actions, "Resume (Space)", func() -> void:
+		# Closing the sheet is the pack's "a menu is dismissed", and it is the one control that
+		# says so without a word (REQ-L06).
+		_ui_sound("back")
+		battle.toggle_pause())
 	_button(actions, "Restart (R)", func() -> void: battle.restart())
 	_button(actions, "Menu (Esc)", func() -> void: _to_menu())
 
@@ -272,6 +276,7 @@ func _build_pause_sheet() -> Control:
 	column.add_child(volumes)
 	_pause_buttons["sfx"] = _button(volumes, "", _cycle_sfx)
 	_pause_buttons["ambience"] = _button(volumes, "", _cycle_ambience)
+	_pause_buttons["music"] = _button(volumes, "", _cycle_music)
 
 	var art_note := _label(column,
 		"~ marked units use provisional art; their human review is still pending.", DIM, 11)
@@ -297,6 +302,7 @@ func _refresh_pause_buttons() -> void:
 		_pause_buttons["sfx"].text = "Effects volume: %d%%" % int(round(sound.sfx_volume * 100.0))
 		_pause_buttons["ambience"].text = "Ambience volume: %d%%" % int(
 			round(sound.ambience_volume * 100.0))
+		_pause_buttons["music"].text = "Music volume: %d%%" % int(round(sound.music_volume * 100.0))
 
 
 func _toggle_shake() -> void:
@@ -339,6 +345,22 @@ func _cycle_ambience() -> void:
 			next = step
 			break
 	sound.set_ambience_volume(next)
+	_refresh_pause_buttons()
+
+
+func _cycle_music() -> void:
+	## The themes ship at zero: a track nobody has heard yet should not open over a match.
+	var sound: AudioDirector = battle.audio()
+	if sound == null:
+		return
+	var steps := [0.0, 0.15, 0.3, 0.5]
+	var current := sound.music_volume
+	var next: float = float(steps[0])
+	for step in steps:
+		if step > current + 0.01:
+			next = step
+			break
+	sound.set_music_volume(next)
 	_refresh_pause_buttons()
 
 
@@ -418,8 +440,20 @@ func _button(parent: Node, text: String, action: Callable, icon_name: String = "
 			button.expand_icon = true
 			button.add_theme_constant_override("icon_max_width", 20)
 	button.pressed.connect(action)
+	# A pointer going over a control is quiet by design in the pack (-10 dB on the UI trim),
+	# and it is the difference between a sheet that answers and a sheet that waits.
+	button.mouse_entered.connect(func() -> void: _ui_sound("hover"))
 	parent.add_child(button)
 	return button
+
+
+func _ui_sound(cue: String) -> void:
+	## One place for the interface's own cues, so a button added later cannot forget it.
+	if battle == null:
+		return
+	var sound: AudioDirector = battle.audio()
+	if sound != null:
+		sound.play(cue)
 
 
 func _process(delta: float) -> void:
@@ -609,6 +643,9 @@ func _refresh_cards() -> void:
 func _on_refused(_side: int, reason: String) -> void:
 	_notice.text = "Refused: %s" % reason
 	_notice_timer = 2.5
+	var sound: AudioDirector = battle.audio()
+	if sound != null:
+		sound.play("denied", 0.0)
 
 
 func _on_era_advanced(side: int, era_index: int) -> void:

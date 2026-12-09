@@ -934,6 +934,13 @@
       "futuristic_heavy": "plasma"
     }
   },
+  "melee_impact": {
+    "_about": "Which body of impact material a melee blow belongs to (REQ-L06). The audio pack carries two: an edged strike and a blunt one, and a blow's family is a property of its weapon, which each unit's own art brief names in units/specs*/<id>.json under tokens.weapon. Only the blunt exceptions are listed, so the default is visible in the table rather than repeated eleven times: an unlisted unit is edged. A unit that never closes to contact is not listed at all.",
+    "by_unit": {
+      "prehistoric_melee": "blunt",
+      "futuristic_heavy": "blunt"
+    }
+  },
   "damage_states": {
     "_about": "When a structure starts to read as hurt. Fractions of its maximum health, highest first; the tightest threshold the structure is at or below decides the state, so a base below the lowest threshold reads as that last state. Drawing only: no rule reads these.",
     "thresholds": [

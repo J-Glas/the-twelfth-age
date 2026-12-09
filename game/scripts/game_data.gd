@@ -407,6 +407,14 @@ func projectile_shape(style: String) -> Dictionary:
 	return (rows.get("shapes", {}) as Dictionary).get(style, {})
 
 
+func melee_impact(unit_id: String) -> String:
+	## The family of material a hand blow belongs to: "blunt" for a club or a shoulder-charged
+	## cannon, "edged" for everything else. Declared in visuals.json beside the projectile
+	## shapes, and derived from the weapon each unit's art brief names (REQ-L06).
+	var rows: Dictionary = (visuals.get("melee_impact", {}) as Dictionary).get("by_unit", {})
+	return String((rows as Dictionary).get(unit_id, "edged"))
+
+
 func palette_composition() -> Dictionary:
 	## The shape of the backdrop, shared by every era.
 	return palette.get("composition", {})

@@ -1538,7 +1538,7 @@
    "title": "A soundscape that exists in the repository",
    "milestone": "L",
    "priority": 115,
-   "status": "in_progress",
+   "status": "done",
    "requires": [],
    "requirements": [
     "REQ-L06"
@@ -1547,14 +1547,14 @@
     "smoke"
    ],
    "attempts": 1,
-   "notes": "Nine cues synthesised by pipelines/phase05_audio.py (no download, no paid service), fired from events with separate effects and ambience volumes in the pause sheet. Open: the staged WAVs could not be synced because scripts/sync_game_assets.py was mid-edit by a second agent in this repository; see AUTONOMOUS_RUN_REPORT.md."
+   "notes": "The delivered studio pack, not just the nine synthesised cues. pipelines/phase07_audio_prepare.py validates all 190 files against SOUND_MANIFEST.json (RIFF/WAVE PCM, 44.1 kHz, 16-bit, channels, duration and SHA-256 per file), then derives game/data/audio_cues.json: 25 cues over the pack's 25 events, 190 variants, and an era domain per cue that the pack itself declares. It fails the run if a delivered take is named by no cue, by two cues, or is named but absent - the check that caught the first table shipping 40 unreachable takes. The director resolves an era-scoped cue to the nearest covered era instead of going silent, keeps the nine-file pack as the fallback, and loads streams on first use because 190 up-front decodes is memory a match may never need. Wired where the event already exists: blunt impact by weapon family from visuals.json, base destruction, turret collapse, structure built on upgrade and purchase, supplies collected on a bounty, and the UI's own hover/confirm/back/denied cues on the menu, the credits screen and the pause sheet. Music ships at zero volume with its own stepped setting, because an unheard track does not open over a match. Every audio file is recorded in docs/LICENSES.md, generated from the same manifest between markers. Done: smoke 710 checks and assets 666 checks green; sim, duel, perf and balance unchanged, so none of it reached the simulation. NOT verified: nobody has listened to it with a renderer - every run here was headless, and a headless pass says nothing about how a cue sounds."
   },
   {
    "id": "T-L06",
    "title": "Midground props and unit portraits",
    "milestone": "L",
    "priority": 110,
-   "status": "in_progress",
+   "status": "done",
    "requires": [
     "T-L02"
    ],
@@ -1565,7 +1565,7 @@
     "smoke"
    ],
    "attempts": 1,
-   "notes": "Ten props (two per era) staged and placed by game/data/props.json behind the lane, twelve portraits on the recruitment cards, three resource icons. The sync carries them: the plan/apply mismatch that blocked staging is repaired and `--check` is clean over 60 files."
+   "notes": "Ten props (two per era) staged and placed by game/data/props.json through BattlefieldProps behind the lane and behind every unit, twelve portraits riding the recruitment buttons as their icon rather than replacing the label, three resource icons staged for the same reason. The sync plan/apply mismatch that blocked staging was the only thing left open, and it is repaired. Done on the evidence of the smoke suite (props exist, count per era, drawn behind the lane) and the assets suite (every staged file present and sized), not on a human look."
   },
   {
    "id": "T-L07",

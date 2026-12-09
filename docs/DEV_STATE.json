@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-09T19:15:00Z",
+  "updated": "2026-12-09T22:40:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
   "currentMilestone": "L",
-  "currentTask": "T-L05",
+  "currentTask": "T-J02",
   "run": {
     "id": "20261209T162100Z",
     "startedAt": "2026-12-09T16:21:00Z",
@@ -95,8 +95,6 @@
     "REQ-K04": "TEST_VERIFIED",
     "REQ-K05": "NOT_STARTED",
     "REQ-L01": "TEST_VERIFIED",
-    "REQ-L02": "TEST_VERIFIED",
-    "REQ-L03": "TEST_VERIFIED",
     "REQ-L04": "TEST_VERIFIED",
     "REQ-L05": "TEST_VERIFIED",
     "REQ-L06": "TEST_VERIFIED"
@@ -106,70 +104,70 @@
     "smoke": {
       "status": "PASS",
       "exit": 0,
-      "checks": 662,
-      "at": "2026-12-09T19:15:00Z"
+      "checks": 710,
+      "at": "2026-12-09T22:40:00Z"
     },
     "sim": {
       "status": "PASS",
       "exit": 0,
       "checks": 85,
-      "at": "2026-12-09T19:15:00Z"
+      "at": "2026-12-09T22:40:00Z"
     },
     "balance": {
       "status": "PASS",
       "exit": 0,
       "checks": 328,
-      "at": "2026-12-09T19:15:00Z"
+      "at": "2026-12-09T22:40:00Z"
     },
     "assets": {
       "status": "PASS",
       "exit": 0,
-      "checks": 476,
-      "at": "2026-12-09T19:15:00Z"
+      "checks": 666,
+      "at": "2026-12-09T22:40:00Z"
     },
     "export": {
       "status": "PASS",
       "exit": 0,
       "checks": 20,
-      "at": "2026-12-09T19:15:00Z"
+      "at": "2026-12-09T22:40:00Z",
+      "detail": "rebuilt 22:38 and verified headless on the new build: played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly; audio_cues.json and the pack's own takes are inside the executable. Windowed rendering PENDING - background mode never opens a window."
     },
     "duel": {
       "status": "PASS",
       "exit": 0,
       "checks": 40,
-      "at": "2026-12-09T19:15:00Z"
+      "at": "2026-12-09T22:40:00Z"
     },
     "perf": {
       "status": "PASS",
       "exit": 0,
       "checks": 14,
-      "at": "2026-12-09T19:15:00Z"
+      "at": "2026-12-09T22:40:00Z"
     },
     "probe": {
       "status": "PASS",
       "exit": 0,
       "checks": 12,
-      "at": "2026-12-09T19:15:00Z"
+      "at": "2026-12-09T22:40:00Z"
     },
     "acceptance": {
       "status": "PASS",
       "exit": 0,
       "checks": 44,
-      "at": "2026-12-09T19:15:00Z"
+      "at": "2026-12-09T22:40:00Z"
     },
     "controller": {
       "status": "PASS",
       "exit": 0,
       "checks": 44,
-      "at": "2026-12-09T16:42:00Z",
-      "detail": "includes the batched-staging and chunked-revert invariants (T-J06) and the session path scope (T-J07); needs node on PATH for the commit-identity gate"
+      "at": "2026-12-09T22:40:00Z"
     },
     "artq": {
       "status": "FAIL",
       "exit": 1,
       "checks": 912,
       "at": "2026-12-09T15:40:00Z",
-      "detail": "unchanged from 15:40 - the phase05 animation measurement shows the defect T-K06 assumed (a misaligned foot line) does not exist: 0 px correction across 120 unit-cycle-team combinations. Two frame pairs (prehistoric_melee walk 07->08 and attack 01->02) remain below the 0.40 continuity floor and are still open work, not a regression."
+      "detail": "unchanged since 15:40 and still the open work: prehistoric_melee walk 07->08 (min IoU 0.311) and attack 01->02 (0.3448) are below the 0.40 continuity floor. The foot line is not the defect (phase05 animation measured 0 px correction across 120 unit-cycle-team combinations); the repair is a GPU re-roll, not image surgery."
     }
   },
   "blockers": {
@@ -200,8 +198,8 @@
     "sizeMb": 128.3,
     "pckEmbedded": true,
     "engine": "4.7.2.stable.official.ed1daf0bf",
-    "verifiedAt": "2026-12-09T19:47:00Z",
-    "evidence": "Rebuilt last at 20:46 with everything this pass added plus the concurrent agent's audio; the export suite ran it headless: played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly, the pack carries THIRD_PARTY_NOTICES.txt and the audio, and the artefact still names itself Age Evolution 0.3.0. Windowed rendering PENDING - background mode never opens a window, so this is not evidence that it draws."
+    "verifiedAt": "2026-12-09T22:40:00Z",
+    "evidence": "Rebuilt after the phase 07 audio integration and verified headless by the export suite: played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly, the pack carries THIRD_PARTY_NOTICES.txt and the artefact names itself Age Evolution 0.3.0. res://data/audio_cues.json and the pack's own takes are inside the executable (searched the artefact). Windowed rendering PENDING - background mode never opens a window, so this is not evidence that it draws."
   },
   "recentCommits": [
     "docs(report): the visual alpha run, what it measured and what it did not verify",
@@ -256,9 +254,26 @@
         "acceptance": 44,
         "controller": 44
       }
+    },
+    {
+      "at": "2026-12-09T22:40:00Z",
+      "milestone": "L",
+      "what": "T-L05 completed: the delivered 190-file audio pack is the soundscape, not only the nine synthesised cues. The derivation now names every delivered take from a cue (25 cues over 25 events, 190 variants) and fails the run if any take is unreachable, named twice, or absent - the check that caught the first table leaving 40 takes with no cue at all. Era-scoped cues (firearms in two ages, an energy weapon in one, no age advancing *into* stone) carry the pack's own reason and resolve to the nearest covered era instead of going silent, which the smoke suite now proves by asking the director for every cue in every age rather than reading the table's shape. New call sites: blunt impact selected by weapon family from visuals.json, base destruction, turret collapse, structure built, supplies collected, and the UI's hover/confirm/back/denied cues on the menu, the credits screen and the pause sheet; music ships at zero with its own setting. The 190 files are recorded in docs/LICENSES.md between markers, generated by the same pipeline, because a hand-written list of 190 names is a list that drifts. Also repaired: REQ-L02 and REQ-L03 were in the ledger as TEST_VERIFIED with no definition in docs/PRODUCT_REQUIREMENTS.md and no task in the backlog; they are removed and the L series is now written down (L01, L04, L05, L06), so the controller's over-claim invariant passes on the record instead of being excused.",
+      "suites": {
+        "smoke": 710,
+        "assets": 666,
+        "sim": 85,
+        "balance": 328,
+        "duel": 40,
+        "perf": 14,
+        "probe": 12,
+        "acceptance": 44,
+        "controller": 44,
+        "export": 20
+      }
     }
   ],
-  "totalChecks": 2634,
+  "totalChecks": 2875,
   "performance": {
     "baseline": "reports/perf_baseline.json",
     "meanMs": 0.361,
@@ -286,6 +301,12 @@
       "what": "Two of D70's gate failures remain, both continuity: prehistoric_melee walk 07->08 (min IoU 0.311) and attack 01->02 (0.3448) against the 0.40 floor. The grenadier stray island is a declared exception in the art bible (T-J03); the detachment repair is the real fix.",
       "why": "The repair is a GPU re-roll through scripts/phase03_produce.py, never image surgery. Gates stay red until a re-roll runs.",
       "status": "IN_PROGRESS"
+    },
+    {
+      "id": "P-4",
+      "what": "A human listen to the 190-file audio pack in a windowed run: does a stone-age club landing on a classical spearman sound like the field, and does the era change carry the bed with it?",
+      "why": "Every verification of the soundscape here is headless. The smoke suite proves a cue resolves to a file that ships and that the fallback chain never goes silent; it cannot say whether the material is right. reports/phase07 has the delivered manifest, not a judgement.",
+      "status": "PENDING"
     }
   ],
   "resolvedBlockers": {

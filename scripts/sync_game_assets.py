@@ -39,6 +39,7 @@ MANIFEST = TARGET / "units_manifest.json"
 # pipelines/phase05_prepare.py. It enters game/ through this script like every other asset.
 PHASE05 = ROOT / "assets" / "phase05"
 PHASE06 = ROOT / "assets" / "phase06"
+PHASE07 = ROOT / "assets" / "phase07"
 ART_TARGET = ROOT / "game" / "assets"
 ART_MANIFEST = ART_TARGET / "art_manifest.json"
 
@@ -47,7 +48,7 @@ ART_MANIFEST = ART_TARGET / "art_manifest.json"
 ## ground bands with the delivered batch, and added midground layers - and the later phase is
 ## what the game gets. Order is the whole rule, so it is written down rather than inferred
 ## from a directory listing.
-PHASES = ((PHASE05, "phase05"), (PHASE06, "phase06"))
+PHASES = ((PHASE05, "phase05"), (PHASE06, "phase06"), (PHASE07, "phase07"))
 
 CYCLES = ("idle", "walk", "attack", "hit", "death")
 TEAMS = ("blue", "orange")

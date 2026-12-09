@@ -14,10 +14,13 @@ extends Control
 const NOTICES := "res://THIRD_PARTY_NOTICES.txt"
 const UI := preload("res://scripts/ui_theme.gd")
 const ART := preload("res://scripts/art_library.gd")
+const AUDIO := preload("res://scripts/audio_director.gd")
 
 const BLUE := Color(0.42, 0.64, 1.0)
 const INK := Color(0.92, 0.93, 0.96)
 const DIM := Color(0.60, 0.63, 0.70)
+
+var _audio: AudioDirector
 
 
 func _ready() -> void:
@@ -79,8 +82,21 @@ func _build() -> void:
 	back.position = Vector2(120, 626)
 	back.custom_minimum_size = Vector2(160, 40)
 	back.add_theme_color_override("font_color", BLUE)
-	back.pressed.connect(_to_menu)
+	# The same two cues the menu uses, from a director of this screen's own: the pack's word
+	# for a dismissed menu is "back", and a screen reached from the menu should sound like it.
+	back.pressed.connect(func() -> void:
+		_ui("back")
+		_to_menu())
+	back.mouse_entered.connect(func() -> void: _ui("hover"))
 	add_child(back)
+
+
+func _ui(cue: String) -> void:
+	if _audio == null:
+		_audio = AUDIO.new()
+		_audio.name = "MenuAudio"
+		add_child(_audio)
+	_audio.play(cue)
 
 
 ## The notice as it is packaged. A missing file is reported as a packaging defect instead

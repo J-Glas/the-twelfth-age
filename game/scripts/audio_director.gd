@@ -3,17 +3,25 @@ class_name AudioDirector
 
 ## The soundscape (REQ-L06).
 ##
-## Every cue ships as a WAV synthesised by `pipelines/phase05_audio.py` in this repository, so
-## nothing in the pack was downloaded, sampled or licensed from somewhere else. The director is
-## a plain Node: it owns one player per cue, a looping ambience bed, and two volume settings a
-## player can change from the pause sheet.
+## Two packs answer the same cue names. The nine synthesised cues of `pipelines/phase05_audio.py`
+## still ship, and the studio's 190-file pack - staged by `pipelines/phase07_audio_prepare.py`
+## and read through `res://data/audio_cues.json` - answers the same names with an
+## era-appropriate take. The table is what decides; the old files stay as the fallback, so a
+## missing table or an unreadable WAV leaves the game with the sound it had, never with silence
+## that looks like a bug.
 ##
 ## Audio is presentation, exactly like the effects: a cue is fired from a signal or an event and
 ## never from inside a rule. Its pitch jitter uses its own generator, so no sound can move a
 ## roll the simulation reads (REQ-H01). With the volume at zero every cue returns immediately.
+##
+## Streams are loaded on first use and cached, because 190 files decoded up front would cost
+## tens of megabytes of memory for sounds a given match may never reach.
 
 const CUE_DIR := "res://assets/audio/"
-const CUES := {
+const CUE_TABLE := "res://data/audio_cues.json"
+
+## The previous pack, by cue name. Unchanged, and still the fallback.
+const LEGACY_CUES := {
 	"click": "ui_click.wav",
 	"melee": "melee_impact.wav",
 	"ranged": "ranged_shot.wav",
@@ -23,74 +31,243 @@ const CUES := {
 	"victory": "victory.wav",
 	"defeat": "defeat.wav",
 }
-const AMBIENCE := "ambience.wav"
+const LEGACY_AMBIENCE := "ambience.wav"
 
-## 0.0-1.0, set by the pause sheet. Two settings, two kinds of sound: a player who wants the
-## game quiet but still wants to hear a hit can have that.
+## The era ladder, in the order ages.json declares it. Only used to pick the nearest material
+## when a cue the pack limited to some ages is asked for in another one.
+const ERA_ORDER := ["stone", "classical", "medieval", "industrial", "futuristic"]
+
+## Players held for one-shots. A lane can land several hits in one frame and a turret can fire
+## into the same frame as a melee blow; one player would cut the previous hit off.
+const POOL := 10
+
+## 0.0-1.0, set by the pause sheet. Three settings, three kinds of sound: a player who wants
+## the game quiet but still wants to hear a hit can have that.
 var sfx_volume: float = 0.7
 var ambience_volume: float = 0.35
+## Music ships off. The pack's themes are their own listening test, and starting a match with
+## an unheard track over it is not a decision this file gets to make.
+var music_volume: float = 0.0
 var enabled: bool = true
+## Which era's takes a cue resolves to. Set by the battlefield when the era changes.
+var era_id: String = "stone"
 
+## cue name -> the table's row for it. Empty when the table could not be read.
+var _cues: Dictionary = {}
 var _streams: Dictionary = {}
+var _legacy: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
 var _next: int = 0
 var _ambience: AudioStreamPlayer
+var _music: AudioStreamPlayer
+## cue name -> tick count of the last shot, for the pack's per-cue cooldown.
+var _shot_at: Dictionary = {}
+## Paths that were asked for and could not be read.
+var _missing: PackedStringArray = []
 ## Presentation-only jitter, so ten identical hits do not sound like one sample.
 var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	_rng.seed = 20261209
-	for key in CUES.keys():
-		var path: String = CUE_DIR + String(CUES[key])
-		if ResourceLoader.exists(path):
-			_streams[key] = load(path)
-	# A small pool: a lane can produce several hits in one frame, and one player would cut the
-	# previous hit off.
-	for index in range(6):
+	_load_table()
+	for key in LEGACY_CUES.keys():
+		var path: String = CUE_DIR + String(LEGACY_CUES[key])
+		var legacy := _stream(path)
+		if legacy != null:
+			_legacy[key] = legacy
+	for index in range(POOL):
 		var player := AudioStreamPlayer.new()
 		player.name = "Sfx%d" % index
 		add_child(player)
 		_players.append(player)
-	var ambience_path: String = CUE_DIR + AMBIENCE
-	if ResourceLoader.exists(ambience_path):
-		_streams["ambience"] = load(ambience_path)
-		_ambience = AudioStreamPlayer.new()
-		_ambience.name = "Ambience"
-		add_child(_ambience)
-		_ambience.finished.connect(_loop_ambience)
+	_ambience = AudioStreamPlayer.new()
+	_ambience.name = "Ambience"
+	add_child(_ambience)
+	_ambience.finished.connect(_loop_ambience)
+	_music = AudioStreamPlayer.new()
+	_music.name = "Music"
+	add_child(_music)
+	_music.finished.connect(_loop_music)
 
 
-func play(cue: String, jitter: float = 0.06) -> void:
-	if not enabled or sfx_volume <= 0.0 or not _streams.has(cue) or _players.is_empty():
+func _load_table() -> void:
+	## The derived cue table, when it is there. A malformed table is not fatal: the director
+	## falls back to the nine-file pack and a suite reports the difference.
+	if not FileAccess.file_exists(CUE_TABLE):
 		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CUE_TABLE))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var rows: Variant = (parsed as Dictionary).get("cues", {})
+	if typeof(rows) == TYPE_DICTIONARY:
+		_cues = rows
+
+
+func play(cue: String, jitter: float = -1.0) -> void:
+	## `jitter` under zero means "use the pack's own figure for this cue", which is what most
+	## call sites want; a caller with a reason to override it still can.
+	if not enabled or sfx_volume <= 0.0 or _players.is_empty():
+		return
+	if not _cues.is_empty() and _cues.has(cue):
+		_play_from_table(cue, jitter)
+		return
+	_play_from_legacy(cue, jitter)
+
+
+func _play_from_table(cue: String, jitter: float) -> void:
+	var row: Dictionary = _cues[cue]
+	var cooldown := int(row.get("cooldown_ms", 0))
+	if cooldown > 0:
+		var now := Time.get_ticks_msec()
+		var last := int(_shot_at.get(cue, -1000000))
+		if now - last < cooldown:
+			return
+		_shot_at[cue] = now
+	var variant := _pick(row, era_id)
+	if variant.is_empty():
+		_play_from_legacy(cue, jitter)
+		return
+	var stream := _stream(String(variant.get("file", "")))
+	if stream == null:
+		_play_from_legacy(cue, jitter)
+		return
+	var amount := float(row.get("pitch_jitter", 0.0)) if jitter < 0.0 else jitter
+	_speak(stream, linear_to_db(maxf(sfx_volume, 0.001)) + float(variant.get("gain_db", 0.0)),
+		amount)
+
+
+func _play_from_legacy(cue: String, jitter: float) -> void:
+	var stream: AudioStream = _legacy.get(cue, null)
+	if stream == null:
+		return
+	_speak(stream, linear_to_db(maxf(sfx_volume, 0.001)), 0.06 if jitter < 0.0 else jitter)
+
+
+func _speak(stream: AudioStream, volume_db: float, jitter: float) -> void:
 	var player: AudioStreamPlayer = _players[_next]
 	_next = (_next + 1) % _players.size()
-	player.stream = _streams[cue]
-	player.volume_db = linear_to_db(maxf(sfx_volume, 0.001))
-	player.pitch_scale = 1.0 + _rng.randf_range(-jitter, jitter)
+	player.stream = stream
+	player.volume_db = volume_db
+	player.pitch_scale = 1.0 + (_rng.randf_range(-jitter, jitter) if jitter > 0.0 else 0.0)
 	player.play()
+
+
+func _pick(row: Dictionary, era: String) -> Dictionary:
+	## An era's own take first, then anything the pack left untagged, then - when the pack
+	## limited the cue to some eras and this is not one of them - the nearest era it does
+	## cover. That last step is what keeps an era-scoped cue from falling silent: the pack
+	## gives firearms to two ages on purpose and none to the other three, so a cue asked for in
+	## a stone age must still make a sound (REQ-L06).
+	var variants: Array = row.get("variants", [])
+	var untagged: Array = []
+	var by_era: Dictionary = {}
+	for variant in variants:
+		if typeof(variant) != TYPE_DICTIONARY:
+			continue
+		var raw_era: Variant = (variant as Dictionary).get("era", "")
+		var variant_era := "" if raw_era == null else String(raw_era)
+		if variant_era == era:
+			return variant
+		if variant_era == "":
+			untagged.append(variant)
+		else:
+			if not by_era.has(variant_era):
+				by_era[variant_era] = []
+			(by_era[variant_era] as Array).append(variant)
+	if not untagged.is_empty():
+		## Several takes of the same cue exist so a repeated hit does not sound copied.
+		return untagged[_rng.randi_range(0, untagged.size() - 1)]
+	var nearest := _nearest_era(era, by_era.keys())
+	if nearest != "":
+		var takes: Array = by_era[nearest]
+		return takes[_rng.randi_range(0, takes.size() - 1)]
+	return {}
+
+
+func _nearest_era(era: String, covered: Array) -> String:
+	## The covered era closest to the one asked for, measured on ages.json's own ladder. Ties
+	## break towards the earlier age, so the answer is a rule rather than a coin toss.
+	var at := ERA_ORDER.find(era)
+	if at < 0:
+		return ""
+	var best := ""
+	var best_distance := 1 << 30
+	for candidate in covered:
+		var index := ERA_ORDER.find(String(candidate))
+		if index < 0:
+			continue
+		var distance: int = absi(index - at)
+		if distance < best_distance:
+			best_distance = distance
+			best = String(candidate)
+	return best
+
+
+func resolve(cue: String, era: String) -> String:
+	## The file a cue resolves to for an era - the same decision `play` makes, without a
+	## player, so a suite can hold every cue to every age instead of trusting the table's
+	## shape. Empty means the cue is not in the table at all.
+	if not _cues.has(cue):
+		return ""
+	return String(_pick(_cues[cue], era).get("file", ""))
+
+
+func _stream(path: String) -> AudioStream:
+	if path.is_empty():
+		return null
+	if _streams.has(path):
+		return _streams[path]
+	var found: AudioStream = null
+	if ResourceLoader.exists(path):
+		found = load(path) as AudioStream
+	if found == null and not _missing.has(path):
+		_missing.append(path)
+	_streams[path] = found
+	return found
+
+
+func set_era(era: String) -> void:
+	## A different era is a different material table, so the bed changes with it.
+	if era == era_id or era.is_empty():
+		return
+	era_id = era
+	if _ambience != null and _ambience.playing:
+		start_ambience()
 
 
 func start_ambience() -> void:
 	if _ambience == null:
 		return
-	_ambience.stream = _streams.get("ambience", null)
-	if _ambience.stream == null:
+	var stream := _cue_stream("ambience", era_id)
+	if stream == null:
+		stream = _stream(CUE_DIR + LEGACY_AMBIENCE)
+	if stream == null:
 		return
-	if _ambience.stream is AudioStreamWAV:
-		# The bed is cut with a cross-faded loop point in the pipeline; asking the stream to
-		# loop is what makes that seam the only seam.
-		var wav: AudioStreamWAV = _ambience.stream
-		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		wav.loop_end = int(wav.get_length() * float(wav.mix_rate))
+	_ambience.stream = _loop(stream)
 	_ambience.volume_db = linear_to_db(maxf(ambience_volume * enabled_factor(), 0.001))
 	_ambience.play()
+
+
+func start_music() -> void:
+	if _music == null or music_volume <= 0.0 or not enabled:
+		return
+	var stream := _cue_stream("music", era_id)
+	if stream == null:
+		return
+	_music.stream = _loop(stream)
+	_music.volume_db = linear_to_db(maxf(music_volume, 0.001))
+	_music.play()
 
 
 func stop_ambience() -> void:
 	if _ambience != null:
 		_ambience.stop()
+
+
+func stop_music() -> void:
+	if _music != null:
+		_music.stop()
 
 
 func set_sfx_volume(value: float) -> void:
@@ -103,9 +280,45 @@ func set_ambience_volume(value: float) -> void:
 		_ambience.volume_db = linear_to_db(maxf(ambience_volume * enabled_factor(), 0.001))
 
 
+func set_music_volume(value: float) -> void:
+	music_volume = clampf(value, 0.0, 1.0)
+	if music_volume <= 0.0:
+		stop_music()
+		return
+	if _music != null and _music.playing:
+		_music.volume_db = linear_to_db(maxf(music_volume, 0.001))
+	else:
+		start_music()
+
+
+func _cue_stream(cue: String, era: String) -> AudioStream:
+	## The stream for a cue's era take, or the pack's untagged take, or null.
+	if _cues.is_empty() or not _cues.has(cue):
+		return null
+	var variant := _pick(_cues[cue], era)
+	if variant.is_empty():
+		return null
+	return _stream(String(variant.get("file", "")))
+
+
+func _loop(stream: AudioStream) -> AudioStream:
+	## The beds are cut with a cross-faded loop point in the pipeline; asking the stream to
+	## loop is what makes that seam the only seam.
+	if stream is AudioStreamWAV:
+		var wav: AudioStreamWAV = stream
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_end = int(wav.get_length() * float(wav.mix_rate))
+	return stream
+
+
 func _loop_ambience() -> void:
-	if _ambience != null and _ambience.stream != null:
+	if _ambience != null and _ambience.stream != null and ambience_volume > 0.0:
 		_ambience.play()
+
+
+func _loop_music() -> void:
+	if _music != null and _music.stream != null and music_volume > 0.0:
+		_music.play()
 
 
 func enabled_factor() -> float:
@@ -113,5 +326,12 @@ func enabled_factor() -> float:
 
 
 func cue_names() -> Array:
-	## What a suite can hold the director to: every declared cue resolved to a stream.
-	return _streams.keys()
+	## What a suite can hold the director to: every cue the game fires resolved to something.
+	if not _cues.is_empty():
+		return _cues.keys()
+	return _legacy.keys()
+
+
+func missing() -> PackedStringArray:
+	## Files that were asked for and could not be read, for a report to name.
+	return _missing

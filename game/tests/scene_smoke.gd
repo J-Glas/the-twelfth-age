@@ -155,7 +155,31 @@ func _test_main_menu() -> void:
 		check(column.position.y + column.size.y <= 720.0,
 			"REQ-L05 the menu column clears the bottom edge",
 			"%s" % (column.position.y + column.size.y))
+	# REQ-L06: the menu answers with the pack's own cursor cues. A renderer never runs here, so
+	# the path is exercised directly: after one press the screen owns a director, and the cues
+	# its buttons fire resolve to files that ship.
+	menu._ui("confirm")
+	var menu_audio := menu.get_node_or_null("MenuAudio") as AudioDirector
+	check(menu_audio != null, "REQ-L06 the menu owns a sound for its own controls")
+	if menu_audio != null:
+		for cue in ["hover", "confirm", "click", "back"]:
+			check(FileAccess.file_exists(menu_audio.resolve(cue, "stone")),
+				"REQ-L06 the menu's %s cue resolves to a file that ships" % cue)
 	menu.free()
+
+	# The credits screen is reached from the menu and carries the same pair of cues.
+	var credits_scene: PackedScene = load("res://scenes/credits.tscn")
+	check(credits_scene != null, "REQ-H03 the credits screen loads")
+	if credits_scene != null:
+		var credits := credits_scene.instantiate()
+		root.add_child(credits)
+		credits._ui("back")
+		var credits_audio := credits.get_node_or_null("MenuAudio") as AudioDirector
+		check(credits_audio != null, "REQ-L06 the credits screen owns its own cues")
+		if credits_audio != null:
+			check(FileAccess.file_exists(credits_audio.resolve("back", "stone")),
+				"REQ-L06 the credits screen's back cue resolves to a file")
+		credits.free()
 
 
 func _test_battle_layout() -> void:
@@ -1614,6 +1638,96 @@ func _test_generated_art() -> void:
 		sound.set_sfx_volume(0.0)
 		check(is_equal_approx(sound.sfx_volume, 0.0),
 			"REQ-L06 the effects volume can be set to silence")
+		check(is_equal_approx(sound.music_volume, 0.0),
+			"REQ-L06 the music ships off until someone listens to it")
+		sound.set_music_volume(0.3)
+		check(is_equal_approx(sound.music_volume, 0.3),
+			"REQ-L06 the music volume can be raised and lowered")
+		sound.set_music_volume(0.0)
+
+	# REQ-L06: the delivered pack's cue table. Three things are held to, and the second one is
+	# the one that caught the first version of this table: a take the table does not name is a
+	# take that shipped for nothing.
+	var table_path := "res://data/audio_cues.json"
+	var eras: Array = []
+	for index in range(GameData.shared().era_count()):
+		eras.append(String(GameData.shared().era(index).get("id", "")))
+	check(FileAccess.file_exists(table_path), "REQ-L06 the cue table ships with the game")
+	if FileAccess.file_exists(table_path):
+		var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(table_path))
+		var cues: Dictionary = table.get("cues", {})
+		check(cues.size() >= 25, "REQ-L06 every event in the pack answers a cue the game fires",
+			str(cues.size()))
+		var absent: PackedStringArray = []
+		var files := {}
+		for name in cues.keys():
+			for variant in (cues[name] as Dictionary).get("variants", []):
+				var file := String((variant as Dictionary).get("file", ""))
+				files[file] = true
+				if not FileAccess.file_exists(file):
+					absent.append(file)
+		check(absent.is_empty(), "REQ-L06 every file the cue table names ships",
+			", ".join(absent))
+		var counts: Dictionary = table.get("counts", {})
+		var delivered := int(counts.get("files", 0))
+		check(files.size() == delivered,
+			"REQ-L06 the whole delivered pack is reachable, and none of it twice",
+			"%d reachable of %d delivered" % [files.size(), delivered])
+		check(delivered >= 190, "REQ-L06 the delivered pack is the whole 190 takes",
+			str(delivered))
+
+		# The pack limits three cues to some ages on purpose (firearms exist in two ages, an
+		# energy weapon in one, and no age advances *into* stone). A cue like that is not a
+		# defect, but it has to say so, and it still has to make a sound in the ages it does
+		# not cover - which is what resolve() below proves against the real director.
+		var unstated: PackedStringArray = []
+		var quiet: PackedStringArray = []
+		var outside: PackedStringArray = []
+		for name in cues.keys():
+			var row: Dictionary = cues[name]
+			var covered: Array = row.get("eras", [])
+			for era in covered:
+				if not eras.has(String(era)):
+					outside.append("%s (%s)" % [name, era])
+			if bool(row.get("era_scoped", false)):
+				if String(row.get("era_note", "")).strip_edges() == "":
+					unstated.append(String(name))
+			elif not covered.is_empty() and covered.size() < eras.size():
+				# An era-tagged cue that covers some ages has to say so. Silence about a gap
+				# is how the first table shipped 40 takes nobody could hear.
+				quiet.append("%s (%d of %d)" % [name, covered.size(), eras.size()])
+		check(outside.is_empty(), "REQ-L06 a cue only names ages the game has",
+			", ".join(outside))
+		check(unstated.is_empty(), "REQ-L06 an age-limited cue carries the pack's reason",
+			", ".join(unstated))
+		check(quiet.is_empty(), "REQ-L06 a cue that skips ages declares it", ", ".join(quiet))
+
+	if sound != null:
+		# The rule that replaces the old "every era-tagged cue answers every era": ask the
+		# director, per era, and hold it to an answer. This is the runtime decision, not a
+		# reading of the table's shape, so a fallback path that stops working fails here.
+		var silent: PackedStringArray = []
+		var unresolved: PackedStringArray = []
+		for cue in sound.cue_names():
+			for era in eras:
+				var file := sound.resolve(String(cue), String(era))
+				if file.is_empty():
+					silent.append("%s in %s" % [cue, era])
+				elif not FileAccess.file_exists(file):
+					unresolved.append(file)
+		check(silent.is_empty(), "REQ-L06 every cue makes a sound in every age",
+			", ".join(silent))
+		check(unresolved.is_empty(), "REQ-L06 every cue resolves to a file that ships",
+			", ".join(unresolved))
+
+		# The cue vocabulary the match actually fires. Named here rather than derived, because
+		# the point of the check is that a call site added later cannot invent a cue name.
+		for cue in ["click", "melee", "blunt", "ranged", "gun", "energy", "turret", "impact",
+				"structure", "collapse", "build", "recruit", "footstep", "death", "basedeath",
+				"collect", "era", "victory", "defeat", "hover", "confirm", "back", "denied",
+				"ambience", "music"]:
+			check(sound.cue_names().has(cue),
+				"REQ-L06 the %s cue the match fires is in the pack" % cue)
 
 	# The visual settings are settings: with the shake turned off the field never moves.
 	battle.shake_enabled = false

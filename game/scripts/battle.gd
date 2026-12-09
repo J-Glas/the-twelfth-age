@@ -316,7 +316,11 @@ func _build_layers() -> void:
 	_audio = AudioDirector.new()
 	_audio.name = "Audio"
 	add_child(_audio)
+	# The bed is the era's own: the pack carries one per age, so the field starts in the right
+	# one instead of switching on the first advance.
+	_audio.set_era(_era_id())
 	_audio.start_ambience()
+	_audio.start_music()
 	_unit_layer = Node2D.new()
 	_unit_layer.name = "Units"
 	_unit_layer.z_index = 0
@@ -562,6 +566,8 @@ func upgrade_base(side: int) -> bool:
 	var gained := base.max_health * fraction
 	base.max_health += gained
 	base.health = min(base.max_health, base.health + gained * 2.0)
+	if _audio != null:
+		_audio.play("build", 0.02)
 	return true
 
 
@@ -610,6 +616,8 @@ func buy_turret(side: int) -> bool:
 	economy[side]["supplies"] = supplies(side) - float(row["cost"])
 	economy[side]["turrets_bought"] = int(economy[side]["turrets_bought"]) + 1
 	_spawn_turret(side, row)
+	if _audio != null:
+		_audio.play("build", 0.02)
 	return true
 
 
@@ -857,6 +865,8 @@ func _tick_projectiles(delta: float) -> void:
 		var direction := 1.0 if p["x"] < target.x else -1.0
 		p["x"] += direction * float(p["speed"]) * delta
 		if abs(target.x - float(p["x"])) <= 10.0 or direction * (p["x"] - target.x) > 0.0:
+			if _audio != null:
+				_audio.play("impact", 0.02)
 			_apply_damage(int(p["side"]), target, float(p["damage"]), true,
 				float(p["splash"]), String(p["attack_type"]))
 			done.append(p)
@@ -934,6 +944,8 @@ func _kill(target: Fighter, killer_side: int) -> void:
 	target.alive = false
 	target.health = 0.0
 	if target.kind == "base":
+		if _audio != null:
+			_audio.play("basedeath", 0.0)
 		_end_match(killer_side)
 		return
 	if economy.has(killer_side):
@@ -946,6 +958,11 @@ func _kill(target: Fighter, killer_side: int) -> void:
 		economy[killer_side]["experience"] = experience(killer_side) \
 			+ float(target.bounty) * fraction
 		economy[killer_side]["kills"] = int(economy[killer_side]["kills"]) + 1
+		if bounty > 0.0 and _audio != null:
+			# The bounty lands in the bank on this frame, so the sound of supplies being
+			# collected is played where they are collected - quietly, on the UI trim the pack
+			# asks for, and under the pack's own cooldown so a wipe does not stack ten of them.
+			_audio.play("collect")
 	if economy.has(target.side):
 		economy[target.side]["units_lost"] = int(economy[target.side]["units_lost"]) + 1
 	if target.kind == "unit":
@@ -956,6 +973,8 @@ func _kill(target: Fighter, killer_side: int) -> void:
 	else:
 		# A turret has no death cycle to play out, so it leaves the field at once - and it
 		# leaves the entity list with it, which is what frees its slot (REQ-H01).
+		if _audio != null:
+			_audio.play("collapse")
 		_remove(target)
 
 
@@ -1702,6 +1721,10 @@ func _spawn_footfall(f: Fighter) -> void:
 	if match_time - last < 0.75:
 		return
 	_footstep_at[f.uid] = match_time
+	if _audio != null:
+		# The pack's own take for the era's material, and its own cooldown keeps a marching
+		# line from turning into a rattle.
+		_audio.play("footstep", 0.05)
 	var toward: float = -8.0 if f.side == SIDE_PLAYER else 8.0
 	_spawn_effect(FX_FOOTFALL, f.x + toward, _ground_y - 3.0, _dust_colour())
 
@@ -1729,6 +1752,8 @@ func _spawn_recruit(side: int) -> void:
 func _spawn_era_change(side: int) -> void:
 	if _audio != null:
 		_audio.play("era", 0.0)
+		# A new age is a new material table, so every cue and the bed itself change with it.
+		_audio.set_era(_era_id())
 	## The era changed for one side, and the whole field is re-dressed: three puffs along the
 	## lane say that the ground itself has moved under the battle.
 	var x: float = float(_bounds.get("player_base_x" if side == SIDE_PLAYER else "enemy_base_x", 92))
@@ -1743,7 +1768,7 @@ func _spawn_impact_dust(attacker: Fighter, target: Fighter) -> void:
 	if attacker == null or target == null:
 		return
 	if _audio != null:
-		_audio.play("melee")
+		_audio.play(_melee_cue(attacker))
 	var direction: float = signf(attacker.x - target.x)
 	if is_zero_approx(direction):
 		direction = 1.0 if target.side == SIDE_PLAYER else -1.0
@@ -1752,8 +1777,39 @@ func _spawn_impact_dust(attacker: Fighter, target: Fighter) -> void:
 
 
 func _spawn_death_debris(target: Fighter) -> void:
+	if _audio != null:
+		_audio.play("death", 0.03)
 	_spawn_effect(FX_DEBRIS, target.x, _ground_y - _unit_height * 0.35,
 		_team_colour(target.side).darkened(0.15))
+
+
+func _shot_cue(attacker: Fighter) -> String:
+	## Which shot a blow sounds like comes from the weapon's own family in visuals.json, not
+	## from the attacker's kind: an arrow and a plasma bolt share a code path and must not
+	## share a sound (REQ-K03).
+	if attacker.kind == "turret":
+		return "turret"
+	match data.projectile_style(attacker.unit_id):
+		"round", "shell":
+			return "gun"
+		"plasma":
+			return "energy"
+		_:
+			return "ranged"
+
+
+func _melee_cue(attacker: Fighter) -> String:
+	## A club and a greatsword are both hand blows and not the same sound. The family comes
+	## from visuals.json, where it is declared once per unit beside the projectile shapes, so
+	## this is a lookup and not a second copy of the roster (REQ-K03, REQ-L06).
+	if attacker.kind == "turret":
+		return "turret"
+	return "blunt" if data.melee_impact(attacker.unit_id) == "blunt" else "melee"
+
+
+func _era_id() -> String:
+	## The era the field is dressed for, as the id the audio table and the palette use.
+	return String(data.era(field_era()).get("id", "stone"))
 
 
 func _spawn_muzzle_flash(attacker: Fighter) -> void:
@@ -1761,7 +1817,7 @@ func _spawn_muzzle_flash(attacker: Fighter) -> void:
 	_spawn_effect(FX_MUZZLE, attacker.x + direction * attacker.radius * 0.9,
 		_projectile_height(attacker.side), _team_colour(attacker.side).lightened(0.55))
 	if _audio != null:
-		_audio.play("ranged")
+		_audio.play(_shot_cue(attacker))
 
 
 func _dust_colour() -> Color:

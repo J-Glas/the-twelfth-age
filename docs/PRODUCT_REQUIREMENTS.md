@@ -128,3 +128,22 @@ requirement measures the observable property and the subjective part stays a hum
 | REQ-K03 | A projectile looks like what fired it | Per-unit projectile visual, streak length monotonic in projectile_speed, frees itself on impact | `smoke` suite |
 | REQ-K04 | The battlefield gains depth | Two parallax bands behind the play line, gameplay geometry unchanged | `smoke` suite |
 | REQ-K05 | The build carries an original icon and glyphs | Icon and glyph set packaged, original, inside the pack | `assets` + `export` suites |
+
+## L — Presentation and sound (Alpha 0.1, the look of the game)
+
+The L series is what the prototype's "does it work" does not cover: whether the field, the
+interface and the soundscape read as one game. Each requirement measures an observable
+property; whether it *looks good* stays a human judgement and is never turned into a number
+here (see `docs/DEFINITION_OF_DONE.md` and the pending items in `docs/DEV_STATE.json`).
+
+| ID | Requirement | Acceptance criterion | Verification |
+|---|---|---|---|
+| REQ-L01 | The field is a painted place, not shapes | Every era reaches the build with its own backdrop plate, seam-free ground band and midground props placed behind the lane from data; props are never hit boxes | `smoke` + `assets` suites |
+| REQ-L04 | Combat feedback reads, and can be turned down | Damage numbers, hit flashes, shake, trails, dust and debris each state whether they are on, and turning them off changes no simulated state | `smoke` + `sim` suites (golden match unchanged) |
+| REQ-L05 | One visual language, with words first | Menu, status strip, recruitment bar and sheets share one theme; every action carries a text label, and an icon is never the only label | `smoke` suite measures the built scene |
+| REQ-L06 | A soundscape that exists in the repository | Every cue the game fires resolves to a file that ships, in every era; the volumes are settings; audio cannot move a roll the simulation reads | `smoke` suite via the director's own resolution table; `assets` suite for the licence record |
+
+Numbering note: REQ-L02 and REQ-L03 were recorded in `docs/DEV_STATE.json` on 2026-12-09 with
+no definition here and no task in `docs/BACKLOG.json`. They were removed from the ledger on
+2026-12-09 rather than retro-fitted with a definition after the fact; the gap in the numbering
+is deliberate and is the record of that. Nothing was ever verified under those two ids.

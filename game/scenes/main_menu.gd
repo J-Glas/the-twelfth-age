@@ -6,11 +6,16 @@ const SELFTEST := preload("res://scripts/selftest.gd")
 const FATAL := preload("res://scripts/fatal_data.gd")
 const UI := preload("res://scripts/ui_theme.gd")
 const ART := preload("res://scripts/art_library.gd")
+const AUDIO := preload("res://scripts/audio_director.gd")
 
 ## Main menu. Its only job is to get the player into a match, and to be honest about what
 ## this build is: a prototype whose art is partly provisional.
 
 const DATA_FAILURE := "The game data could not be read, so a match cannot start."
+
+## The menu's own sound. The pack carries cursor cues for exactly this surface, and a menu that
+## says nothing when it is pressed reads as a menu that did not register the press (REQ-L06).
+var _audio: AudioDirector
 
 const BLUE := Color(0.42, 0.64, 1.0)
 const ORANGE := Color(1.0, 0.66, 0.32)
@@ -126,7 +131,11 @@ func _build() -> void:
 	play.text = "Play"
 	play.custom_minimum_size = Vector2(260, 54)
 	UI.accent_button(play, BLUE)
-	play.pressed.connect(_start_match)
+	# A committed choice, which is the pack's own word for starting a match.
+	play.pressed.connect(func() -> void:
+		_ui("confirm")
+		_start_match())
+	_cue_on_hover(play)
 	box.add_child(play)
 
 	# Quit and the licence notice share a row: the notice has to be reachable from the menu
@@ -138,13 +147,19 @@ func _build() -> void:
 	var quit := Button.new()
 	quit.text = "Quit"
 	quit.custom_minimum_size = Vector2(120, 40)
-	quit.pressed.connect(func() -> void: get_tree().quit())
+	quit.pressed.connect(func() -> void:
+		_ui("click")
+		get_tree().quit())
+	_cue_on_hover(quit)
 	actions.add_child(quit)
 
 	var credits := Button.new()
 	credits.text = "Credits & Licences"
 	credits.custom_minimum_size = Vector2(240, 40)
-	credits.pressed.connect(_open_credits)
+	credits.pressed.connect(func() -> void:
+		_ui("click")
+		_open_credits())
+	_cue_on_hover(credits)
 	actions.add_child(credits)
 
 	var note := Label.new()
@@ -183,6 +198,20 @@ func _art_summary() -> String:
 			if status == "ACCEPTED":
 				accepted += 1
 	return "%d of %d unit cycles human-accepted, the rest provisional." % [accepted, total]
+
+
+func _cue_on_hover(control: Control) -> void:
+	## The cursor cue, on the pointer only. Keyboard focus moves between controls too, and a
+	## cue fired from focus would answer a key the player has not pressed yet.
+	control.mouse_entered.connect(func() -> void: _ui("hover"))
+
+
+func _ui(cue: String) -> void:
+	if _audio == null:
+		_audio = AUDIO.new()
+		_audio.name = "MenuAudio"
+		add_child(_audio)
+	_audio.play(cue)
 
 
 func _refuse_start() -> void:
