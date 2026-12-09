@@ -767,6 +767,14 @@ func _test_hud() -> void:
 				battle.data.roster(0)[0]).get("cost", 0)))):
 			roster_buttons += 1
 	check(roster_buttons >= 1, "REQ-B03 a recruitment button shows a cost")
+	# REQ-L05: an action that costs supplies explains itself before it is pressed, and the
+	# explanation is not a number that could drift from the rule.
+	var explained := 0
+	for button in buttons:
+		if String(button.tooltip_text).length() > 20:
+			explained += 1
+	check(explained >= 3, "REQ-L05 the spending actions state what they do",
+		"%d of %d" % [explained, buttons.size()])
 	# REQ-L05: the generated icons are used, not merely staged. An action button carries its
 	# icon and still carries its word.
 	var iconed := 0
@@ -1476,11 +1484,19 @@ func _test_generated_art() -> void:
 		"REQ-L01 every staged plate is in the pack", str(manifest.get("counts", {})))
 	var art: Dictionary = manifest.get("art", {})
 	var provisional := 0
-	for entry in art.values():
-		if String((entry as Dictionary).get("status", "")) == "PROVISIONAL":
+	var without_origin: PackedStringArray = []
+	for name in art.keys():
+		var entry: Dictionary = art[name]
+		if String(entry.get("status", "")) == "PROVISIONAL":
 			provisional += 1
+		# Art that cannot be generated here again has to carry where it came from and which
+		# pass staged it, or "provisional" becomes the only thing anyone can say about it.
+		if String(entry.get("origin", "")) == "" or String(entry.get("phase", "")) == "":
+			without_origin.append(String(name))
 	check(provisional == art.size(), "REQ-L01 nothing in the manifest claims human approval",
 		"%d of %d provisional" % [provisional, art.size()])
+	check(without_origin.is_empty(), "REQ-L01 every asset records its origin and its phase",
+		", ".join(without_origin))
 
 	var data := GameData.shared()
 	for era_index in range(data.era_count()):
@@ -1494,6 +1510,19 @@ func _test_generated_art() -> void:
 				"%dx%d" % [plate.get_width(), plate.get_height()])
 		check(ArtLibrary.ground_tile(era_id) != null,
 			"REQ-L01 %s has a ground band" % era_id)
+		var mid: Texture2D = ArtLibrary.mid_layer(era_id)
+		check(mid != null, "REQ-L01 %s has a midground layer" % era_id,
+			str(ArtLibrary.missing()))
+		if mid != null:
+			# The layer is delivered cropped to the band that is drawn, and the renderer
+			# places it against the plate's own scale using that crop. The height is
+			# therefore a contract between the pipeline and the drawing, and this is where
+			# a re-crop that would silently slide the layer is caught.
+			check(mid.get_width() == 1280
+				and mid.get_height() == BattlefieldBackground.MID_BAND_HEIGHT,
+				"REQ-L01 %s midground layer is the crop the renderer places" % era_id,
+				"%dx%d, expected 1280x%d" % [mid.get_width(), mid.get_height(),
+					BattlefieldBackground.MID_BAND_HEIGHT])
 		for kind in ["base", "turret"]:
 			var sprite: Texture2D = ArtLibrary.structure(kind, era_id)
 			check(sprite != null, "REQ-L01 %s has an illustrated %s" % [era_id, kind],
@@ -1516,6 +1545,28 @@ func _test_generated_art() -> void:
 		"REQ-L01 the field is drawn from the plate, not from the fallback shapes")
 	check(battle.background().layer("Sky").visible == false,
 		"REQ-L01 the drawn sky is stood down while a plate is up")
+	check(battle.background().art_mid_active,
+		"REQ-L01 the midground layer is drawn as a third depth")
+	# Drawn back to front: the plate, then the midground layer, then the ground band. A child
+	# added in another order would put the layer in front of the bodies' feet.
+	var order := PackedStringArray()
+	for child in battle.background().get_children():
+		if String(child.name).begins_with("Art"):
+			order.append(String(child.name))
+	check(order.find("ArtField") < order.find("ArtMid")
+		and order.find("ArtMid") < order.find("ArtGround"),
+		"REQ-L01 the midground layer draws between the plate and the ground band",
+		", ".join(order))
+	# The parallax is the depth: the same shake has to move the plate least and the ground
+	# most, with the midground layer between them.
+	battle.background().set_parallax(Vector2(10.0, 0.0))
+	var moved_field: float = battle.background().get_node("ArtField").position.x
+	var moved_mid: float = battle.background().get_node("ArtMid").position.x
+	var moved_ground: float = battle.background().get_node("ArtGround").position.x
+	check(moved_field < moved_mid and moved_mid < moved_ground,
+		"REQ-L01 the midground layer slides between the plate and the ground band",
+		"%.1f < %.1f < %.1f" % [moved_field, moved_mid, moved_ground])
+	battle.background().set_parallax(Vector2.ZERO)
 	for side in Battle.SIDES:
 		var base = battle.base_of(side)
 		var art_node := base.node.get_node_or_null("Art") as Sprite2D

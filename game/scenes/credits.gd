@@ -12,6 +12,8 @@ extends Control
 ## packaging defect this screen exists to make impossible to miss.
 
 const NOTICES := "res://THIRD_PARTY_NOTICES.txt"
+const UI := preload("res://scripts/ui_theme.gd")
+const ART := preload("res://scripts/art_library.gd")
 
 const BLUE := Color(0.42, 0.64, 1.0)
 const INK := Color(0.92, 0.93, 0.96)
@@ -25,17 +27,31 @@ func _ready() -> void:
 
 
 func _build() -> void:
+	theme = UI.build()
 	var background := ColorRect.new()
 	background.color = Color(0.06, 0.07, 0.10)
 	background.anchor_right = 1.0
 	background.anchor_bottom = 1.0
 	add_child(background)
 
-	var title := Label.new()
+	# The menu's key art, dimmed: one screen of this game should not look like a different
+	# game. Dimming rather than tinting keeps thirteen-pixel body text readable on top of it.
+	var keyart := ART.menu_keyart()
+	if keyart != null:
+		var plate := TextureRect.new()
+		plate.name = "KeyArt"
+		plate.texture = keyart
+		plate.anchor_right = 1.0
+		plate.anchor_bottom = 1.0
+		plate.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		plate.modulate = Color(0.30, 0.31, 0.38, 1.0)
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(plate)
+
+	var title := UI.outline(Label.new(), 36)
 	title.text = "CREDITS & LICENCES"
-	title.position = Vector2(120, 48)
-	title.add_theme_font_size_override("font_size", 34)
-	title.add_theme_color_override("font_color", INK)
+	title.position = Vector2(120, 44)
 	add_child(title)
 
 	var subtitle := Label.new()

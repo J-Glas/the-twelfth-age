@@ -172,9 +172,15 @@ func _bottom_bar() -> void:
 
 	var actions := HBoxContainer.new()
 	column.add_child(actions)
-	_button(actions, "Advance era (E)", _advance_era, "icon_era")
-	_button(actions, "Build turret (T)", _buy_turret)
-	_button(actions, "Reinforce base (B)", _upgrade_base, "icon_supplies")
+	var advance_button := _button(actions, "Advance era (E)", _advance_era, "icon_era")
+	advance_button.tooltip_text = ("Spend supplies and experience to reach the next era. "
+		+ "The whole field is re-dressed for it, and both sides see the new era.")
+	var turret_button := _button(actions, "Build turret (T)", _buy_turret)
+	turret_button.tooltip_text = ("Place a defensive turret in front of your base. It fires "
+		+ "on the nearest enemy in range and counts toward your population.")
+	var base_button := _button(actions, "Reinforce base (B)", _upgrade_base, "icon_supplies")
+	base_button.tooltip_text = ("Raise the base health pool. It raises the ceiling; it does "
+		+ "not repair the damage the base has already taken.")
 	_button(actions, "Pause (Space)", func() -> void: battle.toggle_pause())
 	_button(actions, "Effects (V)", func() -> void: _toggle_effects())
 	_button(actions, "Restart (R)", func() -> void: battle.restart())
