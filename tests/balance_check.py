@@ -106,6 +106,49 @@ def main() -> int:
         check(row["id"] in unlocked_ever,
               f"{row['id']} is reachable through some era roster")
 
+    # --- roster affordability (REQ-B09, REQ-D01) ---------------------------------------
+    # T-D08: a roster entry a player cannot pay for is dead content. It happens two ways,
+    # and both are objectively checkable: a cost above the supply cap, which no bank can
+    # ever hold, and a cost the era's own trickle reaches so late that nobody waits for it.
+    # The wait is expressed as a share of the match length rather than as an absolute
+    # second count, so retuning the match keeps this check meaningful instead of pinning a
+    # number that has to be edited whenever the time limit moves.
+    match_seconds = float(balance.get("match", {}).get("time_limit_seconds", 0))
+    budget_seconds = match_seconds * 0.25
+    turret_by_id = {row["id"]: row for row in structure_rows}
+    for era in eras:
+        rate = float(era.get("supply_per_second", 0))
+        for unit_id in era.get("units", []):
+            if unit_id not in by_id:
+                continue
+            cost = float(by_id[unit_id]["cost"])
+            check(cost <= cap,
+                  f"{unit_id} costs no more than the supply cap in era {era['id']}",
+                  f"{cost} vs {cap}")
+            wait = cost / rate if rate > 0 else float("inf")
+            check(wait <= budget_seconds,
+                  f"era {era['id']} income reaches {unit_id} in time",
+                  f"{wait:.1f}s of {budget_seconds:.0f}s")
+        turret = turret_by_id.get(era.get("turret", ""))
+        if turret is not None:
+            cost = float(turret["cost"])
+            check(cost <= cap,
+                  f"{turret['id']} costs no more than the supply cap in era {era['id']}",
+                  f"{cost} vs {cap}")
+            wait = cost / rate if rate > 0 else float("inf")
+            check(wait <= budget_seconds,
+                  f"era {era['id']} income reaches {turret['id']} in time",
+                  f"{wait:.1f}s of {budget_seconds:.0f}s")
+
+    # The opening bank buys nothing if it is below the cheapest era 0 roster entry, and the
+    # first seconds of the match become a spectator sport that no player can act in.
+    starting = float(balance.get("economy", {}).get("starting_supplies", 0))
+    opening = [float(by_id[u]["cost"]) for u in eras[0].get("units", []) if u in by_id]
+    if opening:
+        check(min(opening) <= starting,
+              "the starting supplies buy an era 0 unit immediately",
+              f"{min(opening)} vs {starting}")
+
     # --- unit identity -----------------------------------------------------------------
     for row in unit_rows:
         for field in ("cost", "health", "damage", "attack_range", "attack_interval",
