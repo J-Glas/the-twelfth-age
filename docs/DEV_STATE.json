@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-10T01:40:00Z",
+  "updated": "2026-12-10T02:05:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
   "currentMilestone": "L",
@@ -108,8 +108,8 @@
     "smoke": {
       "status": "PASS",
       "exit": 0,
-      "checks": 716,
-      "at": "2026-12-10T01:10:00Z"
+      "checks": 717,
+      "at": "2026-12-10T02:05:00Z"
     },
     "sim": {
       "status": "PASS",
@@ -164,7 +164,7 @@
       "status": "PASS",
       "exit": 0,
       "checks": 44,
-      "at": "2026-12-09T22:40:00Z"
+      "at": "2026-12-10T02:05:00Z"
     },
     "artq": {
       "status": "PASS",
@@ -309,6 +309,15 @@
       "milestone": "M",
       "what": "Infrastructure activation prepared (T-M01, T-M02). A deterministic structure-batch screen (tests/structure_import_check.py) now measures any delivered batch against the contract battle.gd applies: batch 02 from Antigravity is 1 PASS of 10 and the shipped phase05 art is also 1 PASS of 10, so the short-of-the-box gap is pre-existing; nothing was integrated and no footprint was changed. The registration of the four repositories is prepared as docs/REPOSITORY_REGISTRATION_PLAN.md but deliberately not applied while the Codex worktree holds live uncommitted work: age-evolution (the production repository, which has a remote and is receiving commits), age-evolution-codex and age-evolution-opencode were measured as unregistered, age-evolution-art already is LOCAL_ONLY, and age-evolution-opencode holds three commits production does not have. The Development Factory was sought and reported unavailable: ~/.devfactory is empty scaffolding.",
       "suites": {}
+    },
+    {
+      "at": "2026-12-10T02:05:00Z",
+      "milestone": "H",
+      "what": "Codex deliverables reviewed and selectively integrated (D77): nine of nine UI components and both theme files declined as superseded by newer production work, one behaviour taken - the recruitment bar now follows keyboard focus, which nothing in production checked and the Codex seven-viewport geometry suite did. Its animation component is a crossfade plus a weapon socket this art cannot use; its test numbers describe its own stale copy of the frames. Review in reports/CODEX_INTEGRATION_REVIEW.md. smoke PASS 717.",
+      "suites": {
+        "smoke": 717,
+        "controller": 44
+      }
     }
   ],
   "totalChecks": 2875,

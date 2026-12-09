@@ -196,6 +196,11 @@ func _bottom_bar() -> void:
 	_roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	_roster_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_roster_scroll.custom_minimum_size = Vector2(0, card_height)
+	# The row follows keyboard focus. Without this a player who recruits with the keyboard
+	# moves the focus to a card that is scrolled out of the bar's one visible row and can no
+	# longer see which card the next Enter will buy (REQ-B03, REQ-I03). Found by reading the
+	# Codex UI studio's seven-viewport geometry suite, which is the only place it was checked.
+	_roster_scroll.follow_focus = true
 	column.add_child(_roster_scroll)
 
 	_roster_row = HBoxContainer.new()

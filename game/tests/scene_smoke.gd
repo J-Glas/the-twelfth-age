@@ -911,6 +911,12 @@ func _test_recruitment() -> void:
 		> float(battlefield.get("ground_y", 0.0)),
 		"REQ-I03 the bar sits below the ground line it must not cover",
 		"%s vs %s" % [battlefield.get("hud_bottom_panel_y"), battlefield.get("ground_y")])
+	# A bar that scrolls sideways only scrolls under the player who uses it: with keyboard
+	# focus the bar has to follow, or Enter buys whatever is off-screen (REQ-B03). The
+	# seven-viewport geometry suite in the Codex UI studio is the only place this was checked.
+	var scroll: ScrollContainer = battle.hud._roster_scroll
+	check(scroll != null and scroll.follow_focus,
+		"REQ-I03 the roster row scrolls to the card that has keyboard focus")
 
 	for era_index in range(data.era_count()):
 		battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
