@@ -1,25 +1,25 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-09T13:05:00Z",
+  "updated": "2026-12-09T13:12:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
-  "currentMilestone": "G",
-  "currentTask": "T-G01",
+  "currentMilestone": "D",
+  "currentTask": "T-D08",
   "run": {
-    "id": "20261209T112528Z",
-    "startedAt": "2026-12-09T11:25:28Z",
-    "deadlineAt": "2026-12-09T11:44:40Z",
-    "hoursAuthorised": 0.32,
-    "elapsedSeconds": 181,
-    "sessionsCompleted": 1,
+    "id": "20261209T115805Z",
+    "startedAt": "2026-12-09T11:58:05Z",
+    "deadlineAt": "2026-12-09T12:58:05Z",
+    "hoursAuthorised": 1.0,
+    "elapsedSeconds": 265,
+    "sessionsCompleted": 3,
     "tokens": {
       "prompt": 0,
       "completion": 0,
-      "total": 2143069
+      "total": 5162575
     },
     "costUsd": 0.0,
-    "lastStopReason": "session limit reached (1)"
+    "lastStopReason": "session limit reached (2)"
   },
   "requirements": {
     "_about": "Evidence ladder from docs/DEFINITION_OF_DONE.md. Not verified work is never COMPLETE.",
@@ -52,7 +52,7 @@
     "REQ-C05": "TEST_VERIFIED",
     "REQ-D01": "TEST_VERIFIED",
     "REQ-D02": "TEST_VERIFIED",
-    "REQ-D03": "RUNTIME_VERIFIED",
+    "REQ-D03": "TEST_VERIFIED",
     "REQ-D04": "TEST_VERIFIED",
     "REQ-D05": "TEST_VERIFIED",
     "REQ-E01": "RUNTIME_VERIFIED",
@@ -71,7 +71,7 @@
     "REQ-G04": "NOT_STARTED",
     "REQ-G05": "NOT_STARTED",
     "REQ-G06": "NOT_STARTED",
-    "REQ-G07": "NOT_STARTED",
+    "REQ-G07": "IN_PROGRESS",
     "REQ-G08": "NOT_STARTED",
     "REQ-G09": "NOT_STARTED",
     "REQ-G10": "NOT_STARTED"
@@ -81,14 +81,14 @@
     "smoke": {
       "status": "PASS",
       "exit": 0,
-      "checks": 104,
-      "at": "2026-12-09T13:02:00Z"
+      "checks": 124,
+      "at": "2026-12-09T13:10:00Z"
     },
     "sim": {
       "status": "PASS",
       "exit": 0,
-      "checks": 46,
-      "at": "2026-12-09T13:02:00Z"
+      "checks": 50,
+      "at": "2026-12-09T13:10:00Z"
     },
     "balance": {
       "status": "PASS",
@@ -147,15 +147,24 @@
     "evidence": "scripts/verify_export.ps1: headless self-test played 600 s to a decision and restarted; windowed start rendered; reports/export_build_screenshot.png"
   },
   "recentCommits": [
+    "c20e668 feat(polish): Measure a full-population simulation step and record it as a performance baseline",
+    "33a5619 feat(polish): Verify the victory and defeat overlay, not just the result string",
+    "a29e1cb chore(game): add the Godot resource ids for the new test scripts",
+    "65ed642 docs: close the export blocker and open Alpha 0.1",
+    "fddc0d4 feat(build): standalone Windows release build that proves itself without the editor",
+    "4613882 docs: autonomous run report, final state, and an ignore rule for session artefacts",
     "bea50b0 feat(polish): Combat feedback: damage numbers, hit flash, live health bars",
-    "1efba0d fix(controller): verify a limit-stopped session instead of discarding it",
-    "e4dd12e docs(reports): capture the menu and a live battle for review evidence",
-    "9b38fca feat(controller): autonomous development loop with a real deadline and a verification gate",
-    "4cfa31e feat(game): playable side-view battle across five eras",
-    "aefce56 docs: plan, requirements and persistent state for prototype development",
-    "86e928e docs: state the HEAD check as a method, not as a hash that goes stale",
-    "366ced4 docs: point the recovery instructions at the newest bundle, not a fixed filename"
+    "1efba0d fix(controller): verify a limit-stopped session instead of discarding it"
   ],
   "history": [],
-  "totalChecks": 815
+  "totalChecks": 815,
+  "performance": {
+    "baseline": "reports/perf_baseline.json",
+    "meanMs": 0.5027,
+    "p95Ms": 0.816,
+    "unitsOnField": 24,
+    "steps": 1200,
+    "machine": "AMD Ryzen 5 5600X, headless, simulation step only",
+    "gate": "pending: REQ-G07 / T-G06"
+  }
 }

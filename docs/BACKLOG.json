@@ -725,7 +725,7 @@
       "title": "Verify the victory and defeat overlay, not just the result string",
       "milestone": "D",
       "priority": 42,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-A10"
       ],
@@ -744,18 +744,18 @@
       "title": "Measure a full-population simulation step and record it as a performance baseline",
       "milestone": "D",
       "priority": 43,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-A11"
       ],
       "requirements": [
-        "REQ-D04"
+        "REQ-G07"
       ],
       "verify": [
         "sim"
       ],
       "attempts": 0,
-      "notes": "No performance number exists yet. A step-time measurement at the population cap belongs in the sim suite output and in docs/DEV_STATE.json."
+      "notes": "Completed. Produced reports/perf_baseline.json and a 1200-step measurement inside the sim suite: mean 0.50 ms, p95 0.82 ms at 24 units. NOTE: this row listed REQ-D04, which is AI strength and was already verified by T-A09; the measurement it actually produced belongs to REQ-G07, which T-G06 now gates."
     },
     {
       "id": "T-D08",
@@ -774,7 +774,7 @@
         "balance"
       ],
       "attempts": 0,
-      "notes": "A unit whose cost exceeds what an era's trickle can produce in a reasonable window is dead content. Add the check, then tune game/data/units.json if it fails."
+      "notes": "Distinct from T-G07: T-G07 checks that an era's roster offers a choice, this checks that each unit is reachable by that era's trickle. Both are needed; do not merge them."
     },
     {
       "id": "T-G01",
@@ -872,7 +872,7 @@
     },
     {
       "id": "T-G06",
-      "title": "Performance suite with a step-time budget at the population cap",
+      "title": "Performance gate that judges the recorded baseline",
       "milestone": "G",
       "priority": 65,
       "status": "pending",
@@ -886,7 +886,7 @@
         "perf"
       ],
       "attempts": 0,
-      "notes": "Create game/tests/perf.gd and register the 'perf' suite. No performance number exists for this build; the separation pass is O(n^2) and has never been measured."
+      "notes": "The measurement already exists: reports/perf_baseline.json and the 1200-step timing in game/tests/match_sim.gd (mean 0.50 ms, p95 0.82 ms at 24 units). This task adds the gate, not a second harness: create game/tests/perf.gd and the 'perf' suite, assert mean <= 2 ms and p95 <= 4 ms, and fail loudly when match.population_cap changes without the baseline being re-measured, because a stale baseline on a new cap is worse than no baseline."
     },
     {
       "id": "T-G07",
@@ -948,5 +948,5 @@
       "notes": "Nothing has arrived yet (checked 2026-12-09: no branch, worktree or file). Adoption requires: it compiles, every suite passes, it does not overwrite verified work, and no asset by hand. A rejection is recorded in docs/DECISIONS.md with the reason."
     }
   ],
-  "updated": "2026-12-09T13:05:00Z"
+  "updated": "2026-12-09T13:12:00Z"
 }
