@@ -260,7 +260,8 @@ The Godot runs need the project-local engine:
 
 ## 9. Local commits
 
-Three local commits on the independent clone, no push:
+Three feature/verification commits plus the final docs commit that records this trail; no
+push:
 
 | Commit | Subject |
 |---|---|
