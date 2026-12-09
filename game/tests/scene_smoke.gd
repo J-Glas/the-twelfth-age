@@ -767,6 +767,17 @@ func _test_hud() -> void:
 				battle.data.roster(0)[0]).get("cost", 0)))):
 			roster_buttons += 1
 	check(roster_buttons >= 1, "REQ-B03 a recruitment button shows a cost")
+	# REQ-L05: the generated icons are used, not merely staged. An action button carries its
+	# icon and still carries its word.
+	var iconed := 0
+	for button in buttons:
+		if button.icon != null:
+			iconed += 1
+	check(iconed >= 2, "REQ-L05 action buttons carry their generated icons",
+		"%d of %d" % [iconed, buttons.size()])
+	for icon_name in ["icon_supplies", "icon_experience", "icon_era"]:
+		check(ResourceLoader.exists("res://assets/ui/icons/%s.png" % icon_name),
+			"REQ-L05 the %s icon ships in the pack" % icon_name)
 	# REQ-L04/L05: paused is a screen with the presentation settings on it, each stated in
 	# words so a toggle is readable without relying on colour.
 	var sheet := battle.hud.get_node_or_null("Root/PauseSheet") as Control

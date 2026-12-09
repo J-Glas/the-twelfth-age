@@ -172,9 +172,9 @@ func _bottom_bar() -> void:
 
 	var actions := HBoxContainer.new()
 	column.add_child(actions)
-	_button(actions, "Advance era (E)", _advance_era)
+	_button(actions, "Advance era (E)", _advance_era, "icon_era")
 	_button(actions, "Build turret (T)", _buy_turret)
-	_button(actions, "Reinforce base (B)", _upgrade_base)
+	_button(actions, "Reinforce base (B)", _upgrade_base, "icon_supplies")
 	_button(actions, "Pause (Space)", func() -> void: battle.toggle_pause())
 	_button(actions, "Effects (V)", func() -> void: _toggle_effects())
 	_button(actions, "Restart (R)", func() -> void: battle.restart())
@@ -323,21 +323,27 @@ func _build_end_panel() -> Control:
 	# hidden and covers nothing while the match runs, which is what keeps the field playable
 	# to the last second (REQ-I04).
 	var panel := ColorRect.new()
-	panel.color = Color(0.03, 0.03, 0.05, 0.82)
+	panel.name = "EndPanel"
+	panel.color = Color(0.03, 0.03, 0.05, 0.86)
 	panel.anchor_right = 1.0
 	panel.anchor_bottom = 1.0
 	panel.visible = false
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	var sheet := PanelContainer.new()
+	sheet.name = "EndSheet"
+	sheet.position = Vector2(330, 196)
+	sheet.custom_minimum_size = Vector2(620, 0)
 	var box := VBoxContainer.new()
-	box.position = Vector2(360, 240)
-	box.size = Vector2(560, 200)
-	_end_label = _label(box, "", INK, 34)
-	_end_summary = _label(box, "", DIM, 18)
+	box.add_theme_constant_override("separation", 10)
+	sheet.add_child(box)
+	panel.add_child(sheet)
+	_end_label = UI.outline(Label.new(), 40)
+	box.add_child(_end_label)
+	_end_summary = _label(box, "", DIM, 17)
 	_end_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_end_summary.custom_minimum_size = Vector2(560, 0)
 	_button(box, "Play again (R)", func() -> void: battle.restart())
 	_button(box, "Back to menu (Esc)", func() -> void: _to_menu())
-	panel.add_child(box)
 	_root.add_child(panel)
 	return panel
 
@@ -371,9 +377,17 @@ func _label(parent: Node, text: String, colour: Color, size: int) -> Label:
 	return label
 
 
-func _button(parent: Node, text: String, action: Callable) -> Button:
+func _button(parent: Node, text: String, action: Callable, icon_name: String = "") -> Button:
 	var button := Button.new()
 	button.text = text
+	# An icon where one exists, never instead of the word: the label still says what the action
+	# does, so the icon is a faster read and not the only read (REQ-L05).
+	if icon_name != "":
+		var path := "res://assets/ui/icons/%s.png" % icon_name
+		if ResourceLoader.exists(path):
+			button.icon = load(path) as Texture2D
+			button.expand_icon = true
+			button.add_theme_constant_override("icon_max_width", 20)
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
