@@ -1,43 +1,86 @@
 # AGENTS.md — Age Evolution
 
-Original spiritual successor to classic early-2000s browser 2D strategy games.
-10 ages, 40+ units, 30+ structures, tech trees, persistent progression, campaign
-and endless mode, strategic AI, fully offline single-player, Windows/Linux/macOS/browser.
+Original spiritual successor to classic early-2000s browser 2D strategy games. 10 ages
+planned (5 in the prototype), 12 unit archetypes produced, tech trees, progression and
+strategic AI on the roadmap, fully offline single-player, Windows/Linux/macOS/browser.
 All art is original, generated locally with Apache-2.0/MIT models. No copyrighted assets.
+
+## Start here, every session
+
+Read these three before touching anything. They are the persistent state; the conversation
+is not.
+
+1. `docs/DEV_STATE.json` — where the project is, what is verified, what is next.
+2. `docs/BACKLOG.json` — the task list, with dependencies and verification suites.
+3. `docs/DEFINITION_OF_DONE.md` — what "done" means. It is stricter than "the edit landed".
+
+Then: `docs/PRODUCT_REQUIREMENTS.md` (the requirements and their verification methods),
+`docs/GAME_DESIGN_DOCUMENT.md` (what the game is), `docs/ARCHITECTURE.md` (how it is built),
+`docs/DECISIONS.md` (why, with measurements), `docs/ROADMAP.md` (the plan).
 
 ## Stack (mandatory)
 
-- Godot 4 (latest stable, pinned) — GDScript — Compatibility renderer (web-exportable)
+- Godot 4 (pinned 4.7.2-stable, project-local at `tools/godot/`) — GDScript — Compatibility
+  renderer (web-exportable)
 - ComfyUI (pinned tag) + FLUX.2 Klein 4B fp8 (Apache-2.0) — local, offline, 8 GB VRAM
 - Sprite Forge (pinned commit) — CLI `forge.py` (+ MCP where supported)
-- Python + Pillow for the asset pipeline
-- Data-driven architecture (JSON/CSV data drives units, ages, tech tree)
+- Python + Pillow for the asset pipeline and the deterministic checkers
+- Data-driven architecture: `game/data/*.json` drives eras, units, structures and balance
 
 ## Isolation rules (strict)
 
-Everything lives inside this project directory. No admin rights, no global installs,
-no PATH/registry changes, no Docker, no cloud, no paid APIs. Local services bind to
-localhost only. Dependencies are pinned (see docs/DEPENDENCIES.md).
+Everything lives inside this project directory. No admin rights, no global installs, no
+PATH/registry changes, no Docker, no cloud, no paid APIs, no purchases. Local services bind
+to localhost only. Dependencies are pinned (see `docs/DEPENDENCIES.md`).
 
 ## Layout
 
-    game/       Godot project (data-driven)
-    tools/      godot/, comfyui/ (+venv), sprite-forge/, venv/, node/
-    assets/     source/ (prompts), generated/ (raw AI output), approved/ (game-ready)
-    pipelines/  asset pipeline configs
-    scripts/    start/stop/cleanup + validation scripts
-    tests/      smoke + validation tests
-    docs/       design, art bible, architecture, decisions, licenses
-    reports/    phase reports and logs
+    game/       Godot project: scenes/, scripts/, data/, tests/, assets/units/
+    units/      declarative unit specifications and shared cycle/beard templates
+    pipelines/  asset pipeline: refine, idle, teams, evidence, props
+    scripts/    production drivers, bootstrap, asset sync, export, controller
+    tests/      QA gates, simulation launcher, deterministic checkers
+    assets/     phase03 refined candidates (provisional), approved/ (human-accepted)
+    docs/       the documents listed above
+    reports/    phase reports, gate evidence, acceptance records, run reports
 
-## Workflow
+`tools/` (about 26 GB) and `assets/generated/` are not in Git; both are reproducible.
 
-1. Generate art with Sprite Forge CLI into assets/generated (project config: spriteforge.json).
-2. Post-process with pipelines/ scripts (bg removal, crop, align, scale, sheet assembly).
-3. Approve by copying into assets/approved and importing into game/.
-4. Docs are the source of truth — update docs/ in the same change, never rely on chat history.
+## Workflow for a work package
+
+1. Pick the highest-priority unblocked task in `docs/BACKLOG.json`.
+2. Implement it. Read a file before you edit it.
+3. Run the task's verification suites: `powershell -File tests/run_suites.ps1 -Suite <name>`
+   (or `-Suite all`). Read the output; do not infer it.
+4. Update `docs/DEV_STATE.json` (requirement statuses, the suite result, the next task) and
+   `docs/BACKLOG.json` (task status) in the same commit as the code.
+5. Commit at the milestone, Conventional Commits, only the files this package owns, never
+   `git add .`.
+
+## Art rules (non-negotiable)
+
+- Art enters `game/` only through `scripts/sync_game_assets.py`. Never copy a PNG by hand.
+- Nothing is approved by a script. Approval is a human edit in
+  `reports/human_acceptance_phase03.json`. Anything else is `CANDIDATE` or `PROVISIONAL`.
+- The seven cycles still pending review are used in the prototype as **provisional** and are
+  labelled so in `game/assets/units/units_manifest.json`. Never call them approved.
+- Visual acceptance never blocks a gameplay task. Missing or unsuitable art falls back to a
+  placeholder and development continues.
+- Preserve the art direction (AE Heavy Ink), the side view, the right-facing source frames
+  mirrored at runtime, and the era-scaled beard rule.
+
+## Autonomous development
+
+- `.\develop.ps1 -Status` — milestone, task, requirements done, time, tokens, tests, commits,
+  blockers, latest build.
+- `.\develop.ps1 -Hours 4` — run autonomously for four wall-clock hours, then stop and write
+  `AUTONOMOUS_RUN_REPORT.md`.
+- `.\develop.ps1 -Resume` / `-Stop` / `-Hours 48 -UntilComplete`.
+- Only one controller runs at a time (`rules/.controller.lock`). Never start a second one by
+  hand, and never launch a controller from inside a controller session.
 
 ## Git
 
-Conventional Commits, atomic commits at milestones. Never commit tools/, venvs,
-model weights or assets/generated. See docs/DECISIONS.md.
+Conventional Commits, atomic commits at milestones. Never commit `tools/`, venvs, model
+weights, `assets/generated/` or export binaries. Keep the remote private; no force-push, no
+history rewrite. See `docs/DECISIONS.md` and `docs/RELEASE_PROCESS.md`.

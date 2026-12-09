@@ -1,42 +1,64 @@
 # ROADMAP — Age Evolution
 
-## Phase 01 — Environment & asset pipeline (done; art rejected)
-Isolated toolchain, Godot, ComfyUI + FLUX.2 Klein 4B, Sprite Forge, first original
-stone-age warrior + walk animation, working preview, smoke tests, git checkpoint.
+Status vocabulary is the evidence ladder from `docs/DEFINITION_OF_DONE.md`: a phase moves
+only when its verification actually ran. The machine-readable plan is `docs/BACKLOG.json`;
+current position is `docs/DEV_STATE.json`.
 
-## Phase 02 — Art direction & animation R&D (done, awaiting human acceptance)
-Three art-direction candidates, an 8-frame AI walk plus idle/attack, a reusable
-Godot Skeleton2D rig, a comparison viewer, quality gates and the two report
-artefacts. Output is candidate art: no asset is approved yet.
-See `reports/PHASE_02_REPORT.md` and `reports/human_acceptance.json`.
+## Completed
 
-## Phase 02.1 — Animation refinement & pipeline validation (done, awaiting human acceptance)
-768 px reference-conditioned cycles, candidate selection across seeds, a mandatory
-deterministic refinement pass, a technique benchmark (targeted editing vs
-reference-conditioned generation vs post-processing) and before/after evidence.
-All three cycles pass the automatable gates; nothing is approved.
+| Phase | What it did | Outcome |
+|---|---|---|
+| 01 | Isolated toolchain, Godot, ComfyUI + FLUX.2 Klein 4B, Sprite Forge, first original warrior | environment verified, art rejected by review |
+| 02 | Three art directions, 8-frame AI walk plus idle/attack, Skeleton2D rig, quality gates | AE Heavy Ink accepted as the direction; candidate art only |
+| 02.1 | 768 px reference-conditioned cycles, cross-seed selection, mandatory deterministic refinement, technique benchmark | all automatable gates pass; nothing approved |
+| 03 | Six archetypes x five cycles from declarative specs, team variants, gates, cost model | five units human-accepted, seven pending review |
+| 03-rev | Owner review of two units, era-scaled beard rule, anatomy probe | revised candidates pending re-review |
 
-## Phase 03 — Multi-archetype asset production & scalability (done, candidates only)
-Six archetypes x five cycles from a declarative unit specification, deterministic
-refinement, team variants, automated gates, cost model and forecast. Facing has no
-automated verdict. Nothing is approved: `reports/PHASE_03_REPORT.md` and
-`reports/human_acceptance_phase03.json`.
+## Phase 03b — Core battle prototype (Milestone A)
 
-## Phase 03b — Core battle prototype
-Battlefield scene, bases, unit spawning, movement, auto-combat, projectiles,
-resources, win/lose. Stone age only, 3-5 units.
+Side-view battlefield, two bases, unit spawning, movement, melee and ranged combat, health
+and death, enemy AI, victory/defeat, restart, main menu. Requirements `REQ-A01`–`REQ-A12`.
 
-## Phase 04 — Data-driven content & ages 1-3
-JSON data for units/structures/tech; ages 1-3 fully playable; campaign skeleton.
+## Phase 03c — Economy and progression (Milestone B)
 
-## Phase 05 — Full content (10 ages, 40+ units, 30+ structures)
-All ages, tech trees, endless mode.
+Supply trickle and cap, unit costs, recruitment UI, experience, era advancement, era-specific
+units, base upgrades, turrets, balance in data. Requirements `REQ-B01`–`REQ-B10`.
 
-## Phase 06 — Enemy AI & polish
-Strategic AI (economy, age timing, counters), animations polish, sound, UI polish.
+## Phase 03d — Visual integration (Milestone C)
 
-## Phase 07 — Persistence, campaign, meta progression
-Local saves, unlocks, campaign map.
+Accepted art integrated through one repeatable sync script, provisional art labelled,
+graceful placeholder fallback, accessible team identity. Requirements `REQ-C01`–`REQ-C05`.
 
-## Phase 08 — Ports & release prep
-Windows/Linux/macOS builds + web export; packaging; final QA.
+## Phase 03e — Content and polish (Milestone D)
+
+Strategic unit differences, AI behaviour, combat feedback, UI readability, menus, balance
+tuning, performance. Requirements `REQ-D01`–`REQ-D05`.
+
+## Phase 03f — Playable build (Milestone E)
+
+Windows export, cold-start validation, headless match simulation, reproducible export.
+Requirements `REQ-E01`–`REQ-E04`.
+
+## Phase 03g — Autonomous development controller (cross-cutting)
+
+`develop.ps1` / `develop.py`: repository inspection, task selection, bounded headless Vibe
+sessions, deterministic validation, review gate, backlog update, commit, continuation.
+Requirements `REQ-F01`–`REQ-F06`.
+
+## Later (not in prototype scope)
+
+| Phase | What it will do |
+|---|---|
+| 04 | Data-driven content breadth: JSON for structures and tech, ages 1–3 fully dressed |
+| 05 | Full content: the remaining five of ten ages, 40+ units, 30+ structures |
+| 06 | Technology tree, counter-unit design, deeper strategic AI |
+| 07 | Persistence: local saves, campaign map, meta progression, endless mode |
+| 08 | Ports and release: Linux/macOS builds, web export, packaging, final QA |
+
+## Known owner actions (do not block development)
+
+- Kopia backup password entry and repository lifecycle registration.
+- Recording the human visual verdict for the seven pending unit cycles in
+  `reports/human_acceptance_phase03.json`.
+- The pending full Kopia backup and the clean-machine bootstrap validation are **not**
+  performed; do not claim otherwise.

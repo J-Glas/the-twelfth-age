@@ -16,18 +16,43 @@ All game data lives in `game/data/` as JSON/CSV loaded at boot:
 Code reads data; data is editable without touching code. This enables fast
 iteration, modding and automated balance tests.
 
-## Scene structure (planned)
-- scenes/main.tscn — entry
-- scenes/battle.tscn — the battlefield (bases, units, projectiles, structures)
-- scenes/campaign.tscn, scenes/endless.tscn — modes
-- ui/ — HUD, build menus, age-up panel, tech tree UI
+## Implemented layout (prototype)
 
-## Systems (planned)
-- Unit component: state machine (idle/walk/attack/dead), data-driven stats
-- Battle director: spawning, targeting, projectiles
-- Economy: trickle + kill rewards
-- Progression: local save (user://), unlocks, persistent meta
-- Enemy AI: strategic layer (economy, age timing, counters) + tactical layer
+    game/scenes/main_menu.tscn + main_menu.gd   entry scene: title, Play, Quit, art status
+    game/scenes/battle.tscn + scripts/battle.gd the whole match
+    game/scripts/game_data.gd                   loads data/*.json + the art manifest
+    game/scripts/hud.gd                         CanvasLayer: labels, roster, overlays
+    game/data/{balance,ages,units,structures}.json
+    game/assets/units/<unit>/<cycle>/<team>/    synced frames (never hand-copied)
+    game/tests/*.gd                             headless suites (SceneTree MainLoop)
+    game/export_presets.cfg                     the one export preset
+
+Scene files hold one root node and one script; the node tree is built in GDScript (D47).
+Two scenes is enough for a prototype: a menu and a battle. Modes, a campaign map and a tech
+tree are roadmap items, not empty folders.
+
+## Systems (implemented)
+
+- **Fighter**: one shape for units, turrets and bases - health, damage, gap-based
+  `attack_range`, attack interval, side, state, optional movement. One targeting function
+  serves all three.
+- **Battle director** (`battle.gd`): `step(delta)` advances economy, AI, fighters,
+  projectiles, separation and end conditions. `_process` only calls it, so the headless
+  suites run the same code the player runs (D48).
+- **Economy**: per-era trickle, a supply cap, per-unit costs, kill bounties, a population
+  cap. Every number is in `balance.json` / `units.json` (REQ-B09).
+- **Progression**: era advancement gated by supplies *and* experience; each era raises base
+  health and the supply rate and adds to the roster.
+- **Structures**: one turret per era, placed in front of the base, firing on the nearest
+  enemy in range; turrets count toward population.
+- **Enemy AI**: one policy (era > turret > best affordable unit) with a savings reserve so
+  it can actually reach a later era, plus a seeded hesitation so two identical AIs diverge
+  instead of freezing the lane. It calls the same public purchase functions as the player.
+
+## Not implemented (deliberately)
+
+Campaign map, endless mode, meta progression and save files, technology tree, the remaining
+five ages, audio (absent by design, recorded in `docs/LICENSES.md`).
 
 ## Asset flow
 assets/source (prompts) → assets/generated (raw AI output) → pipelines/postprocess.py

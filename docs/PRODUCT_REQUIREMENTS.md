@@ -1,0 +1,89 @@
+# PRODUCT REQUIREMENTS — Age Evolution (prototype)
+
+Machine-readable backlog: `docs/BACKLOG.json` (tasks, each mapped to requirements).
+Evidence and current values: `docs/DEV_STATE.json`.
+Completion rules: `docs/DEFINITION_OF_DONE.md`.
+
+Every requirement has a stable ID, an observable acceptance criterion and a verification
+method. A requirement is only `COMPLETE` when the verification method actually ran and its
+result is recorded. Statuses are `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`,
+`BUILD_VERIFIED`, `TEST_VERIFIED`, `RUNTIME_VERIFIED`, `COMPLETE`, plus `PARTIAL` and
+`BLOCKED`. Build success is not runtime success; a mocked check is not a live check.
+
+## Scope of the prototype
+
+A single-player side-view battle with a working economy, five eras, an enemy AI, victory and
+defeat, restart, and a Windows executable. Content beyond the twelve existing unit
+archetypes is out of scope.
+
+## A — Core gameplay
+
+| ID | Requirement | Acceptance criterion | Verification |
+|---|---|---|---|
+| REQ-A01 | The game boots to a main menu | `main_menu.tscn` loads, shows a title and a Play button, and starting a match changes the scene | `tests/game_smoke.gd`: instantiate menu, assert nodes and signal |
+| REQ-A02 | A battle scene renders a side-view battlefield with two bases | Battle scene instantiates with a ground line, a player base at the left and an enemy base at the right, both with health | `tests/game_smoke.gd` asserts node presence and positions |
+| REQ-A03 | The player can spawn units | Triggering a train action with sufficient supplies adds a player unit at the player base and debits the cost | `tests/match_sim.gd` asserts unit count and supply delta |
+| REQ-A04 | Units move toward the enemy | A spawned unit's x increases over simulated time until it engages | `tests/match_sim.gd` measures displacement |
+| REQ-A05 | Melee combat works | Two opposing melee units in range reduce each other's health over time | `tests/match_sim.gd` asserts monotone health decrease |
+| REQ-A06 | Ranged combat works | A ranged unit damages a distant target without closing to contact | `tests/match_sim.gd` asserts target damage with distance kept |
+| REQ-A07 | Health and damage are applied, and units die | A unit whose health reaches zero enters the dead state and is removed | `tests/match_sim.gd` asserts removal |
+| REQ-A08 | Attack, hurt and death animations play | Each unit has idle, walk, attack, hit and death animations built from its art frames, and the state machine selects them | `tests/game_smoke.gd` asserts the animation names exist for every unit |
+| REQ-A09 | An enemy AI opposes the player | The AI trains units and attacks without player input, and damages the player base | `tests/match_sim.gd` AI-vs-passive run |
+| REQ-A10 | Victory and defeat are decided and reported | Reducing the enemy base to zero reports victory; losing the player base reports defeat | `tests/match_sim.gd` both directions |
+| REQ-A11 | A match can be restarted | Restart restores both bases to full health, clears all units and resets the economy | `tests/match_sim.gd` restart assertion |
+| REQ-A12 | The match pauses | Pause stops simulation time advancing | `tests/game_smoke.gd` asserts a paused step does not advance state |
+
+## B — Economy and progression
+
+| ID | Requirement | Acceptance criterion | Verification |
+|---|---|---|---|
+| REQ-B01 | Supplies trickle over time | Supplies increase monotonically with simulated time, up to the cap | `tests/match_sim.gd` |
+| REQ-B02 | Units cost supplies and are refused when unaffordable | Training without enough supplies changes nothing and emits a refusal | `tests/match_sim.gd` |
+| REQ-B03 | Recruitment is available through UI controls | Each era's units appear as buttons with their cost, and clicking trains them | `tests/game_smoke.gd` asserts button count and cost labels |
+| REQ-B04 | Experience accrues from combat | Damage dealt and kills increase the side's experience | `tests/match_sim.gd` |
+| REQ-B05 | Era advancement works and is gated | Advancing requires supplies and experience, raises the era index, and unlocks the era's units | `tests/match_sim.gd`, `tests/balance_check.py` |
+| REQ-B06 | Era-specific units exist | At least one distinct unit per era, each with a per-era stat identity | `tests/balance_check.py` |
+| REQ-B07 | Bases can be upgraded | Base health and defence increase with era advancement and with an explicit upgrade | `tests/match_sim.gd` |
+| REQ-B08 | Defensive turrets exist and fight | A purchased turret occupies a slot in front of the base and damages approaching enemies | `tests/match_sim.gd` |
+| REQ-B09 | Balance is data-driven and configurable | All costs, rates and stats load from `game/data/*.json`; no tuned number is hard-coded in a script | `tests/balance_check.py` |
+| REQ-B10 | A population cap is enforced | Training beyond the cap is refused | `tests/match_sim.gd` |
+
+## C — Visual integration
+
+| ID | Requirement | Acceptance criterion | Verification |
+|---|---|---|---|
+| REQ-C01 | Accepted art is integrated into the game | The five human-accepted cycles load from `game/assets/units/` and render in a match | `tests/asset_integrity.py` + screenshot |
+| REQ-C02 | Provisional art is marked, not approved | The seven unreviewed cycles are used and recorded as `PROVISIONAL` in `game/assets/units/units_manifest.json`; no record claims human approval | `tests/asset_integrity.py` |
+| REQ-C03 | Missing art degrades gracefully | A unit whose frames are absent still plays, with a placeholder body | `tests/game_smoke.gd` |
+| REQ-C04 | Team identity is accessible | Player and enemy units differ by hue, by a shape marker and by direction; the HUD legend states it in text | screenshot + `tests/game_smoke.gd` |
+| REQ-C05 | The art pipeline stays the only source of art | `scripts/sync_game_assets.py` is the only path from `assets/` into `game/assets/` | `tests/asset_integrity.py` |
+
+## D — Content and polish
+
+| ID | Requirement | Acceptance criterion | Verification |
+|---|---|---|---|
+| REQ-D01 | Units are strategically distinct | Melee/ranged roles, reach, speed, health and cost differ per unit; no two units have identical stats | `tests/balance_check.py` |
+| REQ-D02 | Combat gives feedback | Damage numbers or hit flashes and a health bar exist and update | screenshot |
+| REQ-D03 | The UI is readable | Supplies, era, experience, population and both base healths are visible with text labels | screenshot |
+| REQ-D04 | The AI is not trivially defeated | The AI wins against a passive player within the match time limit | `tests/match_sim.gd` |
+| REQ-D05 | Audio is legally usable or absent | Any committed audio has a recorded licence; absent audio is acceptable | `tests/asset_integrity.py` |
+
+## E — Playable build
+
+| ID | Requirement | Acceptance criterion | Verification |
+|---|---|---|---|
+| REQ-E01 | A Windows executable is exported | `game/export/` contains a runnable Windows build produced by a committed preset | export log + file listing |
+| REQ-E02 | The exported build starts and completes a match | The exported executable launches, a match runs to victory or defeat, restart works | manual run + `reports/` note |
+| REQ-E03 | Headless match simulation exists | A headless command plays a full match with a fixed seed and prints a JSON result | `tests/match_sim.gd` |
+| REQ-E04 | The export process is repeatable | One command reproduces the build from a clean checkout | `scripts/export_windows.ps1` |
+
+## F — Engineering and operations
+
+| ID | Requirement | Acceptance criterion | Verification |
+|---|---|---|---|
+| REQ-F01 | An autonomous controller runs bounded sessions | `develop.ps1 -Hours N` runs unattended, enforcing a wall-clock deadline | smoke test of the controller |
+| REQ-F02 | The controller does not overlap | Two concurrent controllers are impossible | lock file test |
+| REQ-F03 | Interruption is safe | `-Stop` ends the run without leaving a partially written state file | controller test |
+| REQ-F04 | Progress is observable | `-Status` prints milestone, task, requirements completed, elapsed/remaining, tokens, tests, commits, blockers, build path, with blue/orange labelled indicators | controller run |
+| REQ-F05 | Progress is persisted | Backlog and state survive a restart and a fresh session resumes from them | controller run |
+| REQ-F06 | No paid API usage is enabled | The controller never passes a paid model and refuses to run without a valid local subscription session | code review + `--max-price 0` |

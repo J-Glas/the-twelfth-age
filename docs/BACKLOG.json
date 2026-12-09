@@ -1,0 +1,778 @@
+{
+  "schema": 1,
+  "_about": "Machine-readable development backlog. One task is one bounded work package. The autonomous controller selects the highest-priority task whose dependencies are done, implements it in a fresh session, then runs the named verification suites. Statuses: pending, in_progress, done, blocked, failed. 'verify' names suites resolved by tests/run_suites.ps1; changing a suite is a change to that file, not to twenty tasks.",
+  "milestones": {
+    "A": "Core gameplay: menu, battlefield, spawning, movement, combat, death, AI, win/lose, restart",
+    "B": "Economy and progression: supplies, costs, recruitment, experience, eras, base upgrade, turrets, data-driven balance",
+    "C": "Visual integration: accepted art in game, provisional art labelled, fallback, accessible team identity",
+    "D": "Content and polish: unit distinctness, feedback, readable UI, capable AI, audio position",
+    "E": "Playable build: Windows export, cold start, headless simulation, repeatable export",
+    "F": "Autonomous controller: bounded sessions, deadline, lock, status, persistence, no paid API"
+  },
+  "suites": [
+    "smoke",
+    "sim",
+    "balance",
+    "assets",
+    "export"
+  ],
+  "tasks": [
+    {
+      "id": "T-F01",
+      "title": "Implement the controller process skeleton with a real wall-clock deadline",
+      "milestone": "F",
+      "priority": 1,
+      "status": "done",
+      "requires": [],
+      "requirements": [
+        "REQ-F01"
+      ],
+      "verify": [],
+      "attempts": 0,
+      "notes": "develop.py run loop; -Hours maps to a monotonic deadline; each Vibe session gets --time-limit for the remaining budget."
+    },
+    {
+      "id": "T-F02",
+      "title": "Add the exclusive controller lock with stale-pid recovery",
+      "milestone": "F",
+      "priority": 1,
+      "status": "done",
+      "requires": [
+        "T-F01"
+      ],
+      "requirements": [
+        "REQ-F02",
+        "REQ-F03"
+      ],
+      "verify": [],
+      "attempts": 0,
+      "notes": "rules/.controller.lock with O_EXCL create; a lock whose pid is not alive is reclaimed and logged."
+    },
+    {
+      "id": "T-F03",
+      "title": "Implement deterministic verification suites and the review gate",
+      "milestone": "F",
+      "priority": 2,
+      "status": "done",
+      "requires": [
+        "T-F01"
+      ],
+      "requirements": [
+        "REQ-F01"
+      ],
+      "verify": [],
+      "attempts": 0,
+      "notes": "tests/run_suites.ps1 is the single resolver; a session whose suites fail is reverted, not committed."
+    },
+    {
+      "id": "T-F04",
+      "title": "Implement -Status with labelled blue/orange indicators and usage reporting",
+      "milestone": "F",
+      "priority": 2,
+      "status": "done",
+      "requires": [
+        "T-F02"
+      ],
+      "requirements": [
+        "REQ-F04",
+        "REQ-F05"
+      ],
+      "verify": [],
+      "attempts": 0,
+      "notes": "Reads export.json for tokens/cost/stop reason; every indicator carries a text label."
+    },
+    {
+      "id": "T-F05",
+      "title": "Enforce the no-paid-API rule and subscription-only execution",
+      "milestone": "F",
+      "priority": 2,
+      "status": "done",
+      "requires": [
+        "T-F01"
+      ],
+      "requirements": [
+        "REQ-F06"
+      ],
+      "verify": [],
+      "attempts": 0,
+      "notes": "--max-price 0 plus a config check; a session that reports non-zero cost stops the run."
+    },
+    {
+      "id": "T-A01",
+      "title": "Main menu scene with Play and Quit, entering the battle scene",
+      "milestone": "A",
+      "priority": 10,
+      "status": "done",
+      "requires": [],
+      "requirements": [
+        "REQ-A01"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-A02",
+      "title": "Battle scene: ground line, player base left, enemy base right, both with health",
+      "milestone": "A",
+      "priority": 10,
+      "status": "done",
+      "requires": [
+        "T-A01"
+      ],
+      "requirements": [
+        "REQ-A02"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-A03",
+      "title": "Unit spawning from the player side with a supply debit",
+      "milestone": "A",
+      "priority": 11,
+      "status": "done",
+      "requires": [
+        "T-A02"
+      ],
+      "requirements": [
+        "REQ-A03"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-A04",
+      "title": "Unit advance toward the enemy until engaged",
+      "milestone": "A",
+      "priority": 11,
+      "status": "done",
+      "requires": [
+        "T-A03"
+      ],
+      "requirements": [
+        "REQ-A04"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-A05",
+      "title": "Melee engagement: stop at contact, damage on the attack interval",
+      "milestone": "A",
+      "priority": 12,
+      "status": "done",
+      "requires": [
+        "T-A04"
+      ],
+      "requirements": [
+        "REQ-A05"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-A06",
+      "title": "Ranged engagement: projectile travel and damage on arrival",
+      "milestone": "A",
+      "priority": 12,
+      "status": "done",
+      "requires": [
+        "T-A05"
+      ],
+      "requirements": [
+        "REQ-A06"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-A07",
+      "title": "Health, damage application, death state and removal",
+      "milestone": "A",
+      "priority": 12,
+      "status": "done",
+      "requires": [
+        "T-A05"
+      ],
+      "requirements": [
+        "REQ-A07"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-A08",
+      "title": "Animation state machine: idle, walk, attack, hit, death per unit",
+      "milestone": "A",
+      "priority": 13,
+      "status": "done",
+      "requires": [
+        "T-A07"
+      ],
+      "requirements": [
+        "REQ-A08"
+      ],
+      "verify": [
+        "smoke",
+        "assets"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-A09",
+      "title": "Enemy AI that trains units and pushes the player base",
+      "milestone": "A",
+      "priority": 13,
+      "status": "done",
+      "requires": [
+        "T-A07"
+      ],
+      "requirements": [
+        "REQ-A09",
+        "REQ-D04"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-A10",
+      "title": "Victory and defeat detection with an end-of-match overlay",
+      "milestone": "A",
+      "priority": 13,
+      "status": "done",
+      "requires": [
+        "T-A09"
+      ],
+      "requirements": [
+        "REQ-A10"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-A11",
+      "title": "Match restart restoring bases, units and economy",
+      "milestone": "A",
+      "priority": 14,
+      "status": "done",
+      "requires": [
+        "T-A10"
+      ],
+      "requirements": [
+        "REQ-A11"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-A12",
+      "title": "Pause and resume of simulated match time",
+      "milestone": "A",
+      "priority": 14,
+      "status": "done",
+      "requires": [
+        "T-A02"
+      ],
+      "requirements": [
+        "REQ-A12"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-B01",
+      "title": "Supply trickle over time with a cap",
+      "milestone": "B",
+      "priority": 20,
+      "status": "done",
+      "requires": [
+        "T-A03"
+      ],
+      "requirements": [
+        "REQ-B01"
+      ],
+      "verify": [
+        "sim",
+        "balance"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-B02",
+      "title": "Affordability refusal with a visible refusal reason",
+      "milestone": "B",
+      "priority": 20,
+      "status": "done",
+      "requires": [
+        "T-B01"
+      ],
+      "requirements": [
+        "REQ-B02"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-B03",
+      "title": "Recruitment UI: one button per era unit with its cost, plus keyboard shortcuts",
+      "milestone": "B",
+      "priority": 21,
+      "status": "done",
+      "requires": [
+        "T-B02"
+      ],
+      "requirements": [
+        "REQ-B03"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-B04",
+      "title": "Experience from damage dealt and kills",
+      "milestone": "B",
+      "priority": 21,
+      "status": "done",
+      "requires": [
+        "T-A07"
+      ],
+      "requirements": [
+        "REQ-B04"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-B05",
+      "title": "Era advancement gated by supplies plus experience, unlocking the era roster",
+      "milestone": "B",
+      "priority": 22,
+      "status": "done",
+      "requires": [
+        "T-B04",
+        "T-B01"
+      ],
+      "requirements": [
+        "REQ-B05"
+      ],
+      "verify": [
+        "sim",
+        "balance"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-B06",
+      "title": "Era-specific unit rosters across five eras from data",
+      "milestone": "B",
+      "priority": 22,
+      "status": "done",
+      "requires": [
+        "T-B05"
+      ],
+      "requirements": [
+        "REQ-B06",
+        "REQ-D01"
+      ],
+      "verify": [
+        "balance"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-B07",
+      "title": "Base upgrade: health and defence grow with era and with an explicit purchase",
+      "milestone": "B",
+      "priority": 23,
+      "status": "done",
+      "requires": [
+        "T-B05"
+      ],
+      "requirements": [
+        "REQ-B07"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-B08",
+      "title": "Defensive turrets: purchase, placement in front of the base, firing",
+      "milestone": "B",
+      "priority": 23,
+      "status": "done",
+      "requires": [
+        "T-A06",
+        "T-B07"
+      ],
+      "requirements": [
+        "REQ-B08"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-B09",
+      "title": "All balance values in game/data, with a checker that fails on hard-coded tuning",
+      "milestone": "B",
+      "priority": 24,
+      "status": "done",
+      "requires": [
+        "T-B06"
+      ],
+      "requirements": [
+        "REQ-B09"
+      ],
+      "verify": [
+        "balance"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-B10",
+      "title": "Population cap per side, enforced in the shared purchase function",
+      "milestone": "B",
+      "priority": 24,
+      "status": "done",
+      "requires": [
+        "T-B02"
+      ],
+      "requirements": [
+        "REQ-B10"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-C01",
+      "title": "Integrate the accepted cycles into game/assets/units through one sync script",
+      "milestone": "C",
+      "priority": 30,
+      "status": "done",
+      "requires": [
+        "T-A08"
+      ],
+      "requirements": [
+        "REQ-C01",
+        "REQ-C05"
+      ],
+      "verify": [
+        "assets"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-C02",
+      "title": "Record approval status per unit and cycle in the units manifest",
+      "milestone": "C",
+      "priority": 30,
+      "status": "done",
+      "requires": [
+        "T-C01"
+      ],
+      "requirements": [
+        "REQ-C02"
+      ],
+      "verify": [
+        "assets"
+      ],
+      "attempts": 0,
+      "notes": "Derived from reports/human_acceptance_phase03.json, never authored by hand."
+    },
+    {
+      "id": "T-C03",
+      "title": "Placeholder fallback when a unit's frames are missing or unreadable",
+      "milestone": "C",
+      "priority": 31,
+      "status": "done",
+      "requires": [
+        "T-C01"
+      ],
+      "requirements": [
+        "REQ-C03"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-C04",
+      "title": "Accessible team identity in game: hue, ground ring, direction and a text legend",
+      "milestone": "C",
+      "priority": 31,
+      "status": "done",
+      "requires": [
+        "T-C01"
+      ],
+      "requirements": [
+        "REQ-C04"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-D01",
+      "title": "Strategic unit distinctness: no two units share a stat line",
+      "milestone": "D",
+      "priority": 40,
+      "status": "done",
+      "requires": [
+        "T-B06"
+      ],
+      "requirements": [
+        "REQ-D01"
+      ],
+      "verify": [
+        "balance"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-D02",
+      "title": "Combat feedback: damage numbers, hit flash, live health bars",
+      "milestone": "D",
+      "priority": 41,
+      "status": "pending",
+      "requires": [
+        "T-A08"
+      ],
+      "requirements": [
+        "REQ-D02"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-D03",
+      "title": "Readable HUD: supplies, era, experience, population and both base healths with text",
+      "milestone": "D",
+      "priority": 41,
+      "status": "done",
+      "requires": [
+        "T-B03"
+      ],
+      "requirements": [
+        "REQ-D03"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-D04",
+      "title": "Tune the AI so it defeats a passive player inside the match time limit",
+      "milestone": "D",
+      "priority": 42,
+      "status": "done",
+      "requires": [
+        "T-A09",
+        "T-B08"
+      ],
+      "requirements": [
+        "REQ-D04"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-D05",
+      "title": "Audio position: original or licensed audio, or an explicit absence",
+      "milestone": "D",
+      "priority": 43,
+      "status": "done",
+      "requires": [
+        "T-D03"
+      ],
+      "requirements": [
+        "REQ-D05"
+      ],
+      "verify": [
+        "assets"
+      ],
+      "attempts": 0,
+      "notes": "Absence is an acceptable outcome and is recorded in docs/LICENSES.md."
+    },
+    {
+      "id": "T-E01",
+      "title": "Committed Windows export preset and an export that produces an executable",
+      "milestone": "E",
+      "priority": 50,
+      "status": "blocked",
+      "requires": [
+        "T-A11"
+      ],
+      "requirements": [
+        "REQ-E01",
+        "REQ-E04"
+      ],
+      "verify": [
+        "export"
+      ],
+      "attempts": 0,
+      "notes": "Godot 4.7.2 export templates are not installed on this machine and the project does not download them. Run scripts/export_windows.ps1 after installing them."
+    },
+    {
+      "id": "T-E02",
+      "title": "Cold-start validation of the exported build and a recorded screenshot",
+      "milestone": "E",
+      "priority": 51,
+      "status": "blocked",
+      "requires": [
+        "T-E01"
+      ],
+      "requirements": [
+        "REQ-E02"
+      ],
+      "verify": [
+        "export"
+      ],
+      "attempts": 0,
+      "notes": "Godot 4.7.2 export templates are not installed on this machine and the project does not download them. Run scripts/export_windows.ps1 after installing them."
+    },
+    {
+      "id": "T-E03",
+      "title": "Headless match simulation suite: fixed seed, full match, JSON result",
+      "milestone": "E",
+      "priority": 51,
+      "status": "done",
+      "requires": [
+        "T-A11"
+      ],
+      "requirements": [
+        "REQ-E03"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "T-D06",
+      "title": "Verify the victory and defeat overlay, not just the result string",
+      "milestone": "D",
+      "priority": 42,
+      "status": "pending",
+      "requires": [
+        "T-A10"
+      ],
+      "requirements": [
+        "REQ-A10",
+        "REQ-D03"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": "match_sim asserts battle.result; the HUD panel visibility is untested."
+    },
+    {
+      "id": "T-D07",
+      "title": "Measure a full-population simulation step and record it as a performance baseline",
+      "milestone": "D",
+      "priority": 43,
+      "status": "pending",
+      "requires": [
+        "T-A11"
+      ],
+      "requirements": [
+        "REQ-D04"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": "No performance number exists yet. A step-time measurement at the population cap belongs in the sim suite output and in docs/DEV_STATE.json."
+    },
+    {
+      "id": "T-D08",
+      "title": "Balance pass: check that every era's roster is affordable inside its own era",
+      "milestone": "D",
+      "priority": 44,
+      "status": "pending",
+      "requires": [
+        "T-B06"
+      ],
+      "requirements": [
+        "REQ-B09",
+        "REQ-D01"
+      ],
+      "verify": [
+        "balance"
+      ],
+      "attempts": 0,
+      "notes": "A unit whose cost exceeds what an era's trickle can produce in a reasonable window is dead content. Add the check, then tune game/data/units.json if it fails."
+    }
+  ],
+  "updated": "2026-12-09T12:30:00Z"
+}

@@ -45,6 +45,28 @@ Everything under `tools/` (ComfyUI, Sprite Forge, Godot, uv, CPython, venvs, mod
 weights - about 26 GB) and `assets/generated/` (raw candidates) is deliberately not
 in Git. Both are rebuildable; see `docs/REPRODUCIBILITY.md`.
 
+The game is playable now:
+
+```powershell
+tools/godot/Godot_v4.7.2-stable_win64_console.exe --path game
+```
+
+Five eras, twelve units, turrets, base upgrades, an enemy AI, victory and defeat. Art is
+synced from the pipeline by `scripts/sync_game_assets.py`; 20 of 60 unit cycles are
+human-accepted and the other 40 are used as explicitly provisional art.
+
+## Autonomous development
+
+```powershell
+.\develop.ps1 -Status         # milestone, task, requirements, time, tokens, tests, blockers
+.\develop.ps1 -Hours 4        # run autonomously until the wall-clock deadline
+.\develop.ps1 -Hours 48 -UntilComplete
+.\develop.ps1 -Resume         # continue from docs/DEV_STATE.json
+.\develop.ps1 -Stop
+```
+
+Verification: `powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite all`.
+
 ## Quick start
 
 ```bash
