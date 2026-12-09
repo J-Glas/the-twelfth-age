@@ -28,6 +28,12 @@ def _hz(midi: float) -> float:
     return 440.0 * 2.0 ** ((midi - 69.0) / 12.0)
 
 
+def _place_m(out: array, src, t: float, gain: float = 1.0,
+             pan: float = 0.0) -> None:
+    """Place a mono source into a mono buffer (pan is accepted and ignored)."""
+    dsp.add(out, src, int(t * SR), gain)
+
+
 def _place(block, src, t: float, gain: float = 1.0, pan: float = 0.0) -> None:
     if pan <= -0.999:
         gl, gr = 1.0, 0.0
@@ -648,46 +654,46 @@ def ambience_loop(era: Era, length: float = 32.0) -> array:
     if era.id == "stone":
         for _ in range(3):
             t = rng.random() * (length - 1.0)
-            _place(out, _bird(0.18, rng, 2100.0, 2900.0), t, 0.10, 0.6)
+            _place_m(out, _bird(0.18, rng, 2100.0, 2900.0), t, 0.10, 0.6)
         for _ in range(14):
             t = rng.random() * (length - 0.4)
             c = dsp.noise_burst(int(0.03 * SR), rng, 0.0004, 0.004,
                                 hp=1500.0, lp=6000.0)
-            _place(out, c, t, 0.05 + 0.05 * rng.random(), rng.random() * 1.6 - 0.8)
+            _place_m(out, c, t, 0.05 + 0.05 * rng.random(), rng.random() * 1.6 - 0.8)
         for _ in range(2):
             t = rng.random() * (length - 1.0)
-            _place(out, frame_drum(rng, 0.7), t, 0.10, rng.random() - 0.5)
+            _place_m(out, frame_drum(rng, 0.7), t, 0.10, rng.random() - 0.5)
     elif era.id == "classical":
         for _ in range(2):
             t = rng.random() * (length - 1.0)
-            _place(out, _bird(0.22, rng, 1800.0, 2400.0), t, 0.09, -0.5)
+            _place_m(out, _bird(0.22, rng, 1800.0, 2400.0), t, 0.09, -0.5)
         for _ in range(2):
             t = rng.random() * (length - 2.0) + 0.5
             f = _hz(62) * 2.0
-            _place(out, pluck(f, 0.9, rng, decay=0.996, bright=0.5),
+            _place_m(out, pluck(f, 0.9, rng, decay=0.996, bright=0.5),
                    t, 0.10, 0.4)
         for k in range(10):
             t = k * length / 10.0 + rng.random() * 0.2
-            _place(out, shaker(rng), t, 0.03, rng.random() * 1.4 - 0.7)
+            _place_m(out, shaker(rng), t, 0.03, rng.random() * 1.4 - 0.7)
     elif era.id == "medieval":
         for _ in range(3):
             t = rng.random() * (length - 1.0)
-            _place(out, _crow(rng), t, 0.13, rng.random() - 0.5)
+            _place_m(out, _crow(rng), t, 0.13, rng.random() - 0.5)
         for t in (7.5, 23.0):
-            _place(out, bell(_hz(57), 2.6, rng, amp=0.55), t, 0.09, 0.5)
+            _place_m(out, bell(_hz(57), 2.6, rng, amp=0.55), t, 0.09, 0.5)
         for _ in range(12):
             t = rng.random() * (length - 0.5)
             c = dsp.noise_burst(int(0.05 * SR), rng, 0.0008, 0.008,
                                 hp=900.0, lp=4000.0, color="pink")
-            _place(out, c, t, 0.05 + 0.06 * rng.random(),
+            _place_m(out, c, t, 0.05 + 0.06 * rng.random(),
                    rng.random() * 1.6 - 0.8)
     elif era.id == "industrial":
         for k in range(4):
             t = 3.0 + k * 7.0 + rng.random()
-            _place(out, steam(rng, 0.7), t, 0.16, rng.random() - 0.5)
+            _place_m(out, steam(rng, 0.7), t, 0.16, rng.random() - 0.5)
         for k in range(3):
             t = 5.0 + k * 9.0 + rng.random()
-            _place(out, anvil(rng, 900.0 + 180.0 * rng.random()), t,
+            _place_m(out, anvil(rng, 900.0 + 180.0 * rng.random()), t,
                    0.10, rng.random() - 0.5)
         for k in range(6):
             t = k * length / 6.0 + rng.random() * 0.4
@@ -695,11 +701,11 @@ def ambience_loop(era: Era, length: float = 32.0) -> array:
             e = dsp.perc_env(len(thud), 0.002, 0.05)
             for i in range(len(thud)):
                 thud[i] *= e[i]
-            _place(out, thud, t, 0.08, rng.random() - 0.5)
+            _place_m(out, thud, t, 0.08, rng.random() - 0.5)
     else:
         for k in range(10):
             t = rng.random() * (length - 0.5)
-            _place(out, glitch_tick(rng), t, 0.05 + 0.05 * rng.random(),
+            _place_m(out, glitch_tick(rng), t, 0.05 + 0.05 * rng.random(),
                    rng.random() * 1.6 - 0.8)
         for k in range(3):
             t = 2.0 + k * 9.0 + rng.random()
@@ -712,13 +718,16 @@ def ambience_loop(era: Era, length: float = 32.0) -> array:
             e = dsp.adsr(n2, 0.15, 0.2, 0.6, 0.4)
             for i in range(n2):
                 wh[i] *= e[i]
-            _place(out, wh, t, 0.12, rng.random() - 0.5)
+            _place_m(out, wh, t, 0.12, rng.random() - 0.5)
         for t in (11.5, 26.0):
-            _place(out, bell(_hz(76), 2.2, rng, amp=0.35), t, 0.07, -0.4)
+            _place_m(out, bell(_hz(76), 2.2, rng, amp=0.35), t, 0.07, -0.4)
 
-    out = dsp.wrap_tail([out], n_loop)[0]
+    # Filters run on the full buffer *before* the loop is cut, so their state is
+    # continuous across the wrap; a filter started at sample 0 of a loop would
+    # otherwise produce exactly the click the seam gate is looking for.
     dsp.dc_block(out, 26.0)
     dsp.biquad(out, "hp", 30.0, 0.7)
+    out = dsp.crossfade_head([out], n_loop, tail)[0]
     # keep peaks in check before the RMS target
     p = dsp.peak(out)
     if p > 0:

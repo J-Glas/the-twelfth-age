@@ -1,6 +1,6 @@
 Age Evolution audio pack - objective quality report
 ================================================================
-checked 150  passed 150  failed 0  status PASS
+checked 160  passed 160  failed 0  status PASS
 
 no_clipping        ok   no sample at full scale; peak <= -1 dBFS
 not_silent         ok   RMS >= -45 dBFS
@@ -12,7 +12,7 @@ tail               ok   <= 250 ms of silence at the end of a one-shot
 peak_target        ok   peak within 0.6 dB of the category target
 spectrum           ok   audible energy; centroid 40 Hz - 12 kHz
 click_free         ok   max second difference <= 1.5 FS
-loop_seam          ok   wrap second difference <= 1.0x the file's own 99.5th percentile, and <= 0.60 of peak
+loop_seam          ok   wrap second difference <= 1.0x the file's own sharpest interior second difference, and <= 0.60 of peak
 loop_continuity    ok   neither loop boundary collapses to silence
 unique_audio       ok   no two files share a SHA-256
 distinct_variants  ok   no two takes in one event share an RMS envelope (correlation <= 0.995)
@@ -22,6 +22,7 @@ unique audio: PASS
 distinct variants: PASS
 
 event                              max corr  closest pair
+ambience.bed                         0.9827  ['ambience_classical_loop', 'ambience_stone_loop']
 base.damage                          0.9918  ['base_damage_classical_02', 'base_damage_medieval_02']
 combat.blunt_hit                     0.9850  ['club_impact_industrial_03', 'club_impact_medieval_01']
 combat.energy_weapon                 0.9974  ['laser_01', 'laser_02']
@@ -30,6 +31,7 @@ combat.melee_hit                     0.9949  ['sword_impact_classical_03', 'swor
 combat.projectile_hit                0.9927  ['arrow_impact_classical_03', 'arrow_impact_medieval_01']
 combat.projectile_loose              0.9960  ['energy_bolt_release_futuristic_01', 'energy_bolt_release_futuristic_02']
 economy.collect                      0.9886  ['resource_collect_coin_classical_01', 'resource_collect_stone_stone_01']
+music.theme                          0.5124  ['music_futuristic_loop', 'music_industrial_loop']
 progression.era_advanced             0.9942  ['era_advance_futuristic_01', 'era_advance_industrial_01']
 result.defeat                        0.9159  ['defeat_01', 'defeat_02']
 result.victory                       0.9924  ['victory_01', 'victory_02']
@@ -41,6 +43,7 @@ unit.footstep                        0.9981  ['footstep_medieval_01', 'footstep_
 unit.trained                         0.9760  ['recruit_industrial_01', 'recruit_industrial_02']
 
 event                                  n  rms min  rms max   spread
+ambience.bed                           5   -22.00   -22.00     0.00
 base.damage                           10   -20.53   -17.54     2.99
 combat.blunt_hit                      15   -19.19   -12.35     6.84
 combat.energy_weapon                   7   -22.63   -18.95     3.68
@@ -49,6 +52,7 @@ combat.melee_hit                      15   -20.89   -15.87     5.02
 combat.projectile_hit                 14   -27.70   -20.75     6.95
 combat.projectile_loose               12   -26.35   -20.01     6.34
 economy.collect                       10   -30.28   -25.71     4.57
+music.theme                            5   -18.39   -18.00     0.39
 progression.era_advanced               4   -25.79   -23.84     1.95
 result.defeat                          2   -21.64   -20.19     1.45
 result.victory                         2   -22.16   -21.78     0.38

@@ -832,3 +832,27 @@ def wrap_tail(block, loop_n: int):
             add(b, ch[loop_n:])
         out.append(b)
     return out
+
+
+def crossfade_head(block, loop_n: int, fade_n: int):
+    """Make a continuous (noise) bed loopable by crossfading the head.
+
+    Folding a tail onto the head only works when the content decays.  A wind
+    bed does not decay, so instead the first ``fade_n`` samples are replaced by
+    an equal-power blend from the *continuation* of the signal (at ``loop_n``)
+    to the original head.  At the wrap point the last sample is then followed
+    by the sample that naturally comes next, and the loop is seamless without
+    a level dip.
+    """
+    if fade_n <= 1 or len(block[0]) < loop_n + fade_n:
+        return wrap_tail(block, loop_n)
+    out = []
+    for ch in block:
+        b = array("d", ch[:loop_n])
+        for i in range(fade_n):
+            w = i / (fade_n - 1.0)
+            a = math.cos(w * 0.5 * math.pi)   # weight of the continuation
+            c = math.sin(w * 0.5 * math.pi)   # weight of the original head
+            b[i] = ch[loop_n + i] * a + ch[i] * c
+        out.append(b)
+    return out

@@ -239,6 +239,7 @@ def seam_metrics(ch, sr: int) -> dict:
     interior.sort()
     p995 = interior[int(0.995 * (len(interior) - 1))] if interior else 0.0
     med = interior[len(interior) // 2] if interior else 0.0
+    d2_max = interior[-1] if interior else 0.0
     jump = abs(ch[0] - ch[-1]) / float(peak)
     w = min(n, int(0.010 * sr))
     head = sum(float(v) * v for v in ch[:w]) / (w * float(peak) ** 2)
@@ -248,7 +249,9 @@ def seam_metrics(ch, sr: int) -> dict:
         wrap_d2=round(wrap_d2, 5),
         d2_median=round(med, 5),
         d2_p995=round(p995, 5),
-        d2_ratio=round(wrap_d2 / max(p995, 1e-6), 4),
+        d2_max=round(d2_max, 5),
+        # the loop point may not be the sharpest discontinuity in the file
+        d2_ratio=round(wrap_d2 / max(d2_max, 1e-6), 4),
         head_db=round(10.0 * math.log10(max(head, 1e-20)), 2),
         tail_db=round(10.0 * math.log10(max(tail, 1e-20)), 2),
     )

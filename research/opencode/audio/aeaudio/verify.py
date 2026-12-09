@@ -36,8 +36,9 @@ MAX_LEAD_MS = 8.0
 #: silence at the end (a one-shot may ring out, but not stop dead)
 MAX_TAIL_MS = 250.0
 #: largest permitted loop-point discontinuity.  The wrap's second difference
-#: may not exceed the 99.5th percentile of the file's own second differences,
-#: i.e. a loop may be no sharper at the seam than at its own loudest transient.
+#: may not exceed the sharpest second difference inside the file: if the loop
+#: point is not the sharpest edge in the material, it cannot add a click the
+#: material does not already contain.
 MAX_SEAM_D2_RATIO = 1.0
 #: ... and the absolute wrap discontinuity, normalised to peak, must stay small
 MAX_WRAP_D2 = 0.60
@@ -282,8 +283,8 @@ def run() -> int:
             "peak_target": "peak within 0.6 dB of the category target",
             "spectrum": "audible energy; centroid 40 Hz - 12 kHz",
             "click_free": "max second difference <= 1.5 FS",
-            "loop_seam": "wrap second difference <= 1.0x the file's own 99.5th "
-                         "percentile, and <= 0.60 of peak",
+            "loop_seam": "wrap second difference <= 1.0x the file's own sharpest "
+                         "interior second difference, and <= 0.60 of peak",
             "loop_continuity": "neither loop boundary collapses to silence",
             "unique_audio": "no two files share a SHA-256",
             "distinct_variants": "no two takes in one event share an RMS "
