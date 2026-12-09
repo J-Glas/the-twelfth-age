@@ -1179,6 +1179,201 @@ def structure_destroy(era: Era, variant: int, rng: dsp.Rng) -> array:
 
 
 # --------------------------------------------------------------------------
+# Outcomes: a unit falling, a base falling, a structure going up
+# --------------------------------------------------------------------------
+
+
+def _rumble(dur: float, rng: dsp.Rng, f0: float, f1: float,
+            attack: float = 0.08, release: float = 0.9,
+            amp: float = 1.0) -> array:
+    """Low noise through a falling low-pass: the sound of mass moving."""
+    n = dsp.n_samples(dur)
+    src = dsp.brown(n, rng)
+    out = dsp.zeros(n)
+    y = 0.0
+    a = 0.9
+    for i in range(n):
+        if (i & 63) == 0:
+            t = i / max(1, n - 1)
+            fc = f0 * (f1 / f0) ** t
+            a = math.exp(-TAU * max(20.0, fc) / SR)
+        y = (1.0 - a) * src[i] + a * y
+        out[i] = y
+    for i in range(n):
+        t = i / max(1, n - 1)
+        if t < attack:
+            env = (t / attack) ** 0.6
+        else:
+            env = max(0.0, 1.0 - (t - attack) / max(0.01, 1.0 - attack)) ** 1.6
+        out[i] *= env * amp * 1.8
+    return out
+
+
+def unit_death(era: Era, variant: int, rng: dsp.Rng) -> array:
+    """One unit falling: body weight, cloth and gear, and then silence."""
+    dur = 0.88 + 0.03 * era.index
+    n = dsp.n_samples(dur)
+    out = dsp.zeros(n)
+    vp = (1.0, 0.93)[(variant - 1) % 2]
+
+    # the body lands, on the frame the unit dies
+    thud = dsp.sine_sweep(int(0.30 * SR), 115.0 * vp, 42.0, amp=0.85)
+    tenv = dsp.perc_env(len(thud), 0.001, 0.055)
+    for i in range(len(thud)):
+        thud[i] *= tenv[i]
+    _place(out, thud, 0.0, 0.60)
+    _place(out, dsp.noise_burst(int(0.06 * SR), rng, 0.0004, 0.010,
+                                lp=1400.0, hp=80.0, color="pink"),
+           0.0, 0.50)
+
+    # cloth and gear settling
+    rustle = dsp.noise_burst(int(0.45 * SR), rng, 0.03, 0.16,
+                             hp=700.0 * vp, lp=3600.0, color="pink")
+    _place(out, rustle, 0.10, 0.45)
+
+    if era.index >= 1:
+        # metal equipment hitting the ground: loud enough to carry the era,
+        # and tuned upward as the armour gets harder and thinner
+        cs = 1.0 + 0.15 * (era.index - 1)
+        clatter = dsp.modal(int(0.60 * SR),
+                            ((520.0 * vp * cs, 0.10, 0.36),
+                             (980.0 * vp * cs, 0.07, 0.26),
+                             (1680.0 * vp * cs, 0.05, 0.18),
+                             (2640.0 * vp * cs, 0.03, 0.11),
+                             (3820.0 * vp * cs, 0.02, 0.06)),
+                            rng, detune=era.detune * 2.0)
+        _place(out, clatter, 0.07, 0.85)
+        for k in range(3):
+            _place(out, dsp.noise_burst(int(0.02 * SR), rng, 0.0002, 0.0025,
+                                        hp=1800.0, lp=10000.0),
+                   0.10 + rng.uniform(0.0, 0.30), 0.18)
+    else:
+        # bone and wood, not metal
+        knock = dsp.modal(int(0.40 * SR),
+                          ((690.0 * vp, 0.045, 0.35),
+                           (1180.0 * vp, 0.03, 0.20),
+                           (1760.0 * vp, 0.02, 0.10)), rng, detune=0.014)
+        _place(out, knock, 0.06, 0.70)
+
+    if era.id == "futuristic":
+        power = dsp.square(int(0.40 * SR),
+                           lambda t: 900.0 * (0.12 ** (t / 0.40)), amp=0.16)
+        penv = dsp.perc_env(len(power), 0.004, 0.12)
+        for i in range(len(power)):
+            power[i] *= penv[i]
+        dsp.biquad(power, "lp", 3200.0, 0.8)
+        _place(out, power, 0.05, 0.7)
+        _place(out, dsp.noise_burst(int(0.05 * SR), rng, 0.0002, 0.004,
+                                    hp=3500.0, lp=13000.0), 0.03, 0.35)
+
+    _place(out, dsp.noise_burst(int(0.10 * SR), rng, 0.002, 0.02,
+                                lp=900.0, hp=120.0, color="pink"),
+           0.35, 0.12)
+    # the last of the gear settling, so the file does not end mid-nothing
+    _place(out, dsp.noise_burst(int(0.12 * SR), rng, 0.002, 0.03,
+                                lp=1200.0, hp=200.0, color="pink"),
+           0.60, 0.10)
+    settle = dsp.sine_sweep(int(0.18 * SR), 90.0 * vp, 48.0, amp=0.30)
+    senv = dsp.perc_env(len(settle), 0.002, 0.03)
+    for i in range(len(settle)):
+        settle[i] *= senv[i]
+    _place(out, settle, 0.60, 0.30)
+    dsp.add(out, dsp.reverb(out, wet=era.space * 1.2 + 0.04, size=1.1,
+                            damping=0.5), 0, 1.0)
+    dsp.dc_block(out, 26.0)
+    dsp.fade(out, 0.0005, 0.12)
+    return out
+
+
+def base_destroy(era: Era, variant: int, rng: dsp.Rng) -> array:
+    """The base falls: bigger, longer and lower than a turret collapse."""
+    dur = 4.2 + 0.1 * era.index
+    n = dsp.n_samples(dur)
+    out = dsp.zeros(n)
+    vp = (1.0, 0.90)[(variant - 1) % 2]
+
+    # the blow that ends it
+    crack = dsp.noise_burst(int(0.06 * SR), rng, 0.0002, 0.008,
+                            hp=250.0, lp=era.noise_lp * vp)
+    _place(out, crack, 0.0, 0.9)
+    body = dsp.modal(int(1.4 * SR), _modes(era, 0.62 * vp, 1.6, 0.8),
+                     rng, detune=era.detune * 1.5)
+    _place(out, body, 0.0, 0.65)
+
+    # sub drop: the part you feel
+    sub = dsp.sine_sweep(int(1.1 * SR), 74.0 * vp, 26.0, amp=1.0)
+    senv = dsp.perc_env(len(sub), 0.004, 0.30)
+    for i in range(len(sub)):
+        sub[i] *= senv[i]
+    _place(out, sub, 0.0, 0.95)
+
+    # the collapse itself
+    _place(out, _rumble(2.9, rng, 700.0 * vp, 110.0 * vp, attack=0.10,
+                        amp=0.9), 0.05, 0.9)
+    for t in (0.25, 0.85, 1.45, 2.05):
+        _place(out, _creak(0.55, rng, 300.0 * vp, 120.0, 1.5), t, 0.45)
+    for k in range(18 if variant == 1 else 24):
+        t = 0.30 + (rng.random() ** 1.3) * 2.4
+        _place(out, dsp.noise_burst(int(0.04 * SR), rng, 0.0003, 0.005,
+                                    hp=(600.0 + 600.0 * rng.random()) * vp,
+                                    lp=8000.0, color="pink"),
+               t, 0.20 * (0.4 + rng.random()))
+
+    # dust and the last settling crack
+    dust = dsp.pink(n, rng)
+    dsp.biquad(dust, "bp", 1800.0, 0.8)
+    for i in range(n):
+        x = i / n
+        dust[i] *= max(0.0, (x - 0.2)) ** 1.4 * 0.10
+    dsp.add(out, dust)
+    _place(out, _rumble(1.2, rng, 260.0, 60.0, attack=0.02, amp=0.6), 2.6, 0.7)
+
+    dsp.add(out, dsp.reverb(out, wet=era.space * 2.0 + 0.08, size=1.7,
+                            damping=0.4), 0, 1.0)
+    dsp.dc_block(out, 22.0)
+    dsp.soft_saturate(out, 1.4, makeup=0.95)
+    dsp.fade(out, 0.0008, 0.35)
+    return out
+
+
+def structure_built(era: Era, variant: int, rng: dsp.Rng) -> array:
+    """A structure being raised or upgraded: work, then confirmation."""
+    dur = 1.45
+    n = dsp.n_samples(dur)
+    out = dsp.zeros(n)
+    vp = (1.0, 0.92)[(variant - 1) % 2]
+
+    # three hammer strokes on the era's material
+    for k, t in enumerate((0.0, 0.17, 0.34)):
+        _place(out, dsp.noise_burst(int(0.03 * SR), rng, 0.0002, 0.004,
+                                    hp=900.0 * vp, lp=7000.0 * vp),
+               t, 0.5 + 0.06 * k)
+        hit = dsp.modal(int(0.30 * SR),
+                        ((410.0 * vp, 0.05, 0.40),
+                         (760.0 * vp, 0.035, 0.26),
+                         (1310.0 * vp, 0.022, 0.16)),
+                        rng, detune=era.detune * 1.5)
+        _place(out, hit, t, 0.45)
+        _place(out, dsp.sine_sweep(int(0.12 * SR), 120.0 * vp, 60.0,
+                                   amp=0.4), t, 0.35)
+
+    # the confirmation: a rising pair over the era's chord
+    base = 261.63 if era.index < 3 else 220.0
+    for k, mult in enumerate((1.0, 1.5, 2.0)):
+        v = dsp.sine(int(0.85 * SR), base * mult * vp, amp=0.22)
+        env = dsp.adsr(len(v), 0.01, 0.12, 0.35, 0.45)
+        for i in range(len(v)):
+            v[i] *= env[i]
+        _place(out, v, 0.42 + 0.05 * k, 0.8)
+
+    dsp.add(out, dsp.reverb(out, wet=0.16 + 0.04 * era.index, size=1.1,
+                            damping=0.42), 0, 1.0)
+    dsp.dc_block(out, 30.0)
+    dsp.fade(out, 0.002, 0.10)
+    return out
+
+
+# --------------------------------------------------------------------------
 # Progression and results
 # --------------------------------------------------------------------------
 

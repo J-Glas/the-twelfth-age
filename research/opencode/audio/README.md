@@ -62,11 +62,12 @@ each file byte for byte, which the manifest's per-file SHA-256 makes checkable.
 | Movement | 15 | One footstep per era, three variants (heel, toe, soft) |
 | Economy | 20 | Recruit signatures and supply pickups per era |
 | Battle | 30 | Base damage, turret fire and structure collapse, five eras × two variants |
+| Outcomes | 30 | Unit death, base destruction and construction/upgrade, five eras × two variants |
 | Interface | 15 | Hover, click, back, confirm, denied, four era-advance fanfares, victory and defeat |
 | Ambience | 5 | One seamless bed per era |
 | Music | 5 | One seamless original theme per era |
 
-160 files, see `SOUND_MANIFEST.json` for the measured totals of the current
+190 files, see `SOUND_MANIFEST.json` for the measured totals of the current
 build.
 
 ## The manifest

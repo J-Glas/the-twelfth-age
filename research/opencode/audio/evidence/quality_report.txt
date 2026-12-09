@@ -1,6 +1,6 @@
 Age Evolution audio pack - objective quality report
 ================================================================
-checked 160  passed 160  failed 0  status PASS
+checked 190  passed 190  failed 0  status PASS
 
 no_clipping        ok   no sample at full scale; peak <= -1 dBFS
 not_silent         ok   RMS >= -45 dBFS
@@ -24,7 +24,7 @@ era_coverage       ok   every era-complete event covers all five eras (four for 
 musical_bars       ok   every music loop is an exact whole number of bars at its declared tempo
 
 unique audio: PASS
-integrity:    PASS (160 files)
+integrity:    PASS (190 files)
 era coverage: PASS
 musical bars: PASS
     music_classical_loop        88 BPM   8 bars  21.8182 s (error 0.02 ms)
@@ -37,6 +37,7 @@ distinct variants: PASS
 event                              max corr  closest pair
 ambience.bed                         0.9827  ['ambience_classical_loop', 'ambience_stone_loop']
 base.damage                          0.9918  ['base_damage_classical_02', 'base_damage_medieval_02']
+base.destroyed                       0.9748  ['base_destroy_medieval_01', 'base_destroy_medieval_02']
 combat.blunt_hit                     0.9850  ['club_impact_industrial_03', 'club_impact_medieval_01']
 combat.energy_weapon                 0.9974  ['laser_01', 'laser_02']
 combat.gunshot                       0.9789  ['rifle_shot_01', 'rifle_shot_02']
@@ -48,16 +49,19 @@ music.theme                          0.5124  ['music_futuristic_loop', 'music_in
 progression.era_advanced             0.9942  ['era_advance_futuristic_01', 'era_advance_industrial_01']
 result.defeat                        0.9159  ['defeat_01', 'defeat_02']
 result.victory                       0.9924  ['victory_01', 'victory_02']
+structure.built                      0.9942  ['structure_build_futuristic_02', 'structure_build_industrial_02']
 structure.destroyed                  0.9544  ['structure_destroy_futuristic_02', 'structure_destroy_industrial_02']
 turret.fire                          0.9897  ['turret_fire_medieval_01', 'turret_fire_medieval_02']
 ui.click                             0.9989  ['menu_click_01', 'menu_click_02']
 ui.hover                             0.9969  ['menu_hover_01', 'menu_hover_02']
+unit.died                            0.9915  ['unit_death_industrial_01', 'unit_death_medieval_01']
 unit.footstep                        0.9981  ['footstep_medieval_01', 'footstep_medieval_02']
 unit.trained                         0.9760  ['recruit_industrial_01', 'recruit_industrial_02']
 
 event                                  n  rms min  rms max   spread
 ambience.bed                           5   -22.00   -22.00     0.00
 base.damage                           10   -20.53   -17.54     2.99
+base.destroyed                        10   -17.83   -16.20     1.63
 combat.blunt_hit                      15   -19.19   -12.35     6.84
 combat.energy_weapon                   7   -22.63   -18.95     3.68
 combat.gunshot                         7   -22.21   -18.11     4.10
@@ -69,6 +73,7 @@ music.theme                            5   -18.39   -18.00     0.39
 progression.era_advanced               4   -25.79   -23.84     1.95
 result.defeat                          2   -21.64   -20.19     1.45
 result.victory                         2   -22.16   -21.78     0.38
+structure.built                       10   -26.21   -21.72     4.49
 structure.destroyed                   10   -17.96   -16.88     1.08
 turret.fire                           10   -22.34   -18.74     3.60
 ui.back                                1   -27.48   -27.48     0.00
@@ -76,6 +81,7 @@ ui.click                               2   -27.34   -27.11     0.23
 ui.confirm                             1   -26.23   -26.23     0.00
 ui.denied                              1   -26.46   -26.46     0.00
 ui.hover                               2   -27.48   -27.07     0.41
+unit.died                             10   -26.44   -24.18     2.26
 unit.footstep                         15   -30.27   -28.00     2.27
 unit.trained                          10   -24.81   -18.91     5.90
 

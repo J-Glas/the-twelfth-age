@@ -86,6 +86,12 @@ def render(sound: Sound, rng: dsp.Rng):
         return [voices.turret_fire(era, a["variant"], rng)]
     if g == "structure_destroy":
         return [voices.structure_destroy(era, a["variant"], rng)]
+    if g == "unit_death":
+        return [voices.unit_death(era, a["variant"], rng)]
+    if g == "base_destroy":
+        return [voices.base_destroy(era, a["variant"], rng)]
+    if g == "structure_built":
+        return [voices.structure_built(era, a["variant"], rng)]
     if g == "era_advance":
         return [voices.era_advance(a["to_index"], rng)]
     if g == "jingle":

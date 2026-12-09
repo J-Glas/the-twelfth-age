@@ -43,6 +43,15 @@ CATEGORY_MIX = {
     "recruit": dict(bus="SFX", mode="peak", target=-6.0, ceiling=-1.0,
                     rec_db=-3.0, polyphony=3, jitter=0.02, cooldown_ms=250,
                     family="economy"),
+    "death": dict(bus="SFX", mode="peak", target=-8.0, ceiling=-2.0,
+                  rec_db=-2.0, polyphony=6, jitter=0.08, cooldown_ms=60,
+                  family="combat"),
+    "basedeath": dict(bus="SFX", mode="peak", target=-4.0, ceiling=-1.0,
+                      rec_db=0.0, polyphony=2, jitter=0.02, cooldown_ms=500,
+                      family="battle"),
+    "build": dict(bus="SFX", mode="peak", target=-8.0, ceiling=-2.0,
+                  rec_db=-4.0, polyphony=3, jitter=0.04, cooldown_ms=200,
+                  family="economy"),
     "economy": dict(bus="UI", mode="peak", target=-9.0, ceiling=-2.0,
                     rec_db=-4.0, polyphony=4, jitter=0.05, cooldown_ms=40,
                     family="economy"),
@@ -108,6 +117,20 @@ EVENTS = {
         selector="era", category="recruit", bus="SFX",
         description="A unit finishes training and is ready.",
         notes="Horn, fanfare, whistle or chime depending on era."),
+    "unit.died": dict(
+        selector="era", category="death", bus="SFX",
+        description="A unit falls: body weight, cloth and gear settling.",
+        notes="Quieter than an impact on purpose; many of these fire at once."),
+    "base.destroyed": dict(
+        selector="era", category="basedeath", bus="SFX",
+        description="A base falls: sub drop, collapse rumble, debris, dust.",
+        notes="About 4 s. Play on base health reaching zero, before the "
+              "result stinger."),
+    "structure.built": dict(
+        selector="era", category="build", bus="SFX",
+        description="A structure is raised or upgraded: hammer work, then a "
+                    "confirmation chord.",
+        notes="Also usable for a turret purchase; the era picks the material."),
     "base.damage": dict(
         selector="era", category="battle", bus="SFX",
         description="The base takes a hit: boom, structural crack, falling grit.",
@@ -499,6 +522,44 @@ def build_ui() -> list:
     return out
 
 
+def build_outcomes() -> list:
+    """Unit death, base destruction and construction, per era."""
+    out = []
+    for era in ERAS:
+        for v in (1, 2):
+            out.append(Sound(
+                id="unit_death_%s_%02d" % (era.id, v),
+                event="unit.died", category="death", gen="unit_death",
+                era=era.id, selector_value=era.id, variant=v,
+                gen_args=dict(era=era.id, variant=v),
+                description="Unit falling, %s variant (%s)." % (
+                    _VARIANT_DESC[v - 1], era.tag),
+                tags=("death", "unit", era.id),
+                min_duration=0.7, max_duration=1.5,
+            ))
+            out.append(Sound(
+                id="base_destroy_%s_%02d" % (era.id, v),
+                event="base.destroyed", category="basedeath",
+                gen="base_destroy", era=era.id, selector_value=era.id,
+                variant=v, gen_args=dict(era=era.id, variant=v),
+                description="Base collapse, %s variant (%s)." % (
+                    _VARIANT_DESC[v - 1], era.tag),
+                tags=("base", "collapse", era.id),
+                min_duration=3.6, max_duration=5.2,
+            ))
+            out.append(Sound(
+                id="structure_build_%s_%02d" % (era.id, v),
+                event="structure.built", category="build", gen="structure_built",
+                era=era.id, selector_value=era.id, variant=v,
+                gen_args=dict(era=era.id, variant=v),
+                description="Construction / upgrade confirmation, %s variant."
+                            % _VARIANT_DESC[v - 1],
+                tags=("build", "economy", era.id),
+                min_duration=1.2, max_duration=1.8,
+            ))
+    return out
+
+
 def build_loops() -> list:
     out = []
     for era in ERAS:
@@ -535,6 +596,9 @@ EVENT_BATCH = {
     "combat.energy_weapon": "weapons",
     "unit.footstep": "movement",
     "unit.trained": "economy",
+    "unit.died": "outcomes",
+    "base.destroyed": "outcomes",
+    "structure.built": "outcomes",
     "economy.collect": "economy",
     "base.damage": "battle",
     "turret.fire": "battle",
@@ -562,6 +626,9 @@ ERA_COMPLETE = {
     "combat.projectile_hit": 5,
     "unit.footstep": 5,
     "unit.trained": 5,
+    "unit.died": 5,
+    "base.destroyed": 5,
+    "structure.built": 5,
     "base.damage": 5,
     "turret.fire": 5,
     "structure.destroyed": 5,
@@ -577,6 +644,7 @@ BATCHES = {
     "weapons": ("Firearms and futuristic weapons", build_weapons),
     "footsteps": ("Footsteps, recruitment and supply pickups", None),
     "battle": ("Base damage, turret fire and structure destruction", build_battle),
+    "outcomes": ("Unit death, base destruction and construction", build_outcomes),
     "ui": ("Menu interactions, era advance and match results", build_ui),
     "loops": ("Ambience beds and music loops", build_loops),
 }
@@ -591,6 +659,7 @@ def all_sounds() -> list:
     sounds += build_footsteps()
     sounds += build_economy()
     sounds += build_battle()
+    sounds += build_outcomes()
     sounds += build_ui()
     sounds += build_loops()
     ids = [s.id for s in sounds]
@@ -611,6 +680,8 @@ def batch_sounds(name: str) -> list:
         return build_footsteps() + build_economy()
     if name == "battle":
         return build_battle()
+    if name == "outcomes":
+        return build_outcomes()
     if name == "ui":
         return build_ui()
     if name == "loops":

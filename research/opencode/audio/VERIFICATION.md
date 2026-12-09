@@ -35,13 +35,13 @@ Verdict: **PASS** (standard library only, CPU arithmetic only).
 ```
 $ (Get-ChildItem research\opencode\audio -Recurse -File -Filter *.wav |
    Measure-Object Length -Sum)
-161 WAV files, 58.2 MB        # 160 pack files + 1 preview reel
+191 WAV files, 64.7 MB        # 190 pack files + 1 preview reel
 ```
 
 Every file is parsed by a strict RIFF reader (`aeaudio/wavio.py::parse_wav`)
 that rejects anything that is not `WAVE`, not PCM (`audio_format == 1`), not
 16-bit, not 44.1 kHz, or whose `byte_rate`/`block_align` disagree with its own
-header. The quality gate parses all 160 with it — see the `format` check in
+header. The quality gate parses all 190 with it — see the `format` check in
 `evidence/quality_report.json`.
 
 Verdict: **PASS**.
@@ -50,8 +50,7 @@ Verdict: **PASS**.
 
 | Objective requirement | Delivered | Count |
 |---|---|---|
-| Sword and club impacts | `sfx/impact/sword_impact_*`, `club_impact_*` | 30 |
-| Arrows and projectiles | sling, longbow, crossbow, grenade, energy bolt, arrow and energy impacts | 26 |
+| Sword and club impacts | `sfx/impact/sword_impact_*`, `club_impact_*` | 30 || Arrows and projectiles | sling, longbow, crossbow, grenade, energy bolt, arrow and energy impacts | 26 |
 | Gunfire | rifle, emplacement gun, pulse carbine | 7 |
 | Futuristic weapon effects | laser, plasma, hardlight shield, charge-up | 7 |
 | Footsteps | one family per era, 3 takes each | 15 |
@@ -59,6 +58,9 @@ Verdict: **PASS**.
 | Base damage | 2 takes per era | 10 |
 | Turret firing | 2 takes per era | 10 |
 | Structure destruction | 2 takes per era, 2.9-3.6 s | 10 |
+| Unit death | body, cloth and gear falling, 2 takes per era | 10 |
+| Base destruction | sub drop, collapse, debris, dust, 4.2-4.6 s | 10 |
+| Construction / upgrade | hammer work and confirmation chord, 2 per era | 10 |
 | Resource collection | pebble, coin, scrap, credit | 10 |
 | Era advancement | 4 fanfares, into each later era | 4 |
 | Menu interactions | hover, click, back, confirm, denied | 7 |
@@ -66,7 +68,7 @@ Verdict: **PASS**.
 | Environmental ambience | seamless bed per era, 32 s | 5 |
 | Background music loops | original theme per era, 20-28 s | 5 |
 
-Totals: 160 files, 448.1 s of audio, 47.7 MB.
+Totals: 190 files, 516.1 s of audio, 53.4 MB.
 Source: `SOUND_MANIFEST.json → totals`, reproduced in `AUDIO_REPORT.md`.
 
 Verdict: **PASS** for coverage.
@@ -92,7 +94,7 @@ Verdict: **PASS** (measured, not asserted).
 
 ```
 $ python -m aeaudio.verify
-checked 160  passed 160  failed 0  status PASS
+checked 190  passed 190  failed 0  status PASS
 
 no_clipping        ok   no sample at full scale; peak <= -1 dBFS
 not_silent         ok   RMS >= -45 dBFS
@@ -116,9 +118,10 @@ era_coverage       ok   every era-complete event covers all five eras (four for 
 musical_bars       ok   every music loop is an exact whole number of bars at its declared tempo
 
 unique audio: PASS
-integrity:    PASS (160 files)
+integrity:    PASS (190 files)
 era coverage: PASS
 musical bars: PASS
+    music_classical_loop        88 BPM   8 bars  21.8182 s (error 0.02 ms)
 ```
 
 Twenty gates. Clipping, silence, duration and spectral characteristics are
@@ -156,7 +159,8 @@ seam is **NOT VERIFIED** by ear (see §11).
   -5, recruit -6, battle -4, result -5, UI -14 dBFS.
 - Footsteps are RMS-normalised to -28 dBFS (peak-normalising a sparse footfall
   made it inaudible next to an impact); ambience to -22, music to -18 dBFS.
-- Loudest family spread inside one event: 6.84 dB (blunt hits), gate is 8 dB.
+- Loudest family spread inside one event: 6.95 dB (projectile impacts), gate is
+  8 dB.
 - No file exceeds -1 dBFS. The loudest is -3.50 dBFS (two music loops whose
   RMS target binds before the peak ceiling).
 
@@ -166,16 +170,15 @@ Verdict: **PASS** for headroom; "sounds balanced to a human" is **NOT VERIFIED**
 
 ```
 $ python -m aeaudio.build --check-repro 11
-repro ok   sword_impact_stone_01                  8096cce5cdc90669
-repro ok   sword_impact_medieval_03               f04e60ba65c7027d
-repro ok   sling_release_classical_01             ce7c8e87fec099f8
-repro ok   arrow_impact_medieval_01               82b525d9cf1246be
-repro ok   laser_02                               80fcc09b1e876ea0
-repro ok   footstep_industrial_02                 0150b350084c0667
-repro ok   resource_collect_stone_stone_01        82d47a564867f537
-repro ok   base_damage_classical_01               a6a3bb10921afaa7
-repro ok   turret_fire_industrial_02              e03927741742fbd0
-repro ok   era_advance_medieval_01                cc0c2b582c8ba887
+repro ok   club_impact_industrial_01              f05ee76b78fa9176
+repro ok   grenade_release_industrial_01          e5ce419b22d5d279
+repro ok   rifle_shot_02                          6ad0ec1ae5477877
+repro ok   footstep_medieval_01                   ef2b614bc2a06cc0
+repro ok   recruit_futuristic_02                  70821f234821b7a2
+repro ok   structure_destroy_classical_01         e6d9e514428ff282
+repro ok   base_damage_futuristic_02              409e777726f360ac
+repro ok   base_destroy_medieval_02               d8088a69eac9ea34
+repro ok   menu_confirm_01                        acf5f348666f2676
 repro ok   music_futuristic_loop                  64eb2481ad439d2b
 
 11/11 rebuilt byte-identically
@@ -194,8 +197,8 @@ Verdict: **PASS**.
 
 ## 9. Machine-readable manifest
 
-`SOUND_MANIFEST.json`: 22 events, 160 sounds, content hash
-`4aee7140f27352930132dd283df6068373bd4ccbb1536e99c5ec919aa7958d1f`.
+`SOUND_MANIFEST.json`: 25 events, 190 sounds, content hash
+`d7f51da2cddfda53a7da5ec95369e233512a01f11e02d07da7616ee84643f295`.
 Each sound carries event, bus, selector, era, loop flag, measured duration,
 peak/RMS/crest, `recommended_db`, polyphony, pitch jitter, cooldown, spectral
 summary, seam metrics and SHA-256. Each event carries a `selector_map` from era
@@ -214,14 +217,14 @@ Verdict: **PASS**.
 ```
 $ .\tools\sync_audio.ps1 -Target "...\fake_godot_project\game\assets\audio"
 Godot project : ...\fake_godot_project\game
-Files         : 161  (47.93 MB)
+Files         : 191  (53.69 MB)
 Dry run. Nothing was written. Re-run with -Apply to copy.
 
 $ .\tools\sync_audio.ps1 -Target "...\nope"
 REFUSED: no project.godot above '...\nope'. Point -Target inside the Godot project.
 
 $ .\tools\sync_audio.ps1 -Target "...\game\assets\audio" -Apply
-Copied 161 file(s), 0 already identical.
+Copied 191 file(s), 0 already identical.
 ```
 
 `git status` after all of that: the game directory is untouched; the only

@@ -194,9 +194,9 @@ class CatalogueTests(unittest.TestCase):
                 self.assertFalse(s.loop, s.id)
 
     def test_batches_cover_the_pack(self):
+        from .catalogue import BATCHES
         covered = set()
-        for name in ("impacts", "projectiles", "weapons", "footsteps",
-                     "battle", "ui", "loops"):
+        for name in BATCHES:
             covered |= {s.id for s in batch_sounds(name)}
         self.assertEqual(covered, {s.id for s in all_sounds()})
 

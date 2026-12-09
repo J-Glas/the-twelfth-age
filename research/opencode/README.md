@@ -31,7 +31,7 @@ without touching the original checkout or interfering with Mistral Vibe.
 | `ACCEPTANCE_TESTS.md` | Independent acceptance suite, executable where possible |
 | `INTEGRATION_HANDOFF.md` | Prioritised, machine-consumable tasks for the main agent |
 | `INTEGRATION_TASKS.json` | The same tasks as data |
-| `audio/` | Complete original audio pack: 160 synthesised WAVs, manifest, quality gate, Godot integration guide |
+| `audio/` | Complete original audio pack: 190 synthesised WAVs, manifest, quality gate, Godot integration guide |
 | `acceptance/` | Independent GDScript acceptance suite, defect probe and reference scenarios |
 | `evidence/` | Machine-readable evidence produced by the probes and suites |
 | `tools/` | Standalone CPU-only analysis tools (PNG probe, static audit, roster/handoff builders) |
@@ -75,7 +75,7 @@ command a human should run.
 | `tools/build_roster.py` | validation PASS (10 eras, 32 units, 12 prototype units) |
 | `tools/png_probe.py` | 12 units / 60 cycles / 864 frames measured |
 | `tools/static_audit.py` | report produced; 42 requirements, 31 referenced, 11 unreferenced |
-| `audio/` quality gate | 160 sounds checked, 160 passed, 0 failed (16 gates) |
+| `audio/` quality gate | 190 sounds checked, 190 passed, 0 failed (20 gates) |
 | `audio/` self-tests | 26 tests PASS |
 | `audio/` reproducibility | 11 sampled files rebuilt byte-identically (SHA-256) |
 
