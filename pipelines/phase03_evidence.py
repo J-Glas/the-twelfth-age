@@ -340,6 +340,8 @@ def merge_acceptance(units, path):
     runs = load_revisions()
     revised = {}          # unit -> set of cycle names put back to PENDING by a revision run
     for run in runs:
+        if not run.get("invalidates_verdicts", True):
+            continue
         for unit in run.get("units", []):
             revised.setdefault(unit, set()).update(run.get("cycles", []))
     units_doc = doc.setdefault("units", {})

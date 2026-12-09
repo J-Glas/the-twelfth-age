@@ -1,52 +1,97 @@
 # Age Evolution
 
 An original spiritual successor to classic early-2000s browser-based 2D strategy
-games (Age-of-War style), built with Godot 4. Fully offline, single-player,
-data-driven, with locally generated original cartoon art.
+games, built with Godot 4. Fully offline, single-player, data-driven, with locally
+generated original cartoon art.
+
+Private repository: `https://github.com/J-Glas/age-evolution` (private, owner
+`J-Glas`). Nothing in this project is published, released or licensed for reuse;
+see `docs/LICENSES.md` for the ownership split between this project and its
+third-party dependencies.
 
 ## Status
 
-Phase 01 (environment & asset pipeline) is complete but its art failed review.
-Phase 02 (art direction & animation R&D) produced candidate art, an 8-frame AI
-walk cycle, a reusable Godot Skeleton2D rig and automated quality gates — see
-`reports/PHASE_02_REPORT.md`. Phase 02.1 (animation refinement & pipeline
-validation) refined the walk/idle/attack cycles and benchmarked three techniques —
-see `reports/PHASE_02_1_REPORT.md`.
+| Phase | What it did | Outcome |
+|---|---|---|
+| 01 | isolated toolchain, first asset | art failed review |
+| 02 | art direction and animation R&D | AE Heavy Ink direction, candidate art |
+| 02.1 | animation refinement | walk/idle/attack pass every automatable gate |
+| 03 | 12 archetypes x 5 cycles from declarative specs | gates green, cost model measured |
+| 03-rev | owner review: two units repaired, era-scaled beard rule | revised candidates pending re-review |
 
-Phase 03 (multi-archetype production & scalability) produced six candidate
-archetypes x idle/walk/attack/hit/death from a declarative unit specification, with
-automated gates, team variants and a measured cost model — see
-`reports/PHASE_03_REPORT.md`. The art direction is owner-accepted
-(`reports/human_acceptance.json`); no individual asset is approved. Review and sign
-off in `reports/acceptance_phase03.html` ->
-`reports/human_acceptance_phase03.json` (all verdicts start as PENDING).
+The art direction is owner-accepted (`reports/human_acceptance.json`); the Phase 03
+candidates were accepted with two exceptions that were repaired afterwards and are
+now `REVISED_PENDING_REVIEW` in `reports/human_acceptance_phase03.json`.
+No individual asset is approved for the game and `game/` loads none of it.
+
+Reports: `reports/PHASE_01_REPORT.md`, `PHASE_02_REPORT.md`, `PHASE_02_1_REPORT.md`,
+`PHASE_03_REPORT.md`, `PHASE03_REVISION_REPORT.md`, `OVERNIGHT_REPORT.md`.
+
+Review surfaces: `reports/acceptance_phase03.html` (sign-off form),
+`reports/gallery.html` (everything, with the numbers).
+
+## Layout
+
+    game/       Godot 4 project (data-driven)
+    units/      declarative unit specifications and shared cycle/beard templates
+    pipelines/  asset pipeline: refine, idle, teams, evidence, props, gates
+    scripts/    production drivers, bootstrap, start/stop/cleanup
+    tests/      QA gates, anatomy probe, stress and benchmark harnesses
+    assets/     phase02, phase03, phase04 refined candidates + approved/
+    docs/       design, art bible, architecture, decisions, reproducibility, licences
+    reports/    gate reports, review figures, acceptance records, phase reports
+
+Everything under `tools/` (ComfyUI, Sprite Forge, Godot, uv, CPython, venvs, model
+weights - about 26 GB) and `assets/generated/` (raw candidates) is deliberately not
+in Git. Both are rebuildable; see `docs/REPRODUCIBILITY.md`.
 
 ## Quick start
 
-All tooling is project-local under `tools/` — nothing is installed system-wide.
-
 ```bash
-# Godot editor (already downloaded, pinned 4.7.2)
+# what is installed, and what is missing
+powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1 -Step status
+
+# rebuild the toolchain + model weights on a fresh machine (idempotent)
+powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1 -Step all
+
+# Godot editor (pinned 4.7.2, project-local)
 tools/godot/Godot_v4.7.2-stable_win64.exe --path game
 
-# ComfyUI (asset generation backend, localhost only)
-scripts/start_comfyui.sh        # starts ComfyUI on 127.0.0.1:8188
+# asset generation backend, localhost only
+bash scripts/start_comfyui.sh
+tools/venv/Scripts/python.exe tools/sprite-forge/forge.py doctor
+tools/venv/Scripts/python.exe tests/smoke_gpu.py
 
-# Phase 02 comparison preview (standalone HTML, no build)
-start pipelines/preview_phase02.html
-
-# Phase 03 human acceptance interface (open from the repo, images are relative)
-start reports/acceptance_phase03.html
-
-# Phase 03 production: declare a unit, generate, then gate + evidence
-tools/venv/Scripts/python.exe scripts/phase03_produce.py --only medieval_archer
+# declare a unit, generate it, then select/refine/gate/evidence
+tools/venv/Scripts/python.exe scripts/phase03_produce.py --specs-dir units/specs_ext --only medieval_knight
 bash scripts/run_phase03.sh
 
-# Sprite Forge CLI (generation front-end)
-tools/venv/Scripts/python.exe tools/sprite-forge/forge.py doctor
-tools/venv/Scripts/python.exe tools/sprite-forge/forge.py character stone_warrior "<prompt>" --project .
+# review
+start reports/acceptance_phase03.html
 ```
 
 Stop/cleanup: `scripts/stop_all.sh`, `scripts/cleanup.sh`.
-See `docs/ASSET_PIPELINE.md` for the full pipeline and `docs/DEPENDENCIES.md` for
-pinned versions and licenses.
+
+## Documentation
+
+| Document | What it answers |
+|---|---|
+| `docs/ART_BIBLE.md` | the visual law: direction, proportions, contour, palette, beard rule |
+| `docs/ASSET_PIPELINE.md` | how an asset is produced, stage by stage |
+| `docs/ARCHITECTURE.md` | game architecture and planned systems |
+| `docs/DECISIONS.md` | the decision log, including the measured reasons for each |
+| `docs/REPRODUCIBILITY.md` | how to rebuild this project on another machine |
+| `docs/DEPENDENCIES.md` | pinned versions and revisions of every tool |
+| `docs/MODEL_MANIFEST.md` | every model weight: size, licence, SHA256, used/unused |
+| `docs/LICENSES.md` | ownership split, third-party licences, commercial-use status |
+| `docs/BACKUP_AND_RECOVERY.md` | what is backed up, where, and how to restore |
+| `docs/RELEASE_PROCESS.md` | what a release may contain and how it is produced |
+| `docs/GAME_DESIGN.md`, `docs/ROADMAP.md` | product design and phase plan |
+
+## Ground rules
+
+- Strict isolation: everything inside this directory, no admin rights, no global
+  installs, no PATH or registry changes, localhost only, no paid APIs.
+- Docs are the source of truth; a change updates them in the same commit.
+- Conventional Commits, atomic commits at milestones. Never `git add .`.
+- No open-source licence is applied to Age Evolution itself.

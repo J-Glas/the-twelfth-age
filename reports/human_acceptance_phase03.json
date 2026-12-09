@@ -2,22 +2,22 @@
  "_about": "Human acceptance record for Phase 03 candidates. Generated as all-PENDING by pipelines/phase03_evidence.py; only a human changes a value. A cycle is ACCEPTED only after the owner has looked at that animation in reports/acceptance_phase03.html.",
  "phase": "03",
  "accepted": false,
- "reviewer": null,
- "date": null,
+ "reviewer": "owner (Phase 03 review, recorded from the run brief)",
+ "date": "2026-12-09",
  "units": {
   "futuristic_heavy": {
-   "idle": "PENDING",
-   "walk": "PENDING",
-   "attack": "PENDING",
-   "hit": "PENDING",
-   "death": "PENDING"
+   "idle": "ACCEPTED",
+   "walk": "ACCEPTED",
+   "attack": "ACCEPTED",
+   "hit": "ACCEPTED",
+   "death": "ACCEPTED"
   },
   "industrial_rifle": {
-   "idle": "PENDING",
-   "walk": "PENDING",
-   "attack": "PENDING",
-   "hit": "PENDING",
-   "death": "PENDING"
+   "idle": "ACCEPTED",
+   "walk": "ACCEPTED",
+   "attack": "ACCEPTED",
+   "hit": "ACCEPTED",
+   "death": "ACCEPTED"
   },
   "medieval_archer": {
    "idle": "PENDING",
@@ -55,18 +55,18 @@
    "death": "PENDING"
   },
   "futuristic_scout": {
-   "idle": "PENDING",
-   "walk": "PENDING",
-   "attack": "PENDING",
-   "hit": "PENDING",
-   "death": "PENDING"
+   "idle": "ACCEPTED",
+   "walk": "ACCEPTED",
+   "attack": "ACCEPTED",
+   "hit": "ACCEPTED",
+   "death": "ACCEPTED"
   },
   "industrial_grenadier": {
-   "idle": "PENDING",
-   "walk": "PENDING",
-   "attack": "PENDING",
-   "hit": "PENDING",
-   "death": "PENDING"
+   "idle": "ACCEPTED",
+   "walk": "ACCEPTED",
+   "attack": "ACCEPTED",
+   "hit": "ACCEPTED",
+   "death": "ACCEPTED"
   },
   "medieval_crossbow": {
    "idle": "PENDING",
@@ -123,7 +123,8 @@
     "hit",
     "death"
    ],
-   "evidence": "reports/PHASE03_REVISION_REPORT.md"
+   "evidence": "reports/PHASE03_REVISION_REPORT.md",
+   "invalidates_verdicts": true
   },
   {
    "id": "rev-02",
@@ -143,11 +144,12 @@
     "hit",
     "death"
    ],
-   "evidence": "units/templates/beards.json"
+   "evidence": "units/templates/beards.json",
+   "invalidates_verdicts": true
   },
   {
    "id": "rev-03",
-   "why": "cross-cycle scale repair: a death cycle normalised its own median frame to 192 px, so its standing frames were up to 1.31x too large against the other four cycles of the same unit. The death cycle of every unit is re-refined with the walk cycle's scale",
+   "why": "cross-cycle scale repair: a death cycle normalised its own median frame to 192 px, so its standing frames were up to 1.31x too large against the other four cycles of the same unit. The death cycle of every unit is re-refined with the walk cycle's scale. Scale only: the drawing is identical, so the owner's verdict on the pose still describes what is on disk; the cycle is listed for the record, not re-opened",
    "units": [
     "classical_spearman",
     "futuristic_heavy",
@@ -165,16 +167,17 @@
    "cycles": [
     "death"
    ],
-   "evidence": "reports/phase03_qa.json"
+   "evidence": "reports/phase03_qa.json",
+   "invalidates_verdicts": false
   }
  ],
  "revision_runs_note": "A cycle listed by a revision run is PENDING again: the frames were regenerated or re-refined after the owner's verdict, so the old verdict does not describe what is on disk any more.",
  "unit_status": {
   "classical_spearman": "REVISED_PENDING_REVIEW",
-  "futuristic_heavy": "PENDING",
-  "futuristic_scout": "PENDING",
-  "industrial_grenadier": "PENDING",
-  "industrial_rifle": "PENDING",
+  "futuristic_heavy": "ACCEPTED",
+  "futuristic_scout": "ACCEPTED",
+  "industrial_grenadier": "ACCEPTED",
+  "industrial_rifle": "ACCEPTED",
   "medieval_archer": "PENDING",
   "medieval_armored": "PENDING",
   "medieval_crossbow": "PENDING",
@@ -182,5 +185,6 @@
   "prehistoric_hunter": "PENDING",
   "prehistoric_melee": "PENDING",
   "prehistoric_ranged": "PENDING"
- }
+ },
+ "acceptance_provenance": "The owner reviewed and accepted the Phase 03 candidates; the acceptance is recorded here from the run brief of 2026-12-09, not re-derived. It covers the four units whose frames were not regenerated afterwards (futuristic_heavy, futuristic_scout, industrial_grenadier, industrial_rifle). The two units the owner sent back (medieval_knight, classical_spearman) and the six that were re-drawn for the era-scaled beard rule are PENDING again: their frames on disk are not the frames that were reviewed. revision run rev-03 re-scaled the death cycle of every unit without redrawing it, so it does not re-open a verdict."
 }

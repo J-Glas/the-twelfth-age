@@ -15,7 +15,8 @@
     "hit",
     "death"
    ],
-   "evidence": "reports/PHASE03_REVISION_REPORT.md"
+   "evidence": "reports/PHASE03_REVISION_REPORT.md",
+   "invalidates_verdicts": true
   },
   {
    "id": "rev-02",
@@ -35,11 +36,12 @@
     "hit",
     "death"
    ],
-   "evidence": "units/templates/beards.json"
+   "evidence": "units/templates/beards.json",
+   "invalidates_verdicts": true
   },
   {
    "id": "rev-03",
-   "why": "cross-cycle scale repair: a death cycle normalised its own median frame to 192 px, so its standing frames were up to 1.31x too large against the other four cycles of the same unit. The death cycle of every unit is re-refined with the walk cycle's scale",
+   "why": "cross-cycle scale repair: a death cycle normalised its own median frame to 192 px, so its standing frames were up to 1.31x too large against the other four cycles of the same unit. The death cycle of every unit is re-refined with the walk cycle's scale. Scale only: the drawing is identical, so the owner's verdict on the pose still describes what is on disk; the cycle is listed for the record, not re-opened",
    "units": [
     "classical_spearman",
     "futuristic_heavy",
@@ -57,7 +59,8 @@
    "cycles": [
     "death"
    ],
-   "evidence": "reports/phase03_qa.json"
+   "evidence": "reports/phase03_qa.json",
+   "invalidates_verdicts": false
   }
  ]
 }

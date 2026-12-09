@@ -32,3 +32,24 @@ upstream license files / HuggingFace metadata on 2026-12-08.
 
 Note: some storefronts require disclosure of AI-generated assets at publish time;
 that is a store-policy matter, not a license restriction.
+
+## Ownership categories (what is ours, what is not)
+
+| Category | Examples | Status |
+|---|---|---|
+| **Age Evolution source code and design** | `game/`, `pipelines/`, `scripts/`, `tests/`, `units/`, `docs/` | proprietary, all rights reserved by the project owner. **No open-source licence is applied.** |
+| **Third-party code** | Godot (MIT), ComfyUI (GPL-3.0), Sprite Forge (MIT), Python libraries (PSF/BSD/HPND/Apache-2.0) | used as tools, not redistributed with the game; see the table above and `docs/DEPENDENCIES.md` |
+| **AI model weights** | FLUX.2 Klein 4B, Qwen3 4B encoder, FLUX.2 VAE, pixel-art LoRA, BiRefNet | Apache-2.0 / MIT per the pinned catalogue; never committed or redistributed. `docs/MODEL_MANIFEST.md` records each file |
+| **Generated game assets** | every file in `assets/phase02`, `assets/phase03`, `assets/phase04`, `assets/approved` | original output of the models above plus human curation. Treated as project property |
+| **Third-party artwork and audio** | none | no third-party art, music, sound or UI is used. Any future addition must be cleared in writing before it ships |
+
+Two honest limits on this document:
+
+- It records licence *claims* taken from upstream licence files and the pinned
+  catalogue. It is not legal advice, and it does not assert that a licence will
+  survive a future change by its author. Where a licence question matters
+  commercially, it is escalated to the owner for qualified review.
+- The GPL-3.0 status of ComfyUI is not a problem for the shipped game because
+  ComfyUI is tooling that runs locally and is not distributed. That reasoning holds
+  only as long as no ComfyUI code is copied into `game/` and no ComfyUI build is
+  bundled with a release. `docs/RELEASE_PROCESS.md` keeps that boundary explicit.

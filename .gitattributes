@@ -1,0 +1,62 @@
+# Line-ending and binary handling for Age Evolution.
+#
+# `text=auto` lets Git decide for each file it newly adds; it is deliberately NOT
+# followed by a `git add --renormalize`, so this file does not rewrite the byte
+# content of 1800 already-committed files and turn one commit into the whole
+# repository. Existing files keep the line endings they were committed with.
+* text=auto
+
+# Binary: never diff, never convert, never merge as text.
+*.png binary
+*.gif binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.icns binary
+*.safetensors binary
+*.ckpt binary
+*.pt binary
+*.onnx binary
+*.bin binary
+*.exe binary
+*.dll binary
+*.zip binary
+*.7z binary
+*.tar binary
+*.gz binary
+*.ttf binary
+*.otf binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.mp4 binary
+*.webm binary
+*.blend binary
+*.psd binary
+*.tres binary
+*.res binary
+*.scn binary
+*.glb binary
+*.gltf binary
+*.godot binary
+
+# Text that other tools parse: force LF in the index so a Windows and a Linux
+# checkout agree, and keep the working copy readable on Windows.
+*.sh        text eol=lf
+*.py        text eol=lf
+*.ps1       text eol=crlf
+*.json      text
+*.md        text
+*.yml       text
+*.yaml      text
+*.txt       text
+*.tscn      text
+*.tres      text
+*.gd        text
+*.cfg       text
+*.toml      text
+
+# Evidence that must stay byte-identical: the reports are cited by hash.
+reports/*.json   text
+reports/*.md     text

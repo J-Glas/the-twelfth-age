@@ -1,33 +1,41 @@
 # Age Evolution - project-local ignores
-# All tools, venvs and generated models stay inside this directory and are NOT committed.
+#
+# Rule of thumb: what a human judges or what reproduces the judgement is committed;
+# what is downloaded, installed, machine-specific or re-derivable is not.
 
 # Python
 __pycache__/
 *.pyc
+*.pyo
 
-# Godot
+# Toolchain: installed binaries, venvs, model weights (26 GB). Rebuilt by
+# scripts/bootstrap.ps1 from the pins in docs/DEPENDENCIES.md.
 tools/
+
+# Godot caches and build output
 game/.godot/
 game/export/
 *.import
 
-# Generated assets are versioned only after approval
+# Raw generation output: reproducible from the committed declarations in units/ and
+# pipelines/ (prompt, preset, seed, parameters, keep clauses). The refined results a
+# reviewer judges are committed under assets/phase02, phase03, phase04.
 assets/generated/
-!assets/generated/README.md
-assets/approved/
 
-# Raw Phase 02 generation output and per-run manifests (reproducible from pipelines/*.json,
-# which carry prompt, style preset, seed and every parameter)
-assets/generated/phase02/
+# Machine-local editor/agent configuration (absolute paths to this checkout).
+.vibe/
 
-# Reports scratch: logs, capture frames, inspection sheets, generation manifests.
-# Committed on purpose: PHASE_*_REPORT.md, art_direction_comparison.png,
-# animation_comparison.gif, phase02_preview_godot.png, phase02_gates.json,
-# human_acceptance.json, validate_approved.json, preview_screenshot.png
+# Reports scratch: logs, process ids, per-job manifests, capture frames.
+# Committed on purpose: PHASE_*_REPORT.md, REPOSITORY_SETUP_REPORT.md,
+# phase03_qa.json, phase03_anatomy.json, phase02_gates.json, human_acceptance*.json,
+# validate_approved.json, the review figures and the acceptance/gallery pages.
 reports/_*
 reports/comfyui.log
 reports/comfyui.pid
 
-# OS
+# Temporary and OS files
+*.tmp
+*.bak.*
 Thumbs.db
 .DS_Store
+desktop.ini
