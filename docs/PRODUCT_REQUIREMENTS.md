@@ -108,7 +108,7 @@ requirement measures the observable property and the subjective part stays a hum
 | REQ-G04 | Counters are structural, not accidental | At least four unit pairs exist where the cheaper unit beats the more expensive one, and the matrix is recorded in `reports/` | `duel` suite + committed matrix |
 | REQ-G05 | Attack animation matches the attack rate | Each unit's attack cycle duration is within 25 % of its attack interval, and every cycle has at least three frames | `smoke` suite reads manifest + units.json |
 | REQ-G06 | Combat reads back-to-front | Units are depth-ordered by lane position; projectiles and floating damage text draw above units | `smoke` suite asserts z-index ordering |
-| REQ-G07 | Performance is bounded | At the population cap, the mean simulation step stays under 2 ms and p95 under 4 ms over 1200 steps | new `perf` suite |
+| REQ-G07 | Performance is bounded | At the population cap, the mean simulation step stays under 2 ms and p95 under 4 ms over 1200 steps | `tests/perf.gd` judges the recorded baseline in `reports/perf_baseline.json` |
 | REQ-G08 | Regressions are caught | A committed golden fingerprint of a fixed-seed match fails the suite if the outcome changes | `sim` suite compares against `docs/GOLDEN_MATCH.json` |
 | REQ-G09 | External deliverables are validated before adoption | Any external work (for example the OpenCode deliverables) is reviewed against the current implementation and must pass every suite before it is integrated; rejection is recorded with the reason | integration checklist in `docs/DECISIONS.md` + suites |
 | REQ-G10 | Every era offers a real choice | Each era whose roster has two or more units offers at least two distinct roles or a cost spread of 2x or more | `balance` check |
