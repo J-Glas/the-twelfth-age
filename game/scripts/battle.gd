@@ -1360,7 +1360,48 @@ func _build_base_view(base: Fighter) -> void:
 		detail.color = _team_colour(base.side).darkened(0.10)
 		node.add_child(detail)
 	# The damage overlay: two scored lines that appear as the structure is worn down, so the
-	# health bar is no longer the only place that says how bad it is (REQ-K02).
+	# health bar is no longer the only place that says how bad it is (REQ-K02). It is built
+	# after the art, and sized to the height the building is actually drawn at, for two
+	# reasons: a delivered texture is fitted into the era's footprint by its own proportions
+	# and therefore comes out shorter than the declared box whenever it is wider than it is
+	# tall, and an overlay under an opaque drawing is an overlay nobody sees.
+	var art_added := _add_structure_art(node, "base", base.side, height, width)
+	var drawn_height := _structure_drawn_height(node, height)
+	node.add_child(_damage_overlay(width, drawn_height, base.side))
+	var label := Label.new()
+	label.name = "BaseLabel"
+	label.text = "BASE %d" % int(round(base.max_health))
+	label.position = Vector2(-56, -drawn_height - 46)
+	label.add_theme_color_override("font_color", _team_colour(base.side).lightened(0.35))
+	node.add_child(label)
+	base.health_fill = _add_health_bar(node, base, -drawn_height - 18.0, 140.0)
+	node.set_meta("era_visual", String(profile.get("name", "")))
+	node.set_meta("damage", "sound")
+	node.set_meta("art", art_added)
+	node.set_meta("drawn_height", drawn_height)
+	node.position = Vector2(base.x, _ground_y)
+	# A base is a structure, not a body on the lane: it stays behind the units that fight in
+	# front of it, whichever end of the field it stands on (REQ-G06).
+	node.z_index = _structure_z()
+	add_child(node)
+	base.node = node
+
+
+func _structure_drawn_height(node: Node2D, declared: float) -> float:
+	## The height the building is actually drawn at, which is not the height it was declared
+	## at. A delivered texture is fitted inside the era's footprint by the smaller of the two
+	## ratios, so a drawing wider than its box fills the width and comes out short of the
+	## declared height - the phase05 bases reach 58-100 % of it. Wear marks, the health bar
+	## and the smoke of a losing base all hang off that number: anchored to the declared box
+	## instead, they float above a roof that was never drawn that high.
+	var art := node.get_node_or_null("Art") as Sprite2D
+	if art == null or art.texture == null:
+		return declared
+	return float(art.texture.get_height()) * absf(art.scale.y)
+
+
+func _damage_overlay(width: float, height: float, side: int) -> Polygon2D:
+	## Two scores across the wall, in the building's own rectangle, revealed as it wears down.
 	var damage := Polygon2D.new()
 	damage.name = "Damage"
 	var scars: Array = [
@@ -1371,25 +1412,9 @@ func _build_base_view(base: Fighter) -> void:
 	for scar in scars:
 		points.append_array(_silhouette(scar, width, height))
 	damage.polygon = points
-	damage.color = _team_colour(base.side).darkened(0.62)
+	damage.color = _team_colour(side).darkened(0.62)
 	damage.visible = false
-	node.add_child(damage)
-	var label := Label.new()
-	label.name = "BaseLabel"
-	label.text = "BASE %d" % int(round(base.max_health))
-	label.position = Vector2(-56, -height - 46)
-	label.add_theme_color_override("font_color", _team_colour(base.side).lightened(0.35))
-	node.add_child(label)
-	base.health_fill = _add_health_bar(node, base, -height - 18.0, 140.0)
-	node.set_meta("era_visual", String(profile.get("name", "")))
-	node.set_meta("damage", "sound")
-	node.set_meta("art", _add_structure_art(node, "base", base.side, height, width))
-	node.position = Vector2(base.x, _ground_y)
-	# A base is a structure, not a body on the lane: it stays behind the units that fight in
-	# front of it, whichever end of the field it stands on (REQ-G06).
-	node.z_index = _structure_z()
-	add_child(node)
-	base.node = node
+	return damage
 
 
 func _add_structure_art(node: Node2D, kind: String, side: int, height: float,

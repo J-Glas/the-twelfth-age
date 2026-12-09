@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-10T00:25:00Z",
+  "updated": "2026-12-10T01:10:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
   "currentMilestone": "L",
@@ -104,8 +104,8 @@
     "smoke": {
       "status": "PASS",
       "exit": 0,
-      "checks": 710,
-      "at": "2026-12-09T23:59:00Z"
+      "checks": 716,
+      "at": "2026-12-10T01:10:00Z"
     },
     "sim": {
       "status": "PASS",
@@ -290,6 +290,14 @@
         "sim": 85,
         "duel": 40,
         "balance": 328
+      }
+    },
+    {
+      "at": "2026-12-10T01:10:00Z",
+      "milestone": "K",
+      "what": "Structure wear and smoke follow the drawn height, not the declared box (D76). Measured while validating the delivered structure batch: the five shipped bases are drawn at 58.5-100 % of the height their era declares, so the burning-base puff anchored at 0.62 x declared height sat 90 px down the medieval wall and 7.9 px of plume floated above the classical roof; the damage overlay was also drawn behind the art and therefore invisible wherever the building is opaque. The overlay is now added above the art and both it and the smoke use the drawn height. No footprint, no art file and no hit box changed. Six new REQ-K02 checks: smoke PASS 716.",
+      "suites": {
+        "smoke": 716
       }
     }
   ],

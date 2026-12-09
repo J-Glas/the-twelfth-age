@@ -1268,6 +1268,27 @@ func _test_structure_visuals() -> void:
 	# Wearing a base down has to show: the overlay turns on and the body darkens.
 	var player_base = battle.bases[Battle.SIDE_PLAYER]
 	if player_base.node != null:
+		# Two things the drawn-height measurement exposed (D76). The building is drawn inside
+		# the era's footprint by its own proportions, so it is routinely shorter than the box;
+		# an overlay or a puff anchored to the box then hangs above a roof that was never
+		# drawn there. Both now follow the height the picture actually has.
+		var art := player_base.node.get_node_or_null("Art") as Sprite2D
+		var drawn_height := float(player_base.node.get_meta("drawn_height", -1.0))
+		check(art != null and drawn_height > 0.0,
+			"REQ-K02 the base records the height it was actually drawn at", str(drawn_height))
+		if art != null and art.texture != null:
+			check(is_equal_approx(drawn_height,
+					float(art.texture.get_height()) * absf(art.scale.y)),
+				"REQ-K02 that height is the drawn texture, not the declared box",
+				"%.1f" % drawn_height)
+			check(drawn_height <= float(battle.data.visuals_for_era(
+					battle.era_index(Battle.SIDE_PLAYER)).get("base", {}).get("height", 0.0)) + 0.5,
+				"REQ-K02 the drawing never grows past the hit box the rules give it",
+				"%.1f" % drawn_height)
+		var damage_before := player_base.node.get_node_or_null("Damage") as Polygon2D
+		check(damage_before != null and art != null
+				and damage_before.get_index() > art.get_index(),
+			"REQ-K02 the wear is drawn over the building, not behind it")
 		player_base.health = float(player_base.max_health) * 0.30
 		battle._refresh_structure_damage()
 		var overlay: Polygon2D = player_base.node.get_node_or_null("Damage") as Polygon2D
@@ -1277,6 +1298,18 @@ func _test_structure_visuals() -> void:
 		check(String(player_base.node.get_meta("damage", "")) == "broken",
 			"REQ-K02 the damage state follows the declared threshold",
 			str(player_base.node.get_meta("damage", "")))
+		# A losing base smokes from its roof. The puff has to sit inside the drawn building,
+		# never above it: a plume in the sky is a defect however good the drawing is.
+		battle.match_time += 1.0
+		battle._refresh_structure_damage()
+		var puffs := _effects_of_kind(battle, Battle.FX_SMOKE)
+		check(puffs.size() > 0, "REQ-K02 a losing base smokes", str(puffs.size()))
+		if puffs.size() > 0 and drawn_height > 0.0:
+			var puff_y := float((puffs[puffs.size() - 1]["node"] as Node2D).position.y)
+			var roof := float(battle._ground_y) - drawn_height
+			check(puff_y >= roof - 1.0 and puff_y <= float(battle._ground_y),
+				"REQ-K02 the smoke rises from the roof that was drawn, not the box",
+				"puff %.1f, roof %.1f, ground %.1f" % [puff_y, roof, battle._ground_y])
 	battle.free()
 
 
