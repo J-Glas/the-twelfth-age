@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import sys
 import time
@@ -178,6 +179,18 @@ def measure(sound: Sound, path: str) -> dict:
         dips.append((s2 / len(seg)) ** 0.5 / 32768.0)
     min_window_db = (dsp.lin_to_db(min(dips)) if dips else -200.0)
     overall_db = dsp.lin_to_db(rms_i / 32768.0)
+    lr_corr = None
+    if fmt["channels"] == 2:
+        left, right = chans[0], chans[1]
+        sa = sb = sab = 0.0
+        step = max(1, frames // 20000)
+        for i in range(0, frames, step):
+            x = left[i] / 32768.0
+            y = right[i] / 32768.0
+            sa += x * x
+            sb += y * y
+            sab += x * y
+        lr_corr = sab / math.sqrt(max(sa * sb, 1e-12))
     out = {
         "file_bytes": info["file_bytes"],
         "sha256": hashlib.sha256(open(path, "rb").read()).hexdigest(),
@@ -196,6 +209,7 @@ def measure(sound: Sound, path: str) -> dict:
         "max_second_difference": round(dif2 / 32768.0, 3),
         "min_window_db": round(min_window_db, 2),
         "window_dip_db": round(overall_db - min_window_db, 2),
+        "lr_corr": None if lr_corr is None else round(lr_corr, 4),
         "spectral": feats,
     }
     if sound.loop:

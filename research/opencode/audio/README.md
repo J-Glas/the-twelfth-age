@@ -68,6 +68,31 @@ each file byte for byte, which the manifest's per-file SHA-256 makes checkable.
 160 files, see `SOUND_MANIFEST.json` for the measured totals of the current
 build.
 
+## The manifest
+
+`SOUND_MANIFEST.json` is built from the files on disk, never written by hand.
+Top level: `pack`, `version`, `sample_rate`, `format`, `buses`, `mix_policy`,
+`events`, `sounds`, `totals`, `content_hash`.
+
+Each entry in `sounds` carries:
+
+| Field | Meaning |
+|---|---|
+| `id`, `file` | stable id and path relative to this directory |
+| `event`, `category`, `bus` | what it is for and where it should play |
+| `era`, `selector_value`, `variant` | which selector key resolves to it |
+| `loop`, `loop_mode` | whether and how it repeats |
+| `duration_s`, `channels`, `sample_rate` | measured from the file |
+| `peak_dbfs`, `rms_dbfs`, `crest_db` | measured levels |
+| `recommended_db` | runtime trim on top of the file's normalisation |
+| `polyphony`, `pitch_jitter`, `cooldown_ms` | how to schedule repeats |
+| `spectral`, `seam`, `min_window_db` | the measurements the gate uses |
+| `sha256` | content hash, so a rebuild can be proven identical |
+
+Each entry in `events` carries a `selector` (`era`, `kind`, `resource` or
+`none`), a `selector_map` from selector value to sound ids, and a `pick` policy
+(`random` when an event has variants).
+
 ## Design rules that were followed
 
 - **Era first.** A Stone Age club and an Industrial Age club are the same event

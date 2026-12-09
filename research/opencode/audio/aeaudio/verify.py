@@ -51,6 +51,9 @@ MAX_VARIANT_CORRELATION = 0.995
 MAX_VARIANT_PITCH_DIFF = 0.07
 #: how far the quietest 500 ms window of a loop may sit below its own RMS
 MAX_WINDOW_DIP_DB = 30.0
+#: stereo files must not be dual mono; measured L/R correlation must stay below
+#: this (the music loops measure 0.977-0.984)
+MAX_LR_CORR = 0.995
 
 
 def _db(x):
@@ -121,6 +124,19 @@ def analyse(path: str) -> dict:
     if n > 64:
         seam = spectral.seam_metrics(ch0, sr)
 
+    lr_corr = None
+    if fmt["channels"] == 2:
+        left, right = chans[0], chans[1]
+        sa = sb = sab = 0.0
+        step = max(1, n // 20000)
+        for i in range(0, n, step):
+            x = left[i] / 32768.0
+            y = right[i] / 32768.0
+            sa += x * x
+            sb += y * y
+            sab += x * y
+        lr_corr = sab / math.sqrt(max(sa * sb, 1e-12))
+
     return dict(
         path=path,
         frames=n,
@@ -139,6 +155,7 @@ def analyse(path: str) -> dict:
         spectral=feats,
         min_window_db=round(min_window_db, 2),
         window_dip_db=round(drop_db, 2),
+        lr_corr=None if lr_corr is None else round(lr_corr, 4),
         seam=seam,
     )
 
@@ -184,6 +201,9 @@ def run() -> int:
         if CATEGORY_MIX[s["category"]]["mode"] == "peak":
             chk("peak_target", abs(a["peak_dbfs"] - target) <= PEAK_TOL_DB,
                 a["peak_dbfs"], dict(target=target, tol=PEAK_TOL_DB))
+        if a["channels"] == 2:
+            chk("stereo_width", a["lr_corr"] is not None
+                and a["lr_corr"] <= MAX_LR_CORR, a["lr_corr"], MAX_LR_CORR)
         if s["loop"]:
             seam = a["seam"] or {}
             chk("loop_seam",
@@ -277,6 +297,27 @@ def run() -> int:
         similarity[ev] = dict(max_correlation=round(worst, 4),
                               pair=worst_pair)
 
+    # ---- integrity: nothing missing, nothing orphaned -------------------
+    from .catalogue import all_sounds
+    catalogue = {s.id for s in all_sounds()}
+    on_disk = {s["id"] for s in sounds}
+    missing_ids = sorted(catalogue - on_disk)
+    known_paths = {os.path.normpath(os.path.join(ROOT, s["file"]))
+                   for s in sounds}
+    orphans = []
+    for sub in ("sfx", "ambience", "music"):
+        base = os.path.join(ROOT, sub)
+        if not os.path.isdir(base):
+            continue
+        for dirpath, _dirs, files in os.walk(base):
+            for name in files:
+                if not name.lower().endswith(".wav"):
+                    continue
+                p = os.path.normpath(os.path.join(dirpath, name))
+                if p not in known_paths:
+                    orphans.append(os.path.relpath(p, ROOT))
+    orphans.sort()
+
     failed = [r for r in rows
               if not all(c["ok"] for c in r["checks"].values())]
     gate_fail = defaultdict(list)
@@ -286,7 +327,8 @@ def run() -> int:
                 gate_fail[name].append(r["id"])
 
     status = "PASS"
-    if failed or dupes or family_fail or near_dupes:
+    if (failed or dupes or family_fail or near_dupes or missing_ids
+            or orphans):
         status = "FAIL"
 
     report = {
@@ -313,12 +355,18 @@ def run() -> int:
             "loop_continuity": "neither loop boundary collapses to silence",
             "no_dropout": "no 500 ms window of a loop is more than 30 dB below "
                           "the loop's own RMS",
+            "stereo_width": "stereo files are not dual mono (L/R correlation "
+                            "<= 0.995)",
             "unique_audio": "no two files share a SHA-256",
             "distinct_variants": "no two takes in one event share an RMS "
                                  "envelope (correlation <= 0.995)",
             "family_spread": "RMS spread within one event <= 8 dB",
+            "integrity": "every catalogue entry is on disk and every WAV on "
+                         "disk is in the manifest",
         },
         "failures_by_gate": dict(gate_fail),
+        "integrity": dict(ok=not missing_ids and not orphans,
+                          missing=missing_ids, orphans=orphans),
         "unique_audio": dict(ok=not dupes, duplicates=dupes),
         "variant_similarity": similarity,
         "near_duplicate_variants": near_dupes,
@@ -333,7 +381,7 @@ def run() -> int:
                  metrics={k: r["metrics"][k] for k in
                           ("duration", "channels", "peak_dbfs", "rms_dbfs",
                            "crest_db", "dc", "clipped", "lead_ms", "tail_ms",
-                           "second_diff", "spectral", "seam",
+                           "second_diff", "spectral", "seam", "lr_corr",
                            "min_window_db", "window_dip_db")})
             for r in rows
         ],
@@ -359,6 +407,9 @@ def run() -> int:
             lines.append("    " + ", ".join(gate_fail[name][:8]))
     lines.append("")
     lines.append("unique audio: %s" % ("PASS" if not dupes else "FAIL"))
+    lines.append("integrity:    %s" % (
+        "PASS (%d files)" % len(sounds) if not missing_ids and not orphans
+        else "FAIL missing=%s orphans=%s" % (missing_ids, orphans)))
     lines.append("distinct variants: %s" % (
         "PASS" if not near_dupes else
         "FAIL " + ", ".join("%s (%s)" % (d["pair"], d["correlation"])

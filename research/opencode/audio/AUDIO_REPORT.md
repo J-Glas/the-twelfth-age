@@ -179,9 +179,11 @@ Run with `python -m aeaudio.verify`; the full per-file result is in `evidence/qu
 | `loop_seam` | PASS | wrap step sits at least 6 dB under the local level (score <= 1.0) and <= 0.60 of peak |
 | `loop_continuity` | PASS | neither loop boundary collapses to silence |
 | `no_dropout` | PASS | no 500 ms window of a loop is more than 30 dB below the loop's own RMS |
+| `stereo_width` | PASS | stereo files are not dual mono (L/R correlation <= 0.995) |
 | `unique_audio` | PASS | no two files share a SHA-256 |
 | `distinct_variants` | PASS | no two takes in one event share an RMS envelope (correlation <= 0.995) |
 | `family_spread` | PASS | RMS spread within one event <= 8 dB |
+| `integrity` | PASS | every catalogue entry is on disk and every WAV on disk is in the manifest |
 
 Variant distinctness is measured, not assumed: two takes in one event whose RMS envelopes correlate above 0.995 and whose spectral centroids sit within 7 per cent are treated as the same take. The closest pair now is `['menu_click_01', 'menu_click_02']`.
 

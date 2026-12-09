@@ -15,11 +15,14 @@ click_free         ok   max second difference <= 1.5 FS
 loop_seam          ok   wrap step sits at least 6 dB under the local level (score <= 1.0) and <= 0.60 of peak
 loop_continuity    ok   neither loop boundary collapses to silence
 no_dropout         ok   no 500 ms window of a loop is more than 30 dB below the loop's own RMS
+stereo_width       ok   stereo files are not dual mono (L/R correlation <= 0.995)
 unique_audio       ok   no two files share a SHA-256
 distinct_variants  ok   no two takes in one event share an RMS envelope (correlation <= 0.995)
 family_spread      ok   RMS spread within one event <= 8 dB
+integrity          ok   every catalogue entry is on disk and every WAV on disk is in the manifest
 
 unique audio: PASS
+integrity:    PASS (160 files)
 distinct variants: PASS
 
 event                              max corr  closest pair
