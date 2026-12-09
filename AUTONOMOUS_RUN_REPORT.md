@@ -147,6 +147,8 @@ sake. `balance.json` gained one new section — `visuals` — read only by the v
    reads, but it needs the contact shadow and the ring to do it. The lane haze added in
    `phase05_prepare.py` helps the phase 05 plates; the pack currently draws the phase 06 plates
    (see §9), which have their own treatment.
+4b. **The interface's real appearance is still unphotographed.** The layout sheets are exact
+   about positions and sizes and say nothing about how the theme looks when rendered.
 5. **Portraits are cropped busts from a 1024 px take**, so a few are tight in the 34 px button
    icon.
 6. **The pause sheet is dense** at 545 px tall on a 720 px field; it fits, but it is a lot of
@@ -191,6 +193,20 @@ What that cost and what was done about it:
   From that point every commit was made with an explicit path (`git commit -- <path>`), which
   bypasses the index and cannot pick up a staged file that is not named. Nothing was rewritten
   afterwards, because rewriting a pushed history is forbidden and the content itself is sound.
+
+## 9b. Two interface defects the measured layout found
+
+The renderer is unavailable to an automated run, so the interface was **measured** instead:
+`game/tests/ui_layout_dump.gd` builds the menu and the paused HUD headless and prints every
+Control's global rect; `pipelines/phase05_ui_layout.py` draws those rects
+(`reports/phase05/ui_layout_menu.png`, `ui_layout_battle_paused.png`). Two real defects fell out
+of it, both now fixed and both now held by a check:
+
+1. **The pause sheet covered the action bar.** 530 px tall from y=96, its last row landed on the
+   controls it describes. It is two columns now and ends at y=427, well clear of the bar at 592.
+2. **The action bar hung off the screen.** 140 px of content at y=592 with a 128 px budget, so
+   the provisional-art note under the cards was clipped by the bottom edge. The note moved to
+   the pause sheet, and the bar is now exactly 592+128 = 720.
 
 ## 10. The controller
 
