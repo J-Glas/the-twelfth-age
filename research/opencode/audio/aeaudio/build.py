@@ -352,8 +352,13 @@ def check_repro(n: int, sounds: list) -> int:
     bad = []
     if n <= 0:
         return 0
-    step = max(1, len(sounds) // n)
-    picks = sounds[::step][:n]
+    # spread the sample over the whole catalogue, including the last entries,
+    # so loops and music are covered as well as impacts
+    if n > 1 and len(sounds) > 1:
+        picks = [sounds[int(round(i * (len(sounds) - 1) / (n - 1)))]
+                 for i in range(n)]
+    else:
+        picks = sounds[:n]
     for sound in picks:
         path = os.path.join(ROOT, sound.path)
         if not os.path.exists(path):

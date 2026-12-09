@@ -21,6 +21,7 @@ is arithmetic: oscillators, noise, filters and envelopes, synthesised at
 | `preview/` | One 124 s review reel plus a cue sheet, for a human listen-through |
 | `evidence/` | Objective quality report and inspection images |
 | `GODOT_INTEGRATION.md` | How to wire this into the game without editing the game now |
+| `VERIFICATION.md` | Requirement-by-requirement trace: what was measured, with what command |
 | `LICENSES.md` | Rights position of the audio |
 | `AUDIO_REPORT.md` | What was produced, how it was measured, what it sounds like |
 
