@@ -795,6 +795,14 @@ func _test_hud() -> void:
 			and sheet.position.x + sheet.size.x <= 1280.0
 			and sheet.position.y + sheet.size.y <= 720.0,
 			"REQ-L05 the pause sheet fits the screen", "%s + %s" % [sheet.position, sheet.size])
+		# ...and it must not lie over the action bar it is describing. The first version was
+		# 530 px tall and laid its last row across the actions; the measured layout dump
+		# (reports/phase05/ui_layout_battle_paused.png) is what showed it.
+		var bar_y := float(battle.data.balance.get("battlefield", {}).get(
+			"hud_bottom_panel_y", 620))
+		check(sheet.position.y + sheet.size.y <= bar_y,
+			"REQ-L05 the pause sheet clears the action bar",
+			"%.0f + %.0f vs %.0f" % [sheet.position.y, sheet.size.y, bar_y])
 		var toggles := ""
 		for child in sheet.get_children():
 			for button in _find_all(child, "Button"):

@@ -13,6 +13,7 @@ what it is.
 | `gallery_backdrops.png` | the five environment plates, side by side |
 | `gallery_structures.png` | the ten buildings at the exact size the field draws them, each beside its own silhouette |
 | `gallery_units.png` | all twelve archetypes at 108 px on the new ground |
+| `ui_layout_menu.png`, `ui_layout_battle_paused.png` | the interface's **measured** layout: every Control's real rect from the built scene, drawn on the key art |
 
 ## 2. Then the numbers
 
@@ -28,6 +29,9 @@ what it is.
   touches the renderer. `pipelines/phase05_review.py` composites the assets at the sizes and
   positions `game/data/balance.json` declares. That is honest evidence about the art and the
   composition; it is not evidence that the build draws.
+- **The UI sheets are layout, not screenshots.** `ui_layout_*.png` draw the rects that
+  `game/tests/ui_layout_dump.gd` measured in headless Godot. Positions and sizes are
+  exact; interiors, fonts and colours are the sheet's own.
 - **Not approved art.** Every file is `PROVISIONAL` in `game/assets/art_manifest.json`. Approval
   is a human edit in `reports/human_acceptance_phase03.json`, and no script may write one.
 

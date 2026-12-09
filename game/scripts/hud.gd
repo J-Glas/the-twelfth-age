@@ -214,17 +214,20 @@ func _bottom_bar() -> void:
 
 func _build_pause_sheet() -> Control:
 	## Paused is a screen, not a word appended to the clock. It carries the way back into the
-	## match, the two ways out, and the three presentation settings a player might want
-	## (REQ-L04). Every button states its current value as well as its name, so a toggle is
-	## readable without colour.
+	## match, the two ways out, and the settings a player might want (REQ-L04, REQ-L06).
+	##
+	## Two columns, because the first version was a single stack that measured 530 px tall on a
+	## 720 px field and laid its last row over the action bar underneath. The layout dump in
+	## reports/phase05/ui_layout_battle_paused.png is what showed it; a sheet that covers the
+	## controls it is describing is not a sheet.
 	var panel := PanelContainer.new()
 	panel.name = "PauseSheet"
-	panel.position = Vector2(430, 96)
-	panel.custom_minimum_size = Vector2(420, 0)
-	panel.size = Vector2(420, 0)
+	panel.position = Vector2(376, 96)
+	panel.custom_minimum_size = Vector2(528, 0)
 	panel.visible = false
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
+	column.name = "Column"
+	column.add_theme_constant_override("separation", 6)
 	panel.add_child(column)
 
 	var title := UI.outline(Label.new(), 34)
@@ -234,27 +237,44 @@ func _build_pause_sheet() -> Control:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# A wrapping label with no width wraps to one character per line: the panel then measures
 	# 1300 px tall and hangs off the screen. The width is the sheet's own.
-	note.custom_minimum_size = Vector2(372, 0)
+	note.custom_minimum_size = Vector2(496, 0)
 
-	_button(column, "Resume (Space)", func() -> void: battle.toggle_pause())
-	_button(column, "Restart (R)", func() -> void: battle.restart())
-	_button(column, "Back to menu (Esc)", func() -> void: _to_menu())
+	var actions := HBoxContainer.new()
+	actions.name = "Actions"
+	actions.add_theme_constant_override("separation", 6)
+	column.add_child(actions)
+	_button(actions, "Resume (Space)", func() -> void: battle.toggle_pause())
+	_button(actions, "Restart (R)", func() -> void: battle.restart())
+	_button(actions, "Menu (Esc)", func() -> void: _to_menu())
 
 	var rule := ColorRect.new()
 	rule.color = Color(0.24, 0.26, 0.34)
 	rule.custom_minimum_size = Vector2(0, 2)
 	column.add_child(rule)
-	var heading := _label(column, "PRESENTATION", DIM, 12)
-	heading.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
 
-	_pause_buttons["shake"] = _button(column, "", _toggle_shake)
-	_pause_buttons["flash"] = _button(column, "", _toggle_flash)
-	_pause_buttons["trails"] = _button(column, "", _toggle_trails)
-	_pause_buttons["effects"] = _button(column, "", _toggle_effects)
+	var presentation := _label(column, "PRESENTATION", DIM, 12)
+	presentation.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
+	var toggles := GridContainer.new()
+	toggles.name = "Toggles"
+	toggles.columns = 2
+	toggles.add_theme_constant_override("h_separation", 6)
+	toggles.add_theme_constant_override("v_separation", 6)
+	column.add_child(toggles)
+	_pause_buttons["shake"] = _button(toggles, "", _toggle_shake)
+	_pause_buttons["flash"] = _button(toggles, "", _toggle_flash)
+	_pause_buttons["trails"] = _button(toggles, "", _toggle_trails)
+	_pause_buttons["effects"] = _button(toggles, "", _toggle_effects)
+
 	var sounds := _label(column, "SOUND", DIM, 12)
 	sounds.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
-	_pause_buttons["sfx"] = _button(column, "", _cycle_sfx)
-	_pause_buttons["ambience"] = _button(column, "", _cycle_ambience)
+	var volumes := GridContainer.new()
+	volumes.name = "Volumes"
+	volumes.columns = 2
+	volumes.add_theme_constant_override("h_separation", 6)
+	volumes.add_theme_constant_override("v_separation", 6)
+	column.add_child(volumes)
+	_pause_buttons["sfx"] = _button(volumes, "", _cycle_sfx)
+	_pause_buttons["ambience"] = _button(volumes, "", _cycle_ambience)
 	_refresh_pause_buttons()
 	_root.add_child(panel)
 	return panel
