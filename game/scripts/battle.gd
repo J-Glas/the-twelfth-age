@@ -112,6 +112,7 @@ var show_effects: bool = true
 var _unit_layer: Node2D
 var _projectile_layer: Node2D
 var _effect_layer: Node2D
+var _background: BattlefieldBackground
 var _ground_y: float = 600.0
 var _unit_height: float = 132.0
 var _bounds: Dictionary = {}
@@ -123,18 +124,30 @@ func _ready() -> void:
 		setup({})
 
 
-func _draw() -> void:
-	## The arena itself. A Node2D draws before its children, so three flat bands are the
-	## whole background; the Compatibility renderer draws them for free.
-	var width := float(_bounds.get("width", 1280))
-	var height := float(_bounds.get("height", 720))
-	draw_rect(Rect2(0, 0, width, height), Color(0.10, 0.12, 0.17))
-	draw_rect(Rect2(0, _ground_y - 96, width, 96), Color(0.13, 0.16, 0.22))
-	draw_rect(Rect2(0, _ground_y, width, height - _ground_y), Color(0.17, 0.15, 0.13))
-	draw_line(Vector2(0, _ground_y), Vector2(width, _ground_y), Color(0.32, 0.29, 0.23), 3.0)
-	# Era markers at both ends so the lane reads as a field rather than a void.
-	draw_line(Vector2(width * 0.5, _ground_y - 26), Vector2(width * 0.5, _ground_y),
-		Color(0.26, 0.26, 0.28), 2.0)
+func background() -> BattlefieldBackground:
+	## The backdrop, so a verification suite can assert on what was drawn (REQ-I01).
+	return _background
+
+
+func field_era() -> int:
+	## The era the battlefield is dressed for: the furthest either side has advanced. The
+	## lane is shared, so an era-up dresses the whole field for both players instead of
+	## letting one side's backdrop lag behind the other's.
+	var furthest := 0
+	for side in SIDES:
+		if economy.has(side):
+			furthest = maxi(furthest, era_index(side))
+	return furthest
+
+
+func _refresh_background() -> void:
+	## Rebuild the backdrop for the era the field has reached. Purely visual: it draws from
+	## `res://data/palette.json` and never touches the simulation (REQ-I01).
+	if _background == null or not is_instance_valid(_background) or data == null or data_failed:
+		return
+	var era_of_field := field_era()
+	_background.build(_bounds, String(data.era(era_of_field).get("id", "")),
+		data.palette_for_era(era_of_field), data.palette_composition())
 
 
 # --- setup ------------------------------------------------------------------------------
@@ -171,8 +184,8 @@ func setup(options: Dictionary = {}) -> void:
 	_build_layers()
 	for side in SIDES:
 		_build_side(side)
+	_refresh_background()
 	_build_hud()
-	queue_redraw()
 	if options.get("no_hud", false) and hud != null:
 		hud.queue_free()
 		hud = null
@@ -202,15 +215,20 @@ func _clear_world() -> void:
 	entities.clear()
 	bases.clear()
 	economy.clear()
+	_background = null
 	hud = null
 
 
 func _build_layers() -> void:
-	## The draw order, back to front: the arena (this node's `_draw`), the structures, the
-	## units on the depth their lane position earns them, then two whole layers that must
-	## stay in front of every body - the projectiles and the floating damage text. Node order
-	## alone would decide the stacking, which makes it a record of spawn time instead of a
-	## reading of the field (REQ-G06).
+	## The draw order, back to front: the backdrop, the structures, the units on the depth
+	## their lane position earns them, then two whole layers that must stay in front of every
+	## body - the projectiles and the floating damage text. Node order alone would decide the
+	## stacking, which makes it a record of spawn time instead of a reading of the field
+	## (REQ-G06).
+	_background = BattlefieldBackground.new()
+	_background.name = "Background"
+	_background.z_index = int(data.balance_number("depth", "background_z", -100))
+	add_child(_background)
 	_unit_layer = Node2D.new()
 	_unit_layer.name = "Units"
 	_unit_layer.z_index = 0
@@ -403,6 +421,9 @@ func advance_era(side: int) -> bool:
 	var new_max := float(era.get("base_health", base.max_health))
 	base.max_health = new_max
 	base.health = new_max
+	# The field is dressed for the new era at once: an era advance the player cannot see on
+	# the battlefield is an advancement the HUD has to explain (REQ-I01).
+	_refresh_background()
 	return true
 
 

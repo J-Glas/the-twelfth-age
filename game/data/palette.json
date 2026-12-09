@@ -1,0 +1,99 @@
+{
+  "_about": "The battlefield's colours and the shared shape of its layers (REQ-I01, REQ-B09). Nothing here decides a rule: the ground line comes from balance.json `battlefield.ground_y` and the backdrop only paints up to it, so gameplay geometry is untouched. One row per era under `eras`, keyed by the era id from ages.json, so an era advance changes what the field looks like without a line of GDScript changing colour. Every value in a row is a colour in `#rrggbb` or `#rrggbbaa` form; a key the renderer needs and this file does not supply is reported by the smoke suite instead of being silently replaced. The rows keep the same value ladder in every era - `far_fill` darkest, `mid_fill` a step lighter, `ground_fill` the warmest - because that ladder is what makes the layers read as depth instead of as flat shapes.",
+
+  "composition": {
+    "_about": "The shape of the field, shared by every era and expressed as fractions of the battlefield balance.json defines, so the composition follows the lane instead of assuming a size. `horizon_peaks` and `mid_dunes` are silhouette positions along the lane, not tuned balance values.",
+    "sky_bands": 8,
+    "sun": { "x": 0.76, "y": 0.34, "radius": 0.042 },
+    "horizon_peaks": [
+      { "x": 0.04, "width": 0.24, "height": 0.115 },
+      { "x": 0.21, "width": 0.30, "height": 0.165 },
+      { "x": 0.43, "width": 0.18, "height": 0.095 },
+      { "x": 0.57, "width": 0.33, "height": 0.145 },
+      { "x": 0.84, "width": 0.28, "height": 0.105 }
+    ],
+    "mid_dunes": [
+      { "x": 0.10, "width": 0.38, "height": 0.075 },
+      { "x": 0.38, "width": 0.30, "height": 0.055 },
+      { "x": 0.60, "width": 0.34, "height": 0.085 },
+      { "x": 0.88, "width": 0.26, "height": 0.060 }
+    ],
+    "mid_base_height": 0.16,
+    "rim_width": 2.0,
+    "ground_line_width": 3.0,
+    "grain": {
+      "_about": "The ground's texture, drawn as flat strokes and pebbles at fixed positions. The positions come from a seeded generator and are computed once per era, so the grain never moves between frames and allocates nothing per frame.",
+      "seed": 20261209,
+      "inset": 5.0,
+      "stripes": 26,
+      "stripe_width": 62.0,
+      "stripe_height": 2.0,
+      "pebbles": 72,
+      "pebble_radius_min": 1.4,
+      "pebble_radius_max": 3.2
+    }
+  },
+
+  "eras": {
+    "stone": {
+      "sky_top": "#141a26",
+      "sky_bottom": "#3f4b5e",
+      "sun": "#f0d9a8",
+      "far_fill": "#1e2938",
+      "far_rim": "#31425a",
+      "mid_fill": "#33403c",
+      "mid_rim": "#59695c",
+      "ground_fill": "#3b3226",
+      "ground_line": "#6a5b45",
+      "grain": "#54462f"
+    },
+    "classical": {
+      "sky_top": "#1d2231",
+      "sky_bottom": "#574e50",
+      "sun": "#f6dfb0",
+      "far_fill": "#2a2f3e",
+      "far_rim": "#4c4257",
+      "mid_fill": "#3b3a33",
+      "mid_rim": "#6b6350",
+      "ground_fill": "#443626",
+      "ground_line": "#7d6746",
+      "grain": "#5d4830"
+    },
+    "medieval": {
+      "sky_top": "#1b2430",
+      "sky_bottom": "#5a666e",
+      "sun": "#f2e6c4",
+      "far_fill": "#26343a",
+      "far_rim": "#3f5b55",
+      "mid_fill": "#32453a",
+      "mid_rim": "#5d7c5c",
+      "ground_fill": "#3a3428",
+      "ground_line": "#6f6e4d",
+      "grain": "#565033"
+    },
+    "industrial": {
+      "sky_top": "#181b20",
+      "sky_bottom": "#464e57",
+      "sun": "#e6dcc8",
+      "far_fill": "#232a30",
+      "far_rim": "#38434b",
+      "mid_fill": "#33383a",
+      "mid_rim": "#565e60",
+      "ground_fill": "#332f2b",
+      "ground_line": "#5e584e",
+      "grain": "#4c4740"
+    },
+    "futuristic": {
+      "sky_top": "#161a2c",
+      "sky_bottom": "#3b3d63",
+      "sun": "#cfe3ff",
+      "far_fill": "#1f2338",
+      "far_rim": "#3a4a78",
+      "mid_fill": "#28343b",
+      "mid_rim": "#4a6d75",
+      "ground_fill": "#262a33",
+      "ground_line": "#52657a",
+      "grain": "#39434f"
+    }
+  }
+}

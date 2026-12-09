@@ -40,6 +40,10 @@ var data_dir: String = DATA_DIR
 var manifest_path: String = MANIFEST_PATH
 
 var balance: Dictionary = {}
+## The battlefield's colours and composition (REQ-I01). Visual data only: it is read with
+## the non-fatal reader, because a missing palette costs the field its looks and not the
+## match, and no colour is then invented by a script (REQ-B09).
+var palette: Dictionary = {}
 var eras: Array = []
 var unit_rows: Array = []
 var structure_rows: Array = []
@@ -77,6 +81,7 @@ func load_all() -> bool:
 	errors.clear()
 	warnings.clear()
 	balance = _read_json("%s/balance.json" % data_dir)
+	palette = _read_json("%s/palette.json" % data_dir, false)
 	eras = _rows(_read_json("%s/ages.json" % data_dir), "eras")
 	unit_rows = _rows(_read_json("%s/units.json" % data_dir), "units")
 	structure_rows = _rows(_read_json("%s/structures.json" % data_dir), "structures")
@@ -264,6 +269,26 @@ func turret_for_era(era_index: int) -> Dictionary:
 	var row := era(era_index)
 	var id: String = row.get("turret", "")
 	return structures.get(id, {})
+
+
+func palette_for_era(era_index: int) -> Dictionary:
+	## The colours the battlefield is dressed in at this era, keyed by the era id in
+	## ages.json so the ladder and the palette cannot drift apart (REQ-I01). A missing row
+	## falls back to the first row the file does have: the field then keeps a composition and
+	## the smoke suite reports which era has no palette of its own.
+	var rows: Dictionary = palette.get("eras", {})
+	var id := String(era(era_index).get("id", ""))
+	if rows.has(id) and typeof(rows[id]) == TYPE_DICTIONARY:
+		return rows[id]
+	for key in rows.keys():
+		if typeof(rows[key]) == TYPE_DICTIONARY:
+			return rows[key]
+	return {}
+
+
+func palette_composition() -> Dictionary:
+	## The shape of the backdrop, shared by every era.
+	return palette.get("composition", {})
 
 
 func cycle_info(unit_id: String, cycle: String) -> Dictionary:

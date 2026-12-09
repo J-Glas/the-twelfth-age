@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Scene and data smoke verification (REQ-A01, A02, A08, A10, A12, B03, C03, C04, D02, D03,
-## G05, G06, H05).
+## G05, G06, H05, I01).
 ##
 ## Run:
 ##   tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game \
@@ -13,7 +13,7 @@ extends SceneTree
 ## every status. A green run here plus a green match_sim run is what "the game works
 ## headless" means.
 
-const EXPECTED_MIN_CHECKS := 190
+const EXPECTED_MIN_CHECKS := 250
 
 const FATAL := preload("res://scripts/fatal_data.gd")
 
@@ -28,6 +28,10 @@ const ATTACK_CYCLE_TOLERANCE := 0.25
 
 ## REQ-G05: the shortest cycle that still reads as motion rather than a pose swap.
 const MIN_CYCLE_FRAMES := 3
+
+## REQ-I01: a sentinel no real colour can be. `Color.from_string` returns it when the text is
+## not a colour, so an unparsable palette value is a failed check instead of a plausible black.
+const UNPARSED_COLOUR := Color(-1.0, -1.0, -1.0, -1.0)
 
 var failures: Array = []
 var checks: int = 0
@@ -51,6 +55,7 @@ func _run_all() -> void:
 	_test_data()
 	_test_main_menu()
 	_test_battle_layout()
+	_test_battlefield_palette()
 	_test_animations()
 	_test_attack_cycle_timing()
 	_test_placeholder_fallback()
@@ -143,6 +148,127 @@ func _test_battle_layout() -> void:
 	check(battle.snapshot()["paused"] == false, "REQ-A12 a new match is not paused")
 	battle.toggle_pause()
 	check(battle.snapshot()["paused"] == true, "REQ-A12 pausing is reflected in the state")
+	battle.free()
+
+
+func _test_battlefield_palette() -> void:
+	# REQ-I01: the battlefield has to read as a place, and the way it does so is data. Two
+	# claims are measured. First the data: a palette row per era, every colour in it parsable,
+	# and every key the backdrop asks for supplied - a field that loses a layer because the
+	# data was thinner than the renderer is a regression with a green screenshot. Then the
+	# drawn field: the layer stack exists, it is stable between frames, its ground line is the
+	# balance file's ground_y (gameplay geometry untouched), a unit's feet stand on that same
+	# line, and an era advance visibly changes the colours on the field.
+	var data := GameData.shared()
+	var rows: Dictionary = data.palette.get("eras", {})
+	check(not data.palette.is_empty(), "REQ-I01 the battlefield palette loads",
+		str(data.warnings))
+	for era_index in range(data.era_count()):
+		var era_id := String(data.era(era_index).get("id", ""))
+		check(rows.has(era_id), "REQ-I01 the palette has a row for era %s" % era_id,
+			str(rows.keys()))
+		var row := data.palette_for_era(era_index)
+		var missing: Array = []
+		for key in BattlefieldBackground.COLOUR_KEYS:
+			if not row.has(key):
+				missing.append(key)
+		check(missing.is_empty(), "REQ-I01 era %s supplies every colour the field draws" % era_id,
+			str(missing))
+	check(data.palette_composition().has("horizon_peaks"),
+		"REQ-I01 the backdrop's composition is described in the data")
+	var unparsed: Array = []
+	for era_id in rows.keys():
+		var row = rows[era_id]
+		if typeof(row) != TYPE_DICTIONARY:
+			unparsed.append("%s is not an object" % era_id)
+			continue
+		for key in row.keys():
+			if Color.from_string(String(row[key]), UNPARSED_COLOUR).r < 0.0:
+				unparsed.append("%s.%s=%s" % [era_id, key, String(row[key])])
+	check(unparsed.is_empty(), "REQ-I01 every colour value in the palette parses",
+		str(unparsed))
+	var distinct := {}
+	for era_id in rows.keys():
+		if typeof(rows[era_id]) == TYPE_DICTIONARY:
+			distinct[str(rows[era_id].get("ground_fill", ""))] = true
+	check(distinct.size() == rows.size(),
+		"REQ-I01 no two eras are dressed in the same colours", str(distinct.size()))
+
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 7, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var backdrop := battle.background()
+	check(backdrop != null, "REQ-I01 the battlefield builds a backdrop")
+	if backdrop == null:
+		battle.free()
+		return
+	var layer_count := backdrop.layer_count()
+	check(layer_count == BattlefieldBackground.LAYERS.size(),
+		"REQ-I01 the backdrop is a stack of layers, one node each",
+		"%d of %d" % [layer_count, BattlefieldBackground.LAYERS.size()])
+	var empty_layers: Array = []
+	for layer_name in BattlefieldBackground.LAYERS:
+		var layer_node := backdrop.layer(layer_name)
+		if layer_node == null or layer_node.command_count() == 0:
+			empty_layers.append(layer_name)
+	check(empty_layers.is_empty(), "REQ-I01 every layer in the stack draws something",
+		str(empty_layers))
+	check(backdrop.era_id == String(data.era(0).get("id", "")),
+		"REQ-I01 a new match is dressed in the first era", backdrop.era_id)
+	check(backdrop.missing_colours.is_empty(),
+		"REQ-I01 the backdrop found every colour it asked for",
+		str(backdrop.missing_colours))
+
+	# The drawn ground line is the balance file's ground line, and a unit stands on it.
+	var balance_ground := float(data.balance.get("battlefield", {}).get("ground_y", -1.0))
+	check(is_equal_approx(backdrop.ground_y, balance_ground),
+		"REQ-I01 the drawn ground line is balance.json ground_y",
+		"%f vs %f" % [backdrop.ground_y, balance_ground])
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 400.0)
+	battle._sync_views()
+	var feet: float = fighter.node.position.y + float(data.balance.get("battlefield", {}).get(
+		"unit_display_height", 0))
+	check(is_equal_approx(feet, balance_ground),
+		"REQ-I01 a unit stands on the ground the backdrop painted", "%f vs %f"
+		% [feet, balance_ground])
+	var ground_colour := backdrop.ground_colour()
+	check(ground_colour == Color.from_string(
+		String(data.palette_for_era(0).get("ground_fill", "")), UNPARSED_COLOUR),
+		"REQ-I01 the ground is painted in its era's own colour", str(ground_colour))
+
+	# Stable between frames: the grain is not re-rolled and no layer is added while the match
+	# runs. A backdrop that rebuilds itself every frame would allocate in a frame and make the
+	# pebbles crawl.
+	var commands_before := backdrop.command_count()
+	var signature_before := backdrop.signature()
+	battle.step(0.2)
+	battle.step(0.2)
+	battle._sync_views()
+	check(backdrop.layer_count() == layer_count and backdrop.command_count() == commands_before,
+		"REQ-I01 the layer stack and its commands are stable between frames",
+		"%d/%d vs %d/%d" % [backdrop.layer_count(), backdrop.command_count(), layer_count,
+			commands_before])
+	check(backdrop.signature() == signature_before,
+		"REQ-I01 the ground grain keeps its positions between frames")
+	battle._refresh_background()
+	check(backdrop.signature() == signature_before,
+		"REQ-I01 rebuilding the same era reproduces the same backdrop")
+
+	# An era advance dresses the field at once, in that era's colours.
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 5000.0
+	battle.economy[Battle.SIDE_PLAYER]["experience"] = 500.0
+	var advanced := battle.advance_era(Battle.SIDE_PLAYER)
+	check(advanced, "REQ-I01 the player can reach the second era")
+	check(backdrop.era_id == String(data.era(1).get("id", "")),
+		"REQ-I01 the field is dressed for the era the match reached", backdrop.era_id)
+	check(backdrop.ground_colour() != ground_colour,
+		"REQ-I01 an era advance changes the colours on the field",
+		"%s vs %s" % [str(backdrop.ground_colour()), str(ground_colour)])
+	check(is_equal_approx(backdrop.ground_y, balance_ground),
+		"REQ-I01 an era advance does not move the ground line",
+		str(backdrop.ground_y))
 	battle.free()
 
 

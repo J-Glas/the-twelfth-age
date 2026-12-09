@@ -53,7 +53,8 @@
     "death_speed_scale": 0.8
   },
   "depth": {
-    "_about": "Draw order across the single lane (REQ-G06). Every unit and turret carries a z-index derived from its lane position inside [unit_z_min, unit_z_max], so a crowd reads as depth and the stacking is a function of where a body stands, not of which one spawned first. `structure_z` keeps a base behind the units standing in front of it. `projectile_z` and `effect_z` are whole layers above every unit, so a shot or a damage number is never hidden behind a body.",
+    "_about": "Draw order across the single lane (REQ-G06). `background_z` keeps the layered backdrop (REQ-I01) behind every body on the field. Every unit and turret carries a z-index derived from its lane position inside [unit_z_min, unit_z_max], so a crowd reads as depth and the stacking is a function of where a body stands, not of which one spawned first. `structure_z` keeps a base behind the units standing in front of it. `projectile_z` and `effect_z` are whole layers above every unit, so a shot or a damage number is never hidden behind a body.",
+    "background_z": -100,
     "structure_z": 0,
     "unit_z_min": 10,
     "unit_z_max": 90,

@@ -1,0 +1,327 @@
+extends Node2D
+class_name BattlefieldBackground
+
+## The backdrop of the arena: a stack of flat layers behind every body on the lane, so the
+## battlefield reads as a place instead of three rectangles and a line (REQ-I01).
+##
+## Nothing in here decides a colour or a coordinate. The colours come from
+## `res://data/palette.json` keyed by era, and the shape of the composition comes from the
+## same file's `composition` block, expressed as fractions of the battlefield that
+## balance.json defines (REQ-B09). The ground is painted up to `battlefield.ground_y` and
+## never over it: the line the units stand on is gameplay geometry and this is paint.
+##
+## The stack, back to front: Sky, Sun, Far, Mid, Ground, Grain. It is built once per era and
+## then only drawn, so a frame allocates nothing and the grain keeps the positions it was
+## given at build time — a field whose pebbles move every frame reads as noise, not ground.
+
+const LAYERS := ["Sky", "Sun", "Far", "Mid", "Ground", "Grain"]
+
+## The colour keys an era row has to carry. They are names, not values: the values live in
+## the data, and the smoke suite reports a key this file needs and the data omits.
+const COLOUR_KEYS := [
+	"sky_top", "sky_bottom", "sun", "far_fill", "far_rim", "mid_fill", "mid_rim",
+	"ground_fill", "ground_line", "grain",
+]
+
+## A sentinel no real colour can be. `Color.from_string` returns it when the text is not a
+## colour, so an unparsable value is reported instead of being read as a plausible black.
+const UNPARSED := Color(-1.0, -1.0, -1.0, -1.0)
+
+var era_id: String = ""
+var view_size: Vector2 = Vector2.ZERO
+## Where the ground line was painted. It is the balance file's value, carried here so a test
+## can assert on what was drawn rather than on what was meant to be drawn.
+var ground_y: float = 0.0
+var layers: Dictionary = {}
+## Colour keys the era row did not supply, in the order they were asked for.
+var missing_colours: PackedStringArray = []
+
+
+func build(bounds: Dictionary, era: String, row: Dictionary, composition: Dictionary) -> void:
+	## (Re)build the whole stack for one era. Safe to call on a running match; the layer
+	## nodes are reused, so the stack has the same shape before and after an era advance.
+	era_id = era
+	view_size = Vector2(float(bounds.get("width", 0.0)), float(bounds.get("height", 0.0)))
+	ground_y = float(bounds.get("ground_y", 0.0))
+	missing_colours.clear()
+	_build_sky(row, composition)
+	_build_sun(row, composition)
+	_build_far(row, composition)
+	_build_mid(row, composition)
+	_build_ground(row, composition)
+	_build_grain(row, composition)
+
+
+func layer_count() -> int:
+	return layers.size()
+
+
+func command_count() -> int:
+	var total := 0
+	for name in layers.keys():
+		total += layer(name).command_count()
+	return total
+
+
+func layer(layer_name: String) -> PaletteLayer:
+	return layers.get(layer_name, null)
+
+
+func colours_of(layer_name: String) -> Array:
+	var found: PaletteLayer = layer(layer_name)
+	return found.colours() if found != null else []
+
+
+func ground_colour() -> Color:
+	## The colour the ground itself is filled with, so "the era changed the field" can be
+	## asserted on the field rather than on the data it was built from.
+	var colours := colours_of("Ground")
+	return colours[0] if not colours.is_empty() else UNPARSED
+
+
+func signature() -> String:
+	## A digest of everything this backdrop would draw. Two builds of the same era produce
+	## the same digest, which is how "the grain keeps the positions the data gave it" is
+	## measured instead of assumed.
+	var parts := PackedStringArray()
+	for layer_name in LAYERS:
+		var node: PaletteLayer = layer(layer_name)
+		if node == null:
+			parts.append("%s:none" % layer_name)
+			continue
+		parts.append("%s:%d" % [layer_name, node.command_count()])
+		for command in node.commands:
+			parts.append("%s|%s" % [layer_name, _command_signature(command)])
+	return "\n".join(parts).sha256_text()
+
+
+# --- the layers ---------------------------------------------------------------------------
+
+func _build_sky(row: Dictionary, composition: Dictionary) -> void:
+	## A vertical gradient rather than one flat rectangle, built out of stacked bands: a
+	## gradient shader would be a second thing the Compatibility renderer and the web export
+	## both have to agree about.
+	var top := _colour(row, "sky_top")
+	var bottom := _colour(row, "sky_bottom")
+	var commands: Array = []
+	if top.r >= 0.0 and bottom.r >= 0.0:
+		var bands := maxi(int(composition.get("sky_bands", 1)), 1)
+		var horizon := _horizon_y(composition)
+		var band_height := horizon / float(bands)
+		for i in range(bands):
+			var t := float(i) / float(maxi(bands - 1, 1))
+			# The light gathers near the horizon instead of banding evenly, which is what
+			# makes the sky read as depth rather than as a colour chart.
+			var eased := pow(t, 1.6)
+			commands.append({
+				"kind": "rect",
+				"rect": Rect2(0.0, band_height * float(i), view_size.x, band_height + 1.0),
+				"colour": top.lerp(bottom, eased),
+			})
+	_set_commands("Sky", commands)
+
+
+func _build_sun(row: Dictionary, composition: Dictionary) -> void:
+	var colour := _colour(row, "sun")
+	var spec: Dictionary = composition.get("sun", {})
+	var commands: Array = []
+	if colour.r >= 0.0 and not spec.is_empty():
+		var centre := Vector2(
+			view_size.x * float(spec.get("x", 0.5)),
+			_horizon_y(composition) * float(spec.get("y", 0.5)))
+		commands.append({
+			"kind": "disc",
+			"centre": centre,
+			"radius": view_size.y * float(spec.get("radius", 0.0)),
+			"colour": colour,
+		})
+	_set_commands("Sun", commands)
+
+
+func _build_far(row: Dictionary, composition: Dictionary) -> void:
+	## The distant ridge: silhouette peaks standing on the horizon, with a lit rim on the
+	## side the light is on so the shape separates from the sky behind it.
+	var fill := _colour(row, "far_fill")
+	var rim := _colour(row, "far_rim")
+	var rim_width := float(composition.get("rim_width", 1.0))
+	var base := _horizon_y(composition)
+	var commands: Array = []
+	if fill.r >= 0.0:
+		for peak in composition.get("horizon_peaks", []):
+			var centre_x: float = view_size.x * float(peak.get("x", 0.5))
+			var half: float = view_size.x * float(peak.get("width", 0.0)) * 0.5
+			var height: float = view_size.y * float(peak.get("height", 0.0))
+			var apex := Vector2(centre_x, base - height)
+			commands.append({
+				"kind": "polygon",
+				"points": PackedVector2Array([
+					Vector2(centre_x - half, base), apex, Vector2(centre_x + half, base),
+				]),
+				"colour": fill,
+			})
+			if rim.r >= 0.0 and half > 0.0:
+				commands.append({
+					"kind": "line",
+					"from": Vector2(centre_x - half, base),
+					"to": apex,
+					"colour": rim,
+					"width": rim_width,
+				})
+	_set_commands("Far", commands)
+
+
+func _build_mid(row: Dictionary, composition: Dictionary) -> void:
+	## The middle distance: a band that stands on the ground line, its top edge rolled into
+	## dunes. Each dune is filled as well as outlined, because an outline without a fill reads
+	## as a scratch on the sky rather than as ground standing up in front of the far ridge.
+	var fill := _colour(row, "mid_fill")
+	var rim := _colour(row, "mid_rim")
+	var top := _horizon_y(composition)
+	var commands: Array = []
+	if fill.r >= 0.0:
+		commands.append({
+			"kind": "rect",
+			"rect": Rect2(0.0, top, view_size.x, maxf(ground_y - top, 0.0)),
+			"colour": fill,
+		})
+		for dune in composition.get("mid_dunes", []):
+			var hump := _hump_points(dune, top)
+			if hump.size() >= 3:
+				commands.append({"kind": "polygon", "points": hump, "colour": fill})
+		var ridge := _ridge_points(composition.get("mid_dunes", []), top)
+		if rim.r >= 0.0 and ridge.size() >= 2:
+			commands.append({
+				"kind": "polyline",
+				"points": ridge,
+				"colour": rim,
+				"width": float(composition.get("rim_width", 1.0)),
+			})
+	_set_commands("Mid", commands)
+
+
+func _build_ground(row: Dictionary, composition: Dictionary) -> void:
+	## The floor of the lane, and the line the rules measure against. `ground_y` is the
+	## balance file's value; this layer paints the band below it and the line on it, so a
+	## unit's feet and the ground it stands on cannot drift apart.
+	var fill := _colour(row, "ground_fill")
+	var line := _colour(row, "ground_line")
+	var commands: Array = []
+	if fill.r >= 0.0:
+		commands.append({
+			"kind": "rect",
+			"rect": Rect2(0.0, ground_y, view_size.x, maxf(view_size.y - ground_y, 0.0)),
+			"colour": fill,
+		})
+	if line.r >= 0.0:
+		commands.append({
+			"kind": "line",
+			"from": Vector2(0.0, ground_y),
+			"to": Vector2(view_size.x, ground_y),
+			"colour": line,
+			"width": float(composition.get("ground_line_width", 1.0)),
+		})
+	_set_commands("Ground", commands)
+
+
+func _build_grain(row: Dictionary, composition: Dictionary) -> void:
+	## Texture without a texture: strokes and pebbles at positions drawn from a seeded
+	## generator when the era is built. They never move afterwards, so the ground is stable
+	## between frames and costs nothing to keep (REQ-I01).
+	var colour := _colour(row, "grain")
+	var spec: Dictionary = composition.get("grain", {})
+	var commands: Array = []
+	var top := ground_y + float(spec.get("inset", 0.0))
+	var depth := view_size.y - top
+	if colour.r >= 0.0 and not spec.is_empty() and depth > 0.0:
+		var generator := RandomNumberGenerator.new()
+		generator.seed = int(spec.get("seed", 1))
+		var stripes := maxi(int(spec.get("stripes", 0)), 0)
+		var stripe_width := float(spec.get("stripe_width", 0.0))
+		for i in range(stripes):
+			var y := top + (float(i) + 0.5) * depth / float(stripes)
+			var start := generator.randf() * maxf(view_size.x - stripe_width, 0.0)
+			commands.append({
+				"kind": "line",
+				"from": Vector2(start, y),
+				"to": Vector2(start + stripe_width, y),
+				"colour": colour,
+				"width": float(spec.get("stripe_height", 1.0)),
+			})
+		var pebbles := maxi(int(spec.get("pebbles", 0)), 0)
+		var smallest := float(spec.get("pebble_radius_min", 0.0))
+		var largest := float(spec.get("pebble_radius_max", 0.0))
+		for i in range(pebbles):
+			commands.append({
+				"kind": "disc",
+				"centre": Vector2(generator.randf() * view_size.x, top + generator.randf() * depth),
+				"radius": generator.randf_range(smallest, largest),
+				"colour": colour,
+			})
+	_set_commands("Grain", commands)
+
+
+# --- helpers ----------------------------------------------------------------------------
+
+func _command_signature(command: Dictionary) -> String:
+	## One command as text, in a fixed key order, so two builds can be compared exactly.
+	var parts := PackedStringArray([String(command.get("kind", ""))])
+	for key in ["rect", "from", "to", "centre", "radius", "width", "colour"]:
+		if command.has(key):
+			parts.append("%s=%s" % [key, str(command[key])])
+	if command.has("points"):
+		var packed := PackedStringArray()
+		for point in command["points"]:
+			packed.append(str(point))
+		parts.append("points=%s" % ",".join(packed))
+	return "|".join(parts)
+
+
+func _set_commands(layer_name: String, commands: Array) -> void:
+	var node: PaletteLayer = layers.get(layer_name, null)
+	if node == null or not is_instance_valid(node):
+		node = PaletteLayer.new()
+		node.name = layer_name
+		layers[layer_name] = node
+		add_child(node)
+	node.set_commands(layer_name, commands)
+
+
+func _colour(row: Dictionary, key: String) -> Color:
+	## One colour from the era row, or the UNPARSED sentinel when the data does not supply
+	## it. A missing value is recorded on `missing_colours` and the command that needed it is
+	## dropped: the field loses a layer rather than gaining a colour nobody chose.
+	var parsed := Color.from_string(String(row.get(key, "")), UNPARSED)
+	if parsed.r < 0.0 and not missing_colours.has(key):
+		missing_colours.append(key)
+	return parsed
+
+
+func _horizon_y(composition: Dictionary) -> float:
+	## Where the distant ridge stands: a fraction of the field's height above the ground
+	## line, so the composition is anchored to the ground the rules use.
+	return ground_y - view_size.y * float(composition.get("mid_base_height", 0.0))
+
+
+func _hump_points(dune: Dictionary, base_y: float) -> PackedVector2Array:
+	## One dune as a closed shape: a half-sine rise from the base line and back down to it.
+	var points := PackedVector2Array()
+	var centre_x: float = view_size.x * float(dune.get("x", 0.5))
+	var half: float = view_size.x * float(dune.get("width", 0.0)) * 0.5
+	var rise: float = view_size.y * float(dune.get("height", 0.0))
+	if half <= 0.0 or rise <= 0.0:
+		return points
+	var segments := 8
+	for step in range(segments + 1):
+		var t := float(step) / float(segments)
+		points.append(Vector2(centre_x - half + 2.0 * half * t, base_y - rise * sin(PI * t)))
+	return points
+
+
+func _ridge_points(dunes: Array, base_y: float) -> PackedVector2Array:
+	## The rolling top edge of the middle band, one hump per entry in `mid_dunes`. Each hump
+	## starts and ends on the base line, so consecutive humps join without a jump.
+	var points := PackedVector2Array()
+	for dune in dunes:
+		for point in _hump_points(dune, base_y):
+			points.append(point)
+	return points
