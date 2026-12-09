@@ -13,7 +13,7 @@ extends SceneTree
 ## every status. A green run here plus a green match_sim run is what "the game works
 ## headless" means.
 
-const EXPECTED_MIN_CHECKS := 250
+const EXPECTED_MIN_CHECKS := 280
 
 const FATAL := preload("res://scripts/fatal_data.gd")
 
@@ -60,6 +60,7 @@ func _run_all() -> void:
 	_test_attack_cycle_timing()
 	_test_placeholder_fallback()
 	_test_combat_feedback()
+	_test_combat_contact()
 	_test_hud()
 	_test_end_overlay()
 	_test_team_identity()
@@ -415,6 +416,195 @@ func _test_combat_feedback() -> void:
 		"REQ-D02 the base health label follows the damage it takes",
 		String(base_label.text) if base_label != null else "no label")
 	battle.free()
+
+
+func _test_combat_contact() -> void:
+	# REQ-I02: a damage number says how much, these three say that something touched
+	# something - dust where a melee blow lands, debris when a unit breaks apart, a flash at
+	# the muzzle of a shot. The claims are measured in the order a player meets them: the
+	# data declares all three and their lifetimes; each one appears where the contact
+	# happened; each frees itself inside the lifetime it declared; none outlives the match;
+	# and the load the field is asked to carry stays bounded at the population cap. The last
+	# claim is the one the effects could fail while looking correct: without a budget the
+	# number of effects on screen is decided by the number of shooters.
+	var data := GameData.shared()
+	var fx: Dictionary = data.balance.get("fx", {})
+	check(not fx.is_empty(), "REQ-I02 the contact effects are declared in the balance data",
+		str(data.warnings))
+	for kind in Battle.FX_KINDS:
+		var row: Dictionary = fx.get(kind, {})
+		var lifetime := float(row.get("lifetime_seconds", 0.0))
+		check(not row.is_empty() and lifetime > 0.0 and lifetime <= 1.5,
+			"REQ-I02 the %s effect has a short declared lifetime" % kind, str(lifetime))
+		check(int(row.get("particles", 0)) >= 1,
+			"REQ-I02 the %s effect draws at least one particle" % kind,
+			str(row.get("particles", 0)))
+	check(int(fx.get("max_live", 0)) > 0, "REQ-I02 the data caps how many effects may exist",
+		str(fx.get("max_live", 0)))
+	check(int(fx.get("max_spawns_per_second", 0)) > 0,
+		"REQ-I02 the data caps how many effects may start per second",
+		str(fx.get("max_spawns_per_second", 0)))
+
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 17, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var effect_layer: Node2D = battle.get_node_or_null("Effects")
+	check(effect_layer != null, "REQ-I02 the effects have a layer to be drawn on")
+	if effect_layer == null:
+		battle.free()
+		return
+	check(battle.effects.is_empty() and battle.fx_spawns == 0,
+		"REQ-I02 a fresh match starts with nothing on the field")
+
+	# A melee blow leaves dust where it lands: between the two bodies, not around the target.
+	var striker := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 600.0)
+	var victim := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 682.0)
+	striker.cooldown = 0.0
+	# The defender holds its own blow for one step, so exactly one strike lands here and the
+	# dust under test cannot be the other side's.
+	victim.cooldown = 5.0
+	battle.step(0.02)
+	var dust := _effects_of_kind(battle, Battle.FX_DUST)
+	check(dust.size() == 1, "REQ-I02 a melee hit draws impact dust", str(dust.size()))
+	if dust.size() == 1:
+		var entry: Dictionary = dust[0]
+		var puff: Node2D = entry["node"]
+		check(puff != null and puff.get_parent() == effect_layer,
+			"REQ-I02 the impact dust is drawn on the effect layer, above the bodies")
+		var x := float(entry["x"])
+		check(x > minf(striker.x, victim.x) and x < maxf(striker.x, victim.x),
+			"REQ-I02 the dust sits at the contact point between the two bodies",
+			"%0.1f between %0.1f and %0.1f" % [x, striker.x, victim.x])
+		check(float(entry["life"]) == battle.fx_lifetime(Battle.FX_DUST),
+			"REQ-I02 the dust carries the lifetime the data declares")
+
+	# A unit that breaks apart leaves debris where it fell.
+	battle.force_damage(victim, victim.health, Battle.SIDE_PLAYER)
+	var debris := _effects_of_kind(battle, Battle.FX_DEBRIS)
+	check(debris.size() == 1, "REQ-I02 a death draws debris", str(debris.size()))
+	if debris.size() == 1:
+		check(is_equal_approx(float(debris[0]["x"]), victim.x),
+			"REQ-I02 the debris is drawn where the unit fell",
+			"%0.1f vs %0.1f" % [float(debris[0]["x"]), victim.x])
+
+	# A shot leaves a flash at the muzzle it came out of.
+	var shooter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_hunter", 380.0)
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 470.0)
+	shooter.cooldown = 0.0
+	battle.step(0.02)
+	var flashes := _effects_of_kind(battle, Battle.FX_MUZZLE)
+	check(flashes.size() == 1, "REQ-I02 a projectile launch draws a muzzle flash",
+		str(flashes.size()))
+	if flashes.size() == 1:
+		check(float(flashes[0]["x"]) > shooter.x,
+			"REQ-I02 the flash is on the side the shot leaves from",
+			"%0.1f vs %0.1f" % [float(flashes[0]["x"]), shooter.x])
+
+	# It frees itself, inside the lifetime it declared: nothing outside the effect has to
+	# remember to remove it.
+	var tracked: Node2D = dust[0]["node"] if dust.size() == 1 else null
+	if tracked != null:
+		var lifetime := battle.fx_lifetime(Battle.FX_DUST)
+		var elapsed := 0.0
+		while elapsed < lifetime + 0.05:
+			battle.step(0.05)
+			elapsed += 0.05
+		check(not _has_effect_node(battle, tracked),
+			"REQ-I02 the dust leaves the effect list by itself")
+		check(tracked.is_queued_for_deletion() or not is_instance_valid(tracked),
+			"REQ-I02 the dust node is freed when its lifetime ends")
+		check(battle.effects.size() < int(fx.get("max_live", 24)),
+			"REQ-I02 effects do not accumulate on the field", str(battle.effects.size()))
+
+	# A discharged effect never survives the verdict: the clock stops at the end of the
+	# match, so one still counting down would hang over a frozen battlefield for the rest of
+	# the session.
+	var enemy_base := battle.base_of(Battle.SIDE_ENEMY)
+	battle.force_damage(enemy_base, enemy_base.health, Battle.SIDE_PLAYER)
+	check(battle.ended and battle.effects.is_empty(),
+		"REQ-I02 no effect outlives the match it belongs to",
+		"%d left after the verdict" % battle.effects.size())
+	battle.free()
+
+	# The load at the population cap. Two full sides are what the field holds when both
+	# players are at the cap, and every one of these bodies is fighting, so this is the
+	# loudest the lane ever gets.
+	var cap_battle := scene.instantiate() as Battle
+	cap_battle.setup({"seed": 23, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(cap_battle)
+	var cap := cap_battle.population_cap()
+	for i in range(cap):
+		cap_battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 560.0 + i * 4.0)
+		cap_battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 640.0 + i * 4.0)
+	var peak := 0
+	var steps := 0
+	while not cap_battle.ended and steps < 180:
+		cap_battle.step(1.0 / 60.0)
+		peak = maxi(peak, cap_battle.effect_count())
+		steps += 1
+	var budget := cap_battle.fx_spawn_budget()
+	var ceiling: float = float(budget) * (ceil(cap_battle.match_time) + 1.0)
+	check(cap_battle.fx_spawns > 0,
+		"REQ-I02 a full lane actually draws effects", str(cap_battle.fx_spawns))
+	check(float(cap_battle.fx_spawns) <= ceiling,
+		"REQ-I02 the effect rate stays inside the budget the data declares",
+		"%d in %0.2f s against a budget of %d/s" % [cap_battle.fx_spawns,
+			cap_battle.match_time, budget])
+	check(peak <= cap_battle.fx_max_live(),
+		"REQ-I02 the effects on screen never exceed the cap in the data",
+		"%d of %d" % [peak, cap_battle.fx_max_live()])
+	check(peak >= 2, "REQ-I02 effects overlap rather than appearing one at a time",
+		str(peak))
+	cap_battle.free()
+
+	# And none of it steers the match: the same seed, the same units, two runs that differ
+	# only in whether the effects are drawn, and one simulated trajectory (REQ-H01).
+	var with_fx := _contact_trace(true)
+	var without := _contact_trace(false)
+	check(int(with_fx["spawns"]) > 0,
+		"REQ-I02 the effects-on run draws effects", str(with_fx["spawns"]))
+	check(int(without["spawns"]) == 0,
+		"REQ-I02 the effects-off run draws none", str(without["spawns"]))
+	check(String(with_fx["state"]) == String(without["state"]),
+		"REQ-I02 the effects do not change the simulated state",
+		"%s vs %s" % [String(with_fx["state"]).substr(0, 12),
+			String(without["state"]).substr(0, 12)])
+
+
+func _contact_trace(effects: bool) -> Dictionary:
+	## Play the same short engagement twice, once with the effects drawn and once without,
+	## and return the state digest each run reached.
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var battle := scene.instantiate() as Battle
+	battle.setup({"seed": 31, "no_hud": true, "player_ai": false, "enemy_ai": false,
+		"show_effects": effects})
+	root.add_child(battle)
+	battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 600.0)
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 682.0)
+	battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_hunter", 500.0)
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_ranged", 780.0)
+	for i in range(180):
+		battle.step(1.0 / 60.0)
+	var trace := {"spawns": battle.fx_spawns, "state": battle.state_fingerprint()}
+	battle.free()
+	return trace
+
+
+func _effects_of_kind(battle: Battle, kind: String) -> Array:
+	var found: Array = []
+	for entry in battle.effects:
+		if String(entry.get("kind", "")) == kind:
+			found.append(entry)
+	return found
+
+
+func _has_effect_node(battle: Battle, node: Node2D) -> bool:
+	for entry in battle.effects:
+		if entry.get("node", null) == node:
+			return true
+	return false
 
 
 func _test_hud() -> void:

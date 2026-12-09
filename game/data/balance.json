@@ -61,6 +61,35 @@
     "projectile_z": 120,
     "effect_z": 200
   },
+  "fx": {
+    "_about": "Contact effects that make a hit read as a hit (REQ-I02): `dust` where a melee blow lands, `debris` when a unit breaks apart, `muzzle` at the launch of a shot. Every lifetime is data, so a puff can be made shorter without touching a script, and `lifetime_seconds` is also the promise a suite holds an effect to - it must free itself inside that time. `max_live` caps how many may exist at once and `max_spawns_per_second` how many may start inside one second of match time: together they keep the visual load of a full lane at the cost of a nearly empty one, instead of letting it grow with the population. The particles are drawn from the effects' own generator, so none of this can move the simulation (REQ-H01).",
+    "max_live": 24,
+    "max_spawns_per_second": 18,
+    "dust": {
+      "lifetime_seconds": 0.42,
+      "particles": 5,
+      "radius": 13.0,
+      "spread": 15.0,
+      "rise": 22.0,
+      "flatness": 0.5
+    },
+    "debris": {
+      "lifetime_seconds": 0.62,
+      "particles": 7,
+      "radius": 9.0,
+      "spread": 26.0,
+      "rise": 44.0,
+      "flatness": 0.85
+    },
+    "muzzle": {
+      "lifetime_seconds": 0.16,
+      "particles": 3,
+      "radius": 7.0,
+      "spread": 6.0,
+      "rise": 4.0,
+      "flatness": 0.75
+    }
+  },
   "duel": {
     "_about": "Thresholds the duel matrix is judged against (REQ-G03, REQ-G04, D63). The matrix itself is measured by the `duel` suite; these two numbers are the designer's bar, so they live here and not in the checker.",
     "dominance_ceiling": 0.70,

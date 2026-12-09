@@ -19,7 +19,7 @@ const MANIFEST_PATH := "res://assets/units/units_manifest.json"
 ## The balance sections the simulation reads unconditionally. A file that parses but is
 ## missing one of them is as broken as a missing file: the battle would otherwise run on a
 ## default nobody wrote down.
-const REQUIRED_BALANCE_SECTIONS := ["economy", "match", "battlefield", "ai", "base"]
+const REQUIRED_BALANCE_SECTIONS := ["economy", "match", "battlefield", "ai", "base", "fx"]
 
 ## The numbers a unit row must carry. The names are the data's own keys.
 const REQUIRED_UNIT_FIELDS := [

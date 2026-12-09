@@ -42,6 +42,16 @@ const FX_SEED_SALT := 0x5eedf00d
 ## whose art fell back to a one-frame placeholder still shows that it was struck.
 const HIT_FLASH_COLOUR := Color(1.9, 1.35, 1.35)
 
+## Contact effects (REQ-I02). A damage number says how much; these say that something
+## touched something - dust where a melee blow lands, debris when a unit breaks apart, a
+## flash at the muzzle of a shot. Their lifetimes, particle counts and the ceiling on how
+## many may exist come from `balance.json` under `fx`.
+const FX_SECTION := "fx"
+const FX_DUST := "dust"
+const FX_DEBRIS := "debris"
+const FX_MUZZLE := "muzzle"
+const FX_KINDS := [FX_DUST, FX_DEBRIS, FX_MUZZLE]
+
 
 class Fighter extends RefCounted:
 	## One thing on the battlefield: a unit, a turret, or a base. They share a shape
@@ -87,6 +97,12 @@ var bases: Dictionary = {}
 var economy: Dictionary = {}
 var projectiles: Array = []
 var floating: Array = []
+## Effects that are on the field right now. Every one of them counts down and frees itself,
+## so this list is what a suite can read to see that nothing was left behind.
+var effects: Array = []
+## How many effects this match has started. Kept so the rate the field is asked to draw can
+## be measured instead of assumed (REQ-I02).
+var fx_spawns: int = 0
 
 var match_time: float = 0.0
 var paused: bool = false
@@ -106,8 +122,13 @@ var _frames_cache: Dictionary = {}
 ## a different match (REQ-H01).
 var _rng := RandomNumberGenerator.new()
 var _fx_rng := RandomNumberGenerator.new()
-## Whether the purely visual effects (the floating damage numbers) are drawn at all. It is a
-## display setting: it changes what is on screen and nothing about the simulation.
+## The spawn window effects are charged to: at most `fx.max_spawns_per_second` of them may
+## start inside one second of match time, whatever the population is doing.
+var _fx_window_start: float = 0.0
+var _fx_window_count: int = 0
+## Whether the purely visual effects are drawn at all: the floating damage numbers and the
+## contact effects (REQ-I02). It is a display setting: it changes what is on screen and
+## nothing about the simulation, because every effect draws from `_fx_rng`.
 var show_effects: bool = true
 var _unit_layer: Node2D
 var _projectile_layer: Node2D
@@ -174,6 +195,10 @@ func setup(options: Dictionary = {}) -> void:
 	_next_uid = 1
 	projectiles.clear()
 	floating.clear()
+	effects.clear()
+	fx_spawns = 0
+	_fx_window_start = 0.0
+	_fx_window_count = 0
 	_ai_timer = {SIDE_PLAYER: 0.0, SIDE_ENEMY: 0.0}
 	ai_controlled = {
 		SIDE_PLAYER: bool(options.get("player_ai", false)),
@@ -215,6 +240,7 @@ func _clear_world() -> void:
 	entities.clear()
 	bases.clear()
 	economy.clear()
+	effects.clear()
 	_background = null
 	hud = null
 
@@ -528,6 +554,7 @@ func step(delta: float) -> void:
 	_tick_fighters(delta)
 	_tick_projectiles(delta)
 	_tick_floating(delta)
+	_tick_effects(delta)
 	_separate()
 	_check_end()
 
@@ -647,8 +674,10 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 			"splash": attacker.splash_radius,
 			"node": _build_projectile_view(attacker),
 		})
+		_spawn_muzzle_flash(attacker)
 	else:
 		_apply_damage(attacker.side, target, attacker.damage, false)
+		_spawn_impact_dust(attacker, target)
 	if attacker.anim != null and attacker.kind == "unit":
 		_play(attacker, "attack", true)
 
@@ -760,6 +789,7 @@ func _kill(target: Fighter, killer_side: int) -> void:
 		economy[target.side]["units_lost"] = int(economy[target.side]["units_lost"]) + 1
 	if target.kind == "unit":
 		_play(target, "death", true)
+		_spawn_death_debris(target)
 		target.death_timer = 0.0
 	else:
 		# A turret has no death cycle to play out, so it leaves the field at once - and it
@@ -772,6 +802,9 @@ func _end_match(winner_side: int) -> void:
 		return
 	ended = true
 	result = "victory" if winner_side == SIDE_PLAYER else "defeat"
+	# The clock stops here, so an effect still counting down would hang over a frozen field
+	# for the rest of the session. Nothing outlives the match it belongs to (REQ-I02).
+	_clear_effects()
 	match_ended.emit(result)
 
 
@@ -1187,6 +1220,156 @@ func _tick_floating(delta: float) -> void:
 			if is_instance_valid(node):
 				node.queue_free()
 			floating.erase(entry)
+
+
+# --- contact effects (REQ-I02) ----------------------------------------------------------
+#
+# A damage number says how much was taken. These three say that something touched
+# something: dust where a melee blow lands, debris when a unit breaks apart, a flash at the
+# muzzle of a shot. All of them are view state and none of them is simulation state.
+#
+# Two rules keep them safe. Their particles are drawn from `_fx_rng`, never from `_rng`, so
+# no effect can move a later AI roll (REQ-H01). And they are charged against a per-second
+# budget from `balance.json`, so a full lane of shooters asks the field to draw the same
+# number of effects per second as one shooter does, instead of one per shot.
+
+
+func fx_row(kind: String) -> Dictionary:
+	return data.balance.get(FX_SECTION, {}).get(kind, {})
+
+
+func fx_lifetime(kind: String) -> float:
+	## How long an effect of this kind stays on the field. It is the only number a suite needs
+	## to prove that the effect frees itself.
+	return maxf(float(fx_row(kind).get("lifetime_seconds", 0.4)), 0.01)
+
+
+func fx_max_live() -> int:
+	## The ceiling on effects on the field at one moment.
+	return maxi(int(data.balance_number(FX_SECTION, "max_live", 24)), 1)
+
+
+func fx_spawn_budget() -> int:
+	## The ceiling on effects that may start inside one second of match time.
+	return maxi(int(data.balance_number(FX_SECTION, "max_spawns_per_second", 18)), 1)
+
+
+func effect_count() -> int:
+	return effects.size()
+
+
+func _spend_effect_budget() -> bool:
+	if match_time - _fx_window_start >= 1.0:
+		_fx_window_start = match_time
+		_fx_window_count = 0
+	if _fx_window_count >= fx_spawn_budget():
+		return false
+	_fx_window_count += 1
+	return true
+
+
+func _spawn_effect(kind: String, x: float, y: float, colour: Color) -> Node2D:
+	## Draw one short-lived effect, or nothing at all when the field has already spent what it
+	## may spend this second. Refusing is free: it touches no state the simulation reads.
+	if not show_effects or _effect_layer == null or not is_instance_valid(_effect_layer):
+		return null
+	if effects.size() >= fx_max_live() or not _spend_effect_budget():
+		return null
+	var row := fx_row(kind)
+	var node := Node2D.new()
+	node.name = "Fx_%s" % kind
+	node.position = Vector2(x, y)
+	var particles := maxi(int(row.get("particles", 4)), 1)
+	var spread := float(row.get("spread", 16.0))
+	var radius := float(row.get("radius", 14.0))
+	var flatness := float(row.get("flatness", 0.55))
+	for i in range(particles):
+		# The particles are jittered so a burst does not read as one crisp disc. The jitter
+		# comes from the effects' own generator (REQ-H01).
+		var shard := Polygon2D.new()
+		shard.name = "Shard%d" % i
+		var points := PackedVector2Array()
+		var size := radius * _fx_rng.randf_range(0.45, 1.0)
+		for corner in range(6):
+			var angle := TAU * float(corner) / 6.0 + _fx_rng.randf_range(-0.35, 0.35)
+			points.append(Vector2(cos(angle) * size, sin(angle) * size * flatness))
+		shard.polygon = points
+		shard.color = colour.darkened(_fx_rng.randf_range(0.0, 0.25))
+		shard.position = Vector2(_fx_rng.randf_range(-spread, spread),
+			_fx_rng.randf_range(-spread * 0.4, spread * 0.4))
+		node.add_child(shard)
+	# On the effect layer with the damage numbers, above every body on the field: an effect
+	# hidden behind the unit it belongs to is the one thing this must not be (REQ-G06).
+	_effect_layer.add_child(node)
+	effects.append({
+		"kind": kind,
+		"node": node,
+		"t": 0.0,
+		"life": fx_lifetime(kind),
+		"x": x,
+		"y": y,
+		"rise": float(row.get("rise", 18.0)),
+		"drift": _fx_rng.randf_range(-spread, spread) * 0.35,
+	})
+	fx_spawns += 1
+	return node
+
+
+func _spawn_impact_dust(attacker: Fighter, target: Fighter) -> void:
+	## Where the blow lands, not where the target stands: the puff appears on the side the
+	## attacker came from, so a hit reads as contact rather than as an aura around a body.
+	if attacker == null or target == null:
+		return
+	var direction: float = signf(attacker.x - target.x)
+	if is_zero_approx(direction):
+		direction = 1.0 if target.side == SIDE_PLAYER else -1.0
+	_spawn_effect(FX_DUST, target.x + direction * target.radius * 0.6,
+		_ground_y - _unit_height * 0.45, _dust_colour())
+
+
+func _spawn_death_debris(target: Fighter) -> void:
+	_spawn_effect(FX_DEBRIS, target.x, _ground_y - _unit_height * 0.35,
+		_team_colour(target.side).darkened(0.15))
+
+
+func _spawn_muzzle_flash(attacker: Fighter) -> void:
+	var direction: float = 1.0 if attacker.side == SIDE_PLAYER else -1.0
+	_spawn_effect(FX_MUZZLE, attacker.x + direction * attacker.radius * 0.9,
+		_projectile_height(attacker.side), _team_colour(attacker.side).lightened(0.55))
+
+
+func _dust_colour() -> Color:
+	## A blow kicks up the ground it landed on, so the puff is painted in the era's own
+	## ground colour (REQ-I01) instead of a shade invented in this script (REQ-B09).
+	return Color.from_string(
+		String(data.palette_for_era(field_era()).get("ground_line", "")),
+		Color(0.42, 0.36, 0.28))
+
+
+func _tick_effects(delta: float) -> void:
+	for entry in effects.duplicate():
+		entry["t"] = float(entry["t"]) + delta
+		var life := float(entry["life"])
+		var progress: float = clamp(float(entry["t"]) / life, 0.0, 1.0)
+		var node: Node2D = entry["node"]
+		if is_instance_valid(node):
+			node.position = Vector2(float(entry["x"]) + float(entry["drift"]) * progress,
+				float(entry["y"]) - float(entry["rise"]) * progress)
+			node.modulate.a = 1.0 - progress
+			node.scale = Vector2.ONE * lerpf(0.85, 1.15, progress)
+		if float(entry["t"]) >= life:
+			# Self-freeing: nothing outside this list ever has to remember an effect.
+			if is_instance_valid(node):
+				node.queue_free()
+			effects.erase(entry)
+
+
+func _clear_effects() -> void:
+	for entry in effects:
+		var node = entry.get("node", null)
+		if node != null and is_instance_valid(node):
+			node.queue_free()
+	effects.clear()
 
 
 func _play(f: Fighter, animation: String, force: bool = false) -> void:

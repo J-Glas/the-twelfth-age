@@ -211,10 +211,12 @@ func _train(unit_id: String) -> void:
 
 
 ## A display setting, and only a display setting: the simulation draws nothing from the
-## effects' generator, so turning the damage numbers off cannot change the match (REQ-H01).
+## effects' generator, so turning the effects off cannot change the match (REQ-H01). It
+## covers the contact effects and the damage numbers together, because they are the same
+## kind of thing to a player: what a hit looks like (REQ-I02).
 func _toggle_effects() -> void:
 	battle.show_effects = not battle.show_effects
-	_notice.text = "Damage numbers %s." % ("on" if battle.show_effects else "off")
+	_notice.text = "Effects %s." % ("on" if battle.show_effects else "off")
 	_notice_timer = 2.0
 
 
