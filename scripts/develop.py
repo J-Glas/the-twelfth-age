@@ -274,6 +274,7 @@ def run_suites(names: list[str], timeout: float = 600) -> tuple[bool, dict]:
 TYPE_BY_MILESTONE = {
     "A": "feat(game)", "B": "feat(game)", "C": "feat(art)",
     "D": "feat(polish)", "E": "chore(build)", "F": "feat(controller)",
+    "G": "feat(alpha)",
 }
 
 
@@ -560,6 +561,29 @@ def requirements_summary(state: dict) -> tuple[int, int, dict[str, int]]:
 
 # --- commands --------------------------------------------------------------------------
 
+def _describe_build(build) -> str:
+    if not build:
+        blocked = [b for b in (load(STATE_FILE).get("blockers") or [])
+                   if "REQ-E01" in (b.get("blocking") or [])]
+        if blocked:
+            return "none (" + str(blocked[0].get("id")) + ": " + str(blocked[0].get("what")) + ")"
+        return "none"
+    if isinstance(build, str):
+        return build
+    path = build.get("path", "?")
+    size = build.get("size_mb") or build.get("sizeMb")
+    engine = build.get("engine", "")
+    verified = build.get("verifiedAt", "")
+    parts = [path]
+    if size:
+        parts.append(f"{size} MB")
+    if engine:
+        parts.append(f"engine {engine.split('.official')[0]}")
+    if verified:
+        parts.append(f"verified {verified}")
+    return ", ".join(str(part) for part in parts)
+
+
 def cmd_status() -> int:
     if not STATE_FILE.is_file():
         print("no docs/DEV_STATE.json; the project has not been initialised")
@@ -628,7 +652,7 @@ def cmd_status() -> int:
     else:
         print(f"  {badge('BLUE BLOCKERS', BLUE)} none")
 
-    print(f"  {badge('BLUE BUILD', BLUE)} {state.get('latestBuild') or 'none (see blocker EX-1)'}")
+    print(f"  {badge('BLUE BUILD', BLUE)} {_describe_build(state.get('latestBuild'))}")
     print()
     print(colour("  recent commits", BLUE))
     for line in (state.get("recentCommits") or [])[:6]:

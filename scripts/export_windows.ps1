@@ -1,20 +1,23 @@
 <#
 .SYNOPSIS
-    Build the Windows prototype from a clean checkout, once.
+    Build the standalone Windows prototype from a clean checkout, once.
 
 .DESCRIPTION
-    One command, one preset, one output path (REQ-E04). It does not download anything: the
-    Godot export templates are a toolchain prerequisite, and if they are absent this script
-    says so and stops with exit code 3 (BLOCKED) instead of inventing a build.
+    One command, one preset, one output path (REQ-E04). The build embeds the PCK, so the
+    result is a single directory that runs without the Godot editor and without the project
+    source.
 
-    Install the templates once, matching the pinned engine version:
+    Export templates live inside the project (D56): this script resolves them from
+    tools/godot/export_templates/<version>/ and injects the absolute path into the preset for
+    the duration of the build only, restoring the committed preset afterwards. That keeps the
+    preset portable (it holds no machine-specific path) while the templates stay in the
+    checkout and nothing is installed into the user profile.
 
-        tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --install-export-templates
-        # or unzip Godot_v4.7.2-stable_export_templates.tpz into
-        #   %APPDATA%\Godot\export_templates\4.7.2.stable\
+    If no template is found the script exits 3 (BLOCKED) and says exactly what to run. It
+    never downloads anything itself.
 
 .PARAMETER Debug
-    Export the debug template instead of the release one.
+    Export with the debug template instead of the release one.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File scripts/export_windows.ps1
@@ -24,8 +27,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
+$root = $PSScriptRoot | Split-Path -Parent
 Push-Location $root
+$presetPath = Join-Path $root 'game/export_presets.cfg'
+$originalPreset = $null
 try {
     $godot = Join-Path $root 'tools/godot/Godot_v4.7.2-stable_win64_console.exe'
     if (-not (Test-Path $godot)) {
@@ -33,26 +38,57 @@ try {
         exit 1
     }
 
-    $version = '4.7.2.stable'
-    $templates = Join-Path $env:APPDATA "Godot/export_templates/$version"
-    $marker = Join-Path $templates 'windows_release_x86_64.exe'
-    if ($Debug) { $marker = Join-Path $templates 'windows_debug_x86_64.exe' }
-    if (-not (Test-Path $marker)) {
-        Write-Host "BLOCKED: Godot export templates for $version are not installed." -ForegroundColor Yellow
-        Write-Host "  expected: $marker" -ForegroundColor Yellow
-        Write-Host "  The build cannot be produced without them and this script will not fetch them." -ForegroundColor Yellow
+    $reported = (& $godot --version) -join ''
+    $parts = $reported.Split('.')
+    $version = "$($parts[0]).$($parts[1]).$($parts[2])"
+    $flavour = if ($Debug) { 'debug' } else { 'release' }
+    $templateName = "windows_${flavour}_x86_64.exe"
+
+    # Project-local first (D56), then the conventional per-user location, so a machine that
+    # already had templates installed the normal way still builds.
+    $candidates = @(
+        (Join-Path $root "tools/godot/export_templates/$version/$templateName"),
+        (Join-Path $env:APPDATA "Godot/export_templates/$version.stable/$templateName")
+    )
+    $template = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $template) {
+        Write-Host "BLOCKED: no Windows $flavour export template for Godot $version." -ForegroundColor Yellow
+        Write-Host "  looked in:" -ForegroundColor Yellow
+        $candidates | ForEach-Object { Write-Host "    $_" -ForegroundColor Yellow }
+        Write-Host "  fetch them with:" -ForegroundColor Yellow
+        Write-Host "    powershell -ExecutionPolicy Bypass -File scripts/fetch_export_templates.ps1" -ForegroundColor Yellow
         exit 3
     }
+    # Godot's ConfigFile parser reads a quoted value as an escaped string, so a Windows
+    # path full of backslashes is a parse error ('U' after a backslash is not an escape).
+    # Forward slashes are valid everywhere Godot takes a path.
+    $template = $template.Replace([char]92, [char]47)
+    Write-Host "using template: $template" -ForegroundColor Cyan
 
     $outDir = Join-Path $root 'game/export/windows'
     if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }
     $outFile = Join-Path $outDir 'AgeEvolution.exe'
-    $mode = if ($Debug) { '--export-debug' } else { '--export-release' }
+    if (Test-Path $outFile) { Remove-Item $outFile -Force }
 
+    # Write UTF-8 without a BOM: PowerShell 5.1's Set-Content -Encoding UTF8 prepends one,
+    # and a BOM on the first line makes Godot's ConfigFile parser reject the whole preset.
+    function Write-Preset([string]$path, [string]$text) {
+        [System.IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding($false)))
+    }
+
+    # Inject the resolved template path for this build only.
+    $originalPreset = Get-Content -Path $presetPath -Raw
+    # Both slots get the template we resolved, so a debug export works with the same file.
+    $patched = $originalPreset -replace 'custom_template/debug="[^"]*"', "custom_template/debug=`"$template`""
+    $patched = $patched -replace 'custom_template/release="[^"]*"', "custom_template/release=`"$template`""
+    Write-Preset $presetPath $patched
+
+    $mode = if ($Debug) { '--export-debug' } else { '--export-release' }
     Write-Host "exporting $mode -> $outFile" -ForegroundColor Cyan
     & $godot --headless --path game $mode 'Windows Desktop' $outFile
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "export failed with exit code $LASTEXITCODE" -ForegroundColor Red
+    $code = $LASTEXITCODE
+    if ($code -ne 0) {
+        Write-Host "export failed with exit code $code" -ForegroundColor Red
         exit 1
     }
     if (-not (Test-Path $outFile)) {
@@ -61,9 +97,18 @@ try {
     }
 
     $size = [math]::Round((Get-Item $outFile).Length / 1MB, 1)
-    Write-Host "built $outFile ($size MB)" -ForegroundColor Green
+    if ($size -lt 20) {
+        Write-Host "the executable is only $size MB; the PCK is probably not embedded" -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "built $outFile ($size MB, PCK embedded)" -ForegroundColor Green
+    Write-Host "verify it with: powershell -ExecutionPolicy Bypass -File scripts/verify_export.ps1"
     exit 0
 }
 finally {
+    # The committed preset carries no machine-specific path. Restore it byte for byte.
+    if ($null -ne $originalPreset) {
+        Write-Preset $presetPath $originalPreset
+    }
     Pop-Location
 }

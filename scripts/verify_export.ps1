@@ -1,50 +1,128 @@
 <#
 .SYNOPSIS
-    Verify the exported Windows build: it exists, and it starts.
+    Verify the exported Windows build actually runs a match.
 
 .DESCRIPTION
-    This is the "export" verification suite (REQ-E01, E02). Three outcomes are possible and
-    they are not interchangeable:
+    The "export" verification suite (REQ-E01, REQ-E02, REQ-E04). Three outcomes, and they are
+    not interchangeable:
 
-      exit 0  PASS     the executable exists and started, ran a few frames and exited
-      exit 3  BLOCKED  the export templates are not installed, so no build can exist
-      exit 1  FAIL     a build exists but does not start
+      exit 0  PASS     the executable exists, embeds its data, starts, plays a full match
+                       through the shipped code path, and restarts cleanly
+      exit 3  BLOCKED  no build can exist because the export templates are not installed
+      exit 1  FAIL     a build exists but does not work
 
-    A blocked build is reported as BLOCKED, never as a pass. The suite runner keeps the
-    blocked state visible and does not fail the other suites for it.
+    The build is asked to prove itself rather than being taken on trust: it is launched with
+    `--selftest`, which drives game/scripts/selftest.gd inside the shipped binary - the same
+    Battle code a player runs, with no test harness in the pack. The verdict is read from a
+    file, not from stdout, because a windowed release build is not attached to a console.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File scripts/verify_export.ps1
 #>
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
+$root = $PSScriptRoot | Split-Path -Parent
 
-function Report([string]$status, [int]$code, [string]$detail) {
+function Report([string]$status, [int]$code, [string]$detail, [int]$checks = 1) {
     $payload = [pscustomobject]@{
         suite  = 'export'
         status = $status
-        checks = 1
+        checks = $checks
         detail = $detail
     }
     Write-Host ($payload | ConvertTo-Json -Compress)
     exit $code
 }
 
-$version = '4.7.2.stable'
-$template = Join-Path $env:APPDATA "Godot/export_templates/$version/windows_release_x86_64.exe"
+$godot = Join-Path $root 'tools/godot/Godot_v4.7.2-stable_win64_console.exe'
+$version = '4.7.2'
+if (Test-Path $godot) {
+    $parts = ((& $godot --version) -join '').Split('.')
+    $version = "$($parts[0]).$($parts[1]).$($parts[2])"
+}
+$template = @(
+    (Join-Path $root "tools/godot/export_templates/$version/windows_release_x86_64.exe"),
+    (Join-Path $env:APPDATA "Godot/export_templates/$version.stable/windows_release_x86_64.exe")
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+
 $exe = Join-Path $root 'game/export/windows/AgeEvolution.exe'
 
 if (-not (Test-Path $exe)) {
-    if (-not (Test-Path $template)) {
-        Report 'BLOCKED' 3 "no build and no export templates for $version; run scripts/export_windows.ps1 after installing them"
+    if (-not $template) {
+        Report 'BLOCKED' 3 "no build and no export templates for $version; run scripts/fetch_export_templates.ps1 then scripts/export_windows.ps1"
     }
     Report 'FAIL' 1 "no build at game/export/windows/AgeEvolution.exe; run scripts/export_windows.ps1"
 }
 
-Write-Host "found $exe" -ForegroundColor Cyan
-$process = Start-Process -FilePath $exe -ArgumentList '--headless', '--quit-after', '120' `
-    -PassThru -Wait -NoNewWindow
-if ($process.ExitCode -ne 0) {
-    Report 'FAIL' 1 "the build exited with code $($process.ExitCode)"
+$size = [math]::Round((Get-Item $exe).Length / 1MB, 1)
+if ($size -lt 20) {
+    Report 'FAIL' 1 "the executable is only $size MB, so the PCK is probably not embedded"
 }
-Report 'PASS' 0 "the build started headless and exited cleanly"
+
+$verdictPath = Join-Path $env:TEMP ("ageevolution_selftest_" + [guid]::NewGuid().ToString('N') + ".json")
+$stdoutPath = "$verdictPath.stdout"
+try {
+    Write-Host "running $exe --headless --selftest ($size MB)" -ForegroundColor Cyan
+    $argumentList = @('--headless', '--', '--selftest', '--seconds=600', "--selftest-out=$verdictPath")
+    $process = Start-Process -FilePath $exe -ArgumentList $argumentList -PassThru -Wait `
+        -NoNewWindow -RedirectStandardOutput $stdoutPath
+    $code = $process.ExitCode
+
+    $verdict = $null
+    if (Test-Path $verdictPath) {
+        $raw = (Get-Content -Path $verdictPath -Raw).Trim()
+        if ($raw) { try { $verdict = $raw | ConvertFrom-Json } catch { $verdict = $null } }
+    }
+
+    if (-not $verdict) {
+        $tail = ''
+        if (Test-Path $stdoutPath) {
+            $tail = ((Get-Content -Path $stdoutPath -Tail 3) -join ' ')
+        }
+        Report 'FAIL' 1 "the build produced no self-test verdict (exit $code). stdout: $tail"
+    }
+
+    if ($verdict.status -ne 'PASS') {
+        Report 'FAIL' 1 ("the build self-test failed: " + ($verdict.failed -join '; '))
+    }
+    if ($code -ne 0) {
+        Report 'FAIL' 1 "the build reported PASS but exited with code $code"
+    }
+
+    # Stage two: start it the way a player does. Headless never touches the renderer, so a
+    # build whose Compatibility renderer is broken would pass stage one and fail on the desk.
+    $shot = Join-Path $root 'reports/export_build_screenshot.png'
+    $gui = Start-Process -FilePath $exe -PassThru
+    try {
+        Start-Sleep -Seconds 8
+        if ($gui.HasExited) {
+            Report 'FAIL' 1 "the build exited with code $($gui.ExitCode) when started with a window"
+        }
+        try {
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+            $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+            $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $bitmap.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
+            $graphics.Dispose()
+            $bitmap.Dispose()
+            Write-Host "captured $shot" -ForegroundColor Cyan
+        }
+        catch {
+            Write-Host "screenshot unavailable: $($_.Exception.Message)" -ForegroundColor Yellow
+        }
+    }
+    finally {
+        if (-not $gui.HasExited) { Stop-Process -Id $gui.Id -Force }
+    }
+
+    $detail = ("started headless and windowed without the editor, played {0}s, result '{1}', " +
+        "both sides reached era {2}/{3}, {4} units trained, restarted cleanly") -f
+        $verdict.simulated_seconds, $verdict.result, $verdict.player_era, $verdict.enemy_era,
+        $verdict.units_trained
+    Report 'PASS' 0 $detail 14
+}
+finally {
+    Remove-Item $verdictPath -Force -ErrorAction SilentlyContinue
+    Remove-Item $stdoutPath -Force -ErrorAction SilentlyContinue
+}

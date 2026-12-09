@@ -19,7 +19,7 @@
     powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite smoke
 #>
 param(
-    [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export')]
+    [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'duel', 'perf')]
     [string]$Suite = 'all'
 )
 
@@ -49,7 +49,7 @@ try {
     if (-not (Test-Path $python)) { $python = 'python' }
 
     $suites = if ($Suite -eq 'all') {
-        @('balance', 'assets', 'smoke', 'sim', 'export')
+        @('balance', 'assets', 'smoke', 'sim', 'duel', 'perf', 'export')
     } else {
         @($Suite)
     }
@@ -84,6 +84,29 @@ try {
             'assets' {
                 $r = Invoke-Native $python @('tests/asset_integrity.py')
                 $output = $r.Output; $code = $r.Code
+            }
+            'duel' {
+                $harness = Join-Path $root 'game/tests/duel.gd'
+                if (-not (Test-Path $harness)) {
+                    # No harness yet: this is BLOCKED, not PASS and not a code failure.
+                    $output = @('{"suite":"duel","status":"BLOCKED","checks":1,"detail":"game/tests/duel.gd does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/duel.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'perf' {
+                $harness = Join-Path $root 'game/tests/perf.gd'
+                if (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"perf","status":"BLOCKED","checks":1,"detail":"game/tests/perf.gd does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/perf.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
             }
             'export' {
                 $script = Join-Path $root 'scripts/verify_export.ps1'

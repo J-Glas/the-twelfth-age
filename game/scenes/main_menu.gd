@@ -1,5 +1,9 @@
 extends Control
 
+# preload, not the global class name: a freshly added script is not in the global class
+# cache until the editor rescans, and a missing class name is a hard parse error.
+const SELFTEST := preload("res://scripts/selftest.gd")
+
 ## Main menu. Its only job is to get the player into a match, and to be honest about what
 ## this build is: a prototype whose art is partly provisional.
 
@@ -10,6 +14,12 @@ const DIM := Color(0.60, 0.63, 0.70)
 
 
 func _ready() -> void:
+	## The exported build proves itself through the shipped code path, not through a test
+	## harness that is excluded from the pack (see game/scripts/selftest.gd).
+	if SELFTEST.requested():
+		var code: int = SELFTEST.run(get_tree())
+		get_tree().quit(code)
+		return
 	anchor_right = 1.0
 	anchor_bottom = 1.0
 	_build()
