@@ -1,0 +1,2175 @@
+{
+ "suite": "probes",
+ "meta": {
+  "snapshot": {
+   "commit": "0227a39f9f03e50d2b3e0f270f62eb04ddcd7659",
+   "short": "0227a39f9f03",
+   "dirty_worktree": false,
+   "source": "git",
+   "files": {
+    "units.json": {
+     "sha256": "5b75a100a683003cf271d6f469ef30b3421ac35b23e9d68f71e65f8d4c212a77",
+     "bytes": 6002
+    },
+    "ages.json": {
+     "sha256": "3861fe9f747edd7cf74f686057e73d5ad1bff0eb5ec83925ebf417b53300a80e",
+     "bytes": 2331
+    },
+    "structures.json": {
+     "sha256": "3309b90f13566bbf6a67a600bc516121c9c6ccbbdcee8466d460e51132fdd79e",
+     "bytes": 2027
+    },
+    "balance.json": {
+     "sha256": "95a73b36f4078d62105cb25e0fc1f8cb782eca85c386dbe3586ffde2e7fd2ab1",
+     "bytes": 1877
+    }
+   }
+  },
+  "data": {
+   "blobs": {
+    "units.json": "5b75a100a683003cf271d6f469ef30b3421ac35b23e9d68f71e65f8d4c212a77",
+    "ages.json": "3861fe9f747edd7cf74f686057e73d5ad1bff0eb5ec83925ebf417b53300a80e",
+    "structures.json": "3309b90f13566bbf6a67a600bc516121c9c6ccbbdcee8466d460e51132fdd79e",
+    "balance.json": "95a73b36f4078d62105cb25e0fc1f8cb782eca85c386dbe3586ffde2e7fd2ab1"
+   },
+   "units": 12,
+   "eras": 5
+  },
+  "config": {
+   "name": "baseline",
+   "dt": 0.1,
+   "time_limit": 600.0,
+   "population_cap": 12,
+   "ai_hesitation": 0.14
+  }
+ },
+ "era_heal": {
+  "rule": "era_up_full_heal = True",
+  "repair_enabled_in_shipped_config": false,
+  "rows": [
+   {
+    "from_era": 0,
+    "to_era": 1,
+    "advanced": true,
+    "max_before": 1500.0,
+    "max_after": 2100.0,
+    "health_before": 150.0,
+    "health_after": 2100.0,
+    "healed": 1950.0,
+    "healed_fraction_of_new_max": 0.929,
+    "supplies_paid": 220.0,
+    "health_per_100_supplies": 886.4
+   },
+   {
+    "from_era": 1,
+    "to_era": 2,
+    "advanced": true,
+    "max_before": 2100.0,
+    "max_after": 2800.0,
+    "health_before": 210.0,
+    "health_after": 2800.0,
+    "healed": 2590.0,
+    "healed_fraction_of_new_max": 0.925,
+    "supplies_paid": 420.0,
+    "health_per_100_supplies": 616.7
+   },
+   {
+    "from_era": 2,
+    "to_era": 3,
+    "advanced": true,
+    "max_before": 2800.0,
+    "max_after": 3600.0,
+    "health_before": 280.0,
+    "health_after": 3600.0,
+    "healed": 3320.0,
+    "healed_fraction_of_new_max": 0.922,
+    "supplies_paid": 700.0,
+    "health_per_100_supplies": 474.3
+   },
+   {
+    "from_era": 3,
+    "to_era": 4,
+    "advanced": true,
+    "max_before": 3600.0,
+    "max_after": 4600.0,
+    "health_before": 360.0,
+    "health_after": 4600.0,
+    "healed": 4240.0,
+    "healed_fraction_of_new_max": 0.922,
+    "supplies_paid": 1100.0,
+    "health_per_100_supplies": 385.5
+   }
+  ],
+  "max_single_heal": 4240.0,
+  "verdict": "EXPLOIT: advancing costs supplies you were going to spend anyway and restores the base to full"
+ },
+ "ai_purchase_order": {
+  "first_purchases": [
+   [
+    [
+     0.1,
+     "prehistoric_hunter"
+    ],
+    [
+     0.9,
+     "prehistoric_hunter"
+    ],
+    [
+     1.7,
+     "prehistoric_hunter"
+    ],
+    [
+     2.5,
+     "prehistoric_hunter"
+    ],
+    [
+     3.3,
+     "prehistoric_hunter"
+    ],
+    [
+     4.1,
+     "prehistoric_melee"
+    ],
+    [
+     9.7,
+     "prehistoric_ranged"
+    ],
+    [
+     13.7,
+     "prehistoric_melee"
+    ],
+    [
+     17.7,
+     "prehistoric_melee"
+    ]
+   ],
+   [
+    [
+     0.1,
+     "prehistoric_hunter"
+    ],
+    [
+     0.9,
+     "prehistoric_hunter"
+    ],
+    [
+     1.7,
+     "prehistoric_hunter"
+    ],
+    [
+     3.3,
+     "prehistoric_hunter"
+    ],
+    [
+     4.1,
+     "prehistoric_hunter"
+    ],
+    [
+     4.9,
+     "prehistoric_melee"
+    ],
+    [
+     8.1,
+     "prehistoric_melee"
+    ],
+    [
+     12.1,
+     "prehistoric_melee"
+    ],
+    [
+     16.1,
+     "prehistoric_melee"
+    ],
+    [
+     20.1,
+     "prehistoric_melee"
+    ]
+   ],
+   [
+    [
+     0.1,
+     "prehistoric_hunter"
+    ],
+    [
+     0.9,
+     "prehistoric_hunter"
+    ],
+    [
+     1.7,
+     "prehistoric_hunter"
+    ],
+    [
+     2.5,
+     "prehistoric_hunter"
+    ],
+    [
+     3.3,
+     "prehistoric_hunter"
+    ],
+    [
+     4.1,
+     "prehistoric_melee"
+    ],
+    [
+     8.1,
+     "prehistoric_melee"
+    ],
+    [
+     12.1,
+     "prehistoric_melee"
+    ],
+    [
+     16.1,
+     "prehistoric_melee"
+    ],
+    [
+     20.1,
+     "prehistoric_melee"
+    ]
+   ]
+  ],
+  "first_purchase_counts": {
+   "prehistoric_hunter": 15,
+   "prehistoric_melee": 13,
+   "prehistoric_ranged": 1
+  },
+  "era0_roster_order": [
+   "prehistoric_hunter",
+   "prehistoric_ranged",
+   "prehistoric_melee"
+  ],
+  "first_choice": "prehistoric_hunter",
+  "verdict": "the AI's first purchase is 'prehistoric_hunter', which is the first row of the roster, not the strongest unit"
+ },
+ "turret_spam": {
+  "runs": [
+   {
+    "seed": 0,
+    "strategy": "turret_spam",
+    "opponent": "legacy",
+    "config": "baseline",
+    "winner": "player",
+    "ended_by": "base",
+    "duration": 129.4,
+    "player": {
+     "era": 0,
+     "base_health": 1983.8,
+     "base_max": 1983.8,
+     "base_upgrades": 2,
+     "kills": 15,
+     "lost": 15,
+     "trained": 24,
+     "spent": 924.0,
+     "earned": 805.0,
+     "supplies_end": 31.0,
+     "turrets": 3,
+     "max_army": 10,
+     "army_end": 9,
+     "composition": {
+      "prehistoric_melee": 24
+     },
+     "first_era_time": null,
+     "damage_dealt": 4402.0,
+     "experience_end": 2295.8
+    },
+    "enemy": {
+     "era": 1,
+     "base_health": 0.0,
+     "base_max": 2100.0,
+     "base_upgrades": 0,
+     "kills": 15,
+     "lost": 15,
+     "trained": 15,
+     "spent": 610.0,
+     "earned": 845.0,
+     "supplies_end": 385.0,
+     "turrets": 0,
+     "max_army": 8,
+     "army_end": 0,
+     "composition": {
+      "prehistoric_hunter": 6,
+      "prehistoric_melee": 4,
+      "prehistoric_ranged": 5
+     },
+     "first_era_time": 76.9,
+     "damage_dealt": 1517.0,
+     "experience_end": 839.5
+    },
+    "damage_to_enemy_base": 1.0,
+    "damage_to_own_base": 0.0,
+    "first_base_damage": 45.0,
+    "undecided": false,
+    "timeline": [
+     {
+      "t": 0.1,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 0,
+      "army_e": 1,
+      "sup_p": 80.5,
+      "sup_e": 120.5,
+      "kills_p": 0,
+      "kills_e": 0
+     },
+     {
+      "t": 15.1,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 3,
+      "army_e": 7,
+      "sup_p": 17.5,
+      "sup_e": 12.5,
+      "kills_p": 1,
+      "kills_e": 1
+     },
+     {
+      "t": 30.0,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 6,
+      "army_e": 3,
+      "sup_p": 17.0,
+      "sup_e": 114.0,
+      "kills_p": 5,
+      "kills_e": 4
+     },
+     {
+      "t": 45.0,
+      "hp_p": 1.0,
+      "hp_e": 0.92,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 10,
+      "army_e": 0,
+      "sup_p": 24.0,
+      "sup_e": 198.0,
+      "kills_p": 8,
+      "kills_e": 5
+     },
+     {
+      "t": 60.0,
+      "hp_p": 1.0,
+      "hp_e": 0.49,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 9,
+      "army_e": 1,
+      "sup_p": 38.0,
+      "sup_e": 236.0,
+      "kills_p": 9,
+      "kills_e": 6
+     },
+     {
+      "t": 75.0,
+      "hp_p": 1.0,
+      "hp_e": 0.17,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 8,
+      "army_e": 2,
+      "sup_p": 105.0,
+      "sup_e": 236.0,
+      "kills_p": 12,
+      "kills_e": 9
+     },
+     {
+      "t": 90.1,
+      "hp_p": 1.0,
+      "hp_e": 0.85,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 38.5,
+      "sup_e": 114.3,
+      "kills_p": 15,
+      "kills_e": 12
+     },
+     {
+      "t": 105.1,
+      "hp_p": 1.0,
+      "hp_e": 0.5429,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 93.5,
+      "sup_e": 216.3,
+      "kills_p": 15,
+      "kills_e": 13
+     },
+     {
+      "t": 120.1,
+      "hp_p": 1.0,
+      "hp_e": 0.2071,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 148.5,
+      "sup_e": 318.3,
+      "kills_p": 15,
+      "kills_e": 14
+     }
+    ]
+   },
+   {
+    "seed": 1,
+    "strategy": "turret_spam",
+    "opponent": "legacy",
+    "config": "baseline",
+    "winner": "player",
+    "ended_by": "base",
+    "duration": 125.1,
+    "player": {
+     "era": 0,
+     "base_health": 1725.0,
+     "base_max": 1725.0,
+     "base_upgrades": 1,
+     "kills": 16,
+     "lost": 17,
+     "trained": 26,
+     "spent": 820.0,
+     "earned": 789.5,
+     "supplies_end": 119.5,
+     "turrets": 3,
+     "max_army": 10,
+     "army_end": 9,
+     "composition": {
+      "prehistoric_melee": 26
+     },
+     "first_era_time": null,
+     "damage_dealt": 4167.0,
+     "experience_end": 2181.9
+    },
+    "enemy": {
+     "era": 1,
+     "base_health": 0.0,
+     "base_max": 2100.0,
+     "base_upgrades": 0,
+     "kills": 17,
+     "lost": 16,
+     "trained": 16,
+     "spent": 612.0,
+     "earned": 840.2,
+     "supplies_end": 378.2,
+     "turrets": 0,
+     "max_army": 8,
+     "army_end": 0,
+     "composition": {
+      "prehistoric_hunter": 6,
+      "prehistoric_melee": 8,
+      "prehistoric_ranged": 2
+     },
+     "first_era_time": 73.7,
+     "damage_dealt": 1693.0,
+     "experience_end": 938.3
+    },
+    "damage_to_enemy_base": 1.0,
+    "damage_to_own_base": 0.0,
+    "first_base_damage": 45.0,
+    "undecided": false,
+    "timeline": [
+     {
+      "t": 0.1,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 0,
+      "army_e": 1,
+      "sup_p": 80.5,
+      "sup_e": 120.5,
+      "kills_p": 0,
+      "kills_e": 0
+     },
+     {
+      "t": 15.1,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 3,
+      "army_e": 8,
+      "sup_p": 17.5,
+      "sup_e": 4.5,
+      "kills_p": 1,
+      "kills_e": 1
+     },
+     {
+      "t": 30.0,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 6,
+      "army_e": 3,
+      "sup_p": 9.0,
+      "sup_e": 115.0,
+      "kills_p": 6,
+      "kills_e": 5
+     },
+     {
+      "t": 45.0,
+      "hp_p": 1.0,
+      "hp_e": 0.99,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 10,
+      "army_e": 0,
+      "sup_p": 11.0,
+      "sup_e": 199.0,
+      "kills_p": 9,
+      "kills_e": 6
+     },
+     {
+      "t": 60.0,
+      "hp_p": 1.0,
+      "hp_e": 0.69,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 10,
+      "army_e": 0,
+      "sup_p": 85.0,
+      "sup_e": 237.0,
+      "kills_p": 11,
+      "kills_e": 7
+     },
+     {
+      "t": 75.0,
+      "hp_p": 1.0,
+      "hp_e": 0.9929,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 3,
+      "sup_p": 28.0,
+      "sup_e": 22.6,
+      "kills_p": 13,
+      "kills_e": 12
+     },
+     {
+      "t": 90.1,
+      "hp_p": 1.0,
+      "hp_e": 0.7786,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 94.5,
+      "sup_e": 134.2,
+      "kills_p": 16,
+      "kills_e": 14
+     },
+     {
+      "t": 105.1,
+      "hp_p": 1.0,
+      "hp_e": 0.4429,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 59.5,
+      "sup_e": 236.2,
+      "kills_p": 16,
+      "kills_e": 15
+     },
+     {
+      "t": 120.1,
+      "hp_p": 1.0,
+      "hp_e": 0.1,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 114.5,
+      "sup_e": 338.2,
+      "kills_p": 16,
+      "kills_e": 16
+     }
+    ]
+   },
+   {
+    "seed": 2,
+    "strategy": "turret_spam",
+    "opponent": "legacy",
+    "config": "baseline",
+    "winner": "player",
+    "ended_by": "base",
+    "duration": 117.0,
+    "player": {
+     "era": 0,
+     "base_health": 1725.0,
+     "base_max": 1725.0,
+     "base_upgrades": 1,
+     "kills": 13,
+     "lost": 14,
+     "trained": 23,
+     "spent": 760.0,
+     "earned": 720.0,
+     "supplies_end": 110.0,
+     "turrets": 3,
+     "max_army": 10,
+     "army_end": 9,
+     "composition": {
+      "prehistoric_melee": 23
+     },
+     "first_era_time": null,
+     "damage_dealt": 3932.0,
+     "experience_end": 2047.0
+    },
+    "enemy": {
+     "era": 1,
+     "base_health": 0.0,
+     "base_max": 2100.0,
+     "base_upgrades": 0,
+     "kills": 14,
+     "lost": 13,
+     "trained": 13,
+     "spent": 540.0,
+     "earned": 773.5,
+     "supplies_end": 383.5,
+     "turrets": 0,
+     "max_army": 8,
+     "army_end": 0,
+     "composition": {
+      "prehistoric_hunter": 6,
+      "prehistoric_melee": 7
+     },
+     "first_era_time": 64.9,
+     "damage_dealt": 1467.0,
+     "experience_end": 809.1
+    },
+    "damage_to_enemy_base": 1.0,
+    "damage_to_own_base": 0.0,
+    "first_base_damage": 45.0,
+    "undecided": false,
+    "timeline": [
+     {
+      "t": 0.1,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 0,
+      "army_e": 1,
+      "sup_p": 80.5,
+      "sup_e": 120.5,
+      "kills_p": 0,
+      "kills_e": 0
+     },
+     {
+      "t": 15.1,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 3,
+      "army_e": 7,
+      "sup_p": 17.5,
+      "sup_e": 24.5,
+      "kills_p": 1,
+      "kills_e": 1
+     },
+     {
+      "t": 30.0,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 7,
+      "army_e": 2,
+      "sup_p": 9.0,
+      "sup_e": 126.0,
+      "kills_p": 6,
+      "kills_e": 4
+     },
+     {
+      "t": 45.0,
+      "hp_p": 1.0,
+      "hp_e": 0.93,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 10,
+      "army_e": 0,
+      "sup_p": 22.0,
+      "sup_e": 210.0,
+      "kills_p": 8,
+      "kills_e": 5
+     },
+     {
+      "t": 60.0,
+      "hp_p": 1.0,
+      "hp_e": 0.54,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 10,
+      "army_e": 2,
+      "sup_p": 66.0,
+      "sup_e": 233.0,
+      "kills_p": 9,
+      "kills_e": 7
+     },
+     {
+      "t": 75.0,
+      "hp_p": 1.0,
+      "hp_e": 0.9214,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 50.0,
+      "sup_e": 96.1,
+      "kills_p": 13,
+      "kills_e": 11
+     },
+     {
+      "t": 90.1,
+      "hp_p": 1.0,
+      "hp_e": 0.6,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 105.5,
+      "sup_e": 198.7,
+      "kills_p": 13,
+      "kills_e": 12
+     },
+     {
+      "t": 105.1,
+      "hp_p": 1.0,
+      "hp_e": 0.2643,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 70.5,
+      "sup_e": 300.7,
+      "kills_p": 13,
+      "kills_e": 13
+     }
+    ]
+   },
+   {
+    "seed": 3,
+    "strategy": "turret_spam",
+    "opponent": "legacy",
+    "config": "baseline",
+    "winner": "player",
+    "ended_by": "base",
+    "duration": 121.8,
+    "player": {
+     "era": 0,
+     "base_health": 1725.0,
+     "base_max": 1725.0,
+     "base_upgrades": 1,
+     "kills": 14,
+     "lost": 13,
+     "trained": 22,
+     "spent": 740.0,
+     "earned": 763.0,
+     "supplies_end": 173.0,
+     "turrets": 3,
+     "max_army": 10,
+     "army_end": 9,
+     "composition": {
+      "prehistoric_melee": 22
+     },
+     "first_era_time": null,
+     "damage_dealt": 4188.0,
+     "experience_end": 2186.4
+    },
+    "enemy": {
+     "era": 1,
+     "base_health": 0.0,
+     "base_max": 2100.0,
+     "base_upgrades": 0,
+     "kills": 13,
+     "lost": 14,
+     "trained": 14,
+     "spent": 596.0,
+     "earned": 783.7,
+     "supplies_end": 337.7,
+     "turrets": 0,
+     "max_army": 8,
+     "army_end": 0,
+     "composition": {
+      "prehistoric_hunter": 9,
+      "prehistoric_melee": 4,
+      "prehistoric_ranged": 1
+     },
+     "first_era_time": 73.7,
+     "damage_dealt": 1394.0,
+     "experience_end": 767.2
+    },
+    "damage_to_enemy_base": 1.0,
+    "damage_to_own_base": 0.0,
+    "first_base_damage": 45.0,
+    "undecided": false,
+    "timeline": [
+     {
+      "t": 0.1,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 0,
+      "army_e": 1,
+      "sup_p": 80.5,
+      "sup_e": 120.5,
+      "kills_p": 0,
+      "kills_e": 0
+     },
+     {
+      "t": 15.1,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 3,
+      "army_e": 7,
+      "sup_p": 17.5,
+      "sup_e": 14.5,
+      "kills_p": 1,
+      "kills_e": 1
+     },
+     {
+      "t": 30.0,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 7,
+      "army_e": 2,
+      "sup_p": 9.0,
+      "sup_e": 116.0,
+      "kills_p": 6,
+      "kills_e": 4
+     },
+     {
+      "t": 45.0,
+      "hp_p": 1.0,
+      "hp_e": 0.94,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 10,
+      "army_e": 0,
+      "sup_p": 25.0,
+      "sup_e": 200.0,
+      "kills_p": 8,
+      "kills_e": 5
+     },
+     {
+      "t": 60.0,
+      "hp_p": 1.0,
+      "hp_e": 0.51,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 9,
+      "army_e": 1,
+      "sup_p": 39.0,
+      "sup_e": 234.0,
+      "kills_p": 9,
+      "kills_e": 6
+     },
+     {
+      "t": 75.0,
+      "hp_p": 1.0,
+      "hp_e": 0.9857,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 2,
+      "sup_p": 65.0,
+      "sup_e": 20.6,
+      "kills_p": 12,
+      "kills_e": 10
+     },
+     {
+      "t": 90.1,
+      "hp_p": 1.0,
+      "hp_e": 0.7286,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 54.5,
+      "sup_e": 123.2,
+      "kills_p": 14,
+      "kills_e": 11
+     },
+     {
+      "t": 105.1,
+      "hp_p": 1.0,
+      "hp_e": 0.3786,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 109.5,
+      "sup_e": 225.2,
+      "kills_p": 14,
+      "kills_e": 12
+     },
+     {
+      "t": 120.1,
+      "hp_p": 1.0,
+      "hp_e": 0.0429,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 164.5,
+      "sup_e": 327.2,
+      "kills_p": 14,
+      "kills_e": 13
+     }
+    ]
+   },
+   {
+    "seed": 4,
+    "strategy": "turret_spam",
+    "opponent": "legacy",
+    "config": "baseline",
+    "winner": "player",
+    "ended_by": "base",
+    "duration": 194.8,
+    "player": {
+     "era": 0,
+     "base_health": 1983.8,
+     "base_max": 1983.8,
+     "base_upgrades": 2,
+     "kills": 17,
+     "lost": 30,
+     "trained": 39,
+     "spent": 1224.0,
+     "earned": 1147.0,
+     "supplies_end": 73.0,
+     "turrets": 3,
+     "max_army": 10,
+     "army_end": 9,
+     "composition": {
+      "prehistoric_melee": 39
+     },
+     "first_era_time": null,
+     "damage_dealt": 6867.0,
+     "experience_end": 3537.3
+    },
+    "enemy": {
+     "era": 2,
+     "base_health": 0.0,
+     "base_max": 2800.0,
+     "base_upgrades": 0,
+     "kills": 30,
+     "lost": 17,
+     "trained": 17,
+     "spent": 1052.0,
+     "earned": 1473.2,
+     "supplies_end": 571.2,
+     "turrets": 0,
+     "max_army": 8,
+     "army_end": 0,
+     "composition": {
+      "prehistoric_hunter": 6,
+      "prehistoric_melee": 9,
+      "prehistoric_ranged": 2
+     },
+     "first_era_time": 71.3,
+     "damage_dealt": 2967.0,
+     "experience_end": 1645.5
+    },
+    "damage_to_enemy_base": 1.0,
+    "damage_to_own_base": 0.0,
+    "first_base_damage": 45.0,
+    "undecided": false,
+    "timeline": [
+     {
+      "t": 0.1,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 0,
+      "army_e": 1,
+      "sup_p": 80.5,
+      "sup_e": 120.5,
+      "kills_p": 0,
+      "kills_e": 0
+     },
+     {
+      "t": 15.1,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 3,
+      "army_e": 8,
+      "sup_p": 17.5,
+      "sup_e": 4.5,
+      "kills_p": 1,
+      "kills_e": 1
+     },
+     {
+      "t": 30.0,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 6,
+      "army_e": 2,
+      "sup_p": 18.0,
+      "sup_e": 115.0,
+      "kills_p": 7,
+      "kills_e": 5
+     },
+     {
+      "t": 45.0,
+      "hp_p": 1.0,
+      "hp_e": 0.96,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 10,
+      "army_e": 0,
+      "sup_p": 11.0,
+      "sup_e": 199.0,
+      "kills_p": 9,
+      "kills_e": 6
+     },
+     {
+      "t": 60.0,
+      "hp_p": 1.0,
+      "hp_e": 0.57,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 9,
+      "army_e": 1,
+      "sup_p": 26.0,
+      "sup_e": 237.0,
+      "kills_p": 10,
+      "kills_e": 7
+     },
+     {
+      "t": 75.0,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 2,
+      "sup_p": 29.0,
+      "sup_e": 55.4,
+      "kills_p": 13,
+      "kills_e": 12
+     },
+     {
+      "t": 90.1,
+      "hp_p": 1.0,
+      "hp_e": 0.8071,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 1,
+      "sup_p": 53.5,
+      "sup_e": 176.1,
+      "kills_p": 14,
+      "kills_e": 15
+     },
+     {
+      "t": 105.1,
+      "hp_p": 1.0,
+      "hp_e": 0.5286,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 1,
+      "sup_p": 68.5,
+      "sup_e": 296.1,
+      "kills_p": 14,
+      "kills_e": 18
+     },
+     {
+      "t": 120.1,
+      "hp_p": 1.0,
+      "hp_e": 0.2714,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 1,
+      "sup_p": 83.5,
+      "sup_e": 416.1,
+      "kills_p": 14,
+      "kills_e": 21
+     },
+     {
+      "t": 135.1,
+      "hp_p": 1.0,
+      "hp_e": 0.9571,
+      "era_p": 0,
+      "era_e": 2,
+      "army_p": 9,
+      "army_e": 1,
+      "sup_p": 99.5,
+      "sup_e": 84.4,
+      "kills_p": 16,
+      "kills_e": 25
+     },
+     {
+      "t": 150.1,
+      "hp_p": 1.0,
+      "hp_e": 0.7589,
+      "era_p": 0,
+      "era_e": 2,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 53.5,
+      "sup_e": 213.4,
+      "kills_p": 17,
+      "kills_e": 27
+     },
+     {
+      "t": 165.1,
+      "hp_p": 1.0,
+      "hp_e": 0.5071,
+      "era_p": 0,
+      "era_e": 2,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 108.5,
+      "sup_e": 333.4,
+      "kills_p": 17,
+      "kills_e": 28
+     },
+     {
+      "t": 180.1,
+      "hp_p": 1.0,
+      "hp_e": 0.25,
+      "era_p": 0,
+      "era_e": 2,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 163.5,
+      "sup_e": 453.4,
+      "kills_p": 17,
+      "kills_e": 29
+     }
+    ]
+   },
+   {
+    "seed": 5,
+    "strategy": "turret_spam",
+    "opponent": "legacy",
+    "config": "baseline",
+    "winner": "player",
+    "ended_by": "base",
+    "duration": 119.6,
+    "player": {
+     "era": 0,
+     "base_health": 1725.0,
+     "base_max": 1725.0,
+     "base_upgrades": 1,
+     "kills": 13,
+     "lost": 17,
+     "trained": 26,
+     "spent": 820.0,
+     "earned": 730.0,
+     "supplies_end": 60.0,
+     "turrets": 3,
+     "max_army": 10,
+     "army_end": 9,
+     "composition": {
+      "prehistoric_melee": 26
+     },
+     "first_era_time": null,
+     "damage_dealt": 3875.0,
+     "experience_end": 2016.7
+    },
+    "enemy": {
+     "era": 1,
+     "base_health": 0.0,
+     "base_max": 2100.0,
+     "base_upgrades": 0,
+     "kills": 17,
+     "lost": 13,
+     "trained": 13,
+     "spent": 530.0,
+     "earned": 819.5,
+     "supplies_end": 439.5,
+     "turrets": 0,
+     "max_army": 8,
+     "army_end": 0,
+     "composition": {
+      "prehistoric_hunter": 5,
+      "prehistoric_melee": 8
+     },
+     "first_era_time": 62.5,
+     "damage_dealt": 1684.0,
+     "experience_end": 933.8
+    },
+    "damage_to_enemy_base": 1.0,
+    "damage_to_own_base": 0.0,
+    "first_base_damage": 45.0,
+    "undecided": false,
+    "timeline": [
+     {
+      "t": 0.1,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 0,
+      "army_e": 1,
+      "sup_p": 80.5,
+      "sup_e": 120.5,
+      "kills_p": 0,
+      "kills_e": 0
+     },
+     {
+      "t": 15.1,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 3,
+      "army_e": 8,
+      "sup_p": 17.5,
+      "sup_e": 4.5,
+      "kills_p": 1,
+      "kills_e": 1
+     },
+     {
+      "t": 30.0,
+      "hp_p": 1.0,
+      "hp_e": 1.0,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 6,
+      "army_e": 2,
+      "sup_p": 18.0,
+      "sup_e": 115.0,
+      "kills_p": 7,
+      "kills_e": 5
+     },
+     {
+      "t": 45.0,
+      "hp_p": 1.0,
+      "hp_e": 0.96,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 10,
+      "army_e": 0,
+      "sup_p": 11.0,
+      "sup_e": 199.0,
+      "kills_p": 9,
+      "kills_e": 6
+     },
+     {
+      "t": 60.0,
+      "hp_p": 1.0,
+      "hp_e": 0.57,
+      "era_p": 0,
+      "era_e": 0,
+      "army_p": 9,
+      "army_e": 1,
+      "sup_p": 25.0,
+      "sup_e": 243.0,
+      "kills_p": 10,
+      "kills_e": 7
+     },
+     {
+      "t": 75.0,
+      "hp_p": 1.0,
+      "hp_e": 0.8857,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 8,
+      "army_e": 1,
+      "sup_p": 18.0,
+      "sup_e": 127.0,
+      "kills_p": 12,
+      "kills_e": 13
+     },
+     {
+      "t": 90.1,
+      "hp_p": 1.0,
+      "hp_e": 0.6571,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 62.5,
+      "sup_e": 229.6,
+      "kills_p": 13,
+      "kills_e": 14
+     },
+     {
+      "t": 105.1,
+      "hp_p": 1.0,
+      "hp_e": 0.3143,
+      "era_p": 0,
+      "era_e": 1,
+      "army_p": 9,
+      "army_e": 0,
+      "sup_p": 27.5,
+      "sup_e": 331.6,
+      "kills_p": 13,
+      "kills_e": 15
+     }
+    ]
+   }
+  ],
+  "summary": {
+   "n": 6,
+   "wins": 6,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6097,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 123.4,
+   "min_duration": 117.0,
+   "max_duration": 194.8,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "turrets_median": 3.0,
+  "enemy_damage_to_player_base_median": 0.0,
+  "verdict": ""
+ },
+ "population": {
+  "cap": 12,
+  "turret_contributes_population": true,
+  "population_at_cap": 12,
+  "train_refused_at_cap": true,
+  "refusal_reason": "population full",
+  "queued_before_cap_check": 5,
+  "queue_overshoot_units": 0,
+  "population_after_queue_drains": 5,
+  "population_exceeded": false
+ },
+ "supply_cap": {
+  "cap": 1800.0,
+  "cap_reached_at_median": 330.0,
+  "sides_that_reached_cap": 2,
+  "seconds_at_cap_median": 270.0,
+  "note": "passive sides spend nothing; a spending side rarely caps"
+ },
+ "unit_reachability": {
+  "per_strategy": {
+   "rush_melee": {
+    "win_rate": 1.0,
+    "median_duration": 58.9,
+    "wins": 4,
+    "n": 4,
+    "wilson": [
+     0.5101,
+     1.0
+    ]
+   },
+   "rush_ranged": {
+    "win_rate": 0.0,
+    "median_duration": 409.8,
+    "wins": 0,
+    "n": 4,
+    "wilson": [
+     0.0,
+     0.4899
+    ]
+   },
+   "turtle": {
+    "win_rate": 1.0,
+    "median_duration": 117.2,
+    "wins": 4,
+    "n": 4,
+    "wilson": [
+     0.5101,
+     1.0
+    ]
+   },
+   "turret_spam": {
+    "win_rate": 1.0,
+    "median_duration": 123.4,
+    "wins": 4,
+    "n": 4,
+    "wilson": [
+     0.5101,
+     1.0
+    ]
+   },
+   "technologist": {
+    "win_rate": 1.0,
+    "median_duration": 62.2,
+    "wins": 4,
+    "n": 4,
+    "wilson": [
+     0.5101,
+     1.0
+    ]
+   },
+   "balanced": {
+    "win_rate": 1.0,
+    "median_duration": 116.2,
+    "wins": 4,
+    "n": 4,
+    "wilson": [
+     0.5101,
+     1.0
+    ]
+   },
+   "economist": {
+    "win_rate": 1.0,
+    "median_duration": 330.8,
+    "wins": 4,
+    "n": 4,
+    "wilson": [
+     0.5101,
+     1.0
+    ]
+   },
+   "passive": {
+    "win_rate": 0.0,
+    "median_duration": 72.0,
+    "wins": 0,
+    "n": 4,
+    "wilson": [
+     0.0,
+     0.4899
+    ]
+   }
+  },
+  "mono": {
+   "prehistoric_melee": {
+    "win_rate": 1.0,
+    "median_duration": 58.9,
+    "wins": 4,
+    "n": 4,
+    "wilson": [
+     0.5101,
+     1.0
+    ]
+   },
+   "prehistoric_hunter": {
+    "win_rate": 0.0,
+    "median_duration": 403.0,
+    "wins": 0,
+    "n": 4,
+    "wilson": [
+     0.0,
+     0.4899
+    ]
+   },
+   "prehistoric_ranged": {
+    "win_rate": 0.0,
+    "median_duration": 430.9,
+    "wins": 0,
+    "n": 4,
+    "wilson": [
+     0.0,
+     0.4899
+    ]
+   },
+   "classical_spearman": {
+    "win_rate": 1.0,
+    "median_duration": 132.8,
+    "wins": 4,
+    "n": 4,
+    "wilson": [
+     0.5101,
+     1.0
+    ]
+   },
+   "medieval_knight": {
+    "win_rate": 1.0,
+    "median_duration": 196.2,
+    "wins": 4,
+    "n": 4,
+    "wilson": [
+     0.5101,
+     1.0
+    ]
+   },
+   "medieval_armored": {
+    "win_rate": 1.0,
+    "median_duration": 310.6,
+    "wins": 4,
+    "n": 4,
+    "wilson": [
+     0.5101,
+     1.0
+    ]
+   },
+   "medieval_archer": {
+    "win_rate": 0.0,
+    "median_duration": 533.7,
+    "wins": 0,
+    "n": 4,
+    "wilson": [
+     0.0,
+     0.4899
+    ]
+   },
+   "medieval_crossbow": {
+    "win_rate": 0.25,
+    "median_duration": 505.0,
+    "wins": 1,
+    "n": 4,
+    "wilson": [
+     0.0456,
+     0.6994
+    ]
+   },
+   "industrial_rifle": {
+    "win_rate": 1.0,
+    "median_duration": 315.1,
+    "wins": 4,
+    "n": 4,
+    "wilson": [
+     0.5101,
+     1.0
+    ]
+   },
+   "industrial_grenadier": {
+    "win_rate": 0.75,
+    "median_duration": 362.8,
+    "wins": 3,
+    "n": 4,
+    "wilson": [
+     0.3006,
+     0.9544
+    ]
+   },
+   "futuristic_scout": {
+    "win_rate": 1.0,
+    "median_duration": 487.7,
+    "wins": 4,
+    "n": 4,
+    "wilson": [
+     0.5101,
+     1.0
+    ]
+   },
+   "futuristic_heavy": {
+    "win_rate": 1.0,
+    "median_duration": 600.0,
+    "wins": 4,
+    "n": 4,
+    "wilson": [
+     0.5101,
+     1.0
+    ]
+   }
+  },
+  "unit_train_counts_by_archetypes": {
+   "prehistoric_melee": 456,
+   "prehistoric_ranged": 239,
+   "prehistoric_hunter": 147,
+   "medieval_knight": 37
+  },
+  "never_trained_by_archetypes": [
+   "classical_spearman",
+   "futuristic_heavy",
+   "futuristic_scout",
+   "industrial_grenadier",
+   "industrial_rifle",
+   "medieval_archer",
+   "medieval_armored",
+   "medieval_crossbow"
+  ],
+  "affordability": [
+   {
+    "era": "stone",
+    "unit": "prehistoric_hunter",
+    "cost": 30.0,
+    "income": 5.0,
+    "seconds_of_income": 6.0,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.1
+   },
+   {
+    "era": "stone",
+    "unit": "prehistoric_ranged",
+    "cost": 26.0,
+    "income": 5.0,
+    "seconds_of_income": 5.2,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.09
+   },
+   {
+    "era": "stone",
+    "unit": "prehistoric_melee",
+    "cost": 20.0,
+    "income": 5.0,
+    "seconds_of_income": 4.0,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.07
+   },
+   {
+    "era": "classical",
+    "unit": "classical_spearman",
+    "cost": 45.0,
+    "income": 6.2,
+    "seconds_of_income": 7.3,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.12
+   },
+   {
+    "era": "classical",
+    "unit": "prehistoric_hunter",
+    "cost": 30.0,
+    "income": 6.2,
+    "seconds_of_income": 4.8,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.08
+   },
+   {
+    "era": "classical",
+    "unit": "prehistoric_ranged",
+    "cost": 26.0,
+    "income": 6.2,
+    "seconds_of_income": 4.2,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.07
+   },
+   {
+    "era": "classical",
+    "unit": "prehistoric_melee",
+    "cost": 20.0,
+    "income": 6.2,
+    "seconds_of_income": 3.2,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.05
+   },
+   {
+    "era": "medieval",
+    "unit": "medieval_armored",
+    "cost": 92.0,
+    "income": 7.4,
+    "seconds_of_income": 12.4,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.21
+   },
+   {
+    "era": "medieval",
+    "unit": "medieval_knight",
+    "cost": 75.0,
+    "income": 7.4,
+    "seconds_of_income": 10.1,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.17
+   },
+   {
+    "era": "medieval",
+    "unit": "medieval_crossbow",
+    "cost": 66.0,
+    "income": 7.4,
+    "seconds_of_income": 8.9,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.15
+   },
+   {
+    "era": "medieval",
+    "unit": "medieval_archer",
+    "cost": 58.0,
+    "income": 7.4,
+    "seconds_of_income": 7.8,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.13
+   },
+   {
+    "era": "medieval",
+    "unit": "classical_spearman",
+    "cost": 45.0,
+    "income": 7.4,
+    "seconds_of_income": 6.1,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.1
+   },
+   {
+    "era": "medieval",
+    "unit": "prehistoric_hunter",
+    "cost": 30.0,
+    "income": 7.4,
+    "seconds_of_income": 4.1,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.07
+   },
+   {
+    "era": "medieval",
+    "unit": "prehistoric_ranged",
+    "cost": 26.0,
+    "income": 7.4,
+    "seconds_of_income": 3.5,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.06
+   },
+   {
+    "era": "medieval",
+    "unit": "prehistoric_melee",
+    "cost": 20.0,
+    "income": 7.4,
+    "seconds_of_income": 2.7,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.05
+   },
+   {
+    "era": "industrial",
+    "unit": "industrial_grenadier",
+    "cost": 118.0,
+    "income": 8.8,
+    "seconds_of_income": 13.4,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.22
+   },
+   {
+    "era": "industrial",
+    "unit": "industrial_rifle",
+    "cost": 96.0,
+    "income": 8.8,
+    "seconds_of_income": 10.9,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.18
+   },
+   {
+    "era": "industrial",
+    "unit": "medieval_armored",
+    "cost": 92.0,
+    "income": 8.8,
+    "seconds_of_income": 10.5,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.17
+   },
+   {
+    "era": "industrial",
+    "unit": "medieval_knight",
+    "cost": 75.0,
+    "income": 8.8,
+    "seconds_of_income": 8.5,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.14
+   },
+   {
+    "era": "industrial",
+    "unit": "medieval_crossbow",
+    "cost": 66.0,
+    "income": 8.8,
+    "seconds_of_income": 7.5,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.12
+   },
+   {
+    "era": "industrial",
+    "unit": "medieval_archer",
+    "cost": 58.0,
+    "income": 8.8,
+    "seconds_of_income": 6.6,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.11
+   },
+   {
+    "era": "industrial",
+    "unit": "classical_spearman",
+    "cost": 45.0,
+    "income": 8.8,
+    "seconds_of_income": 5.1,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.09
+   },
+   {
+    "era": "industrial",
+    "unit": "prehistoric_hunter",
+    "cost": 30.0,
+    "income": 8.8,
+    "seconds_of_income": 3.4,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.06
+   },
+   {
+    "era": "industrial",
+    "unit": "prehistoric_ranged",
+    "cost": 26.0,
+    "income": 8.8,
+    "seconds_of_income": 3.0,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.05
+   },
+   {
+    "era": "industrial",
+    "unit": "prehistoric_melee",
+    "cost": 20.0,
+    "income": 8.8,
+    "seconds_of_income": 2.3,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.04
+   },
+   {
+    "era": "futuristic",
+    "unit": "futuristic_heavy",
+    "cost": 155.0,
+    "income": 10.5,
+    "seconds_of_income": 14.8,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.25
+   },
+   {
+    "era": "futuristic",
+    "unit": "industrial_grenadier",
+    "cost": 118.0,
+    "income": 10.5,
+    "seconds_of_income": 11.2,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.19
+   },
+   {
+    "era": "futuristic",
+    "unit": "futuristic_scout",
+    "cost": 105.0,
+    "income": 10.5,
+    "seconds_of_income": 10.0,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.17
+   },
+   {
+    "era": "futuristic",
+    "unit": "industrial_rifle",
+    "cost": 96.0,
+    "income": 10.5,
+    "seconds_of_income": 9.1,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.15
+   },
+   {
+    "era": "futuristic",
+    "unit": "medieval_armored",
+    "cost": 92.0,
+    "income": 10.5,
+    "seconds_of_income": 8.8,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.15
+   },
+   {
+    "era": "futuristic",
+    "unit": "medieval_knight",
+    "cost": 75.0,
+    "income": 10.5,
+    "seconds_of_income": 7.1,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.12
+   },
+   {
+    "era": "futuristic",
+    "unit": "medieval_crossbow",
+    "cost": 66.0,
+    "income": 10.5,
+    "seconds_of_income": 6.3,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.1
+   },
+   {
+    "era": "futuristic",
+    "unit": "medieval_archer",
+    "cost": 58.0,
+    "income": 10.5,
+    "seconds_of_income": 5.5,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.09
+   },
+   {
+    "era": "futuristic",
+    "unit": "classical_spearman",
+    "cost": 45.0,
+    "income": 10.5,
+    "seconds_of_income": 4.3,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.07
+   },
+   {
+    "era": "futuristic",
+    "unit": "prehistoric_hunter",
+    "cost": 30.0,
+    "income": 10.5,
+    "seconds_of_income": 2.9,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.05
+   },
+   {
+    "era": "futuristic",
+    "unit": "prehistoric_ranged",
+    "cost": 26.0,
+    "income": 10.5,
+    "seconds_of_income": 2.5,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.04
+   },
+   {
+    "era": "futuristic",
+    "unit": "prehistoric_melee",
+    "cost": 20.0,
+    "income": 10.5,
+    "seconds_of_income": 1.9,
+    "reachable_within_hold": true,
+    "share_of_hold": 0.03
+   }
+  ]
+ },
+ "ablation": {
+  "rows": [
+   {
+    "label": "full",
+    "genome": {
+     "weights": {
+      "prehistoric_melee": 3,
+      "prehistoric_hunter": 1,
+      "prehistoric_ranged": 0,
+      "classical_spearman": 1,
+      "medieval_knight": 0,
+      "medieval_armored": 0,
+      "medieval_archer": 0,
+      "medieval_crossbow": 0,
+      "industrial_rifle": 0,
+      "industrial_grenadier": 0,
+      "futuristic_scout": 0,
+      "futuristic_heavy": 0
+     },
+     "era_rush": 0.0,
+     "turret_target": 0,
+     "upgrade_target": 0,
+     "reserve": 0.05,
+     "cheap_first": false
+    },
+    "win_rate": 1.0,
+    "wins": 12,
+    "n": 12,
+    "median_duration": 58.4,
+    "wilson": [
+     0.7575,
+     1.0
+    ],
+    "player_base_loss_median": 0.0,
+    "enemy_base_loss_median": 1.0
+   },
+   {
+    "label": "no_turrets",
+    "genome": {
+     "weights": {
+      "prehistoric_melee": 3,
+      "prehistoric_hunter": 1,
+      "prehistoric_ranged": 0,
+      "classical_spearman": 1,
+      "medieval_knight": 0,
+      "medieval_armored": 0,
+      "medieval_archer": 0,
+      "medieval_crossbow": 0,
+      "industrial_rifle": 0,
+      "industrial_grenadier": 0,
+      "futuristic_scout": 0,
+      "futuristic_heavy": 0
+     },
+     "era_rush": 0.0,
+     "turret_target": 0,
+     "upgrade_target": 0,
+     "reserve": 0.05,
+     "cheap_first": false
+    },
+    "win_rate": 1.0,
+    "wins": 12,
+    "n": 12,
+    "median_duration": 58.4,
+    "wilson": [
+     0.7575,
+     1.0
+    ],
+    "player_base_loss_median": 0.0,
+    "enemy_base_loss_median": 1.0,
+    "delta_vs_full": 0.0
+   },
+   {
+    "label": "no_upgrades",
+    "genome": {
+     "weights": {
+      "prehistoric_melee": 3,
+      "prehistoric_hunter": 1,
+      "prehistoric_ranged": 0,
+      "classical_spearman": 1,
+      "medieval_knight": 0,
+      "medieval_armored": 0,
+      "medieval_archer": 0,
+      "medieval_crossbow": 0,
+      "industrial_rifle": 0,
+      "industrial_grenadier": 0,
+      "futuristic_scout": 0,
+      "futuristic_heavy": 0
+     },
+     "era_rush": 0.0,
+     "turret_target": 0,
+     "upgrade_target": 0,
+     "reserve": 0.05,
+     "cheap_first": false
+    },
+    "win_rate": 1.0,
+    "wins": 12,
+    "n": 12,
+    "median_duration": 58.4,
+    "wilson": [
+     0.7575,
+     1.0
+    ],
+    "player_base_loss_median": 0.0,
+    "enemy_base_loss_median": 1.0,
+    "delta_vs_full": 0.0
+   },
+   {
+    "label": "no_era_rush",
+    "genome": {
+     "weights": {
+      "prehistoric_melee": 3,
+      "prehistoric_hunter": 1,
+      "prehistoric_ranged": 0,
+      "classical_spearman": 1,
+      "medieval_knight": 0,
+      "medieval_armored": 0,
+      "medieval_archer": 0,
+      "medieval_crossbow": 0,
+      "industrial_rifle": 0,
+      "industrial_grenadier": 0,
+      "futuristic_scout": 0,
+      "futuristic_heavy": 0
+     },
+     "era_rush": 0.0,
+     "turret_target": 0,
+     "upgrade_target": 0,
+     "reserve": 0.05,
+     "cheap_first": false
+    },
+    "win_rate": 1.0,
+    "wins": 12,
+    "n": 12,
+    "median_duration": 58.4,
+    "wilson": [
+     0.7575,
+     1.0
+    ],
+    "player_base_loss_median": 0.0,
+    "enemy_base_loss_median": 1.0,
+    "delta_vs_full": 0.0
+   },
+   {
+    "label": "no_turrets_no_upgrades",
+    "genome": {
+     "weights": {
+      "prehistoric_melee": 3,
+      "prehistoric_hunter": 1,
+      "prehistoric_ranged": 0,
+      "classical_spearman": 1,
+      "medieval_knight": 0,
+      "medieval_armored": 0,
+      "medieval_archer": 0,
+      "medieval_crossbow": 0,
+      "industrial_rifle": 0,
+      "industrial_grenadier": 0,
+      "futuristic_scout": 0,
+      "futuristic_heavy": 0
+     },
+     "era_rush": 0.0,
+     "turret_target": 0,
+     "upgrade_target": 0,
+     "reserve": 0.05,
+     "cheap_first": false
+    },
+    "win_rate": 1.0,
+    "wins": 12,
+    "n": 12,
+    "median_duration": 58.4,
+    "wilson": [
+     0.7575,
+     1.0
+    ],
+    "player_base_loss_median": 0.0,
+    "enemy_base_loss_median": 1.0,
+    "delta_vs_full": 0.0
+   },
+   {
+    "label": "melee_only",
+    "genome": {
+     "weights": {
+      "prehistoric_melee": 3,
+      "prehistoric_hunter": 0,
+      "prehistoric_ranged": 0,
+      "classical_spearman": 0,
+      "medieval_knight": 0,
+      "medieval_armored": 0,
+      "medieval_archer": 0,
+      "medieval_crossbow": 0,
+      "industrial_rifle": 0,
+      "industrial_grenadier": 0,
+      "futuristic_scout": 0,
+      "futuristic_heavy": 0
+     },
+     "era_rush": 0.0,
+     "turret_target": 0,
+     "upgrade_target": 0,
+     "reserve": 0.05,
+     "cheap_first": false
+    },
+    "win_rate": 1.0,
+    "wins": 12,
+    "n": 12,
+    "median_duration": 58.4,
+    "wilson": [
+     0.7575,
+     1.0
+    ],
+    "player_base_loss_median": 0.0,
+    "enemy_base_loss_median": 1.0,
+    "delta_vs_full": 0.0
+   },
+   {
+    "label": "ranged_only",
+    "genome": {
+     "weights": {
+      "prehistoric_melee": 0,
+      "prehistoric_hunter": 3,
+      "prehistoric_ranged": 3,
+      "classical_spearman": 0,
+      "medieval_knight": 0,
+      "medieval_armored": 0,
+      "medieval_archer": 0,
+      "medieval_crossbow": 0,
+      "industrial_rifle": 0,
+      "industrial_grenadier": 0,
+      "futuristic_scout": 0,
+      "futuristic_heavy": 0
+     },
+     "era_rush": 0.0,
+     "turret_target": 0,
+     "upgrade_target": 0,
+     "reserve": 0.05,
+     "cheap_first": false
+    },
+    "win_rate": 0.0,
+    "wins": 0,
+    "n": 12,
+    "median_duration": 403.8,
+    "wilson": [
+     0.0,
+     0.2425
+    ],
+    "player_base_loss_median": 1.0,
+    "enemy_base_loss_median": 0.0,
+    "delta_vs_full": -1.0
+   }
+  ],
+  "full_win_rate": 1.0,
+  "largest_drop": "ranged_only"
+ },
+ "seconds": 6.86
+}

@@ -1,0 +1,1151 @@
+{
+ "suite": "depth",
+ "meta": {
+  "snapshot": {
+   "commit": "0227a39f9f03e50d2b3e0f270f62eb04ddcd7659",
+   "short": "0227a39f9f03",
+   "dirty_worktree": false,
+   "source": "git",
+   "files": {
+    "units.json": {
+     "sha256": "5b75a100a683003cf271d6f469ef30b3421ac35b23e9d68f71e65f8d4c212a77",
+     "bytes": 6002
+    },
+    "ages.json": {
+     "sha256": "3861fe9f747edd7cf74f686057e73d5ad1bff0eb5ec83925ebf417b53300a80e",
+     "bytes": 2331
+    },
+    "structures.json": {
+     "sha256": "3309b90f13566bbf6a67a600bc516121c9c6ccbbdcee8466d460e51132fdd79e",
+     "bytes": 2027
+    },
+    "balance.json": {
+     "sha256": "95a73b36f4078d62105cb25e0fc1f8cb782eca85c386dbe3586ffde2e7fd2ab1",
+     "bytes": 1877
+    }
+   }
+  },
+  "data": {
+   "blobs": {
+    "units.json": "5b75a100a683003cf271d6f469ef30b3421ac35b23e9d68f71e65f8d4c212a77",
+    "ages.json": "3861fe9f747edd7cf74f686057e73d5ad1bff0eb5ec83925ebf417b53300a80e",
+    "structures.json": "3309b90f13566bbf6a67a600bc516121c9c6ccbbdcee8466d460e51132fdd79e",
+    "balance.json": "95a73b36f4078d62105cb25e0fc1f8cb782eca85c386dbe3586ffde2e7fd2ab1"
+   },
+   "units": 12,
+   "eras": 5
+  },
+  "config": {
+   "name": "baseline",
+   "dt": 0.1,
+   "time_limit": 600.0,
+   "population_cap": 12,
+   "ai_hesitation": 0.14
+  }
+ },
+ "mirror": {
+  "honest": {
+   "n": 8,
+   "wins_p0": 5,
+   "wins_p1": 2,
+   "draws": 1,
+   "ended_by_time": 8,
+   "median_duration": 600.0,
+   "median_base_loss_p0": 0.0
+  },
+  "double_hesitation": {
+   "n": 8,
+   "wins_p0": 4,
+   "wins_p1": 4,
+   "draws": 0,
+   "ended_by_time": 8,
+   "median_duration": 600.0,
+   "median_base_loss_p0": 0.002
+  }
+ },
+ "ladder": {
+  "passive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 73.2,
+   "min_duration": 70.7,
+   "max_duration": 73.6,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "rush_ranged": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 411.2,
+   "min_duration": 387.5,
+   "max_duration": 420.6,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0017
+  },
+  "balanced": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 117.5,
+   "min_duration": 113.9,
+   "max_duration": 122.7,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "rush_melee": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 59.1,
+   "min_duration": 58.8,
+   "max_duration": 60.5,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  }
+ },
+ "matrix": {
+  "rush_melee_vs_rush_ranged": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 67.2,
+   "min_duration": 66.9,
+   "max_duration": 67.3,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "rush_melee_vs_turtle": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "rush_melee_vs_turret_spam": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "rush_melee_vs_technologist": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "rush_melee_vs_balanced": {
+   "n": 3,
+   "wins": 0,
+   "losses": 0,
+   "draws": 3,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "rush_melee_vs_economist": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 60.9,
+   "min_duration": 60.9,
+   "max_duration": 60.9,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "rush_melee_vs_passive": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 46.1,
+   "min_duration": 46.1,
+   "max_duration": 46.1,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "rush_ranged_vs_rush_melee": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 67.2,
+   "min_duration": 66.9,
+   "max_duration": 67.3,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "rush_ranged_vs_turtle": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 82.0,
+   "min_duration": 81.7,
+   "max_duration": 82.0,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "rush_ranged_vs_turret_spam": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 97.5,
+   "min_duration": 96.9,
+   "max_duration": 98.6,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "rush_ranged_vs_technologist": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 73.4,
+   "min_duration": 72.9,
+   "max_duration": 73.7,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "rush_ranged_vs_balanced": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 78.1,
+   "min_duration": 78.1,
+   "max_duration": 78.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "rush_ranged_vs_economist": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 312.0,
+   "min_duration": 286.7,
+   "max_duration": 312.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "rush_ranged_vs_passive": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 64.8,
+   "min_duration": 64.8,
+   "max_duration": 64.8,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "turtle_vs_rush_melee": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "turtle_vs_rush_ranged": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 83.5,
+   "min_duration": 83.3,
+   "max_duration": 83.5,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "turtle_vs_turret_spam": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "turtle_vs_technologist": {
+   "n": 3,
+   "wins": 0,
+   "losses": 0,
+   "draws": 3,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "turtle_vs_balanced": {
+   "n": 3,
+   "wins": 0,
+   "losses": 0,
+   "draws": 3,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "turtle_vs_economist": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 79.9,
+   "min_duration": 79.9,
+   "max_duration": 79.9,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "turtle_vs_passive": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 53.9,
+   "min_duration": 53.9,
+   "max_duration": 53.9,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "turret_spam_vs_rush_melee": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "turret_spam_vs_rush_ranged": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 97.5,
+   "min_duration": 97.5,
+   "max_duration": 98.6,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "turret_spam_vs_turtle": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "turret_spam_vs_technologist": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "turret_spam_vs_balanced": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "turret_spam_vs_economist": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 94.1,
+   "min_duration": 94.1,
+   "max_duration": 94.1,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "turret_spam_vs_passive": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 60.5,
+   "min_duration": 60.5,
+   "max_duration": 60.5,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "technologist_vs_rush_melee": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "technologist_vs_rush_ranged": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 73.1,
+   "min_duration": 72.9,
+   "max_duration": 73.7,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "technologist_vs_turtle": {
+   "n": 3,
+   "wins": 0,
+   "losses": 0,
+   "draws": 3,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "technologist_vs_turret_spam": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "technologist_vs_balanced": {
+   "n": 3,
+   "wins": 0,
+   "losses": 0,
+   "draws": 3,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "technologist_vs_economist": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 64.5,
+   "min_duration": 64.5,
+   "max_duration": 64.5,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "technologist_vs_passive": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 49.1,
+   "min_duration": 49.1,
+   "max_duration": 49.1,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "balanced_vs_rush_melee": {
+   "n": 3,
+   "wins": 0,
+   "losses": 0,
+   "draws": 3,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "balanced_vs_rush_ranged": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 77.2,
+   "min_duration": 77.2,
+   "max_duration": 77.3,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "balanced_vs_turtle": {
+   "n": 3,
+   "wins": 0,
+   "losses": 0,
+   "draws": 3,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "balanced_vs_turret_spam": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "balanced_vs_technologist": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "balanced_vs_economist": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 68.1,
+   "min_duration": 68.1,
+   "max_duration": 68.1,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "balanced_vs_passive": {
+   "n": 3,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.4385,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 51.4,
+   "min_duration": 51.4,
+   "max_duration": 51.4,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
+  },
+  "economist_vs_rush_melee": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 60.7,
+   "min_duration": 60.7,
+   "max_duration": 60.7,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "economist_vs_rush_ranged": {
+   "n": 3,
+   "wins": 1,
+   "losses": 2,
+   "draws": 0,
+   "win_rate": 0.3333,
+   "wilson": [
+    0.0615,
+    0.7923
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 286.7,
+   "min_duration": 286.7,
+   "max_duration": 528.6,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "economist_vs_turtle": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 79.9,
+   "min_duration": 79.9,
+   "max_duration": 79.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "economist_vs_turret_spam": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 94.1,
+   "min_duration": 94.1,
+   "max_duration": 94.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "economist_vs_technologist": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 64.5,
+   "min_duration": 64.5,
+   "max_duration": 64.5,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "economist_vs_balanced": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 68.1,
+   "min_duration": 68.1,
+   "max_duration": 68.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "economist_vs_passive": {
+   "n": 3,
+   "wins": 0,
+   "losses": 0,
+   "draws": 3,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "passive_vs_rush_melee": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 46.1,
+   "min_duration": 46.1,
+   "max_duration": 46.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "passive_vs_rush_ranged": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 64.8,
+   "min_duration": 64.8,
+   "max_duration": 64.8,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "passive_vs_turtle": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 53.9,
+   "min_duration": 53.9,
+   "max_duration": 53.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "passive_vs_turret_spam": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 60.5,
+   "min_duration": 60.5,
+   "max_duration": 60.5,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "passive_vs_technologist": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 49.1,
+   "min_duration": 49.1,
+   "max_duration": 49.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "passive_vs_balanced": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 51.4,
+   "min_duration": 51.4,
+   "max_duration": 51.4,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.0
+  },
+  "passive_vs_economist": {
+   "n": 3,
+   "wins": 0,
+   "losses": 0,
+   "draws": 3,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 3,
+   "undecided": 3,
+   "median_duration": 600.0,
+   "min_duration": 600.0,
+   "max_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0
+  }
+ },
+ "seconds": 23.9
+}
