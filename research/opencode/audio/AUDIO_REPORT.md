@@ -160,6 +160,17 @@ Loops are built to close: music is a whole number of bars with note tails folded
 | `music_medieval_loop` | 20.00 s | 0.0139 | 0.1460 | 0.10 | -24.4 dBFS | -8.2 / -20.4 |
 | `music_stone_loop` | 24.00 s | 0.0266 | 0.1551 | 0.17 | -28.1 dBFS | -6.8 / -21.6 |
 
+Music loops are an exact whole number of bars at their tempo, which is what makes the bar structure survive the loop:
+
+| Loop | Tempo | Bars | Duration | Error |
+| --- | ---: | --: | ---: | ---: |
+| `music_classical_loop` | 88 | 8 | 21.8182 s | 0.02 ms |
+| `music_futuristic_loop` | 112 | 12 | 25.7143 s | 0.01 ms |
+| `music_industrial_loop` | 104 | 12 | 27.6923 s | 0.01 ms |
+| `music_medieval_loop` | 96 | 8 | 20.0000 s | 0.00 ms |
+| `music_stone_loop` | 80 | 8 | 24.0000 s | 0.00 ms |
+
+
 ## Quality gates
 
 Run with `python -m aeaudio.verify`; the full per-file result is in `evidence/quality_report.json`.
@@ -184,6 +195,8 @@ Run with `python -m aeaudio.verify`; the full per-file result is in `evidence/qu
 | `distinct_variants` | PASS | no two takes in one event share an RMS envelope (correlation <= 0.995) |
 | `family_spread` | PASS | RMS spread within one event <= 8 dB |
 | `integrity` | PASS | every catalogue entry is on disk and every WAV on disk is in the manifest |
+| `era_coverage` | PASS | every era-complete event covers all five eras (four for era advance) |
+| `musical_bars` | PASS | every music loop is an exact whole number of bars at its declared tempo |
 
 Variant distinctness is measured, not assumed: two takes in one event whose RMS envelopes correlate above 0.995 and whose spectral centroids sit within 7 per cent are treated as the same take. The closest pair now is `['menu_click_01', 'menu_click_02']`.
 

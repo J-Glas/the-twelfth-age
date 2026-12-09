@@ -24,9 +24,120 @@
   "unique_audio": "no two files share a SHA-256",
   "distinct_variants": "no two takes in one event share an RMS envelope (correlation <= 0.995)",
   "family_spread": "RMS spread within one event <= 8 dB",
-  "integrity": "every catalogue entry is on disk and every WAV on disk is in the manifest"
+  "integrity": "every catalogue entry is on disk and every WAV on disk is in the manifest",
+  "era_coverage": "every era-complete event covers all five eras (four for era advance)",
+  "musical_bars": "every music loop is an exact whole number of bars at its declared tempo"
  },
  "failures_by_gate": {},
+ "era_coverage": {
+  "ok": true,
+  "detail": {
+   "combat.melee_hit": {
+    "expected": 5,
+    "present": 5,
+    "missing": []
+   },
+   "combat.blunt_hit": {
+    "expected": 5,
+    "present": 5,
+    "missing": []
+   },
+   "combat.projectile_loose": {
+    "expected": 5,
+    "present": 5,
+    "missing": []
+   },
+   "combat.projectile_hit": {
+    "expected": 5,
+    "present": 5,
+    "missing": []
+   },
+   "unit.footstep": {
+    "expected": 5,
+    "present": 5,
+    "missing": []
+   },
+   "unit.trained": {
+    "expected": 5,
+    "present": 5,
+    "missing": []
+   },
+   "base.damage": {
+    "expected": 5,
+    "present": 5,
+    "missing": []
+   },
+   "turret.fire": {
+    "expected": 5,
+    "present": 5,
+    "missing": []
+   },
+   "structure.destroyed": {
+    "expected": 5,
+    "present": 5,
+    "missing": []
+   },
+   "ambience.bed": {
+    "expected": 5,
+    "present": 5,
+    "missing": []
+   },
+   "music.theme": {
+    "expected": 5,
+    "present": 5,
+    "missing": []
+   },
+   "progression.era_advanced": {
+    "expected": 4,
+    "present": 4,
+    "missing": [
+     "stone"
+    ]
+   }
+  },
+  "failures": []
+ },
+ "musical_bars": {
+  "ok": true,
+  "detail": {
+   "music_classical_loop": {
+    "bpm": 88,
+    "bars": 8,
+    "expected_s": 21.8182,
+    "actual_s": 21.8182,
+    "error_ms": 0.02
+   },
+   "music_futuristic_loop": {
+    "bpm": 112,
+    "bars": 12,
+    "expected_s": 25.7143,
+    "actual_s": 25.7143,
+    "error_ms": 0.01
+   },
+   "music_industrial_loop": {
+    "bpm": 104,
+    "bars": 12,
+    "expected_s": 27.6923,
+    "actual_s": 27.6923,
+    "error_ms": 0.01
+   },
+   "music_medieval_loop": {
+    "bpm": 96,
+    "bars": 8,
+    "expected_s": 20.0,
+    "actual_s": 20.0,
+    "error_ms": 0.0
+   },
+   "music_stone_loop": {
+    "bpm": 80,
+    "bars": 8,
+    "expected_s": 24.0,
+    "actual_s": 24.0,
+    "error_ms": 0.0
+   }
+  },
+  "failures": []
+ },
  "integrity": {
   "ok": true,
   "missing": [],

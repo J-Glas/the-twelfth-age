@@ -318,6 +318,35 @@ def run() -> int:
                     orphans.append(os.path.relpath(p, ROOT))
     orphans.sort()
 
+    # ---- era coverage and musical structure ------------------------------
+    from .catalogue import ERA_COMPLETE
+    from .voices import ERAS as _ERAS
+    coverage = {}
+    coverage_fail = []
+    for ev, expected in ERA_COMPLETE.items():
+        eras = {s["era"] for s in sounds if s["event"] == ev and s["era"]}
+        coverage[ev] = dict(expected=expected, present=len(eras),
+                            missing=sorted({e.id for e in _ERAS} - eras))
+        if len(eras) < expected:
+            coverage_fail.append(ev)
+
+    # music loops must be a whole number of bars at their declared tempo
+    from .music import MUSIC_SPECS
+    bar_fail = []
+    bar_rows = {}
+    for s in sounds:
+        if s["category"] != "music":
+            continue
+        spec = MUSIC_SPECS[s["era"]]
+        expected = spec.bars * 4.0 * 60.0 / spec.bpm
+        err = abs(s["duration_s"] - expected)
+        bar_rows[s["id"]] = dict(bpm=spec.bpm, bars=spec.bars,
+                                 expected_s=round(expected, 4),
+                                 actual_s=s["duration_s"],
+                                 error_ms=round(err * 1000.0, 2))
+        if err > 0.002:
+            bar_fail.append(s["id"])
+
     failed = [r for r in rows
               if not all(c["ok"] for c in r["checks"].values())]
     gate_fail = defaultdict(list)
@@ -328,7 +357,7 @@ def run() -> int:
 
     status = "PASS"
     if (failed or dupes or family_fail or near_dupes or missing_ids
-            or orphans):
+            or orphans or coverage_fail or bar_fail):
         status = "FAIL"
 
     report = {
@@ -363,8 +392,16 @@ def run() -> int:
             "family_spread": "RMS spread within one event <= 8 dB",
             "integrity": "every catalogue entry is on disk and every WAV on "
                          "disk is in the manifest",
+            "era_coverage": "every era-complete event covers all five eras "
+                            "(four for era advance)",
+            "musical_bars": "every music loop is an exact whole number of bars "
+                            "at its declared tempo",
         },
         "failures_by_gate": dict(gate_fail),
+        "era_coverage": dict(ok=not coverage_fail, detail=coverage,
+                             failures=coverage_fail),
+        "musical_bars": dict(ok=not bar_fail, detail=bar_rows,
+                             failures=bar_fail),
         "integrity": dict(ok=not missing_ids and not orphans,
                           missing=missing_ids, orphans=orphans),
         "unique_audio": dict(ok=not dupes, duplicates=dupes),
@@ -410,6 +447,15 @@ def run() -> int:
     lines.append("integrity:    %s" % (
         "PASS (%d files)" % len(sounds) if not missing_ids and not orphans
         else "FAIL missing=%s orphans=%s" % (missing_ids, orphans)))
+    lines.append("era coverage: %s" % (
+        "PASS" if not coverage_fail
+        else "FAIL %s" % coverage_fail))
+    lines.append("musical bars: %s" % (
+        "PASS" if not bar_fail else "FAIL %s" % bar_fail))
+    for sid, row in bar_rows.items():
+        lines.append("    %-26s %3d BPM  %2d bars  %.4f s (error %.2f ms)"
+                     % (sid, row["bpm"], row["bars"], row["actual_s"],
+                        row["error_ms"]))
     lines.append("distinct variants: %s" % (
         "PASS" if not near_dupes else
         "FAIL " + ", ".join("%s (%s)" % (d["pair"], d["correlation"])

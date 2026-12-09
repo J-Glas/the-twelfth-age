@@ -552,6 +552,25 @@ EVENT_BATCH = {
 }
 
 
+#: Events that must cover every era (or every era after the first).  A missing
+#: row would leave the game silent for that era, which no per-file check can
+#: see, so the gate compares the manifest against this table.
+ERA_COMPLETE = {
+    "combat.melee_hit": 5,
+    "combat.blunt_hit": 5,
+    "combat.projectile_loose": 5,
+    "combat.projectile_hit": 5,
+    "unit.footstep": 5,
+    "unit.trained": 5,
+    "base.damage": 5,
+    "turret.fire": 5,
+    "structure.destroyed": 5,
+    "ambience.bed": 5,
+    "music.theme": 5,
+    "progression.era_advanced": 4,   # era 0 is the starting era
+}
+
+
 BATCHES = {
     "impacts": ("Core synthesis, sword and club impacts", build_impacts),
     "projectiles": ("Projectiles, gunfire and energy weapons", build_projectiles),

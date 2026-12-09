@@ -173,6 +173,19 @@ def write_report() -> str:
                      "Head / tail level dB"],
                     rows, ["---", "---:", "---:", "---:", "---:", "---:", "---:"]))
     L.append("")
+    if q.get("musical_bars", {}).get("detail"):
+        L.append("Music loops are an exact whole number of bars at their tempo, "
+                 "which is what makes the bar structure survive the loop:")
+        L.append("")
+        rows = []
+        for sid, row in q["musical_bars"]["detail"].items():
+            rows.append(["`%s`" % sid, row["bpm"], row["bars"],
+                         "%.4f s" % row["actual_s"],
+                         "%.2f ms" % row["error_ms"]])
+        L.append(_table(["Loop", "Tempo", "Bars", "Duration", "Error"],
+                        rows, ["---", "---:", "--:", "---:", "---:"]))
+        L.append("")
+    L.append("")
 
     L.append("## Quality gates")
     L.append("")

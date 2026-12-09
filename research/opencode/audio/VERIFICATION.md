@@ -93,6 +93,7 @@ Verdict: **PASS** (measured, not asserted).
 ```
 $ python -m aeaudio.verify
 checked 160  passed 160  failed 0  status PASS
+
 no_clipping        ok   no sample at full scale; peak <= -1 dBFS
 not_silent         ok   RMS >= -45 dBFS
 duration           ok   file duration equals the manifest talking about it
@@ -103,20 +104,28 @@ tail               ok   <= 250 ms of silence at the end of a one-shot
 peak_target        ok   peak within 0.6 dB of the category target
 spectrum           ok   audible energy; centroid 40 Hz - 12 kHz
 click_free         ok   max second difference <= 1.5 FS
-loop_seam          ok   wrap step sits at least 6 dB under the local level
+loop_seam          ok   wrap step sits at least 6 dB under the local level (score <= 1.0) and <= 0.60 of peak
 loop_continuity    ok   neither loop boundary collapses to silence
-no_dropout         ok   no 500 ms window of a loop more than 30 dB down
-stereo_width       ok   stereo files are not dual mono (L/R <= 0.995)
+no_dropout         ok   no 500 ms window of a loop is more than 30 dB below the loop's own RMS
+stereo_width       ok   stereo files are not dual mono (L/R correlation <= 0.995)
 unique_audio       ok   no two files share a SHA-256
-distinct_variants  ok   no two takes in one event share an RMS envelope
+distinct_variants  ok   no two takes in one event share an RMS envelope (correlation <= 0.995)
 family_spread      ok   RMS spread within one event <= 8 dB
-integrity          ok   every catalogue entry on disk, every WAV in the manifest
+integrity          ok   every catalogue entry is on disk and every WAV on disk is in the manifest
+era_coverage       ok   every era-complete event covers all five eras (four for era advance)
+musical_bars       ok   every music loop is an exact whole number of bars at its declared tempo
+
+unique audio: PASS
+integrity:    PASS (160 files)
+era coverage: PASS
+musical bars: PASS
 ```
 
-Clipping, silence, duration and spectral characteristics are exactly the four
-things the brief asked to inspect, and they are the first, second, fourth and
-ninth gates. Full per-file numbers: `evidence/quality_report.json`.
-Pictures: `evidence/waveforms_*.png`, `evidence/spectra_*.png`.
+Twenty gates. Clipping, silence, duration and spectral characteristics are
+exactly the four things the brief asked to inspect, and they are the first,
+second, fourth and ninth gates. Full per-file numbers:
+`evidence/quality_report.json`. Pictures: `evidence/waveforms_*.png`,
+`evidence/spectra_*.png`.
 
 Verdict: **PASS** for the automatable subset.
 
