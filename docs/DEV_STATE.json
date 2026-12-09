@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-09T13:12:00Z",
+  "updated": "2026-12-09T15:45:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
-  "currentMilestone": "I",
-  "currentTask": "wrap-up",
+  "currentMilestone": "J",
+  "currentTask": "T-J01",
   "run": {
     "id": "20261209T131006Z",
     "startedAt": "2026-12-09T13:10:06Z",
@@ -78,68 +78,85 @@
     "REQ-H01": "TEST_VERIFIED",
     "REQ-H02": "TEST_VERIFIED",
     "REQ-H03": "TEST_VERIFIED",
-    "REQ-H04": "TEST_VERIFIED",
+    "REQ-H04": "IN_PROGRESS",
     "REQ-H05": "TEST_VERIFIED",
     "REQ-H07": "TEST_VERIFIED",
     "REQ-H08": "TEST_VERIFIED",
     "REQ-I01": "TEST_VERIFIED",
     "REQ-I02": "TEST_VERIFIED",
     "REQ-I03": "TEST_VERIFIED",
-    "REQ-I04": "TEST_VERIFIED"
+    "REQ-I04": "TEST_VERIFIED",
+    "REQ-J01": "NOT_STARTED"
   },
   "tests": {
     "_about": "Last observed result per suite. Written by tests/run_suites.ps1 through the controller.",
     "smoke": {
       "status": "PASS",
       "exit": 0,
-      "at": "2026-12-09T14:26:34Z"
+      "checks": 476,
+      "at": "2026-12-09T15:45:00Z"
     },
     "sim": {
       "status": "PASS",
       "exit": 0,
-      "checks": 67,
-      "at": "2026-12-09T12:58:00Z"
+      "checks": 72,
+      "at": "2026-12-09T15:45:00Z"
     },
     "balance": {
       "status": "PASS",
       "exit": 0,
-      "at": "2026-12-09T13:07:38Z"
+      "checks": 282,
+      "at": "2026-12-09T15:45:00Z"
     },
     "assets": {
       "status": "PASS",
       "exit": 0,
-      "checks": 435,
-      "at": "2026-12-09T13:02:00Z"
+      "checks": 468,
+      "at": "2026-12-09T15:45:00Z"
     },
     "export": {
       "status": "PASS",
       "exit": 0,
-      "checks": 14,
-      "at": "2026-12-09T13:02:00Z"
+      "checks": 20,
+      "at": "2026-12-09T15:45:00Z"
     },
     "duel": {
       "status": "PASS",
       "exit": 0,
-      "at": "2026-12-09T13:07:38Z"
+      "checks": 40,
+      "at": "2026-12-09T15:45:00Z"
     },
     "perf": {
-      "status": "BLOCKED",
-      "exit": 3,
-      "checks": 1,
-      "at": "2026-12-09T13:02:00Z",
-      "detail": "harness not written yet (task T-G06)"
+      "status": "PASS",
+      "exit": 0,
+      "checks": 14,
+      "at": "2026-12-09T15:45:00Z"
     },
     "probe": {
-      "status": "BLOCKED",
-      "exit": 3,
-      "checks": 1,
-      "at": "2026-12-09T13:20:00Z",
-      "detail": "harness not imported yet (task T-H01)"
+      "status": "PASS",
+      "exit": 0,
+      "checks": 12,
+      "at": "2026-12-09T15:45:00Z"
     },
     "acceptance": {
       "status": "PASS",
       "exit": 0,
-      "at": "2026-12-09T13:09:25Z"
+      "checks": 44,
+      "at": "2026-12-09T15:45:00Z"
+    },
+    "controller": {
+      "status": "BLOCKED",
+      "exit": 3,
+      "checks": 1,
+      "at": "2026-12-09T15:45:00Z",
+      "detail": "tests/controller_check.py not written yet (T-J01)"
+    },
+    "artq": {
+      "status": "FAIL",
+      "exit": 1,
+      "checks": 0,
+      "at": "2026-12-09T15:45:00Z",
+      "detail": "3 open pixel gates: prehistoric_melee walk 07->08 IoU 0.311, attack 01->02 IoU 0.3448, industrial_grenadier attack_00 stray 2.33 %"
     }
   },
   "blockers": [],
@@ -176,15 +193,15 @@
     "500e6ee chore(project): Evaluate the measured base-defence balance candidate inside the game"
   ],
   "history": [],
-  "totalChecks": 882,
+  "totalChecks": 1428,
   "performance": {
     "baseline": "reports/perf_baseline.json",
-    "meanMs": 0.5027,
-    "p95Ms": 0.816,
+    "meanMs": 0.3469,
+    "p95Ms": 0.632,
     "unitsOnField": 24,
     "steps": 1200,
     "machine": "AMD Ryzen 5 5600X, headless, simulation step only",
-    "gate": "pending: REQ-G07 / T-G06"
+    "gate": "PASS: perf suite asserts mean <= 2 ms and p95 <= 4 ms at the population cap"
   },
   "pending": [
     {
@@ -201,9 +218,9 @@
     },
     {
       "id": "P-3",
-      "what": "Four asset gate failures named by D70 (prehistoric_melee walk 07->08 IoU 0.3638, attack 01->02 IoU 0.3879, attack_02 detached club 3.78 %, industrial_grenadier attack_00 fragment 2.33 %)",
+      "what": "Three of D70's four asset gate failures remain after two declared re-rolls: prehistoric_melee walk 07->08 min IoU 0.311, attack 01->02 0.3448, industrial_grenadier attack_00 stray 2.33 %",
       "why": "The repair is a GPU re-roll through scripts/phase03_produce.py, never image surgery. Gates stay red until a re-roll runs.",
-      "status": "PENDING"
+      "status": "IN_PROGRESS"
     }
   ]
 }

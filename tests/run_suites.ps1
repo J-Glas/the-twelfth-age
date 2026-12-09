@@ -21,7 +21,7 @@
 param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'duel', 'perf',
                   'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
-                  'base_defence')]
+                  'base_defence', 'controller', 'artq')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -197,6 +197,30 @@ try {
             'acceptance' {
                 $r = Invoke-Acceptance
                 $output = $r.Output; $code = $r.Code
+            }
+            'controller' {
+                # REQ-F06 / T-J01: the controller's own invariants, checked without a model
+                # session. BLOCKED until the checker exists, never silently green.
+                $harness = Join-Path $root 'tests/controller_check.py'
+                if (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"controller","status":"BLOCKED","checks":1,"detail":"tests/controller_check.py does not exist yet (task T-J01)"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $python @('tests/controller_check.py')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'artq' {
+                # The pixel gates from tests/phase03_qa.py as a suite of their own. Deliberately
+                # NOT part of -Suite all: these measure provisional art, and a red art gate must
+                # not block a code task (AGENTS.md). A red run here is a real finding, not a
+                # pipeline failure.
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found" }
+                else {
+                    $r = Invoke-Native $python @('tests/phase03_qa.py')
+                    $output = $r.Output; $code = $r.Code
+                }
             }
             'export' {
                 $script = Join-Path $root 'scripts/verify_export.ps1'

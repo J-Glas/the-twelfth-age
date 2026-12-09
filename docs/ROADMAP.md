@@ -62,6 +62,23 @@ An independent track (OpenCode, separate clone, commit `7544bea`) produced a rul
 
 **Design target, not current scope:** the research's canonical ten-era, 32-unit roster, its six AI personalities and its upkeep/catch-up economy (D64). The five-era prototype keeps its acceptance suite until a migration milestone defines its own.
 
+
+## Milestone I - presentation (done 2026-12-09)
+
+The battlefield is a layered composition with a per-era palette (`game/data/palette.json`)
+instead of three flat rectangles; contact is legible (impact dust, death debris, launch flash,
+all self-freeing and unable to touch the simulation); recruitment cards state cost, role,
+shortcut and why they are unavailable; a match ends with a presented result and an era advance
+announces itself. Requirements `REQ-I01`-`REQ-I04`, tasks `T-I01`-`T-I04`.
+
+## Milestone J - follow-ups (queued)
+
+The findings that are real, measured and were deliberately not fixed in the 2026-12-09 window:
+the controller's own invariant suite and the ledger persistence it exposed (`T-J01`), the walk
+template's temporal continuity and the grenadier's detached fragment, both still red on the
+pixel gates (`T-J02`, `T-J03`), the AI mirror that ends in a draw (`T-J04`), and the researched
+mechanics adopted one at a time behind a measurement (`T-J05`).
+
 ## Later (not in prototype scope)
 
 | Phase | What it will do |

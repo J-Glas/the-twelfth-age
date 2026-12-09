@@ -10,7 +10,8 @@
     "F": "Autonomous controller: bounded sessions, deadline, lock, status, persistence, no paid API",
     "G": "Alpha 0.1: deterministic replay, measurable unit matchups, real balance, animation timing, visual depth, performance budget",
     "H": "Independent verification and defect repair: the OpenCode research deliverables (age-evolution-opencode commit 7544bea) reproduced against this tree, the P0 defects repaired, licensing and release metadata made shipable, asset gates reconciled with the art bible, and the measured balance candidate evaluated in the game, not accepted from the model",
-    "I": "Presentation and game feel: the battlefield reads as a place rather than three flat rectangles, combat feedback is legible at a glance, the recruitment UI explains itself, and the end of a match is presented as a result rather than a string"
+    "I": "Presentation and game feel: the battlefield reads as a place rather than three flat rectangles, combat feedback is legible at a glance, the recruitment UI explains itself, and the end of a match is presented as a result rather than a string",
+    "J": "Follow-ups from the 2026-12-09 run: the findings that are real, measured and deliberately not fixed in the window - the controller's own invariants, the walk template's temporal continuity, two stubborn pixel-gate failures, the AI mirror that ends in a draw, and the researched mechanics that were held back as design targets"
   },
   "suites": [
     "smoke",
@@ -1206,7 +1207,101 @@
       ],
       "attempts": 0,
       "notes": "The victory/defeat overlay exists but reports little; an era change is currently only a stat. Make the end panel state the outcome, the era reached, the units trained and the match time, with a restart and a menu action; and show a 2 s banner on era advancement carrying the era name and its blurb from game/data/ages.json. Nothing may block input while the match runs. scene_smoke asserts the end panel's text contains the outcome word and the era name, that both actions exist, and that the banner is shown on advancement and hides on its own."
+    },
+    {
+      "id": "T-J01",
+      "title": "The controller's invariants are checked by a suite, and the ledger persists",
+      "milestone": "J",
+      "priority": 90,
+      "status": "pending",
+      "requires": [
+        "T-F05"
+      ],
+      "requirements": [
+        "REQ-F01",
+        "REQ-F06"
+      ],
+      "verify": [
+        "controller"
+      ],
+      "attempts": 0,
+      "notes": "Finding from this run: DEV_STATE's requirement ledger lagged because update_state wrote uncommitted state that the next iteration's `git checkout HEAD -- docs/DEV_STATE.json` discarded, so only the last task's statuses survived. The ledger was reconciled from the backlog by hand for the 2026-12-09 report. Write tests/controller_check.py (the 'controller' suite is already registered and reports BLOCKED until it exists) asserting, without a model session: the lock is exclusive and a stale pid is reclaimed; the stop flag ends the run between sessions; a session's revert touches only that session's paths and leaves an unrelated dirty file alone; a commit stages only the session's paths; the requirement statuses derived from done tasks match DEV_STATE; --max-price 0 is in the command line. Then make the run loop derive the ledger from the backlog instead of accumulating it."
+    },
+    {
+      "id": "T-J02",
+      "title": "The walk cycle must move continuously, not jump between frames",
+      "milestone": "J",
+      "priority": 91,
+      "status": "pending",
+      "requires": [
+        "T-C01"
+      ],
+      "requirements": [
+        "REQ-H04"
+      ],
+      "verify": [
+        "artq"
+      ],
+      "attempts": 0,
+      "notes": "Measured, open: prehistoric_melee walk fails the continuity gate at 07->08 with a minimum consecutive silhouette IoU of 0.311 against the 0.40 floor, and the attack cycle fails at 01->02 with 0.3448. A declared seed re-roll (4310001 -> 4310101) did not fix it and made walk slightly worse, which points at the walk_swing pose template rather than a bad sample: the poses swing the club through a wide arc between adjacent frames. Fix the template (smaller per-frame pose deltas, more frames, or a stable club hand), regenerate, and prove it with the 'artq' suite. Never image surgery (D22/D34), never relax the floor."
+    },
+    {
+      "id": "T-J03",
+      "title": "The grenadier's attack frame must not shed a fragment",
+      "milestone": "J",
+      "priority": 92,
+      "status": "pending",
+      "requires": [
+        "T-C01"
+      ],
+      "requirements": [
+        "REQ-H04"
+      ],
+      "verify": [
+        "artq"
+      ],
+      "attempts": 0,
+      "notes": "Measured, open: industrial_grenadier attack_00 carries a detached component of 2.33 % of the frame against the 2 % limit, after a declared re-roll (seed 4320401 -> 4320501) still left it. Diagnose whether the fragment is the thrown charge leaving the hand (in which case the gate needs a declared exception recorded in the art bible, because a grenade in flight is not a detached limb) or a drawing defect. Decide with the frame in front of you, record the decision, then make the 'artq' suite agree."
+    },
+    {
+      "id": "T-J04",
+      "title": "An AI-vs-AI match must be decided by play, not by the time limit",
+      "milestone": "J",
+      "priority": 93,
+      "status": "pending",
+      "requires": [
+        "T-G08"
+      ],
+      "requirements": [
+        "REQ-G01",
+        "REQ-H07"
+      ],
+      "verify": [
+        "sim",
+        "duel"
+      ],
+      "attempts": 0,
+      "notes": "Measured twice today and both times unresolved: three of five AI-vs-AI seeds reach the 600 s limit, and the exported build's own 600 s self-test ended in a draw with both sides at era 4 and 177 units trained. The mirror is decided by base health instead of by play, which is the 'rush-or-draw' shape the independent simulator described. Attack it with measurement, not taste: add a no-draw condition (base damage escalation, escalating unit cost, or an overtime), then show the decision time distribution moved via the 'sim' telemetry. Keep every number in game/data."
+    },
+    {
+      "id": "T-J05",
+      "title": "Adopt the researched mechanics one at a time, each behind its own gate",
+      "milestone": "J",
+      "priority": 94,
+      "status": "pending",
+      "requires": [
+        "T-G09"
+      ],
+      "requirements": [
+        "REQ-H07"
+      ],
+      "verify": [
+        "balance",
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": "The research proposes a recruit queue with build time, upkeep and catch-up, a no-draw overtime, a siege unit, attack_type/armor_class fields with neutral defaults, six AI personalities and a settings/UI-scale surface. Held as design targets (D64). Take them one per task, smallest first (attack_type/armor_class with neutral defaults changes no behaviour and makes counters expressible), each with its data declared in game/data and its effect measured by the duel matrix before it is kept. Nothing is adopted because a document recommends it."
     }
   ],
-  "updated": "2026-12-09T13:45:00Z"
+  "updated": "2026-12-09T14:00:00Z"
 }
