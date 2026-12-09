@@ -100,6 +100,18 @@
     "dominance_ceiling": 0.70,
     "counter_pairs_minimum": 4
   },
+  "combat": {
+    "_about": "What an attack counts as and what a body counts as when it is struck (REQ-H07, D73). Every unit and structure row declares `attack_type` and `armor_class`; the multiplier for one against the other is looked up here by game_data.gd and applied in battle.gd, so a counter is a data edit rather than a special case in a script. Both vocabularies hold exactly one entry today and every multiplier is 1.0: the mechanism is adopted with a neutral baseline, which is why it changed no duel result. Three rules keep that honest and are enforced by tests/balance_check.py and the smoke suite: a type or class may not be declared that no row uses (the vocabulary may not run ahead of the measurement), every attack type needs an explicit multiplier against every armour class (no implicit default cell), and the neutral cell must stay 1.0 (the baseline is not a tuning knob). A non-neutral multiplier is adopted only together with the duel-matrix measurement that justifies it - `duel` before, `duel` after, both numbers in reports/.",
+    "attack_types": ["neutral"],
+    "armor_classes": ["neutral"],
+    "default_attack_type": "neutral",
+    "default_armor_class": "neutral",
+    "multipliers": {
+      "neutral": {
+        "neutral": 1.0
+      }
+    }
+  },
   "roster": {
     "_about": "The bar an era's roster is held to, so an era offers a decision instead of one answer (REQ-G10, D67). A roster of two or more units passes with either at least `distinct_roles_minimum` different roles or a cost spread of `cost_spread_minimum` or more between its cheapest and dearest entry. tests/balance_check.py refuses a value below what the requirement states, so the bar can be raised here and never softened.",
     "distinct_roles_minimum": 2,

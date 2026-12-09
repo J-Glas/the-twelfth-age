@@ -75,6 +75,12 @@ class Fighter extends RefCounted:
 	var projectile: bool = false
 	var projectile_speed: float = 0.0
 	var splash_radius: float = 0.0
+	## What this body's blows count as and what it counts as when struck (REQ-H07). Both are
+	## declared per row in the data; the multiplier between the two comes from balance.json
+	## under `combat` and is the identity for every pair on the delivered roster, so carrying
+	## these changes no number - it makes a counter expressible without a branch here.
+	var attack_type: String = ""
+	var armor_class: String = ""
 	var bounty: float = 0.0
 	var alive: bool = true
 	var cooldown: float = 0.0
@@ -319,6 +325,10 @@ func _build_side(side: int) -> void:
 	base.attack_range = float(data.balance.get("match", {}).get("base_retaliation_range", 70))
 	base.damage = float(data.balance.get("match", {}).get("base_retaliation_damage", 12))
 	base.attack_interval = float(data.balance.get("match", {}).get("base_retaliation_interval", 1.6))
+	## A base has no roster row to declare types from, so it takes the data's declared
+	## defaults (REQ-H07): the baseline the `combat` section is named after.
+	base.attack_type = data.default_attack_type()
+	base.armor_class = String(data.combat().get("default_armor_class", ""))
 	base.alive = true
 	bases[side] = base
 	entities.append(base)
@@ -678,7 +688,7 @@ func _base_retaliate(base: Fighter) -> void:
 			best_gap = gap
 	if best != null:
 		base.cooldown = base.attack_interval
-		_apply_damage(base.side, best, base.damage, false)
+		_apply_damage(base.side, best, base.damage, false, 0.0, base.attack_type)
 
 
 func _move(f: Fighter, delta: float) -> void:
@@ -718,12 +728,13 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 			"target": target,
 			"speed": attacker.projectile_speed,
 			"damage": attacker.damage,
+			"attack_type": attacker.attack_type,
 			"splash": attacker.splash_radius,
 			"node": _build_projectile_view(attacker),
 		})
 		_spawn_muzzle_flash(attacker)
 	else:
-		_apply_damage(attacker.side, target, attacker.damage, false)
+		_apply_damage(attacker.side, target, attacker.damage, false, 0.0, attacker.attack_type)
 		_spawn_impact_dust(attacker, target)
 	if attacker.anim != null and attacker.kind == "unit":
 		_play(attacker, "attack", true)
@@ -763,7 +774,7 @@ func _tick_projectiles(delta: float) -> void:
 		p["x"] += direction * float(p["speed"]) * delta
 		if abs(target.x - float(p["x"])) <= 10.0 or direction * (p["x"] - target.x) > 0.0:
 			_apply_damage(int(p["side"]), target, float(p["damage"]), true,
-				float(p["splash"]))
+				float(p["splash"]), String(p["attack_type"]))
 			done.append(p)
 			continue
 		if p["node"] != null:
@@ -775,11 +786,15 @@ func _tick_projectiles(delta: float) -> void:
 
 
 func _apply_damage(attacker_side: int, target: Fighter, amount: float, is_ranged: bool,
-		splash: float = 0.0) -> void:
+		splash: float = 0.0, attack_type: String = "") -> void:
 	if target == null or not target.alive:
 		return
-	var dealt: float = min(amount, target.health)
-	target.health -= amount
+	# What this blow counts as against what the target's body counts as (REQ-H07). The
+	# multiplier is data, and on the delivered roster it is the identity for every pair, so
+	# this line is where a counter would be adopted and where it is measured from.
+	var scaled: float = amount * data.attack_multiplier(attack_type, target.armor_class)
+	var dealt: float = min(scaled, target.health)
+	target.health -= scaled
 	var xp_per_point := float(data.balance.get("economy", {}).get(
 		"damage_experience_per_point", 0.5))
 	if economy.has(attacker_side):
@@ -800,7 +815,7 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float, is_ranged
 			if abs(e.x - target.x) <= splash + e.radius:
 				# Splash is a fraction of the direct hit: it clears a clump without
 				# replacing the single-target unit that is meant to do the damage.
-				var secondary: float = amount * 0.6
+				var secondary: float = scaled * 0.6
 				# A splash that overkills credits only the health it actually removed, the
 				# same rule the direct hit follows (REQ-H01).
 				var secondary_dealt: float = min(secondary, e.health)
@@ -918,6 +933,8 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.projectile = bool(row.get("projectile", false))
 	f.projectile_speed = float(row.get("projectile_speed", 400))
 	f.splash_radius = float(row.get("splash_radius", 0))
+	f.attack_type = String(row.get("attack_type", ""))
+	f.armor_class = String(row.get("armor_class", ""))
 	f.bounty = float(row.get("bounty", 0))
 	f.movable = true
 	f.state = "advance"
@@ -967,6 +984,8 @@ func _spawn_turret(side: int, row: Dictionary) -> void:
 	f.attack_interval = float(row.get("attack_interval", 1.5))
 	f.projectile = true
 	f.projectile_speed = float(row.get("projectile_speed", 420))
+	f.attack_type = String(row.get("attack_type", ""))
+	f.armor_class = String(row.get("armor_class", ""))
 	f.bounty = float(row.get("cost", 70)) * 0.4
 	f.movable = false
 	entities.append(f)

@@ -58,7 +58,7 @@ def main() -> int:
     by_id = {row["id"]: row for row in unit_rows}
 
     # --- shape -------------------------------------------------------------------------
-    for section in ("economy", "match", "battlefield", "ai", "base"):
+    for section in ("economy", "match", "battlefield", "ai", "base", "combat"):
         check(section in balance, f"balance has a {section} section")
     check(len(eras) == 5, "five playable eras", str(len(eras)))
     check(len(unit_rows) == 12, "twelve units", str(len(unit_rows)))
@@ -76,6 +76,73 @@ def main() -> int:
     floor_pairs = int(duel.get("counter_pairs_minimum", 0))
     check(floor_pairs >= 4,
           "the counter floor is not below the four pairs REQ-G04 requires", str(floor_pairs))
+
+    # --- attack and armour types (REQ-H07, T-J05, D73) ----------------------------------
+    # The mechanism is adopted with a neutral baseline, and these checks are what keeps that
+    # honest. They are about the data, not about play: whether a counter is *good* is judged
+    # by the duel matrix, whether it is *expressible* is judged here.
+    #
+    # Three of them are gates the adoption could otherwise erode:
+    #   - every declared attack type and armour class is used by a row, so the vocabulary
+    #     cannot run ahead of the measurement (a type nobody fields is a design note dressed
+    #     as data);
+    #   - every pair has an explicit multiplier, so no exchange is decided by a silent
+    #     fallback;
+    #   - the neutral cell stays exactly 1.0, so the baseline the game shipped with cannot
+    #     drift while a future counter is being tuned.
+    combat = balance.get("combat", {})
+    attack_types = combat.get("attack_types", [])
+    armor_classes = combat.get("armor_classes", [])
+    multipliers = combat.get("multipliers", {})
+    check(isinstance(attack_types, list) and len(attack_types) >= 1,
+          "combat declares at least one attack type", str(attack_types))
+    check(isinstance(armor_classes, list) and len(armor_classes) >= 1,
+          "combat declares at least one armour class", str(armor_classes))
+    default_attack = combat.get("default_attack_type", "")
+    default_armor = combat.get("default_armor_class", "")
+    check(default_attack in attack_types,
+          "the default attack type is a declared attack type", str(default_attack))
+    check(default_armor in armor_classes,
+          "the default armour class is a declared armour class", str(default_armor))
+
+    for attack in attack_types:
+        row = multipliers.get(attack)
+        check(isinstance(row, dict), f"attack type {attack} has a multiplier row")
+        if not isinstance(row, dict):
+            continue
+        for armor in armor_classes:
+            value = row.get(armor)
+            check(isinstance(value, (int, float)) and float(value) > 0.0,
+                  f"{attack} against {armor} has a positive multiplier", str(value))
+        extra = sorted(set(row) - set(armor_classes))
+        check(not extra, f"{attack} has no multiplier for an undeclared armour class",
+              str(extra))
+    extra_attack = sorted(set(multipliers) - set(attack_types))
+    check(not extra_attack, "no multiplier row for an undeclared attack type",
+          str(extra_attack))
+    neutral = multipliers.get("neutral", {})
+    check(isinstance(neutral, dict) and float(neutral.get("neutral", -1)) == 1.0,
+          "the neutral pair multiplies by exactly 1, the baseline the game ships with",
+          str(neutral.get("neutral") if isinstance(neutral, dict) else neutral))
+
+    used_attacks: set[str] = set()
+    used_classes: set[str] = set()
+    for rows in (unit_rows, structure_rows):
+        for row in rows:
+            attack = row.get("attack_type")
+            armor = row.get("armor_class")
+            check(isinstance(attack, str) and attack in attack_types,
+                  f"{row['id']} declares a known attack type", str(attack))
+            check(isinstance(armor, str) and armor in armor_classes,
+                  f"{row['id']} declares a known armour class", str(armor))
+            used_attacks.add(attack)
+            used_classes.add(armor)
+    check(set(attack_types) <= used_attacks,
+          "every declared attack type is carried by a row that fields it",
+          str(sorted(set(attack_types) - used_attacks)))
+    check(set(armor_classes) <= used_classes,
+          "every declared armour class is carried by a row that wears it",
+          str(sorted(set(armor_classes) - used_classes)))
 
     # --- eras --------------------------------------------------------------------------
     indices = [int(era.get("index", -1)) for era in eras]

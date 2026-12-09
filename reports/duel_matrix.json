@@ -7338,6 +7338,6 @@
       "role": "melee"
     }
   ],
-  "units_sha256": "5b006989b5ff50fefa6e63d4a28485923a28fb393ffc435d1c1f209b64c7526b",
+  "units_sha256": "a63079da9f6de6cb460de488c2fa7f783f1275132939a22b230165b3a67d62e3",
   "units_source": "res://data/units.json"
 }

@@ -19,7 +19,13 @@ const MANIFEST_PATH := "res://assets/units/units_manifest.json"
 ## The balance sections the simulation reads unconditionally. A file that parses but is
 ## missing one of them is as broken as a missing file: the battle would otherwise run on a
 ## default nobody wrote down.
-const REQUIRED_BALANCE_SECTIONS := ["economy", "match", "battlefield", "ai", "base", "fx"]
+const REQUIRED_BALANCE_SECTIONS := ["economy", "match", "battlefield", "ai", "base", "fx", "combat"]
+
+## The multiplier a damage exchange uses when the data does not declare one. It is the
+## mathematical identity and not a tuning value: an undeclared pair is a data error that
+## `_validate_combat()` names at load, and the fallback only stops that error from turning
+## into a zero-damage battlefield on the way to being reported (REQ-H07).
+const NO_MULTIPLIER := 1.0
 
 ## The numbers a unit row must carry. The names are the data's own keys.
 const REQUIRED_UNIT_FIELDS := [
@@ -101,6 +107,7 @@ func load_all() -> bool:
 	if structures.is_empty():
 		errors.append("structures.json has no structures")
 	_validate_eras()
+	_validate_combat()
 	return errors.is_empty()
 
 
@@ -167,6 +174,51 @@ func _validate_balance() -> void:
 			errors.append("balance.json has no %s section" % section)
 		elif typeof(balance[section]) != TYPE_DICTIONARY:
 			errors.append("balance.json %s section is not an object" % section)
+
+
+func _validate_combat() -> void:
+	## Every row declares what its blows count as and what its own body counts as, and the
+	## pair has a declared multiplier (REQ-H07, D73). An undeclared type is not refused for
+	## tidiness: it would multiply by the identity, which is a counter that quietly does
+	## nothing - exactly the kind of silent no-op this data layer exists to name instead.
+	var section: Dictionary = balance.get("combat", {})
+	if typeof(section) != TYPE_DICTIONARY:
+		return
+	var attack_types: Array = section.get("attack_types", [])
+	var armor_classes: Array = section.get("armor_classes", [])
+	var multipliers: Dictionary = section.get("multipliers", {})
+	if attack_types.is_empty():
+		errors.append("combat declares no attack types")
+	if armor_classes.is_empty():
+		errors.append("combat declares no armor classes")
+	# Nothing below can be judged against a vocabulary that does not exist: every row would
+	# report the same two complaints and the real ones would be buried in the cascade.
+	if attack_types.is_empty() or armor_classes.is_empty():
+		return
+	for key in ["default_attack_type", "default_armor_class"]:
+		var declared: String = String(section.get(key, ""))
+		if declared == "":
+			errors.append("combat declares no %s" % key)
+		elif key == "default_attack_type" and not attack_types.has(declared):
+			errors.append("combat default attack type %s is not declared" % declared)
+		elif key == "default_armor_class" and not armor_classes.has(declared):
+			errors.append("combat default armor class %s is not declared" % declared)
+	for kind in [["unit", unit_rows], ["structure", structure_rows]]:
+		var label: String = kind[0]
+		for row in kind[1]:
+			if typeof(row) != TYPE_DICTIONARY:
+				continue
+			var id: String = String(row.get("id", ""))
+			var attack: String = String(row.get("attack_type", ""))
+			var armor: String = String(row.get("armor_class", ""))
+			if not attack_types.has(attack):
+				errors.append("%s %s has an undeclared attack_type '%s'" % [label, id, attack])
+			if not armor_classes.has(armor):
+				errors.append("%s %s has an undeclared armor_class '%s'" % [label, id, armor])
+			var row_multipliers = multipliers.get(attack, {})
+			if typeof(row_multipliers) != TYPE_DICTIONARY or not row_multipliers.has(armor):
+				errors.append("%s %s attacks into a pair with no declared multiplier (%s vs %s)"
+					% [label, id, attack, armor])
 
 
 func _validate_eras() -> void:
@@ -357,3 +409,33 @@ func animation_fps() -> float:
 
 func balance_number(section: String, key: String, fallback: float) -> float:
 	return float(balance.get(section, {}).get(key, fallback))
+
+
+func combat() -> Dictionary:
+	## Attack types, armour classes and the multiplier between them (REQ-H07, D73). Read from
+	## balance.json under `combat` so the vocabulary and every number in it are data: a
+	## counter is adopted here and measured by the duel matrix, not written into a script.
+	return balance.get("combat", {})
+
+
+func default_attack_type() -> String:
+	return String(combat().get("default_attack_type", ""))
+
+
+func attack_multiplier(attack_type: String, armor_class: String) -> float:
+	## What one attack type's damage is multiplied by against one armour class. An empty
+	## type means "the data's default", which is how a base, a turret or a suite's forced
+	## damage is scored without every caller having to name a type. On the delivered roster
+	## this is the identity for every pair, so asking the question changed no duel; what it
+	## buys is that the answer is now expressible (REQ-H07).
+	var section := combat()
+	var attack := attack_type if attack_type != "" else default_attack_type()
+	var armor := armor_class if armor_class != "" else String(
+		section.get("default_armor_class", ""))
+	var row = section.get("multipliers", {}).get(attack, {})
+	if typeof(row) != TYPE_DICTIONARY:
+		return NO_MULTIPLIER
+	var value = row.get(armor, null)
+	if typeof(value) != TYPE_FLOAT and typeof(value) != TYPE_INT:
+		return NO_MULTIPLIER
+	return float(value)

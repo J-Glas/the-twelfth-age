@@ -13,7 +13,7 @@ extends SceneTree
 ## every status. A green run here plus a green match_sim run is what "the game works
 ## headless" means.
 
-const EXPECTED_MIN_CHECKS := 476
+const EXPECTED_MIN_CHECKS := 507
 
 const FATAL := preload("res://scripts/fatal_data.gd")
 
@@ -60,6 +60,7 @@ func _run_all() -> void:
 	_test_attack_cycle_timing()
 	_test_placeholder_fallback()
 	_test_combat_feedback()
+	_test_attack_types()
 	_test_combat_contact()
 	_test_hud()
 	_test_recruitment()
@@ -418,6 +419,110 @@ func _test_combat_feedback() -> void:
 		"REQ-D02 the base health label follows the damage it takes",
 		String(base_label.text) if base_label != null else "no label")
 	battle.free()
+
+
+func _test_attack_types() -> void:
+	# REQ-H07: a counter is expressible as data, and expressing it changed nothing yet. The
+	# claims are ordered by how they would break: the vocabulary and its multipliers are
+	# declared; the baseline every pair lands on today is the identity, so nothing a player
+	# meets moved when this was adopted; a body on the field carries the types its own row
+	# declares; and the multiplier is really applied - proved by playing against a data set
+	# that declares a different number, because a mechanism nobody can make fail is a
+	# decoration and a gate that cannot fail is not evidence.
+	var data := GameData.shared()
+	var combat := data.combat()
+	var attack_types: Array = combat.get("attack_types", [])
+	var armor_classes: Array = combat.get("armor_classes", [])
+	check(not combat.is_empty(), "REQ-H07 balance declares a combat section")
+	check(attack_types.size() >= 1 and armor_classes.size() >= 1,
+		"REQ-H07 the attack and armour vocabularies are declared",
+		"%s / %s" % [attack_types, armor_classes])
+	check(attack_types.has(data.default_attack_type()),
+		"REQ-H07 the default attack type is declared", data.default_attack_type())
+	check(String(combat.get("default_armor_class", "")) != "",
+		"REQ-H07 the default armour class is declared",
+		String(combat.get("default_armor_class", "")))
+
+	var pairs := 0
+	var off_baseline := 0
+	for attack in attack_types:
+		for armor in armor_classes:
+			pairs += 1
+			if not is_equal_approx(data.attack_multiplier(String(attack), String(armor)), 1.0):
+				off_baseline += 1
+	check(pairs == attack_types.size() * armor_classes.size() and pairs > 0,
+		"REQ-H07 every attack type is answered against every armour class", str(pairs))
+	check(off_baseline == 0,
+		"REQ-H07 the adopted baseline multiplies every exchange by one",
+		"%d of %d pairs" % [off_baseline, pairs])
+
+	for row in data.unit_rows:
+		var declared := String(row.get("attack_type", ""))
+		var armor := String(row.get("armor_class", ""))
+		check(declared != "" and armor != "",
+			"REQ-H07 %s declares what it attacks as and what it is struck as"
+			% String(row["id"]), "%s / %s" % [declared, armor])
+	for row in data.structure_rows:
+		check(String(row.get("attack_type", "")) != ""
+			and String(row.get("armor_class", "")) != "",
+			"REQ-H07 %s declares both types too, so a turret is a legal target"
+			% String(row["id"]))
+
+	# The wiring: a body on the field carries its own row's types, and the base - which has
+	# no row - carries the declared default instead of an invented one.
+	var node: Node = (load("res://scenes/battle.tscn") as PackedScene).instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 19, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var row := data.unit("prehistoric_melee")
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 260.0)
+	check(fighter.attack_type == String(row.get("attack_type", "")),
+		"REQ-H07 a spawned unit carries its row's attack type", fighter.attack_type)
+	check(fighter.armor_class == String(row.get("armor_class", "")),
+		"REQ-H07 a spawned unit carries its row's armour class", fighter.armor_class)
+	var base := battle.base_of(Battle.SIDE_PLAYER)
+	check(base != null and base.attack_type == data.default_attack_type(),
+		"REQ-H07 a base fights as the declared default type",
+		base.attack_type if base != null else "no base")
+	battle.free()
+
+	# The mechanism, made to fail on purpose: the same roster with the neutral pair declared
+	# at half damage. If battle.gd read a constant instead of the data, this check would pass
+	# the full 40 and the suite would say so.
+	var patched := GameData.new()
+	check(patched.load_all(), "REQ-H07 a second copy of the data loads for the scaling probe",
+		str(patched.errors))
+	var neutral_row = patched.balance.get("combat", {}).get("multipliers", {}).get("neutral", {})
+	if typeof(neutral_row) == TYPE_DICTIONARY:
+		neutral_row["neutral"] = 0.5
+	var previous := GameData.install_for_test(patched)
+	var probe_node: Node = (load("res://scenes/battle.tscn") as PackedScene).instantiate()
+	var probe := probe_node as Battle
+	probe.setup({"seed": 23, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(probe)
+	var victim := probe.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 900.0)
+	var before: float = victim.health
+	probe.force_damage(victim, 40.0, Battle.SIDE_PLAYER)
+	check(is_equal_approx(before - victim.health, 20.0),
+		"REQ-H07 a declared multiplier really scales the damage a body takes",
+		"%.2f taken, expected 20.00" % (before - victim.health))
+	probe.free()
+	GameData.install_for_test(previous)
+	check(is_equal_approx(
+		GameData.shared().attack_multiplier("neutral", "neutral"), 1.0),
+		"REQ-H07 the real data set is the one the game runs on again")
+
+	# The refusal, made to happen: a row that names a type the file does not declare would
+	# multiply by the identity and quietly do nothing - a counter that looks adopted. The
+	# data layer has to name it instead of shipping it.
+	var saved: String = String(patched.unit_rows[0].get("attack_type", ""))
+	patched.unit_rows[0]["attack_type"] = "pierce"
+	patched.errors.clear()
+	patched._validate_combat()
+	check(_any_message(patched.errors, "undeclared attack_type"),
+		"REQ-H07 a unit naming an undeclared attack type is a named data error",
+		str(patched.errors))
+	patched.unit_rows[0]["attack_type"] = saved
 
 
 func _test_combat_contact() -> void:
@@ -1122,12 +1227,21 @@ func _test_data_failure() -> void:
 	check(joined.to_upper().contains("DATA ERROR"),
 		"REQ-H05 the screen is titled as a data error", joined)
 	var listed := 0
-	for message in incomplete.errors:
-		if joined.contains(String(message)):
+	# The screen names the first MAX_DETAILS failures in full and counts the rest, because a
+	# list that runs off the viewport hides the information it exists to show
+	# (fatal_data.gd). No error may be dropped: each one is either listed or counted, so the
+	# claim is checked against the screen's own constant instead of against a lucky size.
+	var shown := mini(incomplete.errors.size(), FATAL.MAX_DETAILS)
+	for i in range(shown):
+		if joined.contains(String(incomplete.errors[i])):
 			listed += 1
-	check(listed == incomplete.errors.size(),
-		"REQ-H05 the screen lists every data error it was given",
-		"%d of %d" % [listed, incomplete.errors.size()])
+	check(listed == shown,
+		"REQ-H05 the screen lists every data error it has room for",
+		"%d of %d shown, %d recorded" % [listed, shown, incomplete.errors.size()])
+	if incomplete.errors.size() > shown:
+		check(joined.contains("and %d more" % (incomplete.errors.size() - shown)),
+			"REQ-H05 the screen counts the errors it could not show instead of dropping them",
+			"%d of %d" % [shown, incomplete.errors.size()])
 	check(not _find_all(screen, "Button").is_empty(),
 		"REQ-H05 the screen offers a way out")
 	screen.free()
