@@ -84,3 +84,25 @@ to localhost only. Dependencies are pinned (see `docs/DEPENDENCIES.md`).
 Conventional Commits, atomic commits at milestones. Never commit `tools/`, venvs, model
 weights, `assets/generated/` or export binaries. Keep the remote private; no force-push, no
 history rewrite. See `docs/DECISIONS.md` and `docs/RELEASE_PROCESS.md`.
+
+## Background execution (mandatory)
+
+The owner uses this desktop while development runs. An automated process that opens a
+window, steals focus or flashes a console is a defect, not a cosmetic nuisance.
+
+- Every Godot run is `--headless`. That covers the `smoke`, `sim`, `duel`, `perf`, `probe`
+  and `acceptance` suites, the export, and any script that only reads or asserts state.
+- Child processes are launched windowless: `CreateNoWindow` in PowerShell
+  (`tests/run_suites.ps1`, `scripts/export_windows.ps1`) and `CREATE_NO_WINDOW` in Python
+  (`scripts/develop.py`). Never `& $godot ...` or `& $exe ...` in a script an agent runs.
+- `develop.ps1` is background by default (`AGEEVO_BACKGROUND=1`). `-Interactive` is the
+  explicit opt-in for a manual playtest and is the only way a window may appear.
+- The windowed-render stage of `scripts/verify_export.ps1` is deferred and reported as
+  PENDING in background mode. Headless never touches the renderer, so a headless pass is
+  **never** evidence that windowed rendering works. Run `-Interactive` to claim that.
+- Screenshots are taken only in interactive mode (off-screen window, then a screen capture).
+  In background mode a screenshot is reported as pending rather than taken.
+- Never open the editor, a browser preview, an image viewer or a game window automatically,
+  and never `Start-Sleep` a session open just to keep a window on screen.
+- If a check genuinely needs a window, defer it and report it as pending. A deferred check
+  is honest; an interrupted owner is not.

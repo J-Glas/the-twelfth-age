@@ -46,10 +46,17 @@ param(
     [switch]$Status,
     [switch]$Stop,
     [switch]$DryRun,
-    [switch]$Quiet
+    [switch]$Quiet,
+    # Background is the default: nothing this controller starts may open a window on the
+    # owner's desktop. -Interactive is the explicit opt-in for a manual playtest (AGENTS.md).
+    [switch]$Interactive
 )
 
 $ErrorActionPreference = 'Stop'
+# Background execution policy (AGENTS.md, D67): every child process is launched without a
+# console window unless the caller asked for an interactive session. Inherited by
+# develop.py, by every suite, and by every Godot or exported binary it starts.
+if ($Interactive) { $env:AGEEVO_BACKGROUND = '0' } else { $env:AGEEVO_BACKGROUND = '1' }
 # develop.ps1 sits at the repository root, so the root is this script's own folder.
 $root = $PSScriptRoot
 

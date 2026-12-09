@@ -4,22 +4,22 @@
   "updated": "2026-12-09T13:12:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
-  "currentMilestone": "G",
-  "currentTask": "T-G08",
+  "currentMilestone": "I",
+  "currentTask": "T-I03",
   "run": {
     "id": "20261209T131006Z",
     "startedAt": "2026-12-09T13:10:06Z",
     "deadlineAt": "2026-12-09T16:52:06Z",
     "hoursAuthorised": 3.7,
-    "elapsedSeconds": 0,
-    "sessionsCompleted": 10,
+    "elapsedSeconds": 4045,
+    "sessionsCompleted": 11,
     "tokens": {
       "prompt": 0,
       "completion": 0,
-      "total": 24418185
+      "total": 30468998
     },
     "costUsd": 0.0,
-    "lastStopReason": ""
+    "lastStopReason": "stop requested by the user"
   },
   "requirements": {
     "_about": "Evidence ladder from docs/DEFINITION_OF_DONE.md. Not verified work is never COMPLETE.",
@@ -83,7 +83,7 @@
     "REQ-H07": "NOT_STARTED",
     "REQ-H08": "NOT_STARTED",
     "REQ-I01": "NOT_STARTED",
-    "REQ-I02": "NOT_STARTED",
+    "REQ-I02": "TEST_VERIFIED",
     "REQ-I03": "NOT_STARTED",
     "REQ-I04": "NOT_STARTED"
   },
@@ -92,8 +92,7 @@
     "smoke": {
       "status": "PASS",
       "exit": 0,
-      "checks": 124,
-      "at": "2026-12-09T13:10:00Z"
+      "at": "2026-12-09T14:17:31Z"
     },
     "sim": {
       "status": "PASS",
@@ -167,14 +166,14 @@
     "evidence": "scripts/verify_export.ps1: headless self-test played 600 s to a decision and restarted; windowed start rendered; reports/export_build_screenshot.png"
   },
   "recentCommits": [
-    "8385dc5 chore(project): Import and run the independent acceptance and defect-probe suites",
-    "27a54d5 docs(alpha): name the read-only research checkout in the milestone H tasks",
-    "98141de docs(alpha): merge the milestone H plan back over the session's in-memory backlog",
-    "40c2c2b feat(alpha): Dominance and counter checks derived from the duel matrix",
-    "5f3f547 feat(alpha): adopt the independent acceptance and defect-probe suites as gated verification",
-    "26ff4eb feat(alpha): Duel harness: every unit against every unit, as a committed matrix",
-    "d144b0f feat(alpha): deterministic match fingerprint and a committed golden match",
-    "cdc29ea docs: report the export clearance and the move to Alpha 0.1"
+    "d7fb141 chore(project): Combat feedback that reads at a glance: impact dust, death debris, attack flash",
+    "f1c7fc2 chore(project): The battlefield reads as a place: layered background with an era palette",
+    "61f38a4 chore(project): Complete the release metadata a shipped build must carry",
+    "500e6ee chore(project): Evaluate the measured base-defence balance candidate inside the game",
+    "51b9682 chore(project): Fail closed on missing or malformed game data",
+    "554cd95 chore(project): Reconcile the asset quality gates with the art bible",
+    "ea597cf feat(alpha): Validate and integrate the OpenCode deliverables when they arrive",
+    "ffb3cab feat(alpha): Tune the balance the matrix exposes, and record the matrix as evidence"
   ],
   "history": [],
   "totalChecks": 882,

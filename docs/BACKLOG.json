@@ -913,7 +913,7 @@
       "title": "Tune the balance the matrix exposes, and record the matrix as evidence",
       "milestone": "G",
       "priority": 74,
-      "status": "in_progress",
+      "status": "done",
       "requires": [
         "T-G03"
       ],
@@ -933,7 +933,7 @@
       "title": "Validate and integrate the OpenCode deliverables when they arrive",
       "milestone": "G",
       "priority": 75,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-G01"
       ],
@@ -1066,7 +1066,7 @@
       "title": "Reconcile the asset quality gates with the art bible",
       "milestone": "H",
       "priority": 76,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-C01"
       ],
@@ -1084,7 +1084,7 @@
       "title": "Fail closed on missing or malformed game data",
       "milestone": "H",
       "priority": 77,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-A01"
       ],
@@ -1102,7 +1102,7 @@
       "title": "Evaluate the measured base-defence balance candidate inside the game",
       "milestone": "H",
       "priority": 78,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-G02",
         "T-G08"
@@ -1122,7 +1122,7 @@
       "title": "Complete the release metadata a shipped build must carry",
       "milestone": "H",
       "priority": 79,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-E01"
       ],
@@ -1140,7 +1140,7 @@
       "title": "The battlefield reads as a place: layered background with an era palette",
       "milestone": "I",
       "priority": 80,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-A02"
       ],
@@ -1158,7 +1158,7 @@
       "title": "Combat feedback that reads at a glance: impact dust, death debris, attack flash",
       "milestone": "I",
       "priority": 81,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-D02"
       ],

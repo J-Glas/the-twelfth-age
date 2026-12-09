@@ -157,13 +157,31 @@ def ensure_toolchain() -> list[str]:
     return applied
 
 
+CREATE_NO_WINDOW = 0x08000000
+
+
+def creation_flags() -> int:
+    """Windows: never allocate a console window for an automated child (AGENTS.md, D67).
+
+    The owner uses the desktop while a run proceeds. A console child of a console-less
+    parent allocates its own console window and takes the foreground, which is what made
+    every session flash a black box. AGEEVO_BACKGROUND=0 is the explicit interactive opt-in.
+    """
+    if os.name != "nt":
+        return 0
+    if os.environ.get("AGEEVO_BACKGROUND", "1") == "0":
+        return 0
+    return CREATE_NO_WINDOW
+
+
 def run(cargs: list[str], timeout: float | None = None, cwd: Path | None = None,
         env: dict | None = None) -> subprocess.CompletedProcess:
     merged = dict(os.environ)
     if env:
         merged.update(env)
     return subprocess.run(cargs, cwd=str(cwd or ROOT), capture_output=True, text=True,
-                          timeout=timeout, env=merged, errors="replace")
+                          timeout=timeout, env=merged, errors="replace",
+                          creationflags=creation_flags())
 
 
 def git(*args: str) -> subprocess.CompletedProcess:

@@ -33,12 +33,36 @@ $presetPath = Join-Path $root 'game/export_presets.cfg'
 $originalPreset = $null
 try {
     $godot = Join-Path $root 'tools/godot/Godot_v4.7.2-stable_win64_console.exe'
+    # Background execution policy: CreateNoWindow keeps the console binary invisible while
+    # its output is still captured. Never '& $godot ...' here: that allocates a console.
+    function Invoke-GodotHidden {
+        param([string]$Exe, [string[]]$Arguments, [switch]$Echo)
+        $psi = New-Object System.Diagnostics.ProcessStartInfo
+        $psi.FileName = $Exe
+        $psi.Arguments = (@($Arguments | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -join ' ')
+        $psi.UseShellExecute = $false
+        $psi.CreateNoWindow = $true
+        $psi.RedirectStandardOutput = $true
+        $psi.RedirectStandardError = $true
+        $proc = New-Object System.Diagnostics.Process
+        $proc.StartInfo = $psi
+        [void]$proc.Start()
+        $errTask = $proc.StandardError.ReadToEndAsync()
+        $text = $proc.StandardOutput.ReadToEnd()
+        $proc.WaitForExit()
+        if ($Echo) { Write-Host $text }
+        if ($proc.ExitCode -ne 0) {
+            Write-Host ($errTask.Result) -ForegroundColor Red
+            throw "godot exited $($proc.ExitCode)"
+        }
+        return @($text -split "`r?`n")
+    }
     if (-not (Test-Path $godot)) {
         Write-Host "Godot is not installed at $godot. Run scripts/bootstrap.ps1 first." -ForegroundColor Red
         exit 1
     }
 
-    $reported = (& $godot --version) -join ''
+    $reported = (Invoke-GodotHidden -Exe $godot -Arguments @('--version')) -join ''
     $parts = $reported.Split('.')
     $version = "$($parts[0]).$($parts[1]).$($parts[2])"
     $flavour = if ($Debug) { 'debug' } else { 'release' }
@@ -85,7 +109,9 @@ try {
 
     $mode = if ($Debug) { '--export-debug' } else { '--export-release' }
     Write-Host "exporting $mode -> $outFile" -ForegroundColor Cyan
-    & $godot --headless --path game $mode 'Windows Desktop' $outFile
+    # Headless and windowless: an export must never take the foreground (AGENTS.md, D67).
+    [void](Invoke-GodotHidden -Exe $godot -Arguments @('--headless', '--path', 'game',
+        $mode, 'Windows Desktop', $outFile) -Echo)
     $code = $LASTEXITCODE
     if ($code -ne 0) {
         Write-Host "export failed with exit code $code" -ForegroundColor Red

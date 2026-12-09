@@ -22,7 +22,10 @@ param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'duel', 'perf',
                   'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
                   'base_defence')]
-    [string]$Suite = 'all'
+    [string]$Suite = 'all',
+    # Background by default: no suite may open a window on the owner's desktop. The
+    # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
+    [switch]$Interactive
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,15 +35,33 @@ $ErrorActionPreference = 'Stop'
 # stderr as data, which is what it is.
 function Invoke-Native {
     param([string]$Exe, [string[]]$Arguments)
-    $previous = $ErrorActionPreference
-    $ErrorActionPreference = 'Continue'
-    try {
-        $out = & $Exe @Arguments 2>&1
-        return @{ Output = @($out); Code = $LASTEXITCODE }
-    }
-    finally {
-        $ErrorActionPreference = $previous
-    }
+    # Background execution policy (AGENTS.md): an automated child process must never put a
+    # window on the owner's desktop. A console child of a console-less parent allocates its
+    # own console window and takes the foreground, which is what made every headless suite
+    # flash a black box over whatever the owner was doing. CreateNoWindow plus redirected
+    # streams keeps the run invisible and still captures the JSON line this runner parses.
+    # stdout is read synchronously and stderr asynchronously so neither buffer can fill and
+    # deadlock the child.
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $Exe
+    $quoted = @($Arguments | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } })
+    $psi.Arguments = ($quoted -join ' ')
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.WorkingDirectory = (Get-Location).Path
+    $proc = New-Object System.Diagnostics.Process
+    $proc.StartInfo = $psi
+    [void]$proc.Start()
+    $pendingError = $proc.StandardError.ReadToEndAsync()
+    $text = $proc.StandardOutput.ReadToEnd()
+    $proc.WaitForExit()
+    $out = @($text -split "`r?`n")
+    $errText = ''
+    if ($pendingError) { $errText = $pendingError.Result }
+    if ($errText) { $out += @($errText -split "`r?`n") }
+    return @{ Output = @($out | Where-Object { $_ -ne '' }); Code = $proc.ExitCode }
 }
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -180,7 +201,9 @@ try {
             'export' {
                 $script = Join-Path $root 'scripts/verify_export.ps1'
                 if (Test-Path $script) {
-                    $r = Invoke-Native 'powershell' @('-ExecutionPolicy', 'Bypass', '-File', $script)
+                    $verifyArgs = @('-ExecutionPolicy', 'Bypass', '-File', $script)
+                    if ($Interactive) { $verifyArgs += '-Interactive' }
+                    $r = Invoke-Native 'powershell' $verifyArgs
                     $output = $r.Output; $code = $r.Code
                 } else {
                     $code = 1

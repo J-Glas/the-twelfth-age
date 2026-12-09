@@ -24,6 +24,13 @@
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File scripts/verify_export.ps1
 #>
+param(
+    # Background by default. A windowed start renders through the Compatibility
+    # renderer, which the headless pass never touches, but it also takes the
+    # foreground; so it runs only when a human asks for it (AGENTS.md, D67).
+    [switch]$Interactive
+)
+
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot | Split-Path -Parent
 
@@ -172,38 +179,47 @@ try {
     # build whose Compatibility renderer is broken would pass stage one and fail on the desk.
     # Ephemeral copy: the suite must not rewrite a committed artefact on every run.
     # reports/_* is ignored, and a deliberate capture is saved to the committed name once.
-    $shot = Join-Path $root 'reports/_export_build_screenshot.png'
-    $gui = Start-Process -FilePath $exe -PassThru
-    try {
-        Start-Sleep -Seconds 8
-        if ($gui.HasExited) {
-            Report 'FAIL' 1 "the build exited with code $($gui.ExitCode) when started with a window"
-        }
-        try {
-            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-            $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
-            $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-            $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
-            $bitmap.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
-            $graphics.Dispose()
-            $bitmap.Dispose()
-            Write-Host "captured $shot" -ForegroundColor Cyan
-        }
-        catch {
-            Write-Host "screenshot unavailable: $($_.Exception.Message)" -ForegroundColor Yellow
-        }
+    $windowed = 'windowed rendering PENDING (background mode)'
+    if (-not $Interactive) {
+        Write-Host 'windowed render check: PENDING - background mode never opens a window.' -ForegroundColor Yellow
+        Write-Host '  run scripts/verify_export.ps1 -Interactive to exercise it on request.' -ForegroundColor Yellow
     }
-    finally {
-        if (-not $gui.HasExited) { Stop-Process -Id $gui.Id -Force }
+    else {
+        $shot = Join-Path $root 'reports/_export_build_screenshot.png'
+        # Off-screen plus a windowless console: the renderer still runs, the desktop is not taken.
+        $gui = Start-Process -FilePath $exe -ArgumentList @('--position', '-4000,-4000', '--windowed') -PassThru
+        try {
+            Start-Sleep -Seconds 8
+            if ($gui.HasExited) {
+                Report 'FAIL' 1 "the build exited with code $($gui.ExitCode) when started with a window"
+            }
+            try {
+                Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+                $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+                $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+                $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+                $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+                $bitmap.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
+                $graphics.Dispose()
+                $bitmap.Dispose()
+                Write-Host "captured $shot" -ForegroundColor Cyan
+            }
+            catch {
+                Write-Host "screenshot unavailable: $($_.Exception.Message)" -ForegroundColor Yellow
+            }
+        }
+        finally {
+            if (-not $gui.HasExited) { Stop-Process -Id $gui.Id -Force }
+        }
+        $windowed = 'started windowed off-screen'
     }
 
-    $detail = (("started headless and windowed without the editor, played {0}s, result '{1}', " +
+    $detail = (("started headless without the editor, played {0}s, result '{1}', " +
         "both sides reached era {2}/{3}, {4} units trained, restarted cleanly; ") +
         "the pack carries {5} and the build reads it; the artefact names itself '{6}' {7}, " +
-        "{8}, in both its version resource and its packed settings") -f
+        "{8}, in both its version resource and its packed settings; {9}") -f
         $verdict.simulated_seconds, $verdict.result, $verdict.player_era, $verdict.enemy_era,
-        $verdict.units_trained, $notice, $productName, $meta.version, $copyright
+        $verdict.units_trained, $notice, $productName, $meta.version, $copyright, $windowed
     Report 'PASS' 0 $detail 20
 }
 finally {
