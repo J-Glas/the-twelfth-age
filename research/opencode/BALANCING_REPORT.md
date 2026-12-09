@@ -134,7 +134,7 @@ pass is a sequence of measured changes, not one number.
 
 These are the 60-seed confirmation numbers, excluding the mirror cell.
 
-- **Good:** no policy exceeds 67 %; every policy except the rush is 47–66 %; draws are 5–36 %;
+- **Good:** no policy exceeds 67 %; every policy except the rush is 46.7–66.3 %; draws are 5–36 %;
   96–100 % of matches end by base destruction; median 9.1 min, at the top of the 6–10 min
   target.
 - **Not good:** the rusher is underpowered (27 % vs a 35–65 % target). A rush should be a
