@@ -362,8 +362,9 @@ def main():
 
     specs = load_specs(a.only, a.specs_dir)
     for spec in specs:
-        pin = spec.get("reference")
-        if pin and os.path.isfile(os.path.join(ROOT, defaults["paths"]["characters"], pin + ".png")):
+        letter = spec.get("reference")
+        pin = f"{spec['id']}_{letter}"
+        if letter and os.path.isfile(os.path.join(ROOT, defaults["paths"]["characters"], pin + ".png")):
             choose_reference(spec["id"], defaults, state, pin=pin)
     queue = []
     for spec in specs:

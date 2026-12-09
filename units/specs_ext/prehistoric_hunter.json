@@ -41,7 +41,7 @@
         "attack reload pose: the near hand pulling a stone from the pouch, the sling hanging slack",
         "attack recovery pose: the stone loaded into the sling pouch, the arm back at the side"
       ],
-      "seeds": 2
+      "seeds": 4
     },
     "hit": {
       "template": "hit",

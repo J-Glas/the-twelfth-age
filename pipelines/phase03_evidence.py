@@ -110,23 +110,52 @@ def cross_archetype(units):
     return out
 
 
+def silhouette_height(png):
+    a = np.asarray(Image.open(png).convert("RGBA"), np.uint8)
+    m = M.mask_of(a)
+    if not m.any():
+        return None, None
+    ys = np.nonzero(m)[0]
+    return int(ys.max() - ys.min() + 1), int(ys.max())
+
+
 def cycle_sheet(unit):
+    """All five cycles of one unit on one sheet, at ONE scale per cycle.
+
+    Each frame is drawn at the same scale as the rest of its cycle and pasted on a
+    shared ground line. Normalising every frame to a fixed height instead - the
+    first version of this sheet did that - inflates whatever frame has the shortest
+    silhouette, so a character that dies appears to grow as it collapses. The sheet
+    is a review surface; it must not invent a defect of its own.
+    """
     cols = max((len(frames_of(unit, c)) for c in CYCLE_ORDER), default=0)
     if not cols:
         return None
     cell = 128
     label_w = 90
+    target_h = 112
     width = label_w + cols * cell
     height = 40 + len(CYCLE_ORDER) * (cell + 18)
     canvas = checker_tile((width, height))
     d = ImageDraw.Draw(canvas)
-    d.text((8, 8), f"{unit} - idle / walk / attack / hit / death at 128 px", font=font(14), fill=(20, 20, 20))
+    d.text((8, 8), f"{unit} - idle / walk / attack / hit / death, one scale per cycle",
+           font=font(14), fill=(20, 20, 20))
     for r, cycle in enumerate(CYCLE_ORDER):
         y = 36 + r * (cell + 18)
         d.text((8, y + cell // 2), cycle, font=font(13), fill=(20, 20, 20))
-        for i, png in enumerate(frames_of(unit, cycle)):
-            im = scaled(png, 112)
-            canvas.paste(im, (label_w + i * cell + 6, y + (cell - im.height) // 2), im)
+        files = frames_of(unit, cycle)
+        measured = [silhouette_height(p) for p in files]
+        heights = [h for h, _ in measured if h]
+        if not heights:
+            continue
+        scale = target_h / float(int(np.median(heights)))
+        baseline = y + cell - 14
+        for i, (png, (h, ground)) in enumerate(zip(files, measured)):
+            im = Image.open(png).convert("RGBA")
+            out = im.resize((max(1, int(round(im.width * scale))),
+                             max(1, int(round(im.height * scale)))), Image.LANCZOS)
+            top = baseline - int(round(ground * scale))
+            canvas.paste(out, (label_w + i * cell + 6, top), out)
     out = os.path.join(REPORTS, f"phase03_cycles_{unit}.png")
     canvas.save(out)
     return out
@@ -284,6 +313,13 @@ asset stays <b>candidate</b> until a human sets the verdict. The verdicts are wr
     return out_path
 
 
+def load_revisions():
+    path = os.path.join(ROOT, "pipelines", "phase03_revisions.json")
+    if not os.path.isfile(path):
+        return []
+    return json.load(open(path, encoding="utf-8")).get("runs", [])
+
+
 def merge_acceptance(units, path):
     """Keep the human verdicts, add new units and restate the revision declarations.
 
@@ -301,19 +337,27 @@ def merge_acceptance(units, path):
                          "A cycle is ACCEPTED only after the owner has looked at that animation in "
                          "reports/acceptance_phase03.html.",
                "phase": "03", "accepted": False, "reviewer": None, "date": None, "units": {}}
+    runs = load_revisions()
+    revised = {}          # unit -> set of cycle names put back to PENDING by a revision run
+    for run in runs:
+        for unit in run.get("units", []):
+            revised.setdefault(unit, set()).update(run.get("cycles", []))
     units_doc = doc.setdefault("units", {})
     for unit in units:
-        rev = load_spec(unit).get("revision") or {}
         entry = units_doc.setdefault(unit, {})
         for cycle in CYCLE_ORDER:
             if not frames_of(unit, cycle):
                 continue
-            if rev:
+            if "all" in revised.get(unit, set()) or cycle in revised.get(unit, set()):
                 entry[cycle] = "PENDING"
             else:
                 entry.setdefault(cycle, "PENDING")
     doc["revisions"] = [{"unit": unit, **load_spec(unit)["revision"]}
                         for unit in units if load_spec(unit).get("revision")]
+    doc["revision_runs"] = runs
+    doc["revision_runs_note"] = ("A cycle listed by a revision run is PENDING again: the frames were "
+                                 "regenerated or re-refined after the owner's verdict, so the old "
+                                 "verdict does not describe what is on disk any more.")
     doc["unit_status"] = {}
     for unit in units:
         rev = load_spec(unit).get("revision")

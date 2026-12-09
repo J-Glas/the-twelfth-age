@@ -28,7 +28,7 @@
     "walk": {
       "template": "walk_carry",
       "poses": null,
-      "seeds": 2
+      "seeds": 4
     },
     "attack": {
       "template": "attack_custom",

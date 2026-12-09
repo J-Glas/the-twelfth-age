@@ -20,9 +20,14 @@ for unit_dir in assets/generated/phase03/selected/*/; do
       death) fps=8 ;;
       *) fps=10 ;;
     esac
+    # A death cycle's median frame is not a standing frame, so normalising its own
+    # median to --height blows the standing frames up against the rest of the unit
+    # (measured: up to 1.31x). Take the scale from walk: one scale per unit.
+    SCALE_FROM=""
+    [ "$cycle" = "death" ] && SCALE_FROM="--scale-from assets/generated/phase03/selected/$unit/walk"
     echo "-- $unit / $cycle (fps $fps)"
     $PY pipelines/phase021_refine.py "assets/generated/phase03/selected/$unit/$cycle" \
-        --name "$cycle" --cell 256 --height 192 --fps "$fps" \
+        --name "$cycle" --cell 256 --height 192 --fps "$fps" $SCALE_FROM \
         --out "$OUT/$unit" --palette 48 --outline 3 || echo "refine failed for $unit/$cycle"
   done
 done

@@ -216,6 +216,12 @@ def main():
     ap.add_argument("--palette", type=int, default=48)
     ap.add_argument("--outline", type=int, default=3)
     ap.add_argument("--max-shift", type=int, default=14)
+    ap.add_argument("--scale-from", default=None, metavar="DIR",
+                    help="take the common scale from this frame directory's median silhouette "
+                         "height instead of this cycle's own. Needed wherever a cycle's median "
+                         "frame is not a standing frame: a death cycle normalises its own median "
+                         "to --height, which blows the standing frames up by up to 1.3x against "
+                         "every other cycle of the same unit")
     ap.add_argument("--substitute", action="append", default=[],
                     help="IDX=SRC: replace frame IDX with a copy of frame SRC (cycle repair "
                          "when a frame cannot be repaired deterministically)")
@@ -243,10 +249,20 @@ def main():
     median_pivot = float(np.median(pivots))
     areas = [m["weapon"]["area"] for m in metrics if m["weapon"]]
     median_area = float(np.median(areas)) if areas else 0.0
-    scale = a.height / median_h
+    scale_from_h = None
+    if a.scale_from:
+        ref = [M.frame_metrics(M.load_rgba(p)) for p in sorted(
+            p for p in glob.glob(os.path.join(ROOT, a.scale_from, a.glob))
+            if not any(t in os.path.basename(p) for t in ("sheet", "sizes", "atlas")))]
+        ref = [m for m in ref if m]
+        if not ref:
+            raise SystemExit(f"no frames to take the scale from in {a.scale_from}")
+        scale_from_h = float(np.median([m["height"] for m in ref]))
+    scale = a.height / (scale_from_h or median_h)
 
     report = {"name": a.name, "frames": len(raw), "substitutions": substitutions,
-              "median_height": median_h,
+              "median_height": median_h, "scale_from": a.scale_from,
+              "scale_from_height": scale_from_h,
               "median_pivot": round(median_pivot, 1), "median_weapon_area": median_area,
               "common_scale": round(scale, 4), "outline_px": a.outline, "palette": a.palette,
               "per_frame": []}

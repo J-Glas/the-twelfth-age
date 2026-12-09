@@ -1,0 +1,77 @@
+{
+ "meta": {
+  "image": "stone_warrior_walk_sheet.png",
+  "size": {
+   "w": 584,
+   "h": 256
+  },
+  "app": "age-evolution-pipeline",
+  "format": "RGBA8888"
+ },
+ "frames": {
+  "frame_0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 146,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "sourceSize": {
+    "w": 146,
+    "h": 256
+   }
+  },
+  "frame_1": {
+   "frame": {
+    "x": 146,
+    "y": 0,
+    "w": 146,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "sourceSize": {
+    "w": 146,
+    "h": 256
+   }
+  },
+  "frame_2": {
+   "frame": {
+    "x": 292,
+    "y": 0,
+    "w": 146,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "sourceSize": {
+    "w": 146,
+    "h": 256
+   }
+  },
+  "frame_3": {
+   "frame": {
+    "x": 438,
+    "y": 0,
+    "w": 146,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "sourceSize": {
+    "w": 146,
+    "h": 256
+   }
+  }
+ },
+ "animations": {
+  "loop": [
+   "frame_0",
+   "frame_1",
+   "frame_2",
+   "frame_3"
+  ]
+ }
+}

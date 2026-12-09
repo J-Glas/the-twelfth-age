@@ -1,0 +1,3253 @@
+{
+ "_about": "Phase 03 anatomy probe. One gate (a declared open face is visible), three reported measurements, and the reason each of those is not a gate.",
+ "gate": {
+  "open_face": {
+   "min_median_head_skin": 0.02,
+   "applies_to": "units whose spec sets face_visible: true"
+  }
+ },
+ "units": {
+  "classical_spearman": {
+   "era": "classical",
+   "beard_declared": true,
+   "face_declared": true,
+   "frames": 24,
+   "head_over_foot": {
+    "min": 0.233,
+    "median": 1.151,
+    "max": 2.145
+   },
+   "head_foot_colour_overlap": {
+    "median": 0.9645
+   },
+   "head_skin_frac": {
+    "median": 0.0891
+   },
+   "jaw_hair_frac": {
+    "median": 0.2851
+   },
+   "gates": {
+    "open_face": "PASS",
+    "head_foot_orientation": "NOT VERIFIED",
+    "beard_present": "NOT VERIFIED"
+   },
+   "per_frame": [
+    {
+     "cycle": "idle",
+     "frame": "idle_00.png",
+     "head_width": 117,
+     "foot_width": 55,
+     "head_over_foot": 2.127,
+     "head_foot_colour_overlap": 0.9686,
+     "head_skin_frac": 0.0963,
+     "jaw_hair_frac": 0.3193
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_01.png",
+     "head_width": 117,
+     "foot_width": 55,
+     "head_over_foot": 2.127,
+     "head_foot_colour_overlap": 0.9707,
+     "head_skin_frac": 0.0888,
+     "jaw_hair_frac": 0.3242
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_02.png",
+     "head_width": 117,
+     "foot_width": 55,
+     "head_over_foot": 2.127,
+     "head_foot_colour_overlap": 0.9734,
+     "head_skin_frac": 0.0953,
+     "jaw_hair_frac": 0.3087
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_03.png",
+     "head_width": 117,
+     "foot_width": 55,
+     "head_over_foot": 2.127,
+     "head_foot_colour_overlap": 0.9707,
+     "head_skin_frac": 0.0888,
+     "jaw_hair_frac": 0.3242
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_00.png",
+     "head_width": 119,
+     "foot_width": 103,
+     "head_over_foot": 1.155,
+     "head_foot_colour_overlap": 0.9375,
+     "head_skin_frac": 0.088,
+     "jaw_hair_frac": 0.2651
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_01.png",
+     "head_width": 115,
+     "foot_width": 108,
+     "head_over_foot": 1.065,
+     "head_foot_colour_overlap": 0.9276,
+     "head_skin_frac": 0.1076,
+     "jaw_hair_frac": 0.2779
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_02.png",
+     "head_width": 118,
+     "foot_width": 100,
+     "head_over_foot": 1.18,
+     "head_foot_colour_overlap": 0.8937,
+     "head_skin_frac": 0.1123,
+     "jaw_hair_frac": 0.2906
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_03.png",
+     "head_width": 117,
+     "foot_width": 131,
+     "head_over_foot": 0.893,
+     "head_foot_colour_overlap": 0.9489,
+     "head_skin_frac": 0.107,
+     "jaw_hair_frac": 0.2581
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_04.png",
+     "head_width": 114,
+     "foot_width": 114,
+     "head_over_foot": 1.0,
+     "head_foot_colour_overlap": 0.967,
+     "head_skin_frac": 0.0883,
+     "jaw_hair_frac": 0.2586
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_05.png",
+     "head_width": 115,
+     "foot_width": 122,
+     "head_over_foot": 0.943,
+     "head_foot_colour_overlap": 0.9581,
+     "head_skin_frac": 0.0841,
+     "jaw_hair_frac": 0.2258
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_06.png",
+     "head_width": 117,
+     "foot_width": 113,
+     "head_over_foot": 1.035,
+     "head_foot_colour_overlap": 0.9638,
+     "head_skin_frac": 0.0851,
+     "jaw_hair_frac": 0.2409
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_07.png",
+     "head_width": 118,
+     "foot_width": 116,
+     "head_over_foot": 1.017,
+     "head_foot_colour_overlap": 0.9736,
+     "head_skin_frac": 0.0754,
+     "jaw_hair_frac": 0.2397
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_00.png",
+     "head_width": 117,
+     "foot_width": 97,
+     "head_over_foot": 1.206,
+     "head_foot_colour_overlap": 0.974,
+     "head_skin_frac": 0.0959,
+     "jaw_hair_frac": 0.3016
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_01.png",
+     "head_width": 116,
+     "foot_width": 109,
+     "head_over_foot": 1.064,
+     "head_foot_colour_overlap": 0.9649,
+     "head_skin_frac": 0.1373,
+     "jaw_hair_frac": 0.2833
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_02.png",
+     "head_width": 116,
+     "foot_width": 110,
+     "head_over_foot": 1.055,
+     "head_foot_colour_overlap": 0.968,
+     "head_skin_frac": 0.1293,
+     "jaw_hair_frac": 0.2869
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_03.png",
+     "head_width": 117,
+     "foot_width": 89,
+     "head_over_foot": 1.315,
+     "head_foot_colour_overlap": 0.9767,
+     "head_skin_frac": 0.0861,
+     "jaw_hair_frac": 0.29
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_04.png",
+     "head_width": 117,
+     "foot_width": 70,
+     "head_over_foot": 1.671,
+     "head_foot_colour_overlap": 0.9359,
+     "head_skin_frac": 0.0839,
+     "jaw_hair_frac": 0.3175
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_00.png",
+     "head_width": 117,
+     "foot_width": 102,
+     "head_over_foot": 1.147,
+     "head_foot_colour_overlap": 0.9743,
+     "head_skin_frac": 0.0878,
+     "jaw_hair_frac": 0.3177
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_01.png",
+     "head_width": 149,
+     "foot_width": 107,
+     "head_over_foot": 1.393,
+     "head_foot_colour_overlap": 0.9439,
+     "head_skin_frac": 0.0894,
+     "jaw_hair_frac": 0.2734
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_02.png",
+     "head_width": 118,
+     "foot_width": 110,
+     "head_over_foot": 1.073,
+     "head_foot_colour_overlap": 0.9787,
+     "head_skin_frac": 0.1026,
+     "jaw_hair_frac": 0.2629
+    },
+    {
+     "cycle": "death",
+     "frame": "death_00.png",
+     "head_width": 163,
+     "foot_width": 101,
+     "head_over_foot": 1.614,
+     "head_foot_colour_overlap": 0.9641,
+     "head_skin_frac": 0.1078,
+     "jaw_hair_frac": 0.2271
+    },
+    {
+     "cycle": "death",
+     "frame": "death_01.png",
+     "head_width": 118,
+     "foot_width": 55,
+     "head_over_foot": 2.145,
+     "head_foot_colour_overlap": 0.9539,
+     "head_skin_frac": 0.0873,
+     "jaw_hair_frac": 0.3113
+    },
+    {
+     "cycle": "death",
+     "frame": "death_02.png",
+     "head_width": 35,
+     "foot_width": 150,
+     "head_over_foot": 0.233,
+     "head_foot_colour_overlap": 0.6349,
+     "head_skin_frac": 0.0928,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "death",
+     "frame": "death_03.png",
+     "head_width": 92,
+     "foot_width": 188,
+     "head_over_foot": 0.489,
+     "head_foot_colour_overlap": 0.9161,
+     "head_skin_frac": 0.011,
+     "jaw_hair_frac": 0.496
+    }
+   ]
+  },
+  "futuristic_heavy": {
+   "era": "futuristic",
+   "beard_declared": false,
+   "face_declared": false,
+   "frames": 24,
+   "head_over_foot": {
+    "min": 0.517,
+    "median": 1.422,
+    "max": 2.783
+   },
+   "head_foot_colour_overlap": {
+    "median": 0.9284
+   },
+   "head_skin_frac": {
+    "median": 0.0631
+   },
+   "jaw_hair_frac": {
+    "median": 0.0957
+   },
+   "gates": {
+    "open_face": "NOT APPLICABLE",
+    "head_foot_orientation": "NOT VERIFIED",
+    "beard_present": "NOT VERIFIED"
+   },
+   "per_frame": [
+    {
+     "cycle": "idle",
+     "frame": "idle_00.png",
+     "head_width": 98,
+     "foot_width": 59,
+     "head_over_foot": 1.661,
+     "head_foot_colour_overlap": 0.9493,
+     "head_skin_frac": 0.1035,
+     "jaw_hair_frac": 0.0929
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_01.png",
+     "head_width": 98,
+     "foot_width": 59,
+     "head_over_foot": 1.661,
+     "head_foot_colour_overlap": 0.9483,
+     "head_skin_frac": 0.1023,
+     "jaw_hair_frac": 0.0957
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_02.png",
+     "head_width": 98,
+     "foot_width": 59,
+     "head_over_foot": 1.661,
+     "head_foot_colour_overlap": 0.9557,
+     "head_skin_frac": 0.1049,
+     "jaw_hair_frac": 0.1098
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_03.png",
+     "head_width": 98,
+     "foot_width": 59,
+     "head_over_foot": 1.661,
+     "head_foot_colour_overlap": 0.9483,
+     "head_skin_frac": 0.1023,
+     "jaw_hair_frac": 0.0957
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_00.png",
+     "head_width": 163,
+     "foot_width": 105,
+     "head_over_foot": 1.552,
+     "head_foot_colour_overlap": 0.8918,
+     "head_skin_frac": 0.101,
+     "jaw_hair_frac": 0.0216
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_01.png",
+     "head_width": 152,
+     "foot_width": 107,
+     "head_over_foot": 1.421,
+     "head_foot_colour_overlap": 0.9193,
+     "head_skin_frac": 0.0641,
+     "jaw_hair_frac": 0.0697
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_02.png",
+     "head_width": 152,
+     "foot_width": 105,
+     "head_over_foot": 1.448,
+     "head_foot_colour_overlap": 0.9399,
+     "head_skin_frac": 0.0621,
+     "jaw_hair_frac": 0.0567
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_03.png",
+     "head_width": 100,
+     "foot_width": 106,
+     "head_over_foot": 0.943,
+     "head_foot_colour_overlap": 0.8938,
+     "head_skin_frac": 0.1065,
+     "jaw_hair_frac": 0.0469
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_04.png",
+     "head_width": 100,
+     "foot_width": 108,
+     "head_over_foot": 0.926,
+     "head_foot_colour_overlap": 0.9225,
+     "head_skin_frac": 0.1353,
+     "jaw_hair_frac": 0.0291
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_05.png",
+     "head_width": 134,
+     "foot_width": 111,
+     "head_over_foot": 1.207,
+     "head_foot_colour_overlap": 0.8384,
+     "head_skin_frac": 0.0394,
+     "jaw_hair_frac": 0.1453
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_06.png",
+     "head_width": 134,
+     "foot_width": 107,
+     "head_over_foot": 1.252,
+     "head_foot_colour_overlap": 0.8744,
+     "head_skin_frac": 0.043,
+     "jaw_hair_frac": 0.1523
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_07.png",
+     "head_width": 100,
+     "foot_width": 100,
+     "head_over_foot": 1.0,
+     "head_foot_colour_overlap": 0.904,
+     "head_skin_frac": 0.0409,
+     "jaw_hair_frac": 0.1848
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_00.png",
+     "head_width": 149,
+     "foot_width": 112,
+     "head_over_foot": 1.33,
+     "head_foot_colour_overlap": 0.8379,
+     "head_skin_frac": 0.0431,
+     "jaw_hair_frac": 0.2043
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_01.png",
+     "head_width": 154,
+     "foot_width": 102,
+     "head_over_foot": 1.51,
+     "head_foot_colour_overlap": 0.95,
+     "head_skin_frac": 0.0121,
+     "jaw_hair_frac": 0.1157
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_02.png",
+     "head_width": 170,
+     "foot_width": 94,
+     "head_over_foot": 1.809,
+     "head_foot_colour_overlap": 0.8888,
+     "head_skin_frac": 0.0141,
+     "jaw_hair_frac": 0.1267
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_03.png",
+     "head_width": 167,
+     "foot_width": 60,
+     "head_over_foot": 2.783,
+     "head_foot_colour_overlap": 0.9515,
+     "head_skin_frac": 0.0269,
+     "jaw_hair_frac": 0.1289
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_04.png",
+     "head_width": 131,
+     "foot_width": 92,
+     "head_over_foot": 1.424,
+     "head_foot_colour_overlap": 0.9711,
+     "head_skin_frac": 0.0277,
+     "jaw_hair_frac": 0.1525
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_00.png",
+     "head_width": 100,
+     "foot_width": 71,
+     "head_over_foot": 1.408,
+     "head_foot_colour_overlap": 0.9536,
+     "head_skin_frac": 0.1581,
+     "jaw_hair_frac": 0.0153
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_01.png",
+     "head_width": 129,
+     "foot_width": 108,
+     "head_over_foot": 1.194,
+     "head_foot_colour_overlap": 0.8803,
+     "head_skin_frac": 0.0774,
+     "jaw_hair_frac": 0.0458
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_02.png",
+     "head_width": 152,
+     "foot_width": 114,
+     "head_over_foot": 1.333,
+     "head_foot_colour_overlap": 0.9342,
+     "head_skin_frac": 0.0389,
+     "jaw_hair_frac": 0.1281
+    },
+    {
+     "cycle": "death",
+     "frame": "death_00.png",
+     "head_width": 111,
+     "foot_width": 60,
+     "head_over_foot": 1.85,
+     "head_foot_colour_overlap": 0.9563,
+     "head_skin_frac": 0.136,
+     "jaw_hair_frac": 0.0174
+    },
+    {
+     "cycle": "death",
+     "frame": "death_01.png",
+     "head_width": 100,
+     "foot_width": 60,
+     "head_over_foot": 1.667,
+     "head_foot_colour_overlap": 0.9645,
+     "head_skin_frac": 0.1433,
+     "jaw_hair_frac": 0.0232
+    },
+    {
+     "cycle": "death",
+     "frame": "death_02.png",
+     "head_width": 76,
+     "foot_width": 147,
+     "head_over_foot": 0.517,
+     "head_foot_colour_overlap": 0.8556,
+     "head_skin_frac": 0.0012,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "death",
+     "frame": "death_03.png",
+     "head_width": 97,
+     "foot_width": 186,
+     "head_over_foot": 0.522,
+     "head_foot_colour_overlap": 0.8575,
+     "head_skin_frac": 0.0225,
+     "jaw_hair_frac": 0.1124
+    }
+   ]
+  },
+  "futuristic_scout": {
+   "era": "futuristic",
+   "beard_declared": false,
+   "face_declared": false,
+   "frames": 24,
+   "head_over_foot": {
+    "min": 0.442,
+    "median": 1.177,
+    "max": 2.61
+   },
+   "head_foot_colour_overlap": {
+    "median": 0.624
+   },
+   "head_skin_frac": {
+    "median": 0.0725
+   },
+   "jaw_hair_frac": {
+    "median": 0.0
+   },
+   "gates": {
+    "open_face": "NOT APPLICABLE",
+    "head_foot_orientation": "NOT VERIFIED",
+    "beard_present": "NOT VERIFIED"
+   },
+   "per_frame": [
+    {
+     "cycle": "idle",
+     "frame": "idle_00.png",
+     "head_width": 48,
+     "foot_width": 41,
+     "head_over_foot": 1.171,
+     "head_foot_colour_overlap": 0.6154,
+     "head_skin_frac": 0.0733,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_01.png",
+     "head_width": 48,
+     "foot_width": 41,
+     "head_over_foot": 1.171,
+     "head_foot_colour_overlap": 0.5896,
+     "head_skin_frac": 0.0744,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_02.png",
+     "head_width": 49,
+     "foot_width": 41,
+     "head_over_foot": 1.195,
+     "head_foot_colour_overlap": 0.621,
+     "head_skin_frac": 0.0748,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_03.png",
+     "head_width": 48,
+     "foot_width": 41,
+     "head_over_foot": 1.171,
+     "head_foot_colour_overlap": 0.5896,
+     "head_skin_frac": 0.0744,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_00.png",
+     "head_width": 48,
+     "foot_width": 107,
+     "head_over_foot": 0.449,
+     "head_foot_colour_overlap": 0.5881,
+     "head_skin_frac": 0.0872,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_01.png",
+     "head_width": 49,
+     "foot_width": 73,
+     "head_over_foot": 0.671,
+     "head_foot_colour_overlap": 0.5533,
+     "head_skin_frac": 0.0787,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_02.png",
+     "head_width": 108,
+     "foot_width": 75,
+     "head_over_foot": 1.44,
+     "head_foot_colour_overlap": 0.6251,
+     "head_skin_frac": 0.0686,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_03.png",
+     "head_width": 53,
+     "foot_width": 103,
+     "head_over_foot": 0.515,
+     "head_foot_colour_overlap": 0.5738,
+     "head_skin_frac": 0.0838,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_04.png",
+     "head_width": 49,
+     "foot_width": 106,
+     "head_over_foot": 0.462,
+     "head_foot_colour_overlap": 0.5637,
+     "head_skin_frac": 0.0841,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_05.png",
+     "head_width": 50,
+     "foot_width": 104,
+     "head_over_foot": 0.481,
+     "head_foot_colour_overlap": 0.5828,
+     "head_skin_frac": 0.0835,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_06.png",
+     "head_width": 48,
+     "foot_width": 98,
+     "head_over_foot": 0.49,
+     "head_foot_colour_overlap": 0.5739,
+     "head_skin_frac": 0.0863,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_07.png",
+     "head_width": 49,
+     "foot_width": 95,
+     "head_over_foot": 0.516,
+     "head_foot_colour_overlap": 0.5703,
+     "head_skin_frac": 0.0774,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_00.png",
+     "head_width": 121,
+     "foot_width": 85,
+     "head_over_foot": 1.424,
+     "head_foot_colour_overlap": 0.6721,
+     "head_skin_frac": 0.0507,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_01.png",
+     "head_width": 122,
+     "foot_width": 96,
+     "head_over_foot": 1.271,
+     "head_foot_colour_overlap": 0.6229,
+     "head_skin_frac": 0.061,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_02.png",
+     "head_width": 149,
+     "foot_width": 80,
+     "head_over_foot": 1.863,
+     "head_foot_colour_overlap": 0.6518,
+     "head_skin_frac": 0.084,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_03.png",
+     "head_width": 137,
+     "foot_width": 80,
+     "head_over_foot": 1.712,
+     "head_foot_colour_overlap": 0.691,
+     "head_skin_frac": 0.06,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_04.png",
+     "head_width": 107,
+     "foot_width": 41,
+     "head_over_foot": 2.61,
+     "head_foot_colour_overlap": 0.6824,
+     "head_skin_frac": 0.0577,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_00.png",
+     "head_width": 103,
+     "foot_width": 87,
+     "head_over_foot": 1.184,
+     "head_foot_colour_overlap": 0.6792,
+     "head_skin_frac": 0.0717,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_01.png",
+     "head_width": 93,
+     "foot_width": 76,
+     "head_over_foot": 1.224,
+     "head_foot_colour_overlap": 0.6494,
+     "head_skin_frac": 0.0628,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_02.png",
+     "head_width": 111,
+     "foot_width": 78,
+     "head_over_foot": 1.423,
+     "head_foot_colour_overlap": 0.6808,
+     "head_skin_frac": 0.071,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "death",
+     "frame": "death_00.png",
+     "head_width": 116,
+     "foot_width": 98,
+     "head_over_foot": 1.184,
+     "head_foot_colour_overlap": 0.6535,
+     "head_skin_frac": 0.0619,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "death",
+     "frame": "death_01.png",
+     "head_width": 45,
+     "foot_width": 38,
+     "head_over_foot": 1.184,
+     "head_foot_colour_overlap": 0.6399,
+     "head_skin_frac": 0.0632,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "death",
+     "frame": "death_02.png",
+     "head_width": 102,
+     "foot_width": 153,
+     "head_over_foot": 0.667,
+     "head_foot_colour_overlap": 0.847,
+     "head_skin_frac": 0.0093,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "death",
+     "frame": "death_03.png",
+     "head_width": 73,
+     "foot_width": 165,
+     "head_over_foot": 0.442,
+     "head_foot_colour_overlap": 0.8406,
+     "head_skin_frac": 0.0095,
+     "jaw_hair_frac": 0.0
+    }
+   ]
+  },
+  "industrial_grenadier": {
+   "era": "industrial",
+   "beard_declared": false,
+   "face_declared": false,
+   "frames": 24,
+   "head_over_foot": {
+    "min": 0.491,
+    "median": 1.06,
+    "max": 2.534
+   },
+   "head_foot_colour_overlap": {
+    "median": 0.5767
+   },
+   "head_skin_frac": {
+    "median": 0.2156
+   },
+   "jaw_hair_frac": {
+    "median": 0.0537
+   },
+   "gates": {
+    "open_face": "NOT APPLICABLE",
+    "head_foot_orientation": "NOT VERIFIED",
+    "beard_present": "NOT VERIFIED"
+   },
+   "per_frame": [
+    {
+     "cycle": "idle",
+     "frame": "idle_00.png",
+     "head_width": 56,
+     "foot_width": 48,
+     "head_over_foot": 1.167,
+     "head_foot_colour_overlap": 0.591,
+     "head_skin_frac": 0.2202,
+     "jaw_hair_frac": 0.039
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_01.png",
+     "head_width": 56,
+     "foot_width": 48,
+     "head_over_foot": 1.167,
+     "head_foot_colour_overlap": 0.6006,
+     "head_skin_frac": 0.2123,
+     "jaw_hair_frac": 0.0615
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_02.png",
+     "head_width": 56,
+     "foot_width": 48,
+     "head_over_foot": 1.167,
+     "head_foot_colour_overlap": 0.6028,
+     "head_skin_frac": 0.2184,
+     "jaw_hair_frac": 0.0473
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_03.png",
+     "head_width": 56,
+     "foot_width": 48,
+     "head_over_foot": 1.167,
+     "head_foot_colour_overlap": 0.6006,
+     "head_skin_frac": 0.2123,
+     "jaw_hair_frac": 0.0615
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_00.png",
+     "head_width": 56,
+     "foot_width": 108,
+     "head_over_foot": 0.519,
+     "head_foot_colour_overlap": 0.5602,
+     "head_skin_frac": 0.2252,
+     "jaw_hair_frac": 0.0543
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_01.png",
+     "head_width": 57,
+     "foot_width": 96,
+     "head_over_foot": 0.594,
+     "head_foot_colour_overlap": 0.5503,
+     "head_skin_frac": 0.2194,
+     "jaw_hair_frac": 0.0511
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_02.png",
+     "head_width": 57,
+     "foot_width": 91,
+     "head_over_foot": 0.626,
+     "head_foot_colour_overlap": 0.5606,
+     "head_skin_frac": 0.2273,
+     "jaw_hair_frac": 0.053
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_03.png",
+     "head_width": 56,
+     "foot_width": 97,
+     "head_over_foot": 0.577,
+     "head_foot_colour_overlap": 0.5782,
+     "head_skin_frac": 0.2249,
+     "jaw_hair_frac": 0.0621
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_04.png",
+     "head_width": 57,
+     "foot_width": 111,
+     "head_over_foot": 0.514,
+     "head_foot_colour_overlap": 0.5634,
+     "head_skin_frac": 0.2207,
+     "jaw_hair_frac": 0.0479
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_05.png",
+     "head_width": 57,
+     "foot_width": 116,
+     "head_over_foot": 0.491,
+     "head_foot_colour_overlap": 0.5701,
+     "head_skin_frac": 0.2168,
+     "jaw_hair_frac": 0.0559
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_06.png",
+     "head_width": 57,
+     "foot_width": 106,
+     "head_over_foot": 0.538,
+     "head_foot_colour_overlap": 0.5354,
+     "head_skin_frac": 0.2172,
+     "jaw_hair_frac": 0.0552
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_07.png",
+     "head_width": 57,
+     "foot_width": 103,
+     "head_over_foot": 0.553,
+     "head_foot_colour_overlap": 0.603,
+     "head_skin_frac": 0.2173,
+     "jaw_hair_frac": 0.0548
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_00.png",
+     "head_width": 103,
+     "foot_width": 101,
+     "head_over_foot": 1.02,
+     "head_foot_colour_overlap": 0.5707,
+     "head_skin_frac": 0.195,
+     "jaw_hair_frac": 0.0368
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_01.png",
+     "head_width": 105,
+     "foot_width": 88,
+     "head_over_foot": 1.193,
+     "head_foot_colour_overlap": 0.5838,
+     "head_skin_frac": 0.1826,
+     "jaw_hair_frac": 0.047
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_02.png",
+     "head_width": 112,
+     "foot_width": 79,
+     "head_over_foot": 1.418,
+     "head_foot_colour_overlap": 0.5752,
+     "head_skin_frac": 0.1843,
+     "jaw_hair_frac": 0.0399
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_03.png",
+     "head_width": 111,
+     "foot_width": 87,
+     "head_over_foot": 1.276,
+     "head_foot_colour_overlap": 0.5695,
+     "head_skin_frac": 0.1988,
+     "jaw_hair_frac": 0.0544
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_04.png",
+     "head_width": 57,
+     "foot_width": 74,
+     "head_over_foot": 0.77,
+     "head_foot_colour_overlap": 0.5733,
+     "head_skin_frac": 0.2119,
+     "jaw_hair_frac": 0.0659
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_00.png",
+     "head_width": 103,
+     "foot_width": 103,
+     "head_over_foot": 1.0,
+     "head_foot_colour_overlap": 0.5681,
+     "head_skin_frac": 0.2096,
+     "jaw_hair_frac": 0.0471
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_01.png",
+     "head_width": 79,
+     "foot_width": 50,
+     "head_over_foot": 1.58,
+     "head_foot_colour_overlap": 0.5887,
+     "head_skin_frac": 0.2144,
+     "jaw_hair_frac": 0.0585
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_02.png",
+     "head_width": 98,
+     "foot_width": 89,
+     "head_over_foot": 1.101,
+     "head_foot_colour_overlap": 0.5565,
+     "head_skin_frac": 0.2122,
+     "jaw_hair_frac": 0.0621
+    },
+    {
+     "cycle": "death",
+     "frame": "death_00.png",
+     "head_width": 147,
+     "foot_width": 58,
+     "head_over_foot": 2.534,
+     "head_foot_colour_overlap": 0.6056,
+     "head_skin_frac": 0.2302,
+     "jaw_hair_frac": 0.044
+    },
+    {
+     "cycle": "death",
+     "frame": "death_01.png",
+     "head_width": 57,
+     "foot_width": 48,
+     "head_over_foot": 1.188,
+     "head_foot_colour_overlap": 0.5819,
+     "head_skin_frac": 0.2204,
+     "jaw_hair_frac": 0.0707
+    },
+    {
+     "cycle": "death",
+     "frame": "death_02.png",
+     "head_width": 115,
+     "foot_width": 156,
+     "head_over_foot": 0.737,
+     "head_foot_colour_overlap": 0.6571,
+     "head_skin_frac": 0.0617,
+     "jaw_hair_frac": 0.0421
+    },
+    {
+     "cycle": "death",
+     "frame": "death_03.png",
+     "head_width": 88,
+     "foot_width": 49,
+     "head_over_foot": 1.796,
+     "head_foot_colour_overlap": 0.6789,
+     "head_skin_frac": 0.0333,
+     "jaw_hair_frac": 0.0105
+    }
+   ]
+  },
+  "industrial_rifle": {
+   "era": "industrial",
+   "beard_declared": false,
+   "face_declared": false,
+   "frames": 24,
+   "head_over_foot": {
+    "min": 0.429,
+    "median": 0.88,
+    "max": 3.211
+   },
+   "head_foot_colour_overlap": {
+    "median": 0.6308
+   },
+   "head_skin_frac": {
+    "median": 0.2128
+   },
+   "jaw_hair_frac": {
+    "median": 0.0362
+   },
+   "gates": {
+    "open_face": "NOT APPLICABLE",
+    "head_foot_orientation": "NOT VERIFIED",
+    "beard_present": "NOT VERIFIED"
+   },
+   "per_frame": [
+    {
+     "cycle": "idle",
+     "frame": "idle_00.png",
+     "head_width": 105,
+     "foot_width": 49,
+     "head_over_foot": 2.143,
+     "head_foot_colour_overlap": 0.6179,
+     "head_skin_frac": 0.2187,
+     "jaw_hair_frac": 0.0161
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_01.png",
+     "head_width": 105,
+     "foot_width": 49,
+     "head_over_foot": 2.143,
+     "head_foot_colour_overlap": 0.6326,
+     "head_skin_frac": 0.2102,
+     "jaw_hair_frac": 0.0286
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_02.png",
+     "head_width": 105,
+     "foot_width": 49,
+     "head_over_foot": 2.143,
+     "head_foot_colour_overlap": 0.6179,
+     "head_skin_frac": 0.2124,
+     "jaw_hair_frac": 0.0123
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_03.png",
+     "head_width": 105,
+     "foot_width": 49,
+     "head_over_foot": 2.143,
+     "head_foot_colour_overlap": 0.6326,
+     "head_skin_frac": 0.2102,
+     "jaw_hair_frac": 0.0286
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_00.png",
+     "head_width": 45,
+     "foot_width": 103,
+     "head_over_foot": 0.437,
+     "head_foot_colour_overlap": 0.6022,
+     "head_skin_frac": 0.2267,
+     "jaw_hair_frac": 0.0584
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_01.png",
+     "head_width": 45,
+     "foot_width": 105,
+     "head_over_foot": 0.429,
+     "head_foot_colour_overlap": 0.6229,
+     "head_skin_frac": 0.2273,
+     "jaw_hair_frac": 0.0463
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_02.png",
+     "head_width": 45,
+     "foot_width": 104,
+     "head_over_foot": 0.433,
+     "head_foot_colour_overlap": 0.5963,
+     "head_skin_frac": 0.2251,
+     "jaw_hair_frac": 0.0368
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_03.png",
+     "head_width": 45,
+     "foot_width": 104,
+     "head_over_foot": 0.433,
+     "head_foot_colour_overlap": 0.6096,
+     "head_skin_frac": 0.2205,
+     "jaw_hair_frac": 0.0312
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_04.png",
+     "head_width": 46,
+     "foot_width": 98,
+     "head_over_foot": 0.469,
+     "head_foot_colour_overlap": 0.5868,
+     "head_skin_frac": 0.2195,
+     "jaw_hair_frac": 0.0445
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_05.png",
+     "head_width": 46,
+     "foot_width": 105,
+     "head_over_foot": 0.438,
+     "head_foot_colour_overlap": 0.5982,
+     "head_skin_frac": 0.2237,
+     "jaw_hair_frac": 0.0435
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_06.png",
+     "head_width": 45,
+     "foot_width": 105,
+     "head_over_foot": 0.429,
+     "head_foot_colour_overlap": 0.6056,
+     "head_skin_frac": 0.2147,
+     "jaw_hair_frac": 0.0353
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_07.png",
+     "head_width": 119,
+     "foot_width": 106,
+     "head_over_foot": 1.123,
+     "head_foot_colour_overlap": 0.6373,
+     "head_skin_frac": 0.2133,
+     "jaw_hair_frac": 0.0355
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_00.png",
+     "head_width": 60,
+     "foot_width": 57,
+     "head_over_foot": 1.053,
+     "head_foot_colour_overlap": 0.629,
+     "head_skin_frac": 0.199,
+     "jaw_hair_frac": 0.0655
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_01.png",
+     "head_width": 183,
+     "foot_width": 57,
+     "head_over_foot": 3.211,
+     "head_foot_colour_overlap": 0.7059,
+     "head_skin_frac": 0.1305,
+     "jaw_hair_frac": 0.2017
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_02.png",
+     "head_width": 180,
+     "foot_width": 77,
+     "head_over_foot": 2.338,
+     "head_foot_colour_overlap": 0.649,
+     "head_skin_frac": 0.1335,
+     "jaw_hair_frac": 0.2112
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_03.png",
+     "head_width": 112,
+     "foot_width": 106,
+     "head_over_foot": 1.057,
+     "head_foot_colour_overlap": 0.7139,
+     "head_skin_frac": 0.1452,
+     "jaw_hair_frac": 0.1073
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_04.png",
+     "head_width": 47,
+     "foot_width": 57,
+     "head_over_foot": 0.825,
+     "head_foot_colour_overlap": 0.6266,
+     "head_skin_frac": 0.2073,
+     "jaw_hair_frac": 0.0629
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_00.png",
+     "head_width": 45,
+     "foot_width": 88,
+     "head_over_foot": 0.511,
+     "head_foot_colour_overlap": 0.6138,
+     "head_skin_frac": 0.2287,
+     "jaw_hair_frac": 0.0216
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_01.png",
+     "head_width": 111,
+     "foot_width": 36,
+     "head_over_foot": 3.083,
+     "head_foot_colour_overlap": 0.6864,
+     "head_skin_frac": 0.1529,
+     "jaw_hair_frac": 0.0808
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_02.png",
+     "head_width": 50,
+     "foot_width": 101,
+     "head_over_foot": 0.495,
+     "head_foot_colour_overlap": 0.6359,
+     "head_skin_frac": 0.2318,
+     "jaw_hair_frac": 0.0332
+    },
+    {
+     "cycle": "death",
+     "frame": "death_00.png",
+     "head_width": 99,
+     "foot_width": 80,
+     "head_over_foot": 1.238,
+     "head_foot_colour_overlap": 0.633,
+     "head_skin_frac": 0.1815,
+     "jaw_hair_frac": 0.0062
+    },
+    {
+     "cycle": "death",
+     "frame": "death_01.png",
+     "head_width": 45,
+     "foot_width": 87,
+     "head_over_foot": 0.517,
+     "head_foot_colour_overlap": 0.6445,
+     "head_skin_frac": 0.2152,
+     "jaw_hair_frac": 0.0166
+    },
+    {
+     "cycle": "death",
+     "frame": "death_02.png",
+     "head_width": 85,
+     "foot_width": 146,
+     "head_over_foot": 0.582,
+     "head_foot_colour_overlap": 0.6326,
+     "head_skin_frac": 0.0199,
+     "jaw_hair_frac": 0.0026
+    },
+    {
+     "cycle": "death",
+     "frame": "death_03.png",
+     "head_width": 173,
+     "foot_width": 185,
+     "head_over_foot": 0.935,
+     "head_foot_colour_overlap": 0.8018,
+     "head_skin_frac": 0.0,
+     "jaw_hair_frac": 0.0446
+    }
+   ]
+  },
+  "medieval_archer": {
+   "era": "medieval",
+   "beard_declared": true,
+   "face_declared": true,
+   "frames": 24,
+   "head_over_foot": {
+    "min": 0.198,
+    "median": 1.199,
+    "max": 2.93
+   },
+   "head_foot_colour_overlap": {
+    "median": 0.7268
+   },
+   "head_skin_frac": {
+    "median": 0.2344
+   },
+   "jaw_hair_frac": {
+    "median": 0.4167
+   },
+   "gates": {
+    "open_face": "PASS",
+    "head_foot_orientation": "NOT VERIFIED",
+    "beard_present": "NOT VERIFIED"
+   },
+   "per_frame": [
+    {
+     "cycle": "idle",
+     "frame": "idle_00.png",
+     "head_width": 86,
+     "foot_width": 44,
+     "head_over_foot": 1.955,
+     "head_foot_colour_overlap": 0.6766,
+     "head_skin_frac": 0.3108,
+     "jaw_hair_frac": 0.3224
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_01.png",
+     "head_width": 86,
+     "foot_width": 44,
+     "head_over_foot": 1.955,
+     "head_foot_colour_overlap": 0.6933,
+     "head_skin_frac": 0.3055,
+     "jaw_hair_frac": 0.3404
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_02.png",
+     "head_width": 86,
+     "foot_width": 44,
+     "head_over_foot": 1.955,
+     "head_foot_colour_overlap": 0.667,
+     "head_skin_frac": 0.3106,
+     "jaw_hair_frac": 0.3199
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_03.png",
+     "head_width": 86,
+     "foot_width": 44,
+     "head_over_foot": 1.955,
+     "head_foot_colour_overlap": 0.6933,
+     "head_skin_frac": 0.3055,
+     "jaw_hair_frac": 0.3404
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_00.png",
+     "head_width": 86,
+     "foot_width": 85,
+     "head_over_foot": 1.012,
+     "head_foot_colour_overlap": 0.776,
+     "head_skin_frac": 0.3324,
+     "jaw_hair_frac": 0.4613
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_01.png",
+     "head_width": 87,
+     "foot_width": 88,
+     "head_over_foot": 0.989,
+     "head_foot_colour_overlap": 0.7811,
+     "head_skin_frac": 0.1779,
+     "jaw_hair_frac": 0.4691
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_02.png",
+     "head_width": 87,
+     "foot_width": 99,
+     "head_over_foot": 0.879,
+     "head_foot_colour_overlap": 0.759,
+     "head_skin_frac": 0.1118,
+     "jaw_hair_frac": 0.4678
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_03.png",
+     "head_width": 89,
+     "foot_width": 103,
+     "head_over_foot": 0.864,
+     "head_foot_colour_overlap": 0.745,
+     "head_skin_frac": 0.222,
+     "jaw_hair_frac": 0.3139
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_04.png",
+     "head_width": 90,
+     "foot_width": 105,
+     "head_over_foot": 0.857,
+     "head_foot_colour_overlap": 0.7241,
+     "head_skin_frac": 0.2363,
+     "jaw_hair_frac": 0.3272
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_05.png",
+     "head_width": 89,
+     "foot_width": 105,
+     "head_over_foot": 0.848,
+     "head_foot_colour_overlap": 0.7311,
+     "head_skin_frac": 0.1144,
+     "jaw_hair_frac": 0.4805
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_06.png",
+     "head_width": 121,
+     "foot_width": 107,
+     "head_over_foot": 1.131,
+     "head_foot_colour_overlap": 0.7596,
+     "head_skin_frac": 0.093,
+     "jaw_hair_frac": 0.4172
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_07.png",
+     "head_width": 87,
+     "foot_width": 107,
+     "head_over_foot": 0.813,
+     "head_foot_colour_overlap": 0.7327,
+     "head_skin_frac": 0.1024,
+     "jaw_hair_frac": 0.4652
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_00.png",
+     "head_width": 126,
+     "foot_width": 43,
+     "head_over_foot": 2.93,
+     "head_foot_colour_overlap": 0.7088,
+     "head_skin_frac": 0.3232,
+     "jaw_hair_frac": 0.4036
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_01.png",
+     "head_width": 114,
+     "foot_width": 45,
+     "head_over_foot": 2.533,
+     "head_foot_colour_overlap": 0.7187,
+     "head_skin_frac": 0.1943,
+     "jaw_hair_frac": 0.404
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_02.png",
+     "head_width": 88,
+     "foot_width": 74,
+     "head_over_foot": 1.189,
+     "head_foot_colour_overlap": 0.7368,
+     "head_skin_frac": 0.0762,
+     "jaw_hair_frac": 0.4831
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_03.png",
+     "head_width": 81,
+     "foot_width": 45,
+     "head_over_foot": 1.8,
+     "head_foot_colour_overlap": 0.6944,
+     "head_skin_frac": 0.0916,
+     "jaw_hair_frac": 0.5005
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_04.png",
+     "head_width": 81,
+     "foot_width": 67,
+     "head_over_foot": 1.209,
+     "head_foot_colour_overlap": 0.7295,
+     "head_skin_frac": 0.2324,
+     "jaw_hair_frac": 0.4352
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_00.png",
+     "head_width": 88,
+     "foot_width": 64,
+     "head_over_foot": 1.375,
+     "head_foot_colour_overlap": 0.7177,
+     "head_skin_frac": 0.4057,
+     "jaw_hair_frac": 0.2629
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_01.png",
+     "head_width": 104,
+     "foot_width": 60,
+     "head_over_foot": 1.733,
+     "head_foot_colour_overlap": 0.7616,
+     "head_skin_frac": 0.2631,
+     "jaw_hair_frac": 0.4577
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_02.png",
+     "head_width": 111,
+     "foot_width": 82,
+     "head_over_foot": 1.354,
+     "head_foot_colour_overlap": 0.7615,
+     "head_skin_frac": 0.334,
+     "jaw_hair_frac": 0.4162
+    },
+    {
+     "cycle": "death",
+     "frame": "death_00.png",
+     "head_width": 87,
+     "foot_width": 51,
+     "head_over_foot": 1.706,
+     "head_foot_colour_overlap": 0.6933,
+     "head_skin_frac": 0.3743,
+     "jaw_hair_frac": 0.4722
+    },
+    {
+     "cycle": "death",
+     "frame": "death_01.png",
+     "head_width": 55,
+     "foot_width": 81,
+     "head_over_foot": 0.679,
+     "head_foot_colour_overlap": 0.5761,
+     "head_skin_frac": 0.5161,
+     "jaw_hair_frac": 0.2272
+    },
+    {
+     "cycle": "death",
+     "frame": "death_02.png",
+     "head_width": 87,
+     "foot_width": 156,
+     "head_over_foot": 0.558,
+     "head_foot_colour_overlap": 0.6883,
+     "head_skin_frac": 0.0,
+     "jaw_hair_frac": 0.5236
+    },
+    {
+     "cycle": "death",
+     "frame": "death_03.png",
+     "head_width": 18,
+     "foot_width": 91,
+     "head_over_foot": 0.198,
+     "head_foot_colour_overlap": 0.8626,
+     "head_skin_frac": 0.0,
+     "jaw_hair_frac": 0.0
+    }
+   ]
+  },
+  "medieval_armored": {
+   "era": "medieval",
+   "beard_declared": true,
+   "face_declared": true,
+   "frames": 24,
+   "head_over_foot": {
+    "min": 0.411,
+    "median": 0.889,
+    "max": 2.326
+   },
+   "head_foot_colour_overlap": {
+    "median": 0.5716
+   },
+   "head_skin_frac": {
+    "median": 0.0364
+   },
+   "jaw_hair_frac": {
+    "median": 0.0039
+   },
+   "gates": {
+    "open_face": "PASS",
+    "head_foot_orientation": "NOT VERIFIED",
+    "beard_present": "NOT VERIFIED"
+   },
+   "per_frame": [
+    {
+     "cycle": "idle",
+     "frame": "idle_00.png",
+     "head_width": 45,
+     "foot_width": 47,
+     "head_over_foot": 0.957,
+     "head_foot_colour_overlap": 0.5263,
+     "head_skin_frac": 0.0364,
+     "jaw_hair_frac": 0.0067
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_01.png",
+     "head_width": 45,
+     "foot_width": 47,
+     "head_over_foot": 0.957,
+     "head_foot_colour_overlap": 0.5527,
+     "head_skin_frac": 0.0334,
+     "jaw_hair_frac": 0.0068
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_02.png",
+     "head_width": 45,
+     "foot_width": 47,
+     "head_over_foot": 0.957,
+     "head_foot_colour_overlap": 0.5633,
+     "head_skin_frac": 0.031,
+     "jaw_hair_frac": 0.0045
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_03.png",
+     "head_width": 45,
+     "foot_width": 47,
+     "head_over_foot": 0.957,
+     "head_foot_colour_overlap": 0.5527,
+     "head_skin_frac": 0.0334,
+     "jaw_hair_frac": 0.0068
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_00.png",
+     "head_width": 45,
+     "foot_width": 96,
+     "head_over_foot": 0.469,
+     "head_foot_colour_overlap": 0.5353,
+     "head_skin_frac": 0.0418,
+     "jaw_hair_frac": 0.0022
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_01.png",
+     "head_width": 46,
+     "foot_width": 91,
+     "head_over_foot": 0.505,
+     "head_foot_colour_overlap": 0.5501,
+     "head_skin_frac": 0.0355,
+     "jaw_hair_frac": 0.0011
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_02.png",
+     "head_width": 46,
+     "foot_width": 62,
+     "head_over_foot": 0.742,
+     "head_foot_colour_overlap": 0.5624,
+     "head_skin_frac": 0.0321,
+     "jaw_hair_frac": 0.0011
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_03.png",
+     "head_width": 46,
+     "foot_width": 110,
+     "head_over_foot": 0.418,
+     "head_foot_colour_overlap": 0.5916,
+     "head_skin_frac": 0.0385,
+     "jaw_hair_frac": 0.0011
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_04.png",
+     "head_width": 46,
+     "foot_width": 112,
+     "head_over_foot": 0.411,
+     "head_foot_colour_overlap": 0.6149,
+     "head_skin_frac": 0.0359,
+     "jaw_hair_frac": 0.0022
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_05.png",
+     "head_width": 46,
+     "foot_width": 105,
+     "head_over_foot": 0.438,
+     "head_foot_colour_overlap": 0.638,
+     "head_skin_frac": 0.0397,
+     "jaw_hair_frac": 0.0011
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_06.png",
+     "head_width": 46,
+     "foot_width": 52,
+     "head_over_foot": 0.885,
+     "head_foot_colour_overlap": 0.5793,
+     "head_skin_frac": 0.036,
+     "jaw_hair_frac": 0.0045
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_07.png",
+     "head_width": 47,
+     "foot_width": 113,
+     "head_over_foot": 0.416,
+     "head_foot_colour_overlap": 0.538,
+     "head_skin_frac": 0.0409,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_00.png",
+     "head_width": 93,
+     "foot_width": 81,
+     "head_over_foot": 1.148,
+     "head_foot_colour_overlap": 0.5985,
+     "head_skin_frac": 0.0524,
+     "jaw_hair_frac": 0.0009
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_01.png",
+     "head_width": 108,
+     "foot_width": 121,
+     "head_over_foot": 0.893,
+     "head_foot_colour_overlap": 0.5751,
+     "head_skin_frac": 0.0363,
+     "jaw_hair_frac": 0.0031
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_02.png",
+     "head_width": 56,
+     "foot_width": 125,
+     "head_over_foot": 0.448,
+     "head_foot_colour_overlap": 0.5681,
+     "head_skin_frac": 0.0389,
+     "jaw_hair_frac": 0.0
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_03.png",
+     "head_width": 93,
+     "foot_width": 104,
+     "head_over_foot": 0.894,
+     "head_foot_colour_overlap": 0.5638,
+     "head_skin_frac": 0.0395,
+     "jaw_hair_frac": 0.0127
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_04.png",
+     "head_width": 115,
+     "foot_width": 71,
+     "head_over_foot": 1.62,
+     "head_foot_colour_overlap": 0.7091,
+     "head_skin_frac": 0.0294,
+     "jaw_hair_frac": 0.0028
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_00.png",
+     "head_width": 45,
+     "foot_width": 46,
+     "head_over_foot": 0.978,
+     "head_foot_colour_overlap": 0.5505,
+     "head_skin_frac": 0.0383,
+     "jaw_hair_frac": 0.009
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_01.png",
+     "head_width": 80,
+     "foot_width": 76,
+     "head_over_foot": 1.053,
+     "head_foot_colour_overlap": 0.6183,
+     "head_skin_frac": 0.0445,
+     "jaw_hair_frac": 0.0074
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_02.png",
+     "head_width": 52,
+     "foot_width": 107,
+     "head_over_foot": 0.486,
+     "head_foot_colour_overlap": 0.5662,
+     "head_skin_frac": 0.0395,
+     "jaw_hair_frac": 0.0033
+    },
+    {
+     "cycle": "death",
+     "frame": "death_00.png",
+     "head_width": 107,
+     "foot_width": 46,
+     "head_over_foot": 2.326,
+     "head_foot_colour_overlap": 0.59,
+     "head_skin_frac": 0.0919,
+     "jaw_hair_frac": 0.0214
+    },
+    {
+     "cycle": "death",
+     "frame": "death_01.png",
+     "head_width": 45,
+     "foot_width": 75,
+     "head_over_foot": 0.6,
+     "head_foot_colour_overlap": 0.6772,
+     "head_skin_frac": 0.0331,
+     "jaw_hair_frac": 0.0069
+    },
+    {
+     "cycle": "death",
+     "frame": "death_02.png",
+     "head_width": 145,
+     "foot_width": 146,
+     "head_over_foot": 0.993,
+     "head_foot_colour_overlap": 0.7627,
+     "head_skin_frac": 0.0102,
+     "jaw_hair_frac": 0.0052
+    },
+    {
+     "cycle": "death",
+     "frame": "death_03.png",
+     "head_width": 85,
+     "foot_width": 193,
+     "head_over_foot": 0.44,
+     "head_foot_colour_overlap": 0.6708,
+     "head_skin_frac": 0.0082,
+     "jaw_hair_frac": 0.2847
+    }
+   ]
+  },
+  "medieval_crossbow": {
+   "era": "medieval",
+   "beard_declared": true,
+   "face_declared": true,
+   "frames": 24,
+   "head_over_foot": {
+    "min": 0.717,
+    "median": 0.931,
+    "max": 3.096
+   },
+   "head_foot_colour_overlap": {
+    "median": 0.7486
+   },
+   "head_skin_frac": {
+    "median": 0.1316
+   },
+   "jaw_hair_frac": {
+    "median": 0.0592
+   },
+   "gates": {
+    "open_face": "PASS",
+    "head_foot_orientation": "NOT VERIFIED",
+    "beard_present": "NOT VERIFIED"
+   },
+   "per_frame": [
+    {
+     "cycle": "idle",
+     "frame": "idle_00.png",
+     "head_width": 79,
+     "foot_width": 51,
+     "head_over_foot": 1.549,
+     "head_foot_colour_overlap": 0.7618,
+     "head_skin_frac": 0.1264,
+     "jaw_hair_frac": 0.0773
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_01.png",
+     "head_width": 79,
+     "foot_width": 51,
+     "head_over_foot": 1.549,
+     "head_foot_colour_overlap": 0.7464,
+     "head_skin_frac": 0.133,
+     "jaw_hair_frac": 0.0999
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_02.png",
+     "head_width": 79,
+     "foot_width": 51,
+     "head_over_foot": 1.549,
+     "head_foot_colour_overlap": 0.7507,
+     "head_skin_frac": 0.1357,
+     "jaw_hair_frac": 0.083
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_03.png",
+     "head_width": 79,
+     "foot_width": 51,
+     "head_over_foot": 1.549,
+     "head_foot_colour_overlap": 0.7464,
+     "head_skin_frac": 0.133,
+     "jaw_hair_frac": 0.0999
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_00.png",
+     "head_width": 81,
+     "foot_width": 108,
+     "head_over_foot": 0.75,
+     "head_foot_colour_overlap": 0.7427,
+     "head_skin_frac": 0.1263,
+     "jaw_hair_frac": 0.0531
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_01.png",
+     "head_width": 81,
+     "foot_width": 113,
+     "head_over_foot": 0.717,
+     "head_foot_colour_overlap": 0.7249,
+     "head_skin_frac": 0.1318,
+     "jaw_hair_frac": 0.0596
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_02.png",
+     "head_width": 132,
+     "foot_width": 103,
+     "head_over_foot": 1.282,
+     "head_foot_colour_overlap": 0.7064,
+     "head_skin_frac": 0.11,
+     "jaw_hair_frac": 0.04
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_03.png",
+     "head_width": 81,
+     "foot_width": 103,
+     "head_over_foot": 0.786,
+     "head_foot_colour_overlap": 0.7856,
+     "head_skin_frac": 0.1442,
+     "jaw_hair_frac": 0.0622
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_04.png",
+     "head_width": 81,
+     "foot_width": 105,
+     "head_over_foot": 0.771,
+     "head_foot_colour_overlap": 0.7462,
+     "head_skin_frac": 0.1371,
+     "jaw_hair_frac": 0.0463
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_05.png",
+     "head_width": 80,
+     "foot_width": 111,
+     "head_over_foot": 0.721,
+     "head_foot_colour_overlap": 0.7049,
+     "head_skin_frac": 0.1309,
+     "jaw_hair_frac": 0.0512
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_06.png",
+     "head_width": 81,
+     "foot_width": 97,
+     "head_over_foot": 0.835,
+     "head_foot_colour_overlap": 0.646,
+     "head_skin_frac": 0.1315,
+     "jaw_hair_frac": 0.0513
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_07.png",
+     "head_width": 81,
+     "foot_width": 106,
+     "head_over_foot": 0.764,
+     "head_foot_colour_overlap": 0.7632,
+     "head_skin_frac": 0.1285,
+     "jaw_hair_frac": 0.0517
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_00.png",
+     "head_width": 161,
+     "foot_width": 52,
+     "head_over_foot": 3.096,
+     "head_foot_colour_overlap": 0.8325,
+     "head_skin_frac": 0.0882,
+     "jaw_hair_frac": 0.0202
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_01.png",
+     "head_width": 137,
+     "foot_width": 69,
+     "head_over_foot": 1.986,
+     "head_foot_colour_overlap": 0.7246,
+     "head_skin_frac": 0.0859,
+     "jaw_hair_frac": 0.0225
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_02.png",
+     "head_width": 134,
+     "foot_width": 84,
+     "head_over_foot": 1.595,
+     "head_foot_colour_overlap": 0.7709,
+     "head_skin_frac": 0.1098,
+     "jaw_hair_frac": 0.0363
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_03.png",
+     "head_width": 78,
+     "foot_width": 88,
+     "head_over_foot": 0.886,
+     "head_foot_colour_overlap": 0.8167,
+     "head_skin_frac": 0.1443,
+     "jaw_hair_frac": 0.0337
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_04.png",
+     "head_width": 81,
+     "foot_width": 67,
+     "head_over_foot": 1.209,
+     "head_foot_colour_overlap": 0.8394,
+     "head_skin_frac": 0.1384,
+     "jaw_hair_frac": 0.0293
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_00.png",
+     "head_width": 82,
+     "foot_width": 94,
+     "head_over_foot": 0.872,
+     "head_foot_colour_overlap": 0.7399,
+     "head_skin_frac": 0.1326,
+     "jaw_hair_frac": 0.0609
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_01.png",
+     "head_width": 117,
+     "foot_width": 104,
+     "head_over_foot": 1.125,
+     "head_foot_colour_overlap": 0.794,
+     "head_skin_frac": 0.1248,
+     "jaw_hair_frac": 0.0729
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_02.png",
+     "head_width": 84,
+     "foot_width": 110,
+     "head_over_foot": 0.764,
+     "head_foot_colour_overlap": 0.7171,
+     "head_skin_frac": 0.1392,
+     "jaw_hair_frac": 0.0589
+    },
+    {
+     "cycle": "death",
+     "frame": "death_00.png",
+     "head_width": 79,
+     "foot_width": 93,
+     "head_over_foot": 0.849,
+     "head_foot_colour_overlap": 0.7746,
+     "head_skin_frac": 0.1349,
+     "jaw_hair_frac": 0.1683
+    },
+    {
+     "cycle": "death",
+     "frame": "death_01.png",
+     "head_width": 82,
+     "foot_width": 84,
+     "head_over_foot": 0.976,
+     "head_foot_colour_overlap": 0.7583,
+     "head_skin_frac": 0.1357,
+     "jaw_hair_frac": 0.144
+    },
+    {
+     "cycle": "death",
+     "frame": "death_02.png",
+     "head_width": 174,
+     "foot_width": 178,
+     "head_over_foot": 0.978,
+     "head_foot_colour_overlap": 0.6981,
+     "head_skin_frac": 0.0005,
+     "jaw_hair_frac": 0.1162
+    },
+    {
+     "cycle": "death",
+     "frame": "death_03.png",
+     "head_width": 143,
+     "foot_width": 195,
+     "head_over_foot": 0.733,
+     "head_foot_colour_overlap": 0.883,
+     "head_skin_frac": 0.0537,
+     "jaw_hair_frac": 0.1003
+    }
+   ]
+  },
+  "medieval_knight": {
+   "era": "medieval",
+   "beard_declared": true,
+   "face_declared": true,
+   "frames": 24,
+   "head_over_foot": {
+    "min": 0.324,
+    "median": 0.852,
+    "max": 2.2
+   },
+   "head_foot_colour_overlap": {
+    "median": 0.6444
+   },
+   "head_skin_frac": {
+    "median": 0.0636
+   },
+   "jaw_hair_frac": {
+    "median": 0.0214
+   },
+   "gates": {
+    "open_face": "PASS",
+    "head_foot_orientation": "NOT VERIFIED",
+    "beard_present": "NOT VERIFIED"
+   },
+   "per_frame": [
+    {
+     "cycle": "idle",
+     "frame": "idle_00.png",
+     "head_width": 88,
+     "foot_width": 40,
+     "head_over_foot": 2.2,
+     "head_foot_colour_overlap": 0.5637,
+     "head_skin_frac": 0.0806,
+     "jaw_hair_frac": 0.0196
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_01.png",
+     "head_width": 88,
+     "foot_width": 40,
+     "head_over_foot": 2.2,
+     "head_foot_colour_overlap": 0.5649,
+     "head_skin_frac": 0.0707,
+     "jaw_hair_frac": 0.0208
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_02.png",
+     "head_width": 88,
+     "foot_width": 40,
+     "head_over_foot": 2.2,
+     "head_foot_colour_overlap": 0.5713,
+     "head_skin_frac": 0.0757,
+     "jaw_hair_frac": 0.0225
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_03.png",
+     "head_width": 88,
+     "foot_width": 40,
+     "head_over_foot": 2.2,
+     "head_foot_colour_overlap": 0.5649,
+     "head_skin_frac": 0.0707,
+     "jaw_hair_frac": 0.0208
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_00.png",
+     "head_width": 107,
+     "foot_width": 110,
+     "head_over_foot": 0.973,
+     "head_foot_colour_overlap": 0.6256,
+     "head_skin_frac": 0.0493,
+     "jaw_hair_frac": 0.0136
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_01.png",
+     "head_width": 50,
+     "foot_width": 113,
+     "head_over_foot": 0.442,
+     "head_foot_colour_overlap": 0.7381,
+     "head_skin_frac": 0.0704,
+     "jaw_hair_frac": 0.0218
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_02.png",
+     "head_width": 83,
+     "foot_width": 119,
+     "head_over_foot": 0.697,
+     "head_foot_colour_overlap": 0.6555,
+     "head_skin_frac": 0.0477,
+     "jaw_hair_frac": 0.011
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_03.png",
+     "head_width": 87,
+     "foot_width": 117,
+     "head_over_foot": 0.744,
+     "head_foot_colour_overlap": 0.6608,
+     "head_skin_frac": 0.0693,
+     "jaw_hair_frac": 0.0141
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_04.png",
+     "head_width": 94,
+     "foot_width": 113,
+     "head_over_foot": 0.832,
+     "head_foot_colour_overlap": 0.6708,
+     "head_skin_frac": 0.0677,
+     "jaw_hair_frac": 0.0209
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_05.png",
+     "head_width": 52,
+     "foot_width": 114,
+     "head_over_foot": 0.456,
+     "head_foot_colour_overlap": 0.5968,
+     "head_skin_frac": 0.0436,
+     "jaw_hair_frac": 0.0258
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_06.png",
+     "head_width": 53,
+     "foot_width": 110,
+     "head_over_foot": 0.482,
+     "head_foot_colour_overlap": 0.583,
+     "head_skin_frac": 0.0881,
+     "jaw_hair_frac": 0.0177
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_07.png",
+     "head_width": 53,
+     "foot_width": 119,
+     "head_over_foot": 0.445,
+     "head_foot_colour_overlap": 0.592,
+     "head_skin_frac": 0.089,
+     "jaw_hair_frac": 0.0323
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_00.png",
+     "head_width": 117,
+     "foot_width": 78,
+     "head_over_foot": 1.5,
+     "head_foot_colour_overlap": 0.6567,
+     "head_skin_frac": 0.0388,
+     "jaw_hair_frac": 0.005
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_01.png",
+     "head_width": 89,
+     "foot_width": 119,
+     "head_over_foot": 0.748,
+     "head_foot_colour_overlap": 0.619,
+     "head_skin_frac": 0.0479,
+     "jaw_hair_frac": 0.0289
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_02.png",
+     "head_width": 95,
+     "foot_width": 122,
+     "head_over_foot": 0.779,
+     "head_foot_colour_overlap": 0.6333,
+     "head_skin_frac": 0.0348,
+     "jaw_hair_frac": 0.0195
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_03.png",
+     "head_width": 102,
+     "foot_width": 76,
+     "head_over_foot": 1.342,
+     "head_foot_colour_overlap": 0.6667,
+     "head_skin_frac": 0.0601,
+     "jaw_hair_frac": 0.0137
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_04.png",
+     "head_width": 89,
+     "foot_width": 82,
+     "head_over_foot": 1.085,
+     "head_foot_colour_overlap": 0.6748,
+     "head_skin_frac": 0.0696,
+     "jaw_hair_frac": 0.0246
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_00.png",
+     "head_width": 88,
+     "foot_width": 77,
+     "head_over_foot": 1.143,
+     "head_foot_colour_overlap": 0.5818,
+     "head_skin_frac": 0.0746,
+     "jaw_hair_frac": 0.0169
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_01.png",
+     "head_width": 113,
+     "foot_width": 93,
+     "head_over_foot": 1.215,
+     "head_foot_colour_overlap": 0.7159,
+     "head_skin_frac": 0.0671,
+     "jaw_hair_frac": 0.0225
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_02.png",
+     "head_width": 115,
+     "foot_width": 114,
+     "head_over_foot": 1.009,
+     "head_foot_colour_overlap": 0.6721,
+     "head_skin_frac": 0.0482,
+     "jaw_hair_frac": 0.0431
+    },
+    {
+     "cycle": "death",
+     "frame": "death_00.png",
+     "head_width": 109,
+     "foot_width": 125,
+     "head_over_foot": 0.872,
+     "head_foot_colour_overlap": 0.7088,
+     "head_skin_frac": 0.0508,
+     "jaw_hair_frac": 0.0442
+    },
+    {
+     "cycle": "death",
+     "frame": "death_01.png",
+     "head_width": 56,
+     "foot_width": 97,
+     "head_over_foot": 0.577,
+     "head_foot_colour_overlap": 0.6004,
+     "head_skin_frac": 0.0266,
+     "jaw_hair_frac": 0.0244
+    },
+    {
+     "cycle": "death",
+     "frame": "death_02.png",
+     "head_width": 99,
+     "foot_width": 165,
+     "head_over_foot": 0.6,
+     "head_foot_colour_overlap": 0.7792,
+     "head_skin_frac": 0.0005,
+     "jaw_hair_frac": 0.0279
+    },
+    {
+     "cycle": "death",
+     "frame": "death_03.png",
+     "head_width": 61,
+     "foot_width": 188,
+     "head_over_foot": 0.324,
+     "head_foot_colour_overlap": 0.8933,
+     "head_skin_frac": 0.0367,
+     "jaw_hair_frac": 0.0828
+    }
+   ]
+  },
+  "prehistoric_hunter": {
+   "era": "stone age",
+   "beard_declared": true,
+   "face_declared": true,
+   "frames": 24,
+   "head_over_foot": {
+    "min": 0.359,
+    "median": 1.238,
+    "max": 2.31
+   },
+   "head_foot_colour_overlap": {
+    "median": 0.6818
+   },
+   "head_skin_frac": {
+    "median": 0.1105
+   },
+   "jaw_hair_frac": {
+    "median": 0.0107
+   },
+   "gates": {
+    "open_face": "PASS",
+    "head_foot_orientation": "NOT VERIFIED",
+    "beard_present": "NOT VERIFIED"
+   },
+   "per_frame": [
+    {
+     "cycle": "idle",
+     "frame": "idle_00.png",
+     "head_width": 73,
+     "foot_width": 52,
+     "head_over_foot": 1.404,
+     "head_foot_colour_overlap": 0.7056,
+     "head_skin_frac": 0.1097,
+     "jaw_hair_frac": 0.0352
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_01.png",
+     "head_width": 73,
+     "foot_width": 52,
+     "head_over_foot": 1.404,
+     "head_foot_colour_overlap": 0.7193,
+     "head_skin_frac": 0.107,
+     "jaw_hair_frac": 0.0365
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_02.png",
+     "head_width": 73,
+     "foot_width": 52,
+     "head_over_foot": 1.404,
+     "head_foot_colour_overlap": 0.691,
+     "head_skin_frac": 0.1072,
+     "jaw_hair_frac": 0.0311
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_03.png",
+     "head_width": 73,
+     "foot_width": 52,
+     "head_over_foot": 1.404,
+     "head_foot_colour_overlap": 0.7193,
+     "head_skin_frac": 0.107,
+     "jaw_hair_frac": 0.0365
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_00.png",
+     "head_width": 74,
+     "foot_width": 109,
+     "head_over_foot": 0.679,
+     "head_foot_colour_overlap": 0.6087,
+     "head_skin_frac": 0.1113,
+     "jaw_hair_frac": 0.0102
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_01.png",
+     "head_width": 74,
+     "foot_width": 109,
+     "head_over_foot": 0.679,
+     "head_foot_colour_overlap": 0.5766,
+     "head_skin_frac": 0.1121,
+     "jaw_hair_frac": 0.0096
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_02.png",
+     "head_width": 74,
+     "foot_width": 101,
+     "head_over_foot": 0.733,
+     "head_foot_colour_overlap": 0.6441,
+     "head_skin_frac": 0.1135,
+     "jaw_hair_frac": 0.0102
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_03.png",
+     "head_width": 73,
+     "foot_width": 113,
+     "head_over_foot": 0.646,
+     "head_foot_colour_overlap": 0.6558,
+     "head_skin_frac": 0.1143,
+     "jaw_hair_frac": 0.0045
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_04.png",
+     "head_width": 73,
+     "foot_width": 107,
+     "head_over_foot": 0.682,
+     "head_foot_colour_overlap": 0.6531,
+     "head_skin_frac": 0.1154,
+     "jaw_hair_frac": 0.0071
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_05.png",
+     "head_width": 74,
+     "foot_width": 113,
+     "head_over_foot": 0.655,
+     "head_foot_colour_overlap": 0.654,
+     "head_skin_frac": 0.113,
+     "jaw_hair_frac": 0.0103
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_06.png",
+     "head_width": 74,
+     "foot_width": 71,
+     "head_over_foot": 1.042,
+     "head_foot_colour_overlap": 0.6439,
+     "head_skin_frac": 0.1158,
+     "jaw_hair_frac": 0.0076
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_07.png",
+     "head_width": 71,
+     "foot_width": 98,
+     "head_over_foot": 0.724,
+     "head_foot_colour_overlap": 0.6342,
+     "head_skin_frac": 0.1207,
+     "jaw_hair_frac": 0.0162
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_00.png",
+     "head_width": 115,
+     "foot_width": 52,
+     "head_over_foot": 2.212,
+     "head_foot_colour_overlap": 0.8469,
+     "head_skin_frac": 0.1219,
+     "jaw_hair_frac": 0.0097
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_01.png",
+     "head_width": 111,
+     "foot_width": 52,
+     "head_over_foot": 2.135,
+     "head_foot_colour_overlap": 0.7497,
+     "head_skin_frac": 0.1136,
+     "jaw_hair_frac": 0.0097
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_02.png",
+     "head_width": 72,
+     "foot_width": 51,
+     "head_over_foot": 1.412,
+     "head_foot_colour_overlap": 0.7124,
+     "head_skin_frac": 0.1061,
+     "jaw_hair_frac": 0.0033
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_03.png",
+     "head_width": 72,
+     "foot_width": 66,
+     "head_over_foot": 1.091,
+     "head_foot_colour_overlap": 0.6726,
+     "head_skin_frac": 0.1059,
+     "jaw_hair_frac": 0.0098
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_04.png",
+     "head_width": 72,
+     "foot_width": 52,
+     "head_over_foot": 1.385,
+     "head_foot_colour_overlap": 0.7171,
+     "head_skin_frac": 0.107,
+     "jaw_hair_frac": 0.0111
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_00.png",
+     "head_width": 73,
+     "foot_width": 51,
+     "head_over_foot": 1.431,
+     "head_foot_colour_overlap": 0.7225,
+     "head_skin_frac": 0.1032,
+     "jaw_hair_frac": 0.0345
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_01.png",
+     "head_width": 97,
+     "foot_width": 42,
+     "head_over_foot": 2.31,
+     "head_foot_colour_overlap": 0.7468,
+     "head_skin_frac": 0.1295,
+     "jaw_hair_frac": 0.0154
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_02.png",
+     "head_width": 73,
+     "foot_width": 92,
+     "head_over_foot": 0.793,
+     "head_foot_colour_overlap": 0.6972,
+     "head_skin_frac": 0.1038,
+     "jaw_hair_frac": 0.1337
+    },
+    {
+     "cycle": "death",
+     "frame": "death_00.png",
+     "head_width": 113,
+     "foot_width": 52,
+     "head_over_foot": 2.173,
+     "head_foot_colour_overlap": 0.7184,
+     "head_skin_frac": 0.0958,
+     "jaw_hair_frac": 0.08
+    },
+    {
+     "cycle": "death",
+     "frame": "death_01.png",
+     "head_width": 74,
+     "foot_width": 52,
+     "head_over_foot": 1.423,
+     "head_foot_colour_overlap": 0.6605,
+     "head_skin_frac": 0.1122,
+     "jaw_hair_frac": 0.0064
+    },
+    {
+     "cycle": "death",
+     "frame": "death_02.png",
+     "head_width": 92,
+     "foot_width": 150,
+     "head_over_foot": 0.613,
+     "head_foot_colour_overlap": 0.639,
+     "head_skin_frac": 0.0222,
+     "jaw_hair_frac": 0.0271
+    },
+    {
+     "cycle": "death",
+     "frame": "death_03.png",
+     "head_width": 65,
+     "foot_width": 181,
+     "head_over_foot": 0.359,
+     "head_foot_colour_overlap": 0.5535,
+     "head_skin_frac": 0.0059,
+     "jaw_hair_frac": 0.2047
+    }
+   ]
+  },
+  "prehistoric_melee": {
+   "era": "stone age",
+   "beard_declared": true,
+   "face_declared": true,
+   "frames": 24,
+   "head_over_foot": {
+    "min": 0.397,
+    "median": 1.158,
+    "max": 3.148
+   },
+   "head_foot_colour_overlap": {
+    "median": 0.7628
+   },
+   "head_skin_frac": {
+    "median": 0.1683
+   },
+   "jaw_hair_frac": {
+    "median": 0.0425
+   },
+   "gates": {
+    "open_face": "PASS",
+    "head_foot_orientation": "NOT VERIFIED",
+    "beard_present": "NOT VERIFIED"
+   },
+   "per_frame": [
+    {
+     "cycle": "idle",
+     "frame": "idle_00.png",
+     "head_width": 68,
+     "foot_width": 54,
+     "head_over_foot": 1.259,
+     "head_foot_colour_overlap": 0.8026,
+     "head_skin_frac": 0.1728,
+     "jaw_hair_frac": 0.0304
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_01.png",
+     "head_width": 68,
+     "foot_width": 54,
+     "head_over_foot": 1.259,
+     "head_foot_colour_overlap": 0.7837,
+     "head_skin_frac": 0.1713,
+     "jaw_hair_frac": 0.0385
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_02.png",
+     "head_width": 68,
+     "foot_width": 54,
+     "head_over_foot": 1.259,
+     "head_foot_colour_overlap": 0.8319,
+     "head_skin_frac": 0.1729,
+     "jaw_hair_frac": 0.0377
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_03.png",
+     "head_width": 68,
+     "foot_width": 54,
+     "head_over_foot": 1.259,
+     "head_foot_colour_overlap": 0.7837,
+     "head_skin_frac": 0.1713,
+     "jaw_hair_frac": 0.0385
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_00.png",
+     "head_width": 124,
+     "foot_width": 100,
+     "head_over_foot": 1.24,
+     "head_foot_colour_overlap": 0.7634,
+     "head_skin_frac": 0.1756,
+     "jaw_hair_frac": 0.0418
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_01.png",
+     "head_width": 70,
+     "foot_width": 98,
+     "head_over_foot": 0.714,
+     "head_foot_colour_overlap": 0.7462,
+     "head_skin_frac": 0.1761,
+     "jaw_hair_frac": 0.0431
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_02.png",
+     "head_width": 129,
+     "foot_width": 104,
+     "head_over_foot": 1.24,
+     "head_foot_colour_overlap": 0.7701,
+     "head_skin_frac": 0.1565,
+     "jaw_hair_frac": 0.0377
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_03.png",
+     "head_width": 129,
+     "foot_width": 118,
+     "head_over_foot": 1.093,
+     "head_foot_colour_overlap": 0.7189,
+     "head_skin_frac": 0.1636,
+     "jaw_hair_frac": 0.0274
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_04.png",
+     "head_width": 123,
+     "foot_width": 111,
+     "head_over_foot": 1.108,
+     "head_foot_colour_overlap": 0.6792,
+     "head_skin_frac": 0.2459,
+     "jaw_hair_frac": 0.3303
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_05.png",
+     "head_width": 71,
+     "foot_width": 108,
+     "head_over_foot": 0.657,
+     "head_foot_colour_overlap": 0.7622,
+     "head_skin_frac": 0.1746,
+     "jaw_hair_frac": 0.0393
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_06.png",
+     "head_width": 68,
+     "foot_width": 105,
+     "head_over_foot": 0.648,
+     "head_foot_colour_overlap": 0.7185,
+     "head_skin_frac": 0.1652,
+     "jaw_hair_frac": 0.0522
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_07.png",
+     "head_width": 140,
+     "foot_width": 116,
+     "head_over_foot": 1.207,
+     "head_foot_colour_overlap": 0.6527,
+     "head_skin_frac": 0.1444,
+     "jaw_hair_frac": 0.0254
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_00.png",
+     "head_width": 121,
+     "foot_width": 53,
+     "head_over_foot": 2.283,
+     "head_foot_colour_overlap": 0.7817,
+     "head_skin_frac": 0.0988,
+     "jaw_hair_frac": 0.1326
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_01.png",
+     "head_width": 136,
+     "foot_width": 124,
+     "head_over_foot": 1.097,
+     "head_foot_colour_overlap": 0.6858,
+     "head_skin_frac": 0.1046,
+     "jaw_hair_frac": 0.2534
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_02.png",
+     "head_width": 122,
+     "foot_width": 122,
+     "head_over_foot": 1.0,
+     "head_foot_colour_overlap": 0.7228,
+     "head_skin_frac": 0.1408,
+     "jaw_hair_frac": 0.0899
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_03.png",
+     "head_width": 120,
+     "foot_width": 114,
+     "head_over_foot": 1.053,
+     "head_foot_colour_overlap": 0.7186,
+     "head_skin_frac": 0.2132,
+     "jaw_hair_frac": 0.2914
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_04.png",
+     "head_width": 142,
+     "foot_width": 89,
+     "head_over_foot": 1.596,
+     "head_foot_colour_overlap": 0.7298,
+     "head_skin_frac": 0.1029,
+     "jaw_hair_frac": 0.0573
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_00.png",
+     "head_width": 170,
+     "foot_width": 54,
+     "head_over_foot": 3.148,
+     "head_foot_colour_overlap": 0.7749,
+     "head_skin_frac": 0.1308,
+     "jaw_hair_frac": 0.0566
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_01.png",
+     "head_width": 146,
+     "foot_width": 86,
+     "head_over_foot": 1.698,
+     "head_foot_colour_overlap": 0.8174,
+     "head_skin_frac": 0.1114,
+     "jaw_hair_frac": 0.036
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_02.png",
+     "head_width": 200,
+     "foot_width": 110,
+     "head_over_foot": 1.818,
+     "head_foot_colour_overlap": 0.6849,
+     "head_skin_frac": 0.0665,
+     "jaw_hair_frac": 0.2171
+    },
+    {
+     "cycle": "death",
+     "frame": "death_00.png",
+     "head_width": 119,
+     "foot_width": 112,
+     "head_over_foot": 1.062,
+     "head_foot_colour_overlap": 0.8735,
+     "head_skin_frac": 0.1903,
+     "jaw_hair_frac": 0.0346
+    },
+    {
+     "cycle": "death",
+     "frame": "death_01.png",
+     "head_width": 75,
+     "foot_width": 103,
+     "head_over_foot": 0.728,
+     "head_foot_colour_overlap": 0.8122,
+     "head_skin_frac": 0.185,
+     "jaw_hair_frac": 0.0468
+    },
+    {
+     "cycle": "death",
+     "frame": "death_02.png",
+     "head_width": 77,
+     "foot_width": 194,
+     "head_over_foot": 0.397,
+     "head_foot_colour_overlap": 0.824,
+     "head_skin_frac": 0.1901,
+     "jaw_hair_frac": 0.0437
+    },
+    {
+     "cycle": "death",
+     "frame": "death_03.png",
+     "head_width": 91,
+     "foot_width": 199,
+     "head_over_foot": 0.457,
+     "head_foot_colour_overlap": 0.7346,
+     "head_skin_frac": 0.0738,
+     "jaw_hair_frac": 0.007
+    }
+   ]
+  },
+  "prehistoric_ranged": {
+   "era": "stone age",
+   "beard_declared": true,
+   "face_declared": true,
+   "frames": 24,
+   "head_over_foot": {
+    "min": 0.714,
+    "median": 1.114,
+    "max": 2.396
+   },
+   "head_foot_colour_overlap": {
+    "median": 0.8614
+   },
+   "head_skin_frac": {
+    "median": 0.1617
+   },
+   "jaw_hair_frac": {
+    "median": 0.0525
+   },
+   "gates": {
+    "open_face": "PASS",
+    "head_foot_orientation": "NOT VERIFIED",
+    "beard_present": "NOT VERIFIED"
+   },
+   "per_frame": [
+    {
+     "cycle": "idle",
+     "frame": "idle_00.png",
+     "head_width": 115,
+     "foot_width": 48,
+     "head_over_foot": 2.396,
+     "head_foot_colour_overlap": 0.9096,
+     "head_skin_frac": 0.1624,
+     "jaw_hair_frac": 0.0341
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_01.png",
+     "head_width": 115,
+     "foot_width": 48,
+     "head_over_foot": 2.396,
+     "head_foot_colour_overlap": 0.9075,
+     "head_skin_frac": 0.1576,
+     "jaw_hair_frac": 0.0435
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_02.png",
+     "head_width": 115,
+     "foot_width": 48,
+     "head_over_foot": 2.396,
+     "head_foot_colour_overlap": 0.9186,
+     "head_skin_frac": 0.1551,
+     "jaw_hair_frac": 0.044
+    },
+    {
+     "cycle": "idle",
+     "frame": "idle_03.png",
+     "head_width": 115,
+     "foot_width": 48,
+     "head_over_foot": 2.396,
+     "head_foot_colour_overlap": 0.9075,
+     "head_skin_frac": 0.1576,
+     "jaw_hair_frac": 0.0435
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_00.png",
+     "head_width": 117,
+     "foot_width": 114,
+     "head_over_foot": 1.026,
+     "head_foot_colour_overlap": 0.8673,
+     "head_skin_frac": 0.166,
+     "jaw_hair_frac": 0.0547
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_01.png",
+     "head_width": 117,
+     "foot_width": 105,
+     "head_over_foot": 1.114,
+     "head_foot_colour_overlap": 0.8609,
+     "head_skin_frac": 0.1604,
+     "jaw_hair_frac": 0.0544
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_02.png",
+     "head_width": 118,
+     "foot_width": 101,
+     "head_over_foot": 1.168,
+     "head_foot_colour_overlap": 0.8461,
+     "head_skin_frac": 0.1587,
+     "jaw_hair_frac": 0.0558
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_03.png",
+     "head_width": 117,
+     "foot_width": 148,
+     "head_over_foot": 0.791,
+     "head_foot_colour_overlap": 0.8243,
+     "head_skin_frac": 0.1628,
+     "jaw_hair_frac": 0.0459
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_04.png",
+     "head_width": 117,
+     "foot_width": 117,
+     "head_over_foot": 1.0,
+     "head_foot_colour_overlap": 0.8357,
+     "head_skin_frac": 0.1604,
+     "jaw_hair_frac": 0.0535
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_05.png",
+     "head_width": 118,
+     "foot_width": 119,
+     "head_over_foot": 0.992,
+     "head_foot_colour_overlap": 0.8424,
+     "head_skin_frac": 0.1615,
+     "jaw_hair_frac": 0.057
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_06.png",
+     "head_width": 118,
+     "foot_width": 106,
+     "head_over_foot": 1.113,
+     "head_foot_colour_overlap": 0.8497,
+     "head_skin_frac": 0.1637,
+     "jaw_hair_frac": 0.0602
+    },
+    {
+     "cycle": "walk",
+     "frame": "walk_07.png",
+     "head_width": 117,
+     "foot_width": 105,
+     "head_over_foot": 1.114,
+     "head_foot_colour_overlap": 0.8004,
+     "head_skin_frac": 0.1615,
+     "jaw_hair_frac": 0.0516
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_00.png",
+     "head_width": 177,
+     "foot_width": 85,
+     "head_over_foot": 2.082,
+     "head_foot_colour_overlap": 0.881,
+     "head_skin_frac": 0.1607,
+     "jaw_hair_frac": 0.0548
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_01.png",
+     "head_width": 115,
+     "foot_width": 111,
+     "head_over_foot": 1.036,
+     "head_foot_colour_overlap": 0.8656,
+     "head_skin_frac": 0.1713,
+     "jaw_hair_frac": 0.0509
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_02.png",
+     "head_width": 114,
+     "foot_width": 103,
+     "head_over_foot": 1.107,
+     "head_foot_colour_overlap": 0.8526,
+     "head_skin_frac": 0.1593,
+     "jaw_hair_frac": 0.0682
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_03.png",
+     "head_width": 114,
+     "foot_width": 55,
+     "head_over_foot": 2.073,
+     "head_foot_colour_overlap": 0.9047,
+     "head_skin_frac": 0.1619,
+     "jaw_hair_frac": 0.0523
+    },
+    {
+     "cycle": "attack",
+     "frame": "attack_04.png",
+     "head_width": 115,
+     "foot_width": 125,
+     "head_over_foot": 0.92,
+     "head_foot_colour_overlap": 0.8713,
+     "head_skin_frac": 0.164,
+     "jaw_hair_frac": 0.052
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_00.png",
+     "head_width": 160,
+     "foot_width": 80,
+     "head_over_foot": 2.0,
+     "head_foot_colour_overlap": 0.8619,
+     "head_skin_frac": 0.1649,
+     "jaw_hair_frac": 0.0628
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_01.png",
+     "head_width": 131,
+     "foot_width": 108,
+     "head_over_foot": 1.213,
+     "head_foot_colour_overlap": 0.8327,
+     "head_skin_frac": 0.1625,
+     "jaw_hair_frac": 0.0628
+    },
+    {
+     "cycle": "hit",
+     "frame": "hit_02.png",
+     "head_width": 116,
+     "foot_width": 95,
+     "head_over_foot": 1.221,
+     "head_foot_colour_overlap": 0.8924,
+     "head_skin_frac": 0.1702,
+     "jaw_hair_frac": 0.0584
+    },
+    {
+     "cycle": "death",
+     "frame": "death_00.png",
+     "head_width": 65,
+     "foot_width": 91,
+     "head_over_foot": 0.714,
+     "head_foot_colour_overlap": 0.8401,
+     "head_skin_frac": 0.1953,
+     "jaw_hair_frac": 0.0412
+    },
+    {
+     "cycle": "death",
+     "frame": "death_01.png",
+     "head_width": 117,
+     "foot_width": 107,
+     "head_over_foot": 1.093,
+     "head_foot_colour_overlap": 0.9076,
+     "head_skin_frac": 0.1809,
+     "jaw_hair_frac": 0.0528
+    },
+    {
+     "cycle": "death",
+     "frame": "death_02.png",
+     "head_width": 139,
+     "foot_width": 166,
+     "head_over_foot": 0.837,
+     "head_foot_colour_overlap": 0.7623,
+     "head_skin_frac": 0.0865,
+     "jaw_hair_frac": 0.041
+    },
+    {
+     "cycle": "death",
+     "frame": "death_03.png",
+     "head_width": 153,
+     "foot_width": 171,
+     "head_over_foot": 0.895,
+     "head_foot_colour_overlap": 0.7414,
+     "head_skin_frac": 0.0332,
+     "jaw_hair_frac": 0.0472
+    }
+   ]
+  }
+ },
+ "beards": {
+  "declared": [
+   "classical_spearman",
+   "medieval_archer",
+   "medieval_armored",
+   "medieval_crossbow",
+   "medieval_knight",
+   "prehistoric_hunter",
+   "prehistoric_melee",
+   "prehistoric_ranged"
+  ],
+  "jaw_hair_by_era": {
+   "classical": 0.2851,
+   "medieval": 0.1253,
+   "stone age": 0.0352
+  },
+  "expected_order": "stone age > classical > medieval (beard length by primitiveness)",
+  "status": "NOT VERIFIED - the jaw band is shared by helmets, hoods and beards, so this is evidence for the reviewer, not a gate",
+  "measured_order": [
+   "classical",
+   "medieval",
+   "stone age"
+  ]
+ },
+ "summary": {
+  "units": 12,
+  "frames": 288,
+  "open_face": {
+   "applies_to": 8,
+   "failed": [],
+   "verdict": "PASS"
+  },
+  "not_verified": [
+   "head_foot_orientation (pose and weapon extent dominate the band widths)",
+   "beard_present and beard length (jaw band shared with helmets and hoods)",
+   "facing_direction (see tests/phase03_qa.py)"
+  ]
+ }
+}
