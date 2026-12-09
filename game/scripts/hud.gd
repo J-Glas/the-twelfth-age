@@ -81,10 +81,9 @@ func _bottom_bar() -> void:
 
 	var actions := HBoxContainer.new()
 	column.add_child(actions)
-	_button(actions, "Advance era (E)", func() -> void: battle.advance_era(Battle.SIDE_PLAYER))
-	_button(actions, "Build turret (T)", func() -> void: battle.buy_turret(Battle.SIDE_PLAYER))
-	_button(actions, "Reinforce base (B)", func() -> void:
-		battle.upgrade_base(Battle.SIDE_PLAYER))
+	_button(actions, "Advance era (E)", _advance_era)
+	_button(actions, "Build turret (T)", _buy_turret)
+	_button(actions, "Reinforce base (B)", _upgrade_base)
 	_button(actions, "Pause (Space)", func() -> void: battle.toggle_pause())
 	_button(actions, "Restart (R)", func() -> void: battle.restart())
 	_button(actions, "Menu (Esc)", func() -> void: _to_menu())
@@ -157,11 +156,11 @@ func _handle_keys() -> void:
 		if Input.is_key_pressed(key) and not _key_was_down("num%d" % i):
 			_train_slot(i - 1)
 	if Input.is_key_pressed(KEY_E) and not _key_was_down("e"):
-		battle.advance_era(Battle.SIDE_PLAYER)
+		_advance_era()
 	if Input.is_key_pressed(KEY_T) and not _key_was_down("t"):
-		battle.buy_turret(Battle.SIDE_PLAYER)
+		_buy_turret()
 	if Input.is_key_pressed(KEY_B) and not _key_was_down("b"):
-		battle.upgrade_base(Battle.SIDE_PLAYER)
+		_upgrade_base()
 	if Input.is_key_pressed(KEY_R) and not _key_was_down("r"):
 		battle.restart()
 
@@ -187,7 +186,42 @@ func _key_was_down(name: String) -> bool:
 func _train_slot(index: int) -> void:
 	var roster := battle.data.roster(battle.era_index(Battle.SIDE_PLAYER))
 	if index >= 0 and index < roster.size():
-		battle.train_unit(Battle.SIDE_PLAYER, roster[index])
+		_train(roster[index])
+
+
+## The simulation refuses every purchase while it is paused (REQ-H01), so the HUD does not
+## send the command at all: a click on a frozen battlefield says why instead of spending
+## supplies into a clock that is not running.
+func _blocked_by_pause() -> bool:
+	if not battle.paused:
+		return false
+	_notice.text = "Paused — press Space to resume before spending."
+	_notice_timer = 2.5
+	return true
+
+
+func _train(unit_id: String) -> void:
+	if _blocked_by_pause():
+		return
+	battle.train_unit(Battle.SIDE_PLAYER, unit_id)
+
+
+func _advance_era() -> void:
+	if _blocked_by_pause():
+		return
+	battle.advance_era(Battle.SIDE_PLAYER)
+
+
+func _buy_turret() -> void:
+	if _blocked_by_pause():
+		return
+	battle.buy_turret(Battle.SIDE_PLAYER)
+
+
+func _upgrade_base() -> void:
+	if _blocked_by_pause():
+		return
+	battle.upgrade_base(Battle.SIDE_PLAYER)
 
 
 func _refresh() -> void:
@@ -237,7 +271,7 @@ func _rebuild_roster() -> void:
 			int(row.get("cost", 0)), marker]
 		var chosen: String = unit_id
 		var button := _button(_button_row, text, func() -> void:
-			battle.train_unit(Battle.SIDE_PLAYER, chosen))
+			_train(chosen))
 		button.tooltip_text = String(row.get("blurb", "")) + (
 			"  (art is provisional: human review pending)" if marker == "~" else "")
 		slot += 1

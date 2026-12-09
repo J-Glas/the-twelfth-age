@@ -283,6 +283,8 @@ func can_train(side: int, unit_id: String) -> Dictionary:
 		return {"ok": false, "reason": "population full"}
 	if ended:
 		return {"ok": false, "reason": "match over"}
+	if paused:
+		return {"ok": false, "reason": "paused"}
 	return {"ok": true, "reason": ""}
 
 
@@ -307,6 +309,8 @@ func can_advance_era(side: int) -> Dictionary:
 		return {"ok": false, "reason": "not enough experience"}
 	if ended:
 		return {"ok": false, "reason": "match over"}
+	if paused:
+		return {"ok": false, "reason": "paused"}
 	return {"ok": true, "reason": ""}
 
 
@@ -336,6 +340,8 @@ func base_upgrade_cost(side: int) -> float:
 func can_upgrade_base(side: int) -> Dictionary:
 	if ended:
 		return {"ok": false, "reason": "match over"}
+	if paused:
+		return {"ok": false, "reason": "paused"}
 	if supplies(side) < base_upgrade_cost(side):
 		return {"ok": false, "reason": "not enough supplies"}
 	return {"ok": true, "reason": ""}
@@ -366,6 +372,8 @@ func can_buy_turret(side: int) -> Dictionary:
 		return {"ok": false, "reason": "no turret for this era"}
 	if ended:
 		return {"ok": false, "reason": "match over"}
+	if paused:
+		return {"ok": false, "reason": "paused"}
 	if turrets_of(side).size() >= int(_bounds.get("turret_max_slots", 3)):
 		return {"ok": false, "reason": "turret slots full"}
 	if population(side) >= population_cap():
