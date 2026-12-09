@@ -762,7 +762,7 @@
       "title": "Balance pass: check that every era's roster is affordable inside its own era",
       "milestone": "D",
       "priority": 44,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-B06"
       ],
@@ -948,5 +948,5 @@
       "notes": "Nothing has arrived yet (checked 2026-12-09: no branch, worktree or file). Adoption requires: it compiles, every suite passes, it does not overwrite verified work, and no asset by hand. A rejection is recorded in docs/DECISIONS.md with the reason."
     }
   ],
-  "updated": "2026-12-09T13:12:00Z"
+  "updated": "2026-12-09T12:06:53Z"
 }

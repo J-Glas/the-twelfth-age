@@ -1,25 +1,25 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-09T13:12:00Z",
+  "updated": "2026-12-09T12:06:53Z",
   "project": "Age Evolution",
   "phase": "alpha01",
   "currentMilestone": "D",
   "currentTask": "T-D08",
   "run": {
-    "id": "20261209T115805Z",
-    "startedAt": "2026-12-09T11:58:05Z",
-    "deadlineAt": "2026-12-09T12:58:05Z",
-    "hoursAuthorised": 1.0,
-    "elapsedSeconds": 265,
-    "sessionsCompleted": 3,
+    "id": "20261209T120549Z",
+    "startedAt": "2026-12-09T12:05:49Z",
+    "deadlineAt": "2026-12-09T12:41:49Z",
+    "hoursAuthorised": 0.6,
+    "elapsedSeconds": 64,
+    "sessionsCompleted": 4,
     "tokens": {
       "prompt": 0,
       "completion": 0,
-      "total": 5162575
+      "total": 5994651
     },
     "costUsd": 0.0,
-    "lastStopReason": "session limit reached (2)"
+    "lastStopReason": "session limit reached (1)"
   },
   "requirements": {
     "_about": "Evidence ladder from docs/DEFINITION_OF_DONE.md. Not verified work is never COMPLETE.",
@@ -93,8 +93,7 @@
     "balance": {
       "status": "PASS",
       "exit": 0,
-      "checks": 230,
-      "at": "2026-12-09T13:02:00Z"
+      "at": "2026-12-09T12:06:53Z"
     },
     "assets": {
       "status": "PASS",
@@ -147,14 +146,14 @@
     "evidence": "scripts/verify_export.ps1: headless self-test played 600 s to a decision and restarted; windowed start rendered; reports/export_build_screenshot.png"
   },
   "recentCommits": [
+    "71ed964 feat(polish): Balance pass: check that every era's roster is affordable inside its own era",
+    "564c08b docs: correct the backlog after the alpha run's first two sessions",
     "c20e668 feat(polish): Measure a full-population simulation step and record it as a performance baseline",
     "33a5619 feat(polish): Verify the victory and defeat overlay, not just the result string",
     "a29e1cb chore(game): add the Godot resource ids for the new test scripts",
     "65ed642 docs: close the export blocker and open Alpha 0.1",
     "fddc0d4 feat(build): standalone Windows release build that proves itself without the editor",
-    "4613882 docs: autonomous run report, final state, and an ignore rule for session artefacts",
-    "bea50b0 feat(polish): Combat feedback: damage numbers, hit flash, live health bars",
-    "1efba0d fix(controller): verify a limit-stopped session instead of discarding it"
+    "4613882 docs: autonomous run report, final state, and an ignore rule for session artefacts"
   ],
   "history": [],
   "totalChecks": 815,

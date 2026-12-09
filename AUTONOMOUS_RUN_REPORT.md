@@ -173,3 +173,98 @@ affordable inside its own era), then T-E01/E02 once the templates exist.
 - No asset is described as approved. 40 of 60 cycles are provisional.
 - No executable is claimed.
 - The one visual claim in this report points at a PNG in `reports/`.
+
+---
+
+# Second run — export cleared, Alpha 0.1 opened
+
+Run date: 2026-12-09 (continuation). Scope: resolve the Windows export blocker with real
+evidence, then move the controller from prototype completion to Alpha 0.1 and let it work.
+
+## The export is done, and it was verified by running it
+
+`REQ-E01`, `REQ-E02` and `REQ-E04` are `RUNTIME_VERIFIED`. Blocker EX-1 is cleared.
+
+| What | Evidence |
+|---|---|
+| A Windows release build exists | `game/export/windows/AgeEvolution.exe`, 110.4 MB, PCK embedded, engine 4.7.2.stable |
+| It starts without the editor | headless self-test and a real windowed start; `reports/export_build_screenshot.png` |
+| It plays a complete match | 600.02 s simulated to a decision, both sides reached era 4, 176 units trained |
+| It restarts | restart restored the clock, the bases and an empty field |
+| The process is repeatable | `scripts/export_windows.ps1` from a clean checkout; `tests/run_suites.ps1 -Suite export` returns PASS 14 checks |
+
+The templates are project-local (203 MB of `windows_x86_64` only, in
+`tools/godot/export_templates/4.7.2/`) and nothing was installed into the user profile, so the
+isolated architecture is unchanged.
+
+**How the build proves itself.** `game/tests/` is excluded from the export on purpose, which
+meant "the export succeeded" previously meant only that a file had been written. The game now
+carries `game/scripts/selftest.gd`: launched with `--selftest` it plays a real match through the
+shipped `Battle.step()`, checks the roster and all five animation cycles exist inside the pack,
+plays to a decision, restarts, and writes a JSON verdict. `scripts/verify_export.ps1` runs two
+stages — headless for correctness, then a windowed start for the renderer, because headless
+never touches the Compatibility renderer and a broken one would pass a headless-only check.
+
+**One integrity gap, stated rather than hidden.** The fetch script checks the archive against
+the release's `SHA512-SUMS.txt`, but on the first run that step failed (`Get-FileHash` was not
+available in this PowerShell host) and the archive had already been removed by the time the
+failure surfaced. The evidence for this pack is therefore the exact byte size — 1,281,349,702,
+matching the release server — plus the engine accepting it, **not a verified digest**. The
+script now uses `certutil` and verifies before deleting, so a re-run does establish it.
+
+Three defects were found by failing, not by reading: a BOM from `Set-Content -Encoding UTF8`
+that made Godot reject the preset; Godot's config parser treating a backslash in a quoted value
+as an escape, so a Windows template path broke the file; and the new self-test naming a unit id,
+which `tests/balance_check.py` rejects by design — the check was right, so the self-test changed.
+
+## Alpha 0.1 is defined and the controller is working it
+
+Alpha is scoped to depth on what exists: no new era, no campaign, no audio, no tech tree.
+Ten requirements, six of which are numbers a harness produces — deterministic replay with a
+committed golden fingerprint (`REQ-G01`, `REQ-G08`), a 144-pairing duel matrix (`REQ-G02`),
+dominance and counter checks derived from it (`REQ-G03`, `REQ-G04`), attack-animation duration
+matched to the attack rate (`REQ-G05`), depth ordering (`REQ-G06`), a step-time budget
+(`REQ-G07`), an era roster that offers a choice (`REQ-G10`), and an adoption rule for external
+deliverables (`REQ-G09`).
+
+Three sessions ran autonomously, each verified by the suites before its commit, each at
+**$0.0000**:
+
+| Session | Task | Result | Cost |
+|---|---|---|---|
+| 1 | T-D06 verify the victory/defeat overlay | smoke 104 → PASS | $0.0000, 2.1 M tokens |
+| 2 | T-D07 measure a full-population step | baseline recorded: mean 0.50 ms, p95 0.82 ms at 24 units | $0.0000, 2.1 M tokens |
+| 3 | T-D08 every era's roster is affordable | balance +43 lines, PASS | $0.0000, 0.8 M tokens |
+
+Milestone D closed. What remains open is exactly the Alpha set, `T-G01`-`T-G09`.
+
+Two records needed correcting afterwards, and that is recorded rather than tidied away:
+`T-D07` had been mapped to `REQ-D04` (AI strength, already verified by `T-A09`) when what it
+actually produced is perf material for `REQ-G07`; and `T-G06` was going to build a second
+performance harness, so it now adds the *gate* that judges the recorded baseline instead. A
+duplicated harness is worse than none, and a stale baseline on a changed population cap is
+worse than both — `T-G06` fails loudly on that.
+
+## The OpenCode deliverables
+
+Not available at the time of this run: no branch, no worktree, no file, and nothing outside
+`tools/` matching the name. `T-G09` holds the adoption rule so the work is not re-litigated when
+they arrive: it must compile, every suite must pass, it must not overwrite verified work, and no
+asset may reach `game/` by hand. A rejection gets written into `docs/DECISIONS.md` with its
+reason.
+
+## Where it stands
+
+- Suites: balance 230, assets 435, smoke 124, sim 50, export 14 — **853 checks, no failures**.
+  `duel` and `perf` report BLOCKED because their harnesses do not exist yet; BLOCKED is named,
+  visible and never counted as verified.
+- 42 of 51 tasks done, 42 of 52 requirements verified.
+- Acceptance records untouched: still 20 of 60 unit cycles human-accepted, 40 provisional.
+- Nothing published; the repository is private; every push was verified against the remote.
+
+Continue with:
+
+```powershell
+.\develop.ps1 -Status
+.\develop.ps1 -Hours 4
+```

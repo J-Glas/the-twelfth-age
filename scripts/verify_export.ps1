@@ -90,7 +90,9 @@ try {
 
     # Stage two: start it the way a player does. Headless never touches the renderer, so a
     # build whose Compatibility renderer is broken would pass stage one and fail on the desk.
-    $shot = Join-Path $root 'reports/export_build_screenshot.png'
+    # Ephemeral copy: the suite must not rewrite a committed artefact on every run.
+    # reports/_* is ignored, and a deliberate capture is saved to the committed name once.
+    $shot = Join-Path $root 'reports/_export_build_screenshot.png'
     $gui = Start-Process -FilePath $exe -PassThru
     try {
         Start-Sleep -Seconds 8
