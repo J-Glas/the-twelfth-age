@@ -12,7 +12,7 @@ setup only; the asset work it follows on from is in `reports/PHASE03_REVISION_RE
 | **Owner** | `J-Glas` (account id `U_kgDOCpPQWw`), no organisation, no collaborators, no forks |
 | **Default branch** | `master` (the only branch; the pre-existing branch name was kept) |
 | **Tags** | none (none existed; none invented) |
-| **Local HEAD == remote HEAD** | `6439870fce6f144a9328de1675435f52157c3d7e` on both (`git ls-remote`), which is the state verified end to end below |
+| **Local HEAD == remote HEAD** | identical on both, checked with `git ls-remote origin` vs `git rev-parse HEAD`. The state verified end to end below was `6439870fce6f…`; every commit after it is a documentation edit |
 | **Tracked content** | 1877 files, 70 MB of file content, 13 commits, `.git` 112 MB |
 | **Git LFS** | **not used** — see §5 |
 | **Billing** | nothing enabled; GitHub Free private repository, no LFS quota consumed, no release, no Pages, no Actions minutes beyond none |
