@@ -153,8 +153,13 @@ D71/D72); the requirement ledger is a function of the plan instead of accumulate
 ## 8. Still red, and honestly named
 
 1. **Two continuity gates fail:** `prehistoric_melee` walk 07→08 (min consecutive IoU **0.311**)
-   and attack 01→02 (**0.3448**) against the 0.40 floor. Cause diagnosed (§10): per-frame
-   selection mixes takes. `artq` reports this as **FAIL**, not as a green suite.
+   and attack 01→02 (**0.3448**) against the 0.40 floor. Four attempts are recorded in T-J02 and
+   none was kept: two declared seed re-rolls, a whole-take selector (fixes walk's jump but the
+   take drops the club in two frames), and a third take with that selector (fixes attack, but the
+   walk then fails three gates because refinement's per-frame normalisation amplifies the swing).
+   The evidence now points at the **template**, not the selector or the seed: the repair is more
+   frames across the club swing or a stable club hand, which is a generation task. `artq` reports
+   this as **FAIL**, not as a green suite.
 2. **Windowed rendering and a fresh screenshot are PENDING** (D67). `reports/export_build_screenshot.png`
    is from an earlier interactive run and is not presented as current.
 3. **Controller robustness:** the 821-path session killed the run loop silently; **T-J06 is fixed** in
