@@ -16,6 +16,7 @@ const DT := 1.0 / 60.0
 var failures: Array = []
 var checks: int = 0
 var seed_value: int = 12345
+var perf: Dictionary = {}
 
 
 var _started := false
@@ -53,6 +54,7 @@ func _run_all() -> void:
 	_test_victory_and_defeat()
 	_test_ai_vs_passive_player()
 	_test_ai_vs_ai_completes()
+	_test_full_population_step_time()
 
 	# A suite that dies on a script error before reaching its assertions would otherwise
 	# report an empty failure list as PASS. A floor on executed checks makes a suite that
@@ -69,6 +71,8 @@ func _run_all() -> void:
 		"failed": failures,
 		"status": "PASS" if failures.is_empty() else "FAIL",
 	}
+	if not perf.is_empty():
+		summary["perf"] = perf
 	print(JSON.stringify(summary))
 	quit(0 if failures.is_empty() else 1)
 
@@ -320,3 +324,95 @@ func _test_ai_vs_ai_completes() -> void:
 	check(snap["sides"]["player"]["era"] >= 0 and snap["sides"]["enemy"]["era"] >= 0,
 		"REQ-B04 both sides have a progression state")
 	battle.free()
+
+
+# --- performance baseline (task T-D07) ---------------------------------------------------
+#
+# One simulation step measured with both sides at the population cap, which is the load the
+# game has to carry at its busiest moment. Wall-clock milliseconds depend on the machine, so
+# the checks here assert the shape of the measurement - the planned window ran, and it really
+# ran at the cap - while the measured numbers are published in the suite's JSON line and
+# recorded in reports/perf_baseline.json. A hard ceiling on the step time is REQ-G07's gate
+# (task T-G06): inventing one here would turn a slow machine into a red sim suite.
+
+const PERF_STEPS := 1200
+
+
+func _test_full_population_step_time() -> void:
+	var battle := new_battle({"enemy_ai": true, "player_ai": true})
+	var cap := battle.population_cap()
+	var mid := float(battle.data.balance.get("battlefield", {}).get("width", 1280)) * 0.5
+	var timings := PackedFloat64Array()
+	var steps_at_cap := 0
+	var steps := 0
+	for i in range(PERF_STEPS):
+		# The refill is not timed. It stands in for the training both AIs would do anyway;
+		# what is measured is step(), and only step().
+		_fill_to_cap(battle, cap, mid)
+		if battle.population(Battle.SIDE_PLAYER) == cap \
+				and battle.population(Battle.SIDE_ENEMY) == cap:
+			steps_at_cap += 1
+		if battle.ended:
+			# A finished match makes step() return immediately and would flatter the
+			# average. Stop here and let the check say so instead of publishing that number.
+			break
+		var started := Time.get_ticks_usec()
+		battle.step(DT)
+		timings.append(float(Time.get_ticks_usec() - started) / 1000.0)
+		steps += 1
+
+	perf = _summarise_step_times(timings, cap, steps_at_cap)
+	# Evidence that the window was a fight rather than a standoff: a measurement taken while
+	# nothing engages would be a number about an idle game.
+	perf["kills"] = int(battle.economy[Battle.SIDE_PLAYER].get("kills", 0)) \
+		+ int(battle.economy[Battle.SIDE_ENEMY].get("kills", 0))
+	perf["entities_at_end"] = battle.entities.size()
+	perf["simulated_seconds"] = snappedf(battle.match_time, 0.01)
+	check(steps == PERF_STEPS, "perf baseline the step-time window ran to completion",
+		"%d of %d steps, ended=%s" % [steps, PERF_STEPS, str(battle.ended)])
+	check(steps_at_cap == steps, "perf baseline the window ran at the population cap",
+		"%d of %d steps at cap %d" % [steps_at_cap, steps, cap])
+	check(float(perf["mean_ms"]) > 0.0, "perf baseline a step time was measured")
+	check(float(perf["p95_ms"]) >= float(perf["mean_ms"]),
+		"perf baseline the p95 is not below the mean",
+		"%f vs %f" % [perf["p95_ms"], perf["mean_ms"]])
+	battle.free()
+
+
+func _fill_to_cap(battle: Battle, cap: int, mid: float) -> void:
+	## Put both sides back at the population cap, in contact around the middle of the lane.
+	## The roster comes from the data file and the era the side has reached, so a side that
+	## advanced mid-window fields its newer units.
+	for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+		var roster: Array = battle.data.roster(battle.era_index(side))
+		var missing: int = cap - battle.population(side)
+		for i in range(missing):
+			var unit_id: String = roster[i % roster.size()]
+			var offset := 40.0 + float(i) * 12.0
+			var x := mid - offset if side == Battle.SIDE_PLAYER else mid + offset
+			battle.spawn_unit_at(side, unit_id, x)
+
+
+func _summarise_step_times(timings: PackedFloat64Array, cap: int, steps_at_cap: int) -> Dictionary:
+	var sorted := timings.duplicate()
+	sorted.sort()
+	var count := sorted.size()
+	var total := 0.0
+	for value in sorted:
+		total += value
+	var mean := total / float(count) if count > 0 else 0.0
+	var p95_index := mini(int(round(0.95 * float(count - 1))), count - 1)
+	var worst := sorted[count - 1] if count > 0 else 0.0
+	var p95 := sorted[p95_index] if count > 0 else 0.0
+	return {
+		"what": "mean/p95 wall-clock milliseconds of one step() at the population cap",
+		"steps": count,
+		"steps_at_population_cap": steps_at_cap,
+		"population_cap": cap,
+		"mean_ms": snappedf(mean, 0.0001),
+		"p95_ms": snappedf(p95, 0.0001),
+		"max_ms": snappedf(worst, 0.0001),
+		"total_ms": snappedf(total, 0.01),
+		"processor": OS.get_processor_name(),
+		"engine": Engine.get_version_info().get("string", ""),
+	}

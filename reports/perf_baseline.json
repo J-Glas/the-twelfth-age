@@ -1,0 +1,38 @@
+{
+  "_about": "Performance baseline for one simulation step at the population cap (task T-D07, recorded 2026-12-09). The measurement is produced by the `sim` suite: game/tests/match_sim.gd, _test_full_population_step_time(). It times 1200 real step() calls with both sides held at population_cap (2 x 12 = 24 units in contact in the middle of the lane, both AIs active). It is the baseline REQ-G07's `perf` gate (task T-G06) will be judged against; this file is the recorded number, not a threshold. Timings are wall-clock on one machine and are not portable between machines - a different CPU will move them.",
+  "measuredAt": "2026-12-09T12:01:26Z",
+  "scenario": {
+    "suite": "sim",
+    "command": "powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite sim",
+    "seed": 12345,
+    "mode": "headless, no rendering, no _sync_views - this is the simulation step only",
+    "population_cap": 12,
+    "units_on_field": 24,
+    "timestep_hz": 60,
+    "steps_measured": 1200,
+    "steps_at_population_cap": 1200,
+    "simulated_seconds": 20.0,
+    "kills_in_window": 34,
+    "entities_at_end": 28
+  },
+  "engine": "4.7.2-stable (official)",
+  "processor": "AMD Ryzen 5 5600X 6-Core Processor",
+  "baseline": {
+    "mean_ms": 0.5027,
+    "p95_ms": 0.816,
+    "max_ms": 1.665,
+    "total_ms": 603.28,
+    "note": "Taken from one full run. The four other runs of this task (repeatRuns) stayed between 0.4436 and 0.528 ms mean and 0.774 and 0.948 ms p95; the simulated outcome was identical in every run (34 kills, 28 entities), because the scenario is deterministic and only the wall clock varies."
+  },
+  "repeatRuns": [
+    { "mean_ms": 0.4941, "p95_ms": 0.872, "max_ms": 2.058 },
+    { "mean_ms": 0.453, "p95_ms": 0.777, "max_ms": 1.701 },
+    { "mean_ms": 0.4436, "p95_ms": 0.774, "max_ms": 1.517 },
+    { "mean_ms": 0.528, "p95_ms": 0.948, "max_ms": 2.827 }
+  ],
+  "limits": [
+    "One machine, one engine build, headless. The exported build and the windowed player path add rendering and _sync_views, which are not part of this number.",
+    "The 1200-step window never ended a match in any run; a match that ends makes step() return immediately and would flatter the average, so the suite fails the measurement check rather than reporting such a window.",
+    "The population cap is data (game/data/balance.json -> match.population_cap). If it changes, the baseline must be re-measured, not scaled."
+  ]
+}
