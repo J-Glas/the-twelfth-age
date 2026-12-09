@@ -20,7 +20,8 @@
 #>
 param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'duel', 'perf',
-                  'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance')]
+                  'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
+                  'base_defence')]
     [string]$Suite = 'all'
 )
 
@@ -131,6 +132,17 @@ try {
                 }
                 else {
                     $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/duel.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'base_defence' {
+                $harness = Join-Path $root 'game/tests/base_defence.gd'
+                if (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"base_defence","status":"BLOCKED","checks":1,"detail":"game/tests/base_defence.gd does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/base_defence.gd')
                     $output = $r.Output; $code = $r.Code
                 }
             }

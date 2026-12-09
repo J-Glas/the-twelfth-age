@@ -11,9 +11,9 @@
     "population_cap": 12,
     "time_limit_seconds": 600,
     "fixed_timestep_hz": 60,
-    "base_retaliation_range": 24,
-    "base_retaliation_damage": 12,
-    "base_retaliation_interval": 1.6,
+    "base_retaliation_range": 100,
+    "base_retaliation_damage": 14,
+    "base_retaliation_interval": 1.2,
     "starting_era": 0
   },
   "battlefield": {
