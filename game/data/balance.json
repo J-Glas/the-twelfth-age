@@ -45,6 +45,13 @@
     "hesitation_chance": 0.14,
     "_about": "AI tuning. The AI uses the same purchase and era rules as the player (D52); only this policy differs. `hesitation_chance` makes two otherwise identical AIs diverge instead of trading units at the exact midpoint until the time limit."
   },
+  "animation": {
+    "_about": "Playback speeds for the cycles whose timing is a free choice, as multiples of the manifest's frames_per_second. The attack cycle is deliberately absent: its duration is the unit's own attack_interval, so the swing ends exactly when the unit may strike again (REQ-G05).",
+    "idle_speed_scale": 0.6,
+    "walk_speed_scale": 1.2,
+    "hit_speed_scale": 1.0,
+    "death_speed_scale": 0.8
+  },
   "duel": {
     "_about": "Thresholds the duel matrix is judged against (REQ-G03, REQ-G04, D63). The matrix itself is measured by the `duel` suite; these two numbers are the designer's bar, so they live here and not in the checker.",
     "dominance_ceiling": 0.70,

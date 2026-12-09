@@ -902,12 +902,9 @@ func frames_for(unit_id: String, side: int) -> SpriteFrames:
 		frames.remove_animation("default")
 	var team := _team_name(side)
 	var base_fps := data.animation_fps()
-	var speeds := {"idle": base_fps * 0.6, "walk": base_fps * 1.2, "attack": base_fps * 1.4,
-		"hit": base_fps, "death": base_fps * 0.8}
 	for cycle in CYCLES:
 		frames.add_animation(cycle)
 		frames.set_animation_loop(cycle, cycle in ["idle", "walk"])
-		frames.set_animation_speed(cycle, float(speeds.get(cycle, base_fps)))
 		var info := data.cycle_info(unit_id, cycle)
 		var count := int(info.get("frames", 0))
 		var added := 0
@@ -925,8 +922,26 @@ func frames_for(unit_id: String, side: int) -> SpriteFrames:
 			# Missing art is not a crash: it is a placeholder and the match continues
 			# (REQ-C03, D51).
 			frames.add_frame(cycle, _placeholder_texture(side))
+			added = 1
+		frames.set_animation_speed(cycle, _cycle_speed(unit_id, cycle, added, base_fps))
 	_frames_cache[key] = frames
 	return frames
+
+
+func _cycle_speed(unit_id: String, cycle: String, frame_count: int, base_fps: float) -> float:
+	## How fast one frame of `cycle` is played.
+	##
+	## REQ-G05: the attack cycle lasts exactly one attack interval, so the swing a player
+	## sees ends at the moment the unit may strike again. 5 frames at the manifest's play
+	## speed were 0.36 s against intervals of 0.8 s to 2.4 s, which left a unit standing
+	## still through most of its own cooldown. The other cycles keep their speed from the
+	## data, because nothing about their timing is tied to a rule.
+	if cycle == "attack":
+		var interval := float(data.unit(unit_id).get("attack_interval", 0.0))
+		if interval > 0.0 and frame_count > 0:
+			return float(frame_count) / interval
+	var scale := data.balance_number("animation", "%s_speed_scale" % cycle, 1.0)
+	return max(base_fps * scale, 0.001)
 
 
 func _build_unit_view(f: Fighter) -> void:

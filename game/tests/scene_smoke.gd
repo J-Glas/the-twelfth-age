@@ -1,17 +1,27 @@
 extends SceneTree
 
-## Scene and data smoke verification (REQ-A01, A02, A08, A10, A12, B03, C03, C04, D02, D03).
+## Scene and data smoke verification (REQ-A01, A02, A08, A10, A12, B03, C03, C04, D02, D03,
+## G05).
 ##
 ## Run:
 ##   tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game \
 ##       --script res://tests/scene_smoke.gd
 ##
 ## This suite is deliberately about structure rather than simulation: does the data load,
-## does every scene instantiate, does every unit have the five animations, does the HUD
-## show a text label for every status. A green run here plus a green match_sim run is what
-## "the game works headless" means.
+## does every scene instantiate, does every unit have the five animations, does each attack
+## cycle last as long as the unit's attack interval, does the HUD show a text label for
+## every status. A green run here plus a green match_sim run is what "the game works
+## headless" means.
 
-const EXPECTED_MIN_CHECKS := 24
+const EXPECTED_MIN_CHECKS := 190
+
+## REQ-G05: how far the played attack cycle may sit from the unit's attack interval, as a
+## fraction of that interval. The requirement sets the bar, so it lives in the checker and
+## not in the balance data a designer may retune.
+const ATTACK_CYCLE_TOLERANCE := 0.25
+
+## REQ-G05: the shortest cycle that still reads as motion rather than a pose swap.
+const MIN_CYCLE_FRAMES := 3
 
 var failures: Array = []
 var checks: int = 0
@@ -36,6 +46,7 @@ func _run_all() -> void:
 	_test_main_menu()
 	_test_battle_layout()
 	_test_animations()
+	_test_attack_cycle_timing()
 	_test_placeholder_fallback()
 	_test_combat_feedback()
 	_test_hud()
@@ -145,6 +156,42 @@ func _test_animations() -> void:
 				"side %d" % side)
 		var damage: int = int(data.unit(unit_id).get("damage", 0))
 		check(damage > 0, "REQ-D01 %s has a damage value" % unit_id)
+	battle.free()
+
+
+func _test_attack_cycle_timing() -> void:
+	# REQ-G05: the swing a player sees has to last as long as the cooldown it belongs to.
+	# Five frames at the manifest's play speed are 0.36 s against attack intervals of 0.8 s
+	# to 2.4 s, so every unit finished its swing and then stood still for the rest of its
+	# own cooldown. Two things are measured, and neither is taken on trust: the built
+	# SpriteFrames against the unit's attack_interval (what the player actually sees), and
+	# the manifest's declared frame counts against the three-frame floor (the data the art
+	# pipeline produced).
+	var data := GameData.shared()
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 7, "no_hud": true})
+	root.add_child(battle)
+	for unit_id in data.units.keys():
+		var frames: SpriteFrames = battle.frames_for(unit_id, Battle.SIDE_PLAYER)
+		var interval: float = float(data.unit(unit_id).get("attack_interval", 0.0))
+		var declared: int = int(data.cycle_info(unit_id, "attack").get("frames", 0))
+		var played: int = 0
+		var speed: float = 0.0
+		if frames.has_animation("attack"):
+			played = frames.get_frame_count("attack")
+			speed = frames.get_animation_speed("attack")
+		var duration: float = float(played) / max(speed, 0.001)
+		check(interval > 0.0 and absf(duration - interval) <= interval * ATTACK_CYCLE_TOLERANCE,
+			"REQ-G05 %s swings for as long as its attack interval" % unit_id,
+			"played %0.3f s against %0.2f s (declared %d frames at %0.2f fps)"
+				% [duration, interval, declared, speed])
+		for cycle in Battle.CYCLES:
+			var cycle_frames: int = int(data.cycle_info(unit_id, cycle).get("frames", 0))
+			check(cycle_frames >= MIN_CYCLE_FRAMES,
+				"REQ-G05 %s %s cycle has at least three frames" % [unit_id, cycle],
+				"%d frames" % cycle_frames)
 	battle.free()
 
 
