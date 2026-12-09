@@ -79,12 +79,20 @@ def readability_pass(img: Image.Image) -> tuple[Image.Image, dict]:
         # full pull at the ground line, easing off towards the bottom edge
         weight[y] = GROUND_PULL_AT_LINE * (1.0 - 0.55 * (y - GROUND_Y) / span)
     arr = arr * (1.0 - weight[:, None, None]) + tone[None, None, :] * weight[:, None, None]
-    # A hair less contrast above the line keeps the sky from out-shouting the units.
+    # Two steps above the line, because a plate can be beautiful and still lose a fight with a
+    # 108 px body in front of it. First a little less contrast everywhere, then a haze that
+    # deepens towards the lane: the near midground is pushed back, the sky keeps its character.
     above = arr[:GROUND_Y]
     grey = above.mean(axis=2, keepdims=True)
-    arr[:GROUND_Y] = grey + (above - grey) * 0.93
+    arr[:GROUND_Y] = grey + (above - grey) * 0.86
+    haze_top = int(0.52 * GROUND_Y)
+    for y in range(haze_top, GROUND_Y):
+        progress = (y - haze_top) / max(GROUND_Y - haze_top, 1)
+        weight = 0.30 * (progress ** 1.4)
+        arr[y] = arr[y] * (1.0 - weight) + tone * weight
     result = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
     stats = {
+        "lane_haze": {"starts_at_fraction": 0.52, "max_pull": 0.30},
         "mean_luma_above_ground": round(float(np.asarray(result)[:GROUND_Y].mean()), 2),
         "mean_luma_below_ground": round(float(np.asarray(result)[GROUND_Y:].mean()), 2),
         "ground_tone": list(GROUND_TONE),

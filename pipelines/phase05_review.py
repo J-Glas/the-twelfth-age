@@ -128,6 +128,29 @@ def hud_band(frame: Image.Image, team_note: str) -> None:
     draw.text((16, HUD_Y + 8), team_note, font=font(14), fill=(196, 200, 212))
 
 
+def paste_props(frame: Image.Image, era: str) -> int:
+    """The midground props, placed by game/data/props.json, behind every body."""
+    path = GAME / "data" / "props.json"
+    if not path.is_file():
+        return 0
+    rows = json.loads(path.read_text(encoding="utf-8")).get("eras", {})
+    drawn = 0
+    for item in rows.get(era, {}).get("props", []):
+        sprite_path = ART / "props" / (item["prop"] + ".png")
+        if not sprite_path.is_file():
+            continue
+        sprite = Image.open(sprite_path).convert("RGBA")
+        scale = float(item.get("scale", 1.0))
+        sprite = sprite.resize((max(1, int(sprite.width * scale)),
+                                max(1, int(sprite.height * scale))), Image.LANCZOS)
+        if item.get("flip"):
+            sprite = sprite.transpose(Image.FLIP_LEFT_RIGHT)
+        x = int(round(W * float(item.get("x", 0.5)) - sprite.width / 2))
+        frame.paste(sprite, (x, GROUND - sprite.height), sprite)
+        drawn += 1
+    return drawn
+
+
 def sheets() -> list[Path]:
     OUT.mkdir(parents=True, exist_ok=True)
     written = []
@@ -135,6 +158,7 @@ def sheets() -> list[Path]:
         row = VISUALS["eras"][era]
         roster = AGES["eras"][era_index]["units"]
         frame = field_frame(era)
+        paste_props(frame, era)
         paste_structure(frame, era, "base", FIELD["player_base_x"], "blue")
         paste_structure(frame, era, "base", FIELD["enemy_base_x"], "orange")
         for slot in range(1):

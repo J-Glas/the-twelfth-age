@@ -213,7 +213,7 @@ func _build_pause_sheet() -> Control:
 	## readable without colour.
 	var panel := PanelContainer.new()
 	panel.name = "PauseSheet"
-	panel.position = Vector2(430, 190)
+	panel.position = Vector2(430, 96)
 	panel.custom_minimum_size = Vector2(420, 0)
 	panel.size = Vector2(420, 0)
 	panel.visible = false
@@ -245,6 +245,10 @@ func _build_pause_sheet() -> Control:
 	_pause_buttons["flash"] = _button(column, "", _toggle_flash)
 	_pause_buttons["trails"] = _button(column, "", _toggle_trails)
 	_pause_buttons["effects"] = _button(column, "", _toggle_effects)
+	var sounds := _label(column, "SOUND", DIM, 12)
+	sounds.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
+	_pause_buttons["sfx"] = _button(column, "", _cycle_sfx)
+	_pause_buttons["ambience"] = _button(column, "", _cycle_ambience)
 	_refresh_pause_buttons()
 	_root.add_child(panel)
 	return panel
@@ -259,6 +263,11 @@ func _refresh_pause_buttons() -> void:
 	_pause_buttons["flash"].text = "Hit flashes: %s" % ("on" if battle.flash_enabled else "off")
 	_pause_buttons["trails"].text = "Shot trails: %s" % ("on" if battle.trail_enabled else "off")
 	_pause_buttons["effects"].text = "Dust and debris: %s" % ("on" if battle.show_effects else "off")
+	var sound: AudioDirector = battle.audio()
+	if sound != null:
+		_pause_buttons["sfx"].text = "Effects volume: %d%%" % int(round(sound.sfx_volume * 100.0))
+		_pause_buttons["ambience"].text = "Ambience volume: %d%%" % int(
+			round(sound.ambience_volume * 100.0))
 
 
 func _toggle_shake() -> void:
@@ -268,6 +277,39 @@ func _toggle_shake() -> void:
 
 func _toggle_flash() -> void:
 	battle.flash_enabled = not battle.flash_enabled
+	_refresh_pause_buttons()
+
+
+func _cycle_sfx() -> void:
+	## Four steps, not a slider: a prototype is played with a keyboard, and a stepped value is
+	## readable in the button's own label.
+	var sound: AudioDirector = battle.audio()
+	if sound == null:
+		return
+	var steps := [0.0, 0.35, 0.7, 1.0]
+	var current := sound.sfx_volume
+	var next: float = float(steps[0])
+	for step in steps:
+		if step > current + 0.01:
+			next = step
+			break
+	sound.set_sfx_volume(next)
+	sound.play("click", 0.0)
+	_refresh_pause_buttons()
+
+
+func _cycle_ambience() -> void:
+	var sound: AudioDirector = battle.audio()
+	if sound == null:
+		return
+	var steps := [0.0, 0.2, 0.35, 0.6]
+	var current := sound.ambience_volume
+	var next: float = float(steps[0])
+	for step in steps:
+		if step > current + 0.01:
+			next = step
+			break
+	sound.set_ambience_volume(next)
 	_refresh_pause_buttons()
 
 

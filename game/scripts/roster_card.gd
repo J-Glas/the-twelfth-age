@@ -51,11 +51,26 @@ func setup(row: Dictionary, shortcut_text: String, role_: String, glyph: String,
 	if provisional:
 		_blurb += "  (art is provisional: human review pending)"
 
+	# A face beside the price: a player learns the roster by sight as well as by name. The
+	# portrait is optional by construction - without one the card is exactly what it was.
+	var line := HBoxContainer.new()
+	line.name = "Line"
+	line.add_theme_constant_override("separation", 6)
+	add_child(line)
 	button = Button.new()
 	button.name = "Buy"
 	button.text = "%s  %s  %d%s" % [shortcut, String(row.get("name", unit_id)), cost, marker]
 	button.tooltip_text = _blurb
-	add_child(button)
+	# The portrait rides as the button's own icon, not as a separate image node: the card's role
+	# must stay readable from its characters alone (REQ-I03), and a decorative frame beside the
+	# text would be a second thing a player has to decode.
+	var portrait := _portrait(unit_id)
+	if portrait != null:
+		button.icon = portrait
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width", 30)
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	line.add_child(button)
 
 	info_label = Label.new()
 	info_label.name = "Info"
@@ -82,6 +97,15 @@ func set_reason(reason_text: String, ready_text: String) -> void:
 
 func is_available() -> bool:
 	return reason == ""
+
+
+func _portrait(unit_id_: String) -> Texture2D:
+	## The generated portrait for this unit, or nothing. Loaded through the resource system so
+	## a pack without the file still builds a card.
+	var path := "res://assets/ui/portraits/%s.png" % unit_id_
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
 
 
 static func keycode_for(shortcut_text: String) -> int:

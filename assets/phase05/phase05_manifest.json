@@ -20,7 +20,11 @@
     1280,
     720
    ],
-   "mean_luma_above_ground": 114.21,
+   "lane_haze": {
+    "starts_at_fraction": 0.52,
+    "max_pull": 0.3
+   },
+   "mean_luma_above_ground": 111.64,
    "mean_luma_below_ground": 65.67,
    "ground_tone": [
     28,
@@ -36,7 +40,11 @@
     1280,
     720
    ],
-   "mean_luma_above_ground": 164.26,
+   "lane_haze": {
+    "starts_at_fraction": 0.52,
+    "max_pull": 0.3
+   },
+   "mean_luma_above_ground": 157.61,
    "mean_luma_below_ground": 132.23,
    "ground_tone": [
     28,
@@ -52,7 +60,11 @@
     1280,
     720
    ],
-   "mean_luma_above_ground": 130.47,
+   "lane_haze": {
+    "starts_at_fraction": 0.52,
+    "max_pull": 0.3
+   },
+   "mean_luma_above_ground": 127.15,
    "mean_luma_below_ground": 59.79,
    "ground_tone": [
     28,
@@ -68,7 +80,11 @@
     1280,
     720
    ],
-   "mean_luma_above_ground": 104.34,
+   "lane_haze": {
+    "starts_at_fraction": 0.52,
+    "max_pull": 0.3
+   },
+   "mean_luma_above_ground": 103.25,
    "mean_luma_below_ground": 48.96,
    "ground_tone": [
     28,
@@ -84,7 +100,11 @@
     1280,
     720
    ],
-   "mean_luma_above_ground": 89.34,
+   "lane_haze": {
+    "starts_at_fraction": 0.52,
+    "max_pull": 0.3
+   },
+   "mean_luma_above_ground": 88.15,
    "mean_luma_below_ground": 44.82,
    "ground_tone": [
     28,
@@ -107,9 +127,9 @@
    "interior_energy": 14.46,
    "seamless": true,
    "tone_match": {
-    "plate": 77.15,
+    "plate": 64.48,
     "tile_before": 131.41,
-    "factor": 0.587
+    "factor": 0.55
    }
   },
   "classical": {
@@ -124,9 +144,9 @@
    "interior_energy": 9.88,
    "seamless": true,
    "tone_match": {
-    "plate": 180.63,
+    "plate": 139.0,
     "tile_before": 119.68,
-    "factor": 1.509
+    "factor": 1.161
    }
   },
   "medieval": {
@@ -141,9 +161,9 @@
    "interior_energy": 9.09,
    "seamless": true,
    "tone_match": {
-    "plate": 86.77,
+    "plate": 71.33,
     "tile_before": 71.17,
-    "factor": 1.219
+    "factor": 1.002
    }
   },
   "industrial": {
@@ -158,7 +178,7 @@
    "interior_energy": 8.27,
    "seamless": true,
    "tone_match": {
-    "plate": 30.58,
+    "plate": 30.59,
     "tile_before": 102.56,
     "factor": 0.55
    }
@@ -175,9 +195,9 @@
    "interior_energy": 4.55,
    "seamless": true,
    "tone_match": {
-    "plate": 48.19,
+    "plate": 43.32,
     "tile_before": 69.41,
-    "factor": 0.694
+    "factor": 0.624
    }
   }
  },

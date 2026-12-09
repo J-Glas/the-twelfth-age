@@ -1,0 +1,104 @@
+{
+  "_about": "Phase 05 props: two pieces of era scenery per age, drawn to stand on the ground line behind the lane. Same cutout path as the buildings (BiRefNet, defringe, fitted footprint), so a prop never outgrows the space the field gives it. Candidates only, like everything else in this pass.",
+  "base_params": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": 2,
+    "size": 512,
+    "steps": 4,
+    "cfg": 1.0
+  },
+  "out": "assets/generated/phase05/props",
+  "jobs": [
+    {
+      "name": "prop_stone_dead_pine",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4530001,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a bare dead pine tree with a twisted trunk and a few broken branches, roots gripping gritty soil, weathered grey-brown bark, seen from the side",
+      "params": {"view": "side view", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "prop_stone_bone_pile",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4530002,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a small pile of bleached animal bones and a cracked skull on a flat stone, a few tufts of dry grass, seen from the side",
+      "params": {"view": "side view", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "prop_classical_cypress",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4530003,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a tall slender cypress tree with dark green foliage and a straight brown trunk, a small stone base around its foot, seen from the side",
+      "params": {"view": "side view", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "prop_classical_column",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4530004,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a broken marble column drum with a fluted shaft and a fallen capital beside it, warm white stone with chips and moss, seen from the side",
+      "params": {"view": "side view", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "prop_medieval_oak",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4530005,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a broad old oak tree with a thick gnarled trunk and a heavy rounded crown of dark green leaves, exposed roots, seen from the side",
+      "params": {"view": "side view", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "prop_medieval_fence",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4530006,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a rough wooden post-and-rail fence of three weathered rails with a leaning post, a coil of rope on one post, seen from the side",
+      "params": {"view": "side view", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "prop_industrial_telegraph",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4530007,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a wooden telegraph pole with two crossarms, ceramic insulators and sagging wires, blackened iron fittings, seen from the side",
+      "params": {"view": "side view", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "prop_industrial_coal",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4530008,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a heap of black coal with a leaning rusty shovel stuck in it and a broken wooden crate beside it, seen from the side",
+      "params": {"view": "side view", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "prop_futuristic_pylon",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4530009,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a slim angular antenna pylon of dark plated metal with a glowing cyan segment at mid height and a dish near the top, seen from the side",
+      "params": {"view": "side view", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "prop_futuristic_crate",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4530010,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "an armoured cargo crate of dark grey plates with cyan seam lights, one hatch open showing a glowing interior, a second smaller crate stacked against it, seen from the side",
+      "params": {"view": "side view", "background": "plain flat light grey background"}
+    }
+  ]
+}

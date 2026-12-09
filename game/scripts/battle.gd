@@ -159,6 +159,10 @@ var _unit_layer: Node2D
 var _projectile_layer: Node2D
 var _effect_layer: Node2D
 var _background: BattlefieldBackground
+var _props: BattlefieldProps
+## The soundscape. Every cue is synthesised in this repository; the director fires them from
+## events and never from a rule (REQ-L06).
+var _audio: AudioDirector
 var _ground_y: float = 600.0
 var _unit_height: float = 132.0
 var _bounds: Dictionary = {}
@@ -168,6 +172,11 @@ var hud: CanvasLayer = null
 func _ready() -> void:
 	if entities.is_empty() and bases.is_empty() and not data_failed:
 		setup({})
+
+
+func audio() -> AudioDirector:
+	## The soundscape, so a verification suite can assert the cues resolved (REQ-L06).
+	return _audio
 
 
 func background() -> BattlefieldBackground:
@@ -193,6 +202,8 @@ func _refresh_background() -> void:
 		return
 	var era_of_field := field_era()
 	var era_row := data.visuals_for_era(era_of_field)
+	if _props != null and is_instance_valid(_props):
+		_props.build(_bounds, String(data.era(era_of_field).get("id", "")))
 	_background.build(_bounds, String(data.era(era_of_field).get("id", "")),
 		data.palette_for_era(era_of_field), data.palette_composition(),
 		(era_row.get("scenery", []) as Array))
@@ -278,6 +289,7 @@ func _clear_world() -> void:
 	economy.clear()
 	effects.clear()
 	_background = null
+	_props = null
 	hud = null
 
 
@@ -291,6 +303,16 @@ func _build_layers() -> void:
 	_background.name = "Background"
 	_background.z_index = int(data.balance_number("depth", "background_z", -100))
 	add_child(_background)
+	# Midground props are scenery standing on the same ground line, drawn in their own node a
+	# step in front of the plate and behind every body (REQ-L01).
+	_props = BattlefieldProps.new()
+	_props.name = "Props"
+	_props.z_index = int(data.balance_number("depth", "background_z", -100)) + 1
+	add_child(_props)
+	_audio = AudioDirector.new()
+	_audio.name = "Audio"
+	add_child(_audio)
+	_audio.start_ambience()
 	_unit_layer = Node2D.new()
 	_unit_layer.name = "Units"
 	_unit_layer.z_index = 0
@@ -941,6 +963,8 @@ func _end_match(winner_side: int) -> void:
 	# The clock stops here, so an effect still counting down would hang over a frozen field
 	# for the rest of the session. Nothing outlives the match it belongs to (REQ-I02).
 	_clear_effects()
+	if _audio != null:
+		_audio.play("victory" if result == "victory" else "defeat", 0.0)
 	match_ended.emit(result)
 
 
@@ -1630,6 +1654,8 @@ func _tick_shake(delta: float) -> void:
 	position = offset
 	if _background != null and is_instance_valid(_background):
 		_background.set_parallax(offset * 0.5)
+	if _props != null and is_instance_valid(_props):
+		_props.set_parallax(offset * 0.5)
 
 
 func _contact_shadow(f: Fighter) -> Node2D:
@@ -1662,6 +1688,8 @@ func _spawn_footfall(f: Fighter) -> void:
 
 
 func _spawn_structure_hit(target: Fighter) -> void:
+	if _audio != null:
+		_audio.play("structure", 0.04)
 	## Rubble at the foot of a building that was struck, in its own team's colour so a hit on
 	## your own base is legible at a glance.
 	var height: float = _unit_height * (0.9 if target.kind == "base" else 0.55)
@@ -1670,6 +1698,8 @@ func _spawn_structure_hit(target: Fighter) -> void:
 
 
 func _spawn_recruit(side: int) -> void:
+	if _audio != null:
+		_audio.play("recruit", 0.02)
 	## A unit arriving at its own end of the field, so training has a moment and not only a
 	## cost and a count.
 	var x: float = float(_bounds.get("player_spawn_x" if side == SIDE_PLAYER else "enemy_spawn_x", 150))
@@ -1678,6 +1708,8 @@ func _spawn_recruit(side: int) -> void:
 
 
 func _spawn_era_change(side: int) -> void:
+	if _audio != null:
+		_audio.play("era", 0.0)
 	## The era changed for one side, and the whole field is re-dressed: three puffs along the
 	## lane say that the ground itself has moved under the battle.
 	var x: float = float(_bounds.get("player_base_x" if side == SIDE_PLAYER else "enemy_base_x", 92))
@@ -1691,6 +1723,8 @@ func _spawn_impact_dust(attacker: Fighter, target: Fighter) -> void:
 	## attacker came from, so a hit reads as contact rather than as an aura around a body.
 	if attacker == null or target == null:
 		return
+	if _audio != null:
+		_audio.play("melee")
 	var direction: float = signf(attacker.x - target.x)
 	if is_zero_approx(direction):
 		direction = 1.0 if target.side == SIDE_PLAYER else -1.0
@@ -1707,6 +1741,8 @@ func _spawn_muzzle_flash(attacker: Fighter) -> void:
 	var direction: float = 1.0 if attacker.side == SIDE_PLAYER else -1.0
 	_spawn_effect(FX_MUZZLE, attacker.x + direction * attacker.radius * 0.9,
 		_projectile_height(attacker.side), _team_colour(attacker.side).lightened(0.55))
+	if _audio != null:
+		_audio.play("ranged")
 
 
 func _dust_colour() -> Color:

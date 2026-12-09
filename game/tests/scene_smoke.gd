@@ -1513,6 +1513,25 @@ func _test_generated_art() -> void:
 			"REQ-L01 the base reports that art drew it")
 		check(base.node.get_node_or_null("TeamPennant") != null,
 			"REQ-I02 the base flies a team banner as well as a tint")
+	# REQ-L01: the midground is drawn from staged props, per era, behind the lane.
+	var props := battle.get_node_or_null("Props") as BattlefieldProps
+	check(props != null, "REQ-L01 the field has a midground prop layer")
+	if props != null:
+		check(props.prop_count() >= 3, "REQ-L01 the first era stands its props on the ground",
+			str(props.prop_count()))
+		check(props.z_index < 0, "REQ-L01 props are drawn behind the lane, never over a unit")
+
+	# REQ-L06: the soundscape exists in the repository and is reachable from a match.
+	var sound := battle.audio()
+	check(sound != null, "REQ-L06 the match owns a soundscape")
+	if sound != null:
+		for cue in ["click", "melee", "ranged", "structure", "recruit", "era", "victory",
+				"defeat"]:
+			check(sound.cue_names().has(cue), "REQ-L06 the %s cue resolved to a stream" % cue)
+		sound.set_sfx_volume(0.0)
+		check(is_equal_approx(sound.sfx_volume, 0.0),
+			"REQ-L06 the effects volume can be set to silence")
+
 	# The visual settings are settings: with the shake turned off the field never moves.
 	battle.shake_enabled = false
 	battle._kick(5.0)

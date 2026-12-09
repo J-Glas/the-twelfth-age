@@ -1,0 +1,45 @@
+{
+  "_about": "Where the midground props stand. `x` is a fraction of the battlefield width, `prop` names a staged sprite in game/assets/props/, and `behind` says whether it is drawn behind the lane (always true for these: a prop in front of a unit would hide the unit a player is ordering). Every value is presentation: nothing here is read by the simulation, and removing a row removes a picture and nothing else.",
+  "eras": {
+    "stone": {
+      "props": [
+        { "prop": "prop_stone_dead_pine", "x": 0.17, "scale": 1.0 },
+        { "prop": "prop_stone_bone_pile", "x": 0.40, "scale": 1.0 },
+        { "prop": "prop_stone_dead_pine", "x": 0.63, "scale": 0.8, "flip": true },
+        { "prop": "prop_stone_bone_pile", "x": 0.86, "scale": 0.9, "flip": true }
+      ]
+    },
+    "classical": {
+      "props": [
+        { "prop": "prop_classical_cypress", "x": 0.15, "scale": 1.0 },
+        { "prop": "prop_classical_column", "x": 0.38, "scale": 0.9 },
+        { "prop": "prop_classical_cypress", "x": 0.64, "scale": 0.85, "flip": true },
+        { "prop": "prop_classical_column", "x": 0.85, "scale": 1.0, "flip": true }
+      ]
+    },
+    "medieval": {
+      "props": [
+        { "prop": "prop_medieval_oak", "x": 0.16, "scale": 1.0 },
+        { "prop": "prop_medieval_fence", "x": 0.42, "scale": 0.8 },
+        { "prop": "prop_medieval_oak", "x": 0.66, "scale": 0.9, "flip": true },
+        { "prop": "prop_medieval_fence", "x": 0.87, "scale": 0.85, "flip": true }
+      ]
+    },
+    "industrial": {
+      "props": [
+        { "prop": "prop_industrial_telegraph", "x": 0.18, "scale": 1.0 },
+        { "prop": "prop_industrial_coal", "x": 0.44, "scale": 0.85 },
+        { "prop": "prop_industrial_telegraph", "x": 0.68, "scale": 0.9, "flip": true },
+        { "prop": "prop_industrial_coal", "x": 0.88, "scale": 0.8, "flip": true }
+      ]
+    },
+    "futuristic": {
+      "props": [
+        { "prop": "prop_futuristic_pylon", "x": 0.15, "scale": 1.0 },
+        { "prop": "prop_futuristic_crate", "x": 0.41, "scale": 0.85 },
+        { "prop": "prop_futuristic_pylon", "x": 0.67, "scale": 0.9, "flip": true },
+        { "prop": "prop_futuristic_crate", "x": 0.86, "scale": 0.8, "flip": true }
+      ]
+    }
+  }
+}

@@ -1,0 +1,199 @@
+{
+ "_about": "Midground props, unit portraits and resource icons staged for the game. CANDIDATE only: the prototype uses them as PROVISIONAL art and nothing here is claimed as human-accepted.",
+ "counts": {
+  "props": 10,
+  "portraits": 12,
+  "icons": 3
+ },
+ "props": {
+  "prop_classical_column": {
+   "file": "assets\\phase05\\props\\prop_classical_column.png",
+   "px": [
+    75,
+    84
+   ],
+   "tall": false
+  },
+  "prop_classical_cypress": {
+   "file": "assets\\phase05\\props\\prop_classical_cypress.png",
+   "px": [
+    62,
+    130
+   ],
+   "tall": true
+  },
+  "prop_futuristic_crate": {
+   "file": "assets\\phase05\\props\\prop_futuristic_crate.png",
+   "px": [
+    174,
+    84
+   ],
+   "tall": false
+  },
+  "prop_futuristic_pylon": {
+   "file": "assets\\phase05\\props\\prop_futuristic_pylon.png",
+   "px": [
+    52,
+    130
+   ],
+   "tall": true
+  },
+  "prop_industrial_coal": {
+   "file": "assets\\phase05\\props\\prop_industrial_coal.png",
+   "px": [
+    140,
+    84
+   ],
+   "tall": false
+  },
+  "prop_industrial_telegraph": {
+   "file": "assets\\phase05\\props\\prop_industrial_telegraph.png",
+   "px": [
+    163,
+    130
+   ],
+   "tall": true
+  },
+  "prop_medieval_fence": {
+   "file": "assets\\phase05\\props\\prop_medieval_fence.png",
+   "px": [
+    134,
+    84
+   ],
+   "tall": false
+  },
+  "prop_medieval_oak": {
+   "file": "assets\\phase05\\props\\prop_medieval_oak.png",
+   "px": [
+    129,
+    130
+   ],
+   "tall": true
+  },
+  "prop_stone_bone_pile": {
+   "file": "assets\\phase05\\props\\prop_stone_bone_pile.png",
+   "px": [
+    227,
+    84
+   ],
+   "tall": false
+  },
+  "prop_stone_dead_pine": {
+   "file": "assets\\phase05\\props\\prop_stone_dead_pine.png",
+   "px": [
+    118,
+    130
+   ],
+   "tall": true
+  }
+ },
+ "portraits": {
+  "classical_spearman": {
+   "file": "assets\\phase05\\ui\\portraits\\classical_spearman.png",
+   "px": [
+    55,
+    64
+   ]
+  },
+  "futuristic_heavy": {
+   "file": "assets\\phase05\\ui\\portraits\\futuristic_heavy.png",
+   "px": [
+    50,
+    64
+   ]
+  },
+  "futuristic_scout": {
+   "file": "assets\\phase05\\ui\\portraits\\futuristic_scout.png",
+   "px": [
+    55,
+    64
+   ]
+  },
+  "industrial_grenadier": {
+   "file": "assets\\phase05\\ui\\portraits\\industrial_grenadier.png",
+   "px": [
+    54,
+    64
+   ]
+  },
+  "industrial_rifle": {
+   "file": "assets\\phase05\\ui\\portraits\\industrial_rifle.png",
+   "px": [
+    49,
+    64
+   ]
+  },
+  "medieval_archer": {
+   "file": "assets\\phase05\\ui\\portraits\\medieval_archer.png",
+   "px": [
+    59,
+    64
+   ]
+  },
+  "medieval_armored": {
+   "file": "assets\\phase05\\ui\\portraits\\medieval_armored.png",
+   "px": [
+    46,
+    64
+   ]
+  },
+  "medieval_crossbow": {
+   "file": "assets\\phase05\\ui\\portraits\\medieval_crossbow.png",
+   "px": [
+    56,
+    64
+   ]
+  },
+  "medieval_knight": {
+   "file": "assets\\phase05\\ui\\portraits\\medieval_knight.png",
+   "px": [
+    64,
+    64
+   ]
+  },
+  "prehistoric_hunter": {
+   "file": "assets\\phase05\\ui\\portraits\\prehistoric_hunter.png",
+   "px": [
+    45,
+    64
+   ]
+  },
+  "prehistoric_melee": {
+   "file": "assets\\phase05\\ui\\portraits\\prehistoric_melee.png",
+   "px": [
+    61,
+    64
+   ]
+  },
+  "prehistoric_ranged": {
+   "file": "assets\\phase05\\ui\\portraits\\prehistoric_ranged.png",
+   "px": [
+    57,
+    64
+   ]
+  }
+ },
+ "icons": {
+  "icon_era": {
+   "file": "assets\\phase05\\ui\\icons\\icon_era.png",
+   "px": [
+    21,
+    22
+   ]
+  },
+  "icon_experience": {
+   "file": "assets\\phase05\\ui\\icons\\icon_experience.png",
+   "px": [
+    16,
+    22
+   ]
+  },
+  "icon_supplies": {
+   "file": "assets\\phase05\\ui\\icons\\icon_supplies.png",
+   "px": [
+    21,
+    22
+   ]
+  }
+ }
+}

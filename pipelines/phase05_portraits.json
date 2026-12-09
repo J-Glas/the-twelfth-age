@@ -1,0 +1,149 @@
+{
+  "_about": "Phase 05 portraits and icons for the recruitment bar. A card that shows a face is a card a player recognises by sight as well as by name; the three resource icons replace words where a word is not needed and keep the word beside them where it is. Same cutout path as every other asset in this pass. Candidates only.",
+  "base_params": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": 2,
+    "size": 512,
+    "steps": 4,
+    "cfg": 1.0
+  },
+  "out": "assets/generated/phase05/portraits",
+  "jobs": [
+    {
+      "name": "portrait_prehistoric_melee",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4540001,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "head and shoulders portrait of a stone-age club warrior: heavy brow, wild long beard braided with bone beads, thick fur shoulder wrap, a wooden club across one shoulder",
+      "params": {"view": "three-quarter view facing right", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "portrait_prehistoric_hunter",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4540002,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "head and shoulders portrait of a stone-age hunter: hood of hide, long braided beard, a flint-tipped spear held upright, a pouch of stones on the shoulder",
+      "params": {"view": "three-quarter view facing right", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "portrait_prehistoric_ranged",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4540003,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "head and shoulders portrait of a stone-age slinger: shaved head with a bone pin, short rough beard, a leather sling looped over one arm, a hide strap across the chest",
+      "params": {"view": "three-quarter view facing right", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "portrait_classical_spearman",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4540004,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "head and shoulders portrait of a bronze-age spearman: crested bronze helmet, a short curled beard, a round bronze-faced shield edge at the shoulder, a spear shaft behind",
+      "params": {"view": "three-quarter view facing right", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "portrait_medieval_knight",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4540005,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "head and shoulders portrait of a medieval knight: steel great helm with a narrow eye slit raised to show a bearded face, mail coif, a sword hilt at the shoulder",
+      "params": {"view": "three-quarter view facing right", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "portrait_medieval_armored",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4540006,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "head and shoulders portrait of an armoured medieval man-at-arms: open-faced sallet helmet, heavy brown beard, plate pauldrons and a shield with a plain boss",
+      "params": {"view": "three-quarter view facing right", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "portrait_medieval_archer",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4540007,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "head and shoulders portrait of a medieval archer: hood and coif, short beard, a yew bow stave across one shoulder and a quiver of arrows behind",
+      "params": {"view": "three-quarter view facing right", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "portrait_medieval_crossbow",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4540008,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "head and shoulders portrait of a medieval crossbowman: kettle helmet, full beard, padded jack with a steel plate, the stock of a heavy crossbow at the shoulder",
+      "params": {"view": "three-quarter view facing right", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "portrait_industrial_rifle",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4540009,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "head and shoulders portrait of a nineteenth-century line infantryman: peaked shako with a brass plate, moustache and sideburns, grey greatcoat, a rifled musket with bayonet at the shoulder",
+      "params": {"view": "three-quarter view facing right", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "portrait_industrial_grenadier",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4540010,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "head and shoulders portrait of an industrial grenadier: heavy leather helmet with a neck flap, soot on the face, a thick beard, bandolier of grenades, a satchel at the shoulder",
+      "params": {"view": "three-quarter view facing right", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "portrait_futuristic_scout",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4540011,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "head and shoulders portrait of a futuristic scout: slim angular visor helmet with a cyan light strip, light plated shoulders, a compact carbine across the chest",
+      "params": {"view": "three-quarter view facing right", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "portrait_futuristic_heavy",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4540012,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "head and shoulders portrait of a futuristic heavy trooper: thick slab helmet with a narrow visor, layered exo-frame shoulder plates with cyan seams, a heavy weapon receiver at the shoulder",
+      "params": {"view": "three-quarter view facing right", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "icon_supplies",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4540021,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a supply crate icon: a small wooden chest bound with iron straps and a heavy padlock, coins spilling from under the lid",
+      "params": {"view": "side view", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "icon_experience",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4540022,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "an experience icon: a single bronze star-shaped campaign medal on a short ribbon",
+      "params": {"view": "side view", "background": "plain flat light grey background"}
+    },
+    {
+      "name": "icon_era",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4540023,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "an era-advance icon: a stone stair of three steps with a small flag planted on the top step",
+      "params": {"view": "side view", "background": "plain flat light grey background"}
+    }
+  ]
+}
