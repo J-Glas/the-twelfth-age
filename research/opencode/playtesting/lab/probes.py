@@ -353,3 +353,47 @@ def probe_unit_reachability(data, cfg, seeds=range(4)) -> dict:
         "never_trained_by_archetypes": sorted(set(all_units) - set(used)),
         "affordability": affordability(data),
     }
+
+
+# --------------------------------------------------------------------------
+# 7. Stalemate breaker: does overtime end a defended match?
+# --------------------------------------------------------------------------
+
+
+def probe_stalemate_breaker(data, cfg, genome, seeds=range(8)) -> dict:
+    """Does enabling overtime turn a defended match into a decided one?
+
+    The AI fix removes the rush but leaves both bases untouched at 600 s. This
+    probe runs the same fixed opponent with overtime enabled (1 % base decay per
+    second after the limit) and reports whether matches now end, and how.
+    """
+    import copy
+    from .harness import run_match
+    from .strategies import GenomePolicy
+    from . import interventions
+
+    def block(config):
+        policy = GenomePolicy(genome, name="champion")
+        runs = [run_match(data, config, policy,
+                          interventions.melee_first_smart_reserve(), seed,
+                          strategy_name="champion") for seed in seeds]
+        summary = harness.summarise(runs)
+        return {
+            "win_rate": summary["win_rate"],
+            "wins": summary["wins"], "n": summary["n"],
+            "ended_by_time": summary["ended_by_time"],
+            "undecided": summary["undecided"],
+            "median_duration": summary["median_duration"],
+            "enemy_base_loss_median": summary["enemy_base_loss_median"],
+            "player_base_loss_median": summary["player_base_loss_median"],
+        }
+
+    overtime = copy.copy(cfg)
+    overtime.overtime_enabled = True
+    overtime.overtime_seconds = 120.0
+    overtime.overtime_base_decay_fraction = 0.01
+    return {
+        "fixed_ai_no_overtime": block(cfg),
+        "fixed_ai_with_overtime": block(overtime),
+        "overtime": {"seconds": 120.0, "base_decay_per_second": 0.01},
+    }

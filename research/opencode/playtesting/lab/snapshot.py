@@ -68,9 +68,22 @@ def find_repo_root(start: str | Path | None = None) -> Path:
 
 def load(repo_root: str | Path | None = None, allow_worktree: bool = False,
          commit: str = "HEAD") -> Snapshot:
+    """Materialise ``game/data`` from the last commit that changed it.
+
+    Resolving the data commit rather than ``HEAD`` keeps the snapshot stable
+    across commits that only touch this laboratory; the evidence then points at
+    the balance revision it actually measured.
+    """
     root = Path(repo_root) if repo_root else find_repo_root()
     try:
-        commit_sha = _git(["rev-parse", commit], str(root)).decode().strip()
+        head = _git(["rev-parse", commit], str(root)).decode().strip()
+        try:
+            data_commit = _git(
+                ["log", "-1", "--format=%H", commit, "--", "game/data"],
+                str(root)).decode().strip()
+        except SnapshotError:
+            data_commit = head
+        commit_sha = data_commit or head
         dirty = bool(_git(["status", "--porcelain", "--", "game/data"],
                           str(root)).strip())
     except SnapshotError:

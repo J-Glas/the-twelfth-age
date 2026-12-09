@@ -2,8 +2,8 @@
  "suite": "fixes",
  "meta": {
   "snapshot": {
-   "commit": "0227a39f9f03e50d2b3e0f270f62eb04ddcd7659",
-   "short": "0227a39f9f03",
+   "commit": "4cfa31ec421c290caa3b1e109a226535db8d629b",
+   "short": "4cfa31ec421c",
    "dirty_worktree": false,
    "source": "git",
    "files": {
@@ -92,6 +92,32 @@
    "enemy_base_loss_median": 1.0,
    "undecided": 0
   },
+  "melee_first_smart_reserve": {
+   "win_rate": 0.0,
+   "wins": 0,
+   "n": 8,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "median_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0,
+   "undecided": 8
+  },
+  "melee_first_no_reserve": {
+   "win_rate": 0.0,
+   "wins": 0,
+   "n": 8,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "median_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0,
+   "undecided": 8
+  },
   "best_affordable": {
    "win_rate": 1.0,
    "wins": 8,
@@ -132,5 +158,5 @@
    "undecided": 2
   }
  },
- "seconds": 2.51
+ "seconds": 7.39
 }

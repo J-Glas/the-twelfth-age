@@ -83,6 +83,7 @@ def hill_climb(data, cfg, seeds, rounds: int = 6, width: int = 4,
     history = [{"round": 0, "label": champion["label"],
                 "win_rate": champion["win_rate"],
                 "duration": champion["median_win_duration"],
+                "description": champion["genome"].describe(),
                 "genome": champion["genome"].to_dict()}]
     for r in range(1, rounds + 1):
         parents = pool[:width]
@@ -100,6 +101,7 @@ def hill_climb(data, cfg, seeds, rounds: int = 6, width: int = 4,
         history.append({"round": r, "label": champion["label"],
                         "win_rate": champion["win_rate"],
                         "duration": champion["median_win_duration"],
+                        "description": champion["genome"].describe(),
                         "genome": champion["genome"].to_dict()})
     return history
 

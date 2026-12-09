@@ -32,6 +32,7 @@ without touching the original checkout or interfering with Mistral Vibe.
 | `INTEGRATION_HANDOFF.md` | Prioritised, machine-consumable tasks for the main agent |
 | `INTEGRATION_TASKS.json` | The same tasks as data |
 | `audio/` | Complete original audio pack: 190 synthesised WAVs, manifest, quality gate, Godot integration guide |
+| `playtesting/` | CPU-only playtesting lab: strategy search, exploit probes, invariant fuzz, candidate fixes and regression tripwires |
 | `acceptance/` | Independent GDScript acceptance suite, defect probe and reference scenarios |
 | `evidence/` | Machine-readable evidence produced by the probes and suites |
 | `tools/` | Standalone CPU-only analysis tools (PNG probe, static audit, roster/handoff builders) |
@@ -58,6 +59,12 @@ python -m aeaudio.selftest            # from research/opencode/audio
 python -m aeaudio.build --batch all
 python -m aeaudio.verify
 python -m aeaudio.report
+
+# Playtesting lab: all suites, regression tests, report
+cd research/opencode/playtesting
+python run_lab.py --suite all --seeds 8
+python -m unittest discover -s tests -v
+python -m lab.report
 ```
 
 A result is only quoted in a report when the command that produced it actually ran in
@@ -78,6 +85,9 @@ command a human should run.
 | `audio/` quality gate | 190 sounds checked, 190 passed, 0 failed (20 gates) |
 | `audio/` self-tests | 26 tests PASS |
 | `audio/` reproducibility | 11 sampled files rebuilt byte-identically (SHA-256) |
+| `playtesting/` lab | 90 genomes sampled, 72 % beat the shipped AI; champion 12/12 at 59 s |
+| `playtesting/` invariants | 8/8 refusals leave state unchanged; 60-trial fuzz found 0 violations |
+| `playtesting/` regressions | 13 tests: 7 guards pass, 6 tripwires expected-fail |
 
 The headline balance result: the shipped baseline has a dominant rush (100 % decided wins,
 97 s median); the candidate `defense_v7` removes the rush, removes mono dominance (0 of 16,

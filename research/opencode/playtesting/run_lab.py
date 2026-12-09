@@ -107,11 +107,13 @@ def suite_probes(data, cfg, meta, seeds=6) -> dict:
         with open(search_file, encoding="utf-8") as fh:
             champion = Genome.from_dict(json.load(fh)["champion"]["genome"])
     ablation = probes.probe_ablation(data, cfg, champion, seeds=range(12))
+    breaker = probes.probe_stalemate_breaker(data, cfg, champion,
+                                             seeds=range(8))
     payload = {
         "suite": "probes", "meta": meta,
         "era_heal": era, "ai_purchase_order": ai, "turret_spam": turret,
         "population": pop, "supply_cap": supply, "unit_reachability": reach,
-        "ablation": ablation,
+        "ablation": ablation, "stalemate_breaker": breaker,
         "seconds": round(time.time() - t0, 2),
     }
     _write("probes.json", payload)
@@ -150,7 +152,7 @@ def suite_search(data, cfg, meta, scale="normal", seeds=6) -> dict:
     # Re-validate the champion on a disjoint seed set so the headline is not
     # a search-set artefact.
     verdict_runs = search.evaluate(data, cfg, champion_genome,
-                                   list(range(100, 100 + seeds)),
+                                   list(range(100, 112)),
                                    name="champion")
     baseline_runs = {name: search.evaluate(data, cfg, genome, seed_list,
                                            name=name)
@@ -183,7 +185,7 @@ def suite_search(data, cfg, meta, scale="normal", seeds=6) -> dict:
           "%.0f%% on %d fresh seeds (%.1fs)"
           % (landscape["sampled"], 100 * landscape["share_winning"],
              max(baseline_runs.items(), key=lambda kv: kv[1]["win_rate"])[0],
-             100 * verdict_runs["win_rate"], len(seed_list),
+             100 * verdict_runs["win_rate"], verdict_runs["n"],
              payload["seconds"]))
     return payload
 

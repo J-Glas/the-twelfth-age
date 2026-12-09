@@ -25,10 +25,15 @@ class UnitPriorityPolicy(_legacy_class()):
     behaviour, so a win-rate change is caused by the unit choice alone.
     """
 
-    def __init__(self, score, name: str) -> None:
+    def __init__(self, score, name: str, reserve_enabled: bool = True,
+                 reserve_near: float = 0.0) -> None:
         super().__init__()
         self.score = score
         self.name = name
+        self.reserve_enabled = reserve_enabled
+        # 0.0 = reserve the full era cost once the XP gate is met (shipped).
+        # >0  = only reserve when supplies are already this close to the cost.
+        self.reserve_near = reserve_near
         self.hesitation_multiplier = 0.0
 
     def decide(self, match, side, rng) -> None:
@@ -46,8 +51,12 @@ class UnitPriorityPolicy(_legacy_class()):
             ):
                 if match.advance_era(side):
                     return
-            if match.experience(side) >= match.era_advance_experience(side):
-                reserve = next_cost
+            if (self.reserve_enabled
+                    and match.experience(side) >= match.era_advance_experience(side)):
+                if self.reserve_near <= 0.0:
+                    reserve = next_cost
+                elif match.supplies(side) >= next_cost * self.reserve_near:
+                    reserve = next_cost
         turret_after = float(match.data.balance.get("ai", {}).get(
             "turret_after_seconds", 120))
         max_turrets = int(match.data.balance.get("ai", {}).get(
@@ -75,6 +84,22 @@ def melee_first():
         lambda u: (u.damage / max(0.1, u.attack_interval)) / max(1, u.cost)
                   * (1.35 if u.attack_range < 40 else 1.0),
         "melee_first")
+
+
+def melee_first_smart_reserve():
+    """Best unit, and save for the era only when it is nearly affordable."""
+    return UnitPriorityPolicy(
+        lambda u: (u.damage / max(0.1, u.attack_interval)) / max(1, u.cost)
+                  * (1.35 if u.attack_range < 40 else 1.0),
+        "melee_first_smart_reserve", reserve_enabled=True, reserve_near=0.75)
+
+
+def melee_first_no_reserve():
+    """Both candidate changes at once: best unit, and no era saving."""
+    return UnitPriorityPolicy(
+        lambda u: (u.damage / max(0.1, u.attack_interval)) / max(1, u.cost)
+                  * (1.35 if u.attack_range < 40 else 1.0),
+        "melee_first_no_reserve", reserve_enabled=False)
 
 
 def best_affordable():
@@ -110,6 +135,8 @@ def no_era_reserve():
 INTERVENTIONS = {
     "shipped": lambda: harness.honest_legacy(),
     "melee_first": melee_first,
+    "melee_first_smart_reserve": melee_first_smart_reserve,
+    "melee_first_no_reserve": melee_first_no_reserve,
     "best_affordable": best_affordable,
     "ranged_first": ranged_first,
     "no_era_reserve": no_era_reserve,

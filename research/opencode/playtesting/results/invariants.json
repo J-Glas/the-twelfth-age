@@ -2,8 +2,8 @@
  "suite": "invariants",
  "meta": {
   "snapshot": {
-   "commit": "0227a39f9f03e50d2b3e0f270f62eb04ddcd7659",
-   "short": "0227a39f9f03",
+   "commit": "4cfa31ec421c290caa3b1e109a226535db8d629b",
+   "short": "4cfa31ec421c",
    "dirty_worktree": false,
    "source": "git",
    "files": {
@@ -130,6 +130,6 @@
   "violations": [],
   "ok": true
  },
- "seconds": 0.1,
+ "seconds": 0.09,
  "status": "PASS"
 }
