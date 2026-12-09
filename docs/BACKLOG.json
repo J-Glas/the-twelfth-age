@@ -953,7 +953,7 @@
       "title": "Import and run the independent acceptance and defect-probe suites",
       "milestone": "H",
       "priority": 61,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-A11"
       ],

@@ -115,6 +115,48 @@ def python_exe() -> str:
     return str(local) if local.is_file() else sys.executable
 
 
+TOOLCHAIN_CONFIG = RULES / "controller.env.json"
+
+
+def ensure_toolchain() -> list[str]:
+    """Make the tools the commit hooks call resolvable from this process.
+
+    The global pre-commit hook runs `node` for the identity gate and the staged-content
+    scan. A controller is a non-interactive process, so it does not inherit the shim
+    directories an interactive shell gets; every commit then failed with exit 127 *after*
+    the suites were green, and the run stopped on stagnation (D61). The directories come
+    from rules/controller.env.json - project-local, so nothing is installed globally and
+    the hook itself is never bypassed or edited.
+    """
+    prepend: list[str] = []
+    if TOOLCHAIN_CONFIG.is_file():
+        try:
+            prepend = [str(item) for item in (load(TOOLCHAIN_CONFIG).get("path_prepend") or [])]
+        except (json.JSONDecodeError, OSError):
+            prepend = []
+    if not prepend:
+        bases = [Path(os.environ.get("FNM_DIR", "")) / "node-versions",
+                 Path.home() / "AppData" / "Roaming" / "fnm" / "node-versions"]
+        for base in bases:
+            if not base.is_dir():
+                continue
+            for version in sorted(base.iterdir(), reverse=True):
+                exe = version / "installation" / "node.exe"
+                if exe.is_file():
+                    prepend = [str(exe.parent)]
+                    break
+            if prepend:
+                break
+    applied = []
+    for entry in reversed([item for item in prepend if item]):
+        if Path(entry).is_dir() and entry not in os.environ.get("PATH", "").split(os.pathsep):
+            os.environ["PATH"] = entry + os.pathsep + os.environ.get("PATH", "")
+            applied.append(entry)
+    if prepend and shutil.which("node") is None:
+        log(badge("ORANGE WARN", ORANGE) + " node is still not on PATH; a commit will fail")
+    return applied
+
+
 def run(cargs: list[str], timeout: float | None = None, cwd: Path | None = None,
         env: dict | None = None) -> subprocess.CompletedProcess:
     merged = dict(os.environ)
@@ -214,6 +256,14 @@ def read_backlog() -> tuple[dict, list[Task]]:
 
 
 def write_backlog(payload: dict, tasks: list[Task]) -> None:
+    # Reload first: the plan may have been extended while the session ran, and the
+    # in-memory copy is only authoritative for the statuses of the tasks it saw (D66).
+    try:
+        fresh = load(BACKLOG_FILE)
+        if fresh.get("tasks"):
+            payload = fresh
+    except (json.JSONDecodeError, OSError):
+        pass
     by_id = {task.id: task for task in tasks}
     for row in payload.get("tasks", []):
         task = by_id.get(row["id"])
@@ -425,6 +475,57 @@ def run_session(task: Task, state: dict, run_id: str, index: int,
 BLOCKED_PATHS = ("tools/", "assets/generated/", "game/export/", ".vibe/", "reports/_")
 
 
+def tree_state() -> dict[str, str]:
+    """A cheap identity for every path git calls changed.
+
+    Two snapshots around a session define that session's transaction: only the paths whose
+    identity moved belong to it. That is what makes the cleanup safe - anything else in the
+    tree (a human's edit, an earlier session's unfinished work) is never touched.
+    """
+    result = git("status", "--porcelain")
+    snapshot: dict[str, str] = {}
+    for line in (result.stdout or "").splitlines():
+        if len(line) < 4:
+            continue
+        code = line[:2].strip() or "?"
+        path = line[3:].strip().strip('"')
+        if " -> " in path:
+            path = path.split(" -> ", 1)[1]
+        if any(path.startswith(blocked) for blocked in BLOCKED_PATHS):
+            continue
+        target = ROOT / path
+        try:
+            stat = target.stat()
+            fingerprint = f"{code}:{stat.st_size}:{stat.st_mtime_ns}"
+        except OSError:
+            fingerprint = f"{code}:gone"
+        snapshot[path] = fingerprint
+    return snapshot
+
+
+def session_changes(before: dict[str, str], after: dict[str, str]) -> list[str]:
+    return sorted(path for path in set(before) | set(after) if before.get(path) != after.get(path))
+
+
+def revert_paths(paths: list[str]) -> None:
+    """Undo exactly what this session touched. Nothing else is disturbed."""
+    restored = removed = 0
+    for path in paths:
+        tracked = git("ls-files", "--error-unmatch", "--", path)
+        if tracked.returncode == 0:
+            if git("checkout", "HEAD", "--", path).returncode == 0:
+                restored += 1
+            continue
+        target = ROOT / path
+        if target.is_file() or target.is_symlink():
+            target.unlink(missing_ok=True)
+            removed += 1
+        elif target.is_dir():
+            shutil.rmtree(target, ignore_errors=True)
+            removed += 1
+    log(f"reverted {restored} tracked and removed {removed} untracked path(s) owned by the session")
+
+
 def changed_paths() -> list[str]:
     result = git("status", "--porcelain")
     paths: list[str] = []
@@ -452,8 +553,9 @@ def scan_secrets(text: str) -> list[str]:
     return hits
 
 
-def commit_task(task: Task, suites: dict) -> tuple[bool, str]:
-    paths = changed_paths()
+def commit_task(task: Task, suites: dict, paths: list[str] | None = None) -> tuple[bool, str]:
+    paths = [item for item in (paths if paths is not None else changed_paths())
+             if not any(item.startswith(blocked) for blocked in BLOCKED_PATHS)]
     if not paths:
         return False, "no changes to commit"
     secret_hits = scan_secrets(diff_text())
@@ -480,6 +582,12 @@ def commit_task(task: Task, suites: dict) -> tuple[bool, str]:
 
 
 def revert_work() -> None:
+    """Deprecated: kept only for an explicit full reset, never called by the run loop.
+
+    `git reset --hard` plus `git clean -fd` discards work that belongs to somebody else
+    (a human, another agent, a concurrent plan edit). Sessions are now reverted through
+    revert_paths(), scoped to the paths that session actually touched (D66).
+    """
     git("reset", "--hard", "HEAD")
     keep = {".vibe", "tools", "assets/generated", "game/export"}
     result = git("clean", "-fd")
@@ -526,6 +634,15 @@ def push_if_due(commits_since_push: int, force: bool = False) -> None:
 
 def update_state(state: dict, task: Task, suites: dict, statuses: dict[str, str],
                  session: SessionResult | None) -> None:
+    # Same reason as write_backlog: a long session must not roll the state file back to the
+    # copy that was loaded when it started.
+    try:
+        fresh = load(STATE_FILE)
+        if fresh.get("requirements") is not None:
+            fresh.setdefault("run", state.get("run", {}))
+            state = fresh
+    except (json.JSONDecodeError, OSError):
+        pass
     for requirement in task.requirements:
         statuses.setdefault(requirement, "IMPLEMENTED")
     state["requirements"].update(statuses)
@@ -752,8 +869,13 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
         write_backlog(backlog, tasks)
 
         limit = int(min(SESSION_MAX_SECONDS, budget))
+        before = tree_state()
         session = run_session(task, state, run_id, sessions + 1, limit)
         sessions += 1
+        touched = session_changes(before, tree_state())
+        if touched:
+            log(f"session {sessions} touched {len(touched)} path(s): "
+                + ", ".join(touched[:6]) + ("..." if len(touched) > 6 else ""))
 
         if session.cost_usd > 0.0:
             log(f"{badge('ORANGE PAID USAGE', ORANGE)} the session reported "
@@ -780,11 +902,11 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
                 log(f"{badge('ORANGE BLOCKED', ORANGE)} {task.id} blocked after "
                     f"{task.attempts} attempts")
             write_backlog(backlog, tasks)
-            if changed_paths():
-                revert_work()
+            if touched:
+                revert_paths(touched)
             update_state(state, task, {"status": "NOT_RUN", "suites": []}, {}, session)
             time.sleep(min(backup, max(5, budget)))
-            if consecutive_failures >= 3 and not changed_paths():
+            if consecutive_failures >= 3 and not touched:
                 _finish(state, run_id, "repeated session failures with no changes")
                 return 5
             continue
@@ -803,8 +925,8 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
             state.setdefault("blockers", [])
             write_backlog(backlog, tasks)
             update_state(state, task, suites, {}, session)
-            if changed_paths():
-                revert_work()
+            if touched:
+                revert_paths(touched)
             continue
 
         if not passed:
@@ -814,14 +936,15 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
                 f"(attempt {task.attempts}); reverting")
             write_backlog(backlog, tasks)
             update_state(state, task, suites, {}, session)
-            revert_work()
+            if touched:
+                revert_paths(touched)
             no_progress += 1
             if no_progress >= STAGNATION_LIMIT:
                 _finish(state, run_id, "stagnation: three sessions without a green suite")
                 return 6
             continue
 
-        committed, message = commit_task(task, suites)
+        committed, message = commit_task(task, suites, touched)
         if not committed:
             task.attempts += 1
             task.status = "failed" if task.attempts < MAX_ATTEMPTS else "blocked"
@@ -883,6 +1006,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("stop", help="ask a running controller to stop")
 
     args = parser.parse_args(argv)
+    ensure_toolchain()
     if args.command == "status":
         return cmd_status()
     if args.command == "stop":

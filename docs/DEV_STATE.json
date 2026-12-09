@@ -1,22 +1,22 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-09T13:35:00Z",
+  "updated": "2026-12-09T13:12:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
   "currentMilestone": "H",
-  "currentTask": "T-H01",
+  "currentTask": "T-H02",
   "run": {
-    "id": "20261209T124508Z",
-    "startedAt": "2026-12-09T12:45:08Z",
-    "deadlineAt": "2026-12-09T17:06:08Z",
-    "hoursAuthorised": 4.35,
-    "elapsedSeconds": 1351,
-    "sessionsCompleted": 9,
+    "id": "20261209T130812Z",
+    "startedAt": "2026-12-09T13:08:12Z",
+    "deadlineAt": "2026-12-09T17:08:12Z",
+    "hoursAuthorised": 4.0,
+    "elapsedSeconds": 73,
+    "sessionsCompleted": 10,
     "tokens": {
       "prompt": 0,
       "completion": 0,
-      "total": 22920471
+      "total": 24418185
     },
     "costUsd": 0.0,
     "lastStopReason": "stop requested by the user"
@@ -76,7 +76,7 @@
     "REQ-G09": "NOT_STARTED",
     "REQ-G10": "NOT_STARTED",
     "REQ-H01": "NOT_STARTED",
-    "REQ-H02": "NOT_STARTED",
+    "REQ-H02": "TEST_VERIFIED",
     "REQ-H03": "NOT_STARTED",
     "REQ-H04": "NOT_STARTED",
     "REQ-H05": "NOT_STARTED",
@@ -134,11 +134,9 @@
       "detail": "harness not imported yet (task T-H01)"
     },
     "acceptance": {
-      "status": "BLOCKED",
-      "exit": 3,
-      "checks": 1,
-      "at": "2026-12-09T13:20:00Z",
-      "detail": "harness not imported yet (task T-H01)"
+      "status": "PASS",
+      "exit": 0,
+      "at": "2026-12-09T13:09:25Z"
     }
   },
   "blockers": [],
@@ -165,14 +163,14 @@
     "evidence": "scripts/verify_export.ps1: headless self-test played 600 s to a decision and restarted; windowed start rendered; reports/export_build_screenshot.png"
   },
   "recentCommits": [
+    "8385dc5 chore(project): Import and run the independent acceptance and defect-probe suites",
+    "27a54d5 docs(alpha): name the read-only research checkout in the milestone H tasks",
+    "98141de docs(alpha): merge the milestone H plan back over the session's in-memory backlog",
     "40c2c2b feat(alpha): Dominance and counter checks derived from the duel matrix",
     "5f3f547 feat(alpha): adopt the independent acceptance and defect-probe suites as gated verification",
     "26ff4eb feat(alpha): Duel harness: every unit against every unit, as a committed matrix",
     "d144b0f feat(alpha): deterministic match fingerprint and a committed golden match",
-    "cdc29ea docs: report the export clearance and the move to Alpha 0.1",
-    "71ed964 feat(polish): Balance pass: check that every era's roster is affordable inside its own era",
-    "564c08b docs: correct the backlog after the alpha run's first two sessions",
-    "c20e668 feat(polish): Measure a full-population simulation step and record it as a performance baseline"
+    "cdc29ea docs: report the export clearance and the move to Alpha 0.1"
   ],
   "history": [],
   "totalChecks": 882,
