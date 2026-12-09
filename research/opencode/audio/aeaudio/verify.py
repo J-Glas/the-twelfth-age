@@ -35,12 +35,11 @@ PEAK_TOL_DB = 0.6
 MAX_LEAD_MS = 8.0
 #: silence at the end (a one-shot may ring out, but not stop dead)
 MAX_TAIL_MS = 250.0
-#: largest permitted loop-point discontinuity.  The wrap's second difference
-#: may not exceed the sharpest second difference inside the file: if the loop
-#: point is not the sharpest edge in the material, it cannot add a click the
-#: material does not already contain.
-MAX_SEAM_D2_RATIO = 1.0
-#: ... and the absolute wrap discontinuity, normalised to peak, must stay small
+#: largest permitted loop-point discontinuity: the wrap's second difference
+#: must sit at least 6 dB under the level of the signal around it, with a small
+#: absolute floor for near-silent seams (see spectral.seam_metrics)
+MAX_SEAM_SCORE = 1.0
+#: absolute cap on the wrap step, normalised to peak
 MAX_WRAP_D2 = 0.60
 #: loudness spread permitted inside one event family
 MAX_FAMILY_SPREAD_DB = 8.0
@@ -50,6 +49,8 @@ MAX_SECOND_DIFF = 1.5
 MAX_VARIANT_CORRELATION = 0.995
 #: ... and may not sit in the same register (relative centroid difference)
 MAX_VARIANT_PITCH_DIFF = 0.07
+#: how far the quietest 500 ms window of a loop may sit below its own RMS
+MAX_WINDOW_DIP_DB = 30.0
 
 
 def _db(x):
@@ -100,6 +101,22 @@ def analyse(path: str) -> dict:
     mags, used = spectral.average_spectrum(mono, sr, 2048, 3)
     feats = spectral.features(mags, sr, used)
 
+    # shortest-term level: a loop with a silent hole passes a whole-file RMS
+    # check and still sounds broken, so measure the quietest 500 ms window
+    win = max(1, int(0.5 * sr))
+    win_rms = []
+    for start in range(0, max(1, n - win + 1), win):
+        seg = ch0[start:start + win]
+        if not seg:
+            continue
+        s2 = 0.0
+        for v in seg:
+            s2 += float(v) * float(v)
+        win_rms.append(math.sqrt(s2 / len(seg)) / 32768.0)
+    min_window_db = _db(min(win_rms)) if win_rms else -200.0
+    overall_db = _db(rms_i / 32768.0)
+    drop_db = overall_db - min_window_db if min_window_db > -200.0 else 200.0
+
     seam = None
     if n > 64:
         seam = spectral.seam_metrics(ch0, sr)
@@ -120,6 +137,8 @@ def analyse(path: str) -> dict:
         tail_ms=trail / sr * 1000.0,
         second_diff=dif2 / 32768.0,
         spectral=feats,
+        min_window_db=round(min_window_db, 2),
+        window_dip_db=round(drop_db, 2),
         seam=seam,
     )
 
@@ -168,15 +187,21 @@ def run() -> int:
         if s["loop"]:
             seam = a["seam"] or {}
             chk("loop_seam",
-                seam.get("d2_ratio", 99) <= MAX_SEAM_D2_RATIO
+                seam.get("seam_score", 99) <= MAX_SEAM_SCORE
                 and seam.get("wrap_d2", 99) <= MAX_WRAP_D2,
-                dict(d2_ratio=seam.get("d2_ratio"), wrap_d2=seam.get("wrap_d2")),
-                dict(d2_ratio=MAX_SEAM_D2_RATIO, wrap_d2=MAX_WRAP_D2))
+                dict(seam_score=seam.get("seam_score"),
+                     wrap_d2=seam.get("wrap_d2"),
+                     local_rms=seam.get("local_rms")),
+                dict(seam_score=MAX_SEAM_SCORE, wrap_d2=MAX_WRAP_D2))
             chk("loop_continuity",
                 seam.get("head_db", -200) > -45.0
                 and seam.get("tail_db", -200) > -45.0,
                 dict(head_db=seam.get("head_db"),
                      tail_db=seam.get("tail_db")), dict(min_db=-45.0))
+            chk("no_dropout", a["window_dip_db"] <= MAX_WINDOW_DIP_DB,
+                dict(dip_db=round(a["window_dip_db"], 2),
+                     quietest_window_db=round(a["min_window_db"], 2)),
+                MAX_WINDOW_DIP_DB)
         else:
             chk("attack", a["lead_ms"] <= MAX_LEAD_MS, round(a["lead_ms"], 2),
                 MAX_LEAD_MS)
@@ -283,9 +308,11 @@ def run() -> int:
             "peak_target": "peak within 0.6 dB of the category target",
             "spectrum": "audible energy; centroid 40 Hz - 12 kHz",
             "click_free": "max second difference <= 1.5 FS",
-            "loop_seam": "wrap second difference <= 1.0x the file's own sharpest "
-                         "interior second difference, and <= 0.60 of peak",
+            "loop_seam": "wrap step sits at least 6 dB under the local level "
+                         "(score <= 1.0) and <= 0.60 of peak",
             "loop_continuity": "neither loop boundary collapses to silence",
+            "no_dropout": "no 500 ms window of a loop is more than 30 dB below "
+                          "the loop's own RMS",
             "unique_audio": "no two files share a SHA-256",
             "distinct_variants": "no two takes in one event share an RMS "
                                  "envelope (correlation <= 0.995)",
@@ -306,7 +333,8 @@ def run() -> int:
                  metrics={k: r["metrics"][k] for k in
                           ("duration", "channels", "peak_dbfs", "rms_dbfs",
                            "crest_db", "dc", "clipped", "lead_ms", "tail_ms",
-                           "second_diff", "spectral", "seam")})
+                           "second_diff", "spectral", "seam",
+                           "min_window_db", "window_dip_db")})
             for r in rows
         ],
     }

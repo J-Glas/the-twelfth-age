@@ -31,6 +31,7 @@ without touching the original checkout or interfering with Mistral Vibe.
 | `ACCEPTANCE_TESTS.md` | Independent acceptance suite, executable where possible |
 | `INTEGRATION_HANDOFF.md` | Prioritised, machine-consumable tasks for the main agent |
 | `INTEGRATION_TASKS.json` | The same tasks as data |
+| `audio/` | Complete original audio pack: 160 synthesised WAVs, manifest, quality gate, Godot integration guide |
 | `acceptance/` | Independent GDScript acceptance suite, defect probe and reference scenarios |
 | `evidence/` | Machine-readable evidence produced by the probes and suites |
 | `tools/` | Standalone CPU-only analysis tools (PNG probe, static audit, roster/handoff builders) |
@@ -51,6 +52,12 @@ python research/opencode/tools/png_probe.py --root . --out research/opencode/evi
 
 # Static engineering probes
 python research/opencode/tools/static_audit.py --root . --out research/opencode/evidence/static_audit.json
+
+# Audio pack: self-tests, rebuild, objective gate, report
+python -m aeaudio.selftest            # from research/opencode/audio
+python -m aeaudio.build --batch all
+python -m aeaudio.verify
+python -m aeaudio.report
 ```
 
 A result is only quoted in a report when the command that produced it actually ran in
@@ -68,6 +75,9 @@ command a human should run.
 | `tools/build_roster.py` | validation PASS (10 eras, 32 units, 12 prototype units) |
 | `tools/png_probe.py` | 12 units / 60 cycles / 864 frames measured |
 | `tools/static_audit.py` | report produced; 42 requirements, 31 referenced, 11 unreferenced |
+| `audio/` quality gate | 160 sounds checked, 160 passed, 0 failed (16 gates) |
+| `audio/` self-tests | 26 tests PASS |
+| `audio/` reproducibility | 11 sampled files rebuilt byte-identically (SHA-256) |
 
 The headline balance result: the shipped baseline has a dominant rush (100 % decided wins,
 97 s median); the candidate `defense_v7` removes the rush, removes mono dominance (0 of 16,

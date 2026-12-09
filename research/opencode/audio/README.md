@@ -71,8 +71,10 @@ build.
   it hit), and space (where it happened). Nothing is a single oscillator.
 - **Variants are real variants.** Each of the three variants changes pitch,
   decay, grit and layered detail, and is verified to have a different SHA-256.
-- **Headroom by policy.** One-shots peak at −4 or −5 dBFS, footsteps at −13,
-  UI at −14. The pack can play eight impacts at once without clipping the bus.
+- **Headroom by policy.** One-shots peak at −4 or −5 dBFS, UI at −14; footsteps
+  and ambience are RMS-normalised (−28 and −22 dBFS) so a sparse footfall stays
+  audible without being peak-hot. The pack can play eight impacts at once
+  without clipping the bus.
 - **Loops close.** Music and ambience are exact whole numbers of bars; note
   and reverb tails are folded back onto the start; slow modulations complete
   whole cycles per loop. The gate verifies the seam numerically.

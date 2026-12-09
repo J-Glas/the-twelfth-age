@@ -525,6 +525,33 @@ def build_loops() -> list:
     return out
 
 
+#: Which batch produced each event; used by the report and the figures.
+EVENT_BATCH = {
+    "combat.melee_hit": "impacts",
+    "combat.blunt_hit": "impacts",
+    "combat.projectile_loose": "projectiles",
+    "combat.projectile_hit": "projectiles",
+    "combat.gunshot": "weapons",
+    "combat.energy_weapon": "weapons",
+    "unit.footstep": "movement",
+    "unit.trained": "economy",
+    "economy.collect": "economy",
+    "base.damage": "battle",
+    "turret.fire": "battle",
+    "structure.destroyed": "battle",
+    "ui.hover": "interface",
+    "ui.click": "interface",
+    "ui.back": "interface",
+    "ui.confirm": "interface",
+    "ui.denied": "interface",
+    "progression.era_advanced": "interface",
+    "result.victory": "interface",
+    "result.defeat": "interface",
+    "ambience.bed": "loops",
+    "music.theme": "loops",
+}
+
+
 BATCHES = {
     "impacts": ("Core synthesis, sword and club impacts", build_impacts),
     "projectiles": ("Projectiles, gunfire and energy weapons", build_projectiles),

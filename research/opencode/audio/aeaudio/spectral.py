@@ -241,17 +241,31 @@ def seam_metrics(ch, sr: int) -> dict:
     med = interior[len(interior) // 2] if interior else 0.0
     d2_max = interior[-1] if interior else 0.0
     jump = abs(ch[0] - ch[-1]) / float(peak)
-    w = min(n, int(0.010 * sr))
-    head = sum(float(v) * v for v in ch[:w]) / (w * float(peak) ** 2)
-    tail = sum(float(v) * v for v in ch[-w:]) / (w * float(peak) ** 2)
+    w = min(n, max(8, int(0.050 * sr)))
+    seg = list(ch[n - w:]) + list(ch[:w])
+    s2 = 0.0
+    for v in seg:
+        s2 += float(v) * float(v)
+    local_rms = (s2 / len(seg)) ** 0.5 / float(peak)
+    # Audibility of a one-sample step depends on what it is competing with.
+    # Require the wrap to sit at least 6 dB under the level of the signal
+    # around it, with a small absolute floor for near-silent seams.
+    limit = max(0.02, 0.5 * local_rms)
+    hw = min(n, int(0.010 * sr))
+    head = sum(float(v) * v for v in ch[:hw]) / (hw * float(peak) ** 2)
+    tail = sum(float(v) * v for v in ch[-hw:]) / (hw * float(peak) ** 2)
     return dict(
         jump=round(jump, 5),
         wrap_d2=round(wrap_d2, 5),
         d2_median=round(med, 5),
         d2_p995=round(p995, 5),
         d2_max=round(d2_max, 5),
-        # the loop point may not be the sharpest discontinuity in the file
+        # reference values, reported for context
         d2_ratio=round(wrap_d2 / max(d2_max, 1e-6), 4),
+        local_rms=round(local_rms, 5),
+        seam_limit=round(limit, 5),
+        # the gate: <= 1.0 means the wrap is buried in its own neighbourhood
+        seam_score=round(wrap_d2 / max(limit, 1e-9), 4),
         head_db=round(10.0 * math.log10(max(head, 1e-20)), 2),
         tail_db=round(10.0 * math.log10(max(tail, 1e-20)), 2),
     )

@@ -736,6 +736,8 @@
    "leading_silence_ms": 0.0,
    "trailing_silence_ms": 0.0,
    "max_second_difference": 0.091,
+   "min_window_db": -23.78,
+   "window_dip_db": 1.78,
    "spectral": {
     "centroid_hz": 540.6,
     "rolloff85_hz": 107.7,
@@ -746,13 +748,19 @@
     "peak_hz": 64.6,
     "total_energy": 3362.144767
    },
-   "jump": 0.0349,
-   "wrap_d2": 0.0354,
-   "d2_median": 0.0009,
-   "d2_p995": 0.01964,
-   "d2_ratio": 1.802,
-   "head_db": -10.87,
-   "tail_db": -14.4
+   "seam": {
+    "jump": 0.0349,
+    "wrap_d2": 0.0354,
+    "d2_median": 0.0009,
+    "d2_p995": 0.01964,
+    "d2_max": 0.16323,
+    "d2_ratio": 0.2169,
+    "local_rms": 0.23731,
+    "seam_limit": 0.11865,
+    "seam_score": 0.2983,
+    "head_db": -10.87,
+    "tail_db": -14.4
+   }
   },
   {
    "id": "ambience_futuristic_loop",
@@ -791,6 +799,8 @@
    "leading_silence_ms": 0.0,
    "trailing_silence_ms": 0.0,
    "max_second_difference": 0.082,
+   "min_window_db": -25.29,
+   "window_dip_db": 3.29,
    "spectral": {
     "centroid_hz": 709.2,
     "rolloff85_hz": 323.0,
@@ -801,13 +811,19 @@
     "peak_hz": 64.6,
     "total_energy": 4202.816598
    },
-   "jump": 0.01099,
-   "wrap_d2": 0.01023,
-   "d2_median": 0.00143,
-   "d2_p995": 0.01271,
-   "d2_ratio": 0.8045,
-   "head_db": -11.67,
-   "tail_db": -11.4
+   "seam": {
+    "jump": 0.01099,
+    "wrap_d2": 0.01023,
+    "d2_median": 0.00143,
+    "d2_p995": 0.01271,
+    "d2_max": 0.14115,
+    "d2_ratio": 0.0724,
+    "local_rms": 0.22753,
+    "seam_limit": 0.11377,
+    "seam_score": 0.0899,
+    "head_db": -11.67,
+    "tail_db": -11.4
+   }
   },
   {
    "id": "ambience_industrial_loop",
@@ -846,6 +862,8 @@
    "leading_silence_ms": 0.0,
    "trailing_silence_ms": 0.0,
    "max_second_difference": 0.017,
+   "min_window_db": -23.53,
+   "window_dip_db": 1.52,
    "spectral": {
     "centroid_hz": 231.7,
     "rolloff85_hz": 107.7,
@@ -856,13 +874,19 @@
     "peak_hz": 43.1,
     "total_energy": 4389.8096
    },
-   "jump": 0.00785,
-   "wrap_d2": 0.00944,
-   "d2_median": 0.00019,
-   "d2_p995": 0.01131,
-   "d2_ratio": 0.8347,
-   "head_db": -10.76,
-   "tail_db": -17.77
+   "seam": {
+    "jump": 0.00785,
+    "wrap_d2": 0.00944,
+    "d2_median": 0.00019,
+    "d2_p995": 0.01131,
+    "d2_max": 0.0298,
+    "d2_ratio": 0.3166,
+    "local_rms": 0.22464,
+    "seam_limit": 0.11232,
+    "seam_score": 0.084,
+    "head_db": -10.76,
+    "tail_db": -17.77
+   }
   },
   {
    "id": "ambience_medieval_loop",
@@ -901,6 +925,8 @@
    "leading_silence_ms": 0.0,
    "trailing_silence_ms": 0.0,
    "max_second_difference": 0.016,
+   "min_window_db": -23.81,
+   "window_dip_db": 1.81,
    "spectral": {
     "centroid_hz": 418.1,
     "rolloff85_hz": 86.1,
@@ -911,13 +937,19 @@
     "peak_hz": 64.6,
     "total_energy": 4425.712309
    },
-   "jump": 0.03254,
-   "wrap_d2": 0.03805,
-   "d2_median": 0.00053,
-   "d2_p995": 0.00403,
-   "d2_ratio": 9.4474,
-   "head_db": -9.82,
-   "tail_db": -12.26
+   "seam": {
+    "jump": 0.03254,
+    "wrap_d2": 0.03805,
+    "d2_median": 0.00053,
+    "d2_p995": 0.00403,
+    "d2_max": 0.04855,
+    "d2_ratio": 0.7838,
+    "local_rms": 0.27643,
+    "seam_limit": 0.13821,
+    "seam_score": 0.2753,
+    "head_db": -9.82,
+    "tail_db": -12.26
+   }
   },
   {
    "id": "ambience_stone_loop",
@@ -956,6 +988,8 @@
    "leading_silence_ms": 0.0,
    "trailing_silence_ms": 0.0,
    "max_second_difference": 0.032,
+   "min_window_db": -23.79,
+   "window_dip_db": 1.79,
    "spectral": {
     "centroid_hz": 349.0,
     "rolloff85_hz": 86.1,
@@ -966,13 +1000,19 @@
     "peak_hz": 64.6,
     "total_energy": 4330.260762
    },
-   "jump": 0.01739,
-   "wrap_d2": 0.01278,
-   "d2_median": 0.00042,
-   "d2_p995": 0.00471,
-   "d2_ratio": 2.7111,
-   "head_db": -11.53,
-   "tail_db": -10.84
+   "seam": {
+    "jump": 0.01739,
+    "wrap_d2": 0.01278,
+    "d2_median": 0.00042,
+    "d2_p995": 0.00471,
+    "d2_max": 0.05018,
+    "d2_ratio": 0.2547,
+    "local_rms": 0.26066,
+    "seam_limit": 0.13033,
+    "seam_score": 0.0981,
+    "head_db": -11.53,
+    "tail_db": -10.84
+   }
   },
   {
    "id": "arrow_impact_classical_01",
@@ -1012,6 +1052,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 11.25,
    "max_second_difference": 0.217,
+   "min_window_db": -24.39,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 3238.8,
     "rolloff85_hz": 581.4,
@@ -1061,6 +1103,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 11.66,
    "max_second_difference": 0.17,
+   "min_window_db": -21.72,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1960.3,
     "rolloff85_hz": 193.8,
@@ -1110,6 +1154,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 13.81,
    "max_second_difference": 0.129,
+   "min_window_db": -21.42,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1306.3,
     "rolloff85_hz": 215.3,
@@ -1159,6 +1205,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 8.25,
    "max_second_difference": 0.126,
+   "min_window_db": -21.72,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1650.1,
     "rolloff85_hz": 323.0,
@@ -1208,6 +1256,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 11.7,
    "max_second_difference": 0.199,
+   "min_window_db": -22.88,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 2121.2,
     "rolloff85_hz": 215.3,
@@ -1257,6 +1307,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 9.39,
    "max_second_difference": 0.161,
+   "min_window_db": -21.96,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1033.0,
     "rolloff85_hz": 473.7,
@@ -1306,6 +1358,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 7.53,
    "max_second_difference": 0.084,
+   "min_window_db": -22.57,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1759.2,
     "rolloff85_hz": 172.3,
@@ -1355,6 +1409,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 7.73,
    "max_second_difference": 0.122,
+   "min_window_db": -22.18,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1218.7,
     "rolloff85_hz": 387.6,
@@ -1404,6 +1460,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 10.27,
    "max_second_difference": 0.102,
+   "min_window_db": -21.44,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1492.7,
     "rolloff85_hz": 409.1,
@@ -1453,6 +1511,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 16.08,
    "max_second_difference": 0.149,
+   "min_window_db": -20.75,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1043.4,
     "rolloff85_hz": 150.7,
@@ -1502,6 +1562,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 10.09,
    "max_second_difference": 0.197,
+   "min_window_db": -21.91,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 2185.7,
     "rolloff85_hz": 172.3,
@@ -1551,6 +1613,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 9.71,
    "max_second_difference": 0.152,
+   "min_window_db": -24.08,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 2390.8,
     "rolloff85_hz": 366.1,
@@ -1599,6 +1663,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 5.19,
    "max_second_difference": 0.095,
+   "min_window_db": -25.74,
+   "window_dip_db": 8.2,
    "spectral": {
     "centroid_hz": 1701.6,
     "rolloff85_hz": 215.3,
@@ -1647,6 +1713,8 @@
    "leading_silence_ms": 0.09,
    "trailing_silence_ms": 8.28,
    "max_second_difference": 0.085,
+   "min_window_db": -26.65,
+   "window_dip_db": 7.86,
    "spectral": {
     "centroid_hz": 1095.6,
     "rolloff85_hz": 452.2,
@@ -1695,6 +1763,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 5.26,
    "max_second_difference": 0.089,
+   "min_window_db": -28.33,
+   "window_dip_db": 7.82,
    "spectral": {
     "centroid_hz": 1779.0,
     "rolloff85_hz": 387.6,
@@ -1743,6 +1813,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 6.64,
    "max_second_difference": 0.055,
+   "min_window_db": -25.57,
+   "window_dip_db": 6.44,
    "spectral": {
     "centroid_hz": 1672.8,
     "rolloff85_hz": 387.6,
@@ -1791,6 +1863,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 4.6,
    "max_second_difference": 0.085,
+   "min_window_db": -28.07,
+   "window_dip_db": 8.83,
    "spectral": {
     "centroid_hz": 1219.4,
     "rolloff85_hz": 559.9,
@@ -1839,6 +1913,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 4.78,
    "max_second_difference": 0.074,
+   "min_window_db": -27.71,
+   "window_dip_db": 7.19,
    "spectral": {
     "centroid_hz": 1528.7,
     "rolloff85_hz": 839.8,
@@ -1887,6 +1963,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 7.32,
    "max_second_difference": 0.069,
+   "min_window_db": -25.6,
+   "window_dip_db": 5.56,
    "spectral": {
     "centroid_hz": 1166.9,
     "rolloff85_hz": 602.9,
@@ -1935,6 +2013,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 4.42,
    "max_second_difference": 0.056,
+   "min_window_db": -24.42,
+   "window_dip_db": 5.04,
    "spectral": {
     "centroid_hz": 1415.6,
     "rolloff85_hz": 344.5,
@@ -1983,6 +2063,8 @@
    "leading_silence_ms": 0.09,
    "trailing_silence_ms": 10.07,
    "max_second_difference": 0.086,
+   "min_window_db": -29.33,
+   "window_dip_db": 10.51,
    "spectral": {
     "centroid_hz": 539.1,
     "rolloff85_hz": 107.7,
@@ -2031,6 +2113,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 6.1,
    "max_second_difference": 0.069,
+   "min_window_db": -29.34,
+   "window_dip_db": 9.69,
    "spectral": {
     "centroid_hz": 860.5,
     "rolloff85_hz": 107.7,
@@ -2079,6 +2163,8 @@
    "leading_silence_ms": 0.09,
    "trailing_silence_ms": 23.17,
    "max_second_difference": 0.162,
+   "min_window_db": -23.23,
+   "window_dip_db": -0.41,
    "spectral": {
     "centroid_hz": 2752.2,
     "rolloff85_hz": 3983.6,
@@ -2127,6 +2213,8 @@
    "leading_silence_ms": 0.09,
    "trailing_silence_ms": 6.6,
    "max_second_difference": 0.138,
+   "min_window_db": -22.08,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 2452.0,
     "rolloff85_hz": 2411.7,
@@ -2175,6 +2263,8 @@
    "leading_silence_ms": 0.82,
    "trailing_silence_ms": 4.67,
    "max_second_difference": 0.077,
+   "min_window_db": -29.99,
+   "window_dip_db": 11.04,
    "spectral": {
     "centroid_hz": 3552.3,
     "rolloff85_hz": 1593.5,
@@ -2223,6 +2313,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 4.97,
    "max_second_difference": 0.254,
+   "min_window_db": -14.66,
+   "window_dip_db": -2.08,
    "spectral": {
     "centroid_hz": 1680.2,
     "rolloff85_hz": 602.9,
@@ -2271,6 +2363,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 1.61,
    "max_second_difference": 0.214,
+   "min_window_db": -11.82,
+   "window_dip_db": -1.44,
    "spectral": {
     "centroid_hz": 1481.2,
     "rolloff85_hz": 215.3,
@@ -2319,6 +2413,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 2.47,
    "max_second_difference": 0.16,
+   "min_window_db": -12.06,
+   "window_dip_db": -2.17,
    "spectral": {
     "centroid_hz": 1288.5,
     "rolloff85_hz": 193.8,
@@ -2367,6 +2463,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 3.38,
    "max_second_difference": 0.203,
+   "min_window_db": -14.96,
+   "window_dip_db": -2.48,
    "spectral": {
     "centroid_hz": 2070.9,
     "rolloff85_hz": 344.5,
@@ -2415,6 +2513,8 @@
    "leading_silence_ms": 0.09,
    "trailing_silence_ms": 2.31,
    "max_second_difference": 0.182,
+   "min_window_db": -16.41,
+   "window_dip_db": -2.79,
    "spectral": {
     "centroid_hz": 2699.5,
     "rolloff85_hz": 861.3,
@@ -2463,6 +2563,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 2.27,
    "max_second_difference": 0.329,
+   "min_window_db": -18.99,
+   "window_dip_db": 2.49,
    "spectral": {
     "centroid_hz": 2712.7,
     "rolloff85_hz": 1184.3,
@@ -2511,6 +2613,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 2.63,
    "max_second_difference": 0.27,
+   "min_window_db": -14.82,
+   "window_dip_db": -2.48,
    "spectral": {
     "centroid_hz": 1605.1,
     "rolloff85_hz": 473.7,
@@ -2559,6 +2663,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 1.66,
    "max_second_difference": 0.209,
+   "min_window_db": -10.81,
+   "window_dip_db": -1.54,
    "spectral": {
     "centroid_hz": 1334.7,
     "rolloff85_hz": 279.9,
@@ -2607,6 +2713,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 2.74,
    "max_second_difference": 0.326,
+   "min_window_db": -13.33,
+   "window_dip_db": -2.25,
    "spectral": {
     "centroid_hz": 1715.1,
     "rolloff85_hz": 452.2,
@@ -2655,6 +2763,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 2.06,
    "max_second_difference": 0.246,
+   "min_window_db": -13.17,
+   "window_dip_db": -2.01,
    "spectral": {
     "centroid_hz": 1848.3,
     "rolloff85_hz": 839.8,
@@ -2703,6 +2813,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 1.54,
    "max_second_difference": 0.248,
+   "min_window_db": -13.38,
+   "window_dip_db": -1.46,
    "spectral": {
     "centroid_hz": 1626.6,
     "rolloff85_hz": 904.4,
@@ -2751,6 +2863,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 1.45,
    "max_second_difference": 0.256,
+   "min_window_db": -14.76,
+   "window_dip_db": -1.76,
    "spectral": {
     "centroid_hz": 1827.5,
     "rolloff85_hz": 279.9,
@@ -2799,6 +2913,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 4.33,
    "max_second_difference": 0.339,
+   "min_window_db": -16.41,
+   "window_dip_db": -2.04,
    "spectral": {
     "centroid_hz": 2019.5,
     "rolloff85_hz": 172.3,
@@ -2847,6 +2963,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 2.13,
    "max_second_difference": 0.297,
+   "min_window_db": -15.51,
+   "window_dip_db": -1.51,
    "spectral": {
     "centroid_hz": 1661.2,
     "rolloff85_hz": 150.7,
@@ -2895,6 +3013,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 5.74,
    "max_second_difference": 0.152,
+   "min_window_db": -16.32,
+   "window_dip_db": -1.67,
    "spectral": {
     "centroid_hz": 1653.5,
     "rolloff85_hz": 150.7,
@@ -2943,6 +3063,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 12.34,
    "max_second_difference": 0.36,
+   "min_window_db": -26.35,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 3055.7,
     "rolloff85_hz": 3316.1,
@@ -2991,6 +3113,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 13.7,
    "max_second_difference": 0.401,
+   "min_window_db": -26.06,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 2803.8,
     "rolloff85_hz": 2497.9,
@@ -3038,6 +3162,8 @@
    "leading_silence_ms": 0.27,
    "trailing_silence_ms": 37.39,
    "max_second_difference": 0.015,
+   "min_window_db": -29.3,
+   "window_dip_db": 9.11,
    "spectral": {
     "centroid_hz": 416.4,
     "rolloff85_hz": 107.7,
@@ -3085,6 +3211,8 @@
    "leading_silence_ms": 0.34,
    "trailing_silence_ms": 37.44,
    "max_second_difference": 0.014,
+   "min_window_db": -28.84,
+   "window_dip_db": 7.2,
    "spectral": {
     "centroid_hz": 485.4,
     "rolloff85_hz": 129.2,
@@ -3133,6 +3261,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 5.71,
    "max_second_difference": 0.135,
+   "min_window_db": -21.69,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 2890.4,
     "rolloff85_hz": 2110.3,
@@ -3181,6 +3311,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 4.58,
    "max_second_difference": 0.151,
+   "min_window_db": -21.39,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 3143.1,
     "rolloff85_hz": 2368.7,
@@ -3230,6 +3362,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 6.19,
    "max_second_difference": 0.43,
+   "min_window_db": -26.5,
+   "window_dip_db": -0.41,
    "spectral": {
     "centroid_hz": 5952.2,
     "rolloff85_hz": 5404.8,
@@ -3279,6 +3413,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 6.64,
    "max_second_difference": 0.643,
+   "min_window_db": -27.29,
+   "window_dip_db": -0.41,
    "spectral": {
     "centroid_hz": 7076.1,
     "rolloff85_hz": 9366.9,
@@ -3327,6 +3463,8 @@
    "leading_silence_ms": 0.77,
    "trailing_silence_ms": 166.17,
    "max_second_difference": 0.046,
+   "min_window_db": -48.95,
+   "window_dip_db": 23.16,
    "spectral": {
     "centroid_hz": 2604.5,
     "rolloff85_hz": 279.9,
@@ -3375,6 +3513,8 @@
    "leading_silence_ms": 0.82,
    "trailing_silence_ms": 132.59,
    "max_second_difference": 0.06,
+   "min_window_db": -44.01,
+   "window_dip_db": 20.17,
    "spectral": {
     "centroid_hz": 2923.1,
     "rolloff85_hz": 602.9,
@@ -3423,6 +3563,8 @@
    "leading_silence_ms": 0.95,
    "trailing_silence_ms": 135.78,
    "max_second_difference": 0.043,
+   "min_window_db": -46.92,
+   "window_dip_db": 21.95,
    "spectral": {
     "centroid_hz": 2661.7,
     "rolloff85_hz": 279.9,
@@ -3471,6 +3613,8 @@
    "leading_silence_ms": 0.84,
    "trailing_silence_ms": 120.73,
    "max_second_difference": 0.04,
+   "min_window_db": -43.75,
+   "window_dip_db": 19.34,
    "spectral": {
     "centroid_hz": 2788.1,
     "rolloff85_hz": 344.5,
@@ -3518,6 +3662,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 36.58,
    "max_second_difference": 0.226,
+   "min_window_db": -28.23,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 2448.9,
     "rolloff85_hz": 2411.7,
@@ -3565,6 +3711,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 31.04,
    "max_second_difference": 0.227,
+   "min_window_db": -30.27,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 2533.7,
     "rolloff85_hz": 2261.0,
@@ -3612,6 +3760,8 @@
    "leading_silence_ms": 0.09,
    "trailing_silence_ms": 28.07,
    "max_second_difference": 0.241,
+   "min_window_db": -28.0,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 2428.6,
     "rolloff85_hz": 2411.7,
@@ -3659,6 +3809,8 @@
    "leading_silence_ms": 0.18,
    "trailing_silence_ms": 20.0,
    "max_second_difference": 0.186,
+   "min_window_db": -28.0,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 3257.7,
     "rolloff85_hz": 861.3,
@@ -3706,6 +3858,8 @@
    "leading_silence_ms": 0.18,
    "trailing_silence_ms": 35.12,
    "max_second_difference": 0.149,
+   "min_window_db": -28.0,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 3019.3,
     "rolloff85_hz": 1722.7,
@@ -3753,6 +3907,8 @@
    "leading_silence_ms": 0.16,
    "trailing_silence_ms": 26.78,
    "max_second_difference": 0.181,
+   "min_window_db": -28.0,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 3062.9,
     "rolloff85_hz": 1485.8,
@@ -3800,6 +3956,8 @@
    "leading_silence_ms": 0.14,
    "trailing_silence_ms": 46.53,
    "max_second_difference": 0.22,
+   "min_window_db": -28.0,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 4460.4,
     "rolloff85_hz": 1851.9,
@@ -3847,6 +4005,8 @@
    "leading_silence_ms": 0.14,
    "trailing_silence_ms": 52.34,
    "max_second_difference": 0.351,
+   "min_window_db": -28.0,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 4612.5,
     "rolloff85_hz": 1851.9,
@@ -3894,6 +4054,8 @@
    "leading_silence_ms": 0.18,
    "trailing_silence_ms": 42.18,
    "max_second_difference": 0.472,
+   "min_window_db": -28.0,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 4343.8,
     "rolloff85_hz": 1787.3,
@@ -3941,6 +4103,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 31.29,
    "max_second_difference": 0.522,
+   "min_window_db": -28.95,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 3443.2,
     "rolloff85_hz": 2347.1,
@@ -3988,6 +4152,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 68.68,
    "max_second_difference": 0.609,
+   "min_window_db": -30.06,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 4019.2,
     "rolloff85_hz": 3703.7,
@@ -4035,6 +4201,8 @@
    "leading_silence_ms": 0.09,
    "trailing_silence_ms": 46.73,
    "max_second_difference": 0.616,
+   "min_window_db": -30.19,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 3993.7,
     "rolloff85_hz": 3789.8,
@@ -4082,6 +4250,8 @@
    "leading_silence_ms": 0.23,
    "trailing_silence_ms": 40.66,
    "max_second_difference": 0.039,
+   "min_window_db": -28.0,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1975.9,
     "rolloff85_hz": 129.2,
@@ -4129,6 +4299,8 @@
    "leading_silence_ms": 0.18,
    "trailing_silence_ms": 35.37,
    "max_second_difference": 0.061,
+   "min_window_db": -28.0,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 2003.6,
     "rolloff85_hz": 129.2,
@@ -4176,6 +4348,8 @@
    "leading_silence_ms": 0.29,
    "trailing_silence_ms": 44.94,
    "max_second_difference": 0.049,
+   "min_window_db": -28.0,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 2403.7,
     "rolloff85_hz": 129.2,
@@ -4224,6 +4398,8 @@
    "leading_silence_ms": 0.16,
    "trailing_silence_ms": 20.93,
    "max_second_difference": 0.005,
+   "min_window_db": -23.15,
+   "window_dip_db": -0.93,
    "spectral": {
     "centroid_hz": 719.2,
     "rolloff85_hz": 107.7,
@@ -4272,6 +4448,8 @@
    "leading_silence_ms": 0.16,
    "trailing_silence_ms": 10.59,
    "max_second_difference": 0.008,
+   "min_window_db": -21.81,
+   "window_dip_db": -0.93,
    "spectral": {
     "centroid_hz": 742.7,
     "rolloff85_hz": 129.2,
@@ -4320,6 +4498,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 50.02,
    "max_second_difference": 1.111,
+   "min_window_db": -17.58,
+   "window_dip_db": -2.76,
    "spectral": {
     "centroid_hz": 6731.5,
     "rolloff85_hz": 107.7,
@@ -4368,6 +4548,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 47.64,
    "max_second_difference": 0.842,
+   "min_window_db": -19.07,
+   "window_dip_db": -2.68,
    "spectral": {
     "centroid_hz": 7077.1,
     "rolloff85_hz": 107.7,
@@ -4416,6 +4598,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 3.56,
    "max_second_difference": 0.514,
+   "min_window_db": -21.87,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 4202.8,
     "rolloff85_hz": 3251.5,
@@ -4464,6 +4648,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 3.27,
    "max_second_difference": 0.486,
+   "min_window_db": -22.63,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 4619.7,
     "rolloff85_hz": 3832.9,
@@ -4511,6 +4697,8 @@
    "leading_silence_ms": 0.14,
    "trailing_silence_ms": 26.92,
    "max_second_difference": 0.006,
+   "min_window_db": -27.48,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1020.0,
     "rolloff85_hz": 990.5,
@@ -4558,6 +4746,8 @@
    "leading_silence_ms": 0.14,
    "trailing_silence_ms": 20.32,
    "max_second_difference": 0.069,
+   "min_window_db": -27.11,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1335.6,
     "rolloff85_hz": 1335.1,
@@ -4605,6 +4795,8 @@
    "leading_silence_ms": 0.18,
    "trailing_silence_ms": 21.41,
    "max_second_difference": 0.081,
+   "min_window_db": -27.34,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1544.5,
     "rolloff85_hz": 1571.9,
@@ -4652,6 +4844,8 @@
    "leading_silence_ms": 0.2,
    "trailing_silence_ms": 8.1,
    "max_second_difference": 0.006,
+   "min_window_db": -26.23,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 908.7,
     "rolloff85_hz": 1055.1,
@@ -4699,6 +4893,8 @@
    "leading_silence_ms": 0.27,
    "trailing_silence_ms": 14.9,
    "max_second_difference": 0.027,
+   "min_window_db": -26.46,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 831.5,
     "rolloff85_hz": 279.9,
@@ -4746,6 +4942,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 20.0,
    "max_second_difference": 0.118,
+   "min_window_db": -27.07,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 2123.7,
     "rolloff85_hz": 1873.4,
@@ -4793,6 +4991,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 16.05,
    "max_second_difference": 0.109,
+   "min_window_db": -27.48,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 2470.6,
     "rolloff85_hz": 2217.9,
@@ -4841,6 +5041,8 @@
    "leading_silence_ms": 0.0,
    "trailing_silence_ms": 0.0,
    "max_second_difference": 0.224,
+   "min_window_db": -23.92,
+   "window_dip_db": 5.92,
    "spectral": {
     "centroid_hz": 3932.1,
     "rolloff85_hz": 344.5,
@@ -4851,13 +5053,19 @@
     "peak_hz": 43.1,
     "total_energy": 4704.675832
    },
-   "jump": 0.00299,
-   "wrap_d2": 0.00381,
-   "d2_median": 0.00179,
-   "d2_p995": 0.11039,
-   "d2_ratio": 0.0345,
-   "head_db": -11.25,
-   "tail_db": -21.39
+   "seam": {
+    "jump": 0.00299,
+    "wrap_d2": 0.00381,
+    "d2_median": 0.00179,
+    "d2_p995": 0.11039,
+    "d2_max": 0.5471,
+    "d2_ratio": 0.007,
+    "local_rms": 0.23082,
+    "seam_limit": 0.11541,
+    "seam_score": 0.033,
+    "head_db": -11.25,
+    "tail_db": -21.39
+   }
   },
   {
    "id": "music_futuristic_loop",
@@ -4896,6 +5104,8 @@
    "leading_silence_ms": 0.0,
    "trailing_silence_ms": 0.0,
    "max_second_difference": 0.247,
+   "min_window_db": -21.59,
+   "window_dip_db": 3.2,
    "spectral": {
     "centroid_hz": 1801.3,
     "rolloff85_hz": 150.7,
@@ -4906,13 +5116,19 @@
     "peak_hz": 129.2,
     "total_energy": 27954.241843
    },
-   "jump": 0.01476,
-   "wrap_d2": 0.01517,
-   "d2_median": 0.00124,
-   "d2_p995": 0.06886,
-   "d2_ratio": 0.2203,
-   "head_db": -5.51,
-   "tail_db": -25.06
+   "seam": {
+    "jump": 0.01476,
+    "wrap_d2": 0.01517,
+    "d2_median": 0.00124,
+    "d2_p995": 0.06886,
+    "d2_max": 0.19794,
+    "d2_ratio": 0.0766,
+    "local_rms": 0.33478,
+    "seam_limit": 0.16739,
+    "seam_score": 0.0906,
+    "head_db": -5.51,
+    "tail_db": -25.06
+   }
   },
   {
    "id": "music_industrial_loop",
@@ -4951,6 +5167,8 @@
    "leading_silence_ms": 0.0,
    "trailing_silence_ms": 0.0,
    "max_second_difference": 0.406,
+   "min_window_db": -24.3,
+   "window_dip_db": 6.3,
    "spectral": {
     "centroid_hz": 1419.2,
     "rolloff85_hz": 150.7,
@@ -4961,13 +5179,19 @@
     "peak_hz": 129.2,
     "total_energy": 27778.218788
    },
-   "jump": 0.00023,
-   "wrap_d2": 0.00041,
-   "d2_median": 0.00128,
-   "d2_p995": 0.16718,
-   "d2_ratio": 0.0025,
-   "head_db": -6.06,
-   "tail_db": -29.49
+   "seam": {
+    "jump": 0.00023,
+    "wrap_d2": 0.00041,
+    "d2_median": 0.00128,
+    "d2_p995": 0.16718,
+    "d2_max": 0.45992,
+    "d2_ratio": 0.0009,
+    "local_rms": 0.32313,
+    "seam_limit": 0.16156,
+    "seam_score": 0.0025,
+    "head_db": -6.06,
+    "tail_db": -29.49
+   }
   },
   {
    "id": "music_medieval_loop",
@@ -5006,6 +5230,8 @@
    "leading_silence_ms": 0.0,
    "trailing_silence_ms": 0.0,
    "max_second_difference": 0.282,
+   "min_window_db": -24.44,
+   "window_dip_db": 6.44,
    "spectral": {
     "centroid_hz": 4393.9,
     "rolloff85_hz": 215.3,
@@ -5016,13 +5242,19 @@
     "peak_hz": 107.7,
     "total_energy": 9640.596127
    },
-   "jump": 0.01299,
-   "wrap_d2": 0.01388,
-   "d2_median": 0.00255,
-   "d2_p995": 0.13885,
-   "d2_ratio": 0.1,
-   "head_db": -8.22,
-   "tail_db": -20.4
+   "seam": {
+    "jump": 0.01299,
+    "wrap_d2": 0.01388,
+    "d2_median": 0.00255,
+    "d2_p995": 0.13885,
+    "d2_max": 0.48772,
+    "d2_ratio": 0.0285,
+    "local_rms": 0.29195,
+    "seam_limit": 0.14597,
+    "seam_score": 0.0951,
+    "head_db": -8.22,
+    "tail_db": -20.4
+   }
   },
   {
    "id": "music_stone_loop",
@@ -5061,6 +5293,8 @@
    "leading_silence_ms": 0.0,
    "trailing_silence_ms": 0.0,
    "max_second_difference": 0.09,
+   "min_window_db": -28.1,
+   "window_dip_db": 10.1,
    "spectral": {
     "centroid_hz": 430.2,
     "rolloff85_hz": 215.3,
@@ -5071,13 +5305,19 @@
     "peak_hz": 107.7,
     "total_energy": 11566.900449
    },
-   "jump": 0.02297,
-   "wrap_d2": 0.02655,
-   "d2_median": 0.00086,
-   "d2_p995": 0.05782,
-   "d2_ratio": 0.4592,
-   "head_db": -6.75,
-   "tail_db": -21.62
+   "seam": {
+    "jump": 0.02297,
+    "wrap_d2": 0.02655,
+    "d2_median": 0.00086,
+    "d2_p995": 0.05782,
+    "d2_max": 0.17658,
+    "d2_ratio": 0.1504,
+    "local_rms": 0.31013,
+    "seam_limit": 0.15506,
+    "seam_score": 0.1712,
+    "head_db": -6.75,
+    "tail_db": -21.62
+   }
   },
   {
    "id": "plasma_01",
@@ -5116,6 +5356,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 5.35,
    "max_second_difference": 0.06,
+   "min_window_db": -18.99,
+   "window_dip_db": -0.92,
    "spectral": {
     "centroid_hz": 1351.9,
     "rolloff85_hz": 430.7,
@@ -5164,6 +5406,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 3.56,
    "max_second_difference": 0.075,
+   "min_window_db": -18.54,
+   "window_dip_db": -0.93,
    "spectral": {
     "centroid_hz": 1591.8,
     "rolloff85_hz": 796.7,
@@ -5212,6 +5456,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 5.15,
    "max_second_difference": 0.719,
+   "min_window_db": -22.21,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 4550.5,
     "rolloff85_hz": 1550.4,
@@ -5260,6 +5506,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 8.1,
    "max_second_difference": 0.677,
+   "min_window_db": -21.92,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 4401.0,
     "rolloff85_hz": 1248.9,
@@ -5308,6 +5556,8 @@
    "leading_silence_ms": 1.32,
    "trailing_silence_ms": 15.22,
    "max_second_difference": 0.042,
+   "min_window_db": -23.94,
+   "window_dip_db": 2.33,
    "spectral": {
     "centroid_hz": 977.5,
     "rolloff85_hz": 710.6,
@@ -5356,6 +5606,8 @@
    "leading_silence_ms": 1.36,
    "trailing_silence_ms": 17.21,
    "max_second_difference": 0.035,
+   "min_window_db": -22.89,
+   "window_dip_db": 1.57,
    "spectral": {
     "centroid_hz": 1079.6,
     "rolloff85_hz": 710.6,
@@ -5404,6 +5656,8 @@
    "leading_silence_ms": 0.61,
    "trailing_silence_ms": 24.1,
    "max_second_difference": 0.024,
+   "min_window_db": -34.76,
+   "window_dip_db": 12.19,
    "spectral": {
     "centroid_hz": 547.0,
     "rolloff85_hz": 581.4,
@@ -5452,6 +5706,8 @@
    "leading_silence_ms": 0.61,
    "trailing_silence_ms": 19.41,
    "max_second_difference": 0.016,
+   "min_window_db": -31.69,
+   "window_dip_db": 10.93,
    "spectral": {
     "centroid_hz": 515.6,
     "rolloff85_hz": 538.3,
@@ -5500,6 +5756,8 @@
    "leading_silence_ms": 0.23,
    "trailing_silence_ms": 68.32,
    "max_second_difference": 0.296,
+   "min_window_db": -25.2,
+   "window_dip_db": 5.9,
    "spectral": {
     "centroid_hz": 2202.4,
     "rolloff85_hz": 150.7,
@@ -5548,6 +5806,8 @@
    "leading_silence_ms": 0.36,
    "trailing_silence_ms": 75.58,
    "max_second_difference": 0.338,
+   "min_window_db": -26.54,
+   "window_dip_db": 5.68,
    "spectral": {
     "centroid_hz": 2488.2,
     "rolloff85_hz": 1012.1,
@@ -5596,6 +5856,8 @@
    "leading_silence_ms": 0.43,
    "trailing_silence_ms": 236.24,
    "max_second_difference": 0.032,
+   "min_window_db": -38.67,
+   "window_dip_db": 18.49,
    "spectral": {
     "centroid_hz": 1430.4,
     "rolloff85_hz": 1033.6,
@@ -5644,6 +5906,8 @@
    "leading_silence_ms": 0.29,
    "trailing_silence_ms": 87.17,
    "max_second_difference": 0.03,
+   "min_window_db": -31.62,
+   "window_dip_db": 12.71,
    "spectral": {
     "centroid_hz": 1218.9,
     "rolloff85_hz": 796.7,
@@ -5692,6 +5956,8 @@
    "leading_silence_ms": 1.27,
    "trailing_silence_ms": 21.97,
    "max_second_difference": 0.043,
+   "min_window_db": -26.41,
+   "window_dip_db": 2.99,
    "spectral": {
     "centroid_hz": 1068.1,
     "rolloff85_hz": 753.7,
@@ -5740,6 +6006,8 @@
    "leading_silence_ms": 1.34,
    "trailing_silence_ms": 19.8,
    "max_second_difference": 0.035,
+   "min_window_db": -28.25,
+   "window_dip_db": 3.44,
    "spectral": {
     "centroid_hz": 959.6,
     "rolloff85_hz": 516.8,
@@ -5788,6 +6056,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 61.13,
    "max_second_difference": 0.127,
+   "min_window_db": -27.15,
+   "window_dip_db": -0.41,
    "spectral": {
     "centroid_hz": 2806.5,
     "rolloff85_hz": 2282.5,
@@ -5836,6 +6106,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 61.16,
    "max_second_difference": 0.176,
+   "min_window_db": -28.45,
+   "window_dip_db": -0.41,
    "spectral": {
     "centroid_hz": 3146.9,
     "rolloff85_hz": 2390.2,
@@ -5884,6 +6156,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 53.99,
    "max_second_difference": 0.154,
+   "min_window_db": -25.92,
+   "window_dip_db": -0.41,
    "spectral": {
     "centroid_hz": 2948.8,
     "rolloff85_hz": 2497.9,
@@ -5932,6 +6206,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 162.86,
    "max_second_difference": 0.147,
+   "min_window_db": -25.95,
+   "window_dip_db": -0.41,
    "spectral": {
     "centroid_hz": 2969.2,
     "rolloff85_hz": 2584.0,
@@ -5980,6 +6256,8 @@
    "leading_silence_ms": 0.16,
    "trailing_silence_ms": 47.8,
    "max_second_difference": 0.245,
+   "min_window_db": -25.86,
+   "window_dip_db": -0.41,
    "spectral": {
     "centroid_hz": 7425.5,
     "rolloff85_hz": 7170.6,
@@ -6028,6 +6306,8 @@
    "leading_silence_ms": 0.16,
    "trailing_silence_ms": 68.32,
    "max_second_difference": 0.239,
+   "min_window_db": -27.04,
+   "window_dip_db": -0.41,
    "spectral": {
     "centroid_hz": 7147.0,
     "rolloff85_hz": 1356.6,
@@ -6076,6 +6356,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 83.11,
    "max_second_difference": 0.108,
+   "min_window_db": -27.3,
+   "window_dip_db": -0.41,
    "spectral": {
     "centroid_hz": 3119.6,
     "rolloff85_hz": 2691.7,
@@ -6124,6 +6406,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 56.62,
    "max_second_difference": 0.141,
+   "min_window_db": -25.3,
+   "window_dip_db": -0.41,
    "spectral": {
     "centroid_hz": 3127.1,
     "rolloff85_hz": 2820.8,
@@ -6172,6 +6456,8 @@
    "leading_silence_ms": 0.14,
    "trailing_silence_ms": 67.6,
    "max_second_difference": 0.084,
+   "min_window_db": -28.19,
+   "window_dip_db": -0.41,
    "spectral": {
     "centroid_hz": 2053.6,
     "rolloff85_hz": 1335.1,
@@ -6220,6 +6506,8 @@
    "leading_silence_ms": 0.14,
    "trailing_silence_ms": 48.23,
    "max_second_difference": 0.079,
+   "min_window_db": -29.87,
+   "window_dip_db": -0.41,
    "spectral": {
     "centroid_hz": 2284.5,
     "rolloff85_hz": 1442.7,
@@ -6268,6 +6556,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 11.56,
    "max_second_difference": 1.065,
+   "min_window_db": -17.32,
+   "window_dip_db": -1.3,
    "spectral": {
     "centroid_hz": 5837.1,
     "rolloff85_hz": 150.7,
@@ -6316,6 +6606,8 @@
    "leading_silence_ms": 0.02,
    "trailing_silence_ms": 8.59,
    "max_second_difference": 0.972,
+   "min_window_db": -17.17,
+   "window_dip_db": -0.94,
    "spectral": {
     "centroid_hz": 5720.2,
     "rolloff85_hz": 150.7,
@@ -6364,6 +6656,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 12.97,
    "max_second_difference": 1.147,
+   "min_window_db": -17.37,
+   "window_dip_db": -1.0,
    "spectral": {
     "centroid_hz": 6530.6,
     "rolloff85_hz": 150.7,
@@ -6412,6 +6706,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 3.02,
    "max_second_difference": 0.35,
+   "min_window_db": -18.21,
+   "window_dip_db": -1.43,
    "spectral": {
     "centroid_hz": 3964.9,
     "rolloff85_hz": 1916.5,
@@ -6460,6 +6756,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 3.33,
    "max_second_difference": 0.472,
+   "min_window_db": -18.74,
+   "window_dip_db": -1.49,
    "spectral": {
     "centroid_hz": 4863.0,
     "rolloff85_hz": 2217.9,
@@ -6508,6 +6806,8 @@
    "leading_silence_ms": 0.7,
    "trailing_silence_ms": 4.35,
    "max_second_difference": 0.184,
+   "min_window_db": -20.01,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1282.8,
     "rolloff85_hz": 473.7,
@@ -6556,6 +6856,8 @@
    "leading_silence_ms": 0.32,
    "trailing_silence_ms": 6.39,
    "max_second_difference": 0.205,
+   "min_window_db": -20.49,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1357.9,
     "rolloff85_hz": 538.3,
@@ -6604,6 +6906,8 @@
    "leading_silence_ms": 0.36,
    "trailing_silence_ms": 6.24,
    "max_second_difference": 0.144,
+   "min_window_db": -24.0,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1340.9,
     "rolloff85_hz": 366.1,
@@ -6652,6 +6956,8 @@
    "leading_silence_ms": 0.39,
    "trailing_silence_ms": 6.69,
    "max_second_difference": 0.147,
+   "min_window_db": -20.64,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1363.6,
     "rolloff85_hz": 409.1,
@@ -6700,6 +7006,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 44.01,
    "max_second_difference": 0.27,
+   "min_window_db": -47.76,
+   "window_dip_db": 30.68,
    "spectral": {
     "centroid_hz": 2280.3,
     "rolloff85_hz": 301.5,
@@ -6748,6 +7056,8 @@
    "leading_silence_ms": 0.09,
    "trailing_silence_ms": 42.54,
    "max_second_difference": 0.148,
+   "min_window_db": -48.23,
+   "window_dip_db": 30.61,
    "spectral": {
     "centroid_hz": 1938.2,
     "rolloff85_hz": 516.8,
@@ -6796,6 +7106,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 42.79,
    "max_second_difference": 0.461,
+   "min_window_db": -47.0,
+   "window_dip_db": 29.16,
    "spectral": {
     "centroid_hz": 4780.7,
     "rolloff85_hz": 1894.9,
@@ -6844,6 +7156,8 @@
    "leading_silence_ms": 0.09,
    "trailing_silence_ms": 42.97,
    "max_second_difference": 0.455,
+   "min_window_db": -48.36,
+   "window_dip_db": 31.48,
    "spectral": {
     "centroid_hz": 5732.8,
     "rolloff85_hz": 2907.0,
@@ -6892,6 +7206,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 42.7,
    "max_second_difference": 0.537,
+   "min_window_db": -47.1,
+   "window_dip_db": 29.79,
    "spectral": {
     "centroid_hz": 3115.1,
     "rolloff85_hz": 366.1,
@@ -6940,6 +7256,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 40.95,
    "max_second_difference": 0.398,
+   "min_window_db": -49.16,
+   "window_dip_db": 31.2,
    "spectral": {
     "centroid_hz": 3624.9,
     "rolloff85_hz": 1399.7,
@@ -6988,6 +7306,8 @@
    "leading_silence_ms": 0.09,
    "trailing_silence_ms": 41.25,
    "max_second_difference": 0.383,
+   "min_window_db": -47.12,
+   "window_dip_db": 30.1,
    "spectral": {
     "centroid_hz": 2853.7,
     "rolloff85_hz": 1270.5,
@@ -7036,6 +7356,8 @@
    "leading_silence_ms": 0.09,
    "trailing_silence_ms": 40.07,
    "max_second_difference": 0.238,
+   "min_window_db": -47.72,
+   "window_dip_db": 30.28,
    "spectral": {
     "centroid_hz": 3169.4,
     "rolloff85_hz": 1528.9,
@@ -7084,6 +7406,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 44.49,
    "max_second_difference": 0.092,
+   "min_window_db": -42.3,
+   "window_dip_db": 24.97,
    "spectral": {
     "centroid_hz": 1144.8,
     "rolloff85_hz": 366.1,
@@ -7132,6 +7456,8 @@
    "leading_silence_ms": 0.11,
    "trailing_silence_ms": 52.0,
    "max_second_difference": 0.093,
+   "min_window_db": -48.23,
+   "window_dip_db": 31.23,
    "spectral": {
     "centroid_hz": 1103.1,
     "rolloff85_hz": 129.2,
@@ -7180,6 +7506,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 5.35,
    "max_second_difference": 0.886,
+   "min_window_db": -17.82,
+   "window_dip_db": -1.63,
    "spectral": {
     "centroid_hz": 3700.8,
     "rolloff85_hz": 1184.3,
@@ -7228,6 +7556,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 3.17,
    "max_second_difference": 0.585,
+   "min_window_db": -15.67,
+   "window_dip_db": -1.52,
    "spectral": {
     "centroid_hz": 3433.5,
     "rolloff85_hz": 1205.9,
@@ -7276,6 +7606,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 2.65,
    "max_second_difference": 0.647,
+   "min_window_db": -14.63,
+   "window_dip_db": -1.69,
    "spectral": {
     "centroid_hz": 3315.5,
     "rolloff85_hz": 1098.2,
@@ -7324,6 +7656,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 2.99,
    "max_second_difference": 0.578,
+   "min_window_db": -18.4,
+   "window_dip_db": -2.49,
    "spectral": {
     "centroid_hz": 5350.8,
     "rolloff85_hz": 3359.2,
@@ -7372,6 +7706,8 @@
    "leading_silence_ms": 0.09,
    "trailing_silence_ms": 3.02,
    "max_second_difference": 0.451,
+   "min_window_db": -17.3,
+   "window_dip_db": -2.75,
    "spectral": {
     "centroid_hz": 4754.4,
     "rolloff85_hz": 2540.9,
@@ -7420,6 +7756,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 2.9,
    "max_second_difference": 0.57,
+   "min_window_db": -16.02,
+   "window_dip_db": -2.68,
    "spectral": {
     "centroid_hz": 5294.5,
     "rolloff85_hz": 2261.0,
@@ -7468,6 +7806,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 3.29,
    "max_second_difference": 0.671,
+   "min_window_db": -14.26,
+   "window_dip_db": -2.19,
    "spectral": {
     "centroid_hz": 3873.3,
     "rolloff85_hz": 1399.7,
@@ -7516,6 +7856,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 3.31,
    "max_second_difference": 0.642,
+   "min_window_db": -15.04,
+   "window_dip_db": -2.06,
    "spectral": {
     "centroid_hz": 4226.7,
     "rolloff85_hz": 2756.2,
@@ -7564,6 +7906,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 2.93,
    "max_second_difference": 0.78,
+   "min_window_db": -14.32,
+   "window_dip_db": -2.32,
    "spectral": {
     "centroid_hz": 4569.2,
     "rolloff85_hz": 2433.3,
@@ -7612,6 +7956,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 2.95,
    "max_second_difference": 0.485,
+   "min_window_db": -15.3,
+   "window_dip_db": -2.11,
    "spectral": {
     "centroid_hz": 3903.8,
     "rolloff85_hz": 2110.3,
@@ -7660,6 +8006,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 1.93,
    "max_second_difference": 0.451,
+   "min_window_db": -14.71,
+   "window_dip_db": -1.86,
    "spectral": {
     "centroid_hz": 4435.6,
     "rolloff85_hz": 2971.6,
@@ -7708,6 +8056,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 2.11,
    "max_second_difference": 0.563,
+   "min_window_db": -14.01,
+   "window_dip_db": -1.85,
    "spectral": {
     "centroid_hz": 3770.8,
     "rolloff85_hz": 1959.5,
@@ -7756,6 +8106,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 15.33,
    "max_second_difference": 0.721,
+   "min_window_db": -16.9,
+   "window_dip_db": -1.3,
    "spectral": {
     "centroid_hz": 3023.5,
     "rolloff85_hz": 430.7,
@@ -7804,6 +8156,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 3.9,
    "max_second_difference": 0.854,
+   "min_window_db": -16.28,
+   "window_dip_db": -1.05,
    "spectral": {
     "centroid_hz": 3041.0,
     "rolloff85_hz": 495.3,
@@ -7852,6 +8206,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 7.85,
    "max_second_difference": 0.528,
+   "min_window_db": -15.62,
+   "window_dip_db": -1.14,
    "spectral": {
     "centroid_hz": 2572.3,
     "rolloff85_hz": 430.7,
@@ -7900,6 +8256,8 @@
    "leading_silence_ms": 0.09,
    "trailing_silence_ms": 4.69,
    "max_second_difference": 0.2,
+   "min_window_db": -20.08,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1592.7,
     "rolloff85_hz": 753.7,
@@ -7948,6 +8306,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 4.15,
    "max_second_difference": 0.25,
+   "min_window_db": -19.37,
+   "window_dip_db": 0.0,
    "spectral": {
     "centroid_hz": 1610.7,
     "rolloff85_hz": 129.2,
@@ -7996,6 +8356,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 7.26,
    "max_second_difference": 0.337,
+   "min_window_db": -19.28,
+   "window_dip_db": -0.93,
    "spectral": {
     "centroid_hz": 4191.2,
     "rolloff85_hz": 2497.9,
@@ -8044,6 +8406,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 9.14,
    "max_second_difference": 0.462,
+   "min_window_db": -18.6,
+   "window_dip_db": -1.93,
    "spectral": {
     "centroid_hz": 4010.0,
     "rolloff85_hz": 2110.3,
@@ -8092,6 +8456,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 16.46,
    "max_second_difference": 0.755,
+   "min_window_db": -16.44,
+   "window_dip_db": -2.3,
    "spectral": {
     "centroid_hz": 2433.0,
     "rolloff85_hz": 129.2,
@@ -8140,6 +8506,8 @@
    "leading_silence_ms": 0.05,
    "trailing_silence_ms": 17.19,
    "max_second_difference": 0.888,
+   "min_window_db": -18.05,
+   "window_dip_db": -2.3,
    "spectral": {
     "centroid_hz": 2378.6,
     "rolloff85_hz": 129.2,
@@ -8188,6 +8556,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 6.89,
    "max_second_difference": 0.288,
+   "min_window_db": -21.31,
+   "window_dip_db": -0.93,
    "spectral": {
     "centroid_hz": 3349.0,
     "rolloff85_hz": 3876.0,
@@ -8236,6 +8606,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 7.46,
    "max_second_difference": 0.3,
+   "min_window_db": -21.41,
+   "window_dip_db": -0.93,
    "spectral": {
     "centroid_hz": 3313.0,
     "rolloff85_hz": 3639.1,
@@ -8284,6 +8656,8 @@
    "leading_silence_ms": 0.07,
    "trailing_silence_ms": 6.03,
    "max_second_difference": 0.148,
+   "min_window_db": -19.47,
+   "window_dip_db": -0.41,
    "spectral": {
     "centroid_hz": 1250.7,
     "rolloff85_hz": 172.3,
@@ -8332,6 +8706,8 @@
    "leading_silence_ms": 0.09,
    "trailing_silence_ms": 6.51,
    "max_second_difference": 0.163,
+   "min_window_db": -18.96,
+   "window_dip_db": -0.41,
    "spectral": {
     "centroid_hz": 1236.9,
     "rolloff85_hz": 150.7,
@@ -8379,6 +8755,8 @@
    "leading_silence_ms": 0.77,
    "trailing_silence_ms": 95.26,
    "max_second_difference": 0.037,
+   "min_window_db": -35.47,
+   "window_dip_db": 13.69,
    "spectral": {
     "centroid_hz": 1120.2,
     "rolloff85_hz": 1033.6,
@@ -8426,6 +8804,8 @@
    "leading_silence_ms": 0.77,
    "trailing_silence_ms": 95.26,
    "max_second_difference": 0.035,
+   "min_window_db": -35.82,
+   "window_dip_db": 13.66,
    "spectral": {
     "centroid_hz": 1121.5,
     "rolloff85_hz": 904.4,

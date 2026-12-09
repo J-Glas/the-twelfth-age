@@ -166,6 +166,18 @@ def measure(sound: Sound, path: str) -> dict:
     mags, used = spectral.average_spectrum(mono, sr, 2048, 3)
     feats = spectral.features(mags, sr, used)
     lead_ms, trail_ms = _silence_edges(chans)
+    win = max(1, int(0.5 * sr))
+    dips = []
+    for start in range(0, max(1, frames - win + 1), win):
+        seg = ch0[start:start + win]
+        if not seg:
+            continue
+        s2 = 0.0
+        for v in seg:
+            s2 += float(v) * float(v)
+        dips.append((s2 / len(seg)) ** 0.5 / 32768.0)
+    min_window_db = (dsp.lin_to_db(min(dips)) if dips else -200.0)
+    overall_db = dsp.lin_to_db(rms_i / 32768.0)
     out = {
         "file_bytes": info["file_bytes"],
         "sha256": hashlib.sha256(open(path, "rb").read()).hexdigest(),
@@ -182,10 +194,12 @@ def measure(sound: Sound, path: str) -> dict:
         "leading_silence_ms": round(lead_ms, 2),
         "trailing_silence_ms": round(trail_ms, 2),
         "max_second_difference": round(dif2 / 32768.0, 3),
+        "min_window_db": round(min_window_db, 2),
+        "window_dip_db": round(overall_db - min_window_db, 2),
         "spectral": feats,
     }
     if sound.loop:
-        out.update(_seam(chans, sr))
+        out["seam"] = _seam(chans, sr)
     return out
 
 
@@ -317,6 +331,46 @@ def build_manifest(sounds: list, write: bool = True) -> dict:
 # --------------------------------------------------------------------------
 
 
+def check_repro(n: int, sounds: list) -> int:
+    """Rebuild n sounds and compare the result with the file on disk."""
+    import tempfile
+    ok = 0
+    bad = []
+    if n <= 0:
+        return 0
+    step = max(1, len(sounds) // n)
+    picks = sounds[::step][:n]
+    for sound in picks:
+        path = os.path.join(ROOT, sound.path)
+        if not os.path.exists(path):
+            bad.append((sound.id, "missing"))
+            continue
+        rng = dsp.Rng(dsp.seed_from(PACK_ID, sound.id, __version__))
+        block = render(sound, rng)
+        postprocess(sound, block)
+        if sound.channels == 2 and len(block) == 1:
+            block = dsp.to_stereo(block[0], width=0.4, rng=rng)
+        n_frames = len(block[0])
+        dsp.trim_to(block, n_frames)
+        fd, tmp = tempfile.mkstemp(suffix=".wav")
+        os.close(fd)
+        try:
+            wavio.write_wav(tmp, block, SR,
+                            dither_seed=dsp.seed_from(sound.id, "dither"))
+            a = hashlib.sha256(open(tmp, "rb").read()).hexdigest()
+        finally:
+            os.unlink(tmp)
+        b = hashlib.sha256(open(path, "rb").read()).hexdigest()
+        if a == b:
+            ok += 1
+            print("repro ok   %-38s %s" % (sound.id, a[:16]))
+        else:
+            bad.append((sound.id, "%s != %s" % (a[:16], b[:16])))
+            print("repro BAD  %-38s %s != %s" % (sound.id, a[:16], b[:16]))
+    print("\n%d/%d rebuilt byte-identically" % (ok, len(picks)))
+    return 0 if not bad else 1
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Build the Age Evolution audio pack")
     ap.add_argument("--batch", default=None,
@@ -326,6 +380,8 @@ def main(argv=None) -> int:
     ap.add_argument("--manifest", action="store_true",
                     help="(re)write SOUND_MANIFEST.json after building")
     ap.add_argument("--list", action="store_true", help="list batches and exit")
+    ap.add_argument("--check-repro", type=int, default=0, metavar="N",
+                    help="rebuild N sounds and verify byte-identical output")
     args = ap.parse_args(argv)
 
     if args.list:
@@ -338,9 +394,12 @@ def main(argv=None) -> int:
         print("%-12s %3d sounds  %s" % ("all", len(all_sounds()), "everything"))
         return 0
 
-    if not args.batch and not args.only and not args.manifest:
+    if not args.batch and not args.only and not args.manifest and not args.check_repro:
         ap.print_help()
         return 2
+
+    if args.check_repro:
+        return check_repro(args.check_repro, all_sounds())
 
     todo = []
     if args.only:

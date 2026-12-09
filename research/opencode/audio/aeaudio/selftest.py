@@ -142,7 +142,7 @@ class GateTests(unittest.TestCase):
         p = os.path.join(self.dir, "seam.wav")
         wavio.write_wav(p, [b], SR, dither_seed=1)
         info = analyse(p)
-        self.assertGreater(info["seam"]["d2_ratio"], 1.0)
+        self.assertGreater(info["seam"]["seam_score"], 1.0)
         self.assertGreater(info["seam"]["wrap_d2"], 0.3)
 
     def test_clean_loop_has_low_seam(self):
@@ -151,7 +151,7 @@ class GateTests(unittest.TestCase):
         p = os.path.join(self.dir, "loop.wav")
         wavio.write_wav(p, [b], SR, dither_seed=1)
         info = analyse(p)
-        self.assertLess(info["seam"]["d2_ratio"], 1.0)
+        self.assertLess(info["seam"]["seam_score"], 1.0)
         self.assertLess(info["seam"]["wrap_d2"], 0.05)
 
     def test_detects_dc(self):
