@@ -6937,7 +6937,8 @@
         "loser_cost": 58.0,
         "seconds": 8.97,
         "winner": "classical_spearman",
-        "winner_cost": 45.0
+        "winner_cost": 45.0,
+        "winner_era": 1
       },
       {
         "cost_ratio": 1.47,
@@ -6945,7 +6946,8 @@
         "loser_cost": 66.0,
         "seconds": 10.63,
         "winner": "classical_spearman",
-        "winner_cost": 45.0
+        "winner_cost": 45.0,
+        "winner_era": 1
       },
       {
         "cost_ratio": 1.12,
@@ -6953,7 +6955,8 @@
         "loser_cost": 118.0,
         "seconds": 8.75,
         "winner": "futuristic_scout",
-        "winner_cost": 105.0
+        "winner_cost": 105.0,
+        "winner_era": 4
       },
       {
         "cost_ratio": 1.23,
@@ -6961,7 +6964,8 @@
         "loser_cost": 118.0,
         "seconds": 9.08,
         "winner": "industrial_rifle",
-        "winner_cost": 96.0
+        "winner_cost": 96.0,
+        "winner_era": 3
       },
       {
         "cost_ratio": 1.09,
@@ -6969,7 +6973,8 @@
         "loser_cost": 105.0,
         "seconds": 7.13,
         "winner": "industrial_rifle",
-        "winner_cost": 96.0
+        "winner_cost": 96.0,
+        "winner_era": 3
       },
       {
         "cost_ratio": 1.04,
@@ -6977,7 +6982,8 @@
         "loser_cost": 96.0,
         "seconds": 14.45,
         "winner": "medieval_armored",
-        "winner_cost": 92.0
+        "winner_cost": 92.0,
+        "winner_era": 2
       },
       {
         "cost_ratio": 1.28,
@@ -6985,7 +6991,8 @@
         "loser_cost": 118.0,
         "seconds": 12.45,
         "winner": "medieval_armored",
-        "winner_cost": 92.0
+        "winner_cost": 92.0,
+        "winner_era": 2
       },
       {
         "cost_ratio": 1.14,
@@ -6993,7 +7000,8 @@
         "loser_cost": 105.0,
         "seconds": 13.77,
         "winner": "medieval_armored",
-        "winner_cost": 92.0
+        "winner_cost": 92.0,
+        "winner_era": 2
       },
       {
         "cost_ratio": 1.23,
@@ -7001,7 +7009,8 @@
         "loser_cost": 92.0,
         "seconds": 15.53,
         "winner": "medieval_knight",
-        "winner_cost": 75.0
+        "winner_cost": 75.0,
+        "winner_era": 2
       },
       {
         "cost_ratio": 1.28,
@@ -7009,7 +7018,8 @@
         "loser_cost": 96.0,
         "seconds": 9.73,
         "winner": "medieval_knight",
-        "winner_cost": 75.0
+        "winner_cost": 75.0,
+        "winner_era": 2
       },
       {
         "cost_ratio": 1.57,
@@ -7017,7 +7027,8 @@
         "loser_cost": 118.0,
         "seconds": 8.33,
         "winner": "medieval_knight",
-        "winner_cost": 75.0
+        "winner_cost": 75.0,
+        "winner_era": 2
       },
       {
         "cost_ratio": 1.4,
@@ -7025,7 +7036,8 @@
         "loser_cost": 105.0,
         "seconds": 8.13,
         "winner": "medieval_knight",
-        "winner_cost": 75.0
+        "winner_cost": 75.0,
+        "winner_era": 2
       },
       {
         "cost_ratio": 1.5,
@@ -7033,7 +7045,8 @@
         "loser_cost": 30.0,
         "seconds": 8.03,
         "winner": "prehistoric_melee",
-        "winner_cost": 20.0
+        "winner_cost": 20.0,
+        "winner_era": 0
       },
       {
         "cost_ratio": 1.3,
@@ -7041,10 +7054,79 @@
         "loser_cost": 26.0,
         "seconds": 7.08,
         "winner": "prehistoric_melee",
-        "winner_cost": 20.0
+        "winner_cost": 20.0,
+        "winner_era": 0
       }
     ],
+    "counter_eras": 5,
     "disputed": [],
+    "dominance": {
+      "ceiling": 0.7,
+      "metric": "result (win 1, mutual destruction 0.5, loss 0) x min(1, opponent cost / own cost), averaged over the opponents of each role",
+      "rule": "a unit violates the ceiling when its score exceeds it against melee and against ranged opponents at once",
+      "scored_units": 12,
+      "scores": {
+        "classical_spearman": {
+          "melee": 0.111,
+          "ranged": 0.463
+        },
+        "futuristic_heavy": {
+          "melee": 0.374,
+          "ranged": 0.46
+        },
+        "futuristic_scout": {
+          "melee": 0.124,
+          "ranged": 0.452
+        },
+        "industrial_grenadier": {
+          "melee": 0.11,
+          "ranged": 0.254
+        },
+        "industrial_rifle": {
+          "melee": 0.135,
+          "ranged": 0.646
+        },
+        "medieval_archer": {
+          "melee": 0.069,
+          "ranged": 0.161
+        },
+        "medieval_armored": {
+          "melee": 0.177,
+          "ranged": 0.708
+        },
+        "medieval_crossbow": {
+          "melee": 0.061,
+          "ranged": 0.288
+        },
+        "medieval_knight": {
+          "melee": 0.467,
+          "ranged": 0.771
+        },
+        "prehistoric_hunter": {
+          "melee": 0.0,
+          "ranged": 0.144
+        },
+        "prehistoric_melee": {
+          "melee": 0.0,
+          "ranged": 0.286
+        },
+        "prehistoric_ranged": {
+          "melee": 0.0,
+          "ranged": 0.0
+        }
+      },
+      "sweep_violations": [],
+      "unbeaten": [
+        "futuristic_heavy"
+      ],
+      "violations": [],
+      "worst": {
+        "gap": 0.467,
+        "id": "medieval_knight",
+        "melee": 0.467,
+        "ranged": 0.771
+      }
+    },
     "lane_swap_contradictions": 0,
     "longest_seconds": 24.07,
     "mutual_destruction": 4,

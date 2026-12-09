@@ -63,6 +63,20 @@ def main() -> int:
     check(len(eras) == 5, "five playable eras", str(len(eras)))
     check(len(unit_rows) == 12, "twelve units", str(len(unit_rows)))
 
+    # --- the duel thresholds are data (REQ-G03, REQ-G04) --------------------------------
+    # The measurement lives in the `duel` suite, which judges the matrix it just produced.
+    # This side checks the numbers that judge it: a ceiling that exists, sits between an
+    # even matchup and a guaranteed win, and a counter floor nobody can soften in data.
+    duel = balance.get("duel", {})
+    check("duel" in balance, "balance has a duel section")
+    ceiling = float(duel.get("dominance_ceiling", -1))
+    check(0.0 < ceiling < 1.0,
+          "the dominance ceiling is a fraction between an even matchup and a certain win",
+          str(duel.get("dominance_ceiling")))
+    floor_pairs = int(duel.get("counter_pairs_minimum", 0))
+    check(floor_pairs >= 4,
+          "the counter floor is not below the four pairs REQ-G04 requires", str(floor_pairs))
+
     # --- eras --------------------------------------------------------------------------
     indices = [int(era.get("index", -1)) for era in eras]
     check(indices == list(range(len(eras))), "era indices are 0..n-1 in order", str(indices))

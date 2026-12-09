@@ -1,7 +1,7 @@
 extends SceneTree
 
-## Duel harness: every unit against every unit, as a committed matrix (REQ-G02, REQ-G04,
-## task T-G02).
+## Duel harness: every unit against every unit, as a committed matrix (REQ-G02, REQ-G03,
+## REQ-G04, tasks T-G02 and T-G03).
 ##
 ## Run:
 ##   tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game \
@@ -15,11 +15,14 @@ extends SceneTree
 ##
 ## What is deliberately absent: the duel window (90 s) and the seed count (3) are the
 ## acceptance parameters of REQ-G02, not game tuning, so they are constants here and not in
-## `game/data/`; and no dominance judgement lives here. This suite produces the matrix and
-## asserts that the matrix is complete, stable, reproducible and recorded, plus the two
-## quantities REQ-G04 names of it. Judging whether a matchup is too lopsided is T-G03's job,
-## and keeping the two apart is what stops a balance change from looking like a broken
-## instrument.
+## `game/data/`. The suite first asserts that the matrix is complete, stable, reproducible
+## and recorded, and then judges it: the dominance ceiling (REQ-G03) and the counter count
+## (REQ-G04) are read from `game/data/balance.json` under `duel`, never from constants in
+## this file, because they are design numbers a person retunes, not measurements.
+##
+## The judgement is made from the matrix this run just produced, not from the file on disk:
+## a matrix regenerated before it is judged cannot be stale, and a stale matrix beside a
+## changed `units.json` would otherwise hide a dominance bug behind an old measurement.
 ##
 ## Exit code 0 means every check passed; 1 means at least one failed and the failures are
 ## printed in the JSON line.
@@ -139,11 +142,74 @@ func _run_all() -> void:
 			matrix["summary"]["cheaper_beats_dearer"]])
 
 	# REQ-G04 also states a quantity of its own, and it is counted from the matrix rather
-	# than asserted as a balance wish: at least four pairs where the cheaper unit wins. How
-	# large a counter may be before it is a design bug belongs to T-G03.
+	# than asserted as a balance wish: at least four pairs where the cheaper unit wins.
 	var counters := int(matrix["summary"]["cheaper_beats_dearer"])
 	check(counters >= 4, "REQ-G04 the cheaper unit beats the dearer one in at least four pairs",
 		str(counters))
+
+	# --- the thresholds are data, not constants (REQ-G03, REQ-G04) -----------------------
+	var config: Dictionary = GameData.shared().balance.get("duel", {})
+	var ceiling := float(config.get("dominance_ceiling", -1.0))
+	check(ceiling > 0.0 and ceiling < 1.0,
+		"REQ-G03 the dominance ceiling is a number in balance.json",
+		"duel.dominance_ceiling = %s" % str(config.get("dominance_ceiling", "missing")))
+	var floor_pairs := int(config.get("counter_pairs_minimum", 0))
+	# REQ-G04 fixes the floor at four. The data may raise that bar for a later roster and may
+	# never lower it, so the requirement's own number is asserted here in code.
+	check(floor_pairs >= 4, "REQ-G04 the data does not lower the counter floor below four",
+		str(floor_pairs))
+	check(counters >= floor_pairs, "REQ-G04 the matrix meets the counter floor in balance.json",
+		"%d of %d" % [counters, floor_pairs])
+
+	# A counter is structural when more than one era has an answer to a question. Four
+	# counters supplied by one unit is not a counter roster, it is the dominant unit REQ-G03
+	# forbids, read through the other requirement.
+	check(int(matrix["summary"]["counter_eras"]) >= 2,
+		"REQ-G04 the counters come from more than one era, not from one unit",
+		str(matrix["summary"]["counter_eras"]))
+
+	# --- dominance (REQ-G03) -------------------------------------------------------------
+	# A unit is dominant when its cost-weighted matchups go its way against melee and ranged
+	# opponents alike: that is the unit a player always buys, and no roster survives it. One
+	# matchup scores the result (1 win, 0.5 mutual destruction, 0 loss) scaled by
+	# min(1, opponent cost / own cost), so beating something cheaper earns little and beating
+	# something dearer earns full credit; the fair value of a score is 0.5, not 0. The whole
+	# table is written into the matrix, because a ceiling nobody can see the distance to is a
+	# verdict without evidence.
+	var dominance: Dictionary = matrix["summary"]["dominance"]
+	print("dominance: ceiling %.2f, per unit melee / ranged" % ceiling)
+	for row in units:
+		var id := String(row["id"])
+		var scores: Dictionary = dominance["scores"].get(id, {"melee": 0.0, "ranged": 0.0})
+		print("  %-22s %-7s %5.3f / %5.3f" % [id, String(row["role"]),
+			float(scores["melee"]), float(scores["ranged"])])
+	check(int(dominance["scored_units"]) == units.size(),
+		"REQ-G03 every unit in the roster is scored", str(dominance["scored_units"]))
+	for row in units:
+		var id := String(row["id"])
+		if not dominance["scores"].has(id):
+			continue
+		var scores: Dictionary = dominance["scores"][id]
+		check(not (float(scores["melee"]) > ceiling and float(scores["ranged"]) > ceiling),
+			"REQ-G03 %s is not dominant against melee and ranged opponents at once" % id,
+			"melee %.3f, ranged %.3f, ceiling %.2f"
+				% [float(scores["melee"]), float(scores["ranged"]), ceiling])
+	# The strictest reading of "strictly dominant" is a unit nobody beats, and the
+	# cost-weighted score cannot see it: sweeping cheap opponents is worth little there. A
+	# sweep is allowed only for the dearest unit in the roster, where it is what the player
+	# paid for. A cheaper unit that sweeps is a unit the roster has no answer to.
+	check(dominance["sweep_violations"].is_empty(),
+		"REQ-G03 the only unit nobody beats is the dearest one",
+		str(dominance["unbeaten"]) + " " + str(dominance["sweep_violations"]))
+	# A ceiling nothing can trip measures nothing. The metric and the sweep rule are
+	# exercised on synthetic rosters before they are trusted with the real one.
+	_self_test_dominance(ceiling)
+
+	check(String(recorded.get("summary", {}).get("dominance", {}).get("worst", {}).get("id", ""))
+			== String(dominance["worst"]["id"]),
+		"REQ-G03 the recorded matrix carries the dominance table",
+		"%s vs %s" % [str(dominance["worst"]["id"]),
+			str(recorded.get("summary", {}).get("dominance", {}).get("worst", {}).get("id", ""))])
 
 	# --- reproducibility of the instrument itself ---------------------------------------
 	# A matrix nobody can reproduce is an anecdote. Four pairings are replayed after the run
@@ -355,10 +421,13 @@ func _summarise(units: Array, duels: Array) -> Dictionary:
 	# A counter is a pair where the cheaper unit wins. The pairing appears twice in the
 	# matrix (a vs b and b vs a), so it is counted once, from the pair's own costs.
 	var cost := {}
+	var era_of := {}
 	for row in units:
 		cost[String(row["id"])] = float(row.get("cost", 0))
+		era_of[String(row["id"])] = int(row.get("era_index", -1))
 	var counters: Array = []
 	var seen := {}
+	var counter_eras: Array = []
 	for duel in duels:
 		var winner := String(duel["winner"])
 		if winner == "":
@@ -376,11 +445,15 @@ func _summarise(units: Array, duels: Array) -> Dictionary:
 			counters.append({
 				"winner": winner,
 				"loser": loser,
+				"winner_era": era_of.get(winner, -1),
 				"winner_cost": cost[winner],
 				"loser_cost": cost[loser],
 				"cost_ratio": snappedf(cost[loser] / max(cost[winner], 0.001), 0.01),
 				"seconds": duel["seeds"][0]["seconds"],
 			})
+			var winner_era: int = era_of.get(winner, -1)
+			if not counter_eras.has(winner_era):
+				counter_eras.append(winner_era)
 	counters.sort_custom(func(x, y): return String(x["winner"]) < String(y["winner"]))
 
 	var scoreboard := {}
@@ -420,6 +493,12 @@ func _summarise(units: Array, duels: Array) -> Dictionary:
 			contradictions.append({"a": left, "b": right, "legal": forward,
 				"mirrored": backward})
 
+	var outcomes_by_pair := {}
+	for duel in duels:
+		outcomes_by_pair["%s|%s" % [duel["a"], duel["b"]]] = String(duel["outcome"])
+	var dominance := _dominance(units, outcomes_by_pair,
+		float(GameData.shared().balance.get("duel", {}).get("dominance_ceiling", 0.0)))
+
 	return {
 		"pairings": duels.size(),
 		"resolved": resolved,
@@ -427,13 +506,141 @@ func _summarise(units: Array, duels: Array) -> Dictionary:
 		"unresolved": timeouts,
 		"unstable": unstable,
 		"cheaper_beats_dearer": counters.size(),
+		"counter_eras": counter_eras.size(),
 		"lane_swap_contradictions": contradictions.size(),
 		"shortest_seconds": snappedf(shortest, 0.01),
 		"longest_seconds": snappedf(longest, 0.01),
 		"scoreboard": scoreboard,
 		"counter": counters,
+		"dominance": dominance,
 		"disputed": contradictions,
 	}
+
+
+func _dominance(roster: Array, results: Dictionary, ceiling: float) -> Dictionary:
+	## The cost-weighted matchup score of every unit, kept as a pure function of a roster and
+	## a result table so the self-test can feed it a synthetic roster instead of the real one.
+	## `results` maps "a|b" to the outcome from a's point of view: "a" won, "b" lost,
+	## "draw" for mutual destruction.
+	var cost := {}
+	var role := {}
+	var ids: Array = []
+	for row in roster:
+		var id := String(row["id"])
+		ids.append(id)
+		cost[id] = float(row.get("cost", 0.0))
+		role[id] = String(row.get("role", "melee"))
+
+	var scores := {}
+	var violations: Array = []
+	var unbeaten: Array = []
+	var worst_id := ""
+	var worst_gap := -1.0
+	for id in ids:
+		var total := {"melee": 0.0, "ranged": 0.0}
+		var counted := {"melee": 0, "ranged": 0}
+		var clean := true
+		for other in ids:
+			if other == id:
+				continue
+			var opponent_class := String(role[other])
+			if not total.has(opponent_class):
+				continue
+			var outcome := String(results.get("%s|%s" % [id, other], "draw"))
+			var base := 0.5
+			if outcome == "a":
+				base = 1.0
+			elif outcome == "b":
+				base = 0.0
+			if outcome != "a":
+				clean = false
+			var weight: float = minf(1.0, float(cost[other]) / maxf(float(cost[id]), 0.001))
+			total[opponent_class] += base * weight
+			counted[opponent_class] += 1
+		var score := {"melee": 0.0, "ranged": 0.0}
+		for key in ["melee", "ranged"]:
+			if int(counted[key]) > 0:
+				score[key] = snappedf(float(total[key]) / float(counted[key]), 0.001)
+		scores[id] = score
+		if clean and int(counted["melee"]) + int(counted["ranged"]) > 0:
+			unbeaten.append(id)
+		# A unit is only dominant when both classes go its way: dominating one half of the
+		# roster leaves the other half as an answer, which is a counter, not a bug.
+		var weakest: float = minf(float(score["melee"]), float(score["ranged"]))
+		if weakest > ceiling:
+			violations.append(id)
+		if weakest > worst_gap:
+			worst_gap = weakest
+			worst_id = id
+
+	var dearest := 0.0
+	for id in ids:
+		dearest = maxf(dearest, float(cost[id]))
+	var sweep_violations: Array = []
+	for id in unbeaten:
+		if float(cost[id]) < dearest:
+			sweep_violations.append({"id": id, "cost": cost[id], "dearest": dearest})
+
+	var worst := {"id": worst_id, "melee": 0.0, "ranged": 0.0, "gap": snappedf(worst_gap, 0.001)}
+	if scores.has(worst_id):
+		worst["melee"] = float(scores[worst_id]["melee"])
+		worst["ranged"] = float(scores[worst_id]["ranged"])
+	return {
+		"ceiling": ceiling,
+		"metric": "result (win 1, mutual destruction 0.5, loss 0) x min(1, opponent cost /"
+			+ " own cost), averaged over the opponents of each role",
+		"rule": "a unit violates the ceiling when its score exceeds it against melee and"
+			+ " against ranged opponents at once",
+		"scored_units": scores.size(),
+		"worst": worst,
+		"violations": violations,
+		"unbeaten": unbeaten,
+		"sweep_violations": sweep_violations,
+		"scores": scores,
+	}
+
+
+func _self_test_dominance(ceiling: float) -> void:
+	## Synthetic rosters, so the metric and the sweep rule are proved to move before they are
+	## trusted with the real one: a metric that always returned the same number would pass the
+	## real roster silently.
+	var roster: Array = [
+		{"id": "cheap", "role": "melee", "cost": 10.0},
+		{"id": "dear_melee", "role": "melee", "cost": 120.0},
+		{"id": "dear_ranged", "role": "ranged", "cost": 140.0},
+	]
+	var sweep := {}
+	var losses := {}
+	var paid_sweep := {}
+	for other in ["dear_melee", "dear_ranged"]:
+		sweep["cheap|%s" % other] = "a"
+		sweep["%s|cheap" % other] = "b"
+		losses["cheap|%s" % other] = "b"
+		losses["%s|cheap" % other] = "a"
+	for other in ["dear_melee", "cheap"]:
+		paid_sweep["dear_ranged|%s" % other] = "a"
+		paid_sweep["%s|dear_ranged" % other] = "b"
+	paid_sweep["cheap|dear_melee"] = "b"
+	paid_sweep["dear_melee|cheap"] = "a"
+
+	var undefeated := _dominance(roster, sweep, ceiling)
+	check(undefeated["violations"].has("cheap"),
+		"REQ-G03 a cheap unit that wins every matchup breaches the ceiling",
+		str(undefeated["scores"].get("cheap", {})))
+	check(undefeated["sweep_violations"].size() == 1
+			and String(undefeated["sweep_violations"][0]["id"]) == "cheap",
+		"REQ-G03 a cheap unit nobody beats is reported as a sweep", str(undefeated["unbeaten"]))
+	var beaten := _dominance(roster, losses, ceiling)
+	check(not beaten["violations"].has("cheap"),
+		"REQ-G03 a cheap unit that loses every matchup is not called dominant",
+		str(beaten["scores"].get("cheap", {})))
+	check(beaten["sweep_violations"].is_empty(),
+		"REQ-G03 a unit that loses every matchup is not reported as a sweep",
+		str(beaten["unbeaten"]))
+	var paid := _dominance(roster, paid_sweep, ceiling)
+	check(paid["unbeaten"] == ["dear_ranged"] and paid["sweep_violations"].is_empty(),
+		"REQ-G03 the dearest unit may beat every unit without being called dominant",
+		str(paid["unbeaten"]))
 
 
 func _count_runs(duels: Array) -> int:

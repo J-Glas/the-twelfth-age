@@ -44,6 +44,11 @@
     "hesitation_chance": 0.14,
     "_about": "AI tuning. The AI uses the same purchase and era rules as the player (D52); only this policy differs. `hesitation_chance` makes two otherwise identical AIs diverge instead of trading units at the exact midpoint until the time limit."
   },
+  "duel": {
+    "_about": "Thresholds the duel matrix is judged against (REQ-G03, REQ-G04, D63). The matrix itself is measured by the `duel` suite; these two numbers are the designer's bar, so they live here and not in the checker.",
+    "dominance_ceiling": 0.70,
+    "counter_pairs_minimum": 4
+  },
   "base": {
     "_about": "A base can be reinforced explicitly, on top of the health it gains from era advancement (REQ-B07).",
     "upgrade_cost_base": 90,
