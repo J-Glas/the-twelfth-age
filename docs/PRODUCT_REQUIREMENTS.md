@@ -87,3 +87,28 @@ archetypes is out of scope.
 | REQ-F04 | Progress is observable | `-Status` prints milestone, task, requirements completed, elapsed/remaining, tokens, tests, commits, blockers, build path, with blue/orange labelled indicators | controller run |
 | REQ-F05 | Progress is persisted | Backlog and state survive a restart and a fresh session resumes from them | controller run |
 | REQ-F06 | No paid API usage is enabled | The controller never passes a paid model and refuses to run without a valid local subscription session | code review + `--max-price 0` |
+
+---
+
+# Alpha 0.1 — prototype to alpha
+
+The prototype answers "does the game work". Alpha 0.1 answers "is there a game in it".
+Scope is bounded to depth and quality on the systems that already exist; no new era, no new
+mode, no campaign, no audio.
+
+Every requirement below is verified by a deterministic suite. Where a quality judgement is
+genuinely subjective (does the combat feel good) it is *not* turned into a number: the
+requirement measures the observable property and the subjective part stays a human item.
+
+| ID | Requirement | Acceptance criterion | Verification |
+|---|---|---|---|
+| REQ-G01 | A match is deterministic | The same seed and the same input script produce an identical state fingerprint, twice in one process and once in a second process | `sim` suite replay fingerprint, compared across two processes |
+| REQ-G02 | Every unit pairing resolves | Each of the 144 unit-vs-unit duels produces a winner or a stalemate inside 90 simulated seconds, and the winner is stable across three seeds | new `duel` suite emits a JSON matrix |
+| REQ-G03 | No unit is strictly dominant | For no unit does the cost-normalised win rate exceed the dominance ceiling for both melee and ranged opponents | `duel` matrix + `balance` check |
+| REQ-G04 | Counters are structural, not accidental | At least four unit pairs exist where the cheaper unit beats the more expensive one, and the matrix is recorded in `reports/` | `duel` suite + committed matrix |
+| REQ-G05 | Attack animation matches the attack rate | Each unit's attack cycle duration is within 25 % of its attack interval, and every cycle has at least three frames | `smoke` suite reads manifest + units.json |
+| REQ-G06 | Combat reads back-to-front | Units are depth-ordered by lane position; projectiles and floating damage text draw above units | `smoke` suite asserts z-index ordering |
+| REQ-G07 | Performance is bounded | At the population cap, the mean simulation step stays under 2 ms and p95 under 4 ms over 1200 steps | new `perf` suite |
+| REQ-G08 | Regressions are caught | A committed golden fingerprint of a fixed-seed match fails the suite if the outcome changes | `sim` suite compares against `docs/GOLDEN_MATCH.json` |
+| REQ-G09 | External deliverables are validated before adoption | Any external work (for example the OpenCode deliverables) is reviewed against the current implementation and must pass every suite before it is integrated; rejection is recorded with the reason | integration checklist in `docs/DECISIONS.md` + suites |
+| REQ-G10 | Every era offers a real choice | Each era whose roster has two or more units offers at least two distinct roles or a cost spread of 2x or more | `balance` check |

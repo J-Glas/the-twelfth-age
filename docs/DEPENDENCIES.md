@@ -48,3 +48,20 @@ VIRTUAL_ENV=$PWD/venv ../uv/uv.exe pip install -r requirements.txt   # kornia ok
 # models
 SPRITEFORGE_COMFY=$PWD/../tools/comfyui ../../tools/venv/Scripts/python.exe ../sprite-forge/forge.py setup
 ```
+
+## Godot export templates
+
+| Item | Pin | Where | Why there |
+|---|---|---|---|
+| Godot 4.7.2-stable export templates | `4.7.2-stable`, asset `Godot_v4.7.2-stable_export_templates.tpz` | `tools/godot/export_templates/4.7.2/` | Project-local, not installed into the user profile (D56). Fetched by `scripts/fetch_export_templates.ps1`, which reads the version from the engine binary itself. |
+
+Only the `windows_x86_64` templates are extracted (release, debug and their console wrappers,
+203 MB). The release asset is 1,281,349,702 bytes and the download in this project matched
+that size exactly.
+
+**Known gap, recorded rather than papered over:** the fetch script verifies the archive
+against the release's `SHA512-SUMS.txt`, but on the first run that step failed because
+`Get-FileHash` was not available in this PowerShell host, and the archive had already been
+removed by the time the failure was noticed. The integrity evidence for this pack is therefore
+the exact byte size plus the engine's own template acceptance, not a verified digest. The
+script now uses `certutil` and verifies before deleting, so a re-run does establish the digest.

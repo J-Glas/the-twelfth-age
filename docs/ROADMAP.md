@@ -45,6 +45,17 @@ Requirements `REQ-E01`–`REQ-E04`.
 sessions, deterministic validation, review gate, backlog update, commit, continuation.
 Requirements `REQ-F01`–`REQ-F06`.
 
+## Alpha 0.1 — from "it works" to "there is a game in it"
+
+The prototype proved the loop closes. Alpha 0.1 makes the loop worth playing, and it does so
+only through properties that can be measured: deterministic replay, a full unit-vs-unit
+matrix, dominance and counter checks read from that matrix, attack animation timing matched
+to the attack rate, depth ordering, a performance budget at the population cap, and an era
+roster that offers a real choice. Requirements `REQ-G01`-`REQ-G10`, tasks `T-G01`-`T-G09`.
+
+Explicitly out of Alpha 0.1: new eras, campaign, endless mode, meta progression, audio and
+the technology tree. Alpha is depth on what exists, not breadth on what does not.
+
 ## Later (not in prototype scope)
 
 | Phase | What it will do |

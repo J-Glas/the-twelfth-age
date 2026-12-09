@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-09T12:40:00Z",
+  "updated": "2026-12-09T13:05:00Z",
   "project": "Age Evolution",
-  "phase": "03b-03g",
-  "currentMilestone": "D",
-  "currentTask": "T-D06",
+  "phase": "alpha01",
+  "currentMilestone": "G",
+  "currentTask": "T-G01",
   "run": {
     "id": "20261209T112528Z",
     "startedAt": "2026-12-09T11:25:28Z",
@@ -55,16 +55,26 @@
     "REQ-D03": "RUNTIME_VERIFIED",
     "REQ-D04": "TEST_VERIFIED",
     "REQ-D05": "TEST_VERIFIED",
-    "REQ-E01": "BLOCKED",
-    "REQ-E02": "BLOCKED",
+    "REQ-E01": "RUNTIME_VERIFIED",
+    "REQ-E02": "RUNTIME_VERIFIED",
     "REQ-E03": "RUNTIME_VERIFIED",
-    "REQ-E04": "BLOCKED",
+    "REQ-E04": "RUNTIME_VERIFIED",
     "REQ-F01": "TEST_VERIFIED",
     "REQ-F02": "TEST_VERIFIED",
     "REQ-F03": "TEST_VERIFIED",
     "REQ-F04": "TEST_VERIFIED",
     "REQ-F05": "TEST_VERIFIED",
-    "REQ-F06": "TEST_VERIFIED"
+    "REQ-F06": "TEST_VERIFIED",
+    "REQ-G01": "NOT_STARTED",
+    "REQ-G02": "NOT_STARTED",
+    "REQ-G03": "NOT_STARTED",
+    "REQ-G04": "NOT_STARTED",
+    "REQ-G05": "NOT_STARTED",
+    "REQ-G06": "NOT_STARTED",
+    "REQ-G07": "NOT_STARTED",
+    "REQ-G08": "NOT_STARTED",
+    "REQ-G09": "NOT_STARTED",
+    "REQ-G10": "NOT_STARTED"
   },
   "tests": {
     "_about": "Last observed result per suite. Written by tests/run_suites.ps1 through the controller.",
@@ -72,46 +82,48 @@
       "status": "PASS",
       "exit": 0,
       "checks": 104,
-      "at": "2026-12-09T12:38:00Z"
+      "at": "2026-12-09T13:02:00Z"
     },
     "sim": {
       "status": "PASS",
       "exit": 0,
       "checks": 46,
-      "at": "2026-12-09T12:38:00Z"
+      "at": "2026-12-09T13:02:00Z"
     },
     "balance": {
       "status": "PASS",
       "exit": 0,
       "checks": 230,
-      "at": "2026-12-09T12:38:00Z"
+      "at": "2026-12-09T13:02:00Z"
     },
     "assets": {
       "status": "PASS",
       "exit": 0,
       "checks": 435,
-      "at": "2026-12-09T12:38:00Z"
+      "at": "2026-12-09T13:02:00Z"
     },
     "export": {
+      "status": "PASS",
+      "exit": 0,
+      "checks": 14,
+      "at": "2026-12-09T13:02:00Z"
+    },
+    "duel": {
       "status": "BLOCKED",
       "exit": 3,
       "checks": 1,
-      "at": "2026-12-09T12:38:00Z"
+      "at": "2026-12-09T13:02:00Z",
+      "detail": "harness not written yet (task T-G02)"
+    },
+    "perf": {
+      "status": "BLOCKED",
+      "exit": 3,
+      "checks": 1,
+      "at": "2026-12-09T13:02:00Z",
+      "detail": "harness not written yet (task T-G06)"
     }
   },
-  "blockers": [
-    {
-      "id": "EX-1",
-      "category": "EXTERNAL_CAPABILITY",
-      "what": "Godot 4.7.2 Windows export templates are not installed, so game/export/windows/AgeEvolution.exe cannot be produced",
-      "requiredAction": "Install the 4.7.2 export templates once, then run scripts/export_windows.ps1",
-      "blocking": [
-        "REQ-E01",
-        "REQ-E02"
-      ],
-      "note": "The project does not download toolchain artefacts on its own. Everything else in the prototype is unaffected."
-    }
-  ],
+  "blockers": [],
   "ownerActions": [
     {
       "id": "OA-1",
@@ -126,7 +138,14 @@
       "note": "Preserved from docs/BACKUP_AND_RECOVERY.md. The pending full Kopia backup and the clean-machine bootstrap validation are NOT done and must not be claimed."
     }
   ],
-  "latestBuild": null,
+  "latestBuild": {
+    "path": "game/export/windows/AgeEvolution.exe",
+    "sizeMb": 110.4,
+    "pcKEmbedded": true,
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "verifiedAt": "2026-12-09T13:02:00Z",
+    "evidence": "scripts/verify_export.ps1: headless self-test played 600 s to a decision and restarted; windowed start rendered; reports/export_build_screenshot.png"
+  },
   "recentCommits": [
     "bea50b0 feat(polish): Combat feedback: damage numbers, hit flash, live health bars",
     "1efba0d fix(controller): verify a limit-stopped session instead of discarding it",

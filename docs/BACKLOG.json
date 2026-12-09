@@ -7,14 +7,17 @@
     "C": "Visual integration: accepted art in game, provisional art labelled, fallback, accessible team identity",
     "D": "Content and polish: unit distinctness, feedback, readable UI, capable AI, audio position",
     "E": "Playable build: Windows export, cold start, headless simulation, repeatable export",
-    "F": "Autonomous controller: bounded sessions, deadline, lock, status, persistence, no paid API"
+    "F": "Autonomous controller: bounded sessions, deadline, lock, status, persistence, no paid API",
+    "G": "Alpha 0.1: deterministic replay, measurable unit matchups, real balance, animation timing, visual depth, performance budget"
   },
   "suites": [
     "smoke",
     "sim",
     "balance",
     "assets",
-    "export"
+    "export",
+    "duel",
+    "perf"
   ],
   "tasks": [
     {
@@ -667,7 +670,7 @@
       "title": "Committed Windows export preset and an export that produces an executable",
       "milestone": "E",
       "priority": 50,
-      "status": "blocked",
+      "status": "done",
       "requires": [
         "T-A11"
       ],
@@ -679,14 +682,14 @@
         "export"
       ],
       "attempts": 0,
-      "notes": "Godot 4.7.2 export templates are not installed on this machine and the project does not download them. Run scripts/export_windows.ps1 after installing them."
+      "notes": "Completed with the project-local template pack; verified by scripts/verify_export.ps1."
     },
     {
       "id": "T-E02",
       "title": "Cold-start validation of the exported build and a recorded screenshot",
       "milestone": "E",
       "priority": 51,
-      "status": "blocked",
+      "status": "done",
       "requires": [
         "T-E01"
       ],
@@ -697,7 +700,7 @@
         "export"
       ],
       "attempts": 0,
-      "notes": "Godot 4.7.2 export templates are not installed on this machine and the project does not download them. Run scripts/export_windows.ps1 after installing them."
+      "notes": "Completed with the project-local template pack; verified by scripts/verify_export.ps1."
     },
     {
       "id": "T-E03",
@@ -772,7 +775,178 @@
       ],
       "attempts": 0,
       "notes": "A unit whose cost exceeds what an era's trickle can produce in a reasonable window is dead content. Add the check, then tune game/data/units.json if it fails."
+    },
+    {
+      "id": "T-G01",
+      "title": "Deterministic match fingerprint and a committed golden match",
+      "milestone": "G",
+      "priority": 60,
+      "status": "pending",
+      "requires": [
+        "T-A11"
+      ],
+      "requirements": [
+        "REQ-G01",
+        "REQ-G08"
+      ],
+      "verify": [
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": "Hash a fixed-seed state trace, run it twice in one process and once in a second process, and compare. Write the accepted value to docs/GOLDEN_MATCH.json so a future change that alters the outcome of the same inputs fails loudly."
+    },
+    {
+      "id": "T-G02",
+      "title": "Duel harness: every unit against every unit, as a committed matrix",
+      "milestone": "G",
+      "priority": 61,
+      "status": "pending",
+      "requires": [
+        "T-B06"
+      ],
+      "requirements": [
+        "REQ-G02",
+        "REQ-G04"
+      ],
+      "verify": [
+        "duel"
+      ],
+      "attempts": 0,
+      "notes": "Create game/tests/duel.gd and register the 'duel' suite in tests/run_suites.ps1. 144 pairings x 3 seeds, 90 simulated seconds each, emitting a JSON matrix. This is the instrument every later balance decision is read from."
+    },
+    {
+      "id": "T-G03",
+      "title": "Dominance and counter checks derived from the duel matrix",
+      "milestone": "G",
+      "priority": 62,
+      "status": "pending",
+      "requires": [
+        "T-G02"
+      ],
+      "requirements": [
+        "REQ-G03",
+        "REQ-G04"
+      ],
+      "verify": [
+        "duel",
+        "balance"
+      ],
+      "attempts": 0,
+      "notes": "A unit that beats everything is a design bug, not a balance preference. Assert the dominance ceiling and that at least four cheaper-unit-beats-dearer pairs exist."
+    },
+    {
+      "id": "T-G04",
+      "title": "Attack animation duration must match the attack rate",
+      "milestone": "G",
+      "priority": 63,
+      "status": "pending",
+      "requires": [
+        "T-A08"
+      ],
+      "requirements": [
+        "REQ-G05"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": "Attack cycles and attack_interval were chosen separately and have never been compared. A 5-frame cycle at 14 fps is 0.36 s against intervals from 0.8 s to 2.4 s."
+    },
+    {
+      "id": "T-G05",
+      "title": "Depth ordering: units sorted by lane position, effects above units",
+      "milestone": "G",
+      "priority": 64,
+      "status": "pending",
+      "requires": [
+        "T-D02"
+      ],
+      "requirements": [
+        "REQ-G06"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": "In a crowd, overlap should read as depth. Projectiles and damage numbers must never be occluded by a unit."
+    },
+    {
+      "id": "T-G06",
+      "title": "Performance suite with a step-time budget at the population cap",
+      "milestone": "G",
+      "priority": 65,
+      "status": "pending",
+      "requires": [
+        "T-A11"
+      ],
+      "requirements": [
+        "REQ-G07"
+      ],
+      "verify": [
+        "perf"
+      ],
+      "attempts": 0,
+      "notes": "Create game/tests/perf.gd and register the 'perf' suite. No performance number exists for this build; the separation pass is O(n^2) and has never been measured."
+    },
+    {
+      "id": "T-G07",
+      "title": "Every era must offer a real choice",
+      "milestone": "G",
+      "priority": 66,
+      "status": "pending",
+      "requires": [
+        "T-B06"
+      ],
+      "requirements": [
+        "REQ-G10"
+      ],
+      "verify": [
+        "balance"
+      ],
+      "attempts": 0,
+      "notes": "An era with two units that do the same job at nearly the same price has one unit."
+    },
+    {
+      "id": "T-G08",
+      "title": "Tune the balance the matrix exposes, and record the matrix as evidence",
+      "milestone": "G",
+      "priority": 67,
+      "status": "pending",
+      "requires": [
+        "T-G03"
+      ],
+      "requirements": [
+        "REQ-G03",
+        "REQ-G04"
+      ],
+      "verify": [
+        "balance",
+        "duel"
+      ],
+      "attempts": 0,
+      "notes": "Change game/data/units.json only, never the checks. Commit reports/duel_matrix.json with the run."
+    },
+    {
+      "id": "T-G09",
+      "title": "Validate and integrate the OpenCode deliverables when they arrive",
+      "milestone": "G",
+      "priority": 68,
+      "status": "pending",
+      "requires": [
+        "T-G01"
+      ],
+      "requirements": [
+        "REQ-G09"
+      ],
+      "verify": [
+        "smoke",
+        "sim",
+        "balance",
+        "assets"
+      ],
+      "attempts": 0,
+      "notes": "Nothing has arrived yet (checked 2026-12-09: no branch, worktree or file). Adoption requires: it compiles, every suite passes, it does not overwrite verified work, and no asset by hand. A rejection is recorded in docs/DECISIONS.md with the reason."
     }
   ],
-  "updated": "2026-12-09T12:40:00Z"
+  "updated": "2026-12-09T13:05:00Z"
 }
