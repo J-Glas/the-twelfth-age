@@ -200,3 +200,91 @@ Phase 02 stops before the last arrow on purpose: no Phase 02 asset is approved.
 `bash scripts/stop_all.sh` stops ComfyUI; `bash scripts/cleanup.sh` removes
 transient outputs. `reports/_*` scratch files are git-ignored; the two report
 artefacts, the gate report and `human_acceptance.json` are committed.
+
+## 8. Phase 03 - declarative multi-unit production
+
+Phase 02 hard-coded a job list per stage. Phase 03 has one file per unit and one
+shared declaration, and a driver that turns the two into GPU jobs.
+
+```
+units/specs/<unit>.json        what is unique to a unit: character prompt, noun
+                               tokens, the five attack poses, its own seed
+units/templates/cycles.json    what every unit shares: walk/idle/hit/death pose
+                               lists, frame counts, fps, and the weapon-hold
+                               sentence per cycle
+pipelines/phase03_defaults.json  view wording, model parameters, seed counts,
+                               action names, output paths
+        |
+scripts/phase03_produce.py     expands the declaration into Sprite Forge CLI
+        |                      calls and runs them one at a time
+        v  assets/generated/phase03/cycles/<unit>/...   (raw, git-ignored)
+tests/phase03_select.py        two seeds per cycle -> one frame per index,
+        |                      every rejection booked
+        v  assets/generated/phase03/selected/<unit>/<cycle>/
+pipelines/phase021_refine.py   defragment / register / ground / re-ink / palette
+        v  assets/phase03/<unit>/<cycle>/  (committed candidates)
+pipelines/phase03_teams.py     blue disc / orange diamond badge + ground ring
+tests/phase03_qa.py            measurements and gates -> reports/phase03_qa.json
+pipelines/phase03_evidence.py  comparison sheets, previews, acceptance page
+```
+
+### The three files you edit to add a unit
+
+1. `units/specs/<new_unit>.json` - copy an existing spec, change `id`, `seed`,
+   `character_prompt`, `tokens` (including `carry`, the archetype's own weapon
+   position), `distinctive_silhouette` and the five attack poses.
+2. Nothing else. The driver picks the walk template from `cycles.walk.template`
+   (`walk_swing` for melee, `walk_carry` for ranged and heavy).
+3. Run `bash scripts/run_phase03.sh`; it stops at candidates.
+
+### Resumability and failure isolation
+
+`reports/_p03_state.json` holds one record per job: exit code, wall time, peak
+VRAM, generation seconds, the parameters hash and the CLI that ran. The driver
+skips a job when its output exists **and** its parameters hash matches, so
+
+- an interrupted run resumes where it stopped (`--force` overrides);
+- a changed prompt or parameter re-runs exactly the affected jobs, nothing else;
+- `--only <unit>[/<cycle>]` regenerates one unit or one cycle;
+- a failed job is recorded, printed and skipped - the queue continues, and a
+  failed unit only blocks its own remaining cycles;
+- changing `pipelines/phase03_defaults.json` invalidates the whole state file
+  (the old one is kept as `.bak`), because every job's meaning changed.
+
+### Measured throughput (RTX 4060 Ti 8 GB)
+
+| | value |
+|---|---|
+| jobs per unit | 9 (2 reference seeds + idle, walk x2 seeds, attack x2 seeds, hit, death) |
+| generations per unit | 41 (2 refs x 2 takes, 1 base turn, 24 cycle frames + 8 extra walk, 5 extra attack) |
+| wall time per unit | ~9 min, sequential |
+| peak VRAM | 7.7 GB of 8.2 GB |
+| run artefacts per unit | 24 candidate frames, 24 blue + 24 orange frames, 10 GIFs, 5 atlases |
+
+Exact numbers, the rejection rate and the accepted-frames-per-GPU-hour figure come
+out of `tests/phase03_qa.py`; they are not duplicated here so they cannot drift.
+
+### Facing direction, second attempt
+
+Phase 02.1 dropped automated facing detection (D25). Phase 03 was required to try
+a stronger method and to validate it against mirrored negative controls
+(`tests/phase03_qa.py::facing_probe`). Two silhouette metrics are measured on
+every frame and on its mirror:
+
+- foot-band mass skew (the toes should sit on the facing side);
+- head-edge thickness asymmetry (a nose is thinner than the back of a head).
+
+Both flip their sign exactly under mirroring, which makes them *sensitive*. On
+frames that are known to face right they take both signs within one cycle, so
+they are not *specific*: a walk legitimately moves the foot cue and an attack
+legitimately moves both. The report therefore keeps `facing_direction` at
+**NOT VERIFIED** with the measurements attached, and the direction is constrained
+at generation time (view wording, the animation profile's own turn edit, a
+"faces right" clause in every frame prompt) plus human review in
+`reports/acceptance_phase03.html`. That is a measured result, not an omission.
+
+### Cost forecast
+
+`tests/phase03_qa.py` extrapolates the six measured units to 50, 100 and 200
+units (GPU hours, wall-clock hours, storage, candidates generated, useful frames
+per GPU hour) and writes the table into `reports/phase03_qa.json`.

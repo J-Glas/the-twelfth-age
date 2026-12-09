@@ -1,0 +1,141 @@
+{
+  "_about": "Phase 04 exploration - candidate props for the AE Heavy Ink direction: six buildings, three defensive turrets, three ground textures and two scenery pieces. Same art direction as the unit candidates: one thick ink contour, flat two-step cel shading, warm earth palette, no gradients, no copied buildings. Every item here is a CANDIDATE; nothing enters the game without human acceptance.",
+  "base_params": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": 2,
+    "size": 768,
+    "steps": 4,
+    "cfg": 1.0,
+    "background": "plain flat light grey background"
+  },
+  "out": "assets/generated/phase04/props",
+  "jobs": [
+    {
+      "name": "bld_prehistoric_longhouse",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330001,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a stone-age longhouse built from a mammoth-hide roof stretched over a row of wooden poles, low and wide, a dark entrance in the middle, a few bones and a hide drying rack beside it, weathered brown hides and pale grey stone",
+      "params": {"view": "side view"}
+    },
+    {
+      "name": "bld_prehistoric_palisade",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330002,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a prehistoric wooden palisade wall of sharpened logs with a rough watchtower built on top, lashings of hide rope, two burning torches on the platform, pale weathered wood and brown bark",
+      "params": {"view": "side view"}
+    },
+    {
+      "name": "bld_medieval_keep",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330003,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a small medieval stone keep, square tower with crenellations and a wooden door, one flag on the roof, grey stone blocks with warm ochre mortar, narrow arrow slits",
+      "params": {"view": "side view"}
+    },
+    {
+      "name": "bld_medieval_barracks",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330004,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a medieval timber-framed barracks hall with a steep thatched roof, a training dummy and a weapon rack beside the door, brown timber and cream plaster",
+      "params": {"view": "side view"}
+    },
+    {
+      "name": "bld_industrial_factory",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330005,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "an industrial brick factory hall with a sawtooth roof and two short chimneys, a large arched doorway, iron window frames, soot-stained red-brown brick",
+      "params": {"view": "side view"}
+    },
+    {
+      "name": "bld_futuristic_bunker",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330006,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a futuristic armoured bunker of stacked angular concrete plates with a low dome and a single glowing hatch, vents in the side, olive grey plates with one warm accent stripe",
+      "params": {"view": "side view"}
+    },
+    {
+      "name": "turret_stone_watch",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330011,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a prehistoric stone watch post: a round pile of stacked boulders with a wooden platform on top and a hide awning, one ladder of lashed branches",
+      "params": {"view": "side view"}
+    },
+    {
+      "name": "turret_medieval_ballista",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330012,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a medieval ballista tower, a wooden platform with a large mounted ballista pointing right, a stone base below, timber and iron reinforcement",
+      "params": {"view": "side view"}
+    },
+    {
+      "name": "turret_futuristic_plasma",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330013,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a futuristic defence turret on a short armoured pedestal, one thick barrel aimed right, a glowing energy coil along the barrel, olive grey armour plates",
+      "params": {"view": "side view"}
+    },
+    {
+      "name": "tile_ground_dry_grass",
+      "profile": "tile",
+      "preset": "standard",
+      "seed": 4330021,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "dry ochre grass with small stones and a few patches of bare earth",
+      "params": {"size": 512}
+    },
+    {
+      "name": "tile_ground_dirt_path",
+      "profile": "tile",
+      "preset": "standard",
+      "seed": 4330022,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "packed brown dirt with ruts, scattered pebbles and a little gravel",
+      "params": {"size": 512}
+    },
+    {
+      "name": "tile_ground_flagstone",
+      "profile": "tile",
+      "preset": "standard",
+      "seed": 4330023,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "irregular grey flagstones with moss in the joints",
+      "params": {"size": 512}
+    },
+    {
+      "name": "prop_dead_tree",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330031,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a gnarled dead tree with a twisted trunk and four bare branches, dry grey-brown bark",
+      "params": {"view": "side view"}
+    },
+    {
+      "name": "prop_boulder_cluster",
+      "profile": "sprite",
+      "preset": "standard",
+      "seed": 4330032,
+      "style_preset": "ae_heavy_ink",
+      "prompt": "a cluster of three mossy grey boulders of different sizes on a small patch of grass",
+      "params": {"view": "side view"}
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+"""Phase 03 visual evidence: comparison sheets, animated previews, acceptance page.
+
+Everything is generated from the refined frames in assets/phase03, so what a
+human reviews is exactly what is committed. No number is repeated from the QA
+report here; the report links to these files instead.
+
+Outputs (reports/):
+  phase03_cross_archetype.png     six archetypes at 48/64/96/128 px + team variants
+  phase03_cycles_<unit>.png       all five cycles of one unit at 128 px
+  phase03_animation.gif           all six units walking, in-game scale, looping
+  phase03_teams_<unit>.gif        blue and orange side by side at in-game scale
+  acceptance_phase03.html         self-contained review page (images embedded)
+
+Usage:
+  tools/venv/Scripts/python.exe pipelines/phase03_evidence.py
+"""
+import glob
+import io
+import json
+import os
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "pipelines"))
+import ae_metrics as M  # noqa: E402
+
+BASE = os.path.join(ROOT, "assets", "phase03")
+REPORTS = os.path.join(ROOT, "reports")
+SIZES = [48, 64, 96, 128]
+CYCLE_ORDER = ["idle", "walk", "attack", "hit", "death"]
+
+
+def font(size=14):
+    try:
+        return ImageFont.truetype("arial.ttf", size)
+    except Exception:
+        return ImageFont.load_default()
+
+
+def frames_of(unit, cycle, team=None):
+    d = os.path.join(BASE, unit, cycle) if team is None else os.path.join(BASE, unit, cycle, "teams", team)
+    return sorted(glob.glob(os.path.join(d, f"{cycle}_[0-9][0-9].png")))
+
+
+def scaled(png, target_height):
+    im = Image.open(png).convert("RGBA")
+    a = np.asarray(im, np.uint8)
+    m = M.mask_of(a)
+    if not m.any():
+        return im
+    ys = np.nonzero(m)[0]
+    h = ys.max() - ys.min() + 1
+    s = target_height / float(h)
+    return im.resize((max(1, int(round(im.width * s))), max(1, int(round(im.height * s)))),
+                     Image.LANCZOS)
+
+
+def checker_tile(size, step=8, light=(238, 238, 238), dark=(214, 214, 214)):
+    img = Image.new("RGB", size, light)
+    d = ImageDraw.Draw(img)
+    for y in range(0, size[1], step):
+        for x in range(0, size[0], step):
+            if (x // step + y // step) % 2:
+                d.rectangle([x, y, x + step - 1, y + step - 1], fill=dark)
+    return img
+
+
+def cross_archetype(units):
+    rows = len(units)
+    cell_h = 150
+    label_w = 190
+    team_w = 90
+    width = label_w + len(SIZES) * 120 + team_w * 2 + 40
+    height = 70 + rows * cell_h
+    canvas = checker_tile((width, height))
+    d = ImageDraw.Draw(canvas)
+    f, fb = font(13), font(15)
+    d.text((10, 10), "Phase 03 - AE Heavy Ink across six archetypes (walk cycle, frame 2)", font=fb, fill=(20, 20, 20))
+    x = label_w
+    for s in SIZES:
+        d.text((x + 10, 44), f"{s} px", font=f, fill=(30, 30, 30))
+        x += 120
+    d.text((x + 6, 44), "team blue", font=f, fill=(30, 30, 30))
+    d.text((x + team_w + 6, 44), "team orange", font=f, fill=(30, 30, 30))
+    for r, unit in enumerate(units):
+        y = 70 + r * cell_h
+        d.text((10, y + cell_h // 2 - 8), unit.replace("_", " "), font=f, fill=(20, 20, 20))
+        walk = frames_of(unit, "walk")
+        pick = walk[min(2, len(walk) - 1)] if walk else None
+        if not pick:
+            continue
+        x = label_w
+        for s in SIZES:
+            im = scaled(pick, s)
+            canvas.paste(im, (x + 10, y + 20 + (120 - im.height) // 2), im)
+            x += 120
+        for team in ("blue", "orange"):
+            tf = frames_of(unit, "walk", team)
+            if tf:
+                im = scaled(tf[min(2, len(tf) - 1)], 64)
+                canvas.paste(im, (x + 10, y + 20 + (120 - im.height) // 2), im)
+            x += team_w
+        d.line([0, y + cell_h - 4, width, y + cell_h - 4], fill=(180, 180, 180))
+    out = os.path.join(REPORTS, "phase03_cross_archetype.png")
+    canvas.save(out)
+    return out
+
+
+def cycle_sheet(unit):
+    cols = max((len(frames_of(unit, c)) for c in CYCLE_ORDER), default=0)
+    if not cols:
+        return None
+    cell = 128
+    label_w = 90
+    width = label_w + cols * cell
+    height = 40 + len(CYCLE_ORDER) * (cell + 18)
+    canvas = checker_tile((width, height))
+    d = ImageDraw.Draw(canvas)
+    d.text((8, 8), f"{unit} - idle / walk / attack / hit / death at 128 px", font=font(14), fill=(20, 20, 20))
+    for r, cycle in enumerate(CYCLE_ORDER):
+        y = 36 + r * (cell + 18)
+        d.text((8, y + cell // 2), cycle, font=font(13), fill=(20, 20, 20))
+        for i, png in enumerate(frames_of(unit, cycle)):
+            im = scaled(png, 112)
+            canvas.paste(im, (label_w + i * cell + 6, y + (cell - im.height) // 2), im)
+    out = os.path.join(REPORTS, f"phase03_cycles_{unit}.png")
+    canvas.save(out)
+    return out
+
+
+def stacked_gif(units, cycle="walk", target=64):
+    strips = []
+    for unit in units:
+        files = frames_of(unit, cycle)
+        if not files:
+            return None
+        strips.append([scaled(f, target) for f in files])
+    n = min(len(s) for s in strips)
+    gap = 20
+    widths = [max(im.width for im in s) + gap for s in strips]
+    height = max(im.height for s in strips for im in s) + 26
+    out_frames = []
+    for i in range(n):
+        canvas = Image.new("RGB", (sum(widths), height), (238, 238, 238))
+        d = ImageDraw.Draw(canvas)
+        x = 0
+        for unit, strip, w in zip(units, strips, widths):
+            im = strip[i]
+            canvas.paste(im, (x + gap // 2, height - 22 - im.height), im)
+            d.text((x + gap // 2, height - 18), unit.split("_")[-1], font=font(11), fill=(40, 40, 40))
+            x += w
+        out_frames.append(canvas)
+    out = os.path.join(REPORTS, f"phase03_animation_{cycle}.gif")
+    out_frames[0].save(out, save_all=True, append_images=out_frames[1:], duration=100, loop=0)
+    return out
+
+
+def team_gif(unit, target=64):
+    strip = []
+    for team in ("blue", "orange"):
+        files = frames_of(unit, "walk", team)
+        if not files:
+            return None
+        strip.append([scaled(f, target) for f in files])
+    n = min(len(s) for s in strip)
+    w = max(im.width for s in strip for im in s) + 16
+    h = max(im.height for s in strip for im in s) + 18
+    out_frames = []
+    for i in range(n):
+        canvas = Image.new("RGB", (w * 2, h), (238, 238, 238))
+        for k, s in enumerate(strip):
+            canvas.paste(s[i], (k * w + 8, h - 16 - s[i].height), s[i])
+        out_frames.append(canvas)
+    out = os.path.join(REPORTS, f"phase03_teams_{unit}.gif")
+    out_frames[0].save(out, save_all=True, append_images=out_frames[1:], duration=100, loop=0)
+    return out
+
+
+def rel(png):
+    """A path relative to reports/, so the page stays small and uses the committed frames."""
+    return os.path.relpath(png, REPORTS).replace(os.sep, "/")
+
+
+def acceptance_page(units, out_path):
+    """Self-contained review page: nothing is approved here, the owner signs off in JSON."""
+    blocks = []
+    for unit in units:
+        spec = json.load(open(os.path.join(ROOT, "units", "specs", unit + ".json"), encoding="utf-8"))
+        # the chosen reference lives in the git-ignored generated tree; keep a copy
+        # next to the candidate so the review page works from a fresh clone
+        chosen = json.load(open(os.path.join(REPORTS, "_p03_state.json"), encoding="utf-8"))             ["references"][unit]["chosen"]
+        src = os.path.join(ROOT, "assets", "generated", "characters", chosen + ".png")
+        ref = os.path.join(BASE, unit, "reference.png")
+        if os.path.isfile(src):
+            os.makedirs(os.path.dirname(ref), exist_ok=True)
+            Image.open(src).convert("RGBA").save(ref)
+        rows = []
+        for cycle in CYCLE_ORDER:
+            files = frames_of(unit, cycle)
+            if not files:
+                continue
+            strip = "".join(f'<img src="{rel(p)}" title="{os.path.basename(p)}">' for p in files)
+            g64 = os.path.join(BASE, unit, cycle, f"{cycle}_ingame_64px.gif")
+            g4x = os.path.join(BASE, unit, cycle, f"{cycle}_4x_256px.gif")
+            gifs = ""
+            if os.path.isfile(g64):
+                gifs += f'<img class="gif" src="{rel(g64)}" alt="in-game 64 px">'
+            if os.path.isfile(g4x):
+                gifs += f'<img class="gif4" src="{rel(g4x)}" alt="4x magnification">'
+            rows.append(f"""<tr><th>{cycle}</th><td class="strip">{strip}</td><td class="gifs">{gifs}</td>
+            <td class="verdict"><label><input type="radio" name="{unit}_{cycle}" value="ACCEPTED"> accept</label>
+            <label><input type="radio" name="{unit}_{cycle}" value="REJECTED"> reject</label>
+            <label><input type="radio" name="{unit}_{cycle}" value="PENDING" checked> pending</label></td></tr>""")
+        blocks.append(f"""
+<section>
+  <h2>{spec['title']} <span class="id">{unit}</span></h2>
+  <p class="meta"><b>Distinctive silhouette:</b> {spec['distinctive_silhouette']}<br>
+     <b>Role / era:</b> {spec['role']} / {spec['era']} &middot; <b>Seed:</b> {spec['seed']} &middot;
+     <b>Style:</b> {spec['style_preset']}</p>
+  <div class="ref"><img src="{rel(ref)}"><span>chosen character reference</span></div>
+  <table>{''.join(rows)}</table>
+</section>""")
+
+    html = f"""<!doctype html>
+<html><head><meta charset="utf-8"><title>Phase 03 - human acceptance</title>
+<style>
+ body {{ background:#16181c; color:#e6e6e6; font:14px/1.5 system-ui,sans-serif; margin:24px; }}
+ h1 {{ font-size:20px; }} h2 {{ font-size:16px; margin:0 0 6px; }}
+ .id {{ color:#8b93a1; font-weight:400; font-size:13px; }}
+ section {{ border:1px solid #2c3138; border-radius:8px; padding:14px 16px; margin:0 0 22px; background:#1b1e23; }}
+ p.meta {{ color:#b9c0cc; margin:0 0 10px; }}
+ .ref img {{ height:120px; vertical-align:middle; }} .ref span {{ color:#8b93a1; font-size:12px; margin-left:8px; }}
+ table {{ border-collapse:collapse; width:100%; }}
+ th {{ text-align:left; color:#9aa4b2; font-weight:500; padding:6px 8px; border-top:1px solid #2c3138; }}
+ td {{ padding:6px 8px; border-top:1px solid #2c3138; vertical-align:middle; }}
+ img {{ height:120px; image-rendering:auto; margin-right:4px; background:#22262c; }}
+ img.gif {{ height:64px; }} img.gif4 {{ height:256px; }}
+ .strip {{ white-space:nowrap; }}
+ .verdict label {{ display:block; font-size:12px; color:#b9c0cc; }}
+ p.legend {{ color:#8b93a1; }}
+</style></head><body>
+<h1>Phase 03 - human acceptance interface</h1>
+<p class="legend">Six archetypes, five cycles each. Open this file from the repository
+(<code>reports/acceptance_phase03.html</code>): the images are relative links to
+<code>assets/phase03/</code>, so the page stays small and always shows the committed frames.</p>
+<p class="legend">Six archetypes, five cycles each. Nothing is approved by the pipeline: every
+asset stays <b>candidate</b> until a human sets the verdict. The verdicts are written to
+<code>reports/human_acceptance_phase03.json</code>; the automated QA facts sit next to them in
+<code>reports/phase03_qa.json</code>. <b>facing direction</b> is NOT VERIFIED by the automated gate
+(see the QA report) and has to be judged here.</p>
+{''.join(blocks)}
+</body></html>"""
+    open(out_path, "w", encoding="utf-8").write(html)
+    return out_path
+
+
+def main():
+    units = sorted(d for d in os.listdir(BASE) if os.path.isdir(os.path.join(BASE, d)))
+    made = []
+    made.append(cross_archetype(units))
+    for unit in units:
+        made.append(cycle_sheet(unit))
+        made.append(team_gif(unit))
+    made.append(stacked_gif(units, "walk", 64))
+    made.append(stacked_gif(units, "attack", 64))
+    made.append(acceptance_page(units, os.path.join(REPORTS, "acceptance_phase03.html")))
+
+    skeleton = {
+        "_about": "Human acceptance record for Phase 03 candidates. Generated as all-PENDING by "
+                  "pipelines/phase03_evidence.py; only a human changes a value. A cycle is ACCEPTED only "
+                  "after the owner has looked at that animation in reports/acceptance_phase03.html.",
+        "phase": "03",
+        "accepted": False,
+        "reviewer": None,
+        "date": None,
+        "units": {},
+    }
+    for unit in units:
+        skeleton["units"][unit] = {c: "PENDING" for c in CYCLE_ORDER if frames_of(unit, c)}
+    accept_json = os.path.join(REPORTS, "human_acceptance_phase03.json")
+    if not os.path.isfile(accept_json):
+        json.dump(skeleton, open(accept_json, "w", encoding="utf-8"), indent=1)
+    for p in made:
+        if p:
+            print(os.path.relpath(p, ROOT))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

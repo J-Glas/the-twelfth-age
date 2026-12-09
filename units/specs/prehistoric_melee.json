@@ -1,0 +1,58 @@
+{
+  "_about": "Declarative unit specification (Phase 03 format v1). The character prompt, the noun tokens and the five attack poses are the only unit-specific inputs; idle/walk/hit/death poses come from units/templates/cycles.json.",
+  "format_version": 1,
+  "id": "prehistoric_melee",
+  "title": "Prehistoric Melee Infantry",
+  "role": "melee",
+  "era": "stone age",
+  "distinctive_silhouette": "the oversized club and the bare chest with two painted stripes",
+  "style_preset": "ae_heavy_ink",
+  "seed": 4310001,
+  "character_prompt": "a prehistoric stone-age melee warrior, compact stocky body with short legs, oversized head and oversized hands, gripping a huge stone-headed wooden club in one raised hand, wearing a brown leather loincloth with a shoulder strap and fur ankle wraps, bare chest with two simple painted stripes, short messy dark hair, heavy brow, barefoot, determined",
+  "tokens": {
+    "weapon": "a huge stone-headed wooden club",
+    "weapon_hand": "the near hand",
+    "armor": "a brown leather loincloth, a shoulder strap and fur ankle wraps",
+    "offhand": "",
+    "carry": "low at the near side, the stone head just in front of the near foot and clear of the ground"
+  },
+  "keep_clause": "keep the exact same body proportions, the same head size, the same thick black ink outline, the same flat two-step cel shading and the same single {weapon} in every frame, only one weapon and never a second copy of it, both feet visible, the character faces right",
+  "cycles": {
+    "idle": {
+      "template": "idle",
+      "poses": null,
+      "seeds": 1
+    },
+    "walk": {
+      "template": "walk_swing",
+      "poses": null,
+      "seeds": 2
+    },
+    "attack": {
+      "template": "attack_custom",
+      "poses": [
+        "attack windup pose: the club raised up and back behind the shoulder, the near elbow bent, the torso twisted back, the other arm hidden behind the torso",
+        "attack strike pose: the club swinging forward and down in front of the body, the arm extending, weight on the front foot",
+        "attack impact pose: the club head at its lowest point in front of the knees, the body committed forward, the back leg trailing",
+        "attack follow-through pose: the club swung past the body, the shoulder rolled forward, the body leaning over the front leg",
+        "attack recovery pose: the club lifted back to chest height in the near hand, both feet planted again"
+      ],
+      "seeds": 2
+    },
+    "hit": {
+      "template": "hit",
+      "poses": null,
+      "seeds": 1
+    },
+    "death": {
+      "template": "death",
+      "poses": null,
+      "seeds": 3
+    }
+  },
+  "team_variants": [
+    "blue",
+    "orange"
+  ],
+  "roster": "phase03"
+}

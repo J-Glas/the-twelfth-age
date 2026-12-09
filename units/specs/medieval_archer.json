@@ -1,0 +1,59 @@
+{
+  "_about": "Declarative unit specification (Phase 03 format v1). The character prompt, the noun tokens and the five attack poses are the only unit-specific inputs; idle/walk/hit/death poses come from units/templates/cycles.json.",
+  "format_version": 1,
+  "id": "medieval_archer",
+  "title": "Medieval Archer",
+  "role": "ranged",
+  "era": "medieval",
+  "distinctive_silhouette": "the longbow taller than the character and the quiver on the back",
+  "style_preset": "ae_heavy_ink",
+  "seed": 4310301,
+  "character_prompt": "a medieval archer, lean wiry build, a tall wooden longbow as tall as the character held upright in the near hand, a leather jerkin, a laced hood, a quiver of arrows on the back, leather bracers, a short tunic, boots, alert expression",
+  "tokens": {
+    "weapon": "a tall wooden longbow as tall as the character",
+    "weapon_hand": "the near hand",
+    "armor": "a leather jerkin, a laced hood and a quiver of arrows on the back",
+    "offhand": "",
+    "carry": "upright in the near hand, the longbow vertical beside the body"
+  },
+  "keep_clause": "keep the exact same body proportions, the same head size, the same thick black ink outline, the same flat two-step cel shading and the same single {weapon} in every frame, only one weapon and never a second copy of it, both feet visible, the character faces right",
+  "cycles": {
+    "idle": {
+      "template": "idle",
+      "poses": null,
+      "seeds": 1
+    },
+    "walk": {
+      "template": "walk_carry",
+      "poses": null,
+      "seeds": 2
+    },
+    "attack": {
+      "template": "attack_custom",
+      "poses": [
+        "attack nock pose: the longbow raised and held vertically, the far hand drawing the string back, the near hand at the grip",
+        "attack draw pose: the string pulled to the cheek, the arrow pointing forward, the body turned into the shot",
+        "attack aim pose: the bow fully drawn, both arms braced, the head aligned along the arrow",
+        "attack release pose: the string released, the far hand flung back, the bow still raised, the arrow gone",
+        "attack recovery pose: the bow lowered to a carrying position, the near hand reaching for the next arrow"
+      ],
+      "seeds": 2
+    },
+    "hit": {
+      "template": "hit",
+      "poses": null,
+      "seeds": 2
+    },
+    "death": {
+      "template": "death",
+      "poses": null,
+      "seeds": 5,
+      "note": "five attempts: the longbow keeps the silhouette tall, so the first two seed runs failed the collapse gate"
+    }
+  },
+  "team_variants": [
+    "blue",
+    "orange"
+  ],
+  "roster": "phase03"
+}

@@ -1,0 +1,59 @@
+{
+  "_about": "Declarative unit specification (Phase 03 format v1). The character prompt, the noun tokens and the five attack poses are the only unit-specific inputs; idle/walk/hit/death poses come from units/templates/cycles.json.",
+  "format_version": 1,
+  "id": "industrial_rifle",
+  "title": "Industrial Rifle Infantry",
+  "role": "ranged",
+  "era": "industrial",
+  "distinctive_silhouette": "the long rifle with bayonet, the greatcoat and the peaked cap",
+  "style_preset": "ae_heavy_ink",
+  "seed": 4310401,
+  "character_prompt": "an industrial-era line infantryman, a knee-length grey greatcoat, a peaked service cap, a leather cartridge belt with a small pouch, a long bolt-action rifle with a fixed bayonet carried in the near hand, tall boots, stern expression",
+  "tokens": {
+    "weapon": "a long bolt-action rifle with a fixed bayonet",
+    "weapon_hand": "the near hand",
+    "armor": "a knee-length grey greatcoat and a peaked service cap",
+    "offhand": "",
+    "carry": "level in the near hand at the side, the barrel pointing forward"
+  },
+  "keep_clause": "keep the exact same body proportions, the same head size, the same thick black ink outline, the same flat two-step cel shading and the same single {weapon} in every frame, only one weapon and never a second copy of it, both feet visible, the character faces right",
+  "cycles": {
+    "idle": {
+      "template": "idle",
+      "poses": null,
+      "seeds": 1
+    },
+    "walk": {
+      "template": "walk_carry",
+      "poses": null,
+      "seeds": 3,
+      "note": "three attempts: the coat/riffle palette mix drifts between frames"
+    },
+    "attack": {
+      "template": "attack_custom",
+      "poses": [
+        "attack present pose: the rifle brought up to the shoulder, both hands on the weapon, the bayonet pointing forward",
+        "attack aim pose: the rifle level at the shoulder, the cheek on the stock, the eye behind the sights",
+        "attack fire pose: the rifle recoiling back at the shoulder, a short muzzle flash at the barrel, the body braced",
+        "attack cycle pose: the near hand working the bolt, the rifle tilted slightly, the brass case ejected",
+        "attack recovery pose: the rifle lowered back to the carrying position across the body, both feet planted"
+      ],
+      "seeds": 2
+    },
+    "hit": {
+      "template": "hit",
+      "poses": null,
+      "seeds": 1
+    },
+    "death": {
+      "template": "death",
+      "poses": null,
+      "seeds": 3
+    }
+  },
+  "team_variants": [
+    "blue",
+    "orange"
+  ],
+  "roster": "phase03"
+}

@@ -1,0 +1,85 @@
+{
+  "_about": "Shared animation templates for the Phase 03 unit specification format. A unit spec supplies the noun tokens and its own attack poses; everything else is declared once here. Tokens: {weapon}, {weapon_hand}, {armor}, {offhand}. The driver appends the unit's keep_clause to every frame instruction so equipment and proportions are restated in every single frame, which is what stopped the Phase 02 drift.",
+  "version": 1,
+  "tokens": [
+    "{weapon}",
+    "{weapon_hand}",
+    "{armor}",
+    "{offhand}",
+    "{carry}"
+  ],
+  "cycles": {
+    "walk_swing": {
+      "frames": 8,
+      "fps": 10,
+      "seeds": 2,
+      "about": "A melee unit that swings its weapon while walking.",
+      "poses": [
+        "walk contact pose: the near leg is forward with the heel on the ground and the far leg straight back with the toe on the ground, {weapon_hand} swings back holding {weapon}",
+        "walk down pose: the weight sinks onto the forward near leg with the knee bent, the far leg straight behind with the toe on the ground, {weapon} still gripped and hanging low",
+        "walk passing pose: the far leg swings past the near leg with the knee raised, the near foot planted flat on the ground, the body at its highest, {weapon} hanging from {weapon_hand}",
+        "walk up pose: pushing off the near foot which is on the ground, the far leg reaching forward with the toe up, {weapon} gripped in {weapon_hand}",
+        "walk contact pose mirrored: the far leg is forward with the heel on the ground and the near leg straight back with the toe on the ground, {weapon_hand} swings forward with {weapon}",
+        "walk down pose mirrored: the weight sinks onto the forward far leg with the knee bent, the near leg straight behind with the toe on the ground, {weapon} gripped and hanging low",
+        "walk passing pose mirrored: the near leg swings past the far leg with the knee raised, the far foot planted flat on the ground, {weapon} hanging from {weapon_hand}",
+        "walk up pose mirrored: pushing off the far foot which is on the ground, the near leg reaching forward with the toe up, {weapon} gripped in {weapon_hand}"
+      ],
+      "hold": "{weapon} stays gripped in {weapon_hand} and swings only gently with the arm, the same size, shape and colours as in the reference, never a second weapon"
+    },
+    "walk_carry": {
+      "frames": 8,
+      "fps": 10,
+      "seeds": 2,
+      "about": "A ranged or heavy unit that carries its weapon level instead of swinging it.",
+      "poses": [
+        "walk contact pose: the near leg is forward with the heel on the ground and the far leg straight back with the toe on the ground, {weapon} carried level and steady in {weapon_hand}",
+        "walk down pose: the weight sinks onto the forward near leg with the knee bent, the far leg straight behind with the toe on the ground, {weapon} still level",
+        "walk passing pose: the far leg swings past the near leg with the knee raised, the near foot planted flat on the ground, the body at its highest, {weapon} held level",
+        "walk up pose: pushing off the near foot which is on the ground, the far leg reaching forward with the toe up, {weapon} held steady and level",
+        "walk contact pose mirrored: the far leg is forward with the heel on the ground and the near leg straight back with the toe on the ground, {weapon} level in {weapon_hand}",
+        "walk down pose mirrored: the weight sinks onto the forward far leg with the knee bent, the near leg straight behind with the toe on the ground, {weapon} level",
+        "walk passing pose mirrored: the near leg swings past the far leg with the knee raised, the far foot planted flat on the ground, {weapon} held level",
+        "walk up pose mirrored: pushing off the far foot which is on the ground, the near leg reaching forward with the toe up, {weapon} held steady"
+      ],
+      "hold": "{weapon} stays gripped in {weapon_hand} and is carried level and steady, the same size, shape and colours as in the reference, never a second weapon"
+    },
+    "idle": {
+      "frames": 4,
+      "fps": 6,
+      "seeds": 1,
+      "about": "Breathing idle. Amplitude deliberately tiny; the feet never move.",
+      "poses": [
+        "idle pose: standing still in profile facing right, both feet planted flat on the ground line, the near arm and the hand that holds the weapon stay exactly where they are in this picture, the chest at rest",
+        "idle pose: the same stance with the same arm, the same hand and the same weapon position as this picture, only the chest expanded as the character inhales, the shoulders slightly higher",
+        "idle pose: the same stance with the same arm, the same hand and the same weapon position as this picture, only the chest at the highest point of the breath",
+        "idle pose: the same stance with the same arm, the same hand and the same weapon position as this picture, only the chest falling as the character exhales"
+      ],
+      "hold": "the near arm, the hand and {weapon} are not moved, not re-drawn and not re-angled: {weapon} keeps exactly the position, the size and the angle it has in this picture, exactly one weapon, never a second weapon, nothing else on the ground"
+    },
+    "hit": {
+      "frames": 3,
+      "fps": 10,
+      "seeds": 1,
+      "about": "Hit reaction: impact, recoil, recover. Three frames, no death.",
+      "poses": [
+        "hit reaction pose: recoiling from a strike, the torso bent back, the head snapped back, {weapon} still held, both feet on the ground",
+        "hit reaction pose: staggering half a step backward, one foot lifted, the free arm raised for balance, {weapon} still gripped",
+        "hit reaction pose: recovering into the fighting stance, weight back on both feet, {weapon} coming back to guard"
+      ],
+      "hold": "{weapon} stays gripped in {weapon_hand} through every frame of the reaction, the same size, shape and angle as in the reference"
+    },
+    "death": {
+      "frames": 4,
+      "fps": 8,
+      "seeds": 1,
+      "about": "Death: struck, buckle, fall, on the ground. The last frame is a body on the ground.",
+      "poses": [
+        "death pose: struck hard while standing, the body twisting backward, both arms flung out, the head snapped back, both feet still on the ground",
+        "death pose: the knees buckling, the body sinking straight down, the head dropping forward, the feet still under the body",
+        "death pose: the body collapsing onto the ground, one knee and one hand on the floor, the torso pitching forward, the head as low as the hips",
+        "death pose: lying flat on the ground in profile, the whole body horizontal along the ground line, the head at the same height as the feet, one arm stretched out"
+      ],
+      "hold": "{weapon} stays in {weapon_hand} in every frame and is lowered with the arm until the hand rests on the ground: exactly one weapon, never a second weapon, never a separate weapon lying on the ground"
+    }
+  }
+}

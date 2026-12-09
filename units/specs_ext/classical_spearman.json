@@ -1,0 +1,58 @@
+{
+  "_about": "Declarative unit specification (Phase 03 format v1), extension roster.",
+  "format_version": 1,
+  "roster": "extension",
+  "id": "classical_spearman",
+  "title": "Classical Spearman",
+  "role": "melee",
+  "era": "classical",
+  "distinctive_silhouette": "the vertical spear above the crested helmet",
+  "style_preset": "ae_heavy_ink",
+  "seed": 4320101,
+  "character_prompt": "a classical bronze-age spearman, sturdy build, oval hoplite shield on the far arm, a long thrusting spear in the near hand, a bronze helmet with a horsehair crest, a short belted tunic, greaves on the shins, sandals",
+  "tokens": {
+    "weapon": "a long thrusting spear",
+    "weapon_hand": "the near hand",
+    "armor": "a bronze helmet with a crest, a round shield and a short tunic",
+    "offhand": "a round hoplite shield on the far arm",
+    "carry": "upright in the near hand, the spear vertical beside the shoulder"
+  },
+  "keep_clause": "keep the exact same body proportions, the same head size, the same thick black ink outline, the same flat two-step cel shading and the same single {weapon} in every frame, only one weapon and never a second copy of it, both feet visible, the character faces right",
+  "cycles": {
+    "idle": {
+      "template": "idle",
+      "poses": null,
+      "seeds": 1
+    },
+    "walk": {
+      "template": "walk_swing",
+      "poses": null,
+      "seeds": 2
+    },
+    "attack": {
+      "template": "attack_custom",
+      "poses": [
+        "attack windup pose: the spear drawn back beside the hip, the shield raised, weight on the back foot",
+        "attack thrust pose: the spear driven forward at chest height, the arm and shoulder following it",
+        "attack impact pose: the spear fully extended forward, the body low behind the shield",
+        "attack withdraw pose: the spear pulled back to the hip, the shield still forward",
+        "attack recovery pose: the spear back upright beside the shoulder, both feet planted"
+      ],
+      "seeds": 2
+    },
+    "hit": {
+      "template": "hit",
+      "poses": null,
+      "seeds": 1
+    },
+    "death": {
+      "template": "death",
+      "poses": null,
+      "seeds": 3
+    }
+  },
+  "team_variants": [
+    "blue",
+    "orange"
+  ]
+}

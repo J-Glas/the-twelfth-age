@@ -1,0 +1,58 @@
+{
+  "_about": "Declarative unit specification (Phase 03 format v1), extension roster.",
+  "format_version": 1,
+  "roster": "extension",
+  "id": "industrial_grenadier",
+  "title": "Industrial Grenadier",
+  "role": "ranged",
+  "era": "industrial",
+  "distinctive_silhouette": "the short fat barrel and the boxy helmet",
+  "style_preset": "ae_heavy_ink",
+  "seed": 4320401,
+  "character_prompt": "an industrial-era grenadier, square build, a stubby wide-bore grenade launcher in the near hand, a short blue-grey field jacket, canvas webbing with cartridge pouches, a steel helmet with a small brim, puttees and boots",
+  "tokens": {
+    "weapon": "a stubby grenade launcher",
+    "weapon_hand": "the near hand",
+    "armor": "a short blue-grey jacket, webbing and a steel helmet",
+    "offhand": "",
+    "carry": "broken open over the near forearm, the barrel pointing down and forward"
+  },
+  "keep_clause": "keep the exact same body proportions, the same head size, the same thick black ink outline, the same flat two-step cel shading and the same single {weapon} in every frame, only one weapon and never a second copy of it, both feet visible, the character faces right",
+  "cycles": {
+    "idle": {
+      "template": "idle",
+      "poses": null,
+      "seeds": 1
+    },
+    "walk": {
+      "template": "walk_carry",
+      "poses": null,
+      "seeds": 2
+    },
+    "attack": {
+      "template": "attack_custom",
+      "poses": [
+        "attack load pose: a grenade pushed into the open breech, the launcher broken open",
+        "attack snap pose: the launcher snapped shut and brought up, the near hand on the grip",
+        "attack aim pose: the launcher levelled up and forward, the body braced behind it",
+        "attack fire pose: a short muzzle flash leaving the wide barrel, the launcher kicking back",
+        "attack recovery pose: the launcher lowered and broken open again, the head still forward"
+      ],
+      "seeds": 2
+    },
+    "hit": {
+      "template": "hit",
+      "poses": null,
+      "seeds": 1
+    },
+    "death": {
+      "template": "death",
+      "poses": null,
+      "seeds": 3
+    }
+  },
+  "team_variants": [
+    "blue",
+    "orange"
+  ]
+}

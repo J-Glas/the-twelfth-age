@@ -66,6 +66,37 @@ def weapon_mask(a):
     return lab == wb["label"]
 
 
+def disk(radius):
+    y, x = np.ogrid[-radius:radius + 1, -radius:radius + 1]
+    return x * x + y * y <= radius * radius
+
+
+def body_core(mask, radius=4):
+    """The bulk of the body, with thin structures (weapons, straps, poles) removed.
+
+    A lying character is short and wide; a standing one is tall and narrow. That
+    comparison only works on the body: a longbow or a spear keeps the *silhouette*
+    tall even when the character is flat on the ground, which is exactly the case
+    that broke the first death gate (medieval_archer). A morphological opening with
+    a small disc removes everything thinner than the torso, so the measurement is
+    weapon-agnostic without needing to recognise the weapon.
+    """
+    opened = ndimage.binary_opening(mask, disk(radius))
+    lab, n = ndimage.label(opened)
+    if n == 0:
+        return None
+    sizes = ndimage.sum(opened, lab, range(1, n + 1))
+    core = lab == (1 + int(np.argmax(sizes)))
+    ys, xs = np.nonzero(core)
+    if len(ys) == 0:
+        return None
+    h = int(ys.max() - ys.min() + 1)
+    w = int(xs.max() - xs.min() + 1)
+    return {"height": h, "width": w, "aspect": round(w / float(h), 3),
+            "share_of_silhouette": round(float(core.sum() / mask.sum()), 3),
+            "ground": int(ys.max())}
+
+
 def frame_metrics(a):
     m = mask_of(a)
     if not m.any():

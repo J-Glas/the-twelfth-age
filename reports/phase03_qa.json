@@ -1,0 +1,8023 @@
+{
+ "units": {
+  "futuristic_heavy": {
+   "idle": {
+    "unit": "futuristic_heavy",
+    "cycle": "idle",
+    "frames": 4,
+    "gate_profile": "idle",
+    "identity": {
+     "colours_median": 47,
+     "height_median_px": 193.0,
+     "ink_median": 0.4868
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 193.0,
+       "relative_spread": 0.0052
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.0052,
+       "aspects": [
+        0.5365,
+        0.5337,
+        0.5337,
+        0.5337
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.3,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.9874,
+       "min_iou": 0.981,
+       "max_iou": 0.9937
+      },
+      "limit": [
+       0.9,
+       0.995
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4785,
+       "ink_fraction_spread": 0.0203
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1091,
+       "min_ink_fraction": 0.4982,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 47.2
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9986,
+       "min_hist_similarity": 0.9968
+      },
+      "limit": 0.9,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.9974,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": ">= 0.90 (feet planted)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         1
+        ],
+        "head_thickness": [
+         -1
+        ]
+       },
+       "frames_measured": 4
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "not enough frames to validate the metric"
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\idle\\idle_00.png",
+      "height": 192,
+      "width": 103,
+      "aspect": 0.5365,
+      "area": 9672,
+      "ink_fraction": 0.4785,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 45,
+      "bottom_share": 0.1124,
+      "core_height": 192,
+      "core_aspect": 0.536,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.2013,
+        "head_thickness": -0.3105
+       },
+       "mirror": {
+        "feet_skew": -0.2013,
+        "head_thickness": 0.3105
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\idle\\idle_01.png",
+      "height": 193,
+      "width": 103,
+      "aspect": 0.5337,
+      "area": 9710,
+      "ink_fraction": 0.4884,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.1119,
+      "core_height": 193,
+      "core_aspect": 0.534,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.2013,
+        "head_thickness": -0.351
+       },
+       "mirror": {
+        "feet_skew": -0.2013,
+        "head_thickness": 0.351
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\idle\\idle_02.png",
+      "height": 193,
+      "width": 103,
+      "aspect": 0.5337,
+      "area": 9713,
+      "ink_fraction": 0.4851,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.1119,
+      "core_height": 193,
+      "core_aspect": 0.534,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.2013,
+        "head_thickness": -0.3069
+       },
+       "mirror": {
+        "feet_skew": -0.2013,
+        "head_thickness": 0.3069
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\idle\\idle_03.png",
+      "height": 193,
+      "width": 103,
+      "aspect": 0.5337,
+      "area": 9710,
+      "ink_fraction": 0.4884,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.1119,
+      "core_height": 193,
+      "core_aspect": 0.534,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.2013,
+        "head_thickness": -0.351
+       },
+       "mirror": {
+        "feet_skew": -0.2013,
+        "head_thickness": 0.351
+       }
+      }
+     }
+    ]
+   },
+   "walk": {
+    "unit": "futuristic_heavy",
+    "cycle": "walk",
+    "frames": 8,
+    "gate_profile": "walk",
+    "identity": {
+     "colours_median": 48,
+     "height_median_px": 192.0,
+     "ink_median": 0.4905
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249,
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.0208
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.2115,
+       "aspects": [
+        0.8402,
+        0.7917,
+        0.7917,
+        0.6859,
+        0.6907,
+        0.7277,
+        0.7316,
+        0.7083
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.3,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.8232,
+       "min_iou": 0.7458,
+       "max_iou": 0.9385
+      },
+      "limit": [
+       0.4,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4597,
+       "ink_fraction_spread": 0.0922
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1235,
+       "min_ink_fraction": 0.4795,
+       "min_luma_levels": 8,
+       "mean_edge_contrast": 40.0
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9951,
+       "min_hist_similarity": 0.9852
+      },
+      "limit": 0.9,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.8575,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 8
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\walk\\walk_00.png",
+      "height": 194,
+      "width": 163,
+      "aspect": 0.8402,
+      "area": 12203,
+      "ink_fraction": 0.4627,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.084,
+      "core_height": 194,
+      "core_aspect": 0.84,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0091,
+        "head_thickness": 0.0927
+       },
+       "mirror": {
+        "feet_skew": -0.0091,
+        "head_thickness": -0.0927
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\walk\\walk_01.png",
+      "height": 192,
+      "width": 152,
+      "aspect": 0.7917,
+      "area": 12192,
+      "ink_fraction": 0.5037,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0805,
+      "core_height": 192,
+      "core_aspect": 0.792,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0019,
+        "head_thickness": 0.0282
+       },
+       "mirror": {
+        "feet_skew": -0.0019,
+        "head_thickness": -0.0282
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\walk\\walk_02.png",
+      "height": 192,
+      "width": 152,
+      "aspect": 0.7917,
+      "area": 12122,
+      "ink_fraction": 0.5049,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0742,
+      "core_height": 192,
+      "core_aspect": 0.792,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0181,
+        "head_thickness": 0.0147
+       },
+       "mirror": {
+        "feet_skew": -0.0181,
+        "head_thickness": -0.0147
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\walk\\walk_03.png",
+      "height": 191,
+      "width": 131,
+      "aspect": 0.6859,
+      "area": 11688,
+      "ink_fraction": 0.4932,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0664,
+      "core_height": 190,
+      "core_aspect": 0.684,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0669,
+        "head_thickness": -0.3771
+       },
+       "mirror": {
+        "feet_skew": -0.0669,
+        "head_thickness": 0.3771
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\walk\\walk_04.png",
+      "height": 194,
+      "width": 134,
+      "aspect": 0.6907,
+      "area": 11109,
+      "ink_fraction": 0.4793,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0848,
+      "core_height": 194,
+      "core_aspect": 0.691,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0805,
+        "head_thickness": -0.304
+       },
+       "mirror": {
+        "feet_skew": -0.0805,
+        "head_thickness": 0.304
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\walk\\walk_05.png",
+      "height": 191,
+      "width": 139,
+      "aspect": 0.7277,
+      "area": 12220,
+      "ink_fraction": 0.4597,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0733,
+      "core_height": 191,
+      "core_aspect": 0.728,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0183,
+        "head_thickness": 0.1247
+       },
+       "mirror": {
+        "feet_skew": 0.0183,
+        "head_thickness": -0.1247
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\walk\\walk_06.png",
+      "height": 190,
+      "width": 139,
+      "aspect": 0.7316,
+      "area": 12069,
+      "ink_fraction": 0.4877,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.07,
+      "core_height": 190,
+      "core_aspect": 0.732,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0172,
+        "head_thickness": 0.1626
+       },
+       "mirror": {
+        "feet_skew": 0.0172,
+        "head_thickness": -0.1626
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\walk\\walk_07.png",
+      "height": 192,
+      "width": 136,
+      "aspect": 0.7083,
+      "area": 11702,
+      "ink_fraction": 0.4961,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0744,
+      "core_height": 192,
+      "core_aspect": 0.708,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0556,
+        "head_thickness": -0.3648
+       },
+       "mirror": {
+        "feet_skew": -0.0556,
+        "head_thickness": 0.3648
+       }
+      }
+     }
+    ]
+   },
+   "attack": {
+    "unit": "futuristic_heavy",
+    "cycle": "attack",
+    "frames": 5,
+    "gate_profile": "attack",
+    "identity": {
+     "colours_median": 48,
+     "height_median_px": 192.0,
+     "ink_median": 0.4794
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.026
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.2572,
+       "aspects": [
+        0.7801,
+        0.7897,
+        0.8854,
+        0.852,
+        0.6823
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.35,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.7121,
+       "min_iou": 0.6312,
+       "max_iou": 0.8321
+      },
+      "limit": [
+       0.3,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.445,
+       "ink_fraction_spread": 0.1483
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1373,
+       "min_ink_fraction": 0.4746,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 39.5
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9842,
+       "min_hist_similarity": 0.977
+      },
+      "limit": 0.8,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.6547,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": false
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 5
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\attack\\attack_00.png",
+      "height": 191,
+      "width": 149,
+      "aspect": 0.7801,
+      "area": 12894,
+      "ink_fraction": 0.445,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0958,
+      "core_height": 191,
+      "core_aspect": 0.78,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0385,
+        "head_thickness": -0.1194
+       },
+       "mirror": {
+        "feet_skew": 0.0385,
+        "head_thickness": 0.1194
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\attack\\attack_01.png",
+      "height": 195,
+      "width": 154,
+      "aspect": 0.7897,
+      "area": 12816,
+      "ink_fraction": 0.4842,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0996,
+      "core_height": 195,
+      "core_aspect": 0.79,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0681,
+        "head_thickness": 0.0387
+       },
+       "mirror": {
+        "feet_skew": 0.0681,
+        "head_thickness": -0.0387
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\attack\\attack_02.png",
+      "height": 192,
+      "width": 170,
+      "aspect": 0.8854,
+      "area": 12925,
+      "ink_fraction": 0.5161,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0945,
+      "core_height": 192,
+      "core_aspect": 0.854,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0991,
+        "head_thickness": -0.0635
+       },
+       "mirror": {
+        "feet_skew": 0.0991,
+        "head_thickness": 0.0635
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\attack\\attack_03.png",
+      "height": 196,
+      "width": 167,
+      "aspect": 0.852,
+      "area": 12525,
+      "ink_fraction": 0.4794,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0892,
+      "core_height": 196,
+      "core_aspect": 0.791,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0809,
+        "head_thickness": 0.3063
+       },
+       "mirror": {
+        "feet_skew": 0.0809,
+        "head_thickness": -0.3063
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\attack\\attack_04.png",
+      "height": 192,
+      "width": 131,
+      "aspect": 0.6823,
+      "area": 12078,
+      "ink_fraction": 0.4632,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.1313,
+      "core_height": 192,
+      "core_aspect": 0.682,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0432,
+        "head_thickness": 0.0
+       },
+       "mirror": {
+        "feet_skew": 0.0432,
+        "head_thickness": 0.0
+       }
+      }
+     }
+    ]
+   },
+   "hit": {
+    "unit": "futuristic_heavy",
+    "cycle": "hit",
+    "frames": 3,
+    "gate_profile": "hit",
+    "identity": {
+     "colours_median": 48,
+     "height_median_px": 192.0,
+     "ink_median": 0.4786
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.0365
+      },
+      "limit": 0.12,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.3594,
+       "aspects": [
+        0.5361,
+        0.7112,
+        0.7917
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.45,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.6331,
+       "min_iou": 0.5503,
+       "max_iou": 0.7188
+      },
+      "limit": [
+       0.4,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4291,
+       "ink_fraction_spread": 0.1107
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1184,
+       "min_ink_fraction": 0.4679,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 42.1
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9866,
+       "min_hist_similarity": 0.9826
+      },
+      "limit": 0.85,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.4801,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1,
+         1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 3
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\hit\\hit_00.png",
+      "height": 194,
+      "width": 104,
+      "aspect": 0.5361,
+      "area": 10685,
+      "ink_fraction": 0.4291,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.1161,
+      "core_height": 194,
+      "core_aspect": 0.536,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1611,
+        "head_thickness": -0.3114
+       },
+       "mirror": {
+        "feet_skew": -0.1611,
+        "head_thickness": 0.3114
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\hit\\hit_01.png",
+      "height": 187,
+      "width": 133,
+      "aspect": 0.7112,
+      "area": 11517,
+      "ink_fraction": 0.4786,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0471,
+      "core_height": 187,
+      "core_aspect": 0.711,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0296,
+        "head_thickness": -0.1575
+       },
+       "mirror": {
+        "feet_skew": 0.0296,
+        "head_thickness": 0.1575
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\hit\\hit_02.png",
+      "height": 192,
+      "width": 152,
+      "aspect": 0.7917,
+      "area": 12862,
+      "ink_fraction": 0.4821,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.1085,
+      "core_height": 192,
+      "core_aspect": 0.792,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0361,
+        "head_thickness": 0.0541
+       },
+       "mirror": {
+        "feet_skew": 0.0361,
+        "head_thickness": -0.0541
+       }
+      }
+     }
+    ]
+   },
+   "death": {
+    "unit": "futuristic_heavy",
+    "cycle": "death",
+    "frames": 4,
+    "gate_profile": "death",
+    "identity": {
+     "colours_median": 48,
+     "height_median_px": 192.0,
+     "ink_median": 0.4585
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.4688
+      },
+      "limit": null,
+      "status": "NOT APPLICABLE",
+      "note": "a death animation changes the character height on purpose"
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 1.4767,
+       "aspects": [
+        0.7833,
+        0.532,
+        0.8453,
+        1.7345
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": null,
+      "status": "NOT APPLICABLE",
+      "note_limit": "a body collapsing sideways changes the silhouette width on purpose"
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.44,
+       "min_iou": 0.2029,
+       "max_iou": 0.7164
+      },
+      "limit": [
+       0.2,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4368,
+       "ink_fraction_spread": 0.1313
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1122,
+       "min_ink_fraction": 0.4273,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 38.6
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9963,
+       "min_hist_similarity": 0.9935
+      },
+      "limit": 0.85,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.5568,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1,
+         1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 4
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     },
+     "death_collapse": {
+      "value": {
+       "body_core_heights": [
+        203,
+        203,
+        181,
+        113
+       ],
+       "body_core_aspects": [
+        0.759,
+        0.532,
+        0.845,
+        1.726
+       ],
+       "core_height_ratio": 0.557,
+       "frames_that_grow": []
+      },
+      "limit": "body core (silhouette opened with a 4 px disc, so a long weapon does not count) shrinks to <= 65 % of the standing frame and ends wider than tall, with no frame growing",
+      "status": "PASS"
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\death\\death_00.png",
+      "height": 203,
+      "width": 159,
+      "aspect": 0.7833,
+      "area": 13040,
+      "ink_fraction": 0.497,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0926,
+      "core_height": 203,
+      "core_aspect": 0.759,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0835,
+        "head_thickness": -0.5933
+       },
+       "mirror": {
+        "feet_skew": -0.0835,
+        "head_thickness": 0.5933
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\death\\death_01.png",
+      "height": 203,
+      "width": 108,
+      "aspect": 0.532,
+      "area": 10928,
+      "ink_fraction": 0.4698,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.11,
+      "core_height": 203,
+      "core_aspect": 0.532,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.2029,
+        "head_thickness": -0.3528
+       },
+       "mirror": {
+        "feet_skew": -0.2029,
+        "head_thickness": 0.3528
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\death\\death_02.png",
+      "height": 181,
+      "width": 153,
+      "aspect": 0.8453,
+      "area": 13831,
+      "ink_fraction": 0.4472,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0983,
+      "core_height": 181,
+      "core_aspect": 0.845,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0061,
+        "head_thickness": 0.589
+       },
+       "mirror": {
+        "feet_skew": 0.0061,
+        "head_thickness": -0.589
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\futuristic_heavy\\death\\death_03.png",
+      "height": 113,
+      "width": 196,
+      "aspect": 1.7345,
+      "area": 11946,
+      "ink_fraction": 0.4368,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.1231,
+      "core_height": 113,
+      "core_aspect": 1.726,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0765,
+        "head_thickness": 0.1333
+       },
+       "mirror": {
+        "feet_skew": 0.0765,
+        "head_thickness": -0.1333
+       }
+      }
+     }
+    ]
+   }
+  },
+  "industrial_rifle": {
+   "idle": {
+    "unit": "industrial_rifle",
+    "cycle": "idle",
+    "frames": 4,
+    "gate_profile": "idle",
+    "identity": {
+     "colours_median": 44,
+     "height_median_px": 193.0,
+     "ink_median": 0.432
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 193.0,
+       "relative_spread": 0.0052
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.0053,
+       "aspects": [
+        0.7188,
+        0.715,
+        0.715,
+        0.715
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.3,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.9817,
+       "min_iou": 0.9812,
+       "max_iou": 0.9822
+      },
+      "limit": [
+       0.9,
+       0.995
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4279,
+       "ink_fraction_spread": 0.0137
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 990,
+       "min_ink_fraction": 0.4354,
+       "min_luma_levels": 10,
+       "mean_edge_contrast": 66.8
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9973,
+       "min_hist_similarity": 0.993
+      },
+      "limit": 0.9,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.9903,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": ">= 0.90 (feet planted)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1
+        ],
+        "head_thickness": [
+         1
+        ]
+       },
+       "frames_measured": 4
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "not enough frames to validate the metric"
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\industrial_rifle\\idle\\idle_00.png",
+      "height": 192,
+      "width": 138,
+      "aspect": 0.7188,
+      "area": 8752,
+      "ink_fraction": 0.4279,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 36,
+      "bottom_share": 0.0935,
+      "core_height": 192,
+      "core_aspect": 0.604,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0669,
+        "head_thickness": 0.5638
+       },
+       "mirror": {
+        "feet_skew": 0.0669,
+        "head_thickness": -0.5638
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\idle\\idle_01.png",
+      "height": 193,
+      "width": 138,
+      "aspect": 0.715,
+      "area": 8766,
+      "ink_fraction": 0.432,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 44,
+      "bottom_share": 0.0933,
+      "core_height": 193,
+      "core_aspect": 0.601,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0669,
+        "head_thickness": 0.5644
+       },
+       "mirror": {
+        "feet_skew": 0.0669,
+        "head_thickness": -0.5644
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\idle\\idle_02.png",
+      "height": 193,
+      "width": 138,
+      "aspect": 0.715,
+      "area": 8788,
+      "ink_fraction": 0.4338,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 44,
+      "bottom_share": 0.0931,
+      "core_height": 193,
+      "core_aspect": 0.601,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0669,
+        "head_thickness": 0.5638
+       },
+       "mirror": {
+        "feet_skew": 0.0669,
+        "head_thickness": -0.5638
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\idle\\idle_03.png",
+      "height": 193,
+      "width": 138,
+      "aspect": 0.715,
+      "area": 8766,
+      "ink_fraction": 0.432,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 44,
+      "bottom_share": 0.0933,
+      "core_height": 193,
+      "core_aspect": 0.601,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0669,
+        "head_thickness": 0.5644
+       },
+       "mirror": {
+        "feet_skew": 0.0669,
+        "head_thickness": -0.5644
+       }
+      }
+     }
+    ]
+   },
+   "walk": {
+    "unit": "industrial_rifle",
+    "cycle": "walk",
+    "frames": 8,
+    "gate_profile": "walk",
+    "identity": {
+     "colours_median": 47,
+     "height_median_px": 192.0,
+     "ink_median": 0.4341
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249,
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.0208
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.0943,
+       "aspects": [
+        0.849,
+        0.8542,
+        0.8639,
+        0.8586,
+        0.7835,
+        0.8505,
+        0.8542,
+        0.8158
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.3,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.7196,
+       "min_iou": 0.6364,
+       "max_iou": 0.8786
+      },
+      "limit": [
+       0.4,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.423,
+       "ink_fraction_spread": 0.0956
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1059,
+       "min_ink_fraction": 0.4254,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 59.1
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9813,
+       "min_hist_similarity": 0.9416
+      },
+      "limit": 0.9,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.7344,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1
+        ],
+        "head_thickness": [
+         1
+        ]
+       },
+       "frames_measured": 8
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "not enough frames to validate the metric"
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\industrial_rifle\\walk\\walk_00.png",
+      "height": 192,
+      "width": 163,
+      "aspect": 0.849,
+      "area": 9471,
+      "ink_fraction": 0.4496,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 46,
+      "bottom_share": 0.0937,
+      "core_height": 192,
+      "core_aspect": 0.688,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0879,
+        "head_thickness": 0.1333
+       },
+       "mirror": {
+        "feet_skew": 0.0879,
+        "head_thickness": -0.1333
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\walk\\walk_01.png",
+      "height": 192,
+      "width": 164,
+      "aspect": 0.8542,
+      "area": 9490,
+      "ink_fraction": 0.4466,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0905,
+      "core_height": 192,
+      "core_aspect": 0.74,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0611,
+        "head_thickness": 0.0851
+       },
+       "mirror": {
+        "feet_skew": 0.0611,
+        "head_thickness": -0.0851
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\walk\\walk_02.png",
+      "height": 191,
+      "width": 165,
+      "aspect": 0.8639,
+      "area": 9972,
+      "ink_fraction": 0.4268,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.078,
+      "core_height": 191,
+      "core_aspect": 0.796,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0486,
+        "head_thickness": 0.9775
+       },
+       "mirror": {
+        "feet_skew": 0.0486,
+        "head_thickness": -0.9775
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\walk\\walk_03.png",
+      "height": 191,
+      "width": 164,
+      "aspect": 0.8586,
+      "area": 9891,
+      "ink_fraction": 0.4645,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0715,
+      "core_height": 191,
+      "core_aspect": 0.843,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0932,
+        "head_thickness": 0.478
+       },
+       "mirror": {
+        "feet_skew": 0.0932,
+        "head_thickness": -0.478
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\walk\\walk_04.png",
+      "height": 194,
+      "width": 152,
+      "aspect": 0.7835,
+      "area": 9438,
+      "ink_fraction": 0.4348,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 46,
+      "bottom_share": 0.0945,
+      "core_height": 194,
+      "core_aspect": 0.66,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.1626,
+        "head_thickness": 0.7156
+       },
+       "mirror": {
+        "feet_skew": 0.1626,
+        "head_thickness": -0.7156
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\walk\\walk_05.png",
+      "height": 194,
+      "width": 165,
+      "aspect": 0.8505,
+      "area": 10084,
+      "ink_fraction": 0.423,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0861,
+      "core_height": 194,
+      "core_aspect": 0.773,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0579,
+        "head_thickness": 0.2816
+       },
+       "mirror": {
+        "feet_skew": 0.0579,
+        "head_thickness": -0.2816
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\walk\\walk_06.png",
+      "height": 192,
+      "width": 164,
+      "aspect": 0.8542,
+      "area": 9664,
+      "ink_fraction": 0.4324,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0765,
+      "core_height": 192,
+      "core_aspect": 0.76,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0698,
+        "head_thickness": 0.1364
+       },
+       "mirror": {
+        "feet_skew": 0.0698,
+        "head_thickness": -0.1364
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\walk\\walk_07.png",
+      "height": 190,
+      "width": 155,
+      "aspect": 0.8158,
+      "area": 9660,
+      "ink_fraction": 0.4334,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0753,
+      "core_height": 190,
+      "core_aspect": 0.753,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.1052,
+        "head_thickness": 0.587
+       },
+       "mirror": {
+        "feet_skew": 0.1052,
+        "head_thickness": -0.587
+       }
+      }
+     }
+    ]
+   },
+   "attack": {
+    "unit": "industrial_rifle",
+    "cycle": "attack",
+    "frames": 5,
+    "gate_profile": "attack",
+    "identity": {
+     "colours_median": 47,
+     "height_median_px": 192.0,
+     "ink_median": 0.4438
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.0156
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.1518,
+       "aspects": [
+        0.8083,
+        0.9482,
+        0.9474,
+        0.8906,
+        0.9219
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.35,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.5768,
+       "min_iou": 0.4888,
+       "max_iou": 0.7395
+      },
+      "limit": [
+       0.3,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4135,
+       "ink_fraction_spread": 0.1061
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1146,
+       "min_ink_fraction": 0.446,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 56.4
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9377,
+       "min_hist_similarity": 0.8535
+      },
+      "limit": 0.8,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.57,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1
+        ],
+        "head_thickness": [
+         1
+        ]
+       },
+       "frames_measured": 5
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "not enough frames to validate the metric"
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\industrial_rifle\\attack\\attack_00.png",
+      "height": 193,
+      "width": 156,
+      "aspect": 0.8083,
+      "area": 10422,
+      "ink_fraction": 0.4135,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0838,
+      "core_height": 193,
+      "core_aspect": 0.751,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0373,
+        "head_thickness": 0.7056
+       },
+       "mirror": {
+        "feet_skew": 0.0373,
+        "head_thickness": -0.7056
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\attack\\attack_01.png",
+      "height": 193,
+      "width": 183,
+      "aspect": 0.9482,
+      "area": 10363,
+      "ink_fraction": 0.439,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 45,
+      "bottom_share": 0.084,
+      "core_height": 193,
+      "core_aspect": 0.87,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0097,
+        "head_thickness": 0.1762
+       },
+       "mirror": {
+        "feet_skew": -0.0097,
+        "head_thickness": -0.1762
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\attack\\attack_02.png",
+      "height": 190,
+      "width": 180,
+      "aspect": 0.9474,
+      "area": 10887,
+      "ink_fraction": 0.4438,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0713,
+      "core_height": 190,
+      "core_aspect": 0.916,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.1133,
+        "head_thickness": 0.0791
+       },
+       "mirror": {
+        "feet_skew": 0.1133,
+        "head_thickness": -0.0791
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\attack\\attack_03.png",
+      "height": 192,
+      "width": 171,
+      "aspect": 0.8906,
+      "area": 10490,
+      "ink_fraction": 0.4606,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 46,
+      "bottom_share": 0.0922,
+      "core_height": 192,
+      "core_aspect": 0.854,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0757,
+        "head_thickness": 0.4881
+       },
+       "mirror": {
+        "feet_skew": 0.0757,
+        "head_thickness": -0.4881
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\attack\\attack_04.png",
+      "height": 192,
+      "width": 177,
+      "aspect": 0.9219,
+      "area": 9965,
+      "ink_fraction": 0.4477,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0855,
+      "core_height": 192,
+      "core_aspect": 0.859,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0435,
+        "head_thickness": 0.7321
+       },
+       "mirror": {
+        "feet_skew": 0.0435,
+        "head_thickness": -0.7321
+       }
+      }
+     }
+    ]
+   },
+   "hit": {
+    "unit": "industrial_rifle",
+    "cycle": "hit",
+    "frames": 3,
+    "gate_profile": "hit",
+    "identity": {
+     "colours_median": 47,
+     "height_median_px": 192.0,
+     "ink_median": 0.4446
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.0156
+      },
+      "limit": 0.12,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.0628,
+       "aspects": [
+        0.7958,
+        0.7474,
+        0.7708
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.45,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.5682,
+       "min_iou": 0.4768,
+       "max_iou": 0.7182
+      },
+      "limit": [
+       0.4,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4276,
+       "ink_fraction_spread": 0.0497
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 977,
+       "min_ink_fraction": 0.4136,
+       "min_luma_levels": 10,
+       "mean_edge_contrast": 61.0
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9833,
+       "min_hist_similarity": 0.9809
+      },
+      "limit": 0.85,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.4032,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 3
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\industrial_rifle\\hit\\hit_00.png",
+      "height": 191,
+      "width": 152,
+      "aspect": 0.7958,
+      "area": 9423,
+      "ink_fraction": 0.4276,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 46,
+      "bottom_share": 0.0888,
+      "core_height": 191,
+      "core_aspect": 0.717,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.1277,
+        "head_thickness": -0.3878
+       },
+       "mirror": {
+        "feet_skew": 0.1277,
+        "head_thickness": 0.3878
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\hit\\hit_01.png",
+      "height": 194,
+      "width": 145,
+      "aspect": 0.7474,
+      "area": 8703,
+      "ink_fraction": 0.4446,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0665,
+      "core_height": 194,
+      "core_aspect": 0.624,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.1139,
+        "head_thickness": 0.5551
+       },
+       "mirror": {
+        "feet_skew": 0.1139,
+        "head_thickness": -0.5551
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\hit\\hit_02.png",
+      "height": 192,
+      "width": 148,
+      "aspect": 0.7708,
+      "area": 9948,
+      "ink_fraction": 0.4497,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0918,
+      "core_height": 192,
+      "core_aspect": 0.755,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.1686,
+        "head_thickness": -0.3663
+       },
+       "mirror": {
+        "feet_skew": 0.1686,
+        "head_thickness": 0.3663
+       }
+      }
+     }
+    ]
+   },
+   "death": {
+    "unit": "industrial_rifle",
+    "cycle": "death",
+    "frames": 4,
+    "gate_profile": "death",
+    "identity": {
+     "colours_median": 46,
+     "height_median_px": 192.0,
+     "ink_median": 0.3816
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.6406
+      },
+      "limit": null,
+      "status": "NOT APPLICABLE",
+      "note": "a death animation changes the character height on purpose"
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 1.5364,
+       "aspects": [
+        0.7155,
+        0.569,
+        1.2483,
+        2.0776
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": null,
+      "status": "NOT APPLICABLE",
+      "note_limit": "a body collapsing sideways changes the silhouette width on purpose"
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.4043,
+       "min_iou": 0.1554,
+       "max_iou": 0.6549
+      },
+      "limit": [
+       0.2,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.322,
+       "ink_fraction_spread": 0.1929
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 960,
+       "min_ink_fraction": 0.3429,
+       "min_luma_levels": 10,
+       "mean_edge_contrast": 51.0
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9806,
+       "min_hist_similarity": 0.975
+      },
+      "limit": 0.85,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.574,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1,
+         1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 4
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     },
+     "death_collapse": {
+      "value": {
+       "body_core_heights": [
+        239,
+        239,
+        145,
+        114
+       ],
+       "body_core_aspects": [
+        0.649,
+        0.561,
+        1.241,
+        2.114
+       ],
+       "core_height_ratio": 0.477,
+       "frames_that_grow": []
+      },
+      "limit": "body core (silhouette opened with a 4 px disc, so a long weapon does not count) shrinks to <= 65 % of the standing frame and ends wider than tall, with no frame growing",
+      "status": "PASS"
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\industrial_rifle\\death\\death_00.png",
+      "height": 239,
+      "width": 171,
+      "aspect": 0.7155,
+      "area": 14585,
+      "ink_fraction": 0.3744,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 45,
+      "bottom_share": 0.0904,
+      "core_height": 239,
+      "core_aspect": 0.649,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1208,
+        "head_thickness": -0.3718
+       },
+       "mirror": {
+        "feet_skew": -0.1208,
+        "head_thickness": 0.3718
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\death\\death_01.png",
+      "height": 239,
+      "width": 136,
+      "aspect": 0.569,
+      "area": 12727,
+      "ink_fraction": 0.3956,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.1074,
+      "core_height": 239,
+      "core_aspect": 0.561,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0319,
+        "head_thickness": 0.2549
+       },
+       "mirror": {
+        "feet_skew": 0.0319,
+        "head_thickness": -0.2549
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\death\\death_02.png",
+      "height": 145,
+      "width": 181,
+      "aspect": 1.2483,
+      "area": 16054,
+      "ink_fraction": 0.322,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0962,
+      "core_height": 145,
+      "core_aspect": 1.241,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.023,
+        "head_thickness": 0.0027
+       },
+       "mirror": {
+        "feet_skew": 0.023,
+        "head_thickness": -0.0027
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\industrial_rifle\\death\\death_03.png",
+      "height": 116,
+      "width": 241,
+      "aspect": 2.0776,
+      "area": 13294,
+      "ink_fraction": 0.3888,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 45,
+      "bottom_share": 0.127,
+      "core_height": 114,
+      "core_aspect": 2.114,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0243,
+        "head_thickness": -0.1466
+       },
+       "mirror": {
+        "feet_skew": 0.0243,
+        "head_thickness": 0.1466
+       }
+      }
+     }
+    ]
+   }
+  },
+  "medieval_archer": {
+   "idle": {
+    "unit": "medieval_archer",
+    "cycle": "idle",
+    "frames": 4,
+    "gate_profile": "idle",
+    "identity": {
+     "colours_median": 48,
+     "height_median_px": 193.0,
+     "ink_median": 0.4522
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 193.0,
+       "relative_spread": 0.0052
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.0052,
+       "aspects": [
+        0.4479,
+        0.4456,
+        0.4456,
+        0.4456
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.3,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 0.9999
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.9871,
+       "min_iou": 0.9854,
+       "max_iou": 0.9888
+      },
+      "limit": [
+       0.9,
+       0.995
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4479,
+       "ink_fraction_spread": 0.0159
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 982,
+       "min_ink_fraction": 0.4777,
+       "min_luma_levels": 10,
+       "mean_edge_contrast": 62.6
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9964,
+       "min_hist_similarity": 0.99
+      },
+      "limit": 0.9,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.9957,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": ">= 0.90 (feet planted)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         1
+        ],
+        "head_thickness": [
+         1
+        ]
+       },
+       "frames_measured": 4
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "not enough frames to validate the metric"
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\medieval_archer\\idle\\idle_00.png",
+      "height": 192,
+      "width": 86,
+      "aspect": 0.4479,
+      "area": 8677,
+      "ink_fraction": 0.4479,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 44,
+      "bottom_share": 0.0884,
+      "core_height": 180,
+      "core_aspect": 0.467,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1813,
+        "head_thickness": 0.5017
+       },
+       "mirror": {
+        "feet_skew": -0.1813,
+        "head_thickness": -0.5017
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\idle\\idle_01.png",
+      "height": 193,
+      "width": 86,
+      "aspect": 0.4456,
+      "area": 8715,
+      "ink_fraction": 0.4522,
+      "dominant": 0.9999,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.088,
+      "core_height": 181,
+      "core_aspect": 0.464,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1813,
+        "head_thickness": 0.4992
+       },
+       "mirror": {
+        "feet_skew": -0.1813,
+        "head_thickness": -0.4992
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\idle\\idle_02.png",
+      "height": 193,
+      "width": 86,
+      "aspect": 0.4456,
+      "area": 8719,
+      "ink_fraction": 0.4551,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.088,
+      "core_height": 181,
+      "core_aspect": 0.464,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1813,
+        "head_thickness": 0.5
+       },
+       "mirror": {
+        "feet_skew": -0.1813,
+        "head_thickness": -0.5
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\idle\\idle_03.png",
+      "height": 193,
+      "width": 86,
+      "aspect": 0.4456,
+      "area": 8715,
+      "ink_fraction": 0.4522,
+      "dominant": 0.9999,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.088,
+      "core_height": 181,
+      "core_aspect": 0.464,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1813,
+        "head_thickness": 0.4992
+       },
+       "mirror": {
+        "feet_skew": -0.1813,
+        "head_thickness": -0.4992
+       }
+      }
+     }
+    ]
+   },
+   "walk": {
+    "unit": "medieval_archer",
+    "cycle": "walk",
+    "frames": 8,
+    "gate_profile": "walk",
+    "identity": {
+     "colours_median": 48,
+     "height_median_px": 192.0,
+     "ink_median": 0.4478
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249,
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.0208
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.2396,
+       "aspects": [
+        0.534,
+        0.5052,
+        0.6425,
+        0.5789,
+        0.567,
+        0.5812,
+        0.5361,
+        0.6146
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.3,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.7353,
+       "min_iou": 0.578,
+       "max_iou": 0.8887
+      },
+      "limit": [
+       0.4,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4432,
+       "ink_fraction_spread": 0.0895
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1069,
+       "min_ink_fraction": 0.4722,
+       "min_luma_levels": 10,
+       "mean_edge_contrast": 55.7
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9965,
+       "min_hist_similarity": 0.9904
+      },
+      "limit": 0.9,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.7365,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1,
+         1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 8
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\medieval_archer\\walk\\walk_00.png",
+      "height": 191,
+      "width": 102,
+      "aspect": 0.534,
+      "area": 9126,
+      "ink_fraction": 0.4473,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0733,
+      "core_height": 179,
+      "core_aspect": 0.57,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0664,
+        "head_thickness": 0.5679
+       },
+       "mirror": {
+        "feet_skew": -0.0664,
+        "head_thickness": -0.5679
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\walk\\walk_01.png",
+      "height": 192,
+      "width": 97,
+      "aspect": 0.5052,
+      "area": 9386,
+      "ink_fraction": 0.4628,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0934,
+      "core_height": 180,
+      "core_aspect": 0.539,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0959,
+        "head_thickness": 0.4966
+       },
+       "mirror": {
+        "feet_skew": -0.0959,
+        "head_thickness": -0.4966
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\walk\\walk_02.png",
+      "height": 193,
+      "width": 124,
+      "aspect": 0.6425,
+      "area": 10901,
+      "ink_fraction": 0.4833,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0737,
+      "core_height": 181,
+      "core_aspect": 0.674,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0312,
+        "head_thickness": 0.1439
+       },
+       "mirror": {
+        "feet_skew": 0.0312,
+        "head_thickness": -0.1439
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\walk\\walk_03.png",
+      "height": 190,
+      "width": 110,
+      "aspect": 0.5789,
+      "area": 9845,
+      "ink_fraction": 0.447,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0763,
+      "core_height": 178,
+      "core_aspect": 0.618,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0534,
+        "head_thickness": 0.4974
+       },
+       "mirror": {
+        "feet_skew": -0.0534,
+        "head_thickness": -0.4974
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\walk\\walk_04.png",
+      "height": 194,
+      "width": 110,
+      "aspect": 0.567,
+      "area": 9714,
+      "ink_fraction": 0.4462,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0843,
+      "core_height": 182,
+      "core_aspect": 0.604,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0298,
+        "head_thickness": 0.4781
+       },
+       "mirror": {
+        "feet_skew": -0.0298,
+        "head_thickness": -0.4781
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\walk\\walk_05.png",
+      "height": 191,
+      "width": 111,
+      "aspect": 0.5812,
+      "area": 9836,
+      "ink_fraction": 0.4491,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0903,
+      "core_height": 179,
+      "core_aspect": 0.62,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0345,
+        "head_thickness": 0.5172
+       },
+       "mirror": {
+        "feet_skew": -0.0345,
+        "head_thickness": -0.5172
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\walk\\walk_06.png",
+      "height": 194,
+      "width": 104,
+      "aspect": 0.5361,
+      "area": 10197,
+      "ink_fraction": 0.4484,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.1001,
+      "core_height": 182,
+      "core_aspect": 0.571,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.019,
+        "head_thickness": 0.5832
+       },
+       "mirror": {
+        "feet_skew": -0.019,
+        "head_thickness": -0.5832
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\walk\\walk_07.png",
+      "height": 192,
+      "width": 118,
+      "aspect": 0.6146,
+      "area": 11026,
+      "ink_fraction": 0.4432,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0875,
+      "core_height": 180,
+      "core_aspect": 0.656,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0301,
+        "head_thickness": -0.5798
+       },
+       "mirror": {
+        "feet_skew": -0.0301,
+        "head_thickness": 0.5798
+       }
+      }
+     }
+    ]
+   },
+   "attack": {
+    "unit": "medieval_archer",
+    "cycle": "attack",
+    "frames": 5,
+    "gate_profile": "attack",
+    "identity": {
+     "colours_median": 47,
+     "height_median_px": 192.0,
+     "ink_median": 0.4891
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.0365
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.0725,
+       "aspects": [
+        0.6633,
+        0.6263,
+        0.6186,
+        0.6667,
+        0.6667
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.35,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.5724,
+       "min_iou": 0.5203,
+       "max_iou": 0.6789
+      },
+      "limit": [
+       0.3,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4692,
+       "ink_fraction_spread": 0.1286
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 967,
+       "min_ink_fraction": 0.4798,
+       "min_luma_levels": 10,
+       "mean_edge_contrast": 53.7
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9938,
+       "min_hist_similarity": 0.9868
+      },
+      "limit": 0.8,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.5563,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 5
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\medieval_archer\\attack\\attack_00.png",
+      "height": 196,
+      "width": 130,
+      "aspect": 0.6633,
+      "area": 10161,
+      "ink_fraction": 0.4967,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0759,
+      "core_height": 171,
+      "core_aspect": 0.743,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0004,
+        "head_thickness": 0.1499
+       },
+       "mirror": {
+        "feet_skew": 0.0004,
+        "head_thickness": -0.1499
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\attack\\attack_01.png",
+      "height": 190,
+      "width": 119,
+      "aspect": 0.6263,
+      "area": 8747,
+      "ink_fraction": 0.482,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0881,
+      "core_height": 168,
+      "core_aspect": 0.643,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.2328,
+        "head_thickness": -0.4109
+       },
+       "mirror": {
+        "feet_skew": 0.2328,
+        "head_thickness": 0.4109
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\attack\\attack_02.png",
+      "height": 194,
+      "width": 120,
+      "aspect": 0.6186,
+      "area": 8786,
+      "ink_fraction": 0.4891,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.1019,
+      "core_height": 168,
+      "core_aspect": 0.637,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.202,
+        "head_thickness": -0.0926
+       },
+       "mirror": {
+        "feet_skew": 0.202,
+        "head_thickness": 0.0926
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\attack\\attack_03.png",
+      "height": 192,
+      "width": 128,
+      "aspect": 0.6667,
+      "area": 8266,
+      "ink_fraction": 0.4692,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0917,
+      "core_height": 173,
+      "core_aspect": 0.647,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0506,
+        "head_thickness": -0.3548
+       },
+       "mirror": {
+        "feet_skew": 0.0506,
+        "head_thickness": 0.3548
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\attack\\attack_04.png",
+      "height": 189,
+      "width": 126,
+      "aspect": 0.6667,
+      "area": 9552,
+      "ink_fraction": 0.5321,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0706,
+      "core_height": 174,
+      "core_aspect": 0.638,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.1381,
+        "head_thickness": 0.9022
+       },
+       "mirror": {
+        "feet_skew": 0.1381,
+        "head_thickness": -0.9022
+       }
+      }
+     }
+    ]
+   },
+   "hit": {
+    "unit": "medieval_archer",
+    "cycle": "hit",
+    "frames": 3,
+    "gate_profile": "hit",
+    "identity": {
+     "colours_median": 47,
+     "height_median_px": 192.0,
+     "ink_median": 0.464
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.0312
+      },
+      "limit": 0.12,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.1906,
+       "aspects": [
+        0.4531,
+        0.5556,
+        0.559
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.45,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.6562,
+       "min_iou": 0.6253,
+       "max_iou": 0.6883
+      },
+      "limit": [
+       0.4,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4526,
+       "ink_fraction_spread": 0.1341
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1040,
+       "min_ink_fraction": 0.4587,
+       "min_luma_levels": 10,
+       "mean_edge_contrast": 56.7
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9942,
+       "min_hist_similarity": 0.9935
+      },
+      "limit": 0.85,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.5765,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1,
+         1
+        ],
+        "head_thickness": [
+         1
+        ]
+       },
+       "frames_measured": 3
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\medieval_archer\\hit\\hit_00.png",
+      "height": 192,
+      "width": 87,
+      "aspect": 0.4531,
+      "area": 9125,
+      "ink_fraction": 0.4526,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0844,
+      "core_height": 180,
+      "core_aspect": 0.472,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0658,
+        "head_thickness": 0.4844
+       },
+       "mirror": {
+        "feet_skew": -0.0658,
+        "head_thickness": -0.4844
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\hit\\hit_01.png",
+      "height": 189,
+      "width": 105,
+      "aspect": 0.5556,
+      "area": 9433,
+      "ink_fraction": 0.464,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0549,
+      "core_height": 178,
+      "core_aspect": 0.59,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0006,
+        "head_thickness": 0.4872
+       },
+       "mirror": {
+        "feet_skew": -0.0006,
+        "head_thickness": -0.4872
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\hit\\hit_02.png",
+      "height": 195,
+      "width": 109,
+      "aspect": 0.559,
+      "area": 10443,
+      "ink_fraction": 0.5148,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.091,
+      "core_height": 180,
+      "core_aspect": 0.589,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.066,
+        "head_thickness": 0.1471
+       },
+       "mirror": {
+        "feet_skew": 0.066,
+        "head_thickness": -0.1471
+       }
+      }
+     }
+    ]
+   },
+   "death": {
+    "unit": "medieval_archer",
+    "cycle": "death",
+    "frames": 4,
+    "gate_profile": "death",
+    "identity": {
+     "colours_median": 47,
+     "height_median_px": 192.0,
+     "ink_median": 0.3866
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.4531
+      },
+      "limit": null,
+      "status": "NOT APPLICABLE",
+      "note": "a death animation changes the character height on purpose"
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.9363,
+       "aspects": [
+        0.7615,
+        0.5677,
+        1.2368,
+        1.5032
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": null,
+      "status": "NOT APPLICABLE",
+      "note_limit": "a body collapsing sideways changes the silhouette width on purpose"
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 0.9998
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.3189,
+       "min_iou": 0.1594,
+       "max_iou": 0.4666
+      },
+      "limit": [
+       0.2,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.3554,
+       "ink_fraction_spread": 0.1472
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1062,
+       "min_ink_fraction": 0.3676,
+       "min_luma_levels": 10,
+       "mean_edge_contrast": 57.2
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9833,
+       "min_hist_similarity": 0.9678
+      },
+      "limit": 0.85,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.4796,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": false
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1,
+         1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 4
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     },
+     "death_collapse": {
+      "value": {
+       "body_core_heights": [
+        228,
+        229,
+        152,
+        116
+       ],
+       "body_core_aspects": [
+        0.781,
+        0.568,
+        1.23,
+        2.009
+       ],
+       "core_height_ratio": 0.509,
+       "frames_that_grow": []
+      },
+      "limit": "body core (silhouette opened with a 4 px disc, so a long weapon does not count) shrinks to <= 65 % of the standing frame and ends wider than tall, with no frame growing",
+      "status": "PASS"
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\medieval_archer\\death\\death_00.png",
+      "height": 239,
+      "width": 182,
+      "aspect": 0.7615,
+      "area": 16322,
+      "ink_fraction": 0.4123,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0921,
+      "core_height": 228,
+      "core_aspect": 0.781,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0413,
+        "head_thickness": 0.2203
+       },
+       "mirror": {
+        "feet_skew": -0.0413,
+        "head_thickness": -0.2203
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\death\\death_01.png",
+      "height": 229,
+      "width": 130,
+      "aspect": 0.5677,
+      "area": 13038,
+      "ink_fraction": 0.3794,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.1015,
+      "core_height": 229,
+      "core_aspect": 0.568,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0058,
+        "head_thickness": 0.0818
+       },
+       "mirror": {
+        "feet_skew": 0.0058,
+        "head_thickness": -0.0818
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\death\\death_02.png",
+      "height": 152,
+      "width": 188,
+      "aspect": 1.2368,
+      "area": 14965,
+      "ink_fraction": 0.3554,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.1082,
+      "core_height": 152,
+      "core_aspect": 1.23,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0288,
+        "head_thickness": -0.4832
+       },
+       "mirror": {
+        "feet_skew": 0.0288,
+        "head_thickness": 0.4832
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_archer\\death\\death_03.png",
+      "height": 155,
+      "width": 233,
+      "aspect": 1.5032,
+      "area": 11649,
+      "ink_fraction": 0.3937,
+      "dominant": 0.9998,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.2365,
+      "core_height": 116,
+      "core_aspect": 2.009,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0259,
+        "head_thickness": 0.0
+       },
+       "mirror": {
+        "feet_skew": 0.0259,
+        "head_thickness": 0.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  "medieval_armored": {
+   "idle": {
+    "unit": "medieval_armored",
+    "cycle": "idle",
+    "frames": 4,
+    "gate_profile": "idle",
+    "identity": {
+     "colours_median": 46,
+     "height_median_px": 193.0,
+     "ink_median": 0.393
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 193.0,
+       "relative_spread": 0.0052
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.0052,
+       "aspects": [
+        0.6562,
+        0.6528,
+        0.6528,
+        0.6528
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.3,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.9889,
+       "min_iou": 0.9859,
+       "max_iou": 0.9919
+      },
+      "limit": [
+       0.9,
+       0.995
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.3873,
+       "ink_fraction_spread": 0.0158
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1108,
+       "min_ink_fraction": 0.4211,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 60.3
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9975,
+       "min_hist_similarity": 0.9931
+      },
+      "limit": 0.9,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.9874,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": ">= 0.90 (feet planted)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         1
+        ],
+        "head_thickness": [
+         1
+        ]
+       },
+       "frames_measured": 4
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "not enough frames to validate the metric"
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\medieval_armored\\idle\\idle_00.png",
+      "height": 192,
+      "width": 126,
+      "aspect": 0.6562,
+      "area": 9807,
+      "ink_fraction": 0.3935,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 40,
+      "bottom_share": 0.0831,
+      "core_height": 192,
+      "core_aspect": 0.641,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1388,
+        "head_thickness": 0.5936
+       },
+       "mirror": {
+        "feet_skew": -0.1388,
+        "head_thickness": -0.5936
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\idle\\idle_01.png",
+      "height": 193,
+      "width": 126,
+      "aspect": 0.6528,
+      "area": 9847,
+      "ink_fraction": 0.393,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 46,
+      "bottom_share": 0.0828,
+      "core_height": 193,
+      "core_aspect": 0.637,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1388,
+        "head_thickness": 0.6425
+       },
+       "mirror": {
+        "feet_skew": -0.1388,
+        "head_thickness": -0.6425
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\idle\\idle_02.png",
+      "height": 193,
+      "width": 126,
+      "aspect": 0.6528,
+      "area": 9845,
+      "ink_fraction": 0.3873,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 46,
+      "bottom_share": 0.0828,
+      "core_height": 193,
+      "core_aspect": 0.642,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1388,
+        "head_thickness": 0.5936
+       },
+       "mirror": {
+        "feet_skew": -0.1388,
+        "head_thickness": -0.5936
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\idle\\idle_03.png",
+      "height": 193,
+      "width": 126,
+      "aspect": 0.6528,
+      "area": 9847,
+      "ink_fraction": 0.393,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 46,
+      "bottom_share": 0.0828,
+      "core_height": 193,
+      "core_aspect": 0.637,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1388,
+        "head_thickness": 0.6425
+       },
+       "mirror": {
+        "feet_skew": -0.1388,
+        "head_thickness": -0.6425
+       }
+      }
+     }
+    ]
+   },
+   "walk": {
+    "unit": "medieval_armored",
+    "cycle": "walk",
+    "frames": 8,
+    "gate_profile": "walk",
+    "identity": {
+     "colours_median": 47,
+     "height_median_px": 192.0,
+     "ink_median": 0.4004
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249,
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.0417
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.2598,
+       "aspects": [
+        0.7604,
+        0.6684,
+        0.6718,
+        0.6436,
+        0.8158,
+        0.7031,
+        0.6615,
+        0.6417
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.3,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.6585,
+       "min_iou": 0.472,
+       "max_iou": 0.8296
+      },
+      "limit": [
+       0.4,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.3662,
+       "ink_fraction_spread": 0.1376
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1137,
+       "min_ink_fraction": 0.3661,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 58.0
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9667,
+       "min_hist_similarity": 0.9355
+      },
+      "limit": 0.9,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.54,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         1
+        ],
+        "head_thickness": [
+         1
+        ]
+       },
+       "frames_measured": 8
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "not enough frames to validate the metric"
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\medieval_armored\\walk\\walk_00.png",
+      "height": 192,
+      "width": 146,
+      "aspect": 0.7604,
+      "area": 10479,
+      "ink_fraction": 0.4144,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0803,
+      "core_height": 192,
+      "core_aspect": 0.698,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1508,
+        "head_thickness": 0.6354
+       },
+       "mirror": {
+        "feet_skew": -0.1508,
+        "head_thickness": -0.6354
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\walk\\walk_01.png",
+      "height": 193,
+      "width": 129,
+      "aspect": 0.6684,
+      "area": 10840,
+      "ink_fraction": 0.3964,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0887,
+      "core_height": 193,
+      "core_aspect": 0.653,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0863,
+        "head_thickness": 0.6548
+       },
+       "mirror": {
+        "feet_skew": -0.0863,
+        "head_thickness": -0.6548
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\walk\\walk_02.png",
+      "height": 195,
+      "width": 131,
+      "aspect": 0.6718,
+      "area": 10844,
+      "ink_fraction": 0.3836,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0689,
+      "core_height": 195,
+      "core_aspect": 0.651,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.052,
+        "head_thickness": 0.5618
+       },
+       "mirror": {
+        "feet_skew": -0.052,
+        "head_thickness": -0.5618
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\walk\\walk_03.png",
+      "height": 188,
+      "width": 121,
+      "aspect": 0.6436,
+      "area": 10165,
+      "ink_fraction": 0.3727,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0648,
+      "core_height": 188,
+      "core_aspect": 0.644,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0205,
+        "head_thickness": 0.6111
+       },
+       "mirror": {
+        "feet_skew": -0.0205,
+        "head_thickness": -0.6111
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\walk\\walk_04.png",
+      "height": 190,
+      "width": 155,
+      "aspect": 0.8158,
+      "area": 10902,
+      "ink_fraction": 0.4045,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0635,
+      "core_height": 189,
+      "core_aspect": 0.788,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1368,
+        "head_thickness": 0.6084
+       },
+       "mirror": {
+        "feet_skew": -0.1368,
+        "head_thickness": -0.6084
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\walk\\walk_05.png",
+      "height": 192,
+      "width": 135,
+      "aspect": 0.7031,
+      "area": 10829,
+      "ink_fraction": 0.4213,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 46,
+      "bottom_share": 0.0707,
+      "core_height": 192,
+      "core_aspect": 0.688,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1125,
+        "head_thickness": 0.6279
+       },
+       "mirror": {
+        "feet_skew": -0.1125,
+        "head_thickness": -0.6279
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\walk\\walk_06.png",
+      "height": 195,
+      "width": 129,
+      "aspect": 0.6615,
+      "area": 10230,
+      "ink_fraction": 0.4091,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.075,
+      "core_height": 195,
+      "core_aspect": 0.646,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0583,
+        "head_thickness": 0.6338
+       },
+       "mirror": {
+        "feet_skew": -0.0583,
+        "head_thickness": -0.6338
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\walk\\walk_07.png",
+      "height": 187,
+      "width": 120,
+      "aspect": 0.6417,
+      "area": 10434,
+      "ink_fraction": 0.3662,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0746,
+      "core_height": 187,
+      "core_aspect": 0.636,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.048,
+        "head_thickness": 0.5446
+       },
+       "mirror": {
+        "feet_skew": -0.048,
+        "head_thickness": -0.5446
+       }
+      }
+     }
+    ]
+   },
+   "attack": {
+    "unit": "medieval_armored",
+    "cycle": "attack",
+    "frames": 5,
+    "gate_profile": "attack",
+    "identity": {
+     "colours_median": 47,
+     "height_median_px": 192.0,
+     "ink_median": 0.3848
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.0469
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.3038,
+       "aspects": [
+        0.601,
+        0.7409,
+        0.6667,
+        0.8261,
+        0.7553
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.35,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.6469,
+       "min_iou": 0.5129,
+       "max_iou": 0.7906
+      },
+      "limit": [
+       0.3,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.3693,
+       "ink_fraction_spread": 0.2217
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1241,
+       "min_ink_fraction": 0.3603,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 58.7
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9836,
+       "min_hist_similarity": 0.9745
+      },
+      "limit": 0.8,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.5642,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         1
+        ],
+        "head_thickness": [
+         1
+        ]
+       },
+       "frames_measured": 5
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "not enough frames to validate the metric"
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\medieval_armored\\attack\\attack_00.png",
+      "height": 193,
+      "width": 116,
+      "aspect": 0.601,
+      "area": 10904,
+      "ink_fraction": 0.3848,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.077,
+      "core_height": 190,
+      "core_aspect": 0.611,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0001,
+        "head_thickness": 0.7402
+       },
+       "mirror": {
+        "feet_skew": 0.0001,
+        "head_thickness": -0.7402
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\attack\\attack_01.png",
+      "height": 193,
+      "width": 143,
+      "aspect": 0.7409,
+      "area": 11617,
+      "ink_fraction": 0.3748,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0735,
+      "core_height": 193,
+      "core_aspect": 0.637,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0472,
+        "head_thickness": 0.1829
+       },
+       "mirror": {
+        "feet_skew": -0.0472,
+        "head_thickness": -0.1829
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\attack\\attack_02.png",
+      "height": 192,
+      "width": 128,
+      "aspect": 0.6667,
+      "area": 11867,
+      "ink_fraction": 0.3693,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 46,
+      "bottom_share": 0.0799,
+      "core_height": 192,
+      "core_aspect": 0.667,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.042,
+        "head_thickness": 0.2881
+       },
+       "mirror": {
+        "feet_skew": -0.042,
+        "head_thickness": -0.2881
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\attack\\attack_03.png",
+      "height": 184,
+      "width": 152,
+      "aspect": 0.8261,
+      "area": 12574,
+      "ink_fraction": 0.3983,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0671,
+      "core_height": 184,
+      "core_aspect": 0.783,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0098,
+        "head_thickness": 0.3077
+       },
+       "mirror": {
+        "feet_skew": 0.0098,
+        "head_thickness": -0.3077
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\attack\\attack_04.png",
+      "height": 188,
+      "width": 142,
+      "aspect": 0.7553,
+      "area": 10490,
+      "ink_fraction": 0.4546,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 45,
+      "bottom_share": 0.0718,
+      "core_height": 188,
+      "core_aspect": 0.739,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1352,
+        "head_thickness": 0.521
+       },
+       "mirror": {
+        "feet_skew": -0.1352,
+        "head_thickness": -0.521
+       }
+      }
+     }
+    ]
+   },
+   "hit": {
+    "unit": "medieval_armored",
+    "cycle": "hit",
+    "frames": 3,
+    "gate_profile": "hit",
+    "identity": {
+     "colours_median": 47,
+     "height_median_px": 192.0,
+     "ink_median": 0.3955
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.0104
+      },
+      "limit": 0.12,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.3073,
+       "aspects": [
+        0.7396,
+        0.5938,
+        0.8211
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.45,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.5867,
+       "min_iou": 0.5092,
+       "max_iou": 0.6805
+      },
+      "limit": [
+       0.4,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.3907,
+       "ink_fraction_spread": 0.0508
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1098,
+       "min_ink_fraction": 0.387,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 57.0
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9764,
+       "min_hist_similarity": 0.971
+      },
+      "limit": 0.85,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.5773,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1,
+         1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 3
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\medieval_armored\\hit\\hit_00.png",
+      "height": 192,
+      "width": 142,
+      "aspect": 0.7396,
+      "area": 9655,
+      "ink_fraction": 0.4108,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 45,
+      "bottom_share": 0.0832,
+      "core_height": 192,
+      "core_aspect": 0.693,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1774,
+        "head_thickness": 0.6335
+       },
+       "mirror": {
+        "feet_skew": -0.1774,
+        "head_thickness": -0.6335
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\hit\\hit_01.png",
+      "height": 192,
+      "width": 114,
+      "aspect": 0.5938,
+      "area": 11782,
+      "ink_fraction": 0.3955,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.071,
+      "core_height": 192,
+      "core_aspect": 0.573,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.026,
+        "head_thickness": 0.4181
+       },
+       "mirror": {
+        "feet_skew": 0.026,
+        "head_thickness": -0.4181
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\hit\\hit_02.png",
+      "height": 190,
+      "width": 156,
+      "aspect": 0.8211,
+      "area": 11756,
+      "ink_fraction": 0.3907,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0823,
+      "core_height": 190,
+      "core_aspect": 0.721,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1622,
+        "head_thickness": -0.115
+       },
+       "mirror": {
+        "feet_skew": -0.1622,
+        "head_thickness": 0.115
+       }
+      }
+     }
+    ]
+   },
+   "death": {
+    "unit": "medieval_armored",
+    "cycle": "death",
+    "frames": 4,
+    "gate_profile": "death",
+    "identity": {
+     "colours_median": 47,
+     "height_median_px": 192.0,
+     "ink_median": 0.3702
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.6875
+      },
+      "limit": null,
+      "status": "NOT APPLICABLE",
+      "note": "a death animation changes the character height on purpose"
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 2.0766,
+       "aspects": [
+        0.6727,
+        0.7,
+        1.1037,
+        2.5455
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": null,
+      "status": "NOT APPLICABLE",
+      "note_limit": "a body collapsing sideways changes the silhouette width on purpose"
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.425,
+       "min_iou": 0.1446,
+       "max_iou": 0.7671
+      },
+      "limit": [
+       0.2,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.3356,
+       "ink_fraction_spread": 0.1748
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1138,
+       "min_ink_fraction": 0.323,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 56.2
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9076,
+       "min_hist_similarity": 0.874
+      },
+      "limit": 0.85,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.5885,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 4
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     },
+     "death_collapse": {
+      "value": {
+       "body_core_heights": [
+        220,
+        220,
+        162,
+        88
+       ],
+       "body_core_aspects": [
+        0.668,
+        0.655,
+        1.105,
+        2.545
+       ],
+       "core_height_ratio": 0.4,
+       "frames_that_grow": []
+      },
+      "limit": "body core (silhouette opened with a 4 px disc, so a long weapon does not count) shrinks to <= 65 % of the standing frame and ends wider than tall, with no frame growing",
+      "status": "PASS"
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\medieval_armored\\death\\death_00.png",
+      "height": 220,
+      "width": 148,
+      "aspect": 0.6727,
+      "area": 13856,
+      "ink_fraction": 0.3911,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0733,
+      "core_height": 220,
+      "core_aspect": 0.668,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1473,
+        "head_thickness": 0.512
+       },
+       "mirror": {
+        "feet_skew": -0.1473,
+        "head_thickness": -0.512
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\death\\death_01.png",
+      "height": 220,
+      "width": 154,
+      "aspect": 0.7,
+      "area": 13286,
+      "ink_fraction": 0.4003,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0877,
+      "core_height": 220,
+      "core_aspect": 0.655,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.146,
+        "head_thickness": 0.605
+       },
+       "mirror": {
+        "feet_skew": -0.146,
+        "head_thickness": -0.605
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\death\\death_02.png",
+      "height": 164,
+      "width": 181,
+      "aspect": 1.1037,
+      "area": 15411,
+      "ink_fraction": 0.3493,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 46,
+      "bottom_share": 0.1028,
+      "core_height": 162,
+      "core_aspect": 1.105,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0395,
+        "head_thickness": 0.1462
+       },
+       "mirror": {
+        "feet_skew": -0.0395,
+        "head_thickness": -0.1462
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\medieval_armored\\death\\death_03.png",
+      "height": 88,
+      "width": 224,
+      "aspect": 2.5455,
+      "area": 12362,
+      "ink_fraction": 0.3356,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 46,
+      "bottom_share": 0.0895,
+      "core_height": 88,
+      "core_aspect": 2.545,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0153,
+        "head_thickness": -0.2647
+       },
+       "mirror": {
+        "feet_skew": -0.0153,
+        "head_thickness": 0.2647
+       }
+      }
+     }
+    ]
+   }
+  },
+  "prehistoric_melee": {
+   "idle": {
+    "unit": "prehistoric_melee",
+    "cycle": "idle",
+    "frames": 4,
+    "gate_profile": "idle",
+    "identity": {
+     "colours_median": 48,
+     "height_median_px": 193.0,
+     "ink_median": 0.4402
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 193.0,
+       "relative_spread": 0.0052
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.0052,
+       "aspects": [
+        0.849,
+        0.8446,
+        0.8446,
+        0.8446
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.3,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.9873,
+       "min_iou": 0.9871,
+       "max_iou": 0.9875
+      },
+      "limit": [
+       0.9,
+       0.995
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4395,
+       "ink_fraction_spread": 0.0086
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1608,
+       "min_ink_fraction": 0.4314,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 70.1
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9991,
+       "min_hist_similarity": 0.9976
+      },
+      "limit": 0.9,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.9971,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": ">= 0.90 (feet planted)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [],
+        "head_thickness": [
+         1
+        ]
+       },
+       "frames_measured": 4
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "not enough frames to validate the metric"
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\idle\\idle_00.png",
+      "height": 192,
+      "width": 163,
+      "aspect": 0.849,
+      "area": 14266,
+      "ink_fraction": 0.4409,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 40,
+      "bottom_share": 0.0626,
+      "core_height": 190,
+      "core_aspect": 0.858,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.005,
+        "head_thickness": 0.8041
+       },
+       "mirror": {
+        "feet_skew": 0.005,
+        "head_thickness": -0.8041
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\idle\\idle_01.png",
+      "height": 193,
+      "width": 163,
+      "aspect": 0.8446,
+      "area": 14291,
+      "ink_fraction": 0.4395,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0625,
+      "core_height": 191,
+      "core_aspect": 0.853,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.005,
+        "head_thickness": 0.8254
+       },
+       "mirror": {
+        "feet_skew": 0.005,
+        "head_thickness": -0.8254
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\idle\\idle_02.png",
+      "height": 193,
+      "width": 163,
+      "aspect": 0.8446,
+      "area": 14363,
+      "ink_fraction": 0.4433,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0622,
+      "core_height": 191,
+      "core_aspect": 0.853,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.005,
+        "head_thickness": 0.8041
+       },
+       "mirror": {
+        "feet_skew": 0.005,
+        "head_thickness": -0.8041
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\idle\\idle_03.png",
+      "height": 193,
+      "width": 163,
+      "aspect": 0.8446,
+      "area": 14291,
+      "ink_fraction": 0.4395,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0625,
+      "core_height": 191,
+      "core_aspect": 0.853,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.005,
+        "head_thickness": 0.8254
+       },
+       "mirror": {
+        "feet_skew": 0.005,
+        "head_thickness": -0.8254
+       }
+      }
+     }
+    ]
+   },
+   "walk": {
+    "unit": "prehistoric_melee",
+    "cycle": "walk",
+    "frames": 8,
+    "gate_profile": "walk",
+    "identity": {
+     "colours_median": 47,
+     "height_median_px": 192.0,
+     "ink_median": 0.4487
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249,
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.0417
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.1466,
+       "aspects": [
+        1.0632,
+        0.9843,
+        0.933,
+        0.9531,
+        0.9796,
+        0.9192,
+        0.9843,
+        1.0469
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.3,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.5633,
+       "min_iou": 0.3698,
+       "max_iou": 0.8389
+      },
+      "limit": [
+       0.4,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4356,
+       "ink_fraction_spread": 0.0911
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1671,
+       "min_ink_fraction": 0.426,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 63.5
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.978,
+       "min_hist_similarity": 0.9332
+      },
+      "limit": 0.9,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.5525,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1,
+         1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 8
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_00.png",
+      "height": 190,
+      "width": 202,
+      "aspect": 1.0632,
+      "area": 15250,
+      "ink_fraction": 0.4569,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0714,
+      "core_height": 188,
+      "core_aspect": 1.074,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0016,
+        "head_thickness": -0.4553
+       },
+       "mirror": {
+        "feet_skew": -0.0016,
+        "head_thickness": 0.4553
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_01.png",
+      "height": 191,
+      "width": 188,
+      "aspect": 0.9843,
+      "area": 16572,
+      "ink_fraction": 0.4356,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0643,
+      "core_height": 189,
+      "core_aspect": 0.995,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0414,
+        "head_thickness": -0.712
+       },
+       "mirror": {
+        "feet_skew": -0.0414,
+        "head_thickness": 0.712
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_02.png",
+      "height": 194,
+      "width": 181,
+      "aspect": 0.933,
+      "area": 15492,
+      "ink_fraction": 0.4693,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0724,
+      "core_height": 192,
+      "core_aspect": 0.943,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0077,
+        "head_thickness": 0.0584
+       },
+       "mirror": {
+        "feet_skew": -0.0077,
+        "head_thickness": -0.0584
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_03.png",
+      "height": 192,
+      "width": 183,
+      "aspect": 0.9531,
+      "area": 15003,
+      "ink_fraction": 0.4412,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0477,
+      "core_height": 190,
+      "core_aspect": 0.963,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.1097,
+        "head_thickness": 0.1499
+       },
+       "mirror": {
+        "feet_skew": 0.1097,
+        "head_thickness": -0.1499
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_04.png",
+      "height": 196,
+      "width": 192,
+      "aspect": 0.9796,
+      "area": 15469,
+      "ink_fraction": 0.4409,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0471,
+      "core_height": 194,
+      "core_aspect": 0.99,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.1367,
+        "head_thickness": 0.1452
+       },
+       "mirror": {
+        "feet_skew": 0.1367,
+        "head_thickness": -0.1452
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_05.png",
+      "height": 198,
+      "width": 182,
+      "aspect": 0.9192,
+      "area": 15499,
+      "ink_fraction": 0.4403,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.081,
+      "core_height": 196,
+      "core_aspect": 0.929,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.006,
+        "head_thickness": 0.3721
+       },
+       "mirror": {
+        "feet_skew": -0.006,
+        "head_thickness": -0.3721
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_06.png",
+      "height": 191,
+      "width": 188,
+      "aspect": 0.9843,
+      "area": 15324,
+      "ink_fraction": 0.4563,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.059,
+      "core_height": 189,
+      "core_aspect": 0.995,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0032,
+        "head_thickness": 0.3516
+       },
+       "mirror": {
+        "feet_skew": 0.0032,
+        "head_thickness": -0.3516
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_07.png",
+      "height": 192,
+      "width": 201,
+      "aspect": 1.0469,
+      "area": 15218,
+      "ink_fraction": 0.4765,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0502,
+      "core_height": 190,
+      "core_aspect": 1.058,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0062,
+        "head_thickness": 0.074
+       },
+       "mirror": {
+        "feet_skew": 0.0062,
+        "head_thickness": -0.074
+       }
+      }
+     }
+    ]
+   },
+   "attack": {
+    "unit": "prehistoric_melee",
+    "cycle": "attack",
+    "frames": 5,
+    "gate_profile": "attack",
+    "identity": {
+     "colours_median": 48,
+     "height_median_px": 192.0,
+     "ink_median": 0.448
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.0677
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.2761,
+       "aspects": [
+        0.7512,
+        0.8627,
+        0.901,
+        0.9634,
+        1.0
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.35,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.4777,
+       "min_iou": 0.3892,
+       "max_iou": 0.5959
+      },
+      "limit": [
+       0.3,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4376,
+       "ink_fraction_spread": 0.0393
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1359,
+       "min_ink_fraction": 0.4299,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 64.5
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9619,
+       "min_hist_similarity": 0.9446
+      },
+      "limit": 0.8,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.5499,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1,
+         1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 5
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\attack\\attack_00.png",
+      "height": 201,
+      "width": 151,
+      "aspect": 0.7512,
+      "area": 12910,
+      "ink_fraction": 0.4552,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0716,
+      "core_height": 201,
+      "core_aspect": 0.751,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0752,
+        "head_thickness": 0.5228
+       },
+       "mirror": {
+        "feet_skew": -0.0752,
+        "head_thickness": -0.5228
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\attack\\attack_01.png",
+      "height": 204,
+      "width": 176,
+      "aspect": 0.8627,
+      "area": 15457,
+      "ink_fraction": 0.4538,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0725,
+      "core_height": 204,
+      "core_aspect": 0.863,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.1565,
+        "head_thickness": 0.0389
+       },
+       "mirror": {
+        "feet_skew": 0.1565,
+        "head_thickness": -0.0389
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\attack\\attack_02.png",
+      "height": 192,
+      "width": 173,
+      "aspect": 0.901,
+      "area": 14683,
+      "ink_fraction": 0.4401,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0706,
+      "core_height": 190,
+      "core_aspect": 0.911,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.1098,
+        "head_thickness": -0.3857
+       },
+       "mirror": {
+        "feet_skew": 0.1098,
+        "head_thickness": 0.3857
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\attack\\attack_03.png",
+      "height": 191,
+      "width": 184,
+      "aspect": 0.9634,
+      "area": 14323,
+      "ink_fraction": 0.4376,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0596,
+      "core_height": 190,
+      "core_aspect": 0.968,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0854,
+        "head_thickness": 0.153
+       },
+       "mirror": {
+        "feet_skew": 0.0854,
+        "head_thickness": -0.153
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\attack\\attack_04.png",
+      "height": 192,
+      "width": 192,
+      "aspect": 1.0,
+      "area": 15456,
+      "ink_fraction": 0.448,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.074,
+      "core_height": 190,
+      "core_aspect": 1.011,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0084,
+        "head_thickness": 0.0735
+       },
+       "mirror": {
+        "feet_skew": -0.0084,
+        "head_thickness": -0.0735
+       }
+      }
+     }
+    ]
+   },
+   "hit": {
+    "unit": "prehistoric_melee",
+    "cycle": "hit",
+    "frames": 3,
+    "gate_profile": "hit",
+    "identity": {
+     "colours_median": 48,
+     "height_median_px": 192.0,
+     "ink_median": 0.4721
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.1198
+      },
+      "limit": 0.12,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.1443,
+       "aspects": [
+        0.9479,
+        0.8242,
+        0.961
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.45,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.479,
+       "min_iou": 0.4196,
+       "max_iou": 0.5737
+      },
+      "limit": [
+       0.4,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4323,
+       "ink_fraction_spread": 0.0864
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1560,
+       "min_ink_fraction": 0.4686,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 62.1
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9681,
+       "min_hist_similarity": 0.9552
+      },
+      "limit": 0.85,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.5543,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1,
+         1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 3
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\hit\\hit_00.png",
+      "height": 192,
+      "width": 182,
+      "aspect": 0.9479,
+      "area": 13738,
+      "ink_fraction": 0.4323,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0662,
+      "core_height": 191,
+      "core_aspect": 0.953,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0154,
+        "head_thickness": 0.1798
+       },
+       "mirror": {
+        "feet_skew": -0.0154,
+        "head_thickness": -0.1798
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\hit\\hit_01.png",
+      "height": 182,
+      "width": 150,
+      "aspect": 0.8242,
+      "area": 13878,
+      "ink_fraction": 0.4731,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0597,
+      "core_height": 180,
+      "core_aspect": 0.833,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.126,
+        "head_thickness": 0.1763
+       },
+       "mirror": {
+        "feet_skew": -0.126,
+        "head_thickness": -0.1763
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\hit\\hit_02.png",
+      "height": 205,
+      "width": 197,
+      "aspect": 0.961,
+      "area": 16186,
+      "ink_fraction": 0.4721,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0676,
+      "core_height": 205,
+      "core_aspect": 0.961,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.079,
+        "head_thickness": -0.2561
+       },
+       "mirror": {
+        "feet_skew": 0.079,
+        "head_thickness": 0.2561
+       }
+      }
+     }
+    ]
+   },
+   "death": {
+    "unit": "prehistoric_melee",
+    "cycle": "death",
+    "frames": 4,
+    "gate_profile": "death",
+    "identity": {
+     "colours_median": 48,
+     "height_median_px": 192.0,
+     "ink_median": 0.4296
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.5729
+      },
+      "limit": null,
+      "status": "NOT APPLICABLE",
+      "note": "a death animation changes the character height on purpose"
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 1.3819,
+       "aspects": [
+        0.8309,
+        0.6875,
+        1.113,
+        2.0306
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": null,
+      "status": "NOT APPLICABLE",
+      "note_limit": "a body collapsing sideways changes the silhouette width on purpose"
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.4235,
+       "min_iou": 0.2357,
+       "max_iou": 0.6586
+      },
+      "limit": [
+       0.2,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.3814,
+       "ink_fraction_spread": 0.1909
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1389,
+       "min_ink_fraction": 0.4087,
+       "min_luma_levels": 10,
+       "mean_edge_contrast": 62.9
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9581,
+       "min_hist_similarity": 0.9115
+      },
+      "limit": 0.85,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.6121,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 4
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     },
+     "death_collapse": {
+      "value": {
+       "body_core_heights": [
+        205,
+        206,
+        176,
+        97
+       ],
+       "body_core_aspects": [
+        0.829,
+        0.689,
+        1.119,
+        2.052
+       ],
+       "core_height_ratio": 0.473,
+       "frames_that_grow": []
+      },
+      "limit": "body core (silhouette opened with a 4 px disc, so a long weapon does not count) shrinks to <= 65 % of the standing frame and ends wider than tall, with no frame growing",
+      "status": "PASS"
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\death\\death_00.png",
+      "height": 207,
+      "width": 172,
+      "aspect": 0.8309,
+      "area": 15655,
+      "ink_fraction": 0.4406,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0833,
+      "core_height": 205,
+      "core_aspect": 0.829,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1207,
+        "head_thickness": -0.3045
+       },
+       "mirror": {
+        "feet_skew": -0.1207,
+        "head_thickness": 0.3045
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\death\\death_01.png",
+      "height": 208,
+      "width": 143,
+      "aspect": 0.6875,
+      "area": 14166,
+      "ink_fraction": 0.4634,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0997,
+      "core_height": 206,
+      "core_aspect": 0.689,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0103,
+        "head_thickness": 0.446
+       },
+       "mirror": {
+        "feet_skew": -0.0103,
+        "head_thickness": -0.446
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\death\\death_02.png",
+      "height": 177,
+      "width": 197,
+      "aspect": 1.113,
+      "area": 16293,
+      "ink_fraction": 0.4186,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.1483,
+      "core_height": 176,
+      "core_aspect": 1.119,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.017,
+        "head_thickness": -0.5496
+       },
+       "mirror": {
+        "feet_skew": 0.017,
+        "head_thickness": 0.5496
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\death\\death_03.png",
+      "height": 98,
+      "width": 199,
+      "aspect": 2.0306,
+      "area": 11453,
+      "ink_fraction": 0.3814,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0759,
+      "core_height": 97,
+      "core_aspect": 2.052,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0862,
+        "head_thickness": -0.839
+       },
+       "mirror": {
+        "feet_skew": -0.0862,
+        "head_thickness": 0.839
+       }
+      }
+     }
+    ]
+   }
+  },
+  "prehistoric_ranged": {
+   "idle": {
+    "unit": "prehistoric_ranged",
+    "cycle": "idle",
+    "frames": 4,
+    "gate_profile": "idle",
+    "identity": {
+     "colours_median": 47,
+     "height_median_px": 193.0,
+     "ink_median": 0.4844
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 193.0,
+       "relative_spread": 0.0052
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.0052,
+       "aspects": [
+        0.6979,
+        0.6943,
+        0.6943,
+        0.6943
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.3,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.9796,
+       "min_iou": 0.9757,
+       "max_iou": 0.9836
+      },
+      "limit": [
+       0.9,
+       0.995
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4804,
+       "ink_fraction_spread": 0.0089
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1328,
+       "min_ink_fraction": 0.4548,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 72.1
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9966,
+       "min_hist_similarity": 0.9904
+      },
+      "limit": 0.9,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.9857,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": ">= 0.90 (feet planted)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         1
+        ],
+        "head_thickness": [
+         -1
+        ]
+       },
+       "frames_measured": 4
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "not enough frames to validate the metric"
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\idle\\idle_00.png",
+      "height": 192,
+      "width": 134,
+      "aspect": 0.6979,
+      "area": 11853,
+      "ink_fraction": 0.4804,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 41,
+      "bottom_share": 0.0655,
+      "core_height": 192,
+      "core_aspect": 0.542,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0742,
+        "head_thickness": -0.3218
+       },
+       "mirror": {
+        "feet_skew": -0.0742,
+        "head_thickness": 0.3218
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\idle\\idle_01.png",
+      "height": 193,
+      "width": 134,
+      "aspect": 0.6943,
+      "area": 11887,
+      "ink_fraction": 0.4847,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0653,
+      "core_height": 193,
+      "core_aspect": 0.539,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0742,
+        "head_thickness": -0.3294
+       },
+       "mirror": {
+        "feet_skew": -0.0742,
+        "head_thickness": 0.3294
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\idle\\idle_02.png",
+      "height": 193,
+      "width": 134,
+      "aspect": 0.6943,
+      "area": 11890,
+      "ink_fraction": 0.484,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0653,
+      "core_height": 193,
+      "core_aspect": 0.539,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0742,
+        "head_thickness": -0.3217
+       },
+       "mirror": {
+        "feet_skew": -0.0742,
+        "head_thickness": 0.3217
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\idle\\idle_03.png",
+      "height": 193,
+      "width": 134,
+      "aspect": 0.6943,
+      "area": 11887,
+      "ink_fraction": 0.4847,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0653,
+      "core_height": 193,
+      "core_aspect": 0.539,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0742,
+        "head_thickness": -0.3294
+       },
+       "mirror": {
+        "feet_skew": -0.0742,
+        "head_thickness": 0.3294
+       }
+      }
+     }
+    ]
+   },
+   "walk": {
+    "unit": "prehistoric_ranged",
+    "cycle": "walk",
+    "frames": 8,
+    "gate_profile": "walk",
+    "identity": {
+     "colours_median": 47,
+     "height_median_px": 192.0,
+     "ink_median": 0.4908
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249,
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.026
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.2244,
+       "aspects": [
+        0.7188,
+        0.8438,
+        0.9105,
+        0.8783,
+        0.8646,
+        0.7423,
+        0.8743,
+        0.8238
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.3,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.6769,
+       "min_iou": 0.5852,
+       "max_iou": 0.7976
+      },
+      "limit": [
+       0.4,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4685,
+       "ink_fraction_spread": 0.0772
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1343,
+       "min_ink_fraction": 0.4734,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 63.0
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9826,
+       "min_hist_similarity": 0.9614
+      },
+      "limit": 0.9,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.62,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1,
+         1
+        ],
+        "head_thickness": [
+         -1
+        ]
+       },
+       "frames_measured": 8
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\walk\\walk_00.png",
+      "height": 192,
+      "width": 138,
+      "aspect": 0.7188,
+      "area": 11806,
+      "ink_fraction": 0.4685,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0773,
+      "core_height": 190,
+      "core_aspect": 0.711,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.091,
+        "head_thickness": -0.387
+       },
+       "mirror": {
+        "feet_skew": -0.091,
+        "head_thickness": 0.387
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\walk\\walk_01.png",
+      "height": 192,
+      "width": 162,
+      "aspect": 0.8438,
+      "area": 12326,
+      "ink_fraction": 0.4877,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 46,
+      "bottom_share": 0.0901,
+      "core_height": 190,
+      "core_aspect": 0.837,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.09,
+        "head_thickness": -0.412
+       },
+       "mirror": {
+        "feet_skew": -0.09,
+        "head_thickness": 0.412
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\walk\\walk_02.png",
+      "height": 190,
+      "width": 173,
+      "aspect": 0.9105,
+      "area": 12412,
+      "ink_fraction": 0.5064,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0665,
+      "core_height": 188,
+      "core_aspect": 0.835,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0105,
+        "head_thickness": -0.4051
+       },
+       "mirror": {
+        "feet_skew": -0.0105,
+        "head_thickness": 0.4051
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\walk\\walk_03.png",
+      "height": 189,
+      "width": 166,
+      "aspect": 0.8783,
+      "area": 12632,
+      "ink_fraction": 0.494,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0615,
+      "core_height": 188,
+      "core_aspect": 0.702,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0214,
+        "head_thickness": -0.387
+       },
+       "mirror": {
+        "feet_skew": -0.0214,
+        "head_thickness": 0.387
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\walk\\walk_04.png",
+      "height": 192,
+      "width": 166,
+      "aspect": 0.8646,
+      "area": 12411,
+      "ink_fraction": 0.4938,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0692,
+      "core_height": 190,
+      "core_aspect": 0.679,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.007,
+        "head_thickness": -0.3763
+       },
+       "mirror": {
+        "feet_skew": -0.007,
+        "head_thickness": 0.3763
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\walk\\walk_05.png",
+      "height": 194,
+      "width": 144,
+      "aspect": 0.7423,
+      "area": 13023,
+      "ink_fraction": 0.499,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0667,
+      "core_height": 192,
+      "core_aspect": 0.74,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0409,
+        "head_thickness": -0.3407
+       },
+       "mirror": {
+        "feet_skew": -0.0409,
+        "head_thickness": 0.3407
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\walk\\walk_06.png",
+      "height": 191,
+      "width": 167,
+      "aspect": 0.8743,
+      "area": 12718,
+      "ink_fraction": 0.4742,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0572,
+      "core_height": 189,
+      "core_aspect": 0.873,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0396,
+        "head_thickness": -0.3897
+       },
+       "mirror": {
+        "feet_skew": 0.0396,
+        "head_thickness": 0.3897
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\walk\\walk_07.png",
+      "height": 193,
+      "width": 159,
+      "aspect": 0.8238,
+      "area": 12799,
+      "ink_fraction": 0.4743,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0539,
+      "core_height": 191,
+      "core_aspect": 0.822,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.013,
+        "head_thickness": -0.3959
+       },
+       "mirror": {
+        "feet_skew": 0.013,
+        "head_thickness": 0.3959
+       }
+      }
+     }
+    ]
+   },
+   "attack": {
+    "unit": "prehistoric_ranged",
+    "cycle": "attack",
+    "frames": 5,
+    "gate_profile": "attack",
+    "identity": {
+     "colours_median": 47,
+     "height_median_px": 192.0,
+     "ink_median": 0.5042
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.0208
+      },
+      "limit": 0.1,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.0887,
+       "aspects": [
+        0.9323,
+        0.873,
+        0.9267,
+        0.8646,
+        0.8549
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.35,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.5606,
+       "min_iou": 0.509,
+       "max_iou": 0.6471
+      },
+      "limit": [
+       0.3,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.476,
+       "ink_fraction_spread": 0.0795
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1407,
+       "min_ink_fraction": 0.4736,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 61.9
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9765,
+       "min_hist_similarity": 0.949
+      },
+      "limit": 0.8,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.5331,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 5
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\attack\\attack_00.png",
+      "height": 192,
+      "width": 179,
+      "aspect": 0.9323,
+      "area": 12881,
+      "ink_fraction": 0.4951,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0715,
+      "core_height": 190,
+      "core_aspect": 0.779,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.1115,
+        "head_thickness": 0.4533
+       },
+       "mirror": {
+        "feet_skew": 0.1115,
+        "head_thickness": -0.4533
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\attack\\attack_01.png",
+      "height": 189,
+      "width": 165,
+      "aspect": 0.873,
+      "area": 12720,
+      "ink_fraction": 0.476,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0729,
+      "core_height": 187,
+      "core_aspect": 0.866,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0599,
+        "head_thickness": 0.3186
+       },
+       "mirror": {
+        "feet_skew": 0.0599,
+        "head_thickness": -0.3186
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\attack\\attack_02.png",
+      "height": 191,
+      "width": 177,
+      "aspect": 0.9267,
+      "area": 13221,
+      "ink_fraction": 0.5062,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.071,
+      "core_height": 189,
+      "core_aspect": 0.815,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0525,
+        "head_thickness": -0.4004
+       },
+       "mirror": {
+        "feet_skew": 0.0525,
+        "head_thickness": 0.4004
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\attack\\attack_03.png",
+      "height": 192,
+      "width": 166,
+      "aspect": 0.8646,
+      "area": 12611,
+      "ink_fraction": 0.5042,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0758,
+      "core_height": 190,
+      "core_aspect": 0.705,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0943,
+        "head_thickness": 0.2945
+       },
+       "mirror": {
+        "feet_skew": 0.0943,
+        "head_thickness": -0.2945
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\attack\\attack_04.png",
+      "height": 193,
+      "width": 165,
+      "aspect": 0.8549,
+      "area": 12272,
+      "ink_fraction": 0.5161,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0794,
+      "core_height": 191,
+      "core_aspect": 0.853,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0014,
+        "head_thickness": -0.3208
+       },
+       "mirror": {
+        "feet_skew": 0.0014,
+        "head_thickness": 0.3208
+       }
+      }
+     }
+    ]
+   },
+   "hit": {
+    "unit": "prehistoric_ranged",
+    "cycle": "hit",
+    "frames": 3,
+    "gate_profile": "hit",
+    "identity": {
+     "colours_median": 48,
+     "height_median_px": 192.0,
+     "ink_median": 0.494
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.0312
+      },
+      "limit": 0.12,
+      "status": "PASS",
+      "note": null
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 0.136,
+       "aspects": [
+        0.8281,
+        0.7312,
+        0.8438
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": 0.45,
+      "status": "PASS",
+      "note_limit": null
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.6127,
+       "min_iou": 0.5281,
+       "max_iou": 0.6687
+      },
+      "limit": [
+       0.4,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4811,
+       "ink_fraction_spread": 0.0753
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1408,
+       "min_ink_fraction": 0.4868,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 60.3
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9787,
+       "min_hist_similarity": 0.9766
+      },
+      "limit": 0.85,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.6008,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1,
+         1
+        ],
+        "head_thickness": [
+         -1,
+         1
+        ]
+       },
+       "frames_measured": 3
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\hit\\hit_00.png",
+      "height": 192,
+      "width": 159,
+      "aspect": 0.8281,
+      "area": 12346,
+      "ink_fraction": 0.494,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0739,
+      "core_height": 190,
+      "core_aspect": 0.711,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.106,
+        "head_thickness": 0.124
+       },
+       "mirror": {
+        "feet_skew": 0.106,
+        "head_thickness": -0.124
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\hit\\hit_01.png",
+      "height": 186,
+      "width": 136,
+      "aspect": 0.7312,
+      "area": 12002,
+      "ink_fraction": 0.4811,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0553,
+      "core_height": 184,
+      "core_aspect": 0.717,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.1222,
+        "head_thickness": -0.0651
+       },
+       "mirror": {
+        "feet_skew": -0.1222,
+        "head_thickness": 0.0651
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\hit\\hit_02.png",
+      "height": 192,
+      "width": 162,
+      "aspect": 0.8438,
+      "area": 13110,
+      "ink_fraction": 0.5183,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0758,
+      "core_height": 190,
+      "core_aspect": 0.826,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0759,
+        "head_thickness": 0.1416
+       },
+       "mirror": {
+        "feet_skew": 0.0759,
+        "head_thickness": -0.1416
+       }
+      }
+     }
+    ]
+   },
+   "death": {
+    "unit": "prehistoric_ranged",
+    "cycle": "death",
+    "frames": 4,
+    "gate_profile": "death",
+    "identity": {
+     "colours_median": 47,
+     "height_median_px": 192.0,
+     "ink_median": 0.4713
+    },
+    "gates": {
+     "ground_alignment": {
+      "value": {
+       "ground_rows": [
+        249,
+        249,
+        249,
+        249
+       ],
+       "spread_px": 0
+      },
+      "limit": 1,
+      "status": "PASS"
+     },
+     "proportion_stability": {
+      "value": {
+       "height_median_px": 192.0,
+       "relative_spread": 0.5729
+      },
+      "limit": null,
+      "status": "NOT APPLICABLE",
+      "note": "a death animation changes the character height on purpose"
+     },
+     "weapon_persistence": {
+      "value": {
+       "aspect_relative_spread": 1.4329,
+       "aspects": [
+        0.8,
+        0.7913,
+        1.0615,
+        2.125
+       ],
+       "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
+      },
+      "limit": null,
+      "status": "NOT APPLICABLE",
+      "note_limit": "a body collapsing sideways changes the silhouette width on purpose"
+     },
+     "silhouette_cohesion": {
+      "value": {
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
+      },
+      "limit": {
+       "share": 0.2,
+       "dominant": 0.9
+      },
+      "status": "PASS"
+     },
+     "temporal_continuity": {
+      "value": {
+       "mean_iou": 0.3879,
+       "min_iou": 0.1697,
+       "max_iou": 0.6569
+      },
+      "limit": [
+       0.2,
+       0.97
+      ],
+      "status": "PASS"
+     },
+     "outline_quality": {
+      "value": {
+       "ink_fraction_min": 0.4351,
+       "ink_fraction_spread": 0.0961
+      },
+      "limit": "ink >= 0.008 in every frame",
+      "status": "PASS"
+     },
+     "ingame_readability_64px": {
+      "value": {
+       "min_silhouette_px": 1317,
+       "min_ink_fraction": 0.4357,
+       "min_luma_levels": 9,
+       "mean_edge_contrast": 62.2
+      },
+      "limit": {
+       "area": 350,
+       "ink": 0.03,
+       "levels": 4
+      },
+      "status": "PASS"
+     },
+     "colour_stability": {
+      "value": {
+       "mean_hist_similarity": 0.9327,
+       "min_hist_similarity": 0.8946
+      },
+      "limit": 0.85,
+      "status": "PASS"
+     },
+     "leg_motion": {
+      "value": {
+       "mean_lower_iou": 0.5162,
+       "note": "lower-third silhouette overlap between consecutive frames"
+      },
+      "limit": "<= 0.97 (legs move)",
+      "status": "PASS"
+     },
+     "facing_direction": {
+      "value": {
+       "sensitive_to_mirroring": {
+        "feet_skew": true,
+        "head_thickness": true
+       },
+       "signs_on_known_right_facing_frames": {
+        "feet_skew": [
+         -1,
+         1
+        ],
+        "head_thickness": [
+         -1
+        ]
+       },
+       "frames_measured": 4
+      },
+      "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+      "status": "NOT VERIFIED",
+      "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both signs on frames that are known to face right (not specific), so neither can certify direction. Facing is constrained at generation time and must be confirmed by a human in the acceptance interface."
+     },
+     "death_collapse": {
+      "value": {
+       "body_core_heights": [
+        205,
+        206,
+        177,
+        92
+       ],
+       "body_core_aspects": [
+        0.771,
+        0.743,
+        1.068,
+        2.207
+       ],
+       "core_height_ratio": 0.449,
+       "frames_that_grow": []
+      },
+      "limit": "body core (silhouette opened with a 4 px disc, so a long weapon does not count) shrinks to <= 65 % of the standing frame and ends wider than tall, with no frame growing",
+      "status": "PASS"
+     }
+    },
+    "frames_detail": [
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\death\\death_00.png",
+      "height": 205,
+      "width": 164,
+      "aspect": 0.8,
+      "area": 13052,
+      "ink_fraction": 0.4745,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0816,
+      "core_height": 205,
+      "core_aspect": 0.771,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0218,
+        "head_thickness": -0.1156
+       },
+       "mirror": {
+        "feet_skew": -0.0218,
+        "head_thickness": 0.1156
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\death\\death_01.png",
+      "height": 206,
+      "width": 163,
+      "aspect": 0.7913,
+      "area": 14363,
+      "ink_fraction": 0.4681,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0769,
+      "core_height": 206,
+      "core_aspect": 0.743,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0989,
+        "head_thickness": -0.4338
+       },
+       "mirror": {
+        "feet_skew": -0.0989,
+        "head_thickness": 0.4338
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\death\\death_02.png",
+      "height": 179,
+      "width": 190,
+      "aspect": 1.0615,
+      "area": 18638,
+      "ink_fraction": 0.4351,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0869,
+      "core_height": 177,
+      "core_aspect": 1.068,
+      "facing": {
+       "frame": {
+        "feet_skew": -0.0733,
+        "head_thickness": -0.368
+       },
+       "mirror": {
+        "feet_skew": 0.0733,
+        "head_thickness": 0.368
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_ranged\\death\\death_03.png",
+      "height": 96,
+      "width": 204,
+      "aspect": 2.125,
+      "area": 10206,
+      "ink_fraction": 0.4804,
+      "dominant": 1.0,
+      "islands": 0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.1235,
+      "core_height": 92,
+      "core_aspect": 2.207,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0067,
+        "head_thickness": -0.5435
+       },
+       "mirror": {
+        "feet_skew": -0.0067,
+        "head_thickness": 0.5435
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "cost": {
+  "jobs": 70,
+  "generations": 70,
+  "wall_seconds": 3876.3,
+  "generation_seconds": 3680.1,
+  "peak_vram_mb": 7777,
+  "median_vram_mb": 7684,
+  "candidates_evaluated": 289,
+  "candidates_rejected": 145,
+  "rejection_rate": 0.5017,
+  "accepted_frames": 144,
+  "units": 6,
+  "frames_per_unit": 24.0,
+  "gpu_hours": 1.077,
+  "accepted_frames_per_gpu_hour": 133.7,
+  "storage_mb": 201.5,
+  "per_unit_seconds": 646.1,
+  "per_unit_storage_mb": 33.6,
+  "by_roster": {
+   "phase03": {
+    "jobs": 70,
+    "wall_seconds": 3876.3,
+    "units": 6,
+    "accepted_frames": 144,
+    "rejection_rate": 0.5017
+   },
+   "extension": {
+    "jobs": 0,
+    "wall_seconds": 0,
+    "units": 0
+   }
+  }
+ },
+ "forecast": {
+  "basis": {
+   "per_unit_wall_seconds": 646.1,
+   "per_unit_storage_mb": 33.6,
+   "frames_per_unit": 24.0,
+   "note": "straight extrapolation of the six measured units; a real production run adds rework for rejected units, which the rejection rate in this report bounds"
+  },
+  "rows": [
+   {
+    "units": 50,
+    "gpu_hours": 8.97,
+    "wall_clock_hours": 8.97,
+    "storage_gb": 1.64,
+    "jobs": 583,
+    "candidates_evaluated": 2408,
+    "useful_frames_per_gpu_hour": 133.7
+   },
+   {
+    "units": 100,
+    "gpu_hours": 17.95,
+    "wall_clock_hours": 17.95,
+    "storage_gb": 3.28,
+    "jobs": 1167,
+    "candidates_evaluated": 4817,
+    "useful_frames_per_gpu_hour": 133.7
+   },
+   {
+    "units": 200,
+    "gpu_hours": 35.89,
+    "wall_clock_hours": 35.89,
+    "storage_gb": 6.56,
+    "jobs": 2333,
+    "candidates_evaluated": 9633,
+    "useful_frames_per_gpu_hour": 133.7
+   }
+  ]
+ },
+ "summary": {
+  "gate_totals": {
+   "ground_alignment": {
+    "PASS": 30,
+    "FAIL": 0,
+    "NOT VERIFIED": 0,
+    "NOT APPLICABLE": 0
+   },
+   "proportion_stability": {
+    "PASS": 24,
+    "FAIL": 0,
+    "NOT VERIFIED": 0,
+    "NOT APPLICABLE": 6
+   },
+   "weapon_persistence": {
+    "PASS": 24,
+    "FAIL": 0,
+    "NOT VERIFIED": 0,
+    "NOT APPLICABLE": 6
+   },
+   "silhouette_cohesion": {
+    "PASS": 30,
+    "FAIL": 0,
+    "NOT VERIFIED": 0,
+    "NOT APPLICABLE": 0
+   },
+   "temporal_continuity": {
+    "PASS": 30,
+    "FAIL": 0,
+    "NOT VERIFIED": 0,
+    "NOT APPLICABLE": 0
+   },
+   "outline_quality": {
+    "PASS": 30,
+    "FAIL": 0,
+    "NOT VERIFIED": 0,
+    "NOT APPLICABLE": 0
+   },
+   "ingame_readability_64px": {
+    "PASS": 30,
+    "FAIL": 0,
+    "NOT VERIFIED": 0,
+    "NOT APPLICABLE": 0
+   },
+   "colour_stability": {
+    "PASS": 30,
+    "FAIL": 0,
+    "NOT VERIFIED": 0,
+    "NOT APPLICABLE": 0
+   },
+   "leg_motion": {
+    "PASS": 30,
+    "FAIL": 0,
+    "NOT VERIFIED": 0,
+    "NOT APPLICABLE": 0
+   },
+   "facing_direction": {
+    "PASS": 0,
+    "FAIL": 0,
+    "NOT VERIFIED": 30,
+    "NOT APPLICABLE": 0
+   },
+   "death_collapse": {
+    "PASS": 6,
+    "FAIL": 0,
+    "NOT VERIFIED": 0,
+    "NOT APPLICABLE": 0
+   }
+  },
+  "units_measured": 6,
+  "cycles_measured": 30,
+  "any_fail": false,
+  "failures": {},
+  "unverified": [
+   "facing_direction"
+  ]
+ },
+ "style_consistency": {
+  "per_unit": {
+   "futuristic_heavy": {
+    "ink_median": 0.4794,
+    "height_median_px": 192.0,
+    "palette_colours": 48,
+    "max_ground_spread_px": 0
+   },
+   "industrial_rifle": {
+    "ink_median": 0.4341,
+    "height_median_px": 192.0,
+    "palette_colours": 47,
+    "max_ground_spread_px": 0
+   },
+   "medieval_archer": {
+    "ink_median": 0.4522,
+    "height_median_px": 192.0,
+    "palette_colours": 47,
+    "max_ground_spread_px": 0
+   },
+   "medieval_armored": {
+    "ink_median": 0.393,
+    "height_median_px": 192.0,
+    "palette_colours": 47,
+    "max_ground_spread_px": 0
+   },
+   "prehistoric_melee": {
+    "ink_median": 0.448,
+    "height_median_px": 192.0,
+    "palette_colours": 48,
+    "max_ground_spread_px": 0
+   },
+   "prehistoric_ranged": {
+    "ink_median": 0.4908,
+    "height_median_px": 192.0,
+    "palette_colours": 47,
+    "max_ground_spread_px": 0
+   }
+  },
+  "ink_ratio_max_over_min": 1.249,
+  "height_spread_px": 0.0,
+  "palette_spread": 1,
+  "status": "PASS"
+ }
+}

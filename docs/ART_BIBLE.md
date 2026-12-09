@@ -126,3 +126,78 @@ project, so a candidate can be reproduced byte for byte.
    pass but the look is undecided.
 4. Record the decision in `reports/human_acceptance.json`. Only that file can
    make an asset `APPROVED`; no script can.
+
+## 7. Archetype identities (Phase 03, all candidates)
+
+The direction is only worth keeping if it survives a ranged unit, an armoured
+unit and a futuristic unit. Each archetype therefore gets one silhouette rule
+that must be readable at 64 px without colour, and one equipment rule that must
+hold in every frame of every cycle.
+
+| Archetype | Silhouette rule (must read at 64 px) | Equipment that never moves | Failure seen when the rule is not enforced |
+|---|---|---|---|
+| `prehistoric_melee` | oversized club head breaks the head line | club, stone head above the fist | club doubles into a second club lying on the ground |
+| `prehistoric_ranged` | fan of three javelins behind the shoulder | javelin bundle, fur cloak edge | bundle thins to one javelin, then to none |
+| `medieval_armored` | kite shield plus a tall, flat-topped helm | shield on the far arm, sword in the near hand | shield flips to the near side between frames |
+| `medieval_archer` | bow taller than the character, vertical | longbow, quiver on the back | bow shrinks to a hand-crossbow, then to a stick |
+| `industrial_rifle` | long horizontal rifle plus bayonet, greatcoat hem | rifle with bayonet | rifle becomes a musket, a plank, or a second rifle |
+| `futuristic_heavy` | shoulder cannon plus two huge pauldrons | cannon on the near shoulder | cannon duplicates: one on the shoulder, one on the ground |
+
+### The weapon-hold rule
+
+Every cycle carries a hold sentence that is prepended to *every* frame
+instruction and states what the weapon does **not** do: its size, its shape, its
+angle, that there is exactly one of it, and that neither the hand nor the ground
+holds a second copy. The pose text only describes the body. Two measured rules
+come out of Phase 03:
+
+1. Do not describe a weapon position in the pose text and a different one in the
+   hold text. The model renders both (`futuristic_heavy` idle, first attempt:
+   two cannons).
+2. The hold sentence must name the archetype's own carry position. One generic
+   idle hold for all six units produced a cannon lying on the ground next to a
+   cannon on the shoulder.
+
+### What must stay identical across all six archetypes
+
+- contour: one colour, one width, outer 3 px repainted by the refiner;
+- head between a quarter and a third of total height;
+- cel shading: two values per material, flat;
+- side elevation, facing right, one visible eye;
+- shared ground line, one ground row for the whole cycle;
+- ≤ 48 colours per cycle after the palette lock;
+- feet planted, no floating frames, no frame cropped at the cell edge.
+
+## 8. Team variants, second revision
+
+Phase 02 tinted the leather. Phase 03 replaces that with a construction that does
+not depend on the character's palette at all, because a mail hauberk, a grey
+greatcoat and an olive exo-suit have no leather to tint
+(`pipelines/phase03_teams.py`):
+
+- **badge**: blue team a filled **disc**, orange team a filled **diamond**, both
+  inked, radius `0.055 x character height` (≈ 3-4 px at 64 px height), placed at
+  30 % of the silhouette width and 22 % of its height, so it sits on the shoulder
+  in every pose;
+- **ground ring**: a team-coloured ellipse under the feet, so a crowd reads as two
+  armies even when the badges are tiny;
+- **shape first**: disc versus diamond is distinguishable without any colour
+  channel; the hue is the second, redundant cue.
+
+Team colour values: blue `#2460d6`, orange `#ee7a0e`. Contrast between the two
+badge shapes survives deuteranopia, protanopia and tritanopia because it is a
+shape difference.
+
+## 9. Production rules proven in Phase 03
+
+- Two seeds per cycle, one candidate each (the 8 GB tier caps `frame_candidates`
+  at 1); the selector keeps one frame and books the other as a rejection.
+- Cheap cycles (idle 4, hit 3, death 4) run one seed; walk (8) and attack (5) run
+  two. Selection only pays where frames actually differ.
+- The character reference gets two seeds and a deterministic score
+  (`scripts/phase03_produce.py::reference_score`); the reference is the cheapest
+  thing to get wrong and the most expensive to discover late.
+- Targeted single-frame editing stays out of the default repair path (D22/D34):
+  re-roll, substitute a neighbour, or shorten the cycle.
+- Nothing is approved by a script. `reports/human_acceptance_phase03.json` starts
+  as all-`PENDING` and only a human edits it.

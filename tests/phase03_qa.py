@@ -1,0 +1,452 @@
+#!/usr/bin/env python3
+"""Phase 03 automated QA - measurements only, no approvals.
+
+Every number here is recomputed from the committed frames; nothing is copied out
+of a generation log. Gates produce PASS / FAIL / NOT VERIFIED - never "probably".
+
+The facing check deserves a word. Phase 02 could not verify facing (decision D25)
+and Phase 03 was asked for a method that is validated against mirrored negative
+controls. This script therefore does both halves of that validation:
+
+  sensitivity - mirror the frame; a metric that claims to measure facing must
+                flip its sign exactly
+  specificity - on frames that are known to face right, the metric must keep one
+                sign with a usable margin
+
+Two candidate metrics are measured (foot-band mass skew, head-edge thickness
+asymmetry). Both are perfectly sensitive to mirroring and both fail specificity
+within a single cycle, so facing stays NOT VERIFIED. That is a measurement, not a
+concession: the numbers are in reports/phase03_qa.json.
+
+Usage:
+  tools/venv/Scripts/python.exe tests/phase03_qa.py
+"""
+import glob
+import json
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "pipelines"))
+import ae_metrics as M  # noqa: E402
+
+DEFAULTS = os.path.join(ROOT, "pipelines", "phase03_defaults.json")
+STATE = os.path.join(ROOT, "reports", "_p03_state.json")
+BASE = os.path.join(ROOT, "assets", "phase03")
+REPORT = os.path.join(ROOT, "reports", "phase03_qa.json")
+
+# gates
+MAX_GROUND_SPREAD = 1          # px, ground line must not wobble
+MAX_HEIGHT_SPREAD = 0.10       # relative spread of character height in a cycle
+MAX_ASPECT_SPREAD = 0.30       # relative spread of width/height (weapon persistence)
+MAX_ISLAND_FRAMES = 0.20       # share of frames with a detached island
+MIN_MEAN_IOU = 0.40            # frames must not teleport
+MAX_MEAN_IOU = 0.97            # ... and must differ, else it is not an animation
+MIN_INGAME_AREA = 350          # silhouette pixels at 64 px height
+MIN_INGAME_INK = 0.03          # ink outline survives the downscale
+MIN_INGAME_LEVELS = 4          # cel shading bands survive the downscale
+MIN_HIST_SIMILARITY = 0.90     # colour histogram overlap between consecutive frames
+MAX_LOWER_IOU = 0.97           # the legs must actually move during a cycle
+MIN_DOMINANT = 0.90            # one component carries most of the silhouette
+
+# Gate profiles per cycle. A single set of thresholds across five cycles measures
+# the cycle type, not the quality: an idle is SUPPOSED to have near-identical
+# frames, a death is SUPPOSED to collapse, and an attack legitimately produces a
+# muzzle flash. The walk thresholds - the gameplay-critical cycle - are unchanged.
+PROFILES = {
+    "idle":   {"height": 0.10, "aspect": 0.30, "mean_iou": (0.90, 0.995), "lower": "min", "hist": 0.90},
+    "walk":   {"height": 0.10, "aspect": 0.30, "mean_iou": (0.40, 0.97), "lower": "max", "hist": 0.90},
+    "attack": {"height": 0.10, "aspect": 0.35, "mean_iou": (0.30, 0.97), "lower": "max", "hist": 0.80},
+    "hit":    {"height": 0.12, "aspect": 0.45, "mean_iou": (0.40, 0.97), "lower": "max", "hist": 0.85},
+    "death":  {"height": None, "aspect": None, "mean_iou": (0.20, 0.97), "lower": "max", "hist": 0.85},
+}
+
+
+def facing_probe(mask):
+    """Two silhouette cues for facing plus the same two on the mirrored frame."""
+    out = {}
+    for tag, m in (("frame", mask), ("mirror", mask[:, ::-1])):
+        ys, xs = np.nonzero(m)
+        if len(xs) == 0:
+            return None
+        x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+        w, h = x1 - x0 + 1, y1 - y0 + 1
+        centre = (x0 + x1) / 2.0
+        feet = m[y0 + int(0.88 * h): y1 + 1, :]
+        fcols = np.nonzero(feet)[1]
+        feet_skew = float((fcols.mean() - centre) / w) if len(fcols) else None
+        band = m[y0: y0 + int(0.32 * h) + 1, :]
+        bcols = np.nonzero(band.any(axis=0))[0]
+        if len(bcols) >= 4:
+            bx0, bx1 = bcols.min(), bcols.max()
+            k = max(1, int(0.12 * (bx1 - bx0 + 1)))
+            right = band[:, bx1 - k + 1: bx1 + 1].sum(axis=0).mean()
+            left = band[:, bx0: bx0 + k].sum(axis=0).mean()
+            head = float((left - right) / max(1e-6, left + right))
+        else:
+            head = None
+        out[tag] = {"feet_skew": None if feet_skew is None else round(feet_skew, 4),
+                    "head_thickness": None if head is None else round(head, 4)}
+    return out
+
+
+def frame_report(png):
+    a = M.load_rgba(png)
+    m = M.mask_of(a)
+    if not m.any():
+        return None
+    fm = M.frame_metrics(a)
+    val = a[..., :3].max(axis=2)
+    ink = float(((val < 80) & m).sum() / m.sum())
+    from scipy import ndimage
+    lab, n = ndimage.label(m)
+    sizes = ndimage.sum(m, lab, range(1, n + 1)) if n else np.array([0.0])
+    total = float(m.sum())
+    islands = int(sum(1 for s in sizes if s / total >= 0.01)) - 1
+    colours = len({tuple(c) for c in a[m][:, :3].tolist()})
+    ys = np.nonzero(m)[0]
+    band = m[int(ys.max() - 0.10 * (ys.max() - ys.min())):]
+    bottom_share = float(band.sum() / m.sum())
+    return {
+        "file": os.path.relpath(png, ROOT), "mask": m,
+        "height": fm["height"], "width": fm["width"],
+        "aspect": round(fm["width"] / float(fm["height"]), 4),
+        "area": int(total), "ink_fraction": round(ink, 4),
+        "dominant": round(float(sizes.max() / total), 4), "islands": max(0, islands),
+        "ground": fm["ground"], "colours": colours, "bottom_share": round(bottom_share, 4),
+        "core_height": (M.body_core(m) or {}).get("height"),
+        "core_aspect": (M.body_core(m) or {}).get("aspect"),
+        "facing": facing_probe(m),
+    }
+
+
+def ingame_report(img, height):
+    """What survives at the size the game actually draws the character."""
+    scale = 64.0 / float(height)
+    im = img.resize((max(1, int(round(img.width * scale))), max(1, int(round(img.height * scale)))),
+                    Image.LANCZOS)
+    a = np.asarray(im, np.uint8)
+    m = a[..., 3] > 100
+    if not m.any():
+        return None
+    luma = (0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2])
+    ink = float(((luma < 70) & m).sum() / m.sum())
+    levels = len(np.unique((luma[m] // 24).astype(int)))
+    # edge contrast: silhouette pixels adjacent to transparent pixels vs the body interior
+    from scipy import ndimage
+    edge = m & ~ndimage.binary_erosion(m, np.ones((3, 3)))
+    contrast = float(luma[m & ~edge].mean() - luma[edge].mean()) if (m & ~edge).any() and edge.any() else 0.0
+    return {"silhouette_px": int(m.sum()), "ink_fraction": round(ink, 4),
+            "luma_levels": int(levels), "edge_contrast": round(contrast, 1)}
+
+
+def lower_third(mask):
+    """Bottom third of the cell - fixed rows, so frames stay comparable.
+
+    Cropping at each frame's own bounding box would give a different slice per
+    frame and every IoU between them would be meaningless.
+    """
+    return mask[int(0.66 * mask.shape[0]):]
+
+
+def relative_spread(values):
+    vals = [v for v in values if v]
+    if not vals:
+        return None
+    med = float(np.median(vals))
+    return round(float((max(vals) - min(vals)) / med), 4) if med else None
+
+
+def cycle_qa(unit, cycle):
+    files = sorted(glob.glob(os.path.join(BASE, unit, cycle, f"{cycle}_[0-9][0-9].png")))
+    if not files:
+        return None
+    reports = [frame_report(f) for f in files]
+    reports = [r for r in reports if r]
+    masks = [r["mask"] for r in reports]
+    prof = PROFILES[cycle]
+    ious = [M.iou(masks[i], masks[i + 1]) for i in range(len(masks) - 1)]
+    if len(masks) > 2:  # loop closure counts as a transition too
+        ious.append(M.iou(masks[-1], masks[0]))
+    lower_masks = [lower_third(m) for m in masks]
+    lower_ious = [M.iou(lower_masks[i], lower_masks[i + 1]) for i in range(len(lower_masks) - 1)]
+    hists = [M.hist_similarity(M.load_rgba(a), M.load_rgba(b)) for a, b in zip(files, files[1:])]
+    heights = [r["height"] for r in reports]
+    aspects = [r["aspect"] for r in reports]
+    grounds = [r["ground"] for r in reports]
+    height = float(np.median(heights))
+    ingame = [ingame_report(Image.open(f).convert("RGBA"), r["height"]) for f, r in zip(files, reports)]
+
+    facing_frames = [r["facing"] for r in reports if r["facing"]]
+    sens = {"feet_skew": True, "head_thickness": True}
+    signs = {"feet_skew": set(), "head_thickness": set()}
+    for f in facing_frames:
+        for key in sens:
+            a, b = f["frame"][key], f["mirror"][key]
+            if a is None or b is None:
+                continue
+            if abs(a) < 1e-6 or abs(a + b) > 1e-6:
+                sens[key] = False
+            if abs(a) >= 0.02:
+                signs[key].add(np.sign(a))
+
+    gates = {
+        "ground_alignment": {
+            "value": {"ground_rows": grounds, "spread_px": max(grounds) - min(grounds)},
+            "limit": MAX_GROUND_SPREAD,
+            "status": "PASS" if max(grounds) - min(grounds) <= MAX_GROUND_SPREAD else "FAIL"},
+        "proportion_stability": {
+            "value": {"height_median_px": height, "relative_spread": relative_spread(heights)},
+            "limit": prof["height"],
+            "status": ("PASS" if (relative_spread(heights) or 0) <= prof["height"] else "FAIL")
+                      if prof["height"] else "NOT APPLICABLE",
+            "note": None if prof["height"] else "a death animation changes the character height on purpose"},
+        "weapon_persistence": {
+            "value": {"aspect_relative_spread": relative_spread(aspects), "aspects": aspects,
+                      "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"},
+            "limit": prof["aspect"],
+            "status": ("PASS" if (relative_spread(aspects) or 9) <= prof["aspect"] else "FAIL")
+                      if prof["aspect"] else "NOT APPLICABLE",
+            "note_limit": None if prof["aspect"] else "a body collapsing sideways changes the silhouette width on purpose"},
+        "silhouette_cohesion": {
+            "value": {"island_frames": sum(1 for r in reports if r["islands"] > 0),
+                      "share": round(sum(1 for r in reports if r["islands"] > 0) / len(reports), 3),
+                      "min_dominant": min(r["dominant"] for r in reports)},
+            "limit": {"share": MAX_ISLAND_FRAMES, "dominant": MIN_DOMINANT},
+            "status": "PASS" if (sum(1 for r in reports if r["islands"] > 0) / len(reports) <= MAX_ISLAND_FRAMES
+                                 and min(r["dominant"] for r in reports) >= MIN_DOMINANT) else "FAIL"},
+        "temporal_continuity": {
+            "value": {"mean_iou": round(float(np.mean(ious)), 4) if ious else None,
+                      "min_iou": round(float(np.min(ious)), 4) if ious else None,
+                      "max_iou": round(float(np.max(ious)), 4) if ious else None},
+            "limit": list(prof["mean_iou"]),
+            "status": "PASS" if ious and prof["mean_iou"][0] <= float(np.mean(ious)) <= prof["mean_iou"][1] else "FAIL"},
+        "outline_quality": {
+            "value": {"ink_fraction_min": min(r["ink_fraction"] for r in reports),
+                      "ink_fraction_spread": relative_spread([r["ink_fraction"] for r in reports])},
+            "limit": "ink >= 0.008 in every frame",
+            "status": "PASS" if min(r["ink_fraction"] for r in reports) >= 0.008 else "FAIL"},
+        "ingame_readability_64px": {
+            "value": {"min_silhouette_px": min(i["silhouette_px"] for i in ingame),
+                      "min_ink_fraction": min(i["ink_fraction"] for i in ingame),
+                      "min_luma_levels": min(i["luma_levels"] for i in ingame),
+                      "mean_edge_contrast": round(float(np.mean([i["edge_contrast"] for i in ingame])), 1)},
+            "limit": {"area": MIN_INGAME_AREA, "ink": MIN_INGAME_INK, "levels": MIN_INGAME_LEVELS},
+            "status": "PASS" if (min(i["silhouette_px"] for i in ingame) >= MIN_INGAME_AREA
+                                 and min(i["ink_fraction"] for i in ingame) >= MIN_INGAME_INK
+                                 and min(i["luma_levels"] for i in ingame) >= MIN_INGAME_LEVELS) else "FAIL"},
+        "colour_stability": {
+            "value": {"mean_hist_similarity": round(float(np.mean(hists)), 4) if hists else None,
+                      "min_hist_similarity": round(float(np.min(hists)), 4) if hists else None},
+            "limit": prof["hist"],
+            "status": "PASS" if hists and float(np.min(hists)) >= prof["hist"] else "FAIL"},
+        "leg_motion": {
+            "value": {"mean_lower_iou": round(float(np.mean(lower_ious)), 4) if lower_ious else None,
+                      "note": "lower-third silhouette overlap between consecutive frames"},
+            "limit": {"idle": ">= 0.90 (feet planted)", "other": "<= 0.97 (legs move)"}[
+                "idle" if prof["lower"] == "min" else "other"],
+            "status": ("PASS" if lower_ious and float(np.mean(lower_ious)) >= 0.90 else "FAIL")
+                      if prof["lower"] == "min" else
+                      ("PASS" if lower_ious and float(np.mean(lower_ious)) <= 0.97 else "FAIL")},
+        "facing_direction": {
+            "value": {"sensitive_to_mirroring": sens,
+                      "signs_on_known_right_facing_frames": {k: sorted(int(s) for s in v) for k, v in signs.items()},
+                      "frames_measured": len(facing_frames)},
+            "limit": "one sign, |score| >= 0.02, over every frame of the cycle",
+            "status": "NOT VERIFIED",
+            "reason": "both candidate metrics flip exactly under mirroring (sensitive) but take both "
+                      "signs on frames that are known to face right (not specific), so neither can "
+                      "certify direction. Facing is constrained at generation time and must be "
+                      "confirmed by a human in the acceptance interface."
+                      if any(len(v) > 1 for v in signs.values()) else "not enough frames to validate the metric"},
+    }
+    if cycle == "death":
+        tol = 0.08
+        rising = [i for i in range(len(heights) - 1) if heights[i + 1] > heights[i] * (1 + tol)]
+        cores = [r["core_height"] for r in reports]
+        aspects = [r["core_aspect"] for r in reports]
+        core_growth = [i for i in range(len(cores) - 1)
+                       if cores[i] and cores[i + 1] and cores[i + 1] > cores[i] * 1.08]
+        ratio = (cores[-1] / float(cores[0])) if cores[0] and cores[-1] else None
+        down = ratio is not None and ratio <= 0.65 and (aspects[-1] or 0) >= 1.4
+        gates["death_collapse"] = {
+            "value": {"body_core_heights": cores, "body_core_aspects": aspects,
+                      "core_height_ratio": round(ratio, 3) if ratio else None,
+                      "frames_that_grow": core_growth},
+            "limit": "body core (silhouette opened with a 4 px disc, so a long weapon does not "
+                     "count) shrinks to <= 65 % of the standing frame and ends wider than tall, "
+                     "with no frame growing",
+            "status": "PASS" if not core_growth and down else "FAIL",
+        }
+    return {
+        "unit": unit, "cycle": cycle, "frames": len(reports),
+        "gate_profile": cycle,
+        "identity": {"colours_median": int(np.median([r["colours"] for r in reports])),
+                     "height_median_px": height,
+                     "ink_median": round(float(np.median([r["ink_fraction"] for r in reports])), 4)},
+        "gates": gates,
+        "frames_detail": [{k: v for k, v in r.items() if k != "mask"} for r in reports],
+    }
+
+
+def rosters():
+    """unit id -> which roster its spec declares (phase03 core, extension, ...)."""
+    out = {}
+    for d in (os.path.join(ROOT, "units", "specs"), os.path.join(ROOT, "units", "specs_ext")):
+        if not os.path.isdir(d):
+            continue
+        for fn in sorted(os.listdir(d)):
+            if fn.endswith(".json"):
+                spec = json.load(open(os.path.join(d, fn), encoding="utf-8"))
+                out[spec["id"]] = spec.get("roster", "phase03")
+    return out
+
+
+def cost_report(defaults):
+    state = json.load(open(STATE, encoding="utf-8"))
+    roster = rosters()
+    jobs = [j for j in state["jobs"].values() if j.get("wall_s")]
+    jobs_core = [j for j in jobs if roster.get(j.get("unit")) != "extension"]
+    jobs_ext = [j for j in jobs if roster.get(j.get("unit")) == "extension"]
+    gen = [(j.get("timings") or {}).get("generation_s", 0) or 0 for j in jobs]
+    peak = [(j.get("gpu") or {}).get("peak_vram_mb", 0) or 0 for j in jobs]
+    wall = sum(j["wall_s"] for j in jobs)
+    select = json.load(open(os.path.join(ROOT, "reports", "_p03_select_all.json"), encoding="utf-8")) \
+        if os.path.isfile(os.path.join(ROOT, "reports", "_p03_select_all.json")) else []
+    evaluated = sum(s["candidates_evaluated"] for s in select)
+    rejected = sum(s["candidates_rejected"] for s in select)
+    accepted_frames = sum(s["frames_selected"] for s in select)
+    select_core = [s for s in select if roster.get(s["unit"]) != "extension"]
+    units = sorted({s["unit"] for s in select})
+    storage = 0
+    for root in (os.path.join(ROOT, "assets", "phase03"),
+                 os.path.join(ROOT, "assets", "generated", "phase03")):
+        for dirpath, _, files in os.walk(root):
+            storage += sum(os.path.getsize(os.path.join(dirpath, f)) for f in files)
+    gpu_hours = wall / 3600.0
+    return {
+        "jobs": len(jobs),
+        "generations": len(jobs),
+        "wall_seconds": round(wall, 1),
+        "generation_seconds": round(sum(gen), 1),
+        "peak_vram_mb": max(peak) if peak else None,
+        "median_vram_mb": int(np.median(peak)) if peak else None,
+        "candidates_evaluated": evaluated,
+        "candidates_rejected": rejected,
+        "rejection_rate": round(rejected / evaluated, 4) if evaluated else None,
+        "accepted_frames": accepted_frames,
+        "units": len(units),
+        "frames_per_unit": round(accepted_frames / len(units), 2) if units else None,
+        "gpu_hours": round(gpu_hours, 3),
+        "accepted_frames_per_gpu_hour": round(accepted_frames / gpu_hours, 1) if gpu_hours else None,
+        "storage_mb": round(storage / 1048576.0, 1),
+        "per_unit_seconds": round(wall / len(units), 1) if units else None,
+        "per_unit_storage_mb": round(storage / 1048576.0 / len(units), 1) if units else None,
+        "by_roster": {
+            "phase03": {"jobs": len(jobs_core),
+                        "wall_seconds": round(sum(j["wall_s"] for j in jobs_core), 1),
+                        "units": len({s["unit"] for s in select_core}),
+                        "accepted_frames": sum(s["frames_selected"] for s in select_core),
+                        "rejection_rate": (round(sum(s["candidates_rejected"] for s in select_core)
+                                                 / max(1, sum(s["candidates_evaluated"] for s in select_core)), 4))},
+            "extension": {"jobs": len(jobs_ext),
+                          "wall_seconds": round(sum(j["wall_s"] for j in jobs_ext), 1),
+                          "units": len({s["unit"] for s in select} - {s["unit"] for s in select_core})},
+        },
+    }
+
+
+def forecast(cost, fps_frames=24):
+    per_unit_s = cost["per_unit_seconds"] or 0
+    rows = []
+    for n in (50, 100, 200):
+        secs = per_unit_s * n
+        rows.append({
+            "units": n,
+            "gpu_hours": round(secs / 3600.0, 2),
+            "wall_clock_hours": round(secs / 3600.0, 2),
+            "storage_gb": round(cost["per_unit_storage_mb"] * n / 1024.0, 2),
+            "jobs": int(round((cost["jobs"] or 0) / max(1, cost["units"]) * n)),
+            "candidates_evaluated": int(round((cost["candidates_evaluated"] or 0) / max(1, cost["units"]) * n)),
+            "useful_frames_per_gpu_hour": cost["accepted_frames_per_gpu_hour"],
+        })
+    return {"basis": {"per_unit_wall_seconds": per_unit_s, "per_unit_storage_mb": cost["per_unit_storage_mb"],
+                      "frames_per_unit": cost["frames_per_unit"], "note":
+                      "straight extrapolation of the six measured units; a real production run adds "
+                      "rework for rejected units, which the rejection rate in this report bounds"},
+            "rows": rows}
+
+
+def main():
+    defaults = json.load(open(DEFAULTS, encoding="utf-8"))
+    units = sorted(d for d in os.listdir(BASE) if os.path.isdir(os.path.join(BASE, d)))
+    result = {"units": {}, "cost": {}, "forecast": {}, "summary": {}}
+    for unit in units:
+        result["units"][unit] = {}
+        for cycle in defaults["cycle_order"]:
+            qa = cycle_qa(unit, cycle)
+            if qa:
+                result["units"][unit][cycle] = qa
+
+    cost = cost_report(defaults)
+    result["cost"] = cost
+    result["forecast"] = forecast(cost)
+
+    # cross-archetype style consistency: the same style has to hold for all six
+    style = {}
+    for unit, cycles in result["units"].items():
+        inks, heights, colours, grounds = [], [], [], []
+        for qa in cycles.values():
+            inks.append(qa["identity"]["ink_median"])
+            heights.append(qa["identity"]["height_median_px"])
+            colours.append(qa["identity"]["colours_median"])
+            grounds.append(qa["gates"]["ground_alignment"]["value"]["spread_px"])
+        style[unit] = {
+            "ink_median": round(float(np.median(inks)), 4) if inks else None,
+            "height_median_px": float(np.median(heights)) if heights else None,
+            "palette_colours": int(np.median(colours)) if colours else None,
+            "max_ground_spread_px": max(grounds) if grounds else None,
+        }
+    ink_vals = [v["ink_median"] for v in style.values() if v["ink_median"]]
+    height_vals = [v["height_median_px"] for v in style.values() if v["height_median_px"]]
+    pal_vals = [v["palette_colours"] for v in style.values() if v["palette_colours"]]
+    style_consistent = bool(ink_vals and max(ink_vals) / max(1e-6, min(ink_vals)) <= 2.0
+                            and max(height_vals) - min(height_vals) <= 0.10 * float(np.median(height_vals))
+                            and max(pal_vals) - min(pal_vals) <= 12)
+    result["style_consistency"] = {
+        "per_unit": style,
+        "ink_ratio_max_over_min": round(max(ink_vals) / max(1e-6, min(ink_vals)), 3) if ink_vals else None,
+        "height_spread_px": round(max(height_vals) - min(height_vals), 1) if height_vals else None,
+        "palette_spread": (max(pal_vals) - min(pal_vals)) if pal_vals else None,
+        "status": "PASS" if style_consistent else "FAIL",
+    }
+
+    counts = {}
+    for cycles in result["units"].values():
+        for qa in cycles.values():
+            for name, gate in qa["gates"].items():
+                counts.setdefault(name, {"PASS": 0, "FAIL": 0, "NOT VERIFIED": 0, "NOT APPLICABLE": 0})
+                counts[name][gate["status"]] += 1
+    result["summary"] = {
+        "gate_totals": counts,
+        "units_measured": len(result["units"]),
+        "cycles_measured": sum(len(c) for c in result["units"].values()),
+        "any_fail": any(g["FAIL"] for g in counts.values()),
+        "failures": {k: v["FAIL"] for k, v in counts.items() if v["FAIL"]},
+        "unverified": [k for k, v in counts.items() if v["NOT VERIFIED"]],
+    }
+    json.dump(result, open(REPORT, "w", encoding="utf-8"), indent=1, default=str)
+
+    print(json.dumps(result["summary"], indent=1))
+    print(json.dumps({k: v for k, v in result["style_consistency"].items() if k != "per_unit"}, indent=1))
+    print(json.dumps(cost, indent=1))
+    print(json.dumps(result["forecast"]["rows"], indent=1))
+    print(f"\nreport: {os.path.relpath(REPORT, ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,58 @@
+{
+  "_about": "Declarative unit specification (Phase 03 format v1). The character prompt, the noun tokens and the five attack poses are the only unit-specific inputs; idle/walk/hit/death poses come from units/templates/cycles.json.",
+  "format_version": 1,
+  "id": "prehistoric_ranged",
+  "title": "Prehistoric Ranged Infantry",
+  "role": "ranged",
+  "era": "stone age",
+  "distinctive_silhouette": "the fan of javelins behind the shoulder and the shaggy fur cloak",
+  "style_preset": "ae_heavy_ink",
+  "seed": 4310101,
+  "character_prompt": "a prehistoric stone-age javelin thrower, compact body with short legs, oversized head and hands, carrying a bundle of three long wooden javelins with flint tips, a shaggy fur shoulder cloak over one shoulder, a leather belt with a small pouch, bare legs and wrapped feet, short dark hair, sharp eyes, determined",
+  "tokens": {
+    "weapon": "a bundle of three long wooden javelins",
+    "weapon_hand": "the near hand",
+    "armor": "a shaggy fur shoulder cloak and a leather belt pouch",
+    "offhand": "",
+    "carry": "in the near hand with the javelin bundle angled forward over the shoulder"
+  },
+  "keep_clause": "keep the exact same body proportions, the same head size, the same thick black ink outline, the same flat two-step cel shading and the same single {weapon} in every frame, only one weapon and never a second copy of it, both feet visible, the character faces right",
+  "cycles": {
+    "idle": {
+      "template": "idle",
+      "poses": null,
+      "seeds": 1
+    },
+    "walk": {
+      "template": "walk_carry",
+      "poses": null,
+      "seeds": 2
+    },
+    "attack": {
+      "template": "attack_custom",
+      "poses": [
+        "attack windup pose: the near arm drawn far back over the shoulder, one javelin raised and pointed forward, the other javelins still in the bundle, weight on the back foot",
+        "attack throw pose: the javelin released forward and up, the throwing arm fully extended, the torso twisted through, weight on the front foot",
+        "attack follow-through pose: the throwing arm swung down past the hip, the body leaning over the front leg, the remaining javelins gripped",
+        "attack reload pose: the near hand pulling the next javelin from the bundle behind the shoulder, the head turning forward",
+        "attack recovery pose: the fresh javelin brought down to a ready carrying position, both feet planted"
+      ],
+      "seeds": 2
+    },
+    "hit": {
+      "template": "hit",
+      "poses": null,
+      "seeds": 1
+    },
+    "death": {
+      "template": "death",
+      "poses": null,
+      "seeds": 3
+    }
+  },
+  "team_variants": [
+    "blue",
+    "orange"
+  ],
+  "roster": "phase03"
+}

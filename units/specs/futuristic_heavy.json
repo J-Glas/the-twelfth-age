@@ -1,0 +1,58 @@
+{
+  "_about": "Declarative unit specification (Phase 03 format v1). The character prompt, the noun tokens and the five attack poses are the only unit-specific inputs; idle/walk/hit/death poses come from units/templates/cycles.json.",
+  "format_version": 1,
+  "id": "futuristic_heavy",
+  "title": "Futuristic Heavy Infantry",
+  "role": "heavy",
+  "era": "futuristic",
+  "distinctive_silhouette": "the oversized pauldrons, the visor and the shoulder-mounted cannon",
+  "style_preset": "ae_heavy_ink",
+  "seed": 4310501,
+  "character_prompt": "a futuristic heavy infantry soldier in bulky powered exo-armour, huge rounded shoulder pauldrons, a thick visored helmet with a single glowing slit, an armoured chest plate, a heavy plasma cannon carried over the near shoulder with a thick power hose to the back unit, armoured boots, wide heavy stance",
+  "tokens": {
+    "weapon": "a bulky plasma cannon carried over the near shoulder",
+    "weapon_hand": "the near hand",
+    "armor": "a heavy powered exo-armour with huge rounded pauldrons and a visored helmet",
+    "offhand": "",
+    "carry": "on the near shoulder, the barrel pointing forward over the shoulder"
+  },
+  "keep_clause": "keep the exact same body proportions, the same head size, the same thick black ink outline, the same flat two-step cel shading and the same single {weapon} in every frame, only one weapon and never a second copy of it, both feet visible, the character faces right",
+  "cycles": {
+    "idle": {
+      "template": "idle",
+      "poses": null,
+      "seeds": 1
+    },
+    "walk": {
+      "template": "walk_carry",
+      "poses": null,
+      "seeds": 2
+    },
+    "attack": {
+      "template": "attack_custom",
+      "poses": [
+        "attack charge pose: the plasma cannon swung forward, a bright glow building in the barrel, the feet braced wide",
+        "attack brace pose: the cannon levelled forward, both arms braced against the recoil, the visor glowing",
+        "attack fire pose: a bright plasma bolt leaving the barrel, the armour leaning back from the recoil, a flare at the muzzle",
+        "attack vent pose: the cannon tilted up, heat venting from the vents, the body settling",
+        "attack recovery pose: the cannon swung back over the shoulder, the stance squared up again"
+      ],
+      "seeds": 2
+    },
+    "hit": {
+      "template": "hit",
+      "poses": null,
+      "seeds": 1
+    },
+    "death": {
+      "template": "death",
+      "poses": null,
+      "seeds": 3
+    }
+  },
+  "team_variants": [
+    "blue",
+    "orange"
+  ],
+  "roster": "phase03"
+}

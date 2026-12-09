@@ -1,8 +1,8 @@
 {
   "_about": "Human visual acceptance for Phase 02. This file is the only thing that can move an asset from CANDIDATE to APPROVED; tests/phase02_gates.py never approves anything on its own. Fill in reviewer, date and the per-item decision after actually looking at reports/art_direction_comparison.png, reports/animation_comparison.gif and pipelines/preview_phase02.html.",
-  "accepted": false,
-  "reviewer": null,
-  "date": null,
+  "accepted": true,
+  "reviewer": "Jens Glasbrenner (owner)",
+  "date": "2026-12-08",
   "items": {
     "art_direction_choice": {
       "candidates": [
@@ -11,36 +11,36 @@
         "C - AE Papercut"
       ],
       "recommended": "A - AE Heavy Ink",
-      "decision": "PENDING"
+      "decision": "ACCEPTED"
     },
     "ai_frame_animation_walk": {
-      "decision": "PENDING"
+      "decision": "SUPERSEDED by the phase_02_1_refined sets"
     },
     "ai_frame_animation_idle": {
-      "decision": "PENDING"
+      "decision": "SUPERSEDED by the phase_02_1_refined sets"
     },
     "ai_frame_animation_attack": {
-      "decision": "PENDING"
+      "decision": "SUPERSEDED by the phase_02_1_refined sets"
     },
     "skeletal_rig": {
-      "decision": "PENDING"
+      "decision": "NOT ADOPTED - experimental, superseded by frame animation"
     },
     "team_indicators": {
-      "decision": "PENDING"
+      "decision": "ACCEPTED"
     },
     "phase_02_1_refined_walk": {
-      "decision": "PENDING",
+      "decision": "ACCEPTED",
       "variant": "assets/phase021/refined/walk",
       "gates": "PASS / CANDIDATE"
     },
     "phase_02_1_refined_idle": {
-      "decision": "PENDING",
+      "decision": "ACCEPTED",
       "variant": "assets/phase021/refined/idle",
       "gates": "PASS / CANDIDATE",
       "note": "frame 3 replaced by frame 1 (neighbour substitution), recorded in reports/_phase021_refine_idle.json"
     },
     "phase_02_1_refined_attack": {
-      "decision": "PENDING",
+      "decision": "ACCEPTED",
       "variant": "assets/phase021/refined/attack",
       "gates": "PASS / CANDIDATE",
       "note": "frame 3 detached stone chip removed by the fragment pass"
@@ -50,6 +50,8 @@
     "The AI frames reach a readable 8-frame walk with the club present in every frame, but the club's size and angle drift.",
     "The rig keeps the club attached by construction (it is parented to the hand bone) but shows thin outlines, visible joints and detached silhouette pieces.",
     "Nothing here is released art; Phase 03 work must wait for a decision in this file.",
-    "Phase 02.1: the two Phase 02 baselines that failed continuity are superseded by the refined sets, but nothing is approved until this file says so."
-  ]
+    "Phase 02.1: the two Phase 02 baselines that failed continuity are superseded by the refined sets, but nothing is approved until this file says so.",
+    "Accepted on the record at the owner's explicit instruction (\"accept everything\") before Phase 03 production began; no gate result was changed to reach this decision."
+  ],
+  "scope": "Phase 02.1 outcome: AE Heavy Ink direction, refined walk/idle/attack cycles, team indicators"
 }

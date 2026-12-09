@@ -1,0 +1,58 @@
+{
+  "_about": "Declarative unit specification (Phase 03 format v1), extension roster.",
+  "format_version": 1,
+  "roster": "extension",
+  "id": "medieval_knight",
+  "title": "Medieval Knight",
+  "role": "heavy",
+  "era": "medieval",
+  "distinctive_silhouette": "the plate silhouette and the very long blade",
+  "style_preset": "ae_heavy_ink",
+  "seed": 4320301,
+  "character_prompt": "a medieval knight in full plate armour, broad shoulders, a visored bascinet with a pointed snout, a two-handed greatsword held in both hands, an armoured skirt of tassets, sabatons, a tall heavy stance",
+  "tokens": {
+    "weapon": "a two-handed greatsword",
+    "weapon_hand": "both hands",
+    "armor": "full plate armour with a visored bascinet",
+    "offhand": "",
+    "carry": "point down in both hands in front of the body, the blade resting near the ground"
+  },
+  "keep_clause": "keep the exact same body proportions, the same head size, the same thick black ink outline, the same flat two-step cel shading and the same single {weapon} in every frame, only one weapon and never a second copy of it, both feet visible, the character faces right",
+  "cycles": {
+    "idle": {
+      "template": "idle",
+      "poses": null,
+      "seeds": 1
+    },
+    "walk": {
+      "template": "walk_swing",
+      "poses": null,
+      "seeds": 2
+    },
+    "attack": {
+      "template": "attack_custom",
+      "poses": [
+        "attack raise pose: the greatsword lifted straight overhead with both hands, the body coiled",
+        "attack cut pose: the blade cutting down and forward, both arms driving the swing",
+        "attack impact pose: the blade at knee height in front of the body, the torso bent over the front leg",
+        "attack guard pose: the blade recovered to a high guard, the hands together in front of the visor",
+        "attack recovery pose: the greatsword lowered to the resting position in front of the body"
+      ],
+      "seeds": 2
+    },
+    "hit": {
+      "template": "hit",
+      "poses": null,
+      "seeds": 1
+    },
+    "death": {
+      "template": "death",
+      "poses": null,
+      "seeds": 3
+    }
+  },
+  "team_variants": [
+    "blue",
+    "orange"
+  ]
+}

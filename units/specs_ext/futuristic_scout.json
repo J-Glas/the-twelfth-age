@@ -1,0 +1,58 @@
+{
+  "_about": "Declarative unit specification (Phase 03 format v1), extension roster.",
+  "format_version": 1,
+  "roster": "extension",
+  "id": "futuristic_scout",
+  "title": "Futuristic Scout",
+  "role": "ranged",
+  "era": "futuristic",
+  "distinctive_silhouette": "the narrow silhouette and the long thin barrel",
+  "style_preset": "ae_heavy_ink",
+  "seed": 4320501,
+  "character_prompt": "a futuristic light scout in a close-fitting dark bodysuit, a low sleek visor helmet, a slim energy rifle with a long thin barrel in the near hand, a small backpack unit, lean quick build, light boots",
+  "tokens": {
+    "weapon": "a slim energy rifle with a long thin barrel",
+    "weapon_hand": "the near hand",
+    "armor": "a close-fitting light bodysuit with a low visor helmet",
+    "offhand": "",
+    "carry": "angled up across the near side, the long barrel forward above shoulder height"
+  },
+  "keep_clause": "keep the exact same body proportions, the same head size, the same thick black ink outline, the same flat two-step cel shading and the same single {weapon} in every frame, only one weapon and never a second copy of it, both feet visible, the character faces right",
+  "cycles": {
+    "idle": {
+      "template": "idle",
+      "poses": null,
+      "seeds": 1
+    },
+    "walk": {
+      "template": "walk_carry",
+      "poses": null,
+      "seeds": 2
+    },
+    "attack": {
+      "template": "attack_custom",
+      "poses": [
+        "attack charge pose: the rifle raised, a thin glowing line building along the barrel",
+        "attack aim pose: the rifle levelled forward, the visor glowing, the body leaning into the shot",
+        "attack fire pose: a thin bright beam leaving the barrel, the rifle steady with almost no recoil",
+        "attack vent pose: the rifle tilted up, a slim heat shimmer at the muzzle, the visor dimming",
+        "attack recovery pose: the rifle brought down and angled up across the body again"
+      ],
+      "seeds": 2
+    },
+    "hit": {
+      "template": "hit",
+      "poses": null,
+      "seeds": 1
+    },
+    "death": {
+      "template": "death",
+      "poses": null,
+      "seeds": 3
+    }
+  },
+  "team_variants": [
+    "blue",
+    "orange"
+  ]
+}

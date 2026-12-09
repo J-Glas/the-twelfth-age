@@ -1,0 +1,48 @@
+{
+ "_about": "Human acceptance record for Phase 03 candidates. Generated as all-PENDING by pipelines/phase03_evidence.py; only a human changes a value. A cycle is ACCEPTED only after the owner has looked at that animation in reports/acceptance_phase03.html.",
+ "phase": "03",
+ "accepted": false,
+ "reviewer": null,
+ "date": null,
+ "units": {
+  "futuristic_heavy": {
+   "idle": "PENDING",
+   "walk": "PENDING",
+   "attack": "PENDING",
+   "hit": "PENDING",
+   "death": "PENDING"
+  },
+  "industrial_rifle": {
+   "idle": "PENDING",
+   "walk": "PENDING",
+   "attack": "PENDING",
+   "hit": "PENDING",
+   "death": "PENDING"
+  },
+  "medieval_archer": {
+   "idle": "PENDING",
+   "walk": "PENDING",
+   "attack": "PENDING",
+   "hit": "PENDING",
+   "death": "PENDING"
+  },
+  "medieval_armored": {
+   "idle": "PENDING",
+   "death": "PENDING"
+  },
+  "prehistoric_melee": {
+   "idle": "PENDING",
+   "walk": "PENDING",
+   "attack": "PENDING",
+   "hit": "PENDING",
+   "death": "PENDING"
+  },
+  "prehistoric_ranged": {
+   "idle": "PENDING",
+   "walk": "PENDING",
+   "attack": "PENDING",
+   "hit": "PENDING",
+   "death": "PENDING"
+  }
+ }
+}

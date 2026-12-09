@@ -1,0 +1,58 @@
+{
+  "_about": "Declarative unit specification (Phase 03 format v1), extension roster.",
+  "format_version": 1,
+  "roster": "extension",
+  "id": "prehistoric_hunter",
+  "title": "Prehistoric Sling Hunter",
+  "role": "ranged",
+  "era": "stone age",
+  "distinctive_silhouette": "the fur hood silhouette and the sling loop",
+  "style_preset": "ae_heavy_ink",
+  "seed": 4320001,
+  "character_prompt": "a prehistoric stone-age sling hunter, wiry compact body with short legs, oversized head and hands, a leather sling with a stone bullet in the near hand, a fur hood, a hide vest, wrapped shins, bare arms, short dark hair under the hood, alert crouched stance",
+  "tokens": {
+    "weapon": "a leather sling with a stone bullet",
+    "weapon_hand": "the near hand",
+    "armor": "a fur hood, a hide vest and wrapped shins",
+    "offhand": "",
+    "carry": "looped in the near hand at the side, the pouch hanging below the fist"
+  },
+  "keep_clause": "keep the exact same body proportions, the same head size, the same thick black ink outline, the same flat two-step cel shading and the same single {weapon} in every frame, only one weapon and never a second copy of it, both feet visible, the character faces right",
+  "cycles": {
+    "idle": {
+      "template": "idle",
+      "poses": null,
+      "seeds": 1
+    },
+    "walk": {
+      "template": "walk_carry",
+      "poses": null,
+      "seeds": 2
+    },
+    "attack": {
+      "template": "attack_custom",
+      "poses": [
+        "attack windup pose: the sling whirled back above the shoulder, the arm circling, the torso twisted",
+        "attack release pose: the sling released forward and up, the arm extended, the bullet gone",
+        "attack follow-through pose: the sling arm swung down across the body, the head still forward",
+        "attack reload pose: the near hand pulling a stone from the pouch, the sling hanging slack",
+        "attack recovery pose: the stone loaded into the sling pouch, the arm back at the side"
+      ],
+      "seeds": 2
+    },
+    "hit": {
+      "template": "hit",
+      "poses": null,
+      "seeds": 1
+    },
+    "death": {
+      "template": "death",
+      "poses": null,
+      "seeds": 3
+    }
+  },
+  "team_variants": [
+    "blue",
+    "orange"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "_about": "Phase 03 production defaults. One place for the view wording, the model parameters of all three generation stages and the cycle-name mapping, so a unit spec never repeats them. Changing a value here changes every unit's reproducibility record; the QA report hashes this file.",
+  "format_version": 1,
+  "style_preset": "ae_heavy_ink",
+  "size_px": 768,
+  "view": "true side elevation, the camera is exactly 90 degrees to the character's body, the character moves to the right so we see the right side of the body, the near arm and near leg overlap the far arm and far leg, the head is a complete profile with the nose pointing right and only one eye visible, no chest turned towards the viewer, no three-quarter view",
+  "character_params": {
+    "width": 1024,
+    "height": 1024,
+    "candidates": 2,
+    "size": 768,
+    "steps": 4,
+    "cfg": 1.0,
+    "background": "plain flat mid grey background"
+  },
+  "turnaround_params": {
+    "directions": 4,
+    "mirror": true,
+    "cell": 512,
+    "frame_candidates": 2,
+    "steps": 4,
+    "cfg": 1.0,
+    "background": "plain flat light grey background"
+  },
+  "animation_params": {
+    "facing": "right",
+    "cell": 256,
+    "fps": 10,
+    "frame_candidates": 2,
+    "steps": 4,
+    "cfg": 1.0,
+    "padding": 0.05,
+    "anchor": "bottom",
+    "background": "plain flat light grey background"
+  },
+  "actions": {
+    "idle": "idle",
+    "walk": "walk",
+    "attack": "attack",
+    "hit": "hurt",
+    "death": "death"
+  },
+  "cycle_order": ["idle", "walk", "attack", "hit", "death"],
+  "seeds": {
+    "ref": 2,
+    "walk": 2,
+    "attack": 2,
+    "idle": 1,
+    "hit": 1,
+    "death": 1
+  },
+  "paths": {
+    "characters": "assets/generated/characters",
+    "turnaround": "assets/generated/phase03/turnaround",
+    "cycles": "assets/generated/phase03/cycles",
+    "selected": "assets/generated/phase03/selected",
+    "refined": "assets/phase03"
+  },
+  "keep_suffix": "the character faces right, the whole body fits inside the frame, both feet visible, no cropping",
+  "hold_fallback": "{weapon} keeps exactly the same shape, size, colour and angle in every frame of the cycle and never leaves {weapon_hand}"
+}

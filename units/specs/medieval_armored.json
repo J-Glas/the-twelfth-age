@@ -1,0 +1,58 @@
+{
+  "_about": "Declarative unit specification (Phase 03 format v1). The character prompt, the noun tokens and the five attack poses are the only unit-specific inputs; idle/walk/hit/death poses come from units/templates/cycles.json.",
+  "format_version": 1,
+  "id": "medieval_armored",
+  "title": "Medieval Armored Infantry",
+  "role": "melee",
+  "era": "medieval",
+  "distinctive_silhouette": "the kite shield, the mail texture and the tall great helm",
+  "style_preset": "ae_heavy_ink",
+  "seed": 4310201,
+  "character_prompt": "a medieval armoured infantryman, mail hauberk down to the knees, a tall great helm with a narrow eye slit, a kite shield on the far arm, a straight arming sword in the near hand, leather belt, mail chausses and leather shoes, sturdy build",
+  "tokens": {
+    "weapon": "a straight arming sword",
+    "weapon_hand": "the near hand",
+    "armor": "a knee-length mail hauberk and a great helm with a narrow eye slit",
+    "offhand": "a kite shield held on the far arm",
+    "carry": "in the near hand at the side, the blade angled down and forward"
+  },
+  "keep_clause": "keep the exact same body proportions, the same head size, the same thick black ink outline, the same flat two-step cel shading and the same single {weapon} in every frame, only one weapon and never a second copy of it, both feet visible, the character faces right",
+  "cycles": {
+    "idle": {
+      "template": "idle",
+      "poses": null,
+      "seeds": 1
+    },
+    "walk": {
+      "template": "walk_swing",
+      "poses": null,
+      "seeds": 2
+    },
+    "attack": {
+      "template": "attack_custom",
+      "poses": [
+        "attack windup pose: the sword raised high behind the shoulder, the shield pulled in front of the chest, weight on the back foot",
+        "attack strike pose: the sword cutting down and forward, the shield still guarding, weight moving onto the front foot",
+        "attack impact pose: the sword blade at chest height in front of the body, the shield edge forward, back leg trailing",
+        "attack shove pose: the shield punched forward, the sword drawn back to the shoulder, the body leaning into it",
+        "attack recovery pose: the sword back at guard in front of the chest, the shield settled, both feet planted"
+      ],
+      "seeds": 2
+    },
+    "hit": {
+      "template": "hit",
+      "poses": null,
+      "seeds": 1
+    },
+    "death": {
+      "template": "death",
+      "poses": null,
+      "seeds": 3
+    }
+  },
+  "team_variants": [
+    "blue",
+    "orange"
+  ],
+  "roster": "phase03"
+}
