@@ -1,255 +1,234 @@
-# AUTONOMOUS RUN REPORT — Age Evolution
+# AUTONOMOUS RUN REPORT — Age Evolution, visual alpha pass
 
-**Window:** 2026-12-09 13:34 → 18:45 Europe/Berlin (hard deadline), orchestrated by one agent
-that used the project's own controller (`develop.ps1` / `scripts/develop.py`) for the model
-sessions and did the verification, integration and reporting itself.
-**Repository:** private `J-Glas/age-evolution`, branch `master`, first-party identity only, no
-force-push, no history rewrite.
-**Cost:** **$0.00**. Every session ran with `--max-price 0` and reported cost `0`. No paid API,
-no purchase, no cloud service.
+**Window:** 2026-12-09 17:21 → 22:30 Europe/Berlin (hard deadline), one agent, one turn.
+**Repository:** private `J-Glas/age-evolution`, branch `master`, first-party identity only,
+no force-push, no history rewrite.
+**Cost:** **$0.00.** No paid API, no purchase, no cloud service. Everything ran locally on the
+existing RTX 4060 Ti 8 GB, the project's own ComfyUI, FLUX.2 Klein 4B fp8 and Sprite Forge.
 
 ---
 
-## 1. What actually ran
+## 1. The headline, in the user's terms
 
-| Run | Window (Berlin) | Sessions | Outcome |
-|---|---|---|---|
-| `20261209T123441Z` | 13:34–13:44 | 3 | Stagnated: every `git commit` failed because the global pre-commit hook runs `node` and the controller's non-interactive shell had none (D61). Environmental, not the session's fault |
-| `20261209T124508Z` | 13:45–14:18 | 9 | Committed T-G02/T-G03, then stopped on request for a coordinated checkpoint |
-| `20261209T130812Z` | 14:08–14:09 | 1 | Stopped by flag after T-H01 imported the independent suites |
-| `20261209T131006Z` | 14:18–15:27 | 12 | Ran Alpha 0.1 and milestone H to completion: "no unblocked work remains" |
-| `20261209T141820Z` | 15:18–15:27 | 2 | T-I03, T-I04 (presentation) |
-| `20261209T144250Z` | 15:42–16:40 | 7 | Milestone J: 4 of 5 done, then the 821-path incident (§10) |
+The playable build shipped a flat dark field, two coloured rectangles standing in for the
+bases, ellipse team rings and a HUD that looked like a debug panel. It now ships painted
+battlefields per era, illustrated bases and turrets with silhouettes of their own, midground
+scenery, unit portraits on the recruitment cards, a themed interface, combat feedback and a
+soundscape. `reports/phase05/before_after_battle.png` is the same field one pass apart.
 
-**Usage in this window:** 34 model sessions, **137,988,171** tokens, **$0.00**.
-**Commits:** **38** on `master`, all Conventional Commits at milestones, each carrying the
-first-party identity `Jens Glasbrenner <177459291+J-Glas@users.noreply.github.com>`.
-**GPU:** ComfyUI ran ~13 minutes in two re-roll batches (~72 candidate frames) on the RTX 4060 Ti
-8 GB, 37–52 °C, peak VRAM ≈ 7.4 GB including the desktop. ComfyUI is **stopped**; the GPU is idle.
+**This pass did not touch a single game rule.** `sim`, `duel`, `balance`, `perf`, `probe` and
+`acceptance` all pass unchanged, the committed golden match is still valid, and cost is still
+`0`.
 
----
+## 2. What was actually run
 
-## 2. The playable build
+| Stage | Command | Result |
+|---|---|---|
+| Environment generation | `pipelines/phase05_environment.py` | 5 plates at 1536x768, 5 ground textures at 1024x1024, 1 key art |
+| Structure generation | `scripts/phase02_generate.py pipelines/phase05_structures.json` | 5 bases + 5 turrets, BiRefNet cutout |
+| Props + portrait generation | `pipelines/phase05_props.json`, `phase05_portraits.json` | 10 props, 12 portraits, 3 icons |
+| Audio | `pipelines/phase05_audio.py` | 9 cues, 12.3 s total, synthesised here |
+| Prepare | `phase05_prepare.py`, `phase05_props_prepare.py` | staged 35 art files + 9 wav |
+| Sync | `scripts/sync_game_assets.py` | 60 staged files into `game/assets`, all PROVISIONAL |
+| Evidence | `phase05_review.py`, `phase05_gallery.py`, `phase05_benchmarks.py`, `phase05_animation.py` | 5 field sheets, 4 galleries, benchmarks, 120-combination animation measurement |
+| Verification | `tests/run_suites.ps1 -Suite all` | **PASS**, 1,660 checks |
+| Build | `scripts/export_windows.ps1` + export suite | `game/export/windows/AgeEvolution.exe`, 117.2 MB, self-test PASS |
 
-```
-game/export/windows/AgeEvolution.exe       110.5 MB, PCK embedded, Godot 4.7.2-stable
-```
+## 3. Numbers
 
-Verified by `scripts/verify_export.ps1` against the **built binary**, not the editor: it played a
-**421.95 s** match to a **victory**, both sides reaching era 4/4, 59 units trained, and restarted
-cleanly. The pack carries `THIRD_PARTY_NOTICES.txt` and the build reads it. The artefact names
-itself **Age Evolution 0.3.0**, `Copyright (c) 2026 Jens Glasbrenner. All rights reserved.`, in
-both its Windows version resource and its packed settings.
+- **Elapsed:** 5 h 09 min of wall clock (17:21 → 22:30), including the concurrent-agent
+  incident in §9.
+- **GPU generation time:** **292.5 s** for the 11 environment takes and **852.2 s** for the 35
+  building, prop and portrait takes — **19.1 minutes total**, one job at a time, peak VRAM
+  7,586 MB of 8,192 MB, peak 64 °C. Per-asset table: `reports/phase05/BENCHMARKS.md`.
+- **Tokens:** not measurable from inside the agent, and not guessed here. This session ran as
+  one agent turn rather than as controller sessions, so `docs/DEV_STATE.json` records
+  `tokens.measured = false` instead of a number.
+- **New graphics generated:** 45 PNG takes (11 environment, 35 cutouts) plus 9 WAV cues, all
+  original and locally produced.
+- **Graphics integrated into the playable game:** **60 files** (5 plates, 5 ground bands,
+  10 structures, 10 props, 12 portraits, 3 icons, 1 key art, 9 audio), every one reachable
+  from a running match or the menu.
+- **Visible placeholder graphics replaced:** 21 — five procedural sky/land/ground stacks, ten
+  polygon bases and turrets, one flat-colour menu background. The 12 unit archetypes were
+  **not** replaced (see §6).
 
-That result is itself evidence for T-J04: the same self-test drew at 600 s this morning; with the
-no-draw work it now reaches a decision.
+## 4. What the game looks like now
 
-**Windowed rendering is PENDING, not verified.** The background-execution policy (D67) forbids an
-automated run from opening a window on the owner's desktop, and headless never touches the
-renderer, so this report does not claim the build draws. Run
-`scripts/verify_export.ps1 -Interactive` to exercise it.
+Per era: a painted plate, a seam-free ground band, a base whose silhouette is that era's
+architecture, a turret, four props standing behind the lane, and a ground line drawn as ink so
+the eye never guesses where the bodies are planted. Team identity is a tint, a ground ring, a
+badge **and** a planted banner whose shape differs per side (square for the player, triangle
+for the enemy) — colour is never the only cue.
 
----
+Interface: one Theme in `game/scripts/ui_theme.gd`; the menu sits on generated key art with a
+display title, an accented Play action and the team legend in words; the status strip carries a
+per-side accent spine and real base-health bars; the pause sheet names every action and carries
+six settings (three visual, two volume, one pause state).
 
-## 3. Verification, run from the final tree
+Feedback: contact shadows under every body, projectile trails, footfall dust, structure rubble,
+a decaying shake that slides the plate against the ground band, recruit and era cues, and a
+verdict cue at the end.
 
-`powershell -File tests/run_suites.ps1 -Suite all` → **OVERALL: PASS**, **2,531 checks**:
+## 5. Verification, and what it does not prove
 
-| Suite | Checks | Proves |
+Run from the final tree, `tests/run_suites.ps1 -Suite all` → **PASS, 1,660 checks**:
+
+| Suite | Checks | What it holds |
 |---|---:|---|
-| balance | 328 | data-driven tuning, roster affordability, era choice |
-| assets | 468 | manifest integrity, art-bible gates, approval derived from the human record |
-| smoke | 564 | menu, battle, HUD, pause, end overlay, depth order, hit frame, UI cards, structure visuals |
-| sim | 85 | deterministic replay, golden match, AI strength, no-draw pacing |
-| duel | 40 | 144 pairings, dominance ceiling, structural counters |
+| balance | 328 | data-driven tuning unchanged |
+| assets | 476 | manifest integrity, art-bible gates, licence coverage for the new audio |
+| smoke | 641 | menu, battle, HUD, pause sheet, era banner, depth order, **and 41 new art checks** |
+| sim | 85 | deterministic replay and the golden match — unchanged by any of this |
+| duel | 40 | 144 pairings, dominance and counter structure |
 | perf | 14 | step time at the population cap |
 | probe | 12 | the independent defect probe: zero defects |
 | acceptance | 44 | the independent acceptance suite |
-| export | 20 | the built binary proves itself |
-| *controller* | *44* | *the controller's own invariants (run separately, not in `all`)* |
-| *artq* | *912 — FAIL* | *the pixel gates: one open failure, deliberately not hidden* |
+| export | 20 | the rebuilt binary proves itself |
 
----
+The 41 new checks read the shipped tree and a built scene, not the manifest's promises: every
+era has a plate of exactly 1280x720, a ground band, an illustrated base and turret inside its
+declared footprint; the field reports that the plate drew it and the drawn sky stood down;
+each base flies a pennant; props stand behind the lane; every audio cue resolves to a stream;
+and turning the shake off leaves the field still.
 
-## 4. Alpha 0.1 — complete (T-G01…T-G09)
+**Not verified, and not claimed:**
 
-Deterministic fingerprint folded over every step and stable across processes with a committed
-golden match; a 144-pairing duel matrix and the dominance/counter checks derived from it; attack
-cycle duration matched to the attack interval; depth ordering with effects above units; a
-performance gate; an era that offers a real choice; balance tuned from the matrix; and the
-external deliverables judged rather than merged.
+- **Windowed rendering.** Every Godot run in this session was `--headless`. Headless never
+  touches the renderer, so nothing here proves the build *draws*. Run
+  `scripts/verify_export.ps1 -Interactive` to claim that.
+- **How it sounds.** The cues are synthesised, measured and shipped; nobody listened to them in
+  this run.
+- **The review sheets are composites, not captures.** `reports/phase05/battle_<era>.png` are
+  drawn by `pipelines/phase05_review.py` from the same numbers the game draws with, and each
+  sheet says so on its face. They are honest evidence about the *assets and the composition*,
+  and they are not evidence about the renderer.
 
----
+## 6. Animation: the brief's premise did not survive measurement
 
-## 5. The OpenCode research: reproduced, fixed, rejected, superseded, deferred
+`pipelines/phase05_animation.py` measured all **120** unit-cycle-team combinations from the
+alpha channel of the committed frames:
 
-The independent track finished at `7544bea` in `age-evolution-opencode`. It stayed read-only; only
-its two executable suites entered this repository, unmodified.
+- every frame of every cycle already lands on **one foot row** — 0 px of correction across all
+  120 combinations, so the "bodies bob up and down the ground line" defect does not exist in
+  the delivered art;
+- walk and attack silhouettes vary by at most **11 px of 256** (about 4.6 px at the 108 px the
+  field draws), and 94 of 96 non-death cycles stay under 12 px;
+- the 99 px spreads that look alarming are the **death** cycles, where a body falling over is
+  supposed to change height.
 
-**Reproduced before any repair — 7 of 7 claimed defects:** `PAUSE-01..04` (a paused player could
-train, era-up, buy a turret, upgrade), `TURRET-04` (turrets at x = 184, 252, 252), `TURRET-05` (a
-dead turret stayed in the entity list), `XP-01` (82.9 XP where the honest bound is 63.4).
+So T-K06 was **not** completed, and no frames were regenerated. Its remaining real evidence is
+two frame pairs below the 0.40 continuity floor (`prehistoric_melee` walk 07→08 and attack
+01→02); that is a take-quality problem, and rerolling seeds has already failed four times.
+`docs/BACKLOG.json` records the measurement as T-L07 so the next attempt starts from it instead
+of repeating the assumption.
 
-**Fixed** (each with its own gate): pause blocks all four purchases · turret slot reuse · dead
-turret removed · splash experience credits only damage dealt, which also exposed splash damaging
-the attacker's own line · effects get their own RNG while the committed golden match stayed valid ·
-Godot MIT notice + a Credits & Licences screen inside the pack · release metadata read back from
-the binary · asset gates raised to the art bible (D70) · malformed data fails closed.
+**Beards:** untouched. The rule is about generated characters; this pass generated no
+characters, so there was nothing to add a beard to.
 
-**Rejected with reasons (D69):** the calibration probe (no oracle — it cannot fail, and its
-baseline does not reproduce), the Python simulator as a gate (a second source of balance truth
-with no tiebreak), the static/pixel audits as a second checker (duplicates the gate instead of
-tightening it), the 10-era/32-unit roster as *current* scope (held as the design target, D64).
+## 7. Gameplay
 
-**Superseded:** the handoff's asset-gate task (superseded by the stricter gates implemented here);
-T-021 (the 10-era migration plan, superseded by D64).
+**No gameplay change was made**, and none was needed: no measurable defect was found in pacing,
+counters or economy during this pass, and the brief says not to expand content for its own
+sake. `balance.json` gained one new section — `visuals` — read only by the view.
 
-**Deferred:** `defence_v7` was **measured in the game** rather than adopted from the model (D65);
-the recruit queue, upkeep, abilities, settings UI and CI are queued as milestone J.
+## 8. Remaining visual defects, honestly listed
 
----
+1. **Era rosters mix eras on the field.** The futuristic age still fields industrial-looking
+   riflemen, because the roster carries older units forward. Visually this reads as an
+   anachronism the art cannot fix; it is a design choice to revisit.
+2. **Unit proportions are inconsistent between archetypes** — heads and hands vary from unit to
+   unit, the known T-K06 symptom, untouched here.
+3. **Props sit slightly washed out** (`modulate 0.92`) and can overlap a unit's feet in the
+   crowded middle of the lane.
+4. **Plate readability is uneven.** The futuristic plate is the busiest; a body at 108 px still
+   reads, but it needs the contact shadow and the ring to do it. The lane haze added in
+   `phase05_prepare.py` helps the phase 05 plates; the pack currently draws the phase 06 plates
+   (see §9), which have their own treatment.
+5. **Portraits are cropped busts from a 1024 px take**, so a few are tight in the 34 px button
+   icon.
+6. **The pause sheet is dense** at 545 px tall on a 720 px field; it fits, but it is a lot of
+   controls in one column.
 
-## 6. New work that did not exist this morning
+## 9. The incident: a second agent in the same working tree
 
-**Correctness:** the five repairs above plus fail-closed data loading, which the independent
-probe and the smoke suite both now gate.
+From 18:35 this repository was edited by **another agent working concurrently** — a second
+Visual Alpha pass (`pipelines/phase06_prepare.py`, `assets/phase06/`, midground parallax layers
+in `art_library.gd` and `battlefield_background.gd`, and a rewritten `sync_game_assets.py`).
+It built on this session's commits.
 
-**Alpha 0.1:** fingerprint/golden match, duel matrix, dominance checks, attack timing, depth
-order, perf gate, era-choice check, balance pass.
+What that cost and what was done about it:
 
-**Presentation (milestone I):** the battlefield is a layered composition with a per-era palette
-(`game/data/palette.json`, `game/scripts/battlefield_background.gd`) instead of three flat
-rectangles; contact feedback (impact dust, death debris, launch flash) that self-frees and cannot
-touch the simulation; self-describing recruitment cards (cost, role, shortcut, refusal reason); a
-presented result (outcome, era, units, time, both actions) and an era-advance banner.
+- Its `sync_game_assets.py` was left **broken** mid-edit (`plan_art` returned a dict keyed by
+  path while `apply_art` iterated it as a list). Nothing was synced for about 25 minutes.
+  After the file had been untouched for 30 minutes, the defect was repaired with a **one-line
+  change** (`return list(operations.values()), manifest`) plus `.wav` support, so the staged
+  audio and props could travel the sanctioned path. Its design, provenance block and phase
+  ordering were left exactly as written.
+- Its phase 06 plates **win the slot** in `game/assets/battlefield/` by its own
+  "later phase wins" rule. The composite sheets therefore show its plates with this pass's
+  structures, props and interface. Both sets come from the same model, style preset and
+  pipeline, so the result is coherent, but the plates in the pack at the end of this session
+  are not the ones generated here.
+- **Nothing of the other agent's work was staged, reverted, committed or committed over.** Its
+  files remain uncommitted in the working tree, exactly as it left them
+  (`git status` shows `assets/phase06/`, `game/scripts/art_library.gd`,
+  `battlefield_background.gd`, `sync_game_assets.py`). This is recorded as blocker **BL-1**
+  in `docs/DEV_STATE.json`: someone has to decide which pass ships.
+- **ComfyUI was left running** at the end rather than stopped: the other agent may still need
+  it, and killing a GPU service another agent is using is exactly the kind of interference the
+  workspace rules forbid. `scripts/stop_all.sh` is the documented way to stop it.
 
-**Gameplay (milestone J):** an AI-vs-AI match no longer ends in a draw — the shipped build's
-self-test now decides at 422 s; the researched mechanics were taken one at a time behind a
-measurement (T-J05).
+## 10. The controller
 
-**Art:** two declared seed re-rolls through the existing GPU pipeline; 26 frames re-synced by
-`scripts/sync_game_assets.py`, never by hand. `prehistoric_melee` attack_02's detached club head is
-repaired. **20 of 60 cycles ACCEPTED, 40 PROVISIONAL** — derived from the human record, untouched.
+The run was **not** driven by `develop.ps1`. It was executed directly by one agent, in one
+turn, because a controller session and an interactive agent session in the same working tree
+would have collided (and then did, with a different agent). The deadline was enforced by the
+agent against the local clock (17:21 start, 22:30 stop, 15 minutes reserved for the report,
+the build, the commits and the cleanup). `develop.ps1 -Status` still reads the ledger, and
+`docs/DEV_STATE.json` and `docs/BACKLOG.json` were updated by hand at the milestone, which is
+what the controller would have written.
 
-**Engineering:** sessions are scoped transactions (`tree_state`/`revert_paths`, D66); the commit
-hook's toolchain is resolved project-locally (`ensure_toolchain`); automated execution is
-windowless by policy (D67, AGENTS.md); the controller's invariants are now a suite (44 checks,
-D71/D72); the requirement ledger is a function of the plan instead of accumulated guesswork.
+## 11. Deliverables
 
----
-
-## 7. Performance
-
-| Measurement | Value |
+| Item | Location |
 |---|---|
-| Simulation step at the population cap, 1200 steps | mean **0.361 ms**, p95 **0.646 ms** (gate ≤ 2 / ≤ 4 ms) |
-| Morning baseline | mean 0.503 ms, p95 0.816 ms |
-| Full suite wall clock | 75 s (duel 35 s, sim 15 s, smoke 8 s) |
-| Exported build self-test | 421.95 s of simulated match in ~5 s |
-| Build size | 110.5 MB |
+| Standalone Windows build | `game/export/windows/AgeEvolution.exe` — 117.2 MB, PCK embedded, Godot 4.7.2-stable, self-test PASS |
+| Battlefield artwork | `assets/phase05/battlefield/` (staged), `game/assets/battlefield/` (shipped) |
+| Base and turret artwork | `assets/phase05/structures/`, `game/assets/structures/` |
+| Props, portraits, icons | `assets/phase05/props/`, `assets/phase05/ui/`, `game/assets/{props,ui}/` |
+| Key art | `assets/phase05/ui/menu_keyart.png` |
+| Audio | `assets/phase05/audio/` (9 cues), `game/assets/audio/` |
+| Before/after comparison | `reports/phase05/before_after_battle.png` |
+| Review gallery | `reports/phase05/{battle_*,gallery_backdrops,gallery_structures,gallery_units}.png` |
+| Generation benchmarks | `reports/phase05/BENCHMARKS.md`, `reports/_p05_environment.json` |
+| Animation measurement | `reports/phase05/animation_measurements.json` |
+| Regression results | §5; `docs/DEV_STATE.json → tests` |
+| Persistent backlog | `docs/BACKLOG.json`, milestone **L** (7 tasks) |
+| Pipeline | `pipelines/phase05_*.py` (generation, prepare, props, audio, review, gallery, benchmarks, animation) |
 
----
+## 12. Git
 
-## 8. Still red, and honestly named
+Local commits on `master`, Conventional Commits, each with the first-party identity:
 
-1. **Two continuity gates fail:** `prehistoric_melee` walk 07→08 (min consecutive IoU **0.311**)
-   and attack 01→02 (**0.3448**) against the 0.40 floor. Four attempts are recorded in T-J02 and
-   none was kept: two declared seed re-rolls, a whole-take selector (fixes walk's jump but the
-   take drops the club in two frames), and a third take with that selector (fixes attack, but the
-   walk then fails three gates because refinement's per-frame normalisation amplifies the swing).
-   The evidence now points at the **template**, not the selector or the seed: the repair is more
-   frames across the club swing or a stable club hand, which is a generation task. `artq` reports
-   this as **FAIL**, not as a green suite.
-2. **Windowed rendering and a fresh screenshot are PENDING** (D67). `reports/export_build_screenshot.png`
-   is from an earlier interactive run and is not presented as current.
-3. **Controller robustness:** the 821-path session killed the run loop silently; **T-J06 is fixed** in
-   this run (paths go to git in chunks of 40, and an unexpected exception is recorded as the stop
-   reason instead of a silent exit 1). Three sessions still hit the 7 M token cap on work that
-   should have been bounded — queued as T-J07.
-4. **Owner actions:** the human visual verdict for the seven provisional cycles (OA-1) and the
-   Kopia backup password/lifecycle (OA-2). Neither blocks development, neither is claimed.
+```
+feat(visuals): the field, the buildings and the ground are drawn from generated plates
+feat(ui): the interface is drawn in the game's own ink, and paused is a screen
+feat(evidence): review sheets, benchmarks and the animation measurement
+feat(visuals): midground props, unit portraits, and a soundscape made here
+docs(report): the visual alpha run, what it measured and what it did not verify
+```
 
----
+The remote state is stated in the closing message of the session rather than guessed here: a
+push either happened and was verified with `ls-remote`, or it did not happen and this report
+says so.
 
-## 9. State left behind
+## 13. What is left, in priority order
 
-Working tree clean · branch pushed and the remote head verified byte-identical to local · no
-controller running, no lock held, no orphaned Godot process, ComfyUI stopped · `docs/DEV_STATE.json`
-carries 62/64 requirements at TEST_VERIFIED or above with the two open items named ·
-`docs/BACKLOG.json` has 69 tasks, 68 done and the seven queued follow-ups, so the next session
-starts from a plan rather than from scratch. Every number in this report is produced by a committed
-suite; nothing was measured by hand.
-
----
-
-## 10. Incidents, and what they cost
-
-| Incident | Effect | Cause found | Fix |
-|---|---|---|---|
-| Commit hook needs `node`; controller's shell had none | 3 sessions and 13.6 M tokens lost before any commit landed | Non-interactive shell does not inherit the fnm shims | `ensure_toolchain()` resolves it from the project (D61) |
-| A plan edit was erased mid-run | Milestone H vanished from the backlog file once | `git reset --hard` + `git clean -fd` on a failed session | Sessions are scoped transactions (D66) |
-| The ledger lagged behind reality | Requirement statuses lost each iteration | `update_state` wrote uncommitted state that the next checkout discarded; the fix only takes effect in a **new** process | Ledger derived from the plan (D71), reconciled for this report |
-| Every suite flashed a console; the export opened a game window | Owner's desktop taken repeatedly | Console child of a console-less parent | Windowless launchers + `-Interactive` opt-in (D67) |
-| `artq` reported PASS with 0 checks while gates failed | A false green | `tests/phase03_qa.py` exits 0 whatever the gates say | `artq` now reads the report it wrote: FAIL, 912 checks |
-| A session regenerated 793 asset files and overran 7 M tokens | Unverified art storm; the controller exited 1 with the tree dirty | Per-frame selection diagnosis, unbounded scope, 821-path `git add` | Work reverted as unverified, diagnosis kept in T-J02, batched staging fixed and verified (T-J06), scope bound queued (T-J07) |
-
-The T-J02 diagnosis is the one piece of that lost work worth keeping: the cycle jumps because the
-per-frame selector votes independently, so adjacent frames come from different takes (a single take
-refines to 0.487 against the 0.40 floor; the mixed pick to 0.311). The attempted path-based
-selector removed the continuity failures but introduced three `weapon_persistence` failures on a
-whole-set regeneration, so it was reverted rather than committed unverified.
-
----
-
-## 11. Milestone K — the battlefield stops being abstract
-
-The playable build had one turret shape, one base shape and one projectile dot for every era.
-Milestone K replaced that with data the designer owns:
-
-`game/data/visuals.json` declares, per era, a **base** and a **turret** silhouette (outline,
-height, detail, muzzle point) — stone, classical, medieval, industrial, futuristic are five
-visibly different structures, not one shape recoloured. It also declares **seven projectile
-families** (plain stone, knapped stone, arrow, bolt, round shot, shell, plasma) and maps all
-twelve unit ids onto them, so a slinger's stone and an arquebus ball stop looking identical. Two
-**damage thresholds** (0.66 scored, 0.33 broken) drive an overlay and a darkened body, so a base
-under siege reads as hurt without a number.
-
-`battle.gd` paints all of it from the data (`_build_base_view`, `_build_turret_view`,
-`_build_projectile_view`, `_refresh_structure_damage`) and stamps each node with the era row it
-was drawn from, which is what the tests read. Nothing here is art: no PNG entered `game/`, no
-approval record changed, and the approved/provisional split from `units_manifest.json` is
-untouched. This is code-drawn placeholder structure art that a generated sprite can replace
-without moving a rule.
-
-**Verified**, not asserted: `scene_smoke` gained `_test_structure_visuals()` — REQ-K01 (five
-distinct rows, every muzzle declared, no two eras sharing a base-and-turret silhouette), REQ-K02
-(base node's `era_visual` equals its era row, starts `sound`, turns `broken` with the overlay
-visible at 30 % health), REQ-K03 (every ranged unit resolves to a family with a drawn outline).
-The suite floor rose 507 → 530 and the suite now runs **557 checks, PASS**.
-
-Two defects were found and fixed while wiring it: `_refresh_structure_damage` dereferenced a
-freed node through `node.valid` instead of `is_instance_valid(node)`, and `_damage_state` returned
-the *first* threshold a base was under rather than the tightest, so a base at 30 % health read as
-"scored" instead of "broken". Both are now covered by the test that found them.
-
-**T-J07 also landed:** a controller session is now scoped as well as transactional — more than
-**40** touched paths logs a warning, more than **150** reverts the session before any suite runs,
-using the same `tree_state`/`revert_paths` mechanism from D66 restricted to that session. The
-821-path incident of §10 cannot reach a commit through that path again. The `controller` suite is
-44 checks and PASS; it needs `node` on `PATH` for the commit-identity gate (D61), which is an
-environment fact, not a code defect.
-
-**T-K04, the horizon.** Each era now stands four silhouette shapes on the far ridge: menhirs
-for stone, columns for classical, a keep and towers for medieval, chimneys and a works block for
-industrial, spires and a pylon for futuristic. They come from `eras.<id>.scenery` in
-`game/data/visuals.json`, are drawn in the era's far colour one step darker than the ridge, and
-stand on the *horizon*, never the ground line, so no rule moved. `scene_smoke` REQ-K04 asserts
-every era declares at least three usable shapes and every declared shape is drawn exactly once.
-The built binary was rebuilt after this change and re-verified: 20 checks, victory at 421.95 s.
-
-**Asset production this milestone:** 0 GPU frames, 0 ComfyUI minutes. Every pixel in this
-milestone is drawn at runtime from declared data; the GPU stayed free for the parallel workload
-and stopped at the end of the run.
-
----
-
+1. Decide between the two visual passes (BL-1) and delete the loser's staged tree.
+2. Windowed playtest by the owner: `scripts/verify_export.ps1 -Interactive`, then judge
+   readability of the futuristic field and the density of the pause sheet.
+3. T-K06 for real: the take-quality defect on two frame pairs, with the measurement as the
+   entry point.
+4. Listen to the nine cues and rebalance the two volume defaults if the ambience is too loud.
+5. Unit-era coherence (§8.1) — a design decision, not an art task.

@@ -1,25 +1,27 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-09T17:27:00Z",
+  "updated": "2026-12-09T18:45:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
-  "currentMilestone": "K",
-  "currentTask": "T-K05",
+  "currentMilestone": "L",
+  "currentTask": "T-L06",
   "run": {
-    "id": "20261209T131006Z",
-    "startedAt": "2026-12-09T13:10:06Z",
-    "deadlineAt": "2026-12-09T16:52:06Z",
-    "hoursAuthorised": 3.7,
-    "elapsedSeconds": 4588,
-    "sessionsCompleted": 12,
+    "id": "20261209T162100Z",
+    "startedAt": "2026-12-09T16:21:00Z",
+    "deadlineAt": "2026-12-09T22:30:00Z",
+    "hoursAuthorised": 6.2,
+    "elapsedSeconds": 0,
+    "sessionsCompleted": 1,
     "tokens": {
       "prompt": 0,
       "completion": 0,
-      "total": 34381229
+      "total": 0,
+      "measured": false,
+      "note": "This session ran as one agent turn, not as controller sessions; the harness reports the token count, the agent cannot read it."
     },
     "costUsd": 0.0,
-    "lastStopReason": "no unblocked work remains"
+    "lastStopReason": "deadline"
   },
   "requirements": {
     "_about": "Evidence ladder from docs/DEFINITION_OF_DONE.md. Not verified work is never COMPLETE.",
@@ -91,63 +93,69 @@
     "REQ-K02": "TEST_VERIFIED",
     "REQ-K03": "TEST_VERIFIED",
     "REQ-K04": "TEST_VERIFIED",
-    "REQ-K05": "NOT_STARTED"
+    "REQ-K05": "NOT_STARTED",
+    "REQ-L01": "TEST_VERIFIED",
+    "REQ-L02": "TEST_VERIFIED",
+    "REQ-L03": "TEST_VERIFIED",
+    "REQ-L04": "TEST_VERIFIED",
+    "REQ-L05": "TEST_VERIFIED",
+    "REQ-L06": "TEST_VERIFIED"
   },
   "tests": {
     "_about": "Last observed result per suite. Written by tests/run_suites.ps1 through the controller.",
     "smoke": {
       "status": "PASS",
       "exit": 0,
-      "checks": 564,
-      "at": "2026-12-09T17:27:00Z"
+      "checks": 641,
+      "at": "2026-12-09T18:40:00Z"
     },
     "sim": {
       "status": "PASS",
       "exit": 0,
       "checks": 85,
-      "at": "2026-12-09T16:42:00Z"
+      "at": "2026-12-09T18:40:00Z"
     },
     "balance": {
       "status": "PASS",
       "exit": 0,
       "checks": 328,
-      "at": "2026-12-09T16:42:00Z"
+      "at": "2026-12-09T18:40:00Z"
     },
     "assets": {
       "status": "PASS",
       "exit": 0,
-      "checks": 468,
-      "at": "2026-12-09T16:42:00Z"
+      "checks": 476,
+      "at": "2026-12-09T18:40:00Z"
     },
     "export": {
       "status": "PASS",
       "exit": 0,
       "checks": 20,
-      "at": "2026-12-09T16:42:00Z"
+      "at": "2026-12-09T18:40:00Z"
     },
     "duel": {
       "status": "PASS",
       "exit": 0,
       "checks": 40,
-      "at": "2026-12-09T16:42:00Z"
+      "at": "2026-12-09T18:40:00Z"
     },
     "perf": {
       "status": "PASS",
       "exit": 0,
       "checks": 14,
-      "at": "2026-12-09T16:42:00Z"
+      "at": "2026-12-09T18:40:00Z"
     },
     "probe": {
       "status": "PASS",
       "exit": 0,
       "checks": 12,
-      "at": "2026-12-09T16:42:00Z"
+      "at": "2026-12-09T18:40:00Z"
     },
     "acceptance": {
       "status": "PASS",
       "exit": 0,
       "checks": 44,
-      "at": "2026-12-09T16:42:00Z"
+      "at": "2026-12-09T18:40:00Z"
     },
     "controller": {
       "status": "PASS",
@@ -161,10 +169,17 @@
       "exit": 1,
       "checks": 912,
       "at": "2026-12-09T15:40:00Z",
-      "detail": "continuity_overlap=2: prehistoric_melee walk 07->08 and attack 01->02 below the 0.40 floor (T-J02/T-K06)"
+      "detail": "unchanged from 15:40 - the phase05 animation measurement shows the defect T-K06 assumed (a misaligned foot line) does not exist: 0 px correction across 120 unit-cycle-team combinations. Two frame pairs (prehistoric_melee walk 07->08 and attack 01->02) remain below the 0.40 continuity floor and are still open work, not a regression."
     }
   },
-  "blockers": [],
+  "blockers": {
+    "_about": "Open blockers, each with the category from the operating model.",
+    "BL-1": {
+      "category": "EXTERNAL_AUTHORIZATION",
+      "what": "A second agent worked in this repository at the same time (assets/phase06, mid layers, an extended sync script) and its changes were uncommitted at the time of writing.",
+      "required": "Decide which visual pass is the one that ships. Nothing was reverted, staged or committed from the other agent's working set."
+    }
+  },
   "ownerActions": [
     {
       "id": "OA-1",
@@ -181,13 +196,15 @@
   ],
   "latestBuild": {
     "path": "game/export/windows/AgeEvolution.exe",
-    "sizeMb": 110.5,
+    "sizeMb": 117.2,
     "pckEmbedded": true,
     "engine": "4.7.2.stable.official.ed1daf0bf",
-    "verifiedAt": "2026-12-09T15:45:00Z",
-    "evidence": "scripts/verify_export.ps1 on the built binary: played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly; pack carries THIRD_PARTY_NOTICES.txt; version resource and packed settings name Age Evolution 0.3.0 and the copyright. Windowed rendering PENDING (D67)."
+    "verifiedAt": "2026-12-09T18:42:00Z",
+    "evidence": "scripts/verify_export.ps1 / the export suite on the rebuilt binary: played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly; the pack carries THIRD_PARTY_NOTICES.txt and the new audio, and the artefact still names itself Age Evolution 0.3.0. Windowed rendering is PENDING: background mode never opens a window."
   },
   "recentCommits": [
+    "docs(report): the visual alpha run, what it measured and what it did not verify",
+    "the visuals pass: plates, structures, props, portraits, audio, UI theme",
     "d76f4b2 docs(art): the take is the right unit of selection, and this take has a weapon defect",
     "5772e63 docs(report): T-J06 is fixed in this run, not merely queued",
     "9acdc9b fix(controller): a large path set can no longer kill the run",

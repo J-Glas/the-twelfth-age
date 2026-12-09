@@ -81,3 +81,30 @@ Two limits, stated plainly:
   project is a different entity, that line is the thing to correct — one line in
   `game/THIRD_PARTY_NOTICES.txt`, nothing else depends on it. The export preset's
   `application/copyright` field is separate release metadata and is handled by REQ-H08.
+
+## Audio (Phase 05)
+
+The soundscape is **original work generated inside this repository**, not a download and not a
+third-party asset. Every cue is synthesised by `pipelines/phase05_audio.py` from oscillators,
+shaped noise and envelopes, written as 16-bit mono WAV at 44.1 kHz. There is no sample, no
+sample library, no purchased sound pack and no generation service involved, so the provenance
+of each file is that script and nothing else.
+
+The cues therefore carry the project's own terms rather than a third-party licence: original
+work, `Copyright (c) 2026 Jens Glasbrenner. All rights reserved.`, distributed only inside this
+private repository and its builds.
+
+| File | Source | Terms |
+|---|---|---|
+| `audio/ui_click.wav` | `pipelines/phase05_audio.py`, original synthesis | project's own work |
+| `audio/melee_impact.wav` | `pipelines/phase05_audio.py`, original synthesis | project's own work |
+| `audio/ranged_shot.wav` | `pipelines/phase05_audio.py`, original synthesis | project's own work |
+| `audio/structure_impact.wav` | `pipelines/phase05_audio.py`, original synthesis | project's own work |
+| `audio/recruit.wav` | `pipelines/phase05_audio.py`, original synthesis | project's own work |
+| `audio/era_advance.wav` | `pipelines/phase05_audio.py`, original synthesis | project's own work |
+| `audio/victory.wav` | `pipelines/phase05_audio.py`, original synthesis | project's own work |
+| `audio/defeat.wav` | `pipelines/phase05_audio.py`, original synthesis | project's own work |
+| `audio/ambience.wav` | `pipelines/phase05_audio.py`, original synthesis | project's own work |
+
+Re-running the script regenerates the same files byte for byte: the noise source is seeded.
+
