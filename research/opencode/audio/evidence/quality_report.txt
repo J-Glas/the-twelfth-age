@@ -1,0 +1,25 @@
+Age Evolution audio pack - objective quality report
+================================================================
+checked 30  passed 30  failed 0  status PASS
+
+no_clipping        ok   no sample at full scale; peak <= -1 dBFS
+not_silent         ok   RMS >= -45 dBFS
+duration           ok   file duration equals the manifest talking about it
+duration_range     ok   duration inside the catalogue's declared range
+dc_offset          ok   |DC| <= 0.002
+attack             ok   <= 8 ms of silence before the transient
+tail               ok   <= 250 ms of silence at the end of a one-shot
+peak_target        ok   peak within 0.6 dB of the category target
+spectrum           ok   audible energy; centroid 40 Hz - 12 kHz
+click_free         ok   max second difference <= 1.5 FS
+loop_seam          ok   wrap second difference <= 1.0x the file's own 99.5th percentile, and <= 0.60 of peak
+loop_continuity    ok   neither loop boundary collapses to silence
+unique_audio       ok   no two files share a SHA-256
+family_spread      ok   RMS spread within one event <= 8 dB
+
+unique audio: PASS
+
+event                                  n  rms min  rms max   spread
+combat.blunt_hit                      15   -19.19   -12.35     6.84
+combat.melee_hit                      15   -20.89   -15.87     5.02
+

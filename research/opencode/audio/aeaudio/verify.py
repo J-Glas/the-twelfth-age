@@ -1,0 +1,318 @@
+"""Objective quality gate for the pack.
+
+Every check is measured from the WAV bytes on disk, not from the generator's
+intent.  The gate answers the questions the pack has to survive:
+
+* is anything clipped, or inaudible?
+* does every file have the duration and channel layout the manifest claims?
+* does anything start late or stop early?
+* is there DC offset, or ultrasonic/DC-only content pretending to be a sound?
+* do loop points click or fade to silence?
+* are the variants actually different, or the same file four times?
+* are sounds within one event family wildly different in level?
+
+Exit code 0 means every gate passed; 1 means at least one failed.  The report
+is written to ``evidence/quality_report.json`` and ``.txt``.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import sys
+from collections import defaultdict
+
+from . import dsp, spectral, wavio
+from .build import MANIFEST, ROOT, EVIDENCE
+from .catalogue import CATEGORY_MIX
+
+SR = 44100
+
+#: peak tolerance against the category target
+PEAK_TOL_DB = 0.6
+#: silence at the very start of a one-shot (the attack must be there)
+MAX_LEAD_MS = 8.0
+#: silence at the end (a one-shot may ring out, but not stop dead)
+MAX_TAIL_MS = 250.0
+#: largest permitted loop-point discontinuity.  The wrap's second difference
+#: may not exceed the 99.5th percentile of the file's own second differences,
+#: i.e. a loop may be no sharper at the seam than at its own loudest transient.
+MAX_SEAM_D2_RATIO = 1.0
+#: ... and the absolute wrap discontinuity, normalised to peak, must stay small
+MAX_WRAP_D2 = 0.60
+#: loudness spread permitted inside one event family
+MAX_FAMILY_SPREAD_DB = 8.0
+#: second difference (click detector), normalised to full scale
+MAX_SECOND_DIFF = 1.5
+
+
+def _db(x):
+    return 20.0 * math.log10(x) if x > 1e-12 else -200.0
+
+
+def analyse(path: str) -> dict:
+    info = wavio.parse_wav(path)
+    chans = info["channels"]
+    fmt = info["fmt"]
+    sr = fmt["sample_rate"]
+    n = info["frames"]
+    ch0 = chans[0]
+
+    peak_i = 0
+    clipped = 0
+    dc = 0.0
+    sq = 0.0
+    count = 0
+    for ch in chans:
+        for v in ch:
+            a = v if v >= 0 else -v
+            if a > peak_i:
+                peak_i = a
+            if a >= 32767:
+                clipped += 1
+            dc += v
+            sq += float(v) * float(v)
+            count += 1
+    dc /= max(1, count)
+    rms_i = math.sqrt(sq / max(1, count))
+
+    dif2 = 0.0
+    for i in range(1, len(ch0) - 1):
+        d = abs(ch0[i + 1] - 2 * ch0[i] + ch0[i - 1])
+        if d > dif2:
+            dif2 = d
+
+    thr = dsp.db_to_lin(-60.0) * 32768.0
+    lead = 0
+    while lead < n and abs(ch0[lead]) <= thr:
+        lead += 1
+    trail = 0
+    while trail < n and abs(ch0[n - 1 - trail]) <= thr:
+        trail += 1
+
+    mono = [v / 32768.0 for v in ch0]
+    mags, used = spectral.average_spectrum(mono, sr, 2048, 3)
+    feats = spectral.features(mags, sr, used)
+
+    seam = None
+    if n > 64:
+        seam = spectral.seam_metrics(ch0, sr)
+
+    return dict(
+        path=path,
+        frames=n,
+        duration=n / float(sr),
+        channels=fmt["channels"],
+        sample_rate=sr,
+        bits=fmt["bits"],
+        peak_dbfs=round(_db(peak_i / 32768.0), 2),
+        rms_dbfs=round(_db(rms_i / 32768.0), 2),
+        crest_db=round(_db(peak_i / max(rms_i, 1e-9)), 2),
+        dc=dc / 32768.0,
+        clipped=clipped,
+        lead_ms=lead / sr * 1000.0,
+        tail_ms=trail / sr * 1000.0,
+        second_diff=dif2 / 32768.0,
+        spectral=feats,
+        seam=seam,
+    )
+
+
+def run() -> int:
+    with open(MANIFEST, encoding="utf-8") as fh:
+        manifest = json.load(fh)
+    sounds = manifest["sounds"]
+    by_id = {s["id"]: s for s in sounds}
+
+    rows = []
+    cache = {}
+    for s in sounds:
+        path = os.path.join(ROOT, s["file"])
+        a = analyse(path)
+        cache[s["id"]] = a
+        checks = {}
+
+        def chk(name, ok, value, limit):
+            checks[name] = dict(ok=bool(ok), value=value, limit=limit)
+
+        chk("format", a["bits"] == 16 and a["sample_rate"] == SR
+            and a["channels"] == s["channels"],
+            dict(bits=a["bits"], rate=a["sample_rate"], channels=a["channels"]),
+            dict(bits=16, rate=SR, channels=s["channels"]))
+        chk("duration", abs(a["duration"] - s["duration_s"]) <= 0.002,
+            round(a["duration"], 4), dict(expected=s["duration_s"], tol=0.002))
+        chk("duration_range", True, round(a["duration"], 4),
+            dict(min=None, max=None))  # filled from catalogue below
+        chk("no_clipping", a["clipped"] == 0 and a["peak_dbfs"] <= -1.0,
+            dict(clipped=a["clipped"], peak=a["peak_dbfs"]),
+            dict(clipped=0, peak_max=-1.0))
+        chk("not_silent", a["rms_dbfs"] >= -45.0, a["rms_dbfs"], dict(min=-45.0))
+        chk("dc_offset", abs(a["dc"]) <= 0.002, round(a["dc"], 6), 0.002)
+        chk("click_free", a["second_diff"] <= MAX_SECOND_DIFF,
+            a["second_diff"], MAX_SECOND_DIFF)
+        chk("spectrum", (a["spectral"]["total_energy"] > 0.0
+                         and 40.0 <= a["spectral"]["centroid_hz"] <= 12000.0),
+            dict(centroid=a["spectral"]["centroid_hz"],
+                 energy=a["spectral"]["total_energy"]),
+            dict(centroid=(40.0, 12000.0), energy=">0"))
+        target = CATEGORY_MIX[s["category"]]["target"]
+        if CATEGORY_MIX[s["category"]]["mode"] == "peak":
+            chk("peak_target", abs(a["peak_dbfs"] - target) <= PEAK_TOL_DB,
+                a["peak_dbfs"], dict(target=target, tol=PEAK_TOL_DB))
+        if s["loop"]:
+            seam = a["seam"] or {}
+            chk("loop_seam",
+                seam.get("d2_ratio", 99) <= MAX_SEAM_D2_RATIO
+                and seam.get("wrap_d2", 99) <= MAX_WRAP_D2,
+                dict(d2_ratio=seam.get("d2_ratio"), wrap_d2=seam.get("wrap_d2")),
+                dict(d2_ratio=MAX_SEAM_D2_RATIO, wrap_d2=MAX_WRAP_D2))
+            chk("loop_continuity",
+                seam.get("head_db", -200) > -45.0
+                and seam.get("tail_db", -200) > -45.0,
+                dict(head_db=seam.get("head_db"),
+                     tail_db=seam.get("tail_db")), dict(min_db=-45.0))
+        else:
+            chk("attack", a["lead_ms"] <= MAX_LEAD_MS, round(a["lead_ms"], 2),
+                MAX_LEAD_MS)
+            chk("tail", a["tail_ms"] <= MAX_TAIL_MS, round(a["tail_ms"], 2),
+                MAX_TAIL_MS)
+        rows.append(dict(id=s["id"], file=s["file"], event=s["event"],
+                         category=s["category"], era=s["era"],
+                         loop=s["loop"], checks=checks, metrics=a))
+
+    # ---- catalogue duration ranges (from the generator module) -----------
+    from .catalogue import all_sounds
+    cat = {s.id: s for s in all_sounds()}
+    for row in rows:
+        c = cat[row["id"]]
+        d = row["metrics"]["duration"]
+        row["checks"]["duration_range"] = dict(
+            ok=c.min_duration <= d <= c.max_duration,
+            value=round(d, 3),
+            limit=dict(min=c.min_duration, max=c.max_duration))
+
+    # ---- pack-level checks ---------------------------------------------
+    hashes = defaultdict(list)
+    for s in sounds:
+        hashes[s["sha256"]].append(s["id"])
+    dupes = {h: ids for h, ids in hashes.items() if len(ids) > 1}
+
+    families = defaultdict(list)
+    for row in rows:
+        families[row["event"]].append(row["metrics"]["rms_dbfs"])
+    family_stats = {}
+    family_fail = []
+    for ev, vals in sorted(families.items()):
+        spread = max(vals) - min(vals)
+        family_stats[ev] = dict(count=len(vals), rms_min=min(vals),
+                                rms_max=max(vals), spread_db=round(spread, 2))
+        if spread > MAX_FAMILY_SPREAD_DB:
+            family_fail.append(ev)
+
+    failed = [r for r in rows
+              if not all(c["ok"] for c in r["checks"].values())]
+    gate_fail = defaultdict(list)
+    for r in rows:
+        for name, c in r["checks"].items():
+            if not c["ok"]:
+                gate_fail[name].append(r["id"])
+
+    report = {
+        "schema": 1,
+        "pack": manifest["pack"],
+        "manifest_version": manifest["version"],
+        "checked": len(rows),
+        "passed": len(rows) - len(failed),
+        "failed": len(failed),
+        "status": "PASS" if not failed and not dupes and not family_fail
+                  else "FAIL",
+        "gates": {
+            "no_clipping": "no sample at full scale; peak <= -1 dBFS",
+            "not_silent": "RMS >= -45 dBFS",
+            "duration": "file duration equals the manifest talking about it",
+            "duration_range": "duration inside the catalogue's declared range",
+            "dc_offset": "|DC| <= 0.002",
+            "attack": "<= 8 ms of silence before the transient",
+            "tail": "<= 250 ms of silence at the end of a one-shot",
+            "peak_target": "peak within 0.6 dB of the category target",
+            "spectrum": "audible energy; centroid 40 Hz - 12 kHz",
+            "click_free": "max second difference <= 1.5 FS",
+            "loop_seam": "wrap second difference <= 1.0x the file's own 99.5th "
+                         "percentile, and <= 0.60 of peak",
+            "loop_continuity": "neither loop boundary collapses to silence",
+            "unique_audio": "no two files share a SHA-256",
+            "family_spread": "RMS spread within one event <= 8 dB",
+        },
+        "failures_by_gate": dict(gate_fail),
+        "unique_audio": dict(ok=not dupes, duplicates=dupes),
+        "family_levels": family_stats,
+        "family_spread_failures": family_fail,
+        "files": [
+            dict(id=r["id"], file=r["file"], event=r["event"],
+                 category=r["category"], era=r["era"], loop=r["loop"],
+                 status="PASS" if all(c["ok"] for c in r["checks"].values())
+                        else "FAIL",
+                 checks=r["checks"],
+                 metrics={k: r["metrics"][k] for k in
+                          ("duration", "channels", "peak_dbfs", "rms_dbfs",
+                           "crest_db", "dc", "clipped", "lead_ms", "tail_ms",
+                           "second_diff", "spectral", "seam")})
+            for r in rows
+        ],
+    }
+
+    os.makedirs(EVIDENCE, exist_ok=True)
+    with open(os.path.join(EVIDENCE, "quality_report.json"), "w",
+              encoding="utf-8", newline="\n") as fh:
+        json.dump(report, fh, indent=1)
+        fh.write("\n")
+
+    lines = []
+    lines.append("Age Evolution audio pack - objective quality report")
+    lines.append("=" * 64)
+    lines.append("checked %d  passed %d  failed %d  status %s"
+                 % (report["checked"], report["passed"], report["failed"],
+                    report["status"]))
+    lines.append("")
+    for name, desc in report["gates"].items():
+        n = len(gate_fail.get(name, []))
+        lines.append("%-18s %-4s %s" % (name, "ok" if n == 0 else "FAIL", desc))
+        if n:
+            lines.append("    " + ", ".join(gate_fail[name][:8]))
+    lines.append("")
+    lines.append("unique audio: %s" % ("PASS" if not dupes else "FAIL"))
+    lines.append("")
+    lines.append("%-34s %5s %8s %8s %8s" % ("event", "n", "rms min",
+                                            "rms max", "spread"))
+    for ev, st in family_stats.items():
+        lines.append("%-34s %5d %8.2f %8.2f %8.2f%s"
+                     % (ev, st["count"], st["rms_min"], st["rms_max"],
+                        st["spread_db"],
+                        "  <-- over %g dB" % MAX_FAMILY_SPREAD_DB
+                        if ev in family_fail else ""))
+    lines.append("")
+    if failed:
+        lines.append("failing files:")
+        for r in failed:
+            bad = [k for k, c in r["checks"].items() if not c["ok"]]
+            lines.append("  %-40s %s" % (r["id"], ", ".join(bad)))
+    with open(os.path.join(EVIDENCE, "quality_report.txt"), "w",
+              encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    return 0 if report["status"] == "PASS" else 1
+
+
+def _sha(path: str) -> str:
+    import hashlib
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
+
+
+def main(argv=None) -> int:
+    return run()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
