@@ -65,6 +65,11 @@
     "dominance_ceiling": 0.70,
     "counter_pairs_minimum": 4
   },
+  "roster": {
+    "_about": "The bar an era's roster is held to, so an era offers a decision instead of one answer (REQ-G10, D67). A roster of two or more units passes with either at least `distinct_roles_minimum` different roles or a cost spread of `cost_spread_minimum` or more between its cheapest and dearest entry. tests/balance_check.py refuses a value below what the requirement states, so the bar can be raised here and never softened.",
+    "distinct_roles_minimum": 2,
+    "cost_spread_minimum": 2.0
+  },
   "base": {
     "_about": "A base can be reinforced explicitly, on top of the health it gains from era advancement (REQ-B07).",
     "upgrade_cost_base": 90,

@@ -163,6 +163,35 @@ def main() -> int:
               "the starting supplies buy an era 0 unit immediately",
               f"{min(opening)} vs {starting}")
 
+    # --- every era offers a real choice (REQ-G10) --------------------------------------
+    # An era with one unit offers no decision, and an era with two units that do the same
+    # job at nearly the same price also offers none. Two observable properties satisfy the
+    # bar, and a roster needs only one of them: at least two distinct roles, so a player
+    # buys reach or a body instead of the same answer twice, or a cost spread of 2x or more,
+    # so a cheap wave and an expensive answer are two purchases at two bank sizes. The bar
+    # itself is data (`roster` in balance.json), but data may only make it stricter than the
+    # requirement - the two floors below are what stop a future edit from softening it.
+    roster_rules = balance.get("roster", {})
+    check(bool(roster_rules), "balance has a roster section")
+    roles_min = int(roster_rules.get("distinct_roles_minimum", 0))
+    spread_min = float(roster_rules.get("cost_spread_minimum", 0))
+    check(roles_min >= 2,
+          "the roster role floor is not below the two roles REQ-G10 requires", str(roles_min))
+    check(spread_min >= 2.0,
+          "the roster cost spread is not below the 2x REQ-G10 requires", str(spread_min))
+    for era in eras:
+        roster = [by_id[unit_id] for unit_id in era.get("units", []) if unit_id in by_id]
+        if len(roster) < 2:
+            continue
+        era_roles = sorted({row["role"] for row in roster})
+        costs = [float(row["cost"]) for row in roster]
+        cheapest, dearest = min(costs), max(costs)
+        spread = dearest / cheapest if cheapest > 0 else 0.0
+        check(len(era_roles) >= roles_min or spread >= spread_min,
+              f"era {era['id']} offers a real choice",
+              f"{len(era_roles)} distinct roles {era_roles}, cost spread {spread:.2f}x"
+              f" on {len(roster)} units")
+
     # --- unit identity -----------------------------------------------------------------
     for row in unit_rows:
         for field in ("cost", "health", "damage", "attack_range", "attack_interval",
