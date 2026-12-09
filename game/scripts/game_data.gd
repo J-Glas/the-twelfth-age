@@ -50,6 +50,10 @@ var balance: Dictionary = {}
 ## the non-fatal reader, because a missing palette costs the field its looks and not the
 ## match, and no colour is then invented by a script (REQ-B09).
 var palette: Dictionary = {}
+## The drawn silhouettes of the things that are not units: a base, a turret and a projectile
+## per era (REQ-K01..REQ-K03). Visual data, read non-fatally for the same reason as the
+## palette: a missing silhouette costs the field a shape, not the match (REQ-B09).
+var visuals: Dictionary = {}
 var eras: Array = []
 var unit_rows: Array = []
 var structure_rows: Array = []
@@ -88,6 +92,7 @@ func load_all() -> bool:
 	warnings.clear()
 	balance = _read_json("%s/balance.json" % data_dir)
 	palette = _read_json("%s/palette.json" % data_dir, false)
+	visuals = _read_json("%s/visuals.json" % data_dir, false)
 	eras = _rows(_read_json("%s/ages.json" % data_dir), "eras")
 	unit_rows = _rows(_read_json("%s/units.json" % data_dir), "units")
 	structure_rows = _rows(_read_json("%s/structures.json" % data_dir), "structures")
@@ -381,6 +386,25 @@ func palette_for_era(era_index: int) -> Dictionary:
 		if typeof(rows[key]) == TYPE_DICTIONARY:
 			return rows[key]
 	return {}
+
+
+func visuals_for_era(era_index: int) -> Dictionary:
+	## The base and turret silhouettes for one era. Keyed by the era id from ages.json, the same
+	## way the palette is, so the ladder and the shapes cannot drift apart (REQ-K01, REQ-K02).
+	var era: Dictionary = era(era_index)
+	var rows: Dictionary = visuals.get("eras", {})
+	return rows.get(String(era.get("id", "")), {})
+
+
+func projectile_style(unit_id: String) -> String:
+	## The projectile a unit fires, declared centrally so no script invents one (REQ-K03).
+	var rows: Dictionary = visuals.get("projectiles", {})
+	return String((rows.get("by_unit", {}) as Dictionary).get(unit_id, "plain"))
+
+
+func projectile_shape(style: String) -> Dictionary:
+	var rows: Dictionary = visuals.get("projectiles", {})
+	return (rows.get("shapes", {}) as Dictionary).get(style, {})
 
 
 func palette_composition() -> Dictionary:

@@ -619,6 +619,7 @@ func _tick_attrition(delta: float) -> void:
 func _process(delta: float) -> void:
 	step(delta)
 	_sync_views()
+	_refresh_structure_damage()
 
 
 func _tick_economy(delta: float) -> void:
@@ -746,16 +747,30 @@ func _projectile_height(side: int) -> float:
 
 func _build_projectile_view(attacker: Fighter) -> Node2D:
 	## A shot is drawn on its own layer, above every body, so a crowded lane can never hide
-	## what is flying through it (REQ-G06). It is a plain polygon rather than art: the
-	## prototype has no projectile sprites, and a shape tinted with the team colour already
-	## reads as "the blue side shot at me".
+	## what is flying through it (REQ-G06). Its shape comes from game/data/visuals.json, one
+	## family per weapon (REQ-K03), so an arrow, a sling stone and a plasma bolt stop looking
+	## identical without a sprite per unit.
+	var style := data.projectile_style(attacker.unit_id)
+	var shape: Dictionary = data.projectile_shape(style)
+	if shape.is_empty():
+		shape = data.projectile_shape("plain")
+	var length := float(shape.get("length", 24.0))
+	var width := float(shape.get("width", 6.0))
+	var points: Array = shape.get("outline", [[-1.0, -0.5], [1.0, 0.0], [-1.0, 0.5], [-0.6, 0.0]])
 	var arrow := Polygon2D.new()
-	arrow.name = "Projectile"
-	arrow.polygon = PackedVector2Array([
-		Vector2(-11, -3), Vector2(9, 0), Vector2(-11, 3), Vector2(-15, 0),
-	])
+	arrow.name = "Projectile.%s" % style
+	arrow.polygon = _silhouette(points, length, width)
 	arrow.color = _team_colour(attacker.side).lightened(0.45)
 	arrow.scale = Vector2(1.0 if attacker.side == SIDE_PLAYER else -1.0, 1.0)
+	var glow := float(shape.get("glow", 0.0))
+	if glow > 0.0:
+		var halo := Polygon2D.new()
+		halo.name = "Glow"
+		halo.polygon = arrow.polygon
+		halo.scale = Vector2(1.0 + glow, 1.0 + glow)
+		halo.color = _team_colour(attacker.side).lightened(0.75)
+		halo.modulate.a = 0.45
+		arrow.add_child(halo)
 	arrow.position = Vector2(attacker.x, _projectile_height(attacker.side))
 	_projectile_layer.add_child(arrow)
 	return arrow
@@ -1161,24 +1176,55 @@ func _build_unit_view(f: Fighter) -> void:
 	anim.play("walk")
 
 
+func _silhouette(points: Array, width: float, height: float) -> PackedVector2Array:
+	## A normalised outline from game/data/visuals.json, scaled to the structure. The shape is
+	## art: the hit box stays the radius in balance.json, so a silhouette can change without
+	## changing a single rule (REQ-K01, REQ-K02).
+	var out := PackedVector2Array()
+	for point in points:
+		out.append(Vector2(float(point[0]) * width * 0.5, float(point[1]) * height))
+	return out
+
+
+func _era_visual_for(side: int) -> Dictionary:
+	return data.visuals_for_era(era_index(side))
+
+
+func _damage_state(fraction: float) -> String:
+	## Drawing only, from the declared thresholds: a base that has lost two thirds of its health
+	## has to look like it (REQ-K02).
+	var state := "sound"
+	var tightest := 2.0
+	for row in (data.visuals.get("damage_states", {}).get("thresholds", []) as Array):
+		var below := float((row as Dictionary).get("below", 0.0))
+		if fraction <= below and below < tightest:
+			tightest = below
+			state = String((row as Dictionary).get("state", "sound"))
+	return state
+
+
 func _build_turret_view(f: Fighter) -> void:
 	var node := Node2D.new()
 	node.name = "Turret%d" % f.uid
+	var era_visual: Dictionary = _era_visual_for(f.side)
+	var profile: Dictionary = era_visual.get("turret", {})
+	var height := float(profile.get("height", 96.0))
+	var width := float(profile.get("width", 64.0))
+	var outline: Array = profile.get("outline", [[-0.5, 0.0], [0.0, -1.0], [0.5, 0.0]])
 	var body := Polygon2D.new()
-	var height := 96.0
-	body.polygon = PackedVector2Array([
-		Vector2(-22, 0), Vector2(22, 0), Vector2(30, -height * 0.62),
-		Vector2(0, -height), Vector2(-30, -height * 0.62),
-	])
-	body.color = _team_colour(f.side).darkened(0.25)
+	body.name = "Body"
+	body.polygon = _silhouette(outline, width, height)
+	body.color = _team_colour(f.side).darkened(0.30)
 	node.add_child(body)
-	var cap := Polygon2D.new()
-	cap.polygon = PackedVector2Array([
-		Vector2(-14, -height * 0.62), Vector2(14, -height * 0.62),
-		Vector2(0, -height * 1.04),
-	])
-	cap.color = _team_colour(f.side)
-	node.add_child(cap)
+	if profile.has("detail"):
+		var detail := Polygon2D.new()
+		detail.name = "Detail"
+		detail.polygon = _silhouette(profile["detail"], width, height)
+		detail.color = _team_colour(f.side)
+		node.add_child(detail)
+	# The era is exposed on the node so a test can read which shape was drawn without a pixel.
+	node.set_meta("era_visual", String(profile.get("name", "")))
+	node.set_meta("damage", "sound")
 	f.health_fill = _add_health_bar(node, f, -height - 16.0)
 	node.position = Vector2(f.x, _ground_y)
 	node.z_index = _lane_z(f.x)
@@ -1189,22 +1235,37 @@ func _build_turret_view(f: Fighter) -> void:
 func _build_base_view(base: Fighter) -> void:
 	var node := Node2D.new()
 	node.name = "Base%d" % base.side
-	var height := 230.0
+	var era_visual: Dictionary = _era_visual_for(base.side)
+	var profile: Dictionary = era_visual.get("base", {})
+	var height := float(profile.get("height", 230.0))
+	var width := float(profile.get("width", 140.0))
+	var outline: Array = profile.get("outline", [[-1.0, 0.0], [-0.6, -0.9], [0.6, -0.9], [1.0, 0.0]])
 	var body := Polygon2D.new()
-	body.polygon = PackedVector2Array([
-		Vector2(-70, 0), Vector2(70, 0), Vector2(70, -height * 0.72),
-		Vector2(40, -height), Vector2(-40, -height), Vector2(-70, -height * 0.72),
-	])
-	body.color = _team_colour(base.side).darkened(0.35)
+	body.name = "Body"
+	body.polygon = _silhouette(outline, width, height)
+	body.color = _team_colour(base.side).darkened(0.38)
 	node.add_child(body)
-	var banner := Polygon2D.new()
-	var direction := 1.0 if base.side == SIDE_PLAYER else -1.0
-	banner.polygon = PackedVector2Array([
-		Vector2(0, -height * 0.9), Vector2(direction * 46, -height * 0.86),
-		Vector2(0, -height * 0.66),
-	])
-	banner.color = _team_colour(base.side)
-	node.add_child(banner)
+	if profile.has("detail"):
+		var detail := Polygon2D.new()
+		detail.name = "Detail"
+		detail.polygon = _silhouette(profile["detail"], width, height)
+		detail.color = _team_colour(base.side).darkened(0.10)
+		node.add_child(detail)
+	# The damage overlay: two scored lines that appear as the structure is worn down, so the
+	# health bar is no longer the only place that says how bad it is (REQ-K02).
+	var damage := Polygon2D.new()
+	damage.name = "Damage"
+	var scars: Array = [
+		[[-0.55, -0.10], [-0.30, -0.52], [-0.20, -0.44], [-0.42, -0.06]],
+		[[0.12, -0.20], [0.34, -0.62], [0.44, -0.54], [0.22, -0.14]],
+	]
+	var points := PackedVector2Array()
+	for scar in scars:
+		points.append_array(_silhouette(scar, width, height))
+	damage.polygon = points
+	damage.color = _team_colour(base.side).darkened(0.62)
+	damage.visible = false
+	node.add_child(damage)
 	var label := Label.new()
 	label.name = "BaseLabel"
 	label.text = "BASE %d" % int(round(base.max_health))
@@ -1212,12 +1273,34 @@ func _build_base_view(base: Fighter) -> void:
 	label.add_theme_color_override("font_color", _team_colour(base.side).lightened(0.35))
 	node.add_child(label)
 	base.health_fill = _add_health_bar(node, base, -height - 18.0, 140.0)
+	node.set_meta("era_visual", String(profile.get("name", "")))
+	node.set_meta("damage", "sound")
 	node.position = Vector2(base.x, _ground_y)
 	# A base is a structure, not a body on the lane: it stays behind the units that fight in
 	# front of it, whichever end of the field it stands on (REQ-G06).
 	node.z_index = _structure_z()
 	add_child(node)
 	base.node = node
+
+
+func _refresh_structure_damage() -> void:
+	## Cheap: two nodes per side, and only the state string changes between frames.
+	for side in bases:
+		var base = bases[side]
+		var node: Node2D = base.node
+		if node == null or not is_instance_valid(node):
+			continue
+		var fraction: float = float(base.health) / max(1.0, float(base.max_health))
+		var state := _damage_state(fraction)
+		if String(node.get_meta("damage", "")) == state:
+			continue
+		node.set_meta("damage", state)
+		var overlay := node.get_node_or_null("Damage")
+		if overlay != null:
+			(overlay as Polygon2D).visible = state != "sound"
+		var body := node.get_node_or_null("Body")
+		if body != null:
+			(body as Polygon2D).color = _team_colour(base.side).darkened(0.38 if state == "sound" else 0.50)
 
 
 func _add_ground_ring(node: Node2D, side: int) -> void:

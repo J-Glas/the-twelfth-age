@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-09T16:30:00Z",
+  "updated": "2026-12-09T16:42:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
-  "currentMilestone": "J",
-  "currentTask": "T-J02",
+  "currentMilestone": "K",
+  "currentTask": "T-K04",
   "run": {
     "id": "20261209T131006Z",
     "startedAt": "2026-12-09T13:10:06Z",
@@ -87,9 +87,9 @@
     "REQ-I03": "TEST_VERIFIED",
     "REQ-I04": "TEST_VERIFIED",
     "REQ-J01": "NOT_STARTED",
-    "REQ-K01": "NOT_STARTED",
-    "REQ-K02": "NOT_STARTED",
-    "REQ-K03": "NOT_STARTED",
+    "REQ-K01": "TEST_VERIFIED",
+    "REQ-K02": "TEST_VERIFIED",
+    "REQ-K03": "TEST_VERIFIED",
     "REQ-K04": "NOT_STARTED",
     "REQ-K05": "NOT_STARTED"
   },
@@ -98,70 +98,70 @@
     "smoke": {
       "status": "PASS",
       "exit": 0,
-      "checks": 507,
-      "at": "2026-12-09T15:45:00Z"
+      "checks": 557,
+      "at": "2026-12-09T16:42:00Z"
     },
     "sim": {
       "status": "PASS",
       "exit": 0,
       "checks": 85,
-      "at": "2026-12-09T15:45:00Z"
+      "at": "2026-12-09T16:42:00Z"
     },
     "balance": {
       "status": "PASS",
       "exit": 0,
       "checks": 328,
-      "at": "2026-12-09T15:45:00Z"
+      "at": "2026-12-09T16:42:00Z"
     },
     "assets": {
       "status": "PASS",
       "exit": 0,
       "checks": 468,
-      "at": "2026-12-09T15:45:00Z"
+      "at": "2026-12-09T16:42:00Z"
     },
     "export": {
       "status": "PASS",
       "exit": 0,
       "checks": 20,
-      "at": "2026-12-09T15:45:00Z"
+      "at": "2026-12-09T16:42:00Z"
     },
     "duel": {
       "status": "PASS",
       "exit": 0,
       "checks": 40,
-      "at": "2026-12-09T15:45:00Z"
+      "at": "2026-12-09T16:42:00Z"
     },
     "perf": {
       "status": "PASS",
       "exit": 0,
       "checks": 14,
-      "at": "2026-12-09T15:45:00Z"
+      "at": "2026-12-09T16:42:00Z"
     },
     "probe": {
       "status": "PASS",
       "exit": 0,
       "checks": 12,
-      "at": "2026-12-09T15:45:00Z"
+      "at": "2026-12-09T16:42:00Z"
     },
     "acceptance": {
       "status": "PASS",
       "exit": 0,
       "checks": 44,
-      "at": "2026-12-09T15:45:00Z"
+      "at": "2026-12-09T16:42:00Z"
     },
     "controller": {
       "status": "PASS",
       "exit": 0,
       "checks": 44,
-      "at": "2026-12-09T15:55:00Z",
-      "detail": "includes the batched-staging and chunked-revert invariants (T-J06)"
+      "at": "2026-12-09T16:42:00Z",
+      "detail": "includes the batched-staging and chunked-revert invariants (T-J06) and the session path scope (T-J07); needs node on PATH for the commit-identity gate"
     },
     "artq": {
       "status": "FAIL",
       "exit": 1,
       "checks": 912,
       "at": "2026-12-09T15:40:00Z",
-      "detail": "continuity_overlap=2: prehistoric_melee walk 07->08 and attack 01->02 below the 0.40 floor (T-J02)"
+      "detail": "continuity_overlap=2: prehistoric_melee walk 07->08 and attack 01->02 below the 0.40 floor (T-J02/T-K06)"
     }
   },
   "blockers": [],
@@ -197,8 +197,26 @@
     "8f9d181 chore(project): An AI-vs-AI match must be decided by play, not by the time limit",
     "7b4623c chore(project): The controller's invariants are checked by a suite, and the ledger persists"
   ],
-  "history": [],
-  "totalChecks": 1518,
+  "history": [
+    {
+      "at": "2026-12-09T16:42:00Z",
+      "milestone": "K",
+      "what": "Era-specific structure visuals land in the game: game/data/visuals.json (five base and five turret silhouettes, seven projectile families mapped to all twelve units, two damage-state thresholds) drawn by battle.gd, verified by scene_smoke REQ-K01..K03 (530 thresholds, 557 checks). T-J07 session path scope added to the controller.",
+      "suites": {
+        "smoke": 557,
+        "sim": 85,
+        "balance": 328,
+        "assets": 468,
+        "export": 20,
+        "duel": 40,
+        "perf": 14,
+        "probe": 12,
+        "acceptance": 44,
+        "controller": 44
+      }
+    }
+  ],
+  "totalChecks": 2524,
   "performance": {
     "baseline": "reports/perf_baseline.json",
     "meanMs": 0.361,

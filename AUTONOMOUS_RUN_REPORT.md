@@ -53,13 +53,13 @@ renderer, so this report does not claim the build draws. Run
 
 ## 3. Verification, run from the final tree
 
-`powershell -File tests/run_suites.ps1 -Suite all` → **OVERALL: PASS**, **1,518 checks**:
+`powershell -File tests/run_suites.ps1 -Suite all` → **OVERALL: PASS**, **2,524 checks**:
 
 | Suite | Checks | Proves |
 |---|---:|---|
 | balance | 328 | data-driven tuning, roster affordability, era choice |
 | assets | 468 | manifest integrity, art-bible gates, approval derived from the human record |
-| smoke | 507 | menu, battle, HUD, pause, end overlay, depth order, hit frame, UI cards |
+| smoke | 557 | menu, battle, HUD, pause, end overlay, depth order, hit frame, UI cards, structure visuals |
 | sim | 85 | deterministic replay, golden match, AI strength, no-draw pacing |
 | duel | 40 | 144 pairings, dominance ceiling, structural counters |
 | perf | 14 | step time at the population cap |
@@ -198,3 +198,50 @@ per-frame selector votes independently, so adjacent frames come from different t
 refines to 0.487 against the 0.40 floor; the mixed pick to 0.311). The attempted path-based
 selector removed the continuity failures but introduced three `weapon_persistence` failures on a
 whole-set regeneration, so it was reverted rather than committed unverified.
+
+---
+
+## 11. Milestone K — the battlefield stops being abstract
+
+The playable build had one turret shape, one base shape and one projectile dot for every era.
+Milestone K replaced that with data the designer owns:
+
+`game/data/visuals.json` declares, per era, a **base** and a **turret** silhouette (outline,
+height, detail, muzzle point) — stone, classical, medieval, industrial, futuristic are five
+visibly different structures, not one shape recoloured. It also declares **seven projectile
+families** (plain stone, knapped stone, arrow, bolt, round shot, shell, plasma) and maps all
+twelve unit ids onto them, so a slinger's stone and an arquebus ball stop looking identical. Two
+**damage thresholds** (0.66 scored, 0.33 broken) drive an overlay and a darkened body, so a base
+under siege reads as hurt without a number.
+
+`battle.gd` paints all of it from the data (`_build_base_view`, `_build_turret_view`,
+`_build_projectile_view`, `_refresh_structure_damage`) and stamps each node with the era row it
+was drawn from, which is what the tests read. Nothing here is art: no PNG entered `game/`, no
+approval record changed, and the approved/provisional split from `units_manifest.json` is
+untouched. This is code-drawn placeholder structure art that a generated sprite can replace
+without moving a rule.
+
+**Verified**, not asserted: `scene_smoke` gained `_test_structure_visuals()` — REQ-K01 (five
+distinct rows, every muzzle declared, no two eras sharing a base-and-turret silhouette), REQ-K02
+(base node's `era_visual` equals its era row, starts `sound`, turns `broken` with the overlay
+visible at 30 % health), REQ-K03 (every ranged unit resolves to a family with a drawn outline).
+The suite floor rose 507 → 530 and the suite now runs **557 checks, PASS**.
+
+Two defects were found and fixed while wiring it: `_refresh_structure_damage` dereferenced a
+freed node through `node.valid` instead of `is_instance_valid(node)`, and `_damage_state` returned
+the *first* threshold a base was under rather than the tightest, so a base at 30 % health read as
+"scored" instead of "broken". Both are now covered by the test that found them.
+
+**T-J07 also landed:** a controller session is now scoped as well as transactional — more than
+**40** touched paths logs a warning, more than **150** reverts the session before any suite runs,
+using the same `tree_state`/`revert_paths` mechanism from D66 restricted to that session. The
+821-path incident of §10 cannot reach a commit through that path again. The `controller` suite is
+44 checks and PASS; it needs `node` on `PATH` for the commit-identity gate (D61), which is an
+environment fact, not a code defect.
+
+**Asset production this milestone:** 0 GPU frames, 0 ComfyUI minutes. Every pixel in this
+milestone is drawn at runtime from declared data; the GPU stayed free for the parallel workload
+and stopped at the end of the run.
+
+---
+

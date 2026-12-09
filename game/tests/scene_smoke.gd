@@ -13,7 +13,7 @@ extends SceneTree
 ## every status. A green run here plus a green match_sim run is what "the game works
 ## headless" means.
 
-const EXPECTED_MIN_CHECKS := 507
+const EXPECTED_MIN_CHECKS := 530
 
 const FATAL := preload("res://scripts/fatal_data.gd")
 
@@ -56,6 +56,7 @@ func _run_all() -> void:
 	_test_main_menu()
 	_test_battle_layout()
 	_test_battlefield_palette()
+	_test_structure_visuals()
 	_test_animations()
 	_test_attack_cycle_timing()
 	_test_placeholder_fallback()
@@ -1064,6 +1065,86 @@ func _test_era_banner() -> void:
 	check(banner.visible, "REQ-I04 the banner is still up half way through its time")
 	battle.hud._process(seconds * 0.5 + 0.05)
 	check(not banner.visible, "REQ-I04 the banner takes itself away without being dismissed")
+	battle.free()
+
+
+func _test_structure_visuals() -> void:
+	# REQ-K01/K02/K03: the turret, the base and the projectile are the three things a player
+	# looks at for a whole match, and all three are drawn from game/data/visuals.json. The
+	# claims measured here are the data ones (a silhouette per era, distinct from its
+	# neighbours, a declared projectile for every ranged unit) plus the two drawn ones (the
+	# node carries the era it was drawn from, and the damage overlay appears when the base is
+	# worn down). A silhouette is art: no hit box is read from this file.
+	var data := GameData.shared()
+	var rows: Dictionary = data.visuals.get("eras", {})
+	check(not data.visuals.is_empty(), "REQ-K01 the structure visuals load", str(data.warnings))
+	for era_index in range(data.era_count()):
+		var era_id := String(data.era(era_index).get("id", ""))
+		check(rows.has(era_id), "REQ-K01 every era has a visual row: %s" % era_id,
+			str(rows.keys()))
+		var row := data.visuals_for_era(era_index)
+		var base_profile: Dictionary = row.get("base", {})
+		var turret_profile: Dictionary = row.get("turret", {})
+		check((base_profile.get("outline", []) as Array).size() >= 4,
+			"REQ-K02 %s has a base outline" % era_id)
+		check((turret_profile.get("outline", []) as Array).size() >= 3,
+			"REQ-K01 %s has a turret outline" % era_id)
+		check((turret_profile.get("muzzle", []) as Array).size() == 2,
+			"REQ-K01 %s declares a muzzle" % era_id)
+		check(float(base_profile.get("height", 0.0)) > 0.0
+			and float(turret_profile.get("height", 0.0)) > 0.0,
+			"REQ-K01 %s declares structure heights" % era_id)
+
+	var names: Dictionary = {}
+	for era_index in range(data.era_count()):
+		var row := data.visuals_for_era(era_index)
+		var key := "%s|%s" % [String((row.get("base", {}) as Dictionary).get("name", "")),
+			String((row.get("turret", {}) as Dictionary).get("name", ""))]
+		names[key] = names.get(key, 0) + 1
+	check(names.size() == data.era_count(),
+		"REQ-K01 no two eras share a base-and-turret silhouette", str(names.keys()))
+
+	var ranged := 0
+	for unit_row in data.unit_rows:
+		if not bool((unit_row as Dictionary).get("projectile", false)):
+			continue
+		ranged += 1
+		var unit_id := String((unit_row as Dictionary).get("id", ""))
+		var style := data.projectile_style(unit_id)
+		var shape := data.projectile_shape(style)
+		check(not shape.is_empty(), "REQ-K03 %s fires a declared projectile" % unit_id, style)
+		check((shape.get("outline", []) as Array).size() >= 3,
+			"REQ-K03 %s projectile has a shape" % unit_id, style)
+	check(ranged > 0, "REQ-K03 the roster has ranged units to draw")
+
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 11, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	for side in battle.bases:
+		var base = battle.bases[side]
+		check(base.node != null, "REQ-K02 base %d was drawn" % int(side))
+		if base.node == null:
+			continue
+		var drawn := String(base.node.get_meta("era_visual", ""))
+		var expected := String((data.visuals_for_era(battle.era_index(int(side))).get("base", {}) as Dictionary).get("name", ""))
+		check(drawn == expected, "REQ-K02 base %d draws its era's silhouette" % int(side),
+			"%s vs %s" % [drawn, expected])
+		check(String(base.node.get_meta("damage", "")) == "sound",
+			"REQ-K02 base %d starts undamaged" % int(side))
+	# Wearing a base down has to show: the overlay turns on and the body darkens.
+	var player_base = battle.bases[Battle.SIDE_PLAYER]
+	if player_base.node != null:
+		player_base.health = float(player_base.max_health) * 0.30
+		battle._refresh_structure_damage()
+		var overlay: Polygon2D = player_base.node.get_node_or_null("Damage") as Polygon2D
+		check(overlay != null and overlay.visible,
+			"REQ-K02 a worn base shows its damage state",
+			str(player_base.node.get_meta("damage", "")))
+		check(String(player_base.node.get_meta("damage", "")) == "broken",
+			"REQ-K02 the damage state follows the declared threshold",
+			str(player_base.node.get_meta("damage", "")))
 	battle.free()
 
 

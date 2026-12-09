@@ -1,0 +1,123 @@
+{
+  "_about": "Drawn silhouettes for the things that are not units: one base and one turret per era, and the projectile every unit fires (REQ-K01, REQ-K02, REQ-K03). Points are normalised: x in -1..1 across the structure's width, y in -1..0 from the ground up, so a script applies width and height from the era's row and paints it. No colour is declared here - it comes from game/data/palette.json, so the field stays one palette. Nothing in this file is a gameplay number: changing a shape must never change a hit box, which is why balance.json keeps the radii.",
+
+  "eras": {
+    "stone": {
+      "base": {
+        "name": "hide tent",
+        "height": 210, "width": 150,
+        "outline": [[-1.0, 0.0], [-0.85, -0.30], [-0.55, -0.72], [-0.18, -0.94], [0.0, -1.0], [0.18, -0.94], [0.55, -0.72], [0.85, -0.30], [1.0, 0.0]],
+        "detail": [[-0.30, -0.30], [0.0, -0.78], [0.30, -0.30]],
+        "detail_kind": "doorway"
+      },
+      "turret": {
+        "name": "lashed frame",
+        "height": 104,
+        "outline": [[-0.55, 0.0], [-0.16, -1.0], [0.16, -1.0], [0.55, 0.0]],
+        "detail": [[-0.85, -0.18], [0.0, -0.62], [0.85, -0.18]],
+        "detail_kind": "crossbeam",
+        "muzzle": [0.0, -0.78]
+      }
+    },
+    "classical": {
+      "base": {
+        "name": "stone rampart",
+        "height": 224, "width": 160,
+        "outline": [[-1.0, 0.0], [-1.0, -0.52], [-0.62, -0.52], [-0.62, -0.78], [-0.22, -0.78], [-0.22, -1.0], [0.22, -1.0], [0.22, -0.78], [0.62, -0.78], [0.62, -0.52], [1.0, -0.52], [1.0, 0.0]],
+        "detail": [[-0.22, 0.0], [-0.22, -0.62], [0.22, -0.62], [0.22, 0.0]],
+        "detail_kind": "gate"
+      },
+      "turret": {
+        "name": "ballista tower",
+        "height": 112,
+        "outline": [[-0.60, 0.0], [-0.40, -0.55], [-0.14, -0.90], [0.14, -0.90], [0.40, -0.55], [0.60, 0.0]],
+        "detail": [[-0.95, -0.72], [0.0, -0.46], [0.95, -0.72]],
+        "detail_kind": "bow",
+        "muzzle": [0.0, -0.66]
+      }
+    },
+    "medieval": {
+      "base": {
+        "name": "keep",
+        "height": 236, "width": 168,
+        "outline": [[-1.0, 0.0], [-1.0, -0.80], [-0.80, -0.80], [-0.80, -0.96], [-0.52, -0.96], [-0.52, -0.80], [-0.18, -0.80], [-0.18, -1.0], [0.18, -1.0], [0.18, -0.80], [0.52, -0.80], [0.52, -0.96], [0.80, -0.96], [0.80, -0.80], [1.0, -0.80], [1.0, 0.0]],
+        "detail": [[-0.24, 0.0], [-0.24, -0.58], [0.24, -0.58], [0.24, 0.0]],
+        "detail_kind": "gate"
+      },
+      "turret": {
+        "name": "crossbow tower",
+        "height": 118,
+        "outline": [[-0.52, 0.0], [-0.46, -0.70], [-0.62, -0.70], [-0.62, -0.92], [0.62, -0.92], [0.62, -0.70], [0.46, -0.70], [0.52, 0.0]],
+        "detail": [[-0.90, -0.78], [0.90, -0.78]],
+        "detail_kind": "crossbow",
+        "muzzle": [0.0, -0.84]
+      }
+    },
+    "industrial": {
+      "base": {
+        "name": "foundry",
+        "height": 240, "width": 176,
+        "outline": [[-1.0, 0.0], [-1.0, -0.62], [-0.55, -0.86], [-0.18, -0.90], [-0.18, -0.98], [0.10, -0.98], [0.10, -0.90], [0.55, -0.86], [1.0, -0.62], [1.0, 0.0]],
+        "detail": [[0.30, -0.88], [0.30, -1.30], [0.52, -1.30], [0.52, -0.88]],
+        "detail_kind": "chimney"
+      },
+      "turret": {
+        "name": "gun emplacement",
+        "height": 110,
+        "outline": [[-0.58, 0.0], [-0.58, -0.52], [-0.30, -0.72], [0.30, -0.72], [0.58, -0.52], [0.58, 0.0]],
+        "detail": [[-0.10, -0.62], [0.95, -0.78], [0.95, -0.62], [-0.10, -0.50]],
+        "detail_kind": "barrel",
+        "muzzle": [0.95, -0.70]
+      }
+    },
+    "futuristic": {
+      "base": {
+        "name": "reactor",
+        "height": 244, "width": 172,
+        "outline": [[-1.0, 0.0], [-0.92, -0.44], [-0.48, -0.72], [-0.30, -1.0], [0.30, -1.0], [0.48, -0.72], [0.92, -0.44], [1.0, 0.0]],
+        "detail": [[-0.34, -0.52], [0.0, -0.94], [0.34, -0.52], [0.0, -0.34]],
+        "detail_kind": "core"
+      },
+      "turret": {
+        "name": "hard-light pylon",
+        "height": 122,
+        "outline": [[-0.30, 0.0], [-0.10, -1.0], [0.10, -1.0], [0.30, 0.0]],
+        "detail": [[-0.72, -0.86], [0.0, -0.60], [0.72, -0.86], [0.0, -0.40]],
+        "detail_kind": "emitter",
+        "muzzle": [0.0, -0.88]
+      }
+    }
+  },
+
+  "projectiles": {
+    "_about": "One shape per weapon family. `length` and `width` are pixels; the outline is normalised around the flight direction (x forward). `glow` adds a second, brighter polygon behind the shape for energy weapons.",
+    "shapes": {
+      "plain":   {"length": 24, "width": 6, "outline": [[-1.0, -0.5], [1.0, 0.0], [-1.0, 0.5], [-0.6, 0.0]], "glow": 0.0},
+      "stone":   {"length": 14, "width": 14, "outline": [[-0.6, -1.0], [0.6, -1.0], [1.0, 0.0], [0.6, 1.0], [-0.6, 1.0], [-1.0, 0.0]], "glow": 0.0},
+      "arrow":   {"length": 34, "width": 5, "outline": [[-1.0, -0.4], [1.0, 0.0], [-1.0, 0.4], [-0.55, 0.0]], "glow": 0.0},
+      "bolt":    {"length": 26, "width": 8, "outline": [[-1.0, -0.7], [1.0, 0.0], [-1.0, 0.7], [-0.5, 0.0]], "glow": 0.0},
+      "round":   {"length": 18, "width": 6, "outline": [[-1.0, -0.5], [0.8, -0.5], [1.0, 0.0], [0.8, 0.5], [-1.0, 0.5]], "glow": 0.0},
+      "shell":   {"length": 22, "width": 14, "outline": [[-1.0, -0.8], [0.6, -1.0], [1.0, 0.0], [0.6, 1.0], [-1.0, 0.8]], "glow": 0.15},
+      "plasma":  {"length": 30, "width": 10, "outline": [[-1.0, -0.3], [0.4, -1.0], [1.0, 0.0], [0.4, 1.0], [-1.0, 0.3]], "glow": 0.6}
+    },
+    "by_unit": {
+      "prehistoric_melee": "plain",
+      "prehistoric_hunter": "arrow",
+      "prehistoric_ranged": "stone",
+      "classical_spearman": "plain",
+      "medieval_knight": "plain",
+      "medieval_armored": "plain",
+      "medieval_archer": "arrow",
+      "medieval_crossbow": "bolt",
+      "industrial_rifle": "round",
+      "industrial_grenadier": "shell",
+      "futuristic_scout": "plasma",
+      "futuristic_heavy": "plasma"
+    }
+  },
+
+  "damage_states": {
+    "_about": "When a structure starts to read as hurt. Fractions of its maximum health, highest first; the tightest threshold the structure is at or below decides the state, so a base below the lowest threshold reads as that last state. Drawing only: no rule reads these.",
+    "thresholds": [{"below": 0.66, "state": "scored"}, {"below": 0.33, "state": "broken"}]
+  }
+}

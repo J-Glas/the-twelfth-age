@@ -52,6 +52,12 @@ SESSION_MAX_SECONDS = 1500     # one task-level session is bounded even with hou
 SESSION_MAX_TURNS = 120
 SESSION_MAX_TOKENS = int(os.environ.get("AGEEVO_SESSION_MAX_TOKENS", "7000000"))
 MAX_ATTEMPTS = 3
+# A task is one bounded work package. A session that moves more paths than this has left its
+# own scope - one regenerated the whole asset set for a task that names two cycles, burned the
+# token cap and took the run down with it. The budget fails the session instead of committing
+# the blast radius (T-J07).
+SESSION_WARN_PATHS = 40
+SESSION_PATH_BUDGET = 150
 STAGNATION_LIMIT = 3
 PUSH_EVERY_N_COMMITS = 5
 
@@ -985,9 +991,13 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
         session = run_session(task, state, run_id, sessions + 1, limit)
         sessions += 1
         touched = session_changes(before, tree_state())
+        over_scope = len(touched) > SESSION_PATH_BUDGET
         if touched:
             log(f"session {sessions} touched {len(touched)} path(s): "
                 + ", ".join(touched[:6]) + ("..." if len(touched) > 6 else ""))
+        if len(touched) > SESSION_WARN_PATHS:
+            log(f"{badge('ORANGE WARN', ORANGE)} session {sessions} moved {len(touched)} paths, "
+                f"above the {SESSION_WARN_PATHS}-path warning line")
 
         if session.cost_usd > 0.0:
             log(f"{badge('ORANGE PAID USAGE', ORANGE)} the session reported "
@@ -999,6 +1009,19 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
         # has not changed reality, and the record must describe what was verified, not what
         # was claimed. This runs before the suites so they judge the tracked state.
         git("checkout", "HEAD", "--", "docs/BACKLOG.json", "docs/DEV_STATE.json")
+
+        if over_scope:
+            consecutive_failures += 1
+            task.attempts += 1
+            task.status = "failed" if task.attempts < MAX_ATTEMPTS else "blocked"
+            task.notes = (task.notes + " | " if task.notes else "") + (
+                f"session moved {len(touched)} paths, above the {SESSION_PATH_BUDGET} budget")
+            log(f"{badge('ORANGE OVER SCOPE', ORANGE)} {task.id}: the session moved "
+                f"{len(touched)} paths; reverting without committing")
+            write_backlog(backlog, tasks)
+            update_state(state, tasks, task, {"status": "NOT_RUN", "suites": []}, session)
+            revert_paths(touched)
+            continue
 
         if not session.ok and not session.timed_out:
             consecutive_failures += 1

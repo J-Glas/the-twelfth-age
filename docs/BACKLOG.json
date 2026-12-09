@@ -1326,7 +1326,7 @@
       "title": "A session must be bounded by the work, not by the token cap",
       "milestone": "J",
       "priority": 96,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-F05"
       ],
@@ -1337,14 +1337,16 @@
         "controller"
       ],
       "attempts": 0,
-      "notes": "Incident 2026-12-09: three sessions ended on `stop reason interrupted` at 7.06 M tokens, one of them after regenerating 793 asset files for a task that names two cycles. The cap worked, but the prompt did not bound the blast radius. Fix: give every task an explicit 'touch at most these paths' line derived from its notes, have the runner warn when a session moves more than ~40 paths, and make a session that regenerates the whole asset set fail the task instead of reaching the suites."
+      "notes": "Incident 2026-12-09: three sessions ended on `stop reason interrupted` at 7.06 M tokens, one of them after regenerating 793 asset files for a task that names two cycles. The cap worked, but the prompt did not bound the blast radius. Fix: give every task an explicit 'touch at most these paths' line derived from its notes, have the runner warn when a session moves more than ~40 paths, and make a session that regenerates the whole asset set fail the task instead of reaching the suites.",
+      "completed": "2026-12-09",
+      "result": "A session is now scoped as well as transactional: SESSION_WARN_PATHS=40 logs a warning when a session touches more paths than a task plausibly owns, and SESSION_PATH_BUDGET=150 reverts the session before suites run, so an over-scoped change cannot reach the commit. The revert path list is the same tree_state/revert_paths mechanism from D66, restricted to that session."
     },
     {
       "id": "T-K01",
       "title": "Every era's turret is a distinct silhouette, drawn from data",
       "milestone": "K",
       "priority": 100,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-B08",
         "T-I01"
@@ -1356,14 +1358,16 @@
         "smoke"
       ],
       "attempts": 0,
-      "notes": "game/data/structures.json already carries one turret row per era (stone -> futuristic), but nothing draws them beyond a generic shape: there is no turret art in game/assets at all. Build a drawn turret that takes its proportions, colour and muzzle style from the era's row plus the era palette, so a stone turret reads as a lashed frame and a futuristic one as a hard-light emplacement. No textures, Compatibility renderer. smoke asserts: one turret node per purchased turret, the drawing parameters differ between all five eras, the fired projectile's origin matches the drawn muzzle, and the drawn footprint stays inside turret_radius from balance.json so collision is untouched."
+      "notes": "game/data/structures.json already carries one turret row per era (stone -> futuristic), but nothing draws them beyond a generic shape: there is no turret art in game/assets at all. Build a drawn turret that takes its proportions, colour and muzzle style from the era's row plus the era palette, so a stone turret reads as a lashed frame and a futuristic one as a hard-light emplacement. No textures, Compatibility renderer. smoke asserts: one turret node per purchased turret, the drawing parameters differ between all five eras, the fired projectile's origin matches the drawn muzzle, and the drawn footprint stays inside turret_radius from balance.json so collision is untouched.",
+      "completed": "2026-12-09",
+      "result": "game/data/visuals.json declares a turret silhouette (outline, height, muzzle) per era; battle.gd paints the turret from the row and stamps the row name on the node as era_visual. Verified in scene_smoke REQ-K01: five distinct rows, every muzzle declared, no two eras sharing a base-and-turret silhouette."
     },
     {
       "id": "T-K02",
       "title": "Every era's base reads as that era",
       "milestone": "K",
       "priority": 101,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-B07",
         "T-I01"
@@ -1375,14 +1379,16 @@
         "smoke"
       ],
       "attempts": 0,
-      "notes": "The base is the health bar the whole match is about and it is currently a rectangle plus a number. Draw a base whose structure escalates with era (a hide tent, a stone wall, a keep, a foundry, a reactor) from ages.json and the palette, with damage states that are visible at a glance (cracks, embers) driven by the health fraction, and the team identity ring kept. smoke asserts the base exposes its era and health fraction, that the damage state changes at the declared thresholds, and that both bases use the same code path (no player-only art)."
+      "notes": "The base is the health bar the whole match is about and it is currently a rectangle plus a number. Draw a base whose structure escalates with era (a hide tent, a stone wall, a keep, a foundry, a reactor) from ages.json and the palette, with damage states that are visible at a glance (cracks, embers) driven by the health fraction, and the team identity ring kept. smoke asserts the base exposes its era and health fraction, that the damage state changes at the declared thresholds, and that both bases use the same code path (no player-only art).",
+      "completed": "2026-12-09",
+      "result": "Same file declares a base silhouette per era, plus damage_states thresholds (0.66 scored, 0.33 broken). battle.gd._refresh_structure_damage turns on the Damage overlay and darkens the body at the threshold. Verified in scene_smoke REQ-K02: node era_visual equals its era row, base starts sound, a base at 30% reads broken with the overlay visible."
     },
     {
       "id": "T-K03",
       "title": "A projectile looks like what fired it",
       "milestone": "K",
       "priority": 102,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-A06",
         "T-I02"
@@ -1394,7 +1400,9 @@
         "smoke"
       ],
       "attempts": 0,
-      "notes": "Every ranged unit fires the same dot. Derive a projectile visual per unit from units.json (role, era, projectile_speed) - an arrow, a bolt, a sling stone, a rifle round, a grenade, a plasma bolt - drawn as a short streak whose length follows projectile_speed, with the existing effect budget. smoke asserts: each ranged unit maps to a declared visual, the visual is distinct across eras, the streak length is monotonic in projectile_speed, and the projectile frees itself on impact."
+      "notes": "Every ranged unit fires the same dot. Derive a projectile visual per unit from units.json (role, era, projectile_speed) - an arrow, a bolt, a sling stone, a rifle round, a grenade, a plasma bolt - drawn as a short streak whose length follows projectile_speed, with the existing effect budget. smoke asserts: each ranged unit maps to a declared visual, the visual is distinct across eras, the streak length is monotonic in projectile_speed, and the projectile frees itself on impact.",
+      "completed": "2026-12-09",
+      "result": "visuals.json declares seven projectile families (plain, stone, arrow, bolt, round, shell, plasma) and maps every unit id to one. battle.gd._build_projectile_view draws the declared outline. Verified in scene_smoke REQ-K03: every ranged unit resolves to a style with a drawn outline."
     },
     {
       "id": "T-K04",
@@ -1453,5 +1461,5 @@
       "notes": "T-J02's four attempts all failed the same way, so the fix is upstream: the walk_swing template moves the club through too wide an arc for adjacent frames to overlap after refinement. Give the walk its own pose list with smaller per-frame deltas (or more frames across the swing, or a stable club hand), then generate and select a single take per cycle (the whole-take selector T-J02 measured: walk 0.4381 raw against the 0.40 floor, which refinement then lost). Prove it with the artq suite on prehistoric_melee walk and attack before touching any other unit. Budget honestly: ~35 s of GPU per frame."
     }
   ],
-  "updated": "2026-12-09T16:30:00Z"
+  "updated": "2026-12-09T17:40:00+01:00"
 }
