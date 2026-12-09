@@ -144,7 +144,7 @@
       "role": "ranged",
       "cost": 96,
       "health": 135,
-      "damage": 17,
+      "damage": 22,
       "attack_range": 200,
       "attack_interval": 0.95,
       "move_speed": 55,
