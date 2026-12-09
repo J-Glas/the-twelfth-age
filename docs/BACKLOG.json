@@ -1565,7 +1565,7 @@
     "smoke"
    ],
    "attempts": 1,
-   "notes": "Ten props (two per era) staged and placed by game/data/props.json behind the lane, twelve portraits on the recruitment cards, three resource icons. Open: same sync blockage."
+   "notes": "Ten props (two per era) staged and placed by game/data/props.json behind the lane, twelve portraits on the recruitment cards, three resource icons. The sync carries them: the plan/apply mismatch that blocked staging is repaired and `--check` is clean over 60 files."
   },
   {
    "id": "T-L07",
@@ -1584,7 +1584,24 @@
    ],
    "attempts": 1,
    "notes": "pipelines/phase05_animation.py measured all 120 unit-cycle-team combinations: feet already land on one row (0 px correction), and walk/attack silhouettes vary by at most 11 px of 256 (about 4.6 px on screen). The 99 px spread T-K06 assumed is the death cycle. The next attempt at T-K06 must target the take metric, not the ground line."
+  },
+  {
+   "id": "T-L08",
+   "title": "Integrate the studio's delivered battlefield batch and its midground layers",
+   "milestone": "L",
+   "priority": 100,
+   "status": "done",
+   "requires": [],
+   "requirements": [
+    "REQ-L01"
+   ],
+   "verify": [
+    "smoke",
+    "assets"
+   ],
+   "attempts": 1,
+   "notes": "batch01_battlefields from the external studio: validated against its own manifest (10 files, 1280x720, RGB for plates and RGBA for layers), then staged by pipelines/phase06_prepare.py into assets/phase06 and synced through the one sanctioned path. Readability is measured, not assumed: the delivered plates put a body at 8.0-21.5 luma from its back, so a per-era pull (0.26-0.62 of the way to a dark stage tone) is the smallest that reaches 28. The ground band is cut from each plate's own band so the floor is the same material (seam energy 0.00), and the midground layers had 87k px of keying residue removed and are cropped to 1280x224. Originals are committed under assets/source/phase06 because the delivery cannot be regenerated here. Open for the owner: that generator is a hosted service, so the project's \"generated locally with Apache-2.0/MIT models\" claim (README, AGENTS.md) does not cover these five plates. The renderer was never touched - every run is headless, and reports/phase06/*.png are composites."
   }
  ],
- "updated": "2026-12-09T19:05:00Z"
+ "updated": "2026-12-09T19:00:04Z"
 }

@@ -110,6 +110,14 @@
       "rise": 26.0,
       "flatness": 0.8
     },
+    "smoke": {
+      "lifetime_seconds": 0.9,
+      "particles": 3,
+      "radius": 16.0,
+      "spread": 10.0,
+      "rise": 40.0,
+      "flatness": 0.9
+    },
     "recruit": {
       "lifetime_seconds": 0.5,
       "particles": 5,

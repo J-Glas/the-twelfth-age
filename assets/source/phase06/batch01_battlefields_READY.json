@@ -1,0 +1,99 @@
+{
+  "batch_id": "batch01_battlefields",
+  "status": "READY",
+  "generated_at": "2026-12-09T17:55:00+01:00",
+  "style": "AE Heavy Ink (ae_heavy_ink)",
+  "notes": "5 composite 1280x720 battlefield backdrops (ground_y=580) plus 5 transparent 1280x720 parallax midground layers.",
+  "assets": [
+    {
+      "filename": "battlefield/field_stone.png",
+      "dimensions": [1280, 720],
+      "era": "stone",
+      "transparent": false,
+      "intended_usage": "res://assets/battlefield/field_stone.png",
+      "provenance": "Nano Banana (Google AI) -> 1280x720 24bpp PNG",
+      "integration": "Drop directly into game/assets/battlefield/field_stone.png; ArtLibrary.field_plate(\"stone\") loads it automatically."
+    },
+    {
+      "filename": "battlefield/field_classical.png",
+      "dimensions": [1280, 720],
+      "era": "classical",
+      "transparent": false,
+      "intended_usage": "res://assets/battlefield/field_classical.png",
+      "provenance": "Nano Banana (Google AI) -> 1280x720 24bpp PNG",
+      "integration": "Drop directly into game/assets/battlefield/field_classical.png; ArtLibrary.field_plate(\"classical\") loads it automatically."
+    },
+    {
+      "filename": "battlefield/field_medieval.png",
+      "dimensions": [1280, 720],
+      "era": "medieval",
+      "transparent": false,
+      "intended_usage": "res://assets/battlefield/field_medieval.png",
+      "provenance": "Nano Banana (Google AI) -> 1280x720 24bpp PNG",
+      "integration": "Drop directly into game/assets/battlefield/field_medieval.png; ArtLibrary.field_plate(\"medieval\") loads it automatically."
+    },
+    {
+      "filename": "battlefield/field_industrial.png",
+      "dimensions": [1280, 720],
+      "era": "industrial",
+      "transparent": false,
+      "intended_usage": "res://assets/battlefield/field_industrial.png",
+      "provenance": "Nano Banana (Google AI) -> 1280x720 24bpp PNG",
+      "integration": "Drop directly into game/assets/battlefield/field_industrial.png; ArtLibrary.field_plate(\"industrial\") loads it automatically."
+    },
+    {
+      "filename": "battlefield/field_futuristic.png",
+      "dimensions": [1280, 720],
+      "era": "futuristic",
+      "transparent": false,
+      "intended_usage": "res://assets/battlefield/field_futuristic.png",
+      "provenance": "Nano Banana (Google AI) -> 1280x720 24bpp PNG",
+      "integration": "Drop directly into game/assets/battlefield/field_futuristic.png; ArtLibrary.field_plate(\"futuristic\") loads it automatically."
+    },
+    {
+      "filename": "battlefield/parallax/mid_stone.png",
+      "dimensions": [1280, 720],
+      "era": "stone",
+      "transparent": true,
+      "intended_usage": "Optional parallax midground layer for Stone Age",
+      "provenance": "Nano Banana (Google AI) -> 1280x720 32bpp ARGB PNG (white sky keyed)",
+      "integration": "Overlay in BattlefieldBackground with parallax offset between Far and Ground."
+    },
+    {
+      "filename": "battlefield/parallax/mid_classical.png",
+      "dimensions": [1280, 720],
+      "era": "classical",
+      "transparent": true,
+      "intended_usage": "Optional parallax midground layer for Classical Age",
+      "provenance": "Nano Banana (Google AI) -> 1280x720 32bpp ARGB PNG (white sky keyed)",
+      "integration": "Overlay in BattlefieldBackground with parallax offset between Far and Ground."
+    },
+    {
+      "filename": "battlefield/parallax/mid_medieval.png",
+      "dimensions": [1280, 720],
+      "era": "medieval",
+      "transparent": true,
+      "intended_usage": "Optional parallax midground layer for Medieval Age",
+      "provenance": "Nano Banana (Google AI) -> 1280x720 32bpp ARGB PNG (white sky keyed)",
+      "integration": "Overlay in BattlefieldBackground with parallax offset between Far and Ground."
+    },
+    {
+      "filename": "battlefield/parallax/mid_industrial.png",
+      "dimensions": [1280, 720],
+      "era": "industrial",
+      "transparent": true,
+      "intended_usage": "Optional parallax midground layer for Industrial Age",
+      "provenance": "Nano Banana (Google AI) -> 1280x720 32bpp ARGB PNG (white sky keyed)",
+      "integration": "Overlay in BattlefieldBackground with parallax offset between Far and Ground."
+    },
+    {
+      "filename": "battlefield/parallax/mid_futuristic.png",
+      "dimensions": [1280, 720],
+      "era": "futuristic",
+      "transparent": true,
+      "intended_usage": "Optional parallax midground layer for Futuristic Age",
+      "provenance": "Nano Banana (Google AI) -> 1280x720 32bpp ARGB PNG (white sky keyed)",
+      "integration": "Overlay in BattlefieldBackground with parallax offset between Far and Ground."
+    }
+  ]
+}

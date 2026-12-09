@@ -1,0 +1,324 @@
+{
+ "_about": "Staged phase 06 art prepared from the studio's delivered batch. CANDIDATE only: the game may use these as PROVISIONAL art, and nothing here is approved. The delivery itself cannot be regenerated here, so the originals are committed under assets/source/phase06 and their hashes are recorded.",
+ "status": "CANDIDATE",
+ "batch_id": "batch01_battlefields",
+ "delivered_at": "2026-12-09T17:55:00+01:00",
+ "style": "AE Heavy Ink (ae_heavy_ink)",
+ "provenance": {
+  "studio": "Age Evolution Independent Cloud Art Studio",
+  "generator": "Nano Banana (Google AI), as declared by the delivery manifest",
+  "origin": "external_cloud",
+  "regenerable_here": false,
+  "delivery_manifest": "assets/source/phase06/batch01_battlefields_READY.json",
+  "note": "Generated outside this project on a hosted service, unlike the locally generated art staged by phase05. Recorded rather than approved: the project's art claim and the licence of this generator are an owner decision, not a pipeline decision."
+ },
+ "field_px": [
+  1280,
+  720
+ ],
+ "ground_y": 580,
+ "unit_display_height": 108,
+ "readability": {
+  "_about": "Every era's body-to-back separation, measured, not asserted.",
+  "delta_l_target": 28.0,
+  "delta_l_floor": 24.0,
+  "unreadable": []
+ },
+ "counts": {
+  "backdrops": 5,
+  "ground": 5,
+  "midground": 5
+ },
+ "seams_open": [],
+ "backdrops": {
+  "stone": {
+   "file": "assets/phase06/battlefield/field_stone.png",
+   "source": "battlefield/field_stone.png",
+   "source_sha256": "9d954423c5c4cc4cd5e99c66185fabbeb9a1350c97dbd88fcf33364ca70c024f",
+   "field_px": [
+    1280,
+    720
+   ],
+   "unit_luma": 90.5,
+   "band_luma": 61.1,
+   "band_detail_std": 19.4,
+   "delta_l": 29.4,
+   "ground_band_luma": 58.7,
+   "delta_l_floor": 31.8,
+   "darken_weight": 0.312,
+   "readable": true,
+   "targets": {
+    "delta_l_target": 28.0,
+    "delta_l_floor": 24.0
+   }
+  },
+  "classical": {
+   "file": "assets/phase06/battlefield/field_classical.png",
+   "source": "battlefield/field_classical.png",
+   "source_sha256": "7bac541a5726eda924db29a6d0bdbca6094e9d905690e854798e5b466503f26b",
+   "field_px": [
+    1280,
+    720
+   ],
+   "unit_luma": 83.0,
+   "band_luma": 54.1,
+   "band_detail_std": 16.2,
+   "delta_l": 28.9,
+   "ground_band_luma": 72.6,
+   "delta_l_floor": 10.5,
+   "darken_weight": 0.537,
+   "readable": true,
+   "targets": {
+    "delta_l_target": 28.0,
+    "delta_l_floor": 24.0
+   }
+  },
+  "medieval": {
+   "file": "assets/phase06/battlefield/field_medieval.png",
+   "source": "battlefield/field_medieval.png",
+   "source_sha256": "4840486d531c971784c429df81c8cdb481377304d2e4be237cbd97bfae73d03f",
+   "field_px": [
+    1280,
+    720
+   ],
+   "unit_luma": 82.6,
+   "band_luma": 53.6,
+   "band_detail_std": 17.6,
+   "delta_l": 28.9,
+   "ground_band_luma": 69.5,
+   "delta_l_floor": 13.1,
+   "darken_weight": 0.263,
+   "readable": true,
+   "targets": {
+    "delta_l_target": 28.0,
+    "delta_l_floor": 24.0
+   }
+  },
+  "industrial": {
+   "file": "assets/phase06/battlefield/field_industrial.png",
+   "source": "battlefield/field_industrial.png",
+   "source_sha256": "f9307684119caee6a5bdd5058c9398cef2013d0e937c64a79ba2869e027b8ca5",
+   "field_px": [
+    1280,
+    720
+   ],
+   "unit_luma": 84.3,
+   "band_luma": 55.8,
+   "band_detail_std": 22.4,
+   "delta_l": 28.4,
+   "ground_band_luma": 54.8,
+   "delta_l_floor": 29.4,
+   "darken_weight": 0.275,
+   "readable": true,
+   "targets": {
+    "delta_l_target": 28.0,
+    "delta_l_floor": 24.0
+   }
+  },
+  "futuristic": {
+   "file": "assets/phase06/battlefield/field_futuristic.png",
+   "source": "battlefield/field_futuristic.png",
+   "source_sha256": "fe3d6629d9f2dbab292cf4a38fde0fcdb8940564ddb81942e8dac197d53b8583",
+   "field_px": [
+    1280,
+    720
+   ],
+   "unit_luma": 69.4,
+   "band_luma": 40.8,
+   "band_detail_std": 12.1,
+   "delta_l": 28.6,
+   "ground_band_luma": 46.8,
+   "delta_l_floor": 22.6,
+   "darken_weight": 0.625,
+   "readable": true,
+   "targets": {
+    "delta_l_target": 28.0,
+    "delta_l_floor": 24.0
+   }
+  }
+ },
+ "ground": {
+  "stone": {
+   "file": "assets/phase06/battlefield/ground_stone.png",
+   "derived_from": "battlefield/field_stone.png",
+   "source_px": [
+    1280,
+    140
+   ],
+   "size_px": [
+    512,
+    256
+   ],
+   "method": "mirror-halved-from-plate-band",
+   "seam_energy_x": 0.0,
+   "interior_energy": 1.55,
+   "seamless": true,
+   "mean_luma": 58.7
+  },
+  "classical": {
+   "file": "assets/phase06/battlefield/ground_classical.png",
+   "derived_from": "battlefield/field_classical.png",
+   "source_px": [
+    1280,
+    140
+   ],
+   "size_px": [
+    512,
+    256
+   ],
+   "method": "mirror-halved-from-plate-band",
+   "seam_energy_x": 0.0,
+   "interior_energy": 3.26,
+   "seamless": true,
+   "mean_luma": 72.6
+  },
+  "medieval": {
+   "file": "assets/phase06/battlefield/ground_medieval.png",
+   "derived_from": "battlefield/field_medieval.png",
+   "source_px": [
+    1280,
+    140
+   ],
+   "size_px": [
+    512,
+    256
+   ],
+   "method": "mirror-halved-from-plate-band",
+   "seam_energy_x": 0.0,
+   "interior_energy": 5.82,
+   "seamless": true,
+   "mean_luma": 69.5
+  },
+  "industrial": {
+   "file": "assets/phase06/battlefield/ground_industrial.png",
+   "derived_from": "battlefield/field_industrial.png",
+   "source_px": [
+    1280,
+    140
+   ],
+   "size_px": [
+    512,
+    256
+   ],
+   "method": "mirror-halved-from-plate-band",
+   "seam_energy_x": 0.0,
+   "interior_energy": 2.54,
+   "seamless": true,
+   "mean_luma": 54.8
+  },
+  "futuristic": {
+   "file": "assets/phase06/battlefield/ground_futuristic.png",
+   "derived_from": "battlefield/field_futuristic.png",
+   "source_px": [
+    1280,
+    140
+   ],
+   "size_px": [
+    512,
+    256
+   ],
+   "method": "mirror-halved-from-plate-band",
+   "seam_energy_x": 0.0,
+   "interior_energy": 4.97,
+   "seamless": true,
+   "mean_luma": 46.8
+  }
+ },
+ "midground": {
+  "stone": {
+   "file": "assets/phase06/battlefield/mid_stone.png",
+   "source": "battlefield/parallax/mid_stone.png",
+   "source_sha256": "7fadcae00adaf457254f83e409ca55ad09faee484cae69dc2e9d1a783b365d62",
+   "crop_box": [
+    0,
+    340,
+    1280,
+    564
+   ],
+   "size_px": [
+    1280,
+    224
+   ],
+   "white_pixels_keyed": 5662,
+   "white_fraction_of_frame": 0.0061,
+   "opaque_before": 0.3298,
+   "opaque_after": 0.3269
+  },
+  "classical": {
+   "file": "assets/phase06/battlefield/mid_classical.png",
+   "source": "battlefield/parallax/mid_classical.png",
+   "source_sha256": "78a427af8cd71e98eb6923ee7a05387d61711765ac0725d87aa6f61848cb8cd4",
+   "crop_box": [
+    0,
+    340,
+    1280,
+    564
+   ],
+   "size_px": [
+    1280,
+    224
+   ],
+   "white_pixels_keyed": 8771,
+   "white_fraction_of_frame": 0.0095,
+   "opaque_before": 0.3853,
+   "opaque_after": 0.3789
+  },
+  "medieval": {
+   "file": "assets/phase06/battlefield/mid_medieval.png",
+   "source": "battlefield/parallax/mid_medieval.png",
+   "source_sha256": "1814b44756799a891a037f69f2885465d1e1a818c3b598b1e102cd33dc34df58",
+   "crop_box": [
+    0,
+    340,
+    1280,
+    564
+   ],
+   "size_px": [
+    1280,
+    224
+   ],
+   "white_pixels_keyed": 88,
+   "white_fraction_of_frame": 0.0001,
+   "opaque_before": 0.3262,
+   "opaque_after": 0.3277
+  },
+  "industrial": {
+   "file": "assets/phase06/battlefield/mid_industrial.png",
+   "source": "battlefield/parallax/mid_industrial.png",
+   "source_sha256": "16edf2bed9158532df42f1a2b56cad960537f0206b94c5ba5bd7f9d7600101d1",
+   "crop_box": [
+    0,
+    340,
+    1280,
+    564
+   ],
+   "size_px": [
+    1280,
+    224
+   ],
+   "white_pixels_keyed": 29479,
+   "white_fraction_of_frame": 0.032,
+   "opaque_before": 0.2894,
+   "opaque_after": 0.2617
+  },
+  "futuristic": {
+   "file": "assets/phase06/battlefield/mid_futuristic.png",
+   "source": "battlefield/parallax/mid_futuristic.png",
+   "source_sha256": "3a63e17d012c7b29976d46688720e244026ccfa9014f6d8ddb637004af52f4d0",
+   "crop_box": [
+    0,
+    340,
+    1280,
+    564
+   ],
+   "size_px": [
+    1280,
+    224
+   ],
+   "white_pixels_keyed": 66588,
+   "white_fraction_of_frame": 0.0723,
+   "opaque_before": 0.372,
+   "opaque_after": 0.3047
+  }
+ }
+}

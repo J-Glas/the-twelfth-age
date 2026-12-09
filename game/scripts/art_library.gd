@@ -4,11 +4,11 @@ class_name ArtLibrary
 ## Where the playable view finds its illustration (REQ-L01).
 ##
 ## The game ships two kinds of picture for the same thing: the drawn shapes in
-## `game/data/visuals.json` and `game/data/palette.json`, and bitmaps generated locally with
-## FLUX.2 Klein and staged through `pipelines/phase05_prepare.py` ->
-## `scripts/sync_game_assets.py`. This class is the only place that decides which of the two a
-## frame gets, so a missing or unreadable bitmap cannot break a match: every lookup returns
-## `null` and the caller keeps the shape it can draw.
+## `game/data/visuals.json` and `game/data/palette.json`, and bitmaps staged by
+## `pipelines/phase05_prepare.py` and `pipelines/phase06_prepare.py`, entering the project
+## through `scripts/sync_game_assets.py`. This class is the only place that decides which of
+## the two a frame gets, so a missing or unreadable bitmap cannot break a match: every lookup
+## returns `null` and the caller keeps the shape it can draw.
 ##
 ## Nothing here is a rule. A texture is never measured, never read for a hit box, and its
 ## absence never changes the simulation.
@@ -30,6 +30,13 @@ static func field_plate(era: String) -> Texture2D:
 
 static func ground_tile(era: String) -> Texture2D:
 	return _texture(FIELD_DIR + "ground_%s.png" % era)
+
+
+static func mid_layer(era: String) -> Texture2D:
+	## A transparent midground layer standing between the plate and the ground band, so the
+	## field has a third depth to slide against. Optional by construction: without it the
+	## plate alone still fills the frame.
+	return _texture(FIELD_DIR + "mid_%s.png" % era)
 
 
 static func structure(kind: String, era: String) -> Texture2D:

@@ -21,6 +21,21 @@ const LAYERS := ["Sky", "Sun", "Far", "Mid", "Ground", "Grain"]
 ## generated surface run under their feet instead of stopping at them.
 const GROUND_BAND_LIFT := 28.0
 
+## How far each layer slides against the others when the field shakes, as a fraction of the
+## offset it is handed. The order is the depth: the plate moves least, the ground most, and
+## the midground layer sits between them. These are impressions, never simulation.
+const PLATE_PARALLAX := 0.25
+const MID_PARALLAX := 0.45
+const GROUND_PARALLAX := 0.6
+
+## Where the delivered midground layer was cropped, and how tall the band that is drawn
+## remained. `MID_CROP_TOP` is a row of the delivered 1280x720 frame, so the layer is placed
+## against the plate's own scale and the two stay registered. The smoke suite asserts the
+## shipped texture is exactly `MID_BAND_HEIGHT` tall, so a re-crop cannot slide out of
+## alignment silently.
+const MID_CROP_TOP := 340.0
+const MID_BAND_HEIGHT := 224
+
 ## The colour keys an era row has to carry. They are names, not values: the values live in
 ## the data, and the smoke suite reports a key this file needs and the data omits.
 const COLOUR_KEYS := [
@@ -46,14 +61,23 @@ var scenery_drawn: int = 0
 ## Whether a generated plate is standing in for the drawn stack (REQ-L01). A test can read
 ## this instead of a pixel.
 var art_active: bool = false
+## Whether a transparent midground layer is drawn between the plate and the ground band. Read
+## by a test, so "the third depth is there" is measured rather than assumed.
+var art_mid_active: bool = false
 ## Set false to see the drawn shapes again: the fallback is one flag, not a rebuild.
 var art_enabled: bool = true
 ## How far the layers slide against each other, in pixels. Only a visual impression of
 ## depth; it is fed from impact shake and never from the simulation.
 var parallax: Vector2 = Vector2.ZERO
 var _art_field: Sprite2D
+var _art_mid: Sprite2D
 var _art_ground: Sprite2D
 var _art_line: Line2D
+## Where each layer sits when the field is still. The shake is an offset from these, so a
+## rebuilt era cannot accumulate drift.
+var _art_field_base: Vector2 = Vector2.ZERO
+var _art_mid_base: Vector2 = Vector2.ZERO
+var _art_ground_base: Vector2 = Vector2.ZERO
 
 
 func build(bounds: Dictionary, era: String, row: Dictionary, composition: Dictionary,
@@ -386,15 +410,17 @@ func _ridge_points(dunes: Array, base_y: float) -> PackedVector2Array:
 # --- generated plate ------------------------------------------------------------------------
 
 func set_parallax(offset: Vector2) -> void:
-	## Slide the plate against the ground band. Two depths are enough to read as distance
+	## Slide the layers against each other. Three depths are enough to read as distance
 	## without the field appearing to swim.
 	parallax = offset
 	if _art_field != null and is_instance_valid(_art_field):
-		_art_field.position = Vector2(-view_size.x * 0.015, -view_size.y * 0.015) + offset * 0.25
+		_art_field.position = _art_field_base + offset * PLATE_PARALLAX
+	if _art_mid != null and is_instance_valid(_art_mid):
+		_art_mid.position = _art_mid_base + offset * MID_PARALLAX
 	if _art_ground != null and is_instance_valid(_art_ground):
-		_art_ground.position = Vector2(-20.0, ground_y - GROUND_BAND_LIFT) + offset * 0.6
+		_art_ground.position = _art_ground_base + offset * GROUND_PARALLAX
 	if _art_line != null and is_instance_valid(_art_line):
-		_art_line.position = offset * 0.6
+		_art_line.position = offset * GROUND_PARALLAX
 
 
 func _build_art(row: Dictionary) -> void:
@@ -417,6 +443,19 @@ func _build_art(row: Dictionary) -> void:
 	_art_field.scale = Vector2(view_size.x / float(plate.get_width()),
 		view_size.y / float(plate.get_height())) * 1.03
 	_art_field.position = Vector2(-view_size.x * 0.015, -view_size.y * 0.015)
+	_art_field_base = _art_field.position
+
+	# The midground layer, between the plate and the ground band. It is placed with the
+	# plate's own scale and its top row is a row of the delivered frame, so the layer stays
+	# registered to the plate it was drawn against however the window is sized.
+	var mid: Texture2D = ArtLibrary.mid_layer(era_id) if art_enabled else null
+	if mid != null:
+		_art_mid = _make_sprite("ArtMid", mid)
+		_art_mid.centered = false
+		_art_mid.scale = _art_field.scale
+		_art_mid.position = _art_field_base + Vector2(0.0, MID_CROP_TOP * _art_field.scale.y)
+		_art_mid_base = _art_mid.position
+		art_mid_active = true
 
 	var tile: Texture2D = ArtLibrary.ground_tile(era_id)
 	if tile != null:
@@ -427,6 +466,7 @@ func _build_art(row: Dictionary) -> void:
 		_art_ground.region_rect = Rect2(0.0, 0.0, view_size.x + 40.0,
 			maxf(view_size.y - (ground_y - GROUND_BAND_LIFT), 1.0))
 		_art_ground.position = Vector2(-20.0, ground_y - GROUND_BAND_LIFT)
+		_art_ground_base = _art_ground.position
 
 	# The line the units stand on is gameplay geometry, so it is drawn as ink even over a
 	# painted plate: the eye must never have to guess where the bodies are planted.
@@ -450,10 +490,15 @@ func _make_sprite(node_name: String, texture: Texture2D) -> Sprite2D:
 
 func _clear_art() -> void:
 	## Rebuilding for a new era replaces the plate instead of stacking a second one.
-	for node in [_art_field, _art_ground, _art_line]:
+	for node in [_art_field, _art_mid, _art_ground, _art_line]:
 		if node != null and is_instance_valid(node):
 			node.queue_free()
 	_art_field = null
+	_art_mid = null
 	_art_ground = null
 	_art_line = null
+	_art_field_base = Vector2.ZERO
+	_art_mid_base = Vector2.ZERO
+	_art_ground_base = Vector2.ZERO
 	art_active = false
+	art_mid_active = false

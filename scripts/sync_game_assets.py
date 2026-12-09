@@ -38,8 +38,16 @@ MANIFEST = TARGET / "units_manifest.json"
 # Phase 05 art: the battlefield plates, ground bands, structures and menu plate prepared by
 # pipelines/phase05_prepare.py. It enters game/ through this script like every other asset.
 PHASE05 = ROOT / "assets" / "phase05"
+PHASE06 = ROOT / "assets" / "phase06"
 ART_TARGET = ROOT / "game" / "assets"
 ART_MANIFEST = ART_TARGET / "art_manifest.json"
+
+## The staged art phases, in the order they win. A later phase may stage a file at the same
+## relative path as an earlier one - phase 06 replaced phase 05's battlefield plates and
+## ground bands with the delivered batch, and added midground layers - and the later phase is
+## what the game gets. Order is the whole rule, so it is written down rather than inferred
+## from a directory listing.
+PHASES = ((PHASE05, "phase05"), (PHASE06, "phase06"))
 
 CYCLES = ("idle", "walk", "attack", "hit", "death")
 TEAMS = ("blue", "orange")
@@ -179,44 +187,70 @@ def check(operations: list[dict], manifest: dict) -> list[str]:
     return problems
 
 
-def plan_phase05() -> tuple[list[dict], dict]:
-    """The staged environment, structure and menu art, and the manifest it produces.
+def plan_art() -> tuple[list[dict], dict]:
+    """The staged environment, structure, menu and midground art, and the manifest it makes.
 
     Same rule as the units: the tree on disk is derived, never authored. Everything here is
     `PROVISIONAL` because no human has accepted it; a script may not approve art (D17).
+
+    A file staged by two phases is copied once, from the later phase, and the entry records
+    which phase won. Provenance travels with the art: who made it, with what, and whether it
+    could be made here again - which for the delivered batch it cannot.
     """
-    operations: list[dict] = []
+    operations: dict[Path, dict] = {}
     art: dict[str, dict] = {}
-    if not PHASE05.is_dir():
-        return operations, {"art": art}
-    for source in sorted(PHASE05.rglob("*.png")):
-        relative = source.relative_to(PHASE05)
-        target = ART_TARGET / relative
-        operations.append({"source": source, "target": target})
-        art[relative.as_posix()] = {
-            "bytes": source.stat().st_size,
-            "sha256": sha256(source),
-            "status": "PROVISIONAL",
+    phases: dict[str, dict] = {}
+    for phase_dir, phase_name in PHASES:
+        if not phase_dir.is_dir():
+            continue
+        prepared = phase_dir / f"{phase_name}_manifest.json"
+        staged = {}
+        provenance = {}
+        if prepared.is_file():
+            staged = json.loads(prepared.read_text(encoding="utf-8"))
+            provenance = staged.get("provenance", {})
+        phases[phase_name] = {
+            "prepared_from": prepared.relative_to(ROOT).as_posix() if prepared.is_file() else None,
+            "provenance": provenance,
         }
-    prepared = PHASE05 / "phase05_manifest.json"
+        origin = provenance.get("origin", "local_generation")
+        # Pictures and the staged sound cues travel the same sanctioned path, so a cue is
+        # covered by the same manifest and the same PROVISIONAL rule as a plate.
+        staged_files = sorted(list(phase_dir.rglob("*.png")) + list(phase_dir.rglob("*.wav")))
+        for source in staged_files:
+            relative = source.relative_to(phase_dir)
+            target = ART_TARGET / relative
+            # A later phase overwrites the operation, not the disk: one file, one copy, and
+            # the check has exactly one source to hold the target against.
+            operations[target] = {"source": source, "target": target, "phase": phase_name}
+            art[relative.as_posix()] = {
+                "bytes": source.stat().st_size,
+                "sha256": sha256(source),
+                "status": "PROVISIONAL",
+                "phase": phase_name,
+                "origin": origin,
+            }
     manifest = {
-        "_about": "Art synced from assets/phase05 into the Godot project. Every entry is "
+        "_about": "Art synced from the staged phases into the Godot project. Every entry is "
                   "PROVISIONAL: the game uses it, and nothing here claims a human accepted "
                   "it. Approval would be a human edit in reports/human_acceptance_phase03.json.",
-        "prepared_from": prepared.relative_to(ROOT).as_posix() if prepared.is_file() else None,
+        "phases": phases,
         "counts": {
             "backdrops": sum(1 for name in art if name.startswith("battlefield/field_")),
             "ground": sum(1 for name in art if name.startswith("battlefield/ground_")),
+            "midground": sum(1 for name in art if name.startswith("battlefield/mid_")),
             "structures": sum(1 for name in art if name.startswith("structures/")),
+            "props": sum(1 for name in art if name.startswith("props/")),
             "ui": sum(1 for name in art if name.startswith("ui/")),
+            "audio": sum(1 for name in art if name.startswith("audio/")),
             "total": len(art),
         },
         "art": art,
     }
-    return operations, manifest
+    return list(operations.values()), manifest
 
 
-def apply_phase05(operations: list[dict], manifest: dict) -> dict:
+def apply_art(operations: list[dict], manifest: dict) -> dict:
     copied = unchanged = pruned = 0
     wanted = {op["target"] for op in operations}
     for op in operations:
@@ -227,8 +261,8 @@ def apply_phase05(operations: list[dict], manifest: dict) -> dict:
             continue
         shutil.copy2(op["source"], target)
         copied += 1
-    for directory in {op["target"].parent for op in operations}:
-        for existing in sorted(directory.glob("*.png")):
+    for directory in sorted({op["target"].parent for op in operations}):
+        for existing in sorted(list(directory.glob("*.png")) + list(directory.glob("*.wav"))):
             if existing not in wanted:
                 existing.unlink()
                 pruned += 1
@@ -236,7 +270,7 @@ def apply_phase05(operations: list[dict], manifest: dict) -> dict:
     return {"copied": copied, "unchanged": unchanged, "pruned": pruned, "total": len(operations)}
 
 
-def check_phase05(operations: list[dict], manifest: dict) -> list[str]:
+def check_art(operations: list[dict], manifest: dict) -> list[str]:
     problems: list[str] = []
     for op in operations:
         target: Path = op["target"]
@@ -264,9 +298,9 @@ def main(argv: list[str] | None = None) -> int:
         print("no cycles found under assets/phase03", file=sys.stderr)
         return 1
 
-    art_operations, art_manifest = plan_phase05()
+    art_operations, art_manifest = plan_art()
     if args.check:
-        problems = check(operations, manifest) + check_phase05(art_operations, art_manifest)
+        problems = check(operations, manifest) + check_art(art_operations, art_manifest)
         for problem in problems[:20]:
             print(problem, file=sys.stderr)
         if problems:
@@ -291,9 +325,9 @@ def main(argv: list[str] | None = None) -> int:
         f"the rest PROVISIONAL"
     )
     if art_operations:
-        art = apply_phase05(art_operations, art_manifest)
+        art = apply_art(art_operations, art_manifest)
         print(
-            f"synced {art['total']} phase 05 art files into game/assets "
+            f"synced {art['total']} staged art files into game/assets "
             f"({art['copied']} copied, {art['unchanged']} unchanged, "
             f"{art['pruned']} pruned); all PROVISIONAL"
         )

@@ -56,7 +56,8 @@ const FX_MUZZLE := "muzzle"
 const FX_FOOTFALL := "footfall"
 const FX_STRUCTURE := "structure"
 const FX_RECRUIT := "recruit"
-const FX_KINDS := [FX_DUST, FX_DEBRIS, FX_MUZZLE, FX_FOOTFALL, FX_STRUCTURE, FX_RECRUIT]
+const FX_SMOKE := "smoke"
+const FX_KINDS := [FX_DUST, FX_DEBRIS, FX_MUZZLE, FX_FOOTFALL, FX_STRUCTURE, FX_RECRUIT, FX_SMOKE]
 
 
 class Fighter extends RefCounted:
@@ -155,6 +156,8 @@ var _shake: float = 0.0
 var _shake_phase: float = 0.0
 ## Last footfall per unit id, so a marching line does not shake the ground every frame.
 var _footstep_at: Dictionary = {}
+## Last smoke puff per side, so a burning base does not smoke every frame.
+var _smoke_at: Dictionary = {}
 var _unit_layer: Node2D
 var _projectile_layer: Node2D
 var _effect_layer: Node2D
@@ -233,6 +236,7 @@ func setup(options: Dictionary = {}) -> void:
 	trail_enabled = bool(options.get("projectile_trails", visuals.get("projectile_trails", true)))
 	particle_scale = float(options.get("particles", visuals.get("particle_scale", 1.0)))
 	_footstep_at.clear()
+	_smoke_at.clear()
 	_shake = 0.0
 	position = Vector2.ZERO
 	match_time = 0.0
@@ -1441,6 +1445,8 @@ func _team_pennant(side: int, x_offset: float, drawn_height: float) -> Node2D:
 
 func _refresh_structure_damage() -> void:
 	## Cheap: two nodes per side, and only the state string changes between frames.
+	## A base below its damage threshold also starts to smoke: the health bar says how much is
+	## left, and the roof says the same thing from across the field.
 	for side in bases:
 		var base = bases[side]
 		var node: Node2D = base.node
@@ -1457,6 +1463,15 @@ func _refresh_structure_damage() -> void:
 		var body := node.get_node_or_null("Body")
 		if body != null:
 			(body as Polygon2D).color = _team_colour(base.side).darkened(0.38 if state == "sound" else 0.50)
+		if state != "sound":
+			# One slow puff every second and a bit per side, on the effect budget like
+			# everything else: a wreck that smokes is a wreck that reads.
+			var last_smoke: float = float(_smoke_at.get(base.side, -10.0))
+			if match_time - last_smoke > 0.85:
+				_smoke_at[base.side] = match_time
+				_spawn_effect(FX_SMOKE, base.x + _fx_rng.randf_range(-24.0, 24.0),
+					_ground_y - float(_era_visual_for(base.side).get("base", {}).get("height", 210.0))
+					* 0.62, Color(0.30, 0.30, 0.34))
 		var art := node.get_node_or_null("Art") as Sprite2D
 		if art != null:
 			# Worn paint, not a second drawing: soot and a slight list as the building is
@@ -1511,8 +1526,12 @@ func _spawn_damage_number(target: Fighter, amount: float) -> void:
 	var label := Label.new()
 	label.name = "DamageNumber"
 	label.text = str(int(amount))
-	label.add_theme_color_override("font_color", Color(1, 0.92, 0.55))
+	label.add_theme_color_override("font_color", Color(1, 0.94, 0.62))
 	label.add_theme_font_size_override("font_size", 18)
+	# An ink outline, for the same reason the sprites wear one: a pale number on a painted
+	# plate is a number nobody reads.
+	label.add_theme_constant_override("outline_size", 4)
+	label.add_theme_color_override("font_outline_color", Color(0.03, 0.03, 0.04, 0.9))
 	label.position = Vector2(target.x - 8 + _fx_rng.randf_range(-12.0, 12.0),
 		_ground_y - 128.0 + _fx_rng.randf_range(-6.0, 6.0))
 	# On the effect layer, not among the unit views: a number that shares a layer with the
