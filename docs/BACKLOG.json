@@ -820,7 +820,7 @@
       "title": "Dominance and counter checks derived from the duel matrix",
       "milestone": "G",
       "priority": 62,
-      "status": "in_progress",
+      "status": "done",
       "requires": [
         "T-G02"
       ],
@@ -1135,5 +1135,5 @@
       "notes": "Finding (OpenCode P0 T-009): the project and export preset carry no version string, no copyright line and no product metadata. Set config/name, config/version, config/copyright and the export preset's product fields, and assert them from the built executable with scripts/verify_export.ps1 so the claim is read from the artefact and not from the source."
     }
   ],
-  "updated": "2026-12-09T13:20:00Z"
+  "updated": "2026-12-09T13:35:00Z"
 }

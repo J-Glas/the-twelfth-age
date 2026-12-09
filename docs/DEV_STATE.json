@@ -1,25 +1,25 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-09T13:00:19Z",
+  "updated": "2026-12-09T13:35:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
-  "currentMilestone": "G",
-  "currentTask": "T-G03",
+  "currentMilestone": "H",
+  "currentTask": "T-H01",
   "run": {
     "id": "20261209T124508Z",
     "startedAt": "2026-12-09T12:45:08Z",
     "deadlineAt": "2026-12-09T17:06:08Z",
     "hoursAuthorised": 4.35,
-    "elapsedSeconds": 0,
-    "sessionsCompleted": 8,
+    "elapsedSeconds": 1351,
+    "sessionsCompleted": 9,
     "tokens": {
       "prompt": 0,
       "completion": 0,
-      "total": 18744056
+      "total": 22920471
     },
     "costUsd": 0.0,
-    "lastStopReason": ""
+    "lastStopReason": "stop requested by the user"
   },
   "requirements": {
     "_about": "Evidence ladder from docs/DEFINITION_OF_DONE.md. Not verified work is never COMPLETE.",
@@ -67,7 +67,7 @@
     "REQ-F06": "TEST_VERIFIED",
     "REQ-G01": "TEST_VERIFIED",
     "REQ-G02": "TEST_VERIFIED",
-    "REQ-G03": "NOT_STARTED",
+    "REQ-G03": "TEST_VERIFIED",
     "REQ-G04": "TEST_VERIFIED",
     "REQ-G05": "NOT_STARTED",
     "REQ-G06": "NOT_STARTED",
@@ -100,7 +100,7 @@
     "balance": {
       "status": "PASS",
       "exit": 0,
-      "at": "2026-12-09T12:06:53Z"
+      "at": "2026-12-09T13:07:38Z"
     },
     "assets": {
       "status": "PASS",
@@ -117,7 +117,7 @@
     "duel": {
       "status": "PASS",
       "exit": 0,
-      "at": "2026-12-09T13:00:19Z"
+      "at": "2026-12-09T13:07:38Z"
     },
     "perf": {
       "status": "BLOCKED",
@@ -165,14 +165,14 @@
     "evidence": "scripts/verify_export.ps1: headless self-test played 600 s to a decision and restarted; windowed start rendered; reports/export_build_screenshot.png"
   },
   "recentCommits": [
+    "40c2c2b feat(alpha): Dominance and counter checks derived from the duel matrix",
+    "5f3f547 feat(alpha): adopt the independent acceptance and defect-probe suites as gated verification",
     "26ff4eb feat(alpha): Duel harness: every unit against every unit, as a committed matrix",
     "d144b0f feat(alpha): deterministic match fingerprint and a committed golden match",
     "cdc29ea docs: report the export clearance and the move to Alpha 0.1",
     "71ed964 feat(polish): Balance pass: check that every era's roster is affordable inside its own era",
     "564c08b docs: correct the backlog after the alpha run's first two sessions",
-    "c20e668 feat(polish): Measure a full-population simulation step and record it as a performance baseline",
-    "33a5619 feat(polish): Verify the victory and defeat overlay, not just the result string",
-    "a29e1cb chore(game): add the Godot resource ids for the new test scripts"
+    "c20e668 feat(polish): Measure a full-population simulation step and record it as a performance baseline"
   ],
   "history": [],
   "totalChecks": 882,
