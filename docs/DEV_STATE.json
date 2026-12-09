@@ -1,25 +1,25 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-09T12:30:00Z",
+  "updated": "2026-12-09T12:40:00Z",
   "project": "Age Evolution",
   "phase": "03b-03g",
   "currentMilestone": "D",
-  "currentTask": "T-D02",
+  "currentTask": "T-D06",
   "run": {
-    "id": null,
-    "startedAt": null,
-    "deadlineAt": null,
-    "hoursAuthorised": 0,
-    "elapsedSeconds": 0,
-    "sessionsCompleted": 0,
+    "id": "20261209T112528Z",
+    "startedAt": "2026-12-09T11:25:28Z",
+    "deadlineAt": "2026-12-09T11:44:40Z",
+    "hoursAuthorised": 0.32,
+    "elapsedSeconds": 181,
+    "sessionsCompleted": 1,
     "tokens": {
       "prompt": 0,
       "completion": 0,
-      "total": 0
+      "total": 2143069
     },
     "costUsd": 0.0,
-    "lastStopReason": null
+    "lastStopReason": "session limit reached (1)"
   },
   "requirements": {
     "_about": "Evidence ladder from docs/DEFINITION_OF_DONE.md. Not verified work is never COMPLETE.",
@@ -51,14 +51,14 @@
     "REQ-C04": "RUNTIME_VERIFIED",
     "REQ-C05": "TEST_VERIFIED",
     "REQ-D01": "TEST_VERIFIED",
-    "REQ-D02": "RUNTIME_VERIFIED",
+    "REQ-D02": "TEST_VERIFIED",
     "REQ-D03": "RUNTIME_VERIFIED",
     "REQ-D04": "TEST_VERIFIED",
     "REQ-D05": "TEST_VERIFIED",
     "REQ-E01": "BLOCKED",
     "REQ-E02": "BLOCKED",
     "REQ-E03": "RUNTIME_VERIFIED",
-    "REQ-E04": "NOT_STARTED",
+    "REQ-E04": "BLOCKED",
     "REQ-F01": "TEST_VERIFIED",
     "REQ-F02": "TEST_VERIFIED",
     "REQ-F03": "TEST_VERIFIED",
@@ -71,32 +71,32 @@
     "smoke": {
       "status": "PASS",
       "exit": 0,
-      "checks": 89,
-      "at": "2026-12-09T12:20:00Z"
+      "checks": 104,
+      "at": "2026-12-09T12:38:00Z"
     },
     "sim": {
       "status": "PASS",
       "exit": 0,
       "checks": 46,
-      "at": "2026-12-09T12:20:00Z"
+      "at": "2026-12-09T12:38:00Z"
     },
     "balance": {
       "status": "PASS",
       "exit": 0,
       "checks": 230,
-      "at": "2026-12-09T12:20:00Z"
+      "at": "2026-12-09T12:38:00Z"
     },
     "assets": {
       "status": "PASS",
       "exit": 0,
       "checks": 435,
-      "at": "2026-12-09T12:20:00Z"
+      "at": "2026-12-09T12:38:00Z"
     },
     "export": {
       "status": "BLOCKED",
       "exit": 3,
       "checks": 1,
-      "at": "2026-12-09T12:20:00Z"
+      "at": "2026-12-09T12:38:00Z"
     }
   },
   "blockers": [
@@ -127,6 +127,16 @@
     }
   ],
   "latestBuild": null,
-  "recentCommits": [],
-  "history": []
+  "recentCommits": [
+    "bea50b0 feat(polish): Combat feedback: damage numbers, hit flash, live health bars",
+    "1efba0d fix(controller): verify a limit-stopped session instead of discarding it",
+    "e4dd12e docs(reports): capture the menu and a live battle for review evidence",
+    "9b38fca feat(controller): autonomous development loop with a real deadline and a verification gate",
+    "4cfa31e feat(game): playable side-view battle across five eras",
+    "aefce56 docs: plan, requirements and persistent state for prototype development",
+    "86e928e docs: state the HEAD check as a method, not as a hash that goes stale",
+    "366ced4 docs: point the recovery instructions at the newest bundle, not a fixed filename"
+  ],
+  "history": [],
+  "totalChecks": 815
 }

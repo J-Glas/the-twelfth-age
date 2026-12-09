@@ -42,3 +42,8 @@ desktop.ini
 
 # Autonomous controller runtime state (lock, stop flag).
 rules/
+
+# Autonomous controller session artefacts: prompts, logs, export.json, session journals.
+# They are run output, not project content; the durable record is controller.log plus
+# docs/DEV_STATE.json.
+reports/autonomous/
