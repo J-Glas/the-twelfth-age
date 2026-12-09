@@ -31,6 +31,10 @@ const TEAM_NAMES := {
 	SIDE_ENEMY: "orange",
 }
 
+## The hit reaction is a tint on the sprite rather than only the "hit" cycle, so a unit
+## whose art fell back to a one-frame placeholder still shows that it was struck.
+const HIT_FLASH_COLOUR := Color(1.9, 1.35, 1.35)
+
 
 class Fighter extends RefCounted:
 	## One thing on the battlefield: a unit, a turret, or a base. They share a shape
@@ -984,6 +988,7 @@ func _add_health_bar(node: Node2D, f: Fighter, y: float = -12.0,
 
 func _spawn_damage_number(target: Fighter, amount: float) -> void:
 	var label := Label.new()
+	label.name = "DamageNumber"
 	label.text = str(int(amount))
 	label.add_theme_color_override("font_color", Color(1, 0.92, 0.55))
 	label.add_theme_font_size_override("font_size", 18)
@@ -1031,6 +1036,9 @@ func _sync_views() -> void:
 				pass
 			else:
 				_play(f, "idle")
+			if f.anim != null and is_instance_valid(f.anim):
+				f.anim.modulate = HIT_FLASH_COLOUR if (f.hurt_timer > 0.0 and f.alive) \
+					else Color.WHITE
 		if f.health_fill != null and is_instance_valid(f.health_fill):
 			var ratio: float = clamp(f.health / max(f.max_health, 0.001), 0.0, 1.0)
 			var width: float = f.health_fill.get_meta("full_width", 74.0)

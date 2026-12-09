@@ -1,0 +1,489 @@
+{
+  "outcome": "finished",
+  "stop_reason": null,
+  "error": null,
+  "session_id": "62a28de5-9062-f499-5cf8-efddee635552",
+  "usage": {
+    "input_tokens": 2129236,
+    "output_tokens": 13833,
+    "cached_input_tokens": 2064896,
+    "total_tokens": 2143069
+  },
+  "cost_usd": 0.0,
+  "steps": 35,
+  "config": {
+    "active_model": "deepseek-v4-1-flash-1017",
+    "catalog_model_aliases": {
+      "mistral-large-4-0": [
+        "mistral-large-4"
+      ],
+      "mistral-medium-latest": [
+        "mistral-medium",
+        "mistral-medium-3.5",
+        "mistral-vibe-cli-latest"
+      ],
+      "zai-glm-5-3": [
+        "glm-5-3",
+        "zai-glm-5",
+        "zai-glm-latest"
+      ],
+      "zai-glm-5-3-flash-vibe-free": [
+        "zai-glm-5-3-flash"
+      ]
+    },
+    "catalog_recommended_model": "mistral-large-4-0",
+    "catalog_default_model": "",
+    "providers": [
+      {
+        "name": "mistral",
+        "api_base": "https://api.mistral.ai/v1",
+        "api_key_env_var": "MISTRAL_API_KEY",
+        "browser_auth_base_url": "https://console.mistral.ai",
+        "browser_auth_api_base_url": "https://console.mistral.ai/api",
+        "browser_auth_allow_origin_rewrite": false,
+        "preserve_api_base": false,
+        "api_style": "openai",
+        "backend": "mistral",
+        "reasoning_field_name": "reasoning_content",
+        "emits_finish_reason": true,
+        "tool_result_images": null,
+        "project_id": "",
+        "region": "",
+        "extra_headers": {},
+        "credential_command": []
+      },
+      {
+        "name": "llamacpp",
+        "api_base": "http://127.0.0.1:8080/v1",
+        "api_key_env_var": "",
+        "browser_auth_base_url": null,
+        "browser_auth_api_base_url": null,
+        "browser_auth_allow_origin_rewrite": false,
+        "preserve_api_base": false,
+        "api_style": "openai",
+        "backend": "generic",
+        "reasoning_field_name": "reasoning_content",
+        "emits_finish_reason": true,
+        "tool_result_images": null,
+        "project_id": "",
+        "region": "",
+        "extra_headers": {},
+        "credential_command": []
+      }
+    ],
+    "models": {
+      "mistral-large-4-0": {
+        "name": "mistral-large-4-0",
+        "provider": "mistral",
+        "alias": "mistral-large-4-0",
+        "display_name": "Mistral Large 4",
+        "temperature": 1.0,
+        "top_p": null,
+        "max_output_tokens": null,
+        "input_price": 0.0,
+        "output_price": 0.0,
+        "cached_input_price": null,
+        "thinking": "medium",
+        "thinking_levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "supports_images": true,
+        "max_context_length": 1048576,
+        "auto_compact_threshold": 400000,
+        "requires": null
+      },
+      "mistral-medium-latest": {
+        "name": "mistral-medium-latest",
+        "provider": "mistral",
+        "alias": "mistral-medium-latest",
+        "display_name": "Mistral Medium 3.5",
+        "temperature": 1.0,
+        "top_p": null,
+        "max_output_tokens": null,
+        "input_price": 0.0,
+        "output_price": 0.0,
+        "cached_input_price": null,
+        "thinking": "high",
+        "thinking_levels": [
+          "off",
+          "high"
+        ],
+        "supports_images": true,
+        "max_context_length": 262144,
+        "auto_compact_threshold": null,
+        "requires": null
+      },
+      "zai-glm-5-3": {
+        "name": "zai-glm-5-3",
+        "provider": "mistral",
+        "alias": "zai-glm-5-3",
+        "display_name": "GLM 5.3 (Mistral Hosted)",
+        "temperature": 1.0,
+        "top_p": null,
+        "max_output_tokens": null,
+        "input_price": 0.0,
+        "output_price": 0.0,
+        "cached_input_price": null,
+        "thinking": "high",
+        "thinking_levels": [
+          "low",
+          "high",
+          "max"
+        ],
+        "supports_images": false,
+        "max_context_length": 1048576,
+        "auto_compact_threshold": 400000,
+        "requires": null
+      },
+      "zai-glm-5-3-flash": {
+        "name": "zai-glm-5-3-flash",
+        "provider": "mistral",
+        "alias": "zai-glm-5-3-flash",
+        "display_name": "GLM 5.3 Flash (Mistral Hosted)",
+        "temperature": 1.0,
+        "top_p": null,
+        "max_output_tokens": null,
+        "input_price": 0.0,
+        "output_price": 0.0,
+        "cached_input_price": null,
+        "thinking": "high",
+        "thinking_levels": [
+          "low",
+          "high",
+          "max"
+        ],
+        "supports_images": true,
+        "max_context_length": 1048576,
+        "auto_compact_threshold": 400000,
+        "requires": null
+      },
+      "zai-glm-5-3-flash-vibe-free": {
+        "name": "zai-glm-5-3-flash-vibe-free",
+        "provider": "mistral",
+        "alias": "zai-glm-5-3-flash-vibe-free",
+        "display_name": "GLM 5.3 Flash (Mistral Hosted)",
+        "temperature": 1.0,
+        "top_p": null,
+        "max_output_tokens": null,
+        "input_price": 0.0,
+        "output_price": 0.0,
+        "cached_input_price": null,
+        "thinking": "high",
+        "thinking_levels": [
+          "low",
+          "high",
+          "max"
+        ],
+        "supports_images": true,
+        "max_context_length": 262144,
+        "auto_compact_threshold": null,
+        "requires": null
+      },
+      "deepseek-v4-1-flash-1017": {
+        "name": "deepseek-v4-1-flash-1017",
+        "provider": "mistral",
+        "alias": "deepseek-v4-1-flash-1017",
+        "display_name": "DeepSeek V4.1 Flash (Mistral Hosted)",
+        "temperature": 1.0,
+        "top_p": null,
+        "max_output_tokens": null,
+        "input_price": 0.0,
+        "output_price": 0.0,
+        "cached_input_price": null,
+        "thinking": "low",
+        "thinking_levels": [
+          "off",
+          "low",
+          "high",
+          "max"
+        ],
+        "supports_images": true,
+        "max_context_length": 1048576,
+        "auto_compact_threshold": 400000,
+        "requires": null
+      }
+    },
+    "allowed_models": [],
+    "compaction_model": null,
+    "vision_model": null,
+    "utility_models": {
+      "title": "",
+      "smart_approve": "",
+      "prompt_suggestion": ""
+    },
+    "auto_compact_threshold": null,
+    "active_transcribe_model": "voxtral-realtime",
+    "transcribe_providers": [
+      {
+        "name": "mistral",
+        "api_base": "wss://api.mistral.ai",
+        "api_key_env_var": "MISTRAL_API_KEY",
+        "client": "mistral"
+      }
+    ],
+    "transcribe_models": [
+      {
+        "name": "voxtral-mini-transcribe-realtime-2602",
+        "provider": "mistral",
+        "alias": "voxtral-realtime",
+        "sample_rate": 16000,
+        "encoding": "pcm_s16le",
+        "language": "en",
+        "target_streaming_delay_ms": 500
+      }
+    ],
+    "active_tts_model": "voxtral-tts",
+    "tts_providers": [
+      {
+        "name": "mistral",
+        "api_base": "https://api.mistral.ai",
+        "api_key_env_var": "MISTRAL_API_KEY",
+        "client": "mistral"
+      }
+    ],
+    "tts_models": [
+      {
+        "name": "voxtral-mini-tts-latest",
+        "provider": "mistral",
+        "alias": "voxtral-tts",
+        "voice": "gb_jane_neutral",
+        "response_format": "wav"
+      }
+    ],
+    "tools": {
+      "bash": {
+        "allowlist_extra": [
+          "C=\"$USERPROFILE/.ssh/config\"; cp -p \"$C\" \"$C.bak.$(date +%Y%m%d%H%M%S)\"; printf '\\nHost netcup-vps\\n  HostName 152.53.207.178\\n  User jens\\n  IdentityFile C:\\\\Users\\\\jensg\\\\.ssh\\\\vibe_netcup_vps\\n  IdentitiesOnly yes\\n' >> \"$C\"; echo \"=== config ===\"; cat \"$C\"; echo \"=== Backup ===\"; ls -la \"$C\".bak.* 2>&1",
+          "C=\"$USERPROFILE/.ssh/config\"; cp -p \"$C.bak.20261208142152\" \"$C\"; cat >> \"$C\" <<'EOF'\n\nHost netcup-vps\n  HostName 152.53.207.178\n  User jens\n  IdentityFile C:\\Users\\jensg\\.ssh\\vibe_netcup_vps\n  IdentitiesOnly yes\nEOF\necho \"=== config ===\"; cat \"$C\"; echo \"=== Kontrolle Steuerzeichen (darf nur \\\\n sein) ===\"; od -c \"$C\" | grep -i \"\\\\\\\\v\" || echo \"keine Vertical-Tabs\"",
+          "K=\"$USERPROFILE/.ssh/vibe_netcup_vps\"; if [ -e \"$K\" ]; then echo \"EXISTS, abbrechen\"; exit 1; fi; ssh-keygen -t ed25519 -f \"$K\" -N \"\" -C \"vibe-agent@netcup-vps-152.53.207.178\" 2>&1; echo \"---\"; ls -la \"$K\" \"$K.pub\"; echo \"--- pub ---\"; cat \"$K.pub\"",
+          "cat \"$USERPROFILE/.ssh/config\"; echo \"=== config.txt ===\"; cat \"$USERPROFILE/.ssh/config.txt\"; echo \"=== pub keys ===\"; for f in netcup_vps netcup_vps_apps_152_53_207_178; do echo \"$f: $(cat \"$USERPROFILE/.ssh/$f.pub\")\"; done",
+          "cat \"$USERPROFILE/.ssh/vibe_netcup_vps.pub\" | ssh -i \"$USERPROFILE/.ssh/netcup_vps\" -o BatchMode=yes -o ConnectTimeout=10 jens@152.53.207.178 'set -e\ncd ~/.ssh\numask 077\n# 1. Originalzustand aus dem Backup wiederherstellen\ncp -p authorized_keys.bak.20261208142133 authorized_keys\n# 2. Key ueber stdin in Datei schreiben (kein $(cat) mehr im Skript)\ncat > .vibe_key.pub\n# 3. Idempotent anhaengen\nif grep -qxF -f .vibe_key.pub authorized_keys; then\n  echo \"Key war schon vorhanden\"\nelse\n  cat .vibe_key.pub >> authorized_keys\n  echo \"Key angehaengt\"\nfi\nrm -f .vibe_key.pub\nchmod 600 authorized_keys\necho \"=== Inhalt (maskiert) ===\"\nawk \"{print NR\\\": \\\"\\$1\\\" \\\"substr(\\$2,1,25)\\\"... \\\"\\$3}\" authorized_keys\necho \"=== Fingerprints ===\"\nssh-keygen -lf authorized_keys\necho \"=== Leerzeilen: $(grep -c \\\"^$\\\" authorized_keys || true) ===\"' 2>&1",
+          "cat \"$USERPROFILE/.ssh/vibe_netcup_vps.pub\" | ssh -i \"$USERPROFILE/.ssh/netcup_vps\" -o BatchMode=yes -o ConnectTimeout=10 jens@152.53.207.178 'set -e; umask 077; cd ~/.ssh; BEFORE=$(wc -l < authorized_keys); cp -p authorized_keys \"authorized_keys.bak.$(date +%Y%m%d%H%M%S)\"; if grep -qF \"$(cat)\" /dev/null 2>/dev/null; then :; fi; NEW=$(cat); printf \"%s\\n\" \"$NEW\" >> authorized_keys; chmod 600 authorized_keys; AFTER=$(wc -l < authorized_keys); echo \"Zeilen vorher: $BEFORE, nachher: $AFTER\"; echo \"=== authorized_keys jetzt ===\"; awk \"{print \\$1, substr(\\$2,1,25)\\\"...\\\", \\$3}\" authorized_keys; echo \"=== Backups ===\"; ls -la authorized_keys.bak.*' 2>&1",
+          "cd",
+          "cd /c/Users/jensg/.ssh && echo \"=== fingerprints ===\"; for f in codex-netcup-ed25519 vibe_netcup_vps netcup_vps_apps_152_53_207_178 netcup_vps id_ed25519; do [ -f \"$f\" ] && printf \"%-32s %s\\n\" \"$f\" \"$(ssh-keygen -lf \"$f\" 2>&1)\"; done; echo; echo \"=== ACL vibe key ===\"; icacls 'C:\\Users\\jensg\\.ssh\\vibe_netcup_vps' 2>&1",
+          "cd ~/.netcup-vps-recovery-kit && cat > README.txt <<'EOF'\nNetcup-VPS Backup Recovery Kit (OFF-HOST Kopie, erstellt 2026-12-08)\nEnthaelt: borg-Passphrase, borg repokey, BorgBase-SSH-Key (privat!), known_hosts.\nNICHT weiterverteilen. In Passwort-Manager uebernehmen und diese Kopie loeschen.\nZugaenge: VPS 152.53.207.178 (SSH jens, publickey), BorgBase-Repo siehe passphrase-file-Umgebung.\nEOF\nicacls ~/.netcup-vps-recovery-kit /inheritance:r >/dev/null 2>&1; icacls ~/.netcup-vps-recovery-kit /grant:r \"jensg:F\" >/dev/null 2>&1; icacls ~/.netcup-vps-recovery-kit\\* /inheritance:r >/dev/null 2>&1; for f in passphrase repokey.export borgbase_netcup_backup_p384; do icacls \"$f\" /grant:r \"jensg:F\" >/dev/null 2>&1; done; ls -la",
+          "cd ~/.netcup-vps-recovery-kit && cat > README.txt <<'EOF'\nNetcup-VPS Backup Recovery Kit (OFF-HOST, erstellt 2026-12-08, Checksummen verifiziert)\nEnthaelt: passphrase (borg), repokey.export, BorgBase-SSH-Key (PRIVAT), environment (BORG_REPO/BORG_RSH/BORG_PASSCOMMAND), known_hosts, init-info/-error.\n\nWARNUNG: Privat-Key + Passphrase ermoeglichen vollen Zugriff auf das BorgBase-Backup-Repo.\nIn Passwort-Manager uebernehmen, dann diese lokale Kopie loeschen. Niemals weiterverteilen.\n\nManueller Restore (auf vertrauenswuerdigem Rechner, borg 1.x installiert):\n  1. Dateien hierher kopieren: ~/.config/netcup-borg/{passphrase,repokey.export,environment,known_hosts}\n     und Key nach ~/.config/netcup-borg/ssh/borgbase_netcup_backup_p384 (chmod 600)\n  2. source ~/.config/netcup-borg/environment\n  3. borg-netcup list \"$BORG_REPO\"        # Repo pruefen\n     borg-netcup extract \"$BORG_REPO::vps-apps-YYYYMMDDTHHMMSSZ\"  # wiederherstellen\n\nVPS-seitig: Cron-Uploads sind deaktiviert (auskommentiert), Geheimnisse vom VPS entfernt.\nLokale .tar.gz.age-Archive liegen weiterhin in /var/backups/vps-apps (age-verschluesselt, root: jens 640).\nEOF\necho \"README aktualisiert\"; ls",
+          "cd ~/.netcup-vps-recovery-kit && icacls README.txt /inheritance:r /grant:r \"jensg:F\" >/dev/null 2>&1; cat > README.txt <<'EOF'\nNetcup-VPS Backup Recovery Kit (OFF-HOST, erstellt 2026-12-08, Checksummen verifiziert)\nEnthaelt: passphrase (borg), repokey.export, BorgBase-SSH-Key (PRIVAT), environment (BORG_REPO/BORG_RSH/BORG_PASSCOMMAND), known_hosts, init-info/-error.\n\nWARNUNG: Privat-Key + Passphrase ermoeglichen vollen Zugriff auf das BorgBase-Backup-Repo.\nIn Passwort-Manager uebernehmen, dann diese lokale Kopie loeschen. Niemals weiterverteilen.\n\nManueller Restore (auf vertrauenswuerdigem Rechner, borg installiert):\n  1. Dateien nach ~/.config/netcup-borg/ kopieren: passphrase, repokey.export, environment, known_hosts\n     Key nach ~/.config/netcup-borg/ssh/borgbase_netcup_backup_p384 (chmod 600)\n  2. source ~/.config/netcup-borg/environment\n  3. borg list \"$BORG_REPO\"                                   # Repo pruefen\n     borg extract \"$BORG_REPO::vps-apps-YYYYMMDDTHHMMSSZ\"      # wiederherstellen\n\nVPS-seitig: Cron-Uploads deaktiviert (auskommentiert in crontab), Borg-Geheimnisse vom VPS entfernt.\nLokale .tar.gz.age-Archive liegen weiterhin in /var/backups/vps-apps (age-verschluesselt, root:jens 640).\nEOF\nhead -3 README.txt; echo \"---\"; ls -la",
+          "cp",
+          "curl",
+          "date +%Y%m%d%H%M%S",
+          "echo",
+          "echo \"=== Bestehender Nutzer-Key funktioniert weiterhin? ===\"; ssh -i \"$USERPROFILE/.ssh/netcup_vps\" -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -o BatchMode=yes -o ConnectTimeout=10 jens@152.53.207.178 'echo ALT_OK; whoami' 2>&1",
+          "echo \"=== Neuer Key, nur dieser (IdentitiesOnly, nur publickey) ===\"; ssh -i \"$USERPROFILE/.ssh/vibe_netcup_vps\" -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -o PasswordAuthentication=no -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=yes jens@152.53.207.178 'echo LOGIN_OK; whoami; id -un; hostname; echo \"verwendeter Key: $(ssh-add -L 2>/dev/null || echo n/a)\"' 2>&1; echo; echo \"=== Exit-Code: $? ===\"",
+          "echo \"=== port 80 redirect ===\"; curl -sS -o /dev/null -w \"%{http_code} -> %{redirect_url}\\n\" --max-time 10 \"http://vault.henneth.de/\" 2>&1; curl -sS -o /dev/null -w \"%{http_code} -> %{redirect_url}\\n\" --max-time 10 \"http://todo.henneth.de/\" 2>&1\necho \"=== ssh auth methods offered (no creds sent) ===\"; ssh -o BatchMode=yes -o ConnectTimeout=10 -o PreferredAuthentications=password -o PubkeyAuthentication=no netcup-vps true 2>&1 | tail -1; ssh -o BatchMode=yes -o ConnectTimeout=10 -o PreferredAuthentications=none netcup-vps true 2>&1 | tail -1\necho \"=== root login probe (no creds) ===\"; ssh -o BatchMode=yes -o ConnectTimeout=10 -o PreferredAuthentications=none -l root 152.53.207.178 true 2>&1 | tail -1\necho \"=== vault notifications hub (GET, no upgrade) ===\"; curl -sS -o /dev/null -w \"%{http_code}\\n\" --max-time 10 \"https://vault.henneth.de/notifications/hub\" 2>&1\necho \"=== todo api probes ===\"; for p in \"api/v1/todos\" \"api/auth/session\" \"openapi.json\" \"api/openapi.json\" \"health\"; do echo -n \"todo /$p -> \"; curl -sS -o /dev/null -w \"%{http_code}\\n\" --max-time 10 \"https://todo.henneth.de/$p\"; done",
+          "file config",
+          "for p in \".env\" \".git/HEAD\" \"config.json\" \"backup\" \"db.sqlite\" \"data/\" \"admin\" \"debug\" \"phpinfo.php\" \".aws/credentials\" \"id_rsa\"; do for h in vault.henneth.de todo.henneth.de; do code=$(curl -sS -o /dev/null -w \"%{http_code}\" --max-time 10 \"https://$h/$p\" 2>/dev/null); echo \"$h/$p -> $code\"; done; done",
+          "for p in \".git/HEAD\" \"backup\" \"admin\" \"debug\" \".aws/credentials\" \"id_rsa\" \"data/\"; do echo \"=== todo.henneth.de/$p ===\"; curl -sS --max-time 10 \"https://todo.henneth.de/$p\" 2>/dev/null | head -c 200; echo; done",
+          "grep",
+          "grep -l \"152.53.207.178\" \"$USERPROFILE/.ssh/known_hosts\" 2>/dev/null; ssh-keygen -F 152.53.207.178 2>&1 | head -5",
+          "head",
+          "ls",
+          "mkdir",
+          "openssl s_client",
+          "openssl x509 -noout",
+          "powershell",
+          "printf",
+          "scp",
+          "ssh",
+          "ssh -i \"$USERPROFILE/.ssh/netcup_vps\" -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=yes jens@152.53.207.178 'echo OK; id; hostname; uname -a; uptime' 2>&1 | head -20",
+          "ssh -i \"$USERPROFILE/.ssh/netcup_vps\" -o BatchMode=yes -o ConnectTimeout=10 jens@152.53.207.178 'echo \"=== :80 ===\"; curl -sI --max-time 8 http://127.0.0.1:80 | head -6; echo \"=== :443 ===\"; curl -sIk --max-time 8 https://127.0.0.1:443 | head -6; echo \"=== :18082 ===\"; curl -sI --max-time 5 http://127.0.0.1:18082 | head -4; echo \"=== :18083 ===\"; curl -sI --max-time 5 http://127.0.0.1:18083 | head -4; echo \"=== caddy config ===\"; ls -la /etc/caddy 2>&1 | head; cat /etc/caddy/Caddyfile 2>/dev/null | head -30' 2>&1",
+          "ssh -i \"$USERPROFILE/.ssh/netcup_vps\" -o BatchMode=yes -o ConnectTimeout=10 jens@152.53.207.178 'echo \"=== authorized_keys ===\"; cat ~/.ssh/authorized_keys 2>/dev/null | sed -E \"s/(AAAA[A-Za-z0-9+/]{20})[A-Za-z0-9+/=]*/\\1.../\"; echo \"=== ~/.ssh ls ===\"; ls -la ~/.ssh; echo \"=== CA config ===\"; sudo -n grep -iE \"TrustedUserCAKeys|HostCertificate|CASignatureAlgorithms\" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/* 2>&1; echo \"=== certs ===\"; ls -la /etc/ssh/*-cert* /etc/ssh/ca* 2>&1' 2>&1",
+          "ssh -i \"$USERPROFILE/.ssh/netcup_vps\" -o BatchMode=yes -o ConnectTimeout=10 jens@152.53.207.178 'echo \"=== docker? ===\"; which docker docker-compose podman 2>&1; docker ps 2>&1 | head -3; echo \"=== pkg mgr noninteractive test ===\"; which apt-get sudo; echo \"=== node/python/nginx ===\"; for b in node npm python3 nginx caddy; do printf \"%s: \" \"$b\"; command -v $b || echo none; done; echo \"=== home Inhalt ===\"; ls -la ~ | head -20; echo \"=== internet vom server ===\"; curl -s -o /dev/null -w \"%{http_code}\\n\" --max-time 8 https://api.github.com 2>&1' 2>&1",
+          "ssh -i \"$USERPROFILE/.ssh/netcup_vps\" -o BatchMode=yes -o ConnectTimeout=10 jens@152.53.207.178 'echo \"=== letzte sudo-Nutzung / history ===\"; cat ~/.bash_history 2>/dev/null; echo \"=== apt-Historie (letzte) ===\"; tail -5 /var/log/apt/history.log 2>/dev/null; echo \"=== sshd Passwort-Auth ===\"; grep -iE \"^(PasswordAuthentication|PermitRootLogin|PubkeyAuthentication)\" /etc/ssh/sshd_config 2>/dev/null' 2>&1",
+          "ssh -i \"$USERPROFILE/.ssh/netcup_vps\" -o BatchMode=yes -o ConnectTimeout=10 jens@152.53.207.178 'echo \"=== sudo -n -l ===\"; sudo -n -l 2>&1 | head -5; echo \"=== groups ===\"; id; echo \"=== schreibbar /opt /srv /var/www ===\"; for d in /opt /srv /var/www /home; do [ -w \"$d\" ] && echo \"$d WRITABLE\" || echo \"$d no\"; done; echo \"=== root login via key? ===\"; ls -la ~/.ssh/authorized_keys; echo \"=== disk ===\"; df -h / | tail -1; echo \"=== user services ===\"; systemctl --user is-system-running 2>&1; echo \"=== ports ===\"; ss -tlnp 2>/dev/null | head -15' 2>&1",
+          "ssh -o BatchMode=yes netcup-vps 'sudo tee /usr/local/sbin/opentodo-update >/dev/null <<\"EOF\"\n#!/bin/bash\n# OpenTodo auto-update: prueft GitHub-Releases auf neuere Version, installiert atomisch.\nset -euo pipefail\nLOG=/var/log/opentodo-update.log\nREPO=OpenTodoApp/OpenTodo\nASSET=opentodo-linux-amd64\nBIN=/usr/local/bin/opentodo\nlog() { echo \"$(date -Is) $*\" | tee -a \"$LOG\"; }\n\ninstalled=$(\"$BIN\" --version 2>/dev/null | awk \"{print \\$2}\" | tr -d \"v\")\nlatest=$(curl -fsSL \"https://api.github.com/repos/$REPO/releases/latest\" \\\n  | python3 -c \"import sys,json; print(json.load(sys.stdin)['tag_name'].lstrip('v'))\")\nlog \"installed=$installed latest=$latest\"\nif [ -z \"$latest\" ] || [ \"$installed\" = \"$latest\" ]; then log \"keine neue Version, Ende\"; exit 0; fi\nif [ \"$(printf \"%s\\n%s\\n\" \"$installed\" \"$latest\" | sort -V | tail -1)\" != \"$latest\" ]; then\n  log \"installed ist bereits >= latest, Ende\"; exit 0\nfi\ntmp=$(mktemp -d); trap 'rm -rf \"$tmp\"' EXIT\nurl=\"https://github.com/$REPO/releases/download/v$latest/$ASSET\"\nlog \"lade $url\"\ncurl -fsSL \"$url\" -o \"$tmp/opentodo.new\"\nfile \"$tmp/opentodo.new\" | grep -q \"ELF\" || { log \"Download ist kein ELF, Abbruch\"; exit 1; }\nchmod 755 \"$tmp/opentodo.new\"\nnewver=$(\"$tmp/opentodo.new\" --version 2>/dev/null | awk \"{print \\$2}\" | tr -d \"v\")\n[ \"$newver\" = \"$latest\" ] || { log \"Versions-Mismatch ($newver != $latest), Abbruch\"; exit 1; }\ncp -a \"$BIN\" \"$BIN.bak.$installed\"\ninstall -m 755 -o root -g root \"$tmp/opentodo.new\" \"$BIN\"\nsystemctl restart opentodo.service\nsleep 2\nsystemctl is-active --quiet opentodo.service || { log \"Dienst startet nicht, rolle zurueck\"; cp -a \"$BIN.bak.$installed\" \"$BIN\"; systemctl restart opentodo.service; exit 1; }\nlog \"Update auf v$latest erfolgreich\"\nEOF\nsudo chmod 755 /usr/local/sbin/opentodo-update\nsudo tee /etc/systemd/system/opentodo-update.service >/dev/null <<\"EOF\"\n[Unit]\nDescription=OpenTodo auto-update von GitHub\n[Service]\nType=oneshot\nExecStart=/usr/local/sbin/opentodo-update\nEOF\nsudo tee /etc/systemd/system/opentodo-update.timer >/dev/null <<\"EOF\"\n[Unit]\nDescription=Tägliches OpenTodo-Update (04:45)\n[Timer]\nOnCalendar=*-*-* 04:45:00\nPersistent=true\n[Install]\nWantedBy=timers.target\nEOF\nsudo systemctl daemon-reload\nsudo systemctl enable --now opentodo-update.timer\necho \"=== dry-run des update-skripts (installiert ist bereits aktuell) ===\"\nsudo /usr/local/sbin/opentodo-update\nsudo systemctl list-timers --no-legend | grep -E \"opentodo-update|apt-daily-upgrade|vps-apps-backup|podman-auto\" \n' 2>&1",
+          "ssh -v -i \"$USERPROFILE/.ssh/vibe_netcup_vps\" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 jens@152.53.207.178 'true' 2>&1 | grep -iE \"Offering public key|Server accepts key|Authenticated to|identity file .* type\" | head -10",
+          "tail -c 30 \"$USERPROFILE/.ssh/config\" | od -c | tail -3",
+          "true",
+          "vibe",
+          "vibe-path:exact:\\\\v",
+          "vibe-path:exact:c:\\users\\jensg\\.netcup-vps-recovery-kit",
+          "vibe-path:exact:c:\\users\\jensg\\.netcup-vps-recovery-kit\\<redirect>",
+          "vibe-path:exact:c:\\users\\jensg\\.netcup-vps-recovery-kit\\borg-ssh-tmp",
+          "vibe-path:exact:c:\\users\\jensg\\.netcup-vps-recovery-kit\\borgbase_netcup_backup_p384",
+          "vibe-path:exact:c:\\users\\jensg\\.netcup-vps-recovery-kit\\passphrase",
+          "vibe-path:exact:c:\\users\\jensg\\.netcup-vps-recovery-kit\\readme.txt",
+          "vibe-path:exact:c:\\users\\jensg\\.netcup-vps-recovery-kit\\repokey.export",
+          "vibe-path:exact:c:\\users\\jensg\\.vibe\\config.toml",
+          "vibe-path:exact:c:\\users\\jensg\\.vibe\\config.toml*",
+          "vibe-path:exact:c:\\users\\jensg\\.vibe\\config.toml.bak.$(date"
+        ]
+      },
+      "read_file": {
+        "allowlist_extra": [
+          "vibe-path:exact:c:\\users\\jensg\\.vibe\\config.toml"
+        ]
+      },
+      "edit": {
+        "allowlist_extra": [
+          "vibe-path:exact:c:\\users\\jensg\\.vibe\\config.toml"
+        ]
+      },
+      "connector_web_search_web_search": {
+        "permission": "always"
+      },
+      "connector_web_search_open_url": {
+        "permission": "always"
+      },
+      "write_file": {
+        "allowlist_extra": [
+          "vibe-path:exact:c:\\users\\jensg\\.vibe\\opentodo-update"
+        ]
+      }
+    },
+    "outside_workdir": "ask",
+    "enabled_tools": [],
+    "disabled_tools": [
+      "ask_user_question",
+      "cron"
+    ],
+    "mcp_servers": [
+      {
+        "name": "browse",
+        "prompt": null,
+        "startup_timeout_sec": 10.0,
+        "tool_timeout_sec": 60.0,
+        "sampling_enabled": false,
+        "disabled": false,
+        "disabled_tools": [],
+        "transport": "stdio",
+        "command": "C:\\Users\\jensg\\.local\\bin\\browse.exe",
+        "args": [
+          "<redacted>"
+        ],
+        "env": {},
+        "cwd": null
+      }
+    ],
+    "enable_connectors": true,
+    "enable_mcp": true,
+    "experimental_enable_document_library_connector": false,
+    "experimental_enable_mistral_mcp_connector": false,
+    "connectors": [],
+    "agent_paths": [],
+    "enabled_agents": [],
+    "disabled_agents": [],
+    "default_agent": "default",
+    "default_approval_policy": "auto-approve",
+    "approval_timeout_seconds": null,
+    "smart_approve_available": false,
+    "enable_auto_approve": true,
+    "skill_paths": [],
+    "enabled_skills": [],
+    "disabled_skills": [],
+    "enabled_plugins": [
+      "vibe-security"
+    ],
+    "disabled_plugins": [],
+    "experimental_enable_remote_plugins": false,
+    "experimental_enable_registry_skills": false,
+    "enable_model_catalog": true,
+    "enable_builtin_models": true,
+    "experimental_enable_bash_descriptions": false,
+    "experimental_enable_storage_usage": false,
+    "enable_pr_monitoring": true,
+    "experimental_enable_pr_auto_fix": false,
+    "experimental_local_runtime_session_api": true,
+    "smart_approve_in_app_server": false,
+    "experimental_target_runtime": false,
+    "enable_otel": false,
+    "otel_endpoint": "",
+    "otel_redaction": "default",
+    "console_base_url": "https://console.mistral.ai",
+    "theme": "auto",
+    "applied_migrations": [
+      "bash_read_only_defaults_v1"
+    ],
+    "disable_welcome_banner_animation": false,
+    "disable_selection_animation": false,
+    "cursor_blink": true,
+    "vim_keybindings": false,
+    "show_dangerous_directory_warning": true,
+    "autocopy_to_clipboard": true,
+    "enable_mouse_capture": true,
+    "enable_sticky_prompt": true,
+    "enable_user_hints": true,
+    "collapse_turn_details": false,
+    "enable_file_autocomplete": true,
+    "file_watcher_for_autocomplete": true,
+    "ask_confirmation_on_exit": true,
+    "displayed_workdir": "",
+    "context_warnings": false,
+    "voice_mode_enabled": false,
+    "narrator_enabled": false,
+    "show_thinking_nodes": true,
+    "show_subagent_status_list": true,
+    "worktree_limit": 15,
+    "auto_worktree": false,
+    "worktree_copy_on_write": true,
+    "bypass_tool_permissions": true,
+    "raise_on_compaction_failure": false,
+    "enable_telemetry": false,
+    "system_prompt_id": "cli",
+    "system_prompt_behavior": "",
+    "managed_shell_tools_enabled": false,
+    "enable_background_processes": true,
+    "enable_subagents": true,
+    "max_subagents": 32,
+    "max_concurrent_subagents": 32,
+    "compaction_prompt_id": "compact",
+    "title_prompt_id": "session_title",
+    "include_commit_signature": true,
+    "include_model_info": true,
+    "include_project_context": true,
+    "include_prompt_detail": true,
+    "strict_config": false,
+    "enable_update_checks": true,
+    "enable_auto_update": true,
+    "enable_notifications": true,
+    "keep_awake": false,
+    "experimental_enable_tab_status": true,
+    "enable_system_trust_store": true,
+    "client_cert": null,
+    "client_key": null,
+    "client_key_passphrase": null,
+    "api_timeout": 720.0,
+    "api_retry_max_elapsed_time": 300.0,
+    "max_goal_token_budget": null,
+    "api_stream_idle_timeout": 300.0,
+    "agent_max_output_tokens": 0,
+    "compaction_max_output_tokens": 0,
+    "compaction_reasoning_limit_tokens": 32000,
+    "output_limit_retries": 6,
+    "api_connect_timeout": 10.0,
+    "api_write_timeout": 30.0,
+    "api_pool_timeout": 10.0,
+    "vibe_base_url": "https://chat.mistral.ai",
+    "vibe_code_sessions_base_url": "https://chat.mistral.ai",
+    "log_level": null,
+    "project_context": {
+      "default_commit_count": 5,
+      "timeout_seconds": 2.0
+    },
+    "session_logging": {
+      "save_dir": "C:\\Users\\jensg\\.vibe\\logs\\session",
+      "session_prefix": "session",
+      "enabled": true,
+      "generate_titles": true
+    },
+    "experiments": {
+      "enable": true,
+      "api_host": "https://experiments.mistral.services/",
+      "client_key": "sdk-OE8yJgTXZY6tj"
+    }
+  },
+  "schema_version": 1,
+  "vibe_version": "3.2.1",
+  "journal_dir": "session",
+  "started_at": "2026-12-09T11:25:28.818755Z",
+  "ended_at": "2026-12-09T11:28:24.068866Z",
+  "limits": {
+    "max_turns": 120,
+    "max_price": 0.0,
+    "max_tokens": 7000000,
+    "time_limit_s": 851.0
+  },
+  "exit_code": 0
+}

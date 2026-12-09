@@ -37,6 +37,7 @@ func _run_all() -> void:
 	_test_battle_layout()
 	_test_animations()
 	_test_placeholder_fallback()
+	_test_combat_feedback()
 	_test_hud()
 	_test_team_identity()
 
@@ -158,6 +159,79 @@ func _test_placeholder_fallback() -> void:
 		if not frames.has_animation(cycle) or frames.get_frame_count(cycle) < 1:
 			all_present = false
 	check(all_present, "REQ-C03 missing art falls back to a placeholder, not a crash")
+	battle.free()
+
+
+func _test_combat_feedback() -> void:
+	# REQ-D02: a hit must be visible. Three things are asserted, in the order a player
+	# sees them: the health bar shrinks, the struck sprite is tinted, a damage number
+	# appears and then rises, fades and is removed. The units are placed far apart with
+	# both AIs off so nothing but the damage under test happens in the stepped time.
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 11, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 260.0)
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 1040.0)
+	var fill: ColorRect = fighter.health_fill
+	check(fill != null, "REQ-D02 a unit carries a health bar")
+	if fill == null:
+		battle.free()
+		return
+	battle._sync_views()
+	var full_width: float = fill.size.x
+	check(full_width > 0.0, "REQ-D02 the health bar is drawn at full width",
+		str(full_width))
+	check(fighter.anim.modulate == Color.WHITE, "REQ-D02 an unhurt unit is not tinted")
+
+	var amount: float = fighter.max_health * 0.5
+	battle.force_damage(fighter, amount, Battle.SIDE_ENEMY)
+	battle._sync_views()
+	check(fighter.health < fighter.max_health, "REQ-D02 damage reduces health",
+		"%f of %f" % [fighter.health, fighter.max_health])
+	check(fill.size.x < full_width, "REQ-D02 the health bar shrinks with health",
+		"%f of %f" % [fill.size.x, full_width])
+	check(is_equal_approx(fill.size.x, full_width * fighter.health / fighter.max_health),
+		"REQ-D02 the bar width follows the health ratio")
+	check(fighter.anim.modulate != Color.WHITE, "REQ-D02 a hit flashes the sprite")
+
+	var numbers := _find_all(battle.get_node("Units"), "Label")
+	var number_labels: Array = []
+	for label in numbers:
+		if String(label.name).begins_with("DamageNumber"):
+			number_labels.append(label)
+	check(number_labels.size() == 1, "REQ-D02 a hit spawns one damage number",
+		str(number_labels.size()))
+	if number_labels.size() != 1:
+		battle.free()
+		return
+	var damage_label: Label = number_labels[0]
+	check(damage_label.text == str(int(round(amount))),
+		"REQ-D02 the damage number shows the damage dealt",
+		"%s vs %d" % [damage_label.text, int(round(amount))])
+	var start_y: float = damage_label.position.y
+	battle.step(0.45)
+	check(is_instance_valid(damage_label) and damage_label.position.y < start_y,
+		"REQ-D02 the damage number rises")
+	check(damage_label.modulate.a < 1.0, "REQ-D02 the damage number fades",
+		str(damage_label.modulate.a))
+	battle._sync_views()
+	check(fighter.anim.modulate == Color.WHITE,
+		"REQ-D02 the flash ends when the hit reaction is over")
+
+	battle.step(0.6)
+	check(battle.floating.is_empty(), "REQ-D02 the damage number is removed after its life")
+	check(not is_instance_valid(damage_label) or damage_label.is_queued_for_deletion(),
+		"REQ-D02 the damage number node is freed")
+
+	battle.force_damage(battle.base_of(Battle.SIDE_ENEMY), 40.0, Battle.SIDE_PLAYER)
+	battle._sync_views()
+	var base_label: Label = battle.base_of(Battle.SIDE_ENEMY).node.get_node_or_null("BaseLabel")
+	check(base_label != null and String(base_label.text).contains(
+		str(int(round(battle.base_of(Battle.SIDE_ENEMY).health)))),
+		"REQ-D02 the base health label follows the damage it takes",
+		String(base_label.text) if base_label != null else "no label")
 	battle.free()
 
 
