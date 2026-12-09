@@ -28,6 +28,9 @@ python -m unittest discover -s tests -v
 
 # regenerate FINDINGS.md from results/*.json
 python -m lab.report
+
+# re-check the headline claims on seeds the search never used
+python tools/verify_claims.py
 ```
 
 Python 3.11+. No `pip install`. The only dependency is the sibling simulator in

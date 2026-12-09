@@ -40,6 +40,17 @@ def prepare():
     snap = snapshot.load()
     data = snapshot.load_game_data(snap)
     cfg = harness.config("baseline", data)
+    previous = RESULTS / "snapshot.json"
+    if previous.exists():
+        try:
+            with open(previous, encoding="utf-8") as fh:
+                old = json.load(fh)["meta"]["snapshot"]["commit"]
+        except (KeyError, ValueError):
+            old = None
+        if old and old != snap.commit:
+            print("WARNING: existing results were measured at data commit %s; "
+                  "the current data commit is %s. Re-run --suite all before "
+                  "quoting them." % (old[:12], snap.commit[:12]))
     meta = {
         "snapshot": snap.serialise(),
         "data": {

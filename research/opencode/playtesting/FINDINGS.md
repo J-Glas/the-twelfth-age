@@ -125,3 +125,13 @@ Buying melee first instead of by roster order pushes the loss from the shipped f
 
 Overtime is the measured way out of that second state: with the fixed AI and `overtime_enabled` (1 % base decay per second after 600 s), undecided matches fall from **8/8 to 0/8** and the base is destroyed in every match, at a median of 700 s. Both bases decay to zero in that configuration, so the result is then decided by the kill tiebreak — a real end, but a blunt one.
 
+## Independent check on unseen seeds
+
+The headline claims were re-measured on seeds 500-511, which the search and the probes never use:
+
+- champion vs shipped AI: **12/12**, Wilson [0.7575, 1.0], median 59.2 s, all by base: **yes**
+- AI's first purchase: `prehistoric_hunter`
+- largest single era heal: 4240 HP
+
+Reproduce with `python tools/verify_claims.py`.
+

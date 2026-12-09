@@ -25,7 +25,8 @@ that simply buys the cheapest melee unit).
   melee. The AI starts every match 5 units against 7.
 - The hunter loses every mono duel (0/4) while melee wins every one (4/4).
 - 72 % of 90 randomly sampled spending strategies beat the AI; the median
-  sampled genome wins 12/12 at 59 s.
+  sampled genome wins every one of its 8 matches. The best genome wins
+  12/12 on 12 fresh seeds at 59 s.
 - Changing only the unit choice (`melee_first`) delays the loss 59 s → 96 s.
   Changing only the reserve (`no_era_reserve`) delays it to 600 s. Changing
   **both** takes the champion from 12/12 to **0/8** (Wilson upper bound 32 %).

@@ -374,6 +374,29 @@ def write(results_dir: Path, out_path: Path) -> Path:
                         b["median_duration"]))
             L.append("")
 
+    # ------------------------------------------------------ independent
+    check = _load(results_dir, "independent_check.json")
+    if check:
+        L.append("## Independent check on unseen seeds")
+        L.append("")
+        champ = check["champion_vs_shipped_ai"]
+        L.append("The headline claims were re-measured on seeds %s, which the "
+                 "search and the probes never use:"
+                 % (check["seeds"][0] if len(check["seeds"]) == 1
+                    else "%d-%d" % (check["seeds"][0], check["seeds"][-1])))
+        L.append("")
+        L.append("- champion vs shipped AI: **%d/%d**, Wilson %s, median %.1f s, "
+                 "all by base: **%s**"
+                 % (champ["wins"], champ["n"], champ["wilson"],
+                    champ["median_duration"],
+                    "yes" if champ["all_by_base"] else "no"))
+        L.append("- AI's first purchase: `%s`" % check["ai_first_purchase"])
+        L.append("- largest single era heal: %d HP"
+                 % int(check["era_heal_max"]))
+        L.append("")
+        L.append("Reproduce with `python tools/verify_claims.py`.")
+        L.append("")
+
     text = "\n".join(L) + "\n"
     out_path.write_text(text, encoding="utf-8", newline="\n")
     return out_path
