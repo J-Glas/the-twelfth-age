@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-09T16:05:00Z",
+  "updated": "2026-12-09T16:20:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
   "currentMilestone": "J",
@@ -183,14 +183,14 @@
     "evidence": "scripts/verify_export.ps1 on the built binary: played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly; pack carries THIRD_PARTY_NOTICES.txt; version resource and packed settings name Age Evolution 0.3.0 and the copyright. Windowed rendering PENDING (D67)."
   },
   "recentCommits": [
+    "d76f4b2 docs(art): the take is the right unit of selection, and this take has a weapon defect",
     "5772e63 docs(report): T-J06 is fixed in this run, not merely queued",
     "9acdc9b fix(controller): a large path set can no longer kill the run",
     "6f33400 docs(report): final numbers, milestone J outcomes, and the incidents that cost real time",
     "b1e96ff chore(project): Adopt the researched mechanics one at a time, each behind its own gate",
     "9dc9a48 chore(project): The grenadier's attack frame must not shed a fragment",
     "8f9d181 chore(project): An AI-vs-AI match must be decided by play, not by the time limit",
-    "7b4623c chore(project): The controller's invariants are checked by a suite, and the ledger persists",
-    "cd1c9ac chore(state): record the rebuilt standalone build and order milestone J by value per session"
+    "7b4623c chore(project): The controller's invariants are checked by a suite, and the ledger persists"
   ],
   "history": [],
   "totalChecks": 1518,

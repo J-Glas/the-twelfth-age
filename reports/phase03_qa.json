@@ -22509,8 +22509,8 @@
  "cost": {
   "jobs": 142,
   "generations": 142,
-  "wall_seconds": 8312.6,
-  "generation_seconds": 7765.1,
+  "wall_seconds": 8285.1,
+  "generation_seconds": 7739.7,
   "peak_vram_mb": 7902,
   "median_vram_mb": 7693,
   "candidates_evaluated": 586,
@@ -22519,15 +22519,15 @@
   "accepted_frames": 289,
   "units": 12,
   "frames_per_unit": 24.08,
-  "gpu_hours": 2.309,
-  "accepted_frames_per_gpu_hour": 125.2,
-  "storage_mb": 419.4,
-  "per_unit_seconds": 692.7,
-  "per_unit_storage_mb": 34.9,
+  "gpu_hours": 2.301,
+  "accepted_frames_per_gpu_hour": 125.6,
+  "storage_mb": 419.6,
+  "per_unit_seconds": 690.4,
+  "per_unit_storage_mb": 35.0,
   "by_roster": {
    "phase03": {
     "jobs": 72,
-    "wall_seconds": 4192.8,
+    "wall_seconds": 4165.3,
     "units": 6,
     "accepted_frames": 145,
     "rejection_rate": 0.4881
@@ -22541,38 +22541,38 @@
  },
  "forecast": {
   "basis": {
-   "per_unit_wall_seconds": 692.7,
-   "per_unit_storage_mb": 34.9,
+   "per_unit_wall_seconds": 690.4,
+   "per_unit_storage_mb": 35.0,
    "frames_per_unit": 24.08,
    "note": "straight extrapolation of the six measured units; a real production run adds rework for rejected units, which the rejection rate in this report bounds"
   },
   "rows": [
    {
     "units": 50,
-    "gpu_hours": 9.62,
-    "wall_clock_hours": 9.62,
-    "storage_gb": 1.7,
+    "gpu_hours": 9.59,
+    "wall_clock_hours": 9.59,
+    "storage_gb": 1.71,
     "jobs": 592,
     "candidates_evaluated": 2442,
-    "useful_frames_per_gpu_hour": 125.2
+    "useful_frames_per_gpu_hour": 125.6
    },
    {
     "units": 100,
-    "gpu_hours": 19.24,
-    "wall_clock_hours": 19.24,
-    "storage_gb": 3.41,
+    "gpu_hours": 19.18,
+    "wall_clock_hours": 19.18,
+    "storage_gb": 3.42,
     "jobs": 1183,
     "candidates_evaluated": 4883,
-    "useful_frames_per_gpu_hour": 125.2
+    "useful_frames_per_gpu_hour": 125.6
    },
    {
     "units": 200,
-    "gpu_hours": 38.48,
-    "wall_clock_hours": 38.48,
-    "storage_gb": 6.82,
+    "gpu_hours": 38.36,
+    "wall_clock_hours": 38.36,
+    "storage_gb": 6.84,
     "jobs": 2367,
     "candidates_evaluated": 9767,
-    "useful_frames_per_gpu_hour": 125.2
+    "useful_frames_per_gpu_hour": 125.6
    }
   ]
  },
