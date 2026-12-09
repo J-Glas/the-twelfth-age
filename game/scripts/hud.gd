@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const UI := preload("res://scripts/ui_theme.gd")
+
 ## The heads-up display. It reads the battle, never writes to it except through the
 ## battle's own public API, so the HUD cannot invent a rule the simulation does not have.
 ##
@@ -47,6 +49,14 @@ var _era_banner_title: Label
 var _era_banner_blurb: Label
 var _era_banner_timer: float = 0.0
 var _notice_timer: float = 0.0
+## The pause sheet: the one place a player can slow the presentation down. It is a display
+## panel, not a rule, so it offers the visual settings and nothing that changes the match.
+var _pause_sheet: Control
+var _pause_buttons: Dictionary = {}
+var _player_accent: ColorRect
+var _enemy_accent: ColorRect
+var _player_base_bar: ProgressBar
+var _enemy_base_bar: ProgressBar
 
 
 func _ready() -> void:
@@ -62,17 +72,43 @@ func _build() -> void:
 	_root.anchor_right = 1.0
 	_root.anchor_bottom = 1.0
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# One visual language for the whole interface: the same ink-outlined plates the menu uses,
+	# so the playable screen stops looking like a developer panel (REQ-L05).
+	_root.theme = UI.build()
 	add_child(_root)
 
+	# The status strip: one row per side, each with its team's accent bar and a real health
+	# bar under the numbers. A base's state is the thing a player checks most often, and two
+	# numbers separated by a slash are not a bar.
 	var top := PanelContainer.new()
+	top.name = "StatusStrip"
 	top.position = Vector2(12, 10)
-	top.custom_minimum_size = Vector2(660, 0)
+	top.custom_minimum_size = Vector2(700, 0)
 	var top_box := VBoxContainer.new()
-	top_box.add_theme_constant_override("separation", 2)
+	top_box.add_theme_constant_override("separation", 4)
 	top.add_child(top_box)
-	_player_info = _label(top_box, "", BLUE, 16)
-	_enemy_info = _label(top_box, "", ORANGE, 16)
-	_timer = _label(top_box, "", INK, 15)
+
+	var player_row := HBoxContainer.new()
+	player_row.add_theme_constant_override("separation", 8)
+	top_box.add_child(player_row)
+	_player_accent = _accent_bar(player_row, BLUE)
+	var player_stack := VBoxContainer.new()
+	player_stack.add_theme_constant_override("separation", 3)
+	player_row.add_child(player_stack)
+	_player_info = _label(player_stack, "", BLUE, 16)
+	_player_base_bar = _health_bar(player_stack, BLUE)
+
+	var enemy_row := HBoxContainer.new()
+	enemy_row.add_theme_constant_override("separation", 8)
+	top_box.add_child(enemy_row)
+	_enemy_accent = _accent_bar(enemy_row, ORANGE)
+	var enemy_stack := VBoxContainer.new()
+	enemy_stack.add_theme_constant_override("separation", 3)
+	enemy_row.add_child(enemy_stack)
+	_enemy_info = _label(enemy_stack, "", ORANGE, 16)
+	_enemy_base_bar = _health_bar(enemy_stack, ORANGE)
+
+	_timer = _label(top_box, "", INK, 14)
 	_root.add_child(top)
 	top.reset_size()
 
@@ -80,17 +116,47 @@ func _build() -> void:
 		"Legend: YOU are blue and come from the left; ENEMY is orange and comes from the right. "
 		+ "Every unit also carries a ground ring and a badge, so colour is never the only cue.",
 		DIM, 13)
-	legend.position = Vector2(14, 104)
+	legend.name = "Legend"
+	legend.position = Vector2(14, top.size.y + 16)
 	legend.custom_minimum_size = Vector2(900, 0)
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	legend.size = Vector2(980, 36)
 
 	_bottom_bar()
+	_pause_sheet = _build_pause_sheet()
 	_end_panel = _build_end_panel()
 	_era_banner = _build_era_banner()
 	_notice = _label(_root, "", Color(1.0, 0.85, 0.4), 15)
 	_notice.position = Vector2(24, 560)
 	_notice.size = Vector2(700, 24)
+
+
+func _accent_bar(parent: Node, colour: Color) -> ColorRect:
+	## A 4 px spine down the side of a status row: the team colour, in a shape as well as a
+	## hue, and never the only thing that says which side a row belongs to.
+	var bar := ColorRect.new()
+	bar.color = colour
+	bar.custom_minimum_size = Vector2(4, 0)
+	parent.add_child(bar)
+	return bar
+
+
+func _health_bar(parent: Node, colour: Color) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(420, 7)
+	bar.show_percentage = false
+	bar.max_value = 100.0
+	bar.value = 100.0
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(0.05, 0.055, 0.075)
+	back.set_corner_radius_all(2)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = colour.darkened(0.15)
+	fill.set_corner_radius_all(2)
+	bar.add_theme_stylebox_override("background", back)
+	bar.add_theme_stylebox_override("fill", fill)
+	parent.add_child(bar)
+	return bar
 
 
 func _bottom_bar() -> void:
@@ -138,6 +204,76 @@ func _bottom_bar() -> void:
 	marker_note.add_theme_color_override("font_color", DIM)
 	column.add_child(marker_note)
 	_root.add_child(panel)
+
+
+func _build_pause_sheet() -> Control:
+	## Paused is a screen, not a word appended to the clock. It carries the way back into the
+	## match, the two ways out, and the three presentation settings a player might want
+	## (REQ-L04). Every button states its current value as well as its name, so a toggle is
+	## readable without colour.
+	var panel := PanelContainer.new()
+	panel.name = "PauseSheet"
+	panel.position = Vector2(430, 190)
+	panel.custom_minimum_size = Vector2(420, 0)
+	panel.size = Vector2(420, 0)
+	panel.visible = false
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	panel.add_child(column)
+
+	var title := UI.outline(Label.new(), 34)
+	title.text = "PAUSED"
+	column.add_child(title)
+	var note := _label(column, "The clock is stopped. Nothing is spent while it is.", DIM, 13)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# A wrapping label with no width wraps to one character per line: the panel then measures
+	# 1300 px tall and hangs off the screen. The width is the sheet's own.
+	note.custom_minimum_size = Vector2(372, 0)
+
+	_button(column, "Resume (Space)", func() -> void: battle.toggle_pause())
+	_button(column, "Restart (R)", func() -> void: battle.restart())
+	_button(column, "Back to menu (Esc)", func() -> void: _to_menu())
+
+	var rule := ColorRect.new()
+	rule.color = Color(0.24, 0.26, 0.34)
+	rule.custom_minimum_size = Vector2(0, 2)
+	column.add_child(rule)
+	var heading := _label(column, "PRESENTATION", DIM, 12)
+	heading.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
+
+	_pause_buttons["shake"] = _button(column, "", _toggle_shake)
+	_pause_buttons["flash"] = _button(column, "", _toggle_flash)
+	_pause_buttons["trails"] = _button(column, "", _toggle_trails)
+	_pause_buttons["effects"] = _button(column, "", _toggle_effects)
+	_refresh_pause_buttons()
+	_root.add_child(panel)
+	return panel
+
+
+func _refresh_pause_buttons() -> void:
+	## Read back from the battle, so a sheet opened again states what is true now instead of
+	## what the last click thought it was.
+	if _pause_buttons.is_empty():
+		return
+	_pause_buttons["shake"].text = "Screen shake: %s" % ("on" if battle.shake_enabled else "off")
+	_pause_buttons["flash"].text = "Hit flashes: %s" % ("on" if battle.flash_enabled else "off")
+	_pause_buttons["trails"].text = "Shot trails: %s" % ("on" if battle.trail_enabled else "off")
+	_pause_buttons["effects"].text = "Dust and debris: %s" % ("on" if battle.show_effects else "off")
+
+
+func _toggle_shake() -> void:
+	battle.shake_enabled = not battle.shake_enabled
+	_refresh_pause_buttons()
+
+
+func _toggle_flash() -> void:
+	battle.flash_enabled = not battle.flash_enabled
+	_refresh_pause_buttons()
+
+
+func _toggle_trails() -> void:
+	battle.trail_enabled = not battle.trail_enabled
+	_refresh_pause_buttons()
 
 
 func _build_end_panel() -> Control:
@@ -283,6 +419,7 @@ func _toggle_effects() -> void:
 	battle.show_effects = not battle.show_effects
 	_notice.text = "Effects %s." % ("on" if battle.show_effects else "off")
 	_notice_timer = 2.0
+	_refresh_pause_buttons()
 
 
 func _advance_era() -> void:
@@ -315,8 +452,16 @@ func _refresh() -> void:
 	_enemy_info.text = "ENEMY (orange)  %s  supplies %d  army %d  base %d/%d" % [
 		enemy["era_name"], int(enemy["supplies"]), int(enemy["units"]),
 		int(enemy["base_health"]), int(enemy["base_max_health"])]
-	_timer.text = "Match time %d:%02d   era advance needs %s supplies" % [
+	_timer.text = "Match time %d:%02d   ·   era advance needs %s supplies" % [
 		int(snap["time"]) / 60, int(snap["time"]) % 60, _supplies_for_era()]
+	if _player_base_bar != null:
+		_player_base_bar.value = 100.0 * clampf(
+			float(player["base_health"]) / maxf(float(player["base_max_health"]), 0.001), 0.0, 1.0)
+	if _enemy_base_bar != null:
+		_enemy_base_bar.value = 100.0 * clampf(
+			float(enemy["base_health"]) / maxf(float(enemy["base_max_health"]), 0.001), 0.0, 1.0)
+	if _pause_sheet != null:
+		_pause_sheet.visible = snap["paused"] and not _end_panel.visible
 	if snap["paused"]:
 		_timer.text += "  PAUSED"
 	if battle.era_index(Battle.SIDE_PLAYER) != _roster_era:

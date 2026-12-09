@@ -57,6 +57,7 @@ func _run_all() -> void:
 	_test_battle_layout()
 	_test_battlefield_palette()
 	_test_structure_visuals()
+	_test_generated_art()
 	_test_animations()
 	_test_attack_cycle_timing()
 	_test_placeholder_fallback()
@@ -131,6 +132,29 @@ func _test_main_menu() -> void:
 		if String(button.text) == "Play":
 			play_found = true
 	check(play_found, "REQ-A01 the Play button exists")
+	# REQ-L05: the cover art fills the screen and the text column stays inside it, above the
+	# footer strip. Measured on the built scene rather than assumed from the script.
+	var plate: TextureRect = null
+	for node in _find_all(menu, "TextureRect"):
+		if String(node.name) == "KeyArt":
+			plate = node
+	check(plate != null, "REQ-L05 the menu is drawn on generated key art")
+	if plate != null:
+		check(plate.texture != null, "REQ-L05 the key art actually loaded",
+			str(ArtLibrary.missing()))
+		check(plate.size.x >= 1280.0 and plate.size.y >= 720.0,
+			"REQ-L05 the cover art fills the viewport",
+			"%s" % plate.size)
+	var column := menu.get_node_or_null("MenuColumn") as Control
+	check(column != null, "REQ-L05 the menu lays its text out in one column")
+	if column != null:
+		check(column.position.x >= 0.0 and column.position.y >= 0.0
+			and column.position.x + column.size.x <= 1280.0,
+			"REQ-L05 the menu column stays inside the screen",
+			"%s + %s" % [column.position, column.size])
+		check(column.position.y + column.size.y <= 720.0,
+			"REQ-L05 the menu column clears the bottom edge",
+			"%s" % (column.position.y + column.size.y))
 	menu.free()
 
 
@@ -743,6 +767,24 @@ func _test_hud() -> void:
 				battle.data.roster(0)[0]).get("cost", 0)))):
 			roster_buttons += 1
 	check(roster_buttons >= 1, "REQ-B03 a recruitment button shows a cost")
+	# REQ-L04/L05: paused is a screen with the presentation settings on it, each stated in
+	# words so a toggle is readable without relying on colour.
+	var sheet := battle.hud.get_node_or_null("Root/PauseSheet") as Control
+	check(sheet != null, "REQ-L05 the pause sheet exists")
+	if sheet != null:
+		check(sheet.position.x >= 0.0 and sheet.position.y >= 0.0
+			and sheet.position.x + sheet.size.x <= 1280.0
+			and sheet.position.y + sheet.size.y <= 720.0,
+			"REQ-L05 the pause sheet fits the screen", "%s + %s" % [sheet.position, sheet.size])
+		var toggles := ""
+		for child in sheet.get_children():
+			for button in _find_all(child, "Button"):
+				toggles += String(button.text) + "
+"
+		check(toggles.contains("Screen shake: on"), "REQ-L04 the shake can be turned off",
+			str(toggles))
+		check(toggles.contains("Hit flashes: on"), "REQ-L04 the hit flash can be turned off")
+		check(toggles.contains("Dust and debris: on"), "REQ-L04 the particles can be turned off")
 	battle.free()
 
 
@@ -1410,6 +1452,75 @@ func _any_message(messages: PackedStringArray, needle: String) -> bool:
 		if String(message).contains(needle):
 			return true
 	return false
+
+
+func _test_generated_art() -> void:
+	# REQ-L01/L05: what is actually in the project, and whether the view uses it. Every claim
+	# below is read from the shipped tree or from a node in a built scene, never from the
+	# manifest's own promises.
+	var manifest_path := "res://assets/art_manifest.json"
+	check(FileAccess.file_exists(manifest_path), "REQ-L01 the art manifest ships with the game")
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(manifest_path))
+	check(manifest.get("counts", {}).get("total", 0) >= 21,
+		"REQ-L01 every staged plate is in the pack", str(manifest.get("counts", {})))
+	var art: Dictionary = manifest.get("art", {})
+	var provisional := 0
+	for entry in art.values():
+		if String((entry as Dictionary).get("status", "")) == "PROVISIONAL":
+			provisional += 1
+	check(provisional == art.size(), "REQ-L01 nothing in the manifest claims human approval",
+		"%d of %d provisional" % [provisional, art.size()])
+
+	var data := GameData.shared()
+	for era_index in range(data.era_count()):
+		var era_id := String(data.era(era_index).get("id", ""))
+		var plate: Texture2D = ArtLibrary.field_plate(era_id)
+		check(plate != null, "REQ-L01 %s has a battlefield plate" % era_id,
+			str(ArtLibrary.missing()))
+		if plate != null:
+			check(plate.get_width() == 1280 and plate.get_height() == 720,
+				"REQ-L01 %s plate is the size of the field" % era_id,
+				"%dx%d" % [plate.get_width(), plate.get_height()])
+		check(ArtLibrary.ground_tile(era_id) != null,
+			"REQ-L01 %s has a ground band" % era_id)
+		for kind in ["base", "turret"]:
+			var sprite: Texture2D = ArtLibrary.structure(kind, era_id)
+			check(sprite != null, "REQ-L01 %s has an illustrated %s" % [era_id, kind],
+				str(ArtLibrary.missing()))
+			if sprite != null:
+				# The drawn take is fitted inside the footprint the era declares: the smaller
+				# of the two scales won, so neither dimension exceeds it.
+				var row: Dictionary = data.visuals_for_era(era_index).get(kind, {})
+				check(sprite.get_width() <= int(row.get("width", 0))
+					and sprite.get_height() <= int(row.get("height", 0)),
+					"REQ-L01 %s %s fits its declared footprint" % [era_id, kind],
+					"%dx%d in %dx%d" % [sprite.get_width(), sprite.get_height(),
+						int(row.get("width", 0)), int(row.get("height", 0))])
+
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var battle := scene.instantiate() as Battle
+	battle.setup({"seed": 3, "no_hud": true})
+	root.add_child(battle)
+	check(battle.background().art_active,
+		"REQ-L01 the field is drawn from the plate, not from the fallback shapes")
+	check(battle.background().layer("Sky").visible == false,
+		"REQ-L01 the drawn sky is stood down while a plate is up")
+	for side in Battle.SIDES:
+		var base = battle.base_of(side)
+		var art_node := base.node.get_node_or_null("Art") as Sprite2D
+		check(art_node != null, "REQ-L01 the base draws an illustrated building")
+		check(bool(base.node.get_meta("art", false)),
+			"REQ-L01 the base reports that art drew it")
+		check(base.node.get_node_or_null("TeamPennant") != null,
+			"REQ-I02 the base flies a team banner as well as a tint")
+	# The visual settings are settings: with the shake turned off the field never moves.
+	battle.shake_enabled = false
+	battle._kick(5.0)
+	battle._tick_shake(1.0 / 60.0)
+	check(battle.position == Vector2.ZERO,
+		"REQ-L04 turning the shake off leaves the field still")
+	battle.free()
+	ArtLibrary.clear_cache()
 
 
 func _find_all(root_node: Node, class_name_: String) -> Array:

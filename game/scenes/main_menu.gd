@@ -4,6 +4,8 @@ extends Control
 # cache until the editor rescans, and a missing class name is a hard parse error.
 const SELFTEST := preload("res://scripts/selftest.gd")
 const FATAL := preload("res://scripts/fatal_data.gd")
+const UI := preload("res://scripts/ui_theme.gd")
+const ART := preload("res://scripts/art_library.gd")
 
 ## Main menu. Its only job is to get the player into a match, and to be honest about what
 ## this build is: a prototype whose art is partly provisional.
@@ -34,34 +36,78 @@ func _ready() -> void:
 
 
 func _build() -> void:
+	## The menu is the game's cover: the generated key art fills the screen, a shade keeps the
+	## left third readable, and the title sits on it as a display plate rather than as a label
+	## in the top-left of a grey box. Everything on it is also stated in words, so the screen
+	## still works if a plate ever fails to load (REQ-L05).
+	theme = UI.build()
+
 	var background := ColorRect.new()
-	background.color = Color(0.06, 0.07, 0.10)
+	background.color = Color(0.05, 0.055, 0.075)
 	background.anchor_right = 1.0
 	background.anchor_bottom = 1.0
 	add_child(background)
 
-	var horizon := ColorRect.new()
-	horizon.color = Color(0.13, 0.15, 0.20)
-	horizon.position = Vector2(0, 470)
-	horizon.size = Vector2(1280, 250)
-	add_child(horizon)
+	var keyart := ART.menu_keyart()
+	if keyart != null:
+		var plate := TextureRect.new()
+		plate.name = "KeyArt"
+		plate.texture = keyart
+		plate.anchor_right = 1.0
+		plate.anchor_bottom = 1.0
+		plate.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(plate)
+		# A horizontal shade under the text: the artwork stays visible on the right, and the
+		# left third keeps a contrast a 15 px line can be read against.
+		var shade := TextureRect.new()
+		shade.name = "Shade"
+		var gradient := Gradient.new()
+		gradient.set_color(0, Color(0.02, 0.022, 0.03, 0.94))
+		gradient.set_color(1, Color(0.02, 0.022, 0.03, 0.0))
+		var ramp := GradientTexture2D.new()
+		ramp.gradient = gradient
+		ramp.fill_from = Vector2(0.0, 0.5)
+		ramp.fill_to = Vector2(1.0, 0.5)
+		ramp.width = 512
+		ramp.height = 8
+		shade.texture = ramp
+		shade.anchor_bottom = 1.0
+		shade.offset_right = 900.0
+		shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		shade.stretch_mode = TextureRect.STRETCH_SCALE
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(shade)
 
 	var box := VBoxContainer.new()
-	box.position = Vector2(120, 150)
-	box.size = Vector2(560, 420)
-	box.add_theme_constant_override("separation", 14)
+	box.name = "MenuColumn"
+	box.position = Vector2(96, 120)
+	box.custom_minimum_size = Vector2(560, 0)
+	box.add_theme_constant_override("separation", 10)
 	add_child(box)
 
-	var title := Label.new()
+	var kicker := Label.new()
+	kicker.name = "Kicker"
+	kicker.text = "FIVE AGES  ·  ONE LANE  ·  ONE BASE LEFT STANDING"
+	kicker.add_theme_font_size_override("font_size", 13)
+	kicker.add_theme_color_override("font_color", ORANGE)
+	box.add_child(kicker)
+
+	var title := UI.outline(Label.new(), 68)
 	title.text = "AGE EVOLUTION"
-	title.add_theme_font_size_override("font_size", 56)
-	title.add_theme_color_override("font_color", INK)
+	title.add_theme_constant_override("outline_size", 10)
 	box.add_child(title)
+
+	var rule := ColorRect.new()
+	rule.color = Color(0.42, 0.64, 1.0, 0.75)
+	rule.custom_minimum_size = Vector2(180, 3)
+	box.add_child(rule)
 
 	var subtitle := Label.new()
 	subtitle.text = "A side-view war of eras. Train, advance, and take the far base."
-	subtitle.add_theme_font_size_override("font_size", 17)
-	subtitle.add_theme_color_override("font_color", DIM)
+	subtitle.add_theme_font_size_override("font_size", 18)
+	subtitle.add_theme_color_override("font_color", INK)
 	box.add_child(subtitle)
 
 	var blurb := Label.new()
@@ -72,10 +118,14 @@ func _build() -> void:
 	blurb.add_theme_color_override("font_color", DIM)
 	box.add_child(blurb)
 
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(0, 10)
+	box.add_child(spacer)
+
 	var play := Button.new()
 	play.text = "Play"
-	play.add_theme_font_size_override("font_size", 22)
-	play.custom_minimum_size = Vector2(240, 48)
+	play.custom_minimum_size = Vector2(260, 54)
+	UI.accent_button(play, BLUE)
 	play.pressed.connect(_start_match)
 	box.add_child(play)
 
@@ -87,29 +137,37 @@ func _build() -> void:
 
 	var quit := Button.new()
 	quit.text = "Quit"
-	quit.custom_minimum_size = Vector2(120, 36)
+	quit.custom_minimum_size = Vector2(120, 40)
 	quit.pressed.connect(func() -> void: get_tree().quit())
 	actions.add_child(quit)
 
 	var credits := Button.new()
 	credits.text = "Credits & Licences"
-	credits.custom_minimum_size = Vector2(240, 36)
+	credits.custom_minimum_size = Vector2(240, 40)
 	credits.pressed.connect(_open_credits)
 	actions.add_child(credits)
 
 	var note := Label.new()
 	note.text = ("Prototype build. Art: " + _art_summary()
 		+ "\nProvisional cycles are marked as such in game/assets/units/units_manifest.json.")
-	note.add_theme_font_size_override("font_size", 13)
-	note.add_theme_color_override("font_color", DIM)
+	note.add_theme_font_size_override("font_size", 12)
+	note.add_theme_color_override("font_color", Color(0.55, 0.58, 0.66))
 	box.add_child(note)
 
+	var footer := PanelContainer.new()
+	footer.name = "Footer"
+	footer.anchor_top = 1.0
+	footer.anchor_bottom = 1.0
+	footer.offset_top = -52.0
+	footer.offset_left = 0.0
+	footer.offset_right = 900.0
+	add_child(footer)
 	var legend := Label.new()
-	legend.text = "Team identity: blue from the left, orange from the right, each with a ground ring and a badge."
-	legend.position = Vector2(120, 640)
-	legend.add_theme_font_size_override("font_size", 13)
-	legend.add_theme_color_override("font_color", ORANGE)
-	add_child(legend)
+	legend.text = ("Team identity: blue from the left, orange from the right, each with a "
+		+ "ground ring, a badge and a banner — never colour alone.")
+	legend.add_theme_font_size_override("font_size", 12)
+	legend.add_theme_color_override("font_color", DIM)
+	footer.add_child(legend)
 
 
 func _art_summary() -> String:
