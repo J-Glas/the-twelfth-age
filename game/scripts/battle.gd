@@ -448,8 +448,15 @@ func advance_era(side: int) -> bool:
 	var era := data.era(era_index(side))
 	var base: Fighter = bases[side]
 	var new_max := float(era.get("base_health", base.max_health))
+	# A new era raises the pool; how much of it is actually restored is a balance number
+	# (REQ-B06, REQ-H07). Restoring everything made an era advance a full repair, so every
+	# siege the other side had paid for was erased by a purchase the defender makes anyway and
+	# an AI-vs-AI match could not be decided by the fighting (D72).
+	var heal_fraction := float(data.balance.get("base", {}).get(
+		"era_advance_heal_fraction", 1.0))
+	var missing: float = maxf(0.0, new_max - base.health)
 	base.max_health = new_max
-	base.health = new_max
+	base.health = minf(new_max, base.health + missing * heal_fraction)
 	# The field is dressed for the new era at once: an era advance the player cannot see on
 	# the battlefield is an advancement the HUD has to explain (REQ-I01). The announcement
 	# follows the same rule, so it is emitted here rather than inferred by an observer that
@@ -561,8 +568,42 @@ func step(delta: float) -> void:
 	_tick_projectiles(delta)
 	_tick_floating(delta)
 	_tick_effects(delta)
+	_tick_attrition(delta)
 	_separate()
 	_check_end()
+
+
+func _tick_attrition(delta: float) -> void:
+	## A long match has to be decided by what the two sides did, not by the clock (REQ-H07,
+	## D72). From `match.attrition.starts_after_seconds` both bases take the same siege damage
+	## per second, so the base that falls is the one the fighting has already ruined and the
+	## match ends on a destroyed base instead of on a health comparison at the limit. The
+	## damage is symmetric on purpose: it decides nothing by itself, it only carries damage
+	## play already dealt to the end the rules already have. Both numbers live in
+	## `game/data/balance.json`; a rate of 0 turns the phase off.
+	var cfg: Dictionary = data.balance.get("match", {}).get("attrition", {})
+	var rate := float(cfg.get("base_decay_fraction_per_second", 0.0))
+	if rate <= 0.0 or match_time < float(cfg.get("starts_after_seconds", 0.0)):
+		return
+	var player: Fighter = bases.get(SIDE_PLAYER, null)
+	var enemy: Fighter = bases.get(SIDE_ENEMY, null)
+	if player == null or enemy == null:
+		return
+	var player_after: float = player.health - player.max_health * rate * delta
+	var enemy_after: float = enemy.health - enemy.max_health * rate * delta
+	# A match has exactly one loser, and two bases ruined to within one step of each other
+	# would otherwise fall in the same one. So the step in which either base would fall is the
+	# step in which the base with the smaller share of its pool left falls, and only that one:
+	# the other keeps the health it had. A match decided by attrition therefore always ends
+	# with a single destroyed base.
+	if player_after <= 0.0 or enemy_after <= 0.0:
+		if player.health / player.max_health <= enemy.health / enemy.max_health:
+			player.health = 0.0
+		else:
+			enemy.health = 0.0
+		return
+	player.health = player_after
+	enemy.health = enemy_after
 
 
 func _process(delta: float) -> void:

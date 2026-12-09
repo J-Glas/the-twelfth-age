@@ -14,7 +14,12 @@
     "base_retaliation_range": 100,
     "base_retaliation_damage": 14,
     "base_retaliation_interval": 1.2,
-    "starting_era": 0
+    "starting_era": 0,
+    "attrition": {
+      "_about": "A long match is decided by play, not by the clock (REQ-H07, D72). From `starts_after_seconds` both bases take the same siege damage of `base_decay_fraction_per_second` of their pool per second, so the side whose base the fighting has already ruined falls first and the match ends on a destroyed base instead of on a health comparison at the limit. It is symmetric: it decides nothing by itself and only carries damage that play already dealt to the end the rules already have. `starts_after_seconds` is set past the time a decided match needs (measured: 164-316 s when one side breaks through), so a match that is going somewhere is never cut short. A rate of 0 turns the phase off.",
+      "starts_after_seconds": 360,
+      "base_decay_fraction_per_second": 0.005
+    }
   },
   "battlefield": {
     "width": 1280,
@@ -115,7 +120,8 @@
     "available_text": "ready"
   },
   "base": {
-    "_about": "A base can be reinforced explicitly, on top of the health it gains from era advancement (REQ-B07).",
+    "_about": "A base can be reinforced explicitly, on top of the health it gains from era advancement (REQ-B07). `era_advance_heal_fraction` is the share of the *missing* health an era advance restores, and it is 0 on purpose: at 1 every era-up was a full repair, so a side that had ground the other's base down lost that work to a purchase the defender makes anyway, and an AI-vs-AI match could only be settled by the clock (REQ-H07, D72).",
+    "era_advance_heal_fraction": 0.0,
     "upgrade_cost_base": 90,
     "upgrade_cost_growth": 1.6,
     "upgrade_health_fraction": 0.15,

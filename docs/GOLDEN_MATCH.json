@@ -12,9 +12,10 @@
   "steps_folded": 3600,
   "step_seconds": 0.0166666666666667,
   "simulated_seconds": 60.0,
-  "fingerprint": "ac2ac2a1e097a5a29a4ac6683ab4c413c68561056f3a04fef58720a9bb060bf9",
-  "final_state_fingerprint": "6013a9fec48537ae4294f02f36358a3de7cfe671abfa335dff64d60e3635f2c3",
+  "fingerprint": "3742b6a7b8271e5bbd4a103f727f32cbf818d7ce8223297f9706a9d35b62be17",
+  "final_state_fingerprint": "1bf739666e9bf2e702656a4028786ef35106c0d84890a67cf61d586d2915c5f7",
   "engine": "4.7.2.stable.official.ed1daf0bf",
+  "recorded_with": "Re-recorded for D72: an era advance no longer restores the whole base pool (base.era_advance_heal_fraction = 0) and long matches end through the attrition phase, so the rules that produce this match changed. The differing value is the enemy base: 1500 of 2100 after its era advance at step 3240, where the earlier record had a full 2100.",
   "recorded_outcome": {
     "ended": false,
     "entities": 4,
@@ -23,7 +24,7 @@
     "result": "",
     "sides": {
       "enemy": {
-        "base_health": 2100,
+        "base_health": 1500,
         "base_max_health": 2100,
         "era": 1,
         "era_name": "Classical Age",
@@ -31,6 +32,7 @@
         "kills": 4,
         "lost": 4,
         "supplies": 110.2,
+        "trained": 4,
         "turrets": 1,
         "units": 0
       },
@@ -43,6 +45,7 @@
         "kills": 4,
         "lost": 4,
         "supplies": 240.0,
+        "trained": 4,
         "turrets": 1,
         "units": 0
       }

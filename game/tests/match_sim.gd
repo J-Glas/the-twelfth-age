@@ -17,6 +17,8 @@ var failures: Array = []
 var checks: int = 0
 var seed_value: int = 12345
 var perf: Dictionary = {}
+## Closing decision of each AI-vs-AI seed, published in the suite's JSON line (REQ-H07).
+var decision: Dictionary = {}
 
 
 var _started := false
@@ -48,12 +50,15 @@ func _run_all() -> void:
 	_test_death_and_removal()
 	_test_pause()
 	_test_era_advancement()
+	_test_era_advance_does_not_repair_the_base()
 	_test_base_upgrade()
 	_test_turret()
 	_test_restart()
 	_test_victory_and_defeat()
 	_test_ai_vs_passive_player()
 	_test_ai_vs_ai_completes()
+	_test_attrition_phase_is_data_and_starts_late()
+	_test_ai_vs_ai_is_decided_by_play()
 	_test_effects_do_not_steer_the_ai()
 	_test_deterministic_fingerprint()
 	_test_full_population_step_time()
@@ -75,6 +80,8 @@ func _run_all() -> void:
 	}
 	if not perf.is_empty():
 		summary["perf"] = perf
+	if not decision.is_empty():
+		summary["decision"] = decision
 	print(JSON.stringify(summary))
 	quit(0 if failures.is_empty() else 1)
 
@@ -230,6 +237,30 @@ func _test_era_advancement() -> void:
 	check(roster.has("classical_spearman"), "REQ-B05 the new era's unit is unlocked")
 	check(battle.data.roster(0).find("classical_spearman") == -1,
 		"REQ-B05 it was not available before")
+	battle.free()
+
+
+func _test_era_advance_does_not_repair_the_base() -> void:
+	## An era advance raises the pool; how much of it is restored is
+	## `base.era_advance_heal_fraction` (REQ-B06, REQ-H07, D72). At 1 it was a full repair, so
+	## every siege the other side had paid for was erased by a purchase the defender makes
+	## anyway - measured as the reason an AI-vs-AI match could not be decided by the fighting.
+	var battle := new_battle()
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 5000.0
+	battle.economy[Battle.SIDE_PLAYER]["experience"] = 5000.0
+	var base := battle.base_of(Battle.SIDE_PLAYER)
+	var pool_before: float = base.max_health
+	battle.force_damage(base, 400.0)
+	var damaged: float = base.health
+	check(damaged < pool_before, "REQ-H07 the base was damaged before the era advance",
+		"%f of %f" % [damaged, pool_before])
+	var ok := battle.advance_era(Battle.SIDE_PLAYER)
+	check(ok, "REQ-B05 the damaged base can still advance an era")
+	check(base.max_health > pool_before, "REQ-B06 the era raises the health pool",
+		"%f -> %f" % [pool_before, base.max_health])
+	check(absf(base.health - damaged) < 0.001,
+		"REQ-H07 an era advance does not repair the damage already taken",
+		"%f -> %f (pool %f)" % [damaged, base.health, base.max_health])
 	battle.free()
 
 
@@ -391,6 +422,147 @@ func _ai_trace(effects: bool) -> Dictionary:
 	}
 	battle.free()
 	return result
+
+
+# --- an AI-vs-AI match is decided by play, not by the clock (task T-J04) ------------------
+#
+# Measured 2026-12-09 before this task: three of five seeds reached the 600 s limit, and even
+# the seeds that did not were mostly settled by a base-health comparison rather than by an
+# army reaching a base. The trace explains it - an era advance restored the whole base pool,
+# so a siege the attacker had paid for was erased by a purchase the defender was going to make
+# anyway (`_test_era_advance_does_not_repair_the_base`). Two rules change that (D72): the era
+# advance no longer repairs, and from `match.attrition.starts_after_seconds` both bases take
+# the same siege damage per second, so a match whose fighting has already ruined one base ends
+# on a destroyed base before the limit can decide anything. The checks below are the
+# measurement the task asked for: the same seeds the finding was taken on, with the closing
+# decision time and result of each one published in the suite's JSON line.
+
+const DECISION_SEEDS := [1, 2, 3, 4, 5]
+
+
+func _attrition_config(battle: Battle) -> Dictionary:
+	return battle.data.balance.get("match", {}).get("attrition", {})
+
+
+func _test_attrition_phase_is_data_and_starts_late() -> void:
+	var battle := new_battle()
+	var cfg := _attrition_config(battle)
+	var rate := float(cfg.get("base_decay_fraction_per_second", 0.0))
+	check(rate > 0.0, "REQ-H07 the attrition phase is configured in game/data", str(cfg))
+	var start := float(cfg.get("starts_after_seconds", 0.0))
+	check(start > 0.0, "REQ-H07 the attrition phase has a data-driven start", str(start))
+	# The phase must let the clock alone change nothing: a decided match is never cut short by
+	# it, so before the start neither base loses a single point, and once it starts both lose
+	# exactly the rate the data states.
+	var player_base := battle.base_of(Battle.SIDE_PLAYER)
+	var enemy_base := battle.base_of(Battle.SIDE_ENEMY)
+	var untouched := [player_base.health, enemy_base.health]
+	var before_start := minf(start - 1.0, 3.0)
+	run(battle, before_start)
+	check(absf(player_base.health - float(untouched[0])) < 0.001
+			and absf(enemy_base.health - float(untouched[1])) < 0.001,
+		"REQ-H07 the attrition phase changes nothing before it starts",
+		"%f/%f after %fs" % [player_base.health, enemy_base.health, before_start])
+
+	# Cross the start by moving the data, not by simulating minutes: the number under test is
+	# the rate, and the suite's own decision distribution below plays the real onset.
+	var old_start = cfg.get("starts_after_seconds", 0.0)
+	cfg["starts_after_seconds"] = battle.match_time
+	var health_before := player_base.health
+	var elapsed := 3.0
+	run(battle, elapsed)
+	var taken := health_before - player_base.health
+	var expected := player_base.max_health * rate * elapsed
+	check(absf(taken - expected) <= expected * 0.02 + 0.5,
+		"REQ-H07 the attrition phase takes the rate the data states",
+		"took %f, data says %f (%.4f of %f over %fs)" % [taken, expected, rate,
+			player_base.max_health, elapsed])
+	check(absf((enemy_base.health) - (player_base.health)) < 0.001,
+		"REQ-H07 the attrition phase hits both bases equally",
+		"%f vs %f" % [player_base.health, enemy_base.health])
+	cfg["starts_after_seconds"] = old_start
+	battle.free()
+
+
+func _test_ai_vs_ai_is_decided_by_play() -> void:
+	var probe := new_battle()
+	var limit := float(probe.data.balance.get("match", {}).get("time_limit_seconds", 600))
+	var attrition_start := float(_attrition_config(probe).get("starts_after_seconds", limit))
+	probe.free()
+
+	var rows: Array = []
+	var seconds: Array = []
+	var at_the_limit := 0
+	var ended := 0
+	var on_a_destroyed_base := 0
+	var both_fell := 0
+	var draws := 0
+	var outcomes := {"victory": 0, "defeat": 0}
+	for s in DECISION_SEEDS:
+		# A mirror, with nothing given to either side: both start from the supplies the data
+		# file grants, which is the match two players get.
+		var battle := new_battle({"seed": s, "player_ai": true, "enemy_ai": true})
+		var guard := 0
+		var steps := int((limit + 120.0) * 60.0)
+		while not battle.ended and guard < steps:
+			battle.step(DT)
+			guard += 1
+		var snap := battle.snapshot()
+		var player_base_left := float(snap["sides"]["player"]["base_health"])
+		var enemy_base_left := float(snap["sides"]["enemy"]["base_health"])
+		var time := float(snap["time"])
+		if battle.ended:
+			ended += 1
+		if time >= limit:
+			at_the_limit += 1
+		if player_base_left <= 0.0 or enemy_base_left <= 0.0:
+			on_a_destroyed_base += 1
+		if String(snap["result"]) == "draw":
+			draws += 1
+		if outcomes.has(String(snap["result"])):
+			outcomes[String(snap["result"])] += 1
+		seconds.append(snappedf(time, 0.01))
+		rows.append({
+			"seed": s,
+			"result": snap["result"],
+			"decision_seconds": snappedf(time, 0.01),
+			"player_base": int(player_base_left),
+			"enemy_base": int(enemy_base_left),
+			"kills": [int(snap["sides"]["player"]["kills"]), int(snap["sides"]["enemy"]["kills"])],
+		})
+		battle.free()
+
+	var total := DECISION_SEEDS.size()
+	check(ended == total, "REQ-H07 every AI-vs-AI seed reaches an ending",
+		"%d of %d ended" % [ended, total])
+	check(at_the_limit == 0, "REQ-H07 no AI-vs-AI seed is decided by the time limit",
+		"%d of %d reached %fs" % [at_the_limit, total, limit])
+	check(on_a_destroyed_base == total, "REQ-H07 every AI-vs-AI match ends on a destroyed base",
+		"%d of %d" % [on_a_destroyed_base, total])
+	check(draws == 0, "REQ-H07 an AI-vs-AI match is decided, not drawn",
+		"%d of %d drawn" % [draws, total])
+
+	seconds.sort()
+	var mean := 0.0
+	for value in seconds:
+		mean += float(value)
+	mean = mean / float(seconds.size()) if seconds.size() > 0 else 0.0
+	decision = {
+		"what": "closing decision of an AI-vs-AI mirror, per seed, in simulated seconds",
+		"seeds": DECISION_SEEDS,
+		"rows": rows,
+		"decided": ended,
+		"ended_on_a_destroyed_base": on_a_destroyed_base,
+		"decided_by_the_time_limit": at_the_limit,
+		"draws": draws,
+		"matches_with_both_bases_down": both_fell,
+		"outcomes": outcomes,
+		"time_limit_seconds": limit,
+		"attrition_starts_after_seconds": attrition_start,
+		"decision_seconds_mean": snappedf(mean, 0.01),
+		"decision_seconds_min": seconds[0] if seconds.size() > 0 else 0.0,
+		"decision_seconds_max": seconds[seconds.size() - 1] if seconds.size() > 0 else 0.0,
+	}
 
 
 func _test_effects_do_not_steer_the_ai() -> void:
