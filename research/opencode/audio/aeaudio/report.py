@@ -228,6 +228,15 @@ def write_report() -> str:
         L.append("- " + line)
     L.append("")
 
+    L.append("## Listen")
+    L.append("")
+    L.append("`preview/audio_pack_preview.wav` is a 124 s review reel: 50 cues "
+             "walking through every family at its intended runtime trim, with "
+             "`preview/audio_pack_preview_cues.json` giving the start time, id "
+             "and trim of each cue. It is the fastest way to judge the pack, "
+             "and it is deliberately the only place where a human ear can "
+             "disagree with the numbers below.")
+    L.append("")
     L.append("## Limits of this report")
     L.append("")
     for line in [

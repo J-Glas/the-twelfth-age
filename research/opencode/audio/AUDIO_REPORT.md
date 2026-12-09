@@ -197,6 +197,10 @@ These are defects the pipeline's own tests and gates found before the pack was a
 - Footsteps peak-normalised to -13 dBFS measured -30 to -40 dBFS RMS, i.e. inaudible next to the -17 dBFS impacts. The family was switched to RMS normalisation and now spans 2.3 dB.
 - All five ambience beds failed the seam gate at first (wrap step 0.09-0.46 of peak) because a continuous noise bed cannot be folded like a decaying note. Fixed with the continuation crossfade described above.
 
+## Listen
+
+`preview/audio_pack_preview.wav` is a 124 s review reel: 50 cues walking through every family at its intended runtime trim, with `preview/audio_pack_preview_cues.json` giving the start time, id and trim of each cue. It is the fastest way to judge the pack, and it is deliberately the only place where a human ear can disagree with the numbers below.
+
 ## Limits of this report
 
 - **No human listening test.** Everything here is measured. The pack is designed with standard synthesis practice and checked numerically, but nobody has yet listened to it on speakers or headphones and signed it off. That acceptance is the project owner's, and it is not claimed here.

@@ -18,6 +18,7 @@ is arithmetic: oscillators, noise, filters and envelopes, synthesised at
 | `ambience/` | Seamless environmental beds, one per era |
 | `music/` | Seamless original music themes, one per era |
 | `SOUND_MANIFEST.json` | Machine-readable manifest: events, mappings, levels, loops, hashes |
+| `preview/` | One 124 s review reel plus a cue sheet, for a human listen-through |
 | `evidence/` | Objective quality report and inspection images |
 | `GODOT_INTEGRATION.md` | How to wire this into the game without editing the game now |
 | `LICENSES.md` | Rights position of the audio |
@@ -29,10 +30,17 @@ is arithmetic: oscillators, noise, filters and envelopes, synthesised at
 cd research/opencode/audio
 python -m aeaudio.build --list              # batches and counts
 python -m aeaudio.build --batch all         # synthesise everything
+python -m aeaudio.build --check-repro 8     # prove byte-identical rebuilds
 python -m aeaudio.verify                    # run the objective quality gate
 python -m aeaudio.report                    # regenerate AUDIO_REPORT.md + figures
+python -m aeaudio.preview                   # regenerate the review reel
 python -m aeaudio.selftest                  # unit tests for the DSP and gates
 ```
+
+To hear the whole pack in one pass, play `preview/audio_pack_preview.wav` and
+follow `preview/audio_pack_preview_cues.json`: 50 cues, every family at its
+intended runtime trim. It is mono on purpose (a review aid, not a shipping
+asset).
 
 Python 3.11+ is the only requirement. No `pip install`, no virtualenv, no
 network access. The pipeline uses `math`, `array`, `wave`, `zlib`, `json`,
