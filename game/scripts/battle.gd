@@ -1,6 +1,8 @@
 extends Node2D
 class_name Battle
 
+const FATAL := preload("res://scripts/fatal_data.gd")
+
 ## The battlefield: two bases, the units both sides train, projectiles, turrets, and the
 ## rules that decide a match.
 ##
@@ -90,6 +92,9 @@ var match_time: float = 0.0
 var paused: bool = false
 var ended: bool = false
 var result: String = ""
+## Set when the data a match needs could not be read. The battlefield then stays empty and
+## the clock stays at zero: a match on a broken data set is not a match (REQ-H05).
+var data_failed: bool = false
 var ai_controlled: Dictionary = {SIDE_PLAYER: false, SIDE_ENEMY: true}
 
 var _ai_timer: Dictionary = {SIDE_PLAYER: 0.0, SIDE_ENEMY: 0.0}
@@ -114,7 +119,7 @@ var hud: CanvasLayer = null
 
 
 func _ready() -> void:
-	if entities.is_empty() and bases.is_empty():
+	if entities.is_empty() and bases.is_empty() and not data_failed:
 		setup({})
 
 
@@ -137,6 +142,12 @@ func _draw() -> void:
 func setup(options: Dictionary = {}) -> void:
 	## (Re)build a fresh match. Safe to call on an already running battle.
 	data = GameData.shared()
+	# REQ-H05: the refusal comes before anything is built, so there is no half-built field
+	# for the player or a test to mistake for a match.
+	if not data.ok():
+		_refuse_start()
+		return
+	data_failed = false
 	_bounds = data.balance.get("battlefield", {})
 	_ground_y = float(_bounds.get("ground_y", 600))
 	_unit_height = float(_bounds.get("unit_display_height", 132))
@@ -165,6 +176,21 @@ func setup(options: Dictionary = {}) -> void:
 	if options.get("no_hud", false) and hud != null:
 		hud.queue_free()
 		hud = null
+
+
+func _refuse_start() -> void:
+	## Everything a match needs lives in `res://data/`, so a broken data set means there is
+	## nothing to simulate. The world is emptied, the clock never starts, and the reason the
+	## player sees is the same list of files the loader could not read (REQ-H05).
+	data_failed = true
+	_clear_world()
+	ended = true
+	result = "data_error"
+	_bounds = {}
+	var screen: Control = FATAL.new()
+	screen.show_failure("The game data could not be read, so this match cannot start.",
+		data.errors)
+	add_child(screen)
 
 
 func _clear_world() -> void:

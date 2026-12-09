@@ -3,9 +3,12 @@ extends Control
 # preload, not the global class name: a freshly added script is not in the global class
 # cache until the editor rescans, and a missing class name is a hard parse error.
 const SELFTEST := preload("res://scripts/selftest.gd")
+const FATAL := preload("res://scripts/fatal_data.gd")
 
 ## Main menu. Its only job is to get the player into a match, and to be honest about what
 ## this build is: a prototype whose art is partly provisional.
+
+const DATA_FAILURE := "The game data could not be read, so a match cannot start."
 
 const BLUE := Color(0.42, 0.64, 1.0)
 const ORANGE := Color(1.0, 0.66, 0.32)
@@ -22,6 +25,11 @@ func _ready() -> void:
 		return
 	anchor_right = 1.0
 	anchor_bottom = 1.0
+	# REQ-H05: no readable data, no menu. A Play button would lead into a battlefield that
+	# cannot be built, which is the failure the data error is supposed to end.
+	if not GameData.shared().ok():
+		_refuse_start()
+		return
 	_build()
 
 
@@ -119,7 +127,20 @@ func _art_summary() -> String:
 	return "%d of %d unit cycles human-accepted, the rest provisional." % [accepted, total]
 
 
+func _refuse_start() -> void:
+	## One screen, named, listing every file the loader could not use. Shown in place of the
+	## menu so the only thing on offer is an honest reason and a way out.
+	if get_node_or_null("FatalDataScreen") != null:
+		return
+	var screen: Control = FATAL.new()
+	screen.show_failure(DATA_FAILURE, GameData.shared().errors)
+	add_child(screen)
+
+
 func _start_match() -> void:
+	if not GameData.shared().ok():
+		_refuse_start()
+		return
 	get_tree().change_scene_to_file("res://scenes/battle.tscn")
 
 

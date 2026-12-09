@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Scene and data smoke verification (REQ-A01, A02, A08, A10, A12, B03, C03, C04, D02, D03,
-## G05, G06).
+## G05, G06, H05).
 ##
 ## Run:
 ##   tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game \
@@ -14,6 +14,12 @@ extends SceneTree
 ## headless" means.
 
 const EXPECTED_MIN_CHECKS := 190
+
+const FATAL := preload("res://scripts/fatal_data.gd")
+
+## REQ-H05: the broken data set the refusal is measured against. It is written under
+## `user://` and removed again, so `game/data` is never edited in place.
+const BROKEN_DIR := "user://broken_data"
 
 ## REQ-G05: how far the played attack cycle may sit from the unit's attack interval, as a
 ## fraction of that interval. The requirement sets the bar, so it lives in the checker and
@@ -53,6 +59,7 @@ func _run_all() -> void:
 	_test_end_overlay()
 	_test_team_identity()
 	_test_depth_ordering()
+	_test_data_failure()
 
 	if checks < EXPECTED_MIN_CHECKS:
 		failures.append("only %d of at least %d checks ran" % [checks, EXPECTED_MIN_CHECKS])
@@ -497,6 +504,133 @@ func _test_depth_ordering() -> void:
 	check(_find_all(units_layer, "Label").is_empty(),
 		"REQ-G06 no floating text shares a layer with the unit bodies")
 	battle.free()
+
+
+func _test_data_failure() -> void:
+	# REQ-H05: a missing or malformed data file has to end in a named refusal, not in a
+	# battlefield built out of zeroes. Four shapes are provoked - a directory that does not
+	# exist, a file that is not JSON, a JSON file that parses but lacks a section the
+	# simulation reads, and an era ladder whose rows do not resolve - and then the two places
+	# that would start a match are asked whether they refuse.
+	#
+	# The fixtures live under `user://` and are deleted again. `game/data` is never edited:
+	# a checker that breaks the real data to prove a check would make every other suite lie.
+	var missing := GameData.new()
+	missing.data_dir = "res://data_that_does_not_exist"
+	check(not missing.load_all(), "REQ-H05 a missing data directory is a load failure")
+	check(_any_message(missing.errors, "data_that_does_not_exist")
+		and _any_message(missing.errors, "balance.json"),
+		"REQ-H05 the failure names the files it could not find", str(missing.errors))
+	check(missing.era_count() == 0 and missing.units.is_empty() and missing.structures.is_empty(),
+		"REQ-H05 a failed load leaves no eras, units or structures behind")
+
+	DirAccess.make_dir_recursive_absolute(BROKEN_DIR)
+	check(_write(BROKEN_DIR + "/balance.json", "{\"_about\": \"deliberately broken\""),
+		"REQ-H05 the broken fixture can be written")
+	var malformed := GameData.new()
+	malformed.data_dir = BROKEN_DIR
+	check(not malformed.load_all(), "REQ-H05 a malformed data file is a load failure")
+	check(_any_message(malformed.errors, "not valid JSON")
+		and _any_message(malformed.errors, "balance.json"),
+		"REQ-H05 the failure says which file is not JSON", str(malformed.errors))
+
+	_write(BROKEN_DIR + "/balance.json", "{\"economy\": {}}")
+	_write(BROKEN_DIR + "/ages.json", "{\"eras\": []}")
+	_write(BROKEN_DIR + "/units.json", "{\"units\": [{\"id\": \"\", \"name\": \"\"}]}")
+	_write(BROKEN_DIR + "/structures.json", "{\"structures\": []}")
+	var incomplete := GameData.new()
+	incomplete.data_dir = BROKEN_DIR
+	check(not incomplete.load_all(),
+		"REQ-H05 data that parses but is incomplete is a load failure")
+	check(_any_message(incomplete.errors, "match")
+		and _any_message(incomplete.errors, "no eras")
+		and _any_message(incomplete.errors, "unit row without an id")
+		and _any_message(incomplete.errors, "no structures"),
+		"REQ-H05 the failure names the part of the data that is missing",
+		str(incomplete.errors))
+
+	# The screen: what the player is shown. Every recorded error has to be on it, because a
+	# fatal screen that hides the reason is an unexplained crash with better typography.
+	var screen: Control = FATAL.new()
+	screen.show_failure("The game data could not be read, so a match cannot start.",
+		incomplete.errors)
+	root.add_child(screen)
+	check(screen.is_visible_in_tree() and screen.anchor_right == 1.0
+		and screen.mouse_filter == Control.MOUSE_FILTER_STOP,
+		"REQ-H05 the data error screen covers the game instead of sitting behind it")
+	var joined := ""
+	for label in _find_all(screen, "Label"):
+		joined += String(label.text) + "\n"
+	check(joined.to_upper().contains("DATA ERROR"),
+		"REQ-H05 the screen is titled as a data error", joined)
+	var listed := 0
+	for message in incomplete.errors:
+		if joined.contains(String(message)):
+			listed += 1
+	check(listed == incomplete.errors.size(),
+		"REQ-H05 the screen lists every data error it was given",
+		"%d of %d" % [listed, incomplete.errors.size()])
+	check(not _find_all(screen, "Button").is_empty(),
+		"REQ-H05 the screen offers a way out")
+	screen.free()
+
+	# The menu: no Play button, because there is nothing behind it.
+	var previous := GameData.install_for_test(incomplete)
+	var menu: Node = (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	var play_found := false
+	for button in _find_all(menu, "Button"):
+		if String(button.text) == "Play":
+			play_found = true
+	check(not play_found, "REQ-H05 the menu offers no Play button when the data is broken")
+	check(menu.get_node_or_null("FatalDataScreen") != null,
+		"REQ-H05 the menu shows the data error instead of the menu")
+	menu.free()
+
+	# The battlefield: refuses before it builds anything, and its clock never starts.
+	var battle_node: Node = (load("res://scenes/battle.tscn") as PackedScene).instantiate()
+	var battle := battle_node as Battle
+	battle.setup({"seed": 5, "no_hud": true})
+	root.add_child(battle)
+	check(battle.data_failed and battle.ended and battle.result == "data_error",
+		"REQ-H05 a broken data set refuses to start a match", battle.result)
+	check(battle.base_of(Battle.SIDE_PLAYER) == null and battle.base_of(Battle.SIDE_ENEMY) == null,
+		"REQ-H05 a refused match builds no bases")
+	check(battle.hud == null and battle.entities.is_empty(),
+		"REQ-H05 a refused match builds no HUD and no units")
+	battle.step(1.0)
+	check(battle.match_time == 0.0, "REQ-H05 the clock does not run in a refused match",
+		str(battle.match_time))
+	check(battle.get_node_or_null("FatalDataScreen") != null,
+		"REQ-H05 the battlefield shows the data error")
+	battle.free()
+	GameData.install_for_test(previous)
+
+	# A valid data set still boots: the refusal must not be a screen the game cannot leave.
+	check(GameData.shared().ok() and GameData.shared().era_count() == 5,
+		"REQ-H05 the real data set is still the one the game runs on")
+
+	DirAccess.remove_absolute(BROKEN_DIR + "/balance.json")
+	DirAccess.remove_absolute(BROKEN_DIR + "/ages.json")
+	DirAccess.remove_absolute(BROKEN_DIR + "/units.json")
+	DirAccess.remove_absolute(BROKEN_DIR + "/structures.json")
+	DirAccess.remove_absolute(BROKEN_DIR)
+
+
+func _write(path: String, text: String) -> bool:
+	var handle := FileAccess.open(path, FileAccess.WRITE)
+	if handle == null:
+		return false
+	handle.store_string(text)
+	handle.close()
+	return true
+
+
+func _any_message(messages: PackedStringArray, needle: String) -> bool:
+	for message in messages:
+		if String(message).contains(needle):
+			return true
+	return false
 
 
 func _find_all(root_node: Node, class_name_: String) -> Array:

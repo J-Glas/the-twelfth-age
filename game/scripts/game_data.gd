@@ -8,11 +8,36 @@ class_name GameData
 ## autoloads, and a game whose data layer only works when the scene tree is fully started
 ## is a game that cannot be verified. `GameData.shared()` loads once per process and is
 ## safe from any entry point (D47, D48).
+##
+## A load is either usable or it is not, and `ok()` is that answer (REQ-H05). Everything
+## that would start a match asks it first: a data set with no eras used to leave the game
+## running on zeroed values, which is a mysterious battle rather than a named failure.
 
 const DATA_DIR := "res://data"
 const MANIFEST_PATH := "res://assets/units/units_manifest.json"
 
+## The balance sections the simulation reads unconditionally. A file that parses but is
+## missing one of them is as broken as a missing file: the battle would otherwise run on a
+## default nobody wrote down.
+const REQUIRED_BALANCE_SECTIONS := ["economy", "match", "battlefield", "ai", "base"]
+
+## The numbers a unit row must carry. The names are the data's own keys.
+const REQUIRED_UNIT_FIELDS := [
+	"cost", "health", "damage", "attack_range", "attack_interval", "move_speed", "era_index",
+]
+
+## The same for a structure row.
+const REQUIRED_STRUCTURE_FIELDS := [
+	"cost", "health", "damage", "attack_range", "attack_interval", "era_index",
+]
+
 static var _shared: GameData
+
+## Where the files are read from. It is a field rather than only a constant so a checker can
+## point a throwaway instance at a deliberately broken directory and prove the refusal,
+## without editing `game/data` in place (REQ-H05).
+var data_dir: String = DATA_DIR
+var manifest_path: String = MANIFEST_PATH
 
 var balance: Dictionary = {}
 var eras: Array = []
@@ -22,6 +47,9 @@ var units: Dictionary = {}
 var structures: Dictionary = {}
 var manifest: Dictionary = {}
 var errors: PackedStringArray = []
+## Not fatal. Missing art metadata costs the game its provisional labels, not its rules: a
+## cycle without a manifest entry falls back to the placeholder (REQ-C03).
+var warnings: PackedStringArray = []
 
 
 static func shared() -> GameData:
@@ -31,45 +59,173 @@ static func shared() -> GameData:
 	return _shared
 
 
+static func install_for_test(data: GameData) -> GameData:
+	## Test seam, used by the smoke suite: it hands the process a deliberately broken data set
+	## to prove the game refuses to start on it, then puts the real one back. The game itself
+	## never calls this, and a normal run only ever sees what `shared()` loaded.
+	var previous := _shared
+	_shared = data
+	return previous
+
+
+func ok() -> bool:
+	## Whether the files this instance last read define a playable game (REQ-H05).
+	return errors.is_empty()
+
+
 func load_all() -> bool:
 	errors.clear()
-	balance = _read_json("%s/balance.json" % DATA_DIR)
-	eras = _read_json("%s/ages.json" % DATA_DIR).get("eras", [])
-	unit_rows = _read_json("%s/units.json" % DATA_DIR).get("units", [])
-	structure_rows = _read_json("%s/structures.json" % DATA_DIR).get("structures", [])
-	manifest = _read_json(MANIFEST_PATH)
+	warnings.clear()
+	balance = _read_json("%s/balance.json" % data_dir)
+	eras = _rows(_read_json("%s/ages.json" % data_dir), "eras")
+	unit_rows = _rows(_read_json("%s/units.json" % data_dir), "units")
+	structure_rows = _rows(_read_json("%s/structures.json" % data_dir), "structures")
+	manifest = _read_json(manifest_path, false)
 
-	units.clear()
-	for row in unit_rows:
-		var id: String = row.get("id", "")
-		if id == "":
-			errors.append("unit row without an id")
-			continue
-		units[id] = row
-
-	structures.clear()
-	for row in structure_rows:
-		structures[row.get("id", "")] = row
+	_index_units()
+	_index_structures()
 
 	if balance.is_empty():
 		errors.append("balance.json did not load")
+	else:
+		_validate_balance()
 	if eras.is_empty():
 		errors.append("ages.json has no eras")
 	if units.is_empty():
 		errors.append("units.json has no units")
+	if structures.is_empty():
+		errors.append("structures.json has no structures")
+	_validate_eras()
 	return errors.is_empty()
 
 
-func _read_json(path: String) -> Dictionary:
+func _rows(file: Dictionary, key: String) -> Array:
+	var value = file.get(key, [])
+	if typeof(value) != TYPE_ARRAY:
+		errors.append("%s is not a list of rows" % key)
+		return []
+	return value
+
+
+func _index_units() -> void:
+	units.clear()
+	for row in unit_rows:
+		_validate_row(row, REQUIRED_UNIT_FIELDS, "unit")
+		if typeof(row) != TYPE_DICTIONARY:
+			continue
+		var id: String = String(row.get("id", ""))
+		if id == "":
+			continue
+		if units.has(id):
+			errors.append("duplicate unit id: %s" % id)
+			continue
+		units[id] = row
+
+
+func _index_structures() -> void:
+	structures.clear()
+	for row in structure_rows:
+		_validate_row(row, REQUIRED_STRUCTURE_FIELDS, "structure")
+		if typeof(row) != TYPE_DICTIONARY:
+			continue
+		var id: String = String(row.get("id", ""))
+		if id == "":
+			continue
+		if structures.has(id):
+			errors.append("duplicate structure id: %s" % id)
+			continue
+		structures[id] = row
+
+
+func _validate_row(row, fields: Array, kind: String) -> void:
+	## The shape every row has to have before a number in it can be trusted: an id to be
+	## referred to by, a name to be shown by, and the stats the rules read.
+	if typeof(row) != TYPE_DICTIONARY:
+		errors.append("%s row is not an object" % kind)
+		return
+	var id: String = String(row.get("id", ""))
+	if id == "":
+		errors.append("%s row without an id" % kind)
+		return
+	if String(row.get("name", "")) == "":
+		errors.append("%s %s has no name" % [kind, id])
+	for field in fields:
+		if not row.has(field):
+			errors.append("%s %s has no %s" % [kind, id, field])
+		elif typeof(row[field]) != TYPE_FLOAT and typeof(row[field]) != TYPE_INT:
+			errors.append("%s %s has a non-numeric %s" % [kind, id, field])
+
+
+func _validate_balance() -> void:
+	for section in REQUIRED_BALANCE_SECTIONS:
+		if not balance.has(section):
+			errors.append("balance.json has no %s section" % section)
+		elif typeof(balance[section]) != TYPE_DICTIONARY:
+			errors.append("balance.json %s section is not an object" % section)
+
+
+func _validate_eras() -> void:
+	## The era ladder is read by position, so a row that disagrees with its own place, or
+	## that points at a unit or a turret the other files do not define, is a broken ladder.
+	for position in range(eras.size()):
+		var row = eras[position]
+		if typeof(row) != TYPE_DICTIONARY:
+			errors.append("era %d is not an object" % position)
+			continue
+		var id: String = String(row.get("id", ""))
+		var label: String = id if id != "" else "#%d" % position
+		if id == "":
+			errors.append("era %d has no id" % position)
+		if String(row.get("name", "")) == "":
+			errors.append("era %s has no name" % label)
+		if not row.has("index"):
+			errors.append("era %s has no index" % label)
+		elif typeof(row["index"]) != TYPE_INT and typeof(row["index"]) != TYPE_FLOAT:
+			errors.append("era %s has a non-numeric index" % label)
+		elif int(row["index"]) != position:
+			errors.append("era %s declares index %d at position %d"
+				% [label, int(row["index"]), position])
+		for field in ["base_health", "supply_per_second"]:
+			if not row.has(field):
+				errors.append("era %s has no %s" % [label, field])
+			elif typeof(row[field]) != TYPE_FLOAT and typeof(row[field]) != TYPE_INT:
+				errors.append("era %s has a non-numeric %s" % [label, field])
+		var roster = row.get("units", [])
+		if typeof(roster) != TYPE_ARRAY or (roster as Array).is_empty():
+			errors.append("era %s unlocks no units" % label)
+		else:
+			for unit_id in roster:
+				if not units.has(String(unit_id)):
+					errors.append("era %s unlocks unknown unit %s" % [label, String(unit_id)])
+		var turret: String = String(row.get("turret", ""))
+		if turret == "":
+			errors.append("era %s has no turret" % label)
+		elif not structures.has(turret):
+			errors.append("era %s points at unknown structure %s" % [label, turret])
+
+
+func _read_json(path: String, fatal: bool = true) -> Dictionary:
 	if not FileAccess.file_exists(path):
-		errors.append("missing data file: %s" % path)
+		_note("missing data file: %s" % path, fatal)
 		return {}
 	var text := FileAccess.get_file_as_string(path)
-	var parsed = JSON.parse_string(text)
-	if typeof(parsed) != TYPE_DICTIONARY:
-		errors.append("not a JSON object: %s" % path)
+	# JSON.parse() rather than JSON.parse_string(): the latter pushes an engine error for
+	# every malformed file, and a broken data file is a finding to report, not a crash log.
+	var json := JSON.new()
+	if json.parse(text) != OK:
+		_note("%s is not valid JSON (line %d)" % [path, json.get_error_line()], fatal)
 		return {}
-	return parsed
+	if typeof(json.data) != TYPE_DICTIONARY:
+		_note("not a JSON object: %s" % path, fatal)
+		return {}
+	return json.data
+
+
+func _note(message: String, fatal: bool) -> void:
+	if fatal:
+		errors.append(message)
+	else:
+		warnings.append(message)
 
 
 # --- queries ---------------------------------------------------------------------------
