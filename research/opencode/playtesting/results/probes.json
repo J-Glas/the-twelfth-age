@@ -2600,5 +2600,59 @@
    "base_decay_per_second": 0.01
   }
  },
- "seconds": 12.88
+ "snowball_gradient": {
+  "rows": [
+   {
+    "income_multiplier": 1.0,
+    "wins": 0,
+    "n": 6,
+    "win_rate": 0.0,
+    "wilson": [
+     0.0,
+     0.3903
+    ],
+    "median_duration": 600.0,
+    "undecided": 6
+   },
+   {
+    "income_multiplier": 1.05,
+    "wins": 0,
+    "n": 6,
+    "win_rate": 0.0,
+    "wilson": [
+     0.0,
+     0.3903
+    ],
+    "median_duration": 600.0,
+    "undecided": 6
+   },
+   {
+    "income_multiplier": 1.1,
+    "wins": 0,
+    "n": 6,
+    "win_rate": 0.0,
+    "wilson": [
+     0.0,
+     0.3903
+    ],
+    "median_duration": 600.0,
+    "undecided": 6
+   },
+   {
+    "income_multiplier": 1.25,
+    "wins": 0,
+    "n": 6,
+    "win_rate": 0.0,
+    "wilson": [
+     0.0,
+     0.3903
+    ],
+    "median_duration": 600.0,
+    "undecided": 6
+   }
+  ],
+  "baseline_win_rate": 0.0,
+  "lift_at_5pct": 0.0
+ },
+ "seconds": 20.43
 }

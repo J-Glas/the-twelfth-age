@@ -374,6 +374,39 @@ def write(results_dir: Path, out_path: Path) -> Path:
                         b["median_duration"]))
             L.append("")
 
+    # ------------------------------------------------------ F11 snowball
+    L.append("## F11 - There is no snowball; there is a ceiling")
+    L.append("")
+    if probes and probes.get("snowball_gradient"):
+        g = probes["snowball_gradient"]
+        rows = [[_pct(r["income_multiplier"] - 1.0), "%d/%d" % (r["wins"], r["n"]),
+                 _pct(r["win_rate"]), "%.0f s" % r["median_duration"],
+                 r["undecided"]] for r in g["rows"]]
+        L.append("Identical strategies on both sides, with the player's income "
+                 "multiplied:")
+        L.append("")
+        L.append(_table(["Income edge", "Wins", "Win rate", "Median duration",
+                         "Undecided"], rows))
+        L.append("")
+        L.append("A 25 % income advantage does not produce a base kill inside "
+                 "600 s. The reason is visible in the runs: both sides reach the "
+                 "12-unit population cap, the extra income is spent into the "
+                 "same lane, and the surplus ends the match unspent. The cap, "
+                 "not the economy, is the binding constraint, and it is what "
+                 "stops a snowball — at the cost of stopping any ending at all.")
+        L.append("")
+        if depth:
+            sb = depth.get("snowball_ladder")
+            if sb:
+                L.append("Across the 32-match difficulty ladder an early kill "
+                         "lead converted **%s** of the time (%d comebacks of "
+                         "%d matches with a lead). The sample mixes strategies "
+                         "of different strength, so this is a weak estimate, "
+                         "but it is not the signature of a runaway game."
+                         % (_pct(sb["conversion"] or 0.0), sb["comebacks"],
+                            sb["with_lead"]))
+                L.append("")
+
     # ------------------------------------------------------ independent
     check = _load(results_dir, "independent_check.json")
     if check:

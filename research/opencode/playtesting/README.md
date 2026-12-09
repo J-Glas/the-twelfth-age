@@ -50,6 +50,7 @@ Python 3.11+. No `pip install`. The only dependency is the sibling simulator in
 | Most of the roster is dead content | 8 of 12 units never bought in composed play | F8 |
 | Resource and population state is sound | 8/8 refusals clean, 0 fuzz violations | F9 |
 | A two-line AI fix removes the exploit but leaves 600 s draws | 12/12 → 0/8, all undecided | F10 |
+| There is no snowball: a 25 % income edge still cannot kill a base | 0/6 wins at every multiplier, all 600 s | F11 |
 
 Prioritised, implementation-ready changes: `RECOMMENDATIONS.md`.
 The test catalogue: `REGRESSIONS.md`. How it measures: `METHOD.md`.

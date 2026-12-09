@@ -397,3 +397,47 @@ def probe_stalemate_breaker(data, cfg, genome, seeds=range(8)) -> dict:
         "fixed_ai_with_overtime": block(overtime),
         "overtime": {"seconds": 120.0, "base_decay_per_second": 0.01},
     }
+
+
+# --------------------------------------------------------------------------
+# 8. Snowball gradient: how much does a small economic edge buy?
+# --------------------------------------------------------------------------
+
+
+def probe_snowball_gradient(data, cfg, genome, seeds=range(6),
+                            multipliers=(1.0, 1.05, 1.10, 1.25)) -> dict:
+    """Identical strategies, one side with a small income edge.
+
+    A healthy game turns a 5 % economic advantage into a modest win-rate lift.
+    A snowball turns it into a near-certain win, because the first fight decides
+    and the winner compounds. Both sides run the same genome, so the only
+    difference is income.
+    """
+    import copy
+    from .harness import run_match
+    from .strategies import GenomePolicy
+
+    rows = []
+    for mult in multipliers:
+        variant = copy.copy(cfg)
+        variant.player_income_multiplier = mult
+        runs = [run_match(data, variant, GenomePolicy(genome, name="mirror"),
+                          GenomePolicy(genome, name="mirror"), seed,
+                          strategy_name="mirror")
+                for seed in seeds]
+        summary = harness.summarise(runs)
+        rows.append({
+            "income_multiplier": mult,
+            "wins": summary["wins"], "n": summary["n"],
+            "win_rate": summary["win_rate"],
+            "wilson": summary["wilson"],
+            "median_duration": summary["median_duration"],
+            "undecided": summary["undecided"],
+        })
+    baseline = rows[0]["win_rate"] if rows else 0.0
+    return {
+        "rows": rows,
+        "baseline_win_rate": baseline,
+        "lift_at_5pct": round(rows[1]["win_rate"] - baseline, 3)
+        if len(rows) > 1 else None,
+    }

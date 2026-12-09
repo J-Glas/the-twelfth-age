@@ -120,11 +120,14 @@ def suite_probes(data, cfg, meta, seeds=6) -> dict:
     ablation = probes.probe_ablation(data, cfg, champion, seeds=range(12))
     breaker = probes.probe_stalemate_breaker(data, cfg, champion,
                                              seeds=range(8))
+    gradient = probes.probe_snowball_gradient(
+        data, cfg, build_archetypes()["rush_melee"], seeds=range(6))
     payload = {
         "suite": "probes", "meta": meta,
         "era_heal": era, "ai_purchase_order": ai, "turret_spam": turret,
         "population": pop, "supply_cap": supply, "unit_reachability": reach,
         "ablation": ablation, "stalemate_breaker": breaker,
+        "snowball_gradient": gradient,
         "seconds": round(time.time() - t0, 2),
     }
     _write("probes.json", payload)
@@ -219,38 +222,43 @@ def suite_depth(data, cfg, meta, seeds=8) -> dict:
     _, _, Match = _import_sim_mod()
     seed_list = list(range(1, seeds + 1))
 
-    # 1. mirror: shipped AI on both sides, honest and double-hesitation
+    # 1. mirror: shipped AI on both sides, honest and double-hesitation.
+    #    Run through the harness (not Match.run) so the timeline is available
+    #    for the snowball and duration measurements.
     mirror = {}
+    mirror_runs = {}
     for label, factory in (("honest", harness.honest_legacy),
                            ("double_hesitation", double_hesitation)):
-        runs = []
-        base_loss = []
-        for seed in seed_list:
-            m = Match(data, cfg, seed=seed,
-                      policies={0: factory(), 1: factory()})
-            m.run()
-            base_loss.append(1.0 - m.bases[0].health / max(
-                1.0, m.bases[0].max_health))
-            runs.append(m.result_record("legacy", "legacy"))
+        runs = [harness.run_match(data, cfg, factory(), factory(), seed,
+                                  strategy_name="legacy",
+                                  opponent_name="legacy")
+                for seed in seed_list]
+        mirror_runs[label] = runs
+        profiles = metrics.stalemate_profile(runs)
         mirror[label] = {
             "n": len(runs),
             "wins_p0": sum(1 for r in runs if r.winner == "player"),
             "wins_p1": sum(1 for r in runs if r.winner == "enemy"),
             "draws": sum(1 for r in runs if r.winner == "draw"),
             "ended_by_time": sum(1 for r in runs if r.ended_by == "time"),
-            "median_duration": round(statistics.median(
-                r.duration for r in runs), 1),
-            "median_base_loss_p0": round(statistics.median(base_loss), 4),
+            "median_duration": profiles["median_duration"],
+            "p10_duration": profiles["p10_duration"],
+            "p90_duration": profiles["p90_duration"],
+            "undecided_rate": profiles["undecided_rate"],
+            "median_base_loss_p0": round(statistics.median(
+                r.damage_to_own_base() for r in runs), 4),
         }
 
     # 2. difficulty ladder
     ladder = {}
+    ladder_runs = []
     table = build_archetypes()
     ladder_names = ["passive", "rush_ranged", "balanced", "rush_melee"]
     for name in ladder_names:
         runs = [run_match(data, cfg, GenomePolicy(table[name], name=name),
                           harness.honest_legacy(), seed)
                 for seed in seed_list]
+        ladder_runs.extend(runs)
         ladder[name] = harness.summarise(runs)
 
     # 3. counter-play matrix between archetypes (no mono)
@@ -268,7 +276,13 @@ def suite_depth(data, cfg, meta, seeds=8) -> dict:
 
     payload = {
         "suite": "depth", "meta": meta, "mirror": mirror, "ladder": ladder,
-        "matrix": matrix, "seconds": round(time.time() - t0, 2),
+        "matrix": matrix,
+        "snowball_ladder": metrics.snowball_profile(ladder_runs, 120.0),
+        "durations_ladder": metrics.stalemate_profile(ladder_runs),
+        "snowball_mirror": metrics.snowball_profile(mirror_runs["honest"],
+                                                    120.0),
+        "era_curve_mirror": metrics.era_curve(mirror_runs["honest"]),
+        "seconds": round(time.time() - t0, 2),
     }
     _write("depth.json", payload)
     print("depth: mirror time-limit %.2f, ladder melee %.2f vs passive %.2f, "

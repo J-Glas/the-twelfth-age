@@ -74,14 +74,17 @@ def snowball_profile(runs, lead_time: float = 120.0) -> dict:
     """Does an early kill lead convert, and does the lead grow?
 
     ``conversion`` is the share of decided matches in which the side that led on
-    kills at ``lead_time`` went on to win.  ``amplification`` compares the base
-    damage gap at the end with the kill gap at ``lead_time``: a game where a
-    small early lead turns into a large structural lead is a snowball.
+    kills at ``lead_time`` went on to win; ``comebacks`` is the complement.
+    ``amplification`` compares the base-damage gap at the end with the state at
+    ``lead_time``: a game where a small early lead turns into a large structural
+    lead is a snowball, and a game where the trailing side recovers is not.
     """
     decided = [r for r in runs if r.winner in ("player", "enemy")]
     convert = 0
     counted = 0
     gaps = []
+    base_gaps_leader = []
+    base_gaps_trailer = []
     for r in decided:
         sample = _sample_at(r, lead_time)
         if sample is None:
@@ -94,12 +97,24 @@ def snowball_profile(runs, lead_time: float = 120.0) -> dict:
         if leader == r.winner:
             convert += 1
         gaps.append(abs(lead))
+        gap_now = sample["hp_p"] - sample["hp_e"]
+        gap_end = r.player_base_frac - r.enemy_base_frac
+        if (leader == "player" and gap_now >= 0) or (
+                leader == "enemy" and gap_now <= 0):
+            base_gaps_leader.append(abs(gap_end))
+            base_gaps_trailer.append(0.0)
+        else:
+            base_gaps_leader.append(0.0)
+            base_gaps_trailer.append(abs(gap_end))
     return {
         "decided": len(decided),
         "with_lead": counted,
         "conversion": round(convert / counted, 3) if counted else None,
+        "comebacks": counted - convert,
         "mean_kill_gap_at_%ds" % int(lead_time): round(
             statistics.mean(gaps), 2) if gaps else None,
+        "mean_final_base_gap_leader": round(
+            statistics.mean(base_gaps_leader), 4) if base_gaps_leader else None,
         "decided_rate": round(len(decided) / len(runs), 3) if runs else 0.0,
     }
 

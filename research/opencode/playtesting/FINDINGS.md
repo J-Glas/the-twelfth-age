@@ -125,6 +125,21 @@ Buying melee first instead of by roster order pushes the loss from the shipped f
 
 Overtime is the measured way out of that second state: with the fixed AI and `overtime_enabled` (1 % base decay per second after 600 s), undecided matches fall from **8/8 to 0/8** and the base is destroyed in every match, at a median of 700 s. Both bases decay to zero in that configuration, so the result is then decided by the kill tiebreak — a real end, but a blunt one.
 
+## F11 - There is no snowball; there is a ceiling
+
+Identical strategies on both sides, with the player's income multiplied:
+
+| Income edge | Wins | Win rate | Median duration | Undecided |
+| --- | ---: | ---: | ---: | ---: |
+| 0% | 0/6 | 0% | 600 s | 6 |
+| 5% | 0/6 | 0% | 600 s | 6 |
+| 10% | 0/6 | 0% | 600 s | 6 |
+| 25% | 0/6 | 0% | 600 s | 6 |
+
+A 25 % income advantage does not produce a base kill inside 600 s. The reason is visible in the runs: both sides reach the 12-unit population cap, the extra income is spent into the same lane, and the surplus ends the match unspent. The cap, not the economy, is the binding constraint, and it is what stops a snowball — at the cost of stopping any ending at all.
+
+Across the 32-match difficulty ladder an early kill lead converted **58%** of the time (13 comebacks of 31 matches with a lead). The sample mixes strategies of different strength, so this is a weak estimate, but it is not the signature of a runaway game.
+
 ## Independent check on unseen seeds
 
 The headline claims were re-measured on seeds 500-511, which the search and the probes never use:

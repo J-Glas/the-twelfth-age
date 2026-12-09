@@ -51,6 +51,9 @@
    "draws": 1,
    "ended_by_time": 8,
    "median_duration": 600.0,
+   "p10_duration": 600.0,
+   "p90_duration": 600.0,
+   "undecided_rate": 1.0,
    "median_base_loss_p0": 0.0
   },
   "double_hesitation": {
@@ -60,6 +63,9 @@
    "draws": 0,
    "ended_by_time": 8,
    "median_duration": 600.0,
+   "p10_duration": 600.0,
+   "p90_duration": 600.0,
+   "undecided_rate": 1.0,
    "median_base_loss_p0": 0.002
   }
  },
@@ -1147,5 +1153,74 @@
    "enemy_base_loss_median": 0.0
   }
  },
- "seconds": 25.79
+ "snowball_ladder": {
+  "decided": 32,
+  "with_lead": 31,
+  "conversion": 0.581,
+  "comebacks": 13,
+  "mean_kill_gap_at_120s": 3.81,
+  "mean_final_base_gap_leader": 0.3226,
+  "decided_rate": 1.0
+ },
+ "durations_ladder": {
+  "n": 32,
+  "ended_by_time": 0,
+  "ended_by_time_rate": 0.0,
+  "undecided": 0,
+  "undecided_rate": 0.0,
+  "no_base_damage": 0,
+  "no_base_damage_rate": 0.0,
+  "median_duration": 93.8,
+  "p10_duration": 58.9,
+  "p90_duration": 411.4,
+  "at_limit_rate": 0.0
+ },
+ "snowball_mirror": {
+  "decided": 7,
+  "with_lead": 4,
+  "conversion": 0.5,
+  "comebacks": 2,
+  "mean_kill_gap_at_120s": 1,
+  "mean_final_base_gap_leader": 0.0,
+  "decided_rate": 0.875
+ },
+ "era_curve_mirror": {
+  "60": {
+   "median_era": 1.0,
+   "share_era_ge_2": 0.0,
+   "share_era_4": 0.0,
+   "n": 8
+  },
+  "120": {
+   "median_era": 1.0,
+   "share_era_ge_2": 0.0,
+   "share_era_4": 0.0,
+   "n": 8
+  },
+  "180": {
+   "median_era": 2.0,
+   "share_era_ge_2": 1.0,
+   "share_era_4": 0.0,
+   "n": 8
+  },
+  "300": {
+   "median_era": 3.0,
+   "share_era_ge_2": 1.0,
+   "share_era_4": 0.0,
+   "n": 8
+  },
+  "480": {
+   "median_era": 4.0,
+   "share_era_ge_2": 1.0,
+   "share_era_4": 1.0,
+   "n": 8
+  },
+  "600": {
+   "median_era": 4.0,
+   "share_era_ge_2": 1.0,
+   "share_era_4": 1.0,
+   "n": 8
+  }
+ },
+ "seconds": 25.46
 }
