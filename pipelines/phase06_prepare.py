@@ -47,7 +47,6 @@ from PIL import ImageFilter
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "assets" / "source" / "phase06"
 OUT = ROOT / "assets" / "phase06"
-REPORT = ROOT / "reports" / "phase06_prepare.json"
 BALANCE = json.loads((ROOT / "game" / "data" / "balance.json").read_text(encoding="utf-8"))
 
 FIELD_W = int(BALANCE["battlefield"]["width"])
@@ -398,8 +397,6 @@ def main() -> int:
     }
     (OUT / "phase06_manifest.json").write_text(json.dumps(manifest, indent=1) + "\n",
                                                encoding="utf-8")
-    REPORT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT.write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
 
     print(f"\nstaged: {manifest['counts']}")
     if unreadable:
