@@ -1,25 +1,25 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-09T12:58:00Z",
+  "updated": "2026-12-09T13:00:19Z",
   "project": "Age Evolution",
   "phase": "alpha01",
   "currentMilestone": "G",
-  "currentTask": "T-G02",
+  "currentTask": "T-G03",
   "run": {
-    "id": "20261209T123441Z",
-    "startedAt": "2026-12-09T12:34:41Z",
-    "deadlineAt": "2026-12-09T17:19:41Z",
-    "hoursAuthorised": 4.75,
-    "elapsedSeconds": 572,
-    "sessionsCompleted": 7,
+    "id": "20261209T124508Z",
+    "startedAt": "2026-12-09T12:45:08Z",
+    "deadlineAt": "2026-12-09T17:06:08Z",
+    "hoursAuthorised": 4.35,
+    "elapsedSeconds": 0,
+    "sessionsCompleted": 8,
     "tokens": {
       "prompt": 0,
       "completion": 0,
-      "total": 13624303
+      "total": 18744056
     },
     "costUsd": 0.0,
-    "lastStopReason": "stagnation: three sessions without a commit"
+    "lastStopReason": ""
   },
   "requirements": {
     "_about": "Evidence ladder from docs/DEFINITION_OF_DONE.md. Not verified work is never COMPLETE.",
@@ -66,15 +66,22 @@
     "REQ-F05": "TEST_VERIFIED",
     "REQ-F06": "TEST_VERIFIED",
     "REQ-G01": "TEST_VERIFIED",
-    "REQ-G02": "NOT_STARTED",
+    "REQ-G02": "TEST_VERIFIED",
     "REQ-G03": "NOT_STARTED",
-    "REQ-G04": "NOT_STARTED",
+    "REQ-G04": "TEST_VERIFIED",
     "REQ-G05": "NOT_STARTED",
     "REQ-G06": "NOT_STARTED",
     "REQ-G07": "IN_PROGRESS",
     "REQ-G08": "TEST_VERIFIED",
     "REQ-G09": "NOT_STARTED",
-    "REQ-G10": "NOT_STARTED"
+    "REQ-G10": "NOT_STARTED",
+    "REQ-H01": "NOT_STARTED",
+    "REQ-H02": "NOT_STARTED",
+    "REQ-H03": "NOT_STARTED",
+    "REQ-H04": "NOT_STARTED",
+    "REQ-H05": "NOT_STARTED",
+    "REQ-H07": "NOT_STARTED",
+    "REQ-H08": "NOT_STARTED"
   },
   "tests": {
     "_about": "Last observed result per suite. Written by tests/run_suites.ps1 through the controller.",
@@ -108,11 +115,9 @@
       "at": "2026-12-09T13:02:00Z"
     },
     "duel": {
-      "status": "BLOCKED",
-      "exit": 3,
-      "checks": 1,
-      "at": "2026-12-09T13:02:00Z",
-      "detail": "harness not written yet (task T-G02)"
+      "status": "PASS",
+      "exit": 0,
+      "at": "2026-12-09T13:00:19Z"
     },
     "perf": {
       "status": "BLOCKED",
@@ -120,6 +125,20 @@
       "checks": 1,
       "at": "2026-12-09T13:02:00Z",
       "detail": "harness not written yet (task T-G06)"
+    },
+    "probe": {
+      "status": "BLOCKED",
+      "exit": 3,
+      "checks": 1,
+      "at": "2026-12-09T13:20:00Z",
+      "detail": "harness not imported yet (task T-H01)"
+    },
+    "acceptance": {
+      "status": "BLOCKED",
+      "exit": 3,
+      "checks": 1,
+      "at": "2026-12-09T13:20:00Z",
+      "detail": "harness not imported yet (task T-H01)"
     }
   },
   "blockers": [],
@@ -146,14 +165,14 @@
     "evidence": "scripts/verify_export.ps1: headless self-test played 600 s to a decision and restarted; windowed start rendered; reports/export_build_screenshot.png"
   },
   "recentCommits": [
-    "feat(alpha): deterministic match fingerprint and a committed golden match",
+    "26ff4eb feat(alpha): Duel harness: every unit against every unit, as a committed matrix",
+    "d144b0f feat(alpha): deterministic match fingerprint and a committed golden match",
     "cdc29ea docs: report the export clearance and the move to Alpha 0.1",
     "71ed964 feat(polish): Balance pass: check that every era's roster is affordable inside its own era",
     "564c08b docs: correct the backlog after the alpha run's first two sessions",
     "c20e668 feat(polish): Measure a full-population simulation step and record it as a performance baseline",
     "33a5619 feat(polish): Verify the victory and defeat overlay, not just the result string",
-    "a29e1cb chore(game): add the Godot resource ids for the new test scripts",
-    "65ed642 docs: close the export blocker and open Alpha 0.1"
+    "a29e1cb chore(game): add the Godot resource ids for the new test scripts"
   ],
   "history": [],
   "totalChecks": 882,

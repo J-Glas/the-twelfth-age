@@ -19,7 +19,8 @@
     powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite smoke
 #>
 param(
-    [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'duel', 'perf')]
+    [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'duel', 'perf',
+                  'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance')]
     [string]$Suite = 'all'
 )
 
@@ -48,8 +49,44 @@ try {
     $python = Join-Path $root 'tools/venv/Scripts/python.exe'
     if (-not (Test-Path $python)) { $python = 'python' }
 
+    # The independent suites (task T-H01) arrive as committed deliverables from the OpenCode
+    # research track. The probe asserts the *correct* behaviour, so a failing label is a
+    # reproduced defect. It reports every defect in one run; -Only is how a single repair
+    # task can go green without claiming the other defects are fixed.
+    function Invoke-Probe {
+        param([string]$Only = '')
+        $harness = Join-Path $root 'game/tests/opencode_probe.gd'
+        if (-not (Test-Path $harness)) {
+            return @{ Output = @('{"suite":"opencode_probe","status":"BLOCKED","checks":1,"detail":"game/tests/opencode_probe.gd has not been imported yet (task T-H01)"}'); Code = 3 }
+        }
+        $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/opencode_probe.gd')
+        if (-not $Only) { return $r }
+        $json = $null
+        foreach ($line in $r.Output) {
+            if ($line -is [string] -and $line.TrimStart().StartsWith('{')) {
+                try { $json = $line | ConvertFrom-Json } catch { $json = $null }
+            }
+        }
+        $open = @()
+        if ($json -and $json.PSObject.Properties.Name -contains 'failed') {
+            $open = @($json.failed | Where-Object { [string]$_ -like "$Only*" })
+        }
+        if ($open.Count -gt 0) {
+            Write-Host ("still open: " + ($open -join '; ')) -ForegroundColor Red
+            return @{ Output = @($r.Output); Code = 1 }
+        }
+        return @{ Output = @($r.Output); Code = 0 }
+    }
+    function Invoke-Acceptance {
+        $harness = Join-Path $root 'game/tests/opencode_acceptance.gd'
+        if (-not (Test-Path $harness)) {
+            return @{ Output = @('{"suite":"opencode_acceptance","status":"BLOCKED","checks":1,"detail":"game/tests/opencode_acceptance.gd has not been imported yet (task T-H01)"}'); Code = 3 }
+        }
+        return Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/opencode_acceptance.gd')
+    }
+
     $suites = if ($Suite -eq 'all') {
-        @('balance', 'assets', 'smoke', 'sim', 'duel', 'perf', 'export')
+        @('balance', 'assets', 'smoke', 'sim', 'duel', 'perf', 'probe', 'acceptance', 'export')
     } else {
         @($Suite)
     }
@@ -107,6 +144,26 @@ try {
                     $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/perf.gd')
                     $output = $r.Output; $code = $r.Code
                 }
+            }
+            'probe' {
+                $r = Invoke-Probe
+                $output = $r.Output; $code = $r.Code
+            }
+            'probe_pause' {
+                $r = Invoke-Probe -Only 'PAUSE'
+                $output = $r.Output; $code = $r.Code
+            }
+            'probe_turret' {
+                $r = Invoke-Probe -Only 'TURRET'
+                $output = $r.Output; $code = $r.Code
+            }
+            'probe_xp' {
+                $r = Invoke-Probe -Only 'XP'
+                $output = $r.Output; $code = $r.Code
+            }
+            'acceptance' {
+                $r = Invoke-Acceptance
+                $output = $r.Output; $code = $r.Code
             }
             'export' {
                 $script = Join-Path $root 'scripts/verify_export.ps1'

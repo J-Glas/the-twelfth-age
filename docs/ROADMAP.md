@@ -56,6 +56,12 @@ roster that offers a real choice. Requirements `REQ-G01`-`REQ-G10`, tasks `T-G01
 Explicitly out of Alpha 0.1: new eras, campaign, endless mode, meta progression, audio and
 the technology tree. Alpha is depth on what exists, not breadth on what does not.
 
+## Milestone H - independent verification and defect repair (in progress)
+
+An independent track (OpenCode, separate clone, commit `7544bea`) produced a rules simulator, a defect probe, an acceptance suite and a balance study. Milestone H reproduces its P0 findings against this tree, repairs the ones that still reproduce (pause purchases, turret slot reuse, dead turret entities, splash experience, coupled visual RNG), makes the build legally shipable (MIT notice, credits surface) and complete as metadata, reconciles the asset gates with the art bible, and evaluates the measured balance candidate in the game. Requirements `REQ-H01`-`REQ-H08`, tasks `T-H01`-`T-H10`.
+
+**Design target, not current scope:** the research's canonical ten-era, 32-unit roster, its six AI personalities and its upkeep/catch-up economy (D64). The five-era prototype keeps its acceptance suite until a migration milestone defines its own.
+
 ## Later (not in prototype scope)
 
 | Phase | What it will do |

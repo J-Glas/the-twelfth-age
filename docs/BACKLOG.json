@@ -8,7 +8,8 @@
     "D": "Content and polish: unit distinctness, feedback, readable UI, capable AI, audio position",
     "E": "Playable build: Windows export, cold start, headless simulation, repeatable export",
     "F": "Autonomous controller: bounded sessions, deadline, lock, status, persistence, no paid API",
-    "G": "Alpha 0.1: deterministic replay, measurable unit matchups, real balance, animation timing, visual depth, performance budget"
+    "G": "Alpha 0.1: deterministic replay, measurable unit matchups, real balance, animation timing, visual depth, performance budget",
+    "H": "Independent verification and defect repair: the OpenCode research deliverables (age-evolution-opencode commit 7544bea) reproduced against this tree, the P0 defects repaired, licensing and release metadata made shipable, asset gates reconciled with the art bible, and the measured balance candidate evaluated in the game, not accepted from the model"
   },
   "suites": [
     "smoke",
@@ -800,7 +801,7 @@
       "title": "Duel harness: every unit against every unit, as a committed matrix",
       "milestone": "G",
       "priority": 61,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-B06"
       ],
@@ -819,7 +820,7 @@
       "title": "Dominance and counter checks derived from the duel matrix",
       "milestone": "G",
       "priority": 62,
-      "status": "pending",
+      "status": "in_progress",
       "requires": [
         "T-G02"
       ],
@@ -838,7 +839,7 @@
       "id": "T-G04",
       "title": "Attack animation duration must match the attack rate",
       "milestone": "G",
-      "priority": 63,
+      "priority": 70,
       "status": "pending",
       "requires": [
         "T-A08"
@@ -856,7 +857,7 @@
       "id": "T-G05",
       "title": "Depth ordering: units sorted by lane position, effects above units",
       "milestone": "G",
-      "priority": 64,
+      "priority": 71,
       "status": "pending",
       "requires": [
         "T-D02"
@@ -874,7 +875,7 @@
       "id": "T-G06",
       "title": "Performance gate that judges the recorded baseline",
       "milestone": "G",
-      "priority": 65,
+      "priority": 72,
       "status": "pending",
       "requires": [
         "T-A11"
@@ -892,7 +893,7 @@
       "id": "T-G07",
       "title": "Every era must offer a real choice",
       "milestone": "G",
-      "priority": 66,
+      "priority": 73,
       "status": "pending",
       "requires": [
         "T-B06"
@@ -910,7 +911,7 @@
       "id": "T-G08",
       "title": "Tune the balance the matrix exposes, and record the matrix as evidence",
       "milestone": "G",
-      "priority": 67,
+      "priority": 74,
       "status": "pending",
       "requires": [
         "T-G03"
@@ -930,7 +931,7 @@
       "id": "T-G09",
       "title": "Validate and integrate the OpenCode deliverables when they arrive",
       "milestone": "G",
-      "priority": 68,
+      "priority": 75,
       "status": "pending",
       "requires": [
         "T-G01"
@@ -946,7 +947,193 @@
       ],
       "attempts": 0,
       "notes": "Nothing has arrived yet (checked 2026-12-09: no branch, worktree or file). Adoption requires: it compiles, every suite passes, it does not overwrite verified work, and no asset by hand. A rejection is recorded in docs/DECISIONS.md with the reason."
+    },
+    {
+      "id": "T-H01",
+      "title": "Import and run the independent acceptance and defect-probe suites",
+      "milestone": "H",
+      "priority": 61,
+      "status": "pending",
+      "requires": [
+        "T-A11"
+      ],
+      "requirements": [
+        "REQ-H02"
+      ],
+      "verify": [
+        "acceptance"
+      ],
+      "attempts": 0,
+      "notes": "Copy the committed deliverables research/opencode/acceptance/opencode_probe.gd and opencode_acceptance.gd from age-evolution-opencode commit 7544bea into game/tests/ (they are an external deliverable, so copy them faithfully and note the source commit in a header comment; do not reimplement them). The suites 'acceptance' and 'probe' are already registered in tests/run_suites.ps1. Write reports/opencode_p0_reproduction.md with every DEFECT label the probe reproduces against the current tree and the raw run text. The probe is EXPECTED to fail here, which is why this task gates on 'acceptance' only: the per-defect suites probe_pause / probe_turret / probe_xp gate T-H02..T-H04."
+    },
+    {
+      "id": "T-H02",
+      "title": "Pause must block training, era advance, turret purchase and base upgrade",
+      "milestone": "H",
+      "priority": 62,
+      "status": "pending",
+      "requires": [
+        "T-H01"
+      ],
+      "requirements": [
+        "REQ-H01"
+      ],
+      "verify": [
+        "probe_pause",
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": "Reproduced defect (OpenCode P0 T-001): battle.step() returns while paused, but train_unit/advance_era/buy_turret/upgrade_base do not check paused and the HUD keeps dispatching input, so a paused player can fill the population cap and buy a turret with the simulation frozen. Guard the four battle entry points on the pause state and make the HUD stop calling them while paused. probe_pause (PAUSE-01..04) must pass."
+    },
+    {
+      "id": "T-H03",
+      "title": "Turret slots: reuse the lowest free slot and drop a dead turret from the entity list",
+      "milestone": "H",
+      "priority": 63,
+      "status": "pending",
+      "requires": [
+        "T-H01"
+      ],
+      "requirements": [
+        "REQ-H01"
+      ],
+      "verify": [
+        "probe_turret",
+        "sim"
+      ],
+      "attempts": 0,
+      "notes": "Two reproduced defects (OpenCode P0 T-002 and T-003). buy_turret derives the slot from the count of living turrets, so after a middle turret dies the next one is placed on top of a living one (measured x = 184, 252, 252). And _kill frees the turret node but leaves the Fighter in entities forever. Place on the lowest free slot and remove the turret from the entity list on death. probe_turret (TURRET-01..05) must pass."
+    },
+    {
+      "id": "T-H04",
+      "title": "Splash experience counts the damage actually dealt",
+      "milestone": "H",
+      "priority": 64,
+      "status": "pending",
+      "requires": [
+        "T-H01"
+      ],
+      "requirements": [
+        "REQ-H01"
+      ],
+      "verify": [
+        "probe_xp",
+        "balance"
+      ],
+      "attempts": 0,
+      "notes": "Reproduced defect (OpenCode P0 T-004): _apply_damage credits experience with min(secondary, secondary), a no-op, so a splash that overkills a 10 HP unit awards XP for the full splash (measured 82.9 XP where 63.4 is the honest upper bound). Credit the damage actually applied. probe_xp (XP-01) must pass and era pacing must not shift."
+    },
+    {
+      "id": "T-H05",
+      "title": "Separate the visual jitter RNG from the simulation RNG",
+      "milestone": "H",
+      "priority": 65,
+      "status": "pending",
+      "requires": [
+        "T-A11"
+      ],
+      "requirements": [
+        "REQ-H01"
+      ],
+      "verify": [
+        "sim",
+        "acceptance"
+      ],
+      "attempts": 0,
+      "notes": "Reproduced defect (OpenCode P0 T-005): _spawn_damage_number draws from the same RandomNumberGenerator as _ai_decide, so turning damage numbers off changes AI decisions and the match outcome. Give effects their own _fx_rng; _rng stays simulation-only. Evidence: the committed golden match still reproduces (sim) and the independent DET checks stay green (acceptance). Add a check that the AI action sequence with effects on equals the one with them off."
+    },
+    {
+      "id": "T-H06",
+      "title": "Ship the Godot MIT notice and a first-party credits surface inside the build",
+      "milestone": "H",
+      "priority": 66,
+      "status": "pending",
+      "requires": [
+        "T-E01"
+      ],
+      "requirements": [
+        "REQ-H03"
+      ],
+      "verify": [
+        "export"
+      ],
+      "attempts": 0,
+      "notes": "Reproduced finding (OpenCode P0 T-006): the Windows build embeds Godot under the MIT licence, but there is no credits/licence surface, no root LICENSE or NOTICE, and docs/LICENSES.md lives outside game/ so it does not ship. Add game/THIRD_PARTY_NOTICES.txt with the Godot copyright line, the full MIT text and the project's own copyright line; include it in the export; add a short Credits/Licences entry reachable from the main menu showing the same text. Record the wording decision in docs/LICENSES.md. Do not invent a licence the project does not have and do not claim legal review."
+    },
+    {
+      "id": "T-H07",
+      "title": "Reconcile the asset quality gates with the art bible",
+      "milestone": "H",
+      "priority": 76,
+      "status": "pending",
+      "requires": [
+        "T-C01"
+      ],
+      "requirements": [
+        "REQ-H04"
+      ],
+      "verify": [
+        "assets"
+      ],
+      "attempts": 0,
+      "notes": "Finding (OpenCode P0 T-007/T-024): the Phase 03 report claims zero gate failures while the art bible declares stricter limits than tests/phase03_qa.py implements. Either implement the declared limits or record in docs/DECISIONS.md why the implemented threshold is the load-bearing one, and make the art bible and the checker cite the same numbers. A gate is never loosened so a cycle passes."
+    },
+    {
+      "id": "T-H08",
+      "title": "Fail closed on missing or malformed game data",
+      "milestone": "H",
+      "priority": 77,
+      "status": "pending",
+      "requires": [
+        "T-A01"
+      ],
+      "requirements": [
+        "REQ-H05"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": "Finding (OpenCode P0 T-008): GameData.load_all() collects errors but shared() ignores the return value, so a missing ages.json leaves eras empty and the game continues into a null path. Make a data error produce a visible fatal data screen and refuse to start a battle. scene_smoke asserts the refusal with a deliberately broken data file, never by editing game/data in place."
+    },
+    {
+      "id": "T-H09",
+      "title": "Evaluate the measured base-defence balance candidate inside the game",
+      "milestone": "H",
+      "priority": 78,
+      "status": "pending",
+      "requires": [
+        "T-G02",
+        "T-G08"
+      ],
+      "requirements": [
+        "REQ-H07"
+      ],
+      "verify": [
+        "balance",
+        "duel"
+      ],
+      "attempts": 0,
+      "notes": "The independent simulator measured a dominant rush (the aggressive rush won 100 % of decided matches in 97 s; seven of twelve units win 100 % when spammed) and produced candidate packages defence_v2..v7. Candidate is not acceptance: apply the v7 parameter set to game/data/*.json, measure it with the project's own duel matrix and balance checks, and record before/after numbers in reports/. If the game-side measurement disagrees with the model, the game wins and the disagreement is recorded. Never edit a check to make a candidate pass."
+    },
+    {
+      "id": "T-H10",
+      "title": "Complete the release metadata a shipped build must carry",
+      "milestone": "H",
+      "priority": 79,
+      "status": "pending",
+      "requires": [
+        "T-E01"
+      ],
+      "requirements": [
+        "REQ-H08"
+      ],
+      "verify": [
+        "export"
+      ],
+      "attempts": 0,
+      "notes": "Finding (OpenCode P0 T-009): the project and export preset carry no version string, no copyright line and no product metadata. Set config/name, config/version, config/copyright and the export preset's product fields, and assert them from the built executable with scripts/verify_export.ps1 so the claim is read from the artefact and not from the source."
     }
   ],
-  "updated": "2026-12-09T12:58:00Z"
+  "updated": "2026-12-09T13:20:00Z"
 }
