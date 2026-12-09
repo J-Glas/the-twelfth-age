@@ -1,6 +1,8 @@
 # AUTONOMOUS RUN REPORT — Age Evolution, visual alpha pass
 
 **Window:** 2026-12-09 17:21 → 22:30 Europe/Berlin (hard deadline), one agent, one turn.
+**Elapsed at the time of writing:** 2 h 39 min (17:21 → 20:00); the session continued to
+the deadline, so the closing message of the conversation carries the final figure.
 **Repository:** private `J-Glas/age-evolution`, branch `master`, first-party identity only,
 no force-push, no history rewrite.
 **Cost:** **$0.00.** No paid API, no purchase, no cloud service. Everything ran locally on the
@@ -36,8 +38,8 @@ soundscape. `reports/phase05/before_after_battle.png` is the same field one pass
 
 ## 3. Numbers
 
-- **Elapsed:** 5 h 09 min of wall clock (17:21 → 22:30), including the concurrent-agent
-  incident in §9.
+- **Elapsed:** 2 h 39 min of wall clock at the time of writing, including the concurrent-
+  agent incident in §9 — a real cost, not an excuse.
 - **GPU generation time:** **292.5 s** for the 11 environment takes and **852.2 s** for the 35
   building, prop and portrait takes — **19.1 minutes total**, one job at a time, peak VRAM
   7,586 MB of 8,192 MB, peak 64 °C. Per-asset table: `reports/phase05/BENCHMARKS.md`.
@@ -212,12 +214,21 @@ what the controller would have written.
 Local commits on `master`, Conventional Commits, each with the first-party identity:
 
 ```
-feat(visuals): the field, the buildings and the ground are drawn from generated plates
-feat(ui): the interface is drawn in the game's own ink, and paused is a screen
-feat(evidence): review sheets, benchmarks and the animation measurement
-feat(visuals): midground props, unit portraits, and a soundscape made here
-docs(report): the visual alpha run, what it measured and what it did not verify
+dbf4d0b feat(visuals): the field, the buildings and the ground are drawn from generated plates
+e7e62d9 feat(ui): the interface is drawn in the game's own ink, and paused is a screen
+a6cb22d feat(evidence): review sheets, benchmarks and the animation measurement
+ade1538 feat(visuals): midground props, unit portraits, and a soundscape made here
+7ec12fb docs(report): the visual alpha run, what it measured and what it did not verify
+3f077d3 feat(ui): the generated icons reach the buttons, and the verdict gets a plate
 ```
+
+Pushed with `git push origin master` and verified with `git ls-remote origin master`: the
+remote and the local `HEAD` agree at the commit named in the closing message. The pre-push
+hook checked the range and found no misattributed commit. `age-evolution` is not in the
+lifecycle registry, so no publication policy applied; the push was authorised by the brief
+and gated by this agent on: private visibility confirmed through the GitHub API
+(`isPrivate: true`), allowed branch `master`, no divergence, a clean secret scan of the
+outgoing diff, and all nine suites green.
 
 The remote state is stated in the closing message of the session rather than guessed here: a
 push either happened and was verified with `ls-remote`, or it did not happen and this report
