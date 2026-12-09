@@ -2,8 +2,8 @@
  "schema": 1,
  "pack": "age-evolution-original-audio",
  "manifest_version": "1.0.0",
- "checked": 105,
- "passed": 105,
+ "checked": 135,
+ "passed": 135,
  "failed": 0,
  "status": "PASS",
  "gates": {
@@ -29,6 +29,13 @@
   "duplicates": {}
  },
  "variant_similarity": {
+  "base.damage": {
+   "max_correlation": 0.9918,
+   "pair": [
+    "base_damage_classical_02",
+    "base_damage_medieval_02"
+   ]
+  },
   "combat.blunt_hit": {
    "max_correlation": 0.985,
    "pair": [
@@ -78,6 +85,20 @@
     "resource_collect_stone_stone_01"
    ]
   },
+  "structure.destroyed": {
+   "max_correlation": 0.9544,
+   "pair": [
+    "structure_destroy_futuristic_02",
+    "structure_destroy_industrial_02"
+   ]
+  },
+  "turret.fire": {
+   "max_correlation": 0.9897,
+   "pair": [
+    "turret_fire_medieval_01",
+    "turret_fire_medieval_02"
+   ]
+  },
   "unit.footstep": {
    "max_correlation": 0.9981,
    "pair": [
@@ -86,15 +107,21 @@
    ]
   },
   "unit.trained": {
-   "max_correlation": 0.9607,
+   "max_correlation": 0.976,
    "pair": [
-    "recruit_classical_02",
-    "recruit_stone_02"
+    "recruit_industrial_01",
+    "recruit_industrial_02"
    ]
   }
  },
  "near_duplicate_variants": [],
  "family_levels": {
+  "base.damage": {
+   "count": 10,
+   "rms_min": -20.53,
+   "rms_max": -17.54,
+   "spread_db": 2.99
+  },
   "combat.blunt_hit": {
    "count": 15,
    "rms_min": -19.19,
@@ -127,15 +154,27 @@
   },
   "combat.projectile_loose": {
    "count": 12,
-   "rms_min": -25.43,
-   "rms_max": -20.14,
-   "spread_db": 5.29
+   "rms_min": -26.35,
+   "rms_max": -20.01,
+   "spread_db": 6.34
   },
   "economy.collect": {
    "count": 10,
    "rms_min": -30.28,
    "rms_max": -25.71,
    "spread_db": 4.57
+  },
+  "structure.destroyed": {
+   "count": 10,
+   "rms_min": -17.96,
+   "rms_max": -16.88,
+   "spread_db": 1.08
+  },
+  "turret.fire": {
+   "count": 10,
+   "rms_min": -22.34,
+   "rms_max": -18.74,
+   "spread_db": 3.6
   },
   "unit.footstep": {
    "count": 15,
@@ -145,9 +184,9 @@
   },
   "unit.trained": {
    "count": 10,
-   "rms_min": -26.62,
+   "rms_min": -24.81,
    "rms_max": -18.91,
-   "spread_db": 7.71
+   "spread_db": 5.9
   }
  },
  "family_spread_failures": [],
@@ -1725,6 +1764,1316 @@
    }
   },
   {
+   "id": "base_damage_classical_01",
+   "file": "sfx/battle/base_damage_classical_01.wav",
+   "event": "base.damage",
+   "category": "battle",
+   "era": "classical",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 1.31,
+     "limit": {
+      "expected": 1.31,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 1.31,
+     "limit": {
+      "min": 0.9,
+      "max": 2.0
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -17.54,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -1.9e-05,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.0948486328125,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 1701.6,
+      "energy": 10934.016858
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.05,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 5.19,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 1.31,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -17.54,
+    "crest_db": 13.54,
+    "dc": -1.9410576382668206e-05,
+    "clipped": 0,
+    "lead_ms": 0.045351473922902494,
+    "tail_ms": 5.192743764172335,
+    "second_diff": 0.0948486328125,
+    "spectral": {
+     "centroid_hz": 1701.6,
+     "rolloff85_hz": 215.3,
+     "low_share": 0.9463,
+     "mid_share": 0.049,
+     "high_share": 0.0047,
+     "flatness": 0.1085,
+     "peak_hz": 86.1,
+     "total_energy": 10934.016858
+    },
+    "seam": {
+     "jump": 5e-05,
+     "wrap_d2": 5e-05,
+     "d2_median": 0.00034,
+     "d2_p995": 0.03202,
+     "d2_ratio": 0.0015,
+     "head_db": -7.14,
+     "tail_db": -56.56
+    }
+   }
+  },
+  {
+   "id": "base_damage_classical_02",
+   "file": "sfx/battle/base_damage_classical_02.wav",
+   "event": "base.damage",
+   "category": "battle",
+   "era": "classical",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 1.31,
+     "limit": {
+      "expected": 1.31,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 1.31,
+     "limit": {
+      "min": 0.9,
+      "max": 2.0
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -18.79,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": 1e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.085479736328125,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 1095.6,
+      "energy": 8640.897555
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.09,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 8.28,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 1.31,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -18.79,
+    "crest_db": 14.79,
+    "dc": 5.15044549546918e-07,
+    "clipped": 0,
+    "lead_ms": 0.09070294784580499,
+    "tail_ms": 8.276643990929704,
+    "second_diff": 0.085479736328125,
+    "spectral": {
+     "centroid_hz": 1095.6,
+     "rolloff85_hz": 452.2,
+     "low_share": 0.7014,
+     "mid_share": 0.2954,
+     "high_share": 0.0033,
+     "flatness": 0.0513,
+     "peak_hz": 86.1,
+     "total_energy": 8640.897555
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 0.0,
+     "d2_median": 0.00039,
+     "d2_p995": 0.03362,
+     "d2_ratio": 0.0,
+     "head_db": -8.15,
+     "tail_db": -63.42
+    }
+   }
+  },
+  {
+   "id": "base_damage_futuristic_01",
+   "file": "sfx/battle/base_damage_futuristic_01.wav",
+   "event": "base.damage",
+   "category": "battle",
+   "era": "futuristic",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 1.49,
+     "limit": {
+      "expected": 1.49,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 1.49,
+     "limit": {
+      "min": 0.9,
+      "max": 2.0
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -20.51,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -2e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.089019775390625,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 1779.0,
+      "energy": 7484.924711
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.07,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 5.26,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 1.49,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -20.51,
+    "crest_db": 16.51,
+    "dc": -1.863314362378061e-06,
+    "clipped": 0,
+    "lead_ms": 0.06802721088435373,
+    "tail_ms": 5.26077097505669,
+    "second_diff": 0.089019775390625,
+    "spectral": {
+     "centroid_hz": 1779.0,
+     "rolloff85_hz": 387.6,
+     "low_share": 0.7072,
+     "mid_share": 0.2836,
+     "high_share": 0.0092,
+     "flatness": 0.1066,
+     "peak_hz": 107.7,
+     "total_energy": 7484.924711
+    },
+    "seam": {
+     "jump": 5e-05,
+     "wrap_d2": 5e-05,
+     "d2_median": 0.00044,
+     "d2_p995": 0.03845,
+     "d2_ratio": 0.0013,
+     "head_db": -10.71,
+     "tail_db": -52.23
+    }
+   }
+  },
+  {
+   "id": "base_damage_futuristic_02",
+   "file": "sfx/battle/base_damage_futuristic_02.wav",
+   "event": "base.damage",
+   "category": "battle",
+   "era": "futuristic",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 1.49,
+     "limit": {
+      "expected": 1.49,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 1.49,
+     "limit": {
+      "min": 0.9,
+      "max": 2.0
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -19.13,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": 2e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.055267333984375,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 1672.8,
+      "energy": 8454.433157
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.07,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 6.64,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 1.49,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -19.13,
+    "crest_db": 15.13,
+    "dc": 2.103427404588793e-06,
+    "clipped": 0,
+    "lead_ms": 0.06802721088435373,
+    "tail_ms": 6.6439909297052155,
+    "second_diff": 0.055267333984375,
+    "spectral": {
+     "centroid_hz": 1672.8,
+     "rolloff85_hz": 387.6,
+     "low_share": 0.5561,
+     "mid_share": 0.4387,
+     "high_share": 0.0053,
+     "flatness": 0.0984,
+     "peak_hz": 86.1,
+     "total_energy": 8454.433157
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 0.0,
+     "d2_median": 0.00039,
+     "d2_p995": 0.03971,
+     "d2_ratio": 0.0,
+     "head_db": -8.2,
+     "tail_db": -56.99
+    }
+   }
+  },
+  {
+   "id": "base_damage_industrial_01",
+   "file": "sfx/battle/base_damage_industrial_01.wav",
+   "event": "base.damage",
+   "category": "battle",
+   "era": "industrial",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 1.43,
+     "limit": {
+      "expected": 1.43,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 1.43,
+     "limit": {
+      "min": 0.9,
+      "max": 2.0
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -19.24,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -3e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.084991455078125,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 1219.4,
+      "energy": 8998.621296
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.07,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 4.6,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 1.43,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -19.24,
+    "crest_db": 15.23,
+    "dc": -3.2442136236779094e-06,
+    "clipped": 0,
+    "lead_ms": 0.06802721088435373,
+    "tail_ms": 4.603174603174603,
+    "second_diff": 0.084991455078125,
+    "spectral": {
+     "centroid_hz": 1219.4,
+     "rolloff85_hz": 559.9,
+     "low_share": 0.5336,
+     "mid_share": 0.4631,
+     "high_share": 0.0033,
+     "flatness": 0.0588,
+     "peak_hz": 86.1,
+     "total_energy": 8998.621296
+    },
+    "seam": {
+     "jump": 5e-05,
+     "wrap_d2": 5e-05,
+     "d2_median": 0.00029,
+     "d2_p995": 0.03502,
+     "d2_ratio": 0.0014,
+     "head_db": -8.36,
+     "tail_db": -50.11
+    }
+   }
+  },
+  {
+   "id": "base_damage_industrial_02",
+   "file": "sfx/battle/base_damage_industrial_02.wav",
+   "event": "base.damage",
+   "category": "battle",
+   "era": "industrial",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 1.43,
+     "limit": {
+      "expected": 1.43,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 1.43,
+     "limit": {
+      "min": 0.9,
+      "max": 2.0
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -20.53,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -3e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.07354736328125,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 1528.7,
+      "energy": 6767.62994
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.07,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 4.78,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 1.43,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -20.53,
+    "crest_db": 16.53,
+    "dc": -3.1295240907406085e-06,
+    "clipped": 0,
+    "lead_ms": 0.06802721088435373,
+    "tail_ms": 4.784580498866213,
+    "second_diff": 0.07354736328125,
+    "spectral": {
+     "centroid_hz": 1528.7,
+     "rolloff85_hz": 839.8,
+     "low_share": 0.6978,
+     "mid_share": 0.2942,
+     "high_share": 0.008,
+     "flatness": 0.076,
+     "peak_hz": 86.1,
+     "total_energy": 6767.62994
+    },
+    "seam": {
+     "jump": 5e-05,
+     "wrap_d2": 0.0,
+     "d2_median": 0.00034,
+     "d2_p995": 0.03265,
+     "d2_ratio": 0.0,
+     "head_db": -9.77,
+     "tail_db": -56.29
+    }
+   }
+  },
+  {
+   "id": "base_damage_medieval_01",
+   "file": "sfx/battle/base_damage_medieval_01.wav",
+   "event": "base.damage",
+   "category": "battle",
+   "era": "medieval",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 1.37,
+     "limit": {
+      "expected": 1.37,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 1.37,
+     "limit": {
+      "min": 0.9,
+      "max": 2.0
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -20.04,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": 1.1e-05,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.06927490234375,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 1166.9,
+      "energy": 8622.824801
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.05,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 7.32,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 1.37,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -20.04,
+    "crest_db": 16.04,
+    "dc": 1.0574093061038284e-05,
+    "clipped": 0,
+    "lead_ms": 0.045351473922902494,
+    "tail_ms": 7.324263038548753,
+    "second_diff": 0.06927490234375,
+    "spectral": {
+     "centroid_hz": 1166.9,
+     "rolloff85_hz": 602.9,
+     "low_share": 0.7079,
+     "mid_share": 0.2894,
+     "high_share": 0.0027,
+     "flatness": 0.0526,
+     "peak_hz": 86.1,
+     "total_energy": 8622.824801
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 5e-05,
+     "d2_median": 0.00044,
+     "d2_p995": 0.02989,
+     "d2_ratio": 0.0016,
+     "head_db": -8.63,
+     "tail_db": -59.43
+    }
+   }
+  },
+  {
+   "id": "base_damage_medieval_02",
+   "file": "sfx/battle/base_damage_medieval_02.wav",
+   "event": "base.damage",
+   "category": "battle",
+   "era": "medieval",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 1.37,
+     "limit": {
+      "expected": 1.37,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 1.37,
+     "limit": {
+      "min": 0.9,
+      "max": 2.0
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -19.38,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": 7e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.055816650390625,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 1415.6,
+      "energy": 6837.66181
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.05,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 4.42,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 1.37,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -19.38,
+    "crest_db": 15.38,
+    "dc": 7.490361421712846e-06,
+    "clipped": 0,
+    "lead_ms": 0.045351473922902494,
+    "tail_ms": 4.421768707482993,
+    "second_diff": 0.055816650390625,
+    "spectral": {
+     "centroid_hz": 1415.6,
+     "rolloff85_hz": 344.5,
+     "low_share": 0.632,
+     "mid_share": 0.3636,
+     "high_share": 0.0043,
+     "flatness": 0.0668,
+     "peak_hz": 86.1,
+     "total_energy": 6837.66181
+    },
+    "seam": {
+     "jump": 5e-05,
+     "wrap_d2": 5e-05,
+     "d2_median": 0.00048,
+     "d2_p995": 0.02757,
+     "d2_ratio": 0.0018,
+     "head_db": -8.71,
+     "tail_db": -53.32
+    }
+   }
+  },
+  {
+   "id": "base_damage_stone_01",
+   "file": "sfx/battle/base_damage_stone_01.wav",
+   "event": "base.damage",
+   "category": "battle",
+   "era": "stone",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 1.25,
+     "limit": {
+      "expected": 1.25,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 1.25,
+     "limit": {
+      "min": 0.9,
+      "max": 2.0
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -18.82,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": 5e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.0859375,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 539.1,
+      "energy": 12369.135447
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.09,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 10.07,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 1.25,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -18.82,
+    "crest_db": 14.82,
+    "dc": 5.366664895124716e-06,
+    "clipped": 0,
+    "lead_ms": 0.09070294784580499,
+    "tail_ms": 10.068027210884354,
+    "second_diff": 0.0859375,
+    "spectral": {
+     "centroid_hz": 539.1,
+     "rolloff85_hz": 107.7,
+     "low_share": 0.9659,
+     "mid_share": 0.0338,
+     "high_share": 0.0003,
+     "flatness": 0.0278,
+     "peak_hz": 86.1,
+     "total_energy": 12369.135447
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 5e-05,
+     "d2_median": 0.00024,
+     "d2_p995": 0.04164,
+     "d2_ratio": 0.0012,
+     "head_db": -7.32,
+     "tail_db": -65.03
+    }
+   }
+  },
+  {
+   "id": "base_damage_stone_02",
+   "file": "sfx/battle/base_damage_stone_02.wav",
+   "event": "base.damage",
+   "category": "battle",
+   "era": "stone",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 1.25,
+     "limit": {
+      "expected": 1.25,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 1.25,
+     "limit": {
+      "min": 0.9,
+      "max": 2.0
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -19.65,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -2.7e-05,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.0687255859375,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 860.5,
+      "energy": 8512.734155
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.05,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 6.1,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 1.25,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -19.65,
+    "crest_db": 15.65,
+    "dc": -2.695788601899093e-05,
+    "clipped": 0,
+    "lead_ms": 0.045351473922902494,
+    "tail_ms": 6.099773242630386,
+    "second_diff": 0.0687255859375,
+    "spectral": {
+     "centroid_hz": 860.5,
+     "rolloff85_hz": 107.7,
+     "low_share": 0.9336,
+     "mid_share": 0.0657,
+     "high_share": 0.0007,
+     "flatness": 0.0533,
+     "peak_hz": 86.1,
+     "total_energy": 8512.734155
+    },
+    "seam": {
+     "jump": 5e-05,
+     "wrap_d2": 5e-05,
+     "d2_median": 0.00024,
+     "d2_p995": 0.03874,
+     "d2_ratio": 0.0012,
+     "head_db": -7.09,
+     "tail_db": -57.62
+    }
+   }
+  },
+  {
    "id": "bow_release_medieval_01",
    "file": "sfx/projectile/bow_release_medieval_01.wav",
    "event": "combat.projectile_loose",
@@ -1775,26 +3124,26 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -24.93,
+     "value": -23.64,
      "limit": {
       "min": -45.0
      }
     },
     "dc_offset": {
      "ok": true,
-     "value": -1e-06,
+     "value": -7e-06,
      "limit": 0.002
     },
     "click_free": {
      "ok": true,
-     "value": 1.075592041015625,
+     "value": 0.16229248046875,
      "limit": 1.5
     },
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 5647.6,
-      "energy": 2156.07795
+      "centroid": 2752.2,
+      "energy": 2967.624593
      },
      "limit": {
       "centroid": [
@@ -1814,12 +3163,12 @@
     },
     "attack": {
      "ok": true,
-     "value": 0.07,
+     "value": 0.09,
      "limit": 8.0
     },
     "tail": {
      "ok": true,
-     "value": 40.27,
+     "value": 23.17,
      "limit": 250.0
     }
    },
@@ -1827,31 +3176,31 @@
     "duration": 0.55,
     "channels": 1,
     "peak_dbfs": -5.0,
-    "rms_dbfs": -24.93,
-    "crest_db": 19.93,
-    "dc": -6.580372442537621e-07,
+    "rms_dbfs": -23.64,
+    "crest_db": 18.64,
+    "dc": -6.709966775535972e-06,
     "clipped": 0,
-    "lead_ms": 0.06802721088435373,
-    "tail_ms": 40.27210884353742,
-    "second_diff": 1.075592041015625,
+    "lead_ms": 0.09070294784580499,
+    "tail_ms": 23.174603174603174,
+    "second_diff": 0.16229248046875,
     "spectral": {
-     "centroid_hz": 5647.6,
-     "rolloff85_hz": 6072.4,
-     "low_share": 0.0269,
-     "mid_share": 0.3226,
-     "high_share": 0.6505,
-     "flatness": 0.366,
+     "centroid_hz": 2752.2,
+     "rolloff85_hz": 3983.6,
+     "low_share": 0.0399,
+     "mid_share": 0.4756,
+     "high_share": 0.4846,
+     "flatness": 0.0633,
      "peak_hz": 2433.3,
-     "total_energy": 2156.07795
+     "total_energy": 2967.624593
     },
     "seam": {
      "jump": 5e-05,
      "wrap_d2": 5e-05,
-     "d2_median": 0.00168,
-     "d2_p995": 0.65532,
-     "d2_ratio": 0.0001,
-     "head_db": -7.93,
-     "tail_db": -76.09
+     "d2_median": 0.00081,
+     "d2_p995": 0.14246,
+     "d2_ratio": 0.0004,
+     "head_db": -8.39,
+     "tail_db": -73.05
     }
    }
   },
@@ -1906,26 +3255,26 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -22.67,
+     "value": -22.08,
      "limit": {
       "min": -45.0
      }
     },
     "dc_offset": {
      "ok": true,
-     "value": -8e-06,
+     "value": -6e-06,
      "limit": 0.002
     },
     "click_free": {
      "ok": true,
-     "value": 0.8380126953125,
+     "value": 0.137847900390625,
      "limit": 1.5
     },
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 4967.5,
-      "energy": 3418.692473
+      "centroid": 2452.0,
+      "energy": 3880.327595
      },
      "limit": {
       "centroid": [
@@ -1945,12 +3294,12 @@
     },
     "attack": {
      "ok": true,
-     "value": 0.07,
+     "value": 0.09,
      "limit": 8.0
     },
     "tail": {
      "ok": true,
-     "value": 7.66,
+     "value": 6.6,
      "limit": 250.0
     }
    },
@@ -1958,31 +3307,31 @@
     "duration": 0.4839909297052154,
     "channels": 1,
     "peak_dbfs": -5.0,
-    "rms_dbfs": -22.67,
-    "crest_db": 17.67,
-    "dc": -7.519300194873266e-06,
+    "rms_dbfs": -22.08,
+    "crest_db": 17.07,
+    "dc": -5.846438200577445e-06,
     "clipped": 0,
-    "lead_ms": 0.06802721088435373,
-    "tail_ms": 7.6643990929705215,
-    "second_diff": 0.8380126953125,
+    "lead_ms": 0.09070294784580499,
+    "tail_ms": 6.598639455782313,
+    "second_diff": 0.137847900390625,
     "spectral": {
-     "centroid_hz": 4967.5,
-     "rolloff85_hz": 5103.4,
-     "low_share": 0.0823,
-     "mid_share": 0.5692,
-     "high_share": 0.3485,
-     "flatness": 0.3144,
+     "centroid_hz": 2452.0,
+     "rolloff85_hz": 2411.7,
+     "low_share": 0.1044,
+     "mid_share": 0.7082,
+     "high_share": 0.1874,
+     "flatness": 0.0489,
      "peak_hz": 1938.0,
-     "total_energy": 3418.692473
+     "total_energy": 3880.327595
     },
     "seam": {
      "jump": 0.0,
      "wrap_d2": 0.0,
-     "d2_median": 0.00195,
-     "d2_p995": 0.59611,
+     "d2_median": 0.00114,
+     "d2_p995": 0.12298,
      "d2_ratio": 0.0,
-     "head_db": -7.95,
-     "tail_db": -65.21
+     "head_db": -8.73,
+     "tail_db": -63.66
     }
    }
   },
@@ -4133,7 +5482,7 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -25.43,
+     "value": -26.35,
      "limit": {
       "min": -45.0
      }
@@ -4145,14 +5494,14 @@
     },
     "click_free": {
      "ok": true,
-     "value": 0.369415283203125,
+     "value": 0.35986328125,
      "limit": 1.5
     },
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 5882.5,
-      "energy": 939.825872
+      "centroid": 3055.7,
+      "energy": 658.012882
      },
      "limit": {
       "centroid": [
@@ -4177,7 +5526,7 @@
     },
     "tail": {
      "ok": true,
-     "value": 11.32,
+     "value": 12.34,
      "limit": 250.0
     }
    },
@@ -4185,31 +5534,31 @@
     "duration": 0.48,
     "channels": 1,
     "peak_dbfs": -5.0,
-    "rms_dbfs": -25.43,
-    "crest_db": 20.43,
-    "dc": 2.9987038218065004e-05,
+    "rms_dbfs": -26.35,
+    "crest_db": 21.35,
+    "dc": 2.9816919443558674e-05,
     "clipped": 0,
     "lead_ms": 0.045351473922902494,
-    "tail_ms": 11.315192743764172,
-    "second_diff": 0.369415283203125,
+    "tail_ms": 12.335600907029479,
+    "second_diff": 0.35986328125,
     "spectral": {
-     "centroid_hz": 5882.5,
-     "rolloff85_hz": 6007.8,
-     "low_share": 0.097,
-     "mid_share": 0.3665,
-     "high_share": 0.5365,
-     "flatness": 0.4559,
+     "centroid_hz": 3055.7,
+     "rolloff85_hz": 3316.1,
+     "low_share": 0.1382,
+     "mid_share": 0.5405,
+     "high_share": 0.3213,
+     "flatness": 0.167,
      "peak_hz": 732.1,
-     "total_energy": 939.825872
+     "total_energy": 658.012882
     },
     "seam": {
      "jump": 0.0,
      "wrap_d2": 0.0,
-     "d2_median": 0.0019,
-     "d2_p995": 0.33203,
+     "d2_median": 0.00081,
+     "d2_p995": 0.11462,
      "d2_ratio": 0.0,
-     "head_db": -9.95,
-     "tail_db": -72.6
+     "head_db": -10.64,
+     "tail_db": -72.61
     }
    }
   },
@@ -4264,14 +5613,14 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -25.31,
+     "value": -26.06,
      "limit": {
       "min": -45.0
      }
     },
     "dc_offset": {
      "ok": true,
-     "value": -4e-06,
+     "value": -3e-06,
      "limit": 0.002
     },
     "click_free": {
@@ -4282,8 +5631,8 @@
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 5370.2,
-      "energy": 1282.235241
+      "centroid": 2803.8,
+      "energy": 1014.386833
      },
      "limit": {
       "centroid": [
@@ -4308,7 +5657,7 @@
     },
     "tail": {
      "ok": true,
-     "value": 13.76,
+     "value": 13.7,
      "limit": 250.0
     }
    },
@@ -4316,31 +5665,31 @@
     "duration": 0.48,
     "channels": 1,
     "peak_dbfs": -5.0,
-    "rms_dbfs": -25.31,
-    "crest_db": 20.31,
-    "dc": -3.5205936215632086e-06,
+    "rms_dbfs": -26.06,
+    "crest_db": 21.06,
+    "dc": -3.4528344486666194e-06,
     "clipped": 0,
     "lead_ms": 0.06802721088435373,
-    "tail_ms": 13.764172335600906,
+    "tail_ms": 13.696145124716553,
     "second_diff": 0.4014892578125,
     "spectral": {
-     "centroid_hz": 5370.2,
-     "rolloff85_hz": 4543.5,
-     "low_share": 0.0196,
-     "mid_share": 0.5785,
-     "high_share": 0.4019,
-     "flatness": 0.4086,
+     "centroid_hz": 2803.8,
+     "rolloff85_hz": 2497.9,
+     "low_share": 0.0249,
+     "mid_share": 0.7248,
+     "high_share": 0.2503,
+     "flatness": 0.1382,
      "peak_hz": 818.3,
-     "total_energy": 1282.235241
+     "total_energy": 1014.386833
     },
     "seam": {
      "jump": 5e-05,
      "wrap_d2": 0.00011,
-     "d2_median": 0.00195,
-     "d2_p995": 0.32845,
-     "d2_ratio": 0.0003,
-     "head_db": -9.28,
-     "tail_db": -71.95
+     "d2_median": 0.00081,
+     "d2_p995": 0.11701,
+     "d2_ratio": 0.0009,
+     "head_db": -9.65,
+     "tail_db": -71.9
     }
    }
   },
@@ -4395,7 +5744,7 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -21.71,
+     "value": -21.69,
      "limit": {
       "min": -45.0
      }
@@ -4407,14 +5756,14 @@
     },
     "click_free": {
      "ok": true,
-     "value": 0.134429931640625,
+     "value": 0.134918212890625,
      "limit": 1.5
     },
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 3006.7,
-      "energy": 5008.386839
+      "centroid": 2890.4,
+      "energy": 5092.238118
      },
      "limit": {
       "centroid": [
@@ -4439,7 +5788,7 @@
     },
     "tail": {
      "ok": true,
-     "value": 5.96,
+     "value": 5.71,
      "limit": 250.0
     }
    },
@@ -4447,31 +5796,31 @@
     "duration": 0.46,
     "channels": 1,
     "peak_dbfs": -5.0,
-    "rms_dbfs": -21.71,
-    "crest_db": 16.71,
-    "dc": -1.0399685378000838e-05,
+    "rms_dbfs": -21.69,
+    "crest_db": 16.69,
+    "dc": -1.0368093682219264e-05,
     "clipped": 0,
     "lead_ms": 0.06802721088435373,
-    "tail_ms": 5.963718820861678,
-    "second_diff": 0.134429931640625,
+    "tail_ms": 5.714285714285714,
+    "second_diff": 0.134918212890625,
     "spectral": {
-     "centroid_hz": 3006.7,
+     "centroid_hz": 2890.4,
      "rolloff85_hz": 2110.3,
      "low_share": 0.0002,
-     "mid_share": 0.7532,
-     "high_share": 0.2465,
-     "flatness": 0.2132,
+     "mid_share": 0.7572,
+     "high_share": 0.2426,
+     "flatness": 0.1905,
      "peak_hz": 1873.4,
-     "total_energy": 5008.386839
+     "total_energy": 5092.238118
     },
     "seam": {
      "jump": 5e-05,
      "wrap_d2": 0.0,
-     "d2_median": 0.00315,
-     "d2_p995": 0.08504,
+     "d2_median": 0.00168,
+     "d2_p995": 0.08488,
      "d2_ratio": 0.0,
-     "head_db": -5.27,
-     "tail_db": -57.2
+     "head_db": -5.24,
+     "tail_db": -56.81
     }
    }
   },
@@ -4526,7 +5875,7 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -21.37,
+     "value": -21.39,
      "limit": {
       "min": -45.0
      }
@@ -4544,8 +5893,8 @@
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 3249.9,
-      "energy": 5734.912037
+      "centroid": 3143.1,
+      "energy": 5728.800593
      },
      "limit": {
       "centroid": [
@@ -4578,31 +5927,31 @@
     "duration": 0.46,
     "channels": 1,
     "peak_dbfs": -5.0,
-    "rms_dbfs": -21.37,
-    "crest_db": 16.36,
-    "dc": -5.93472570753845e-06,
+    "rms_dbfs": -21.39,
+    "crest_db": 16.39,
+    "dc": -5.87755978183846e-06,
     "clipped": 0,
     "lead_ms": 0.06802721088435373,
     "tail_ms": 4.580498866213152,
     "second_diff": 0.15118408203125,
     "spectral": {
-     "centroid_hz": 3249.9,
+     "centroid_hz": 3143.1,
      "rolloff85_hz": 2368.7,
      "low_share": 0.0001,
-     "mid_share": 0.2045,
-     "high_share": 0.7954,
-     "flatness": 0.2186,
+     "mid_share": 0.2014,
+     "high_share": 0.7986,
+     "flatness": 0.198,
      "peak_hz": 2261.0,
-     "total_energy": 5734.912037
+     "total_energy": 5728.800593
     },
     "seam": {
      "jump": 5e-05,
      "wrap_d2": 5e-05,
-     "d2_median": 0.00342,
+     "d2_median": 0.00185,
      "d2_p995": 0.10458,
      "d2_ratio": 0.0005,
      "head_db": -4.78,
-     "tail_db": -56.3
+     "tail_db": -56.19
     }
    }
   },
@@ -8336,7 +9685,7 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -22.62,
+     "value": -22.57,
      "limit": {
       "min": -45.0
      }
@@ -8348,14 +9697,14 @@
     },
     "click_free": {
      "ok": true,
-     "value": 0.025421142578125,
+     "value": 0.023651123046875,
      "limit": 1.5
     },
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 668.9,
-      "energy": 154.487098
+      "centroid": 547.0,
+      "energy": 296.877994
      },
      "limit": {
       "centroid": [
@@ -8380,7 +9729,7 @@
     },
     "tail": {
      "ok": true,
-     "value": 22.47,
+     "value": 24.1,
      "limit": 250.0
     }
    },
@@ -8388,31 +9737,31 @@
     "duration": 1.95,
     "channels": 1,
     "peak_dbfs": -6.0,
-    "rms_dbfs": -22.62,
-    "crest_db": 16.62,
-    "dc": -1.4549923869120297e-08,
+    "rms_dbfs": -22.57,
+    "crest_db": 16.57,
+    "dc": -4.4004647799290656e-08,
     "clipped": 0,
     "lead_ms": 0.6122448979591837,
-    "tail_ms": 22.471655328798185,
-    "second_diff": 0.025421142578125,
+    "tail_ms": 24.104308390022677,
+    "second_diff": 0.023651123046875,
     "spectral": {
-     "centroid_hz": 668.9,
-     "rolloff85_hz": 602.9,
-     "low_share": 0.4245,
-     "mid_share": 0.5748,
-     "high_share": 0.0007,
-     "flatness": 0.012,
-     "peak_hz": 107.7,
-     "total_energy": 154.487098
+     "centroid_hz": 547.0,
+     "rolloff85_hz": 581.4,
+     "low_share": 0.6783,
+     "mid_share": 0.3213,
+     "high_share": 0.0003,
+     "flatness": 0.0092,
+     "peak_hz": 215.3,
+     "total_energy": 296.877994
     },
     "seam": {
      "jump": 0.0,
      "wrap_d2": 6e-05,
      "d2_median": 0.00055,
-     "d2_p995": 0.02661,
-     "d2_ratio": 0.0023,
-     "head_db": -20.33,
-     "tail_db": -85.92
+     "d2_p995": 0.02478,
+     "d2_ratio": 0.0025,
+     "head_db": -20.77,
+     "tail_db": -86.3
     }
    }
   },
@@ -8467,26 +9816,26 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -21.28,
+     "value": -20.77,
      "limit": {
       "min": -45.0
      }
     },
     "dc_offset": {
      "ok": true,
-     "value": 0.0,
+     "value": -0.0,
      "limit": 0.002
     },
     "click_free": {
      "ok": true,
-     "value": 0.016754150390625,
+     "value": 0.015625,
      "limit": 1.5
     },
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 633.3,
-      "energy": 422.173317
+      "centroid": 515.6,
+      "energy": 722.366465
      },
      "limit": {
       "centroid": [
@@ -8511,7 +9860,7 @@
     },
     "tail": {
      "ok": true,
-     "value": 18.37,
+     "value": 19.41,
      "limit": 250.0
     }
    },
@@ -8519,31 +9868,31 @@
     "duration": 1.95,
     "channels": 1,
     "peak_dbfs": -6.0,
-    "rms_dbfs": -21.28,
-    "crest_db": 15.28,
-    "dc": 1.8453561980347694e-08,
+    "rms_dbfs": -20.77,
+    "crest_db": 14.77,
+    "dc": -8.729954321472178e-08,
     "clipped": 0,
     "lead_ms": 0.6122448979591837,
-    "tail_ms": 18.367346938775512,
-    "second_diff": 0.016754150390625,
+    "tail_ms": 19.410430839002267,
+    "second_diff": 0.015625,
     "spectral": {
-     "centroid_hz": 633.3,
+     "centroid_hz": 515.6,
      "rolloff85_hz": 538.3,
-     "low_share": 0.1563,
-     "mid_share": 0.8437,
+     "low_share": 0.1288,
+     "mid_share": 0.8712,
      "high_share": 0.0,
-     "flatness": 0.0099,
-     "peak_hz": 516.8,
-     "total_energy": 422.173317
+     "flatness": 0.0068,
+     "peak_hz": 258.4,
+     "total_energy": 722.366465
     },
     "seam": {
      "jump": 0.00012,
      "wrap_d2": 0.00018,
      "d2_median": 0.00043,
-     "d2_p995": 0.01936,
-     "d2_ratio": 0.0094,
-     "head_db": -20.32,
-     "tail_db": -81.93
+     "d2_p995": 0.01796,
+     "d2_ratio": 0.0102,
+     "head_db": -20.99,
+     "tail_db": -82.31
     }
    }
   },
@@ -8598,7 +9947,7 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -23.89,
+     "value": -19.3,
      "limit": {
       "min": -45.0
      }
@@ -8610,14 +9959,14 @@
     },
     "click_free": {
      "ok": true,
-     "value": 0.404205322265625,
+     "value": 0.296356201171875,
      "limit": 1.5
     },
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 3082.5,
-      "energy": 4325.251128
+      "centroid": 2202.4,
+      "energy": 6470.518975
      },
      "limit": {
       "centroid": [
@@ -8642,7 +9991,7 @@
     },
     "tail": {
      "ok": true,
-     "value": 71.29,
+     "value": 68.32,
      "limit": 250.0
     }
    },
@@ -8650,31 +9999,31 @@
     "duration": 1.85,
     "channels": 1,
     "peak_dbfs": -6.0,
-    "rms_dbfs": -23.89,
-    "crest_db": 17.89,
-    "dc": 1.608452361800576e-08,
+    "rms_dbfs": -19.3,
+    "crest_db": 13.3,
+    "dc": 1.1072137188208617e-07,
     "clipped": 0,
     "lead_ms": 0.22675736961451248,
-    "tail_ms": 71.29251700680273,
-    "second_diff": 0.404205322265625,
+    "tail_ms": 68.3219954648526,
+    "second_diff": 0.296356201171875,
     "spectral": {
-     "centroid_hz": 3082.5,
-     "rolloff85_hz": 1184.3,
-     "low_share": 0.7436,
-     "mid_share": 0.2433,
-     "high_share": 0.0131,
-     "flatness": 0.1782,
+     "centroid_hz": 2202.4,
+     "rolloff85_hz": 150.7,
+     "low_share": 0.8564,
+     "mid_share": 0.1389,
+     "high_share": 0.0047,
+     "flatness": 0.1287,
      "peak_hz": 107.7,
-     "total_energy": 4325.251128
+     "total_energy": 6470.518975
     },
     "seam": {
      "jump": 0.0,
      "wrap_d2": 0.0,
-     "d2_median": 0.00189,
-     "d2_p995": 0.25912,
+     "d2_median": 0.00171,
+     "d2_p995": 0.18993,
      "d2_ratio": 0.0,
-     "head_db": -9.97,
-     "tail_db": -89.96
+     "head_db": -9.55,
+     "tail_db": -90.07
     }
    }
   },
@@ -8729,7 +10078,7 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -26.62,
+     "value": -20.86,
      "limit": {
       "min": -45.0
      }
@@ -8741,14 +10090,14 @@
     },
     "click_free": {
      "ok": true,
-     "value": 0.46392822265625,
+     "value": 0.338165283203125,
      "limit": 1.5
     },
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 3483.3,
-      "energy": 1764.133651
+      "centroid": 2488.2,
+      "energy": 3390.069845
      },
      "limit": {
       "centroid": [
@@ -8768,12 +10117,12 @@
     },
     "attack": {
      "ok": true,
-     "value": 0.23,
+     "value": 0.36,
      "limit": 8.0
     },
     "tail": {
      "ok": true,
-     "value": 85.9,
+     "value": 75.58,
      "limit": 250.0
     }
    },
@@ -8781,31 +10130,31 @@
     "duration": 1.85,
     "channels": 1,
     "peak_dbfs": -6.0,
-    "rms_dbfs": -26.62,
-    "crest_db": 20.62,
-    "dc": -4.900168823159895e-08,
+    "rms_dbfs": -20.86,
+    "crest_db": 14.86,
+    "dc": -5.4238509874670586e-08,
     "clipped": 0,
-    "lead_ms": 0.22675736961451248,
-    "tail_ms": 85.89569160997733,
-    "second_diff": 0.46392822265625,
+    "lead_ms": 0.36281179138321995,
+    "tail_ms": 75.578231292517,
+    "second_diff": 0.338165283203125,
     "spectral": {
-     "centroid_hz": 3483.3,
-     "rolloff85_hz": 1033.6,
-     "low_share": 0.5737,
-     "mid_share": 0.3973,
-     "high_share": 0.029,
-     "flatness": 0.2059,
-     "peak_hz": 107.7,
-     "total_energy": 1764.133651
+     "centroid_hz": 2488.2,
+     "rolloff85_hz": 1012.1,
+     "low_share": 0.8179,
+     "mid_share": 0.1741,
+     "high_share": 0.008,
+     "flatness": 0.1491,
+     "peak_hz": 64.6,
+     "total_energy": 3390.069845
     },
     "seam": {
      "jump": 0.0,
      "wrap_d2": 0.0,
-     "d2_median": 0.00122,
-     "d2_p995": 0.24029,
+     "d2_median": 0.0011,
+     "d2_p995": 0.17519,
      "d2_ratio": 0.0,
-     "head_db": -11.45,
-     "tail_db": -90.26
+     "head_db": -10.95,
+     "tail_db": -90.18
     }
    }
   },
@@ -11349,26 +12698,26 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -20.14,
+     "value": -20.01,
      "limit": {
       "min": -45.0
      }
     },
     "dc_offset": {
      "ok": true,
-     "value": -0.0,
+     "value": 0.0,
      "limit": 0.002
     },
     "click_free": {
      "ok": true,
-     "value": 0.180816650390625,
+     "value": 0.183868408203125,
      "limit": 1.5
     },
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 1853.8,
-      "energy": 7114.628618
+      "centroid": 1282.8,
+      "energy": 7363.826985
      },
      "limit": {
       "centroid": [
@@ -11388,12 +12737,12 @@
     },
     "attack": {
      "ok": true,
-     "value": 0.66,
+     "value": 0.7,
      "limit": 8.0
     },
     "tail": {
      "ok": true,
-     "value": 4.4,
+     "value": 4.35,
      "limit": 250.0
     }
    },
@@ -11401,31 +12750,31 @@
     "duration": 0.34,
     "channels": 1,
     "peak_dbfs": -5.0,
-    "rms_dbfs": -20.14,
-    "crest_db": 15.14,
-    "dc": -1.4043703418867547e-07,
+    "rms_dbfs": -20.01,
+    "crest_db": 15.01,
+    "dc": 8.141277344271041e-08,
     "clipped": 0,
-    "lead_ms": 0.6575963718820862,
-    "tail_ms": 4.399092970521542,
-    "second_diff": 0.180816650390625,
+    "lead_ms": 0.7029478458049886,
+    "tail_ms": 4.353741496598639,
+    "second_diff": 0.183868408203125,
     "spectral": {
-     "centroid_hz": 1853.8,
+     "centroid_hz": 1282.8,
      "rolloff85_hz": 473.7,
-     "low_share": 0.4107,
-     "mid_share": 0.5814,
-     "high_share": 0.0079,
-     "flatness": 0.1814,
+     "low_share": 0.4089,
+     "mid_share": 0.5848,
+     "high_share": 0.0063,
+     "flatness": 0.068,
      "peak_hz": 172.3,
-     "total_energy": 7114.628618
+     "total_energy": 7363.826985
     },
     "seam": {
      "jump": 5e-05,
      "wrap_d2": 5e-05,
-     "d2_median": 0.00505,
-     "d2_p995": 0.08553,
+     "d2_median": 0.00119,
+     "d2_p995": 0.08759,
      "d2_ratio": 0.0006,
-     "head_db": -9.59,
-     "tail_db": -50.4
+     "head_db": -9.4,
+     "tail_db": -50.14
     }
    }
   },
@@ -11480,7 +12829,7 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -20.42,
+     "value": -20.49,
      "limit": {
       "min": -45.0
      }
@@ -11492,14 +12841,14 @@
     },
     "click_free": {
      "ok": true,
-     "value": 0.204071044921875,
+     "value": 0.20452880859375,
      "limit": 1.5
     },
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 1955.8,
-      "energy": 4866.468141
+      "centroid": 1357.9,
+      "energy": 4869.185285
      },
      "limit": {
       "centroid": [
@@ -11519,12 +12868,12 @@
     },
     "attack": {
      "ok": true,
-     "value": 0.36,
+     "value": 0.32,
      "limit": 8.0
     },
     "tail": {
      "ok": true,
-     "value": 6.46,
+     "value": 6.39,
      "limit": 250.0
     }
    },
@@ -11532,31 +12881,31 @@
     "duration": 0.34,
     "channels": 1,
     "peak_dbfs": -5.0,
-    "rms_dbfs": -20.42,
-    "crest_db": 15.42,
-    "dc": -1.7951516544117647e-06,
+    "rms_dbfs": -20.49,
+    "crest_db": 15.49,
+    "dc": -1.5407367374032947e-06,
     "clipped": 0,
-    "lead_ms": 0.36281179138321995,
-    "tail_ms": 6.462585034013605,
-    "second_diff": 0.204071044921875,
+    "lead_ms": 0.31746031746031744,
+    "tail_ms": 6.394557823129252,
+    "second_diff": 0.20452880859375,
     "spectral": {
-     "centroid_hz": 1955.8,
+     "centroid_hz": 1357.9,
      "rolloff85_hz": 538.3,
-     "low_share": 0.2431,
-     "mid_share": 0.7451,
-     "high_share": 0.0118,
-     "flatness": 0.1906,
+     "low_share": 0.2361,
+     "mid_share": 0.7549,
+     "high_share": 0.009,
+     "flatness": 0.0645,
      "peak_hz": 366.1,
-     "total_energy": 4866.468141
+     "total_energy": 4869.185285
     },
     "seam": {
      "jump": 0.0,
      "wrap_d2": 0.0,
-     "d2_median": 0.00516,
-     "d2_p995": 0.07663,
+     "d2_median": 0.00119,
+     "d2_p995": 0.07533,
      "d2_ratio": 0.0,
-     "head_db": -9.04,
-     "tail_db": -49.97
+     "head_db": -9.17,
+     "tail_db": -50.02
     }
    }
   },
@@ -11611,7 +12960,7 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -23.97,
+     "value": -24.0,
      "limit": {
       "min": -45.0
      }
@@ -11623,14 +12972,14 @@
     },
     "click_free": {
      "ok": true,
-     "value": 0.142913818359375,
+     "value": 0.143524169921875,
      "limit": 1.5
     },
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 1843.8,
-      "energy": 2306.571227
+      "centroid": 1340.9,
+      "energy": 2297.56794
      },
      "limit": {
       "centroid": [
@@ -11650,12 +12999,12 @@
     },
     "attack": {
      "ok": true,
-     "value": 0.34,
+     "value": 0.36,
      "limit": 8.0
     },
     "tail": {
      "ok": true,
-     "value": 6.28,
+     "value": 6.24,
      "limit": 250.0
     }
    },
@@ -11663,31 +13012,31 @@
     "duration": 0.34,
     "channels": 1,
     "peak_dbfs": -5.0,
-    "rms_dbfs": -23.97,
-    "crest_db": 18.97,
-    "dc": 1.2334035176570628e-06,
+    "rms_dbfs": -24.0,
+    "crest_db": 19.0,
+    "dc": 1.0644720127634387e-06,
     "clipped": 0,
-    "lead_ms": 0.3401360544217687,
-    "tail_ms": 6.2811791383219955,
-    "second_diff": 0.142913818359375,
+    "lead_ms": 0.36281179138321995,
+    "tail_ms": 6.2358276643990935,
+    "second_diff": 0.143524169921875,
     "spectral": {
-     "centroid_hz": 1843.8,
+     "centroid_hz": 1340.9,
      "rolloff85_hz": 366.1,
-     "low_share": 0.5887,
-     "mid_share": 0.4015,
-     "high_share": 0.0098,
-     "flatness": 0.1745,
+     "low_share": 0.587,
+     "mid_share": 0.4051,
+     "high_share": 0.0079,
+     "flatness": 0.0775,
      "peak_hz": 172.3,
-     "total_energy": 2306.571227
+     "total_energy": 2297.56794
     },
     "seam": {
      "jump": 0.0,
      "wrap_d2": 5e-05,
-     "d2_median": 0.0025,
-     "d2_p995": 0.04798,
+     "d2_median": 0.0006,
+     "d2_p995": 0.04749,
      "d2_ratio": 0.0011,
-     "head_db": -12.04,
-     "tail_db": -51.04
+     "head_db": -12.14,
+     "tail_db": -51.24
     }
    }
   },
@@ -11742,7 +13091,7 @@
     },
     "not_silent": {
      "ok": true,
-     "value": -20.67,
+     "value": -20.64,
      "limit": {
       "min": -45.0
      }
@@ -11754,14 +13103,14 @@
     },
     "click_free": {
      "ok": true,
-     "value": 0.1456298828125,
+     "value": 0.146881103515625,
      "limit": 1.5
     },
     "spectrum": {
      "ok": true,
      "value": {
-      "centroid": 1980.6,
-      "energy": 3705.612808
+      "centroid": 1363.6,
+      "energy": 3859.421693
      },
      "limit": {
       "centroid": [
@@ -11781,12 +13130,12 @@
     },
     "attack": {
      "ok": true,
-     "value": 0.36,
+     "value": 0.39,
      "limit": 8.0
     },
     "tail": {
      "ok": true,
-     "value": 6.73,
+     "value": 6.69,
      "limit": 250.0
     }
    },
@@ -11794,31 +13143,1341 @@
     "duration": 0.34,
     "channels": 1,
     "peak_dbfs": -5.0,
-    "rms_dbfs": -20.67,
-    "crest_db": 15.67,
-    "dc": -9.281056172468988e-07,
+    "rms_dbfs": -20.64,
+    "crest_db": 15.64,
+    "dc": -8.039511377467654e-07,
     "clipped": 0,
-    "lead_ms": 0.36281179138321995,
-    "tail_ms": 6.73469387755102,
-    "second_diff": 0.1456298828125,
+    "lead_ms": 0.3854875283446712,
+    "tail_ms": 6.6893424036281175,
+    "second_diff": 0.146881103515625,
     "spectral": {
-     "centroid_hz": 1980.6,
+     "centroid_hz": 1363.6,
      "rolloff85_hz": 409.1,
-     "low_share": 0.3168,
-     "mid_share": 0.6746,
-     "high_share": 0.0085,
-     "flatness": 0.1933,
+     "low_share": 0.3066,
+     "mid_share": 0.6869,
+     "high_share": 0.0066,
+     "flatness": 0.0723,
      "peak_hz": 366.1,
-     "total_energy": 3705.612808
+     "total_energy": 3859.421693
     },
     "seam": {
      "jump": 0.0,
      "wrap_d2": 0.0,
-     "d2_median": 0.00385,
-     "d2_p995": 0.05905,
+     "d2_median": 0.00092,
+     "d2_p995": 0.06035,
      "d2_ratio": 0.0,
-     "head_db": -9.26,
-     "tail_db": -54.91
+     "head_db": -9.2,
+     "tail_db": -55.06
+    }
+   }
+  },
+  {
+   "id": "structure_destroy_classical_01",
+   "file": "sfx/battle/structure_destroy_classical_01.wav",
+   "event": "structure.destroyed",
+   "category": "battle",
+   "era": "classical",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 3.0,
+     "limit": {
+      "expected": 3.0,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 3.0,
+     "limit": {
+      "min": 2.2,
+      "max": 4.5
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -17.08,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -0.0,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.269989013671875,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 2280.3,
+      "energy": 8795.122388
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.11,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 44.01,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 3.0,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -17.08,
+    "crest_db": 13.08,
+    "dc": -3.1001984126984127e-07,
+    "clipped": 0,
+    "lead_ms": 0.11337868480725624,
+    "tail_ms": 44.01360544217687,
+    "second_diff": 0.269989013671875,
+    "spectral": {
+     "centroid_hz": 2280.3,
+     "rolloff85_hz": 301.5,
+     "low_share": 0.0807,
+     "mid_share": 0.906,
+     "high_share": 0.0133,
+     "flatness": 0.1274,
+     "peak_hz": 279.9,
+     "total_energy": 8795.122388
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 0.0,
+     "d2_median": 0.00087,
+     "d2_p995": 0.02796,
+     "d2_ratio": 0.0,
+     "head_db": -6.05,
+     "tail_db": -91.71
+    }
+   }
+  },
+  {
+   "id": "structure_destroy_classical_02",
+   "file": "sfx/battle/structure_destroy_classical_02.wav",
+   "event": "structure.destroyed",
+   "category": "battle",
+   "era": "classical",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 3.25,
+     "limit": {
+      "expected": 3.25,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 3.25,
+     "limit": {
+      "min": 2.2,
+      "max": 4.5
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -17.62,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -1e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.147857666015625,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 1938.2,
+      "energy": 9097.302547
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.09,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 42.54,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 3.25,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -17.62,
+    "crest_db": 13.62,
+    "dc": -1.2965046795961974e-06,
+    "clipped": 0,
+    "lead_ms": 0.09070294784580499,
+    "tail_ms": 42.53968253968254,
+    "second_diff": 0.147857666015625,
+    "spectral": {
+     "centroid_hz": 1938.2,
+     "rolloff85_hz": 516.8,
+     "low_share": 0.329,
+     "mid_share": 0.6601,
+     "high_share": 0.0109,
+     "flatness": 0.1123,
+     "peak_hz": 258.4,
+     "total_energy": 9097.302547
+    },
+    "seam": {
+     "jump": 5e-05,
+     "wrap_d2": 5e-05,
+     "d2_median": 0.00077,
+     "d2_p995": 0.02128,
+     "d2_ratio": 0.0023,
+     "head_db": -6.79,
+     "tail_db": -92.58
+    }
+   }
+  },
+  {
+   "id": "structure_destroy_futuristic_01",
+   "file": "sfx/battle/structure_destroy_futuristic_01.wav",
+   "event": "structure.destroyed",
+   "category": "battle",
+   "era": "futuristic",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 3.3,
+     "limit": {
+      "expected": 3.3,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 3.3,
+     "limit": {
+      "min": 2.2,
+      "max": 4.5
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -17.83,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": 1e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.46099853515625,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 4780.7,
+      "energy": 6916.125626
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.11,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 42.79,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 3.3,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -17.83,
+    "crest_db": 13.83,
+    "dc": 5.192161302652374e-07,
+    "clipped": 0,
+    "lead_ms": 0.11337868480725624,
+    "tail_ms": 42.7891156462585,
+    "second_diff": 0.46099853515625,
+    "spectral": {
+     "centroid_hz": 4780.7,
+     "rolloff85_hz": 1894.9,
+     "low_share": 0.2358,
+     "mid_share": 0.679,
+     "high_share": 0.0852,
+     "flatness": 0.3705,
+     "peak_hz": 495.3,
+     "total_energy": 6916.125626
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 5e-05,
+     "d2_median": 0.00106,
+     "d2_p995": 0.10897,
+     "d2_ratio": 0.0004,
+     "head_db": -10.13,
+     "tail_db": -91.72
+    }
+   }
+  },
+  {
+   "id": "structure_destroy_futuristic_02",
+   "file": "sfx/battle/structure_destroy_futuristic_02.wav",
+   "event": "structure.destroyed",
+   "category": "battle",
+   "era": "futuristic",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 3.55,
+     "limit": {
+      "expected": 3.55,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 3.55,
+     "limit": {
+      "min": 2.2,
+      "max": 4.5
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -16.88,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -0.0,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.4552001953125,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 5732.8,
+      "energy": 3637.400886
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.09,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 42.97,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 3.55,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -16.88,
+    "crest_db": 12.88,
+    "dc": -2.9688142495848107e-07,
+    "clipped": 0,
+    "lead_ms": 0.09070294784580499,
+    "tail_ms": 42.97052154195011,
+    "second_diff": 0.4552001953125,
+    "spectral": {
+     "centroid_hz": 5732.8,
+     "rolloff85_hz": 2907.0,
+     "low_share": 0.3879,
+     "mid_share": 0.421,
+     "high_share": 0.1911,
+     "flatness": 0.4168,
+     "peak_hz": 1055.1,
+     "total_energy": 3637.400886
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 0.0,
+     "d2_median": 0.00097,
+     "d2_p995": 0.11129,
+     "d2_ratio": 0.0,
+     "head_db": -10.87,
+     "tail_db": -91.96
+    }
+   }
+  },
+  {
+   "id": "structure_destroy_industrial_01",
+   "file": "sfx/battle/structure_destroy_industrial_01.wav",
+   "event": "structure.destroyed",
+   "category": "battle",
+   "era": "industrial",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 3.2,
+     "limit": {
+      "expected": 3.2,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 3.2,
+     "limit": {
+      "min": 2.2,
+      "max": 4.5
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -17.31,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -1e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.536865234375,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 3115.1,
+      "energy": 16010.137713
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.11,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 42.7,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 3.2,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -17.31,
+    "crest_db": 13.31,
+    "dc": -6.517855758839994e-07,
+    "clipped": 0,
+    "lead_ms": 0.11337868480725624,
+    "tail_ms": 42.6984126984127,
+    "second_diff": 0.536865234375,
+    "spectral": {
+     "centroid_hz": 3115.1,
+     "rolloff85_hz": 366.1,
+     "low_share": 0.104,
+     "mid_share": 0.8767,
+     "high_share": 0.0192,
+     "flatness": 0.2249,
+     "peak_hz": 344.5,
+     "total_energy": 16010.137713
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 5e-05,
+     "d2_median": 0.00097,
+     "d2_p995": 0.04987,
+     "d2_ratio": 0.001,
+     "head_db": -5.58,
+     "tail_db": -92.07
+    }
+   }
+  },
+  {
+   "id": "structure_destroy_industrial_02",
+   "file": "sfx/battle/structure_destroy_industrial_02.wav",
+   "event": "structure.destroyed",
+   "category": "battle",
+   "era": "industrial",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 3.45,
+     "limit": {
+      "expected": 3.45,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 3.45,
+     "limit": {
+      "min": 2.2,
+      "max": 4.5
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -17.96,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": 2e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.397796630859375,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 3624.9,
+      "energy": 6120.793567
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.11,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 40.95,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 3.45,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -17.96,
+    "crest_db": 13.96,
+    "dc": 1.56353821344359e-06,
+    "clipped": 0,
+    "lead_ms": 0.11337868480725624,
+    "tail_ms": 40.952380952380956,
+    "second_diff": 0.397796630859375,
+    "spectral": {
+     "centroid_hz": 3624.9,
+     "rolloff85_hz": 1399.7,
+     "low_share": 0.1304,
+     "mid_share": 0.8388,
+     "high_share": 0.0308,
+     "flatness": 0.2647,
+     "peak_hz": 646.0,
+     "total_energy": 6120.793567
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 0.0,
+     "d2_median": 0.00082,
+     "d2_p995": 0.05219,
+     "d2_ratio": 0.0,
+     "head_db": -7.37,
+     "tail_db": -91.85
+    }
+   }
+  },
+  {
+   "id": "structure_destroy_medieval_01",
+   "file": "sfx/battle/structure_destroy_medieval_01.wav",
+   "event": "structure.destroyed",
+   "category": "battle",
+   "era": "medieval",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 3.1,
+     "limit": {
+      "expected": 3.1,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 3.1,
+     "limit": {
+      "min": 2.2,
+      "max": 4.5
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -17.02,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -0.0,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.38336181640625,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 2853.7,
+      "energy": 13742.262446
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.09,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 41.25,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 3.1,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -17.02,
+    "crest_db": 13.02,
+    "dc": -4.890938020033282e-07,
+    "clipped": 0,
+    "lead_ms": 0.09070294784580499,
+    "tail_ms": 41.24716553287982,
+    "second_diff": 0.38336181640625,
+    "spectral": {
+     "centroid_hz": 2853.7,
+     "rolloff85_hz": 1270.5,
+     "low_share": 0.0782,
+     "mid_share": 0.8938,
+     "high_share": 0.0279,
+     "flatness": 0.1849,
+     "peak_hz": 430.7,
+     "total_energy": 13742.262446
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 0.0,
+     "d2_median": 0.00102,
+     "d2_p995": 0.05195,
+     "d2_ratio": 0.0,
+     "head_db": -6.06,
+     "tail_db": -92.54
+    }
+   }
+  },
+  {
+   "id": "structure_destroy_medieval_02",
+   "file": "sfx/battle/structure_destroy_medieval_02.wav",
+   "event": "structure.destroyed",
+   "category": "battle",
+   "era": "medieval",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 3.35,
+     "limit": {
+      "expected": 3.35,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 3.35,
+     "limit": {
+      "min": 2.2,
+      "max": 4.5
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -17.43,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": 2e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.237548828125,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 3169.4,
+      "energy": 6904.097787
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.09,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 40.07,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 3.35,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -17.43,
+    "crest_db": 13.43,
+    "dc": 2.0084774231520965e-06,
+    "clipped": 0,
+    "lead_ms": 0.09070294784580499,
+    "tail_ms": 40.06802721088435,
+    "second_diff": 0.237548828125,
+    "spectral": {
+     "centroid_hz": 3169.4,
+     "rolloff85_hz": 1528.9,
+     "low_share": 0.0924,
+     "mid_share": 0.8026,
+     "high_share": 0.105,
+     "flatness": 0.2084,
+     "peak_hz": 753.7,
+     "total_energy": 6904.097787
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 0.0,
+     "d2_median": 0.00097,
+     "d2_p995": 0.04382,
+     "d2_ratio": 0.0,
+     "head_db": -7.06,
+     "tail_db": -92.11
+    }
+   }
+  },
+  {
+   "id": "structure_destroy_stone_01",
+   "file": "sfx/battle/structure_destroy_stone_01.wav",
+   "event": "structure.destroyed",
+   "category": "battle",
+   "era": "stone",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 2.9,
+     "limit": {
+      "expected": 2.9,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 2.9,
+     "limit": {
+      "min": 2.2,
+      "max": 4.5
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -17.33,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -0.0,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.09197998046875,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 1144.8,
+      "energy": 8936.282868
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.11,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 44.49,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 2.9,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -17.33,
+    "crest_db": 13.33,
+    "dc": -4.6197537923215265e-07,
+    "clipped": 0,
+    "lead_ms": 0.11337868480725624,
+    "tail_ms": 44.48979591836735,
+    "second_diff": 0.09197998046875,
+    "spectral": {
+     "centroid_hz": 1144.8,
+     "rolloff85_hz": 366.1,
+     "low_share": 0.7093,
+     "mid_share": 0.2871,
+     "high_share": 0.0036,
+     "flatness": 0.062,
+     "peak_hz": 236.9,
+     "total_energy": 8936.282868
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 0.0,
+     "d2_median": 0.00077,
+     "d2_p995": 0.0148,
+     "d2_ratio": 0.0,
+     "head_db": -8.12,
+     "tail_db": -92.26
+    }
+   }
+  },
+  {
+   "id": "structure_destroy_stone_02",
+   "file": "sfx/battle/structure_destroy_stone_02.wav",
+   "event": "structure.destroyed",
+   "category": "battle",
+   "era": "stone",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 3.15,
+     "limit": {
+      "expected": 3.15,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 3.15,
+     "limit": {
+      "min": 2.2,
+      "max": 4.5
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -17.0,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -0.0,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.09307861328125,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 1103.1,
+      "energy": 9969.082996
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.11,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 52.0,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 3.15,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -17.0,
+    "crest_db": 13.0,
+    "dc": -7.579141527642803e-08,
+    "clipped": 0,
+    "lead_ms": 0.11337868480725624,
+    "tail_ms": 51.99546485260771,
+    "second_diff": 0.09307861328125,
+    "spectral": {
+     "centroid_hz": 1103.1,
+     "rolloff85_hz": 129.2,
+     "low_share": 0.9376,
+     "mid_share": 0.0592,
+     "high_share": 0.0033,
+     "flatness": 0.0564,
+     "peak_hz": 107.7,
+     "total_energy": 9969.082996
+    },
+    "seam": {
+     "jump": 5e-05,
+     "wrap_d2": 5e-05,
+     "d2_median": 0.00073,
+     "d2_p995": 0.0134,
+     "d2_ratio": 0.0036,
+     "head_db": -7.44,
+     "tail_db": -92.58
     }
    }
   },
@@ -13784,6 +16443,1316 @@
      "d2_ratio": 0.0005,
      "head_db": -4.94,
      "tail_db": -53.41
+    }
+   }
+  },
+  {
+   "id": "turret_fire_classical_01",
+   "file": "sfx/battle/turret_fire_classical_01.wav",
+   "event": "turret.fire",
+   "category": "battle",
+   "era": "classical",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 0.5,
+     "limit": {
+      "expected": 0.5,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 0.5,
+     "limit": {
+      "min": 0.35,
+      "max": 1.2
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -20.08,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": 1e-05,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.199676513671875,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 1592.7,
+      "energy": 8226.95964
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.09,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 4.69,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 0.5,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -20.08,
+    "crest_db": 16.08,
+    "dc": 1.0477009814342403e-05,
+    "clipped": 0,
+    "lead_ms": 0.09070294784580499,
+    "tail_ms": 4.6938775510204085,
+    "second_diff": 0.199676513671875,
+    "spectral": {
+     "centroid_hz": 1592.7,
+     "rolloff85_hz": 753.7,
+     "low_share": 0.6725,
+     "mid_share": 0.3227,
+     "high_share": 0.0048,
+     "flatness": 0.0869,
+     "peak_hz": 129.2,
+     "total_energy": 8226.95964
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 0.0,
+     "d2_median": 0.00039,
+     "d2_p995": 0.06046,
+     "d2_ratio": 0.0,
+     "head_db": -7.07,
+     "tail_db": -52.72
+    }
+   }
+  },
+  {
+   "id": "turret_fire_classical_02",
+   "file": "sfx/battle/turret_fire_classical_02.wav",
+   "event": "turret.fire",
+   "category": "battle",
+   "era": "classical",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 0.5,
+     "limit": {
+      "expected": 0.5,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 0.5,
+     "limit": {
+      "min": 0.35,
+      "max": 1.2
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -19.37,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": 9e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.2496337890625,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 1610.7,
+      "energy": 11554.699462
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.07,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 4.15,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 0.5,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -19.37,
+    "crest_db": 15.36,
+    "dc": 9.404396524234693e-06,
+    "clipped": 0,
+    "lead_ms": 0.06802721088435373,
+    "tail_ms": 4.149659863945578,
+    "second_diff": 0.2496337890625,
+    "spectral": {
+     "centroid_hz": 1610.7,
+     "rolloff85_hz": 129.2,
+     "low_share": 0.9577,
+     "mid_share": 0.0403,
+     "high_share": 0.002,
+     "flatness": 0.0973,
+     "peak_hz": 129.2,
+     "total_energy": 11554.699462
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 5e-05,
+     "d2_median": 0.00039,
+     "d2_p995": 0.05698,
+     "d2_ratio": 0.0008,
+     "head_db": -6.08,
+     "tail_db": -53.66
+    }
+   }
+  },
+  {
+   "id": "turret_fire_futuristic_01",
+   "file": "sfx/battle/turret_fire_futuristic_01.wav",
+   "event": "turret.fire",
+   "category": "battle",
+   "era": "futuristic",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 0.62,
+     "limit": {
+      "expected": 0.62,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 0.62,
+     "limit": {
+      "min": 0.35,
+      "max": 1.2
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -20.22,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -2e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.33740234375,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 4191.2,
+      "energy": 7126.301299
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.07,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 7.26,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 0.62,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -20.22,
+    "crest_db": 16.22,
+    "dc": -1.8974428649147832e-06,
+    "clipped": 0,
+    "lead_ms": 0.06802721088435373,
+    "tail_ms": 7.2562358276643995,
+    "second_diff": 0.33740234375,
+    "spectral": {
+     "centroid_hz": 4191.2,
+     "rolloff85_hz": 2497.9,
+     "low_share": 0.6669,
+     "mid_share": 0.0205,
+     "high_share": 0.3126,
+     "flatness": 0.3002,
+     "peak_hz": 129.2,
+     "total_energy": 7126.301299
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 0.0,
+     "d2_median": 0.00102,
+     "d2_p995": 0.20983,
+     "d2_ratio": 0.0,
+     "head_db": -7.92,
+     "tail_db": -61.91
+    }
+   }
+  },
+  {
+   "id": "turret_fire_futuristic_02",
+   "file": "sfx/battle/turret_fire_futuristic_02.wav",
+   "event": "turret.fire",
+   "category": "battle",
+   "era": "futuristic",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 0.78,
+     "limit": {
+      "expected": 0.78,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 0.78,
+     "limit": {
+      "min": 0.35,
+      "max": 1.2
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -20.53,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -1e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.46234130859375,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 4010.0,
+      "energy": 8068.064066
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.07,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 9.14,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 0.78,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -20.53,
+    "crest_db": 16.53,
+    "dc": -1.1888352429647073e-06,
+    "clipped": 0,
+    "lead_ms": 0.06802721088435373,
+    "tail_ms": 9.138321995464853,
+    "second_diff": 0.46234130859375,
+    "spectral": {
+     "centroid_hz": 4010.0,
+     "rolloff85_hz": 2110.3,
+     "low_share": 0.7925,
+     "mid_share": 0.0236,
+     "high_share": 0.184,
+     "flatness": 0.2918,
+     "peak_hz": 129.2,
+     "total_energy": 8068.064066
+    },
+    "seam": {
+     "jump": 5e-05,
+     "wrap_d2": 5e-05,
+     "d2_median": 0.00063,
+     "d2_p995": 0.20243,
+     "d2_ratio": 0.0002,
+     "head_db": -8.04,
+     "tail_db": -66.28
+    }
+   }
+  },
+  {
+   "id": "turret_fire_industrial_01",
+   "file": "sfx/battle/turret_fire_industrial_01.wav",
+   "event": "turret.fire",
+   "category": "battle",
+   "era": "industrial",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 0.85,
+     "limit": {
+      "expected": 0.85,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 0.85,
+     "limit": {
+      "min": 0.35,
+      "max": 1.2
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -18.74,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": 8e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.755279541015625,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 2433.0,
+      "energy": 12614.442753
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.05,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 16.46,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 0.85,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -18.74,
+    "crest_db": 14.74,
+    "dc": 8.252812843887554e-06,
+    "clipped": 0,
+    "lead_ms": 0.045351473922902494,
+    "tail_ms": 16.462585034013607,
+    "second_diff": 0.755279541015625,
+    "spectral": {
+     "centroid_hz": 2433.0,
+     "rolloff85_hz": 129.2,
+     "low_share": 0.9677,
+     "mid_share": 0.0307,
+     "high_share": 0.0017,
+     "flatness": 0.2181,
+     "peak_hz": 129.2,
+     "total_energy": 12614.442753
+    },
+    "seam": {
+     "jump": 0.0001,
+     "wrap_d2": 0.00019,
+     "d2_median": 0.0001,
+     "d2_p995": 0.07748,
+     "d2_ratio": 0.0025,
+     "head_db": -5.4,
+     "tail_db": -74.62
+    }
+   }
+  },
+  {
+   "id": "turret_fire_industrial_02",
+   "file": "sfx/battle/turret_fire_industrial_02.wav",
+   "event": "turret.fire",
+   "category": "battle",
+   "era": "industrial",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 0.85,
+     "limit": {
+      "expected": 0.85,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 0.85,
+     "limit": {
+      "min": 0.35,
+      "max": 1.2
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -20.35,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": 1e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.887664794921875,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 2378.6,
+      "energy": 10893.93913
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.05,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 17.19,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 0.85,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -20.35,
+    "crest_db": 16.35,
+    "dc": 1.328656462585034e-06,
+    "clipped": 0,
+    "lead_ms": 0.045351473922902494,
+    "tail_ms": 17.188208616780045,
+    "second_diff": 0.887664794921875,
+    "spectral": {
+     "centroid_hz": 2378.6,
+     "rolloff85_hz": 129.2,
+     "low_share": 0.9643,
+     "mid_share": 0.0342,
+     "high_share": 0.0015,
+     "flatness": 0.2195,
+     "peak_hz": 107.7,
+     "total_energy": 10893.93913
+    },
+    "seam": {
+     "jump": 5e-05,
+     "wrap_d2": 0.0001,
+     "d2_median": 0.0001,
+     "d2_p995": 0.0726,
+     "d2_ratio": 0.0013,
+     "head_db": -6.11,
+     "tail_db": -79.75
+    }
+   }
+  },
+  {
+   "id": "turret_fire_medieval_01",
+   "file": "sfx/battle/turret_fire_medieval_01.wav",
+   "event": "turret.fire",
+   "category": "battle",
+   "era": "medieval",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 0.62,
+     "limit": {
+      "expected": 0.62,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 0.62,
+     "limit": {
+      "min": 0.35,
+      "max": 1.2
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -22.24,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": 1e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.28814697265625,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 3349.0,
+      "energy": 2451.08321
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.07,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 6.89,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 0.62,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -22.24,
+    "crest_db": 18.24,
+    "dc": 1.4230821486860874e-06,
+    "clipped": 0,
+    "lead_ms": 0.06802721088435373,
+    "tail_ms": 6.893424036281179,
+    "second_diff": 0.28814697265625,
+    "spectral": {
+     "centroid_hz": 3349.0,
+     "rolloff85_hz": 3876.0,
+     "low_share": 0.021,
+     "mid_share": 0.5331,
+     "high_share": 0.4459,
+     "flatness": 0.1328,
+     "peak_hz": 1679.6,
+     "total_energy": 2451.08321
+    },
+    "seam": {
+     "jump": 5e-05,
+     "wrap_d2": 0.0001,
+     "d2_median": 0.0016,
+     "d2_p995": 0.17736,
+     "d2_ratio": 0.0005,
+     "head_db": -10.27,
+     "tail_db": -60.24
+    }
+   }
+  },
+  {
+   "id": "turret_fire_medieval_02",
+   "file": "sfx/battle/turret_fire_medieval_02.wav",
+   "event": "turret.fire",
+   "category": "battle",
+   "era": "medieval",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 0.62,
+     "limit": {
+      "expected": 0.62,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 0.62,
+     "limit": {
+      "min": 0.35,
+      "max": 1.2
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -22.34,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -4e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.299713134765625,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 3313.0,
+      "energy": 2459.85651
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.07,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 7.46,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 0.62,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -22.34,
+    "crest_db": 18.34,
+    "dc": -3.937752016129032e-06,
+    "clipped": 0,
+    "lead_ms": 0.06802721088435373,
+    "tail_ms": 7.4603174603174605,
+    "second_diff": 0.299713134765625,
+    "spectral": {
+     "centroid_hz": 3313.0,
+     "rolloff85_hz": 3639.1,
+     "low_share": 0.0192,
+     "mid_share": 0.5919,
+     "high_share": 0.389,
+     "flatness": 0.1465,
+     "peak_hz": 452.2,
+     "total_energy": 2459.85651
+    },
+    "seam": {
+     "jump": 0.0,
+     "wrap_d2": 5e-05,
+     "d2_median": 0.00169,
+     "d2_p995": 0.1675,
+     "d2_ratio": 0.0003,
+     "head_db": -10.91,
+     "tail_db": -60.5
+    }
+   }
+  },
+  {
+   "id": "turret_fire_stone_01",
+   "file": "sfx/battle/turret_fire_stone_01.wav",
+   "event": "turret.fire",
+   "category": "battle",
+   "era": "stone",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 0.55,
+     "limit": {
+      "expected": 0.55,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 0.55,
+     "limit": {
+      "min": 0.35,
+      "max": 1.2
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -19.88,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": -3e-06,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.14849853515625,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 1250.7,
+      "energy": 10335.776933
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.07,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 6.03,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 0.55,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -19.88,
+    "crest_db": 15.88,
+    "dc": -2.5113620258709544e-06,
+    "clipped": 0,
+    "lead_ms": 0.06802721088435373,
+    "tail_ms": 6.0317460317460325,
+    "second_diff": 0.14849853515625,
+    "spectral": {
+     "centroid_hz": 1250.7,
+     "rolloff85_hz": 172.3,
+     "low_share": 0.9142,
+     "mid_share": 0.0827,
+     "high_share": 0.0031,
+     "flatness": 0.0639,
+     "peak_hz": 129.2,
+     "total_energy": 10335.776933
+    },
+    "seam": {
+     "jump": 5e-05,
+     "wrap_d2": 5e-05,
+     "d2_median": 0.00039,
+     "d2_p995": 0.05514,
+     "d2_ratio": 0.0009,
+     "head_db": -14.75,
+     "tail_db": -59.45
+    }
+   }
+  },
+  {
+   "id": "turret_fire_stone_02",
+   "file": "sfx/battle/turret_fire_stone_02.wav",
+   "event": "turret.fire",
+   "category": "battle",
+   "era": "stone",
+   "loop": false,
+   "status": "PASS",
+   "checks": {
+    "format": {
+     "ok": true,
+     "value": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     },
+     "limit": {
+      "bits": 16,
+      "rate": 44100,
+      "channels": 1
+     }
+    },
+    "duration": {
+     "ok": true,
+     "value": 0.55,
+     "limit": {
+      "expected": 0.55,
+      "tol": 0.002
+     }
+    },
+    "duration_range": {
+     "ok": true,
+     "value": 0.55,
+     "limit": {
+      "min": 0.35,
+      "max": 1.2
+     }
+    },
+    "no_clipping": {
+     "ok": true,
+     "value": {
+      "clipped": 0,
+      "peak": -4.0
+     },
+     "limit": {
+      "clipped": 0,
+      "peak_max": -1.0
+     }
+    },
+    "not_silent": {
+     "ok": true,
+     "value": -19.37,
+     "limit": {
+      "min": -45.0
+     }
+    },
+    "dc_offset": {
+     "ok": true,
+     "value": 1.4e-05,
+     "limit": 0.002
+    },
+    "click_free": {
+     "ok": true,
+     "value": 0.162567138671875,
+     "limit": 1.5
+    },
+    "spectrum": {
+     "ok": true,
+     "value": {
+      "centroid": 1236.9,
+      "energy": 12985.190878
+     },
+     "limit": {
+      "centroid": [
+       40.0,
+       12000.0
+      ],
+      "energy": ">0"
+     }
+    },
+    "peak_target": {
+     "ok": true,
+     "value": -4.0,
+     "limit": {
+      "target": -4.0,
+      "tol": 0.6
+     }
+    },
+    "attack": {
+     "ok": true,
+     "value": 0.09,
+     "limit": 8.0
+    },
+    "tail": {
+     "ok": true,
+     "value": 6.51,
+     "limit": 250.0
+    }
+   },
+   "metrics": {
+    "duration": 0.55,
+    "channels": 1,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -19.37,
+    "crest_db": 15.37,
+    "dc": 1.3779778009688723e-05,
+    "clipped": 0,
+    "lead_ms": 0.09070294784580499,
+    "tail_ms": 6.507936507936508,
+    "second_diff": 0.162567138671875,
+    "spectral": {
+     "centroid_hz": 1236.9,
+     "rolloff85_hz": 150.7,
+     "low_share": 0.9578,
+     "mid_share": 0.0397,
+     "high_share": 0.0026,
+     "flatness": 0.0631,
+     "peak_hz": 129.2,
+     "total_energy": 12985.190878
+    },
+    "seam": {
+     "jump": 5e-05,
+     "wrap_d2": 5e-05,
+     "d2_median": 0.00039,
+     "d2_p995": 0.05978,
+     "d2_ratio": 0.0008,
+     "head_db": -15.03,
+     "tail_db": -57.92
     }
    }
   }

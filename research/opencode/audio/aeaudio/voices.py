@@ -292,6 +292,9 @@ def _whoosh(dur: float, rng: dsp.Rng, f_start: float, f_end: float,
     n = dsp.n_samples(dur)
     src = dsp.pink(n, rng)
     swept = dsp.svf_sweep(src, f_start, f_end, q=q, mode="bp")
+    # a whoosh that keeps its top octave is a hiss; arrow and rock flight are
+    # dominated by the 400-2500 Hz band
+    dsp.biquad(swept, "lp", 3600.0, 0.7)
     env = dsp.perc_env(n, attack=0.03, tau=dur * 0.32)
     for i in range(n):
         swept[i] *= env[i] * amp
@@ -327,6 +330,7 @@ def arrow_release(kind: str, variant: int, rng: dsp.Rng) -> array:
         env = dsp.perc_env(len(string), 0.0008, 0.10)
         for i in range(len(string)):
             string[i] *= env[i]
+        dsp.biquad(string, "lp", 4200.0, 0.7)
         _place(out, string, 0.0, 0.55)
         _place(out, _whoosh(0.34 * (1.0, 0.9)[(variant - 1) % 2], rng,
                             420.0 * vp, 1500.0 * vp, q=1.1), 0.006, 0.55)
@@ -347,6 +351,7 @@ def arrow_release(kind: str, variant: int, rng: dsp.Rng) -> array:
         _place(out, latch, 0.002, 0.5)
         string = dsp.karplus_strong(int(0.22 * SR), 126.0 * vp, rng, decay=0.993,
                                     brightness=0.4)
+        dsp.biquad(string, "lp", 3800.0, 0.7)
         _place(out, string, 0.004, 0.35)
         _place(out, _whoosh(0.30, rng, 500.0 * vp, 1700.0 * vp, q=1.3),
                0.012, 0.4)
@@ -786,7 +791,7 @@ def recruit(era: Era, variant: int, rng: dsp.Rng) -> array:
                                  hp=1200.0, lp=7000.0)
             _place(out, sn, t, 0.30 + 0.08 * k)
         whistle_n = int(0.9 * SR)
-        w = dsp.sine(whistle_n, 1180.0 * vp, amp=0.30)
+        w = dsp.sine(whistle_n, 1180.0 * vp, amp=0.38)
         for i in range(whistle_n):
             t = i / SR
             w[i] *= 0.5 + 0.5 * math.sin(TAU * 7.0 * t)
@@ -796,11 +801,28 @@ def recruit(era: Era, variant: int, rng: dsp.Rng) -> array:
         env = dsp.perc_env(len(thud), 0.002, 0.05)
         for i in range(len(thud)):
             thud[i] *= env[i]
-        _place(out, thud, 0.0, 0.4)
+        _place(out, thud, 0.0, 0.6)
+        _place(out, thud, 0.30, 0.45)
+        # regimental body: a low brass fifth under the whole call
+        for f, g in ((58.27, 0.20), (87.31, 0.09)):
+            hold = dsp.sine(int(1.35 * SR), f, amp=g)
+            henv = dsp.adsr(len(hold), 0.08, 0.2, 0.8, 0.5)
+            for i in range(len(hold)):
+                hold[i] *= henv[i]
+            _place(out, hold, 0.0, 0.8)
     else:
         # futuristic: rising arpeggio, glassy
         notes = (523.25, 659.25, 783.99, 1046.5) if variant % 2 == 0 else \
                 (440.0, 587.33, 880.0, 1174.7)
+        # a held confirmation under the arpeggio: without it the chime is very
+        # sparse and sits 8 dB under the horns of the other eras
+        bodyf = 261.63 if variant % 2 == 0 else 220.0
+        body = dsp.sine(int(1.25 * SR), bodyf, amp=0.28)
+        dsp.add(body, dsp.sine(int(1.25 * SR), bodyf * 1.5, amp=0.12))
+        benv = dsp.adsr(len(body), 0.06, 0.15, 0.7, 0.5)
+        for i in range(len(body)):
+            body[i] *= benv[i]
+        _place(out, body, 0.0, 0.5)
         for k, f in enumerate(notes):
             nd = int(0.55 * SR)
             v = dsp.sine(nd, f, amp=0.32)
@@ -1019,6 +1041,17 @@ def turret_fire(era: Era, variant: int, rng: dsp.Rng) -> array:
         _place(out, latch, 0.002, 0.55)
         _place(out, _whoosh(0.28, rng, 480.0 * vp, 1500.0 * vp, q=1.2),
                0.008, 0.35)
+        # the bolt leaving a wooden frame: without this the sound is a hiss
+        # with no body and sits 6 dB under the rest of the turret family
+        thud = dsp.sine_sweep(int(0.18 * SR), 150.0 * vp, 62.0, amp=0.9)
+        tenv = dsp.perc_env(len(thud), 0.002, 0.045)
+        for i in range(len(thud)):
+            thud[i] *= tenv[i]
+        _place(out, thud, 0.0, 0.55)
+        tok = dsp.modal(int(0.20 * SR),
+                        ((320.0 * vp, 0.05, 0.5), (610.0 * vp, 0.03, 0.25)),
+                        rng, detune=0.012)
+        _place(out, tok, 0.006, 0.35)
     elif era.id == "medieval":
         dur = 0.62
         out = dsp.zeros(dsp.n_samples(dur))
@@ -1029,6 +1062,7 @@ def turret_fire(era: Era, variant: int, rng: dsp.Rng) -> array:
             env = dsp.perc_env(nd, 0.0008, 0.07)
             for i in range(nd):
                 s[i] *= env[i]
+            dsp.biquad(s, "lp", 4500.0, 0.7)
             _place(out, s, k * 0.06, 0.45)
             _place(out, _whoosh(0.25, rng, 550.0 * vp, 1700.0 * vp, q=1.3),
                    k * 0.06, 0.28)
@@ -1054,21 +1088,24 @@ def turret_fire(era: Era, variant: int, rng: dsp.Rng) -> array:
                           (1780.0, 0.02, 0.12)), rng, detune=0.006)
         _place(out, mech, 0.03, 0.3)
     else:
-        dur = 0.62
+        dur = 0.62 if variant == 1 else 0.78
         out = dsp.zeros(dsp.n_samples(dur))
-        pulse = dsp.sine_sweep(int(0.22 * SR), 2800.0 * vp, 480.0 * vp, amp=0.6)
-        env = dsp.perc_env(len(pulse), 0.0008, 0.045)
-        for i in range(len(pulse)):
-            pulse[i] *= env[i]
-        _place(out, pulse, 0.0, 0.6)
-        _place(out, dsp.noise_burst(int(0.10 * SR), rng, 0.0003, 0.010,
-                                    hp=2400.0, lp=13000.0), 0.0, 0.4)
-        sub = dsp.sine_sweep(int(0.30 * SR), 150.0, 44.0, amp=0.7)
-        env2 = dsp.perc_env(len(sub), 0.002, 0.06)
-        for i in range(len(sub)):
-            sub[i] *= env2[i]
-        _place(out, sub, 0.0, 0.6)
-        hum = dsp.sine(int(0.34 * SR), 740.0, amp=0.12)
+        shots = ((0.0, 1.0),) if variant == 1 else ((0.0, 1.0), (0.075, 0.55))
+        for off, g in shots:
+            pulse = dsp.sine_sweep(int(0.22 * SR), 2800.0 * vp,
+                                   480.0 * vp, amp=0.6)
+            env = dsp.perc_env(len(pulse), 0.0008, 0.045)
+            for i in range(len(pulse)):
+                pulse[i] *= env[i]
+            _place(out, pulse, off, 0.6 * g)
+            _place(out, dsp.noise_burst(int(0.10 * SR), rng, 0.0003, 0.010,
+                                        hp=2400.0, lp=13000.0), off, 0.4 * g)
+            sub = dsp.sine_sweep(int(0.30 * SR), 150.0 * vp, 44.0, amp=0.7)
+            env2 = dsp.perc_env(len(sub), 0.002, 0.06)
+            for i in range(len(sub)):
+                sub[i] *= env2[i]
+            _place(out, sub, off, 0.6 * g)
+        hum = dsp.sine(int(0.34 * SR), 740.0 * vp, amp=0.12)
         env3 = dsp.perc_env(len(hum), 0.004, 0.08)
         for i in range(len(hum)):
             hum[i] *= env3[i]

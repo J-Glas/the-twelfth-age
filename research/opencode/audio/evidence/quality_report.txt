@@ -1,6 +1,6 @@
 Age Evolution audio pack - objective quality report
 ================================================================
-checked 105  passed 105  failed 0  status PASS
+checked 135  passed 135  failed 0  status PASS
 
 no_clipping        ok   no sample at full scale; peak <= -1 dBFS
 not_silent         ok   RMS >= -45 dBFS
@@ -22,6 +22,7 @@ unique audio: PASS
 distinct variants: PASS
 
 event                              max corr  closest pair
+base.damage                          0.9918  ['base_damage_classical_02', 'base_damage_medieval_02']
 combat.blunt_hit                     0.9850  ['club_impact_industrial_03', 'club_impact_medieval_01']
 combat.energy_weapon                 0.9974  ['laser_01', 'laser_02']
 combat.gunshot                       0.9789  ['rifle_shot_01', 'rifle_shot_02']
@@ -29,17 +30,22 @@ combat.melee_hit                     0.9949  ['sword_impact_classical_03', 'swor
 combat.projectile_hit                0.9927  ['arrow_impact_classical_03', 'arrow_impact_medieval_01']
 combat.projectile_loose              0.9960  ['energy_bolt_release_futuristic_01', 'energy_bolt_release_futuristic_02']
 economy.collect                      0.9886  ['resource_collect_coin_classical_01', 'resource_collect_stone_stone_01']
+structure.destroyed                  0.9544  ['structure_destroy_futuristic_02', 'structure_destroy_industrial_02']
+turret.fire                          0.9897  ['turret_fire_medieval_01', 'turret_fire_medieval_02']
 unit.footstep                        0.9981  ['footstep_medieval_01', 'footstep_medieval_02']
-unit.trained                         0.9607  ['recruit_classical_02', 'recruit_stone_02']
+unit.trained                         0.9760  ['recruit_industrial_01', 'recruit_industrial_02']
 
 event                                  n  rms min  rms max   spread
+base.damage                           10   -20.53   -17.54     2.99
 combat.blunt_hit                      15   -19.19   -12.35     6.84
 combat.energy_weapon                   7   -22.63   -18.95     3.68
 combat.gunshot                         7   -22.21   -18.11     4.10
 combat.melee_hit                      15   -20.89   -15.87     5.02
 combat.projectile_hit                 14   -27.70   -20.75     6.95
-combat.projectile_loose               12   -25.43   -20.14     5.29
+combat.projectile_loose               12   -26.35   -20.01     6.34
 economy.collect                       10   -30.28   -25.71     4.57
+structure.destroyed                   10   -17.96   -16.88     1.08
+turret.fire                           10   -22.34   -18.74     3.60
 unit.footstep                         15   -30.27   -28.00     2.27
-unit.trained                          10   -26.62   -18.91     7.71
+unit.trained                          10   -24.81   -18.91     5.90
 
