@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Scene and data smoke verification (REQ-A01, A02, A08, A10, A12, B03, C03, C04, D02, D03,
-## G05).
+## G05, G06).
 ##
 ## Run:
 ##   tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game \
@@ -52,6 +52,7 @@ func _run_all() -> void:
 	_test_hud()
 	_test_end_overlay()
 	_test_team_identity()
+	_test_depth_ordering()
 
 	if checks < EXPECTED_MIN_CHECKS:
 		failures.append("only %d of at least %d checks ran" % [checks, EXPECTED_MIN_CHECKS])
@@ -244,7 +245,7 @@ func _test_combat_feedback() -> void:
 		"REQ-D02 the bar width follows the health ratio")
 	check(fighter.anim.modulate != Color.WHITE, "REQ-D02 a hit flashes the sprite")
 
-	var numbers := _find_all(battle.get_node("Units"), "Label")
+	var numbers := _find_all(battle.get_node("Effects"), "Label")
 	var number_labels: Array = []
 	for label in numbers:
 		if String(label.name).begins_with("DamageNumber"):
@@ -413,6 +414,88 @@ func _test_team_identity() -> void:
 	var enemy := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 900.0)
 	check(enemy.anim.flip_h != unit.anim.flip_h,
 		"REQ-C04 the two sides face each other by direction as well")
+	battle.free()
+
+
+func _test_depth_ordering() -> void:
+	# REQ-G06: in a crowd the overlap has to read as depth, and an effect must never be
+	# hidden behind a body. Three claims are measured here, and the ordering of the claims is
+	# the order in which each one can fail: the unit views carry a depth taken from where the
+	# body stands (not from the order it was spawned in), the projectiles own a layer above
+	# every unit, and the floating damage text owns one above both. The last two are asserted
+	# on a real shot and a real hit, because a layer that is ordered but never used hides the
+	# same defect an unordered one does.
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 13, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var units_layer: Node2D = battle.get_node_or_null("Units")
+	var projectile_layer: Node2D = battle.get_node_or_null("Projectiles")
+	var effect_layer: Node2D = battle.get_node_or_null("Effects")
+	check(units_layer != null and projectile_layer != null and effect_layer != null,
+		"REQ-G06 the field has a unit, a projectile and an effect layer")
+	if units_layer == null or projectile_layer == null or effect_layer == null:
+		battle.free()
+		return
+
+	# Depth comes from the lane position, in both directions, and never from spawn order.
+	var left := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 300.0)
+	var right := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 900.0)
+	check(right.node.z_index > left.node.z_index,
+		"REQ-G06 the unit further along the lane draws in front",
+		"%d vs %d" % [right.node.z_index, left.node.z_index])
+	var newcomer := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 200.0)
+	check(newcomer.node.z_index < left.node.z_index,
+		"REQ-G06 the newest unit does not push itself in front of an older one",
+		"%d vs %d" % [newcomer.node.z_index, left.node.z_index])
+
+	# Walking past a neighbour swaps them: the depth follows the body, not its birth.
+	left.x = 1140.0
+	battle._sync_views()
+	check(left.node.z_index > right.node.z_index,
+		"REQ-G06 a unit that walks past a neighbour takes the front",
+		"%d vs %d" % [left.node.z_index, right.node.z_index])
+
+	# A base is a structure, not a body on the lane: the units in front of it cover it.
+	var base_view: Node2D = battle.base_of(Battle.SIDE_PLAYER).node
+	check(base_view.z_index < newcomer.node.z_index,
+		"REQ-G06 a base stays behind the units that stand in front of it",
+		"%d vs %d" % [base_view.z_index, newcomer.node.z_index])
+
+	var deepest: int = -4096
+	for child in units_layer.get_children():
+		if child is Node2D:
+			deepest = maxi(deepest, child.z_index)
+	check(projectile_layer.z_index > deepest,
+		"REQ-G06 the projectile layer is in front of every unit",
+		"%d vs %d" % [projectile_layer.z_index, deepest])
+	check(effect_layer.z_index > projectile_layer.z_index,
+		"REQ-G06 the effect layer is in front of the projectiles",
+		"%d vs %d" % [effect_layer.z_index, projectile_layer.z_index])
+
+	# A shot that is actually in the air, and a hit that actually happened.
+	var hunter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_hunter", 400.0)
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 480.0)
+	hunter.cooldown = 0.0
+	battle.step(0.02)
+	check(battle.projectiles.size() == 1,
+		"REQ-G06 a ranged attack puts one shot on the field",
+		str(battle.projectiles.size()))
+	if battle.projectiles.size() == 1:
+		var shot = battle.projectiles[0].get("node", null)
+		check(shot != null and shot.get_parent() == projectile_layer,
+			"REQ-G06 the shot is drawn on the projectile layer")
+		check(projectile_layer.z_index > deepest,
+			"REQ-G06 the shot in flight is in front of every unit body")
+	var numbers := _find_all(effect_layer, "Label")
+	check(numbers.size() >= 1,
+		"REQ-G06 the hit draws its damage number on the effect layer",
+		str(numbers.size()))
+	check(effect_layer.z_index > deepest,
+		"REQ-G06 the damage number is in front of every unit body")
+	check(_find_all(units_layer, "Label").is_empty(),
+		"REQ-G06 no floating text shares a layer with the unit bodies")
 	battle.free()
 
 

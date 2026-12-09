@@ -52,6 +52,14 @@
     "hit_speed_scale": 1.0,
     "death_speed_scale": 0.8
   },
+  "depth": {
+    "_about": "Draw order across the single lane (REQ-G06). Every unit and turret carries a z-index derived from its lane position inside [unit_z_min, unit_z_max], so a crowd reads as depth and the stacking is a function of where a body stands, not of which one spawned first. `structure_z` keeps a base behind the units standing in front of it. `projectile_z` and `effect_z` are whole layers above every unit, so a shot or a damage number is never hidden behind a body.",
+    "structure_z": 0,
+    "unit_z_min": 10,
+    "unit_z_max": 90,
+    "projectile_z": 120,
+    "effect_z": 200
+  },
   "duel": {
     "_about": "Thresholds the duel matrix is judged against (REQ-G03, REQ-G04, D63). The matrix itself is measured by the `duel` suite; these two numbers are the designer's bar, so they live here and not in the checker.",
     "dominance_ceiling": 0.70,

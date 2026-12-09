@@ -106,6 +106,7 @@ var _fx_rng := RandomNumberGenerator.new()
 var show_effects: bool = true
 var _unit_layer: Node2D
 var _projectile_layer: Node2D
+var _effect_layer: Node2D
 var _ground_y: float = 600.0
 var _unit_height: float = 132.0
 var _bounds: Dictionary = {}
@@ -179,12 +180,43 @@ func _clear_world() -> void:
 
 
 func _build_layers() -> void:
+	## The draw order, back to front: the arena (this node's `_draw`), the structures, the
+	## units on the depth their lane position earns them, then two whole layers that must
+	## stay in front of every body - the projectiles and the floating damage text. Node order
+	## alone would decide the stacking, which makes it a record of spawn time instead of a
+	## reading of the field (REQ-G06).
 	_unit_layer = Node2D.new()
 	_unit_layer.name = "Units"
+	_unit_layer.z_index = 0
 	add_child(_unit_layer)
 	_projectile_layer = Node2D.new()
 	_projectile_layer.name = "Projectiles"
+	_projectile_layer.z_index = int(data.balance_number("depth", "projectile_z", 120))
 	add_child(_projectile_layer)
+	_effect_layer = Node2D.new()
+	_effect_layer.name = "Effects"
+	_effect_layer.z_index = int(data.balance_number("depth", "effect_z", 200))
+	add_child(_effect_layer)
+
+
+func _structure_z() -> int:
+	return int(data.balance_number("depth", "structure_z", 0))
+
+
+func _lane_z(x: float) -> int:
+	## The depth a body earns from where it stands on the lane: further along the lane is
+	## nearer the viewer. Continuous in x, so a walking unit does not change its stacking
+	## against a neighbour without moving past it, and independent of spawn order.
+	var width: float = maxf(float(_bounds.get("width", 1280)), 1.0)
+	var low: float = data.balance_number("depth", "unit_z_min", 10)
+	var high: float = data.balance_number("depth", "unit_z_max", 90)
+	var fraction: float = clamp(x / width, 0.0, 1.0)
+	return int(round(low + (high - low) * fraction))
+
+
+func _assign_unit_depth(f: Fighter) -> void:
+	if f.node != null and is_instance_valid(f.node):
+		f.node.z_index = _lane_z(f.x)
 
 
 func _build_side(side: int) -> void:
@@ -566,7 +598,7 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 			"speed": attacker.projectile_speed,
 			"damage": attacker.damage,
 			"splash": attacker.splash_radius,
-			"node": null,
+			"node": _build_projectile_view(attacker),
 		})
 	else:
 		_apply_damage(attacker.side, target, attacker.damage, false)
@@ -576,6 +608,23 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 
 func _projectile_height(side: int) -> float:
 	return _ground_y - 78.0
+
+
+func _build_projectile_view(attacker: Fighter) -> Node2D:
+	## A shot is drawn on its own layer, above every body, so a crowded lane can never hide
+	## what is flying through it (REQ-G06). It is a plain polygon rather than art: the
+	## prototype has no projectile sprites, and a shape tinted with the team colour already
+	## reads as "the blue side shot at me".
+	var arrow := Polygon2D.new()
+	arrow.name = "Projectile"
+	arrow.polygon = PackedVector2Array([
+		Vector2(-11, -3), Vector2(9, 0), Vector2(-11, 3), Vector2(-15, 0),
+	])
+	arrow.color = _team_colour(attacker.side).lightened(0.45)
+	arrow.scale = Vector2(1.0 if attacker.side == SIDE_PLAYER else -1.0, 1.0)
+	arrow.position = Vector2(attacker.x, _projectile_height(attacker.side))
+	_projectile_layer.add_child(arrow)
+	return arrow
 
 
 func _tick_projectiles(delta: float) -> void:
@@ -757,6 +806,7 @@ func spawn_unit_at(side: int, unit_id: String, x: float) -> Fighter:
 	f.x = x
 	if f.node != null:
 		f.node.position = Vector2(f.x, _ground_y - _unit_height)
+		_assign_unit_depth(f)
 	return f
 
 
@@ -958,6 +1008,7 @@ func _build_unit_view(f: Fighter) -> void:
 	_add_ground_ring(node, f.side)
 	f.health_fill = _add_health_bar(node, f, 22.0)
 	node.position = Vector2(f.x, _ground_y - _unit_height)
+	node.z_index = _lane_z(f.x)
 	_unit_layer.add_child(node)
 	f.node = node
 	f.anim = anim
@@ -984,6 +1035,7 @@ func _build_turret_view(f: Fighter) -> void:
 	node.add_child(cap)
 	f.health_fill = _add_health_bar(node, f, -height - 16.0)
 	node.position = Vector2(f.x, _ground_y)
+	node.z_index = _lane_z(f.x)
 	_unit_layer.add_child(node)
 	f.node = node
 
@@ -1015,6 +1067,9 @@ func _build_base_view(base: Fighter) -> void:
 	node.add_child(label)
 	base.health_fill = _add_health_bar(node, base, -height - 18.0, 140.0)
 	node.position = Vector2(base.x, _ground_y)
+	# A base is a structure, not a body on the lane: it stays behind the units that fight in
+	# front of it, whichever end of the field it stands on (REQ-G06).
+	node.z_index = _structure_z()
 	add_child(node)
 	base.node = node
 
@@ -1067,7 +1122,10 @@ func _spawn_damage_number(target: Fighter, amount: float) -> void:
 	label.add_theme_font_size_override("font_size", 18)
 	label.position = Vector2(target.x - 8 + _fx_rng.randf_range(-12.0, 12.0),
 		_ground_y - 128.0 + _fx_rng.randf_range(-6.0, 6.0))
-	_unit_layer.add_child(label)
+	# On the effect layer, not among the unit views: a number that shares a layer with the
+	# bodies is drawn over the ones spawned before it and under the ones spawned after, so a
+	# crowded lane hides the very feedback the hit produced (REQ-G06).
+	_effect_layer.add_child(label)
 	floating.append({"node": label, "t": 0.0, "y": float(label.position.y)})
 
 
@@ -1099,6 +1157,8 @@ func _sync_views() -> void:
 			continue
 		if f.kind == "unit":
 			f.node.position = Vector2(f.x, _ground_y - _unit_height)
+			# A unit that walks past a neighbour has to change places with it (REQ-G06).
+			_assign_unit_depth(f)
 			if not f.alive:
 				_play(f, "death")
 			elif f.hurt_timer > 0.0:
