@@ -1176,7 +1176,7 @@
       "title": "Recruitment UI explains itself: cost, role and shortcut on every card",
       "milestone": "I",
       "priority": 82,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-B03"
       ],
@@ -1194,7 +1194,7 @@
       "title": "The end of a match is presented, and an era advance is announced",
       "milestone": "I",
       "priority": 83,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-D06"
       ],

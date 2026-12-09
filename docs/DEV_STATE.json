@@ -5,21 +5,21 @@
   "project": "Age Evolution",
   "phase": "alpha01",
   "currentMilestone": "I",
-  "currentTask": "T-I03",
+  "currentTask": "wrap-up",
   "run": {
     "id": "20261209T131006Z",
     "startedAt": "2026-12-09T13:10:06Z",
     "deadlineAt": "2026-12-09T16:52:06Z",
     "hoursAuthorised": 3.7,
-    "elapsedSeconds": 4045,
-    "sessionsCompleted": 11,
+    "elapsedSeconds": 4588,
+    "sessionsCompleted": 12,
     "tokens": {
       "prompt": 0,
       "completion": 0,
-      "total": 30468998
+      "total": 34381229
     },
     "costUsd": 0.0,
-    "lastStopReason": "stop requested by the user"
+    "lastStopReason": "no unblocked work remains"
   },
   "requirements": {
     "_about": "Evidence ladder from docs/DEFINITION_OF_DONE.md. Not verified work is never COMPLETE.",
@@ -56,7 +56,7 @@
     "REQ-D04": "TEST_VERIFIED",
     "REQ-D05": "TEST_VERIFIED",
     "REQ-E01": "RUNTIME_VERIFIED",
-    "REQ-E02": "RUNTIME_VERIFIED",
+    "REQ-E02": "TEST_VERIFIED",
     "REQ-E03": "RUNTIME_VERIFIED",
     "REQ-E04": "RUNTIME_VERIFIED",
     "REQ-F01": "TEST_VERIFIED",
@@ -69,30 +69,30 @@
     "REQ-G02": "TEST_VERIFIED",
     "REQ-G03": "TEST_VERIFIED",
     "REQ-G04": "TEST_VERIFIED",
-    "REQ-G05": "NOT_STARTED",
-    "REQ-G06": "NOT_STARTED",
-    "REQ-G07": "IN_PROGRESS",
+    "REQ-G05": "TEST_VERIFIED",
+    "REQ-G06": "TEST_VERIFIED",
+    "REQ-G07": "TEST_VERIFIED",
     "REQ-G08": "TEST_VERIFIED",
-    "REQ-G09": "NOT_STARTED",
-    "REQ-G10": "NOT_STARTED",
-    "REQ-H01": "NOT_STARTED",
+    "REQ-G09": "TEST_VERIFIED",
+    "REQ-G10": "TEST_VERIFIED",
+    "REQ-H01": "TEST_VERIFIED",
     "REQ-H02": "TEST_VERIFIED",
-    "REQ-H03": "NOT_STARTED",
-    "REQ-H04": "NOT_STARTED",
-    "REQ-H05": "NOT_STARTED",
-    "REQ-H07": "NOT_STARTED",
-    "REQ-H08": "NOT_STARTED",
-    "REQ-I01": "NOT_STARTED",
+    "REQ-H03": "TEST_VERIFIED",
+    "REQ-H04": "TEST_VERIFIED",
+    "REQ-H05": "TEST_VERIFIED",
+    "REQ-H07": "TEST_VERIFIED",
+    "REQ-H08": "TEST_VERIFIED",
+    "REQ-I01": "TEST_VERIFIED",
     "REQ-I02": "TEST_VERIFIED",
-    "REQ-I03": "NOT_STARTED",
-    "REQ-I04": "NOT_STARTED"
+    "REQ-I03": "TEST_VERIFIED",
+    "REQ-I04": "TEST_VERIFIED"
   },
   "tests": {
     "_about": "Last observed result per suite. Written by tests/run_suites.ps1 through the controller.",
     "smoke": {
       "status": "PASS",
       "exit": 0,
-      "at": "2026-12-09T14:17:31Z"
+      "at": "2026-12-09T14:26:34Z"
     },
     "sim": {
       "status": "PASS",
@@ -166,14 +166,14 @@
     "evidence": "scripts/verify_export.ps1: headless self-test played 600 s to a decision and restarted; windowed start rendered; reports/export_build_screenshot.png"
   },
   "recentCommits": [
+    "198d220 chore(project): The end of a match is presented, and an era advance is announced",
+    "6f9bbc4 chore(project): Recruitment UI explains itself: cost, role and shortcut on every card",
+    "0561067 fix(build): report a failed export by its real cause, not a null exit code",
+    "b2417fd fix(background): automated runs never open a window, and headless is not windowed evidence",
     "d7fb141 chore(project): Combat feedback that reads at a glance: impact dust, death debris, attack flash",
     "f1c7fc2 chore(project): The battlefield reads as a place: layered background with an era palette",
     "61f38a4 chore(project): Complete the release metadata a shipped build must carry",
-    "500e6ee chore(project): Evaluate the measured base-defence balance candidate inside the game",
-    "51b9682 chore(project): Fail closed on missing or malformed game data",
-    "554cd95 chore(project): Reconcile the asset quality gates with the art bible",
-    "ea597cf feat(alpha): Validate and integrate the OpenCode deliverables when they arrive",
-    "ffb3cab feat(alpha): Tune the balance the matrix exposes, and record the matrix as evidence"
+    "500e6ee chore(project): Evaluate the measured base-defence balance candidate inside the game"
   ],
   "history": [],
   "totalChecks": 882,
@@ -185,5 +185,25 @@
     "steps": 1200,
     "machine": "AMD Ryzen 5 5600X, headless, simulation step only",
     "gate": "pending: REQ-G07 / T-G06"
-  }
+  },
+  "pending": [
+    {
+      "id": "P-1",
+      "what": "Windowed rendering of the exported build (scripts/verify_export.ps1 -Interactive)",
+      "why": "Background execution policy D67: an automated run may not open a window on the owner's desktop. The headless self-test does run the shipped code path for 600 s, but it never touches the renderer, so it is not evidence that the build draws.",
+      "status": "PENDING"
+    },
+    {
+      "id": "P-2",
+      "what": "Fresh in-game screenshot and animation preview capture",
+      "why": "Same policy: capture needs a windowed renderer. reports/export_build_screenshot.png is from an earlier interactive run and is not presented as current.",
+      "status": "PENDING"
+    },
+    {
+      "id": "P-3",
+      "what": "Four asset gate failures named by D70 (prehistoric_melee walk 07->08 IoU 0.3638, attack 01->02 IoU 0.3879, attack_02 detached club 3.78 %, industrial_grenadier attack_00 fragment 2.33 %)",
+      "why": "The repair is a GPU re-roll through scripts/phase03_produce.py, never image surgery. Gates stay red until a re-roll runs.",
+      "status": "PENDING"
+    }
+  ]
 }
