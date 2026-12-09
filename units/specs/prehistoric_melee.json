@@ -1,5 +1,5 @@
 {
-  "_about": "Declarative unit specification (Phase 03 format v1). The character prompt, the noun tokens and the five attack poses are the only unit-specific inputs; idle/walk/hit/death poses come from units/templates/cycles.json.",
+  "_about": "Declarative unit specification (Phase 03 format v1). The character prompt, the noun tokens and the five attack poses are the only unit-specific inputs; idle/walk/hit/death poses come from units/templates/cycles.json. ATTEMPT RECORD (2026-12-09): seed raised 4310001 -> 4310101 to re-roll walk and attack, because the tightened gates (D70) fail walk 07->08 (min IoU 0.3638 < 0.40), attack 01->02 (0.3879 < 0.40) and attack_02 (detached club 3.78 % > 2 %). Re-roll, never image surgery (D22/D34).",
   "format_version": 1,
   "id": "prehistoric_melee",
   "title": "Prehistoric Melee Infantry",
@@ -9,7 +9,7 @@
   "beard": true,
   "face_visible": true,
   "style_preset": "ae_heavy_ink",
-  "seed": 4310001,
+  "seed": 4310101,
   "character_prompt": "a prehistoric stone-age melee warrior, compact stocky body with short legs, oversized head and oversized hands, gripping a huge stone-headed wooden club in one raised hand, wearing a brown leather loincloth with a shoulder strap and fur ankle wraps, bare chest with two simple painted stripes, short messy dark hair, heavy brow, barefoot, determined",
   "tokens": {
     "weapon": "a huge stone-headed wooden club",

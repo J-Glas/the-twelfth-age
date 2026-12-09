@@ -18489,9 +18489,9 @@
     "frames": 8,
     "gate_profile": "walk",
     "identity": {
-     "colours_median": 47,
+     "colours_median": 48,
      "height_median_px": 192.0,
-     "ink_median": 0.458
+     "ink_median": 0.4701
     },
     "gates": {
      "ground_alignment": {
@@ -18514,7 +18514,7 @@
      "proportion_stability": {
       "value": {
        "height_median_px": 192.0,
-       "relative_spread": 0.0365
+       "relative_spread": 0.0417
       },
       "limit": 0.1,
       "status": "PASS",
@@ -18522,16 +18522,16 @@
      },
      "weapon_persistence": {
       "value": {
-       "aspect_relative_spread": 0.1454,
+       "aspect_relative_spread": 0.177,
        "aspects": [
-        1.0423,
-        0.9786,
-        0.9323,
-        0.9378,
-        0.9583,
-        0.9124,
-        0.963,
-        1.0521
+        1.0312,
+        0.9105,
+        1.0319,
+        1.0521,
+        1.0156,
+        0.8848,
+        1.0674,
+        1.0357
        ],
        "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
       },
@@ -18589,9 +18589,9 @@
      },
      "temporal_continuity": {
       "value": {
-       "mean_iou": 0.5606,
-       "min_iou": 0.3638,
-       "max_iou": 0.6898
+       "mean_iou": 0.4915,
+       "min_iou": 0.311,
+       "max_iou": 0.7621
       },
       "limit": [
        0.45,
@@ -18601,16 +18601,16 @@
      },
      "continuity_overlap": {
       "value": {
-       "min_iou": 0.3638,
+       "min_iou": 0.311,
        "iou_sequence": [
-        0.582,
-        0.5633,
-        0.6898,
-        0.6098,
-        0.5799,
-        0.4938,
-        0.3638,
-        0.6022
+        0.5608,
+        0.3696,
+        0.7621,
+        0.3352,
+        0.4888,
+        0.4296,
+        0.6746,
+        0.311
        ]
       },
       "limit": 0.4,
@@ -18619,16 +18619,16 @@
      },
      "continuity_no_jump": {
       "value": {
-       "max_mean_abs_diff": 44.75,
+       "max_mean_abs_diff": 52.83,
        "diffs": [
-        31.77,
-        33.42,
-        25.14,
-        25.24,
-        29.27,
-        35.51,
-        44.75,
-        28.79
+        32.42,
+        43.47,
+        20.3,
+        48.03,
+        37.8,
+        39.61,
+        25.68,
+        52.83
        ],
        "method": "consecutive frames composited over white, mean absolute RGB difference"
       },
@@ -18637,8 +18637,8 @@
      },
      "outline_quality": {
       "value": {
-       "ink_fraction_min": 0.4267,
-       "ink_fraction_spread": 0.1233
+       "ink_fraction_min": 0.4565,
+       "ink_fraction_spread": 0.1155
       },
       "limit": "ink >= 0.008 in every frame",
       "status": "PASS"
@@ -18654,10 +18654,10 @@
      },
      "ingame_readability_64px": {
       "value": {
-       "min_silhouette_px": 1608,
-       "min_ink_fraction": 0.4465,
-       "min_luma_levels": 9,
-       "mean_edge_contrast": 60.0
+       "min_silhouette_px": 1639,
+       "min_ink_fraction": 0.4579,
+       "min_luma_levels": 10,
+       "mean_edge_contrast": 60.1
       },
       "limit": {
        "area": 350,
@@ -18671,8 +18671,8 @@
        "max_colours_per_frame": 48,
        "palette_size_limit": 48,
        "retired_histogram_metric": {
-        "mean_hist_similarity": 0.9646,
-        "min_hist_similarity": 0.9319,
+        "mean_hist_similarity": 0.9782,
+        "min_hist_similarity": 0.955,
         "why_retired": "measured material share, not paint drift: a different surface facing the camera legitimately removes a shading tone, so the metric failed three cycles whose palette is verified identical to the passing ones"
        }
       },
@@ -18681,7 +18681,7 @@
      },
      "leg_motion": {
       "value": {
-       "mean_lower_iou": 0.5401,
+       "mean_lower_iou": 0.5179,
        "note": "lower-third silhouette overlap between consecutive frames"
       },
       "limit": "<= 0.97 (legs move)",
@@ -18696,7 +18696,6 @@
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
-         -1,
          1
         ],
         "head_thickness": [
@@ -18704,26 +18703,27 @@
          1
         ],
         "eye_offset": [
+         -1,
          1
         ]
        },
        "frames_measured": 8,
-       "eye_cue_frames": 7
+       "eye_cue_frames": 8
       },
       "limit": "one sign, |score| >= 0.02, over every frame of the cycle, for a cue that is available on the whole roster",
       "status": "NOT VERIFIED",
-      "reason": "face cue consistent on this cycle, but it only exists on unhelmeted units, so it cannot cover the roster",
+      "reason": "the face cue is inconsistent on this cycle as well",
       "note": "three cues measured: foot-band skew, head-edge thickness, eye offset relative to the head box. The eye cue is the only one that is specific - it holds one sign across walk frames on unhelmeted units (prehistoric_melee, medieval_armored) - but it simply does not exist on helmets and visors."
      }
     },
     "frames_detail": [
      {
       "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_00.png",
-      "height": 189,
-      "width": 197,
-      "aspect": 1.0423,
-      "area": 15320,
-      "ink_fraction": 0.4424,
+      "height": 192,
+      "width": 198,
+      "aspect": 1.0312,
+      "area": 16554,
+      "ink_fraction": 0.5108,
       "dominant": 1.0,
       "islands": 0,
       "components": 1,
@@ -18731,29 +18731,59 @@
       "dark_boundary": 1.0,
       "ground": 249,
       "colours": 48,
-      "bottom_share": 0.0704,
-      "core_height": 187,
-      "core_aspect": 1.053,
+      "bottom_share": 0.0573,
+      "core_height": 190,
+      "core_aspect": 1.037,
       "facing": {
        "frame": {
-        "feet_skew": 0.0211,
-        "head_thickness": -0.4509,
-        "eye_offset": 0.357
+        "feet_skew": 0.0167,
+        "head_thickness": -0.8786,
+        "eye_offset": 0.0769
        },
        "mirror": {
-        "feet_skew": -0.0211,
-        "head_thickness": 0.4509,
-        "eye_offset": -0.357
+        "feet_skew": -0.0167,
+        "head_thickness": 0.8786,
+        "eye_offset": -0.0769
        }
       }
      },
      {
       "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_01.png",
-      "height": 187,
-      "width": 183,
-      "aspect": 0.9786,
-      "area": 15907,
-      "ink_fraction": 0.4267,
+      "height": 190,
+      "width": 173,
+      "aspect": 0.9105,
+      "area": 14065,
+      "ink_fraction": 0.4954,
+      "dominant": 1.0,
+      "islands": 0,
+      "components": 1,
+      "stray_share": 0.0,
+      "dark_boundary": 1.0,
+      "ground": 249,
+      "colours": 47,
+      "bottom_share": 0.0812,
+      "core_height": 188,
+      "core_aspect": 0.92,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0488,
+        "head_thickness": 0.2593,
+        "eye_offset": 0.2151
+       },
+       "mirror": {
+        "feet_skew": -0.0488,
+        "head_thickness": -0.2593,
+        "eye_offset": -0.2151
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_02.png",
+      "height": 188,
+      "width": 194,
+      "aspect": 1.0319,
+      "area": 15309,
+      "ink_fraction": 0.4565,
       "dominant": 1.0,
       "islands": 0,
       "components": 1,
@@ -18761,89 +18791,59 @@
       "dark_boundary": 1.0,
       "ground": 249,
       "colours": 48,
-      "bottom_share": 0.0683,
-      "core_height": 185,
-      "core_aspect": 0.989,
+      "bottom_share": 0.0472,
+      "core_height": 186,
+      "core_aspect": 1.043,
       "facing": {
        "frame": {
-        "feet_skew": 0.0545,
-        "head_thickness": -0.8028,
-        "eye_offset": 0.356
+        "feet_skew": 0.045,
+        "head_thickness": -0.0887,
+        "eye_offset": 0.3639
        },
        "mirror": {
-        "feet_skew": -0.0545,
-        "head_thickness": 0.8028,
-        "eye_offset": -0.356
-       }
-      }
-     },
-     {
-      "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_02.png",
-      "height": 192,
-      "width": 179,
-      "aspect": 0.9323,
-      "area": 15163,
-      "ink_fraction": 0.4781,
-      "dominant": 1.0,
-      "islands": 0,
-      "components": 1,
-      "stray_share": 0.0,
-      "dark_boundary": 1.0,
-      "ground": 249,
-      "colours": 47,
-      "bottom_share": 0.0669,
-      "core_height": 191,
-      "core_aspect": 0.937,
-      "facing": {
-       "frame": {
-        "feet_skew": 0.0158,
-        "head_thickness": -0.1394,
-        "eye_offset": 0.349
-       },
-       "mirror": {
-        "feet_skew": -0.0158,
-        "head_thickness": 0.1394,
-        "eye_offset": -0.349
+        "feet_skew": -0.045,
+        "head_thickness": 0.0887,
+        "eye_offset": -0.3639
        }
       }
      },
      {
       "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_03.png",
-      "height": 193,
-      "width": 181,
-      "aspect": 0.9378,
-      "area": 14504,
-      "ink_fraction": 0.4715,
+      "height": 192,
+      "width": 202,
+      "aspect": 1.0521,
+      "area": 15644,
+      "ink_fraction": 0.4794,
       "dominant": 1.0,
       "islands": 0,
       "components": 1,
       "stray_share": 0.0,
       "dark_boundary": 1.0,
       "ground": 249,
-      "colours": 47,
-      "bottom_share": 0.0753,
-      "core_height": 191,
-      "core_aspect": 0.948,
+      "colours": 48,
+      "bottom_share": 0.0583,
+      "core_height": 190,
+      "core_aspect": 1.063,
       "facing": {
        "frame": {
-        "feet_skew": 0.0184,
-        "head_thickness": -0.1528,
-        "eye_offset": 0.3486
+        "feet_skew": 0.0357,
+        "head_thickness": -0.0732,
+        "eye_offset": 0.3609
        },
        "mirror": {
-        "feet_skew": -0.0184,
-        "head_thickness": 0.1528,
-        "eye_offset": -0.3486
+        "feet_skew": -0.0357,
+        "head_thickness": 0.0732,
+        "eye_offset": -0.3609
        }
       }
      },
      {
       "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_04.png",
       "height": 192,
-      "width": 184,
-      "aspect": 0.9583,
-      "area": 14154,
-      "ink_fraction": 0.4308,
+      "width": 195,
+      "aspect": 1.0156,
+      "area": 15924,
+      "ink_fraction": 0.4608,
       "dominant": 1.0,
       "islands": 0,
       "components": 1,
@@ -18851,59 +18851,29 @@
       "dark_boundary": 1.0,
       "ground": 249,
       "colours": 48,
-      "bottom_share": 0.0461,
+      "bottom_share": 0.0585,
       "core_height": 190,
-      "core_aspect": 0.968,
+      "core_aspect": 1.026,
       "facing": {
        "frame": {
-        "feet_skew": -0.1401,
-        "head_thickness": 0.1398,
-        "eye_offset": 0.3338
+        "feet_skew": -0.0158,
+        "head_thickness": 0.6902,
+        "eye_offset": -0.062
        },
        "mirror": {
-        "feet_skew": 0.1401,
-        "head_thickness": -0.1398,
-        "eye_offset": -0.3338
+        "feet_skew": 0.0158,
+        "head_thickness": -0.6902,
+        "eye_offset": 0.062
        }
       }
      },
      {
       "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_05.png",
-      "height": 194,
-      "width": 177,
-      "aspect": 0.9124,
-      "area": 15027,
-      "ink_fraction": 0.4503,
-      "dominant": 1.0,
-      "islands": 0,
-      "components": 1,
-      "stray_share": 0.0,
-      "dark_boundary": 1.0,
-      "ground": 249,
-      "colours": 47,
-      "bottom_share": 0.0757,
-      "core_height": 193,
-      "core_aspect": 0.917,
-      "facing": {
-       "frame": {
-        "feet_skew": -0.0093,
-        "head_thickness": 0.3561,
-        "eye_offset": 0.2186
-       },
-       "mirror": {
-        "feet_skew": 0.0093,
-        "head_thickness": -0.3561,
-        "eye_offset": -0.2186
-       }
-      }
-     },
-     {
-      "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_06.png",
-      "height": 189,
-      "width": 182,
-      "aspect": 0.963,
-      "area": 15476,
-      "ink_fraction": 0.4658,
+      "height": 191,
+      "width": 169,
+      "aspect": 0.8848,
+      "area": 14647,
+      "ink_fraction": 0.4735,
       "dominant": 1.0,
       "islands": 0,
       "components": 1,
@@ -18911,49 +18881,79 @@
       "dark_boundary": 1.0,
       "ground": 249,
       "colours": 48,
-      "bottom_share": 0.0596,
-      "core_height": 187,
-      "core_aspect": 0.973,
+      "bottom_share": 0.0614,
+      "core_height": 189,
+      "core_aspect": 0.894,
       "facing": {
        "frame": {
-        "feet_skew": 0.0046,
-        "head_thickness": 0.2134,
-        "eye_offset": 0.2299
+        "feet_skew": -0.0028,
+        "head_thickness": 0.3392,
+        "eye_offset": 0.2113
        },
        "mirror": {
-        "feet_skew": -0.0046,
-        "head_thickness": -0.2134,
-        "eye_offset": -0.2299
+        "feet_skew": 0.0028,
+        "head_thickness": -0.3392,
+        "eye_offset": -0.2113
        }
       }
      },
      {
-      "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_07.png",
-      "height": 192,
-      "width": 202,
-      "aspect": 1.0521,
-      "area": 15307,
-      "ink_fraction": 0.4832,
+      "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_06.png",
+      "height": 193,
+      "width": 206,
+      "aspect": 1.0674,
+      "area": 15094,
+      "ink_fraction": 0.4651,
       "dominant": 1.0,
       "islands": 0,
       "components": 1,
       "stray_share": 0.0,
       "dark_boundary": 1.0,
       "ground": 249,
-      "colours": 47,
-      "bottom_share": 0.05,
-      "core_height": 190,
-      "core_aspect": 1.063,
+      "colours": 48,
+      "bottom_share": 0.0676,
+      "core_height": 191,
+      "core_aspect": 1.079,
       "facing": {
        "frame": {
-        "feet_skew": -0.0067,
-        "head_thickness": 0.0064,
-        "eye_offset": null
+        "feet_skew": 0.0151,
+        "head_thickness": -0.2335,
+        "eye_offset": 0.3608
        },
        "mirror": {
-        "feet_skew": 0.0067,
-        "head_thickness": -0.0064,
-        "eye_offset": null
+        "feet_skew": -0.0151,
+        "head_thickness": 0.2335,
+        "eye_offset": -0.3608
+       }
+      }
+     },
+     {
+      "file": "assets\\phase03\\prehistoric_melee\\walk\\walk_07.png",
+      "height": 196,
+      "width": 203,
+      "aspect": 1.0357,
+      "area": 16144,
+      "ink_fraction": 0.4667,
+      "dominant": 1.0,
+      "islands": 0,
+      "components": 1,
+      "stray_share": 0.0,
+      "dark_boundary": 1.0,
+      "ground": 249,
+      "colours": 48,
+      "bottom_share": 0.0491,
+      "core_height": 194,
+      "core_aspect": 1.046,
+      "facing": {
+       "frame": {
+        "feet_skew": 0.0058,
+        "head_thickness": -0.1579,
+        "eye_offset": 0.3657
+       },
+       "mirror": {
+        "feet_skew": -0.0058,
+        "head_thickness": 0.1579,
+        "eye_offset": -0.3657
        }
       }
      }
@@ -18967,7 +18967,7 @@
     "identity": {
      "colours_median": 48,
      "height_median_px": 192.0,
-     "ink_median": 0.4818
+     "ink_median": 0.4601
     },
     "gates": {
      "ground_alignment": {
@@ -18995,13 +18995,13 @@
      },
      "weapon_persistence": {
       "value": {
-       "aspect_relative_spread": 0.3063,
+       "aspect_relative_spread": 0.2284,
        "aspects": [
-        0.7268,
+        0.8073,
+        0.9892,
+        0.7989,
         0.8889,
-        0.9259,
-        0.9355,
-        1.0104
+        0.8333
        ],
        "note": "width/height spread: a vanished, duplicated or rescaled weapon changes it first"
       },
@@ -19011,9 +19011,9 @@
      },
      "silhouette_cohesion": {
       "value": {
-       "island_frames": 1,
-       "share": 0.2,
-       "min_dominant": 0.9622
+       "island_frames": 0,
+       "share": 0.0,
+       "min_dominant": 1.0
       },
       "limit": {
        "share": 0.2,
@@ -19023,26 +19023,26 @@
      },
      "outline_no_stray_islands": {
       "value": {
-       "max_stray_share": 0.0378,
+       "max_stray_share": 0.0,
        "stray_share_per_frame": [
         0.0,
         0.0,
-        0.0378,
+        0.0,
         0.0,
         0.0
        ],
        "note": "area of every component except the largest, as a share of the frame: a club head that detaches from the hand is a stray island"
       },
       "limit": 0.02,
-      "status": "FAIL"
+      "status": "PASS"
      },
      "outline_component_count": {
       "value": {
-       "max_components": 2,
+       "max_components": 1,
        "components_per_frame": [
         1,
         1,
-        2,
+        1,
         1,
         1
        ],
@@ -19053,8 +19053,8 @@
      },
      "temporal_continuity": {
       "value": {
-       "mean_iou": 0.5094,
-       "min_iou": 0.3879,
+       "mean_iou": 0.4761,
+       "min_iou": 0.3448,
        "max_iou": 0.6669
       },
       "limit": [
@@ -19065,13 +19065,13 @@
      },
      "continuity_overlap": {
       "value": {
-       "min_iou": 0.3879,
+       "min_iou": 0.3448,
        "iou_sequence": [
-        0.3879,
-        0.6669,
-        0.5365,
-        0.515,
-        0.4407
+        0.4226,
+        0.3448,
+        0.4323,
+        0.5137,
+        0.6669
        ]
       },
       "limit": 0.4,
@@ -19080,13 +19080,13 @@
      },
      "continuity_no_jump": {
       "value": {
-       "max_mean_abs_diff": 36.37,
+       "max_mean_abs_diff": 43.22,
        "diffs": [
-        36.37,
-        23.39,
-        32.09,
-        32.22,
-        34.63
+        35.95,
+        43.22,
+        39.46,
+        32.12,
+        20.57
        ],
        "method": "consecutive frames composited over white, mean absolute RGB difference"
       },
@@ -19095,8 +19095,8 @@
      },
      "outline_quality": {
       "value": {
-       "ink_fraction_min": 0.4339,
-       "ink_fraction_spread": 0.1534
+       "ink_fraction_min": 0.4156,
+       "ink_fraction_spread": 0.1289
       },
       "limit": "ink >= 0.008 in every frame",
       "status": "PASS"
@@ -19112,10 +19112,10 @@
      },
      "ingame_readability_64px": {
       "value": {
-       "min_silhouette_px": 1299,
-       "min_ink_fraction": 0.4331,
+       "min_silhouette_px": 1406,
+       "min_ink_fraction": 0.4565,
        "min_luma_levels": 9,
-       "mean_edge_contrast": 60.4
+       "mean_edge_contrast": 60.8
       },
       "limit": {
        "area": 350,
@@ -19129,8 +19129,8 @@
        "max_colours_per_frame": 48,
        "palette_size_limit": 48,
        "retired_histogram_metric": {
-        "mean_hist_similarity": 0.9811,
-        "min_hist_similarity": 0.9693,
+        "mean_hist_similarity": 0.9831,
+        "min_hist_similarity": 0.9801,
         "why_retired": "measured material share, not paint drift: a different surface facing the camera legitimately removes a shading tone, so the metric failed three cycles whose palette is verified identical to the passing ones"
        }
       },
@@ -19139,7 +19139,7 @@
      },
      "leg_motion": {
       "value": {
-       "mean_lower_iou": 0.5467,
+       "mean_lower_iou": 0.3855,
        "note": "lower-third silhouette overlap between consecutive frames"
       },
       "limit": "<= 0.97 (legs move)",
@@ -19154,8 +19154,7 @@
        },
        "signs_on_known_right_facing_frames": {
         "feet_skew": [
-         -1,
-         1
+         -1
         ],
         "head_thickness": [
          -1,
@@ -19178,41 +19177,41 @@
     "frames_detail": [
      {
       "file": "assets\\phase03\\prehistoric_melee\\attack\\attack_00.png",
-      "height": 194,
-      "width": 141,
-      "aspect": 0.7268,
-      "area": 11713,
-      "ink_fraction": 0.5078,
+      "height": 192,
+      "width": 155,
+      "aspect": 0.8073,
+      "area": 12370,
+      "ink_fraction": 0.4601,
       "dominant": 1.0,
       "islands": 0,
       "components": 1,
       "stray_share": 0.0,
       "dark_boundary": 1.0,
       "ground": 249,
-      "colours": 48,
-      "bottom_share": 0.0745,
-      "core_height": 194,
-      "core_aspect": 0.727,
+      "colours": 47,
+      "bottom_share": 0.0794,
+      "core_height": 192,
+      "core_aspect": 0.807,
       "facing": {
        "frame": {
-        "feet_skew": 0.0944,
-        "head_thickness": 0.7222,
-        "eye_offset": 0.2431
+        "feet_skew": 0.0146,
+        "head_thickness": 0.706,
+        "eye_offset": 0.2397
        },
        "mirror": {
-        "feet_skew": -0.0944,
-        "head_thickness": -0.7222,
-        "eye_offset": -0.2431
+        "feet_skew": -0.0146,
+        "head_thickness": -0.706,
+        "eye_offset": -0.2397
        }
       }
      },
      {
       "file": "assets\\phase03\\prehistoric_melee\\attack\\attack_01.png",
-      "height": 198,
-      "width": 176,
-      "aspect": 0.8889,
-      "area": 14541,
-      "ink_fraction": 0.4912,
+      "height": 186,
+      "width": 184,
+      "aspect": 0.9892,
+      "area": 13977,
+      "ink_fraction": 0.4749,
       "dominant": 1.0,
       "islands": 0,
       "components": 1,
@@ -19220,59 +19219,59 @@
       "dark_boundary": 1.0,
       "ground": 249,
       "colours": 48,
-      "bottom_share": 0.0745,
-      "core_height": 198,
-      "core_aspect": 0.889,
+      "bottom_share": 0.0668,
+      "core_height": 184,
+      "core_aspect": 1.0,
       "facing": {
        "frame": {
-        "feet_skew": -0.1648,
-        "head_thickness": -0.0099,
-        "eye_offset": -0.1406
+        "feet_skew": -0.0101,
+        "head_thickness": 0.3824,
+        "eye_offset": -0.0452
        },
        "mirror": {
-        "feet_skew": 0.1648,
-        "head_thickness": 0.0099,
-        "eye_offset": 0.1406
+        "feet_skew": 0.0101,
+        "head_thickness": -0.3824,
+        "eye_offset": 0.0452
        }
       }
      },
      {
       "file": "assets\\phase03\\prehistoric_melee\\attack\\attack_02.png",
       "height": 189,
-      "width": 175,
-      "aspect": 0.9259,
-      "area": 14457,
-      "ink_fraction": 0.4815,
-      "dominant": 0.9622,
-      "islands": 1,
-      "components": 2,
-      "stray_share": 0.0378,
+      "width": 151,
+      "aspect": 0.7989,
+      "area": 14808,
+      "ink_fraction": 0.4611,
+      "dominant": 1.0,
+      "islands": 0,
+      "components": 1,
+      "stray_share": 0.0,
       "dark_boundary": 1.0,
       "ground": 249,
       "colours": 48,
-      "bottom_share": 0.0661,
+      "bottom_share": 0.0721,
       "core_height": 187,
-      "core_aspect": 0.936,
+      "core_aspect": 0.807,
       "facing": {
        "frame": {
-        "feet_skew": -0.1126,
-        "head_thickness": -0.5189,
-        "eye_offset": -0.0134
+        "feet_skew": -0.1382,
+        "head_thickness": -0.3799,
+        "eye_offset": -0.0277
        },
        "mirror": {
-        "feet_skew": 0.1126,
-        "head_thickness": 0.5189,
-        "eye_offset": 0.0134
+        "feet_skew": 0.1382,
+        "head_thickness": 0.3799,
+        "eye_offset": 0.0277
        }
       }
      },
      {
       "file": "assets\\phase03\\prehistoric_melee\\attack\\attack_03.png",
-      "height": 186,
-      "width": 174,
-      "aspect": 0.9355,
-      "area": 13827,
-      "ink_fraction": 0.4339,
+      "height": 198,
+      "width": 176,
+      "aspect": 0.8889,
+      "area": 14708,
+      "ink_fraction": 0.4156,
       "dominant": 1.0,
       "islands": 0,
       "components": 1,
@@ -19280,29 +19279,29 @@
       "dark_boundary": 1.0,
       "ground": 249,
       "colours": 48,
-      "bottom_share": 0.0689,
-      "core_height": 184,
-      "core_aspect": 0.946,
+      "bottom_share": 0.0628,
+      "core_height": 198,
+      "core_aspect": 0.889,
       "facing": {
        "frame": {
-        "feet_skew": -0.0604,
-        "head_thickness": -0.0208,
-        "eye_offset": 0.3378
+        "feet_skew": -0.0759,
+        "head_thickness": 0.0963,
+        "eye_offset": 0.3489
        },
        "mirror": {
-        "feet_skew": 0.0604,
-        "head_thickness": 0.0208,
-        "eye_offset": -0.3378
+        "feet_skew": 0.0759,
+        "head_thickness": -0.0963,
+        "eye_offset": -0.3489
        }
       }
      },
      {
       "file": "assets\\phase03\\prehistoric_melee\\attack\\attack_04.png",
-      "height": 192,
-      "width": 194,
-      "aspect": 1.0104,
-      "area": 15327,
-      "ink_fraction": 0.4818,
+      "height": 198,
+      "width": 165,
+      "aspect": 0.8333,
+      "area": 13965,
+      "ink_fraction": 0.4449,
       "dominant": 1.0,
       "islands": 0,
       "components": 1,
@@ -19310,19 +19309,19 @@
       "dark_boundary": 1.0,
       "ground": 249,
       "colours": 48,
-      "bottom_share": 0.072,
-      "core_height": 192,
-      "core_aspect": 1.01,
+      "bottom_share": 0.064,
+      "core_height": 198,
+      "core_aspect": 0.833,
       "facing": {
        "frame": {
-        "feet_skew": 0.0145,
-        "head_thickness": 0.0538,
-        "eye_offset": 0.3676
+        "feet_skew": 0.0099,
+        "head_thickness": 0.2907,
+        "eye_offset": 0.1277
        },
        "mirror": {
-        "feet_skew": -0.0145,
-        "head_thickness": -0.0538,
-        "eye_offset": -0.3676
+        "feet_skew": -0.0099,
+        "head_thickness": -0.2907,
+        "eye_offset": -0.1277
        }
       }
      }
@@ -21800,25 +21799,25 @@
  "cost": {
   "jobs": 142,
   "generations": 142,
-  "wall_seconds": 8266.0,
-  "generation_seconds": 7719.3,
+  "wall_seconds": 8333.2,
+  "generation_seconds": 7783.5,
   "peak_vram_mb": 7902,
-  "median_vram_mb": 7698,
+  "median_vram_mb": 7696,
   "candidates_evaluated": 598,
   "candidates_rejected": 310,
   "rejection_rate": 0.5184,
   "accepted_frames": 288,
   "units": 12,
   "frames_per_unit": 24.0,
-  "gpu_hours": 2.296,
-  "accepted_frames_per_gpu_hour": 125.4,
-  "storage_mb": 413.4,
-  "per_unit_seconds": 688.8,
-  "per_unit_storage_mb": 34.4,
+  "gpu_hours": 2.315,
+  "accepted_frames_per_gpu_hour": 124.4,
+  "storage_mb": 413.8,
+  "per_unit_seconds": 694.4,
+  "per_unit_storage_mb": 34.5,
   "by_roster": {
    "phase03": {
     "jobs": 72,
-    "wall_seconds": 4146.2,
+    "wall_seconds": 4213.4,
     "units": 6,
     "accepted_frames": 144,
     "rejection_rate": 0.5279
@@ -21832,38 +21831,38 @@
  },
  "forecast": {
   "basis": {
-   "per_unit_wall_seconds": 688.8,
-   "per_unit_storage_mb": 34.4,
+   "per_unit_wall_seconds": 694.4,
+   "per_unit_storage_mb": 34.5,
    "frames_per_unit": 24.0,
    "note": "straight extrapolation of the six measured units; a real production run adds rework for rejected units, which the rejection rate in this report bounds"
   },
   "rows": [
    {
     "units": 50,
-    "gpu_hours": 9.57,
-    "wall_clock_hours": 9.57,
+    "gpu_hours": 9.64,
+    "wall_clock_hours": 9.64,
     "storage_gb": 1.68,
     "jobs": 592,
     "candidates_evaluated": 2492,
-    "useful_frames_per_gpu_hour": 125.4
+    "useful_frames_per_gpu_hour": 124.4
    },
    {
     "units": 100,
-    "gpu_hours": 19.13,
-    "wall_clock_hours": 19.13,
-    "storage_gb": 3.36,
+    "gpu_hours": 19.29,
+    "wall_clock_hours": 19.29,
+    "storage_gb": 3.37,
     "jobs": 1183,
     "candidates_evaluated": 4983,
-    "useful_frames_per_gpu_hour": 125.4
+    "useful_frames_per_gpu_hour": 124.4
    },
    {
     "units": 200,
-    "gpu_hours": 38.27,
-    "wall_clock_hours": 38.27,
-    "storage_gb": 6.72,
+    "gpu_hours": 38.58,
+    "wall_clock_hours": 38.58,
+    "storage_gb": 6.74,
     "jobs": 2367,
     "candidates_evaluated": 9967,
-    "useful_frames_per_gpu_hour": 125.4
+    "useful_frames_per_gpu_hour": 124.4
    }
   ]
  },
@@ -21894,8 +21893,8 @@
     "NOT APPLICABLE": 0
    },
    "outline_no_stray_islands": {
-    "PASS": 58,
-    "FAIL": 2,
+    "PASS": 59,
+    "FAIL": 1,
     "NOT VERIFIED": 0,
     "NOT APPLICABLE": 0
    },
@@ -21970,7 +21969,7 @@
   "cycles_measured": 60,
   "any_fail": true,
   "failures": {
-   "outline_no_stray_islands": 2,
+   "outline_no_stray_islands": 1,
    "continuity_overlap": 2
   },
   "unverified": [
@@ -22040,7 +22039,7 @@
     "max_ground_spread_px": 0
    },
    "prehistoric_melee": {
-    "ink_median": 0.4818,
+    "ink_median": 0.4701,
     "height_median_px": 192.0,
     "palette_colours": 48,
     "max_ground_spread_px": 0

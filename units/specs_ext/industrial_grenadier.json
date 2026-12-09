@@ -1,5 +1,5 @@
 {
-  "_about": "Declarative unit specification (Phase 03 format v1), extension roster.",
+  "_about": "Declarative unit specification (Phase 03 format v1), extension roster. ATTEMPT RECORD (2026-12-09): seed raised 4320401 -> 4320501 to re-roll attack, because the tightened gates (D70) fail attack_00 (a 2.33 % detached fragment, above the 2 % limit). Re-roll, never image surgery (D22/D34).",
   "format_version": 1,
   "roster": "extension",
   "id": "industrial_grenadier",
@@ -8,7 +8,7 @@
   "era": "industrial",
   "distinctive_silhouette": "the short fat barrel and the boxy helmet",
   "style_preset": "ae_heavy_ink",
-  "seed": 4320401,
+  "seed": 4320501,
   "character_prompt": "an industrial-era grenadier, square build, a stubby wide-bore grenade launcher in the near hand, a short blue-grey field jacket, canvas webbing with cartridge pouches, a steel helmet with a small brim, puttees and boots",
   "tokens": {
     "weapon": "a stubby grenade launcher",
