@@ -3,11 +3,12 @@
     Verify the exported Windows build actually runs a match.
 
 .DESCRIPTION
-    The "export" verification suite (REQ-E01, REQ-E02, REQ-E04). Three outcomes, and they are
-    not interchangeable:
+    The "export" verification suite (REQ-E01, REQ-E02, REQ-E04, REQ-H08). Three outcomes, and
+    they are not interchangeable:
 
       exit 0  PASS     the executable exists, embeds its data, starts, plays a full match
-                       through the shipped code path, and restarts cleanly
+                       through the shipped code path, restarts cleanly, and names its product,
+                       version and copyright from inside the artefact
       exit 3  BLOCKED  no build can exist because the export templates are not installed
       exit 1  FAIL     a build exists but does not work
 
@@ -15,6 +16,10 @@
     `--selftest`, which drives game/scripts/selftest.gd inside the shipped binary - the same
     Battle code a player runs, with no test harness in the pack. The verdict is read from a
     file, not from stdout, because a windowed release build is not attached to a console.
+
+    The release metadata is read from the artefact in two independent carriers - the Windows
+    version resource and the packed project settings the build reports about itself - and the
+    two have to agree. Nothing here is read from `game/project.godot`.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File scripts/verify_export.ps1
@@ -120,6 +125,49 @@ try {
         Report 'FAIL' 1 "the build reported PASS but exited with code $code"
     }
 
+    # REQ-H08: the release metadata is read from the artefact, not from the source tree, and it
+    # is read from two carriers that the packager writes independently:
+    #
+    #   - the Windows version resource stamped into the executable (ProductName, FileVersion,
+    #     LegalCopyright, CompanyName), readable from the file without running it;
+    #   - the project settings packed into the PCK, which the build itself reports in the
+    #     self-test verdict.
+    #
+    # Neither is trusted alone: if the preset and the packed settings disagree, one of them is
+    # stale, so the artefact has to name the same product, version and copyright in both.
+    $meta = $verdict.metadata
+    if (-not $meta) {
+        Report 'FAIL' 1 "the build reported no release metadata at all (REQ-H08)"
+    }
+    $info = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
+    $productName = [string]$info.ProductName
+    if ($productName -ne [string]$meta.name) {
+        Report 'FAIL' 1 ("the executable's product name is '$productName' but the packed project " +
+            "settings say '$($meta.name)' (REQ-H08)")
+    }
+    # Windows stores the version as up to four numeric fields, so a packed '0.3.0' may come back
+    # as '0.3.0' or '0.3.0.0'. Compare the three semantic fields and nothing else.
+    $stamped = ([string]$info.ProductVersion).Split('.')
+    $packed = ([string]$meta.version).Split('.')
+    $sameVersion = $stamped.Length -ge 2
+    for ($i = 0; $i -lt 3 -and $sameVersion; $i++) {
+        if ($i -lt $packed.Length) {
+            if ([string]$stamped[$i] -ne [string]$packed[$i]) { $sameVersion = $false }
+        }
+    }
+    if (-not $sameVersion) {
+        Report 'FAIL' 1 ("the executable is stamped version '$($info.ProductVersion)' but the " +
+            "packed project settings say '$($meta.version)' (REQ-H08)")
+    }
+    $copyright = ([string]$info.LegalCopyright).Trim()
+    if ($copyright -eq '' -or $copyright -ne ([string]$meta.copyright).Trim()) {
+        Report 'FAIL' 1 ("the executable's copyright line is '$copyright' but the packed project " +
+            "settings say '$($meta.copyright)' (REQ-H08)")
+    }
+    if (([string]$info.CompanyName).Trim() -eq '') {
+        Report 'FAIL' 1 "the executable names no company or author in its version resource (REQ-H08)"
+    }
+
     # Stage two: start it the way a player does. Headless never touches the renderer, so a
     # build whose Compatibility renderer is broken would pass stage one and fail on the desk.
     # Ephemeral copy: the suite must not rewrite a committed artefact on every run.
@@ -152,10 +200,11 @@ try {
 
     $detail = (("started headless and windowed without the editor, played {0}s, result '{1}', " +
         "both sides reached era {2}/{3}, {4} units trained, restarted cleanly; ") +
-        "the pack carries {5} and the build reads it") -f
+        "the pack carries {5} and the build reads it; the artefact names itself '{6}' {7}, " +
+        "{8}, in both its version resource and its packed settings") -f
         $verdict.simulated_seconds, $verdict.result, $verdict.player_era, $verdict.enemy_era,
-        $verdict.units_trained, $notice
-    Report 'PASS' 0 $detail 16
+        $verdict.units_trained, $notice, $productName, $meta.version, $copyright
+    Report 'PASS' 0 $detail 20
 }
 finally {
     Remove-Item $verdictPath -Force -ErrorAction SilentlyContinue

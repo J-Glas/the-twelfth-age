@@ -40,6 +40,41 @@ static func seconds_limit() -> float:
 	return 600.0
 
 
+## The release metadata a shipped build must carry (REQ-H08). The values are read out of the
+## packed project settings, which live inside the executable, so this asks the artefact about
+## itself rather than reading `game/project.godot` from the source tree. Four checks: the name
+## and the copyright are not empty, the version is a semantic version, and the copyright names
+## a holder and states a reservation of rights.
+static func metadata() -> Dictionary:
+	return {
+		"name": String(ProjectSettings.get_setting("application/config/name", "")),
+		"version": String(ProjectSettings.get_setting("application/config/version", "")),
+		"copyright": String(ProjectSettings.get_setting("application/config/copyright", "")),
+	}
+
+
+static func _metadata_failures() -> PackedStringArray:
+	var failures: PackedStringArray = []
+	var meta := metadata()
+	if String(meta["name"]).is_empty():
+		failures.append("the build carries no product name (application/config/name)")
+	var version := String(meta["version"])
+	var parts := version.split(".")
+	var semver := parts.size() >= 2
+	if semver:
+		for i in 3:
+			if i < parts.size() and (parts[i].is_empty() or not parts[i].is_valid_int()):
+				semver = false
+	if not semver:
+		failures.append("the build carries no semantic version (application/config/version): '%s'" % version)
+	var copyright := String(meta["copyright"])
+	if not copyright.contains("All rights reserved"):
+		failures.append("the build carries no copyright line that reserves the rights: '%s'" % copyright)
+	if not copyright.contains("Age Evolution") and not copyright.contains("Glasbrenner"):
+		failures.append("the copyright line names no holder: '%s'" % copyright)
+	return failures
+
+
 ## The shipped notice, read out of the pack (REQ-H03). Five checks: the file is in the
 ## build, it carries the engine's copyright, it carries the MIT permission grant, it
 ## carries the project's own line, and the credits screen that shows it loads.
@@ -100,6 +135,10 @@ static func run(tree: SceneTree) -> int:
 	# question a player's build answers.
 	failures.append_array(_notice_failures())
 
+	# The release metadata a package must identify itself by (REQ-H08), read from the settings
+	# packed into this executable.
+	failures.append_array(_metadata_failures())
+
 	# A full match, played by the same step() a player drives.
 	var limit := seconds_limit()
 	var elapsed := 0.0
@@ -136,13 +175,14 @@ static func run(tree: SceneTree) -> int:
 	var verdict := {
 		"suite": "selftest",
 		"status": "FAIL" if not failures.is_empty() else "PASS",
-		"checks": 17 + failures.size(),
+		"checks": 21 + failures.size(),
 		"simulated_seconds": round(elapsed * 100.0) / 100.0,
 		"result": String(snap["result"]),
 		"player_era": int(snap["sides"]["player"]["era"]),
 		"enemy_era": int(snap["sides"]["enemy"]["era"]),
 		"units_trained": units_trained,
 		"kills": kills,
+		"metadata": metadata(),
 		"failed": failures,
 	}
 	var text := JSON.stringify(verdict)

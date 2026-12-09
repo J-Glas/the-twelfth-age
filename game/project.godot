@@ -7,6 +7,7 @@ config_version=5
 
 config/name="Age Evolution"
 config/version="0.3.0"
+config/copyright="Copyright (c) 2026 Jens Glasbrenner. All rights reserved."
 config/description="Original spiritual successor to classic early-2000s browser 2D strategy games. Fully offline, data-driven."
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
