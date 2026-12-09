@@ -675,7 +675,10 @@ func _read_matrix() -> Dictionary:
 
 
 func _units_sha256() -> String:
-	return FileAccess.get_file_as_string("res://data/units.json").sha256_text()
+	## Canonicalised for the same reason as the golden scenario (fingerprint_scenario.gd): the
+	## digest is recorded in the committed matrix, and a CRLF checkout would otherwise change a
+	## number that is supposed to say "the roster is unchanged", not "this machine checked out".
+	return FileAccess.get_file_as_string("res://data/units.json").replace("\r\n", "\n").sha256_text()
 
 
 func _replay_probes(units: Array) -> Array:

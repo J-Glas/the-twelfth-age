@@ -19,7 +19,15 @@ const GOLDEN_PATH := "../docs/GOLDEN_MATCH.json"
 
 
 func scenario_text() -> String:
-	return FileAccess.get_file_as_string(SCENARIO_PATH)
+	## The hash below pins `docs/GOLDEN_MATCH.json` to this file, so the bytes it is taken from
+	## have to be the same on every machine. They were not: this project's checkout uses
+	## `core.autocrlf=true`, so a Windows clone materialises the newlines as CRLF while the commit
+	## carries LF, and the same scenario hashed to two different digests on two platforms - the
+	## fingerprint failed on Windows for a reason that had nothing to do with the match. The
+	## scenario is JSON, where the line ending carries no meaning, so it is canonicalised to LF
+	## before it is parsed or hashed. `.gitattributes` pins the same two files to `eol=lf` so a
+	## checkout cannot produce the other form in the first place.
+	return FileAccess.get_file_as_string(SCENARIO_PATH).replace("\r\n", "\n")
 
 
 func scenario_sha256() -> String:

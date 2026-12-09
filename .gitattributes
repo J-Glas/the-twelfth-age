@@ -60,3 +60,10 @@
 # Evidence that must stay byte-identical: the reports are cited by hash.
 reports/*.json   text
 reports/*.md     text
+
+# Two data files are pinned by a hash in a committed record: the golden match scenario
+# (docs/GOLDEN_MATCH.json) and the roster the duel matrix records (data/units.json). A
+# CRLF checkout changed their bytes and made a platform-independent fingerprint fail on
+# Windows, so both are forced to LF on checkout as well as canonicalised in the code.
+game/data/golden_match_scenario.json  text eol=lf
+game/data/units.json                  text eol=lf

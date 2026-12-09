@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-09T23:59:00Z",
+  "updated": "2026-12-10T00:25:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
   "currentMilestone": "L",
@@ -111,13 +111,13 @@
       "status": "PASS",
       "exit": 0,
       "checks": 85,
-      "at": "2026-12-09T22:40:00Z"
+      "at": "2026-12-10T00:25:00Z"
     },
     "balance": {
       "status": "PASS",
       "exit": 0,
       "checks": 328,
-      "at": "2026-12-09T22:40:00Z"
+      "at": "2026-12-10T00:25:00Z"
     },
     "assets": {
       "status": "PASS",
@@ -136,7 +136,7 @@
       "status": "PASS",
       "exit": 0,
       "checks": 40,
-      "at": "2026-12-09T22:40:00Z"
+      "at": "2026-12-10T00:25:00Z"
     },
     "perf": {
       "status": "PASS",
@@ -280,6 +280,16 @@
         "artq": 912,
         "assets": 666,
         "smoke": 710
+      }
+    },
+    {
+      "at": "2026-12-10T00:25:00Z",
+      "milestone": "J",
+      "what": "Codex's reported Windows-only `sim` failure reproduced and repaired (D75): the golden match scenario and the duel roster are hashed as raw file text, and this checkout runs core.autocrlf=true, so a Windows working copy hashes CRLF while the committed blob is LF - the same JSON hashed to 56d28e6c... on one platform and 2a96b030... on the other. Both readers now canonicalise to LF before hashing and .gitattributes pins the two paths to eol=lf. Verified by falsification: with both files converted to CRLF the sim suite still passes 85 checks, then restored to LF and duel passes 40 with the recorded units_sha256 unchanged. No golden value re-recorded.",
+      "suites": {
+        "sim": 85,
+        "duel": 40,
+        "balance": 328
       }
     }
   ],
