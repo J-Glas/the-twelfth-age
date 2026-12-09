@@ -964,7 +964,7 @@
         "acceptance"
       ],
       "attempts": 0,
-      "notes": "Copy the committed deliverables research/opencode/acceptance/opencode_probe.gd and opencode_acceptance.gd from age-evolution-opencode commit 7544bea into game/tests/ (they are an external deliverable, so copy them faithfully and note the source commit in a header comment; do not reimplement them). The suites 'acceptance' and 'probe' are already registered in tests/run_suites.ps1. Write reports/opencode_p0_reproduction.md with every DEFECT label the probe reproduces against the current tree and the raw run text. The probe is EXPECTED to fail here, which is why this task gates on 'acceptance' only: the per-defect suites probe_pause / probe_turret / probe_xp gate T-H02..T-H04."
+      "notes": "Copy the committed deliverables research/opencode/acceptance/opencode_probe.gd and opencode_acceptance.gd from age-evolution-opencode commit 7544bea into game/tests/ (they are an external deliverable, so copy them faithfully and note the source commit in a header comment; do not reimplement them). The suites 'acceptance' and 'probe' are already registered in tests/run_suites.ps1. Write reports/opencode_p0_reproduction.md with every DEFECT label the probe reproduces against the current tree and the raw run text. The probe is EXPECTED to fail here, which is why this task gates on 'acceptance' only: the per-defect suites probe_pause / probe_turret / probe_xp gate T-H02..T-H04. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
     },
     {
       "id": "T-H02",
@@ -1058,7 +1058,7 @@
         "export"
       ],
       "attempts": 0,
-      "notes": "Reproduced finding (OpenCode P0 T-006): the Windows build embeds Godot under the MIT licence, but there is no credits/licence surface, no root LICENSE or NOTICE, and docs/LICENSES.md lives outside game/ so it does not ship. Add game/THIRD_PARTY_NOTICES.txt with the Godot copyright line, the full MIT text and the project's own copyright line; include it in the export; add a short Credits/Licences entry reachable from the main menu showing the same text. Record the wording decision in docs/LICENSES.md. Do not invent a licence the project does not have and do not claim legal review."
+      "notes": "Reproduced finding (OpenCode P0 T-006): the Windows build embeds Godot under the MIT licence, but there is no credits/licence surface, no root LICENSE or NOTICE, and docs/LICENSES.md lives outside game/ so it does not ship. Add game/THIRD_PARTY_NOTICES.txt with the Godot copyright line, the full MIT text and the project's own copyright line; include it in the export; add a short Credits/Licences entry reachable from the main menu showing the same text. Record the wording decision in docs/LICENSES.md. Do not invent a licence the project does not have and do not claim legal review. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
     },
     {
       "id": "T-H07",
@@ -1076,7 +1076,7 @@
         "assets"
       ],
       "attempts": 0,
-      "notes": "Finding (OpenCode P0 T-007/T-024): the Phase 03 report claims zero gate failures while the art bible declares stricter limits than tests/phase03_qa.py implements. Either implement the declared limits or record in docs/DECISIONS.md why the implemented threshold is the load-bearing one, and make the art bible and the checker cite the same numbers. A gate is never loosened so a cycle passes."
+      "notes": "Finding (OpenCode P0 T-007/T-024): the Phase 03 report claims zero gate failures while the art bible declares stricter limits than tests/phase03_qa.py implements. Either implement the declared limits or record in docs/DECISIONS.md why the implemented threshold is the load-bearing one, and make the art bible and the checker cite the same numbers. A gate is never loosened so a cycle passes. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
     },
     {
       "id": "T-H08",
@@ -1094,7 +1094,7 @@
         "smoke"
       ],
       "attempts": 0,
-      "notes": "Finding (OpenCode P0 T-008): GameData.load_all() collects errors but shared() ignores the return value, so a missing ages.json leaves eras empty and the game continues into a null path. Make a data error produce a visible fatal data screen and refuse to start a battle. scene_smoke asserts the refusal with a deliberately broken data file, never by editing game/data in place."
+      "notes": "Finding (OpenCode P0 T-008): GameData.load_all() collects errors but shared() ignores the return value, so a missing ages.json leaves eras empty and the game continues into a null path. Make a data error produce a visible fatal data screen and refuse to start a battle. scene_smoke asserts the refusal with a deliberately broken data file, never by editing game/data in place. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
     },
     {
       "id": "T-H09",
@@ -1114,7 +1114,7 @@
         "duel"
       ],
       "attempts": 0,
-      "notes": "The independent simulator measured a dominant rush (the aggressive rush won 100 % of decided matches in 97 s; seven of twelve units win 100 % when spammed) and produced candidate packages defence_v2..v7. Candidate is not acceptance: apply the v7 parameter set to game/data/*.json, measure it with the project's own duel matrix and balance checks, and record before/after numbers in reports/. If the game-side measurement disagrees with the model, the game wins and the disagreement is recorded. Never edit a check to make a candidate pass."
+      "notes": "The independent simulator measured a dominant rush (the aggressive rush won 100 % of decided matches in 97 s; seven of twelve units win 100 % when spammed) and produced candidate packages defence_v2..v7. Candidate is not acceptance: apply the v7 parameter set to game/data/*.json, measure it with the project's own duel matrix and balance checks, and record before/after numbers in reports/. If the game-side measurement disagrees with the model, the game wins and the disagreement is recorded. Never edit a check to make a candidate pass. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
     },
     {
       "id": "T-H10",
@@ -1132,7 +1132,7 @@
         "export"
       ],
       "attempts": 0,
-      "notes": "Finding (OpenCode P0 T-009): the project and export preset carry no version string, no copyright line and no product metadata. Set config/name, config/version, config/copyright and the export preset's product fields, and assert them from the built executable with scripts/verify_export.ps1 so the claim is read from the artefact and not from the source."
+      "notes": "Finding (OpenCode P0 T-009): the project and export preset carry no version string, no copyright line and no product metadata. Set config/name, config/version, config/copyright and the export preset's product fields, and assert them from the built executable with scripts/verify_export.ps1 so the claim is read from the artefact and not from the source. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
     }
   ],
   "updated": "2026-12-09T13:35:00Z"
