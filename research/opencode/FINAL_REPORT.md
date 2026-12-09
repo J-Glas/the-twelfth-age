@@ -37,13 +37,13 @@ never touched. They are **not** reviewed; a finding may already be fixed there.
 |---|---|
 | `GAME_DESIGN.md` | Core loop, 10-era design, counter web, roles, economy, base development, abilities, AI personalities, pacing, anti-dominance, anti-snowball, accessibility, scope split, data contract |
 | `BALANCING_REPORT.md` | Baseline dominant rush, five measured iterations, personality matrix, mono gate, lead conversion, duel/role failures, recommendations, uncertainty, integration gap |
-| `simulator/` | Standard-library Python engine: model, data loader, duels, full matches, six AI personalities, experiments, 23 tests, results in JSON/CSV |
+| `simulator/` | Standard-library Python engine: model, data loader, duels, full matches, six AI personalities, experiments, 26 tests, results in JSON/CSV |
 | `ROSTER_SPECIFICATIONS.json` | 5-era prototype block (frozen, exact) + 10-era canonical block (32 units, 10 eras, structures, abilities, art direction, production briefs), generated and validated |
 | `AI_DESIGN.md` | Six personalities, utility architecture, threat response, adaptation, siege behaviour, difficulty, Godot pseudocode, anti-cheat invariants, failure modes |
 | `ASSET_AUDIT.md` | Independent pixel audit of 12 units / 60 cycles / 864 frames; detached club head, gate/document mismatches, team-badge and CVD verification, head/foot risk cues |
 | `ENGINEERING_REVIEW.md` | 22 severity-ranked findings with effort and obsolescence risk; runtime-reproduced defects; release, evidence and security gaps |
 | `ACCEPTANCE_TESTS.md` | 11 test areas, 44-check runtime suite, 12-check defect probe, 14-check reference gate, criteria, tolerances, integration order |
-| `INTEGRATION_HANDOFF.md` / `INTEGRATION_TASKS.json` | 25 prioritised tasks (9 P0, 9 P1, 7 P2) with rationale, benefit, dependencies, effort, files, acceptance criteria, verification and obsolescence |
+| `INTEGRATION_HANDOFF.md` / `INTEGRATION_TASKS.json` | 26 prioritised tasks (9 P0, 10 P1, 7 P2) with rationale, benefit, dependencies, effort, files, acceptance criteria, verification and obsolescence |
 | `acceptance/` | `opencode_acceptance.gd`, `opencode_probe.gd`, `reference_checks.py`, `scenarios.json` |
 | `evidence/` | Asset probe, static audit, runtime outputs, reference results, balance summary |
 | `tools/` | PNG probe, static audit, roster builder, handoff builder, result analyzer |
@@ -148,11 +148,11 @@ controller's model-with-full-repo-access risk. Each has effort and obsolescence.
   runtime defects above.
 - `reference_checks.py`: **14 checks PASS** — data invariants, four duel scenarios and three
   match scenarios with fixed seeds and declared bands.
-- `simulator/tests/test_sim.py`: **23 tests PASS**.
+- `simulator/tests/test_sim.py`: **26 tests PASS**.
 
 ### WP8 — Integration handoff
 
-25 tasks, each with rationale, benefit, dependencies, effort, files, acceptance criteria,
+26 tasks, each with rationale, benefit, dependencies, effort, files, acceptance criteria,
 verification and obsolescence risk. P0 is nine small correctness/release/evidence tasks;
 P1 is the measured balance/AI/accessibility package; P2 is the canonical roster, CI,
 performance, asset-gate hardening and controller sandbox.
@@ -174,6 +174,7 @@ performance, asset-gate hardening and controller sandbox.
 | Personality matrix | 10 seeds/cell (60-seed confirmation for v7) |
 | Mono test | 20 seeds/unit, baseline/depth/v2/v6/v7 |
 | Lead test | 30 seeds/side, baseline/depth/v2/v6/v7 |
+| Game calibration | 5 fixed seeds, shipped AI mirror: 5/5 draws at 600 s, both bases full, both era 4 |
 
 The confirmation run is the only number that may differ from the first pass; the report is
 updated from the confirmation file, not from memory.

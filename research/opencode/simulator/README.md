@@ -50,7 +50,7 @@ age_sim/
   experiments.py duel/personality/mono/lead experiments + JSON/CSV writers
 run_experiments.py   CLI
 run_sweep.py         named parameter sweeps
-tests/test_sim.py    23 unit/invariant tests
+tests/test_sim.py    26 unit/invariant tests
 ```
 
 ## Scenarios

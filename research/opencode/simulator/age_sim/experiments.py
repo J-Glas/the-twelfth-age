@@ -185,15 +185,16 @@ def run_personality_matrix(
             ba = summarise_match_set(payload_ba)
             # A's win rate is its win rate as player in AB plus its win rate as enemy in BA.
             wins = ab["wins"] + ba["losses"]
+            b_wins = ab["losses"] + ba["wins"]
             n = ab["matches"] + ba["matches"]
-            decided = max(1, wins + ba["wins"])
+            decided = max(1, wins + b_wins)
             low, high = wilson_interval(wins, decided)
             cells.append({
                 "policy_a": a,
                 "policy_b": b,
                 "matches": n,
                 "a_wins": wins,
-                "b_wins": ba["wins"],
+                "b_wins": b_wins,
                 "draws": ab["draws"] + ba["draws"],
                 "a_win_rate": wins / n if n else 0.0,
                 "ci_low": low,

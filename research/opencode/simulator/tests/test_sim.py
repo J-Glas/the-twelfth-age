@@ -186,6 +186,47 @@ class TestMatch(unittest.TestCase):
         self.assertLess(gained, gross + 0.001)
         self.assertGreater(match.economy[0].upkeep_paid, 0.0)
 
+    def test_population_cost_is_respected(self) -> None:
+        from age_sim.data import with_extended_units
+        extended = with_extended_units(DATA)
+        cfg = config_by_name("defense_v7", extended)
+        match = Match(extended, cfg, seed=1, policies={0: PassivePolicy(), 1: PassivePolicy()})
+        match.economy[0].supplies = 1_000_000.0
+        match.economy[0].era_index = 2
+        # A trebuchet costs 3 population. With 10 used, it cannot fit in a 12 cap.
+        for _ in range(10):
+            match._spawn_unit(0, extended.units["prehistoric_melee"])
+        self.assertEqual(match.population(0), 10)
+        ok, _ = match.can_train(0, "medieval_trebuchet")
+        self.assertFalse(ok, "10 used + 3 cost must exceed a 12 cap")
+        self.assertFalse(match.train_unit(0, "medieval_trebuchet"))
+
+    def test_build_queue_delays_spawn(self) -> None:
+        from age_sim.data import with_extended_units
+        extended = with_extended_units(DATA)
+        cfg = config_by_name("defense_v7", extended)
+        match = Match(extended, cfg, seed=1, policies={0: PassivePolicy(), 1: PassivePolicy()})
+        match.economy[0].supplies = 1_000_000.0
+        self.assertTrue(match.train_unit(0, "prehistoric_melee"))
+        self.assertEqual(len(match.units_of(0)), 0, "the unit is queued, not spawned")
+        self.assertEqual(len(match.queues[0]), 1)
+        for _ in range(100):
+            match.step(0.1)
+        self.assertEqual(len(match.units_of(0)), 1, "the unit spawns after its build time")
+        self.assertEqual(len(match.queues[0]), 0)
+
+    def test_overtime_never_draws_when_kills_differ(self) -> None:
+        from age_sim.data import with_extended_units
+        extended = with_extended_units(DATA)
+        cfg = config_by_name("defense_v7", extended)
+        cfg.time_limit_seconds = 2.0
+        cfg.overtime_seconds = 2.0
+        match = Match(extended, cfg, seed=1, policies={0: PassivePolicy(), 1: PassivePolicy()})
+        match.economy[0].kills = 1
+        match.run()
+        self.assertTrue(match.ended)
+        self.assertNotEqual(match.result, "draw", "a kill-count difference decides overtime")
+
     def test_no_negative_supplies(self) -> None:
         cfg = config_by_name("depth_v1", DATA)
         match = Match(DATA, cfg, seed=3, policies={

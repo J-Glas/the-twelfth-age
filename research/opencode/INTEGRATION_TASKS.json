@@ -498,6 +498,35 @@
       "obsolescence": "medium"
     },
     {
+      "id": "T-026",
+      "priority": "P1",
+      "area": "balance/pacing",
+      "title": "Add a no-draw overtime",
+      "rationale": "The shipped time limit decides by base-health fraction and draws when the fractions are within 2 %. The game calibration produced 5/5 draws at 600 s with both bases full. A 90 s overtime with base decay 1.5 %/s and a kill-count tiebreak guarantees a result and gives the last push a window.",
+      "benefit": "No draw in a normal match; the final minutes have a win condition.",
+      "dependencies": [
+        "T-010"
+      ],
+      "effort": "0.5 d",
+      "effort_hours": 4.0,
+      "files": [
+        "game/scripts/battle.gd",
+        "game/data/balance.json",
+        "game/scripts/hud.gd"
+      ],
+      "acceptance": [
+        "At regulation with equal fractions, the match enters overtime and the HUD says so.",
+        "Both bases lose 1.5 % max health/s; the first base to fall ends the match.",
+        "At the hard cap, a kill-count difference decides; only an exact kill tie is a draw.",
+        "The game calibration no longer reports 5/5 draws."
+      ],
+      "verify": [
+        "opencode_calibration.gd",
+        "opencode_acceptance.gd END-03"
+      ],
+      "obsolescence": "high"
+    },
+    {
       "id": "T-019",
       "priority": "P2",
       "area": "content",

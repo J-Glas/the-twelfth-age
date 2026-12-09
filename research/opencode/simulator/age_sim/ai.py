@@ -386,12 +386,11 @@ class LegacyPolicy:
                 if match.supplies(side) - reserve >= turret_cost * 1.6:
                     if match.buy_turret(side):
                         return
-        for unit_id in match.data.roster(match.era_index(side)):
-            unit = match.data.units[unit_id]
+        for unit in match.data.roster(match.era_index(side)):
             if match.supplies(side) - reserve < unit.cost:
                 continue
-            if match.can_train(side, unit_id)[0]:
-                match.train_unit(side, unit_id)
+            if match.can_train(side, unit.id)[0]:
+                match.train_unit(side, unit.id)
                 return
 
 

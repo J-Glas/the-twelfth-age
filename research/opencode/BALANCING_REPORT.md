@@ -15,7 +15,7 @@ the integration gap. No human playtest was performed.
 | Personality matrix | Does an opponent strategy dominate, and how long do matches last? | 6 policies, every ordered pair, **10 seeds per cell**, mirrored sides |
 | Mono test | Does spamming one unit beat a balanced opponent? | one unit vs Balanced, **20 seeds** per unit |
 | Lead test | Does a 1-era + 250-supply head start convert into a win? | 2 leader sides × **30 seeds** |
-| Unit tests | Does the model obey its own rules? | 23 `unittest` tests |
+| Unit tests | Does the model obey its own rules? | 26 `unittest` tests |
 | Reference gate | Do the declared scenarios still hold? | `acceptance/reference_checks.py`, 14 checks |
 
 The simulator runs the shipped rules in the `baseline` scenario (no armour, no upkeep, no
@@ -61,6 +61,26 @@ the base, which is a real advantage, but it is not enough against a 12-unit firs
 The mirror result (68 % draws, both bases often full) is the other side of the same coin:
 once both sides defend, the lane locks. The game has a **rush-or-draw** shape, not a
 strategy game.
+
+### 2b. Game calibration (not simulation)
+
+Five fixed seeds of the **shipped game**, both sides on the shipped AI, headless:
+
+| Seed | Result | Duration | Player era | Enemy era | Player units | Enemy units | Bases |
+|---:|---|---:|---:|---:|---:|---:|---|
+| 1 | draw | 600.0 s | 4 | 4 | 12 | 9 | 4600 / 4600 |
+| 2 | draw | 600.0 s | 4 | 4 | 11 | 9 | 4600 / 4600 |
+| 3 | draw | 600.0 s | 4 | 4 | 12 | 9 | 4600 / 4600 |
+| 4 | draw | 600.0 s | 4 | 4 | 12 | 8 | 4600 / 4600 |
+| 5 | draw | 600.0 s | 4 | 4 | 10 | 9 | 4600 / 4600 |
+
+The game confirms the stalemate independently of the simulator: 5/5 draws, both bases at
+full health, both sides at era 4, 8–12 units alive. The simulator's `LegacyPolicy` mirror
+(same five seeds) also reaches era 4 and the 600 s limit, with 11–12 units per side and a
+small amount of base damage, so it reports a time-limit decision rather than a draw. The
+two agree on the **shape** (era 4, time limit, no base destruction) and disagree on the
+exact damage. That is the honest calibration: use the simulator for direction and
+sensitivity, use the game for the final number.
 
 ---
 

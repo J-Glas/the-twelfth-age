@@ -389,11 +389,16 @@ sides, so a left-side advantage cannot explain the result). Results:
 - `simulator/results/personality_matrix_baseline.json` — shipped rules, candidate utility
   AI without threat response/save-for-power. The rush dominates; see
   `BALANCING_REPORT.md`.
-- `simulator/results/personality_matrix_defense_v2.json` — the candidate package
-  (base guard, no era-up full heal, lower base health, siege, threat response). The
-  rush no longer wins by default and matches end by base damage.
+- `simulator/results/personality_matrix_defense_v2.json` — the first package (base guard,
+  no era-up full heal, lower base health, siege, threat response). The rush no longer wins
+  by default, but every rush matchup becomes a 600 s draw and siege rises to 74 %.
+- `simulator/results/personality_matrix_defense_v7.json` — the current candidate (adds
+  build time, siege population cost, overtime, club→impact, spearman 52/16). The measured
+  spread is 14–67 % decided, mono spam is 0 of 16, lead conversion is 63–83 %, and
+  89–100 % of matches end by base destruction.
 - `simulator/results/mono_*.json` — one-unit spam against balanced. The check is whether
-  any single unit exceeds 60 %.
+  any single unit exceeds 60 %. The candidate passes; the baseline has seven units at
+  100 %.
 
 The exact win rates, confidence intervals and match durations are in the balancing report.
 This document only claims what those files show; it does not claim a human playtest.

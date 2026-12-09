@@ -240,6 +240,22 @@ can lock permanently. A siege unit is the intended pressure valve. Candidate:
 and `industrial_field_gun`. Placeholder art is acceptable for gameplay; the art pipeline
 follows the existing declaration format.
 
+### 5.3b Measured role failures (fix before shipping the counter web)
+
+The simulator's duel matrix exposes four roles that do not do their job even when the
+counter multiplier is correct. These are design problems, not tuning noise:
+
+| Symptom | Measured | Why | Candidate fix |
+|---|---|---|---|
+| The ram wins its same-tier duels 100 % | `medieval_ram` 380 HP + shield armour | it is a tank with a structure bonus, not a fragile siege engine | 300 HP, light armour, or a 50 % damage penalty vs units |
+| The field gun wins its same-tier duels 100 % | range 260 vs rifle 200 | it stops and shoots before the rifle can close | range 220, or a minimum range, or a unit-damage penalty |
+| The scout loses 0–100 to the heavy | it stops at 165 px and the heavy closes | speed has no value without kiting or a slow | a back-off behaviour at minimum range, or a slow on hit |
+| The shield bearer has no early answer | shield 210 HP vs club 95 HP | the counter table is right; the roster lacks a tier-2 impact platform | a classical maceman (impact), or move the shield to a later era |
+
+A counter multiplier is not a licence to ignore the platform. A tier-1 club with a 1.3×
+multiplier still loses to a tier-5 heavy; that is acceptable. A tier-2 shield with no
+tier-2 answer is not.
+
 ### 5.4 Target priority and siege behaviour
 
 - Normal units: nearest enemy, base last at equal distance.

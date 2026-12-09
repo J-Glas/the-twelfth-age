@@ -37,6 +37,7 @@ Baseline: `bea50b0`. This handoff is written for the main implementation agent
 | T-016 | P1 | accessibility | Add settings, UI scale, pause menu and full keyboard coverage | 2–3 d |
 | T-017 | P1 | balance/data | Add attack_type/armor_class fields with neutral defaults | 0.5 d |
 | T-018 | P1 | balance/mechanics | Add upkeep and catch-up | 1 d |
+| T-026 | P1 | balance/pacing | Add a no-draw overtime | 0.5 d |
 | T-019 | P2 | content | Add the first active ability (Rally) | 1–2 d |
 | T-020 | P2 | AI | Ship the six personality resources | 2–3 d |
 | T-021 | P2 | content/migration | Plan the canonical 10-era migration (do not apply during prototype acceptance) | 2–3 d planning + content |
@@ -393,6 +394,26 @@ Baseline: `bea50b0`. This handoff is written for the main implementation agent
 **Verification.** `simulator lead_depth_v1`, `opencode_acceptance.gd`
 
 **Obsolescence risk.** medium
+
+### T-026 — Add a no-draw overtime (P1, 0.5 d)
+
+**Rationale.** The shipped time limit decides by base-health fraction and draws when the fractions are within 2 %. The game calibration produced 5/5 draws at 600 s with both bases full. A 90 s overtime with base decay 1.5 %/s and a kill-count tiebreak guarantees a result and gives the last push a window.
+
+**Benefit.** No draw in a normal match; the final minutes have a win condition.
+
+**Dependencies.** T-010
+
+**Files.** `game/scripts/battle.gd`, `game/data/balance.json`, `game/scripts/hud.gd`
+
+**Acceptance criteria.**
+- At regulation with equal fractions, the match enters overtime and the HUD says so.
+- Both bases lose 1.5 % max health/s; the first base to fall ends the match.
+- At the hard cap, a kill-count difference decides; only an exact kill tie is a draw.
+- The game calibration no longer reports 5/5 draws.
+
+**Verification.** `opencode_calibration.gd`, `opencode_acceptance.gd END-03`
+
+**Obsolescence risk.** high
 
 ### T-019 — Add the first active ability (Rally) (P2, 1–2 d)
 

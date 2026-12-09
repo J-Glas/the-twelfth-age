@@ -6,7 +6,7 @@ Updated 2026-12-09. A task is `DONE` only when the named verification ran in thi
 |---|---|---|---|---|
 | W0 | setup | Independent clone, baseline record, ground rules | `BASELINE.json`, `git status` | DONE |
 | W1 | design | `GAME_DESIGN.md`: loop, eras, counters, economy, abilities, anti-snowball, accessibility, scope split | self-review against WP1 checklist | DONE |
-| W2 | balancing | Standard-library simulator: model, duels, full matches, determinism, JSON/CSV export | 23 unit tests + full experiment run | DONE |
+| W2 | balancing | Standard-library simulator: model, duels, full matches, determinism, JSON/CSV export | 26 unit tests + full experiment run | DONE |
 | W3 | roster | 10-era canonical roster, 5-era prototype mapping, machine-readable specs | `build_roster.py` validation PASS (32 units, 10 eras) | DONE |
 | W4 | AI | Six personalities, utility architecture, Godot pseudocode, executable tests | personality matrix + mono + lead runs | DONE |
 | W5 | assets | Independent pixel audit of committed frames and evidence | `png_probe.py` on 12 units / 60 cycles | DONE |
@@ -19,7 +19,7 @@ Updated 2026-12-09. A task is `DONE` only when the named verification ran in thi
 
 | Evidence | Result |
 |---|---|
-| `simulator/tests/test_sim.py` | 23 tests PASS |
+| `simulator/tests/test_sim.py` | 26 tests PASS |
 | `acceptance/opencode_acceptance.gd` | 44 checks PASS, 1 warning (keyboard coverage) |
 | `acceptance/opencode_probe.gd` | 12 checks, 7 defects reproduced (expected on baseline) |
 | `acceptance/reference_checks.py` | 14 checks PASS |

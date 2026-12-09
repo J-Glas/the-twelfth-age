@@ -11,9 +11,10 @@ Evidence from the baseline (`bea50b0`):
 | `acceptance/opencode_acceptance.gd` | **44 checks PASS, 1 warning** | `evidence/opencode_acceptance_run.txt` |
 | `acceptance/opencode_probe.gd` | **12 checks, 7 defects reproduced** | `evidence/opencode_probe_run.txt` |
 | `acceptance/reference_checks.py` | **14 checks PASS** | `evidence/reference_checks.json` |
-| `simulator/tests/test_sim.py` | **23 tests PASS** | run output |
+| `simulator/tests/test_sim.py` | **26 tests PASS** | run output |
 | `tools/static_audit.py` | report produced | `evidence/static_audit.json` |
 | `tools/png_probe.py` | 12 units / 60 cycles measured | `evidence/asset_probe.json` |
+| `acceptance/opencode_calibration.gd` | 5 shipped-AI mirror seeds: 5/5 draws at 600 s, both bases full, both era 4 | `evidence/opencode_calibration_run.txt` |
 
 The acceptance suite passing means the **core loop works**. The probe failing means the
 baseline has **seven specific defects** (pause purchases, turret slot overlap, dead turret
@@ -314,5 +315,6 @@ The first five are gates; the last two are reports. A red gate blocks; a warning
 | `evidence/reference_checks.json` | 14 reference checks, PASS |
 | `evidence/static_audit.json` | risk patterns, requirement references, release metadata, data consistency |
 | `evidence/asset_probe.json` | 12 units / 60 cycles of independent pixel measurements |
+| `evidence/opencode_calibration_run.txt` | shipped AI mirror: 5/5 draws, full bases, era 4; directional calibration of the simulator |
 | `simulator/results/*.json|.csv` | duel, personality, mono and lead experiments |
 | `evidence/balance_summary.json` | recomputed tables used in `BALANCING_REPORT.md` |

@@ -60,7 +60,7 @@ command a human should run.
 
 | Suite | Result |
 |---|---|
-| `simulator/tests/test_sim.py` | 23 tests PASS |
+| `simulator/tests/test_sim.py` | 26 tests PASS |
 | `acceptance/opencode_acceptance.gd` | 44 checks PASS, 1 warning (keyboard coverage) |
 | `acceptance/opencode_probe.gd` | 12 checks, 7 defects reproduced on the baseline |
 | `acceptance/reference_checks.py` | 14 checks PASS |

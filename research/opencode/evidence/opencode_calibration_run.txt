@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+{"rows":[{"duration":600.02,"ended_by":"","enemy_base":4600,"enemy_era":4,"enemy_units":9,"player_base":4600,"player_era":4,"player_units":12,"result":"draw","seed":1},{"duration":600.02,"ended_by":"","enemy_base":4600,"enemy_era":4,"enemy_units":9,"player_base":4600,"player_era":4,"player_units":11,"result":"draw","seed":2},{"duration":600.02,"ended_by":"","enemy_base":4600,"enemy_era":4,"enemy_units":9,"player_base":4600,"player_era":4,"player_units":12,"result":"draw","seed":3},{"duration":600.02,"ended_by":"","enemy_base":4600,"enemy_era":4,"enemy_units":8,"player_base":4600,"player_era":4,"player_units":12,"result":"draw","seed":4},{"duration":600.02,"ended_by":"","enemy_base":4600,"enemy_era":4,"enemy_units":9,"player_base":4600,"player_era":4,"player_units":10,"result":"draw","seed":5}],"suite":"opencode_calibration"}
+WARNING: 54 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
