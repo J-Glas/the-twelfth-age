@@ -110,11 +110,14 @@ try {
     $mode = if ($Debug) { '--export-debug' } else { '--export-release' }
     Write-Host "exporting $mode -> $outFile" -ForegroundColor Cyan
     # Headless and windowless: an export must never take the foreground (AGENTS.md, D67).
-    [void](Invoke-GodotHidden -Exe $godot -Arguments @('--headless', '--path', 'game',
-        $mode, 'Windows Desktop', $outFile) -Echo)
-    $code = $LASTEXITCODE
-    if ($code -ne 0) {
-        Write-Host "export failed with exit code $code" -ForegroundColor Red
+    try {
+        [void](Invoke-GodotHidden -Exe $godot -Arguments @('--headless', '--path', 'game',
+            $mode, 'Windows Desktop', $outFile) -Echo)
+    }
+    catch {
+        # A PowerShell function does not set $LASTEXITCODE, so the exit status has to come
+        # from the launcher itself or the guard reads null and calls a success a failure.
+        Write-Host "export failed: $($_.Exception.Message)" -ForegroundColor Red
         exit 1
     }
     if (-not (Test-Path $outFile)) {
