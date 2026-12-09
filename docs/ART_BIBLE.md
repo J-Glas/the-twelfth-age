@@ -54,23 +54,68 @@ No anime faces or eyes, no manga hatching, no blush, no pixel art, no
 photorealism, no gradients, no drop shadows, no outlines thinner than 1.5 px at
 96 px, no copied characters, costumes, weapons or UI from existing games.
 
-### Measurable acceptance targets (per character, at 96 px)
+### The gates in force (Phase 03, `tests/phase03_qa.py`)
 
-| Property | Target | Measured by |
+These are the numbers the checker enforces on the delivered candidates. The
+right-hand column names the constant that holds the number, and the `assets`
+suite (`tests/asset_integrity.py`) reads this table back: a number written here
+that is not the number in the code is a failing check, not a stale sentence.
+Rows marked *literal* have their number inline in the checker and are verified
+against the source text instead.
+
+| Gate key | Limit | Constant |
 |---|---|---|
-| character height spread within a cycle | cv <= 0.10 | `identity_height_spread` |
-| silhouette overlap between frames | mean IoU >= 0.45 | `identity_silhouette_iou` |
-| height/width ratio spread | cv <= 0.12 | `proportions_spread` |
-| weapon pixels present in every frame | >= 120 px at 256 cell | `weapon_present_every_frame` |
-| weapon mass stability | cv <= 0.45 | `weapon_mass_stable` |
-| ground line | all frames within 2 px | `ground_alignment` |
-| frame-to-frame jump | mean abs diff <= 55 | `continuity_no_jump` |
-| consecutive silhouette overlap | min IoU >= 0.40 | `continuity_overlap` |
-| survival of a 64 px downsample | one shape, contour still dark | `readable64_*` |
-| dark contour in a 2 px boundary band | >= 55 % of band pixels | `outline_dark_boundary` |
-| palette drift inside one cycle | one shared palette (48 colours) | `pipelines/phase021_refine.py` palette lock |
-| detached silhouette pieces | <= 2 % of area, weapon reattached | `outline_no_stray_islands` |
-| detached silhouette islands | <= 2 % of area | `outline_no_stray_islands` |
+| `ground_alignment` | ground row spread <= 1 px | `MAX_GROUND_SPREAD` |
+| `proportion_stability` | height relative spread <= profile | `PROFILES` |
+| `weapon_persistence` | width/height relative spread <= profile | `PROFILES` |
+| `silhouette_cohesion` | island frames <= 0.20; largest component >= 0.90 | `MAX_ISLAND_FRAMES`, `MIN_DOMINANT` |
+| `temporal_continuity` | mean IoU inside the profile band | `PROFILES` |
+| `continuity_overlap` | min consecutive IoU >= 0.40 | `MIN_CONSECUTIVE_IOU` |
+| `continuity_no_jump` | max mean absolute frame difference <= 55 | `MAX_JUMP` |
+| `outline_quality` | ink >= 0.008 of the silhouette in every frame | literal `0.008` |
+| `outline_dark_boundary` | mean dark share in a 2 px boundary band >= 0.55 | `MIN_DARK_BOUNDARY` |
+| `outline_no_stray_islands` | detached area <= 0.02 of the frame | `MAX_STRAY_SHARE` |
+| `outline_component_count` | components >= 1 % of the silhouette <= 2 | `MAX_SIGNIFICANT_COMPONENTS` |
+| `ingame_readability_64px` | area >= 350 px; ink >= 0.03; luma levels >= 4 | `MIN_INGAME_AREA`, `MIN_INGAME_INK`, `MIN_INGAME_LEVELS` |
+| `palette_lock` | colours per frame <= 48 | `PALETTE_SIZE` |
+| `leg_motion` | idle >= 0.90 (feet planted); other cycles <= 0.97 (legs move) | literal `0.90` `0.97` |
+| `death_collapse` | body core <= 0.65 of the standing frame, ends wider than tall | literal `0.65` |
+| `facing_direction` | NOT VERIFIED - three cues measured, none is specific (D33) | - |
+
+Per-cycle profiles (`PROFILES`). One set of thresholds across five cycles
+measures the cycle type rather than the quality: an idle is supposed to have
+near-identical frames, a death is supposed to collapse.
+
+| cycle | height relative spread <= | aspect relative spread <= | mean IoU band |
+|---|---|---|---|
+| idle | 0.10 | 0.30 | 0.90 - 0.995 |
+| walk | 0.10 | 0.30 | 0.45 - 0.97 |
+| attack | 0.10 | 0.35 | 0.45 - 0.97 |
+| hit | 0.12 | 0.45 | 0.45 - 0.97 |
+| death | n/a | n/a | 0.20 - 0.97 |
+
+### The Phase 02.1 numbers these replaced
+
+Section 2 was written for the Phase 02 sprite family (`tests/phase02_gates.py`,
+one 96 px character carrying a stone club). Phase 03 measures twelve units and
+five cycle types, so several of those numbers are now a different rule and one is
+stricter. Every difference is a recorded decision, not a drift.
+
+| Phase 02.1 rule | Phase 03 rule | Why |
+|---|---|---|
+| height spread `cv <= 0.10` | relative spread `(max-min)/median <= profile` | the relative spread measures the worst frame pair a viewer sees; `cv` averages a single outlier away. On the delivered set `cv` is <= 0.0468 on every non-death cycle, so the stricter reading still holds (D70) |
+| mean IoU >= 0.45 | mean IoU inside a per-cycle band, floor 0.45 | unchanged floor wherever the silhouette must hold; the band adds the upper bound that keeps a cycle from being a still image (D70) |
+| height/width ratio spread `cv <= 0.12` | aspect relative spread <= profile | a hit reaction changes the silhouette width on purpose, so the profile carries the tolerance instead of one global number (D70) |
+| weapon pixels >= 120 px per frame, weapon mass `cv <= 0.45` | width/height relative spread (weapon persistence) | the stone-colour mask only ever worked for a club: a javelin bundle, a longbow, a rifle and a shoulder cannon are not low-saturation stone, so the weapon is measured structurally and without recognising it (D30) |
+| ground line within 2 px | within 1 px | stricter, not looser |
+| jump <= 55, min IoU >= 0.40, boundary band >= 55 %, 48 colours, stray area <= 2 % | unchanged | now implemented as gates; the min-IoU and stray-area gates were the two the report was missing |
+| 64 px downsample: "one shape, contour still dark" | area >= 350 px, ink >= 0.03, luma levels >= 4 | the same property stated as three numbers a script can fail |
+
+A gate is never loosened so that a cycle passes. Two cycles fail these gates as
+delivered - `prehistoric_melee/walk` and `prehistoric_melee/attack` on the
+minimum transition overlap, `prehistoric_melee/attack` and
+`industrial_grenadier/attack` on a detached fragment - and they stay failed in
+`reports/phase03_qa.json` with the repair named in D70.
 
 Facing direction and "does it look good" stay human calls; the grounds are
 advisory cues in the gate report.

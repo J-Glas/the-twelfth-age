@@ -1,6 +1,6 @@
-"""Deterministic checks on what art actually reached the game (REQ-C01, C02, C05, D05).
+"""Deterministic checks on what art actually reached the game (REQ-C01, C02, C05, D05, H04).
 
-The pipeline has its own gates; this checks the integration boundary instead. Three things
+The pipeline has its own gates; this checks the integration boundary instead. Four things
 matter and none of them is taste:
 
 1. `game/assets/units/` is exactly what `scripts/sync_game_assets.py` would produce - no
@@ -8,6 +8,10 @@ matter and none of them is taste:
 2. The review status in the manifest is derived from the human acceptance record, and
    nothing anywhere claims that provisional art is approved.
 3. Any audio in the project has a recorded licence, or there is none.
+4. The art bible and the Phase 03 checker cite the same gates and the same numbers
+   (REQ-H04). The document is compared with the code that enforces it - the limits are
+   imported from `tests/phase03_qa.py`, not copied - so a changed threshold in one place
+   and not the other is a red suite instead of a stale sentence (D70).
 
 Run:
     tools/venv/Scripts/python.exe tests/asset_integrity.py
@@ -15,7 +19,10 @@ Run:
 
 from __future__ import annotations
 
+import ast
+import importlib.util
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -27,10 +34,21 @@ MANIFEST = UNITS / "units_manifest.json"
 ACCEPTANCE = ROOT / "reports" / "human_acceptance_phase03.json"
 LICENCES = ROOT / "docs" / "LICENSES.md"
 SYNC = ROOT / "scripts" / "sync_game_assets.py"
+ART_BIBLE = ROOT / "docs" / "ART_BIBLE.md"
+DECISIONS = ROOT / "docs" / "DECISIONS.md"
+QA_CHECKER = ROOT / "tests" / "phase03_qa.py"
 
 CYCLES = ("idle", "walk", "attack", "hit", "death")
 TEAMS = ("blue", "orange")
 AUDIO_SUFFIXES = {".wav", ".ogg", ".mp3", ".flac"}
+
+GATES_HEADING = "### The gates in force"
+SUPERSEDED_HEADING = "### The Phase 02.1 numbers these replaced"
+GATE_KEY = re.compile(r"`([a-z][a-z0-9_]*)`")
+CONSTANT = re.compile(r"`([A-Z][A-Z0-9_]+)`")
+COMPARISON = re.compile(r"(<=|>=|<|>)\s*([0-9]+(?:\.[0-9]+)?)")
+BAND = re.compile(r"([0-9]+(?:\.[0-9]+)?)\s*-\s*([0-9]+(?:\.[0-9]+)?)")
+DECISION = re.compile(r"\bD([0-9]{1,3})\b")
 
 failures: list[str] = []
 checks = 0
@@ -44,6 +62,71 @@ def check(condition: bool, label: str, detail: str = "") -> None:
     else:
         failures.append(label if not detail else f"{label} ({detail})")
         print(f"FAIL  {label}  {detail}")
+
+
+def _section(text: str, heading: str) -> str:
+    """One markdown section: from its heading to the next '### ' heading."""
+    start = text.index(heading)
+    end = text.find("\n### ", start + len(heading))
+    return text[start:] if end < 0 else text[start:end]
+
+
+def _tables(section: str) -> list[list[list[str]]]:
+    """The markdown tables of a section, each a list of rows of stripped cells."""
+    tables: list[list[list[str]]] = []
+    rows: list[list[str]] = []
+    for line in section.splitlines():
+        if line.startswith("|"):
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if all(set(cell) <= set("-: ") for cell in cells):
+                continue
+            rows.append(cells)
+        elif rows:
+            tables.append(rows)
+            rows = []
+    if rows:
+        tables.append(rows)
+    return tables
+
+
+def _qa_limits():
+    """The Phase 03 checker as a module, so its limits are read, not copied."""
+    spec = importlib.util.spec_from_file_location("phase03_qa_limits", QA_CHECKER)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _checker_gate_keys() -> set[str]:
+    """Every gate name the checker can emit, read from its own source."""
+    tree = ast.parse(QA_CHECKER.read_text(encoding="utf-8"))
+    keys: set[str] = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Assign):
+            continue
+        for target in node.targets:
+            if (isinstance(target, ast.Name) and target.id == "gates"
+                    and isinstance(node.value, ast.Dict)):
+                keys |= {key.value for key in node.value.keys
+                         if isinstance(key, ast.Constant) and isinstance(key.value, str)}
+            elif (isinstance(target, ast.Subscript) and isinstance(target.value, ast.Name)
+                  and target.value.id == "gates" and isinstance(target.slice, ast.Constant)
+                  and isinstance(target.slice.value, str)):
+                keys.add(target.slice.value)
+    return keys
+
+
+def _numeric_literals() -> set[float]:
+    """Numbers that appear inline in the checker, for the limits it does not name."""
+    tree = ast.parse(QA_CHECKER.read_text(encoding="utf-8"))
+    return {float(node.value) for node in ast.walk(tree)
+            if isinstance(node, ast.Constant) and isinstance(node.value, (int, float))
+            and not isinstance(node.value, bool)}
+
+
+def _number(cell: str) -> float | None:
+    cell = cell.strip().lower()
+    return None if cell in {"n/a", "-", ""} else float(cell)
 
 
 def main() -> int:
@@ -125,6 +208,69 @@ def main() -> int:
     else:
         check(True, "no audio ships, which is an acceptable position (REQ-D05)")
     print("      audio position: " + ("present and checked" if audio else "absent by design"))
+
+    # 5. The art bible and the Phase 03 checker cite the same gates and the same numbers.
+    bible = ART_BIBLE.read_text(encoding="utf-8")
+    limits = _qa_limits()
+    gate_table, profile_table = _tables(_section(bible, GATES_HEADING))[:2]
+
+    documented = {}
+    for row in gate_table[1:]:
+        keys = GATE_KEY.findall(row[0])
+        documented[keys[0] if keys else row[0]] = row
+    emitted = _checker_gate_keys()
+    check(set(documented) == emitted,
+          "the art bible documents exactly the gates the checker emits",
+          "only in the bible: " + (", ".join(sorted(set(documented) - emitted)) or "none")
+          + "; only in the checker: " + (", ".join(sorted(emitted - set(documented))) or "none"))
+
+    inline = _numeric_literals()
+    for gate, row in documented.items():
+        limit_text, constant_cell = row[1], row[2]
+        names = CONSTANT.findall(constant_cell)
+        comparisons = COMPARISON.findall(limit_text)
+        if names and comparisons and len(names) == len(comparisons):
+            for name, (_op, value) in zip(names, comparisons):
+                actual = getattr(limits, name, None)
+                check(actual is not None and abs(float(actual) - float(value)) < 1e-9,
+                      f"art bible and checker agree on {gate}: {name} = {value}",
+                      f"the bible says {value}, {name} is {actual}")
+        elif names:
+            for name in names:
+                check(hasattr(limits, name),
+                      f"the art bible names a limit the checker holds: {name}")
+        else:
+            for _op, value in comparisons:
+                check(float(value) in inline,
+                      f"the art bible's inline limit for {gate} exists in the checker",
+                      f"{value} does not appear in tests/phase03_qa.py")
+
+    profiles = limits.PROFILES
+    documented_profiles = {row[0]: row for row in profile_table[1:]}
+    check(set(documented_profiles) == set(profiles),
+          "the art bible documents exactly the cycle profiles the checker has",
+          ", ".join(sorted(set(documented_profiles) ^ set(profiles))))
+    for cycle, row in documented_profiles.items():
+        if cycle not in profiles:
+            continue
+        entry = profiles[cycle]
+        band = BAND.search(row[3])
+        check(_number(row[1]) == entry["height"] and _number(row[2]) == entry["aspect"],
+              f"art bible and checker agree on the {cycle} profile spreads",
+              f"the bible says {row[1]} / {row[2]}, the checker has "
+              f"{entry['height']} / {entry['aspect']}")
+        check(band is not None
+              and (float(band.group(1)), float(band.group(2))) == tuple(entry["mean_iou"]),
+              f"art bible and checker agree on the {cycle} mean IoU band",
+              f"the bible says {row[3]}, the checker has {entry['mean_iou']}")
+
+    decisions = DECISIONS.read_text(encoding="utf-8")
+    cited = sorted({int(n) for n in DECISION.findall(bible)})
+    unknown = [f"D{n}" for n in cited if f"| D{n} |" not in decisions]
+    check(not unknown, "every decision the art bible cites exists in docs/DECISIONS.md",
+          ", ".join(unknown))
+    check("D70" in _section(bible, SUPERSEDED_HEADING),
+          "the Phase 02.1 numbers that are no longer gates are recorded with a decision")
 
     return _report()
 

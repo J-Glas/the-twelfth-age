@@ -40,27 +40,34 @@ REPORT = os.path.join(ROOT, "reports", "phase03_qa.json")
 
 # gates
 MAX_GROUND_SPREAD = 1          # px, ground line must not wobble
-MAX_HEIGHT_SPREAD = 0.10       # relative spread of character height in a cycle
-MAX_ASPECT_SPREAD = 0.30       # relative spread of width/height (weapon persistence)
 MAX_ISLAND_FRAMES = 0.20       # share of frames with a detached island
-MIN_MEAN_IOU = 0.40            # frames must not teleport
-MAX_MEAN_IOU = 0.97            # ... and must differ, else it is not an animation
 MIN_INGAME_AREA = 350          # silhouette pixels at 64 px height
 MIN_INGAME_INK = 0.03          # ink outline survives the downscale
 MIN_INGAME_LEVELS = 4          # cel shading bands survive the downscale
 PALETTE_SIZE = 48              # the refiner's per-cycle palette; more colours = the lock failed
-MAX_LOWER_IOU = 0.97           # the legs must actually move during a cycle
 MIN_DOMINANT = 0.90            # one component carries most of the silhouette
+
+# Declared in docs/ART_BIBLE.md section 2 and read back from this file by the
+# `assets` suite (tests/asset_integrity.py), which fails when a number here and a
+# number there are not the same number. Change one, change both.
+MIN_CONSECUTIVE_IOU = 0.40     # art bible: consecutive silhouette overlap, worst transition
+MAX_JUMP = 55.0                # art bible: mean absolute frame-to-frame difference
+MIN_DARK_BOUNDARY = 0.55       # art bible: dark share inside a 2 px boundary band
+MAX_STRAY_SHARE = 0.02         # art bible: detached silhouette area as a share of the frame
+MAX_SIGNIFICANT_COMPONENTS = 2 # art bible: significant components per frame (>= 1 % of area)
 
 # Gate profiles per cycle. A single set of thresholds across five cycles measures
 # the cycle type, not the quality: an idle is SUPPOSED to have near-identical
 # frames, a death is SUPPOSED to collapse, and an attack legitimately produces a
-# muzzle flash. The walk thresholds - the gameplay-critical cycle - are unchanged.
+# muzzle flash. The mean-overlap floor is the art bible's 0.45 wherever the
+# silhouette is supposed to hold (idle is stricter, a death is exempt because the
+# collapse is the animation), and the width/height spread a hit reaction is
+# allowed to move is recorded in docs/DECISIONS.md D70.
 PROFILES = {
     "idle":   {"height": 0.10, "aspect": 0.30, "mean_iou": (0.90, 0.995), "lower": "min"},
-    "walk":   {"height": 0.10, "aspect": 0.30, "mean_iou": (0.40, 0.97), "lower": "max"},
-    "attack": {"height": 0.10, "aspect": 0.35, "mean_iou": (0.30, 0.97), "lower": "max"},
-    "hit":    {"height": 0.12, "aspect": 0.45, "mean_iou": (0.40, 0.97), "lower": "max"},
+    "walk":   {"height": 0.10, "aspect": 0.30, "mean_iou": (0.45, 0.97), "lower": "max"},
+    "attack": {"height": 0.10, "aspect": 0.35, "mean_iou": (0.45, 0.97), "lower": "max"},
+    "hit":    {"height": 0.12, "aspect": 0.45, "mean_iou": (0.45, 0.97), "lower": "max"},
     "death":  {"height": None, "aspect": None, "mean_iou": (0.20, 0.97), "lower": "max"},
 }
 
@@ -141,6 +148,12 @@ def frame_report(png):
     sizes = ndimage.sum(m, lab, range(1, n + 1)) if n else np.array([0.0])
     total = float(m.sum())
     islands = int(sum(1 for s in sizes if s / total >= 0.01)) - 1
+    components = int(sum(1 for s in sizes if s / total >= 0.01))
+    stray_share = float(1.0 - sizes.max() / total)
+    # the 2 px band just inside the silhouette: is the contour still a dark line?
+    outline_band = m & ~ndimage.binary_erosion(m, np.ones((5, 5)))
+    luma = 0.299 * a[..., 0].astype(np.float64) + 0.587 * a[..., 1] + 0.114 * a[..., 2]
+    dark_boundary = float((luma[outline_band] < 95).mean()) if outline_band.any() else 0.0
     colours = len({tuple(c) for c in a[m][:, :3].tolist()})
     ys = np.nonzero(m)[0]
     band = m[int(ys.max() - 0.10 * (ys.max() - ys.min())):]
@@ -151,6 +164,8 @@ def frame_report(png):
         "aspect": round(fm["width"] / float(fm["height"]), 4),
         "area": int(total), "ink_fraction": round(ink, 4),
         "dominant": round(float(sizes.max() / total), 4), "islands": max(0, islands),
+        "components": components, "stray_share": round(stray_share, 4),
+        "dark_boundary": round(dark_boundary, 4),
         "ground": fm["ground"], "colours": colours, "bottom_share": round(bottom_share, 4),
         "core_height": (M.body_core(m) or {}).get("height"),
         "core_aspect": (M.body_core(m) or {}).get("aspect"),
@@ -195,6 +210,17 @@ def relative_spread(values):
     return round(float((max(vals) - min(vals)) / med), 4) if med else None
 
 
+def flattened(a):
+    """Frame composited over white, so two frames can be subtracted as pixels."""
+    alpha = a[..., 3:4].astype(np.float32) / 255.0
+    return a[..., :3].astype(np.float32) * alpha + 255.0 * (1.0 - alpha)
+
+
+def jump(a, b):
+    """Mean absolute RGB difference of two composited frames - the jump metric."""
+    return round(float(np.abs(flattened(a) - flattened(b)).mean()), 2)
+
+
 def cycle_qa(unit, cycle):
     files = sorted(glob.glob(os.path.join(BASE, unit, cycle, f"{cycle}_[0-9][0-9].png")))
     if not files:
@@ -206,6 +232,9 @@ def cycle_qa(unit, cycle):
     ious = [M.iou(masks[i], masks[i + 1]) for i in range(len(masks) - 1)]
     if len(masks) > 2:  # loop closure counts as a transition too
         ious.append(M.iou(masks[-1], masks[0]))
+    jumps = [jump(M.load_rgba(f), M.load_rgba(g)) for f, g in zip(files, files[1:])]
+    if len(files) > 2:
+        jumps.append(jump(M.load_rgba(files[-1]), M.load_rgba(files[0])))
     lower_masks = [lower_third(m) for m in masks]
     lower_ious = [M.iou(lower_masks[i], lower_masks[i + 1]) for i in range(len(lower_masks) - 1)]
     hists = [M.hist_similarity(M.load_rgba(a), M.load_rgba(b)) for a, b in zip(files, files[1:])]
@@ -256,17 +285,51 @@ def cycle_qa(unit, cycle):
             "limit": {"share": MAX_ISLAND_FRAMES, "dominant": MIN_DOMINANT},
             "status": "PASS" if (sum(1 for r in reports if r["islands"] > 0) / len(reports) <= MAX_ISLAND_FRAMES
                                  and min(r["dominant"] for r in reports) >= MIN_DOMINANT) else "FAIL"},
+        "outline_no_stray_islands": {
+            "value": {"max_stray_share": max(r["stray_share"] for r in reports),
+                      "stray_share_per_frame": [r["stray_share"] for r in reports],
+                      "note": "area of every component except the largest, as a share of the frame: "
+                              "a club head that detaches from the hand is a stray island"},
+            "limit": MAX_STRAY_SHARE,
+            "status": "PASS" if max(r["stray_share"] for r in reports) <= MAX_STRAY_SHARE else "FAIL"},
+        "outline_component_count": {
+            "value": {"max_components": max(r["components"] for r in reports),
+                      "components_per_frame": [r["components"] for r in reports],
+                      "note": "components carrying at least 1 % of the silhouette"},
+            "limit": MAX_SIGNIFICANT_COMPONENTS,
+            "status": "PASS" if max(r["components"] for r in reports) <= MAX_SIGNIFICANT_COMPONENTS else "FAIL"},
         "temporal_continuity": {
             "value": {"mean_iou": round(float(np.mean(ious)), 4) if ious else None,
                       "min_iou": round(float(np.min(ious)), 4) if ious else None,
                       "max_iou": round(float(np.max(ious)), 4) if ious else None},
             "limit": list(prof["mean_iou"]),
             "status": "PASS" if ious and prof["mean_iou"][0] <= float(np.mean(ious)) <= prof["mean_iou"][1] else "FAIL"},
+        "continuity_overlap": {
+            "value": {"min_iou": round(float(np.min(ious)), 4) if ious else None,
+                      "iou_sequence": [round(float(i), 4) for i in ious]},
+            "limit": MIN_CONSECUTIVE_IOU,
+            "status": ("NOT APPLICABLE" if cycle == "death"
+                       else "PASS" if ious and float(np.min(ious)) >= MIN_CONSECUTIVE_IOU else "FAIL"),
+            "note": "the worst transition on its own: a mean over a cycle can hide one jump, and "
+                    "a death animation is exempt because the collapse is the animation" if cycle == "death"
+                    else "the worst transition on its own: a mean over a cycle can hide one jump"},
+        "continuity_no_jump": {
+            "value": {"max_mean_abs_diff": max(jumps) if jumps else None, "diffs": jumps,
+                      "method": "consecutive frames composited over white, mean absolute RGB difference"},
+            "limit": MAX_JUMP,
+            "status": "PASS" if jumps and max(jumps) <= MAX_JUMP else "FAIL"},
         "outline_quality": {
             "value": {"ink_fraction_min": min(r["ink_fraction"] for r in reports),
                       "ink_fraction_spread": relative_spread([r["ink_fraction"] for r in reports])},
             "limit": "ink >= 0.008 in every frame",
             "status": "PASS" if min(r["ink_fraction"] for r in reports) >= 0.008 else "FAIL"},
+        "outline_dark_boundary": {
+            "value": {"mean_dark_share": round(float(np.mean([r["dark_boundary"] for r in reports])), 4),
+                      "min_dark_share": min(r["dark_boundary"] for r in reports),
+                      "note": "share of pixels darker than luminance 95 inside the 2 px band just "
+                              "within the silhouette - the ink contour, not just its colour count"},
+            "limit": MIN_DARK_BOUNDARY,
+            "status": "PASS" if float(np.mean([r["dark_boundary"] for r in reports])) >= MIN_DARK_BOUNDARY else "FAIL"},
         "ingame_readability_64px": {
             "value": {"min_silhouette_px": min(i["silhouette_px"] for i in ingame),
                       "min_ink_fraction": min(i["ink_fraction"] for i in ingame),
