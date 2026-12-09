@@ -492,6 +492,12 @@ def run_session(task: Task, state: dict, run_id: str, index: int,
 
 BLOCKED_PATHS = ("tools/", "assets/generated/", "game/export/", ".vibe/", "reports/_")
 
+# The two files that record what was verified. They belong to the controller, not to a
+# session, and they must travel in the task's own commit: a state write that is never
+# committed is discarded by the next iteration's `git checkout HEAD -- docs/DEV_STATE.json`,
+# which is how this run lost the requirement ledger (D71).
+LEDGER_PATHS = ("docs/DEV_STATE.json", "docs/BACKLOG.json")
+
 
 def tree_state() -> dict[str, str]:
     """A cheap identity for every path git calls changed.
@@ -571,18 +577,35 @@ def scan_secrets(text: str) -> list[str]:
     return hits
 
 
-def commit_task(task: Task, suites: dict, paths: list[str] | None = None) -> tuple[bool, str]:
-    paths = [item for item in (paths if paths is not None else changed_paths())
-             if not any(item.startswith(blocked) for blocked in BLOCKED_PATHS)]
-    if not paths:
-        return False, "no changes to commit"
+def task_commit_paths(touched: list[str]) -> list[str]:
+    """The paths a task commit carries: what the session touched, plus the ledger.
+
+    Nothing else. A concurrent writer's file is never swept in (D66), and the status record
+    is always part of the same commit as the code it describes (D71).
+    """
+    return list(dict.fromkeys([*touched, *LEDGER_PATHS]))
+
+
+def stage_paths(paths: list[str] | None = None) -> tuple[bool, str, list[str]]:
+    """Stage exactly the given paths, minus the paths the project never commits."""
+    selected = [item for item in (paths if paths is not None else changed_paths())
+                if not any(item.startswith(blocked) for blocked in BLOCKED_PATHS)]
+    if not selected:
+        return False, "no changes to commit", []
     secret_hits = scan_secrets(diff_text())
     if secret_hits:
-        return False, f"refusing to commit: secret-shaped content ({'; '.join(secret_hits)})"
+        return False, f"refusing to commit: secret-shaped content ({'; '.join(secret_hits)})", []
 
-    staged = run(["git", "add", "--", *paths])
+    staged = run(["git", "add", "--", *selected])
     if staged.returncode != 0:
-        return False, f"git add failed: {staged.stderr.strip()[:200]}"
+        return False, f"git add failed: {staged.stderr.strip()[:200]}", []
+    return True, "staged", selected
+
+
+def commit_task(task: Task, suites: dict, paths: list[str] | None = None) -> tuple[bool, str]:
+    staged, message, _selected = stage_paths(paths)
+    if not staged:
+        return False, message
 
     summary = ", ".join(item["suite"] + "=" + item["status"] for item in suites.get("suites", []))
     body = (
@@ -650,7 +673,48 @@ def push_if_due(commits_since_push: int, force: bool = False) -> None:
 
 # --- state -----------------------------------------------------------------------------
 
-def update_state(state: dict, task: Task, suites: dict, statuses: dict[str, str],
+# The evidence ladder from docs/DEFINITION_OF_DONE.md, weakest first. A requirement is never
+# rewritten to a weaker level: the ledger only ever gains evidence it can point at.
+EVIDENCE_LADDER = (
+    "NOT_STARTED", "IN_PROGRESS", "IMPLEMENTED", "BUILD_VERIFIED", "TEST_VERIFIED",
+    "RUNTIME_VERIFIED", "DEPLOYMENT_VERIFIED", "COMPLETE",
+)
+
+
+def verify_level(status: str) -> int:
+    try:
+        return EVIDENCE_LADDER.index(status)
+    except ValueError:
+        return -1
+
+
+def derived_requirements(tasks: list[Task]) -> dict[str, str]:
+    """The statuses the backlog alone proves: a done task is TEST_VERIFIED evidence.
+
+    A task in any other state proves nothing about its requirement, so it is not mentioned.
+    This replaces the old accumulate-and-hope update: the ledger is a function of the plan,
+    so a lost state write can no longer silently drop the records of finished work (D71).
+    """
+    derived: dict[str, str] = {}
+    for task in tasks:
+        if task.status != "done":
+            continue
+        for requirement in task.requirements:
+            derived[requirement] = "TEST_VERIFIED"
+    return derived
+
+
+def reconcile_requirements(state: dict, tasks: list[Task]) -> dict[str, str]:
+    """The stored ledger with the backlog-derived evidence folded in, never downgraded."""
+    ledger = dict(state.get("requirements") or {})
+    for requirement, level in derived_requirements(tasks).items():
+        current = ledger.get(requirement, "NOT_STARTED")
+        if verify_level(level) > verify_level(current):
+            ledger[requirement] = level
+    return ledger
+
+
+def update_state(state: dict, tasks: list[Task], task: Task, suites: dict,
                  session: SessionResult | None) -> None:
     # Same reason as write_backlog: a long session must not roll the state file back to the
     # copy that was loaded when it started.
@@ -661,9 +725,7 @@ def update_state(state: dict, task: Task, suites: dict, statuses: dict[str, str]
             state = fresh
     except (json.JSONDecodeError, OSError):
         pass
-    for requirement in task.requirements:
-        statuses.setdefault(requirement, "IMPLEMENTED")
-    state["requirements"].update(statuses)
+    state["requirements"] = reconcile_requirements(state, tasks)
     for item in suites.get("suites", []) or []:
         state.setdefault("tests", {})[item["suite"]] = {
             "status": item["status"],
@@ -922,7 +984,7 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
             write_backlog(backlog, tasks)
             if touched:
                 revert_paths(touched)
-            update_state(state, task, {"status": "NOT_RUN", "suites": []}, {}, session)
+            update_state(state, tasks, task, {"status": "NOT_RUN", "suites": []}, session)
             time.sleep(min(backup, max(5, budget)))
             if consecutive_failures >= 3 and not touched:
                 _finish(state, run_id, "repeated session failures with no changes")
@@ -942,7 +1004,7 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
             log(f"{badge('ORANGE BLOCKED', ORANGE)} {task.id}: verification blocked")
             state.setdefault("blockers", [])
             write_backlog(backlog, tasks)
-            update_state(state, task, suites, {}, session)
+            update_state(state, tasks, task, suites, session)
             if touched:
                 revert_paths(touched)
             continue
@@ -953,7 +1015,7 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
             log(f"{badge('ORANGE WARN', ORANGE)} suites failed for {task.id} "
                 f"(attempt {task.attempts}); reverting")
             write_backlog(backlog, tasks)
-            update_state(state, task, suites, {}, session)
+            update_state(state, tasks, task, suites, session)
             if touched:
                 revert_paths(touched)
             no_progress += 1
@@ -962,13 +1024,19 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
                 return 6
             continue
 
-        committed, message = commit_task(task, suites, touched)
+        # The record is written before the commit and travels inside it: a ledger edit left
+        # uncommitted is erased by the next iteration's checkout, which is how this run lost
+        # the requirement statuses it had already earned (D71).
+        task.status = "done"
+        update_state(state, tasks, task, suites, session)
+        write_backlog(backlog, tasks)
+        committed, message = commit_task(task, suites, task_commit_paths(touched))
         if not committed:
             task.attempts += 1
             task.status = "failed" if task.attempts < MAX_ATTEMPTS else "blocked"
             log(f"{badge('ORANGE WARN', ORANGE)} {task.id}: {message}")
             write_backlog(backlog, tasks)
-            update_state(state, task, suites, {}, session)
+            update_state(state, tasks, task, suites, session)
             no_progress += 1
             if no_progress >= STAGNATION_LIMIT:
                 _finish(state, run_id, "stagnation: three sessions without a commit")
@@ -977,10 +1045,6 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
 
         no_progress = 0
         commits_since_push += 1
-        task.status = "done"
-        statuses = {requirement: "TEST_VERIFIED" for requirement in task.requirements}
-        update_state(state, task, suites, statuses, session)
-        write_backlog(backlog, tasks)
         log(f"{badge('BLUE DONE', BLUE)} {task.id}: verified and committed")
 
         # Mark the requirements complete once their milestone's tasks are all done.
