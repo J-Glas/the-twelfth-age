@@ -120,5 +120,9 @@
     "upgrade_cost_growth": 1.6,
     "upgrade_health_fraction": 0.15,
     "upgrade_repair_fraction": 2.0
+  },
+  "presentation": {
+    "_about": "How long a moment stays on screen (REQ-I04). `era_banner_seconds` is how long the era banner is up before it takes itself away: long enough to read the era's name and blurb, short enough that it is gone before the next fight starts. It is read by the HUD and never by the simulation, so changing it cannot change a match.",
+    "era_banner_seconds": 2.0
   }
 }

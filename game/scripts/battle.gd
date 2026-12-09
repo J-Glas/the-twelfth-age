@@ -17,6 +17,9 @@ const FATAL := preload("res://scripts/fatal_data.gd")
 
 signal match_ended(result: String)
 signal refused(side: int, reason: String)
+## An era was actually reached, and not merely affordable (REQ-I04). The HUD announces this
+## moment; the simulation itself draws nothing from it.
+signal era_advanced(side: int, era_index: int)
 
 const SIDE_PLAYER := 0
 const SIDE_ENEMY := 1
@@ -448,8 +451,11 @@ func advance_era(side: int) -> bool:
 	base.max_health = new_max
 	base.health = new_max
 	# The field is dressed for the new era at once: an era advance the player cannot see on
-	# the battlefield is an advancement the HUD has to explain (REQ-I01).
+	# the battlefield is an advancement the HUD has to explain (REQ-I01). The announcement
+	# follows the same rule, so it is emitted here rather than inferred by an observer that
+	# would have to remember the previous era itself (REQ-I04).
 	_refresh_background()
+	era_advanced.emit(side, era_index(side))
 	return true
 
 
@@ -1438,6 +1444,7 @@ func snapshot() -> Dictionary:
 			"experience": round(experience(side) * 10.0) / 10.0,
 			"units": units_of(side).size(),
 			"turrets": turrets_of(side).size(),
+			"trained": int(economy[side].get("units_trained", 0)),
 			"kills": int(economy[side].get("kills", 0)),
 			"lost": int(economy[side].get("units_lost", 0)),
 			"base_health": int(round(base.health)) if base != null else 0,

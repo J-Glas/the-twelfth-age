@@ -272,6 +272,13 @@ func recruitment() -> Dictionary:
 	return balance.get("recruitment", {})
 
 
+func presentation() -> Dictionary:
+	## How a moment is shown, not what happens in it (REQ-I04): the era banner's time on
+	## screen. Read from balance.json so a duration can be retuned without touching a script,
+	## and read by the HUD only, so it can never reach the simulation.
+	return balance.get("presentation", {})
+
+
 func shortcut_for_slot(slot: int) -> String:
 	## The key that trains the card in this position of the roster. Position rather than unit,
 	## because the same body is sold in more than one era at different prices and two cards

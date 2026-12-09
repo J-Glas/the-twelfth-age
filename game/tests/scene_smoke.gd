@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Scene and data smoke verification (REQ-A01, A02, A08, A10, A12, B03, C03, C04, D02, D03,
-## G05, G06, H05, I01, I03).
+## G05, G06, H05, I01, I03, I04).
 ##
 ## Run:
 ##   tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game \
@@ -13,7 +13,7 @@ extends SceneTree
 ## every status. A green run here plus a green match_sim run is what "the game works
 ## headless" means.
 
-const EXPECTED_MIN_CHECKS := 455
+const EXPECTED_MIN_CHECKS := 476
 
 const FATAL := preload("res://scripts/fatal_data.gd")
 
@@ -64,6 +64,7 @@ func _run_all() -> void:
 	_test_hud()
 	_test_recruitment()
 	_test_end_overlay()
+	_test_era_banner()
 	_test_team_identity()
 	_test_depth_ordering()
 	_test_data_failure()
@@ -819,6 +820,21 @@ func _test_end_overlay() -> void:
 	check(String(verdict.text) == "", "REQ-A10 the overlay carries no verdict before the end",
 		String(verdict.text))
 
+	# REQ-I04: the panel has to be able to report what the match cost, so the match is given
+	# something to report before it is ended - two trained units and ninety seconds of clock -
+	# and both numbers are then looked for in the panel's own text. A panel that printed a
+	# constant would fail as loudly as one that printed nothing.
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 1000.0
+	var trained := 0
+	for unit_id in battle.data.roster(0):
+		if battle.train_unit(Battle.SIDE_PLAYER, unit_id):
+			trained += 1
+	check(trained >= 2, "REQ-I04 the match has units to report at the end", str(trained))
+	for _second in range(90):
+		battle.step(1.0)
+	check(int(battle.snapshot()["time"]) == 90, "REQ-I04 the match has run a clock to report",
+		str(battle.snapshot()["time"]))
+
 	# Victory: the enemy base falls.
 	battle.force_damage(battle.base_of(Battle.SIDE_ENEMY),
 		battle.base_of(Battle.SIDE_ENEMY).health, Battle.SIDE_PLAYER)
@@ -832,6 +848,28 @@ func _test_end_overlay() -> void:
 		"REQ-A10 the victory overlay does not also claim a defeat", victory_text)
 	check(victory_text != battle.result,
 		"REQ-A10 the overlay reads as a sentence, not as the raw result key", victory_text)
+
+	# REQ-I04: the verdict is the headline; under it the panel has to say which era the match
+	# reached, how many units were trained and how long it took, and offer both ways out. The
+	# text is read as the player reads it - everything the panel prints - so the requirement
+	# is not satisfied by a label that exists but carries nothing.
+	var era_reached := battle.data.era_name(battle.era_index(Battle.SIDE_PLAYER))
+	var panel_text := ""
+	for label in _find_all(panel, "Label"):
+		panel_text += String(label.text) + "\n"
+	check(panel_text.to_upper().contains("VICTORY"),
+		"REQ-I04 the end panel states the outcome in words", panel_text)
+	check(panel_text.contains("Era reached: %s" % era_reached),
+		"REQ-I04 the end panel names the era the match reached", panel_text)
+	check(panel_text.contains("Units trained: %d" % trained),
+		"REQ-I04 the end panel counts the units the match trained", panel_text)
+	check(panel_text.contains("Match time 1:30"),
+		"REQ-I04 the end panel states how long the match ran", panel_text)
+	var menu_action: Button = null
+	for button in _find_all(panel, "Button"):
+		if String(button.text).contains("menu"):
+			menu_action = button
+	check(menu_action != null, "REQ-I04 the end panel offers a way back to the menu")
 	check(verdict.get_theme_font_size("font_size") >= 20,
 		"REQ-D03 the verdict is set in a readable size",
 		str(verdict.get_theme_font_size("font_size")))
@@ -875,6 +913,52 @@ func _test_end_overlay() -> void:
 		"REQ-A10 the overlay words the defeat", defeat_text)
 	check(not defeat_text.to_upper().contains("VICTORY"),
 		"REQ-A10 the defeat overlay does not also claim a victory", defeat_text)
+	battle.free()
+
+
+func _test_era_banner() -> void:
+	# REQ-I04: an era advance is a moment, not a number in the corner. The banner carries the
+	# era's own name and blurb from ages.json, appears exactly when an era is actually
+	# reached, never stands in front of the player's input while the match runs, and takes
+	# itself away on the time the data declares. Both directions are provoked: hidden before
+	# the advance, still up half way through its time, gone after it.
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 7, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	check(battle.hud != null and battle.hud._era_banner != null,
+		"REQ-I04 the HUD carries an era banner")
+	if battle.hud == null or battle.hud._era_banner == null:
+		battle.free()
+		return
+	var banner: Control = battle.hud._era_banner
+	var seconds := float(battle.data.presentation().get("era_banner_seconds", 0.0))
+	check(seconds > 0.0, "REQ-I04 how long the banner stays is declared in the balance data",
+		str(seconds))
+	check(not banner.visible, "REQ-I04 the banner stays hidden while no era changes")
+	check(banner.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+		"REQ-I04 the banner never takes a click meant for the field")
+
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+	battle.economy[Battle.SIDE_PLAYER]["experience"] = 100000.0
+	check(battle.advance_era(Battle.SIDE_PLAYER),
+		"REQ-I04 the player can advance an era to be announced")
+	check(banner.visible, "REQ-I04 the banner appears on an era advance")
+	var reached := battle.data.era(battle.era_index(Battle.SIDE_PLAYER))
+	var banner_text := ""
+	for label in _find_all(banner, "Label"):
+		banner_text += String(label.text) + "\n"
+	check(banner_text.contains(String(reached.get("name", ""))),
+		"REQ-I04 the banner names the era it announces", banner_text)
+	check(String(reached.get("blurb", "")) != ""
+		and banner_text.contains(String(reached.get("blurb", ""))),
+		"REQ-I04 the banner carries the era's blurb from the data", banner_text)
+
+	battle.hud._process(seconds * 0.5)
+	check(banner.visible, "REQ-I04 the banner is still up half way through its time")
+	battle.hud._process(seconds * 0.5 + 0.05)
+	check(not banner.visible, "REQ-I04 the banner takes itself away without being dismissed")
 	battle.free()
 
 

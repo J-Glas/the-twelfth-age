@@ -10,6 +10,11 @@ extends CanvasLayer
 ## The recruitment bar is built from cards and not from bare buttons (REQ-I03): each card
 ## states the unit's name, its cost, its role as characters and the key that trains it, and
 ## an unavailable card carries the reason the battle's own can_train() gave.
+##
+## The two moments a match has are presented rather than reported (REQ-I04): an era advance
+## is announced by a banner that names the era, quotes its blurb and takes itself away, and
+## the end of a match is a panel that states the outcome, the era reached, the units trained
+## and the match time next to both ways out. Neither covers the field while the match runs.
 
 const BLUE := Color(0.42, 0.64, 1.0)
 const ORANGE := Color(1.0, 0.66, 0.32)
@@ -32,6 +37,15 @@ var _cards: Array = []
 var _roster_era: int = -1
 var _end_panel: Control
 var _end_label: Label
+## What the match came to, under the verdict: a player who has just won or lost reads the era
+## reached, the units trained and the match time in the same place as the outcome (REQ-I04).
+var _end_summary: Label
+## The era announcement (REQ-I04): its own timer, so it hides itself without a dismissal and
+## without stopping the clock the match runs on.
+var _era_banner: Control
+var _era_banner_title: Label
+var _era_banner_blurb: Label
+var _era_banner_timer: float = 0.0
 var _notice_timer: float = 0.0
 
 
@@ -39,6 +53,7 @@ func _ready() -> void:
 	_build()
 	battle.match_ended.connect(_on_match_ended)
 	battle.refused.connect(_on_refused)
+	battle.era_advanced.connect(_on_era_advanced)
 
 
 func _build() -> void:
@@ -72,6 +87,7 @@ func _build() -> void:
 
 	_bottom_bar()
 	_end_panel = _build_end_panel()
+	_era_banner = _build_era_banner()
 	_notice = _label(_root, "", Color(1.0, 0.85, 0.4), 15)
 	_notice.position = Vector2(24, 560)
 	_notice.size = Vector2(700, 24)
@@ -125,6 +141,9 @@ func _bottom_bar() -> void:
 
 
 func _build_end_panel() -> Control:
+	# The verdict is the headline; under it the match reports what it cost. The panel is
+	# hidden and covers nothing while the match runs, which is what keeps the field playable
+	# to the last second (REQ-I04).
 	var panel := ColorRect.new()
 	panel.color = Color(0.03, 0.03, 0.05, 0.82)
 	panel.anchor_right = 1.0
@@ -132,12 +151,35 @@ func _build_end_panel() -> Control:
 	panel.visible = false
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	var box := VBoxContainer.new()
-	box.position = Vector2(440, 280)
-	box.size = Vector2(400, 160)
+	box.position = Vector2(360, 240)
+	box.size = Vector2(560, 200)
 	_end_label = _label(box, "", INK, 34)
+	_end_summary = _label(box, "", DIM, 18)
+	_end_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_end_summary.custom_minimum_size = Vector2(560, 0)
 	_button(box, "Play again (R)", func() -> void: battle.restart())
 	_button(box, "Back to menu (Esc)", func() -> void: _to_menu())
 	panel.add_child(box)
+	_root.add_child(panel)
+	return panel
+
+
+func _build_era_banner() -> Control:
+	# A banner and not a modal: it ignores the mouse and holds no button, so a player who is
+	# mid-fight when their era turns over keeps playing underneath it (REQ-I04).
+	var panel := PanelContainer.new()
+	panel.name = "EraBanner"
+	panel.position = Vector2(340, 150)
+	panel.size = Vector2(600, 92)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.visible = false
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	panel.add_child(column)
+	_era_banner_title = _label(column, "", INK, 26)
+	_era_banner_blurb = _label(column, "", DIM, 15)
+	_era_banner_blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_era_banner_blurb.custom_minimum_size = Vector2(560, 0)
 	_root.add_child(panel)
 	return panel
 
@@ -166,6 +208,10 @@ func _process(delta: float) -> void:
 		_notice_timer -= delta
 		if _notice_timer <= 0.0:
 			_notice.text = ""
+	if _era_banner_timer > 0.0:
+		_era_banner_timer -= delta
+		if _era_banner_timer <= 0.0:
+			_era_banner.visible = false
 	_refresh()
 	_handle_keys()
 
@@ -335,6 +381,23 @@ func _on_refused(_side: int, reason: String) -> void:
 	_notice_timer = 2.5
 
 
+func _on_era_advanced(side: int, era_index: int) -> void:
+	## The era that was reached, in its own words: the name and the blurb come from
+	## ages.json, so the announcement and the ladder cannot drift apart (REQ-I04). Both sides
+	## are announced, because an enemy who has moved up an era is something the player has to
+	## be told before the next wave arrives.
+	var era := battle.data.era(era_index)
+	if era.is_empty():
+		return
+	var reached := "You have reached the %s"
+	if side != Battle.SIDE_PLAYER:
+		reached = "The enemy has reached the %s"
+	_era_banner_title.text = reached % String(era.get("name", "next era"))
+	_era_banner_blurb.text = String(era.get("blurb", ""))
+	_era_banner.visible = true
+	_era_banner_timer = float(battle.data.presentation().get("era_banner_seconds", 2.0))
+
+
 func _on_match_ended(result: String) -> void:
 	_end_panel.visible = true
 	var wording := {
@@ -343,6 +406,12 @@ func _on_match_ended(result: String) -> void:
 		"draw": "DRAW — time ran out with both bases standing.",
 	}
 	_end_label.text = String(wording.get(result, result))
+	var snap := battle.snapshot()
+	var player: Dictionary = snap["sides"]["player"]
+	var seconds := int(snap["time"])
+	_end_summary.text = "Era reached: %s (era %d of %d)\nUnits trained: %d\nMatch time %d:%02d" % [
+		String(player["era_name"]), int(player["era"]) + 1, battle.data.era_count(),
+		int(player.get("trained", 0)), seconds / 60, seconds % 60]
 
 
 func _to_menu() -> void:
