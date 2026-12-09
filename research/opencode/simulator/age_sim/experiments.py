@@ -262,8 +262,8 @@ def run_lead_experiment(
                 )
                 base = match.bases[0]
                 era = data.era(match.economy[0].era_index)
-                base.max_health = era.base_health
-                base.health = era.base_health
+                base.max_health = era.base_health * cfg.base_health_scale
+                base.health = base.max_health
             else:
                 match.economy[1].supplies += supply_lead
                 match.economy[1].era_index = min(
@@ -271,8 +271,8 @@ def run_lead_experiment(
                 )
                 base = match.bases[1]
                 era = data.era(match.economy[1].era_index)
-                base.max_health = era.base_health
-                base.health = era.base_health
+                base.max_health = era.base_health * cfg.base_health_scale
+                base.health = base.max_health
             match.run()
             record = match.result_record("balanced", "balanced")
             durations.append(record.duration)

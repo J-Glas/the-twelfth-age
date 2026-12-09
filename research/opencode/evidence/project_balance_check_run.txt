@@ -1,0 +1,231 @@
+ok    balance has a economy section
+ok    balance has a match section
+ok    balance has a battlefield section
+ok    balance has a ai section
+ok    balance has a base section
+ok    five playable eras
+ok    twelve units
+ok    era indices are 0..n-1 in order
+ok    era stone does not get cheaper
+ok    era stone raises base health
+ok    era stone raises the supply rate
+ok    era stone unlocks at least one unit
+ok    era stone names a defined turret
+ok    era classical does not get cheaper
+ok    era classical raises base health
+ok    era classical raises the supply rate
+ok    era classical unlocks at least one unit
+ok    era classical names a defined turret
+ok    era medieval does not get cheaper
+ok    era medieval raises base health
+ok    era medieval raises the supply rate
+ok    era medieval unlocks at least one unit
+ok    era medieval names a defined turret
+ok    era industrial does not get cheaper
+ok    era industrial raises base health
+ok    era industrial raises the supply rate
+ok    era industrial unlocks at least one unit
+ok    era industrial names a defined turret
+ok    era futuristic does not get cheaper
+ok    era futuristic raises base health
+ok    era futuristic raises the supply rate
+ok    era futuristic unlocks at least one unit
+ok    era futuristic names a defined turret
+ok    the supply cap leaves room above the most expensive era
+ok    era stone lists a defined unit
+ok    prehistoric_melee is not listed before its era unlocks it
+ok    era stone lists a defined unit
+ok    prehistoric_hunter is not listed before its era unlocks it
+ok    era stone lists a defined unit
+ok    prehistoric_ranged is not listed before its era unlocks it
+ok    era classical lists a defined unit
+ok    classical_spearman is not listed before its era unlocks it
+ok    era classical lists a defined unit
+ok    prehistoric_melee is not listed before its era unlocks it
+ok    era medieval lists a defined unit
+ok    medieval_knight is not listed before its era unlocks it
+ok    era medieval lists a defined unit
+ok    medieval_armored is not listed before its era unlocks it
+ok    era medieval lists a defined unit
+ok    medieval_archer is not listed before its era unlocks it
+ok    era medieval lists a defined unit
+ok    medieval_crossbow is not listed before its era unlocks it
+ok    era industrial lists a defined unit
+ok    industrial_rifle is not listed before its era unlocks it
+ok    era industrial lists a defined unit
+ok    industrial_grenadier is not listed before its era unlocks it
+ok    era industrial lists a defined unit
+ok    medieval_knight is not listed before its era unlocks it
+ok    era futuristic lists a defined unit
+ok    futuristic_scout is not listed before its era unlocks it
+ok    era futuristic lists a defined unit
+ok    futuristic_heavy is not listed before its era unlocks it
+ok    era futuristic lists a defined unit
+ok    industrial_grenadier is not listed before its era unlocks it
+ok    prehistoric_melee is reachable through some era roster
+ok    prehistoric_hunter is reachable through some era roster
+ok    prehistoric_ranged is reachable through some era roster
+ok    classical_spearman is reachable through some era roster
+ok    medieval_knight is reachable through some era roster
+ok    medieval_armored is reachable through some era roster
+ok    medieval_archer is reachable through some era roster
+ok    medieval_crossbow is reachable through some era roster
+ok    industrial_rifle is reachable through some era roster
+ok    industrial_grenadier is reachable through some era roster
+ok    futuristic_scout is reachable through some era roster
+ok    futuristic_heavy is reachable through some era roster
+ok    prehistoric_melee has a positive cost
+ok    prehistoric_melee has a positive health
+ok    prehistoric_melee has a positive damage
+ok    prehistoric_melee has a positive attack_range
+ok    prehistoric_melee has a positive attack_interval
+ok    prehistoric_melee has a positive move_speed
+ok    prehistoric_melee has a positive bounty
+ok    prehistoric_melee is melee but has a long range
+ok    prehistoric_hunter has a positive cost
+ok    prehistoric_hunter has a positive health
+ok    prehistoric_hunter has a positive damage
+ok    prehistoric_hunter has a positive attack_range
+ok    prehistoric_hunter has a positive attack_interval
+ok    prehistoric_hunter has a positive move_speed
+ok    prehistoric_hunter has a positive bounty
+ok    prehistoric_hunter is ranged but has a short range
+ok    prehistoric_ranged has a positive cost
+ok    prehistoric_ranged has a positive health
+ok    prehistoric_ranged has a positive damage
+ok    prehistoric_ranged has a positive attack_range
+ok    prehistoric_ranged has a positive attack_interval
+ok    prehistoric_ranged has a positive move_speed
+ok    prehistoric_ranged has a positive bounty
+ok    prehistoric_ranged is ranged but has a short range
+ok    classical_spearman has a positive cost
+ok    classical_spearman has a positive health
+ok    classical_spearman has a positive damage
+ok    classical_spearman has a positive attack_range
+ok    classical_spearman has a positive attack_interval
+ok    classical_spearman has a positive move_speed
+ok    classical_spearman has a positive bounty
+ok    classical_spearman is melee but has a long range
+ok    medieval_knight has a positive cost
+ok    medieval_knight has a positive health
+ok    medieval_knight has a positive damage
+ok    medieval_knight has a positive attack_range
+ok    medieval_knight has a positive attack_interval
+ok    medieval_knight has a positive move_speed
+ok    medieval_knight has a positive bounty
+ok    medieval_knight is melee but has a long range
+ok    medieval_armored has a positive cost
+ok    medieval_armored has a positive health
+ok    medieval_armored has a positive damage
+ok    medieval_armored has a positive attack_range
+ok    medieval_armored has a positive attack_interval
+ok    medieval_armored has a positive move_speed
+ok    medieval_armored has a positive bounty
+ok    medieval_armored is melee but has a long range
+ok    medieval_archer has a positive cost
+ok    medieval_archer has a positive health
+ok    medieval_archer has a positive damage
+ok    medieval_archer has a positive attack_range
+ok    medieval_archer has a positive attack_interval
+ok    medieval_archer has a positive move_speed
+ok    medieval_archer has a positive bounty
+ok    medieval_archer is ranged but has a short range
+ok    medieval_crossbow has a positive cost
+ok    medieval_crossbow has a positive health
+ok    medieval_crossbow has a positive damage
+ok    medieval_crossbow has a positive attack_range
+ok    medieval_crossbow has a positive attack_interval
+ok    medieval_crossbow has a positive move_speed
+ok    medieval_crossbow has a positive bounty
+ok    medieval_crossbow is ranged but has a short range
+ok    industrial_rifle has a positive cost
+ok    industrial_rifle has a positive health
+ok    industrial_rifle has a positive damage
+ok    industrial_rifle has a positive attack_range
+ok    industrial_rifle has a positive attack_interval
+ok    industrial_rifle has a positive move_speed
+ok    industrial_rifle has a positive bounty
+ok    industrial_rifle is ranged but has a short range
+ok    industrial_grenadier has a positive cost
+ok    industrial_grenadier has a positive health
+ok    industrial_grenadier has a positive damage
+ok    industrial_grenadier has a positive attack_range
+ok    industrial_grenadier has a positive attack_interval
+ok    industrial_grenadier has a positive move_speed
+ok    industrial_grenadier has a positive bounty
+ok    industrial_grenadier is ranged but has a short range
+ok    futuristic_scout has a positive cost
+ok    futuristic_scout has a positive health
+ok    futuristic_scout has a positive damage
+ok    futuristic_scout has a positive attack_range
+ok    futuristic_scout has a positive attack_interval
+ok    futuristic_scout has a positive move_speed
+ok    futuristic_scout has a positive bounty
+ok    futuristic_scout is ranged but has a short range
+ok    futuristic_heavy has a positive cost
+ok    futuristic_heavy has a positive health
+ok    futuristic_heavy has a positive damage
+ok    futuristic_heavy has a positive attack_range
+ok    futuristic_heavy has a positive attack_interval
+ok    futuristic_heavy has a positive move_speed
+ok    futuristic_heavy has a positive bounty
+ok    futuristic_heavy is melee but has a long range
+ok    prehistoric_melee has a distinct stat line
+ok    prehistoric_hunter has a distinct stat line
+ok    prehistoric_ranged has a distinct stat line
+ok    classical_spearman has a distinct stat line
+ok    medieval_knight has a distinct stat line
+ok    medieval_armored has a distinct stat line
+ok    medieval_archer has a distinct stat line
+ok    medieval_crossbow has a distinct stat line
+ok    industrial_rifle has a distinct stat line
+ok    industrial_grenadier has a distinct stat line
+ok    futuristic_scout has a distinct stat line
+ok    futuristic_heavy has a distinct stat line
+ok    both melee and ranged units exist
+ok    stone_turret has a positive cost
+ok    stone_turret has a positive health
+ok    stone_turret has a positive damage
+ok    stone_turret has a positive attack_range
+ok    stone_turret has a positive attack_interval
+ok    classical_turret has a positive cost
+ok    classical_turret has a positive health
+ok    classical_turret has a positive damage
+ok    classical_turret has a positive attack_range
+ok    classical_turret has a positive attack_interval
+ok    medieval_turret has a positive cost
+ok    medieval_turret has a positive health
+ok    medieval_turret has a positive damage
+ok    medieval_turret has a positive attack_range
+ok    medieval_turret has a positive attack_interval
+ok    industrial_turret has a positive cost
+ok    industrial_turret has a positive health
+ok    industrial_turret has a positive damage
+ok    industrial_turret has a positive attack_range
+ok    industrial_turret has a positive attack_interval
+ok    futuristic_turret has a positive cost
+ok    futuristic_turret has a positive health
+ok    futuristic_turret has a positive damage
+ok    futuristic_turret has a positive attack_range
+ok    futuristic_turret has a positive attack_interval
+ok    prehistoric_melee is referenced by id only through data, not in a script
+ok    prehistoric_hunter is referenced by id only through data, not in a script
+ok    prehistoric_ranged is referenced by id only through data, not in a script
+ok    classical_spearman is referenced by id only through data, not in a script
+ok    medieval_knight is referenced by id only through data, not in a script
+ok    medieval_armored is referenced by id only through data, not in a script
+ok    medieval_archer is referenced by id only through data, not in a script
+ok    medieval_crossbow is referenced by id only through data, not in a script
+ok    industrial_rifle is referenced by id only through data, not in a script
+ok    industrial_grenadier is referenced by id only through data, not in a script
+ok    futuristic_scout is referenced by id only through data, not in a script
+ok    futuristic_heavy is referenced by id only through data, not in a script
+ok    stone_turret is referenced by id only through data, not in a script
+ok    classical_turret is referenced by id only through data, not in a script
+ok    medieval_turret is referenced by id only through data, not in a script
+ok    industrial_turret is referenced by id only through data, not in a script
+ok    futuristic_turret is referenced by id only through data, not in a script
+ok    no script hard-codes a cost value
+ok    no script hard-codes a bounty value
+ok    no script hard-codes a attack_interval value
+{"suite": "balance", "checks": 230, "failures": 0, "failed": [], "status": "PASS"}

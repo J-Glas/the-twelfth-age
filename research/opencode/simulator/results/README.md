@@ -12,7 +12,7 @@ fingerprint). Do not hand-edit; re-run the command instead.
 | `personality_matrix_depth_v1.json` | same | armour/upkeep/catch-up alone still loses 100 % to the rush |
 | `personality_matrix_defense_v2.json` | same | base guard/no full heal: rush 0 % but 100 % draws and siege 74 % |
 | `personality_matrix_defense_v6.json` | same | build time: base-end 91–100 %, draws 1–12 %, shield/spear mono 85–90 % |
-| `personality_matrix_defense_v7.json` | `--config defense_v7 --extended --candidate-balance` | candidate: mono 0/16, lead 63–83 %, median 9.1 min |
+| `personality_matrix_defense_v7.json` | `--config defense_v7 --extended --candidate-balance` | candidate: 60 seeds, 27–66 % decided, mono 0/16 (100 seeds), lead 63–83 %, median 9.1 min |
 | `duel_matrix_<scenario>.json|.csv` | every scenario | 200 seeds per ordered pair; tier gap and within-tier counters |
 | `mono_<scenario>.json|.csv` | every scenario | one-unit spam vs Balanced, 20 seeds |
 | `lead_<scenario>.json` | every scenario | 1-era + 250-supply lead conversion, 30 seeds/side |

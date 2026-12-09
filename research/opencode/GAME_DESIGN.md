@@ -355,7 +355,10 @@ every unit and the era list together, as a separate, reviewed data migration.
 
 The five new eras are described in `ROSTER_SPECIFICATIONS.json` with unit archetypes,
 structures, economy, strengths/weaknesses and art-direction requirements. They are
-**future content**, not prototype scope.
+**future content**, not prototype scope. The canonical stats are a first candidate pass:
+the file's `validation.warnings` lists the units that sit outside the era's coarse power
+band (tanks, siege and support deliberately sit below the damage band). The canonical block
+has not been simulated; do not ship a number from it without a balance run.
 
 ### 8.2 Era identity rules
 

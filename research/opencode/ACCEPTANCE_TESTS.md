@@ -11,10 +11,13 @@ Evidence from the baseline (`bea50b0`):
 | `acceptance/opencode_acceptance.gd` | **44 checks PASS, 1 warning** | `evidence/opencode_acceptance_run.txt` |
 | `acceptance/opencode_probe.gd` | **12 checks, 7 defects reproduced** | `evidence/opencode_probe_run.txt` |
 | `acceptance/reference_checks.py` | **14 checks PASS** | `evidence/reference_checks.json` |
-| `simulator/tests/test_sim.py` | **26 tests PASS** | run output |
+| `simulator/tests/test_sim.py` | **27 tests PASS** | run output |
 | `tools/static_audit.py` | report produced | `evidence/static_audit.json` |
 | `tools/png_probe.py` | 12 units / 60 cycles measured | `evidence/asset_probe.json` |
 | `acceptance/opencode_calibration.gd` | 5 shipped-AI mirror seeds: 5/5 draws at 600 s, both bases full, both era 4 | `evidence/opencode_calibration_run.txt` |
+| project `match_sim.gd` | 46 checks PASS on the clone (same engine, same data) | `evidence/project_match_sim_run.txt` |
+| project `scene_smoke.gd` | 104 checks PASS on the clone | `evidence/project_scene_smoke_run.txt` |
+| project `balance_check.py` | 230 checks PASS on the clone | `evidence/project_balance_check_run.txt` |
 
 The acceptance suite passing means the **core loop works**. The probe failing means the
 baseline has **seven specific defects** (pause purchases, turret slot overlap, dead turret
@@ -195,18 +198,18 @@ simulator experiments.
 
 | ID | Criterion | Target | Baseline | Candidate D |
 |---|---|---|---:|---:|
-| ACC-J01 | No mono unit beats Balanced above 60 % | <= 60 % | 100 % (7/12) | 0 % (0/16) |
-| ACC-J02 | No policy beats the field above 65 % (decided) | <= 65 % | Rush 100 % | Economist 67 % |
-| ACC-J03 | Every policy is within 35–65 % (decided) | 35–65 % | Rush 100 %, others 0–70 % | 14–67 % |
-| ACC-J04 | Draw rate below 10 % | < 10 % | 68 % mirror | 2–29 % |
-| ACC-J05 | Base-end rate above 80 % | > 80 % | 20 % builder | 89–100 % |
+| ACC-J01 | No mono unit beats Balanced above 60 % | <= 60 % | 100 % (7/12) | 0 % (0/16, 100 seeds, upper 3.7 %) |
+| ACC-J02 | No policy beats the field above 65 % (decided) | <= 65 % | Rush 100 % | Economist 66.3 % |
+| ACC-J03 | Every policy is within 35–65 % (decided) | 35–65 % | Rush 100 %, others 0–70 % | 27–66 % |
+| ACC-J04 | Draw rate below 10 % | < 10 % | 68 % mirror | 5–36 % |
+| ACC-J05 | Base-end rate above 80 % | > 80 % | 20 % builder | 96–100 % |
 | ACC-J06 | 1-era lead conversion 60–80 % | 60–80 % | 100 % | 73 % avg |
 | ACC-J07 | Median match 5–9 min | 300–540 s | 97 s rush / 500 s mirror | 547 s |
 | ACC-J08 | No unit wins > 60 % of same-tier duels | <= 60 % | many | club 100, shield 100, ram 100, field gun 100, heavy 100 |
 
-Candidate D passes J01/J04/J05/J06 but fails J02/J03 (economist 67 %, rusher 14 %) and J07
-(547 s, just above 9 min) and J08 (role failures). It is the best measured package, not a
-finished one.
+Candidate D passes J01/J05/J06 but fails J02 (economist 66.3 %), J03 (rusher 27 %), J04
+(rusher 36 % draws) and J07 (547 s, just above 9 min), and J08 (role failures). It is the
+best measured package, not a finished one.
 
 The deterministic reference scenarios in `acceptance/scenarios.json` encode the **baseline**
 behaviour, including the rush as a regression reference. They are not a balance target. If

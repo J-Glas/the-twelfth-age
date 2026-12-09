@@ -1,0 +1,107 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ok    data loads without errors
+ok    five eras are defined
+ok    twelve units are defined
+ok    one turret per era
+ok    balance has the economy section
+ok    balance has the match section
+ok    balance has the battlefield section
+ok    balance has the ai section
+ok    balance has the base section
+ok    era 0 has at least one unit
+ok    era 0 does not list a future unit
+ok    era 0 does not list a future unit
+ok    era 0 does not list a future unit
+ok    era 1 has at least one unit
+ok    era 1 does not list a future unit
+ok    era 1 does not list a future unit
+ok    era 2 has at least one unit
+ok    era 2 does not list a future unit
+ok    era 2 does not list a future unit
+ok    era 2 does not list a future unit
+ok    era 2 does not list a future unit
+ok    era 3 has at least one unit
+ok    era 3 does not list a future unit
+ok    era 3 does not list a future unit
+ok    era 3 does not list a future unit
+ok    era 4 has at least one unit
+ok    era 4 does not list a future unit
+ok    era 4 does not list a future unit
+ok    era 4 does not list a future unit
+ok    REQ-A01 the main menu scene loads
+ok    REQ-A01 the menu offers at least Play and Quit
+ok    REQ-A01 the menu shows the game title
+ok    REQ-A01 the Play button exists
+ok    REQ-A02 the battle scene loads
+ok    REQ-A02 the battle scene carries the battle script
+ok    REQ-A02 both bases exist
+ok    REQ-A02 the player base is on the left
+ok    REQ-A02 both bases start at full health
+ok    both sides start in the first era
+ok    REQ-A12 a new match is not paused
+ok    REQ-A12 pausing is reflected in the state
+ok    REQ-A08 prehistoric_melee has all five cycles for its team
+ok    REQ-A08 prehistoric_melee has all five cycles for its team
+ok    REQ-D01 prehistoric_melee has a damage value
+ok    REQ-A08 prehistoric_hunter has all five cycles for its team
+ok    REQ-A08 prehistoric_hunter has all five cycles for its team
+ok    REQ-D01 prehistoric_hunter has a damage value
+ok    REQ-A08 prehistoric_ranged has all five cycles for its team
+ok    REQ-A08 prehistoric_ranged has all five cycles for its team
+ok    REQ-D01 prehistoric_ranged has a damage value
+ok    REQ-A08 classical_spearman has all five cycles for its team
+ok    REQ-A08 classical_spearman has all five cycles for its team
+ok    REQ-D01 classical_spearman has a damage value
+ok    REQ-A08 medieval_knight has all five cycles for its team
+ok    REQ-A08 medieval_knight has all five cycles for its team
+ok    REQ-D01 medieval_knight has a damage value
+ok    REQ-A08 medieval_armored has all five cycles for its team
+ok    REQ-A08 medieval_armored has all five cycles for its team
+ok    REQ-D01 medieval_armored has a damage value
+ok    REQ-A08 medieval_archer has all five cycles for its team
+ok    REQ-A08 medieval_archer has all five cycles for its team
+ok    REQ-D01 medieval_archer has a damage value
+ok    REQ-A08 medieval_crossbow has all five cycles for its team
+ok    REQ-A08 medieval_crossbow has all five cycles for its team
+ok    REQ-D01 medieval_crossbow has a damage value
+ok    REQ-A08 industrial_rifle has all five cycles for its team
+ok    REQ-A08 industrial_rifle has all five cycles for its team
+ok    REQ-D01 industrial_rifle has a damage value
+ok    REQ-A08 industrial_grenadier has all five cycles for its team
+ok    REQ-A08 industrial_grenadier has all five cycles for its team
+ok    REQ-D01 industrial_grenadier has a damage value
+ok    REQ-A08 futuristic_scout has all five cycles for its team
+ok    REQ-A08 futuristic_scout has all five cycles for its team
+ok    REQ-D01 futuristic_scout has a damage value
+ok    REQ-A08 futuristic_heavy has all five cycles for its team
+ok    REQ-A08 futuristic_heavy has all five cycles for its team
+ok    REQ-D01 futuristic_heavy has a damage value
+ok    REQ-C03 missing art falls back to a placeholder, not a crash
+ok    REQ-D02 a unit carries a health bar
+ok    REQ-D02 the health bar is drawn at full width
+ok    REQ-D02 an unhurt unit is not tinted
+ok    REQ-D02 damage reduces health
+ok    REQ-D02 the health bar shrinks with health
+ok    REQ-D02 the bar width follows the health ratio
+ok    REQ-D02 a hit flashes the sprite
+ok    REQ-D02 a hit spawns one damage number
+ok    REQ-D02 the damage number shows the damage dealt
+ok    REQ-D02 the damage number rises
+ok    REQ-D02 the damage number fades
+ok    REQ-D02 the flash ends when the hit reaction is over
+ok    REQ-D02 the damage number is removed after its life
+ok    REQ-D02 the damage number node is freed
+ok    REQ-D02 the base health label follows the damage it takes
+ok    REQ-D03 the HUD is built
+ok    REQ-D03 the HUD names the player's side in words
+ok    REQ-D03 the HUD names the enemy side in words
+ok    REQ-D03 the HUD shows supplies with a label
+ok    REQ-D03 the HUD shows base health with a label
+ok    REQ-B03 the HUD offers recruitment and era controls
+ok    REQ-B03 a recruitment button shows a cost
+ok    REQ-C04 the two teams have different colours
+ok    REQ-C04 the team names are the ones the art pipeline tinted
+ok    REQ-C04 every unit carries a shape marker, not only a hue
+ok    REQ-C04 the two sides face each other by direction as well
+{"checks":104,"failed":[],"failures":0,"status":"PASS","suite":"smoke"}

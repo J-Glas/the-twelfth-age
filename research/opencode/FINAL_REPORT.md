@@ -5,8 +5,8 @@
 health bars`)
 **Working copy:** `C:\Users\jensg\agentic-coding\age-evolution-opencode` (independent clone)
 **Started:** 2026-12-09 12:22 local
-**Finished:** 2026-12-09 13:41 local (first complete pass) / confirmation run afterwards
-**Elapsed:** ~1 h 20 min of the 5 h window; the confirmation run added ~10 min
+**Finished:** 2026-12-09 13:57 local (final verification)
+**Elapsed:** ~1 h 35 min of the 5 h window
 **Owner:** OpenCode (independent track), parallel to Mistral Vibe
 
 ---
@@ -37,7 +37,7 @@ never touched. They are **not** reviewed; a finding may already be fixed there.
 |---|---|
 | `GAME_DESIGN.md` | Core loop, 10-era design, counter web, roles, economy, base development, abilities, AI personalities, pacing, anti-dominance, anti-snowball, accessibility, scope split, data contract |
 | `BALANCING_REPORT.md` | Baseline dominant rush, five measured iterations, personality matrix, mono gate, lead conversion, duel/role failures, recommendations, uncertainty, integration gap |
-| `simulator/` | Standard-library Python engine: model, data loader, duels, full matches, six AI personalities, experiments, 26 tests, results in JSON/CSV |
+| `simulator/` | Standard-library Python engine: model, data loader, duels, full matches, six AI personalities, experiments, 27 tests, results in JSON/CSV |
 | `ROSTER_SPECIFICATIONS.json` | 5-era prototype block (frozen, exact) + 10-era canonical block (32 units, 10 eras, structures, abilities, art direction, production briefs), generated and validated |
 | `AI_DESIGN.md` | Six personalities, utility architecture, threat response, adaptation, siege behaviour, difficulty, Godot pseudocode, anti-cheat invariants, failure modes |
 | `ASSET_AUDIT.md` | Independent pixel audit of 12 units / 60 cycles / 864 frames; detached club head, gate/document mismatches, team-badge and CVD verification, head/foot risk cues |
@@ -82,11 +82,11 @@ Key results:
 - `defense_v6` (adds build time, siege pop cost, overtime) gets base-end to 91–100 %, draws
   to 1–12 %, but shield/spearman mono to 85–90 %.
 - `defense_v7` (adds club→impact, spearman 52/16, 480 s regulation + 90 s overtime):
-  personality spread 14–67 %, **mono 0 of 16**, lead conversion 63–83 %, 89–100 % base-end,
+  personality spread 27–66 %, **mono 0 of 16**, lead conversion 63–83 %, 96–100 % base-end,
   median 9.1 min.
 
-The candidate is not finished: the rusher is underpowered (14 %) and the economist is at
-the top edge (67 %). The report gives the next tuning targets and the exact levers.
+The candidate is not finished: the rusher is underpowered (27 %) and the economist is at
+the top edge (66.3 %). The report gives the next tuning targets and the exact levers.
 
 ### WP3 — Era and roster design
 
@@ -148,7 +148,7 @@ controller's model-with-full-repo-access risk. Each has effort and obsolescence.
   runtime defects above.
 - `reference_checks.py`: **14 checks PASS** — data invariants, four duel scenarios and three
   match scenarios with fixed seeds and declared bands.
-- `simulator/tests/test_sim.py`: **26 tests PASS**.
+- `simulator/tests/test_sim.py`: **27 tests PASS**.
 
 ### WP8 — Integration handoff
 
@@ -172,12 +172,14 @@ performance, asset-gate hardening and controller sandbox.
 | Static audit | 42 requirements, 31 referenced, 11 unreferenced |
 | Duel matrix | 200 seeds/pair, baseline + depth_v1 + defense_v2/v3/v6/v7 |
 | Personality matrix | 10 seeds/cell (60-seed confirmation for v7) |
-| Mono test | 20 seeds/unit, baseline/depth/v2/v6/v7 |
+| Mono test | 100 seeds/unit for the v7 confirmation; 20 for the earlier screens |
 | Lead test | 30 seeds/side, baseline/depth/v2/v6/v7 |
 | Game calibration | 5 fixed seeds, shipped AI mirror: 5/5 draws at 600 s, both bases full, both era 4 |
 
-The confirmation run is the only number that may differ from the first pass; the report is
-updated from the confirmation file, not from memory.
+The 60-seed confirmation changed the v7 headline from the 10-seed first pass: the rusher is
+27 % decided (not 14 %), the economist 66.3 % (not 67 %), and the mono test is 0 of 16 over
+100 seeds (95 % upper bound 3.7 %). The report uses the confirmation file, not the first
+pass.
 
 ---
 
@@ -198,20 +200,24 @@ updated from the confirmation file, not from memory.
 
 ## 6. Remaining risks
 
-1. **The candidate is not final.** Rusher 14 %, economist 67 %, same-tier role failures
+1. **The candidate is not final.** Rusher 27 %, economist 66.3 %, same-tier role failures
    (ram 100 %, field gun 100 %, scout 0 %, shield 100 %), 29 % rusher draws. Do not ship
    `defense_v7` as "balanced"; ship it as the next measured baseline.
 2. **The simulator is not the game.** It uses `dt = 0.1`, a simplified projectile model and a
    candidate AI. The game uses `1/60` and the shipped AI. `INTEGRATION_HANDOFF` requires a
    game-side run (T-015) before any number is treated as a game result.
 3. **No human playtest.** Fun, clarity and feel are unmeasured.
-4. **No Windows export.** `EX-1` still blocks the executable and cold-start validation.
+4. **No Windows export at the reviewed baseline.** `EX-1` blocks it at `bea50b0`; the main
+   branch has since added a standalone release build and a self-test (`d144b0f`), so re-run
+   the export suite on that build before quoting this risk as current.
 5. **Release legal.** The Godot MIT notice is missing from the build. This is a release
    blocker, not legal advice; the owner should review the wording.
 6. **Evidence integrity.** The F-requirement tests and the asset gate claims need the
    traceability fix (T-007); otherwise a green status is not reproducible.
-7. **Main-branch drift.** The original working tree has uncommitted changes; several
-   findings may be fixed already. Re-run the probe and static audit after the next merge.
+7. **Main-branch drift.** The original advanced from `bea50b0` to `d144b0f` during this
+   track. The export blocker is closed there; the P0 pause/turret/splash/RNG defects and the
+   missing licence/credits remain in the diff. Re-run the probe and static audit on the
+   latest merge; findings marked "high obsolescence" may move.
 
 ---
 

@@ -1,7 +1,7 @@
 {
   "kind": "mono_experiment",
   "meta": {
-    "generated_at": "2026-12-09T12:33:12+00:00",
+    "generated_at": "2026-12-09T12:55:25+00:00",
     "python": "3.15.2",
     "platform": "Windows-11-10.0.26300-SP0",
     "data": {
@@ -64,177 +64,177 @@
       "unit_id": "classical_shield_bearer",
       "era": 1,
       "cost": 55.0,
-      "matches": 20,
+      "matches": 100,
       "wins": 0,
       "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.16112515805281938,
-      "duration_p50": 522.3
+      "ci_low": 3.469446951953614e-18,
+      "ci_high": 0.03699349820698568,
+      "duration_p50": 523.1
     },
     {
       "unit_id": "classical_spearman",
       "era": 1,
       "cost": 52.0,
-      "matches": 20,
+      "matches": 100,
       "wins": 0,
       "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.16112515805281938,
-      "duration_p50": 544.45
+      "ci_low": 3.469446951953614e-18,
+      "ci_high": 0.03699349820698568,
+      "duration_p50": 544.0
     },
     {
       "unit_id": "futuristic_heavy",
       "era": 4,
       "cost": 155.0,
-      "matches": 20,
+      "matches": 100,
       "wins": 0,
       "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.16112515805281938,
-      "duration_p50": 510.35
+      "ci_low": 3.469446951953614e-18,
+      "ci_high": 0.03699349820698568,
+      "duration_p50": 508.0
     },
     {
       "unit_id": "futuristic_scout",
       "era": 4,
       "cost": 105.0,
-      "matches": 20,
+      "matches": 100,
       "wins": 0,
       "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.16112515805281938,
-      "duration_p50": 245.14999999999998
+      "ci_low": 3.469446951953614e-18,
+      "ci_high": 0.03699349820698568,
+      "duration_p50": 222.3
     },
     {
       "unit_id": "industrial_field_gun",
       "era": 3,
       "cost": 160.0,
-      "matches": 20,
+      "matches": 100,
       "wins": 0,
       "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.16112515805281938,
-      "duration_p50": 67.25
+      "ci_low": 3.469446951953614e-18,
+      "ci_high": 0.03699349820698568,
+      "duration_p50": 67.1
     },
     {
       "unit_id": "industrial_grenadier",
       "era": 3,
       "cost": 118.0,
-      "matches": 20,
+      "matches": 100,
       "wins": 0,
       "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.16112515805281938,
-      "duration_p50": 72.65
+      "ci_low": 3.469446951953614e-18,
+      "ci_high": 0.03699349820698568,
+      "duration_p50": 73.95
     },
     {
       "unit_id": "industrial_rifle",
       "era": 3,
       "cost": 96.0,
-      "matches": 20,
+      "matches": 100,
       "wins": 0,
       "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.16112515805281938,
-      "duration_p50": 517.65
+      "ci_low": 3.469446951953614e-18,
+      "ci_high": 0.03699349820698568,
+      "duration_p50": 516.55
     },
     {
       "unit_id": "medieval_archer",
       "era": 2,
       "cost": 58.0,
-      "matches": 20,
+      "matches": 100,
       "wins": 0,
       "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.16112515805281938,
-      "duration_p50": 521.05
+      "ci_low": 3.469446951953614e-18,
+      "ci_high": 0.03699349820698568,
+      "duration_p50": 521.45
     },
     {
       "unit_id": "medieval_armored",
       "era": 2,
       "cost": 92.0,
-      "matches": 20,
+      "matches": 100,
       "wins": 0,
       "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.16112515805281938,
-      "duration_p50": 534.15
+      "ci_low": 3.469446951953614e-18,
+      "ci_high": 0.03699349820698568,
+      "duration_p50": 534.0
     },
     {
       "unit_id": "medieval_crossbow",
       "era": 2,
       "cost": 66.0,
-      "matches": 20,
+      "matches": 100,
       "wins": 0,
       "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.16112515805281938,
-      "duration_p50": 517.2
+      "ci_low": 3.469446951953614e-18,
+      "ci_high": 0.03699349820698568,
+      "duration_p50": 516.45
     },
     {
       "unit_id": "medieval_knight",
       "era": 2,
       "cost": 75.0,
-      "matches": 20,
+      "matches": 100,
       "wins": 0,
       "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.16112515805281938,
+      "ci_low": 3.469446951953614e-18,
+      "ci_high": 0.03699349820698568,
       "duration_p50": 546.6
     },
     {
       "unit_id": "medieval_ram",
       "era": 2,
       "cost": 120.0,
-      "matches": 20,
+      "matches": 100,
       "wins": 0,
       "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.16112515805281938,
-      "duration_p50": 61.849999999999994
+      "ci_low": 3.469446951953614e-18,
+      "ci_high": 0.03699349820698568,
+      "duration_p50": 62.05
     },
     {
       "unit_id": "medieval_trebuchet",
       "era": 2,
       "cost": 150.0,
-      "matches": 20,
+      "matches": 100,
       "wins": 0,
       "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.16112515805281938,
+      "ci_low": 3.469446951953614e-18,
+      "ci_high": 0.03699349820698568,
       "duration_p50": 55.9
     },
     {
       "unit_id": "prehistoric_hunter",
       "era": 0,
       "cost": 30.0,
-      "matches": 20,
+      "matches": 100,
       "wins": 0,
       "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.16112515805281938,
+      "ci_low": 3.469446951953614e-18,
+      "ci_high": 0.03699349820698568,
       "duration_p50": 546.6
     },
     {
       "unit_id": "prehistoric_melee",
       "era": 0,
       "cost": 20.0,
-      "matches": 20,
+      "matches": 100,
       "wins": 0,
       "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.16112515805281938,
+      "ci_low": 3.469446951953614e-18,
+      "ci_high": 0.03699349820698568,
       "duration_p50": 546.6
     },
     {
       "unit_id": "prehistoric_ranged",
       "era": 0,
       "cost": 26.0,
-      "matches": 20,
+      "matches": 100,
       "wins": 0,
       "win_rate": 0.0,
-      "ci_low": 0.0,
-      "ci_high": 0.16112515805281938,
-      "duration_p50": 514.1500000000001
+      "ci_low": 3.469446951953614e-18,
+      "ci_high": 0.03699349820698568,
+      "duration_p50": 515.7
     }
   ]
 }

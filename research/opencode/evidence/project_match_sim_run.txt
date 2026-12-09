@@ -1,0 +1,52 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+match_sim: seed=12345
+ok    REQ-B01 supplies trickle
+ok    REQ-B01 supplies respect the cap
+ok    REQ-A03 training a unit succeeds
+ok    REQ-A03 the unit exists
+ok    REQ-B02 the cost is debited
+ok    REQ-B02 training without supplies is refused
+ok    REQ-B02 a refused purchase changes nothing
+ok    REQ-B10 the cap is reached
+ok    REQ-B10 training beyond the cap is refused
+ok    REQ-A04 a unit advances toward the enemy
+ok    REQ-A05 melee takes damage
+ok    REQ-A05 melee deals damage
+ok    REQ-A05 melee stays engaged
+ok    REQ-A06 a ranged unit damages a distant target
+ok    REQ-A06 the ranged unit never closed to contact
+ok    REQ-A07 a unit dies at zero health
+ok    REQ-A07 a dead unit is kept for its death animation
+ok    REQ-A07 a dead unit is removed afterwards
+ok    REQ-A12 a paused match does not advance
+ok    REQ-A12 resuming advances again
+ok    REQ-B05 era advance is refused without experience
+ok    REQ-B05 era advance succeeds with supplies and experience
+ok    REQ-B05 the era index advances
+ok    REQ-B05 the new era's unit is unlocked
+ok    REQ-B05 it was not available before
+ok    REQ-B07 a base upgrade succeeds
+ok    REQ-B07 the upgrade raises max health
+ok    REQ-B07 the upgrade cost is debited
+ok    REQ-B08 a turret can be bought
+ok    REQ-B08 the turret exists
+ok    REQ-B08 the turret stands in front of the base
+ok    REQ-B08 the turret damages an approaching enemy
+ok    REQ-A11 restart resets the clock
+ok    REQ-A11 restart clears the units
+ok    REQ-A11 restart restores base health
+ok    REQ-A11 restart clears the result
+ok    REQ-A11 restart leaves a clean world
+ok    REQ-A10 destroying the enemy base ends the match
+ok    REQ-A10 that result is a victory
+ok    REQ-A10 losing your base is a defeat
+ok    REQ-A09/D04 the AI finishes the match
+ok    REQ-D04 the AI defeats a passive player
+ok    REQ-A09 the AI kept an army in the field
+ok    REQ-E03 a full match terminates
+ok    REQ-A10 a result is reported
+ok    REQ-B04 both sides have a progression state
+{"checks":46,"failed":[],"failures":0,"seed":12345,"status":"PASS","suite":"sim"}
+WARNING: 18 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

@@ -13,9 +13,9 @@ the integration gap. No human playtest was performed.
 |---|---|---|
 | Duel matrix | Is a unit's stat line and counter multiplier sane in isolation? | 12 or 16 units × 11/15 opponents × **200 seeds** per pair |
 | Personality matrix | Does an opponent strategy dominate, and how long do matches last? | 6 policies, every ordered pair, **10 seeds per cell**, mirrored sides |
-| Mono test | Does spamming one unit beat a balanced opponent? | one unit vs Balanced, **20 seeds** per unit |
+| Mono test | Does spamming one unit beat a balanced opponent? | one unit vs Balanced, **20 seeds** per unit (100 for the v7 confirmation) |
 | Lead test | Does a 1-era + 250-supply head start convert into a win? | 2 leader sides × **30 seeds** |
-| Unit tests | Does the model obey its own rules? | 26 `unittest` tests |
+| Unit tests | Does the model obey its own rules? | 27 `unittest` tests |
 | Reference gate | Do the declared scenarios still hold? | `acceptance/reference_checks.py`, 14 checks |
 
 The simulator runs the shipped rules in the `baseline` scenario (no armour, no upkeep, no
@@ -92,7 +92,7 @@ sensitivity, use the game for the final number.
 | depth_v1 | armour, upkeep, catch-up, abilities, repair, last stand | **100** | Rush 100 | **100 %** | 77 % | 20 % | 250 s |
 | defense_v2 | + base guard 150/16, base HP ×0.7, no era full heal, smart AI | **0** | Siege 73.8 | 75 % | 20 % | 63–79 % | 413–461 s |
 | defense_v6 | + build time, siege pop cost 3, overtime, base guard 100/14, base HP ×0.6 | **27** | Tech 65.3 | 90 % | 1–12 % | 91–100 % | 607 s |
-| defense_v7 | + club→impact, spearman cost 52/damage 16, regulation 480 + 90 overtime | **14** | Economist 67.0 | **0 %** | 2–29 % | 89–100 % | 547 s |
+| defense_v7 | + club→impact, spearman cost 52/damage 16, regulation 480 + 90 overtime | **27** | Economist 66.3 | **0 %** | 5–36 % | 96–100 % | 547 s |
 
 The important readings:
 
@@ -112,7 +112,7 @@ The important readings:
 5. **The data pass is needed to remove the new mono.** `defense_v7` maps the club to
    `impact` (a club is a blunt weapon, and impact is the shield answer) and raises the
    spearman to cost 52 / damage 16. Mono spam falls to **0 %** in the 20-seed sample, at the
-   cost of making the rusher weak (14 %). The personality spread becomes 14–67 %.
+   cost of making the rusher weak (27 %). The personality spread becomes 27–66 %.
 
 This is the honest shape of the problem: every fix moves the dominant strategy. A balance
 pass is a sequence of measured changes, not one number.
@@ -125,20 +125,26 @@ pass is a sequence of measured changes, not one number.
 
 | Policy | Win % (decided) | 95 % CI | Draws | Base-end | Median |
 |---|---:|---|---:|---:|---:|
-| Economist | 67.0 | 60–73 | 6 % | 89 % | 549 s |
-| Siege | 56.1 | 49–63 | 2 % | 92 % | 547 s |
-| Technologist | 55.9 | 49–63 | 7 % | 96 % | 547 s |
-| Counter | 49.5 | 42–57 | 9 % | 100 % | 544 s |
-| Balanced | 48.4 | 41–55 | 5 % | 93 % | 548 s |
-| Aggressive Rush | 14.1 | 9–21 | 29 % | 100 % | 547 s |
+| Economist | 66.3 | 63–69 | 8 % | 96 % | 547 s |
+| Technologist | 54.9 | 52–58 | 10 % | 96 % | 547 s |
+| Balanced | 51.3 | 48–54 | 8 % | 97 % | 547 s |
+| Counter | 47.1 | 44–50 | 8 % | 98 % | 543 s |
+| Siege | 46.7 | 44–50 | 5 % | 97 % | 545 s |
+| Aggressive Rush | 27.0 | 24–30 | 36 % | 100 % | 547 s |
 
-- **Good:** no policy exceeds 67 %; every policy except the rush is 48–67 %; draws are 2–29 %;
-  89–100 % of matches end by base destruction; median 9.1 min, inside the 6–10 min target.
-- **Not good:** the rusher is underpowered (14 % vs a 35–65 % target). A rush should be a
+These are the 60-seed confirmation numbers, excluding the mirror cell.
+
+- **Good:** no policy exceeds 67 %; every policy except the rush is 47–66 %; draws are 5–36 %;
+  96–100 % of matches end by base destruction; median 9.1 min, at the top of the 6–10 min
+  target.
+- **Not good:** the rusher is underpowered (27 % vs a 35–65 % target). A rush should be a
   viable opening, not a trap. The next tuning target is 30–40 % for the rusher, most likely
   by reducing the base guard damage from 14 to 11–12 or the rush unit cost from 20 to 18.
-- **Not good:** the economist is at the top edge (67 %). The next run should check whether
-  that is a real economy advantage or a small-sample artefact (CI 60–73).
+- **Not good:** the economist is at the top edge (66.3 %). The next run should check whether
+  that is a real economy advantage or a small-sample artefact (CI 63–69).
+- **Not good:** the rusher's draw rate is 36 %. A rush that fails to break through is not
+  punished; it is allowed to stalemate. The next iteration should make a failed rush lose
+  more often, not draw.
 
 ### Lead conversion
 
@@ -206,7 +212,7 @@ These are design problems, not simulator artefacts. They are measured, not asser
    multiplier problem.
 4. **The club is the best tier-1 unit by a wide margin** (100 % same-tier, 13 % overall
    because it is thrown against tier 5). Its 20 cost / 95 HP / 13 DPS line is efficient. If
-   the rush is to be brought up from 14 % without returning to 100 %, the club is the unit to
+   the rush is to be brought up from 27 % without returning to 100 %, the club is the unit to
    tune (cost 22–24, or damage 13–14), not the base guard.
 
 ---
@@ -224,9 +230,11 @@ balanced opponent, at its own era.
 | defense_v6 (old data) | 2 of 16 (`shield bearer` 85 %, `spearman` 90 %) | 90 % |
 | defense_v7 (candidate data) | **0 of 16** | 0 % |
 
-`defense_v7` passes the gate in this sample. That is the strongest single result in the
-report: it is the first scenario in which no measured mono composition beats Balanced.
-It does not mean every unit is equally viable; see §5 for the role failures.
+`defense_v7` passes the gate. The confirmation run used **100 seeds per unit**: every one of
+the 16 units won 0 of 100 matches against Balanced, so the 95 % upper bound is 3.7 %. That is
+the strongest single result in the report: the first scenario in which no measured mono
+composition beats Balanced by any meaningful margin. It does not mean every unit is equally
+viable; see §5 for the role failures.
 
 ---
 
@@ -238,7 +246,7 @@ It does not mean every unit is equally viable; see §5 for the role failures.
 | baseline mirror | 500 s | 480–600 | 68 % | 3–4 |
 | defense_v2 | 413–461 s | 350–600 | 20 % | 3–4 |
 | defense_v6 | 607 s | 570–620 | 1–12 % | 3–4 |
-| defense_v7 | 547 s | 510–570 | 2–29 % | 3–4 |
+| defense_v7 | 547 s | 510–570 | 5–36 % | 3–4 |
 
 The baseline reaches era 4 only around 9 minutes, so the final era has no time to matter.
 `defense_v7` reaches era 4 in some matches but the median still spends most of its time in
@@ -258,10 +266,10 @@ match, not a tax. Neither is in the shipped build.
 | Metric | Baseline | defense_v7 | Target |
 |---|---:|---:|---:|
 | 1-era lead conversion | 100 % | 73 % (avg) | 60–80 % |
-| Draw rate | 68 % (mirror) | 2–29 % | < 10 % |
-| Base-end rate | 20 % (builder matchups) | 89–100 % | > 80 % |
+| Draw rate | 68 % (mirror) | 5–36 % | < 10 % |
+| Base-end rate | 20 % (builder matchups) | 96–100 % | > 80 % |
 | Mono max | 100 % | 0 % | < 60 % |
-| Highest policy | Rush 100 % | Economist 67 % | < 65 % |
+| Highest policy | Rush 100 % | Economist 66.3 % | < 65 % |
 
 The lead conversion is now in the band, but the draw rate for the rusher (29 %) is high: a
 rush that fails to break through is not punished, it is allowed to stalemate. The next
@@ -309,7 +317,7 @@ decay + kill tiebreak already produces a result; 29 % draws means the two sides 
 - Do not add armour without a same-tier answer for each armour class. The shield bearer
   proves it: the multiplier is correct, the roster is not.
 - Do not tune the AI to hide a game flaw. `defense_v6` looked better partly because the
-  threat-response AI defended; `defense_v7` still has the rusher at 14 %, which is a game
+  threat-response AI defended; `defense_v7` still has the rusher at 27 %, which is a game
   problem, not an AI problem.
 - Do not trust the mean duel win rate across tiers. It measures the tier gap, not balance.
 

@@ -394,8 +394,8 @@ sides, so a left-side advantage cannot explain the result). Results:
   by default, but every rush matchup becomes a 600 s draw and siege rises to 74 %.
 - `simulator/results/personality_matrix_defense_v7.json` — the current candidate (adds
   build time, siege population cost, overtime, club→impact, spearman 52/16). The measured
-  spread is 14–67 % decided, mono spam is 0 of 16, lead conversion is 63–83 %, and
-  89–100 % of matches end by base destruction.
+  spread is 27–66 % decided, mono spam is 0 of 16 (100 seeds), lead conversion is 63–83 %,
+  and 96–100 % of matches end by base destruction.
 - `simulator/results/mono_*.json` — one-unit spam against balanced. The check is whether
   any single unit exceeds 60 %. The candidate passes; the baseline has seven units at
   100 %.

@@ -267,6 +267,16 @@ class TestPolicies(unittest.TestCase):
         self.assertTrue(composition)
         self.assertEqual(set(composition), {"medieval_knight"})
 
+    def test_legacy_policy_trains(self) -> None:
+        from age_sim.ai import LegacyPolicy
+        cfg = config_by_name("baseline", DATA)
+        match = Match(DATA, cfg, seed=1, policies={
+            0: LegacyPolicy(), 1: PassivePolicy()
+        })
+        for _ in range(120):
+            match.step()
+        self.assertGreater(len(match.units_of(0)), 0, "the shipped-policy model must train")
+
     def test_policy_never_exceeds_cap(self) -> None:
         cfg = config_by_name("baseline", DATA)
         match = Match(DATA, cfg, seed=4, policies={

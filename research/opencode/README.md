@@ -21,6 +21,7 @@ without touching the original checkout or interfering with Mistral Vibe.
 | File | Purpose |
 |---|---|
 | `GAME_DESIGN.md` | Implementable game-design specification, prototype scope vs future |
+| `DESIGN_DECISIONS.md` | The independent track's decisions, rejected alternatives and evidence |
 | `BALANCING_REPORT.md` | What the simulator measured, with recommendations and uncertainty |
 | `simulator/` | CPU-only, standard-library Python balancing engine + tests + results |
 | `ROSTER_SPECIFICATIONS.json` | Machine-readable era, unit and structure candidates |
@@ -60,7 +61,7 @@ command a human should run.
 
 | Suite | Result |
 |---|---|
-| `simulator/tests/test_sim.py` | 26 tests PASS |
+| `simulator/tests/test_sim.py` | 27 tests PASS |
 | `acceptance/opencode_acceptance.gd` | 44 checks PASS, 1 warning (keyboard coverage) |
 | `acceptance/opencode_probe.gd` | 12 checks, 7 defects reproduced on the baseline |
 | `acceptance/reference_checks.py` | 14 checks PASS |
@@ -69,9 +70,10 @@ command a human should run.
 | `tools/static_audit.py` | report produced; 42 requirements, 31 referenced, 11 unreferenced |
 
 The headline balance result: the shipped baseline has a dominant rush (100 % decided wins,
-97 s median); the candidate `defense_v7` removes the rush, removes mono dominance (0 of 16),
-puts lead conversion at 63–83 %, and ends 89–100 % of matches by base destruction, at a
-median of 9.1 minutes. The rusher is then underpowered (14 %) — the next tuning target.
+97 s median); the candidate `defense_v7` removes the rush, removes mono dominance (0 of 16,
+100 seeds, upper bound 3.7 %),
+puts lead conversion at 63–83 %, and ends 96–100 % of matches by base destruction, at a
+median of 9.1 minutes. The rusher is then underpowered (27 %) — the next tuning target.
 
 ## Status vocabulary
 

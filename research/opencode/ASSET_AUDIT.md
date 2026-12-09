@@ -6,7 +6,7 @@ decoder and a set of pixel measurements (`research/opencode/tools/png_probe.py`)
 read of the committed gate report (`reports/phase03_qa.json`) and the art bible. No asset
 was modified, moved or re-generated. No GPU was used.
 
-Evidence file: `research/opencode/evidence/asset_probe.json` (8,160 lines; 12 units, 60
+Evidence file: `research/opencode/evidence/asset_probe.json` (~90k lines; 12 units, 60
 cycles, 864 base/team frames). The probe is reproducible with the command in
 `research/opencode/README.md`.
 
@@ -71,6 +71,10 @@ All thresholds quoted from the project are from `docs/ART_BIBLE.md` and
 | body | 14,575 px | 95.99 % | (56,61)-(231,249) |
 | **detached part** | **599 px** | **3.94 %** | **(191,177)-(219,207)** |
 | specks | 7 + 1×4 px | 0.07 % | scattered |
+
+The team variants in `game/assets/units/` carry the same defect: blue frame 02 measures
+3.76 % detached (6 components), orange 3.78 % (6 components). It is not an artefact of the
+untinted source frame; it is what the game loads.
 
 The detached part is a 29×31 px mass at the lower right of the body, exactly where the
 oversized club head sits during the impact pose. The most likely cause is a club head that

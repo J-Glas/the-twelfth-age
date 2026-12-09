@@ -4,6 +4,11 @@ Baseline: `bea50b0`. This handoff is written for the main implementation agent
 (Mistral Vibe). It is prioritised, testable and safe to consume as data:
 `INTEGRATION_TASKS.json` has the same tasks in machine-readable form.
 
+The main branch advanced to `d144b0f` while this track ran. The export blocker is
+closed there; the P0 pause/turret/splash/RNG defects and the missing licence/credits
+remain in the diff. Re-run the probe and static audit after the merge; task
+obsolescence is noted per card.
+
 ## How to use it
 
 1. Run the independent suites first (`ACCEPTANCE_TESTS.md`): core acceptance should be

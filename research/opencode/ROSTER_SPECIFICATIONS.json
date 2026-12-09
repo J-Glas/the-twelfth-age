@@ -2799,6 +2799,24 @@
   },
   "validation": {
     "errors": [],
-    "status": "PASS"
+    "warnings": [
+      "classical_shield_bearer: dps 7.059 outside [8, 18] (tank/siege/support roles may sit below the band)",
+      "gunpowder_arquebusier: dps 11.818 outside [16, 31] (tank/siege/support roles may sit below the band)",
+      "gunpowder_pikeman: dps 13.75 outside [16, 31] (tank/siege/support roles may sit below the band)",
+      "gunpowder_culverin: dps 15.625 outside [16, 31] (tank/siege/support roles may sit below the band)",
+      "industrial_field_gun: dps 14.667 outside [18, 36] (tank/siege/support roles may sit below the band)",
+      "modern_apc: dps 13.333 outside [24, 48] (tank/siege/support roles may sit below the band)",
+      "modern_mortar: dps 16.176 outside [24, 48] (tank/siege/support roles may sit below the band)",
+      "info_drone_operator: dps 28.889 outside [30, 60] (tank/siege/support roles may sit below the band)",
+      "info_ew_operator: dps 6.0 outside [30, 60] (tank/siege/support roles may sit below the band)",
+      "robotic_walker: dps 28.947 outside [38, 78] (tank/siege/support roles may sit below the band)",
+      "robotic_railgun: dps 22.5 outside [38, 78] (tank/siege/support roles may sit below the band)",
+      "exotic_plasma_trooper: dps 43.636 outside [48, 95] (tank/siege/support roles may sit below the band)",
+      "exotic_shield_trooper: dps 26.667 outside [48, 95] (tank/siege/support roles may sit below the band)",
+      "exotic_gravity_mortar: dps 20.238 outside [48, 95] (tank/siege/support roles may sit below the band)",
+      "futuristic_lancer: dps 43.75 outside [60, 120] (tank/siege/support roles may sit below the band)"
+    ],
+    "status": "PASS",
+    "warning_note": "Warnings are candidate stat bands, not defects. Tanks, siege and support units may sit below the damage band by design; the canonical block has not been simulated."
   }
 }

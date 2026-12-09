@@ -505,7 +505,27 @@ These are not filler; they are the parts a reviewer should not "fix" by accident
 
 ---
 
-## 6. What this review did not verify
+## 6. Obsolescence update after the main branch moved
+
+While this track was running, the original checkout advanced from `bea50b0` to `d144b0f`
+(`feat(alpha): deterministic match fingerprint and a committed golden match`). A read-only
+check of that diff changes the status of two findings:
+
+| Finding | Status at `d144b0f` |
+|---|---|
+| E-18 export blocker | **Obsolete.** A standalone Windows release build, an export-template fetch script and a shipped self-test landed. Re-run the export suite on the new build. |
+| E-05 visual/AI RNG coupling | **Still open.** The new deterministic fingerprint deliberately excludes "the RNG's internal word" and view state; the shared `_rng` in `_spawn_damage_number` remains. |
+| E-01 pause purchases | **Still open.** `can_train` and the other guards still do not check `paused`. |
+| E-02 turret slot | **Still open.** `_spawn_turret` still uses `turrets_of(side).size()` as the slot. |
+| E-03 dead turret leak | **Still open.** No entity removal for turrets. |
+| E-04 splash XP | **Still open.** `min(secondary, secondary)` is unchanged. |
+| E-06 licensing/credits | **Still open.** No root LICENSE/NOTICE or credits screen in the diff. |
+| E-07 evidence integrity | **Partially addressed.** The export self-test and the deterministic fingerprint are real evidence; the F-requirement traceability and the asset-gate/document mismatch are not addressed in the diff. |
+
+Conclusion: the P0 handoff is still valid. Re-run `opencode_probe.gd` and the static audit
+on `d144b0f` after the next merge; do not assume a moved branch fixed a defect.
+
+## 7. What this review did not verify
 
 - No Windows export exists (`EX-1`), so no cold-start, packaging or installed-build check.
 - No human playtest; the balance findings are simulation and code reading, not player
