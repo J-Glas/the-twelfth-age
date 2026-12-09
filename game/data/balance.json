@@ -25,6 +25,7 @@
     "player_spawn_x": 150,
     "enemy_spawn_x": 1130,
     "turret_slot_offset": 92,
+    "turret_slot_spacing": 34,
     "turret_max_slots": 3,
     "unit_display_height": 108,
     "unit_radius": 40,

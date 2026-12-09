@@ -63,6 +63,10 @@ class Fighter extends RefCounted:
 	var hurt_timer: float = 0.0
 	var death_timer: float = 0.0
 	var movable: bool = false
+	## A turret's place on its own side of the field. The slot decides the position, so a
+	## turret that dies frees its place and the next purchase reuses it instead of standing
+	## on a living one (REQ-H01). Units and bases keep -1.
+	var slot: int = -1
 	var node: Node2D = null
 	var anim: AnimatedSprite2D = null
 	var health_fill: ColorRect = null
@@ -374,13 +378,28 @@ func can_buy_turret(side: int) -> Dictionary:
 		return {"ok": false, "reason": "match over"}
 	if paused:
 		return {"ok": false, "reason": "paused"}
-	if turrets_of(side).size() >= int(_bounds.get("turret_max_slots", 3)):
+	if _free_turret_slot(side) < 0:
 		return {"ok": false, "reason": "turret slots full"}
 	if population(side) >= population_cap():
 		return {"ok": false, "reason": "population full"}
 	if supplies(side) < float(row.get("cost", 0)):
 		return {"ok": false, "reason": "not enough supplies"}
 	return {"ok": true, "reason": ""}
+
+
+func _free_turret_slot(side: int) -> int:
+	## The lowest slot the side does not already stand on, or -1 when every slot is taken.
+	## Slots are read from the living turrets, not from how many there are: a count places
+	## the replacement on top of a survivor when one in the middle died.
+	var taken := {}
+	for e in entities:
+		if e.kind == "turret" and e.side == side and e.alive:
+			taken[e.slot] = true
+	var slots := int(_bounds.get("turret_max_slots", 3))
+	for i in range(slots):
+		if not taken.has(i):
+			return i
+	return -1
 
 
 func buy_turret(side: int) -> bool:
@@ -433,7 +452,9 @@ func _tick_economy(delta: float) -> void:
 
 func _tick_fighters(delta: float) -> void:
 	var finished: Array = []
-	for f in entities:
+	# A turret that dies leaves `entities` inside this loop, so the loop runs over a
+	# snapshot: erasing from an array while iterating it skips the next fighter.
+	for f in entities.duplicate():
 		if f.kind == "base":
 			f.cooldown = max(0.0, f.cooldown - delta)
 			_base_retaliate(f)
@@ -480,7 +501,7 @@ func _base_retaliate(base: Fighter) -> void:
 		return
 	var best = null
 	var best_gap := INF
-	for e in entities:
+	for e in entities.duplicate():
 		if e.kind == "base" or not e.alive or e.side == base.side:
 			continue
 		var gap: float = abs(e.x - base.x) - (e.radius + base.radius)
@@ -582,7 +603,7 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float, is_ranged
 		target.hurt_timer = 0.28
 		_spawn_damage_number(target, round(dealt))
 	if splash > 0.0:
-		for e in entities:
+		for e in entities.duplicate():
 			if e == target or not e.alive or e.side == target.side:
 				continue
 			if abs(e.x - target.x) <= splash + e.radius:
@@ -622,9 +643,10 @@ func _kill(target: Fighter, killer_side: int) -> void:
 	if target.kind == "unit":
 		_play(target, "death", true)
 		target.death_timer = 0.0
-	elif target.node != null:
-		target.node.queue_free()
-		target.node = null
+	else:
+		# A turret has no death cycle to play out, so it leaves the field at once - and it
+		# leaves the entity list with it, which is what frees its slot (REQ-H01).
+		_remove(target)
 
 
 func _end_match(winner_side: int) -> void:
@@ -733,9 +755,11 @@ func _spawn_turret(side: int, row: Dictionary) -> void:
 	_next_uid += 1
 	var base_x: float = float(_bounds.get("player_base_x" if side == SIDE_PLAYER else "enemy_base_x", 92))
 	var offset := float(_bounds.get("turret_slot_offset", 92))
-	var slot := turrets_of(side).size()
+	var spacing := float(_bounds.get("turret_slot_spacing", 34))
+	var slot := _free_turret_slot(side)
 	var direction := 1.0 if side == SIDE_PLAYER else -1.0
-	f.x = base_x + direction * (offset + slot * 34.0)
+	f.slot = slot
+	f.x = base_x + direction * (offset + slot * spacing)
 	f.radius = float(_bounds.get("turret_radius", 30))
 	f.max_health = float(row.get("health", 200))
 	f.health = f.max_health
