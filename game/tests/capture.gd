@@ -11,7 +11,7 @@ extends SceneTree
 ##       --script res://tests/capture.gd -- --scene=battle --out=reports/gameplay_screenshot.png --sim=45
 ##
 ## Arguments:
-##   --scene=menu|battle   which scene to capture (default: battle)
+##   --scene=menu|credits|battle   which scene to capture (default: battle)
 ##   --out=PATH            output file, relative to the project's parent directory
 ##   --sim=SECONDS         simulated match time before the capture (default: 45)
 
@@ -55,6 +55,10 @@ func _build() -> void:
 	if _target == "menu":
 		var scene: PackedScene = load("res://scenes/main_menu.tscn")
 		root.add_child(scene.instantiate())
+		return
+	if _target == "credits":
+		var credits: PackedScene = load("res://scenes/credits.tscn")
+		root.add_child(credits.instantiate())
 		return
 	var packed: PackedScene = load("res://scenes/battle.tscn")
 	var node := packed.instantiate()

@@ -40,6 +40,32 @@ static func seconds_limit() -> float:
 	return 600.0
 
 
+## The shipped notice, read out of the pack (REQ-H03). Five checks: the file is in the
+## build, it carries the engine's copyright, it carries the MIT permission grant, it
+## carries the project's own line, and the credits screen that shows it loads.
+static func _notice_failures() -> PackedStringArray:
+	var failures: PackedStringArray = []
+	var path := "res://THIRD_PARTY_NOTICES.txt"
+	if not FileAccess.file_exists(path):
+		failures.append("the third-party notice is not in the pack: %s" % path)
+		return failures
+	var handle := FileAccess.open(path, FileAccess.READ)
+	if handle == null:
+		failures.append("the third-party notice cannot be read from the pack: %s" % path)
+		return failures
+	var text := handle.get_as_text()
+	handle.close()
+	if not text.contains("Juan Linietsky"):
+		failures.append("the notice does not carry the Godot copyright line")
+	if not text.contains("Permission is hereby granted, free of charge"):
+		failures.append("the notice does not carry the MIT permission grant")
+	if not text.contains("Age Evolution") or not text.contains("All rights reserved"):
+		failures.append("the notice does not carry the project's own copyright line")
+	if load("res://scenes/credits.tscn") == null:
+		failures.append("the credits scene does not load")
+	return failures
+
+
 static func run(tree: SceneTree) -> int:
 	var failures: PackedStringArray = []
 	var packed: PackedScene = load("res://scenes/battle.tscn")
@@ -68,6 +94,11 @@ static func run(tree: SceneTree) -> int:
 		for cycle in ["idle", "walk", "attack", "hit", "death"]:
 			if not frames.has_animation(cycle) or frames.get_frame_count(cycle) < 1:
 				failures.append("missing animation: %s" % cycle)
+
+	# The notice the build owes has to be *inside the pack*, not only in the source tree
+	# (REQ-H03). This code runs inside the shipped binary, so opening res:// is the same
+	# question a player's build answers.
+	failures.append_array(_notice_failures())
 
 	# A full match, played by the same step() a player drives.
 	var limit := seconds_limit()
@@ -105,7 +136,7 @@ static func run(tree: SceneTree) -> int:
 	var verdict := {
 		"suite": "selftest",
 		"status": "FAIL" if not failures.is_empty() else "PASS",
-		"checks": 12 + failures.size(),
+		"checks": 17 + failures.size(),
 		"simulated_seconds": round(elapsed * 100.0) / 100.0,
 		"result": String(snap["result"]),
 		"player_era": int(snap["sides"]["player"]["era"]),

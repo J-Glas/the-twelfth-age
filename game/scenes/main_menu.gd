@@ -71,11 +71,23 @@ func _build() -> void:
 	play.pressed.connect(_start_match)
 	box.add_child(play)
 
+	# Quit and the licence notice share a row: the notice has to be reachable from the menu
+	# (REQ-H03) without pushing the honest "prototype build" note off the panel.
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 12)
+	box.add_child(actions)
+
 	var quit := Button.new()
 	quit.text = "Quit"
-	quit.custom_minimum_size = Vector2(240, 36)
+	quit.custom_minimum_size = Vector2(120, 36)
 	quit.pressed.connect(func() -> void: get_tree().quit())
-	box.add_child(quit)
+	actions.add_child(quit)
+
+	var credits := Button.new()
+	credits.text = "Credits & Licences"
+	credits.custom_minimum_size = Vector2(240, 36)
+	credits.pressed.connect(_open_credits)
+	actions.add_child(credits)
 
 	var note := Label.new()
 	note.text = ("Prototype build. Art: " + _art_summary()
@@ -109,6 +121,10 @@ func _art_summary() -> String:
 
 func _start_match() -> void:
 	get_tree().change_scene_to_file("res://scenes/battle.tscn")
+
+
+func _open_credits() -> void:
+	get_tree().change_scene_to_file("res://scenes/credits.tscn")
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -58,6 +58,38 @@ if ($size -lt 20) {
     Report 'FAIL' 1 "the executable is only $size MB, so the PCK is probably not embedded"
 }
 
+# The packaged file list. Godot's pack keeps every resource path as text in its index, and
+# the PCK is embedded in this executable, so the index is inside the file. Streaming the
+# search keeps a 110 MB binary out of memory and stays deterministic: found or not found.
+function Test-PackEntry {
+    param([string]$Path, [string]$Name)
+    $chunkSize = 4MB
+    $keep = $Name.Length - 1
+    $stream = [System.IO.File]::OpenRead($Path)
+    try {
+        $buffer = New-Object byte[] ($chunkSize + $keep)
+        $carry = 0
+        while ($true) {
+            $read = $stream.Read($buffer, $carry, $chunkSize)
+            if ($read -le 0) { return $false }
+            $length = $carry + $read
+            $text = [System.Text.Encoding]::ASCII.GetString($buffer, 0, $length)
+            if ($text.IndexOf($Name, [System.StringComparison]::Ordinal) -ge 0) { return $true }
+            if ($keep -gt 0) { [System.Array]::Copy($buffer, $length - $keep, $buffer, 0, $keep) }
+            $carry = $keep
+        }
+    }
+    finally { $stream.Dispose() }
+}
+
+# REQ-H03: the notice that must accompany copies of the MIT-licensed engine has to be in
+# the build, not only in the source tree. The self-test proves it is readable inside the
+# running build; this proves the pack index carries it.
+$notice = 'THIRD_PARTY_NOTICES.txt'
+if (-not (Test-PackEntry -Path $exe -Name $notice)) {
+    Report 'FAIL' 1 "the packaged file list does not contain $notice (REQ-H03)"
+}
+
 $verdictPath = Join-Path $env:TEMP ("ageevolution_selftest_" + [guid]::NewGuid().ToString('N') + ".json")
 $stdoutPath = "$verdictPath.stdout"
 try {
@@ -118,11 +150,12 @@ try {
         if (-not $gui.HasExited) { Stop-Process -Id $gui.Id -Force }
     }
 
-    $detail = ("started headless and windowed without the editor, played {0}s, result '{1}', " +
-        "both sides reached era {2}/{3}, {4} units trained, restarted cleanly") -f
+    $detail = (("started headless and windowed without the editor, played {0}s, result '{1}', " +
+        "both sides reached era {2}/{3}, {4} units trained, restarted cleanly; ") +
+        "the pack carries {5} and the build reads it") -f
         $verdict.simulated_seconds, $verdict.result, $verdict.player_era, $verdict.enemy_era,
-        $verdict.units_trained
-    Report 'PASS' 0 $detail 14
+        $verdict.units_trained, $notice
+    Report 'PASS' 0 $detail 16
 }
 finally {
     Remove-Item $verdictPath -Force -ErrorAction SilentlyContinue

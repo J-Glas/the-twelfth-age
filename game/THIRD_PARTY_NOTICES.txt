@@ -1,0 +1,73 @@
+AGE EVOLUTION - THIRD-PARTY NOTICES
+
+This file ships inside the build. The game's "Credits & Licences" screen (reachable from
+the main menu) reads it verbatim from the packaged game data, so the notice the player
+can read is the notice that is in the pack, not a copy of it.
+
+
+--------------------------------------------------------------------------------
+AGE EVOLUTION
+--------------------------------------------------------------------------------
+
+Age Evolution
+Copyright (c) 2026 Jens Glasbrenner. All rights reserved.
+
+The Age Evolution source code, design, data files and generated art are the property of
+the project owner. No open-source licence is offered for them. The source repository's
+docs/LICENSES.md carries the full inventory of what is used and under which terms.
+
+
+--------------------------------------------------------------------------------
+GODOT ENGINE (MIT LICENSE)
+--------------------------------------------------------------------------------
+
+This build embeds the Godot Engine, version 4.7.2-stable (official), git build
+ed1daf0bf001b61586d9930840f2f1394092c079. Godot Engine is distributed under the MIT
+License. The text below is reproduced verbatim from the engine itself
+(Engine.get_license_text() in a build of that same version), so it is the notice the
+shipped engine carries, not a retyped copy.
+
+Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).
+Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The engine also carries copyright notices for the third-party libraries compiled into
+it. Those are listed in Godot's own COPYRIGHT.txt and through Engine.get_copyright_info()
+in the engine API; they belong to the engine distribution and are not repeated here.
+
+
+--------------------------------------------------------------------------------
+ART AND AUDIO
+--------------------------------------------------------------------------------
+
+No third-party artwork, music, sound or user-interface assets are used. Every sprite is
+original output of the locally run, Apache-2.0/MIT-licensed models recorded in
+docs/MODEL_MANIFEST.md, curated by hand. See docs/LICENSES.md.
+
+Nothing in this build is licensed to the player beyond personal use of the build itself.
+
+
+--------------------------------------------------------------------------------
+NOT LEGAL ADVICE
+--------------------------------------------------------------------------------
+
+This file records the licence obligations the project believes apply to what it ships.
+It is not legal advice, and it is not a substitute for a qualified review. docs/LICENSES.md
+states the limits of the inventory this file is derived from.

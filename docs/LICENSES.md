@@ -53,3 +53,31 @@ Two honest limits on this document:
   ComfyUI is tooling that runs locally and is not distributed. That reasoning holds
   only as long as no ComfyUI code is copied into `game/` and no ComfyUI build is
   bundled with a release. `docs/RELEASE_PROCESS.md` keeps that boundary explicit.
+
+## What ships: the notice inside the build (REQ-H03)
+
+The reasoning above separates tools from distributed code. Godot is the one component on
+the wrong side of that line: the engine binary **is** distributed inside
+`game/export/windows/AgeEvolution.exe`, so its MIT notice must accompany the copy.
+
+Decision, recorded here as the wording record:
+
+| Item | Decision |
+|---|---|
+| File | `game/THIRD_PARTY_NOTICES.txt` — plain text, inside the Godot project, therefore inside the exported PCK |
+| Packaging | `game/export_presets.cfg` → `include_filter="THIRD_PARTY_NOTICES.txt"` (a `.txt` is not a resource, so `export_filter="all_resources"` alone would not carry it) |
+| In-game surface | `game/scenes/credits.tscn`, reachable from the main menu ("Credits & Licences"). It **reads the packaged file** with `FileAccess`; the text is not copied into GDScript, so the screen cannot drift from the file the release ships |
+| Engine notice | Reproduced verbatim from `Engine.get_license_text()` in a build of the same engine version (4.7.2-stable, build `ed1daf0bf`), not retyped from memory |
+| Project line | `Age Evolution / Copyright (c) 2026 Jens Glasbrenner. All rights reserved.` — the same identity the repository's own commits carry. The project still offers no open-source licence for its own code, design, data or art |
+| Not repeated | The copyright notices for the third-party libraries compiled into Godot (102 components, `Engine.get_copyright_info()`). They belong to the engine distribution and are listed in Godot's own `COPYRIGHT.txt`; the notice points there instead of guessing at a partial list |
+| Verification | The `export` suite reports two independent facts: `scripts/verify_export.ps1` finds `THIRD_PARTY_NOTICES.txt` in the packaged file list inside the executable, and `game/scripts/selftest.gd` — running inside the shipped build — opens the file from `res://` and asserts the engine copyright, the MIT grant and the project line are in it |
+
+Two limits, stated plainly:
+
+- The owner has **not** reviewed this wording. Recording a decision here is not a legal
+  review and is not a claim that one happened. The obligation being discharged (MIT: the
+  notice accompanies copies) is quoted from the licence text itself.
+- The copyright line names the repository's own git identity. If the legal owner of the
+  project is a different entity, that line is the thing to correct — one line in
+  `game/THIRD_PARTY_NOTICES.txt`, nothing else depends on it. The export preset's
+  `application/copyright` field is separate release metadata and is handled by REQ-H08.
