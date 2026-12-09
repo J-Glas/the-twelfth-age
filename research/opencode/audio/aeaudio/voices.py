@@ -422,6 +422,11 @@ def arrow_impact(kind: str, variant: int, rng: dsp.Rng) -> array:
     hit = dsp.noise_burst(int(0.03 * SR), rng, 0.0002, 0.004,
                           hp=800.0, lp=5200.0)
     _place(out, hit, 0.0, 0.55)
+    # 5. the shaft's own tick against the target
+    tick = dsp.noise_burst(int(0.018 * SR), rng, 0.0002, 0.0025,
+                           hp=2400.0, lp=8000.0)
+    _place(out, tick, 0.0, 0.30)
+
     # shaft rattle
     for k in range(2):
         _place(out, dsp.noise_burst(int(0.02 * SR), rng, 0.0004, 0.003,
@@ -473,22 +478,26 @@ def gunfire(kind: str, variant: int, rng: dsp.Rng) -> array:
     dur = (0.90 if heavy else 0.62) + rng.uniform(0.0, 0.06)
     out = dsp.zeros(dsp.n_samples(dur))
     # crack
-    crack = dsp.noise_burst(int(0.018 * SR), rng, 0.0001, 0.0022,
-                            hp=1100.0 if not heavy else 700.0,
-                            lp=16000.0, color="white")
-    _place(out, crack, 0.0, 0.95)
+    crack = dsp.noise_burst(int(0.020 * SR), rng, 0.0001, 0.0030,
+                            hp=1500.0 if not heavy else 1000.0,
+                            lp=17000.0, color="white")
+    _place(out, crack, 0.0, 1.0)
+    # the bright part of the blast, the part a rifle shot is recognised by
+    sizzle = dsp.noise_burst(int(0.10 * SR), rng, 0.0002, 0.022,
+                             hp=3400.0, lp=15000.0)
+    _place(out, sizzle, 0.0005, 0.55)
     # blast body
-    blast = dsp.noise_burst(int(0.20 * SR), rng, 0.0008, 0.022,
-                            lp=2400.0 if not heavy else 1500.0,
+    blast = dsp.noise_burst(int(0.22 * SR), rng, 0.0008, 0.024,
+                            lp=4200.0 if not heavy else 3000.0,
                             hp=110.0, color="pink")
-    _place(out, blast, 0.001, 0.85)
+    _place(out, blast, 0.001, 0.80)
     # muzzle weight
     boom = dsp.sine_sweep(int(0.30 * SR), 150.0 if not heavy else 105.0,
                           42.0, amp=1.0)
     env = dsp.perc_env(len(boom), 0.001, 0.055 if not heavy else 0.085)
     for i in range(len(boom)):
         boom[i] *= env[i]
-    _place(out, boom, 0.0, 0.9)
+    _place(out, boom, 0.0, 0.85)
     # action: bolt and case
     for t, g in ((0.055, 0.22), (0.125, 0.12), (0.19, 0.07)):
         if t < dur * 0.8:
@@ -566,6 +575,15 @@ def energy_weapon(kind: str, variant: int, rng: dsp.Rng) -> array:
     dur = 1.15
     n = dsp.n_samples(dur)
     out = dsp.zeros(n)
+    # an immediate ignition tick: the player must hear the button land at once,
+    # even though the body of the sound swells over the next second
+    ignition = dsp.sine_sweep(int(0.05 * SR), 1900.0, 700.0, amp=0.35)
+    igenv = dsp.perc_env(len(ignition), 0.0004, 0.006)
+    for i in range(len(ignition)):
+        ignition[i] *= igenv[i]
+    _place(out, ignition, 0.0, 0.6)
+    _place(out, dsp.noise_burst(int(0.02 * SR), rng, 0.0002, 0.003,
+                                hp=2500.0, lp=13000.0), 0.0, 0.35)
     rise = dsp.sine_sweep(n, 180.0, 1650.0, amp=0.5)
     trem = dsp.zeros(n)
     for i in range(n):
@@ -575,7 +593,7 @@ def energy_weapon(kind: str, variant: int, rng: dsp.Rng) -> array:
     for i in range(n):
         x = i / n
         rise[i] *= (x ** 1.6) * trem[i]
-    out = rise
+    dsp.add(out, rise)
     hiss = dsp.pink(n, rng)
     dsp.biquad(hiss, "bp", 2400.0, 1.4)
     for i in range(n):
