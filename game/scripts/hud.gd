@@ -203,12 +203,9 @@ func _bottom_bar() -> void:
 	_roster_row.add_theme_constant_override("separation", 6)
 	_roster_scroll.add_child(_roster_row)
 
-	var marker_note := Label.new()
-	marker_note.name = "ProvisionalNote"
-	marker_note.text = "~ marked units use provisional art; their human review is still pending."
-	marker_note.add_theme_font_size_override("font_size", 11)
-	marker_note.add_theme_color_override("font_color", DIM)
-	column.add_child(marker_note)
+	# No note under the cards: the bar is exactly hud_bottom_panel_height tall and a fourth
+	# row pushed it off the screen. The provisional-art note lives on the pause sheet, with the
+	# other statement about what this build is.
 	_root.add_child(panel)
 
 
@@ -275,6 +272,12 @@ func _build_pause_sheet() -> Control:
 	column.add_child(volumes)
 	_pause_buttons["sfx"] = _button(volumes, "", _cycle_sfx)
 	_pause_buttons["ambience"] = _button(volumes, "", _cycle_ambience)
+
+	var art_note := _label(column,
+		"~ marked units use provisional art; their human review is still pending.", DIM, 11)
+	art_note.name = "ProvisionalNote"
+	art_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	art_note.custom_minimum_size = Vector2(496, 0)
 	_refresh_pause_buttons()
 	_root.add_child(panel)
 	return panel

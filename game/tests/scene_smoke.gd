@@ -803,6 +803,19 @@ func _test_hud() -> void:
 		check(sheet.position.y + sheet.size.y <= bar_y,
 			"REQ-L05 the pause sheet clears the action bar",
 			"%.0f + %.0f vs %.0f" % [sheet.position.y, sheet.size.y, bar_y])
+	# The bar itself must fit the screen: the note that used to sit under the cards made it
+	# 140 px tall at y=592, so its last row was clipped by the bottom edge.
+	var bar: Control = null
+	var bar_y_measured := float(battle.data.balance.get("battlefield", {}).get(
+		"hud_bottom_panel_y", 620))
+	for child in battle.hud.get_node("Root").get_children():
+		if child is Control and is_equal_approx((child as Control).position.y, bar_y_measured):
+			bar = child
+	check(bar != null, "REQ-L05 the action bar sits where the data puts it")
+	if bar != null:
+		check(bar.position.y + bar.size.y <= 720.0,
+			"REQ-L05 the action bar fits inside the screen",
+			"%.0f + %.0f" % [bar.position.y, bar.size.y])
 		var toggles := ""
 		for child in sheet.get_children():
 			for button in _find_all(child, "Button"):
