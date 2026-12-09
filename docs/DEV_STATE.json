@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-10T02:05:00Z",
+  "updated": "2026-12-10T02:30:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
   "currentMilestone": "L",
@@ -133,8 +133,7 @@
       "status": "PASS",
       "exit": 0,
       "checks": 20,
-      "at": "2026-12-09T22:40:00Z",
-      "detail": "rebuilt 22:38 and verified headless on the new build: played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly; audio_cues.json and the pack's own takes are inside the executable. Windowed rendering PENDING - background mode never opens a window."
+      "at": "2026-12-10T02:30:00Z"
     },
     "duel": {
       "status": "PASS",
@@ -202,8 +201,9 @@
     "sizeMb": 128.3,
     "pckEmbedded": true,
     "engine": "4.7.2.stable.official.ed1daf0bf",
-    "verifiedAt": "2026-12-09T22:40:00Z",
-    "evidence": "Rebuilt after the phase 07 audio integration and verified headless by the export suite: played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly, the pack carries THIRD_PARTY_NOTICES.txt and the artefact names itself Age Evolution 0.3.0. res://data/audio_cues.json and the pack's own takes are inside the executable (searched the artefact). Windowed rendering PENDING - background mode never opens a window, so this is not evidence that it draws."
+    "verifiedAt": "2026-12-10T02:30:00Z",
+    "commit": "9250e20 + frame registration and structure-anchor fixes",
+    "evidence": "Rebuilt after the phase 03 frame registration, the structure wear/smoke anchor fix, the registered-frame sync and the recruitment focus change. Verified headless by the export suite: started without the editor, played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly, the pack carries THIRD_PARTY_NOTICES.txt and the artefact names itself 'Age Evolution' 0.3.0 in both its version resource and its packed settings. Windowed rendering PENDING - background mode never opens a window, so this is not evidence that it draws."
   },
   "recentCommits": [
     "docs(report): the visual alpha run, what it measured and what it did not verify",
@@ -317,6 +317,14 @@
       "suites": {
         "smoke": 717,
         "controller": 44
+      }
+    },
+    {
+      "at": "2026-12-10T02:30:00Z",
+      "milestone": "E",
+      "what": "Exported build rebuilt from the current tree and verified headless (20 export checks): 421.95 s to a victory, both sides era 4/4, 59 units trained, clean restart, notices and version resource present. Windowed rendering remains PENDING under the background-execution rule.",
+      "suites": {
+        "export": 20
       }
     }
   ],

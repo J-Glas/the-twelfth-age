@@ -153,3 +153,64 @@ Godot must import new PNGs before a headless run can load them:
 Strict isolation: nothing outside the project directory, no admin rights,
 localhost only, no paid APIs. Docs are the source of truth. Never commit
 `tools/`, venvs, weights, `assets/generated/` or `assets/approved/`.
+
+## Session of 2026-12-09 22:00 → 2026-12-10 02:30 (milestones H, J, K, M)
+
+Read `docs/DEV_STATE.json` for the numbers; this is the part a file cannot carry — what was
+measured, what was refused, and what the next session should not redo.
+
+### Closed
+
+- **T-J02 / T-K06 (walk and attack continuity).** The two gate failures that survived five
+  attempts were **not** a drawing problem and **not** a selection problem: the frames are
+  stable in height, area and ground row and slide sideways inside their cell by up to 31 px,
+  because Sprite Forge centres every frame on its own alpha bounding box and a huge club is
+  part of that box. `pipelines/phase03_register.py` gives each cycle one horizontal anchor
+  (iterative alignment to the cycle's own median, no shift that could crop a silhouette, no
+  pixel repainted, no gate constant touched, idempotent) and runs between refine and teams.
+  Result: 0 FAIL across 60 cycles, walk 0.311 → 0.5036, attack 0.3448 → 0.4826, 31 of 48
+  non-death cycles improved, none regressed (D74). **Do not re-roll this problem.** The
+  unit-specific walk poses stay in the spec as the declaration to generate with, and
+  generating them needs a GPU window the owner has not granted yet.
+- **The Windows-only `sim` failure Codex reported** was a hash of this machine's line endings
+  (D75). Both files whose bytes are pinned by a recorded digest are canonicalised to LF before
+  hashing and pinned to `eol=lf`; proven by converting them to CRLF and watching sim stay
+  green.
+- **Codex deliverables** (D77): nine of nine UI components and both theme files declined as
+  superseded; one line taken (`_roster_scroll.follow_focus`) with a check. Its manifests,
+  baselines and pinned hashes all describe its own stale copy — read its behaviour, not its
+  numbers.
+- **Antigravity batch 02** (D76, T-M01): technically READY and 1 PASS of 10 against this
+  game's structure contract. Nothing integrated. The same rules pass only 1 of the 10 shipped
+  phase05 structures, so the short-of-the-box gap is ours, not a supplier's. The medieval pair
+  measures best and still must ship together with batch02b or not at all.
+- **A real production defect found while validating that batch:** structure wear, the label,
+  the health bar and the burning-base smoke followed the *declared* footprint height, and the
+  wear was drawn *behind* the art. Both fixed and held by six checks (D76).
+
+### Open, in the order a next session should take them
+
+1. **GPU window.** ComfyUI is not running; nvidia-smi showed 2.7 GB of 8 GB used by desktop
+   apps and a previous peak of 7.8 GB at 256-px frames. A walk+attack batch for one unit is
+   ~26 jobs at 12-14 s each. Ask the owner before starting it; this is the only blocked
+   artwork task.
+2. **Batch02b** (Antigravity) — eight regenerated structures. Screen them with
+   `tests/structure_import_check.py --manifest …` before copying anything.
+3. **Animation crossfade** (~20 lines in `_play()`): must not touch `_cycle_speed()` (REQ-G05
+   pins the attack cycle to the cooldown) and must not double the footfall effect.
+4. **Keyboard-focus note on a recruitment card** (production explains a card on mouse hover
+   only), which has to respect `hud_bottom_panel_height`.
+5. **T-M02** registration activation — `docs/REPOSITORY_REGISTRATION_PLAN.md`, not applied
+   because a Codex worktree was live.
+6. **T-M03** — `age-evolution-opencode` holds three commits production never received.
+
+### Traps that cost time in this session
+
+- `committed` frames do not reproduce from `assets/generated/phase03/selected`: the tree was
+  re-checked out, so mtimes lie and the delivered PNGs are authoritative. Re-running refine
+  changes the art; do not do it casually.
+- The project venv python is `tools/venv/Scripts/python.exe`; the bare `python` has no Pillow.
+  Heredocs through Git Bash also mangle Windows paths — pass `C:/…` inside code, not `C:\…`.
+- `git status` in `age-evolution-opencode` shows a clean tree while it holds commits this
+  repository has never seen. Check `git cat-file -t <sha>` in production before assuming a
+  deliverable is integrated.
