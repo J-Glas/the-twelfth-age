@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Scene and data smoke verification (REQ-A01, A02, A08, A12, B03, C03, C04, D02, D03).
+## Scene and data smoke verification (REQ-A01, A02, A08, A10, A12, B03, C03, C04, D02, D03).
 ##
 ## Run:
 ##   tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game \
@@ -39,6 +39,7 @@ func _run_all() -> void:
 	_test_placeholder_fallback()
 	_test_combat_feedback()
 	_test_hud()
+	_test_end_overlay()
 	_test_team_identity()
 
 	if checks < EXPECTED_MIN_CHECKS:
@@ -263,6 +264,88 @@ func _test_hud() -> void:
 				battle.data.roster(0)[0]).get("cost", 0)))):
 			roster_buttons += 1
 	check(roster_buttons >= 1, "REQ-B03 a recruitment button shows a cost")
+	battle.free()
+
+
+func _test_end_overlay() -> void:
+	# REQ-A10, REQ-D03: a verdict the player never sees is not a verdict. The battle already
+	# reports result ("victory"/"defeat") and tests/match_sim.gd asserts that string; here the
+	# assertions are on the overlay in front of the player — hidden while the match runs,
+	# shown when it ends, worded in the outcome's own words, blocking the field behind it,
+	# and gone again after "Play again". Both directions are provoked, because an overlay
+	# that says VICTORY after a lost base would pass a one-sided check.
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 7, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	check(battle.hud != null and battle.hud._end_panel != null,
+		"REQ-A10 the HUD carries an end-of-match overlay")
+	if battle.hud == null or battle.hud._end_panel == null:
+		battle.free()
+		return
+	var panel: Control = battle.hud._end_panel
+	var verdict: Label = battle.hud._end_label
+	check(not panel.visible, "REQ-A10 the overlay stays hidden while the match runs")
+	check(String(verdict.text) == "", "REQ-A10 the overlay carries no verdict before the end",
+		String(verdict.text))
+
+	# Victory: the enemy base falls.
+	battle.force_damage(battle.base_of(Battle.SIDE_ENEMY),
+		battle.base_of(Battle.SIDE_ENEMY).health, Battle.SIDE_PLAYER)
+	check(battle.result == "victory", "REQ-A10 reducing the enemy base to zero is a victory",
+		battle.result)
+	check(panel.visible, "REQ-A10 the overlay appears on victory")
+	var victory_text := String(verdict.text)
+	check(victory_text.to_upper().contains("VICTORY"),
+		"REQ-A10 the overlay words the victory", victory_text)
+	check(not victory_text.to_upper().contains("DEFEAT"),
+		"REQ-A10 the victory overlay does not also claim a defeat", victory_text)
+	check(victory_text != battle.result,
+		"REQ-A10 the overlay reads as a sentence, not as the raw result key", victory_text)
+	check(verdict.get_theme_font_size("font_size") >= 20,
+		"REQ-D03 the verdict is set in a readable size",
+		str(verdict.get_theme_font_size("font_size")))
+	check(panel.mouse_filter == Control.MOUSE_FILTER_STOP,
+		"REQ-A10 the overlay covers the battlefield instead of sitting behind it")
+	check(panel.anchor_right == 1.0 and panel.anchor_bottom == 1.0,
+		"REQ-A10 the overlay spans the whole viewport")
+
+	var play_again: Button = null
+	for button in _find_all(panel, "Button"):
+		if String(button.text).contains("Play again"):
+			play_again = button
+	check(play_again != null, "REQ-A10 the overlay offers a way back into the match")
+	if play_again == null:
+		battle.free()
+		return
+	var hud_before: CanvasLayer = battle.hud
+	play_again.pressed.emit()
+	check(battle.ended == false and battle.result == "",
+		"REQ-A10 playing again clears the finished match", battle.result)
+	var fresh_player := battle.base_of(Battle.SIDE_PLAYER)
+	var fresh_enemy := battle.base_of(Battle.SIDE_ENEMY)
+	check(fresh_player.health == fresh_player.max_health
+		and fresh_enemy.health == fresh_enemy.max_health,
+		"REQ-A10 playing again restores both bases")
+	check(battle.hud != null and battle.hud != hud_before,
+		"REQ-A10 playing again rebuilds the HUD")
+	if battle.hud == null:
+		battle.free()
+		return
+	check(not battle.hud._end_panel.visible,
+		"REQ-A10 the overlay is gone after playing again")
+
+	# Defeat: the player's own base falls.
+	battle.force_damage(battle.base_of(Battle.SIDE_PLAYER),
+		battle.base_of(Battle.SIDE_PLAYER).health, Battle.SIDE_ENEMY)
+	check(battle.result == "defeat", "REQ-A10 losing the player base is a defeat", battle.result)
+	check(battle.hud._end_panel.visible, "REQ-A10 the overlay appears on defeat")
+	var defeat_text := String(battle.hud._end_label.text)
+	check(defeat_text.to_upper().contains("DEFEAT"),
+		"REQ-A10 the overlay words the defeat", defeat_text)
+	check(not defeat_text.to_upper().contains("VICTORY"),
+		"REQ-A10 the defeat overlay does not also claim a victory", defeat_text)
 	battle.free()
 
 
