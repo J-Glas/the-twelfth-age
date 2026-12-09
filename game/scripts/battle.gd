@@ -31,6 +31,11 @@ const TEAM_NAMES := {
 	SIDE_ENEMY: "orange",
 }
 
+## The effect stream starts from the match seed so that a replay of the same match looks the
+## same, but is offset so it is a second stream rather than the first one restarted: effects
+## and simulation never share a draw (REQ-H01).
+const FX_SEED_SALT := 0x5eedf00d
+
 ## The hit reaction is a tint on the sprite rather than only the "hit" cycle, so a unit
 ## whose art fell back to a one-frame placeholder still shows that it was struck.
 const HIT_FLASH_COLOUR := Color(1.9, 1.35, 1.35)
@@ -90,7 +95,15 @@ var ai_controlled: Dictionary = {SIDE_PLAYER: false, SIDE_ENEMY: true}
 var _ai_timer: Dictionary = {SIDE_PLAYER: 0.0, SIDE_ENEMY: 0.0}
 var _next_uid: int = 1
 var _frames_cache: Dictionary = {}
+## The simulation's generator, and the only one whose draws may change the match. Anything
+## that exists for the player's eyes draws from `_fx_rng` instead: while both used `_rng`, a
+## damage number's jitter moved every later hesitation roll, so turning the effect off decided
+## a different match (REQ-H01).
 var _rng := RandomNumberGenerator.new()
+var _fx_rng := RandomNumberGenerator.new()
+## Whether the purely visual effects (the floating damage numbers) are drawn at all. It is a
+## display setting: it changes what is on screen and nothing about the simulation.
+var show_effects: bool = true
 var _unit_layer: Node2D
 var _projectile_layer: Node2D
 var _ground_y: float = 600.0
@@ -127,6 +140,8 @@ func setup(options: Dictionary = {}) -> void:
 	_ground_y = float(_bounds.get("ground_y", 600))
 	_unit_height = float(_bounds.get("unit_display_height", 132))
 	_rng.seed = int(options.get("seed", 1))
+	_fx_rng.seed = int(options.get("seed", 1)) ^ FX_SEED_SALT
+	show_effects = bool(options.get("show_effects", true))
 	match_time = 0.0
 	paused = false
 	ended = false
@@ -420,7 +435,7 @@ func toggle_pause() -> void:
 
 func restart() -> void:
 	setup({"seed": _rng.seed, "player_ai": ai_controlled[SIDE_PLAYER],
-		"enemy_ai": ai_controlled[SIDE_ENEMY]})
+		"enemy_ai": ai_controlled[SIDE_ENEMY], "show_effects": show_effects})
 
 
 # --- the simulation step ---------------------------------------------------------------
@@ -1026,13 +1041,17 @@ func _add_health_bar(node: Node2D, f: Fighter, y: float = -12.0,
 
 
 func _spawn_damage_number(target: Fighter, amount: float) -> void:
+	## Purely visual. It draws its jitter from `_fx_rng`, and it draws nothing at all when the
+	## effect is off, so a display setting cannot move the simulation's generator (REQ-H01).
+	if not show_effects:
+		return
 	var label := Label.new()
 	label.name = "DamageNumber"
 	label.text = str(int(amount))
 	label.add_theme_color_override("font_color", Color(1, 0.92, 0.55))
 	label.add_theme_font_size_override("font_size", 18)
-	label.position = Vector2(target.x - 8 + _rng.randf_range(-12.0, 12.0),
-		_ground_y - 128.0 + _rng.randf_range(-6.0, 6.0))
+	label.position = Vector2(target.x - 8 + _fx_rng.randf_range(-12.0, 12.0),
+		_ground_y - 128.0 + _fx_rng.randf_range(-6.0, 6.0))
 	_unit_layer.add_child(label)
 	floating.append({"node": label, "t": 0.0, "y": float(label.position.y)})
 

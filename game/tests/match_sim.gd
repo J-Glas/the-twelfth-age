@@ -54,6 +54,7 @@ func _run_all() -> void:
 	_test_victory_and_defeat()
 	_test_ai_vs_passive_player()
 	_test_ai_vs_ai_completes()
+	_test_effects_do_not_steer_the_ai()
 	_test_deterministic_fingerprint()
 	_test_full_population_step_time()
 
@@ -325,6 +326,105 @@ func _test_ai_vs_ai_completes() -> void:
 	check(snap["sides"]["player"]["era"] >= 0 and snap["sides"]["enemy"]["era"] >= 0,
 		"REQ-B04 both sides have a progression state")
 	battle.free()
+
+
+# --- visual effects must not steer the simulation (task T-H05) ---------------------------
+#
+# A damage number is jittered so that a burst does not print one label on top of another, and
+# that jitter was drawn from the simulation's own RandomNumberGenerator. The AI draws its
+# hesitation from the same generator, so two jitter draws per hit moved every later draw: a
+# purely visual setting decided the match (REQ-H01). The effects now have their own stream;
+# these checks are what notices if the two streams are joined again.
+#
+# The comparison is the state rendering the fingerprint already trusts (`state_lines()`), plus
+# the discrete decisions themselves, because two runs that differ only in *when* something was
+# bought would otherwise be argued about instead of shown.
+
+const LEDGER_FIELDS := ["era_index", "base_upgrades", "turrets_bought", "units_trained"]
+
+
+func _ledger(battle: Battle) -> Array:
+	## The counters an AI decision moves, per side, in a fixed order.
+	var rows: Array = []
+	for side in Battle.SIDES:
+		var economy: Dictionary = battle.economy.get(side, {})
+		var row := {}
+		for field in LEDGER_FIELDS:
+			row[field] = int(economy.get(field, 0))
+		rows.append(row)
+	return rows
+
+
+func _ai_trace(effects: bool) -> Dictionary:
+	## Play the same seeded match twice, once with damage numbers and once without, and return
+	## what the simulation did in each: the decisions as a list, the per-step state digest, and
+	## how often an effect was actually on screen (the evidence the two runs really differ in
+	## the view and only in the view).
+	var battle := new_battle({"player_ai": true, "enemy_ai": true, "show_effects": effects})
+	# Both sides have to be able to afford something, or there are no decisions to compare.
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 800.0
+	battle.economy[Battle.SIDE_ENEMY]["supplies"] = 800.0
+	var trace := HashingContext.new()
+	trace.start(HashingContext.HASH_SHA256)
+	var actions := PackedStringArray()
+	var labels_seen := 0
+	var steps := 0
+	var last := _ledger(battle)
+	while not battle.ended and steps < 120 * 60:
+		var current := _ledger(battle)
+		for side in Battle.SIDES:
+			for field in LEDGER_FIELDS:
+				if int(current[side][field]) != int(last[side][field]):
+					actions.append("%d/side%d/%s=%d" % [
+						steps, side, field, int(current[side][field])])
+		last = current
+		trace.update(("\n".join(battle.state_lines()) + "\n").to_utf8_buffer())
+		if battle.floating.size() > 0:
+			labels_seen += 1
+		battle.step(DT)
+		steps += 1
+	var result := {
+		"actions": actions,
+		"state": trace.finish().hex_encode(),
+		"labels_seen": labels_seen,
+		"steps": steps,
+	}
+	battle.free()
+	return result
+
+
+func _test_effects_do_not_steer_the_ai() -> void:
+	var on: Dictionary = _ai_trace(true)
+	var off: Dictionary = _ai_trace(false)
+
+	# Two runs that drew no effects at all would agree for a reason that has nothing to do
+	# with the rule under test, so the run meant to show them has to show them and the run
+	# meant not to has to show none.
+	check(int(on["labels_seen"]) > 0, "REQ-H01 the effects-on run draws damage numbers",
+		"%d steps with a number on screen over %d" % [int(on["labels_seen"]), int(on["steps"])])
+	check(int(off["labels_seen"]) == 0,
+		"REQ-H01 the effects-off run draws no damage numbers",
+		"%d steps with a number on screen" % int(off["labels_seen"]))
+	# "The same actions" has to mean something: the AI has to have taken several.
+	var actions: PackedStringArray = on["actions"]
+	check(actions.size() >= 4, "REQ-H01 the effects-on run has an AI action sequence",
+		"%d decisions over %d steps" % [actions.size(), int(on["steps"])])
+
+	var off_actions: PackedStringArray = off["actions"]
+	check(actions == off_actions,
+		"REQ-H01 the AI action sequence does not depend on the visual effects",
+		"%s vs %s" % [_actions_digest(actions), _actions_digest(off_actions)])
+	check(String(on["state"]) == String(off["state"]),
+		"REQ-H01 the simulated trajectory does not depend on the visual effects",
+		"%s vs %s" % [on["state"], off["state"]])
+
+
+func _actions_digest(actions: PackedStringArray) -> String:
+	## Enough of the sequence to read a mismatch without printing a hundred lines.
+	if actions.is_empty():
+		return "(none)"
+	return "%d: %s%s" % [actions.size(), actions[0],
+		"" if actions.size() == 1 else " ... " + actions[actions.size() - 1]]
 
 
 # --- deterministic fingerprint (task T-G01) ----------------------------------------------

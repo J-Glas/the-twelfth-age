@@ -85,6 +85,7 @@ func _bottom_bar() -> void:
 	_button(actions, "Build turret (T)", _buy_turret)
 	_button(actions, "Reinforce base (B)", _upgrade_base)
 	_button(actions, "Pause (Space)", func() -> void: battle.toggle_pause())
+	_button(actions, "Effects (V)", func() -> void: _toggle_effects())
 	_button(actions, "Restart (R)", func() -> void: battle.restart())
 	_button(actions, "Menu (Esc)", func() -> void: _to_menu())
 
@@ -163,6 +164,8 @@ func _handle_keys() -> void:
 		_upgrade_base()
 	if Input.is_key_pressed(KEY_R) and not _key_was_down("r"):
 		battle.restart()
+	if Input.is_key_pressed(KEY_V) and not _key_was_down("v"):
+		_toggle_effects()
 
 
 var _key_state: Dictionary = {}
@@ -171,6 +174,7 @@ var _key_state: Dictionary = {}
 func _key_was_down(name: String) -> bool:
 	var key_map := {
 		"space": KEY_SPACE, "e": KEY_E, "t": KEY_T, "b": KEY_B, "r": KEY_R,
+		"v": KEY_V,
 	}
 	for i in range(1, 7):
 		key_map["num%d" % i] = KEY_0 + i
@@ -204,6 +208,14 @@ func _train(unit_id: String) -> void:
 	if _blocked_by_pause():
 		return
 	battle.train_unit(Battle.SIDE_PLAYER, unit_id)
+
+
+## A display setting, and only a display setting: the simulation draws nothing from the
+## effects' generator, so turning the damage numbers off cannot change the match (REQ-H01).
+func _toggle_effects() -> void:
+	battle.show_effects = not battle.show_effects
+	_notice.text = "Damage numbers %s." % ("on" if battle.show_effects else "off")
+	_notice_timer = 2.0
 
 
 func _advance_era() -> void:

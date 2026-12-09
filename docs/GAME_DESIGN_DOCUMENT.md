@@ -137,6 +137,7 @@ Mouse-first, in keeping with the genre.
 | `E` | advance era |
 | `T` | buy a turret |
 | `Space` | pause / resume |
+| `V` | damage numbers (effects) on / off |
 | `R` | restart the match |
 | `Esc` | back to the main menu |
 
