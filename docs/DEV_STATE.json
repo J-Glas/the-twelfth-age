@@ -4,14 +4,14 @@
   "updated": "2026-12-09T13:12:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
-  "currentMilestone": "H",
-  "currentTask": "T-H02",
+  "currentMilestone": "G",
+  "currentTask": "T-G08",
   "run": {
-    "id": "20261209T130812Z",
-    "startedAt": "2026-12-09T13:08:12Z",
-    "deadlineAt": "2026-12-09T17:08:12Z",
-    "hoursAuthorised": 4.0,
-    "elapsedSeconds": 73,
+    "id": "20261209T131006Z",
+    "startedAt": "2026-12-09T13:10:06Z",
+    "deadlineAt": "2026-12-09T16:52:06Z",
+    "hoursAuthorised": 3.7,
+    "elapsedSeconds": 0,
     "sessionsCompleted": 10,
     "tokens": {
       "prompt": 0,
@@ -19,7 +19,7 @@
       "total": 24418185
     },
     "costUsd": 0.0,
-    "lastStopReason": "stop requested by the user"
+    "lastStopReason": ""
   },
   "requirements": {
     "_about": "Evidence ladder from docs/DEFINITION_OF_DONE.md. Not verified work is never COMPLETE.",
@@ -81,7 +81,11 @@
     "REQ-H04": "NOT_STARTED",
     "REQ-H05": "NOT_STARTED",
     "REQ-H07": "NOT_STARTED",
-    "REQ-H08": "NOT_STARTED"
+    "REQ-H08": "NOT_STARTED",
+    "REQ-I01": "NOT_STARTED",
+    "REQ-I02": "NOT_STARTED",
+    "REQ-I03": "NOT_STARTED",
+    "REQ-I04": "NOT_STARTED"
   },
   "tests": {
     "_about": "Last observed result per suite. Written by tests/run_suites.ps1 through the controller.",

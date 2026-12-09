@@ -9,7 +9,8 @@
     "E": "Playable build: Windows export, cold start, headless simulation, repeatable export",
     "F": "Autonomous controller: bounded sessions, deadline, lock, status, persistence, no paid API",
     "G": "Alpha 0.1: deterministic replay, measurable unit matchups, real balance, animation timing, visual depth, performance budget",
-    "H": "Independent verification and defect repair: the OpenCode research deliverables (age-evolution-opencode commit 7544bea) reproduced against this tree, the P0 defects repaired, licensing and release metadata made shipable, asset gates reconciled with the art bible, and the measured balance candidate evaluated in the game, not accepted from the model"
+    "H": "Independent verification and defect repair: the OpenCode research deliverables (age-evolution-opencode commit 7544bea) reproduced against this tree, the P0 defects repaired, licensing and release metadata made shipable, asset gates reconciled with the art bible, and the measured balance candidate evaluated in the game, not accepted from the model",
+    "I": "Presentation and game feel: the battlefield reads as a place rather than three flat rectangles, combat feedback is legible at a glance, the recruitment UI explains itself, and the end of a match is presented as a result rather than a string"
   },
   "suites": [
     "smoke",
@@ -840,7 +841,7 @@
       "title": "Attack animation duration must match the attack rate",
       "milestone": "G",
       "priority": 70,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-A08"
       ],
@@ -858,7 +859,7 @@
       "title": "Depth ordering: units sorted by lane position, effects above units",
       "milestone": "G",
       "priority": 71,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-D02"
       ],
@@ -876,7 +877,7 @@
       "title": "Performance gate that judges the recorded baseline",
       "milestone": "G",
       "priority": 72,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-A11"
       ],
@@ -894,7 +895,7 @@
       "title": "Every era must offer a real choice",
       "milestone": "G",
       "priority": 73,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-B06"
       ],
@@ -912,7 +913,7 @@
       "title": "Tune the balance the matrix exposes, and record the matrix as evidence",
       "milestone": "G",
       "priority": 74,
-      "status": "pending",
+      "status": "in_progress",
       "requires": [
         "T-G03"
       ],
@@ -971,7 +972,7 @@
       "title": "Pause must block training, era advance, turret purchase and base upgrade",
       "milestone": "H",
       "priority": 62,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-H01"
       ],
@@ -990,7 +991,7 @@
       "title": "Turret slots: reuse the lowest free slot and drop a dead turret from the entity list",
       "milestone": "H",
       "priority": 63,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-H01"
       ],
@@ -1009,7 +1010,7 @@
       "title": "Splash experience counts the damage actually dealt",
       "milestone": "H",
       "priority": 64,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-H01"
       ],
@@ -1028,7 +1029,7 @@
       "title": "Separate the visual jitter RNG from the simulation RNG",
       "milestone": "H",
       "priority": 65,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-A11"
       ],
@@ -1047,7 +1048,7 @@
       "title": "Ship the Godot MIT notice and a first-party credits surface inside the build",
       "milestone": "H",
       "priority": 66,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-E01"
       ],
@@ -1133,7 +1134,79 @@
       ],
       "attempts": 0,
       "notes": "Finding (OpenCode P0 T-009): the project and export preset carry no version string, no copyright line and no product metadata. Set config/name, config/version, config/copyright and the export preset's product fields, and assert them from the built executable with scripts/verify_export.ps1 so the claim is read from the artefact and not from the source. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
+    },
+    {
+      "id": "T-I01",
+      "title": "The battlefield reads as a place: layered background with an era palette",
+      "milestone": "I",
+      "priority": 80,
+      "status": "pending",
+      "requires": [
+        "T-A02"
+      ],
+      "requirements": [
+        "REQ-I01"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": "battle.gd currently draws three flat rectangles and a line (sky, a band, ground) in _draw(). Replace that with a small layered composition that survives the Compatibility renderer: distant horizon shapes, a mid band, the ground with a texture-free grain drawn from data (stripes/pebbles at fixed positions, no per-frame randomness), and the existing team ring/HP bars on top. The palette comes from a new game/data/palette.json keyed by era, so era advancement visibly changes the field and no colour is hard-coded in GDScript (REQ-B09). scene_smoke asserts: a palette row exists for every era, every colour value parses, the layer node count is stable between frames, and the drawn ground line still matches balance.json ground_y so gameplay geometry is untouched. Keep it cheap: no textures, no per-frame allocation."
+    },
+    {
+      "id": "T-I02",
+      "title": "Combat feedback that reads at a glance: impact dust, death debris, attack flash",
+      "milestone": "I",
+      "priority": 81,
+      "status": "pending",
+      "requires": [
+        "T-D02"
+      ],
+      "requirements": [
+        "REQ-I02"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": "Damage numbers, hit flash and health bars exist; what is missing is contact. Add three short-lived, self-freeing effects driven by the existing _fx_rng: a dust puff at the impact point of a melee hit, a debris burst when a unit dies, and a muzzle/tracer flash for a projectile launch. Every effect must expire on its own and must be depth-ordered above units (T-G05 already established the layer). scene_smoke asserts: an effect spawns on a hit, it frees itself within its declared lifetime, it never outlives the match, and the effect budget per second stays bounded at the population cap. Effects must not touch the simulation RNG or the match outcome (D66/REQ-H01)."
+    },
+    {
+      "id": "T-I03",
+      "title": "Recruitment UI explains itself: cost, role and shortcut on every card",
+      "milestone": "I",
+      "priority": 82,
+      "status": "pending",
+      "requires": [
+        "T-B03"
+      ],
+      "requirements": [
+        "REQ-I03"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": "The bottom bar builds one button per era unit. Give each entry a compact card: name, cost, role (melee/ranged/siege glyph drawn with characters, not an image), and its keyboard shortcut; when unaffordable or population-blocked the card states the reason from can_train() instead of only greying out. Read everything from game/data/units.json and balance.json. scene_smoke asserts for every era roster entry: a cost label parses from the unit row, a shortcut is declared and unique, and the disabled card carries a non-empty reason."
+    },
+    {
+      "id": "T-I04",
+      "title": "The end of a match is presented, and an era advance is announced",
+      "milestone": "I",
+      "priority": 83,
+      "status": "pending",
+      "requires": [
+        "T-D06"
+      ],
+      "requirements": [
+        "REQ-I04"
+      ],
+      "verify": [
+        "smoke"
+      ],
+      "attempts": 0,
+      "notes": "The victory/defeat overlay exists but reports little; an era change is currently only a stat. Make the end panel state the outcome, the era reached, the units trained and the match time, with a restart and a menu action; and show a 2 s banner on era advancement carrying the era name and its blurb from game/data/ages.json. Nothing may block input while the match runs. scene_smoke asserts the end panel's text contains the outcome word and the era name, that both actions exist, and that the banner is shown on advancement and hides on its own."
     }
   ],
-  "updated": "2026-12-09T13:35:00Z"
+  "updated": "2026-12-09T13:45:00Z"
 }

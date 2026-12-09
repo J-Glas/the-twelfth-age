@@ -119,3 +119,7 @@ requirement measures the observable property and the subjective part stays a hum
 | REQ-H05 | Bad data fails closed | A missing or malformed data file produces a visible fatal screen and never starts a battle | `smoke` suite with a deliberately broken data file |
 | REQ-H07 | A balance candidate is accepted only after the game measures it | The candidate is applied to game/data and judged by this project's duel matrix and balance checks, with before/after numbers recorded | `duel` + `balance` suites, reports/ |
 | REQ-H08 | The build carries release metadata | Name, version and copyright are read from the built executable, not from the source tree | `export` suite via scripts/verify_export.ps1 |
+| REQ-I01 | The battlefield reads as a place | A layered background driven by a per-era palette, with gameplay geometry unchanged | `smoke` suite |
+| REQ-I02 | Contact is legible | Impact dust, death debris and a launch flash, each self-freeing, depth-ordered, bounded and unable to change the simulation | `smoke` suite |
+| REQ-I03 | The recruitment UI explains itself | Every roster entry states cost, role, shortcut and why it is unavailable | `smoke` suite |
+| REQ-I04 | Results and era advances are presented | The end panel states outcome, era, units and time with both actions; an era banner names the era and hides itself | `smoke` suite |
