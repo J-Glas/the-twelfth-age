@@ -1,0 +1,1423 @@
+{
+ "_about": "Horizontal registration of the delivered phase 03 frames. Reports before/after silhouette overlap per cycle; the shifts are in the frames themselves, so a re-run measures ~0 and changes nothing.",
+ "window_px": 40,
+ "dry_run": false,
+ "units": {
+  "classical_spearman": {
+   "idle": {
+    "unit": "phase03",
+    "cycle": "idle",
+    "frames": 4,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.9829,
+    "min_iou_after": 0.9829,
+    "iou_before": [
+     0.9829,
+     0.9868,
+     0.9868,
+     0.9829
+    ],
+    "iou_after": [
+     0.9829,
+     0.9868,
+     0.9868,
+     0.9829
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "walk": {
+    "unit": "phase03",
+    "cycle": "walk",
+    "frames": 8,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.6886,
+    "min_iou_after": 0.6886,
+    "iou_before": [
+     0.8351,
+     0.8175,
+     0.7286,
+     0.7288,
+     0.7154,
+     0.8246,
+     0.7136,
+     0.6886
+    ],
+    "iou_after": [
+     0.8351,
+     0.8175,
+     0.7286,
+     0.7288,
+     0.7154,
+     0.8246,
+     0.7136,
+     0.6886
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "attack": {
+    "unit": "phase03",
+    "cycle": "attack",
+    "frames": 5,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.6802,
+    "min_iou_after": 0.6802,
+    "iou_before": [
+     0.7145,
+     0.9538,
+     0.6802,
+     0.7032,
+     0.8085
+    ],
+    "iou_after": [
+     0.7145,
+     0.9538,
+     0.6802,
+     0.7032,
+     0.8085
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "hit": {
+    "unit": "phase03",
+    "cycle": "hit",
+    "frames": 3,
+    "offsets_px": [
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.6765,
+    "min_iou_after": 0.6765,
+    "iou_before": [
+     0.6765,
+     0.6913,
+     0.7139
+    ],
+    "iou_after": [
+     0.6765,
+     0.6913,
+     0.7139
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   }
+  },
+  "futuristic_heavy": {
+   "idle": {
+    "unit": "phase03",
+    "cycle": "idle",
+    "frames": 4,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.981,
+    "min_iou_after": 0.981,
+    "iou_before": [
+     0.981,
+     0.9937,
+     0.9937,
+     0.981
+    ],
+    "iou_after": [
+     0.981,
+     0.9937,
+     0.9937,
+     0.981
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "walk": {
+    "unit": "phase03",
+    "cycle": "walk",
+    "frames": 8,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.762,
+    "min_iou_after": 0.762,
+    "iou_before": [
+     0.8628,
+     0.9545,
+     0.8021,
+     0.8003,
+     0.762,
+     0.9348,
+     0.7621,
+     0.7694
+    ],
+    "iou_after": [
+     0.8628,
+     0.9545,
+     0.8021,
+     0.8003,
+     0.762,
+     0.9348,
+     0.7621,
+     0.7694
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "attack": {
+    "unit": "phase03",
+    "cycle": "attack",
+    "frames": 5,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.6374,
+    "min_iou_after": 0.6374,
+    "iou_before": [
+     0.7483,
+     0.838,
+     0.6526,
+     0.6374,
+     0.7071
+    ],
+    "iou_after": [
+     0.7483,
+     0.838,
+     0.6526,
+     0.6374,
+     0.7071
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "hit": {
+    "unit": "phase03",
+    "cycle": "hit",
+    "frames": 3,
+    "offsets_px": [
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.5503,
+    "min_iou_after": 0.5503,
+    "iou_before": [
+     0.5503,
+     0.7188,
+     0.6301
+    ],
+    "iou_after": [
+     0.5503,
+     0.7188,
+     0.6301
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   }
+  },
+  "futuristic_scout": {
+   "idle": {
+    "unit": "phase03",
+    "cycle": "idle",
+    "frames": 4,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.9791,
+    "min_iou_after": 0.9791,
+    "iou_before": [
+     0.9814,
+     0.9791,
+     0.9791,
+     0.9814
+    ],
+    "iou_after": [
+     0.9814,
+     0.9791,
+     0.9791,
+     0.9814
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "walk": {
+    "unit": "phase03",
+    "cycle": "walk",
+    "frames": 8,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.5149,
+    "min_iou_after": 0.5149,
+    "iou_before": [
+     0.5444,
+     0.7078,
+     0.5149,
+     0.7513,
+     0.7837,
+     0.7154,
+     0.8687,
+     0.8358
+    ],
+    "iou_after": [
+     0.5444,
+     0.7078,
+     0.5149,
+     0.7513,
+     0.7837,
+     0.7154,
+     0.8687,
+     0.8358
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "attack": {
+    "unit": "phase03",
+    "cycle": "attack",
+    "frames": 5,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.443,
+    "min_iou_after": 0.443,
+    "iou_before": [
+     0.6418,
+     0.5501,
+     0.7532,
+     0.443,
+     0.4457
+    ],
+    "iou_after": [
+     0.6418,
+     0.5501,
+     0.7532,
+     0.443,
+     0.4457
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "hit": {
+    "unit": "phase03",
+    "cycle": "hit",
+    "frames": 3,
+    "offsets_px": [
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.6226,
+    "min_iou_after": 0.6226,
+    "iou_before": [
+     0.6226,
+     0.643,
+     0.7712
+    ],
+    "iou_after": [
+     0.6226,
+     0.643,
+     0.7712
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   }
+  },
+  "industrial_grenadier": {
+   "idle": {
+    "unit": "phase03",
+    "cycle": "idle",
+    "frames": 4,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.9857,
+    "min_iou_after": 0.9857,
+    "iou_before": [
+     0.9878,
+     0.9857,
+     0.9857,
+     0.9878
+    ],
+    "iou_after": [
+     0.9878,
+     0.9857,
+     0.9857,
+     0.9878
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "walk": {
+    "unit": "phase03",
+    "cycle": "walk",
+    "frames": 8,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.6979,
+    "min_iou_after": 0.6979,
+    "iou_before": [
+     0.7621,
+     0.8172,
+     0.915,
+     0.6979,
+     0.8966,
+     0.7132,
+     0.7368,
+     0.7989
+    ],
+    "iou_after": [
+     0.7621,
+     0.8172,
+     0.915,
+     0.6979,
+     0.8966,
+     0.7132,
+     0.7368,
+     0.7989
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "attack": {
+    "unit": "phase03",
+    "cycle": "attack",
+    "frames": 5,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.6694,
+    "min_iou_after": 0.6694,
+    "iou_before": [
+     0.8187,
+     0.7013,
+     0.8211,
+     0.7262,
+     0.6694
+    ],
+    "iou_after": [
+     0.8187,
+     0.7013,
+     0.8211,
+     0.7262,
+     0.6694
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "hit": {
+    "unit": "phase03",
+    "cycle": "hit",
+    "frames": 3,
+    "offsets_px": [
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.5421,
+    "min_iou_after": 0.5421,
+    "iou_before": [
+     0.5949,
+     0.5421,
+     0.7621
+    ],
+    "iou_after": [
+     0.5949,
+     0.5421,
+     0.7621
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   }
+  },
+  "industrial_rifle": {
+   "idle": {
+    "unit": "phase03",
+    "cycle": "idle",
+    "frames": 4,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.9812,
+    "min_iou_after": 0.9812,
+    "iou_before": [
+     0.9812,
+     0.9822,
+     0.9822,
+     0.9812
+    ],
+    "iou_after": [
+     0.9812,
+     0.9822,
+     0.9822,
+     0.9812
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "walk": {
+    "unit": "phase03",
+    "cycle": "walk",
+    "frames": 8,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.6715,
+    "min_iou_after": 0.6715,
+    "iou_before": [
+     0.8786,
+     0.7824,
+     0.7888,
+     0.7382,
+     0.6863,
+     0.7285,
+     0.6715,
+     0.7251
+    ],
+    "iou_after": [
+     0.8786,
+     0.7824,
+     0.7888,
+     0.7382,
+     0.6863,
+     0.7285,
+     0.6715,
+     0.7251
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "attack": {
+    "unit": "phase03",
+    "cycle": "attack",
+    "frames": 5,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.568,
+    "min_iou_after": 0.568,
+    "iou_before": [
+     0.6907,
+     0.568,
+     0.6491,
+     0.5889,
+     0.7712
+    ],
+    "iou_after": [
+     0.6907,
+     0.568,
+     0.6491,
+     0.5889,
+     0.7712
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "hit": {
+    "unit": "phase03",
+    "cycle": "hit",
+    "frames": 3,
+    "offsets_px": [
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.4768,
+    "min_iou_after": 0.4768,
+    "iou_before": [
+     0.4768,
+     0.5097,
+     0.7182
+    ],
+    "iou_after": [
+     0.4768,
+     0.5097,
+     0.7182
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   }
+  },
+  "medieval_archer": {
+   "idle": {
+    "unit": "phase03",
+    "cycle": "idle",
+    "frames": 4,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.9847,
+    "min_iou_after": 0.9847,
+    "iou_before": [
+     0.9847,
+     0.9894,
+     0.9894,
+     0.9847
+    ],
+    "iou_after": [
+     0.9847,
+     0.9894,
+     0.9894,
+     0.9847
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "walk": {
+    "unit": "phase03",
+    "cycle": "walk",
+    "frames": 8,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.6574,
+    "min_iou_after": 0.6574,
+    "iou_before": [
+     0.9126,
+     0.7373,
+     0.8486,
+     0.6701,
+     0.6574,
+     0.7573,
+     0.7436,
+     0.7676
+    ],
+    "iou_after": [
+     0.9126,
+     0.7373,
+     0.8486,
+     0.6701,
+     0.6574,
+     0.7573,
+     0.7436,
+     0.7676
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "attack": {
+    "unit": "phase03",
+    "cycle": "attack",
+    "frames": 5,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.5306,
+    "min_iou_after": 0.5306,
+    "iou_before": [
+     0.7286,
+     0.5306,
+     0.5366,
+     0.5932,
+     0.69
+    ],
+    "iou_after": [
+     0.7286,
+     0.5306,
+     0.5366,
+     0.5932,
+     0.69
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "hit": {
+    "unit": "phase03",
+    "cycle": "hit",
+    "frames": 3,
+    "offsets_px": [
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.6481,
+    "min_iou_after": 0.6481,
+    "iou_before": [
+     0.7325,
+     0.6481,
+     0.6606
+    ],
+    "iou_after": [
+     0.7325,
+     0.6481,
+     0.6606
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   }
+  },
+  "medieval_armored": {
+   "idle": {
+    "unit": "phase03",
+    "cycle": "idle",
+    "frames": 4,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.9857,
+    "min_iou_after": 0.9857,
+    "iou_before": [
+     0.9923,
+     0.9857,
+     0.9857,
+     0.9923
+    ],
+    "iou_after": [
+     0.9923,
+     0.9857,
+     0.9857,
+     0.9923
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "walk": {
+    "unit": "phase03",
+    "cycle": "walk",
+    "frames": 8,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.6034,
+    "min_iou_after": 0.6034,
+    "iou_before": [
+     0.8597,
+     0.7926,
+     0.6543,
+     0.8779,
+     0.7596,
+     0.7005,
+     0.6034,
+     0.7356
+    ],
+    "iou_after": [
+     0.8597,
+     0.7926,
+     0.6543,
+     0.8779,
+     0.7596,
+     0.7005,
+     0.6034,
+     0.7356
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "attack": {
+    "unit": "phase03",
+    "cycle": "attack",
+    "frames": 5,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.5483,
+    "min_iou_after": 0.5483,
+    "iou_before": [
+     0.6087,
+     0.7447,
+     0.6472,
+     0.5483,
+     0.6748
+    ],
+    "iou_after": [
+     0.6087,
+     0.7447,
+     0.6472,
+     0.5483,
+     0.6748
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "hit": {
+    "unit": "phase03",
+    "cycle": "hit",
+    "frames": 3,
+    "offsets_px": [
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.5604,
+    "min_iou_after": 0.5604,
+    "iou_before": [
+     0.6256,
+     0.6078,
+     0.5604
+    ],
+    "iou_after": [
+     0.6256,
+     0.6078,
+     0.5604
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   }
+  },
+  "medieval_crossbow": {
+   "idle": {
+    "unit": "phase03",
+    "cycle": "idle",
+    "frames": 4,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.9817,
+    "min_iou_after": 0.9817,
+    "iou_before": [
+     0.9817,
+     0.9873,
+     0.9873,
+     0.9817
+    ],
+    "iou_after": [
+     0.9817,
+     0.9873,
+     0.9873,
+     0.9817
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "walk": {
+    "unit": "phase03",
+    "cycle": "walk",
+    "frames": 8,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.6879,
+    "min_iou_after": 0.6879,
+    "iou_before": [
+     0.8176,
+     0.6879,
+     0.7333,
+     0.7299,
+     0.7388,
+     0.7377,
+     0.7251,
+     0.7103
+    ],
+    "iou_after": [
+     0.8176,
+     0.6879,
+     0.7333,
+     0.7299,
+     0.7388,
+     0.7377,
+     0.7251,
+     0.7103
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "attack": {
+    "unit": "phase03",
+    "cycle": "attack",
+    "frames": 5,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.5962,
+    "min_iou_after": 0.5962,
+    "iou_before": [
+     0.6375,
+     0.7123,
+     0.7206,
+     0.7028,
+     0.5962
+    ],
+    "iou_after": [
+     0.6375,
+     0.7123,
+     0.7206,
+     0.7028,
+     0.5962
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "hit": {
+    "unit": "phase03",
+    "cycle": "hit",
+    "frames": 3,
+    "offsets_px": [
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.6183,
+    "min_iou_after": 0.6183,
+    "iou_before": [
+     0.6317,
+     0.6183,
+     0.6747
+    ],
+    "iou_after": [
+     0.6317,
+     0.6183,
+     0.6747
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   }
+  },
+  "medieval_knight": {
+   "idle": {
+    "unit": "phase03",
+    "cycle": "idle",
+    "frames": 4,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.9819,
+    "min_iou_after": 0.9819,
+    "iou_before": [
+     0.9822,
+     0.9819,
+     0.9819,
+     0.9822
+    ],
+    "iou_after": [
+     0.9822,
+     0.9819,
+     0.9819,
+     0.9822
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "walk": {
+    "unit": "phase03",
+    "cycle": "walk",
+    "frames": 8,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.6719,
+    "min_iou_after": 0.6719,
+    "iou_before": [
+     0.7224,
+     0.7701,
+     0.6759,
+     0.7587,
+     0.6786,
+     0.7026,
+     0.7769,
+     0.6719
+    ],
+    "iou_after": [
+     0.7224,
+     0.7701,
+     0.6759,
+     0.7587,
+     0.6786,
+     0.7026,
+     0.7769,
+     0.6719
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "attack": {
+    "unit": "phase03",
+    "cycle": "attack",
+    "frames": 5,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.476,
+    "min_iou_after": 0.476,
+    "iou_before": [
+     0.476,
+     0.7899,
+     0.5028,
+     0.7502,
+     0.5686
+    ],
+    "iou_after": [
+     0.476,
+     0.7899,
+     0.5028,
+     0.7502,
+     0.5686
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "hit": {
+    "unit": "phase03",
+    "cycle": "hit",
+    "frames": 3,
+    "offsets_px": [
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.4594,
+    "min_iou_after": 0.4594,
+    "iou_before": [
+     0.5338,
+     0.5428,
+     0.4594
+    ],
+    "iou_after": [
+     0.5338,
+     0.5428,
+     0.4594
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   }
+  },
+  "prehistoric_hunter": {
+   "idle": {
+    "unit": "phase03",
+    "cycle": "idle",
+    "frames": 4,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.9896,
+    "min_iou_after": 0.9896,
+    "iou_before": [
+     0.9896,
+     0.9923,
+     0.9923,
+     0.9896
+    ],
+    "iou_after": [
+     0.9896,
+     0.9923,
+     0.9923,
+     0.9896
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "walk": {
+    "unit": "phase03",
+    "cycle": "walk",
+    "frames": 8,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.6836,
+    "min_iou_after": 0.6836,
+    "iou_before": [
+     0.8952,
+     0.9133,
+     0.84,
+     0.8791,
+     0.9237,
+     0.7191,
+     0.6836,
+     0.8224
+    ],
+    "iou_after": [
+     0.8952,
+     0.9133,
+     0.84,
+     0.8791,
+     0.9237,
+     0.7191,
+     0.6836,
+     0.8224
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "attack": {
+    "unit": "phase03",
+    "cycle": "attack",
+    "frames": 5,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.6738,
+    "min_iou_after": 0.6738,
+    "iou_before": [
+     0.6738,
+     0.8613,
+     0.7726,
+     0.8116,
+     0.7243
+    ],
+    "iou_after": [
+     0.6738,
+     0.8613,
+     0.7726,
+     0.8116,
+     0.7243
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "hit": {
+    "unit": "phase03",
+    "cycle": "hit",
+    "frames": 3,
+    "offsets_px": [
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.565,
+    "min_iou_after": 0.565,
+    "iou_before": [
+     0.7265,
+     0.565,
+     0.663
+    ],
+    "iou_after": [
+     0.7265,
+     0.565,
+     0.663
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   }
+  },
+  "prehistoric_melee": {
+   "idle": {
+    "unit": "phase03",
+    "cycle": "idle",
+    "frames": 4,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.9857,
+    "min_iou_after": 0.9857,
+    "iou_before": [
+     0.9874,
+     0.9857,
+     0.9857,
+     0.9874
+    ],
+    "iou_after": [
+     0.9874,
+     0.9857,
+     0.9857,
+     0.9874
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "walk": {
+    "unit": "phase03",
+    "cycle": "walk",
+    "frames": 8,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.5036,
+    "min_iou_after": 0.5036,
+    "iou_before": [
+     0.5593,
+     0.5361,
+     0.7621,
+     0.6326,
+     0.6259,
+     0.5907,
+     0.6746,
+     0.5036
+    ],
+    "iou_after": [
+     0.5593,
+     0.5361,
+     0.7621,
+     0.6326,
+     0.6259,
+     0.5907,
+     0.6746,
+     0.5036
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "attack": {
+    "unit": "phase03",
+    "cycle": "attack",
+    "frames": 5,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.4826,
+    "min_iou_after": 0.4826,
+    "iou_before": [
+     0.4826,
+     0.5909,
+     0.5367,
+     0.5137,
+     0.6669
+    ],
+    "iou_after": [
+     0.4826,
+     0.5909,
+     0.5367,
+     0.5137,
+     0.6669
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "hit": {
+    "unit": "phase03",
+    "cycle": "hit",
+    "frames": 3,
+    "offsets_px": [
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.4161,
+    "min_iou_after": 0.4161,
+    "iou_before": [
+     0.5816,
+     0.4363,
+     0.4161
+    ],
+    "iou_after": [
+     0.5816,
+     0.4363,
+     0.4161
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   }
+  },
+  "prehistoric_ranged": {
+   "idle": {
+    "unit": "phase03",
+    "cycle": "idle",
+    "frames": 4,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.9776,
+    "min_iou_after": 0.9776,
+    "iou_before": [
+     0.9776,
+     0.9881,
+     0.9881,
+     0.9776
+    ],
+    "iou_after": [
+     0.9776,
+     0.9881,
+     0.9881,
+     0.9776
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "walk": {
+    "unit": "phase03",
+    "cycle": "walk",
+    "frames": 8,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.7715,
+    "min_iou_after": 0.7715,
+    "iou_before": [
+     0.8651,
+     0.8935,
+     0.7715,
+     0.7876,
+     0.8661,
+     0.7927,
+     0.8481,
+     0.8453
+    ],
+    "iou_after": [
+     0.8651,
+     0.8935,
+     0.7715,
+     0.7876,
+     0.8661,
+     0.7927,
+     0.8481,
+     0.8453
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "attack": {
+    "unit": "phase03",
+    "cycle": "attack",
+    "frames": 5,
+    "offsets_px": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.5547,
+    "min_iou_after": 0.5547,
+    "iou_before": [
+     0.6813,
+     0.6761,
+     0.5547,
+     0.7315,
+     0.6792
+    ],
+    "iou_after": [
+     0.6813,
+     0.6761,
+     0.5547,
+     0.7315,
+     0.6792
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   },
+   "hit": {
+    "unit": "phase03",
+    "cycle": "hit",
+    "frames": 3,
+    "offsets_px": [
+     0,
+     0,
+     0
+    ],
+    "min_iou_before": 0.5917,
+    "min_iou_after": 0.5917,
+    "iou_before": [
+     0.5917,
+     0.6516,
+     0.7571
+    ],
+    "iou_after": [
+     0.5917,
+     0.6516,
+     0.7571
+    ],
+    "method": "iterative alignment to the cycle median silhouette, offsets centred on their median, only shifts that keep the silhouette inside the cell"
+   }
+  }
+ }
+}

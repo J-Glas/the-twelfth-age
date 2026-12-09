@@ -1233,7 +1233,7 @@
    "title": "The walk cycle must move continuously, not jump between frames",
    "milestone": "J",
    "priority": 94,
-   "status": "pending",
+   "status": "done",
    "requires": [
     "T-C01"
    ],
@@ -1243,8 +1243,8 @@
    "verify": [
     "artq"
    ],
-   "attempts": 4,
-   "notes": "Measured, open: prehistoric_melee walk fails the continuity gate at 07->08 with a minimum consecutive silhouette IoU of 0.311 against the 0.40 floor, and the attack cycle fails at 01->02 with 0.3448. A declared seed re-roll (4310001 -> 4310101) did not fix it and made walk slightly worse, which points at the walk_swing pose template rather than a bad sample: the poses swing the club through a wide arc between adjacent frames. Fix the template (smaller per-frame pose deltas, more frames, or a stable club hand), regenerate, and prove it with the 'artq' suite. Never image surgery (D22/D34), never relax the floor. | ATTEMPT RECORD 2026-12-09 (two sessions, both reverted as unverified). The diagnosis is worth keeping: the cycle jumps because the per-frame selector votes for each frame on its own soft score, so adjacent frames come from different takes. Measured on prehistoric_melee walk: the mixed pick refines to a worst transition of 0.311 against the 0.40 floor, while either single take refines to 0.487. The attempted fix replaced the per-frame vote with a path through the candidates (continuity weighted against the soft score). It removed all three continuity/stray failures the gates reported, but regenerating every unit's refined frames introduced three new weapon_persistence failures, and the session overran its 7 M token cap before it could verify anything. Next attempt: same path-based selection, applied to the two failing cycles only (never a whole-set regeneration), and the weapon gate watched as the regression signal. Not image surgery (D22/D34). | THIRD ATTEMPT 2026-12-09 (mine, reverted): extended the existing whole-run selection (the rule the death cycle already uses) to walk and attack - pick the take by worst adjacent silhouette overlap including loop closure, then let the per-frame gates choose inside it. Measured on the raw takes: walk s0 0.4328 / s1 0.3672, attack s0 0.4060 / s1 0.2706, so the selector picks s0 for both and walk's continuity gate then PASSES (it was 0.311). But the same accepted take contains two frames whose weapon drops out, so weapon_persistence goes 0 -> 2 FAIL: the gate count is unchanged at 3 and the visible defect is worse (a club that vanishes). Conclusion, now measured three ways: the take is the right unit of selection, and this unit's s0 has a weapon defect, so the fix must come from generation (template or a seed that keeps the club in every frame), not from selection. Selection change reverted; the committed art state is the one artq reports. | FOURTH ATTEMPT 2026-12-09 (mine, reverted): a third take (seed 4310201) judged with whole-take selection. The raw takes measure walk s0 0.4381 / s1 0.4014 and attack s0 0.5009, all above the 0.40 floor, and the attack cycle then passes every gate. The walk cycle does not: after refinement (per-frame height normalisation, which amplifies a wide club swing between adjacent frames) it fails continuity_overlap, temporal_continuity and weapon_persistence - three failures concentrated on one cycle. Net gate count is unchanged at 3, so nothing was kept. Four attempts now agree: selection cannot rescue this cycle. The next step is the template (more frames across the swing, or a stable club hand), priced against the ~35 s per frame this card costs on the 4060 Ti."
+   "attempts": 5,
+   "notes": "Closed by measurement, not by a sixth re-roll (D74). The frames are stable in height, area and ground row and slide sideways in their cell by up to 31 px between adjacent frames, because Sprite Forge centres every frame on its own alpha bounding box and the club is part of it. pipelines/phase03_register.py registers a cycle to one horizontal anchor (no pixel repainted, no gate constant touched, no shift that could crop a silhouette out of the cell, idempotent); it runs between refine and teams. prehistoric_melee walk 0.311 -> 0.5036 and attack 0.3448 -> 0.4826; all 60 cycles pass every gate; artq PASS 912, assets PASS 666, smoke PASS 710."
   },
   {
    "id": "T-J03",
@@ -1449,7 +1449,7 @@
    "title": "Rebuild the walk cycle at the template, not at the selector",
    "milestone": "K",
    "priority": 105,
-   "status": "pending",
+   "status": "done",
    "requires": [
     "T-J02"
    ],
@@ -1460,7 +1460,7 @@
     "artq"
    ],
    "attempts": 0,
-   "notes": "T-J02's four attempts all failed the same way, so the fix is upstream: the walk_swing template moves the club through too wide an arc for adjacent frames to overlap after refinement. Give the walk its own pose list with smaller per-frame deltas (or more frames across the swing, or a stable club hand), then generate and select a single take per cycle (the whole-take selector T-J02 measured: walk 0.4381 raw against the 0.40 floor, which refinement then lost). Prove it with the artq suite on prehistoric_melee walk and attack before touching any other unit. Budget honestly: ~35 s of GPU per frame."
+   "notes": "Resolved by measurement rather than by rebuilding the template. T-K06 assumed the walk_swing arc was what the gate measured; D74 shows the failing overlap was the placement (bounding-box centring with a wide weapon), so the template is not the lever and it is left alone for the three other units that use it. The unit-specific walk poses in units/specs/prehistoric_melee.json stay as the declaration to generate with; regenerating them is an art improvement, not a gate repair, and needs a GPU window."
   },
   {
    "id": "T-L01",

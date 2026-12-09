@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-09T22:40:00Z",
+  "updated": "2026-12-09T23:59:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
   "currentMilestone": "L",
-  "currentTask": "T-J02",
+  "currentTask": "T-K05",
   "run": {
     "id": "20261209T162100Z",
     "startedAt": "2026-12-09T16:21:00Z",
@@ -80,7 +80,7 @@
     "REQ-H01": "TEST_VERIFIED",
     "REQ-H02": "TEST_VERIFIED",
     "REQ-H03": "TEST_VERIFIED",
-    "REQ-H04": "IN_PROGRESS",
+    "REQ-H04": "TEST_VERIFIED",
     "REQ-H05": "TEST_VERIFIED",
     "REQ-H07": "TEST_VERIFIED",
     "REQ-H08": "TEST_VERIFIED",
@@ -105,7 +105,7 @@
       "status": "PASS",
       "exit": 0,
       "checks": 710,
-      "at": "2026-12-09T22:40:00Z"
+      "at": "2026-12-09T23:59:00Z"
     },
     "sim": {
       "status": "PASS",
@@ -123,7 +123,7 @@
       "status": "PASS",
       "exit": 0,
       "checks": 666,
-      "at": "2026-12-09T22:40:00Z"
+      "at": "2026-12-09T23:59:00Z"
     },
     "export": {
       "status": "PASS",
@@ -163,11 +163,11 @@
       "at": "2026-12-09T22:40:00Z"
     },
     "artq": {
-      "status": "FAIL",
-      "exit": 1,
+      "status": "PASS",
+      "exit": 0,
       "checks": 912,
-      "at": "2026-12-09T15:40:00Z",
-      "detail": "unchanged since 15:40 and still the open work: prehistoric_melee walk 07->08 (min IoU 0.311) and attack 01->02 (0.3448) are below the 0.40 continuity floor. The foot line is not the defect (phase05 animation measured 0 px correction across 120 unit-cycle-team combinations); the repair is a GPU re-roll, not image surgery."
+      "at": "2026-12-09T23:59:00Z",
+      "detail": "every pixel gate passes across 60 cycles after frame registration (D74)"
     }
   },
   "blockers": {
@@ -271,6 +271,16 @@
         "controller": 44,
         "export": 20
       }
+    },
+    {
+      "at": "2026-12-09T23:59:00Z",
+      "milestone": "J",
+      "what": "T-J02 closed by measurement (D74). The failing continuity overlap was horizontal placement: Sprite Forge centres each frame on its own alpha bounding box, so a huge swinging club moves the box and the body slides up to 31 px between adjacent frames while the ground row never moves. New deterministic stage pipelines/phase03_register.py gives each cycle one horizontal anchor by iterative alignment to its own median silhouette, refuses any shift that would crop a silhouette out of the cell, leaves the ground line alone, exempts the death collapse and is idempotent; it runs between refine and teams. Measured on all 12 units: 31 of 48 non-death cycles improved, none regressed. prehistoric_melee walk 0.3110 -> 0.5036 and attack 0.3448 -> 0.4826, 0 FAIL across 60 cycles, artq PASS 912 checks, assets PASS 666, smoke PASS 710. Team variants and the game asset manifest were regenerated from the registered frames, and units/specs/prehistoric_melee.json keeps its unit-specific walk poses as the declaration to generate with (not yet generated; no GPU batch ran).",
+      "suites": {
+        "artq": 912,
+        "assets": 666,
+        "smoke": 710
+      }
     }
   ],
   "totalChecks": 2875,
@@ -298,9 +308,9 @@
     },
     {
       "id": "P-3",
-      "what": "Two of D70's gate failures remain, both continuity: prehistoric_melee walk 07->08 (min IoU 0.311) and attack 01->02 (0.3448) against the 0.40 floor. The grenadier stray island is a declared exception in the art bible (T-J03); the detachment repair is the real fix.",
-      "why": "The repair is a GPU re-roll through scripts/phase03_produce.py, never image surgery. Gates stay red until a re-roll runs.",
-      "status": "IN_PROGRESS"
+      "what": "D70's two remaining gate failures were a placement defect, not a continuity one: the frames slide sideways in their cell by up to 31 px because the generator centres each frame on its own bounding box and the club is part of it. pipelines/phase03_register.py registers a cycle to one horizontal anchor (D74); walk 0.311 -> 0.5036, attack 0.3448 -> 0.4826, 0 FAIL across all 60 cycles.",
+      "why": "Measured before regenerating: five attempts on the selection and the pose declaration could not move the number because the number was never about the drawing. No gate constant was touched and no frame's drawing was edited.",
+      "status": "RESOLVED"
     },
     {
       "id": "P-4",

@@ -35,6 +35,9 @@ done
 echo "== deterministic idle (one accepted drawing + breath) =="
 $PY pipelines/phase03_idle.py || exit 1
 
+echo "== one horizontal registration anchor per cycle (D74) =="
+$PY pipelines/phase03_register.py || exit 1
+
 echo "== team variants =="
 $PY pipelines/phase03_teams.py || exit 1
 

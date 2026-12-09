@@ -111,10 +111,34 @@ stricter. Every difference is a recorded decision, not a drift.
 | jump <= 55, min IoU >= 0.40, boundary band >= 55 %, 48 colours, stray area <= 2 % | unchanged | now implemented as gates; the min-IoU and stray-area gates were the two the report was missing |
 | 64 px downsample: "one shape, contour still dark" | area >= 350 px, ink >= 0.03, luma levels >= 4 | the same property stated as three numbers a script can fail |
 
-A gate is never loosened so that a cycle passes. Two cycles fail these gates as
-delivered - `prehistoric_melee/walk` and `prehistoric_melee/attack` on the
-minimum transition overlap - and they stay failed in `reports/phase03_qa.json`
-with the repair named in D70.
+A gate is never loosened so that a cycle passes. Two cycles failed these gates for
+two runs - `prehistoric_melee/walk` and `prehistoric_melee/attack` on the minimum
+transition overlap - and the repair was not a re-roll: measured, the frames were
+stable in size, area and ground row and moved sideways in their cell by up to
+31 px, because the generator centres each frame on its own bounding box and the
+club is part of that box. `pipelines/phase03_register.py` gives a cycle one
+horizontal anchor, no drawn pixel is changed, no constant below moves, and the
+registration refuses any shift that would push part of a silhouette out of the
+cell (D74). `reports/phase03_qa.json` reports 0 FAIL across all 60 cycles.
+
+### Frame registration (D74)
+
+Every frame of a cycle is placed in the cell by one integer horizontal offset,
+chosen so the cycle's own silhouettes overlap as well as they can (iterative
+alignment to the cycle's median silhouette, offsets centred on their median so
+the cycle stays in the middle of the cell). The rule that keeps it honest:
+
+- the offset is admissible only while the whole silhouette stays inside the
+  cell, so registration can never crop a detached part out of the picture and
+  quietly change what `outline_no_stray_islands` measures;
+- vertical position is untouched - the ground line has its own gate;
+- the death cycle is excluded: a collapse is not a walk in place, and its
+  continuity is exempt;
+- a second run measures 0 px on every cycle, so the stage is idempotent and
+  safe to repeat.
+
+This is a placement correction, not image surgery (D22/D34) and not a relaxed
+gate: `tests/phase03_qa.py` is unchanged.
 
 ### Declared exception: the charge leaving the muzzle (D72)
 

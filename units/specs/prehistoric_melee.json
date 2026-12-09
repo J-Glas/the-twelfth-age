@@ -1,5 +1,5 @@
 {
-  "_about": "Declarative unit specification (Phase 03 format v1). The character prompt, the noun tokens and the five attack poses are the only unit-specific inputs; idle/walk/hit/death poses come from units/templates/cycles.json. ATTEMPT RECORD (2026-12-09): seed raised 4310001 -> 4310101 to re-roll walk and attack, because the tightened gates (D70) fail walk 07->08 (min IoU 0.3638 < 0.40), attack 01->02 (0.3879 < 0.40) and attack_02 (detached club 3.78 % > 2 %). Re-roll, never image surgery (D22/D34).",
+  "_about": "Declarative unit specification (Phase 03 format v1). The character prompt, the noun tokens and the five attack poses are the only unit-specific inputs; idle/hit/death poses come from units/templates/cycles.json. ATTEMPT RECORD (2026-12-09, closed): the walk and attack cycles failed continuity_overlap at 0.311 and 0.3448 against the 0.40 floor for five attempts. Four changed the SELECTION (per-frame vote, path through the candidates, whole-take selection, three seed re-rolls) and the fifth was this declaration: own walk poses, the legs doing the walking, the club carried steady at the near side. None of them moved the number because the number was never about the drawing. Measured (D74): the frames' heights (188-196 px) and areas (14.7k-17.3k px) are stable, the ground row does not move, and the character slides sideways in its 256 px cell by up to 31 px between adjacent frames, because Sprite Forge centres each frame on its own alpha bounding box and the club is part of that box. pipelines/phase03_register.py registers a cycle to one horizontal anchor and both cycles pass (walk 0.5036, attack 0.4826) with every gate green across all 60 cycles. The walk poses below are KEPT as the declaration the unit should be generated with: a club carried steady is the better art direction. They have NOT been generated yet - no GPU batch has run since this was written - so the delivered frames still carry the shared walk_swing poses. The seed is left at the last generated value rather than the 4310401 of the abandoned re-roll, so this file does not claim a run that did not happen.",
   "format_version": 1,
   "id": "prehistoric_melee",
   "title": "Prehistoric Melee Infantry",
@@ -27,7 +27,16 @@
     },
     "walk": {
       "template": "walk_swing",
-      "poses": null,
+      "poses": [
+        "walk contact pose: the near leg is forward with the heel on the ground, the far leg straight back with the toe on the ground, the club carried at the near side, the stone head just above the ground, the near arm hanging straight down in the same grip, the far hand empty and hidden behind the body",
+        "walk down pose: the weight sinks onto the forward near leg with the knee bent, the far leg straight behind with the toe on the ground, the club carried at the near side, the stone head just above the ground, the near arm hanging straight down in the same grip, the far hand empty and hidden behind the body",
+        "walk passing pose: the far leg swings past the near leg with the knee raised, the near foot planted flat on the ground, the body at its highest, the club carried at the near side, the stone head just above the ground, the near arm hanging straight down in the same grip, the far hand empty and hidden behind the body",
+        "walk up pose: pushing off the near foot which is on the ground, the far leg reaching forward with the toe up, the club carried at the near side, the stone head just above the ground, the near arm hanging straight down in the same grip, the far hand empty and hidden behind the body",
+        "walk contact pose mirrored: the far leg is forward with the heel on the ground, the near leg straight back with the toe on the ground, the club carried at the near side, the stone head just above the ground, the near arm hanging straight down in the same grip, the far hand empty and hidden behind the body",
+        "walk down pose mirrored: the weight sinks onto the forward far leg with the knee bent, the near leg straight behind with the toe on the ground, the club carried at the near side, the stone head just above the ground, the near arm hanging straight down in the same grip, the far hand empty and hidden behind the body",
+        "walk passing pose mirrored: the near leg swings past the far leg with the knee raised, the far foot planted flat on the ground, the body at its highest, the club carried at the near side, the stone head just above the ground, the near arm hanging straight down in the same grip, the far hand empty and hidden behind the body",
+        "walk up pose mirrored: pushing off the far foot which is on the ground, the near leg reaching forward with the toe up, the club carried at the near side, the stone head just above the ground, the near arm hanging straight down in the same grip, the far hand empty and hidden behind the body"
+      ],
       "seeds": 2
     },
     "attack": {
