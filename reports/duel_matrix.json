@@ -449,7 +449,7 @@
         {
           "a_health": 0.0,
           "a_max_health": 95.0,
-          "b_health": 64.0,
+          "b_health": 100.0,
           "b_max_health": 160.0,
           "base_damage": false,
           "outcome": "b",
@@ -459,7 +459,7 @@
         {
           "a_health": 0.0,
           "a_max_health": 95.0,
-          "b_health": 64.0,
+          "b_health": 100.0,
           "b_max_health": 160.0,
           "base_damage": false,
           "outcome": "b",
@@ -469,7 +469,7 @@
         {
           "a_health": 0.0,
           "a_max_health": 95.0,
-          "b_health": 64.0,
+          "b_health": 100.0,
           "b_max_health": 160.0,
           "base_damage": false,
           "outcome": "b",
@@ -2751,33 +2751,33 @@
       ],
       "seeds": [
         {
-          "a_health": 90.0,
+          "a_health": 60.0,
           "a_max_health": 210.0,
           "b_health": 0.0,
           "b_max_health": 160.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 8.33,
+          "seconds": 10.73,
           "seed": 1000
         },
         {
-          "a_health": 90.0,
+          "a_health": 60.0,
           "a_max_health": 210.0,
           "b_health": 0.0,
           "b_max_health": 160.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 8.33,
+          "seconds": 10.73,
           "seed": 1001
         },
         {
-          "a_health": 90.0,
+          "a_health": 60.0,
           "a_max_health": 210.0,
           "b_health": 0.0,
           "b_max_health": 160.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 8.33,
+          "seconds": 10.73,
           "seed": 1002
         }
       ],
@@ -3327,33 +3327,33 @@
       ],
       "seeds": [
         {
-          "a_health": 120.0,
+          "a_health": 90.0,
           "a_max_health": 300.0,
           "b_health": 0.0,
           "b_max_health": 160.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 12.45,
+          "seconds": 15.6,
           "seed": 1000
         },
         {
-          "a_health": 120.0,
+          "a_health": 90.0,
           "a_max_health": 300.0,
           "b_health": 0.0,
           "b_max_health": 160.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 12.45,
+          "seconds": 15.6,
           "seed": 1001
         },
         {
-          "a_health": 120.0,
+          "a_health": 90.0,
           "a_max_health": 300.0,
           "b_health": 0.0,
           "b_max_health": 160.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 12.45,
+          "seconds": 15.6,
           "seed": 1002
         }
       ],
@@ -5199,7 +5199,7 @@
       ],
       "seeds": [
         {
-          "a_health": 64.0,
+          "a_health": 100.0,
           "a_max_health": 160.0,
           "b_health": 0.0,
           "b_max_health": 95.0,
@@ -5209,7 +5209,7 @@
           "seed": 1000
         },
         {
-          "a_health": 64.0,
+          "a_health": 100.0,
           "a_max_health": 160.0,
           "b_health": 0.0,
           "b_max_health": 95.0,
@@ -5219,7 +5219,7 @@
           "seed": 1001
         },
         {
-          "a_health": 64.0,
+          "a_health": 100.0,
           "a_max_health": 160.0,
           "b_health": 0.0,
           "b_max_health": 95.0,
@@ -5393,31 +5393,31 @@
         {
           "a_health": 0.0,
           "a_max_health": 160.0,
-          "b_health": 90.0,
+          "b_health": 60.0,
           "b_max_health": 210.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 8.33,
+          "seconds": 10.73,
           "seed": 1000
         },
         {
           "a_health": 0.0,
           "a_max_health": 160.0,
-          "b_health": 90.0,
+          "b_health": 60.0,
           "b_max_health": 210.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 8.33,
+          "seconds": 10.73,
           "seed": 1001
         },
         {
           "a_health": 0.0,
           "a_max_health": 160.0,
-          "b_health": 90.0,
+          "b_health": 60.0,
           "b_max_health": 210.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 8.33,
+          "seconds": 10.73,
           "seed": 1002
         }
       ],
@@ -5441,31 +5441,31 @@
         {
           "a_health": 0.0,
           "a_max_health": 160.0,
-          "b_health": 120.0,
+          "b_health": 90.0,
           "b_max_health": 300.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 12.47,
+          "seconds": 15.58,
           "seed": 1000
         },
         {
           "a_health": 0.0,
           "a_max_health": 160.0,
-          "b_health": 120.0,
+          "b_health": 90.0,
           "b_max_health": 300.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 12.47,
+          "seconds": 15.58,
           "seed": 1001
         },
         {
           "a_health": 0.0,
           "a_max_health": 160.0,
-          "b_health": 120.0,
+          "b_health": 90.0,
           "b_max_health": 300.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 12.47,
+          "seconds": 15.58,
           "seed": 1002
         }
       ],
@@ -5733,7 +5733,7 @@
           "b_max_health": 340.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 10.18,
+          "seconds": 12.12,
           "seed": 1000
         },
         {
@@ -5743,7 +5743,7 @@
           "b_max_health": 340.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 10.18,
+          "seconds": 12.12,
           "seed": 1001
         },
         {
@@ -5753,7 +5753,7 @@
           "b_max_health": 340.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 10.18,
+          "seconds": 12.12,
           "seed": 1002
         }
       ],
@@ -6789,7 +6789,7 @@
           "b_max_health": 160.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 10.18,
+          "seconds": 12.12,
           "seed": 1000
         },
         {
@@ -6799,7 +6799,7 @@
           "b_max_health": 160.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 10.18,
+          "seconds": 12.12,
           "seed": 1001
         },
         {
@@ -6809,7 +6809,7 @@
           "b_max_health": 160.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 10.18,
+          "seconds": 12.12,
           "seed": 1002
         }
       ],
@@ -6989,7 +6989,7 @@
         "cost_ratio": 1.28,
         "loser": "industrial_grenadier",
         "loser_cost": 118.0,
-        "seconds": 12.45,
+        "seconds": 15.6,
         "winner": "medieval_armored",
         "winner_cost": 92.0,
         "winner_era": 2
@@ -7025,7 +7025,7 @@
         "cost_ratio": 1.57,
         "loser": "industrial_grenadier",
         "loser_cost": 118.0,
-        "seconds": 8.33,
+        "seconds": 10.73,
         "winner": "medieval_knight",
         "winner_cost": 75.0,
         "winner_era": 2

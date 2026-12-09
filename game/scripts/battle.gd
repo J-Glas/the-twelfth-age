@@ -604,16 +604,23 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float, is_ranged
 		_spawn_damage_number(target, round(dealt))
 	if splash > 0.0:
 		for e in entities.duplicate():
-			if e == target or not e.alive or e.side == target.side:
+			# The blast clears the attacker's opponents around the impact point. It never
+			# hits the attacker's own line: a grenadier that damages its own units is a
+			# defect, and it is also how the splash experience came to count damage that
+			# was never dealt to an opponent (REQ-H01).
+			if e == target or not e.alive or e.side == attacker_side:
 				continue
 			if abs(e.x - target.x) <= splash + e.radius:
 				# Splash is a fraction of the direct hit: it clears a clump without
 				# replacing the single-target unit that is meant to do the damage.
 				var secondary: float = amount * 0.6
+				# A splash that overkills credits only the health it actually removed, the
+				# same rule the direct hit follows (REQ-H01).
+				var secondary_dealt: float = min(secondary, e.health)
 				e.health -= secondary
 				if economy.has(attacker_side):
 					economy[attacker_side]["experience"] = experience(attacker_side) \
-						+ min(secondary, secondary) * xp_per_point
+						+ secondary_dealt * xp_per_point
 				if e.health <= 0.0:
 					_kill(e, attacker_side)
 	if target.health <= 0.0:
