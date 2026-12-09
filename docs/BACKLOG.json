@@ -12,7 +12,9 @@
   "H": "Independent verification and defect repair: the OpenCode research deliverables (age-evolution-opencode commit 7544bea) reproduced against this tree, the P0 defects repaired, licensing and release metadata made shipable, asset gates reconciled with the art bible, and the measured balance candidate evaluated in the game, not accepted from the model",
   "I": "Presentation and game feel: the battlefield reads as a place rather than three flat rectangles, combat feedback is legible at a glance, the recruitment UI explains itself, and the end of a match is presented as a result rather than a string",
   "J": "Follow-ups from the 2026-12-09 run: the findings that are real, measured and deliberately not fixed in the window - the controller's own invariants, the walk template's temporal continuity, two stubborn pixel-gate failures, the AI mirror that ends in a draw, and the researched mechanics that were held back as design targets",
-  "K": "Visual breadth on what already exists: the turret, the base and the projectile are the three things a player looks at constantly and none of them has art - a turret is drawn as a shape and the prototype has no turret or base sprite at all. K gives each era its own silhouette for all three, from data, with the same gates as the units"
+  "K": "Visual breadth on what already exists: the turret, the base and the projectile are the three things a player looks at constantly and none of them has art - a turret is drawn as a shape and the prototype has no turret or base sprite at all. K gives each era its own silhouette for all three, from data, with the same gates as the units",
+  "M": "Infrastructure activation: the four repositories of the family have a profile, an owner and an integration destination; a delivered artwork batch is screened against this game's own contract before any of it is copied; and the Development Factory is used only once it exists.",
+  "L": "Studio-delivered visual breadth: the battlefield, the interface, the soundscape and the midground come from a delivered batch and enter the game through the one sync, with every path labelled PROVISIONAL until a human acceptance record says otherwise."
  },
  "suites": [
   "smoke",
@@ -1601,6 +1603,66 @@
    ],
    "attempts": 1,
    "notes": "batch01_battlefields from the external studio: validated against its own manifest (10 files, 1280x720, RGB for plates and RGBA for layers), then staged by pipelines/phase06_prepare.py into assets/phase06 and synced through the one sanctioned path. Readability is measured, not assumed: the delivered plates put a body at 8.0-21.5 luma from its back, so a per-era pull (0.26-0.62 of the way to a dark stage tone) is the smallest that reaches 28. The ground band is cut from each plate's own band so the floor is the same material (seam energy 0.00), and the midground layers had 87k px of keying residue removed and are cropped to 1280x224. Originals are committed under assets/source/phase06 because the delivery cannot be regenerated here. Open for the owner: that generator is a hosted service, so the project's \"generated locally with Apache-2.0/MIT models\" claim (README, AGENTS.md) does not cover these five plates. The renderer was never touched - every run is headless, and reports/phase06/*.png are composites."
+  },
+  {
+   "id": "T-M01",
+   "title": "A delivered structure batch is screened against this game's own contract, not its READY flag",
+   "milestone": "M",
+   "priority": 120,
+   "status": "done",
+   "requires": [],
+   "requirements": [
+    "REQ-M01"
+   ],
+   "verify": [],
+   "attempts": 1,
+   "notes": "tests/structure_import_check.py screens a batch manifest or the shipped art against the contract battle.gd applies: min(height/tex_h, width/tex_w), a footprint fill floor of 0.90, one component, bottom-flush, RGBA, sha256 and dimensions. Measured on 2026-12-10: Antigravity batch 02 is 1 PASS of 10 (turret_medieval 100 %, base_medieval 87 %), the shipped phase05 art is 1 PASS of 10 (base_medieval 100 %), so the gap is pre-existing and not a supplier failure. Reports: reports/structure_import_batch02_structures.json, reports/structure_import_shipped.json; evaluation in reports/STRUCTURE_BATCH_EVALUATION.md."
+  },
+  {
+   "id": "T-M02",
+   "title": "Every repository of the family is registered, with an owner and an integration destination",
+   "milestone": "M",
+   "priority": 121,
+   "status": "in_progress",
+   "requires": [],
+   "requirements": [
+    "REQ-M02"
+   ],
+   "verify": [],
+   "attempts": 1,
+   "notes": "docs/REPOSITORY_REGISTRATION_PLAN.md holds the read-only inventory and the four proposed registry entries. Measured: age-evolution (the production repository, which has a hosting remote and is receiving commits), age-evolution-codex and age-evolution-opencode are unregistered; age-evolution-art is already LOCAL_ONLY. Activation is deliberately not applied here because the Codex worktree at C:/Users/jensg/.codex/worktrees/d129/age-evolution-codex is live with uncommitted work, and live shared configuration is not modified while an affected agent is active. Applying it is four entry edits plus the verification list in section 7 of the plan."
+  },
+  {
+   "id": "T-M03",
+   "title": "An independent checkout's committed work is integrated or explicitly declined",
+   "milestone": "M",
+   "priority": 122,
+   "status": "pending",
+   "requires": [
+    "T-M02"
+   ],
+   "requirements": [
+    "REQ-M03"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": "Measured on 2026-12-10: age-evolution-opencode holds three commits production does not have (4275e8f, 7879ce5, dff0a21 - playtesting suites, independent claim checks, regression tripwires) and its git remote is a local path into the production working tree, so those deliverables have to be integrated by cherry-pick under this repository's gates, never pushed. age-evolution-codex deliverables are reviewed in its READY manifest and ported selectively; the review of 2026-12-10 found one component worth taking (a keyboard-focus note), one line of behaviour (follow_focus on the roster scroll) and a crossfade, and that nine of its nine UI components are superseded by newer production work."
+  },
+  {
+   "id": "T-M04",
+   "title": "The Development Factory is used only when it is available and verified",
+   "milestone": "M",
+   "priority": 123,
+   "status": "blocked",
+   "requires": [],
+   "requirements": [
+    "REQ-M04"
+   ],
+   "verify": [],
+   "attempts": 0,
+   "notes": "Measured 2026-12-10: ~/.devfactory exists with empty app/ and bin/ directories - scaffolding, not an installation - and no implementation was found in the sibling ai-engineering-optimization or ai-engineering-orchestration checkouts. Reported as unavailable rather than activated; this project does not modify global engineering configuration, so activation is an owner step and the task stays blocked (EXTERNAL_CAPABILITY) until the factory exists and has a verification result."
   }
  ],
  "updated": "2026-12-09T19:00:04Z"

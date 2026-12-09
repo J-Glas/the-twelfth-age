@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-10T01:10:00Z",
+  "updated": "2026-12-10T01:40:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
   "currentMilestone": "L",
@@ -97,7 +97,11 @@
     "REQ-L01": "TEST_VERIFIED",
     "REQ-L04": "TEST_VERIFIED",
     "REQ-L05": "TEST_VERIFIED",
-    "REQ-L06": "TEST_VERIFIED"
+    "REQ-L06": "TEST_VERIFIED",
+    "REQ-M01": "TEST_VERIFIED",
+    "REQ-M02": "IN_PROGRESS",
+    "REQ-M03": "NOT_STARTED",
+    "REQ-M04": "BLOCKED"
   },
   "tests": {
     "_about": "Last observed result per suite. Written by tests/run_suites.ps1 through the controller.",
@@ -299,6 +303,12 @@
       "suites": {
         "smoke": 716
       }
+    },
+    {
+      "at": "2026-12-10T01:40:00Z",
+      "milestone": "M",
+      "what": "Infrastructure activation prepared (T-M01, T-M02). A deterministic structure-batch screen (tests/structure_import_check.py) now measures any delivered batch against the contract battle.gd applies: batch 02 from Antigravity is 1 PASS of 10 and the shipped phase05 art is also 1 PASS of 10, so the short-of-the-box gap is pre-existing; nothing was integrated and no footprint was changed. The registration of the four repositories is prepared as docs/REPOSITORY_REGISTRATION_PLAN.md but deliberately not applied while the Codex worktree holds live uncommitted work: age-evolution (the production repository, which has a remote and is receiving commits), age-evolution-codex and age-evolution-opencode were measured as unregistered, age-evolution-art already is LOCAL_ONLY, and age-evolution-opencode holds three commits production does not have. The Development Factory was sought and reported unavailable: ~/.devfactory is empty scaffolding.",
+      "suites": {}
     }
   ],
   "totalChecks": 2875,
@@ -345,5 +355,31 @@
       "resolvedAt": "2026-12-09T19:00:04Z",
       "evidence": "pipelines/phase06_prepare.py, scripts/sync_game_assets.py (later phase wins), game/assets/art_manifest.json counts, scene_smoke REQ-L01."
     }
+  },
+  "deliveredArt": {
+    "_about": "Structure batches that were offered and what the screen said. A batch's own READY flag is not an acceptance: reports/STRUCTURE_BATCH_EVALUATION.md carries the measured table and the reasoning.",
+    "antigravity_batch02_structures": {
+      "manifest": "../age-evolution-art/manifests/batch02_structures_READY.json",
+      "screen": "reports/structure_import_batch02_structures.json",
+      "result": "1 PASS of 10",
+      "passed": [
+        "turret_medieval (100 % of its declared box)"
+      ],
+      "failed_reason": "nine assets were fitted to a generic 360x360 (bases) / 216x216 (turrets) box and fill only 34.5-87.1 % of the height their era declares; base_industrial also carries five components",
+      "decision": "NOT INTEGRATED - the one candidate that measures well would put a single era on a second art pass. Antigravity's batch02b refinement regenerates eight of the ten and preserves the medieval pair; ship that batch and medieval together, or neither."
+    },
+    "shipped_phase05": {
+      "screen": "reports/structure_import_shipped.json",
+      "result": "1 PASS of 10 (base_medieval at 100 %), so the short-of-the-box gap predates the delivered batch",
+      "status": "PROVISIONAL - no human acceptance record exists for any structure"
+    }
+  },
+  "developmentFactory": {
+    "_about": "The Development Factory the run was told to reuse when it became available. Reported as measured, not as hoped.",
+    "available": false,
+    "path": "C:/Users/jensg/.devfactory",
+    "evidence": "app/ and bin/ exist and are empty; no implementation found in ai-engineering-optimization or ai-engineering-orchestration",
+    "action": "reported unavailable (T-M04 blocked, EXTERNAL_CAPABILITY); no global engineering configuration was modified",
+    "fallback": "local deterministic tooling: tests/run_suites.ps1, pipelines/phase03_register.py, tests/structure_import_check.py"
   }
 }
