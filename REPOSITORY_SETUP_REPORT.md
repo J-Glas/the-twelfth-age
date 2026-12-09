@@ -12,8 +12,8 @@ setup only; the asset work it follows on from is in `reports/PHASE03_REVISION_RE
 | **Owner** | `J-Glas` (account id `U_kgDOCpPQWw`), no organisation, no collaborators, no forks |
 | **Default branch** | `master` (the only branch; the pre-existing branch name was kept) |
 | **Tags** | none (none existed; none invented) |
-| **Local HEAD == remote HEAD** | `88c6ab738e0295c74159e8754ca7dc278545a247` on both (`git ls-remote`), which is the state verified end to end below. This report and `docs/BACKUP_AND_RECOVERY.md` are the commit directly on top |
-| **Tracked content** | 1875 files, 70 MB of file content, 12 commits, `.git` 112 MB |
+| **Local HEAD == remote HEAD** | `6439870fce6f144a9328de1675435f52157c3d7e` on both (`git ls-remote`), which is the state verified end to end below |
+| **Tracked content** | 1877 files, 70 MB of file content, 13 commits, `.git` 112 MB |
 | **Git LFS** | **not used** — see §5 |
 | **Billing** | nothing enabled; GitHub Free private repository, no LFS quota consumed, no release, no Pages, no Actions minutes beyond none |
 
@@ -121,8 +121,8 @@ Full detail in `docs/BACKUP_AND_RECOVERY.md`. Summary:
 
 | Copy | Location | Verified |
 |---|---|---|
-| private remote | GitHub `J-Glas/age-evolution` | clone from remote, HEAD matches, 1875 files, Godot headless boot exit 0 |
-| Git bundle | `D:\AgeEvolution-Backups\bundles\age-evolution-20261209-1059-88c6ab7.bundle` (104 MB) | `git bundle verify` ok, restore clone identical (tree `5eff231`, 1875 files) |
+| private remote | GitHub `J-Glas/age-evolution` | clone from remote, HEAD matches, 1877 files, Godot headless boot exit 0 |
+| Git bundle | newest file in `D:\AgeEvolution-Backups\bundles\` (104 MB per run, `age-evolution-<timestamp>-<commit>.bundle`) | `git bundle verify` ok, restore clone identical to source |
 
 Kopia: **KopiaUI 0.23.1 exists on this machine with a repository at `D:\Kopia-Backups`,
 but the CLI is not connected** (`repository is not connected`; the password is held by
@@ -162,10 +162,10 @@ Honest limits:
 | repository exists and is private | `gh repo view --json visibility,isPrivate` | `PRIVATE`, `true` |
 | owner is correct | `gh api repos/… --jq .owner.login` | `J-Glas` |
 | not a fork, not empty | same API | `fork:false`, `isEmpty` false after push |
-| remote commit == local commit | `git ls-remote origin` vs `git rev-parse HEAD` | `88c6ab7…` both |
+| remote commit == local commit | `git ls-remote origin` vs `git rev-parse HEAD` | `6439870` both |
 | expected refs only | `git ls-remote origin` | `HEAD`, `refs/heads/master`, nothing else |
 | excluded data absent on the remote | `gh api contents/{tools,assets/generated,.vibe}` | HTTP 404 for all three |
-| recovery clone | `git clone` from the remote | HEAD matches, 1875 files, 12 commits |
+| recovery clone | `git clone` from the remote | HEAD matches, 1877 files, 13 commits |
 | cloned project runs | `Godot 4.7.2 --headless --path game --quit-after 60 res://scenes/main.tscn` | exit 0, prints its ready line |
 | bundle integrity | `git bundle verify` | ok |
 | bundle restores | restore clone + tree hash + file count | identical |

@@ -5,8 +5,8 @@ disk as the working checkout, and only one of them is off the machine.
 
 | Copy | Where | What it holds | Verified |
 |---|---|---|---|
-| Git remote | `github.com/J-Glas/age-evolution` (private) | full history, 1875 files, 70 MB of content | clone from the remote, HEAD `88c6ab7`, Godot headless boot, 2026-12-09 |
-| Git bundle | `D:\AgeEvolution-Backups\bundles\age-evolution-20261209-1059-88c6ab7.bundle` (104 MB) | full history in one file, independent of GitHub | `git bundle verify` + restore clone with identical tree `5eff231`, 2026-12-09 |
+| Git remote | `github.com/J-Glas/age-evolution` (private) | full history, 1877 files, 70 MB of content | clone from the remote, HEAD matches local, Godot headless boot, 2026-12-09 |
+| Git bundle | newest file in `D:\AgeEvolution-Backups\bundles\` — one 104 MB file per run, named `age-evolution-<timestamp>-<commit>.bundle` | full history in one file, independent of GitHub | `git bundle verify` + restore clone identical to source, 2026-12-09 |
 | Working checkout | `C:\Users\jensg\agentic-coding\age-evolution` | everything, including what Git excludes | n/a |
 
 `D:` is a second local volume, not a second machine. **The bundle is not off-site
@@ -84,14 +84,15 @@ Raw candidates and model weights are rebuilt by the bootstrap.
 ### B. Restore from the local bundle (GitHub unavailable or account lost)
 
 ```bash
-git clone /d/AgeEvolution-Backups/bundles/age-evolution-20261209-1059-88c6ab7.bundle age-evolution
+BUNDLE=$(ls -t /d/AgeEvolution-Backups/bundles/*.bundle | head -1)   # newest snapshot
+git clone "$BUNDLE" age-evolution
 cd age-evolution
 git remote set-url origin https://github.com/J-Glas/age-evolution.git   # if it still exists
 powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1 -Step all
 ```
 
 The bundle is a complete repository: all commits, the branch, and the full tree at
-`88c6ab7`.
+the commit named in its filename.
 
 ### C. Restore only the game
 
@@ -107,10 +108,10 @@ The bundle is a complete repository: all commits, the branch, and the full tree 
 
 | Check | Result |
 |---|---|
-| remote clone equals local HEAD | `88c6ab738ec…` on both, 1875 tracked files, 12 commits |
+| remote clone equals local HEAD | `6439870` on both, 1877 tracked files, 13 commits |
 | cloned project boots | `Godot 4.7.2 --headless --path game --quit-after 60 res://scenes/main.tscn` → exit 0 |
 | bundle verifies | `git bundle verify` ok |
-| bundle restores identically | restored HEAD `88c6ab7`, tree `5eff231` = source tree, 1875 files |
+| bundle restores identically | restored HEAD `6439870`, tree = source tree, 1877 files |
 | no excluded data on the remote | `tools/`, `assets/generated/`, `.vibe/` → HTTP 404 |
 | repository visibility | PRIVATE, owner `J-Glas`, not a fork, Pages off |
 
