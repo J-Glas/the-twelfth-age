@@ -197,11 +197,11 @@
   ],
   "latestBuild": {
     "path": "game/export/windows/AgeEvolution.exe",
-    "sizeMb": 117.2,
+    "sizeMb": 128.3,
     "pckEmbedded": true,
     "engine": "4.7.2.stable.official.ed1daf0bf",
-    "verifiedAt": "2026-12-09T19:15:00Z",
-    "evidence": "Rebuilt after the props, portraits, icons, audio, tooltips and base smoke entered the project; the export suite ran it headless: played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly, pack carries THIRD_PARTY_NOTICES.txt and the nine audio cues, artefact still names itself Age Evolution 0.3.0. Windowed rendering PENDING - background mode never opens a window, so this is not evidence that it draws."
+    "verifiedAt": "2026-12-09T19:47:00Z",
+    "evidence": "Rebuilt last at 20:46 with everything this pass added plus the concurrent agent's audio; the export suite ran it headless: played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly, the pack carries THIRD_PARTY_NOTICES.txt and the audio, and the artefact still names itself Age Evolution 0.3.0. Windowed rendering PENDING - background mode never opens a window, so this is not evidence that it draws."
   },
   "recentCommits": [
     "docs(report): the visual alpha run, what it measured and what it did not verify",

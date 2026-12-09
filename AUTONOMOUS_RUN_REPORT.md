@@ -34,7 +34,7 @@ soundscape. `reports/phase05/before_after_battle.png` is the same field one pass
 | Sync | `scripts/sync_game_assets.py` | 60 staged files into `game/assets`, all PROVISIONAL |
 | Evidence | `phase05_review.py`, `phase05_gallery.py`, `phase05_benchmarks.py`, `phase05_animation.py` | 5 field sheets, 4 galleries, benchmarks, 120-combination animation measurement |
 | Verification | `tests/run_suites.ps1 -Suite all` | **PASS**, 1,660 checks |
-| Build | `scripts/export_windows.ps1` + export suite | `game/export/windows/AgeEvolution.exe`, 117.2 MB, self-test PASS |
+| Build | `scripts/export_windows.ps1` + export suite | `game/export/windows/AgeEvolution.exe`, 128.3 MB, self-test PASS |
 
 ## 3. Numbers
 
@@ -222,7 +222,7 @@ what the controller would have written.
 
 | Item | Location |
 |---|---|
-| Standalone Windows build | `game/export/windows/AgeEvolution.exe` — 117.2 MB, PCK embedded, Godot 4.7.2-stable, self-test PASS |
+| Standalone Windows build | `game/export/windows/AgeEvolution.exe` — 128.3 MB, PCK embedded, Godot 4.7.2-stable, self-test PASS. The pack grew from 117.2 MB because it also carries the concurrent agent's audio, which was in the project when the build ran |
 | Battlefield artwork | `assets/phase05/battlefield/` (staged), `game/assets/battlefield/` (shipped) |
 | Base and turret artwork | `assets/phase05/structures/`, `game/assets/structures/` |
 | Props, portraits, icons | `assets/phase05/props/`, `assets/phase05/ui/`, `game/assets/{props,ui}/` |
