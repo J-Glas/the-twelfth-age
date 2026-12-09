@@ -216,10 +216,31 @@ try {
                 # NOT part of -Suite all: these measure provisional art, and a red art gate must
                 # not block a code task (AGENTS.md). A red run here is a real finding, not a
                 # pipeline failure.
-                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found" }
+                #
+                # phase03_qa.py writes a report and exits 0 whatever the gates say, so judging
+                # its exit code reported PASS with 0 checks while two gates were failing. The
+                # suite therefore reads the report it just wrote and counts the gate verdicts.
+                $r = Invoke-Native $python @('tests/phase03_qa.py')
+                $output = $r.Output
+                $reportPath = Join-Path $root 'reports/phase03_qa.json'
+                if (-not (Test-Path $reportPath)) {
+                    $output += '{"suite":"artq","status":"BLOCKED","checks":1,"detail":"phase03_qa.py wrote no report"}'
+                    $code = 3
+                }
                 else {
-                    $r = Invoke-Native $python @('tests/phase03_qa.py')
-                    $output = $r.Output; $code = $r.Code
+                    $qa = Get-Content -Path $reportPath -Raw | ConvertFrom-Json
+                    $totals = $qa.summary.gate_totals
+                    $checks = 0
+                    $failed = @()
+                    foreach ($gate in $totals.PSObject.Properties) {
+                        $v = $gate.Value
+                        $checks += [int]$v.PASS + [int]$v.FAIL + [int]$v.'NOT VERIFIED' + [int]$v.'NOT APPLICABLE'
+                        if ([int]$v.FAIL -gt 0) { $failed += ("{0}={1}" -f $gate.Name, $v.FAIL) }
+                    }
+                    $status = if ($failed.Count -gt 0) { 'FAIL' } else { 'PASS' }
+                    $detail = if ($failed.Count -gt 0) { 'open pixel gates: ' + ($failed -join ', ') } else { 'every pixel gate passes' }
+                    $output += (@{ suite = 'artq'; status = $status; checks = $checks; failed = $failed; detail = $detail } | ConvertTo-Json -Compress)
+                    $code = if ($failed.Count -gt 0) { 1 } else { 0 }
                 }
             }
             'export' {

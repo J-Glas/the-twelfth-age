@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-09T15:45:00Z",
+  "updated": "2026-12-09T15:50:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
   "currentMilestone": "J",
-  "currentTask": "T-J01",
+  "currentTask": "T-J02",
   "run": {
     "id": "20261209T131006Z",
     "startedAt": "2026-12-09T13:10:06Z",
@@ -93,19 +93,19 @@
     "smoke": {
       "status": "PASS",
       "exit": 0,
-      "checks": 476,
+      "checks": 507,
       "at": "2026-12-09T15:45:00Z"
     },
     "sim": {
       "status": "PASS",
       "exit": 0,
-      "checks": 72,
+      "checks": 85,
       "at": "2026-12-09T15:45:00Z"
     },
     "balance": {
       "status": "PASS",
       "exit": 0,
-      "checks": 282,
+      "checks": 328,
       "at": "2026-12-09T15:45:00Z"
     },
     "assets": {
@@ -145,18 +145,17 @@
       "at": "2026-12-09T15:45:00Z"
     },
     "controller": {
-      "status": "BLOCKED",
-      "exit": 3,
-      "checks": 1,
-      "at": "2026-12-09T15:45:00Z",
-      "detail": "tests/controller_check.py not written yet (T-J01)"
+      "status": "PASS",
+      "exit": 0,
+      "checks": 44,
+      "at": "2026-12-09T15:40:00Z"
     },
     "artq": {
       "status": "FAIL",
       "exit": 1,
-      "checks": 0,
-      "at": "2026-12-09T15:45:00Z",
-      "detail": "3 open pixel gates: prehistoric_melee walk 07->08 IoU 0.311, attack 01->02 IoU 0.3448, industrial_grenadier attack_00 stray 2.33 %"
+      "checks": 912,
+      "at": "2026-12-09T15:40:00Z",
+      "detail": "continuity_overlap=2: prehistoric_melee walk 07->08 and attack 01->02 below the 0.40 floor (T-J02)"
     }
   },
   "blockers": [],
@@ -179,25 +178,25 @@
     "sizeMb": 110.5,
     "pckEmbedded": true,
     "engine": "4.7.2.stable.official.ed1daf0bf",
-    "verifiedAt": "2026-12-09T14:45:00Z",
-    "evidence": "scripts/verify_export.ps1: the built binary played 600.02 s headless to a decision and restarted; the pack carries THIRD_PARTY_NOTICES.txt; version resource and packed settings both name Age Evolution 0.3.0 and the copyright. Windowed rendering PENDING (D67)."
+    "verifiedAt": "2026-12-09T15:45:00Z",
+    "evidence": "scripts/verify_export.ps1 on the built binary: played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly; pack carries THIRD_PARTY_NOTICES.txt; version resource and packed settings name Age Evolution 0.3.0 and the copyright. Windowed rendering PENDING (D67)."
   },
   "recentCommits": [
-    "198d220 chore(project): The end of a match is presented, and an era advance is announced",
-    "6f9bbc4 chore(project): Recruitment UI explains itself: cost, role and shortcut on every card",
-    "0561067 fix(build): report a failed export by its real cause, not a null exit code",
-    "b2417fd fix(background): automated runs never open a window, and headless is not windowed evidence",
-    "d7fb141 chore(project): Combat feedback that reads at a glance: impact dust, death debris, attack flash",
-    "f1c7fc2 chore(project): The battlefield reads as a place: layered background with an era palette",
-    "61f38a4 chore(project): Complete the release metadata a shipped build must carry",
-    "500e6ee chore(project): Evaluate the measured base-defence balance candidate inside the game"
+    "b1e96ff chore(project): Adopt the researched mechanics one at a time, each behind its own gate",
+    "9dc9a48 chore(project): The grenadier's attack frame must not shed a fragment",
+    "8f9d181 chore(project): An AI-vs-AI match must be decided by play, not by the time limit",
+    "7b4623c chore(project): The controller's invariants are checked by a suite, and the ledger persists",
+    "cd1c9ac chore(state): record the rebuilt standalone build and order milestone J by value per session",
+    "7656652 docs(report): the 2026-12-09 run report, milestone J queued, and two honest new gates",
+    "feb00a0 feat(art): re-roll the two failing cycles; one of four gate failures is repaired",
+    "e6d93ae docs(state): reconcile the requirement ledger and name what is still pending"
   ],
   "history": [],
-  "totalChecks": 1428,
+  "totalChecks": 1518,
   "performance": {
     "baseline": "reports/perf_baseline.json",
-    "meanMs": 0.3469,
-    "p95Ms": 0.632,
+    "meanMs": 0.361,
+    "p95Ms": 0.646,
     "unitsOnField": 24,
     "steps": 1200,
     "machine": "AMD Ryzen 5 5600X, headless, simulation step only",
@@ -218,7 +217,7 @@
     },
     {
       "id": "P-3",
-      "what": "Three of D70's four asset gate failures remain after two declared re-rolls: prehistoric_melee walk 07->08 min IoU 0.311, attack 01->02 0.3448, industrial_grenadier attack_00 stray 2.33 %",
+      "what": "Two of D70's gate failures remain, both continuity: prehistoric_melee walk 07->08 (min IoU 0.311) and attack 01->02 (0.3448) against the 0.40 floor. The grenadier stray island is a declared exception in the art bible (T-J03); the detachment repair is the real fix.",
       "why": "The repair is a GPU re-roll through scripts/phase03_produce.py, never image surgery. Gates stay red until a re-roll runs.",
       "status": "IN_PROGRESS"
     }

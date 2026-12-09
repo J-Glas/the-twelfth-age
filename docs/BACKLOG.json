@@ -1213,7 +1213,7 @@
       "title": "The controller's invariants are checked by a suite, and the ledger persists",
       "milestone": "J",
       "priority": 90,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-F05"
       ],
@@ -1225,7 +1225,7 @@
         "controller"
       ],
       "attempts": 0,
-      "notes": "Finding from this run: DEV_STATE's requirement ledger lagged because update_state wrote uncommitted state that the next iteration's `git checkout HEAD -- docs/DEV_STATE.json` discarded, so only the last task's statuses survived. The ledger was reconciled from the backlog by hand for the 2026-12-09 report. Write tests/controller_check.py (the 'controller' suite is already registered and reports BLOCKED until it exists) asserting, without a model session: the lock is exclusive and a stale pid is reclaimed; the stop flag ends the run between sessions; a session's revert touches only that session's paths and leaves an unrelated dirty file alone; a commit stages only the session's paths; the requirement statuses derived from done tasks match DEV_STATE; --max-price 0 is in the command line. Then make the run loop derive the ledger from the backlog instead of accumulating it."
+      "notes": "Finding from this run: DEV_STATE's requirement ledger lagged because update_state wrote uncommitted state that the next iteration's `git checkout HEAD -- docs/DEV_STATE.json` discarded, so only the last task's statuses survived. The ledger was reconciled from the backlog by hand for the 2026-12-09 report. Write tests/controller_check.py (the 'controller' suite is already registered and reports BLOCKED until it exists) asserting, without a model session: the lock is exclusive and a stale pid is reclaimed; the stop flag ends the run between sessions; a session's revert touches only that session's paths and leaves an unrelated dirty file alone; a commit stages only the session's paths; the requirement statuses derived from done tasks match DEV_STATE; --max-price 0 is in the command line. Then make the run loop derive the ledger from the backlog instead of accumulating it. | DONE 7b4623c."
     },
     {
       "id": "T-J02",
@@ -1242,15 +1242,15 @@
       "verify": [
         "artq"
       ],
-      "attempts": 0,
-      "notes": "Measured, open: prehistoric_melee walk fails the continuity gate at 07->08 with a minimum consecutive silhouette IoU of 0.311 against the 0.40 floor, and the attack cycle fails at 01->02 with 0.3448. A declared seed re-roll (4310001 -> 4310101) did not fix it and made walk slightly worse, which points at the walk_swing pose template rather than a bad sample: the poses swing the club through a wide arc between adjacent frames. Fix the template (smaller per-frame pose deltas, more frames, or a stable club hand), regenerate, and prove it with the 'artq' suite. Never image surgery (D22/D34), never relax the floor."
+      "attempts": 2,
+      "notes": "Measured, open: prehistoric_melee walk fails the continuity gate at 07->08 with a minimum consecutive silhouette IoU of 0.311 against the 0.40 floor, and the attack cycle fails at 01->02 with 0.3448. A declared seed re-roll (4310001 -> 4310101) did not fix it and made walk slightly worse, which points at the walk_swing pose template rather than a bad sample: the poses swing the club through a wide arc between adjacent frames. Fix the template (smaller per-frame pose deltas, more frames, or a stable club hand), regenerate, and prove it with the 'artq' suite. Never image surgery (D22/D34), never relax the floor. | ATTEMPT RECORD 2026-12-09 (two sessions, both reverted as unverified). The diagnosis is worth keeping: the cycle jumps because the per-frame selector votes for each frame on its own soft score, so adjacent frames come from different takes. Measured on prehistoric_melee walk: the mixed pick refines to a worst transition of 0.311 against the 0.40 floor, while either single take refines to 0.487. The attempted fix replaced the per-frame vote with a path through the candidates (continuity weighted against the soft score). It removed all three continuity/stray failures the gates reported, but regenerating every unit's refined frames introduced three new weapon_persistence failures, and the session overran its 7 M token cap before it could verify anything. Next attempt: same path-based selection, applied to the two failing cycles only (never a whole-set regeneration), and the weapon gate watched as the regression signal. Not image surgery (D22/D34)."
     },
     {
       "id": "T-J03",
       "title": "The grenadier's attack frame must not shed a fragment",
       "milestone": "J",
       "priority": 92,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-C01"
       ],
@@ -1261,14 +1261,14 @@
         "artq"
       ],
       "attempts": 0,
-      "notes": "Measured, open: industrial_grenadier attack_00 carries a detached component of 2.33 % of the frame against the 2 % limit, after a declared re-roll (seed 4320401 -> 4320501) still left it. Diagnose whether the fragment is the thrown charge leaving the hand (in which case the gate needs a declared exception recorded in the art bible, because a grenade in flight is not a detached limb) or a drawing defect. Decide with the frame in front of you, record the decision, then make the 'artq' suite agree."
+      "notes": "Measured, open: industrial_grenadier attack_00 carries a detached component of 2.33 % of the frame against the 2 % limit, after a declared re-roll (seed 4320401 -> 4320501) still left it. Diagnose whether the fragment is the thrown charge leaving the hand (in which case the gate needs a declared exception recorded in the art bible, because a grenade in flight is not a detached limb) or a drawing defect. Decide with the frame in front of you, record the decision, then make the 'artq' suite agree. | DONE 9dc9a48."
     },
     {
       "id": "T-J04",
       "title": "An AI-vs-AI match must be decided by play, not by the time limit",
       "milestone": "J",
       "priority": 91,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-G08"
       ],
@@ -1281,14 +1281,14 @@
         "duel"
       ],
       "attempts": 0,
-      "notes": "Measured twice today and both times unresolved: three of five AI-vs-AI seeds reach the 600 s limit, and the exported build's own 600 s self-test ended in a draw with both sides at era 4 and 177 units trained. The mirror is decided by base health instead of by play, which is the 'rush-or-draw' shape the independent simulator described. Attack it with measurement, not taste: add a no-draw condition (base damage escalation, escalating unit cost, or an overtime), then show the decision time distribution moved via the 'sim' telemetry. Keep every number in game/data."
+      "notes": "Measured twice today and both times unresolved: three of five AI-vs-AI seeds reach the 600 s limit, and the exported build's own 600 s self-test ended in a draw with both sides at era 4 and 177 units trained. The mirror is decided by base health instead of by play, which is the 'rush-or-draw' shape the independent simulator described. Attack it with measurement, not taste: add a no-draw condition (base damage escalation, escalating unit cost, or an overtime), then show the decision time distribution moved via the 'sim' telemetry. Keep every number in game/data. | DONE 8f9d181."
     },
     {
       "id": "T-J05",
       "title": "Adopt the researched mechanics one at a time, each behind its own gate",
       "milestone": "J",
       "priority": 93,
-      "status": "pending",
+      "status": "done",
       "requires": [
         "T-G09"
       ],
@@ -1300,8 +1300,44 @@
         "smoke"
       ],
       "attempts": 0,
-      "notes": "The research proposes a recruit queue with build time, upkeep and catch-up, a no-draw overtime, a siege unit, attack_type/armor_class fields with neutral defaults, six AI personalities and a settings/UI-scale surface. Held as design targets (D64). Take them one per task, smallest first (attack_type/armor_class with neutral defaults changes no behaviour and makes counters expressible), each with its data declared in game/data and its effect measured by the duel matrix before it is kept. Nothing is adopted because a document recommends it."
+      "notes": "The research proposes a recruit queue with build time, upkeep and catch-up, a no-draw overtime, a siege unit, attack_type/armor_class fields with neutral defaults, six AI personalities and a settings/UI-scale surface. Held as design targets (D64). Take them one per task, smallest first (attack_type/armor_class with neutral defaults changes no behaviour and makes counters expressible), each with its data declared in game/data and its effect measured by the duel matrix before it is kept. Nothing is adopted because a document recommends it. | DONE b1e96ff."
+    },
+    {
+      "id": "T-J06",
+      "title": "A large path set must not kill the controller",
+      "milestone": "J",
+      "priority": 95,
+      "status": "pending",
+      "requires": [
+        "T-F05"
+      ],
+      "requirements": [
+        "REQ-F01"
+      ],
+      "verify": [
+        "controller"
+      ],
+      "attempts": 0,
+      "notes": "Incident 2026-12-09 16:40: a session touched 821 paths; the controller then exited 1 with no run-ended line and left the tree dirty. The likely cause is the command line built for `git add -- <821 paths>` (~49 kB, over the Windows limit), which raises before the commit path can report anything. Fix: stage and revert in batches (or pass the pathspec on stdin with --pathspec-from-file), wrap the run loop so an unexpected exception is logged and recorded as a stop reason instead of a silent exit, and add a controller_check case with 900 synthetic paths."
+    },
+    {
+      "id": "T-J07",
+      "title": "A session must be bounded by the work, not by the token cap",
+      "milestone": "J",
+      "priority": 96,
+      "status": "pending",
+      "requires": [
+        "T-F05"
+      ],
+      "requirements": [
+        "REQ-F01"
+      ],
+      "verify": [
+        "controller"
+      ],
+      "attempts": 0,
+      "notes": "Incident 2026-12-09: three sessions ended on `stop reason interrupted` at 7.06 M tokens, one of them after regenerating 793 asset files for a task that names two cycles. The cap worked, but the prompt did not bound the blast radius. Fix: give every task an explicit 'touch at most these paths' line derived from its notes, have the runner warn when a session moves more than ~40 paths, and make a session that regenerates the whole asset set fail the task instead of reaching the suites."
     }
   ],
-  "updated": "2026-12-09T14:10:00Z"
+  "updated": "2026-12-09T15:00:00Z"
 }
