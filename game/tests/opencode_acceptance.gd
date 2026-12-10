@@ -302,6 +302,10 @@ func _test_hud_accessibility() -> void:
 	battle.economy[0]["experience"] = 100000.0
 	battle.advance_era(0)
 	battle.advance_era(0)
+	# Read the HUD as the player sees it after a tick. Without the refresh the status rows are
+	# still empty and a check could pass on some other label that happens to spell the words -
+	# which is exactly what happened: both assertions were being satisfied by the team legend.
+	battle.hud._refresh()
 	var labels := _find_all_text(battle.hud)
 	var joined := "\n".join(labels)
 	check(joined.contains("YOU"), "A11Y-01 the HUD names the player in words")

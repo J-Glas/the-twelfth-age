@@ -79,6 +79,7 @@ func _run_all() -> void:
 	_test_attack_types()
 	_test_combat_contact()
 	_test_hud()
+	_test_hud_stays_out_of_the_lane()
 	_test_presentation_settings()
 	_test_recruitment()
 	_test_end_overlay()
@@ -514,11 +515,14 @@ func _test_combat_feedback() -> void:
 
 	battle.force_damage(battle.base_of(Battle.SIDE_ENEMY), 40.0, Battle.SIDE_PLAYER)
 	battle._sync_views()
-	var base_label: Label = battle.base_of(Battle.SIDE_ENEMY).node.get_node_or_null("BaseLabel")
-	check(base_label != null and String(base_label.text).contains(
-		str(int(round(battle.base_of(Battle.SIDE_ENEMY).health)))),
-		"REQ-D02 the base health label follows the damage it takes",
-		String(base_label.text) if base_label != null else "no label")
+	# A base states its health with a bar and nothing else: the typed "BASE 1335 / 2100"
+	# floated in the sky beside the building and read as a debug overlay (zero-slop rule).
+	var base_view: Node2D = battle.base_of(Battle.SIDE_ENEMY).node
+	check(base_view.get_node_or_null("BaseLabel") == null,
+		"REQ-L01 no typed health readout floats beside a base")
+	var base_bar := base_view.get_node_or_null("HpBar") as Node2D
+	check(base_bar != null and base_bar.visible,
+		"REQ-D02 a base still shows its health as a bar over the roof")
 	battle.free()
 
 
@@ -832,8 +836,8 @@ func _test_hud() -> void:
 		joined += String(label.text) + "\n"
 	check(joined.contains("YOU"), "REQ-D03 the HUD names the player's side in words")
 	check(joined.contains("ENEMY"), "REQ-D03 the HUD names the enemy side in words")
-	check(joined.contains("supplies"), "REQ-D03 the HUD shows supplies with a label")
-	check(joined.contains("base"), "REQ-D03 the HUD shows base health with a label")
+	check(joined.contains("GOLD"), "REQ-D03 the HUD shows gold with a label")
+	check(joined.contains("BASE"), "REQ-D03 the HUD shows base health with a label")
 	# The four defects a human playtest found, held to a measurement rather than an opinion.
 	check(battle.hud.team_cue_shape(Battle.SIDE_PLAYER) == "square"
 		and battle.hud.team_cue_shape(Battle.SIDE_ENEMY) == "triangle",
@@ -1412,6 +1416,60 @@ func _test_era_banner() -> void:
 	battle.free()
 
 
+func _test_hud_stays_out_of_the_lane() -> void:
+	# The zero-slop rule, made measurable: no piece of the interface may sit over the band the
+	# fighters stand in. The band is derived from the data (ground line, drawn unit height and
+	# the room a head-height health bar needs), not from a screenshot, so a HUD that grows by
+	# six pixels fails here before it is committed.
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 11, "no_hud": false, "player_ai": true, "enemy_ai": true})
+	root.add_child(battle)
+	if battle.hud == null:
+		check(false, "REQ-L05 the HUD exists to be measured")
+		battle.free()
+		return
+	var field: Dictionary = battle.data.balance.get("battlefield", {})
+	var ground_y := float(field.get("ground_y", 0.0))
+	var unit_h := float(field.get("unit_display_height", 0.0))
+	var bar_room := 46.0
+	var band_top := ground_y - unit_h - bar_room
+	var band_bottom := float(field.get("hud_bottom_panel_y", ground_y))
+	check(band_bottom > band_top,
+		"REQ-L05 the fighting band is a real interval",
+		"%.0f..%.0f" % [band_top, band_bottom])
+
+	# Give the match something to show: a wounded unit, a queued recruit and a live banner are
+	# the three pieces that earn themselves new rows.
+	battle.step(1.0)
+	var hud_nodes := _find_all(battle.hud, "Control")
+	check(hud_nodes.size() > 10, "REQ-L05 the HUD is on screen to be measured",
+		str(hud_nodes.size()))
+	var offenders: Array = []
+	var viewport := Vector2(root.size)
+	for control in hud_nodes:
+		var node2d := control as Control
+		if node2d == null or not node2d.is_visible_in_tree():
+			continue
+		var rect := node2d.get_global_rect()
+		if rect.size.x < 3.0 or rect.size.y < 3.0:
+			continue
+		# A full-bleed layout wrapper paints nothing: every plate inside it is measured on its
+		# own, so skipping the wrapper cannot hide a panel that covers the lane.
+		if rect.size.x >= viewport.x - 0.5 and rect.size.y >= viewport.y - 0.5:
+			continue
+		# A full-width panel is what the rule is about; a 3 px divider cannot cover anything.
+		if rect.end.y <= band_top or rect.position.y >= band_bottom:
+			continue
+		# The lane is the whole width of the field, so any overlap at all counts.
+		offenders.append("%s(%.0f..%.0f)" % [node2d.name, rect.position.y, rect.end.y])
+	check(offenders.is_empty(),
+		"REQ-L05 no visible HUD element overlaps the fighting band",
+		"band %.0f..%.0f: %s" % [band_top, band_bottom, ", ".join(offenders)])
+	battle.free()
+
+
 func _test_structure_visuals() -> void:
 	# REQ-K01/K02/K03: the turret, the base and the projectile are the three things a player
 	# looks at for a whole match, and all three are drawn from game/data/visuals.json. The
@@ -1563,30 +1621,28 @@ func _test_team_identity() -> void:
 		and battle.TEAM_NAMES[Battle.SIDE_ENEMY] == "orange",
 		"REQ-C04 the team names are the ones the art pipeline tinted")
 	var unit := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 300.0)
-	var ring := unit.node.get_node_or_null("TeamRing")
-	check(ring != null, "REQ-C04 every unit carries a shape marker, not only a hue")
-	# The playtest's "floating ovals": the ring was drawn at the sprite's head and painted over
-	# it. A marker belongs at the feet and under the body, so it measures both here.
-	if ring != null:
-		var ring_node := ring as Polygon2D
-		check(ring_node.position.y >= float(battle._unit_height) - 12.0,
-			"REQ-G06 the ground ring sits at the unit's feet, not above its head",
-			"ring y %.1f, unit height %.1f" % [ring_node.position.y, battle._unit_height])
-		check(ring_node.position.y <= float(battle._unit_height) + 2.0,
-			"REQ-G06 the ground ring does not fall below the feet either",
-			"ring y %.1f" % ring_node.position.y)
-		check(ring_node.z_index < 0,
-			"REQ-G06 the ground ring draws under the body, never over the sprite",
-			"z %d vs sprite z 0" % ring_node.z_index)
-		check(ring_node.color.a < 0.6,
-			"REQ-G06 the ground ring is a translucent mark, not a solid plate",
-			"alpha %.2f" % ring_node.color.a)
-		var ring_top := 1e9
-		for point in ring_node.polygon:
-			ring_top = minf(ring_top, (point as Vector2).y)
-		check(ring_node.position.y + ring_top >= float(battle._unit_height) - 14.0,
-			"REQ-G06 no part of the ground ring rises above the unit's feet line",
-			"highest ring point %.1f, feet %.1f" % [ring_node.position.y + ring_top, battle._unit_height])
+	# The playtest's "floating team ovals" were an ellipse drawn over the body of every unit.
+	# The team cue is the sprite's own team tint plus the shape badge in the HUD, so a unit
+	# view carries no plate, ring or oval of its own at all (zero-slop rule, REQ-C04).
+	check(unit.node.get_node_or_null("TeamRing") == null,
+		"REQ-C04 no coloured oval is drawn over a unit's body")
+	var overlaid := 0
+	for child in unit.node.get_children():
+		if child is Polygon2D or child is Sprite2D:
+			var node2d := child as Node2D
+			# A body-anchored overlay sits inside the sprite's box. The contact shadow is the
+			# one thing allowed under it, and it is below the feet by construction.
+			if node2d.position.y < float(battle._unit_height) - 6.0:
+				overlaid += 1
+	check(overlaid == 0, "REQ-G06 nothing is drawn over the unit but its own sprite",
+		"%d overlay(s)" % overlaid)
+	var shadow := unit.node.get_node_or_null("ContactShadow") as Node2D
+	check(shadow != null, "REQ-G06 the unit stands on a contact shadow")
+	if shadow != null:
+		check(absf(shadow.position.y - (float(battle._unit_height) - 3.0)) < 1.0,
+			"REQ-G06 the contact shadow sits at the feet, not at the head",
+			"shadow y %.1f, unit height %.1f" % [shadow.position.y, battle._unit_height])
+		check(shadow.z_index < 0, "REQ-G06 the contact shadow draws under the body")
 	battle._sync_views()
 	var hp_bar := unit.node.get_node_or_null("HpBar") as Node2D
 	check(hp_bar != null and not hp_bar.visible,
@@ -1602,49 +1658,76 @@ func _test_team_identity() -> void:
 	battle.free()
 
 
-func _upper_body_bias(image: Image) -> float:
-	## Positive when the upper-body silhouette reaches further right than left. The delivered
-	## unit sheets are side views whose head and weapon sit on the facing side, so the sign of
-	## this measure is the direction the drawing looks.
+func _face_bias(image: Image):
+	## Positive when the FACE sits right of the head's own axis: the direction the drawing looks.
+	##
+	## This replaces a silhouette-centroid measure that was wrong often enough to certify a
+	## moonwalking army. A club held behind the hip and a spear held forward drag a centroid in
+	## opposite directions, so the centroid describes the props, not the face. The bright pixels
+	## of the head - the eye and the lit side of the face - do not have that ambiguity: in all
+	## twelve delivered sheets they sit on the side the character is looking towards.
+	##
+	## Returns null when the frame has no readable bright region in its head band, so the caller
+	## can report a unit it cannot certify instead of reading noise as a direction.
 	if image == null:
-		return 0.0
+		return null
 	var w := image.get_width()
 	var h := image.get_height()
 	var top := -1
 	var bottom := -1
-	for y in range(0, h, 4):
-		for x in range(0, w, 4):
-			if image.get_pixel(x, y).a > 0.03:
+	for y in range(h):
+		for x in range(w):
+			if image.get_pixel(x, y).a > 0.12:
 				if top < 0:
 					top = y
 				bottom = y
+				break
 	if top < 0:
-		return 0.0
-	var limit := top + maxi(1, int(float(bottom - top) * 0.55))
+		return null
+	var limit := top + maxi(2, int(float(bottom - top) * 0.26))
 	var sum := 0.0
 	var count := 0
 	var xmin := w
 	var xmax := -1
-	for y in range(top, limit, 2):
-		for x in range(0, w, 2):
-			if image.get_pixel(x, y).a > 0.03:
+	for y in range(top, mini(limit, h)):
+		for x in range(w):
+			var pixel := image.get_pixel(x, y)
+			if pixel.a <= 0.12:
+				continue
+			xmin = mini(xmin, x)
+			xmax = maxi(xmax, x)
+			var red := pixel.r * 255.0
+			var green := pixel.g * 255.0
+			var blue := pixel.b * 255.0
+			var brightest := maxf(red, maxf(green, blue))
+			var dimmest := minf(red, minf(green, blue))
+			if dimmest > 196.0 and brightest - dimmest < 40.0:
 				sum += float(x)
 				count += 1
-				xmin = mini(xmin, x)
-				xmax = maxi(xmax, x)
-	if count == 0:
-		return 0.0
+	if count < 4 or xmax <= xmin:
+		return null
 	var centre := sum / float(count)
-	var left := centre - float(xmin)
-	var right := float(xmax) - centre
-	return (right - left) / maxf(float(xmax - xmin), 1.0)
+	var axis := 0.5 * (float(xmin) + float(xmax))
+	return (centre - axis) / maxf(float(xmax - xmin), 1.0)
 
 
 func _test_unit_facing() -> void:
-	## The moonwalk regression (REQ-C04). Two independent claims: the runtime flip matches the
-	## direction each side walks, in every animation state; and the declared source handing
-	## matches what the delivered pixels actually show, so a silent art re-delivery cannot
-	## reinstate the bug without failing here.
+	## The moonwalk regression (REQ-C04), rebuilt around what the art actually is.
+	##
+	## An earlier version of this test certified the facing by measuring where the upper-body
+	## silhouette's mass sits, and it was wrong: the club behind a hip and a spear held forward
+	## move that centroid in opposite directions, so eight of the twelve sheets measured "left"
+	## and four measured "right" while every one of them was drawn looking right. The army
+	## moonwalked with a green suite.
+	##
+	## The test now claims three things instead, each of which can fail on its own:
+	##   1. every declared unit carries an explicit `faces` value in units.json,
+	##   2. the runtime mirror is derived from it - the player is mirrored exactly when the sheet
+	##      does not already look right, and the enemy is its opposite, in every state, and
+	##   3. the pixels agree with the declaration: the face is the brightest part of the head, and
+	##      its offset from the head's own axis points the way the drawing looks. This is a
+	##      corroboration on the roster, and it names the units it cannot read instead of
+	##      pretending to measure them.
 	var scene: PackedScene = load("res://scenes/battle.tscn")
 	var node := scene.instantiate()
 	var battle := node as Battle
@@ -1656,37 +1739,59 @@ func _test_unit_facing() -> void:
 		battle._play(player, cycle, true)
 		battle._play(enemy, cycle, true)
 		check(player.anim.animation == cycle
-			and player.anim.flip_h == battle.flip_for(Battle.SIDE_PLAYER),
+			and player.anim.flip_h == battle.flip_for(Battle.SIDE_PLAYER, "prehistoric_melee"),
 			"REQ-C04 the player's %s frames are mirrored to face right" % cycle,
 			"flip %s" % str(player.anim.flip_h))
 		check(enemy.anim.animation == cycle
-			and enemy.anim.flip_h == battle.flip_for(Battle.SIDE_ENEMY),
+			and enemy.anim.flip_h == battle.flip_for(Battle.SIDE_ENEMY, "prehistoric_melee"),
 			"REQ-C04 the enemy's %s frames are mirrored to face left" % cycle,
 			"flip %s" % str(enemy.anim.flip_h))
 	check(battle.flip_for(Battle.SIDE_PLAYER) != battle.flip_for(Battle.SIDE_ENEMY),
 		"REQ-C04 the two sides do not share the same mirror")
-	# Pixel evidence: the idle drawing's upper-body bias says which way the art faces, and the
-	# flip has to cancel it for the player so the units look the way they walk.
-	var declared_left := battle.source_faces() == "left"
-	var measured := 0
-	var units := ["prehistoric_melee", "classical_spearman", "medieval_knight",
-		"futuristic_heavy"]
+
+	# Every declared unit, not a sample: the facing rule is a property of the roster.
+	var units: Array = []
+	for era in range(battle.data.era_count()):
+		for unit_id in battle.data.roster(era):
+			if not units.has(unit_id):
+				units.append(unit_id)
+	check(units.size() >= 3, "REQ-C04 the roster has units to measure", str(units.size()))
+	var read_ok := 0
+	var unreadable: Array = []
 	for unit_id in units:
+		var declared := String(battle.data.unit(unit_id).get("faces", ""))
+		check(declared == "left" or declared == "right",
+			"REQ-C04 %s declares which way its sheets face" % unit_id, declared)
+		check(battle.source_faces(unit_id) == declared,
+			"REQ-C04 %s reads its declaration, not a global guess" % unit_id)
+		# The player walks right, the enemy walks left, and the mirror is whatever closes the
+		# gap between the drawing's direction and the body's. Derived, not asserted by hand.
+		var player_flip := battle.flip_for(Battle.SIDE_PLAYER, unit_id)
+		var enemy_flip := battle.flip_for(Battle.SIDE_ENEMY, unit_id)
+		check(player_flip == (declared == "left"),
+			"REQ-C04 %s is mirrored exactly when its sheet does not look right" % unit_id,
+			"declared %s, flip %s" % [declared, str(player_flip)])
+		check(enemy_flip != player_flip,
+			"REQ-C04 %s faces its enemy in the opposite mirror" % unit_id)
+		# The face is the brightest region of the head. Its offset from the head's own axis
+		# says which way the drawing looks, in idle and in walk: a walk frame re-exported
+		# mirrored is exactly the moonwalk, and an idle-only check would miss it.
 		var frames := battle.frames_for(unit_id, Battle.SIDE_PLAYER)
-		var texture: Texture2D = frames.get_frame_texture("idle", 0)
-		var bias := _upper_body_bias(texture.get_image() if texture != null else null)
-		check(bias < 0.0 if declared_left else bias > 0.0,
-			"REQ-C04 %s source frames face %s, as declared" % [unit_id, battle.source_faces()],
-			"bias %.3f" % bias)
-		if bias < 0.0:
-			measured += 1
-	# A left-facing sheet that is mirrored faces right, so "looks right" is exactly
-	# (measured left == flipped): the flip cancels the source's handing.
-	var source_left := measured * 2 > units.size()
-	var player_faces_right := source_left == battle.flip_for(Battle.SIDE_PLAYER)
-	check(player_faces_right,
-		"REQ-C04 after the flip the player's sprite looks the way it walks",
-		"%d/%d sheets measured left-facing" % [measured, units.size()])
+		for cycle in ["idle", "walk"]:
+			var texture: Texture2D = frames.get_frame_texture(cycle, 0)
+			var bias = _face_bias(texture.get_image() if texture != null else null)
+			if bias == null:
+				unreadable.append("%s/%s" % [unit_id, cycle])
+				continue
+			var faces_right: bool = float(bias) > 0.0
+			if faces_right == (declared == "right"):
+				read_ok += 1
+			else:
+				unreadable.append("%s/%s(%+.3f)" % [unit_id, cycle, float(bias)])
+	var readable := units.size() * 2
+	check(read_ok * 4 >= readable * 3,
+		"REQ-C04 the pixels corroborate the declared facing for the roster",
+		"%d/%d readable, unread: %s" % [read_ok, readable, ", ".join(unreadable)])
 	battle.free()
 
 

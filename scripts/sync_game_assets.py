@@ -30,7 +30,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "assets" / "phase03"
+# The cleaned delivery, not the raw one. pipelines/clean_unit_frames.py strips the studio's
+# baked frame guides - the solid team disc beside each head and the ground guide under the
+# feet - and writes the same layout here. The raw assets/phase03 stays as evidence, and this
+# is the only thing the game is ever synced from.
+SOURCE = ROOT / "assets" / "phase03_clean"
 ACCEPTANCE = ROOT / "reports" / "human_acceptance_phase03.json"
 TARGET = ROOT / "game" / "assets" / "units"
 MANIFEST = TARGET / "units_manifest.json"
@@ -131,7 +135,7 @@ def plan(acceptance: dict) -> tuple[list[dict], dict]:
             "accepted that cycle; PROVISIONAL means the prototype uses it while the human "
             "verdict is still pending. PROVISIONAL is not approval."
         ),
-        "source": "assets/phase03",
+        "source": "assets/phase03_clean",
         "acceptance_record": "reports/human_acceptance_phase03.json",
         "frames_per_second": 10,
         "units": manifest_units,

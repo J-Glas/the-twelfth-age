@@ -147,7 +147,7 @@ func _build() -> void:
 	# playtest complained about: one short line inside the status panel. The onboarding that
 	# used to be shouted over the field now lives in the Player Experience guide (REQ-L01).
 	var legend := _label(top_box,
-		"Legend: YOU are blue, from the left; the ENEMY is orange, from the right.",
+		"Legend: blue is you, from the left. Orange is the enemy, from the right.",
 		DIM, 12)
 	legend.name = "Legend"
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -680,16 +680,17 @@ func _refresh() -> void:
 	var snap := battle.snapshot()
 	var player: Dictionary = snap["sides"]["player"]
 	var enemy: Dictionary = snap["sides"]["enemy"]
-	_player_info.text = "YOU (blue)  %s  supplies %d  xp %d/%s  army %d/%d  base %d/%d" % [
+	_player_info.text = "YOU  %s    GOLD %d    XP %d/%s    ARMY %d/%d    BASE %d/%d" % [
 		player["era_name"], int(player["supplies"]),
 		int(player["experience"]), _xp_needed(), int(player["units"]),
 		battle.population_cap(), int(player["base_health"]),
 		int(player["base_max_health"])]
-	_enemy_info.text = "ENEMY (orange)  %s  supplies %d  army %d  base %d/%d" % [
-		enemy["era_name"], int(enemy["supplies"]), int(enemy["units"]),
+	_enemy_info.text = "ENEMY  %s    GOLD -    ARMY %d/%d    BASE %d/%d" % [
+		enemy["era_name"], int(enemy["units"]), battle.population_cap(),
 		int(enemy["base_health"]), int(enemy["base_max_health"])]
-	_timer.text = "Match time %d:%02d   ·   era advance needs %s supplies" % [
-		int(snap["time"]) / 60, int(snap["time"]) % 60, _supplies_for_era()]
+	# The clock alone. The line used to carry "era advance needs 420 supplies" beside it, which
+	# is a rule the Advance button already states and a second thing to read over the field.
+	_timer.text = "%d:%02d" % [int(snap["time"]) / 60, int(snap["time"]) % 60]
 	if _player_base_bar != null:
 		_player_base_bar.value = 100.0 * clampf(
 			float(player["base_health"]) / maxf(float(player["base_max_health"]), 0.001), 0.0, 1.0)
@@ -704,13 +705,6 @@ func _refresh() -> void:
 		_rebuild_roster()
 	_refresh_cards()
 	_show_focus_hint()
-
-
-func _supplies_for_era() -> String:
-	var cost := battle.era_advance_cost(Battle.SIDE_PLAYER)
-	if cost < 0.0:
-		return "- (final era)"
-	return str(int(cost))
 
 
 func _xp_needed() -> String:

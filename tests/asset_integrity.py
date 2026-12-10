@@ -34,6 +34,10 @@ MANIFEST = UNITS / "units_manifest.json"
 ACCEPTANCE = ROOT / "reports" / "human_acceptance_phase03.json"
 LICENCES = ROOT / "docs" / "LICENSES.md"
 SYNC = ROOT / "scripts" / "sync_game_assets.py"
+CLEAN = ROOT / "pipelines" / "clean_unit_frames.py"
+# The studio's frame guides (see pipelines/clean_unit_frames.py). Team disc and ground guide
+# are the only pixels drawn in a saturated team hue; every art pixel is muted.
+GUIDE_COLOURS = {(36, 96, 214), (238, 122, 14)}
 ART_BIBLE = ROOT / "docs" / "ART_BIBLE.md"
 DECISIONS = ROOT / "docs" / "DECISIONS.md"
 QA_CHECKER = ROOT / "tests" / "phase03_qa.py"
@@ -134,6 +138,19 @@ def _number(cell: str) -> float | None:
     return None if cell in {"n/a", "-", ""} else float(cell)
 
 
+def _guide_pixels(path: Path) -> int:
+    """Guide-coloured pixels in a shipped frame, read without decoding the whole image twice."""
+    from PIL import Image
+
+    image = Image.open(path).convert("RGBA")
+    data = image.tobytes()
+    count = 0
+    for index in range(0, len(data), 4):
+        if data[index + 3] and (data[index], data[index + 1], data[index + 2]) in GUIDE_COLOURS:
+            count += 1
+    return count
+
+
 def main() -> int:
     python = ROOT / "tools" / "venv" / "Scripts" / "python.exe"
     if not python.is_file():
@@ -145,6 +162,23 @@ def main() -> int:
     )
     check(result.returncode == 0, "the synced art tree matches its source",
           (result.stderr or "").strip()[:300])
+
+    # 1b. The zero-slop rule at the pixel level: no delivered frame carries the studio's baked
+    # team disc or ground guide into the game. This is measured on the PNGs the game loads, not
+    # on the delivery, so a hand-copied frame or a stale clean fails here as well.
+    cleaned = subprocess.run(
+        [str(python), str(CLEAN), "--check"], capture_output=True, text=True, cwd=ROOT
+    )
+    check(cleaned.returncode == 0, "the cleaned frames are up to date with the delivery",
+          (cleaned.stderr or "").strip()[:300])
+    guides = 0
+    frames = 0
+    for path in sorted(UNITS.glob("*/*/*/*.png")):
+        frames += 1
+        guides += _guide_pixels(path)
+    check(frames >= 500, "the unit frames that ship are the ones measured", str(frames))
+    check(guides == 0, "no shipped unit frame carries a baked team disc or ground guide",
+          f"{guides} guide pixel(s)")
 
     # 2. The manifest exists and is well formed.
     check(MANIFEST.is_file(), "units_manifest.json exists")

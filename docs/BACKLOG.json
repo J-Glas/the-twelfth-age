@@ -1686,7 +1686,28 @@
    ],
    "attempts": 1,
    "notes": "pipelines/phase08_import_ready_batches.py screened batch02b, batch04, batch06 and batch03 against their own READY manifests: 53 assets offered, 48 placed, 0 refused, 5 deferred with a written reason. Each one is checked on its sha256, its RGBA mode, its declared dimensions and - for a structure - the alpha bounding box measured by a common module, never on the batch's own fill claim. scripts/sync_game_assets.py stays the only path into game/ (D50) and everything lands PROVISIONAL. The batch06 HUD glyphs are deferred rather than placed: the shipped set is generator-owned, is verified byte-identical by the assets suite and carries marks the delivery drops. Two defects were found by scene_smoke REQ-K03 once its new checks were actually registered: a shot's fitted scale was overwritten by the facing (drawn at 2x the declared size) and the glow halo was read off the drawn node's polygon (a script error on every shell and plasma shot). Both are fixed and both now have a gate. Evidence: smoke 935 PASS, sim 85, balance 328, assets 686, tests/fresh_import_check.py PASS on a 704-texture cold import."
+  },
+  {
+   "id": "T-N01",
+   "title": "Zero-slop pass: strip baked team marks, floating ovals and in-field text; certify facing",
+   "milestone": "M1",
+   "priority": 1,
+   "status": "done",
+   "requires": [],
+   "requirements": [
+    "REQ-C04",
+    "REQ-G06",
+    "REQ-L01",
+    "REQ-L05"
+   ],
+   "verify": [
+    "smoke",
+    "assets",
+    "acceptance"
+   ],
+   "attempts": 1,
+   "notes": "Consolidation to docs/CREATIVE_DECISIONS.md + GAME_DESIGN_SPEC.md begins here. (1) The delivered phase03 sheets carried the studio's frame guides in their pixels: a solid 19-27 px team disc floating beside every head and a 1-2 px ground guide under every pair of feet, 357,960 guide pixels across 576 frames. pipelines/clean_unit_frames.py removes exactly the two saturated guide colours and proves nothing else changed; scripts/sync_game_assets.py now syncs from assets/phase03_clean, and tests/asset_integrity.py measures every shipped frame (0 guide pixels remain). (2) The runtime team ring (an ellipse drawn over each body) is gone; the team cue is the sprite tint plus the HUD's square/triangle badge. (3) The 'BASE 1335/2100' text beside each building is gone; a base states its health as a bar. (4) The HUD status rows lost the debug phrasings ('supplies', 'xp ...', 'Match time ... era advance needs N supplies'). (5) FACING: the previous fix was wrong. Measured on 12 units x 2 cycles, every delivered sheet is drawn looking RIGHT; the silhouette-centroid measure that certified 'left' was describing the weapon, not the face (8 sheets read left, 4 read right, all 12 look right). SOURCE_FACES is now per-unit data (units.json `faces`), the player is mirrored exactly when its sheet does not already look right and the enemy is its opposite, asserted for every unit and every animation state, corroborated by a face-brightness measure that reports the units it cannot read."
   }
  ],
- "updated": "2026-12-10T15:34:50Z"
+ "updated": "2026-12-10T17:20:00Z"
 }

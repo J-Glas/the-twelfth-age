@@ -14,10 +14,16 @@ extends SceneTree
 ##   --scene=menu|credits|battle   which scene to capture (default: battle)
 ##   --out=PATH            output file, relative to the project's parent directory
 ##   --sim=SECONDS         simulated match time before the capture (default: 45)
+##   --era=INDEX           advance both sides to this era index before the capture (default: -1,
+##                         which lets the AI climb on its own)
+##   --lineup=N            place one unit of each of the era's first N roles for both sides, so a
+##                         frame shows the roster's silhouettes and their facing side by side
 
 var _target: String = "battle"
 var _out: String = "reports/gameplay_screenshot.png"
 var _sim_seconds: float = 45.0
+var _era: int = -1
+var _lineup: int = 0
 var _frames: int = 0
 var _battle: Battle = null
 
@@ -30,6 +36,10 @@ func _initialize() -> void:
 			_out = arg.split("=")[1]
 		elif arg.begins_with("--sim="):
 			_sim_seconds = float(arg.split("=")[1])
+		elif arg.begins_with("--era="):
+			_era = int(arg.split("=")[1])
+		elif arg.begins_with("--lineup="):
+			_lineup = int(arg.split("=")[1])
 
 
 func _process(_delta: float) -> bool:
@@ -66,6 +76,39 @@ func _build() -> void:
 	battle.setup({"seed": 4, "player_ai": true, "enemy_ai": true, "no_hud": false})
 	root.add_child(battle)
 	_battle = battle
+	# A chosen era, so a capture can show the third age without playing through two of them.
+	# The advance goes through the battle's own API, so a base that scales its health or a
+	# roster that unlocks more units behaves exactly as it does in a match.
+	if _era > 0:
+		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+			battle.economy[side]["supplies"] = 100000.0
+			battle.economy[side]["experience"] = 100000.0
+			while battle.era_index(side) < _era:
+				if not battle.advance_era(side):
+					break
+		# Spend the banked economy again so the capture shows a field with units on it.
+		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+			battle.economy[side]["supplies"] = 200.0
+			battle.economy[side]["experience"] = 0.0
+	# A lineup poster: the era's roles standing on both sides of the lane with nobody fighting,
+	# so a frame can be read for silhouette, size and facing. Spawned through the battle's own
+	# spawn path, so what is captured is what a match draws.
+	if _lineup > 0:
+		var roster: Array = battle.data.roster(battle.era_index(Battle.SIDE_PLAYER))
+		var chosen: Array = []
+		for role in ["melee", "ranged", "siege"]:
+			for unit_id in roster:
+				if battle.data.unit_role(unit_id) == role and not chosen.has(unit_id):
+					chosen.append(unit_id)
+					break
+		chosen = chosen.slice(0, _lineup)
+		var gap := 150.0
+		for index in range(chosen.size()):
+			battle.spawn_unit_at(Battle.SIDE_PLAYER, chosen[index],
+				float(battle._bounds.get("player_spawn_x", 150.0)) + index * gap)
+			battle.spawn_unit_at(Battle.SIDE_ENEMY, chosen[index],
+				float(battle._bounds.get("enemy_spawn_x", 1130.0)) - index * gap)
+		print("lineup: %s" % str(chosen))
 	# Advance the real simulation so the capture shows combat, not two bases staring at an
 	# empty field. _process on the battle advances the state and syncs the views.
 	var step := 1.0 / 60.0

@@ -1347,27 +1347,38 @@ func _cycle_speed(unit_id: String, cycle: String, frame_count: int, base_fps: fl
 	return max(base_fps * scale, 0.001)
 
 
-## Which way the delivered unit sheets actually face. This is measured on the alpha silhouette,
-## not assumed: in every one of the 12 units x 5 cycles the upper-body mass sits LEFT of the
-## body's vertical axis, and the orange team is the same drawing re-tinted rather than a mirror
-## (alpha-mask difference 0.000-0.003 against the same sheet, 0.07-0.20 against the mirrored one).
-## The old code assumed right-facing art and flipped the ENEMY, so the player's units moonwalked:
-## they walked right looking left. The redraw was never mirrored by the pipeline.
-## If Antigravity re-delivers right-facing sheets, change this constant and the code follows.
-const SOURCE_FACES := "left"
+## Which way a unit's delivered sheet faces, per unit, from units.json (`faces`).
+##
+## This is data and not a constant, for one measured reason. The delivered sheets are side
+## views in which the body, the weapon and the gear each lean a different way: across the 12
+## units the upper-body centroid sits left of the body axis for 8 of them and right for 4, and
+## the head silhouette disagrees again, because a club held behind the hip drags the centroid
+## one way and a spear held forward drags it the other. No single geometric measure survives
+## that mixed vocabulary - which is how a whole army came to moonwalk while a green test said
+## the facing was correct.
+##
+## What the sheets do agree on is which way the FACE points: all 12 were drawn looking right,
+## which the delivered frames show plainly (reports/screenshots/facing_reference.png). That is
+## recorded per unit in `units.json`, and every frame the game draws derives its mirror from
+## it. A unit re-delivered looking the other way is re-declared in one JSON field.
+const CANONICAL_FACING := "right"
 
 
-func source_faces() -> String:
-	## The declared handing of the delivered sheets, so a test can hold the pixels against it.
-	return SOURCE_FACES
+func source_faces(unit_id: String = "") -> String:
+	## The declared handing of one unit's sheets, so a test can hold the pixels against it.
+	if unit_id != "":
+		var row := String(data.unit(unit_id).get("faces", ""))
+		if row == "left" or row == "right":
+			return row
+	return CANONICAL_FACING
 
 
-func flip_for(side: int) -> bool:
+func flip_for(side: int, unit_id: String = "") -> bool:
 	## Whether a side's sprite must be mirrored to look the way it walks: the player holds the
-	## left end and advances right, the enemy the reverse. Derived from the measured source
-	## handing, so a re-delivered art set needs one constant changed, not a second bug.
+	## left end and advances right, the enemy the reverse, and the mirror is the difference
+	## between the direction the drawing looks and the direction the body walks.
 	var want_right := side == SIDE_PLAYER
-	var source_right := SOURCE_FACES == "right"
+	var source_right := source_faces(unit_id) == "right"
 	return want_right != source_right
 
 
@@ -1380,10 +1391,9 @@ func _build_unit_view(f: Fighter) -> void:
 	anim.centered = false
 	anim.sprite_frames = frames_for(f.unit_id, f.side)
 	anim.scale = Vector2(_unit_height / 256.0, _unit_height / 256.0)
-	anim.flip_h = flip_for(f.side)
+	anim.flip_h = flip_for(f.side, f.unit_id)
 	anim.position = Vector2(-_unit_height * 0.5, 0)
 	node.add_child(anim)
-	_add_ground_ring(node, f.side)
 	# A slim bar above the head, not over the body, and hidden until the unit is wounded.
 	f.health_fill = _add_health_bar(node, f, -16.0, 46.0, true)
 	node.position = Vector2(f.x, _ground_y - _unit_height)
@@ -1487,13 +1497,10 @@ func _build_base_view(base: Fighter) -> void:
 	var art_added := _add_structure_art(node, "base", base.side, height, width)
 	var drawn_height := _structure_drawn_height(node, height)
 	node.add_child(_damage_overlay(width, drawn_height, base.side))
-	var label := Label.new()
-	label.name = "BaseLabel"
-	label.text = "BASE %d" % int(round(base.max_health))
-	label.position = Vector2(-56, -drawn_height - 46)
-	label.add_theme_color_override("font_color", _team_colour(base.side).lightened(0.35))
-	node.add_child(label)
-	base.health_fill = _add_health_bar(node, base, -drawn_height - 18.0, 140.0)
+	# No text over the building. The base's health is a bar in the HUD and a bar over the roof;
+	# a typed "BASE 1335 / 2100" floating in the sky beside it was a debug readout that made
+	# the field look like a developer panel (CREATIVE_DECISIONS.md, zero-slop rule).
+	base.health_fill = _add_health_bar(node, base, -drawn_height - 18.0, 120.0)
 	node.set_meta("era_visual", String(profile.get("name", "")))
 	node.set_meta("damage", "sound")
 	node.set_meta("art", art_added)
@@ -1652,30 +1659,6 @@ func _apply_worn_art(art: Sprite2D, kind: String, era: String, worn: bool) -> vo
 		art.position = Vector2(-float(texture.get_width()) * scale_factor * 0.5,
 			-float(texture.get_height()) * scale_factor)
 	art.set_meta("art_state", wanted)
-
-
-func _add_ground_ring(node: Node2D, side: int) -> void:
-	## A thin, half-transparent ellipse lying on the ground under the body: the team cue in
-	## shape as well as hue, never a plate. The unit view's origin sits at the TOP of the
-	## sprite (the feet are at local y = +_unit_height), so the ring is placed at the feet, and
-	## it carries a negative z because it was previously added after the sprite and painted
-	## over it - a solid pancake floating above the unit's head (the playtest's "floating
-	## ovals"). A ring that can cover the silhouette is a bug, not a marker (REQ-C04, REQ-G06).
-	var ring := Polygon2D.new()
-	ring.name = "TeamRing"
-	var radius_x := 26.0
-	var radius_y := 6.5
-	var points := PackedVector2Array()
-	for i in range(22):
-		var angle := TAU * float(i) / 22.0
-		points.append(Vector2(cos(angle) * radius_x, sin(angle) * radius_y))
-	ring.polygon = points
-	var colour := _team_colour(side)
-	colour.a = 0.32
-	ring.color = colour
-	ring.position = Vector2(0.0, _unit_height - radius_y * 0.5)
-	ring.z_index = -2
-	node.add_child(ring)
 
 
 func _add_health_bar(node: Node2D, f: Fighter, y: float = -12.0,
