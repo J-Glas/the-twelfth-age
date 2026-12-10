@@ -808,6 +808,32 @@ def _describe_build(build) -> str:
     return ", ".join(str(part) for part in parts)
 
 
+def as_records(value) -> list[dict]:
+    """Read a DEV_STATE collection that may be a list or an id-keyed object.
+
+    Both shapes are used in the committed state: `blockers` and `resolvedBlockers` are
+    objects keyed by id with a leading `_about` note, `ownerActions` and `pending` are
+    lists. A string entry is a note, not a record. Normalising here keeps `status`
+    readable instead of raising on the first metadatum.
+    """
+    if isinstance(value, dict):
+        items = [(key, entry) for key, entry in value.items() if not key.startswith("_")]
+    elif isinstance(value, list):
+        items = [(None, entry) for entry in value]
+    else:
+        return []
+    records = []
+    for key, entry in items:
+        if isinstance(entry, dict):
+            record = dict(entry)
+            if key and not record.get("id"):
+                record["id"] = key
+            records.append(record)
+        elif isinstance(entry, str) and entry.strip():
+            records.append({"id": key or "", "what": entry})
+    return records
+
+
 def cmd_status() -> int:
     if not STATE_FILE.is_file():
         print("no docs/DEV_STATE.json; the project has not been initialised")
@@ -867,7 +893,7 @@ def cmd_status() -> int:
         code = {"PASS": GREEN, "FAIL": RED, "BLOCKED": ORANGE}.get(entry.get("status"), DIM)
         print(f"    {name:<9} {badge(entry.get('status', '?'), code)} at {entry.get('at', '?')}")
 
-    blockers = state.get("blockers", [])
+    blockers = as_records(state.get("blockers"))
     print()
     if blockers:
         for blocker in blockers:
@@ -875,6 +901,10 @@ def cmd_status() -> int:
                   f"{blocker.get('what')} -> {blocker.get('requiredAction')}")
     else:
         print(f"  {badge('BLUE BLOCKERS', BLUE)} none")
+    for action in as_records(state.get("ownerActions")):
+        blocking = "" if action.get("blocking") else " (non-blocking)"
+        print(f"  {badge('BLUE OWNER', BLUE)} {action.get('id')}: "
+              f"{action.get('what')}{blocking}")
 
     print(f"  {badge('BLUE BUILD', BLUE)} {_describe_build(state.get('latestBuild'))}")
     print()
