@@ -1663,7 +1663,30 @@
    "verify": [],
    "attempts": 0,
    "notes": "Measured 2026-12-10: ~/.devfactory exists with empty app/ and bin/ directories - scaffolding, not an installation - and no implementation was found in the sibling ai-engineering-optimization or ai-engineering-orchestration checkouts. Reported as unavailable rather than activated; this project does not modify global engineering configuration, so activation is an owner step and the task stays blocked (EXTERNAL_CAPABILITY) until the factory exists and has a verification result."
+  },
+  {
+   "id": "T-L09",
+   "title": "Integrate the studio's delivered VFX, icon and environment batches",
+   "milestone": "L",
+   "priority": 101,
+   "status": "done",
+   "requires": [
+    "T-L08",
+    "T-M01"
+   ],
+   "requirements": [
+    "REQ-K02",
+    "REQ-K03",
+    "REQ-K04",
+    "REQ-L06"
+   ],
+   "verify": [
+    "smoke",
+    "assets"
+   ],
+   "attempts": 1,
+   "notes": "pipelines/phase08_import_ready_batches.py screened batch02b, batch04, batch06 and batch03 against their own READY manifests: 53 assets offered, 48 placed, 0 refused, 5 deferred with a written reason. Each one is checked on its sha256, its RGBA mode, its declared dimensions and - for a structure - the alpha bounding box measured by a common module, never on the batch's own fill claim. scripts/sync_game_assets.py stays the only path into game/ (D50) and everything lands PROVISIONAL. The batch06 HUD glyphs are deferred rather than placed: the shipped set is generator-owned, is verified byte-identical by the assets suite and carries marks the delivery drops. Two defects were found by scene_smoke REQ-K03 once its new checks were actually registered: a shot's fitted scale was overwritten by the facing (drawn at 2x the declared size) and the glow halo was read off the drawn node's polygon (a script error on every shell and plasma shot). Both are fixed and both now have a gate. Evidence: smoke 935 PASS, sim 85, balance 328, assets 686, tests/fresh_import_check.py PASS on a 704-texture cold import."
   }
  ],
- "updated": "2026-12-09T19:00:04Z"
+ "updated": "2026-12-10T13:08:38Z"
 }

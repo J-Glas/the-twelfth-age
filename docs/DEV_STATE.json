@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
- "updated": "2026-12-10T19:05:00Z",
+ "updated": "2026-12-10T13:08:38Z",
  "project": "Age Evolution",
  "phase": "alpha01",
  "currentMilestone": "L",
@@ -108,26 +108,26 @@
   "smoke": {
    "status": "PASS",
    "exit": 0,
-   "checks": 847,
-   "at": "2026-12-10T18:30:00Z"
+   "checks": 935,
+   "at": "2026-12-10T13:08:38Z"
   },
   "sim": {
    "status": "PASS",
    "exit": 0,
    "checks": 85,
-   "at": "2026-12-10T18:32:00Z"
+   "at": "2026-12-10T13:08:38Z"
   },
   "balance": {
    "status": "PASS",
    "exit": 0,
    "checks": 328,
-   "at": "2026-12-10T18:31:00Z"
+   "at": "2026-12-10T13:08:38Z"
   },
   "assets": {
    "status": "PASS",
    "exit": 0,
    "checks": 686,
-   "at": "2026-12-10T18:31:00Z"
+   "at": "2026-12-10T13:08:38Z"
   },
   "export": {
    "status": "PASS",
@@ -169,9 +169,9 @@
   "fresh_import": {
    "status": "PASS",
    "exit": 0,
-   "checks": 847,
-   "at": "2026-12-10T18:36:00Z",
-   "detail": "tests/fresh_import_check.py: 1955 files copied with no .godot, 671 textures imported from scratch, smoke 847 PASS. Not a suite in tests/run_suites.ps1 - it takes a cold import"
+   "checks": 935,
+   "at": "2026-12-10T13:08:38Z",
+   "detail": "tests/fresh_import_check.py: 2021 files copied with no .godot, 704 textures imported from scratch, smoke 935 PASS. Not a suite in tests/run_suites.ps1 - it takes a cold import"
   }
  },
  "blockers": {
@@ -333,6 +333,17 @@
    "suites": {
     "export": 20
    }
+  },
+  {
+   "at": "2026-12-10T13:08:38Z",
+   "milestone": "L",
+   "what": "T-L09: the studio's VFX, icon and environment batches enter the game. batch02b (10 structures), batch04 (13 shots and contact effects), batch06 (5 era emblems) and batch03 (10 worn structure takes, 5 scenery props, 5 ground bands) were screened against their own READY manifests: 53 offered, 48 placed, 0 refused, 5 deferred. The staging manifest pins studio HEAD 0971a3a and a sha256 per file. The new gates only judged anything after they were wired into _run_all(); once they ran they found two real defects, both now fixed and gated: the facing line overwrote the fitted scale, so every drawn shot rendered at 2x its declared size, and the glow halo read `polygon` off the drawn node, which raised a script error on every shell and plasma shot.",
+   "suites": {
+    "smoke": 935,
+    "sim": 85,
+    "balance": 328,
+    "assets": 686
+   }
   }
  ],
  "totalChecks": 2875,
@@ -374,6 +385,12 @@
    "id": "P-4",
    "what": "Human visual review of the corrected medieval base at 1x gameplay scale: does the new central keep spire read as architecture rather than as a stub, and do the five bases now look like one set next to the units",
    "why": "The integration decision was made on measurements that a script can defend - 153.8x235.0 visible inside a 168x236 footprint, feet on the ground line, centred, one component. Silhouette readability, architectural coherence and the base's relationship to the damaged take in batch03b are judgements, and no script in this tree may call them. The offline three-way comparison used for the decision is reproducible but is not a game render.",
+   "status": "PENDING"
+  },
+  {
+   "id": "P-5",
+   "what": "Remaining studio deliveries that this pipeline has not been taught to screen: batch04d (26 era combat VFX and overlays), batch06d (10 HUD micro-icons), batch03b (11 destruction takes), batch05b (60 unit refinements), batch06b/c (portraits and UI chrome) and the batch01d/e/f battlefield layers",
+   "why": "data/ART_INTEGRATION_INDEX.json lists 18 READY manifests and 248 assets; this integration placed the four batches the runtime already had hooks for. The rest need runtime hooks of their own, and the batch01 family has 26 assets with no target location declared on the studio side.",
    "status": "PENDING"
   }
  ],
@@ -418,6 +435,31 @@
    "history": "Nine of the ten were integrated in 9e1aae9. base_medieval was refused at 86.9 % and shipped from phase05 instead; the studio's correction (65aa53a) reaches 99.6 % measured on visible pixels and is now integrated, which closes BL-2.",
    "gates": "measured on the alpha bounding box, not on the canvas: pipelines/ae_structure_contract.py",
    "status": "PROVISIONAL - no human acceptance record exists for any structure"
+  },
+  "antigravity_batch04_vfx": {
+   "manifest": "../age-evolution-art/manifests/batch04_vfx_READY.json",
+   "source_commit": "0971a3a (studio HEAD at staging; the delivery manifests are unchanged since 5a21d14)",
+   "screen": "assets/phase08/phase08_manifest.json",
+   "result": "13 PASS of 13",
+   "gates": "sha256, RGBA mode, declared dimensions and the alpha bounding box measured by pipelines/ae_structure_contract.py; the manifest's own rendered size is held against the bytes as a second opinion",
+   "status": "PROVISIONAL - no human acceptance record exists for any shot or effect"
+  },
+  "antigravity_batch03_environment": {
+   "manifest": "../age-evolution-art/manifests/batch03_environment_READY.json",
+   "source_commit": "0971a3a (studio head at staging)",
+   "screen": "assets/phase08/phase08_manifest.json",
+   "result": "20 PASS of 20",
+   "content": "ten worn structure takes (one damaged per base and turret), five era scenery props and five ground bands",
+   "status": "PROVISIONAL - no human acceptance record exists for any of it"
+  },
+  "antigravity_batch06_icons": {
+   "manifest": "../age-evolution-art/manifests/batch06_icons_READY.json",
+   "source_commit": "0971a3a (studio HEAD at staging)",
+   "screen": "assets/phase08/phase08_manifest.json",
+   "result": "5 placed, 5 deferred",
+   "placed": "the five era emblems (era_<era>.png), drawn on the era-advance banner",
+   "deferred_reason": "icon_era/icon_supplies/icon_experience/icon_turret/icon_sell: the HUD glyph set is generator-owned and verified byte-identical by the assets suite (REQ-K05). The delivered glyph is 48 px where the shipped one is 32 px, and placing the delivered set would prune icon_melee, icon_population and icon_ranged, which the HUD still ships.",
+   "status": "PROVISIONAL - no human acceptance record exists for the emblems"
   }
  },
  "developmentFactory": {

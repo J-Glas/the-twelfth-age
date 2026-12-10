@@ -1430,38 +1430,38 @@
    "status": "PROVISIONAL"
   },
   "battlefield/ground_classical.png": {
-   "bytes": 158185,
-   "origin": "external_cloud",
-   "phase": "phase06",
-   "sha256": "757b7da1c345e5af518e648e720ba3b9b6d7344f0460d532af1c82274d08d913",
+   "bytes": 93116,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "f9699ce9fbfa05644dd519193f4860700a28d99f2946153a0b4c1a9dfe1b4406",
    "status": "PROVISIONAL"
   },
   "battlefield/ground_futuristic.png": {
-   "bytes": 137409,
-   "origin": "external_cloud",
-   "phase": "phase06",
-   "sha256": "83f1257d465907e2864dfc2314fed6a924dd970f45b8abb80141bc07b20810bd",
+   "bytes": 108627,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "0a108d3f1cf5b2219dd0512f8e9b32a0bb6639ea65396899f88068ec0c1750ca",
    "status": "PROVISIONAL"
   },
   "battlefield/ground_industrial.png": {
-   "bytes": 114188,
-   "origin": "external_cloud",
-   "phase": "phase06",
-   "sha256": "0cab4953457aeb736abe44a0d7277d960e82cde05cfd1a16d69158ccbaad2525",
+   "bytes": 82878,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "86d8f8e4626f9ba4a9e4831e6774dbbf681c65bf7e3e16020b48b546b9fd818c",
    "status": "PROVISIONAL"
   },
   "battlefield/ground_medieval.png": {
-   "bytes": 173976,
-   "origin": "external_cloud",
-   "phase": "phase06",
-   "sha256": "66bc64c278c5b5d12fabcde569d7fdada95e28cd664a5da5ac2fce1116a2f5c9",
+   "bytes": 118137,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "f8040f03963cfd2f54bd171c519b164b6131c97ad804b587cb86c54eb1287397",
    "status": "PROVISIONAL"
   },
   "battlefield/ground_stone.png": {
-   "bytes": 92671,
-   "origin": "external_cloud",
-   "phase": "phase06",
-   "sha256": "e35ccb4841af0f0215a6fc5b2b359d9f8ab5ba61908d4c814520415962399d64",
+   "bytes": 70724,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "a0845ce3f02f55b51cb693afeafe671e999e4a1a707a66e87099947f0906a8da",
    "status": "PROVISIONAL"
   },
   "battlefield/mid_classical.png": {
@@ -1497,6 +1497,41 @@
    "origin": "external_cloud",
    "phase": "phase06",
    "sha256": "a0c154156a8057c6ab2c92e3770467f3345e2e7d556ca880d5d47764e9197e9d",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/scenery_classical_prop.png": {
+   "bytes": 4516,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "d77d31ae2468afa94752c667f872801633e22c1b87c10b25d52ec61b8bb86142",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/scenery_futuristic_prop.png": {
+   "bytes": 2026,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "896b3177cdc64e64b4b20be10133646299f757dd9c7474e8a55535a4acb83b9c",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/scenery_industrial_prop.png": {
+   "bytes": 2171,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "ac01d3a7c1231b5112d008c1bf23c89e834bd05748e0b13ef5675aca77d93077",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/scenery_medieval_prop.png": {
+   "bytes": 6530,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "ff793977fa435388379d85a3273c952a02f4cd841f690dc92ae5550dd2ab8d5f",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/scenery_stone_prop.png": {
+   "bytes": 6187,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "7408412ce11ecfc4cd28a286b7a2dfb2d34a2225727dc9c9b2999570e4fd13fb",
    "status": "PROVISIONAL"
   },
   "props/prop_classical_column.png": {
@@ -1576,11 +1611,25 @@
    "sha256": "e5d52b217ae5de241599e5a29e6eae7b56105d583a54c7d3d64b0ace2b837c8d",
    "status": "PROVISIONAL"
   },
+  "structures/base_classical_damaged.png": {
+   "bytes": 145253,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "5f8ccdf5babc71f31882fa858beac3dad06a63c5d578dd003777b05c0320fcf6",
+   "status": "PROVISIONAL"
+  },
   "structures/base_futuristic.png": {
    "bytes": 145445,
    "origin": "external_generation",
    "phase": "phase08",
    "sha256": "b359571f1854794ac90524bd4a5c28d5e0dc852fe3af84947876d8147c3a6e7e",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_futuristic_damaged.png": {
+   "bytes": 139735,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "b53b906b1abb5bdb04b9844967af0d32eaf0e3f738a26ec51a4a99fbefa95d63",
    "status": "PROVISIONAL"
   },
   "structures/base_industrial.png": {
@@ -1590,11 +1639,25 @@
    "sha256": "20e2c4e180b41c9245d248b813875d24e396b0e1a8d3a9701479d1d7993aa137",
    "status": "PROVISIONAL"
   },
+  "structures/base_industrial_damaged.png": {
+   "bytes": 170614,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "ef4a7029f282e56826cd115a4dcaff8d639e891ff408e10910449781a65134e1",
+   "status": "PROVISIONAL"
+  },
   "structures/base_medieval.png": {
    "bytes": 178716,
    "origin": "external_generation",
    "phase": "phase08",
    "sha256": "b6797f956daa59f428f354f27efdd7205009bacedfde5abfe5c143e386ce9300",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_medieval_damaged.png": {
+   "bytes": 172978,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "3a41eb821c904e150c98ea606609b99f108a74723d14e81affaf6c5cccf6f68f",
    "status": "PROVISIONAL"
   },
   "structures/base_stone.png": {
@@ -1604,11 +1667,25 @@
    "sha256": "5983d1e39461863d04776984aeb047a1a405c9e9a9c27d90c35cc833e65b361e",
    "status": "PROVISIONAL"
   },
-  "structures/turret_classical.png": {
-   "bytes": 33820,
+  "structures/base_stone_damaged.png": {
+   "bytes": 152340,
    "origin": "external_generation",
    "phase": "phase08",
-   "sha256": "4af68ad30c182c052fad7e97faf82c17f932401d8a0f1200cd4c7542b49ca29c",
+   "sha256": "7167c038ffa8cddb997bf488686f7370d210fc042f50e22e8c12e998e96fe136",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_classical.png": {
+   "bytes": 32750,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "9fed69fbe3d7a37b5019bc75de6154a3a1701cad8d42fbd1a4659dba2b5baef3",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_classical_damaged.png": {
+   "bytes": 32929,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "e11b0efbfb139087615296b9cafe3fe77d12c2aa586973cf2a3d439e0bef6442",
    "status": "PROVISIONAL"
   },
   "structures/turret_futuristic.png": {
@@ -1618,11 +1695,25 @@
    "sha256": "65a94829ab9c2de9845d139db9a958e862c4ffef6705240effdb406447425c66",
    "status": "PROVISIONAL"
   },
+  "structures/turret_futuristic_damaged.png": {
+   "bytes": 37843,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "d979cc053af0392c97eeadf6ceb99cff93be282b87b20df3b004769fd8b1fb35",
+   "status": "PROVISIONAL"
+  },
   "structures/turret_industrial.png": {
    "bytes": 33166,
    "origin": "external_generation",
    "phase": "phase08",
    "sha256": "9bc539ac8cc600e00268031d0c3b70e3321fadeac23c5e4ded33948b67cd9fd8",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_industrial_damaged.png": {
+   "bytes": 33033,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "27e3af6923ca5762ff4c82f4dc7e35c9b556473a380033a51e8b0dc5ee1f3426",
    "status": "PROVISIONAL"
   },
   "structures/turret_medieval.png": {
@@ -1632,6 +1723,13 @@
    "sha256": "3d1a8d66f2afc050f2b2660e6adddfd343154e9de4c14cfc982aaaeb8ad72e8d",
    "status": "PROVISIONAL"
   },
+  "structures/turret_medieval_damaged.png": {
+   "bytes": 35759,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "00482b1ac5b858db3eea6a73cc135a45df57fcf9f2fbca94873222d687abe957",
+   "status": "PROVISIONAL"
+  },
   "structures/turret_stone.png": {
    "bytes": 27457,
    "origin": "external_generation",
@@ -1639,11 +1737,53 @@
    "sha256": "2d30d53ab6aa09008f13ed4bae8016fb36211f0a90872185bf47937a27e66671",
    "status": "PROVISIONAL"
   },
+  "structures/turret_stone_damaged.png": {
+   "bytes": 26401,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "05e33d708bae25ea54edcaf4b38491fbdd0efe40903262d379998c8493cf4da1",
+   "status": "PROVISIONAL"
+  },
   "ui/icon.png": {
    "bytes": 1335,
    "origin": "external_local_synthesis",
    "phase": "phase07",
    "sha256": "59703ec90878482bf19ae862c8e60208fff22f4ad42ea8d3b54aace857c04852",
+   "status": "PROVISIONAL"
+  },
+  "ui/icons/era_classical.png": {
+   "bytes": 4274,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "7f586347841bf14614719738c75783f47afda3bc528568e00d23662302709ede",
+   "status": "PROVISIONAL"
+  },
+  "ui/icons/era_futuristic.png": {
+   "bytes": 3770,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "129aff16973df693657c81690fe25333dc042fcc9df7c285717ee2684e5f1bb5",
+   "status": "PROVISIONAL"
+  },
+  "ui/icons/era_industrial.png": {
+   "bytes": 5113,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "e2788513dc4b7d2c3b952aa1a78a248a44ee49b74c934592638f01c597a11ba8",
+   "status": "PROVISIONAL"
+  },
+  "ui/icons/era_medieval.png": {
+   "bytes": 3471,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "85454ad8f394f006d04a28e3c1e97c4d68e518d50fa115e7a38b40884a574a91",
+   "status": "PROVISIONAL"
+  },
+  "ui/icons/era_stone.png": {
+   "bytes": 3583,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "ba3e27f758ab6d3b55dfd1f4ee92901f85a6ac618cfd592d8d55c22543a69093",
    "status": "PROVISIONAL"
   },
   "ui/icons/icon_era.png": {
@@ -1785,6 +1925,97 @@
    "phase": "phase05",
    "sha256": "b8116a9487152802a499b08631a4d63652b58ff06340298e060d9318e3647453",
    "status": "PROVISIONAL"
+  },
+  "vfx/fx_debris_burst.png": {
+   "bytes": 3992,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "ee8c45905df88f809513edfff3f0f45207fb9763990c14c0d615684cd4e4f9e6",
+   "status": "PROVISIONAL"
+  },
+  "vfx/fx_dust_puff.png": {
+   "bytes": 4912,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "2c4ffcb62e4f9ce7d27469d9d699849a91688cb88abec1dbcf539bb9fe3d7216",
+   "status": "PROVISIONAL"
+  },
+  "vfx/fx_hit_spark.png": {
+   "bytes": 4002,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "ebe7fefc8e88ab710b79fc5f506d62db9e5aa29d7c51e2f3f6af64088ba760e1",
+   "status": "PROVISIONAL"
+  },
+  "vfx/fx_muzzle_flash.png": {
+   "bytes": 3827,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "155eb0b67826461c36ab4979193ed6802628c5ae421ae32cda76cfca5890e6a4",
+   "status": "PROVISIONAL"
+  },
+  "vfx/fx_smoke_plume.png": {
+   "bytes": 5640,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "7593cc10d3b51d130284e3aedcf8290394b0b47688066701a7d988be95172f18",
+   "status": "PROVISIONAL"
+  },
+  "vfx/projectiles/proj_arrow.png": {
+   "bytes": 547,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "7cbf8c20b8acc78669f7f37aab0ae958c4824f4a283644f6fa4ef63eceeacfa7",
+   "status": "PROVISIONAL"
+  },
+  "vfx/projectiles/proj_bolt.png": {
+   "bytes": 770,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "2148fb5699f45b22818a040da34ac6f1ff5755e460ad0d37439b912d7eff8e2c",
+   "status": "PROVISIONAL"
+  },
+  "vfx/projectiles/proj_javelin.png": {
+   "bytes": 904,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "843f1bcd384fff27640cf7d41398b3917404ef7ef1b4f13365dfd1990f7a2596",
+   "status": "PROVISIONAL"
+  },
+  "vfx/projectiles/proj_plain.png": {
+   "bytes": 502,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "7ea2dfa570a2732de9b08d431e9b9e5b71399b3b1f34a13e0f38137e67b62b9e",
+   "status": "PROVISIONAL"
+  },
+  "vfx/projectiles/proj_plasma.png": {
+   "bytes": 1245,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "3384d5fdc1fb044544e3edc0ec7734a9fd5dc0f4f2bfe53470ac205303bf1a61",
+   "status": "PROVISIONAL"
+  },
+  "vfx/projectiles/proj_round.png": {
+   "bytes": 468,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "23e9cd8146f3bc846c3c1bd356b42fb9fe68998da2a5f1cb30b701dbbfff4c58",
+   "status": "PROVISIONAL"
+  },
+  "vfx/projectiles/proj_shell.png": {
+   "bytes": 787,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "14b0cad3df9598940ffcc23d33cea06596f5f9def7ba2fa4db4bad8eda54506d",
+   "status": "PROVISIONAL"
+  },
+  "vfx/projectiles/proj_stone.png": {
+   "bytes": 1187,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "148a92cd6befb47bbbf70f7b1472322fba53a1482ce60b00be58fedf6d94ddc9",
+   "status": "PROVISIONAL"
   }
  },
  "counts": {
@@ -1793,9 +2024,9 @@
   "ground": 5,
   "midground": 5,
   "props": 10,
-  "structures": 10,
-  "total": 255,
-  "ui": 21
+  "structures": 20,
+  "total": 288,
+  "ui": 26
  },
  "phases": {
   "phase05": {
@@ -1833,15 +2064,21 @@
    "provenance": {
     "_source_commit_note": "the studio HEAD when this staging ran; the studio commits concurrently, so delivery_commits pins each manifest and the per-file sha256 pins the bytes.",
     "delivery_commits": {
-     "batch02b_structures_READY.json": "65aa53a"
+     "batch02b_structures_READY.json": "a6ef6fb",
+     "batch03_environment_READY.json": "a6ef6fb",
+     "batch04_vfx_READY.json": "0be4544",
+     "batch06_icons_READY.json": "06246ec"
     },
     "delivery_manifests": [
-     "batch02b_structures_READY.json"
+     "batch02b_structures_READY.json",
+     "batch04_vfx_READY.json",
+     "batch06_icons_READY.json",
+     "batch03_environment_READY.json"
     ],
     "note": "The generator is a hosted image service with a quota, so these bytes cannot be reproduced in this project. The manifest hash is the record.",
     "origin": "external_generation",
     "regenerable_here": false,
-    "source_commit": "0e222e088f72",
+    "source_commit": "0971a3adbe5b",
     "source_repository": "../age-evolution-art",
     "source_repository_remote": null,
     "studio": "Antigravity (independent art studio, separate repository)"

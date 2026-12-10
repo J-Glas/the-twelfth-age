@@ -59,12 +59,23 @@ MIN_BOX_FILL = contract.MIN_VISIBLE_FILL
 ## refused as a mis-statement rather than a rounding difference.
 MANIFEST_TOLERANCE = 0.03
 
-# The batch key the caller names -> the delivery manifest it resolves to.
+# The batch key the caller names -> the delivery manifest it resolves to. The art repository
+# publishes `data/ART_INTEGRATION_INDEX.json` as the authoritative list; this map is the subset
+# this pipeline has been taught to screen, and a batch that is not here is refused by name
+# rather than passed through unchecked.
 BATCHES = {
+    "batch01d": "batch01d_atmosphere_READY.json",
+    "batch01e": "batch01e_env_animations_READY.json",
     "batch02b": "batch02b_structures_READY.json",
-    "batch04": "batch04_vfx_READY.json",
-    "batch06": "batch06_icons_READY.json",
     "batch03": "batch03_environment_READY.json",
+    "batch03b": "batch03b_destruction_READY.json",
+    "batch04": "batch04_vfx_READY.json",
+    "batch04b": "batch04b_advanced_vfx_READY.json",
+    "batch04c": "batch04c_reduced_motion_and_ground_READY.json",
+    "batch05b": "batch05b_units_refinement_READY.json",
+    "batch06": "batch06_icons_READY.json",
+    "batch06b": "batch06b_portrait_candidates_READY.json",
+    "batch06c": "batch06c_ui_chrome_READY.json",
 }
 
 
@@ -139,9 +150,11 @@ def screen(asset: dict) -> tuple[bool, str, str]:
     return True, "", digest
 
 
-def run(batches: list[str], check_only: bool) -> int:
+def run(batches: list[str], check_only: bool, defer: dict[str, str] | None = None) -> int:
     staged: dict[str, dict] = {}
     excluded: dict[str, dict] = {}
+    deferred: dict[str, dict] = {}
+    defer = defer or {}
     manifests = []
     for key in batches:
         name = BATCHES.get(key)
@@ -158,6 +171,12 @@ def run(batches: list[str], check_only: bool) -> int:
             return 2
         manifests.append(name)
         for asset in manifest["assets"]:
+            if asset["asset_id"] in defer:
+                deferred[asset["asset_id"]] = {
+                    "batch": key, "filename": asset["filename"],
+                    "reason": defer[asset["asset_id"]], "verdict": "DEFERRED",
+                }
+                continue
             ok, reason, digest = screen(asset)
             if not ok:
                 excluded[asset["asset_id"]] = {
@@ -174,7 +193,10 @@ def run(batches: list[str], check_only: bool) -> int:
             }
 
     print(f"{sum(len(json.loads((ART / 'manifests' / n).read_text(encoding='utf-8'))['assets']) for n in manifests)}"
-          f" asset(s) in {', '.join(manifests)}: {len(staged)} verified, {len(excluded)} refused")
+          f" asset(s) in {', '.join(manifests)}: {len(staged)} verified, {len(excluded)} refused,"
+          f" {len(deferred)} deferred")
+    for asset_id, row in sorted(deferred.items()):
+        print(f"  DEFERRED {asset_id}: {row['reason']}")
     for asset_id, row in sorted(excluded.items()):
         print(f"  REFUSED {asset_id}: {row['reason']}")
 
@@ -188,6 +210,13 @@ def run(batches: list[str], check_only: bool) -> int:
         target = STAGE / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
+    pruned = 0
+    for existing in sorted(STAGE.rglob("*.png")):
+        if existing.relative_to(STAGE).as_posix() not in staged:
+            existing.unlink()
+            pruned += 1
+    if pruned:
+        print(f"pruned {pruned} previously staged file(s) this run does not screen")
 
     payload = {
         "_about": "Externally delivered art, verified against its READY manifest and staged "
@@ -211,6 +240,7 @@ def run(batches: list[str], check_only: bool) -> int:
         "min_box_fill": MIN_BOX_FILL,
         "files": staged,
         "refused": excluded,
+        "deferred": deferred,
     }
     STAGE.mkdir(parents=True, exist_ok=True)
     (STAGE / "phase08_manifest.json").write_text(
@@ -225,8 +255,18 @@ def main() -> int:
                         help=f"comma separated, from: {', '.join(BATCHES)}")
     parser.add_argument("--check", action="store_true",
                         help="screen the delivery; stage nothing")
+    parser.add_argument("--exclude", action="append", default=[], metavar="ASSET_ID=REASON",
+                        help="screen nothing about this asset and record why it is not placed; "
+                             "repeatable. A deferral is a decision with a reason, not a silent "
+                             "omission, and it is written into the staged manifest.")
     args = parser.parse_args()
-    return run([b.strip() for b in args.batches.split(",") if b.strip()], args.check)
+    defer: dict[str, str] = {}
+    for item in args.exclude:
+        if "=" not in item:
+            parser.error(f"--exclude wants ASSET_ID=REASON, got {item!r}")
+        asset_id, _, reason = item.partition("=")
+        defer[asset_id.strip()] = reason.strip() or "no reason given"
+    return run([b.strip() for b in args.batches.split(",") if b.strip()], args.check, defer)
 
 
 if __name__ == "__main__":

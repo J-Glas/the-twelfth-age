@@ -407,6 +407,31 @@ func projectile_shape(style: String) -> Dictionary:
 	return (rows.get("shapes", {}) as Dictionary).get(style, {})
 
 
+func projectile_sprite(unit_id: String, style: String) -> String:
+	## The delivered drawing for a shot, or "" when the family has none. A unit's own override
+	## wins over its weapon family (REQ-K03).
+	var rows: Dictionary = visuals.get("projectiles", {})
+	var by_unit: Dictionary = rows.get("sprite_by_unit", {})
+	if by_unit.has(unit_id):
+		return String(by_unit[unit_id])
+	var sprites: Dictionary = rows.get("sprites", {})
+	return String(sprites.get(style, ""))
+
+
+func fx_sprite(kind: String) -> Dictionary:
+	## The delivered effect drawing for a kind, with the size it is drawn at, or {} for a kind
+	## that keeps its procedural particles (REQ-L06).
+	return (visuals.get("fx", {}).get("sprites", {}) as Dictionary).get(kind, {})
+
+
+func scenery_sprite(era_index_value: int) -> Dictionary:
+	## The era's delivered scenery prop and its size, or {} when the field draws the silhouette
+	## in `eras.<id>.scenery` instead.
+	var era_id := String(era(era_index_value).get("id", ""))
+	var rows: Dictionary = visuals.get("scenery_sprites", {}).get("eras", {})
+	return rows.get(era_id, {})
+
+
 func melee_impact(unit_id: String) -> String:
 	## The family of material a hand blow belongs to: "blunt" for a club or a shoulder-charged
 	## cannon, "edged" for everything else. Declared in visuals.json beside the projectile

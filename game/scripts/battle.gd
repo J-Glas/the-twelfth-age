@@ -879,19 +879,49 @@ func _build_projectile_view(attacker: Fighter) -> Node2D:
 	var length := float(shape.get("length", 24.0))
 	var width := float(shape.get("width", 6.0))
 	var points: Array = shape.get("outline", [[-1.0, -0.5], [1.0, 0.0], [-1.0, 0.5], [-0.6, 0.0]])
-	var arrow := Polygon2D.new()
-	arrow.name = "Projectile.%s" % style
-	arrow.polygon = _silhouette(points, length, width)
-	arrow.color = _team_colour(attacker.side).lightened(0.45)
-	arrow.scale = Vector2(1.0 if attacker.side == SIDE_PLAYER else -1.0, 1.0)
+	# The delivered drawing for this weapon family, fitted to the length and width the shape
+	# already declares - so the art is the silhouette, not a second thing that flies (REQ-K03).
+	var shot: Texture2D = ArtLibrary.projectile_sprite(
+		data.projectile_sprite(attacker.unit_id, style))
+	var arrow: Node2D
+	if shot != null:
+		var drawn := Sprite2D.new()
+		drawn.name = "Projectile.%s" % style
+		drawn.texture = shot
+		drawn.scale = Vector2(length / float(maxi(shot.get_width(), 1)),
+			width / float(maxi(shot.get_height(), 1)))
+		arrow = drawn
+	else:
+		var poly := Polygon2D.new()
+		poly.name = "Projectile.%s" % style
+		poly.polygon = _silhouette(points, length, width)
+		poly.color = _team_colour(attacker.side).lightened(0.45)
+		arrow = poly
+	# Mirror the shot by facing, but keep the scale that was fitted above: replacing it would
+	# draw a 2x delivery at 2x on the field, which is the opposite of the declared size the
+	# data promises and the size gate measures (REQ-K03).
+	var facing := 1.0 if attacker.side == SIDE_PLAYER else -1.0
+	arrow.scale = Vector2(facing * absf(arrow.scale.x), arrow.scale.y)
 	var glow := float(shape.get("glow", 0.0))
 	if glow > 0.0:
-		var halo := Polygon2D.new()
+		# The halo is a bigger, brighter copy of whatever is drawn, so it has to be built from
+		# the same material. Reaching into the drawn node for a `polygon` is not a question a
+		# Sprite2D can answer: it raises an error every time a glowing weapon fires.
+		var halo: Node2D
+		if shot != null:
+			var glow_sprite := Sprite2D.new()
+			glow_sprite.texture = shot
+			glow_sprite.scale = Vector2(1.0 + glow, 1.0 + glow)
+			glow_sprite.modulate = Color(_team_colour(attacker.side).lightened(0.75), 0.45)
+			halo = glow_sprite
+		else:
+			var glow_poly := Polygon2D.new()
+			glow_poly.polygon = _silhouette(points, length, width)
+			glow_poly.scale = Vector2(1.0 + glow, 1.0 + glow)
+			glow_poly.color = _team_colour(attacker.side).lightened(0.75)
+			glow_poly.modulate.a = 0.45
+			halo = glow_poly
 		halo.name = "Glow"
-		halo.polygon = arrow.polygon
-		halo.scale = Vector2(1.0 + glow, 1.0 + glow)
-		halo.color = _team_colour(attacker.side).lightened(0.75)
-		halo.modulate.a = 0.45
 		arrow.add_child(halo)
 	if trail_enabled:
 		# A short fading tail makes a fast shot readable at speed; it lives in world space
@@ -1353,6 +1383,14 @@ func _era_visual_for(side: int) -> Dictionary:
 	return data.visuals_for_era(era_index(side))
 
 
+func _era_visual_for_era(era: String) -> Dictionary:
+	## The visuals row of an era named by id, for callers that hold the id rather than a side.
+	for index in range(data.era_count()):
+		if String(data.era(index).get("id", "")) == era:
+			return data.visuals_for_era(index)
+	return {}
+
+
 func _damage_state(fraction: float) -> String:
 	## Drawing only, from the declared thresholds: a base that has lost two thirds of its health
 	## has to look like it (REQ-K02).
@@ -1574,12 +1612,47 @@ func _refresh_structure_damage() -> void:
 					* 0.62, Color(0.30, 0.30, 0.34))
 		var art := node.get_node_or_null("Art") as Sprite2D
 		if art != null:
-			# Worn paint, not a second drawing: soot and a slight list as the building is
-			# beaten down, always from the same declared state thresholds (REQ-K02).
+			# The delivered worn take, when the studio shipped one for this era: a building that
+			# has lost two thirds of its health reads as worn from across the field instead of
+			# only being told so by a bar. The swap is between two canvases of identical size
+			# and footprint, so the sprite does not move (REQ-K02).
+			_apply_worn_art(art, "base", String(data.era(era_index(base.side)).get("id", "")),
+				state != "sound")
+			# Worn paint on top of it: soot and a slight list as the building is beaten down,
+			# always from the same declared state thresholds (REQ-K02).
 			var soot := 0.0 if state == "sound" else (0.18 if state == "damaged" else 0.34)
 			var tint: Color = art.get_meta("team_tint", Color(1, 1, 1))
 			art.modulate = tint.darkened(soot)
 			art.rotation = 0.0 if state == "sound" else 0.02
+
+
+func _apply_worn_art(art: Sprite2D, kind: String, era: String, worn: bool) -> void:
+	## Swap a structure's drawing between the intact and the worn take, remembering which one is
+	## up so a settled building is not re-read every frame. A missing worn take leaves the intact
+	## drawing in place: `ArtLibrary.structure` falls back to it.
+	if art == null or era == "":
+		return
+	var wanted := "worn" if worn else "intact"
+	if String(art.get_meta("art_state", "")) == wanted:
+		return
+	var texture: Texture2D = ArtLibrary.structure(kind, era, worn)
+	if texture == null:
+		return
+	var previous: Texture2D = art.texture
+	art.texture = texture
+	# The delivered worn take is the same canvas as the intact one, so the sprite keeps its
+	# scale and its planted feet. A take that is not the same canvas is refitted from the era's
+	# declared footprint rather than left at a scale that belonged to another drawing.
+	if previous == null or previous.get_size() != texture.get_size():
+		var profile: Dictionary = _era_visual_for_era(era).get(kind, {})
+		var box := Vector2(float(profile.get("width", texture.get_width())),
+			float(profile.get("height", texture.get_height())))
+		var scale_factor: float = minf(box.y / float(maxi(texture.get_height(), 1)),
+			box.x / float(maxi(texture.get_width(), 1)))
+		art.scale = Vector2(scale_factor, scale_factor)
+		art.position = Vector2(-float(texture.get_width()) * scale_factor * 0.5,
+			-float(texture.get_height()) * scale_factor)
+	art.set_meta("art_state", wanted)
 
 
 func _add_ground_ring(node: Node2D, side: int) -> void:
@@ -1711,9 +1784,15 @@ func _spawn_effect(kind: String, x: float, y: float, colour: Color) -> Node2D:
 	var node := Node2D.new()
 	node.name = "Fx_%s" % kind
 	node.position = Vector2(x, y)
+	# A delivered drawing for this kind replaces the particles rather than sitting behind them:
+	# two marks for one impact read as a defect. The particles stay as the fallback for a kind
+	# with no delivery, so a missing file degrades the effect instead of removing it.
+	var art := _effect_art(kind)
+	if art != null:
+		node.add_child(art)
 	# The particle count is a display setting and never a rule: halving it changes how busy
 	# the field looks and nothing else (REQ-L04).
-	var particles := maxi(int(round(float(row.get("particles", 4)) * particle_scale)), 1)
+	var particles := maxi(int(round(float(row.get("particles", 4)) * particle_scale)), 1) if art == null else 0
 	var spread := float(row.get("spread", 16.0))
 	var radius := float(row.get("radius", 14.0))
 	var flatness := float(row.get("flatness", 0.55))
@@ -1747,6 +1826,30 @@ func _spawn_effect(kind: String, x: float, y: float, colour: Color) -> Node2D:
 	})
 	fx_spawns += 1
 	return node
+
+
+func _effect_art(kind: String) -> Sprite2D:
+	## The delivered contact effect for this kind, fitted to the size `visuals.json` declares,
+	## or null when the kind has no delivery.
+	##
+	## It is centred on the effect node, so it inherits the rise, the drift, the fade and the
+	## self-freeing the particles already have - one lifetime for the mark, whichever way it is
+	## drawn (REQ-I02). The team colour is deliberately not applied: these drawings carry their
+	## own palette, and tinting them would make every era's dust the same washed blue.
+	var row := data.fx_sprite(kind)
+	if row.is_empty():
+		return null
+	var texture: Texture2D = ArtLibrary.effect(String(row.get("file", "")))
+	if texture == null:
+		return null
+	var sprite := Sprite2D.new()
+	sprite.name = "Art"
+	sprite.texture = texture
+	var want_w := float(row.get("width", texture.get_width()))
+	var want_h := float(row.get("height", texture.get_height()))
+	sprite.scale = Vector2(want_w / float(maxi(texture.get_width(), 1)),
+		want_h / float(maxi(texture.get_height(), 1)))
+	return sprite
 
 
 func _kick(strength: float) -> void:

@@ -932,6 +932,20 @@
       "industrial_grenadier": "shell",
       "futuristic_scout": "plasma",
       "futuristic_heavy": "plasma"
+    },
+    "sprites": {
+      "_about": "The delivered shot drawings (batch 04), one per weapon family named in `shapes`. Each is drawn at the `length` and `width` its shape already declares, so the art cannot outgrow the silhouette a test measures.",
+      "plain": "proj_plain.png",
+      "stone": "proj_stone.png",
+      "arrow": "proj_arrow.png",
+      "bolt": "proj_bolt.png",
+      "round": "proj_round.png",
+      "shell": "proj_shell.png",
+      "plasma": "proj_plasma.png"
+    },
+    "sprite_by_unit": {
+      "_about": "A unit's shot drawn differently from its weapon family. The classical spearman carries a javelin; `plain` covers a sling bolt as well, so the family alone cannot say which drawing is right.",
+      "classical_spearman": "proj_javelin.png"
     }
   },
   "melee_impact": {
@@ -953,5 +967,65 @@
         "state": "broken"
       }
     ]
+  },
+  "fx": {
+    "_about": "The delivered contact effects (batch 04), one drawing per effect kind and the size the game draws it at. A kind that is not listed here keeps the procedural particles in battle.gd, so a missing delivery degrades instead of breaking: an effect is view state and never a rule.",
+    "sprites": {
+      "dust": {
+        "file": "fx_dust_puff.png",
+        "width": 48,
+        "height": 48
+      },
+      "footfall": {
+        "file": "fx_dust_puff.png",
+        "width": 30,
+        "height": 30
+      },
+      "debris": {
+        "file": "fx_debris_burst.png",
+        "width": 56,
+        "height": 56
+      },
+      "structure": {
+        "file": "fx_debris_burst.png",
+        "width": 64,
+        "height": 64
+      },
+      "muzzle": {
+        "file": "fx_muzzle_flash.png",
+        "width": 48,
+        "height": 48
+      },
+      "smoke": {
+        "file": "fx_smoke_plume.png",
+        "width": 64,
+        "height": 64
+      }
+    }
+  },
+  "scenery_sprites": {
+    "_about": "The delivered era scenery prop (batch 03), drawn in the far band beside the procedural horizon line. Optional by construction: without it the field keeps the silhouette it can draw.",
+    "eras": {
+      "stone": {
+        "width": 96,
+        "height": 96
+      },
+      "classical": {
+        "width": 96,
+        "height": 96
+      },
+      "medieval": {
+        "width": 96,
+        "height": 96
+      },
+      "industrial": {
+        "width": 96,
+        "height": 96
+      },
+      "futuristic": {
+        "width": 96,
+        "height": 96
+      }
+    }
   }
 }

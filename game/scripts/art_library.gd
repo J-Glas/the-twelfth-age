@@ -16,6 +16,7 @@ class_name ArtLibrary
 const FIELD_DIR := "res://assets/battlefield/"
 const STRUCTURE_DIR := "res://assets/structures/"
 const UI_DIR := "res://assets/ui/"
+const VFX_DIR := "res://assets/vfx/"
 
 ## Loaded textures by path. A miss is cached as null on purpose: a scan of a running match
 ## must not re-stat the filesystem every frame.
@@ -39,9 +40,40 @@ static func mid_layer(era: String) -> Texture2D:
 	return _texture(FIELD_DIR + "mid_%s.png" % era)
 
 
-static func structure(kind: String, era: String) -> Texture2D:
+static func structure(kind: String, era: String, damaged: bool = false) -> Texture2D:
 	## `kind` is "base" or "turret"; `era` is the era id from ages.json.
+	##
+	## `damaged` asks for the worn take the studio delivered beside the intact one. The two are
+	## the same canvas size and the same footprint, so a swap at runtime cannot move the
+	## building or change what it hides; a missing damaged take falls back to the intact one
+	## rather than to a grown silhouette, because a building that vanishes when it is hit is
+	## worse than a building that does not look hit yet.
+	if damaged:
+		var worn := _texture(STRUCTURE_DIR + "%s_%s_damaged.png" % [kind, era])
+		if worn != null:
+			return worn
 	return _texture(STRUCTURE_DIR + "%s_%s.png" % [kind, era])
+
+
+static func effect(file: String) -> Texture2D:
+	## A delivered contact effect: a drawn puff, spark, plume or flash (REQ-L06).
+	return _texture(VFX_DIR + file)
+
+
+static func projectile_sprite(file: String) -> Texture2D:
+	## A delivered shot. Drawn at the size `visuals.json` declares for its shape, so the art and
+	## the silhouette it replaces cannot drift apart.
+	return _texture(VFX_DIR + "projectiles/" + file)
+
+
+static func era_emblem(era: String) -> Texture2D:
+	## The era's emblem, for the banner that announces a new age (REQ-K05).
+	return _texture(UI_DIR + "icons/era_%s.png" % era)
+
+
+static func scenery_prop(era: String) -> Texture2D:
+	## A foreground silhouette for the era, drawn in the far band the field already has.
+	return _texture(FIELD_DIR + "scenery_%s_prop.png" % era)
 
 
 static func menu_keyart() -> Texture2D:

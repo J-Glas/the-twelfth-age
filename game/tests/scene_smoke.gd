@@ -1869,6 +1869,7 @@ func _test_generated_art() -> void:
 					"REQ-L01 %s %s is a building and not a sliver" % [era_id, kind],
 					"visible %.1f of %.0f px wide" % [visible_w, box_w])
 	_test_structure_contract_fixtures()
+	_test_delivered_art_bindings()
 
 	var scene: PackedScene = load("res://scenes/battle.tscn")
 	var battle := scene.instantiate() as Battle
@@ -2171,3 +2172,204 @@ func _fixture_canvas(canvas: Vector2i, draw_height: int, side_pad: int, bottom_p
 	var body := Rect2i(left, top, width, maxi(canvas.y - bottom_pad - top, 0))
 	image.fill_rect(body, Color(0.59, 0.55, 0.51, 1.0))
 	return image
+
+
+func _test_delivered_art_bindings() -> void:
+	## REQ-K03/K05/L06: the delivered drawings are not just files in the tree - the running game
+	## asks for them and draws them.
+	##
+	## Copying a PNG into `game/assets` is the thing this suite already refuses to call
+	## integration. What is checked here is that each delivery has a name in the data, that the
+	## name resolves through `ArtLibrary` to a texture of the size the data claims, that a fired
+	## shot is the delivered sprite rather than the polygon it replaces, that a worn building is
+	## the worn take, and that an effect spawns the drawn mark and still frees itself.
+	var data := GameData.shared()
+
+	# 1. Every declared effect drawing loads, at the size the data says.
+	var fx_rows: Dictionary = data.visuals.get("fx", {}).get("sprites", {})
+	check(fx_rows.size() >= 5, "REQ-L06 five contact effects are declared", str(fx_rows.keys()))
+	for kind in fx_rows:
+		var row: Dictionary = fx_rows[kind]
+		var texture: Texture2D = ArtLibrary.effect(String(row.get("file", "")))
+		check(texture != null, "REQ-L06 the %s effect drawing loads" % kind,
+			String(row.get("file", "")))
+		if texture != null:
+			var want_w := float(row.get("width", 0))
+			var want_h := float(row.get("height", 0))
+			var factor := minf(want_h / float(maxi(texture.get_height(), 1)),
+				want_w / float(maxi(texture.get_width(), 1)))
+			check(absf(float(texture.get_width()) * factor - want_w) <= 1.0
+					and absf(float(texture.get_height()) * factor - want_h) <= 1.0,
+				"REQ-L06 the %s drawing fits the size the data declares" % kind,
+				"%dx%d into %.0fx%.0f" % [texture.get_width(), texture.get_height(),
+					want_w, want_h])
+
+	# 2. Every weapon family and every per-unit override has a drawing.
+	var sprites: Dictionary = data.visuals.get("projectiles", {}).get("sprites", {})
+	var overrides: Dictionary = data.visuals.get("projectiles", {}).get("sprite_by_unit", {})
+	for style in sprites:
+		if String(style).begins_with("_"):
+			continue
+		var texture: Texture2D = ArtLibrary.projectile_sprite(String(sprites[style]))
+		check(texture != null, "REQ-K03 the %s shot drawing loads" % style,
+			String(sprites[style]))
+	for unit_id in overrides:
+		if String(unit_id).begins_with("_"):
+			continue
+		var texture: Texture2D = ArtLibrary.projectile_sprite(String(overrides[unit_id]))
+		check(texture != null, "REQ-K03 the %s shot override loads" % unit_id,
+			String(overrides[unit_id]))
+	# Every unit that shoots resolves to a drawing, not to an empty name.
+	for unit_id in data.units:
+		if not bool(data.unit(unit_id).get("projectile", false)):
+			continue
+		var style := data.projectile_style(unit_id)
+		var file := data.projectile_sprite(unit_id, style)
+		check(file != "", "REQ-K03 %s resolves to a shot drawing" % unit_id, style)
+		check(ArtLibrary.projectile_sprite(file) != null,
+			"REQ-K03 %s draws a shot that exists" % unit_id, file)
+
+	# 3. Every era emblem and every era scenery prop loads.
+	for index in range(data.era_count()):
+		var era_id := String(data.era(index).get("id", ""))
+		check(ArtLibrary.era_emblem(era_id) != null,
+			"REQ-K05 %s has an era emblem" % era_id)
+		var scenery: Dictionary = data.scenery_sprite(index)
+		check(not scenery.is_empty(), "REQ-K04 %s declares a scenery prop" % era_id)
+		if scenery.is_empty():
+			continue
+		var prop: Texture2D = ArtLibrary.scenery_prop(era_id)
+		check(prop != null, "REQ-K04 %s scenery prop loads" % era_id)
+
+	# 4. A shot in flight is the delivered sprite, fitted to the shape's declared size.
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var battle := scene.instantiate() as Battle
+	battle.setup({"seed": 17, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var shooter := ""
+	for unit_id in data.units:
+		if bool(data.unit(unit_id).get("projectile", false)) \
+				and int(data.unit(unit_id).get("era_index", 99)) == 0:
+			shooter = String(unit_id)
+			break
+	if shooter == "":
+		for unit_id in data.units:
+			if bool(data.unit(unit_id).get("projectile", false)):
+				shooter = String(unit_id)
+				break
+	check(shooter != "", "REQ-K03 the roster has a shooter to draw")
+	if shooter != "":
+		var side := Battle.SIDE_PLAYER
+		# Put both sides into the shooter's era so the shot and its drawing agree.
+		var fighter := battle.spawn_unit_at(side, shooter, battle.base_of(side).x + 120.0)
+		check(fighter != null, "REQ-K03 the shooter is on the field")
+		if fighter != null:
+			var style := data.projectile_style(shooter)
+			var shape := data.projectile_shape(style)
+			var view := battle._build_projectile_view(fighter)
+			check(view is Sprite2D, "REQ-K03 a shot is drawn from the delivered sprite",
+				"drawn as %s" % view.get_class())
+			if view is Sprite2D:
+				var sprite := view as Sprite2D
+				var want_length := float(shape.get("length", 24.0))
+				var want_width := float(shape.get("width", 6.0))
+				var drawn_w := float(sprite.texture.get_width()) * absf(sprite.scale.x)
+				var drawn_h := float(sprite.texture.get_height()) * absf(sprite.scale.y)
+				check(absf(drawn_w - want_length) <= 1.0 and absf(drawn_h - want_width) <= 1.0,
+					"REQ-K03 the shot is drawn at its declared size",
+					"%.1fx%.1f against %.0fx%.0f" % [drawn_w, drawn_h, want_length, want_width])
+			view.queue_free()
+		battle.free()
+
+	# 5. A worn base draws the worn take, and returns to the intact one when it is not worn.
+	var worn_battle := scene.instantiate() as Battle
+	worn_battle.setup({"seed": 19, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(worn_battle)
+	for side in worn_battle.bases:
+		var base = worn_battle.bases[side]
+		if base.node == null:
+			continue
+		var art := base.node.get_node_or_null("Art") as Sprite2D
+		check(art != null, "REQ-K02 base %d is drawn from art" % int(side))
+		if art == null:
+			continue
+		var era_id := String(worn_battle.data.era(worn_battle.era_index(int(side))).get("id", ""))
+		check(art.texture == ArtLibrary.structure("base", era_id, false),
+			"REQ-K02 base %d starts on the intact take" % int(side))
+		# Two thirds of the health gone is the first declared damage state.
+		base.health = base.max_health * 0.5
+		worn_battle._refresh_structure_damage()
+		var worn: Texture2D = ArtLibrary.structure("base", era_id, true)
+		check(art.texture == worn,
+			"REQ-K02 base %d swaps to the delivered worn take" % int(side),
+			"the delivered take did not load, so the field kept the intact one")
+		check(art.texture.get_size() == ArtLibrary.structure("base", era_id, false).get_size(),
+			"REQ-K02 the worn take is the same canvas, so the building does not move")
+		base.health = base.max_health
+		worn_battle._refresh_structure_damage()
+		check(art.texture == ArtLibrary.structure("base", era_id, false),
+			"REQ-K02 a repaired base returns to the intact take")
+	worn_battle.free()
+
+	# 6. An effect that has a drawing spawns it, and still frees itself.
+	var fx_battle := scene.instantiate() as Battle
+	fx_battle.setup({"seed": 23, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(fx_battle)
+	var drawn_kinds := 0
+	for kind in fx_rows:
+		var before := fx_battle.effect_count()
+		var mark := fx_battle._spawn_effect(String(kind), 400.0, fx_battle._ground_y - 40.0,
+			Color(0.5, 0.5, 0.5))
+		if mark == null:
+			continue
+		var art := mark.get_node_or_null("Art")
+		check(art != null, "REQ-L06 the %s effect is drawn from its delivery" % kind)
+		if art != null:
+			drawn_kinds += 1
+			check(mark.get_child_count() == 1,
+				"REQ-L06 a drawn effect does not also spawn particles, so one impact is one mark")
+		fx_battle.effects[before]["t"] = float(fx_battle.effects[before]["life"]) + 0.01
+		fx_battle._tick_effects(0.0)
+		check(fx_battle.effect_count() == before,
+			"REQ-L06 the %s effect frees itself on its own lifetime" % kind)
+	check(drawn_kinds >= 5, "REQ-L06 every declared effect kind draws its delivery",
+		str(drawn_kinds))
+	fx_battle.free()
+	ArtLibrary.clear_cache()
+
+	# 7. A glowing weapon draws its shot and its halo, and neither of them needs a polygon.
+	#    The halo used to be built from the drawn node's own `polygon`, which a Sprite2D does
+	#    not have: every glowing family raised an error when it fired.
+	var glow_battle := scene.instantiate() as Battle
+	glow_battle.setup({"seed": 29, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(glow_battle)
+	var glowing := ""
+	for unit_id in data.units:
+		if not bool(data.unit(unit_id).get("projectile", false)):
+			continue
+		if float(data.projectile_shape(data.projectile_style(unit_id)).get("glow", 0.0)) > 0.0:
+			glowing = String(unit_id)
+			break
+	check(glowing != "", "REQ-K03 the roster has a glowing shot to draw")
+	if glowing != "":
+		var glow_side := Battle.SIDE_ENEMY
+		var glow_fighter := glow_battle.spawn_unit_at(glow_side, glowing,
+			glow_battle.base_of(glow_side).x - 120.0)
+		check(glow_fighter != null, "REQ-K03 the glowing shooter is on the field")
+		if glow_fighter != null:
+			var glow_shape: Dictionary = data.projectile_shape(data.projectile_style(glowing))
+			var glow_view: Node2D = glow_battle._build_projectile_view(glow_fighter)
+			check(glow_view != null, "REQ-K03 a glowing shot is drawn")
+			if glow_view != null:
+				check(glow_view.get_node_or_null("Glow") != null,
+					"REQ-K03 a glowing shot draws its halo",
+					"a halo read off the drawn node's polygon raises an error on a Sprite2D")
+				if glow_view is Sprite2D:
+					var glow_texture := (glow_view as Sprite2D).texture
+					var glow_want := float(glow_shape.get("length", 24.0))
+					var glow_drawn := float(glow_texture.get_width()) * absf(glow_view.scale.x)
+					check(absf(glow_drawn - glow_want) <= 1.0,
+						"REQ-K03 the glowing shot is drawn at its declared size",
+						"%.1f against %.0f" % [glow_drawn, glow_want])
+				glow_view.queue_free()
+	glow_battle.free()
