@@ -1639,25 +1639,60 @@
    "sha256": "0b801c973a710c83de98421a3af87c456a587e16778a109cd2c15fa4cefb4a94",
    "status": "PROVISIONAL"
   },
+  "ui/icon.png": {
+   "bytes": 1335,
+   "origin": "external_local_synthesis",
+   "phase": "phase07",
+   "sha256": "59703ec90878482bf19ae862c8e60208fff22f4ad42ea8d3b54aace857c04852",
+   "status": "PROVISIONAL"
+  },
   "ui/icons/icon_era.png": {
-   "bytes": 1111,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "dbb708b6677d9936bee4030ade03fa9f8cf1d90a208bcc456e944445e86ea4dd",
+   "bytes": 243,
+   "origin": "external_local_synthesis",
+   "phase": "phase07",
+   "sha256": "a43438cfc7cc1f74af9457fa8227338a1db7f1a7a0e6647ba2f33c353cd2ee0b",
    "status": "PROVISIONAL"
   },
   "ui/icons/icon_experience.png": {
-   "bytes": 1223,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "edef615b45693bd6a7f7b3f88fd3d9a4fa15d2d7e935bb6c0ec5217bb32940ea",
+   "bytes": 285,
+   "origin": "external_local_synthesis",
+   "phase": "phase07",
+   "sha256": "05ea1214a80d2f79a88267d451863f493e8cf801acd55259e9e2e5a3fc46e05f",
+   "status": "PROVISIONAL"
+  },
+  "ui/icons/icon_melee.png": {
+   "bytes": 355,
+   "origin": "external_local_synthesis",
+   "phase": "phase07",
+   "sha256": "69e0f89e7002ff8fec2ee54965649acef62270bee26c1729b3c9447e1ef9f20f",
+   "status": "PROVISIONAL"
+  },
+  "ui/icons/icon_population.png": {
+   "bytes": 280,
+   "origin": "external_local_synthesis",
+   "phase": "phase07",
+   "sha256": "868e1596715ea8053c2fa50f47d31335786bf58f5bd6f0179bf25151387f2610",
+   "status": "PROVISIONAL"
+  },
+  "ui/icons/icon_ranged.png": {
+   "bytes": 305,
+   "origin": "external_local_synthesis",
+   "phase": "phase07",
+   "sha256": "fcf50d7570d4919af61a3e8399174408ff7c5f6b7e77b21d8256cf7f00179535",
+   "status": "PROVISIONAL"
+  },
+  "ui/icons/icon_siege.png": {
+   "bytes": 285,
+   "origin": "external_local_synthesis",
+   "phase": "phase07",
+   "sha256": "34ddc3ae0e1ae86610a05c93bf67b67aa511ec4386e7f9eafce92ff05d9fab97",
    "status": "PROVISIONAL"
   },
   "ui/icons/icon_supplies.png": {
-   "bytes": 1483,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "76b1666bcd3f4463b4120635918397d9db827b2ad7be2abab136e29920c60c6e",
+   "bytes": 276,
+   "origin": "external_local_synthesis",
+   "phase": "phase07",
+   "sha256": "a7b0990710e14f6317e5f9ba692a8a2042c91522d5fc829c769be6bdbf5034bf",
    "status": "PROVISIONAL"
   },
   "ui/menu_keyart.png": {
@@ -1759,8 +1794,8 @@
   "midground": 5,
   "props": 10,
   "structures": 10,
-  "total": 250,
-  "ui": 16
+  "total": 255,
+  "ui": 21
  },
  "phases": {
   "phase05": {

@@ -1444,7 +1444,7 @@
     "export"
    ],
    "attempts": 0,
-   "notes": "The build ships with the engine's default icon and the UI uses characters where a glyph would read faster. Add an original icon (drawn deterministically by a committed script, no borrowed assets) plus a small glyph set for supplies, experience, population, era and the three unit roles, packaged through export_presets.cfg. assets asserts the files exist, are original and are inside the pack; export asserts the built binary carries them and the icon is set."
+   "notes": "The build ships with the engine's default icon and the UI uses characters where a glyph would read faster. Add an original icon (drawn deterministically by a committed script, no borrowed assets) plus a small glyph set for supplies, experience, population, era and the three unit roles, packaged through export_presets.cfg. assets asserts the files exist, are original and are inside the pack; export asserts the built binary carries them and the icon is set. | Landed 2026-12-10: pipelines/phase07_ui_icons.py draws the 256 px icon and a glyph per named mark (four fixed + one per role in balance.json.role_glyphs), staged in assets/phase07/ui and synced through sync_game_assets.py; export_presets.cfg now names res://assets/ui/icon.png. Both gates are now real: the assets suite re-runs the generator and compares hashes (a hand-edited or borrowed PNG fails), and the export suite parses the PE icon resource (the default-icon build carries one group whose largest image is 773 bytes, which now fails). Remaining: re-run the export suite so the build carries the icon, then REQ-K05 can leave NOT_STARTED."
   },
   {
    "id": "T-K06",

@@ -37,6 +37,11 @@ SYNC = ROOT / "scripts" / "sync_game_assets.py"
 ART_BIBLE = ROOT / "docs" / "ART_BIBLE.md"
 DECISIONS = ROOT / "docs" / "DECISIONS.md"
 QA_CHECKER = ROOT / "tests" / "phase03_qa.py"
+# REQ-K05: the UI marks are drawn by a committed generator and enter the game through the
+# sanctioned sync. Both facts are checkable, so neither is left as a claim in a report.
+STAGE07 = ROOT / "assets" / "phase07"
+PRESETS = GAME / "export_presets.cfg"
+HUD = GAME / "scripts" / "hud.gd"
 
 CYCLES = ("idle", "walk", "attack", "hit", "death")
 TEAMS = ("blue", "orange")
@@ -272,7 +277,76 @@ def main() -> int:
     check("D70" in _section(bible, SUPERSEDED_HEADING),
           "the Phase 02.1 numbers that are no longer gates are recorded with a decision")
 
+    # 5. REQ-K05: the icon and the glyph set are the committed generator's own bytes, and
+    #    they reached the pack unchanged. The expected bytes are recomputed here, so a
+    #    hand-edited, borrowed or stale PNG is red even though the file exists - the gate
+    #    this replaced asserted only that three files were present, which is why a build
+    #    with `application/icon=""` and four missing glyphs reported PASS.
+    icons = _ui_icons_module()
+    if icons is None:
+        check(False, "the UI icon generator is importable",
+              "pipelines/phase07_ui_icons.py is missing")
+    else:
+        try:
+            expected = icons.expected_assets()
+        except SystemExit as exc:  # the generator cannot draw a mark the data names
+            check(False, "the generator can draw every mark the data names", str(exc))
+            expected = {}
+        glyphs = sorted(name for name in expected if name != "ui/icon.png")
+        check(len(glyphs) >= 7 and "ui/icon.png" in expected,
+              "the set is the application icon plus a glyph per named mark",
+              f"{len(glyphs)} glyph(s): {', '.join(Path(g).stem for g in glyphs)}")
+        for relative in sorted(expected):
+            payload = expected[relative]
+            staged = STAGE07 / relative
+            check(staged.is_file() and staged.read_bytes() == payload,
+                  f"staged {relative} is the generator's own output",
+                  "missing" if not staged.is_file() else "bytes differ from the drawing")
+            synced = GAME / "assets" / relative
+            check(synced.is_file() and synced.read_bytes() == payload,
+                  f"packaged {relative} reached the game unchanged",
+                  "missing from game/assets" if not synced.is_file() else "sync is stale")
+
+        icon = _preset_icon_path()
+        check(icon is not None,
+              "the export preset names an application icon",
+              'application/icon is empty: the build would ship the engine default')
+        if icon:
+            check((GAME / icon).is_file(),
+                  "the icon the preset names exists in the project", icon)
+
+        named = sorted(set(re.findall(r'"(icon_[a-z]+)"', HUD.read_text(encoding="utf-8"))))
+        unrouted = [name for name in named
+                    if not (GAME / "assets" / "ui" / "icons" / f"{name}.png").is_file()]
+        check(not unrouted,
+              "every glyph the HUD asks for by name is packaged",
+              ", ".join(unrouted) or f"{len(named)} name(s) resolve")
+
     return _report()
+
+
+def _ui_icons_module():
+    """Load the icon generator so its expected bytes drive the check, not a stored hash."""
+    path = ROOT / "pipelines" / "phase07_ui_icons.py"
+    if not path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location("phase07_ui_icons", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _preset_icon_path() -> str | None:
+    """The `application/icon` value as a project-relative path, or None when it is empty."""
+    if not PRESETS.is_file():
+        return None
+    for line in PRESETS.read_text(encoding="utf-8").splitlines():
+        key, _, value = line.partition("=")
+        if key.strip() != "application/icon":
+            continue
+        value = value.strip().strip('"')
+        return value.replace("res://", "") if value else None
+    return None
 
 
 def _report() -> int:

@@ -70,6 +70,35 @@ if ($size -lt 20) {
     Report 'FAIL' 1 "the executable is only $size MB, so the PCK is probably not embedded"
 }
 
+# REQ-K05, the half that the assets suite cannot see: the *build* must carry the icon.
+# Measured on this project: a build exported with `application/icon=""` carries the engine
+# default - one icon group whose largest image is 773 bytes (the 16/32 px engine mark).
+# A build carrying the 256 px application icon is far larger, so the size floor separates
+# "we set the preset" from "the binary really has it". The preset is checked here too,
+# because the preset is what decides the next build.
+$presets = Join-Path $root 'game/export_presets.cfg'
+$iconLine = Select-String -Path $presets -Pattern '^application/icon="(.*)"$' |
+    Select-Object -First 1
+$iconValue = if ($iconLine) { $iconLine.Matches[0].Groups[1].Value } else { '' }
+if ([string]::IsNullOrWhiteSpace($iconValue)) {
+    Report 'FAIL' 1 'export_presets.cfg has application/icon="" : the next build ships the engine default icon'
+}
+$iconPath = Join-Path $root ('game/' + ($iconValue -replace '^res://', ''))
+if (-not (Test-Path $iconPath)) {
+    Report 'FAIL' 1 "the preset names $iconValue but game/$($iconValue -replace '^res://','') does not exist"
+}
+
+$pe = Join-Path $root 'tests/pe_icon_check.py'
+$python = Join-Path $root 'tools/venv/Scripts/python.exe'
+if (-not (Test-Path $python)) { $python = 'python' }
+if (Test-Path $pe) {
+    $iconVerdict = & $python $pe $exe --min-size 1024 2>&1
+    $iconCode = $LASTEXITCODE
+    if ($iconCode -ne 0) {
+        Report 'FAIL' 1 "the built binary does not carry the application icon: $($iconVerdict -join ' ')"
+    }
+}
+
 # The packaged file list. Godot's pack keeps every resource path as text in its index, and
 # the PCK is embedded in this executable, so the index is inside the file. Streaming the
 # search keeps a 110 MB binary out of memory and stays deterministic: found or not found.
