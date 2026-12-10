@@ -33,7 +33,10 @@ const GROUND_PARALLAX := 0.6
 ## against the plate's own scale and the two stay registered. The smoke suite asserts the
 ## shipped texture is exactly `MID_BAND_HEIGHT` tall, so a re-crop cannot slide out of
 ## alignment silently.
-const MID_CROP_TOP := 340.0
+## Row of the field frame the mid band starts at. Lowered by the height of a forged tree's
+## root in M4: a band that stopped short of the ground band left the trees hanging above it,
+## and a row of floating silhouettes is the artefact this backdrop exists to avoid.
+const MID_CROP_TOP := 356.0
 const MID_BAND_HEIGHT := 224
 
 ## The colour keys an era row has to carry. They are names, not values: the values live in
@@ -471,11 +474,16 @@ func _build_art(row: Dictionary) -> void:
 	_art_field_group.position = Vector2(-float(plate.get_width()) * scale.x, 0.0)
 	_art_field_base = _art_field_group.position
 	var copies := _copies_needed(float(plate.get_width()) * scale.x)
+	# Mirroring a copy hides the join where two plates meet. A plate that already spans the
+	# whole lane has no join to hide, and mirroring it while it is the only copy on screen
+	# showed the era's landmark on the wrong side of the field: the field was reversed, not
+	# tiled. So the mirror is kept for plates narrower than the lane and dropped for the rest.
+	var mirror := float(plate.get_width()) * scale.x < view_size.x - 0.5
 	for index in range(copies):
 		var sprite := _make_sprite("ArtField%d" % index, plate, _art_field_group)
 		sprite.centered = false
 		sprite.scale = scale
-		sprite.flip_h = index % 2 == 1
+		sprite.flip_h = mirror and index % 2 == 1
 		sprite.position = Vector2(float(plate.get_width()) * scale.x * float(index), 0.0)
 		if _art_field == null:
 			_art_field = sprite
@@ -495,11 +503,12 @@ func _build_art(row: Dictionary) -> void:
 			MID_CROP_TOP * scale.y)
 		_art_mid_base = _art_mid_group.position
 		var mid_copies := _copies_needed(float(mid.get_width()) * scale.x)
+		var mid_mirror := float(mid.get_width()) * scale.x < view_size.x - 0.5
 		for index in range(mid_copies):
 			var sprite := _make_sprite("ArtMid%d" % index, mid, _art_mid_group)
 			sprite.centered = false
 			sprite.scale = scale
-			sprite.flip_h = index % 2 == 1
+			sprite.flip_h = mid_mirror and index % 2 == 1
 			sprite.position = Vector2(float(mid.get_width()) * scale.x * float(index), 0.0)
 			if _art_mid == null:
 				_art_mid = sprite

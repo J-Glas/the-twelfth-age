@@ -1410,6 +1410,33 @@ func _test_recruitment() -> void:
 		check(cards.size() == roster.size(),
 			"REQ-I03 era %d shows one card per roster entry" % era_index,
 			"%d of %d" % [cards.size(), roster.size()])
+		# The bar holds as many cards as the era unlocked, and every one of them has to be
+		# whole: a card cut off by the panel edge is the defect the wrap and the compact card
+		# exist to remove. The layout is asserted as the rule it is - the widths the bar
+		# computed, against the width it has - because a container only positions its children
+		# when the frame is laid out, and this suite runs before any frame is drawn. The
+		# rendered screenshots are what show the geometry itself (REQ-I03, REQ-L05).
+		var columns := int(battle.hud._roster_row.columns)
+		var card_w: float = 0.0
+		if not cards.is_empty():
+			card_w = float(cards[0].custom_minimum_size.x)
+		var uniform := true
+		for card in cards:
+			uniform = uniform and is_equal_approx(float(card.custom_minimum_size.x), card_w)
+		# 1256 px and a 6 px gap are the bar's declared geometry (hud.gd, ROSTER_WIDTH /
+		# ROSTER_GAP): read here as the numbers the bar was built against.
+		var span := float(columns) * card_w + float(columns - 1) * 6.0
+		check(columns > 0 and uniform and span <= 1256.0 + 0.5,
+			"REQ-I03 era %d lays its cards out inside the bar's width" % era_index,
+			"%d cards of %.1f px over %d columns span %.1f of %.1f"
+				% [cards.size(), card_w, columns, span, 1256.0])
+		var rows := int(ceil(float(cards.size()) / float(maxi(columns, 1))))
+		var row_h: float = float(cards[0].custom_minimum_size.y) if not cards.is_empty() else 0.0
+		check(rows <= 2 and float(battle.hud._roster_scroll.custom_minimum_size.y)
+				>= float(rows) * maxf(row_h, RosterCard.COMPACT_HEIGHT) - 0.5,
+			"REQ-I03 era %d wraps into at most two rows the bar has room for" % era_index,
+			"%d rows of %.1f px in %.1f" % [rows, row_h,
+				float(battle.hud._roster_scroll.custom_minimum_size.y)])
 		var shortcuts := {}
 		var affordable_silent: Array = []
 		for position in range(mini(cards.size(), roster.size())):
@@ -2366,9 +2393,15 @@ func _test_generated_art() -> void:
 		check(plate != null, "REQ-L01 %s has a battlefield plate" % era_id,
 			str(ArtLibrary.missing()))
 		if plate != null:
-			check(plate.get_width() == 1280 and plate.get_height() == 720,
-				"REQ-L01 %s plate is the size of the field" % era_id,
-				"%dx%d" % [plate.get_width(), plate.get_height()])
+			# A plate is either the size of the window it fills or the size of the whole lane.
+			# The second is what M4 is moving to: a plate as wide as the lane needs no copies,
+			# so the mirror seam the 1280 px plates had to hide behind a tree cannot exist. It
+			# must never be a width that is neither, because that is a plate that is stretched.
+			var lane := float(data.balance.get("battlefield", {}).get("width", 0.0))
+			var width_ok := plate.get_width() == 1280 or float(plate.get_width()) == lane
+			check(width_ok and plate.get_height() == 720,
+				"REQ-L01 %s plate is one field or one lane wide, and one field tall" % era_id,
+				"%dx%d, lane %.0f" % [plate.get_width(), plate.get_height(), lane])
 		check(ArtLibrary.ground_tile(era_id) != null,
 			"REQ-L01 %s has a ground band" % era_id)
 		var mid: Texture2D = ArtLibrary.mid_layer(era_id)
@@ -2379,11 +2412,16 @@ func _test_generated_art() -> void:
 			# places it against the plate's own scale using that crop. The height is
 			# therefore a contract between the pipeline and the drawing, and this is where
 			# a re-crop that would silently slide the layer is caught.
-			check(mid.get_width() == 1280
+			# The crop is a contract in HEIGHT: the renderer places the layer at a row of the
+			# field frame and the texture has to be exactly the band it occupies. Its width is
+			# either one field or one lane, the same rule the plate above is held to.
+			var mid_lane := float(data.balance.get("battlefield", {}).get("width", 0.0))
+			var mid_width_ok := mid.get_width() == 1280 or float(mid.get_width()) == mid_lane
+			check(mid_width_ok
 				and mid.get_height() == BattlefieldBackground.MID_BAND_HEIGHT,
 				"REQ-L01 %s midground layer is the crop the renderer places" % era_id,
-				"%dx%d, expected 1280x%d" % [mid.get_width(), mid.get_height(),
-					BattlefieldBackground.MID_BAND_HEIGHT])
+				"%dx%d, expected 1280|%.0fx%d" % [mid.get_width(), mid.get_height(),
+					mid_lane, BattlefieldBackground.MID_BAND_HEIGHT])
 		for kind in ["base", "turret"]:
 			var sprite: Texture2D = ArtLibrary.structure(kind, era_id)
 			check(sprite != null, "REQ-L01 %s has an illustrated %s" % [era_id, kind],
@@ -2391,7 +2429,7 @@ func _test_generated_art() -> void:
 			if sprite != null:
 				# The file an era borrows is named after the delivered age it borrows from
 				# (ArtLibrary.ERA_ART), so the check names the file that is actually read.
-				var relative := "structures/%s_%s.png" % [kind, ArtLibrary.era_art(era_id)]
+				var relative := ArtLibrary.structure_path(kind, era_id)
 				var row: Dictionary = data.visuals_for_era(era_index).get(kind, {})
 				var box_w := float(int(row.get("width", 0)))
 				var box_h := float(int(row.get("height", 0)))

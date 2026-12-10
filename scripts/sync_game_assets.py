@@ -35,6 +35,12 @@ ROOT = Path(__file__).resolve().parents[1]
 # feet - and writes the same layout here. The raw assets/phase03 stays as evidence, and this
 # is the only thing the game is ever synced from.
 SOURCE = ROOT / "assets" / "phase03_clean"
+# M4: the era art this repository forges itself (pipelines/forge_pixel_art.py). It is a second
+# unit source rather than a replacement, because the prototype still fields the delivered
+# sheets for the two eras that have not been forged yet. A unit directory present in both is
+# taken from the forge, which is the later source, and the manifest records which one won.
+FORGE = ROOT / "assets" / "phase09_forge"
+FORGE_UNITS = FORGE / "units"
 ACCEPTANCE = ROOT / "reports" / "human_acceptance_phase03.json"
 TARGET = ROOT / "game" / "assets" / "units"
 MANIFEST = TARGET / "units_manifest.json"
@@ -56,7 +62,7 @@ ART_MANIFEST = ART_TARGET / "art_manifest.json"
 ## what the game gets. Order is the whole rule, so it is written down rather than inferred
 ## from a directory listing.
 PHASES = ((PHASE05, "phase05"), (PHASE06, "phase06"), (PHASE07, "phase07"),
-          (PHASE08, "phase08"))
+          (PHASE08, "phase08"), (FORGE, "phase09_forge"))
 
 CYCLES = ("idle", "walk", "attack", "hit", "death")
 TEAMS = ("blue", "orange")
@@ -86,12 +92,29 @@ def frames_for(unit_dir: Path, cycle: str, team: str) -> list[Path]:
     )
 
 
+def unit_sources() -> list[tuple[Path, str]]:
+    """The unit directories to read, in the order they win.
+
+    A unit that has been forged is read from `assets/phase09_forge/units`; a unit still
+    waiting for its era keeps the delivered sheets in `assets/phase03_clean`. Reading both and
+    letting the later source win keeps one sheet per unit in the project, with no path where
+    two sources could disagree about what a unit looks like.
+    """
+    sources: dict[str, tuple[Path, str]] = {}
+    for directory, name in ((SOURCE, "phase03_clean"), (FORGE_UNITS, "phase09_forge")):
+        if not directory.is_dir():
+            continue
+        for unit_dir in sorted(p for p in directory.iterdir() if p.is_dir()):
+            sources[unit_dir.name] = (unit_dir, name)
+    return [sources[key] for key in sorted(sources)]
+
+
 def plan(acceptance: dict) -> tuple[list[dict], dict]:
     """Return the copy operations and the manifest a sync would produce."""
     operations: list[dict] = []
     manifest_units: dict[str, dict] = {}
 
-    for unit_dir in sorted(p for p in SOURCE.iterdir() if p.is_dir()):
+    for unit_dir, source_name in unit_sources():
         unit_id = unit_dir.name
         entry = {
             "status": {},
@@ -99,6 +122,7 @@ def plan(acceptance: dict) -> tuple[list[dict], dict]:
             "role": None,
             "era": None,
             "provisional": False,
+            "source": source_name,
         }
         for cycle in CYCLES:
             frames_by_team: dict[str, list[Path]] = {}
@@ -135,7 +159,7 @@ def plan(acceptance: dict) -> tuple[list[dict], dict]:
             "accepted that cycle; PROVISIONAL means the prototype uses it while the human "
             "verdict is still pending. PROVISIONAL is not approval."
         ),
-        "source": "assets/phase03_clean",
+        "source": "assets/phase03_clean + assets/phase09_forge (the later source wins)",
         "acceptance_record": "reports/human_acceptance_phase03.json",
         "frames_per_second": 10,
         "units": manifest_units,

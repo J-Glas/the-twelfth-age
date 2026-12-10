@@ -12,7 +12,7 @@
   "classical_spearman/idle/orange/idle_03.png": "7e45bc2f01031948"
  },
  "frames_per_second": 10,
- "source": "assets/phase03_clean",
+ "source": "assets/phase03_clean + assets/phase09_forge (the later source wins)",
  "units": {
   "classical_spearman": {
    "cycles": {
@@ -60,6 +60,7 @@
    "era": null,
    "provisional": true,
    "role": null,
+   "source": "phase03_clean",
    "status": {
     "attack": "PROVISIONAL",
     "death": "PROVISIONAL",
@@ -114,6 +115,7 @@
    "era": null,
    "provisional": false,
    "role": null,
+   "source": "phase03_clean",
    "status": {
     "attack": "ACCEPTED",
     "death": "ACCEPTED",
@@ -168,6 +170,7 @@
    "era": null,
    "provisional": false,
    "role": null,
+   "source": "phase03_clean",
    "status": {
     "attack": "ACCEPTED",
     "death": "ACCEPTED",
@@ -222,6 +225,7 @@
    "era": null,
    "provisional": false,
    "role": null,
+   "source": "phase03_clean",
    "status": {
     "attack": "ACCEPTED",
     "death": "ACCEPTED",
@@ -276,6 +280,7 @@
    "era": null,
    "provisional": false,
    "role": null,
+   "source": "phase03_clean",
    "status": {
     "attack": "ACCEPTED",
     "death": "ACCEPTED",
@@ -330,6 +335,7 @@
    "era": null,
    "provisional": true,
    "role": null,
+   "source": "phase03_clean",
    "status": {
     "attack": "PROVISIONAL",
     "death": "PROVISIONAL",
@@ -384,6 +390,7 @@
    "era": null,
    "provisional": true,
    "role": null,
+   "source": "phase03_clean",
    "status": {
     "attack": "PROVISIONAL",
     "death": "PROVISIONAL",
@@ -438,6 +445,7 @@
    "era": null,
    "provisional": true,
    "role": null,
+   "source": "phase03_clean",
    "status": {
     "attack": "PROVISIONAL",
     "death": "PROVISIONAL",
@@ -492,6 +500,172 @@
    "era": null,
    "provisional": true,
    "role": null,
+   "source": "phase03_clean",
+   "status": {
+    "attack": "PROVISIONAL",
+    "death": "PROVISIONAL",
+    "hit": "PROVISIONAL",
+    "idle": "PROVISIONAL",
+    "walk": "PROVISIONAL"
+   }
+  },
+  "mythic_archer": {
+   "cycles": {
+    "attack": {
+     "frames": 5,
+     "status": "PROVISIONAL",
+     "teams": [
+      "blue",
+      "orange"
+     ]
+    },
+    "death": {
+     "frames": 4,
+     "status": "PROVISIONAL",
+     "teams": [
+      "blue",
+      "orange"
+     ]
+    },
+    "hit": {
+     "frames": 3,
+     "status": "PROVISIONAL",
+     "teams": [
+      "blue",
+      "orange"
+     ]
+    },
+    "idle": {
+     "frames": 4,
+     "status": "PROVISIONAL",
+     "teams": [
+      "blue",
+      "orange"
+     ]
+    },
+    "walk": {
+     "frames": 8,
+     "status": "PROVISIONAL",
+     "teams": [
+      "blue",
+      "orange"
+     ]
+    }
+   },
+   "era": null,
+   "provisional": true,
+   "role": null,
+   "source": "phase09_forge",
+   "status": {
+    "attack": "PROVISIONAL",
+    "death": "PROVISIONAL",
+    "hit": "PROVISIONAL",
+    "idle": "PROVISIONAL",
+    "walk": "PROVISIONAL"
+   }
+  },
+  "mythic_guard": {
+   "cycles": {
+    "attack": {
+     "frames": 5,
+     "status": "PROVISIONAL",
+     "teams": [
+      "blue",
+      "orange"
+     ]
+    },
+    "death": {
+     "frames": 4,
+     "status": "PROVISIONAL",
+     "teams": [
+      "blue",
+      "orange"
+     ]
+    },
+    "hit": {
+     "frames": 3,
+     "status": "PROVISIONAL",
+     "teams": [
+      "blue",
+      "orange"
+     ]
+    },
+    "idle": {
+     "frames": 4,
+     "status": "PROVISIONAL",
+     "teams": [
+      "blue",
+      "orange"
+     ]
+    },
+    "walk": {
+     "frames": 8,
+     "status": "PROVISIONAL",
+     "teams": [
+      "blue",
+      "orange"
+     ]
+    }
+   },
+   "era": null,
+   "provisional": true,
+   "role": null,
+   "source": "phase09_forge",
+   "status": {
+    "attack": "PROVISIONAL",
+    "death": "PROVISIONAL",
+    "hit": "PROVISIONAL",
+    "idle": "PROVISIONAL",
+    "walk": "PROVISIONAL"
+   }
+  },
+  "mythic_minotaur": {
+   "cycles": {
+    "attack": {
+     "frames": 5,
+     "status": "PROVISIONAL",
+     "teams": [
+      "blue",
+      "orange"
+     ]
+    },
+    "death": {
+     "frames": 4,
+     "status": "PROVISIONAL",
+     "teams": [
+      "blue",
+      "orange"
+     ]
+    },
+    "hit": {
+     "frames": 3,
+     "status": "PROVISIONAL",
+     "teams": [
+      "blue",
+      "orange"
+     ]
+    },
+    "idle": {
+     "frames": 4,
+     "status": "PROVISIONAL",
+     "teams": [
+      "blue",
+      "orange"
+     ]
+    },
+    "walk": {
+     "frames": 8,
+     "status": "PROVISIONAL",
+     "teams": [
+      "blue",
+      "orange"
+     ]
+    }
+   },
+   "era": null,
+   "provisional": true,
+   "role": null,
+   "source": "phase09_forge",
    "status": {
     "attack": "PROVISIONAL",
     "death": "PROVISIONAL",
@@ -546,6 +720,7 @@
    "era": null,
    "provisional": true,
    "role": null,
+   "source": "phase03_clean",
    "status": {
     "attack": "PROVISIONAL",
     "death": "PROVISIONAL",
@@ -600,6 +775,7 @@
    "era": null,
    "provisional": true,
    "role": null,
+   "source": "phase03_clean",
    "status": {
     "attack": "PROVISIONAL",
     "death": "PROVISIONAL",
@@ -654,6 +830,7 @@
    "era": null,
    "provisional": true,
    "role": null,
+   "source": "phase03_clean",
    "status": {
     "attack": "PROVISIONAL",
     "death": "PROVISIONAL",

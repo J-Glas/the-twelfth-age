@@ -11,6 +11,13 @@ class_name RosterCard
 ## about the rules, which is what D52 exists to prevent.
 
 const INFO_FONT_SIZE := 11
+const COMPACT_FONT_SIZE := 12
+## One row of compact cards, and the height a full card and a compact one each take. A compact
+## card is the bar's answer to nine units in a panel that may not grow: it keeps the shortcut,
+## the name and the price on one line, and leaves the role and the state to the bar's tooltip
+## strip, which already prints both for the card under the pointer or the focus.
+const COMPACT_HEIGHT := 24.0
+const FULL_HEIGHT := 52.0
 
 const READY_COLOUR := Color(0.62, 0.65, 0.72)
 const BLOCKED_COLOUR := Color(1.0, 0.72, 0.36)
@@ -39,7 +46,7 @@ var _blurb: String = ""
 
 
 func setup(row: Dictionary, shortcut_text: String, role_: String, glyph: String,
-		provisional: bool) -> void:
+		provisional: bool, compact: bool = false) -> void:
 	unit_id = String(row.get("id", ""))
 	shortcut = shortcut_text
 	cost = int(row.get("cost", 0))
@@ -71,6 +78,13 @@ func setup(row: Dictionary, shortcut_text: String, role_: String, glyph: String,
 		button.expand_icon = true
 		button.add_theme_constant_override("icon_max_width", 30)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if compact:
+		# One line, smaller type, smaller face: the row has to hold five of these inside the
+		# width a single full card used to take across six.
+		button.add_theme_font_size_override("font_size", COMPACT_FONT_SIZE)
+		button.add_theme_constant_override("icon_max_width", 16)
+		button.custom_minimum_size = Vector2(0, COMPACT_HEIGHT)
+		custom_minimum_size = Vector2(custom_minimum_size.x, COMPACT_HEIGHT)
 	line.add_child(button)
 
 	# The role as a delivered mark beside its word, never a raw ASCII arrow ("->", "><") typed
@@ -88,6 +102,11 @@ func setup(row: Dictionary, shortcut_text: String, role_: String, glyph: String,
 	info_label.add_theme_color_override("font_color", READY_COLOUR)
 	info_label.text = role_id
 	info_row.add_child(info_label)
+	if compact:
+		# The role and the state are still held and still kept current - the strip and the
+		# tooltip read them - but a two-line card does not fit in a bar that has to show nine
+		# units without covering the ground line.
+		info_row.visible = false
 
 
 func set_reason(reason_text: String, ready_text: String) -> void:

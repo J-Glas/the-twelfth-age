@@ -23,6 +23,15 @@ const ORANGE := Color(1.0, 0.66, 0.32)
 const INK := Color(0.92, 0.93, 0.96)
 const DIM := Color(0.62, 0.65, 0.72)
 
+## The width the bar has inside the panel, the gap between two cards, and the two shapes a card
+## may take: full (name, cost, role and state) while one row holds them, compact (one line)
+## once the roster outgrows a single row. The numbers are geometry, not rules - a card that
+## clips at the panel edge is the defect this exists to remove.
+const ROSTER_WIDTH := 1256.0
+const ROSTER_GAP := 6
+const ROSTER_FULL_ROWS := 1
+const ROSTER_MAX_COLUMNS := 5
+
 var battle: Battle = null
 
 var _root: Control
@@ -32,7 +41,7 @@ var _timer: Label
 var _notice: Label
 var _focused_card: RosterCard
 var _roster_scroll: ScrollContainer
-var _roster_row: HBoxContainer
+var _roster_row: GridContainer
 ## The recruitment cards of the era on show, in roster order. The bar is rebuilt when the era
 ## changes and the cards are re-asked every frame, so a card never states a price the player
 ## has already been charged or a reason that has stopped being true (REQ-I03).
@@ -345,29 +354,33 @@ func _bottom_bar() -> void:
 	for slot in range(battle.queue_capacity()):
 		_queue_slots.append(_build_queue_slot(slot))
 
-	# The roster grows as eras unlock, and a card is wider than a plain button was: the row
-	# scrolls sideways rather than wrapping a card out of the panel, so the twelfth unit of
-	# the final era is still reachable instead of being clipped away by the bar's height.
+	# The roster grows as eras unlock: three cards in the first era, nine in the last. A single
+	# row of full-size cards cannot hold nine inside this panel, and both ways out of that were
+	# wrong - a scrolling row clips a card at the panel edge and hides the rest behind a
+	# gesture, and a taller panel is a panel over the ground line the units walk on. So the bar
+	# keeps one row while the cards fit at full size and wraps into two rows of compact cards
+	# when they do not. Nothing scrolls and nothing clips at any era (REQ-I03, REQ-L05).
 	var section: Dictionary = battle.data.recruitment()
 	var card_height: float = float(section.get("card_min_height", 52))
 	_roster_scroll = ScrollContainer.new()
 	_roster_scroll.name = "RosterScroll"
-	_roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	# Kept as the row's container because the focus rule below is about a row that can scroll;
+	# with the wrap it no longer does, and the container now only guarantees that a bar which
+	# somehow overflowed still could not paint outside the panel.
+	_roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_roster_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	# The bar carries more cards than fit once the final era unlocks, so the row scrolls. The
-	# extra pixels are the scrollbar's own room: without them it drew over the card's lower
-	# edge, which read as a clipped card rather than as a row that continues sideways.
-	_roster_scroll.custom_minimum_size = Vector2(0, card_height + 6)
-	# The row follows keyboard focus. Without this a player who recruits with the keyboard
-	# moves the focus to a card that is scrolled out of the bar's one visible row and can no
-	# longer see which card the next Enter will buy (REQ-B03, REQ-I03). Found by reading the
-	# Codex UI studio's seven-viewport geometry suite, which is the only place it was checked.
+	_roster_scroll.custom_minimum_size = Vector2(0, card_height)
+	# The row still follows keyboard focus. Without this a player who recruits from the
+	# keyboard cannot see which card the next Enter fires (REQ-B03, REQ-I03). Found by reading
+	# the Codex UI studio's seven-viewport geometry suite, the only place it was read.
 	_roster_scroll.follow_focus = true
 	column.add_child(_roster_scroll)
 
-	_roster_row = HBoxContainer.new()
+	_roster_row = GridContainer.new()
 	_roster_row.name = "RosterRow"
-	_roster_row.add_theme_constant_override("separation", 6)
+	_roster_row.add_theme_constant_override("h_separation", ROSTER_GAP)
+	_roster_row.add_theme_constant_override("v_separation", 2)
+	_roster_row.columns = 1
 	_roster_scroll.add_child(_roster_row)
 
 	# The tooltip strip: the one fixed line inside the frame that answers "what am I pointing
@@ -993,8 +1006,23 @@ func _rebuild_roster() -> void:
 		child.queue_free()
 	_cards.clear()
 	var section: Dictionary = battle.data.recruitment()
-	var card_width: float = float(section.get("card_min_width", 132))
 	var roster := battle.data.roster(_roster_era)
+	# How many rows and columns the cards need, decided from the roster size before a single
+	# card exists: one row at full size while it fits, two rows of compact cards when it does
+	# not. The card width is then whatever divides the bar evenly, so the last card in a row
+	# ends inside the panel instead of being cut off by it.
+	var columns: int = clampi(roster.size(), 1, ROSTER_MAX_COLUMNS)
+	var rows: int = int(ceil(float(roster.size()) / float(maxi(columns, 1))))
+	var compact: bool = rows > ROSTER_FULL_ROWS
+	if compact:
+		columns = int(ceil(float(roster.size()) / 2.0))
+		rows = int(ceil(float(roster.size()) / float(maxi(columns, 1))))
+	_roster_row.columns = columns
+	var card_width: float = (ROSTER_WIDTH - float(columns - 1) * float(ROSTER_GAP)) \
+		/ float(maxi(columns, 1))
+	var card_height: float = _card_height(compact)
+	_roster_scroll.custom_minimum_size = Vector2(0, float(rows) * card_height
+		+ float(rows - 1) * 2.0)
 	var slot := 0
 	for unit_id in roster:
 		var row := battle.data.unit(unit_id)
@@ -1002,7 +1030,7 @@ func _rebuild_roster() -> void:
 		var card := RosterCard.new()
 		card.custom_minimum_size = Vector2(card_width, 0)
 		card.setup(row, battle.data.shortcut_for_slot(slot), role_id,
-			battle.data.role_glyph(role_id), battle.data.is_provisional(unit_id))
+			battle.data.role_glyph(role_id), battle.data.is_provisional(unit_id), compact)
 		var chosen: String = unit_id
 		card.button.pressed.connect(func() -> void: _train(chosen))
 		card.button.focus_entered.connect(func() -> void: _set_focused_card(card))
@@ -1011,6 +1039,15 @@ func _rebuild_roster() -> void:
 		_cards.append(card)
 		slot += 1
 	_refresh_cards()
+
+
+func _card_height(compact: bool) -> float:
+	## The height one row of cards takes. A compact card is the button alone - the role and the
+	## state it cannot spell out in one line are on the bar's tooltip strip and in its tooltip -
+	## and it is what lets nine cards sit in two rows inside a panel that may not grow.
+	if compact:
+		return RosterCard.COMPACT_HEIGHT
+	return float(battle.data.recruitment().get("card_min_height", 52))
 
 
 func _set_focused_card(card: RosterCard) -> void:
