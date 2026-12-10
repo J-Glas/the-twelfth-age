@@ -72,10 +72,12 @@ BATCHES = {
     "batch04": "batch04_vfx_READY.json",
     "batch04b": "batch04b_advanced_vfx_READY.json",
     "batch04c": "batch04c_reduced_motion_and_ground_READY.json",
+    "batch04d": "batch04d_era_combat_vfx_READY.json",
     "batch05b": "batch05b_units_refinement_READY.json",
     "batch06": "batch06_icons_READY.json",
     "batch06b": "batch06b_portrait_candidates_READY.json",
     "batch06c": "batch06c_ui_chrome_READY.json",
+    "batch06d": "batch06d_hud_micro_icons_READY.json",
 }
 
 

@@ -46,10 +46,11 @@ func setup(row: Dictionary, shortcut_text: String, role_: String, glyph: String,
 	role_id = role_
 	role_glyph = glyph
 	name = "Card_%s" % unit_id
-	var marker := " ~" if provisional else ""
+	# The provisional-art marker and its tooltip sentence are gone from gameplay: the disclosure
+	# that a cycle is still PROVISIONAL belongs on the pause sheet with the other statements
+	# about what this build is, not stamped onto every free card's tooltip.
+	var marker := ""
 	_blurb = String(row.get("blurb", ""))
-	if provisional:
-		_blurb += "  (art is provisional: human review pending)"
 
 	# A face beside the price: a player learns the roster by sight as well as by name. The
 	# portrait is optional by construction - without one the card is exactly what it was.
@@ -72,12 +73,21 @@ func setup(row: Dictionary, shortcut_text: String, role_: String, glyph: String,
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	line.add_child(button)
 
+	# The role as a delivered mark beside its word, never a raw ASCII arrow ("->", "><") typed
+	# into a label. The word stays, so the card still reads with no image and no colour.
+	var info_row := HBoxContainer.new()
+	info_row.name = "InfoRow"
+	info_row.add_theme_constant_override("separation", 4)
+	add_child(info_row)
+	var role_icon := _role_icon()
+	if role_icon != null:
+		info_row.add_child(role_icon)
 	info_label = Label.new()
 	info_label.name = "Info"
 	info_label.add_theme_font_size_override("font_size", INFO_FONT_SIZE)
 	info_label.add_theme_color_override("font_color", READY_COLOUR)
-	info_label.text = "%s %s" % [role_glyph, role_id]
-	add_child(info_label)
+	info_label.text = role_id
+	info_row.add_child(info_label)
 
 
 func set_reason(reason_text: String, ready_text: String) -> void:
@@ -85,7 +95,7 @@ func set_reason(reason_text: String, ready_text: String) -> void:
 	## label when the wording actually changed.
 	reason = reason_text
 	var state := reason_text if reason_text != "" else ready_text
-	var text := "%s %s  —  %s" % [role_glyph, role_id, state]
+	var text := "%s  ·  %s" % [role_id, state]
 	if info_label.text != text:
 		info_label.text = text
 		info_label.add_theme_color_override("font_color",
@@ -97,6 +107,23 @@ func set_reason(reason_text: String, ready_text: String) -> void:
 
 func is_available() -> bool:
 	return reason == ""
+
+
+func _role_icon() -> TextureRect:
+	## The role's delivered mark (batch06's icon_melee / icon_ranged / icon_siege), or nothing
+	## when that generation of the glyph set is not staged. A missing mark falls back to the
+	## word alone, which is already on the card.
+	var path := "res://assets/ui/icons/icon_%s.png" % role_id
+	if not ResourceLoader.exists(path):
+		return null
+	var rect := TextureRect.new()
+	rect.name = "RoleIcon"
+	rect.texture = load(path) as Texture2D
+	rect.custom_minimum_size = Vector2(14, 14)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
 
 
 func _portrait(unit_id_: String) -> Texture2D:

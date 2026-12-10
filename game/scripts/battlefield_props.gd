@@ -72,12 +72,27 @@ func build(bounds: Dictionary, era: String) -> void:
 		var flip := bool(spec.get("flip", false))
 		sprite.flip_h = flip
 		var height := float(texture.get_height()) * scale_factor
+		var drawn_width := float(texture.get_width()) * scale_factor
 		var x := view_size.x * float(spec.get("x", 0.5))
-		sprite.position = Vector2(x - float(texture.get_width()) * scale_factor * 0.5,
-			ground_y - height)
-		# A prop sits behind every body: it is scenery, and scenery that covers a unit hides
-		# the thing the player is giving orders to (REQ-G06).
-		sprite.modulate = Color(0.92, 0.93, 0.96)
+		# Scenery keeps out of the fighting lane. A prop whose footprint overlaps the span the
+		# units walk is pushed to the nearest side of it, because a giant skull standing among
+		# the fighters competes with their silhouettes no matter how far behind it is layered
+		# (the playtest's oversized lane props). The data says where a prop wants to stand; this
+		# keeps the lane clear even when the data drifts (REQ-L01, REQ-G06).
+		var lane_left := float(bounds.get("player_spawn_x", 0.0))
+		var lane_right := float(bounds.get("enemy_spawn_x", view_size.x))
+		var left_edge := x - drawn_width * 0.5
+		var right_edge := x + drawn_width * 0.5
+		if right_edge > lane_left and left_edge < lane_right:
+			if x < (lane_left + lane_right) * 0.5:
+				x = lane_left - drawn_width * 0.5 - 6.0
+			else:
+				x = lane_right + drawn_width * 0.5 + 6.0
+		sprite.position = Vector2(x - drawn_width * 0.5, ground_y - height)
+		# A prop sits behind every body, and it is deliberately a shade dimmer than the units:
+		# scenery that is as bright as a fighting sprite draws the eye off the fight (REQ-G06).
+		var contrast := clampf(float(spec.get("contrast", 0.86)), 0.0, 1.0)
+		sprite.modulate = Color(0.90, 0.92, 0.96, contrast)
 		_layer.add_child(sprite)
 		drawn += 1
 

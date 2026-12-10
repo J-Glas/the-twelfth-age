@@ -833,6 +833,36 @@ func _test_hud() -> void:
 	check(joined.contains("ENEMY"), "REQ-D03 the HUD names the enemy side in words")
 	check(joined.contains("supplies"), "REQ-D03 the HUD shows supplies with a label")
 	check(joined.contains("base"), "REQ-D03 the HUD shows base health with a label")
+	# The four defects a human playtest found, held to a measurement rather than an opinion.
+	check(battle.hud.team_cue_shape(Battle.SIDE_PLAYER) == "square"
+		and battle.hud.team_cue_shape(Battle.SIDE_ENEMY) == "triangle",
+		"REQ-I02 each base header carries a CVD shape cue: a square, a triangle",
+		"%s / %s" % [battle.hud.team_cue_shape(Battle.SIDE_PLAYER),
+			battle.hud.team_cue_shape(Battle.SIDE_ENEMY)])
+	var lower := joined.to_lower()
+	check(not lower.contains("provisional"),
+		"REQ-L05 no provisional-art debug text reaches the gameplay HUD")
+	check(not lower.contains("human review pending"),
+		"REQ-L05 no 'human review pending' stamp reaches the gameplay HUD")
+	check(not lower.contains("->") and not lower.contains("><"),
+		"REQ-L05 the role is a word and a mark, never a raw ASCII arrow")
+	var card_arrows := 0
+	for card in battle.hud.roster_cards():
+		var text := String(card.info_label.text)
+		if text.contains("->") or text.contains("><") or text.contains("*>"):
+			card_arrows += 1
+	check(card_arrows == 0, "REQ-I03 no recruitment card prints an ASCII arrow glyph",
+		"%d card(s) still do" % card_arrows)
+	check(not battle.hud.roster_cards().is_empty()
+		and battle.hud.roster_cards()[0].get_node_or_null("InfoRow/RoleIcon") != null,
+		"REQ-I03 the role mark is the delivered icon, not typed characters")
+	var field: Dictionary = battle.data.balance.get("battlefield", {})
+	var panel_top := float(field.get("hud_bottom_panel_y", 0.0))
+	var legend_label: Label = battle.hud.find_child("Legend", true, false) as Label
+	check(legend_label != null and legend_label.get_global_rect().end.y <= panel_top,
+		"REQ-L01 the team cue lives inside the status panel, not across the sky",
+		"none" if legend_label == null else "ends at %.0f vs panel %.0f"
+			% [legend_label.get_global_rect().end.y, panel_top])
 	var buttons := _find_all(battle.hud, "Button")
 	check(buttons.size() >= 6, "REQ-B03 the HUD offers recruitment and era controls",
 		str(buttons.size()))
@@ -979,6 +1009,13 @@ func _test_presentation_settings() -> void:
 	battle._play(fighter, "walk")
 	check(fighter.transition_ghost == null,
 		"reduced motion starts the next animation without a crossfade")
+	battle._sync_views()
+	check(fighter.anim.position == Vector2(-battle._unit_height * 0.5, 0.0)
+		and is_zero_approx(fighter.anim.rotation),
+		"reduced motion pins the sprite's bob and lean to zero (presentation only)",
+		"%s rot %.3f" % [str(fighter.anim.position), fighter.anim.rotation])
+	check(fighter.anim.modulate == Color.WHITE,
+		"reduced motion never strobes the sprite with a hit flash")
 	check(bool(PresentationSettings.read(path).get("reduced_motion", false)),
 		"reduced motion is saved with the other presentation preferences")
 	battle.restart()
@@ -1085,9 +1122,16 @@ func _test_recruitment() -> void:
 		"blurb", ""))) and battle.hud._notice.text.contains(focused_card.role_id),
 		"REQ-I03 keyboard focus explains the selected unit without a mouse tooltip")
 	var notice_rect: Rect2 = battle.hud._notice.get_global_rect()
-	check(notice_rect.end.y <= float(battlefield["hud_bottom_panel_y"])
-		and notice_rect.end.x <= 1280.0,
-		"REQ-I03 the focus note clears the measured action bar")
+	var panel_top := float(battlefield["hud_bottom_panel_y"])
+	var panel_bottom := panel_top + float(battlefield["hud_bottom_panel_height"])
+	check(notice_rect.position.y >= panel_top - 1.0 and notice_rect.end.y <= panel_bottom + 1.0
+		and notice_rect.position.x >= -1.0 and notice_rect.end.x <= 1281.0,
+		"REQ-I03 the focus/status text stays inside the bottom HUD rectangle",
+		"%s in [%.0f .. %.0f]" % [notice_rect, panel_top, panel_bottom])
+	var lane := Rect2(Vector2(0.0, 0.0), Vector2(1280.0, panel_top))
+	check(not notice_rect.intersects(lane),
+		"REQ-I03 the focus/status text never overlaps the battlefield lane",
+		"%s vs lane %s" % [notice_rect, lane])
 	battle.hud._on_refused(Battle.SIDE_PLAYER, "not enough supplies")
 	check(battle.hud._notice.text.begins_with("Refused:"),
 		"REQ-I03 an action refusal takes priority over keyboard guidance")
@@ -1125,12 +1169,16 @@ func _test_recruitment() -> void:
 				and String(card.button.text).contains(str(cost)),
 				"%s card states the cost its unit row charges" % label,
 				"%s/%d vs %s/%d" % [card.unit_id, int(card.cost), unit_id, cost])
+			# The role is still readable from the card's own characters - the word is not
+			# replaced by a picture - and the delivered mark sits beside it so the eye finds it
+			# faster. The old rule forbade any image at all, which is what left the card
+			# printing a raw "->" or "><"; the word is still the authority (REQ-I03).
 			check(String(card.role_id) == data.unit_role(unit_id)
 				and String(card.role_glyph) == data.role_glyph(String(card.role_id))
-				and String(card.info_label.text).contains(String(card.role_glyph))
-				and _find_all(card, "TextureRect").is_empty()
+				and String(card.info_label.text).contains(String(card.role_id))
+				and card.get_node_or_null("InfoRow/RoleIcon") != null
 				and _find_all(card, "Sprite2D").is_empty(),
-				"%s card draws its role with characters, not an image" % label,
+				"%s card names its role in words and marks it with the delivered icon" % label,
 				"%s %s" % [card.role_glyph, card.role_id])
 			var shortcut := String(card.shortcut)
 			check(shortcut != "" and keys.has(shortcut) and RosterCard.keycode_for(shortcut) >= 0
@@ -1516,6 +1564,37 @@ func _test_team_identity() -> void:
 	var unit := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 300.0)
 	var ring := unit.node.get_node_or_null("TeamRing")
 	check(ring != null, "REQ-C04 every unit carries a shape marker, not only a hue")
+	# The playtest's "floating ovals": the ring was drawn at the sprite's head and painted over
+	# it. A marker belongs at the feet and under the body, so it measures both here.
+	if ring != null:
+		var ring_node := ring as Polygon2D
+		check(ring_node.position.y >= float(battle._unit_height) - 12.0,
+			"REQ-G06 the ground ring sits at the unit's feet, not above its head",
+			"ring y %.1f, unit height %.1f" % [ring_node.position.y, battle._unit_height])
+		check(ring_node.position.y <= float(battle._unit_height) + 2.0,
+			"REQ-G06 the ground ring does not fall below the feet either",
+			"ring y %.1f" % ring_node.position.y)
+		check(ring_node.z_index < 0,
+			"REQ-G06 the ground ring draws under the body, never over the sprite",
+			"z %d vs sprite z 0" % ring_node.z_index)
+		check(ring_node.color.a < 0.6,
+			"REQ-G06 the ground ring is a translucent mark, not a solid plate",
+			"alpha %.2f" % ring_node.color.a)
+		var ring_top := 1e9
+		for point in ring_node.polygon:
+			ring_top = minf(ring_top, (point as Vector2).y)
+		check(ring_node.position.y + ring_top >= float(battle._unit_height) - 14.0,
+			"REQ-G06 no part of the ground ring rises above the unit's feet line",
+			"highest ring point %.1f, feet %.1f" % [ring_node.position.y + ring_top, battle._unit_height])
+	battle._sync_views()
+	var hp_bar := unit.node.get_node_or_null("HpBar") as Node2D
+	check(hp_bar != null and not hp_bar.visible,
+		"REQ-D02 a full-health unit hides its bar instead of stacking a lane of full bars")
+	if hp_bar != null:
+		battle.force_damage(unit, 10.0, Battle.SIDE_ENEMY)
+		battle._sync_views()
+		check(hp_bar.visible,
+			"REQ-D02 a wounded unit shows its bar again")
 	var enemy := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 900.0)
 	check(enemy.anim.flip_h != unit.anim.flip_h,
 		"REQ-C04 the two sides face each other by direction as well")
@@ -1907,8 +1986,8 @@ func _test_generated_art() -> void:
 		check(art_node != null, "REQ-L01 the base draws an illustrated building")
 		check(bool(base.node.get_meta("art", false)),
 			"REQ-L01 the base reports that art drew it")
-		check(base.node.get_node_or_null("TeamPennant") != null,
-			"REQ-I02 the base flies a team banner as well as a tint")
+		check(base.node.get_node_or_null("TeamPennant") == null,
+			"REQ-I02 the base carries no raw banner floating above the field")
 	# REQ-L01: the midground is drawn from staged props, per era, behind the lane.
 	var props := battle.get_node_or_null("Props") as BattlefieldProps
 	check(props != null, "REQ-L01 the field has a midground prop layer")

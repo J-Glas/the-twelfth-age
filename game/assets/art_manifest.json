@@ -1744,6 +1744,83 @@
    "sha256": "05e33d708bae25ea54edcaf4b38491fbdd0efe40903262d379998c8493cf4da1",
    "status": "PROVISIONAL"
   },
+  "ui/chrome/btn_disabled_9slice.png": {
+   "bytes": 678,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "145e0e58b6e7a0f04a8cfc5301698391781aa59d0962738162e76bce7c73e63c",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_hover_9slice.png": {
+   "bytes": 774,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "76d34697b275fe54849f8636035ac072da52518cbcfe6a57a8a0b1b32fa5b068",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_normal_9slice.png": {
+   "bytes": 726,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "f93e04c3a1e3cae270f41a0f73e38ff7e79d38ff6cad10fe1754233dbfd50512",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_pressed_9slice.png": {
+   "bytes": 753,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "268e9d26e9f00804c1d6ba6e4794c39f55e76fdccee860cafa953e3ede5d8a7f",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/icon_pause.png": {
+   "bytes": 504,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "916c87fa8b36d6064c87d75af0a804d551472b11f48b152a0bffec6f4dd07a69",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/icon_settings.png": {
+   "bytes": 2804,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "23cda4876c38b38557239a4add973dbd56c71b5f65fc6c5b578c6661047e7cb2",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/panel_hud_9slice.png": {
+   "bytes": 1303,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "bbf1ad02445865796185d25ce8364f48703f35152766cd6d94c63c0cfb11a9aa",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/panel_tooltip_9slice.png": {
+   "bytes": 789,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "c1259fd0154ab4805bf2a2b2442cc170ce051c53b0520ba742f46468f499543c",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/separator_ornate.png": {
+   "bytes": 781,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "e7e0f4486d37580c861976ad92a80a0dcaa83fa6a1c305b63d398d09fbd0dbef",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/team_badge_blue_shield.png": {
+   "bytes": 1030,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "28dd2520431dce239fd12f152113f5a04916fb8158d3d9771047fde8d8019656",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/team_badge_orange_chevron.png": {
+   "bytes": 670,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "18f372eaa27839a70ccfcd952e154e7dd3dc159fbcb316f9f2ac129264e4e767",
+   "status": "PROVISIONAL"
+  },
   "ui/icon.png": {
    "bytes": 1335,
    "origin": "external_local_synthesis",
@@ -1786,6 +1863,41 @@
    "sha256": "ba3e27f758ab6d3b55dfd1f4ee92901f85a6ac618cfd592d8d55c22543a69093",
    "status": "PROVISIONAL"
   },
+  "ui/icons/icon_armor_hp.png": {
+   "bytes": 2057,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "0225fa54959e767fd7d73ef0edaf2506714b05e119355f222928d622a9b2b725",
+   "status": "PROVISIONAL"
+  },
+  "ui/icons/icon_attack_speed.png": {
+   "bytes": 1313,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "be4d42a82efd2b90fb06b86f677928485e92d6196e0785c6488bb20fb653bd94",
+   "status": "PROVISIONAL"
+  },
+  "ui/icons/icon_audio_mute.png": {
+   "bytes": 1778,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "09dacc2908cfe5da37660217908f64a6a6f9e00074200d660fcbbcc4739e4a00",
+   "status": "PROVISIONAL"
+  },
+  "ui/icons/icon_cooldown.png": {
+   "bytes": 1876,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "78d165ae802755f20de478119021079df0f208fd968c25557aee65b9a708b5a5",
+   "status": "PROVISIONAL"
+  },
+  "ui/icons/icon_cost.png": {
+   "bytes": 2250,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "cc98225bab1d64231c01e4a61d35180a2deb3183d5fb8dc808130a9a081dff8e",
+   "status": "PROVISIONAL"
+  },
   "ui/icons/icon_era.png": {
    "bytes": 243,
    "origin": "external_local_synthesis",
@@ -1793,11 +1905,25 @@
    "sha256": "a43438cfc7cc1f74af9457fa8227338a1db7f1a7a0e6647ba2f33c353cd2ee0b",
    "status": "PROVISIONAL"
   },
+  "ui/icons/icon_era_advance.png": {
+   "bytes": 1967,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "1245c7fa8df2a5c7872f5e79eb42f035e70aba3bdbf590284680eca369d52ff3",
+   "status": "PROVISIONAL"
+  },
   "ui/icons/icon_experience.png": {
    "bytes": 285,
    "origin": "external_local_synthesis",
    "phase": "phase07",
    "sha256": "05ea1214a80d2f79a88267d451863f493e8cf801acd55259e9e2e5a3fc46e05f",
+   "status": "PROVISIONAL"
+  },
+  "ui/icons/icon_keyboard_focus.png": {
+   "bytes": 1402,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "06d3e7a8cee06f5fd3043d7085858299f3efbf499f0b7de2e3955e66f41d4237",
    "status": "PROVISIONAL"
   },
   "ui/icons/icon_melee.png": {
@@ -1814,11 +1940,32 @@
    "sha256": "868e1596715ea8053c2fa50f47d31335786bf58f5bd6f0179bf25151387f2610",
    "status": "PROVISIONAL"
   },
+  "ui/icons/icon_range.png": {
+   "bytes": 3253,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "de92da9f188df3f3b9bff9cab42ecc6fc56838d005e1f56d5024210f2de87a3e",
+   "status": "PROVISIONAL"
+  },
   "ui/icons/icon_ranged.png": {
    "bytes": 305,
    "origin": "external_local_synthesis",
    "phase": "phase07",
    "sha256": "fcf50d7570d4919af61a3e8399174408ff7c5f6b7e77b21d8256cf7f00179535",
+   "status": "PROVISIONAL"
+  },
+  "ui/icons/icon_reduced_motion.png": {
+   "bytes": 1391,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "eb93f59d3d484657ba8d55e97e15ec5cc789475cad8c2f2386d5bd2e41acd759",
+   "status": "PROVISIONAL"
+  },
+  "ui/icons/icon_reinforce.png": {
+   "bytes": 1775,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "a233116b6c77b221b813bb4fc9602106ba8432631c398190a80e3adbb1e9e3e7",
    "status": "PROVISIONAL"
   },
   "ui/icons/icon_siege.png": {
@@ -1961,6 +2108,27 @@
    "sha256": "7593cc10d3b51d130284e3aedcf8290394b0b47688066701a7d988be95172f18",
    "status": "PROVISIONAL"
   },
+  "vfx/ground_effects/decal_crater.png": {
+   "bytes": 331,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "efdbf551dae484288ef5b418cd10dd48c14161a8c5db618a98b31d61216c54c9",
+   "status": "PROVISIONAL"
+  },
+  "vfx/ground_effects/decal_scorch.png": {
+   "bytes": 347,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "3804ac1fb298ed085b70dcf43079fca06c055aa3228ecaa2b85797417494f71c",
+   "status": "PROVISIONAL"
+  },
+  "vfx/ground_effects/unit_contact_shadow.png": {
+   "bytes": 1625,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "b1a4b2dfe5946c5a6672b93ca8b730f93acf019f30ffaec2e333c73dcc3c1592",
+   "status": "PROVISIONAL"
+  },
   "vfx/projectiles/proj_arrow.png": {
    "bytes": 547,
    "origin": "external_generation",
@@ -2016,6 +2184,27 @@
    "phase": "phase08",
    "sha256": "148a92cd6befb47bbbf70f7b1472322fba53a1482ce60b00be58fedf6d94ddc9",
    "status": "PROVISIONAL"
+  },
+  "vfx/reduced_motion/fx_artillery_explosion_reduced_motion_sheet.png": {
+   "bytes": 47466,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "3041a6ec57b5d6266bf8a42b4cfe11cb057b1b8529b72f6589a3d6364708f7c7",
+   "status": "PROVISIONAL"
+  },
+  "vfx/reduced_motion/fx_crit_burst_reduced_motion_sheet.png": {
+   "bytes": 32957,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "e0826cad89cce9af45602bc3af372f17f26c466e1d1ab320dde9f4e14e1bc64b",
+   "status": "PROVISIONAL"
+  },
+  "vfx/reduced_motion/fx_shockwave_ground_reduced_motion_sheet.png": {
+   "bytes": 21633,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "1e1812890f6a2c568caea41d1a6c70ea06f375dfc22f89242b37e55b90d0b4e1",
+   "status": "PROVISIONAL"
   }
  },
  "counts": {
@@ -2025,8 +2214,8 @@
   "midground": 5,
   "props": 10,
   "structures": 20,
-  "total": 288,
-  "ui": 26
+  "total": 315,
+  "ui": 47
  },
  "phases": {
   "phase05": {
@@ -2067,13 +2256,19 @@
      "batch02b_structures_READY.json": "a6ef6fb",
      "batch03_environment_READY.json": "a6ef6fb",
      "batch04_vfx_READY.json": "0be4544",
-     "batch06_icons_READY.json": "06246ec"
+     "batch04c_reduced_motion_and_ground_READY.json": "0be4544",
+     "batch06_icons_READY.json": "06246ec",
+     "batch06c_ui_chrome_READY.json": "378d1e5",
+     "batch06d_hud_micro_icons_READY.json": "5a21d14"
     },
     "delivery_manifests": [
      "batch02b_structures_READY.json",
      "batch04_vfx_READY.json",
      "batch06_icons_READY.json",
-     "batch03_environment_READY.json"
+     "batch03_environment_READY.json",
+     "batch04c_reduced_motion_and_ground_READY.json",
+     "batch06c_ui_chrome_READY.json",
+     "batch06d_hud_micro_icons_READY.json"
     ],
     "note": "The generator is a hosted image service with a quota, so these bytes cannot be reproduced in this project. The manifest hash is the record.",
     "origin": "external_generation",

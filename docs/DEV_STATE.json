@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
- "updated": "2026-12-10T14:32:44Z",
+ "updated": "2026-12-10T15:08:04Z",
  "project": "Age Evolution",
  "phase": "alpha01",
  "currentMilestone": "L",
@@ -108,26 +108,26 @@
   "smoke": {
    "status": "PASS",
    "exit": 0,
-   "checks": 935,
-   "at": "2026-12-10T13:08:38Z"
+   "checks": 952,
+   "at": "2026-12-10T15:08:04Z"
   },
   "sim": {
    "status": "PASS",
    "exit": 0,
    "checks": 85,
-   "at": "2026-12-10T13:08:38Z"
+   "at": "2026-12-10T15:08:04Z"
   },
   "balance": {
    "status": "PASS",
    "exit": 0,
    "checks": 328,
-   "at": "2026-12-10T13:08:38Z"
+   "at": "2026-12-10T15:08:04Z"
   },
   "assets": {
    "status": "PASS",
    "exit": 0,
    "checks": 686,
-   "at": "2026-12-10T13:08:38Z"
+   "at": "2026-12-10T15:08:04Z"
   },
   "export": {
    "status": "PASS",
@@ -139,25 +139,25 @@
    "status": "PASS",
    "exit": 0,
    "checks": 40,
-   "at": "2026-12-10T18:32:00Z"
+   "at": "2026-12-10T15:08:04Z"
   },
   "perf": {
    "status": "PASS",
    "exit": 0,
    "checks": 14,
-   "at": "2026-12-10T18:33:00Z"
+   "at": "2026-12-10T15:08:04Z"
   },
   "probe": {
    "status": "PASS",
    "exit": 0,
    "checks": 12,
-   "at": "2026-12-10T18:33:00Z"
+   "at": "2026-12-10T15:08:04Z"
   },
   "acceptance": {
    "status": "PASS",
    "exit": 0,
    "checks": 44,
-   "at": "2026-12-10T18:33:00Z"
+   "at": "2026-12-10T15:08:04Z"
   },
   "artq": {
    "status": "PASS",
@@ -177,13 +177,13 @@
    "status": "PASS",
    "exit": 0,
    "checks": 572,
-   "at": "2026-12-10T14:32:44Z"
+   "at": "2026-12-10T15:08:04Z"
   },
   "guide_playtest": {
    "status": "PASS",
    "exit": 0,
    "checks": 326,
-   "at": "2026-12-10T14:32:44Z"
+   "at": "2026-12-10T15:08:04Z"
   }
  },
  "blockers": {
@@ -391,6 +391,20 @@
     "guide": 572,
     "guide_playtest": 326
    }
+  },
+  {
+   "at": "2026-12-10T15:08:04Z",
+   "milestone": "P-6/P-7",
+   "what": "Human-playtest polish pass, all four reported defects. (1) Ground rings: the ellipse was drawn at the sprite's head and, because it was added after the sprite, painted over it; it is now at the feet with z=-2 and alpha 0.32. Unit HP bars sit above the head, are 5 px, and hide while full. The floating base pennant is gone; its CVD shape cue (square/triangle, from batch06c team_badge_*) is inline in each base's status header. (2) Removed the '(art is provisional: human review pending)' tooltip and the pause-sheet provisional stamp; moved the sky legend into the status panel; moved the focus/refusal line into a bounded strip inside the bottom HUD (it can no longer overlap the lane); replaced the ASCII role arrows with delivered icon art plus the role word; bottom-bar buttons and panels now use the delivered batch06c 9-slice chrome with the code-drawn box as fallback. (3) Props: dimmer, smaller, and a lane guard pushes any prop footprint out of the spawn span, in all five eras. (4) Procedural motion in _apply_unit_motion: walk bob+lean, attack lunge at the swing midpoint, hit knockback, settled corpse; reduced motion pins every term to zero and also disables the hit flash. All presentation-only, no _rng use. Art integrated through the sanctioned pipeline: batch04c (unit_contact_shadow, decal_crater, decal_scorch, 3 reduced-motion sheets) and batch06c (11 chrome/badge files) and batch06d (10 micro icons) staged and synced; batch06 HUD glyphs still deferred (generator-owned). Fresh import, then smoke 952 (17 new geometry/UI checks), sim 85 (golden fingerprint unchanged), balance 328, assets 686, guide 572, guide_playtest 326, acceptance 44, duel 40, perf 14, probe 12.",
+   "suites": {
+    "smoke": 952,
+    "sim": 85,
+    "balance": 328,
+    "assets": 686,
+    "guide": 572,
+    "guide_playtest": 326,
+    "acceptance": 44
+   }
   }
  ],
  "totalChecks": 2875,
@@ -436,7 +450,7 @@
   },
   {
    "id": "P-5",
-   "what": "Remaining studio deliveries that this pipeline has not been taught to screen: batch04d (26 era combat VFX and overlays), batch06d (10 HUD micro-icons), batch03b (11 destruction takes), batch05b (60 unit refinements), batch06b/c (portraits and UI chrome) and the batch01d/e/f battlefield layers",
+   "what": "Remaining studio deliveries, after this pass: batch04c ground effects and reduced-motion sheets, batch06c UI chrome/team badges and batch06d micro-icons are integrated. STILL OPEN: batch05b unit refinements - refused for now, because the sanctioned path (scripts/sync_game_assets.py) consumes per-frame files under assets/phase03/<unit>/<cycle>/teams/<team>/, not the 120 delivered horizontal sheets, so it needs a new sheet->frame slicing stage, and the delivery's own per-frame QA shows regressions (prehistoric_melee/walk jitter 12->31 px at 6/8 pass; medieval_armored walk 2/8 and hit 1/3; three idle cycles 0/4). Deferred, not lost. batch04d era combat VFX: every asset's `era` field is null and the runtime's effects are procedural particles, so there is no event binding yet. batch03b destruction, batch01d/e/f layers and batch06b portraits (all 12 frame_qa_passed:false) also remain. No batch has subjective_visual_approval other than PENDING_HUMAN_REVIEW.",
    "why": "data/ART_INTEGRATION_INDEX.json lists 18 READY manifests and 248 assets; this integration placed the four batches the runtime already had hooks for. The rest need runtime hooks of their own, and the batch01 family has 26 assets with no target location declared on the studio side.",
    "status": "PENDING"
   },
@@ -445,6 +459,12 @@
    "what": "Decision P-6 APPROVED and executed: the player-experience package is integrated into production master and docs/player_experience/main_menu_hook.patch is applied. 152 additive files copied unchanged from the rehearsal lane; the hook patch is the one production-file edit (game/scenes/main_menu.gd). guide and guide_playtest are wired into tests/run_suites.ps1 and -Suite all. Evidence: fresh import + six suites green (smoke 935, sim 85, balance 328, assets 686, guide 572, guide_playtest 326).",
    "why": "The rehearsal proves the package is additive on a2f55f3 (152 files added, 0 tracked files modified) and green (guide 572, guide_playtest 326, smoke 935, balance 328, assets 686, sim 85, unchanged golden fingerprint). It cannot decide the product question: applying the hook patch is the first edit to a production file, and without it no menu entry reaches the guide. Evidence: reports/PLAYER_EXPERIENCE_REHEARSAL.md.",
    "status": "RESOLVED"
+  },
+  {
+   "id": "P-7",
+   "what": "Human visual re-test of the playtest fixes on the exported build",
+   "why": "Every claim about this pass is headless geometry or suite state: the ring's y/z/alpha, the bar's visibility, the badge's shape meta, the status line's rect against the lane, the prop's lane guard. No window was opened, so nothing here says the rings look right, the bob reads as walking, or the 9-slice chrome sits well. A human must play the new build and confirm the four defects are visually gone.",
+   "status": "PENDING"
   }
  ],
  "resolvedBlockers": {

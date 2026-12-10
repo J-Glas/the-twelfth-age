@@ -56,6 +56,37 @@ var _pause_sheet: Control
 var _pause_buttons: Dictionary = {}
 var _player_accent: ColorRect
 var _enemy_accent: ColorRect
+## The CVD-safe team cue, inline in each base's health header: a blue square/shield for the
+## player and an orange triangle/chevron for the enemy, so the side reads from a shape and not
+## from a hue. Built from the delivered chrome when it is staged, drawn otherwise (REQ-I02).
+var _player_badge: Control
+var _enemy_badge: Control
+
+
+## A square or a triangle painted in the team colour, used only when the delivered badge art
+## is not staged. It is a fallback for the same cue, never a second, competing one.
+class TeamBadge:
+	extends Control
+	var colour: Color = Color.WHITE
+	var shape: String = "square"
+
+	func _ready() -> void:
+		custom_minimum_size = Vector2(18, 18)
+		size = Vector2(18, 18)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		queue_redraw()
+
+	func _draw() -> void:
+		var ink := Color(0.02, 0.022, 0.03, 0.92)
+		var rect := Rect2(Vector2(1, 1), size - Vector2(2, 2))
+		if shape == "square":
+			draw_rect(rect, colour, true)
+			draw_rect(rect, ink, false, 2.0)
+		else:
+			var tri := PackedVector2Array([Vector2(size.x * 0.5, rect.position.y),
+				Vector2(rect.end.x, rect.end.y), Vector2(rect.position.x, rect.end.y)])
+			draw_colored_polygon(tri, colour)
+			draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), ink, 2.0)
 var _player_base_bar: ProgressBar
 var _enemy_base_bar: ProgressBar
 
@@ -92,6 +123,7 @@ func _build() -> void:
 	var player_row := HBoxContainer.new()
 	player_row.add_theme_constant_override("separation", 8)
 	top_box.add_child(player_row)
+	_player_badge = _team_badge(player_row, Battle.SIDE_PLAYER, BLUE)
 	_player_accent = _accent_bar(player_row, BLUE)
 	var player_stack := VBoxContainer.new()
 	player_stack.add_theme_constant_override("separation", 3)
@@ -102,6 +134,7 @@ func _build() -> void:
 	var enemy_row := HBoxContainer.new()
 	enemy_row.add_theme_constant_override("separation", 8)
 	top_box.add_child(enemy_row)
+	_enemy_badge = _team_badge(enemy_row, Battle.SIDE_ENEMY, ORANGE)
 	_enemy_accent = _accent_bar(enemy_row, ORANGE)
 	var enemy_stack := VBoxContainer.new()
 	enemy_stack.add_theme_constant_override("separation", 3)
@@ -110,28 +143,55 @@ func _build() -> void:
 	_enemy_base_bar = _health_bar(enemy_stack, ORANGE)
 
 	_timer = _label(top_box, "", INK, 14)
+	# The team cue belongs with the status it explains, not plastered across the sky the
+	# playtest complained about: one short line inside the status panel. The onboarding that
+	# used to be shouted over the field now lives in the Player Experience guide (REQ-L01).
+	var legend := _label(top_box,
+		"Legend: YOU are blue, from the left; the ENEMY is orange, from the right.",
+		DIM, 12)
+	legend.name = "Legend"
+	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	legend.custom_minimum_size = Vector2(676, 0)
 	_root.add_child(top)
 	top.reset_size()
-
-	var legend := _label(_root,
-		"Legend: YOU are blue and come from the left; ENEMY is orange and comes from the right. "
-		+ "Every unit also carries a ground ring and a badge, so colour is never the only cue.",
-		DIM, 13)
-	legend.name = "Legend"
-	legend.position = Vector2(14, top.size.y + 16)
-	legend.custom_minimum_size = Vector2(900, 0)
-	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	legend.size = Vector2(980, 36)
 
 	_bottom_bar()
 	_pause_sheet = _build_pause_sheet()
 	_end_panel = _build_end_panel()
 	_era_banner = _build_era_banner()
-	_notice = _label(_root, "", Color(1.0, 0.85, 0.4), 15)
-	_notice.position = Vector2(24, 548)
-	_notice.size = Vector2(1232, 40)
-	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _team_badge(parent: Node, side: int, colour: Color) -> Control:
+	## The delivered badge (batch06c) when it staged, the drawn shape otherwise; either way the
+	## node carries `shape` on its meta so a test can assert the cue without a pixel.
+	var shape := "square" if side == Battle.SIDE_PLAYER else "triangle"
+	var file := "blue_shield" if side == Battle.SIDE_PLAYER else "orange_chevron"
+	var path := "res://assets/ui/chrome/team_badge_%s.png" % file
+	var node: Control
+	if ResourceLoader.exists(path):
+		var tex := TextureRect.new()
+		tex.texture = load(path) as Texture2D
+		tex.custom_minimum_size = Vector2(18, 18)
+		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		node = tex
+	else:
+		var badge := TeamBadge.new()
+		badge.colour = colour
+		badge.shape = shape
+		node = badge
+	node.name = "TeamBadge"
+	node.set_meta("shape", shape)
+	parent.add_child(node)
+	return node
+
+
+## The shape each base's header carries, for the geometry suite to read back: "square" for the
+## player, "triangle" for the enemy, never a bare colour (REQ-I02).
+func team_cue_shape(side: int) -> String:
+	var node: Control = _player_badge if side == Battle.SIDE_PLAYER else _enemy_badge
+	return String(node.get_meta("shape", "")) if node != null else ""
 
 
 func _accent_bar(parent: Node, colour: Color) -> ColorRect:
@@ -171,6 +231,10 @@ func _bottom_bar() -> void:
 	panel.position = Vector2(0, panel_y)
 	panel.size = Vector2(1280, panel_h)
 	var column := VBoxContainer.new()
+	# Tight rows: the status line is the third row and the panel is only
+	# hud_bottom_panel_height tall, so the separation is trimmed rather than letting the bar
+	# grow past the bottom of the screen and cover the lane it must not cover (REQ-L05).
+	column.add_theme_constant_override("separation", 2)
 	panel.add_child(column)
 
 	var actions := HBoxContainer.new()
@@ -181,7 +245,7 @@ func _bottom_bar() -> void:
 	var turret_button := _button(actions, "Build turret (T)", _buy_turret)
 	turret_button.tooltip_text = ("Place a defensive turret in front of your base. It fires "
 		+ "on the nearest enemy in range and counts toward your population.")
-	var base_button := _button(actions, "Reinforce base (B)", _upgrade_base, "icon_supplies")
+	var base_button := _button(actions, "Reinforce base (B)", _upgrade_base, "icon_reinforce")
 	base_button.tooltip_text = ("Raise the base health pool. It raises the ceiling; it does "
 		+ "not repair the damage the base has already taken.")
 	_button(actions, "Pause (Space)", func() -> void: battle.toggle_pause())
@@ -211,9 +275,16 @@ func _bottom_bar() -> void:
 	_roster_row.add_theme_constant_override("separation", 6)
 	_roster_scroll.add_child(_roster_row)
 
-	# No note under the cards: the bar is exactly hud_bottom_panel_height tall and a fourth
-	# row pushed it off the screen. The provisional-art note lives on the pause sheet, with the
-	# other statement about what this build is.
+	# The status line: the one place that answers "what am I pointing at" and "why was that
+	# refused". It is bounded inside this panel, so it can never draw raw white text over the
+	# units it is describing (the playtest's overlapping info line). It replaces the loose
+	# notice that used to float at y = 548, across the lane.
+	_notice = _label(column, "", Color(1.0, 0.85, 0.4), 12)
+	_notice.name = "StatusLine"
+	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_notice.custom_minimum_size = Vector2(1256, 0)
+	_notice.clip_text = true
+	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(panel)
 
 
@@ -273,7 +344,7 @@ func _build_pause_sheet() -> Control:
 	_pause_buttons["flash"] = _button(toggles, "", _toggle_flash)
 	_pause_buttons["trails"] = _button(toggles, "", _toggle_trails)
 	_pause_buttons["effects"] = _button(toggles, "", _toggle_effects)
-	_pause_buttons["motion"] = _button(toggles, "", _toggle_reduced_motion)
+	_pause_buttons["motion"] = _button(toggles, "", _toggle_reduced_motion, "icon_reduced_motion")
 	_pause_buttons["motion"].tooltip_text = (
 		"Stops camera shake and animation blending. Unit movement remains visible.")
 
@@ -285,16 +356,14 @@ func _build_pause_sheet() -> Control:
 	volumes.add_theme_constant_override("h_separation", 6)
 	volumes.add_theme_constant_override("v_separation", 6)
 	column.add_child(volumes)
-	_pause_buttons["master"] = _button(volumes, "", _cycle_master)
+	_pause_buttons["master"] = _button(volumes, "", _cycle_master, "icon_audio_mute")
 	_pause_buttons["sfx"] = _button(volumes, "", _cycle_sfx)
 	_pause_buttons["ambience"] = _button(volumes, "", _cycle_ambience)
 	_pause_buttons["music"] = _button(volumes, "", _cycle_music)
 
-	var art_note := _label(column,
-		"~ marked units use provisional art; their human review is still pending.", DIM, 11)
-	art_note.name = "ProvisionalNote"
-	art_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	art_note.custom_minimum_size = Vector2(496, 0)
+	# The provisional-art stamp is gone from the running game. Provenance did not disappear:
+	# it lives where it is authoritative (game/assets/art_manifest.json, units_manifest.json)
+	# instead of as a line of developer text on a settings sheet.
 	_refresh_pause_buttons()
 	_root.add_child(panel)
 	return panel

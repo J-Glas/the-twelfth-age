@@ -11,13 +11,19 @@
    "batch02b_structures_READY.json",
    "batch04_vfx_READY.json",
    "batch06_icons_READY.json",
-   "batch03_environment_READY.json"
+   "batch03_environment_READY.json",
+   "batch04c_reduced_motion_and_ground_READY.json",
+   "batch06c_ui_chrome_READY.json",
+   "batch06d_hud_micro_icons_READY.json"
   ],
   "delivery_commits": {
    "batch02b_structures_READY.json": "a6ef6fb",
    "batch04_vfx_READY.json": "0be4544",
    "batch06_icons_READY.json": "06246ec",
-   "batch03_environment_READY.json": "a6ef6fb"
+   "batch03_environment_READY.json": "a6ef6fb",
+   "batch04c_reduced_motion_and_ground_READY.json": "0be4544",
+   "batch06c_ui_chrome_READY.json": "378d1e5",
+   "batch06d_hud_micro_icons_READY.json": "5a21d14"
   },
   "regenerable_here": false,
   "note": "The generator is a hosted image service with a quota, so these bytes cannot be reproduced in this project. The manifest hash is the record."
@@ -693,6 +699,384 @@
    ],
    "kind": "terrain_texture",
    "era": "futuristic",
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "vfx/reduced_motion/fx_artillery_explosion_reduced_motion_sheet.png": {
+   "asset_id": "fx_artillery_explosion_reduced_motion_sheet",
+   "batch": "batch04c",
+   "sha256": "3041a6ec57b5d6266bf8a42b4cfe11cb057b1b8529b72f6589a3d6364708f7c7",
+   "bytes": 47466,
+   "dimensions": [
+    768,
+    128
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "vfx/reduced_motion/fx_crit_burst_reduced_motion_sheet.png": {
+   "asset_id": "fx_crit_burst_reduced_motion_sheet",
+   "batch": "batch04c",
+   "sha256": "e0826cad89cce9af45602bc3af372f17f26c466e1d1ab320dde9f4e14e1bc64b",
+   "bytes": 32957,
+   "dimensions": [
+    768,
+    128
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "vfx/reduced_motion/fx_shockwave_ground_reduced_motion_sheet.png": {
+   "asset_id": "fx_shockwave_ground_reduced_motion_sheet",
+   "batch": "batch04c",
+   "sha256": "1e1812890f6a2c568caea41d1a6c70ea06f375dfc22f89242b37e55b90d0b4e1",
+   "bytes": 21633,
+   "dimensions": [
+    768,
+    128
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "vfx/ground_effects/decal_crater.png": {
+   "asset_id": "decal_crater",
+   "batch": "batch04c",
+   "sha256": "efdbf551dae484288ef5b418cd10dd48c14161a8c5db618a98b31d61216c54c9",
+   "bytes": 331,
+   "dimensions": [
+    128,
+    40
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "vfx/ground_effects/decal_scorch.png": {
+   "asset_id": "decal_scorch",
+   "batch": "batch04c",
+   "sha256": "3804ac1fb298ed085b70dcf43079fca06c055aa3228ecaa2b85797417494f71c",
+   "bytes": 347,
+   "dimensions": [
+    128,
+    40
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "vfx/ground_effects/unit_contact_shadow.png": {
+   "asset_id": "unit_contact_shadow",
+   "batch": "batch04c",
+   "sha256": "b1a4b2dfe5946c5a6672b93ca8b730f93acf019f30ffaec2e333c73dcc3c1592",
+   "bytes": 1625,
+   "dimensions": [
+    96,
+    32
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/chrome/panel_hud_9slice.png": {
+   "asset_id": "panel_hud_9slice",
+   "batch": "batch06c",
+   "sha256": "bbf1ad02445865796185d25ce8364f48703f35152766cd6d94c63c0cfb11a9aa",
+   "bytes": 1303,
+   "dimensions": [
+    96,
+    96
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/chrome/panel_tooltip_9slice.png": {
+   "asset_id": "panel_tooltip_9slice",
+   "batch": "batch06c",
+   "sha256": "c1259fd0154ab4805bf2a2b2442cc170ce051c53b0520ba742f46468f499543c",
+   "bytes": 789,
+   "dimensions": [
+    64,
+    64
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/chrome/btn_normal_9slice.png": {
+   "asset_id": "btn_normal_9slice",
+   "batch": "batch06c",
+   "sha256": "f93e04c3a1e3cae270f41a0f73e38ff7e79d38ff6cad10fe1754233dbfd50512",
+   "bytes": 726,
+   "dimensions": [
+    64,
+    48
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/chrome/btn_hover_9slice.png": {
+   "asset_id": "btn_hover_9slice",
+   "batch": "batch06c",
+   "sha256": "76d34697b275fe54849f8636035ac072da52518cbcfe6a57a8a0b1b32fa5b068",
+   "bytes": 774,
+   "dimensions": [
+    64,
+    48
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/chrome/btn_pressed_9slice.png": {
+   "asset_id": "btn_pressed_9slice",
+   "batch": "batch06c",
+   "sha256": "268e9d26e9f00804c1d6ba6e4794c39f55e76fdccee860cafa953e3ede5d8a7f",
+   "bytes": 753,
+   "dimensions": [
+    64,
+    48
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/chrome/btn_disabled_9slice.png": {
+   "asset_id": "btn_disabled_9slice",
+   "batch": "batch06c",
+   "sha256": "145e0e58b6e7a0f04a8cfc5301698391781aa59d0962738162e76bce7c73e63c",
+   "bytes": 678,
+   "dimensions": [
+    64,
+    48
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/chrome/separator_ornate.png": {
+   "asset_id": "separator_ornate",
+   "batch": "batch06c",
+   "sha256": "e7e0f4486d37580c861976ad92a80a0dcaa83fa6a1c305b63d398d09fbd0dbef",
+   "bytes": 781,
+   "dimensions": [
+    256,
+    16
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/chrome/team_badge_blue_shield.png": {
+   "asset_id": "team_badge_blue_shield",
+   "batch": "batch06c",
+   "sha256": "28dd2520431dce239fd12f152113f5a04916fb8158d3d9771047fde8d8019656",
+   "bytes": 1030,
+   "dimensions": [
+    32,
+    32
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/chrome/team_badge_orange_chevron.png": {
+   "asset_id": "team_badge_orange_chevron",
+   "batch": "batch06c",
+   "sha256": "18f372eaa27839a70ccfcd952e154e7dd3dc159fbcb316f9f2ac129264e4e767",
+   "bytes": 670,
+   "dimensions": [
+    32,
+    32
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/chrome/icon_pause.png": {
+   "asset_id": "icon_pause",
+   "batch": "batch06c",
+   "sha256": "916c87fa8b36d6064c87d75af0a804d551472b11f48b152a0bffec6f4dd07a69",
+   "bytes": 504,
+   "dimensions": [
+    48,
+    48
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/chrome/icon_settings.png": {
+   "asset_id": "icon_settings",
+   "batch": "batch06c",
+   "sha256": "23cda4876c38b38557239a4add973dbd56c71b5f65fc6c5b578c6661047e7cb2",
+   "bytes": 2804,
+   "dimensions": [
+    48,
+    48
+   ],
+   "kind": null,
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/icons/icon_armor_hp.png": {
+   "asset_id": "icon_armor_hp",
+   "batch": "batch06d",
+   "sha256": "0225fa54959e767fd7d73ef0edaf2506714b05e119355f222928d622a9b2b725",
+   "bytes": 2057,
+   "dimensions": [
+    48,
+    48
+   ],
+   "kind": "hud_micro_icon",
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/icons/icon_attack_speed.png": {
+   "asset_id": "icon_attack_speed",
+   "batch": "batch06d",
+   "sha256": "be4d42a82efd2b90fb06b86f677928485e92d6196e0785c6488bb20fb653bd94",
+   "bytes": 1313,
+   "dimensions": [
+    48,
+    48
+   ],
+   "kind": "hud_micro_icon",
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/icons/icon_range.png": {
+   "asset_id": "icon_range",
+   "batch": "batch06d",
+   "sha256": "de92da9f188df3f3b9bff9cab42ecc6fc56838d005e1f56d5024210f2de87a3e",
+   "bytes": 3253,
+   "dimensions": [
+    48,
+    48
+   ],
+   "kind": "hud_micro_icon",
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/icons/icon_cost.png": {
+   "asset_id": "icon_cost",
+   "batch": "batch06d",
+   "sha256": "cc98225bab1d64231c01e4a61d35180a2deb3183d5fb8dc808130a9a081dff8e",
+   "bytes": 2250,
+   "dimensions": [
+    48,
+    48
+   ],
+   "kind": "hud_micro_icon",
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/icons/icon_cooldown.png": {
+   "asset_id": "icon_cooldown",
+   "batch": "batch06d",
+   "sha256": "78d165ae802755f20de478119021079df0f208fd968c25557aee65b9a708b5a5",
+   "bytes": 1876,
+   "dimensions": [
+    48,
+    48
+   ],
+   "kind": "hud_micro_icon",
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/icons/icon_reinforce.png": {
+   "asset_id": "icon_reinforce",
+   "batch": "batch06d",
+   "sha256": "a233116b6c77b221b813bb4fc9602106ba8432631c398190a80e3adbb1e9e3e7",
+   "bytes": 1775,
+   "dimensions": [
+    48,
+    48
+   ],
+   "kind": "hud_micro_icon",
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/icons/icon_era_advance.png": {
+   "asset_id": "icon_era_advance",
+   "batch": "batch06d",
+   "sha256": "1245c7fa8df2a5c7872f5e79eb42f035e70aba3bdbf590284680eca369d52ff3",
+   "bytes": 1967,
+   "dimensions": [
+    48,
+    48
+   ],
+   "kind": "hud_micro_icon",
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/icons/icon_audio_mute.png": {
+   "asset_id": "icon_audio_mute",
+   "batch": "batch06d",
+   "sha256": "09dacc2908cfe5da37660217908f64a6a6f9e00074200d660fcbbcc4739e4a00",
+   "bytes": 1778,
+   "dimensions": [
+    48,
+    48
+   ],
+   "kind": "hud_micro_icon",
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/icons/icon_reduced_motion.png": {
+   "asset_id": "icon_reduced_motion",
+   "batch": "batch06d",
+   "sha256": "eb93f59d3d484657ba8d55e97e15ec5cc789475cad8c2f2386d5bd2e41acd759",
+   "bytes": 1391,
+   "dimensions": [
+    48,
+    48
+   ],
+   "kind": "hud_micro_icon",
+   "era": null,
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "ui/icons/icon_keyboard_focus.png": {
+   "asset_id": "icon_keyboard_focus",
+   "batch": "batch06d",
+   "sha256": "06d3e7a8cee06f5fd3043d7085858299f3efbf499f0b7de2e3955e66f41d4237",
+   "bytes": 1402,
+   "dimensions": [
+    48,
+    48
+   ],
+   "kind": "hud_micro_icon",
+   "era": null,
    "technical_validation": "PASS",
    "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
   }

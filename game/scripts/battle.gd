@@ -1360,7 +1360,8 @@ func _build_unit_view(f: Fighter) -> void:
 	anim.position = Vector2(-_unit_height * 0.5, 0)
 	node.add_child(anim)
 	_add_ground_ring(node, f.side)
-	f.health_fill = _add_health_bar(node, f, 22.0)
+	# A slim bar above the head, not over the body, and hidden until the unit is wounded.
+	f.health_fill = _add_health_bar(node, f, -16.0, 46.0, true)
 	node.position = Vector2(f.x, _ground_y - _unit_height)
 	node.z_index = _lane_z(f.x)
 	_unit_layer.add_child(node)
@@ -1538,7 +1539,10 @@ func _add_structure_art(node: Node2D, kind: String, side: int, height: float,
 	sprite.set_meta("team_tint", _team_tint(side))
 	sprite.modulate = _team_tint(side)
 	node.add_child(sprite)
-	node.add_child(_team_pennant(side, width * 0.42, drawn_height))
+	# The team cue is not a banner on a pole beside the building any more: a raw square or
+	# triangle hanging in the air near the base read as a floating artifact. The CVD-safe
+	# shape now sits inline in the base's health header in the HUD (REQ-I02), where a cue
+	# belongs to the thing it labels instead of hovering over the field.
 	for shape_name in ["Body", "Detail"]:
 		var shape := node.get_node_or_null(shape_name)
 		if shape != null:
@@ -1550,35 +1554,6 @@ func _team_tint(side: int) -> Color:
 	## A restrained accent: the plate keeps its own palette, and the side is still unmistakable
 	## because the tint sits under a badge with a shape of its own, not on colour alone.
 	return Color(1.0, 1.0, 1.0).lerp(_team_colour(side), 0.16)
-
-
-func _team_pennant(side: int, x_offset: float, drawn_height: float) -> Node2D:
-	## A banner planted on the ground beside the building, never floating above it: a marker
-	## that hangs in the air reads as a defect however good the drawing under it is. Blue flies
-	## a square pennant, orange a triangular one, so the side reads from the marker's silhouette
-	## before it reads from its colour (REQ-I02).
-	var pole := Node2D.new()
-	pole.name = "TeamPennant"
-	var colour := _team_colour(side)
-	var shaft_height: float = clampf(drawn_height * 0.92, 42.0, 170.0)
-	var tall := 18.0
-	var flag := Polygon2D.new()
-	if side == SIDE_PLAYER:
-		flag.polygon = PackedVector2Array([Vector2(0.0, -tall), Vector2(tall * 1.3, -tall),
-			Vector2(tall * 1.3, 0.0), Vector2(0.0, 0.0)])
-	else:
-		flag.polygon = PackedVector2Array([Vector2(0.0, -tall), Vector2(tall * 1.6, -tall * 0.5),
-			Vector2(0.0, 0.0)])
-	flag.color = colour
-	flag.position = Vector2(0.0, -shaft_height)
-	pole.add_child(flag)
-	var shaft := Line2D.new()
-	shaft.points = PackedVector2Array([Vector2(0.0, -shaft_height), Vector2(0.0, 0.0)])
-	shaft.width = 2.5
-	shaft.default_color = colour.darkened(0.45)
-	pole.add_child(shaft)
-	pole.position = Vector2(x_offset, -2.0)
-	return pole
 
 
 func _refresh_structure_damage() -> void:
@@ -1656,38 +1631,62 @@ func _apply_worn_art(art: Sprite2D, kind: String, era: String, worn: bool) -> vo
 
 
 func _add_ground_ring(node: Node2D, side: int) -> void:
+	## A thin, half-transparent ellipse lying on the ground under the body: the team cue in
+	## shape as well as hue, never a plate. The unit view's origin sits at the TOP of the
+	## sprite (the feet are at local y = +_unit_height), so the ring is placed at the feet, and
+	## it carries a negative z because it was previously added after the sprite and painted
+	## over it - a solid pancake floating above the unit's head (the playtest's "floating
+	## ovals"). A ring that can cover the silhouette is a bug, not a marker (REQ-C04, REQ-G06).
 	var ring := Polygon2D.new()
 	ring.name = "TeamRing"
+	var radius_x := 26.0
+	var radius_y := 6.5
 	var points := PackedVector2Array()
-	for i in range(16):
-		var angle := TAU * float(i) / 16.0
-		points.append(Vector2(cos(angle) * 30.0, sin(angle) * 9.0))
+	for i in range(22):
+		var angle := TAU * float(i) / 22.0
+		points.append(Vector2(cos(angle) * radius_x, sin(angle) * radius_y))
 	ring.polygon = points
-	ring.color = _team_colour(side).lightened(0.1)
-	ring.position = Vector2(0, 0)
+	var colour := _team_colour(side)
+	colour.a = 0.32
+	ring.color = colour
+	ring.position = Vector2(0.0, _unit_height - radius_y * 0.5)
+	ring.z_index = -2
 	node.add_child(ring)
 
 
 func _add_health_bar(node: Node2D, f: Fighter, y: float = -12.0,
-		width: float = 76.0) -> ColorRect:
+		width: float = 76.0, hide_when_full: bool = false) -> ColorRect:
+	## A thin bar in one node, so its visibility is one switch instead of three. A unit's bar
+	## is compact and hidden while the unit is untouched (the playtest: a lane of full bars is
+	## noise over the fight); a base and a turret keep theirs, because their health is what a
+	## player checks. `hide_when_full` records the decision on the node's meta so `_sync_views`
+	## can apply it without knowing which kind of body it is looking at.
+	var bar := Node2D.new()
+	bar.name = "HpBar"
+	bar.position = Vector2(0.0, y)
+	bar.set_meta("hide_when_full", hide_when_full)
+	var thickness := 5.0 if hide_when_full else 8.0
 	var background := ColorRect.new()
 	background.name = "HpBack"
-	background.color = Color(0.04, 0.04, 0.06, 0.85)
-	background.position = Vector2(-width * 0.5, y)
-	background.size = Vector2(width, 8)
-	node.add_child(background)
+	background.color = Color(0.04, 0.04, 0.06, 0.7 if hide_when_full else 0.85)
+	background.position = Vector2(-width * 0.5, 0.0)
+	background.size = Vector2(width, thickness)
+	bar.add_child(background)
 	var margin := ColorRect.new()
 	margin.name = "HpMargin"
-	margin.color = Color(0.75, 0.75, 0.8, 0.5)
-	margin.position = Vector2(-width * 0.5 + 1, y + 1)
-	margin.size = Vector2(width - 2, 6)
-	node.add_child(margin)
+	margin.color = Color(0.75, 0.75, 0.8, 0.4 if hide_when_full else 0.5)
+	margin.position = Vector2(-width * 0.5 + 1.0, 1.0)
+	margin.size = Vector2(width - 2.0, thickness - 2.0)
+	bar.add_child(margin)
 	var fill := ColorRect.new()
 	fill.name = "HpFill"
 	fill.color = _team_colour(f.side).lightened(0.15)
-	fill.position = Vector2(-width * 0.5 + 1, y + 1)
-	fill.size = Vector2(width - 2, 6)
-	node.add_child(fill)
+	fill.position = Vector2(-width * 0.5 + 1.0, 1.0)
+	fill.size = Vector2(width - 2.0, thickness - 2.0)
+	bar.add_child(fill)
+	# Above the body: the bar shares nothing with the ground ring's layer.
+	bar.z_index = 3
+	node.add_child(bar)
 	return fill
 
 
@@ -1886,6 +1885,24 @@ func _contact_shadow(f: Fighter) -> Node2D:
 	## A flattened disc under every body, drawn from the same alpha for both sides: the thing
 	## that makes a sprite stand ON the ground instead of float above it. Static, free, and
 	## independent of the effect budget.
+	## It lives at the feet. The unit view's origin is the top of the sprite, so the disc was
+	## being drawn at the head; at the feet it is what it claims to be, the thing that makes a
+	## sprite stand ON the ground instead of float above it (REQ-G06). The delivered ground
+	## shadow (batch04c) is used when it staged, and the drawn disc is the fallback.
+	var anchor := Vector2(0.0, _unit_height - 3.0)
+	var delivered: Texture2D = ArtLibrary.effect("ground_effects/unit_contact_shadow.png")
+	if delivered != null:
+		var sprite := Sprite2D.new()
+		sprite.name = "ContactShadow"
+		sprite.texture = delivered
+		sprite.centered = true
+		var target_width: float = maxf(f.radius * 1.6, 26.0)
+		var factor := target_width / float(maxi(delivered.get_width(), 1))
+		sprite.scale = Vector2(factor, factor)
+		sprite.modulate = Color(1.0, 1.0, 1.0, 0.55)
+		sprite.position = anchor
+		sprite.z_index = -1
+		return sprite
 	var shadow := Polygon2D.new()
 	shadow.name = "ContactShadow"
 	var points := PackedVector2Array()
@@ -1895,7 +1912,8 @@ func _contact_shadow(f: Fighter) -> Node2D:
 		points.append(Vector2(cos(angle) * width, sin(angle) * width * 0.24))
 	shadow.polygon = points
 	shadow.color = Color(0.05, 0.04, 0.05, 0.26)
-	shadow.position = Vector2(0.0, -2.0)
+	shadow.position = anchor
+	shadow.z_index = -1
 	return shadow
 
 
@@ -2083,6 +2101,54 @@ func _tick_animation_blends(delta: float) -> void:
 			f.transition_ghost = null
 
 
+## Four-to-eight drawn frames a second read as a slideshow. These are the terms of the
+## procedural motion laid on top of them: a walk bob and lean, an attack lunge at the swing's
+## midpoint, a knockback nudge on a hit and a settled corpse. Every term is a pure function of
+## `match_time` and the fighter's own phase (uid), never of `_rng`, so the simulation and the
+## golden match fingerprint are untouched (REQ-H01, REQ-L04).
+const MOTION_WALK_HZ := 1.6
+const MOTION_BOB_PX := 2.4
+const MOTION_LEAN_RAD := 0.035
+const MOTION_LUNGE_PX := 6.0
+const MOTION_KNOCKBACK_PX := 4.0
+
+
+func _apply_unit_motion(f: Fighter) -> void:
+	if f.anim == null or not is_instance_valid(f.anim):
+		return
+	var anchor := Vector2(-_unit_height * 0.5, 0.0)
+	# Reduced motion pins every term to zero: the sprite stays exactly where it was placed,
+	# and the unit still moves along the lane because that is simulation, not presentation.
+	if reduced_motion:
+		f.anim.position = anchor
+		f.anim.rotation = 0.0
+		return
+	var facing: float = 1.0 if f.side == SIDE_PLAYER else -1.0
+	var phase: float = float(f.uid) * 0.9
+	var bob := 0.0
+	var lean := 0.0
+	var nudge := 0.0
+	if not f.alive:
+		f.anim.position = anchor + Vector2(-6.0 * facing, 2.0)
+		f.anim.rotation = 0.0
+		return
+	if f.state == "advance":
+		var stride := sin(match_time * TAU * MOTION_WALK_HZ + phase)
+		bob = -absf(stride) * MOTION_BOB_PX
+		lean = -MOTION_LEAN_RAD * facing
+	elif f.state == "attack" and f.anim.animation == "attack":
+		var frames := maxi(f.anim.sprite_frames.get_frame_count("attack"), 1)
+		var t := float(f.anim.frame) / float(maxi(frames - 1, 1))
+		# Strongest at the middle of the swing: a punch out and a settle back, not a twitch.
+		var punch := sin(clampf(t, 0.0, 1.0) * PI)
+		nudge = punch * MOTION_LUNGE_PX * facing
+		lean = -punch * (MOTION_LEAN_RAD * 1.6) * facing
+	if f.hurt_timer > 0.0:
+		nudge -= MOTION_KNOCKBACK_PX * facing
+	f.anim.position = anchor + Vector2(nudge, bob)
+	f.anim.rotation = lean
+
+
 func _sync_views() -> void:
 	for f in entities:
 		if f.node == null or not is_instance_valid(f.node):
@@ -2104,8 +2170,11 @@ func _sync_views() -> void:
 			else:
 				_play(f, "idle")
 			if f.anim != null and is_instance_valid(f.anim):
-				f.anim.modulate = HIT_FLASH_COLOUR if (flash_enabled and f.hurt_timer > 0.0 and f.alive) \
-					else Color.WHITE
+				# Reduced motion turns the hit flash off as well as the shake: a bright strobe is
+				# exactly what the setting exists to remove (REQ-L04).
+				var flashing: bool = flash_enabled and not reduced_motion and f.hurt_timer > 0.0 and f.alive
+				f.anim.modulate = HIT_FLASH_COLOUR if flashing else Color.WHITE
+			_apply_unit_motion(f)
 		if f.health_fill != null and is_instance_valid(f.health_fill):
 			var ratio: float = clamp(f.health / max(f.max_health, 0.001), 0.0, 1.0)
 			var width: float = f.health_fill.get_meta("full_width", 74.0)
@@ -2113,6 +2182,10 @@ func _sync_views() -> void:
 				f.health_fill.set_meta("full_width", f.health_fill.size.x)
 				width = f.health_fill.size.x
 			f.health_fill.size.x = width * ratio
+			var hp_bar: Node = f.health_fill.get_parent()
+			if hp_bar != null and hp_bar.has_meta("hide_when_full") \
+					and bool(hp_bar.get_meta("hide_when_full")):
+				hp_bar.visible = ratio < 0.999
 	for side in SIDES:
 		var base: Fighter = bases.get(side, null)
 		if base != null and base.node != null and is_instance_valid(base.node):

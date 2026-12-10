@@ -40,32 +40,58 @@ static func ink_box(fill: Color, border: Color, border_width: int = 2,
 	return box
 
 
+## The delivered chrome (batch06c) when it is staged, and the code-drawn box when it is not.
+## A missing 9-slice must never leave a control unstyled, so every caller gets a StyleBox.
+static func _chrome_slice(name: String, margin: int) -> StyleBoxTexture:
+	var path := "res://assets/ui/chrome/%s.png" % name
+	if not ResourceLoader.exists(path):
+		return null
+	var texture := load(path) as Texture2D
+	if texture == null:
+		return null
+	var box := StyleBoxTexture.new()
+	box.texture = texture
+	box.texture_margin_left = margin
+	box.texture_margin_right = margin
+	box.texture_margin_top = margin
+	box.texture_margin_bottom = margin
+	box.content_margin_left = 14.0
+	box.content_margin_right = 14.0
+	box.content_margin_top = 7.0
+	box.content_margin_bottom = 7.0
+	return box
+
+
+static func _button_box(slice_name: String, fill: Color, border: Color,
+		radius: int = 3) -> StyleBox:
+	var slice := _chrome_slice(slice_name, 12)
+	if slice != null:
+		return slice
+	var flat := ink_box(fill, border, 2, radius)
+	flat.content_margin_left = 14.0
+	flat.content_margin_right = 14.0
+	flat.content_margin_top = 7.0
+	flat.content_margin_bottom = 7.0
+	return flat
+
+
 static func build() -> Theme:
 	var theme := Theme.new()
-	theme.set_stylebox("panel", "PanelContainer", ink_box(PANEL_BG, PANEL_BORDER))
-	theme.set_stylebox("panel", "Panel", ink_box(PANEL_BG, PANEL_BORDER))
+	var panel_box: StyleBox = _chrome_slice("panel_hud_9slice", 16)
+	if panel_box == null:
+		panel_box = ink_box(PANEL_BG, PANEL_BORDER)
+	theme.set_stylebox("panel", "PanelContainer", panel_box)
+	theme.set_stylebox("panel", "Panel", panel_box)
 
-	var normal := ink_box(Color(0.11, 0.12, 0.16), PANEL_BORDER, 2, 3)
-	normal.content_margin_left = 14.0
-	normal.content_margin_right = 14.0
-	normal.content_margin_top = 7.0
-	normal.content_margin_bottom = 7.0
-	theme.set_stylebox("normal", "Button", normal)
-	var hover := ink_box(HOVER_BG, BLUE.darkened(0.25), 2, 3)
-	hover.content_margin_left = 14.0
-	hover.content_margin_right = 14.0
-	hover.content_margin_top = 7.0
-	hover.content_margin_bottom = 7.0
-	theme.set_stylebox("hover", "Button", hover)
-	var pressed := ink_box(Color(0.055, 0.06, 0.085), BLUE, 2, 3)
-	pressed.content_margin_left = 14.0
-	pressed.content_margin_right = 14.0
-	pressed.content_margin_top = 7.0
-	pressed.content_margin_bottom = 7.0
-	theme.set_stylebox("pressed", "Button", pressed)
+	theme.set_stylebox("normal", "Button",
+		_button_box("btn_normal_9slice", Color(0.11, 0.12, 0.16), PANEL_BORDER))
+	theme.set_stylebox("hover", "Button",
+		_button_box("btn_hover_9slice", HOVER_BG, BLUE.darkened(0.25)))
+	theme.set_stylebox("pressed", "Button",
+		_button_box("btn_pressed_9slice", Color(0.055, 0.06, 0.085), BLUE))
 	theme.set_stylebox("focus", "Button", ink_box(Color(0, 0, 0, 0), BLUE.lightened(0.15), 2, 3))
-	var disabled := ink_box(Color(0.085, 0.09, 0.115), Color(0.19, 0.2, 0.25), 2, 3)
-	theme.set_stylebox("disabled", "Button", disabled)
+	theme.set_stylebox("disabled", "Button",
+		_button_box("btn_disabled_9slice", Color(0.085, 0.09, 0.115), Color(0.19, 0.2, 0.25)))
 
 	theme.set_color("font_color", "Button", INK)
 	theme.set_color("font_hover_color", "Button", Color.WHITE)
