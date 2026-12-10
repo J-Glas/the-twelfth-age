@@ -32,8 +32,8 @@ spec's five names; the runbook's list is treated as a paraphrase.
 | WP3 difficulty ladder | `[x]` | this commit | 12/12 suites PASS (the 11 plus `difficulty` 45 checks); `ruff` 0, `gdlint` 0 |
 | WP4 9 pixel-art units + portraits | `[B]` blocked — see `## BLOCKERS` | — | no licence-verifiable pack ships 5 cycles x 2 team palettes for 3 roles x 3 eras |
 | WP5 visual/HUD/audio polish | `[x]` | `29a906b` | 12/12 suites PASS (balance 281, assets 697, smoke 901, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45, export 20); `ruff` 0, `gdlint` 0, `controller_check.py` 44 PASS |
-| WP6 end-to-end QA + screenshots | `[x]` | next commit (the six renders) | full stack re-run green; six fresh 1280x720 engine renders inspected one by one |
-| WP7 Windows build + morning report | `[x]` | this commit | `AgeEvolution.exe` 128.2 MB, `verify_export.ps1` PASS 20 checks (played 509 s, victory, restarted cleanly, notices packed); `reports/OVERNIGHT_MORNING_REPORT.md` written |
+| WP6 end-to-end QA + screenshots | `[x]` | `6c068bb` | full stack re-run green; six fresh 1280x720 engine renders inspected one by one |
+| WP7 Windows build + morning report | `[x]` | `f5f54a2` | `AgeEvolution.exe` 128.2 MB, `verify_export.ps1` PASS 20 checks (played 509 s, victory, restarted cleanly, notices packed); `reports/OVERNIGHT_MORNING_REPORT.md` written |
 
 ### WP1b — vocabulary unification and ledger consistency (done)
 
