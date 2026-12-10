@@ -1,1669 +1,1669 @@
 {
-  "schema": 1,
-  "_about": "Machine-readable development backlog. One task is one bounded work package. The autonomous controller selects the highest-priority task whose dependencies are done, implements it in a fresh session, then runs the named verification suites. Statuses: pending, in_progress, done, blocked, failed. 'verify' names suites resolved by tests/run_suites.ps1; changing a suite is a change to that file, not to twenty tasks.",
-  "milestones": {
-    "A": "Core gameplay: menu, battlefield, spawning, movement, combat, death, AI, win/lose, restart",
-    "B": "Economy and progression: supplies, costs, recruitment, experience, eras, base upgrade, turrets, data-driven balance",
-    "C": "Visual integration: accepted art in game, provisional art labelled, fallback, accessible team identity",
-    "D": "Content and polish: unit distinctness, feedback, readable UI, capable AI, audio position",
-    "E": "Playable build: Windows export, cold start, headless simulation, repeatable export",
-    "F": "Autonomous controller: bounded sessions, deadline, lock, status, persistence, no paid API",
-    "G": "Alpha 0.1: deterministic replay, measurable unit matchups, real balance, animation timing, visual depth, performance budget",
-    "H": "Independent verification and defect repair: the OpenCode research deliverables (age-evolution-opencode commit 7544bea) reproduced against this tree, the P0 defects repaired, licensing and release metadata made shipable, asset gates reconciled with the art bible, and the measured balance candidate evaluated in the game, not accepted from the model",
-    "I": "Presentation and game feel: the battlefield reads as a place rather than three flat rectangles, combat feedback is legible at a glance, the recruitment UI explains itself, and the end of a match is presented as a result rather than a string",
-    "J": "Follow-ups from the 2026-12-09 run: the findings that are real, measured and deliberately not fixed in the window - the controller's own invariants, the walk template's temporal continuity, two stubborn pixel-gate failures, the AI mirror that ends in a draw, and the researched mechanics that were held back as design targets",
-    "K": "Visual breadth on what already exists: the turret, the base and the projectile are the three things a player looks at constantly and none of them has art - a turret is drawn as a shape and the prototype has no turret or base sprite at all. K gives each era its own silhouette for all three, from data, with the same gates as the units",
-    "M": "Infrastructure activation: the four repositories of the family have a profile, an owner and an integration destination; a delivered artwork batch is screened against this game's own contract before any of it is copied; and the Development Factory is used only once it exists.",
-    "L": "Studio-delivered visual breadth: the battlefield, the interface, the soundscape and the midground come from a delivered batch and enter the game through the one sync, with every path labelled PROVISIONAL until a human acceptance record says otherwise."
+ "schema": 1,
+ "_about": "Machine-readable development backlog. One task is one bounded work package. The autonomous controller selects the highest-priority task whose dependencies are done, implements it in a fresh session, then runs the named verification suites. Statuses: pending, in_progress, done, blocked, failed. 'verify' names suites resolved by tests/run_suites.ps1; changing a suite is a change to that file, not to twenty tasks.",
+ "milestones": {
+  "A": "Core gameplay: menu, battlefield, spawning, movement, combat, death, AI, win/lose, restart",
+  "B": "Economy and progression: supplies, costs, recruitment, experience, eras, base upgrade, turrets, data-driven balance",
+  "C": "Visual integration: accepted art in game, provisional art labelled, fallback, accessible team identity",
+  "D": "Content and polish: unit distinctness, feedback, readable UI, capable AI, audio position",
+  "E": "Playable build: Windows export, cold start, headless simulation, repeatable export",
+  "F": "Autonomous controller: bounded sessions, deadline, lock, status, persistence, no paid API",
+  "G": "Alpha 0.1: deterministic replay, measurable unit matchups, real balance, animation timing, visual depth, performance budget",
+  "H": "Independent verification and defect repair: the OpenCode research deliverables (age-evolution-opencode commit 7544bea) reproduced against this tree, the P0 defects repaired, licensing and release metadata made shipable, asset gates reconciled with the art bible, and the measured balance candidate evaluated in the game, not accepted from the model",
+  "I": "Presentation and game feel: the battlefield reads as a place rather than three flat rectangles, combat feedback is legible at a glance, the recruitment UI explains itself, and the end of a match is presented as a result rather than a string",
+  "J": "Follow-ups from the 2026-12-09 run: the findings that are real, measured and deliberately not fixed in the window - the controller's own invariants, the walk template's temporal continuity, two stubborn pixel-gate failures, the AI mirror that ends in a draw, and the researched mechanics that were held back as design targets",
+  "K": "Visual breadth on what already exists: the turret, the base and the projectile are the three things a player looks at constantly and none of them has art - a turret is drawn as a shape and the prototype has no turret or base sprite at all. K gives each era its own silhouette for all three, from data, with the same gates as the units",
+  "M": "Infrastructure activation: the four repositories of the family have a profile, an owner and an integration destination; a delivered artwork batch is screened against this game's own contract before any of it is copied; and the Development Factory is used only once it exists.",
+  "L": "Studio-delivered visual breadth: the battlefield, the interface, the soundscape and the midground come from a delivered batch and enter the game through the one sync, with every path labelled PROVISIONAL until a human acceptance record says otherwise."
+ },
+ "suites": [
+  "smoke",
+  "sim",
+  "balance",
+  "assets",
+  "export",
+  "duel",
+  "perf"
+ ],
+ "tasks": [
+  {
+   "id": "T-F01",
+   "title": "Implement the controller process skeleton with a real wall-clock deadline",
+   "milestone": "F",
+   "priority": 1,
+   "status": "done",
+   "requires": [],
+   "requirements": [
+    "REQ-F01"
+   ],
+   "verify": [],
+   "attempts": 0,
+   "notes": "develop.py run loop; -Hours maps to a monotonic deadline; each Vibe session gets --time-limit for the remaining budget."
   },
-  "suites": [
+  {
+   "id": "T-F02",
+   "title": "Add the exclusive controller lock with stale-pid recovery",
+   "milestone": "F",
+   "priority": 1,
+   "status": "done",
+   "requires": [
+    "T-F01"
+   ],
+   "requirements": [
+    "REQ-F02",
+    "REQ-F03"
+   ],
+   "verify": [],
+   "attempts": 0,
+   "notes": "rules/.controller.lock with O_EXCL create; a lock whose pid is not alive is reclaimed and logged."
+  },
+  {
+   "id": "T-F03",
+   "title": "Implement deterministic verification suites and the review gate",
+   "milestone": "F",
+   "priority": 2,
+   "status": "done",
+   "requires": [
+    "T-F01"
+   ],
+   "requirements": [
+    "REQ-F01"
+   ],
+   "verify": [],
+   "attempts": 0,
+   "notes": "tests/run_suites.ps1 is the single resolver; a session whose suites fail is reverted, not committed."
+  },
+  {
+   "id": "T-F04",
+   "title": "Implement -Status with labelled blue/orange indicators and usage reporting",
+   "milestone": "F",
+   "priority": 2,
+   "status": "done",
+   "requires": [
+    "T-F02"
+   ],
+   "requirements": [
+    "REQ-F04",
+    "REQ-F05"
+   ],
+   "verify": [],
+   "attempts": 0,
+   "notes": "Reads export.json for tokens/cost/stop reason; every indicator carries a text label."
+  },
+  {
+   "id": "T-F05",
+   "title": "Enforce the no-paid-API rule and subscription-only execution",
+   "milestone": "F",
+   "priority": 2,
+   "status": "done",
+   "requires": [
+    "T-F01"
+   ],
+   "requirements": [
+    "REQ-F06"
+   ],
+   "verify": [],
+   "attempts": 0,
+   "notes": "--max-price 0 plus a config check; a session that reports non-zero cost stops the run."
+  },
+  {
+   "id": "T-A01",
+   "title": "Main menu scene with Play and Quit, entering the battle scene",
+   "milestone": "A",
+   "priority": 10,
+   "status": "done",
+   "requires": [],
+   "requirements": [
+    "REQ-A01"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-A02",
+   "title": "Battle scene: ground line, player base left, enemy base right, both with health",
+   "milestone": "A",
+   "priority": 10,
+   "status": "done",
+   "requires": [
+    "T-A01"
+   ],
+   "requirements": [
+    "REQ-A02"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-A03",
+   "title": "Unit spawning from the player side with a supply debit",
+   "milestone": "A",
+   "priority": 11,
+   "status": "done",
+   "requires": [
+    "T-A02"
+   ],
+   "requirements": [
+    "REQ-A03"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-A04",
+   "title": "Unit advance toward the enemy until engaged",
+   "milestone": "A",
+   "priority": 11,
+   "status": "done",
+   "requires": [
+    "T-A03"
+   ],
+   "requirements": [
+    "REQ-A04"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-A05",
+   "title": "Melee engagement: stop at contact, damage on the attack interval",
+   "milestone": "A",
+   "priority": 12,
+   "status": "done",
+   "requires": [
+    "T-A04"
+   ],
+   "requirements": [
+    "REQ-A05"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-A06",
+   "title": "Ranged engagement: projectile travel and damage on arrival",
+   "milestone": "A",
+   "priority": 12,
+   "status": "done",
+   "requires": [
+    "T-A05"
+   ],
+   "requirements": [
+    "REQ-A06"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-A07",
+   "title": "Health, damage application, death state and removal",
+   "milestone": "A",
+   "priority": 12,
+   "status": "done",
+   "requires": [
+    "T-A05"
+   ],
+   "requirements": [
+    "REQ-A07"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-A08",
+   "title": "Animation state machine: idle, walk, attack, hit, death per unit",
+   "milestone": "A",
+   "priority": 13,
+   "status": "done",
+   "requires": [
+    "T-A07"
+   ],
+   "requirements": [
+    "REQ-A08"
+   ],
+   "verify": [
+    "smoke",
+    "assets"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-A09",
+   "title": "Enemy AI that trains units and pushes the player base",
+   "milestone": "A",
+   "priority": 13,
+   "status": "done",
+   "requires": [
+    "T-A07"
+   ],
+   "requirements": [
+    "REQ-A09",
+    "REQ-D04"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-A10",
+   "title": "Victory and defeat detection with an end-of-match overlay",
+   "milestone": "A",
+   "priority": 13,
+   "status": "done",
+   "requires": [
+    "T-A09"
+   ],
+   "requirements": [
+    "REQ-A10"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-A11",
+   "title": "Match restart restoring bases, units and economy",
+   "milestone": "A",
+   "priority": 14,
+   "status": "done",
+   "requires": [
+    "T-A10"
+   ],
+   "requirements": [
+    "REQ-A11"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-A12",
+   "title": "Pause and resume of simulated match time",
+   "milestone": "A",
+   "priority": 14,
+   "status": "done",
+   "requires": [
+    "T-A02"
+   ],
+   "requirements": [
+    "REQ-A12"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-B01",
+   "title": "Supply trickle over time with a cap",
+   "milestone": "B",
+   "priority": 20,
+   "status": "done",
+   "requires": [
+    "T-A03"
+   ],
+   "requirements": [
+    "REQ-B01"
+   ],
+   "verify": [
+    "sim",
+    "balance"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-B02",
+   "title": "Affordability refusal with a visible refusal reason",
+   "milestone": "B",
+   "priority": 20,
+   "status": "done",
+   "requires": [
+    "T-B01"
+   ],
+   "requirements": [
+    "REQ-B02"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-B03",
+   "title": "Recruitment UI: one button per era unit with its cost, plus keyboard shortcuts",
+   "milestone": "B",
+   "priority": 21,
+   "status": "done",
+   "requires": [
+    "T-B02"
+   ],
+   "requirements": [
+    "REQ-B03"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-B04",
+   "title": "Experience from damage dealt and kills",
+   "milestone": "B",
+   "priority": 21,
+   "status": "done",
+   "requires": [
+    "T-A07"
+   ],
+   "requirements": [
+    "REQ-B04"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-B05",
+   "title": "Era advancement gated by supplies plus experience, unlocking the era roster",
+   "milestone": "B",
+   "priority": 22,
+   "status": "done",
+   "requires": [
+    "T-B04",
+    "T-B01"
+   ],
+   "requirements": [
+    "REQ-B05"
+   ],
+   "verify": [
+    "sim",
+    "balance"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-B06",
+   "title": "Era-specific unit rosters across five eras from data",
+   "milestone": "B",
+   "priority": 22,
+   "status": "done",
+   "requires": [
+    "T-B05"
+   ],
+   "requirements": [
+    "REQ-B06",
+    "REQ-D01"
+   ],
+   "verify": [
+    "balance"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-B07",
+   "title": "Base upgrade: health and defence grow with era and with an explicit purchase",
+   "milestone": "B",
+   "priority": 23,
+   "status": "done",
+   "requires": [
+    "T-B05"
+   ],
+   "requirements": [
+    "REQ-B07"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-B08",
+   "title": "Defensive turrets: purchase, placement in front of the base, firing",
+   "milestone": "B",
+   "priority": 23,
+   "status": "done",
+   "requires": [
+    "T-A06",
+    "T-B07"
+   ],
+   "requirements": [
+    "REQ-B08"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-B09",
+   "title": "All balance values in game/data, with a checker that fails on hard-coded tuning",
+   "milestone": "B",
+   "priority": 24,
+   "status": "done",
+   "requires": [
+    "T-B06"
+   ],
+   "requirements": [
+    "REQ-B09"
+   ],
+   "verify": [
+    "balance"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-B10",
+   "title": "Population cap per side, enforced in the shared purchase function",
+   "milestone": "B",
+   "priority": 24,
+   "status": "done",
+   "requires": [
+    "T-B02"
+   ],
+   "requirements": [
+    "REQ-B10"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-C01",
+   "title": "Integrate the accepted cycles into game/assets/units through one sync script",
+   "milestone": "C",
+   "priority": 30,
+   "status": "done",
+   "requires": [
+    "T-A08"
+   ],
+   "requirements": [
+    "REQ-C01",
+    "REQ-C05"
+   ],
+   "verify": [
+    "assets"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-C02",
+   "title": "Record approval status per unit and cycle in the units manifest",
+   "milestone": "C",
+   "priority": 30,
+   "status": "done",
+   "requires": [
+    "T-C01"
+   ],
+   "requirements": [
+    "REQ-C02"
+   ],
+   "verify": [
+    "assets"
+   ],
+   "attempts": 0,
+   "notes": "Derived from reports/human_acceptance_phase03.json, never authored by hand."
+  },
+  {
+   "id": "T-C03",
+   "title": "Placeholder fallback when a unit's frames are missing or unreadable",
+   "milestone": "C",
+   "priority": 31,
+   "status": "done",
+   "requires": [
+    "T-C01"
+   ],
+   "requirements": [
+    "REQ-C03"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-C04",
+   "title": "Accessible team identity in game: hue, ground ring, direction and a text legend",
+   "milestone": "C",
+   "priority": 31,
+   "status": "done",
+   "requires": [
+    "T-C01"
+   ],
+   "requirements": [
+    "REQ-C04"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-D01",
+   "title": "Strategic unit distinctness: no two units share a stat line",
+   "milestone": "D",
+   "priority": 40,
+   "status": "done",
+   "requires": [
+    "T-B06"
+   ],
+   "requirements": [
+    "REQ-D01"
+   ],
+   "verify": [
+    "balance"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-D02",
+   "title": "Combat feedback: damage numbers, hit flash, live health bars",
+   "milestone": "D",
+   "priority": 41,
+   "status": "done",
+   "requires": [
+    "T-A08"
+   ],
+   "requirements": [
+    "REQ-D02"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 1,
+   "notes": ""
+  },
+  {
+   "id": "T-D03",
+   "title": "Readable HUD: supplies, era, experience, population and both base healths with text",
+   "milestone": "D",
+   "priority": 41,
+   "status": "done",
+   "requires": [
+    "T-B03"
+   ],
+   "requirements": [
+    "REQ-D03"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-D04",
+   "title": "Tune the AI so it defeats a passive player inside the match time limit",
+   "milestone": "D",
+   "priority": 42,
+   "status": "done",
+   "requires": [
+    "T-A09",
+    "T-B08"
+   ],
+   "requirements": [
+    "REQ-D04"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-D05",
+   "title": "Audio position: original or licensed audio, or an explicit absence",
+   "milestone": "D",
+   "priority": 43,
+   "status": "done",
+   "requires": [
+    "T-D03"
+   ],
+   "requirements": [
+    "REQ-D05"
+   ],
+   "verify": [
+    "assets"
+   ],
+   "attempts": 0,
+   "notes": "Absence is an acceptable outcome and is recorded in docs/LICENSES.md."
+  },
+  {
+   "id": "T-E01",
+   "title": "Committed Windows export preset and an export that produces an executable",
+   "milestone": "E",
+   "priority": 50,
+   "status": "done",
+   "requires": [
+    "T-A11"
+   ],
+   "requirements": [
+    "REQ-E01",
+    "REQ-E04"
+   ],
+   "verify": [
+    "export"
+   ],
+   "attempts": 0,
+   "notes": "Completed with the project-local template pack; verified by scripts/verify_export.ps1."
+  },
+  {
+   "id": "T-E02",
+   "title": "Cold-start validation of the exported build and a recorded screenshot",
+   "milestone": "E",
+   "priority": 51,
+   "status": "done",
+   "requires": [
+    "T-E01"
+   ],
+   "requirements": [
+    "REQ-E02"
+   ],
+   "verify": [
+    "export"
+   ],
+   "attempts": 0,
+   "notes": "Completed with the project-local template pack; verified by scripts/verify_export.ps1."
+  },
+  {
+   "id": "T-E03",
+   "title": "Headless match simulation suite: fixed seed, full match, JSON result",
+   "milestone": "E",
+   "priority": 51,
+   "status": "done",
+   "requires": [
+    "T-A11"
+   ],
+   "requirements": [
+    "REQ-E03"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "T-D06",
+   "title": "Verify the victory and defeat overlay, not just the result string",
+   "milestone": "D",
+   "priority": 42,
+   "status": "done",
+   "requires": [
+    "T-A10"
+   ],
+   "requirements": [
+    "REQ-A10",
+    "REQ-D03"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": "match_sim asserts battle.result; the HUD panel visibility is untested."
+  },
+  {
+   "id": "T-D07",
+   "title": "Measure a full-population simulation step and record it as a performance baseline",
+   "milestone": "D",
+   "priority": 43,
+   "status": "done",
+   "requires": [
+    "T-A11"
+   ],
+   "requirements": [
+    "REQ-G07"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": "Completed. Produced reports/perf_baseline.json and a 1200-step measurement inside the sim suite: mean 0.50 ms, p95 0.82 ms at 24 units. NOTE: this row listed REQ-D04, which is AI strength and was already verified by T-A09; the measurement it actually produced belongs to REQ-G07, which T-G06 now gates."
+  },
+  {
+   "id": "T-D08",
+   "title": "Balance pass: check that every era's roster is affordable inside its own era",
+   "milestone": "D",
+   "priority": 44,
+   "status": "done",
+   "requires": [
+    "T-B06"
+   ],
+   "requirements": [
+    "REQ-B09",
+    "REQ-D01"
+   ],
+   "verify": [
+    "balance"
+   ],
+   "attempts": 0,
+   "notes": "Distinct from T-G07: T-G07 checks that an era's roster offers a choice, this checks that each unit is reachable by that era's trickle. Both are needed; do not merge them."
+  },
+  {
+   "id": "T-G01",
+   "title": "Deterministic match fingerprint and a committed golden match",
+   "milestone": "G",
+   "priority": 60,
+   "status": "done",
+   "requires": [
+    "T-A11"
+   ],
+   "requirements": [
+    "REQ-G01",
+    "REQ-G08"
+   ],
+   "verify": [
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": "Hash a fixed-seed state trace, run it twice in one process and once in a second process, and compare. Write the accepted value to docs/GOLDEN_MATCH.json so a future change that alters the outcome of the same inputs fails loudly. | Done: fingerprint folds every step of a 20 s scenario, is stable across two runs in one process and across a second process, and docs/GOLDEN_MATCH.json is committed. The three failed attempts were not implementation failures: the global pre-commit hook calls node and the controller's non-interactive shell had no node on PATH, so git commit failed after the suites had passed (see D61)."
+  },
+  {
+   "id": "T-G02",
+   "title": "Duel harness: every unit against every unit, as a committed matrix",
+   "milestone": "G",
+   "priority": 61,
+   "status": "done",
+   "requires": [
+    "T-B06"
+   ],
+   "requirements": [
+    "REQ-G02",
+    "REQ-G04"
+   ],
+   "verify": [
+    "duel"
+   ],
+   "attempts": 0,
+   "notes": "Create game/tests/duel.gd and register the 'duel' suite in tests/run_suites.ps1. 144 pairings x 3 seeds, 90 simulated seconds each, emitting a JSON matrix. This is the instrument every later balance decision is read from."
+  },
+  {
+   "id": "T-G03",
+   "title": "Dominance and counter checks derived from the duel matrix",
+   "milestone": "G",
+   "priority": 62,
+   "status": "done",
+   "requires": [
+    "T-G02"
+   ],
+   "requirements": [
+    "REQ-G03",
+    "REQ-G04"
+   ],
+   "verify": [
+    "duel",
+    "balance"
+   ],
+   "attempts": 0,
+   "notes": "A unit that beats everything is a design bug, not a balance preference. Assert the dominance ceiling and that at least four cheaper-unit-beats-dearer pairs exist."
+  },
+  {
+   "id": "T-G04",
+   "title": "Attack animation duration must match the attack rate",
+   "milestone": "G",
+   "priority": 70,
+   "status": "done",
+   "requires": [
+    "T-A08"
+   ],
+   "requirements": [
+    "REQ-G05"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": "Attack cycles and attack_interval were chosen separately and have never been compared. A 5-frame cycle at 14 fps is 0.36 s against intervals from 0.8 s to 2.4 s."
+  },
+  {
+   "id": "T-G05",
+   "title": "Depth ordering: units sorted by lane position, effects above units",
+   "milestone": "G",
+   "priority": 71,
+   "status": "done",
+   "requires": [
+    "T-D02"
+   ],
+   "requirements": [
+    "REQ-G06"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": "In a crowd, overlap should read as depth. Projectiles and damage numbers must never be occluded by a unit."
+  },
+  {
+   "id": "T-G06",
+   "title": "Performance gate that judges the recorded baseline",
+   "milestone": "G",
+   "priority": 72,
+   "status": "done",
+   "requires": [
+    "T-A11"
+   ],
+   "requirements": [
+    "REQ-G07"
+   ],
+   "verify": [
+    "perf"
+   ],
+   "attempts": 0,
+   "notes": "The measurement already exists: reports/perf_baseline.json and the 1200-step timing in game/tests/match_sim.gd (mean 0.50 ms, p95 0.82 ms at 24 units). This task adds the gate, not a second harness: create game/tests/perf.gd and the 'perf' suite, assert mean <= 2 ms and p95 <= 4 ms, and fail loudly when match.population_cap changes without the baseline being re-measured, because a stale baseline on a new cap is worse than no baseline."
+  },
+  {
+   "id": "T-G07",
+   "title": "Every era must offer a real choice",
+   "milestone": "G",
+   "priority": 73,
+   "status": "done",
+   "requires": [
+    "T-B06"
+   ],
+   "requirements": [
+    "REQ-G10"
+   ],
+   "verify": [
+    "balance"
+   ],
+   "attempts": 0,
+   "notes": "An era with two units that do the same job at nearly the same price has one unit."
+  },
+  {
+   "id": "T-G08",
+   "title": "Tune the balance the matrix exposes, and record the matrix as evidence",
+   "milestone": "G",
+   "priority": 74,
+   "status": "done",
+   "requires": [
+    "T-G03"
+   ],
+   "requirements": [
+    "REQ-G03",
+    "REQ-G04"
+   ],
+   "verify": [
+    "balance",
+    "duel"
+   ],
+   "attempts": 0,
+   "notes": "Change game/data/units.json only, never the checks. Commit reports/duel_matrix.json with the run."
+  },
+  {
+   "id": "T-G09",
+   "title": "Validate and integrate the OpenCode deliverables when they arrive",
+   "milestone": "G",
+   "priority": 75,
+   "status": "done",
+   "requires": [
+    "T-G01"
+   ],
+   "requirements": [
+    "REQ-G09"
+   ],
+   "verify": [
     "smoke",
     "sim",
     "balance",
+    "assets"
+   ],
+   "attempts": 0,
+   "notes": "Nothing has arrived yet (checked 2026-12-09: no branch, worktree or file). Adoption requires: it compiles, every suite passes, it does not overwrite verified work, and no asset by hand. A rejection is recorded in docs/DECISIONS.md with the reason."
+  },
+  {
+   "id": "T-H01",
+   "title": "Import and run the independent acceptance and defect-probe suites",
+   "milestone": "H",
+   "priority": 61,
+   "status": "done",
+   "requires": [
+    "T-A11"
+   ],
+   "requirements": [
+    "REQ-H02"
+   ],
+   "verify": [
+    "acceptance"
+   ],
+   "attempts": 0,
+   "notes": "Copy the committed deliverables research/opencode/acceptance/opencode_probe.gd and opencode_acceptance.gd from age-evolution-opencode commit 7544bea into game/tests/ (they are an external deliverable, so copy them faithfully and note the source commit in a header comment; do not reimplement them). The suites 'acceptance' and 'probe' are already registered in tests/run_suites.ps1. Write reports/opencode_p0_reproduction.md with every DEFECT label the probe reproduces against the current tree and the raw run text. The probe is EXPECTED to fail here, which is why this task gates on 'acceptance' only: the per-defect suites probe_pause / probe_turret / probe_xp gate T-H02..T-H04. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
+  },
+  {
+   "id": "T-H02",
+   "title": "Pause must block training, era advance, turret purchase and base upgrade",
+   "milestone": "H",
+   "priority": 62,
+   "status": "done",
+   "requires": [
+    "T-H01"
+   ],
+   "requirements": [
+    "REQ-H01"
+   ],
+   "verify": [
+    "probe_pause",
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": "Reproduced defect (OpenCode P0 T-001): battle.step() returns while paused, but train_unit/advance_era/buy_turret/upgrade_base do not check paused and the HUD keeps dispatching input, so a paused player can fill the population cap and buy a turret with the simulation frozen. Guard the four battle entry points on the pause state and make the HUD stop calling them while paused. probe_pause (PAUSE-01..04) must pass."
+  },
+  {
+   "id": "T-H03",
+   "title": "Turret slots: reuse the lowest free slot and drop a dead turret from the entity list",
+   "milestone": "H",
+   "priority": 63,
+   "status": "done",
+   "requires": [
+    "T-H01"
+   ],
+   "requirements": [
+    "REQ-H01"
+   ],
+   "verify": [
+    "probe_turret",
+    "sim"
+   ],
+   "attempts": 0,
+   "notes": "Two reproduced defects (OpenCode P0 T-002 and T-003). buy_turret derives the slot from the count of living turrets, so after a middle turret dies the next one is placed on top of a living one (measured x = 184, 252, 252). And _kill frees the turret node but leaves the Fighter in entities forever. Place on the lowest free slot and remove the turret from the entity list on death. probe_turret (TURRET-01..05) must pass."
+  },
+  {
+   "id": "T-H04",
+   "title": "Splash experience counts the damage actually dealt",
+   "milestone": "H",
+   "priority": 64,
+   "status": "done",
+   "requires": [
+    "T-H01"
+   ],
+   "requirements": [
+    "REQ-H01"
+   ],
+   "verify": [
+    "probe_xp",
+    "balance"
+   ],
+   "attempts": 0,
+   "notes": "Reproduced defect (OpenCode P0 T-004): _apply_damage credits experience with min(secondary, secondary), a no-op, so a splash that overkills a 10 HP unit awards XP for the full splash (measured 82.9 XP where 63.4 is the honest upper bound). Credit the damage actually applied. probe_xp (XP-01) must pass and era pacing must not shift."
+  },
+  {
+   "id": "T-H05",
+   "title": "Separate the visual jitter RNG from the simulation RNG",
+   "milestone": "H",
+   "priority": 65,
+   "status": "done",
+   "requires": [
+    "T-A11"
+   ],
+   "requirements": [
+    "REQ-H01"
+   ],
+   "verify": [
+    "sim",
+    "acceptance"
+   ],
+   "attempts": 0,
+   "notes": "Reproduced defect (OpenCode P0 T-005): _spawn_damage_number draws from the same RandomNumberGenerator as _ai_decide, so turning damage numbers off changes AI decisions and the match outcome. Give effects their own _fx_rng; _rng stays simulation-only. Evidence: the committed golden match still reproduces (sim) and the independent DET checks stay green (acceptance). Add a check that the AI action sequence with effects on equals the one with them off."
+  },
+  {
+   "id": "T-H06",
+   "title": "Ship the Godot MIT notice and a first-party credits surface inside the build",
+   "milestone": "H",
+   "priority": 66,
+   "status": "done",
+   "requires": [
+    "T-E01"
+   ],
+   "requirements": [
+    "REQ-H03"
+   ],
+   "verify": [
+    "export"
+   ],
+   "attempts": 0,
+   "notes": "Reproduced finding (OpenCode P0 T-006): the Windows build embeds Godot under the MIT licence, but there is no credits/licence surface, no root LICENSE or NOTICE, and docs/LICENSES.md lives outside game/ so it does not ship. Add game/THIRD_PARTY_NOTICES.txt with the Godot copyright line, the full MIT text and the project's own copyright line; include it in the export; add a short Credits/Licences entry reachable from the main menu showing the same text. Record the wording decision in docs/LICENSES.md. Do not invent a licence the project does not have and do not claim legal review. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
+  },
+  {
+   "id": "T-H07",
+   "title": "Reconcile the asset quality gates with the art bible",
+   "milestone": "H",
+   "priority": 76,
+   "status": "done",
+   "requires": [
+    "T-C01"
+   ],
+   "requirements": [
+    "REQ-H04"
+   ],
+   "verify": [
+    "assets"
+   ],
+   "attempts": 0,
+   "notes": "Finding (OpenCode P0 T-007/T-024): the Phase 03 report claims zero gate failures while the art bible declares stricter limits than tests/phase03_qa.py implements. Either implement the declared limits or record in docs/DECISIONS.md why the implemented threshold is the load-bearing one, and make the art bible and the checker cite the same numbers. A gate is never loosened so a cycle passes. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
+  },
+  {
+   "id": "T-H08",
+   "title": "Fail closed on missing or malformed game data",
+   "milestone": "H",
+   "priority": 77,
+   "status": "done",
+   "requires": [
+    "T-A01"
+   ],
+   "requirements": [
+    "REQ-H05"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": "Finding (OpenCode P0 T-008): GameData.load_all() collects errors but shared() ignores the return value, so a missing ages.json leaves eras empty and the game continues into a null path. Make a data error produce a visible fatal data screen and refuse to start a battle. scene_smoke asserts the refusal with a deliberately broken data file, never by editing game/data in place. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
+  },
+  {
+   "id": "T-H09",
+   "title": "Evaluate the measured base-defence balance candidate inside the game",
+   "milestone": "H",
+   "priority": 78,
+   "status": "done",
+   "requires": [
+    "T-G02",
+    "T-G08"
+   ],
+   "requirements": [
+    "REQ-H07"
+   ],
+   "verify": [
+    "balance",
+    "duel"
+   ],
+   "attempts": 0,
+   "notes": "The independent simulator measured a dominant rush (the aggressive rush won 100 % of decided matches in 97 s; seven of twelve units win 100 % when spammed) and produced candidate packages defence_v2..v7. Candidate is not acceptance: apply the v7 parameter set to game/data/*.json, measure it with the project's own duel matrix and balance checks, and record before/after numbers in reports/. If the game-side measurement disagrees with the model, the game wins and the disagreement is recorded. Never edit a check to make a candidate pass. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
+  },
+  {
+   "id": "T-H10",
+   "title": "Complete the release metadata a shipped build must carry",
+   "milestone": "H",
+   "priority": 79,
+   "status": "done",
+   "requires": [
+    "T-E01"
+   ],
+   "requirements": [
+    "REQ-H08"
+   ],
+   "verify": [
+    "export"
+   ],
+   "attempts": 0,
+   "notes": "Finding (OpenCode P0 T-009): the project and export preset carry no version string, no copyright line and no product metadata. Set config/name, config/version, config/copyright and the export preset's product fields, and assert them from the built executable with scripts/verify_export.ps1 so the claim is read from the artefact and not from the source. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
+  },
+  {
+   "id": "T-I01",
+   "title": "The battlefield reads as a place: layered background with an era palette",
+   "milestone": "I",
+   "priority": 80,
+   "status": "done",
+   "requires": [
+    "T-A02"
+   ],
+   "requirements": [
+    "REQ-I01"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": "battle.gd currently draws three flat rectangles and a line (sky, a band, ground) in _draw(). Replace that with a small layered composition that survives the Compatibility renderer: distant horizon shapes, a mid band, the ground with a texture-free grain drawn from data (stripes/pebbles at fixed positions, no per-frame randomness), and the existing team ring/HP bars on top. The palette comes from a new game/data/palette.json keyed by era, so era advancement visibly changes the field and no colour is hard-coded in GDScript (REQ-B09). scene_smoke asserts: a palette row exists for every era, every colour value parses, the layer node count is stable between frames, and the drawn ground line still matches balance.json ground_y so gameplay geometry is untouched. Keep it cheap: no textures, no per-frame allocation."
+  },
+  {
+   "id": "T-I02",
+   "title": "Combat feedback that reads at a glance: impact dust, death debris, attack flash",
+   "milestone": "I",
+   "priority": 81,
+   "status": "done",
+   "requires": [
+    "T-D02"
+   ],
+   "requirements": [
+    "REQ-I02"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": "Damage numbers, hit flash and health bars exist; what is missing is contact. Add three short-lived, self-freeing effects driven by the existing _fx_rng: a dust puff at the impact point of a melee hit, a debris burst when a unit dies, and a muzzle/tracer flash for a projectile launch. Every effect must expire on its own and must be depth-ordered above units (T-G05 already established the layer). scene_smoke asserts: an effect spawns on a hit, it frees itself within its declared lifetime, it never outlives the match, and the effect budget per second stays bounded at the population cap. Effects must not touch the simulation RNG or the match outcome (D66/REQ-H01)."
+  },
+  {
+   "id": "T-I03",
+   "title": "Recruitment UI explains itself: cost, role and shortcut on every card",
+   "milestone": "I",
+   "priority": 82,
+   "status": "done",
+   "requires": [
+    "T-B03"
+   ],
+   "requirements": [
+    "REQ-I03"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": "The bottom bar builds one button per era unit. Give each entry a compact card: name, cost, role (melee/ranged/siege glyph drawn with characters, not an image), and its keyboard shortcut; when unaffordable or population-blocked the card states the reason from can_train() instead of only greying out. Read everything from game/data/units.json and balance.json. scene_smoke asserts for every era roster entry: a cost label parses from the unit row, a shortcut is declared and unique, and the disabled card carries a non-empty reason."
+  },
+  {
+   "id": "T-I04",
+   "title": "The end of a match is presented, and an era advance is announced",
+   "milestone": "I",
+   "priority": 83,
+   "status": "done",
+   "requires": [
+    "T-D06"
+   ],
+   "requirements": [
+    "REQ-I04"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": "The victory/defeat overlay exists but reports little; an era change is currently only a stat. Make the end panel state the outcome, the era reached, the units trained and the match time, with a restart and a menu action; and show a 2 s banner on era advancement carrying the era name and its blurb from game/data/ages.json. Nothing may block input while the match runs. scene_smoke asserts the end panel's text contains the outcome word and the era name, that both actions exist, and that the banner is shown on advancement and hides on its own."
+  },
+  {
+   "id": "T-J01",
+   "title": "The controller's invariants are checked by a suite, and the ledger persists",
+   "milestone": "J",
+   "priority": 90,
+   "status": "done",
+   "requires": [
+    "T-F05"
+   ],
+   "requirements": [
+    "REQ-F01",
+    "REQ-F06"
+   ],
+   "verify": [
+    "controller"
+   ],
+   "attempts": 0,
+   "notes": "Finding from this run: DEV_STATE's requirement ledger lagged because update_state wrote uncommitted state that the next iteration's `git checkout HEAD -- docs/DEV_STATE.json` discarded, so only the last task's statuses survived. The ledger was reconciled from the backlog by hand for the 2026-12-09 report. Write tests/controller_check.py (the 'controller' suite is already registered and reports BLOCKED until it exists) asserting, without a model session: the lock is exclusive and a stale pid is reclaimed; the stop flag ends the run between sessions; a session's revert touches only that session's paths and leaves an unrelated dirty file alone; a commit stages only the session's paths; the requirement statuses derived from done tasks match DEV_STATE; --max-price 0 is in the command line. Then make the run loop derive the ledger from the backlog instead of accumulating it. | DONE 7b4623c."
+  },
+  {
+   "id": "T-J02",
+   "title": "The walk cycle must move continuously, not jump between frames",
+   "milestone": "J",
+   "priority": 94,
+   "status": "done",
+   "requires": [
+    "T-C01"
+   ],
+   "requirements": [
+    "REQ-H04"
+   ],
+   "verify": [
+    "artq"
+   ],
+   "attempts": 5,
+   "notes": "Closed by measurement, not by a sixth re-roll (D74). The frames are stable in height, area and ground row and slide sideways in their cell by up to 31 px between adjacent frames, because Sprite Forge centres every frame on its own alpha bounding box and the club is part of it. pipelines/phase03_register.py registers a cycle to one horizontal anchor (no pixel repainted, no gate constant touched, no shift that could crop a silhouette out of the cell, idempotent); it runs between refine and teams. prehistoric_melee walk 0.311 -> 0.5036 and attack 0.3448 -> 0.4826; all 60 cycles pass every gate; artq PASS 912, assets PASS 666, smoke PASS 710."
+  },
+  {
+   "id": "T-J03",
+   "title": "The grenadier's attack frame must not shed a fragment",
+   "milestone": "J",
+   "priority": 92,
+   "status": "done",
+   "requires": [
+    "T-C01"
+   ],
+   "requirements": [
+    "REQ-H04"
+   ],
+   "verify": [
+    "artq"
+   ],
+   "attempts": 0,
+   "notes": "Measured, open: industrial_grenadier attack_00 carries a detached component of 2.33 % of the frame against the 2 % limit, after a declared re-roll (seed 4320401 -> 4320501) still left it. Diagnose whether the fragment is the thrown charge leaving the hand (in which case the gate needs a declared exception recorded in the art bible, because a grenade in flight is not a detached limb) or a drawing defect. Decide with the frame in front of you, record the decision, then make the 'artq' suite agree. | DONE 9dc9a48."
+  },
+  {
+   "id": "T-J04",
+   "title": "An AI-vs-AI match must be decided by play, not by the time limit",
+   "milestone": "J",
+   "priority": 91,
+   "status": "done",
+   "requires": [
+    "T-G08"
+   ],
+   "requirements": [
+    "REQ-G01",
+    "REQ-H07"
+   ],
+   "verify": [
+    "sim",
+    "duel"
+   ],
+   "attempts": 0,
+   "notes": "Measured twice today and both times unresolved: three of five AI-vs-AI seeds reach the 600 s limit, and the exported build's own 600 s self-test ended in a draw with both sides at era 4 and 177 units trained. The mirror is decided by base health instead of by play, which is the 'rush-or-draw' shape the independent simulator described. Attack it with measurement, not taste: add a no-draw condition (base damage escalation, escalating unit cost, or an overtime), then show the decision time distribution moved via the 'sim' telemetry. Keep every number in game/data. | DONE 8f9d181."
+  },
+  {
+   "id": "T-J05",
+   "title": "Adopt the researched mechanics one at a time, each behind its own gate",
+   "milestone": "J",
+   "priority": 93,
+   "status": "done",
+   "requires": [
+    "T-G09"
+   ],
+   "requirements": [
+    "REQ-H07"
+   ],
+   "verify": [
+    "balance",
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": "The research proposes a recruit queue with build time, upkeep and catch-up, a no-draw overtime, a siege unit, attack_type/armor_class fields with neutral defaults, six AI personalities and a settings/UI-scale surface. Held as design targets (D64). Take them one per task, smallest first (attack_type/armor_class with neutral defaults changes no behaviour and makes counters expressible), each with its data declared in game/data and its effect measured by the duel matrix before it is kept. Nothing is adopted because a document recommends it. | DONE b1e96ff."
+  },
+  {
+   "id": "T-J06",
+   "title": "A large path set must not kill the controller",
+   "milestone": "J",
+   "priority": 95,
+   "status": "done",
+   "requires": [
+    "T-F05"
+   ],
+   "requirements": [
+    "REQ-F01"
+   ],
+   "verify": [
+    "controller"
+   ],
+   "attempts": 0,
+   "notes": "Incident 2026-12-09 16:40: a session touched 821 paths; the controller then exited 1 with no run-ended line and left the tree dirty. The likely cause is the command line built for `git add -- <821 paths>` (~49 kB, over the Windows limit), which raises before the commit path can report anything. Fix: stage and revert in batches (or pass the pathspec on stdin with --pathspec-from-file), wrap the run loop so an unexpected exception is logged and recorded as a stop reason instead of a silent exit, and add a controller_check case with 900 synthetic paths. | FIXED 2026-12-09: git_paths() hands paths to git in chunks of 40 (900 paths => 23 calls, all rc 0), revert_paths() resolves tracked/untracked first and checks out in chunks, and cmd_run() wraps the loop so an unexpected exception is logged and recorded as the stop reason instead of exiting 1 silently. Verified by tests/controller_check.py (44 checks) plus a 900-path staging probe."
+  },
+  {
+   "id": "T-J07",
+   "title": "A session must be bounded by the work, not by the token cap",
+   "milestone": "J",
+   "priority": 96,
+   "status": "done",
+   "requires": [
+    "T-F05"
+   ],
+   "requirements": [
+    "REQ-F01"
+   ],
+   "verify": [
+    "controller"
+   ],
+   "attempts": 0,
+   "notes": "Incident 2026-12-09: three sessions ended on `stop reason interrupted` at 7.06 M tokens, one of them after regenerating 793 asset files for a task that names two cycles. The cap worked, but the prompt did not bound the blast radius. Fix: give every task an explicit 'touch at most these paths' line derived from its notes, have the runner warn when a session moves more than ~40 paths, and make a session that regenerates the whole asset set fail the task instead of reaching the suites.",
+   "completed": "2026-12-09",
+   "result": "A session is now scoped as well as transactional: SESSION_WARN_PATHS=40 logs a warning when a session touches more paths than a task plausibly owns, and SESSION_PATH_BUDGET=150 reverts the session before suites run, so an over-scoped change cannot reach the commit. The revert path list is the same tree_state/revert_paths mechanism from D66, restricted to that session."
+  },
+  {
+   "id": "T-K01",
+   "title": "Every era's turret is a distinct silhouette, drawn from data",
+   "milestone": "K",
+   "priority": 100,
+   "status": "done",
+   "requires": [
+    "T-B08",
+    "T-I01"
+   ],
+   "requirements": [
+    "REQ-K01"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": "game/data/structures.json already carries one turret row per era (stone -> futuristic), but nothing draws them beyond a generic shape: there is no turret art in game/assets at all. Build a drawn turret that takes its proportions, colour and muzzle style from the era's row plus the era palette, so a stone turret reads as a lashed frame and a futuristic one as a hard-light emplacement. No textures, Compatibility renderer. smoke asserts: one turret node per purchased turret, the drawing parameters differ between all five eras, the fired projectile's origin matches the drawn muzzle, and the drawn footprint stays inside turret_radius from balance.json so collision is untouched.",
+   "completed": "2026-12-09",
+   "result": "game/data/visuals.json declares a turret silhouette (outline, height, muzzle) per era; battle.gd paints the turret from the row and stamps the row name on the node as era_visual. Verified in scene_smoke REQ-K01: five distinct rows, every muzzle declared, no two eras sharing a base-and-turret silhouette."
+  },
+  {
+   "id": "T-K02",
+   "title": "Every era's base reads as that era",
+   "milestone": "K",
+   "priority": 101,
+   "status": "done",
+   "requires": [
+    "T-B07",
+    "T-I01"
+   ],
+   "requirements": [
+    "REQ-K02"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": "The base is the health bar the whole match is about and it is currently a rectangle plus a number. Draw a base whose structure escalates with era (a hide tent, a stone wall, a keep, a foundry, a reactor) from ages.json and the palette, with damage states that are visible at a glance (cracks, embers) driven by the health fraction, and the team identity ring kept. smoke asserts the base exposes its era and health fraction, that the damage state changes at the declared thresholds, and that both bases use the same code path (no player-only art).",
+   "completed": "2026-12-09",
+   "result": "Same file declares a base silhouette per era, plus damage_states thresholds (0.66 scored, 0.33 broken). battle.gd._refresh_structure_damage turns on the Damage overlay and darkens the body at the threshold. Verified in scene_smoke REQ-K02: node era_visual equals its era row, base starts sound, a base at 30% reads broken with the overlay visible."
+  },
+  {
+   "id": "T-K03",
+   "title": "A projectile looks like what fired it",
+   "milestone": "K",
+   "priority": 102,
+   "status": "done",
+   "requires": [
+    "T-A06",
+    "T-I02"
+   ],
+   "requirements": [
+    "REQ-K03"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": "Every ranged unit fires the same dot. Derive a projectile visual per unit from units.json (role, era, projectile_speed) - an arrow, a bolt, a sling stone, a rifle round, a grenade, a plasma bolt - drawn as a short streak whose length follows projectile_speed, with the existing effect budget. smoke asserts: each ranged unit maps to a declared visual, the visual is distinct across eras, the streak length is monotonic in projectile_speed, and the projectile frees itself on impact.",
+   "completed": "2026-12-09",
+   "result": "visuals.json declares seven projectile families (plain, stone, arrow, bolt, round, shell, plasma) and maps every unit id to one. battle.gd._build_projectile_view draws the declared outline. Verified in scene_smoke REQ-K03: every ranged unit resolves to a style with a drawn outline."
+  },
+  {
+   "id": "T-K04",
+   "title": "The battlefield gains depth without moving the ground line",
+   "milestone": "K",
+   "priority": 103,
+   "status": "done",
+   "requires": [
+    "T-I01"
+   ],
+   "requirements": [
+    "REQ-K04"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": "The layered background from T-I01 is flat. Add two parallax bands behind the play line whose offsets move with a slow camera drift (or a fixed, era-specific offset where the camera does not move), keeping balance.json ground_y and every gameplay coordinate untouched. smoke asserts: the bands sit behind the play line in the z order, their offsets are functions of declared data, nothing overlaps the unit band, and the drawn geometry of the ground line is unchanged.",
+   "completed": "2026-12-09",
+   "result": "Each era stands its own shapes on the far ridge: visuals.json `eras.<id>.scenery` (four shapes per era: menhirs, columns, a keep, chimneys, spires) is drawn by BattlefieldBackground._build_far/_scenery_command in the era's far colour, one step darker than the ridge. They stand on the horizon line, never the ground line, so gameplay geometry is untouched. Verified in scene_smoke REQ-K04: every era declares at least three usable shapes and every declared shape is drawn once (564 checks, PASS)."
+  },
+  {
+   "id": "T-K05",
+   "title": "The game has an icon and a packaged UI glyph set",
+   "milestone": "K",
+   "priority": 104,
+   "status": "pending",
+   "requires": [
+    "T-E01",
+    "T-I03"
+   ],
+   "requirements": [
+    "REQ-K05"
+   ],
+   "verify": [
     "assets",
-    "export",
-    "duel",
-    "perf"
-  ],
-  "tasks": [
-    {
-      "id": "T-F01",
-      "title": "Implement the controller process skeleton with a real wall-clock deadline",
-      "milestone": "F",
-      "priority": 1,
-      "status": "done",
-      "requires": [],
-      "requirements": [
-        "REQ-F01"
-      ],
-      "verify": [],
-      "attempts": 0,
-      "notes": "develop.py run loop; -Hours maps to a monotonic deadline; each Vibe session gets --time-limit for the remaining budget."
-    },
-    {
-      "id": "T-F02",
-      "title": "Add the exclusive controller lock with stale-pid recovery",
-      "milestone": "F",
-      "priority": 1,
-      "status": "done",
-      "requires": [
-        "T-F01"
-      ],
-      "requirements": [
-        "REQ-F02",
-        "REQ-F03"
-      ],
-      "verify": [],
-      "attempts": 0,
-      "notes": "rules/.controller.lock with O_EXCL create; a lock whose pid is not alive is reclaimed and logged."
-    },
-    {
-      "id": "T-F03",
-      "title": "Implement deterministic verification suites and the review gate",
-      "milestone": "F",
-      "priority": 2,
-      "status": "done",
-      "requires": [
-        "T-F01"
-      ],
-      "requirements": [
-        "REQ-F01"
-      ],
-      "verify": [],
-      "attempts": 0,
-      "notes": "tests/run_suites.ps1 is the single resolver; a session whose suites fail is reverted, not committed."
-    },
-    {
-      "id": "T-F04",
-      "title": "Implement -Status with labelled blue/orange indicators and usage reporting",
-      "milestone": "F",
-      "priority": 2,
-      "status": "done",
-      "requires": [
-        "T-F02"
-      ],
-      "requirements": [
-        "REQ-F04",
-        "REQ-F05"
-      ],
-      "verify": [],
-      "attempts": 0,
-      "notes": "Reads export.json for tokens/cost/stop reason; every indicator carries a text label."
-    },
-    {
-      "id": "T-F05",
-      "title": "Enforce the no-paid-API rule and subscription-only execution",
-      "milestone": "F",
-      "priority": 2,
-      "status": "done",
-      "requires": [
-        "T-F01"
-      ],
-      "requirements": [
-        "REQ-F06"
-      ],
-      "verify": [],
-      "attempts": 0,
-      "notes": "--max-price 0 plus a config check; a session that reports non-zero cost stops the run."
-    },
-    {
-      "id": "T-A01",
-      "title": "Main menu scene with Play and Quit, entering the battle scene",
-      "milestone": "A",
-      "priority": 10,
-      "status": "done",
-      "requires": [],
-      "requirements": [
-        "REQ-A01"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-A02",
-      "title": "Battle scene: ground line, player base left, enemy base right, both with health",
-      "milestone": "A",
-      "priority": 10,
-      "status": "done",
-      "requires": [
-        "T-A01"
-      ],
-      "requirements": [
-        "REQ-A02"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-A03",
-      "title": "Unit spawning from the player side with a supply debit",
-      "milestone": "A",
-      "priority": 11,
-      "status": "done",
-      "requires": [
-        "T-A02"
-      ],
-      "requirements": [
-        "REQ-A03"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-A04",
-      "title": "Unit advance toward the enemy until engaged",
-      "milestone": "A",
-      "priority": 11,
-      "status": "done",
-      "requires": [
-        "T-A03"
-      ],
-      "requirements": [
-        "REQ-A04"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-A05",
-      "title": "Melee engagement: stop at contact, damage on the attack interval",
-      "milestone": "A",
-      "priority": 12,
-      "status": "done",
-      "requires": [
-        "T-A04"
-      ],
-      "requirements": [
-        "REQ-A05"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-A06",
-      "title": "Ranged engagement: projectile travel and damage on arrival",
-      "milestone": "A",
-      "priority": 12,
-      "status": "done",
-      "requires": [
-        "T-A05"
-      ],
-      "requirements": [
-        "REQ-A06"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-A07",
-      "title": "Health, damage application, death state and removal",
-      "milestone": "A",
-      "priority": 12,
-      "status": "done",
-      "requires": [
-        "T-A05"
-      ],
-      "requirements": [
-        "REQ-A07"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-A08",
-      "title": "Animation state machine: idle, walk, attack, hit, death per unit",
-      "milestone": "A",
-      "priority": 13,
-      "status": "done",
-      "requires": [
-        "T-A07"
-      ],
-      "requirements": [
-        "REQ-A08"
-      ],
-      "verify": [
-        "smoke",
-        "assets"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-A09",
-      "title": "Enemy AI that trains units and pushes the player base",
-      "milestone": "A",
-      "priority": 13,
-      "status": "done",
-      "requires": [
-        "T-A07"
-      ],
-      "requirements": [
-        "REQ-A09",
-        "REQ-D04"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-A10",
-      "title": "Victory and defeat detection with an end-of-match overlay",
-      "milestone": "A",
-      "priority": 13,
-      "status": "done",
-      "requires": [
-        "T-A09"
-      ],
-      "requirements": [
-        "REQ-A10"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-A11",
-      "title": "Match restart restoring bases, units and economy",
-      "milestone": "A",
-      "priority": 14,
-      "status": "done",
-      "requires": [
-        "T-A10"
-      ],
-      "requirements": [
-        "REQ-A11"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-A12",
-      "title": "Pause and resume of simulated match time",
-      "milestone": "A",
-      "priority": 14,
-      "status": "done",
-      "requires": [
-        "T-A02"
-      ],
-      "requirements": [
-        "REQ-A12"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-B01",
-      "title": "Supply trickle over time with a cap",
-      "milestone": "B",
-      "priority": 20,
-      "status": "done",
-      "requires": [
-        "T-A03"
-      ],
-      "requirements": [
-        "REQ-B01"
-      ],
-      "verify": [
-        "sim",
-        "balance"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-B02",
-      "title": "Affordability refusal with a visible refusal reason",
-      "milestone": "B",
-      "priority": 20,
-      "status": "done",
-      "requires": [
-        "T-B01"
-      ],
-      "requirements": [
-        "REQ-B02"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-B03",
-      "title": "Recruitment UI: one button per era unit with its cost, plus keyboard shortcuts",
-      "milestone": "B",
-      "priority": 21,
-      "status": "done",
-      "requires": [
-        "T-B02"
-      ],
-      "requirements": [
-        "REQ-B03"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-B04",
-      "title": "Experience from damage dealt and kills",
-      "milestone": "B",
-      "priority": 21,
-      "status": "done",
-      "requires": [
-        "T-A07"
-      ],
-      "requirements": [
-        "REQ-B04"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-B05",
-      "title": "Era advancement gated by supplies plus experience, unlocking the era roster",
-      "milestone": "B",
-      "priority": 22,
-      "status": "done",
-      "requires": [
-        "T-B04",
-        "T-B01"
-      ],
-      "requirements": [
-        "REQ-B05"
-      ],
-      "verify": [
-        "sim",
-        "balance"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-B06",
-      "title": "Era-specific unit rosters across five eras from data",
-      "milestone": "B",
-      "priority": 22,
-      "status": "done",
-      "requires": [
-        "T-B05"
-      ],
-      "requirements": [
-        "REQ-B06",
-        "REQ-D01"
-      ],
-      "verify": [
-        "balance"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-B07",
-      "title": "Base upgrade: health and defence grow with era and with an explicit purchase",
-      "milestone": "B",
-      "priority": 23,
-      "status": "done",
-      "requires": [
-        "T-B05"
-      ],
-      "requirements": [
-        "REQ-B07"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-B08",
-      "title": "Defensive turrets: purchase, placement in front of the base, firing",
-      "milestone": "B",
-      "priority": 23,
-      "status": "done",
-      "requires": [
-        "T-A06",
-        "T-B07"
-      ],
-      "requirements": [
-        "REQ-B08"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-B09",
-      "title": "All balance values in game/data, with a checker that fails on hard-coded tuning",
-      "milestone": "B",
-      "priority": 24,
-      "status": "done",
-      "requires": [
-        "T-B06"
-      ],
-      "requirements": [
-        "REQ-B09"
-      ],
-      "verify": [
-        "balance"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-B10",
-      "title": "Population cap per side, enforced in the shared purchase function",
-      "milestone": "B",
-      "priority": 24,
-      "status": "done",
-      "requires": [
-        "T-B02"
-      ],
-      "requirements": [
-        "REQ-B10"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-C01",
-      "title": "Integrate the accepted cycles into game/assets/units through one sync script",
-      "milestone": "C",
-      "priority": 30,
-      "status": "done",
-      "requires": [
-        "T-A08"
-      ],
-      "requirements": [
-        "REQ-C01",
-        "REQ-C05"
-      ],
-      "verify": [
-        "assets"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-C02",
-      "title": "Record approval status per unit and cycle in the units manifest",
-      "milestone": "C",
-      "priority": 30,
-      "status": "done",
-      "requires": [
-        "T-C01"
-      ],
-      "requirements": [
-        "REQ-C02"
-      ],
-      "verify": [
-        "assets"
-      ],
-      "attempts": 0,
-      "notes": "Derived from reports/human_acceptance_phase03.json, never authored by hand."
-    },
-    {
-      "id": "T-C03",
-      "title": "Placeholder fallback when a unit's frames are missing or unreadable",
-      "milestone": "C",
-      "priority": 31,
-      "status": "done",
-      "requires": [
-        "T-C01"
-      ],
-      "requirements": [
-        "REQ-C03"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-C04",
-      "title": "Accessible team identity in game: hue, ground ring, direction and a text legend",
-      "milestone": "C",
-      "priority": 31,
-      "status": "done",
-      "requires": [
-        "T-C01"
-      ],
-      "requirements": [
-        "REQ-C04"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-D01",
-      "title": "Strategic unit distinctness: no two units share a stat line",
-      "milestone": "D",
-      "priority": 40,
-      "status": "done",
-      "requires": [
-        "T-B06"
-      ],
-      "requirements": [
-        "REQ-D01"
-      ],
-      "verify": [
-        "balance"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-D02",
-      "title": "Combat feedback: damage numbers, hit flash, live health bars",
-      "milestone": "D",
-      "priority": 41,
-      "status": "done",
-      "requires": [
-        "T-A08"
-      ],
-      "requirements": [
-        "REQ-D02"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 1,
-      "notes": ""
-    },
-    {
-      "id": "T-D03",
-      "title": "Readable HUD: supplies, era, experience, population and both base healths with text",
-      "milestone": "D",
-      "priority": 41,
-      "status": "done",
-      "requires": [
-        "T-B03"
-      ],
-      "requirements": [
-        "REQ-D03"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-D04",
-      "title": "Tune the AI so it defeats a passive player inside the match time limit",
-      "milestone": "D",
-      "priority": 42,
-      "status": "done",
-      "requires": [
-        "T-A09",
-        "T-B08"
-      ],
-      "requirements": [
-        "REQ-D04"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-D05",
-      "title": "Audio position: original or licensed audio, or an explicit absence",
-      "milestone": "D",
-      "priority": 43,
-      "status": "done",
-      "requires": [
-        "T-D03"
-      ],
-      "requirements": [
-        "REQ-D05"
-      ],
-      "verify": [
-        "assets"
-      ],
-      "attempts": 0,
-      "notes": "Absence is an acceptable outcome and is recorded in docs/LICENSES.md."
-    },
-    {
-      "id": "T-E01",
-      "title": "Committed Windows export preset and an export that produces an executable",
-      "milestone": "E",
-      "priority": 50,
-      "status": "done",
-      "requires": [
-        "T-A11"
-      ],
-      "requirements": [
-        "REQ-E01",
-        "REQ-E04"
-      ],
-      "verify": [
-        "export"
-      ],
-      "attempts": 0,
-      "notes": "Completed with the project-local template pack; verified by scripts/verify_export.ps1."
-    },
-    {
-      "id": "T-E02",
-      "title": "Cold-start validation of the exported build and a recorded screenshot",
-      "milestone": "E",
-      "priority": 51,
-      "status": "done",
-      "requires": [
-        "T-E01"
-      ],
-      "requirements": [
-        "REQ-E02"
-      ],
-      "verify": [
-        "export"
-      ],
-      "attempts": 0,
-      "notes": "Completed with the project-local template pack; verified by scripts/verify_export.ps1."
-    },
-    {
-      "id": "T-E03",
-      "title": "Headless match simulation suite: fixed seed, full match, JSON result",
-      "milestone": "E",
-      "priority": 51,
-      "status": "done",
-      "requires": [
-        "T-A11"
-      ],
-      "requirements": [
-        "REQ-E03"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": ""
-    },
-    {
-      "id": "T-D06",
-      "title": "Verify the victory and defeat overlay, not just the result string",
-      "milestone": "D",
-      "priority": 42,
-      "status": "done",
-      "requires": [
-        "T-A10"
-      ],
-      "requirements": [
-        "REQ-A10",
-        "REQ-D03"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": "match_sim asserts battle.result; the HUD panel visibility is untested."
-    },
-    {
-      "id": "T-D07",
-      "title": "Measure a full-population simulation step and record it as a performance baseline",
-      "milestone": "D",
-      "priority": 43,
-      "status": "done",
-      "requires": [
-        "T-A11"
-      ],
-      "requirements": [
-        "REQ-G07"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": "Completed. Produced reports/perf_baseline.json and a 1200-step measurement inside the sim suite: mean 0.50 ms, p95 0.82 ms at 24 units. NOTE: this row listed REQ-D04, which is AI strength and was already verified by T-A09; the measurement it actually produced belongs to REQ-G07, which T-G06 now gates."
-    },
-    {
-      "id": "T-D08",
-      "title": "Balance pass: check that every era's roster is affordable inside its own era",
-      "milestone": "D",
-      "priority": 44,
-      "status": "done",
-      "requires": [
-        "T-B06"
-      ],
-      "requirements": [
-        "REQ-B09",
-        "REQ-D01"
-      ],
-      "verify": [
-        "balance"
-      ],
-      "attempts": 0,
-      "notes": "Distinct from T-G07: T-G07 checks that an era's roster offers a choice, this checks that each unit is reachable by that era's trickle. Both are needed; do not merge them."
-    },
-    {
-      "id": "T-G01",
-      "title": "Deterministic match fingerprint and a committed golden match",
-      "milestone": "G",
-      "priority": 60,
-      "status": "done",
-      "requires": [
-        "T-A11"
-      ],
-      "requirements": [
-        "REQ-G01",
-        "REQ-G08"
-      ],
-      "verify": [
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": "Hash a fixed-seed state trace, run it twice in one process and once in a second process, and compare. Write the accepted value to docs/GOLDEN_MATCH.json so a future change that alters the outcome of the same inputs fails loudly. | Done: fingerprint folds every step of a 20 s scenario, is stable across two runs in one process and across a second process, and docs/GOLDEN_MATCH.json is committed. The three failed attempts were not implementation failures: the global pre-commit hook calls node and the controller's non-interactive shell had no node on PATH, so git commit failed after the suites had passed (see D61)."
-    },
-    {
-      "id": "T-G02",
-      "title": "Duel harness: every unit against every unit, as a committed matrix",
-      "milestone": "G",
-      "priority": 61,
-      "status": "done",
-      "requires": [
-        "T-B06"
-      ],
-      "requirements": [
-        "REQ-G02",
-        "REQ-G04"
-      ],
-      "verify": [
-        "duel"
-      ],
-      "attempts": 0,
-      "notes": "Create game/tests/duel.gd and register the 'duel' suite in tests/run_suites.ps1. 144 pairings x 3 seeds, 90 simulated seconds each, emitting a JSON matrix. This is the instrument every later balance decision is read from."
-    },
-    {
-      "id": "T-G03",
-      "title": "Dominance and counter checks derived from the duel matrix",
-      "milestone": "G",
-      "priority": 62,
-      "status": "done",
-      "requires": [
-        "T-G02"
-      ],
-      "requirements": [
-        "REQ-G03",
-        "REQ-G04"
-      ],
-      "verify": [
-        "duel",
-        "balance"
-      ],
-      "attempts": 0,
-      "notes": "A unit that beats everything is a design bug, not a balance preference. Assert the dominance ceiling and that at least four cheaper-unit-beats-dearer pairs exist."
-    },
-    {
-      "id": "T-G04",
-      "title": "Attack animation duration must match the attack rate",
-      "milestone": "G",
-      "priority": 70,
-      "status": "done",
-      "requires": [
-        "T-A08"
-      ],
-      "requirements": [
-        "REQ-G05"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": "Attack cycles and attack_interval were chosen separately and have never been compared. A 5-frame cycle at 14 fps is 0.36 s against intervals from 0.8 s to 2.4 s."
-    },
-    {
-      "id": "T-G05",
-      "title": "Depth ordering: units sorted by lane position, effects above units",
-      "milestone": "G",
-      "priority": 71,
-      "status": "done",
-      "requires": [
-        "T-D02"
-      ],
-      "requirements": [
-        "REQ-G06"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": "In a crowd, overlap should read as depth. Projectiles and damage numbers must never be occluded by a unit."
-    },
-    {
-      "id": "T-G06",
-      "title": "Performance gate that judges the recorded baseline",
-      "milestone": "G",
-      "priority": 72,
-      "status": "done",
-      "requires": [
-        "T-A11"
-      ],
-      "requirements": [
-        "REQ-G07"
-      ],
-      "verify": [
-        "perf"
-      ],
-      "attempts": 0,
-      "notes": "The measurement already exists: reports/perf_baseline.json and the 1200-step timing in game/tests/match_sim.gd (mean 0.50 ms, p95 0.82 ms at 24 units). This task adds the gate, not a second harness: create game/tests/perf.gd and the 'perf' suite, assert mean <= 2 ms and p95 <= 4 ms, and fail loudly when match.population_cap changes without the baseline being re-measured, because a stale baseline on a new cap is worse than no baseline."
-    },
-    {
-      "id": "T-G07",
-      "title": "Every era must offer a real choice",
-      "milestone": "G",
-      "priority": 73,
-      "status": "done",
-      "requires": [
-        "T-B06"
-      ],
-      "requirements": [
-        "REQ-G10"
-      ],
-      "verify": [
-        "balance"
-      ],
-      "attempts": 0,
-      "notes": "An era with two units that do the same job at nearly the same price has one unit."
-    },
-    {
-      "id": "T-G08",
-      "title": "Tune the balance the matrix exposes, and record the matrix as evidence",
-      "milestone": "G",
-      "priority": 74,
-      "status": "done",
-      "requires": [
-        "T-G03"
-      ],
-      "requirements": [
-        "REQ-G03",
-        "REQ-G04"
-      ],
-      "verify": [
-        "balance",
-        "duel"
-      ],
-      "attempts": 0,
-      "notes": "Change game/data/units.json only, never the checks. Commit reports/duel_matrix.json with the run."
-    },
-    {
-      "id": "T-G09",
-      "title": "Validate and integrate the OpenCode deliverables when they arrive",
-      "milestone": "G",
-      "priority": 75,
-      "status": "done",
-      "requires": [
-        "T-G01"
-      ],
-      "requirements": [
-        "REQ-G09"
-      ],
-      "verify": [
-        "smoke",
-        "sim",
-        "balance",
-        "assets"
-      ],
-      "attempts": 0,
-      "notes": "Nothing has arrived yet (checked 2026-12-09: no branch, worktree or file). Adoption requires: it compiles, every suite passes, it does not overwrite verified work, and no asset by hand. A rejection is recorded in docs/DECISIONS.md with the reason."
-    },
-    {
-      "id": "T-H01",
-      "title": "Import and run the independent acceptance and defect-probe suites",
-      "milestone": "H",
-      "priority": 61,
-      "status": "done",
-      "requires": [
-        "T-A11"
-      ],
-      "requirements": [
-        "REQ-H02"
-      ],
-      "verify": [
-        "acceptance"
-      ],
-      "attempts": 0,
-      "notes": "Copy the committed deliverables research/opencode/acceptance/opencode_probe.gd and opencode_acceptance.gd from age-evolution-opencode commit 7544bea into game/tests/ (they are an external deliverable, so copy them faithfully and note the source commit in a header comment; do not reimplement them). The suites 'acceptance' and 'probe' are already registered in tests/run_suites.ps1. Write reports/opencode_p0_reproduction.md with every DEFECT label the probe reproduces against the current tree and the raw run text. The probe is EXPECTED to fail here, which is why this task gates on 'acceptance' only: the per-defect suites probe_pause / probe_turret / probe_xp gate T-H02..T-H04. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
-    },
-    {
-      "id": "T-H02",
-      "title": "Pause must block training, era advance, turret purchase and base upgrade",
-      "milestone": "H",
-      "priority": 62,
-      "status": "done",
-      "requires": [
-        "T-H01"
-      ],
-      "requirements": [
-        "REQ-H01"
-      ],
-      "verify": [
-        "probe_pause",
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": "Reproduced defect (OpenCode P0 T-001): battle.step() returns while paused, but train_unit/advance_era/buy_turret/upgrade_base do not check paused and the HUD keeps dispatching input, so a paused player can fill the population cap and buy a turret with the simulation frozen. Guard the four battle entry points on the pause state and make the HUD stop calling them while paused. probe_pause (PAUSE-01..04) must pass."
-    },
-    {
-      "id": "T-H03",
-      "title": "Turret slots: reuse the lowest free slot and drop a dead turret from the entity list",
-      "milestone": "H",
-      "priority": 63,
-      "status": "done",
-      "requires": [
-        "T-H01"
-      ],
-      "requirements": [
-        "REQ-H01"
-      ],
-      "verify": [
-        "probe_turret",
-        "sim"
-      ],
-      "attempts": 0,
-      "notes": "Two reproduced defects (OpenCode P0 T-002 and T-003). buy_turret derives the slot from the count of living turrets, so after a middle turret dies the next one is placed on top of a living one (measured x = 184, 252, 252). And _kill frees the turret node but leaves the Fighter in entities forever. Place on the lowest free slot and remove the turret from the entity list on death. probe_turret (TURRET-01..05) must pass."
-    },
-    {
-      "id": "T-H04",
-      "title": "Splash experience counts the damage actually dealt",
-      "milestone": "H",
-      "priority": 64,
-      "status": "done",
-      "requires": [
-        "T-H01"
-      ],
-      "requirements": [
-        "REQ-H01"
-      ],
-      "verify": [
-        "probe_xp",
-        "balance"
-      ],
-      "attempts": 0,
-      "notes": "Reproduced defect (OpenCode P0 T-004): _apply_damage credits experience with min(secondary, secondary), a no-op, so a splash that overkills a 10 HP unit awards XP for the full splash (measured 82.9 XP where 63.4 is the honest upper bound). Credit the damage actually applied. probe_xp (XP-01) must pass and era pacing must not shift."
-    },
-    {
-      "id": "T-H05",
-      "title": "Separate the visual jitter RNG from the simulation RNG",
-      "milestone": "H",
-      "priority": 65,
-      "status": "done",
-      "requires": [
-        "T-A11"
-      ],
-      "requirements": [
-        "REQ-H01"
-      ],
-      "verify": [
-        "sim",
-        "acceptance"
-      ],
-      "attempts": 0,
-      "notes": "Reproduced defect (OpenCode P0 T-005): _spawn_damage_number draws from the same RandomNumberGenerator as _ai_decide, so turning damage numbers off changes AI decisions and the match outcome. Give effects their own _fx_rng; _rng stays simulation-only. Evidence: the committed golden match still reproduces (sim) and the independent DET checks stay green (acceptance). Add a check that the AI action sequence with effects on equals the one with them off."
-    },
-    {
-      "id": "T-H06",
-      "title": "Ship the Godot MIT notice and a first-party credits surface inside the build",
-      "milestone": "H",
-      "priority": 66,
-      "status": "done",
-      "requires": [
-        "T-E01"
-      ],
-      "requirements": [
-        "REQ-H03"
-      ],
-      "verify": [
-        "export"
-      ],
-      "attempts": 0,
-      "notes": "Reproduced finding (OpenCode P0 T-006): the Windows build embeds Godot under the MIT licence, but there is no credits/licence surface, no root LICENSE or NOTICE, and docs/LICENSES.md lives outside game/ so it does not ship. Add game/THIRD_PARTY_NOTICES.txt with the Godot copyright line, the full MIT text and the project's own copyright line; include it in the export; add a short Credits/Licences entry reachable from the main menu showing the same text. Record the wording decision in docs/LICENSES.md. Do not invent a licence the project does not have and do not claim legal review. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
-    },
-    {
-      "id": "T-H07",
-      "title": "Reconcile the asset quality gates with the art bible",
-      "milestone": "H",
-      "priority": 76,
-      "status": "done",
-      "requires": [
-        "T-C01"
-      ],
-      "requirements": [
-        "REQ-H04"
-      ],
-      "verify": [
-        "assets"
-      ],
-      "attempts": 0,
-      "notes": "Finding (OpenCode P0 T-007/T-024): the Phase 03 report claims zero gate failures while the art bible declares stricter limits than tests/phase03_qa.py implements. Either implement the declared limits or record in docs/DECISIONS.md why the implemented threshold is the load-bearing one, and make the art bible and the checker cite the same numbers. A gate is never loosened so a cycle passes. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
-    },
-    {
-      "id": "T-H08",
-      "title": "Fail closed on missing or malformed game data",
-      "milestone": "H",
-      "priority": 77,
-      "status": "done",
-      "requires": [
-        "T-A01"
-      ],
-      "requirements": [
-        "REQ-H05"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": "Finding (OpenCode P0 T-008): GameData.load_all() collects errors but shared() ignores the return value, so a missing ages.json leaves eras empty and the game continues into a null path. Make a data error produce a visible fatal data screen and refuse to start a battle. scene_smoke asserts the refusal with a deliberately broken data file, never by editing game/data in place. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
-    },
-    {
-      "id": "T-H09",
-      "title": "Evaluate the measured base-defence balance candidate inside the game",
-      "milestone": "H",
-      "priority": 78,
-      "status": "done",
-      "requires": [
-        "T-G02",
-        "T-G08"
-      ],
-      "requirements": [
-        "REQ-H07"
-      ],
-      "verify": [
-        "balance",
-        "duel"
-      ],
-      "attempts": 0,
-      "notes": "The independent simulator measured a dominant rush (the aggressive rush won 100 % of decided matches in 97 s; seven of twelve units win 100 % when spammed) and produced candidate packages defence_v2..v7. Candidate is not acceptance: apply the v7 parameter set to game/data/*.json, measure it with the project's own duel matrix and balance checks, and record before/after numbers in reports/. If the game-side measurement disagrees with the model, the game wins and the disagreement is recorded. Never edit a check to make a candidate pass. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
-    },
-    {
-      "id": "T-H10",
-      "title": "Complete the release metadata a shipped build must carry",
-      "milestone": "H",
-      "priority": 79,
-      "status": "done",
-      "requires": [
-        "T-E01"
-      ],
-      "requirements": [
-        "REQ-H08"
-      ],
-      "verify": [
-        "export"
-      ],
-      "attempts": 0,
-      "notes": "Finding (OpenCode P0 T-009): the project and export preset carry no version string, no copyright line and no product metadata. Set config/name, config/version, config/copyright and the export preset's product fields, and assert them from the built executable with scripts/verify_export.ps1 so the claim is read from the artefact and not from the source. The deliverables are committed in the separate, read-only checkout C:/Users/jensg/agentic-coding/age-evolution-opencode at commit 7544bea (research/opencode/...). Read them from there; never write into that checkout."
-    },
-    {
-      "id": "T-I01",
-      "title": "The battlefield reads as a place: layered background with an era palette",
-      "milestone": "I",
-      "priority": 80,
-      "status": "done",
-      "requires": [
-        "T-A02"
-      ],
-      "requirements": [
-        "REQ-I01"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": "battle.gd currently draws three flat rectangles and a line (sky, a band, ground) in _draw(). Replace that with a small layered composition that survives the Compatibility renderer: distant horizon shapes, a mid band, the ground with a texture-free grain drawn from data (stripes/pebbles at fixed positions, no per-frame randomness), and the existing team ring/HP bars on top. The palette comes from a new game/data/palette.json keyed by era, so era advancement visibly changes the field and no colour is hard-coded in GDScript (REQ-B09). scene_smoke asserts: a palette row exists for every era, every colour value parses, the layer node count is stable between frames, and the drawn ground line still matches balance.json ground_y so gameplay geometry is untouched. Keep it cheap: no textures, no per-frame allocation."
-    },
-    {
-      "id": "T-I02",
-      "title": "Combat feedback that reads at a glance: impact dust, death debris, attack flash",
-      "milestone": "I",
-      "priority": 81,
-      "status": "done",
-      "requires": [
-        "T-D02"
-      ],
-      "requirements": [
-        "REQ-I02"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": "Damage numbers, hit flash and health bars exist; what is missing is contact. Add three short-lived, self-freeing effects driven by the existing _fx_rng: a dust puff at the impact point of a melee hit, a debris burst when a unit dies, and a muzzle/tracer flash for a projectile launch. Every effect must expire on its own and must be depth-ordered above units (T-G05 already established the layer). scene_smoke asserts: an effect spawns on a hit, it frees itself within its declared lifetime, it never outlives the match, and the effect budget per second stays bounded at the population cap. Effects must not touch the simulation RNG or the match outcome (D66/REQ-H01)."
-    },
-    {
-      "id": "T-I03",
-      "title": "Recruitment UI explains itself: cost, role and shortcut on every card",
-      "milestone": "I",
-      "priority": 82,
-      "status": "done",
-      "requires": [
-        "T-B03"
-      ],
-      "requirements": [
-        "REQ-I03"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": "The bottom bar builds one button per era unit. Give each entry a compact card: name, cost, role (melee/ranged/siege glyph drawn with characters, not an image), and its keyboard shortcut; when unaffordable or population-blocked the card states the reason from can_train() instead of only greying out. Read everything from game/data/units.json and balance.json. scene_smoke asserts for every era roster entry: a cost label parses from the unit row, a shortcut is declared and unique, and the disabled card carries a non-empty reason."
-    },
-    {
-      "id": "T-I04",
-      "title": "The end of a match is presented, and an era advance is announced",
-      "milestone": "I",
-      "priority": 83,
-      "status": "done",
-      "requires": [
-        "T-D06"
-      ],
-      "requirements": [
-        "REQ-I04"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": "The victory/defeat overlay exists but reports little; an era change is currently only a stat. Make the end panel state the outcome, the era reached, the units trained and the match time, with a restart and a menu action; and show a 2 s banner on era advancement carrying the era name and its blurb from game/data/ages.json. Nothing may block input while the match runs. scene_smoke asserts the end panel's text contains the outcome word and the era name, that both actions exist, and that the banner is shown on advancement and hides on its own."
-    },
-    {
-      "id": "T-J01",
-      "title": "The controller's invariants are checked by a suite, and the ledger persists",
-      "milestone": "J",
-      "priority": 90,
-      "status": "done",
-      "requires": [
-        "T-F05"
-      ],
-      "requirements": [
-        "REQ-F01",
-        "REQ-F06"
-      ],
-      "verify": [
-        "controller"
-      ],
-      "attempts": 0,
-      "notes": "Finding from this run: DEV_STATE's requirement ledger lagged because update_state wrote uncommitted state that the next iteration's `git checkout HEAD -- docs/DEV_STATE.json` discarded, so only the last task's statuses survived. The ledger was reconciled from the backlog by hand for the 2026-12-09 report. Write tests/controller_check.py (the 'controller' suite is already registered and reports BLOCKED until it exists) asserting, without a model session: the lock is exclusive and a stale pid is reclaimed; the stop flag ends the run between sessions; a session's revert touches only that session's paths and leaves an unrelated dirty file alone; a commit stages only the session's paths; the requirement statuses derived from done tasks match DEV_STATE; --max-price 0 is in the command line. Then make the run loop derive the ledger from the backlog instead of accumulating it. | DONE 7b4623c."
-    },
-    {
-      "id": "T-J02",
-      "title": "The walk cycle must move continuously, not jump between frames",
-      "milestone": "J",
-      "priority": 94,
-      "status": "done",
-      "requires": [
-        "T-C01"
-      ],
-      "requirements": [
-        "REQ-H04"
-      ],
-      "verify": [
-        "artq"
-      ],
-      "attempts": 5,
-      "notes": "Closed by measurement, not by a sixth re-roll (D74). The frames are stable in height, area and ground row and slide sideways in their cell by up to 31 px between adjacent frames, because Sprite Forge centres every frame on its own alpha bounding box and the club is part of it. pipelines/phase03_register.py registers a cycle to one horizontal anchor (no pixel repainted, no gate constant touched, no shift that could crop a silhouette out of the cell, idempotent); it runs between refine and teams. prehistoric_melee walk 0.311 -> 0.5036 and attack 0.3448 -> 0.4826; all 60 cycles pass every gate; artq PASS 912, assets PASS 666, smoke PASS 710."
-    },
-    {
-      "id": "T-J03",
-      "title": "The grenadier's attack frame must not shed a fragment",
-      "milestone": "J",
-      "priority": 92,
-      "status": "done",
-      "requires": [
-        "T-C01"
-      ],
-      "requirements": [
-        "REQ-H04"
-      ],
-      "verify": [
-        "artq"
-      ],
-      "attempts": 0,
-      "notes": "Measured, open: industrial_grenadier attack_00 carries a detached component of 2.33 % of the frame against the 2 % limit, after a declared re-roll (seed 4320401 -> 4320501) still left it. Diagnose whether the fragment is the thrown charge leaving the hand (in which case the gate needs a declared exception recorded in the art bible, because a grenade in flight is not a detached limb) or a drawing defect. Decide with the frame in front of you, record the decision, then make the 'artq' suite agree. | DONE 9dc9a48."
-    },
-    {
-      "id": "T-J04",
-      "title": "An AI-vs-AI match must be decided by play, not by the time limit",
-      "milestone": "J",
-      "priority": 91,
-      "status": "done",
-      "requires": [
-        "T-G08"
-      ],
-      "requirements": [
-        "REQ-G01",
-        "REQ-H07"
-      ],
-      "verify": [
-        "sim",
-        "duel"
-      ],
-      "attempts": 0,
-      "notes": "Measured twice today and both times unresolved: three of five AI-vs-AI seeds reach the 600 s limit, and the exported build's own 600 s self-test ended in a draw with both sides at era 4 and 177 units trained. The mirror is decided by base health instead of by play, which is the 'rush-or-draw' shape the independent simulator described. Attack it with measurement, not taste: add a no-draw condition (base damage escalation, escalating unit cost, or an overtime), then show the decision time distribution moved via the 'sim' telemetry. Keep every number in game/data. | DONE 8f9d181."
-    },
-    {
-      "id": "T-J05",
-      "title": "Adopt the researched mechanics one at a time, each behind its own gate",
-      "milestone": "J",
-      "priority": 93,
-      "status": "done",
-      "requires": [
-        "T-G09"
-      ],
-      "requirements": [
-        "REQ-H07"
-      ],
-      "verify": [
-        "balance",
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": "The research proposes a recruit queue with build time, upkeep and catch-up, a no-draw overtime, a siege unit, attack_type/armor_class fields with neutral defaults, six AI personalities and a settings/UI-scale surface. Held as design targets (D64). Take them one per task, smallest first (attack_type/armor_class with neutral defaults changes no behaviour and makes counters expressible), each with its data declared in game/data and its effect measured by the duel matrix before it is kept. Nothing is adopted because a document recommends it. | DONE b1e96ff."
-    },
-    {
-      "id": "T-J06",
-      "title": "A large path set must not kill the controller",
-      "milestone": "J",
-      "priority": 95,
-      "status": "done",
-      "requires": [
-        "T-F05"
-      ],
-      "requirements": [
-        "REQ-F01"
-      ],
-      "verify": [
-        "controller"
-      ],
-      "attempts": 0,
-      "notes": "Incident 2026-12-09 16:40: a session touched 821 paths; the controller then exited 1 with no run-ended line and left the tree dirty. The likely cause is the command line built for `git add -- <821 paths>` (~49 kB, over the Windows limit), which raises before the commit path can report anything. Fix: stage and revert in batches (or pass the pathspec on stdin with --pathspec-from-file), wrap the run loop so an unexpected exception is logged and recorded as a stop reason instead of a silent exit, and add a controller_check case with 900 synthetic paths. | FIXED 2026-12-09: git_paths() hands paths to git in chunks of 40 (900 paths => 23 calls, all rc 0), revert_paths() resolves tracked/untracked first and checks out in chunks, and cmd_run() wraps the loop so an unexpected exception is logged and recorded as the stop reason instead of exiting 1 silently. Verified by tests/controller_check.py (44 checks) plus a 900-path staging probe."
-    },
-    {
-      "id": "T-J07",
-      "title": "A session must be bounded by the work, not by the token cap",
-      "milestone": "J",
-      "priority": 96,
-      "status": "done",
-      "requires": [
-        "T-F05"
-      ],
-      "requirements": [
-        "REQ-F01"
-      ],
-      "verify": [
-        "controller"
-      ],
-      "attempts": 0,
-      "notes": "Incident 2026-12-09: three sessions ended on `stop reason interrupted` at 7.06 M tokens, one of them after regenerating 793 asset files for a task that names two cycles. The cap worked, but the prompt did not bound the blast radius. Fix: give every task an explicit 'touch at most these paths' line derived from its notes, have the runner warn when a session moves more than ~40 paths, and make a session that regenerates the whole asset set fail the task instead of reaching the suites.",
-      "completed": "2026-12-09",
-      "result": "A session is now scoped as well as transactional: SESSION_WARN_PATHS=40 logs a warning when a session touches more paths than a task plausibly owns, and SESSION_PATH_BUDGET=150 reverts the session before suites run, so an over-scoped change cannot reach the commit. The revert path list is the same tree_state/revert_paths mechanism from D66, restricted to that session."
-    },
-    {
-      "id": "T-K01",
-      "title": "Every era's turret is a distinct silhouette, drawn from data",
-      "milestone": "K",
-      "priority": 100,
-      "status": "done",
-      "requires": [
-        "T-B08",
-        "T-I01"
-      ],
-      "requirements": [
-        "REQ-K01"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": "game/data/structures.json already carries one turret row per era (stone -> futuristic), but nothing draws them beyond a generic shape: there is no turret art in game/assets at all. Build a drawn turret that takes its proportions, colour and muzzle style from the era's row plus the era palette, so a stone turret reads as a lashed frame and a futuristic one as a hard-light emplacement. No textures, Compatibility renderer. smoke asserts: one turret node per purchased turret, the drawing parameters differ between all five eras, the fired projectile's origin matches the drawn muzzle, and the drawn footprint stays inside turret_radius from balance.json so collision is untouched.",
-      "completed": "2026-12-09",
-      "result": "game/data/visuals.json declares a turret silhouette (outline, height, muzzle) per era; battle.gd paints the turret from the row and stamps the row name on the node as era_visual. Verified in scene_smoke REQ-K01: five distinct rows, every muzzle declared, no two eras sharing a base-and-turret silhouette."
-    },
-    {
-      "id": "T-K02",
-      "title": "Every era's base reads as that era",
-      "milestone": "K",
-      "priority": 101,
-      "status": "done",
-      "requires": [
-        "T-B07",
-        "T-I01"
-      ],
-      "requirements": [
-        "REQ-K02"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": "The base is the health bar the whole match is about and it is currently a rectangle plus a number. Draw a base whose structure escalates with era (a hide tent, a stone wall, a keep, a foundry, a reactor) from ages.json and the palette, with damage states that are visible at a glance (cracks, embers) driven by the health fraction, and the team identity ring kept. smoke asserts the base exposes its era and health fraction, that the damage state changes at the declared thresholds, and that both bases use the same code path (no player-only art).",
-      "completed": "2026-12-09",
-      "result": "Same file declares a base silhouette per era, plus damage_states thresholds (0.66 scored, 0.33 broken). battle.gd._refresh_structure_damage turns on the Damage overlay and darkens the body at the threshold. Verified in scene_smoke REQ-K02: node era_visual equals its era row, base starts sound, a base at 30% reads broken with the overlay visible."
-    },
-    {
-      "id": "T-K03",
-      "title": "A projectile looks like what fired it",
-      "milestone": "K",
-      "priority": 102,
-      "status": "done",
-      "requires": [
-        "T-A06",
-        "T-I02"
-      ],
-      "requirements": [
-        "REQ-K03"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": "Every ranged unit fires the same dot. Derive a projectile visual per unit from units.json (role, era, projectile_speed) - an arrow, a bolt, a sling stone, a rifle round, a grenade, a plasma bolt - drawn as a short streak whose length follows projectile_speed, with the existing effect budget. smoke asserts: each ranged unit maps to a declared visual, the visual is distinct across eras, the streak length is monotonic in projectile_speed, and the projectile frees itself on impact.",
-      "completed": "2026-12-09",
-      "result": "visuals.json declares seven projectile families (plain, stone, arrow, bolt, round, shell, plasma) and maps every unit id to one. battle.gd._build_projectile_view draws the declared outline. Verified in scene_smoke REQ-K03: every ranged unit resolves to a style with a drawn outline."
-    },
-    {
-      "id": "T-K04",
-      "title": "The battlefield gains depth without moving the ground line",
-      "milestone": "K",
-      "priority": 103,
-      "status": "done",
-      "requires": [
-        "T-I01"
-      ],
-      "requirements": [
-        "REQ-K04"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": "The layered background from T-I01 is flat. Add two parallax bands behind the play line whose offsets move with a slow camera drift (or a fixed, era-specific offset where the camera does not move), keeping balance.json ground_y and every gameplay coordinate untouched. smoke asserts: the bands sit behind the play line in the z order, their offsets are functions of declared data, nothing overlaps the unit band, and the drawn geometry of the ground line is unchanged.",
-      "completed": "2026-12-09",
-      "result": "Each era stands its own shapes on the far ridge: visuals.json `eras.<id>.scenery` (four shapes per era: menhirs, columns, a keep, chimneys, spires) is drawn by BattlefieldBackground._build_far/_scenery_command in the era's far colour, one step darker than the ridge. They stand on the horizon line, never the ground line, so gameplay geometry is untouched. Verified in scene_smoke REQ-K04: every era declares at least three usable shapes and every declared shape is drawn once (564 checks, PASS)."
-    },
-    {
-      "id": "T-K05",
-      "title": "The game has an icon and a packaged UI glyph set",
-      "milestone": "K",
-      "priority": 104,
-      "status": "done",
-      "requires": [
-        "T-E01",
-        "T-I03"
-      ],
-      "requirements": [
-        "REQ-K05"
-      ],
-      "verify": [
-        "assets",
-        "export"
-      ],
-      "attempts": 0,
-      "notes": "The build ships with the engine's default icon and the UI uses characters where a glyph would read faster. Add an original icon (drawn deterministically by a committed script, no borrowed assets) plus a small glyph set for supplies, experience, population, era and the three unit roles, packaged through export_presets.cfg. assets asserts the files exist, are original and are inside the pack; export asserts the built binary carries them and the icon is set."
-    },
-    {
-      "id": "T-K06",
-      "title": "Rebuild the walk cycle at the template, not at the selector",
-      "milestone": "K",
-      "priority": 105,
-      "status": "done",
-      "requires": [
-        "T-J02"
-      ],
-      "requirements": [
-        "REQ-H04"
-      ],
-      "verify": [
-        "artq"
-      ],
-      "attempts": 0,
-      "notes": "Resolved by measurement rather than by rebuilding the template. T-K06 assumed the walk_swing arc was what the gate measured; D74 shows the failing overlap was the placement (bounding-box centring with a wide weapon), so the template is not the lever and it is left alone for the three other units that use it. The unit-specific walk poses in units/specs/prehistoric_melee.json stay as the declaration to generate with; regenerating them is an art improvement, not a gate repair, and needs a GPU window."
-    },
-    {
-      "id": "T-L01",
-      "title": "Generate a battlefield plate and a seam-free ground band for every era",
-      "milestone": "L",
-      "priority": 140,
-      "status": "done",
-      "requires": [
-        "T-K04"
-      ],
-      "requirements": [
-        "REQ-L01"
-      ],
-      "verify": [
-        "smoke",
-        "assets"
-      ],
-      "attempts": 1,
-      "notes": "Five plates at 1536x768 and five ground textures at 1024x1024, generated locally with FLUX.2 Klein 4B, prepared to 1280x720, mirror-halved for a zero seam. Done: 21 assets synced, every era verified present and correctly sized in the pack, and the field is drawn from the plate instead of the shapes. Evidence: reports/phase05/battle_<era>.png."
-    },
-    {
-      "id": "T-L02",
-      "title": "Replace the drawn bases and turrets with illustrated ones",
-      "milestone": "L",
-      "priority": 135,
-      "status": "done",
-      "requires": [
-        "T-L01"
-      ],
-      "requirements": [
-        "REQ-L01",
-        "REQ-I02"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 1,
-      "notes": "Ten structures through Sprite Forge's sprite profile (BiRefNet cutout), fitted to the footprint each era declares in visuals.json, mirrored for the enemy and marked with a planted banner whose shape differs per side. Done: both bases report art drawn, both fly a pennant, and each sprite is inside its declared footprint."
-    },
-    {
-      "id": "T-L03",
-      "title": "Give the interface one visual language instead of Godot's default controls",
-      "milestone": "L",
-      "priority": 130,
-      "status": "done",
-      "requires": [],
-      "requirements": [
-        "REQ-L05"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 1,
-      "notes": "ui_theme.gd builds one Theme; the menu sits on generated key art with a display title, and the status strip carries per-side accent spines and real base-health bars. The pause sheet names every action and carries the presentation settings. Done: the smoke suite measures the built scene and caught a 1314 px pause sheet on the way."
-    },
-    {
-      "id": "T-L04",
-      "title": "Combat feedback that reads, and can be turned down",
-      "milestone": "L",
-      "priority": 125,
-      "status": "done",
-      "requires": [],
-      "requirements": [
-        "REQ-L04"
-      ],
-      "verify": [
-        "smoke",
-        "sim"
-      ],
-      "attempts": 1,
-      "notes": "Decaying shake with plate-against-ground parallax, contact shadows, projectile trails, footfall dust, structure rubble and a recruit cue. balance.json -> visuals turns each off; the sim suite and the golden match are unchanged, which is the proof none of it reached the simulation."
-    },
-    {
-      "id": "T-L05",
-      "title": "A soundscape that exists in the repository",
-      "milestone": "L",
-      "priority": 115,
-      "status": "done",
-      "requires": [],
-      "requirements": [
-        "REQ-L06"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 1,
-      "notes": "The delivered studio pack, not just the nine synthesised cues. pipelines/phase07_audio_prepare.py validates all 190 files against SOUND_MANIFEST.json (RIFF/WAVE PCM, 44.1 kHz, 16-bit, channels, duration and SHA-256 per file), then derives game/data/audio_cues.json: 25 cues over the pack's 25 events, 190 variants, and an era domain per cue that the pack itself declares. It fails the run if a delivered take is named by no cue, by two cues, or is named but absent - the check that caught the first table shipping 40 unreachable takes. The director resolves an era-scoped cue to the nearest covered era instead of going silent, keeps the nine-file pack as the fallback, and loads streams on first use because 190 up-front decodes is memory a match may never need. Wired where the event already exists: blunt impact by weapon family from visuals.json, base destruction, turret collapse, structure built on upgrade and purchase, supplies collected on a bounty, and the UI's own hover/confirm/back/denied cues on the menu, the credits screen and the pause sheet. Music ships at zero volume with its own stepped setting, because an unheard track does not open over a match. Every audio file is recorded in docs/LICENSES.md, generated from the same manifest between markers. Done: smoke 710 checks and assets 666 checks green; sim, duel, perf and balance unchanged, so none of it reached the simulation. NOT verified: nobody has listened to it with a renderer - every run here was headless, and a headless pass says nothing about how a cue sounds."
-    },
-    {
-      "id": "T-L06",
-      "title": "Midground props and unit portraits",
-      "milestone": "L",
-      "priority": 110,
-      "status": "done",
-      "requires": [
-        "T-L02"
-      ],
-      "requirements": [
-        "REQ-L01"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 1,
-      "notes": "Ten props (two per era) staged and placed by game/data/props.json through BattlefieldProps behind the lane and behind every unit, twelve portraits riding the recruitment buttons as their icon rather than replacing the label, three resource icons staged for the same reason. The sync plan/apply mismatch that blocked staging was the only thing left open, and it is repaired. Done on the evidence of the smoke suite (props exist, count per era, drawn behind the lane) and the assets suite (every staged file present and sized), not on a human look."
-    },
-    {
-      "id": "T-L07",
-      "title": "T-K06 is not a foot-line defect: measure before regenerating anything",
-      "milestone": "L",
-      "priority": 105,
-      "status": "done",
-      "requires": [
-        "T-K06"
-      ],
-      "requirements": [
-        "REQ-H04"
-      ],
-      "verify": [
-        "artq"
-      ],
-      "attempts": 1,
-      "notes": "pipelines/phase05_animation.py measured all 120 unit-cycle-team combinations: feet already land on one row (0 px correction), and walk/attack silhouettes vary by at most 11 px of 256 (about 4.6 px on screen). The 99 px spread T-K06 assumed is the death cycle. The next attempt at T-K06 must target the take metric, not the ground line."
-    },
-    {
-      "id": "T-L08",
-      "title": "Integrate the studio's delivered battlefield batch and its midground layers",
-      "milestone": "L",
-      "priority": 100,
-      "status": "done",
-      "requires": [],
-      "requirements": [
-        "REQ-L01"
-      ],
-      "verify": [
-        "smoke",
-        "assets"
-      ],
-      "attempts": 1,
-      "notes": "batch01_battlefields from the external studio: validated against its own manifest (10 files, 1280x720, RGB for plates and RGBA for layers), then staged by pipelines/phase06_prepare.py into assets/phase06 and synced through the one sanctioned path. Readability is measured, not assumed: the delivered plates put a body at 8.0-21.5 luma from its back, so a per-era pull (0.26-0.62 of the way to a dark stage tone) is the smallest that reaches 28. The ground band is cut from each plate's own band so the floor is the same material (seam energy 0.00), and the midground layers had 87k px of keying residue removed and are cropped to 1280x224. Originals are committed under assets/source/phase06 because the delivery cannot be regenerated here. Open for the owner: that generator is a hosted service, so the project's \"generated locally with Apache-2.0/MIT models\" claim (README, AGENTS.md) does not cover these five plates. The renderer was never touched - every run is headless, and reports/phase06/*.png are composites."
-    },
-    {
-      "id": "T-M01",
-      "title": "A delivered structure batch is screened against this game's own contract, not its READY flag",
-      "milestone": "M",
-      "priority": 120,
-      "status": "done",
-      "requires": [],
-      "requirements": [
-        "REQ-M01"
-      ],
-      "verify": [],
-      "attempts": 1,
-      "notes": "tests/structure_import_check.py screens a batch manifest or the shipped art against the contract battle.gd applies: min(height/tex_h, width/tex_w), a footprint fill floor of 0.90, one component, bottom-flush, RGBA, sha256 and dimensions. Measured on 2026-12-10: Antigravity batch 02 is 1 PASS of 10 (turret_medieval 100 %, base_medieval 87 %), the shipped phase05 art is 1 PASS of 10 (base_medieval 100 %), so the gap is pre-existing and not a supplier failure. Reports: reports/structure_import_batch02_structures.json, reports/structure_import_shipped.json; evaluation in reports/STRUCTURE_BATCH_EVALUATION.md."
-    },
-    {
-      "id": "T-M02",
-      "title": "Every repository of the family is registered, with an owner and an integration destination",
-      "milestone": "M",
-      "priority": 121,
-      "status": "in_progress",
-      "requires": [],
-      "requirements": [
-        "REQ-M02"
-      ],
-      "verify": [],
-      "attempts": 1,
-      "notes": "docs/REPOSITORY_REGISTRATION_PLAN.md holds the read-only inventory and the four proposed registry entries. Measured: age-evolution (the production repository, which has a hosting remote and is receiving commits), age-evolution-codex and age-evolution-opencode are unregistered; age-evolution-art is already LOCAL_ONLY. Activation is deliberately not applied here because the Codex worktree at C:/Users/jensg/.codex/worktrees/d129/age-evolution-codex is live with uncommitted work, and live shared configuration is not modified while an affected agent is active. Applying it is four entry edits plus the verification list in section 7 of the plan."
-    },
-    {
-      "id": "T-M03",
-      "title": "An independent checkout's committed work is integrated or explicitly declined",
-      "milestone": "M",
-      "priority": 122,
-      "status": "pending",
-      "requires": [
-        "T-M02"
-      ],
-      "requirements": [
-        "REQ-M03"
-      ],
-      "verify": [
-        "smoke"
-      ],
-      "attempts": 0,
-      "notes": "Measured on 2026-12-10: age-evolution-opencode holds three commits production does not have (4275e8f, 7879ce5, dff0a21 - playtesting suites, independent claim checks, regression tripwires) and its git remote is a local path into the production working tree, so those deliverables have to be integrated by cherry-pick under this repository's gates, never pushed. age-evolution-codex deliverables are reviewed in its READY manifest and ported selectively; the review of 2026-12-10 found one component worth taking (a keyboard-focus note), one line of behaviour (follow_focus on the roster scroll) and a crossfade, and that nine of its nine UI components are superseded by newer production work."
-    },
-    {
-      "id": "T-M04",
-      "title": "The Development Factory is used only when it is available and verified",
-      "milestone": "M",
-      "priority": 123,
-      "status": "blocked",
-      "requires": [],
-      "requirements": [
-        "REQ-M04"
-      ],
-      "verify": [],
-      "attempts": 0,
-      "notes": "Measured 2026-12-10: ~/.devfactory exists with empty app/ and bin/ directories - scaffolding, not an installation - and no implementation was found in the sibling ai-engineering-optimization or ai-engineering-orchestration checkouts. Reported as unavailable rather than activated; this project does not modify global engineering configuration, so activation is an owner step and the task stays blocked (EXTERNAL_CAPABILITY) until the factory exists and has a verification result."
-    }
-  ],
-  "updated": "2026-12-10T10:49:29Z"
+    "export"
+   ],
+   "attempts": 0,
+   "notes": "The build ships with the engine's default icon and the UI uses characters where a glyph would read faster. Add an original icon (drawn deterministically by a committed script, no borrowed assets) plus a small glyph set for supplies, experience, population, era and the three unit roles, packaged through export_presets.cfg. assets asserts the files exist, are original and are inside the pack; export asserts the built binary carries them and the icon is set."
+  },
+  {
+   "id": "T-K06",
+   "title": "Rebuild the walk cycle at the template, not at the selector",
+   "milestone": "K",
+   "priority": 105,
+   "status": "done",
+   "requires": [
+    "T-J02"
+   ],
+   "requirements": [
+    "REQ-H04"
+   ],
+   "verify": [
+    "artq"
+   ],
+   "attempts": 0,
+   "notes": "Resolved by measurement rather than by rebuilding the template. T-K06 assumed the walk_swing arc was what the gate measured; D74 shows the failing overlap was the placement (bounding-box centring with a wide weapon), so the template is not the lever and it is left alone for the three other units that use it. The unit-specific walk poses in units/specs/prehistoric_melee.json stay as the declaration to generate with; regenerating them is an art improvement, not a gate repair, and needs a GPU window."
+  },
+  {
+   "id": "T-L01",
+   "title": "Generate a battlefield plate and a seam-free ground band for every era",
+   "milestone": "L",
+   "priority": 140,
+   "status": "done",
+   "requires": [
+    "T-K04"
+   ],
+   "requirements": [
+    "REQ-L01"
+   ],
+   "verify": [
+    "smoke",
+    "assets"
+   ],
+   "attempts": 1,
+   "notes": "Five plates at 1536x768 and five ground textures at 1024x1024, generated locally with FLUX.2 Klein 4B, prepared to 1280x720, mirror-halved for a zero seam. Done: 21 assets synced, every era verified present and correctly sized in the pack, and the field is drawn from the plate instead of the shapes. Evidence: reports/phase05/battle_<era>.png."
+  },
+  {
+   "id": "T-L02",
+   "title": "Replace the drawn bases and turrets with illustrated ones",
+   "milestone": "L",
+   "priority": 135,
+   "status": "done",
+   "requires": [
+    "T-L01"
+   ],
+   "requirements": [
+    "REQ-L01",
+    "REQ-I02"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 1,
+   "notes": "Ten structures through Sprite Forge's sprite profile (BiRefNet cutout), fitted to the footprint each era declares in visuals.json, mirrored for the enemy and marked with a planted banner whose shape differs per side. Done: both bases report art drawn, both fly a pennant, and each sprite is inside its declared footprint."
+  },
+  {
+   "id": "T-L03",
+   "title": "Give the interface one visual language instead of Godot's default controls",
+   "milestone": "L",
+   "priority": 130,
+   "status": "done",
+   "requires": [],
+   "requirements": [
+    "REQ-L05"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 1,
+   "notes": "ui_theme.gd builds one Theme; the menu sits on generated key art with a display title, and the status strip carries per-side accent spines and real base-health bars. The pause sheet names every action and carries the presentation settings. Done: the smoke suite measures the built scene and caught a 1314 px pause sheet on the way."
+  },
+  {
+   "id": "T-L04",
+   "title": "Combat feedback that reads, and can be turned down",
+   "milestone": "L",
+   "priority": 125,
+   "status": "done",
+   "requires": [],
+   "requirements": [
+    "REQ-L04"
+   ],
+   "verify": [
+    "smoke",
+    "sim"
+   ],
+   "attempts": 1,
+   "notes": "Decaying shake with plate-against-ground parallax, contact shadows, projectile trails, footfall dust, structure rubble and a recruit cue. balance.json -> visuals turns each off; the sim suite and the golden match are unchanged, which is the proof none of it reached the simulation."
+  },
+  {
+   "id": "T-L05",
+   "title": "A soundscape that exists in the repository",
+   "milestone": "L",
+   "priority": 115,
+   "status": "done",
+   "requires": [],
+   "requirements": [
+    "REQ-L06"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 1,
+   "notes": "The delivered studio pack, not just the nine synthesised cues. pipelines/phase07_audio_prepare.py validates all 190 files against SOUND_MANIFEST.json (RIFF/WAVE PCM, 44.1 kHz, 16-bit, channels, duration and SHA-256 per file), then derives game/data/audio_cues.json: 25 cues over the pack's 25 events, 190 variants, and an era domain per cue that the pack itself declares. It fails the run if a delivered take is named by no cue, by two cues, or is named but absent - the check that caught the first table shipping 40 unreachable takes. The director resolves an era-scoped cue to the nearest covered era instead of going silent, keeps the nine-file pack as the fallback, and loads streams on first use because 190 up-front decodes is memory a match may never need. Wired where the event already exists: blunt impact by weapon family from visuals.json, base destruction, turret collapse, structure built on upgrade and purchase, supplies collected on a bounty, and the UI's own hover/confirm/back/denied cues on the menu, the credits screen and the pause sheet. Music ships at zero volume with its own stepped setting, because an unheard track does not open over a match. Every audio file is recorded in docs/LICENSES.md, generated from the same manifest between markers. Done: smoke 710 checks and assets 666 checks green; sim, duel, perf and balance unchanged, so none of it reached the simulation. NOT verified: nobody has listened to it with a renderer - every run here was headless, and a headless pass says nothing about how a cue sounds."
+  },
+  {
+   "id": "T-L06",
+   "title": "Midground props and unit portraits",
+   "milestone": "L",
+   "priority": 110,
+   "status": "done",
+   "requires": [
+    "T-L02"
+   ],
+   "requirements": [
+    "REQ-L01"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 1,
+   "notes": "Ten props (two per era) staged and placed by game/data/props.json through BattlefieldProps behind the lane and behind every unit, twelve portraits riding the recruitment buttons as their icon rather than replacing the label, three resource icons staged for the same reason. The sync plan/apply mismatch that blocked staging was the only thing left open, and it is repaired. Done on the evidence of the smoke suite (props exist, count per era, drawn behind the lane) and the assets suite (every staged file present and sized), not on a human look."
+  },
+  {
+   "id": "T-L07",
+   "title": "T-K06 is not a foot-line defect: measure before regenerating anything",
+   "milestone": "L",
+   "priority": 105,
+   "status": "done",
+   "requires": [
+    "T-K06"
+   ],
+   "requirements": [
+    "REQ-H04"
+   ],
+   "verify": [
+    "artq"
+   ],
+   "attempts": 1,
+   "notes": "pipelines/phase05_animation.py measured all 120 unit-cycle-team combinations: feet already land on one row (0 px correction), and walk/attack silhouettes vary by at most 11 px of 256 (about 4.6 px on screen). The 99 px spread T-K06 assumed is the death cycle. The next attempt at T-K06 must target the take metric, not the ground line."
+  },
+  {
+   "id": "T-L08",
+   "title": "Integrate the studio's delivered battlefield batch and its midground layers",
+   "milestone": "L",
+   "priority": 100,
+   "status": "done",
+   "requires": [],
+   "requirements": [
+    "REQ-L01"
+   ],
+   "verify": [
+    "smoke",
+    "assets"
+   ],
+   "attempts": 1,
+   "notes": "batch01_battlefields from the external studio: validated against its own manifest (10 files, 1280x720, RGB for plates and RGBA for layers), then staged by pipelines/phase06_prepare.py into assets/phase06 and synced through the one sanctioned path. Readability is measured, not assumed: the delivered plates put a body at 8.0-21.5 luma from its back, so a per-era pull (0.26-0.62 of the way to a dark stage tone) is the smallest that reaches 28. The ground band is cut from each plate's own band so the floor is the same material (seam energy 0.00), and the midground layers had 87k px of keying residue removed and are cropped to 1280x224. Originals are committed under assets/source/phase06 because the delivery cannot be regenerated here. Open for the owner: that generator is a hosted service, so the project's \"generated locally with Apache-2.0/MIT models\" claim (README, AGENTS.md) does not cover these five plates. The renderer was never touched - every run is headless, and reports/phase06/*.png are composites."
+  },
+  {
+   "id": "T-M01",
+   "title": "A delivered structure batch is screened against this game's own contract, not its READY flag",
+   "milestone": "M",
+   "priority": 120,
+   "status": "done",
+   "requires": [],
+   "requirements": [
+    "REQ-M01"
+   ],
+   "verify": [],
+   "attempts": 1,
+   "notes": "tests/structure_import_check.py screens a batch manifest or the shipped art against the contract battle.gd applies: min(height/tex_h, width/tex_w), a footprint fill floor of 0.90, one component, bottom-flush, RGBA, sha256 and dimensions. Measured on 2026-12-10: Antigravity batch 02 is 1 PASS of 10 (turret_medieval 100 %, base_medieval 87 %), the shipped phase05 art is 1 PASS of 10 (base_medieval 100 %), so the gap is pre-existing and not a supplier failure. Reports: reports/structure_import_batch02_structures.json, reports/structure_import_shipped.json; evaluation in reports/STRUCTURE_BATCH_EVALUATION.md."
+  },
+  {
+   "id": "T-M02",
+   "title": "Every repository of the family is registered, with an owner and an integration destination",
+   "milestone": "M",
+   "priority": 121,
+   "status": "in_progress",
+   "requires": [],
+   "requirements": [
+    "REQ-M02"
+   ],
+   "verify": [],
+   "attempts": 1,
+   "notes": "docs/REPOSITORY_REGISTRATION_PLAN.md holds the read-only inventory and the four proposed registry entries. Measured: age-evolution (the production repository, which has a hosting remote and is receiving commits), age-evolution-codex and age-evolution-opencode are unregistered; age-evolution-art is already LOCAL_ONLY. Activation is deliberately not applied here because the Codex worktree at C:/Users/jensg/.codex/worktrees/d129/age-evolution-codex is live with uncommitted work, and live shared configuration is not modified while an affected agent is active. Applying it is four entry edits plus the verification list in section 7 of the plan."
+  },
+  {
+   "id": "T-M03",
+   "title": "An independent checkout's committed work is integrated or explicitly declined",
+   "milestone": "M",
+   "priority": 122,
+   "status": "pending",
+   "requires": [
+    "T-M02"
+   ],
+   "requirements": [
+    "REQ-M03"
+   ],
+   "verify": [
+    "smoke"
+   ],
+   "attempts": 0,
+   "notes": "Measured on 2026-12-10: age-evolution-opencode holds three commits production does not have (4275e8f, 7879ce5, dff0a21 - playtesting suites, independent claim checks, regression tripwires) and its git remote is a local path into the production working tree, so those deliverables have to be integrated by cherry-pick under this repository's gates, never pushed. age-evolution-codex deliverables are reviewed in its READY manifest and ported selectively; the review of 2026-12-10 found one component worth taking (a keyboard-focus note), one line of behaviour (follow_focus on the roster scroll) and a crossfade, and that nine of its nine UI components are superseded by newer production work."
+  },
+  {
+   "id": "T-M04",
+   "title": "The Development Factory is used only when it is available and verified",
+   "milestone": "M",
+   "priority": 123,
+   "status": "blocked",
+   "requires": [],
+   "requirements": [
+    "REQ-M04"
+   ],
+   "verify": [],
+   "attempts": 0,
+   "notes": "Measured 2026-12-10: ~/.devfactory exists with empty app/ and bin/ directories - scaffolding, not an installation - and no implementation was found in the sibling ai-engineering-optimization or ai-engineering-orchestration checkouts. Reported as unavailable rather than activated; this project does not modify global engineering configuration, so activation is an owner step and the task stays blocked (EXTERNAL_CAPABILITY) until the factory exists and has a verification result."
+  }
+ ],
+ "updated": "2026-12-09T19:00:04Z"
 }

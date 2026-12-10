@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-10T10:49:29Z",
+  "updated": "2026-12-10T02:30:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
-  "currentMilestone": "K",
+  "currentMilestone": "L",
   "currentTask": "T-K05",
   "run": {
     "id": "20261209T162100Z",
@@ -12,11 +12,11 @@
     "deadlineAt": "2026-12-09T22:30:00Z",
     "hoursAuthorised": 6.2,
     "elapsedSeconds": 0,
-    "sessionsCompleted": 2,
+    "sessionsCompleted": 1,
     "tokens": {
       "prompt": 0,
       "completion": 0,
-      "total": 30651,
+      "total": 0,
       "measured": false,
       "note": "This session ran as one agent turn, not as controller sessions; the harness reports the token count, the agent cannot read it."
     },
@@ -93,7 +93,7 @@
     "REQ-K02": "TEST_VERIFIED",
     "REQ-K03": "TEST_VERIFIED",
     "REQ-K04": "TEST_VERIFIED",
-    "REQ-K05": "TEST_VERIFIED",
+    "REQ-K05": "NOT_STARTED",
     "REQ-L01": "TEST_VERIFIED",
     "REQ-L04": "TEST_VERIFIED",
     "REQ-L05": "TEST_VERIFIED",
@@ -126,12 +126,14 @@
     "assets": {
       "status": "PASS",
       "exit": 0,
-      "at": "2026-12-10T10:49:29Z"
+      "checks": 666,
+      "at": "2026-12-09T23:59:00Z"
     },
     "export": {
       "status": "PASS",
       "exit": 0,
-      "at": "2026-12-10T10:49:29Z"
+      "checks": 20,
+      "at": "2026-12-10T02:30:00Z"
     },
     "duel": {
       "status": "PASS",
@@ -204,14 +206,16 @@
     "evidence": "Rebuilt after the phase 03 frame registration, the structure wear/smoke anchor fix, the registered-frame sync and the recruitment focus change. Verified headless by the export suite: started without the editor, played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly, the pack carries THIRD_PARTY_NOTICES.txt and the artefact names itself 'Age Evolution' 0.3.0 in both its version resource and its packed settings. Windowed rendering PENDING - background mode never opens a window, so this is not evidence that it draws."
   },
   "recentCommits": [
-    "672b9a2 fix(controller): status reads object-shaped blockers, and lists the owner actions",
-    "efffda7 docs(report): a build of this tree, and a handover that says what not to redo",
-    "9250e20 feat(ui): the bar scrolls to the card the keyboard is on, and that is all Codex had",
-    "f677627 feat(art): a READY flag is not a measurement, and the family has no profile",
-    "b153bcc fix(feel): the smoke rose from the box, and the wear was behind the wall",
-    "293bc2c fix(test): the golden hash was a hash of this machine's line endings",
-    "541791b fix(art): the cycle jumps sideways in its cell, and five attempts fixed the wrong end",
-    "dbc6316 feat(audio): the delivered pack answers every cue, and 40 takes stop shipping for nothing"
+    "docs(report): the visual alpha run, what it measured and what it did not verify",
+    "the visuals pass: plates, structures, props, portraits, audio, UI theme",
+    "d76f4b2 docs(art): the take is the right unit of selection, and this take has a weapon defect",
+    "5772e63 docs(report): T-J06 is fixed in this run, not merely queued",
+    "9acdc9b fix(controller): a large path set can no longer kill the run",
+    "6f33400 docs(report): final numbers, milestone J outcomes, and the incidents that cost real time",
+    "b1e96ff chore(project): Adopt the researched mechanics one at a time, each behind its own gate",
+    "9dc9a48 chore(project): The grenadier's attack frame must not shed a fragment",
+    "8f9d181 chore(project): An AI-vs-AI match must be decided by play, not by the time limit",
+    "7b4623c chore(project): The controller's invariants are checked by a suite, and the ledger persists"
   ],
   "history": [
     {
