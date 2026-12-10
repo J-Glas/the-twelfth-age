@@ -65,7 +65,7 @@ const PALETTES := {
 		"spine": 0,
 	},
 	"orbital": {
-		"name": "Orbital",
+		"name": "Orbital Sci-Fi",
 		"ink": Color(0.87, 0.95, 0.98),
 		"dim": Color(0.56, 0.65, 0.70),
 		"panel_bg": Color(0.055, 0.078, 0.098, 0.96),

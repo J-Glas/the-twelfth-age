@@ -31,7 +31,7 @@ owner decision, not implemented behind their back.
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Roles per era (melee/ranged/siege) | DONE | `balance.json` `recruitment.role_glyphs`, `units.json` roles; 12 units across 5 eras. |
+| Roles per era (melee/ranged/heavy) | DONE | `balance.json` `recruitment.role_glyphs`, `units.json` roles; 12 units across 5 eras. |
 | Visible training queue with progress | MISSING | `train_unit` (`battle.gd:502-511`) charges the cost and spawns the unit in the same call. There is no queue, no build bar, no per-unit timer. |
 | Cancel with refund | MISSING | Follows from the above: nothing is pending, so nothing can be cancelled. |
 | Canonical facing (both sides look the way they walk) | DONE (fixed 2026-12-10) | Was **broken**: every delivered sheet faces LEFT (measured below) and `battle.gd` flipped the enemy, so the player moonwalked. Now `SOURCE_FACES` + `flip_for(side)` (`battle.gd:1357-1372`), with a pixel-backed check in `scene_smoke.gd` `_test_unit_facing`. |

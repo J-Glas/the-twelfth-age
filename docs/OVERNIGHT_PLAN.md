@@ -10,6 +10,53 @@ The conversation is not the record; this file is.
   guide_playtest, duel, perf, probe, acceptance, export`), plus `ruff`, `gdlint`, `jscpd`,
   `gitleaks`, `Godot --check-only`.
 
+## Continuation run (from `1f1ade0`, owner-resolved scope)
+
+The owner resolved the Phase-3 scope conflict: Phase 3 Items 1–3 (`edc0b87`, `597a04b`,
+`0a74a10`, `1f1ade0`) stay as they are, and the rest of this plan runs to WP7 without
+stopping for approval. Guardrails unchanged: 0 EUR, private repos, `netcup-vps` and
+`~/.agents` out of bounds, static asset files only from downloaded packs (never a
+third-party script or binary), no test weakened to go green, max 3 repair attempts per
+failing check before the blocker is written down and the next WP starts.
+
+One naming decision is recorded rather than guessed: the runbook's WP3 bullet named the
+tiers *Initiate, Adept, Commander, Warlord, Grandmaster* but also required "match exact spec
+names". `docs/GAME_DESIGN_SPEC.md` §3 — the locked spec — names them **Initiate, Soldier,
+Veteran, Tactician (Hard), Grandmaster**. The spec wins, so the ladder is built with the
+spec's five names; the runbook's list is treated as a paraphrase.
+
+| WP | State | Commit(s) | Gate evidence |
+| --- | --- | --- | --- |
+| WP1b vocabulary + ledger | `[x]` | see the commit that follows this table | 11/11 suites PASS (balance 281, assets 697, smoke 899, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, export 20); `controller_check.py` PASS 44 checks |
+| WP2 refactor + zero-lint | `[ ]` | — | — |
+| WP3 difficulty ladder | `[ ]` | — | — |
+| WP4 9 pixel-art units + portraits | `[ ]` | — | — |
+| WP5 visual/HUD/audio polish | `[ ]` | — | — |
+| WP6 end-to-end QA + screenshots | `[ ]` | — | — |
+| WP7 Windows build + morning report | `[ ]` | — | — |
+
+### WP1b — vocabulary unification and ledger consistency
+
+- **Role labels** now read `Melee / Ranged / Heavy` everywhere a player sees them, matching
+  `docs/GAME_DESIGN_SPEC.md` §2: `role.siege`, `role.desc.siege`, `glossary.siege.*` and the
+  post-battle damage split in `game/data/guide/guide_strings.json` (EN and DE), plus the
+  role vocabulary line in `docs/AOW1_FEATURE_GAP_AUDIT.md`. The **internal id stays
+  `siege`**, because it is a data key that the battle, the balance matrix, the glyph table
+  and the golden match fingerprint all read; renaming it would have been a simulation change
+  disguised as a vocabulary change. Labels are display, ids are rules.
+- **Era 3** is `Orbital Sci-Fi` in `game/data/ages.json`, `game/data/guide/guide_strings.json`
+  (EN + DE), `game/scripts/ui_theme.gd`, `assets/packs/palettes.json` and the generator that
+  writes the era table, `pipelines/rewrite_eras.py`. No suite reads the era *name* as a key
+  (they read `orbital`), so determinism is untouched — the golden match still hashes the
+  same scenario.
+- **Ledger**: `tests/controller_check.py` failed on a pre-existing invariant — task T-N02 in
+  `docs/BACKLOG.json` still listed `REQ-L02`, an id that had been removed from the ledger on
+  2026-12-09 because `docs/PRODUCT_REQUIREMENTS.md` never defined it, so a done task's
+  requirement read `NOT_STARTED`. The stale id is gone (not retro-fitted with a definition,
+  which is what the numbering note in `PRODUCT_REQUIREMENTS.md` explicitly decided against),
+  the task notes record the repair, and the numbering note now states that one reference
+  survived the first cleanup. The checker passes 44/44 rather than being excused.
+
 ## Status at the end of the Phase-3 session
 
 | WP | State | Commit(s) |

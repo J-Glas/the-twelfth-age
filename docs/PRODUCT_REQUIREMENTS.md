@@ -152,3 +152,10 @@ Numbering note: REQ-L02 and REQ-L03 were recorded in `docs/DEV_STATE.json` on 20
 no definition here and no task in `docs/BACKLOG.json`. They were removed from the ledger on
 2026-12-09 rather than retro-fitted with a definition after the fact; the gap in the numbering
 is deliberate and is the record of that. Nothing was ever verified under those two ids.
+
+One reference to REQ-L02 survived that removal: task T-N02 in `docs/BACKLOG.json` still listed
+it among its requirements, which made `tests/controller_check.py` report a done task whose
+requirement reads `NOT_STARTED` ("the real ledger agrees with the real backlog"). The stale id
+was removed from T-N02 on 2026-12-10 rather than given a definition after the fact, and the
+task's note records the repair. The ledger is derived from the backlog, so the two now agree;
+if either id is wanted later it needs a definition here first.

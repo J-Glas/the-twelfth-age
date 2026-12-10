@@ -63,7 +63,7 @@ ERAS = [
     {
         "id": "orbital",
         "index": 2,
-        "name": "Orbital Age",
+        "name": "Orbital Sci-Fi",
         "art": "futuristic",
         "advance_cost": 620,
         "advance_experience": 320,
