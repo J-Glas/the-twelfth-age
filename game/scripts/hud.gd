@@ -1,4 +1,5 @@
 extends CanvasLayer
+class_name BattleHud
 
 const UI := preload("res://scripts/ui_theme.gd")
 
@@ -528,7 +529,7 @@ func _refresh_queue_slots() -> void:
 		var progress := float(row.get("progress", 0.0))
 		slot.tooltip_text = ("%s - %d%% built. Click to cancel and refund %d gold."
 			% [String(unit.get("name", row.get("unit_id", ""))), int(round(progress * 100.0)),
-				int(round(float(row.get("cost", 0.0))))]) 
+				int(round(float(row.get("cost", 0.0))))])
 		fill.size = Vector2(maxf(0.0, 26.0 * progress), 4)
 		fill.color = BLUE.lerp(INK, 0.35)
 

@@ -188,7 +188,10 @@ var camera_x: float = 0.0
 var _ground_y: float = 600.0
 var _unit_height: float = 132.0
 var _bounds: Dictionary = {}
-var hud: CanvasLayer = null
+## The HUD is a typed dependency, not a duck-typed maybe. It used to be loaded by path
+## and probed with `has_method()` before every call, which meant renaming the callback
+## silently stopped the training queue from refreshing and nothing anywhere said so.
+var hud: BattleHud = null
 
 
 func _ready() -> void:
@@ -368,6 +371,10 @@ func _build_layers() -> void:
 	_effect_layer.z_index = int(data.balance_number("depth", "effect_z", 200))
 	add_child(_effect_layer)
 	_build_camera()
+	# Every texture this era needs has now been asked for, so this is the one moment where a
+	# miss can be named instead of degrading the field silently. Bounded to once per path, and
+	# silent under a suite, which has its own assertions about the same list.
+	ArtLibrary.report_missing()
 
 
 func _build_camera() -> void:
@@ -538,13 +545,19 @@ func _build_side(side: int) -> void:
 
 
 func _build_hud() -> void:
-	var script = load("res://scripts/hud.gd")
-	if script == null:
-		return
-	hud = script.new()
+	hud = BattleHud.new()
 	hud.name = "Hud"
 	hud.battle = self
 	add_child(hud)
+
+
+func _notify_queue_changed() -> void:
+	## One owner for the queue-refresh call, so the three places that change the queue cannot
+	## drift apart. A missing HUD is a real state (it is freed during teardown); a HUD that is
+	## present but has no callback was the silent case and is now named.
+	if hud == null or not is_instance_valid(hud):
+		return
+	hud.on_queue_changed()
 
 
 # --- public API used by the HUD, the AI and the tests -----------------------------------
@@ -645,8 +658,7 @@ func train_unit(side: int, unit_id: String) -> bool:
 	})
 	# The queue changed, so the HUD's slots are stale from this instant, not from the next
 	# frame: a card that still reads "ready" after five units are queued is a lie.
-	if hud != null and hud.has_method("on_queue_changed"):
-		hud.on_queue_changed()
+	_notify_queue_changed()
 	return true
 
 
@@ -708,8 +720,7 @@ func cancel_queued(side: int, index: int) -> bool:
 	var entry: Dictionary = queue[index]
 	economy[side]["supplies"] = supplies(side) + float(entry.get("cost", 0.0))
 	queue.remove_at(index)
-	if hud != null and hud.has_method("on_queue_changed"):
-		hud.on_queue_changed()
+	_notify_queue_changed()
 	return true
 
 
@@ -787,7 +798,7 @@ func _apply_special_strikes(side: int, row: Dictionary) -> void:
 				continue
 			if absf(f.x - at) > radius:
 				continue
-			_apply_damage(side, f, damage, false)
+			_apply_damage(side, f, damage)
 		_spawn_effect(FX_DEBRIS, at, _ground_y - 40.0, _dust_colour())
 		_spawn_effect(FX_SMOKE, at, _ground_y - 60.0, _dust_colour())
 		if _audio != null:
@@ -809,8 +820,7 @@ func _tick_queue(delta: float) -> void:
 		economy[side]["units_trained"] = int(economy[side]["units_trained"]) + 1
 		_spawn_unit(side, String(entry.get("unit_id", "")))
 		_spawn_recruit(side)
-		if hud != null and hud.has_method("on_queue_changed"):
-			hud.on_queue_changed()
+		_notify_queue_changed()
 
 
 func can_advance_era(side: int) -> Dictionary:
@@ -1122,7 +1132,7 @@ func _base_retaliate(base: Fighter) -> void:
 			best_gap = gap
 	if best != null:
 		base.cooldown = base.attack_interval
-		_apply_damage(base.side, best, base.damage, false, 0.0, base.attack_type)
+		_apply_damage(base.side, best, base.damage, 0.0, base.attack_type)
 
 
 func _move(f: Fighter, delta: float) -> void:
@@ -1158,7 +1168,7 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 		projectiles.append({
 			"side": attacker.side,
 			"x": attacker.x,
-			"y": _projectile_height(attacker.side),
+			"y": _projectile_height(),
 			"target": target,
 			"speed": attacker.projectile_speed,
 			"damage": attacker.damage,
@@ -1168,13 +1178,15 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 		})
 		_spawn_muzzle_flash(attacker)
 	else:
-		_apply_damage(attacker.side, target, attacker.damage, false, 0.0, attacker.attack_type)
+		_apply_damage(attacker.side, target, attacker.damage, 0.0, attacker.attack_type)
 		_spawn_impact_dust(attacker, target)
 	if attacker.anim != null and attacker.kind == "unit":
 		_play(attacker, "attack", true)
 
 
-func _projectile_height(side: int) -> float:
+func _projectile_height() -> float:
+	## A shot leaves the hand at one height for every body: the lane is level, so a per-side
+	## value would be a constant that lies about being a calculation.
 	return _ground_y - 78.0
 
 
@@ -1245,7 +1257,7 @@ func _build_projectile_view(attacker: Fighter) -> Node2D:
 		trail.points = PackedVector2Array()
 		_projectile_layer.add_child(trail)
 		arrow.set_meta("trail", trail)
-	arrow.position = Vector2(attacker.x, _projectile_height(attacker.side))
+	arrow.position = Vector2(attacker.x, _projectile_height())
 	_projectile_layer.add_child(arrow)
 	return arrow
 
@@ -1264,7 +1276,7 @@ func _tick_projectiles(delta: float) -> void:
 		if abs(target.x - float(p["x"])) <= 10.0 or direction * (p["x"] - target.x) > 0.0:
 			if _audio != null:
 				_audio.play("impact", 0.02)
-			_apply_damage(int(p["side"]), target, float(p["damage"]), true,
+			_apply_damage(int(p["side"]), target, float(p["damage"]),
 				float(p["splash"]), String(p["attack_type"]))
 			done.append(p)
 			continue
@@ -1286,7 +1298,7 @@ func _tick_projectiles(delta: float) -> void:
 		projectiles.erase(p)
 
 
-func _apply_damage(attacker_side: int, target: Fighter, amount: float, is_ranged: bool,
+func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 		splash: float = 0.0, attack_type: String = "") -> void:
 	if target == null or not target.alive:
 		return
@@ -1477,7 +1489,7 @@ func force_damage(target: Fighter, amount: float, attacker_side: int = -1) -> vo
 	## or a unit to a chosen health without simulating twenty seconds of combat first.
 	## Passing a side makes the kill credit that side, which is how a victory or a defeat
 	## is provoked deterministically.
-	_apply_damage(attacker_side, target, amount, false)
+	_apply_damage(attacker_side, target, amount)
 
 
 func _spawn_turret(side: int, row: Dictionary) -> void:
@@ -2380,7 +2392,7 @@ func _era_id() -> String:
 func _spawn_muzzle_flash(attacker: Fighter) -> void:
 	var direction: float = 1.0 if attacker.side == SIDE_PLAYER else -1.0
 	_spawn_effect(FX_MUZZLE, attacker.x + direction * attacker.radius * 0.9,
-		_projectile_height(attacker.side), _team_colour(attacker.side).lightened(0.55))
+		_projectile_height(), _team_colour(attacker.side).lightened(0.55))
 	if _audio != null:
 		_audio.play(_shot_cue(attacker))
 

@@ -14,6 +14,7 @@ Usage: python tests/phase021_benchmark.py [--out reports/phase021_benchmark.json
 import argparse
 import glob
 import json
+import sys
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -21,9 +22,18 @@ VRAM_TOTAL_MB = 8188
 
 
 def load(path):
+    """Parse a JSON manifest, or None when it is absent.
+
+    A file that exists and cannot be parsed is a broken manifest, not a missing one: it is
+    reported on stderr so a malformed benchmark input is never read as "nothing was measured".
+    """
     try:
-        return json.load(open(os.path.join(ROOT, path), encoding="utf-8"))
-    except Exception:
+        with open(os.path.join(ROOT, path), encoding="utf-8") as handle:
+            return json.load(handle)
+    except FileNotFoundError:
+        return None
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"warning: {path} could not be parsed ({exc})", file=sys.stderr)
         return None
 
 

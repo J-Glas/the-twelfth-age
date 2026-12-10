@@ -81,6 +81,8 @@ class VramSampler(threading.Thread):
         self.interval = interval
         self.samples = []
         self.stop_flag = threading.Event()
+        # Why the last sample failed; a run with no reading is not a run that used no VRAM.
+        self.error = None
 
     def run(self):
         while not self.stop_flag.is_set():
@@ -91,8 +93,8 @@ class VramSampler(threading.Thread):
                 line = out.stdout.strip().splitlines()[0]
                 mem, _, power = line.partition(",")
                 self.samples.append((int(mem), float(power)))
-            except Exception:
-                pass
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                self.error = str(exc)
             self.stop_flag.wait(self.interval)
 
     def stop(self):

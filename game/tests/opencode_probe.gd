@@ -137,7 +137,7 @@ func _test_splash_xp_counts_actual_damage() -> void:
 	var before = battle.experience(0)
 	# 100 direct damage kills the primary; 60 splash damage kills a 10 HP secondary. The
 	# XP must count 10 damage, not 60. The kill bounty is added separately.
-	battle._apply_damage(0, primary, 100.0, true, 55.0)
+	battle._apply_damage(0, primary, 100.0, 55.0)
 	var gained = battle.experience(0) - before
 	# Correct upper bound: 95 direct damage x0.5 + 10 actual splash damage x0.5 + two
 	# kill bounties (9 x0.6 each). A correct implementation cannot exceed 63.3.

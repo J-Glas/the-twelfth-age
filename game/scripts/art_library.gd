@@ -39,6 +39,8 @@ const VFX_DIR := "res://assets/vfx/"
 static var _cache: Dictionary = {}
 ## Textures that were asked for and could not be read, for the report to name.
 static var _missing: Array[String] = []
+## Paths already reported through `report_missing`, so a per-frame miss names itself once.
+static var _reported: Array[String] = []
 
 
 ## The names an era's art may be filed under, in the order they win: its own id first, then
@@ -137,10 +139,33 @@ static func missing() -> Array[String]:
 	return _missing
 
 
+static func is_test_run() -> bool:
+	## A suite launches this project with `--script res://tests/...`; a player's build never
+	## does. That is the only reliable difference between "nobody looked at the art" and "the
+	## harness is asserting about it", so it is what decides whether a miss is reported.
+	var args := OS.get_cmdline_args()
+	return args.has("--script")
+
+
+static func report_missing() -> void:
+	## A texture that could not be read is not fatal by design - the caller keeps a drawn shape.
+	## Silence was the defect: a missing plate or icon degraded the field and said nothing.
+	## Reported once per path, and only outside a suite, so the suites' own assertions about
+	## `missing()` stay the authority there.
+	if is_test_run() or _missing.is_empty():
+		return
+	for path in _missing:
+		if _reported.has(path):
+			continue
+		_reported.append(path)
+		push_error("art: %s is missing; the field or HUD falls back to a drawn shape" % path)
+
+
 static func clear_cache() -> void:
 	## Used by the tests: a cached null would hide a file that appeared after the first ask.
 	_cache.clear()
 	_missing.clear()
+	_reported.clear()
 
 
 static func _texture(path: String) -> Texture2D:

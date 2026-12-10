@@ -64,7 +64,8 @@ def server_up(url: str) -> bool:
     try:
         http(url + "/system_stats", timeout=5)
         return True
-    except Exception:
+    except (urllib.error.URLError, OSError, ValueError):
+        # Only "the server did not answer" belongs here. A programming error must still raise.
         return False
 
 
@@ -123,12 +124,6 @@ def run_job(url: str, job: dict, workflow: dict, force: bool, records: dict) -> 
                 "error": "ComfyUI is not answering; start it (see the module docstring)"}
 
     graph = graph_for(job, workflow)
-    before = set()
-    try:
-        history = http(url + "/history?max_items=1", timeout=15)
-        before = set(history.keys())
-    except Exception:
-        pass
 
     started = time.time()
     queued = http(url + "/prompt", {"prompt": graph, "client_id": "age-evolution"})
