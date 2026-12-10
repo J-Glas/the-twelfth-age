@@ -21,7 +21,8 @@
 param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'duel', 'perf',
                   'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
-                  'base_defence', 'controller', 'artq', 'guide', 'guide_playtest')]
+                  'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
+                  'difficulty')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -109,7 +110,7 @@ try {
 
     $suites = if ($Suite -eq 'all') {
         @('balance', 'assets', 'smoke', 'sim', 'guide', 'guide_playtest', 'duel', 'perf',
-          'probe', 'acceptance', 'export')
+          'probe', 'acceptance', 'difficulty', 'export')
     } else {
         @($Suite)
     }
@@ -193,6 +194,21 @@ try {
                 }
                 else {
                     $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/base_defence.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'difficulty' {
+                # The five-tier ladder (docs/GAME_DESIGN_SPEC.md §3, WP3). Deterministic and
+                # headless: it plays whole scripted matches on every rung and compares the
+                # results, so it is slow by design (four tiers x three seeds x one AI).
+                $harness = Join-Path $root 'game/tests/difficulty.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"difficulty","status":"BLOCKED","checks":1,"detail":"game/tests/difficulty.gd does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/difficulty.gd')
                     $output = $r.Output; $code = $r.Code
                 }
             }

@@ -151,6 +151,17 @@ var result: String = ""
 ## the clock stays at zero: a match on a broken data set is not a match (REQ-H05).
 var data_failed: bool = false
 var ai_controlled: Dictionary = {SIDE_PLAYER: false, SIDE_ENEMY: true}
+## The tier this match runs at (docs/GAME_DESIGN_SPEC.md §3). It changes the AI's decisions
+## and nothing about a unit: no health, damage or cost is multiplied by a difficulty.
+var difficulty_id: String = ""
+## The tier the menu last chose, so a match started from the menu carries the choice. A static
+## because the menu and the battlefield are different scenes and there is no run-time object
+## that outlives both; it is set by the menu and read by `setup()` as a default.
+static var selected_difficulty: String = ""
+## Nothing. The tier's economy knob is read at the point it applies (`_income_multiplier()`),
+## because it belongs to the side the tier actually drives: two scripted sides - the golden
+## match - must run on the neutral economy or a difficulty change would rewrite the recorded
+## trajectory of a match neither tier played.
 
 var _ai_timer: Dictionary = {SIDE_PLAYER: 0.0, SIDE_ENEMY: 0.0}
 var _next_uid: int = 1
@@ -264,6 +275,7 @@ func setup(options: Dictionary = {}) -> void:
 		or bool(options.get("load_preferences", false)) else {}
 	_rng.seed = int(options.get("seed", 1))
 	_fx.seed_rng(int(options.get("seed", 1)) ^ FX_SEED_SALT)
+	_resolve_difficulty(String(options.get("difficulty", "")))
 	show_effects = bool(options.get("show_effects", _loaded_settings.get("show_effects", true)))
 	reduced_motion = bool(options.get("reduced_motion", _loaded_settings.get(
 		"reduced_motion", false)))
@@ -433,16 +445,13 @@ func ground_y() -> float:
 	return _ground_y
 
 
-func hud_panel_y() -> float:
-	## Where the bottom HUD panel starts. The panel is the HUD's, but the number is the
-	## battlefield's, so the battlefield answers for it instead of the HUD reaching into the
-	## balance table (the coupling this replaces).
-	return float(_bounds.get("hud_bottom_panel_y", 620))
-
-
-func hud_panel_height() -> float:
-	## How tall the bottom HUD panel is. Same reason as `hud_panel_y()`.
-	return float(_bounds.get("hud_bottom_panel_height", 100))
+func hud_panel_box() -> Vector2:
+	## The bottom HUD panel as (y, height). The panel is the HUD's, but the numbers are the
+	## battlefield's, so the battlefield answers for them instead of the HUD reaching into the
+	## balance table (the coupling this replaced). One call, because two accessors for one box
+	## is how the two ends of a panel drift apart.
+	return Vector2(float(_bounds.get("hud_bottom_panel_y", 620)),
+		float(_bounds.get("hud_bottom_panel_height", 100)))
 
 
 func view_width() -> float:
@@ -998,7 +1007,7 @@ func toggle_pause() -> void:
 func restart() -> void:
 	setup({"seed": _rng.seed, "player_ai": ai_controlled[SIDE_PLAYER],
 		"enemy_ai": ai_controlled[SIDE_ENEMY], "load_preferences": true,
-		"settings_path": _settings_path})
+		"settings_path": _settings_path, "difficulty": difficulty_id})
 
 
 func save_preferences() -> bool:
@@ -1099,6 +1108,7 @@ func _tick_economy(delta: float) -> void:
 	var cap := float(data.balance.get("economy", {}).get("supply_cap", 900))
 	for side in SIDES:
 		var rate := float(data.era(era_index(side)).get("supply_per_second", 5.0))
+		rate *= _income_multiplier(side)
 		economy[side]["supplies"] = min(cap, supplies(side) + rate * delta)
 		economy[side]["special_cooldown"] = maxf(0.0,
 			float(economy[side].get("special_cooldown", 0.0)) - delta)
@@ -1576,19 +1586,173 @@ func _tick_ai(delta: float) -> void:
 		_ai_decide(side)
 
 
+func _resolve_difficulty(requested: String) -> void:
+	## Pick the tier this match runs at: the caller's choice, then the menu's last choice, then
+	## the data's default. An id the data does not declare falls back to the default rather than
+	## silently behaving like tier one, because "a tier you cannot see" is the bug this avoids.
+	var wanted := requested
+	if wanted == "":
+		wanted = selected_difficulty
+	if data.difficulty_tier(wanted).is_empty():
+		wanted = data.difficulty_default()
+	difficulty_id = wanted
+
+
+
+func _income_multiplier(side: int) -> float:
+	## The tier's `income_scale`, for a side the tier is playing. A side driven by a script or by
+	## the player gets 1.0: the ladder is a handicap on the opponent, not on the person using it,
+	## and a recorded match with no AI in it must not move because a tier was retuned.
+	if not bool(ai_controlled.get(side, false)):
+		return 1.0
+	return float(difficulty().get("income_scale", 1.0))
+
+
+func difficulty() -> Dictionary:
+	## The tier in force, as data. The HUD reads its name; a suite reads its numbers.
+	return data.difficulty_tier(difficulty_id)
+
+
+func _ai_cfg() -> Dictionary:
+	## The tier's own numbers over the shared `ai` defaults. A missing key means the shared
+	## number is still right, so a new tier does not have to restate all of them.
+	var cfg: Dictionary = (data.balance.get("ai", {}) as Dictionary).duplicate()
+	for key in difficulty():
+		cfg[key] = difficulty()[key]
+	return cfg
+
+
+func _ai_pressure(side: int) -> int:
+	## How many enemy bodies are inside this side's own half of the lane: the signal the
+	## defensive branch reads. It is a count of what is on the field, not a hidden roll.
+	var foe := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
+	var own_x := float(_bounds.get("player_base_x" if side == SIDE_PLAYER else "enemy_base_x", 92))
+	var threat := 0
+	for f in entities:
+		if f.side != foe or not f.alive or f.kind == "base":
+			continue
+		if absf(f.x - own_x) < lane_width() * 0.35:
+			threat += 1
+	return threat
+
+
+func _ai_cluster(side: int, radius: float) -> int:
+	## The largest number of enemy bodies within `radius` of one another. An era special is
+	## worth its cooldown and its supplies when it lands on a group, so that is what the policy
+	## waits for instead of firing at the first body it can see.
+	var foe := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
+	var xs: Array = []
+	for f in entities:
+		if f.side != foe or not f.alive or f.kind == "base":
+			continue
+		xs.append(f.x)
+	var best := 0
+	for a in xs:
+		var group := 0
+		for b in xs:
+			if absf(float(a) - float(b)) <= radius:
+				group += 1
+		best = maxi(best, group)
+	return best
+
+
+func _ai_wants_special(side: int, cfg: Dictionary) -> bool:
+	var policy := String(cfg.get("special_policy", "never"))
+	if policy == "never":
+		return false
+	if not bool(can_use_special(side)["ok"]):
+		return false
+	if policy == "ready":
+		return true
+	# `clustered`: two bodies, one of them inside the ability's own radius. Never on an empty
+	# lane - an ability fired at nothing is a cooldown thrown away.
+	var radius := float(special_of(side).get("radius", 150.0))
+	return _ai_cluster(side, radius) >= 2
+
+
+func _ai_role_counts(side: int) -> Dictionary:
+	## How many living bodies this side already stands on, per role, plus the same for the enemy.
+	## The composition term needs both: what it has and what it is being asked to answer.
+	var counts := {"own": {}, "foe": {}}
+	for f in entities:
+		if not f.alive or f.kind != "unit":
+			continue
+		var bucket: Dictionary = counts["own"] if f.side == side else counts["foe"]
+		var role := data.unit_role(f.unit_id)
+		bucket[role] = int(bucket.get(role, 0)) + 1
+	return counts
+
+
+func _ai_unit_score(side: int, unit_id: String) -> float:
+	## How well this unit answers the enemy's composition, read through the combat matrix and
+	## not through a hard-coded role list (REQ-G03, REQ-H07). Two halves: what this unit's attack
+	## type does to the armour the enemy actually fields, and how little the enemy's attack types
+	## do to this unit's armour. A composition of one role has an answer, and finding that answer
+	## is the whole point of tiers four and five.
+	var foe := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
+	var row := data.unit(unit_id)
+	var attack := String(row.get("attack_type", ""))
+	var armor := String(row.get("armor_class", ""))
+	var offence := 0.0
+	var defence := 0.0
+	var seen := 0
+	for f in entities:
+		if f.side != foe or not f.alive or f.kind != "unit":
+			continue
+		var foe_row := data.unit(f.unit_id)
+		offence += data.attack_multiplier(attack, String(foe_row.get("armor_class", "")))
+		var incoming := data.attack_multiplier(String(foe_row.get("attack_type", "")), armor)
+		defence += 1.0 / maxf(incoming, 0.01)
+		seen += 1
+	if seen == 0:
+		return 1.0
+	var score := (offence / float(seen)) * 0.55 + (defence / float(seen)) * 0.25
+	# The third half is depth. A wall of bodies with nothing behind it trades badly against a
+	# line that has something behind it, which is the rule the HUD states and the simulation
+	# obeys (ranged fire over the front line). So a counter-aware tier keeps at least one
+	# shooting unit for every two bodies, and answers a one-role player with the role that
+	# reaches it.
+	var counts := _ai_role_counts(side)
+	var own: Dictionary = counts["own"]
+	var their: Dictionary = counts["foe"]
+	var role := data.unit_role(unit_id)
+	var ranged_own := int(own.get("ranged", 0)) + int(own.get("siege", 0))
+	var front_own := int(own.get("melee", 0))
+	if (role == "ranged" or role == "siege") and ranged_own * 2 <= front_own:
+		score += 0.30
+	var foe_total := 0
+	for key in their:
+		foe_total += int(their[key])
+	if foe_total > 0:
+		var foe_melee := int(their.get("melee", 0))
+		var foe_shooting := int(their.get("ranged", 0)) + int(their.get("siege", 0))
+		if foe_melee * 5 >= foe_total * 4:
+			# A player who only pushes bodies is answered from behind the front line, where a
+			# melee unit cannot reach it.
+			if role == "ranged" or role == "siege":
+				score += 0.25
+		elif foe_shooting * 5 >= foe_total * 4:
+			# A player who only shoots is answered by bodies that arrive.
+			if role == "melee":
+				score += 0.25
+	return score
+
+
 func _ai_decide(side: int) -> void:
-	## One policy, three priorities, no cheating: the AI calls exactly the same
-	## train_unit/advance_era/buy_turret the player does (D52), so the balance file tunes
-	## both sides at once.
+	## One policy, four priorities, no cheating: the AI calls exactly the same train / advance /
+	## turret / special calls the player does (D52), so the balance file tunes both sides at once.
+	## What the difficulty tier changes is the *policy* - how patient it is, what it trains, when
+	## it advances, when it spends an ability - never a unit's numbers. A tier that multiplied a
+	## unit's health would be a slider; this is an opponent.
 	##
 	## The subtle part is the savings reserve. A policy that spends whenever it can afford
 	## anything never accumulates an era's cost, so it sits in the first era for the whole
 	## match; a policy that stops spending entirely loses its army and its base. The reserve
 	## is the middle: once the experience gate is met, supplies below the era cost are not
-	## spendable, and everything above it still buys units.
+	## spendable, and everything above it still trains units.
 	if ended:
 		return
-	var cfg: Dictionary = data.balance.get("ai", {})
+	var cfg := _ai_cfg()
 	# Two identical policies meeting in the middle would freeze the lane: every unit dies in
 	# the same place at the same time and the match runs to the draw. A seeded hesitation
 	# breaks the symmetry without giving either side an advantage on average.
@@ -1599,34 +1763,70 @@ func _ai_decide(side: int) -> void:
 	var min_army := int(cfg.get("min_army_before_era_up", 3))
 	var next_cost := _era_advance_cost(side)
 	var reserve := 0.0
+	# A side whose own half is being pushed does not climb a rung. An advance costs an era's
+	# worth of supplies and delivers nothing for the twenty seconds it takes to arrive, which is
+	# exactly the window a push needs. This is the mistake the probe caught the AI making.
+	var threatened := _ai_pressure(side) >= 2
 
-	# 1. Era advance, when it is affordable and there is an army to survive the delay.
-	if next_cost > 0.0:
+	# 1. The era special, when this tier fires one and the moment is worth it. Before the
+	#    advance, because a special that is ready is strength already paid for.
+	if _ai_wants_special(side, cfg):
+		use_special(side)
+		return
+
+	# 2. Era advance, when it is affordable and there is an army to survive the delay. The
+	#    tier moves both halves: how small the army may be and how much of the next era's cost
+	#    must be in hand, which is the difference between a slow ladder and a fast one.
+	if next_cost > 0.0 and not threatened:
 		var affordable: bool = can_advance_era(side)["ok"]
-		if affordable and (army >= min_army or supplies(side) >= next_cost * 1.5):
+		if affordable and army >= min_army \
+				and supplies(side) >= next_cost * float(cfg.get("era_up_supply_ratio", 1.5)):
 			advance_era(side)
 			return
 		var next_xp := era_advance_experience(side)
-		if experience(side) >= next_xp:
+		if experience(side) >= next_xp and army >= min_army:
 			reserve = next_cost
 
-	# 2. One turret once the match has warmed up, without eating the army's budget.
-	if match_time > float(cfg.get("turret_after_seconds", 120.0)):
+	# 3. Turrets. Two triggers: the match has warmed up (the shared rule), or this side's own
+	#    half of the lane is being pushed and this tier defends - which is the placement decision
+	#    a hard AI makes and a passive one does not.
+	var turret_timer := float(cfg.get("turret_after_seconds", 120.0))
+	var defensive_timer := float(cfg.get("defensive_turret_seconds", 9999.0))
+	var wants_turret := match_time > turret_timer
+	if not wants_turret and _ai_pressure(side) >= 2:
+		wants_turret = match_time > defensive_timer
+	if wants_turret:
 		var max_turrets := int(cfg.get("max_turrets", 2))
 		if turrets_of(side).size() < max_turrets and can_buy_turret(side)["ok"]:
 			if supplies(side) - reserve >= float(turret_row(side).get("cost", 0)) * 1.6:
 				buy_turret(side)
 				return
 
-	# 3. Train the most expensive unit it can afford above the reserve: a legible
-	#    "best I can do right now".
+	# 4. Train. A counter-aware tier scores every affordable unit against the enemy's own
+	#    composition; the others take the most expensive one it can afford, which is a legible
+	#    "best I can do right now" and the behaviour the earlier tiers keep.
+	var counter_aware := bool(cfg.get("counter_aware", false))
+	var best_id := ""
+	var best_score := -1.0
 	for unit_id in data.roster(era_index(side)):
 		var row := data.unit(unit_id)
 		if supplies(side) - reserve < float(row.get("cost", 0)):
 			continue
-		if can_train(side, unit_id)["ok"]:
-			train_unit(side, unit_id)
-			return
+		if not bool(can_train(side, unit_id)["ok"]):
+			continue
+		if not counter_aware:
+			best_id = String(unit_id)
+			break
+		var score := _ai_unit_score(side, String(unit_id))
+		# Affordability is a tie-break, not a goal: among answers that score the same, the
+		# dearest one is the one still standing in ten seconds. The weight is deliberately
+		# tiny so it can never outvote a counter.
+		score += float(row.get("cost", 0)) * 0.0001
+		if score > best_score:
+			best_score = score
+			best_id = String(unit_id)
+	if best_id != "":
+		train_unit(side, best_id)
 
 
 # --- views -----------------------------------------------------------------------------

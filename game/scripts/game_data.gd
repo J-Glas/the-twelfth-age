@@ -502,6 +502,27 @@ func balance_number(section: String, key: String, fallback: float) -> float:
 	return float(balance.get(section, {}).get(key, fallback))
 
 
+func difficulty_tiers() -> Array:
+	## The five-tier ladder (docs/GAME_DESIGN_SPEC.md §3), in the order it is climbed. The list
+	## is data so a tier is a JSON edit and not a branch in the battlefield, and so a test can
+	## assert the spec's names without reading the AI's code.
+	return balance.get("difficulty", {}).get("tiers", [])
+
+
+func difficulty_tier(id: String) -> Dictionary:
+	## One tier by id, or an empty dictionary for an id the data does not declare. The caller
+	## decides what an unknown id means; here it is honest and says "nothing".
+	for row in difficulty_tiers():
+		if String(row.get("id", "")) == id:
+			return row
+	return {}
+
+
+func difficulty_default() -> String:
+	## The tier a match runs at when nobody chose one.
+	return String(balance.get("difficulty", {}).get("default", ""))
+
+
 func combat() -> Dictionary:
 	## Attack types, armour classes and the multiplier between them (REQ-H07, D73). Read from
 	## balance.json under `combat` so the vocabulary and every number in it are data: a

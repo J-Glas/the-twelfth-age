@@ -51,6 +51,7 @@ var _root: Control
 var _player_info: Label
 var _enemy_info: Label
 var _timer: Label
+var _difficulty_badge: Label
 var _notice: Label
 var _focused_card: RosterCard
 var _roster_scroll: ScrollContainer
@@ -220,6 +221,12 @@ func _build() -> void:
 		"icon_attack_speed")
 	_speed_button.tooltip_text = ("Play at normal speed or at double speed. The simulation " \
 		+ "is the same at both; only how fast you watch it changes.")
+	# The active difficulty, stated in words. Subtle on purpose: it is a fact about the match,
+	# not a status that changes, so it is the dimmest text in the corner and it carries the
+	# tier's own name from the data rather than a caption invented here (spec §3).
+	_difficulty_badge = _label(corner, "", DIM, 11)
+	_difficulty_badge.name = "DifficultyBadge"
+	_difficulty_badge.tooltip_text = "The difficulty this match runs at."
 	_pause_button = _button(corner, "Pause", func() -> void: battle.toggle_pause())
 	_pause_button.tooltip_text = ("Stop the clock. Nothing moves and nothing is decided while " \
 		+ "the match is paused; the pause sheet opens with the settings.")
@@ -311,8 +318,9 @@ func _health_bar(parent: Node, colour: Color) -> ProgressBar:
 
 func _bottom_bar() -> void:
 	var panel := PanelContainer.new()
-	var panel_y: float = battle.hud_panel_y()
-	var panel_h: float = battle.hud_panel_height()
+	var panel_box := battle.hud_panel_box()
+	var panel_y: float = panel_box.x
+	var panel_h: float = panel_box.y
 	panel.position = Vector2(0, panel_y)
 	panel.size = Vector2(1280, panel_h)
 	var column := VBoxContainer.new()
@@ -856,6 +864,13 @@ func _apply_era_theme() -> void:
 		box.content_margin_left = 10.0
 		box.content_margin_right = 10.0
 		_era_cue.add_theme_stylebox_override("panel", box)
+	if _difficulty_badge != null:
+		var tier := battle.difficulty()
+		var hint := String(tier.get("hint", ""))
+		var name := String(tier.get("name", ""))
+		_difficulty_badge.text = name if hint == "" else "%s (%s)" % [name, hint]
+		_difficulty_badge.tooltip_text = ("The difficulty this match runs at: %s. %s"
+			% [name, String(tier.get("blurb", ""))])
 	if _notice != null:
 		_notice.add_theme_color_override("font_color",
 			Color(p["ink"]).lerp(ORANGE, 0.45))

@@ -18,6 +18,8 @@ const DATA_FAILURE := "The game data could not be read, so a match cannot start.
 ## says nothing when it is pressed reads as a menu that did not register the press (REQ-L06).
 var _audio: AudioDirector
 var _settings_path: String = PREFS.FILE_PATH
+## The line under the tier buttons that states the chosen tier in words.
+var _difficulty_note: Label
 
 const BLUE := Color(0.42, 0.64, 1.0)
 const ORANGE := Color(1.0, 0.66, 0.32)
@@ -119,7 +121,7 @@ func _build() -> void:
 
 	var blurb := Label.new()
 	blurb.text = ("You hold the left base (blue). The enemy holds the right (orange).\n"
-		+ "Supplies trickle in; kills add a bounty. Advance through five eras to\n"
+		+ "Supplies trickle in; kills add a bounty. Advance through three eras to\n"
 		+ "unlock stronger units. Destroy the enemy base to win.")
 	blurb.add_theme_font_size_override("font_size", 15)
 	blurb.add_theme_color_override("font_color", DIM)
@@ -128,6 +130,12 @@ func _build() -> void:
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 10)
 	box.add_child(spacer)
+
+	_build_difficulty_row(box)
+
+	var spacer2 := Control.new()
+	spacer2.custom_minimum_size = Vector2(0, 10)
+	box.add_child(spacer2)
 
 	var play := Button.new()
 	play.text = "Play"
@@ -205,6 +213,78 @@ func _build() -> void:
 	footer.add_child(legend)
 
 
+func _build_difficulty_row(parent: Control) -> void:
+	## The five tiers of docs/GAME_DESIGN_SPEC.md §3, as five named buttons - not a slider and
+	## not a number, because "Tactician (Hard)" tells a player what they are choosing and "3"
+	## does not. The chosen tier is held in `Battle.selected_difficulty`, which the battlefield
+	## reads as its default; the choice is echoed underneath so the menu states it in words as
+	## well as in the pressed button (REQ-L05).
+	var data := GameData.shared()
+	var tiers: Array = data.difficulty_tiers()
+	if tiers.is_empty():
+		return
+	var heading := Label.new()
+	heading.text = "Difficulty"
+	heading.add_theme_font_size_override("font_size", 13)
+	heading.add_theme_color_override("font_color", DIM)
+	parent.add_child(heading)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	parent.add_child(row)
+	if Battle.selected_difficulty == "":
+		Battle.selected_difficulty = data.difficulty_default()
+	var buttons: Array = []
+	for tier in tiers:
+		var id := String(tier.get("id", ""))
+		var hint := String(tier.get("hint", ""))
+		var label := String(tier.get("name", ""))
+		var button := Button.new()
+		button.text = label if hint == "" else "%s (%s)" % [label, hint]
+		button.name = "Difficulty_%s" % id
+		button.custom_minimum_size = Vector2(0, 34)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.toggle_mode = true
+		button.button_pressed = id == Battle.selected_difficulty
+		button.tooltip_text = String(tier.get("blurb", ""))
+		button.pressed.connect(func() -> void:
+			_choose_difficulty(id, buttons)
+			_ui("click"))
+		_cue_on_hover(button)
+		row.add_child(button)
+		buttons.append([id, button])
+
+	_difficulty_note = Label.new()
+	_difficulty_note.name = "DifficultyNote"
+	_difficulty_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_difficulty_note.custom_minimum_size = Vector2(420, 0)
+	_difficulty_note.add_theme_font_size_override("font_size", 13)
+	_difficulty_note.add_theme_color_override("font_color", DIM)
+	parent.add_child(_difficulty_note)
+	_state_difficulty_note()
+
+
+func _choose_difficulty(id: String, buttons: Array) -> void:
+	## One choice at a time: pressing a tier clears the others rather than leaving two buttons
+	## pressed and the note describing one of them.
+	Battle.selected_difficulty = id
+	for entry in buttons:
+		var button: Button = entry[1]
+		button.button_pressed = String(entry[0]) == id
+	_state_difficulty_note()
+
+
+func _state_difficulty_note() -> void:
+	if _difficulty_note == null:
+		return
+	var tier := GameData.shared().difficulty_tier(Battle.selected_difficulty)
+	var hazard := ""
+	if float(tier.get("hesitation_chance", 0.0)) <= 0.05:
+		hazard = " Nothing about it is left to chance."
+	_difficulty_note.text = "%s: %s%s" % [String(tier.get("name", "")),
+		String(tier.get("blurb", "")), hazard]
+
+
 func _art_summary() -> String:
 	var data := GameData.shared()
 	var accepted := 0
@@ -252,6 +332,10 @@ func _start_match() -> void:
 	if not GameData.shared().ok():
 		_refuse_start()
 		return
+	# The battlefield reads this static as the default tier, so the match the player starts is
+	# the match the menu described. An empty choice falls back to the data's own default.
+	if Battle.selected_difficulty == "":
+		Battle.selected_difficulty = GameData.shared().difficulty_default()
 	get_tree().change_scene_to_file("res://scenes/battle.tscn")
 
 

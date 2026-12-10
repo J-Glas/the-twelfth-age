@@ -29,7 +29,7 @@ spec's five names; the runbook's list is treated as a paraphrase.
 | --- | --- | --- | --- |
 | WP1b vocabulary + ledger | `[x]` | `13e912b` | 11/11 suites PASS (balance 281, assets 697, smoke 899, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, export 20); `controller_check.py` PASS 44 checks |
 | WP2 refactor + zero-lint | `[x]` | this commit | 11/11 suites PASS (balance 281, assets 697, smoke 899, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, export 20); `ruff` 0 findings, `gdlint` 0 problems, `controller_check.py` PASS 44 |
-| WP3 difficulty ladder | `[ ]` | — | — |
+| WP3 difficulty ladder | `[x]` | this commit | 12/12 suites PASS (the 11 plus `difficulty` 45 checks); `ruff` 0, `gdlint` 0 |
 | WP4 9 pixel-art units + portraits | `[ ]` | — | — |
 | WP5 visual/HUD/audio polish | `[ ]` | — | — |
 | WP6 end-to-end QA + screenshots | `[ ]` | — | — |
@@ -95,6 +95,49 @@ spec's five names; the runbook's list is treated as a paraphrase.
   33 duplicated `load()`s replaced by one `preload` constant per path, nine shadowing parameter
   names renamed, three unused parameters removed from the call chain, one mixed tab/space line.
   The gate is now 0 and stays 0 on the next commit because the hook enforces it.
+
+### WP3 — the five-tier difficulty ladder
+
+- **Names.** The runbook's bullet asked for *Initiate, Adept, Commander, Warlord, Grandmaster*
+  and, in the same sentence, to "match exact spec names". `docs/GAME_DESIGN_SPEC.md` §3 — the
+  locked spec — names them **Initiate, Soldier, Veteran, Tactician (Hard), Grandmaster**. The
+  spec wins; the runbook's list is treated as a paraphrase and recorded as such at the top of
+  this file. `Tactician` keeps `hint: "Hard"` in the data, so the menu still shows the spec's
+  parenthetical without the name being "Tactician (Hard)" in every table.
+- **Data.** Five tiers in `game/data/balance.json` under `difficulty`: think interval,
+  hesitation, income scale, the army floor and supply ratio for an advance, when turrets are
+  placed (and when a *defensive* turret is placed), whether the policy counters, and what it
+  does with an era special. A tier is a JSON row, not a branch in the battlefield.
+- **The AI is the difference, not the numbers.** No unit's health, damage, cost or armour is
+  scaled by a tier — a hard AI that hits harder is a slider. What a tier changes is what the
+  policy *does*: `counter_aware` scores every affordable unit through the existing combat matrix
+  (attack type against the armour the player actually fields, and how little the player's attack
+  types do to it) plus a composition term that keeps shooters behind a front line and answers a
+  one-role player with the role that reaches it; `special_policy` fires the era special never, at
+  the first opportunity, or only into a cluster of two or more; a defensive branch places a
+  turret early when the AI's own half is pushed; and the AI no longer climbs a rung while it is
+  being pushed, which was costing it an era's supplies in the middle of the push it needed to
+  answer. **Honest caveat:** the one number a tier does move is `income_scale` (0.75 → 1.60),
+  and it applies only to a side the tier actually plays. Without it the top rungs are not
+  winnable-to-lose: a scripted player who simply out-produces a politely-playing AI wins on any
+  policy, because production is supply-bound and the roster's per-supply value is flat. That is
+  a balance finding, recorded here rather than hidden inside a "tactics" claim.
+- **Selection and display.** The main menu carries a row of five named buttons (not a slider:
+  "Tactician (Hard)" says what you are choosing and "3" does not), the choice is held in
+  `Battle.selected_difficulty` and read by the battlefield as its default; the HUD carries a dim
+  badge naming the tier, with the blurb in its tooltip.
+- **The suite** (`game/tests/difficulty.gd`, 45 checks, registered in `run_suites.ps1` so `-Suite
+  all` now runs twelve): it reads the five names **out of the spec file** and compares them with
+  the data; asserts the rungs get harder in one direction; asserts the same seed and tier replay
+  exactly and that two tiers do not play the same match; asserts the ladder does not touch the
+  player's income and does move the AI's; and then plays whole matches with two scripted players
+  — one that plays "the obvious way", one that spams a single card — over three seeds. Results:
+  the obvious player beats Initiate 3/3, loses to Grandmaster 3/3, and single-unit spam loses to
+  both Tactician and Grandmaster 3/3.
+- **A regression this WP caused and fixed:** the first version scaled income for *any* side, so
+  the golden match (both sides scripted, no AI) changed its trajectory and `sim` went red with a
+  different fingerprint. The scale now applies only to an AI-controlled side, the golden match
+  is untouched, and that is the reason the check exists.
 
 ## Status at the end of the Phase-3 session
 
