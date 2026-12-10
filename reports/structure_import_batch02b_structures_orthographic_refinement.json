@@ -1,0 +1,372 @@
+{
+ "_about": "Structure import screen. Every rule is one this game already relies on; MIN_BOX_FILL is the contract number this check adds.",
+ "batch": "batch02b_structures_orthographic_refinement",
+ "manifest": "..\\age-evolution-art\\manifests\\batch02b_structures_READY.json",
+ "manifest_claims": {
+  "status": "READY",
+  "technical_validation": "PASS",
+  "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+ },
+ "min_box_fill": 0.9,
+ "min_bottom_contact_px": 1,
+ "rows": [
+  {
+   "asset_id": "base_stone",
+   "era": "stone",
+   "kind": "base",
+   "verdict": "PASS",
+   "failures": [],
+   "file": "..\\age-evolution-art\\structures\\base_stone.png",
+   "mode": "RGBA",
+   "texture": [
+    295,
+    422
+   ],
+   "declared_box": [
+    150.0,
+    210.0
+   ],
+   "scale": 0.4976,
+   "drawn": [
+    146.8,
+    210.0
+   ],
+   "box_fill": 1.0,
+   "bottom_contact_px": 16,
+   "component_count": 1,
+   "component_areas": [
+    66027
+   ],
+   "ink_share": 0.461,
+   "corners_transparent": true,
+   "texture_top_gap_px": 2,
+   "texture_side_margin_px": [
+    2,
+    2
+   ]
+  },
+  {
+   "asset_id": "turret_stone",
+   "era": "stone",
+   "kind": "turret",
+   "verdict": "PASS",
+   "failures": [],
+   "file": "..\\age-evolution-art\\structures\\turret_stone.png",
+   "mode": "RGBA",
+   "texture": [
+    100,
+    210
+   ],
+   "declared_box": [
+    62.0,
+    104.0
+   ],
+   "scale": 0.4952,
+   "drawn": [
+    49.5,
+    104.0
+   ],
+   "box_fill": 1.0,
+   "bottom_contact_px": 6,
+   "component_count": 1,
+   "component_areas": [
+    8805
+   ],
+   "ink_share": 0.298,
+   "corners_transparent": true,
+   "texture_top_gap_px": 2,
+   "texture_side_margin_px": [
+    2,
+    2
+   ]
+  },
+  {
+   "asset_id": "base_classical",
+   "era": "classical",
+   "kind": "base",
+   "verdict": "PASS",
+   "failures": [],
+   "file": "..\\age-evolution-art\\structures\\base_classical.png",
+   "mode": "RGBA",
+   "texture": [
+    190,
+    450
+   ],
+   "declared_box": [
+    160.0,
+    224.0
+   ],
+   "scale": 0.4978,
+   "drawn": [
+    94.6,
+    224.0
+   ],
+   "box_fill": 1.0,
+   "bottom_contact_px": 162,
+   "component_count": 1,
+   "component_areas": [
+    63721
+   ],
+   "ink_share": 0.201,
+   "corners_transparent": true,
+   "texture_top_gap_px": 2,
+   "texture_side_margin_px": [
+    2,
+    2
+   ]
+  },
+  {
+   "asset_id": "turret_classical",
+   "era": "classical",
+   "kind": "turret",
+   "verdict": "PASS",
+   "failures": [],
+   "file": "..\\age-evolution-art\\structures\\turret_classical.png",
+   "mode": "RGBA",
+   "texture": [
+    107,
+    226
+   ],
+   "declared_box": [
+    72.0,
+    112.0
+   ],
+   "scale": 0.4956,
+   "drawn": [
+    53.0,
+    112.0
+   ],
+   "box_fill": 1.0,
+   "bottom_contact_px": 71,
+   "component_count": 1,
+   "component_areas": [
+    14077
+   ],
+   "ink_share": 0.184,
+   "corners_transparent": true,
+   "texture_top_gap_px": 2,
+   "texture_side_margin_px": [
+    2,
+    2
+   ]
+  },
+  {
+   "asset_id": "base_medieval",
+   "era": "medieval",
+   "kind": "base",
+   "verdict": "FAIL",
+   "failures": [
+    "drawn 205.5 px is 87.1 % of the declared 236 px box (need 90 %)"
+   ],
+   "file": "..\\age-evolution-art\\structures\\base_medieval.png",
+   "mode": "RGBA",
+   "texture": [
+    296,
+    362
+   ],
+   "declared_box": [
+    168.0,
+    236.0
+   ],
+   "scale": 0.5676,
+   "drawn": [
+    168.0,
+    205.5
+   ],
+   "box_fill": 0.8706,
+   "bottom_contact_px": 257,
+   "component_count": 1,
+   "component_areas": [
+    67814
+   ],
+   "ink_share": 0.189,
+   "corners_transparent": true,
+   "texture_top_gap_px": 2,
+   "texture_side_margin_px": [
+    2,
+    2
+   ]
+  },
+  {
+   "asset_id": "turret_medieval",
+   "era": "medieval",
+   "kind": "turret",
+   "verdict": "PASS",
+   "failures": [],
+   "file": "..\\age-evolution-art\\structures\\turret_medieval.png",
+   "mode": "RGBA",
+   "texture": [
+    118,
+    218
+   ],
+   "declared_box": [
+    66.0,
+    118.0
+   ],
+   "scale": 0.5413,
+   "drawn": [
+    63.9,
+    118.0
+   ],
+   "box_fill": 1.0,
+   "bottom_contact_px": 114,
+   "component_count": 1,
+   "component_areas": [
+    16132
+   ],
+   "ink_share": 0.228,
+   "corners_transparent": true,
+   "texture_top_gap_px": 2,
+   "texture_side_margin_px": [
+    2,
+    2
+   ]
+  },
+  {
+   "asset_id": "base_industrial",
+   "era": "industrial",
+   "kind": "base",
+   "verdict": "PASS",
+   "failures": [],
+   "file": "..\\age-evolution-art\\structures\\base_industrial.png",
+   "mode": "RGBA",
+   "texture": [
+    282,
+    482
+   ],
+   "declared_box": [
+    176.0,
+    240.0
+   ],
+   "scale": 0.4979,
+   "drawn": [
+    140.4,
+    240.0
+   ],
+   "box_fill": 1.0,
+   "bottom_contact_px": 11,
+   "component_count": 1,
+   "component_areas": [
+    84645
+   ],
+   "ink_share": 0.427,
+   "corners_transparent": true,
+   "texture_top_gap_px": 2,
+   "texture_side_margin_px": [
+    2,
+    2
+   ]
+  },
+  {
+   "asset_id": "turret_industrial",
+   "era": "industrial",
+   "kind": "turret",
+   "verdict": "PASS",
+   "failures": [],
+   "file": "..\\age-evolution-art\\structures\\turret_industrial.png",
+   "mode": "RGBA",
+   "texture": [
+    154,
+    222
+   ],
+   "declared_box": [
+    96.0,
+    110.0
+   ],
+   "scale": 0.4955,
+   "drawn": [
+    76.3,
+    110.0
+   ],
+   "box_fill": 1.0,
+   "bottom_contact_px": 118,
+   "component_count": 1,
+   "component_areas": [
+    18246
+   ],
+   "ink_share": 0.687,
+   "corners_transparent": true,
+   "texture_top_gap_px": 2,
+   "texture_side_margin_px": [
+    2,
+    2
+   ]
+  },
+  {
+   "asset_id": "base_futuristic",
+   "era": "futuristic",
+   "kind": "base",
+   "verdict": "PASS",
+   "failures": [],
+   "file": "..\\age-evolution-art\\structures\\base_futuristic.png",
+   "mode": "RGBA",
+   "texture": [
+    276,
+    490
+   ],
+   "declared_box": [
+    172.0,
+    244.0
+   ],
+   "scale": 0.498,
+   "drawn": [
+    137.4,
+    244.0
+   ],
+   "box_fill": 1.0,
+   "bottom_contact_px": 272,
+   "component_count": 1,
+   "component_areas": [
+    77350
+   ],
+   "ink_share": 0.414,
+   "corners_transparent": true,
+   "texture_top_gap_px": 2,
+   "texture_side_margin_px": [
+    2,
+    2
+   ]
+  },
+  {
+   "asset_id": "turret_futuristic",
+   "era": "futuristic",
+   "kind": "turret",
+   "verdict": "PASS",
+   "failures": [],
+   "file": "..\\age-evolution-art\\structures\\turret_futuristic.png",
+   "mode": "RGBA",
+   "texture": [
+    184,
+    246
+   ],
+   "declared_box": [
+    92.0,
+    122.0
+   ],
+   "scale": 0.4959,
+   "drawn": [
+    91.3,
+    122.0
+   ],
+   "box_fill": 1.0,
+   "bottom_contact_px": 135,
+   "component_count": 1,
+   "component_areas": [
+    19126
+   ],
+   "ink_share": 0.523,
+   "corners_transparent": true,
+   "texture_top_gap_px": 2,
+   "texture_side_margin_px": [
+    2,
+    2
+   ]
+  }
+ ],
+ "summary": {
+  "assets": 10,
+  "pass": 9,
+  "fail": 1,
+  "not_a_structure": 0
+ }
+}

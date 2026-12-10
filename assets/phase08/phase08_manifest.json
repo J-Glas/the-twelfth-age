@@ -1,0 +1,156 @@
+{
+ "_about": "Externally delivered art, verified against its READY manifest and staged for scripts/sync_game_assets.py. Every entry is PROVISIONAL: no human has accepted it and a script may not approve art (D17).",
+ "provenance": {
+  "origin": "external_generation",
+  "studio": "Antigravity (independent art studio, separate repository)",
+  "source_repository": "../age-evolution-art",
+  "source_repository_remote": null,
+  "source_commit": "35709ac12201",
+  "_source_commit_note": "the studio HEAD when this staging ran; the studio commits concurrently, so delivery_commits pins each manifest and the per-file sha256 pins the bytes.",
+  "delivery_manifests": [
+   "batch02b_structures_READY.json"
+  ],
+  "delivery_commits": {
+   "batch02b_structures_READY.json": "99569f0"
+  },
+  "regenerable_here": false,
+  "note": "The generator is a hosted image service with a quota, so these bytes cannot be reproduced in this project. The manifest hash is the record."
+ },
+ "min_box_fill": 0.9,
+ "files": {
+  "structures/base_stone.png": {
+   "asset_id": "base_stone",
+   "batch": "batch02b",
+   "sha256": "5983d1e39461863d04776984aeb047a1a405c9e9a9c27d90c35cc833e65b361e",
+   "bytes": 161491,
+   "dimensions": [
+    295,
+    422
+   ],
+   "kind": "base",
+   "era": "stone",
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "structures/turret_stone.png": {
+   "asset_id": "turret_stone",
+   "batch": "batch02b",
+   "sha256": "2d30d53ab6aa09008f13ed4bae8016fb36211f0a90872185bf47937a27e66671",
+   "bytes": 27457,
+   "dimensions": [
+    100,
+    210
+   ],
+   "kind": "turret",
+   "era": "stone",
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "structures/base_classical.png": {
+   "asset_id": "base_classical",
+   "batch": "batch02b",
+   "sha256": "e5d52b217ae5de241599e5a29e6eae7b56105d583a54c7d3d64b0ace2b837c8d",
+   "bytes": 151315,
+   "dimensions": [
+    190,
+    450
+   ],
+   "kind": "base",
+   "era": "classical",
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "structures/turret_classical.png": {
+   "asset_id": "turret_classical",
+   "batch": "batch02b",
+   "sha256": "4af68ad30c182c052fad7e97faf82c17f932401d8a0f1200cd4c7542b49ca29c",
+   "bytes": 33820,
+   "dimensions": [
+    107,
+    226
+   ],
+   "kind": "turret",
+   "era": "classical",
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "structures/turret_medieval.png": {
+   "asset_id": "turret_medieval",
+   "batch": "batch02b",
+   "sha256": "3d1a8d66f2afc050f2b2660e6adddfd343154e9de4c14cfc982aaaeb8ad72e8d",
+   "bytes": 36474,
+   "dimensions": [
+    118,
+    218
+   ],
+   "kind": "turret",
+   "era": "medieval",
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "structures/base_industrial.png": {
+   "asset_id": "base_industrial",
+   "batch": "batch02b",
+   "sha256": "20e2c4e180b41c9245d248b813875d24e396b0e1a8d3a9701479d1d7993aa137",
+   "bytes": 180659,
+   "dimensions": [
+    282,
+    482
+   ],
+   "kind": "base",
+   "era": "industrial",
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "structures/turret_industrial.png": {
+   "asset_id": "turret_industrial",
+   "batch": "batch02b",
+   "sha256": "9bc539ac8cc600e00268031d0c3b70e3321fadeac23c5e4ded33948b67cd9fd8",
+   "bytes": 33166,
+   "dimensions": [
+    154,
+    222
+   ],
+   "kind": "turret",
+   "era": "industrial",
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "structures/base_futuristic.png": {
+   "asset_id": "base_futuristic",
+   "batch": "batch02b",
+   "sha256": "b359571f1854794ac90524bd4a5c28d5e0dc852fe3af84947876d8147c3a6e7e",
+   "bytes": 145445,
+   "dimensions": [
+    276,
+    490
+   ],
+   "kind": "base",
+   "era": "futuristic",
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "structures/turret_futuristic.png": {
+   "asset_id": "turret_futuristic",
+   "batch": "batch02b",
+   "sha256": "65a94829ab9c2de9845d139db9a958e862c4ffef6705240effdb406447425c66",
+   "bytes": 39655,
+   "dimensions": [
+    184,
+    246
+   ],
+   "kind": "turret",
+   "era": "futuristic",
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  }
+ },
+ "refused": {
+  "base_medieval": {
+   "batch": "batch02b",
+   "filename": "structures/base_medieval.png",
+   "reason": "renders 205 px into a 236 px box (86.9 %, the contract is 90 %)",
+   "verdict": "REFUSED"
+  }
+ }
+}

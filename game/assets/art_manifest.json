@@ -1570,24 +1570,24 @@
    "status": "PROVISIONAL"
   },
   "structures/base_classical.png": {
-   "bytes": 33764,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "eb4df7f8c7b0c080834b2990949f9f97d8c7559fe96ecd5c0ded0e28c3c4bf2e",
+   "bytes": 151315,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "e5d52b217ae5de241599e5a29e6eae7b56105d583a54c7d3d64b0ace2b837c8d",
    "status": "PROVISIONAL"
   },
   "structures/base_futuristic.png": {
-   "bytes": 45683,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "bd24f48ca29007c16b4a9758b629fafb8cf147c5d45ab9ee8cb4a2e5bade0902",
+   "bytes": 145445,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "b359571f1854794ac90524bd4a5c28d5e0dc852fe3af84947876d8147c3a6e7e",
    "status": "PROVISIONAL"
   },
   "structures/base_industrial.png": {
-   "bytes": 52384,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "b0be4599c383c22b5eb0dcc9e25c878adace33a45a87ccaa1dd2a0e640ddc4c6",
+   "bytes": 180659,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "20e2c4e180b41c9245d248b813875d24e396b0e1a8d3a9701479d1d7993aa137",
    "status": "PROVISIONAL"
   },
   "structures/base_medieval.png": {
@@ -1598,45 +1598,45 @@
    "status": "PROVISIONAL"
   },
   "structures/base_stone.png": {
-   "bytes": 25725,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "a114d80146e3027393f9530bf9bb1baab1badcc42103259752e00e8e883107c2",
+   "bytes": 161491,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "5983d1e39461863d04776984aeb047a1a405c9e9a9c27d90c35cc833e65b361e",
    "status": "PROVISIONAL"
   },
   "structures/turret_classical.png": {
-   "bytes": 9788,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "f6e78a5ba555f13c2738304a7a700feb605e7b635717db4e37075794912e1f51",
+   "bytes": 33820,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "4af68ad30c182c052fad7e97faf82c17f932401d8a0f1200cd4c7542b49ca29c",
    "status": "PROVISIONAL"
   },
   "structures/turret_futuristic.png": {
-   "bytes": 10350,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "22d19cddaffbe85166452a65e17e083eefe2094d5d00f49dd03ab568d2db5d26",
+   "bytes": 39655,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "65a94829ab9c2de9845d139db9a958e862c4ffef6705240effdb406447425c66",
    "status": "PROVISIONAL"
   },
   "structures/turret_industrial.png": {
-   "bytes": 11866,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "3f1176689c456db39bf486f2d25d94ee6e6a8dcfc4839a21d5c4e93e90a97789",
+   "bytes": 33166,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "9bc539ac8cc600e00268031d0c3b70e3321fadeac23c5e4ded33948b67cd9fd8",
    "status": "PROVISIONAL"
   },
   "structures/turret_medieval.png": {
-   "bytes": 14721,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "1e3296189d2eff4ecff03ed65cdf6290e1f8196d7448884d95e38db67abb2274",
+   "bytes": 36474,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "3d1a8d66f2afc050f2b2660e6adddfd343154e9de4c14cfc982aaaeb8ad72e8d",
    "status": "PROVISIONAL"
   },
   "structures/turret_stone.png": {
-   "bytes": 6524,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "0b801c973a710c83de98421a3af87c456a587e16778a109cd2c15fa4cefb4a94",
+   "bytes": 27457,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "2d30d53ab6aa09008f13ed4bae8016fb36211f0a90872185bf47937a27e66671",
    "status": "PROVISIONAL"
   },
   "ui/icon.png": {
@@ -1826,6 +1826,21 @@
     "origin": "external_local_synthesis",
     "regenerable_here": false,
     "studio": "Age Evolution audio pass (independent, outside this repository)"
+   }
+  },
+  "phase08": {
+   "prepared_from": "assets/phase08/phase08_manifest.json",
+   "provenance": {
+    "delivery_manifests": [
+     "batch02b_structures_READY.json"
+    ],
+    "note": "The generator is a hosted image service with a quota, so these bytes cannot be reproduced in this project. The manifest hash is the record.",
+    "origin": "external_generation",
+    "regenerable_here": false,
+    "source_commit": "35709ac12201",
+    "source_repository": "../age-evolution-art",
+    "source_repository_remote": null,
+    "studio": "Antigravity (independent art studio, separate repository)"
    }
   }
  }

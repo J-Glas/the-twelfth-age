@@ -7,111 +7,105 @@
    "asset_id": "base_classical",
    "era": "classical",
    "kind": "base",
-   "verdict": "FAIL",
-   "failures": [
-    "drawn 131.0 px is 58.5 % of the declared 224 px box (need 90 %)"
-   ],
+   "verdict": "PASS",
+   "failures": [],
    "file": "game\\assets\\structures\\base_classical.png",
    "mode": "RGBA",
    "texture": [
-    160,
-    131
+    190,
+    450
    ],
    "declared_box": [
     160.0,
     224.0
    ],
-   "scale": 1.0,
+   "scale": 0.4978,
    "drawn": [
-    160.0,
-    131.0
+    94.6,
+    224.0
    ],
-   "box_fill": 0.5848,
-   "bottom_contact_px": 8,
+   "box_fill": 1.0,
+   "bottom_contact_px": 162,
    "component_count": 1,
    "component_areas": [
-    12489
+    63721
    ],
-   "ink_share": 0.243,
+   "ink_share": 0.201,
    "corners_transparent": true,
-   "texture_top_gap_px": 0,
+   "texture_top_gap_px": 2,
    "texture_side_margin_px": [
-    0,
-    0
+    2,
+    2
    ]
   },
   {
    "asset_id": "base_futuristic",
    "era": "futuristic",
    "kind": "base",
-   "verdict": "FAIL",
-   "failures": [
-    "drawn 188.0 px is 77.0 % of the declared 244 px box (need 90 %)"
-   ],
+   "verdict": "PASS",
+   "failures": [],
    "file": "game\\assets\\structures\\base_futuristic.png",
    "mode": "RGBA",
    "texture": [
-    172,
-    188
+    276,
+    490
    ],
    "declared_box": [
     172.0,
     244.0
    ],
-   "scale": 1.0,
+   "scale": 0.498,
    "drawn": [
-    172.0,
-    188.0
+    137.4,
+    244.0
    ],
-   "box_fill": 0.7705,
-   "bottom_contact_px": 4,
+   "box_fill": 1.0,
+   "bottom_contact_px": 272,
    "component_count": 1,
    "component_areas": [
-    19633
+    77350
    ],
-   "ink_share": 0.486,
+   "ink_share": 0.414,
    "corners_transparent": true,
-   "texture_top_gap_px": 0,
+   "texture_top_gap_px": 2,
    "texture_side_margin_px": [
-    0,
-    0
+    2,
+    2
    ]
   },
   {
    "asset_id": "base_industrial",
    "era": "industrial",
    "kind": "base",
-   "verdict": "FAIL",
-   "failures": [
-    "drawn 187.0 px is 77.9 % of the declared 240 px box (need 90 %)"
-   ],
+   "verdict": "PASS",
+   "failures": [],
    "file": "game\\assets\\structures\\base_industrial.png",
    "mode": "RGBA",
    "texture": [
-    176,
-    187
+    282,
+    482
    ],
    "declared_box": [
     176.0,
     240.0
    ],
-   "scale": 1.0,
+   "scale": 0.4979,
    "drawn": [
-    176.0,
-    187.0
+    140.4,
+    240.0
    ],
-   "box_fill": 0.7792,
-   "bottom_contact_px": 5,
+   "box_fill": 1.0,
+   "bottom_contact_px": 11,
    "component_count": 1,
    "component_areas": [
-    19629
+    84645
    ],
-   "ink_share": 0.558,
+   "ink_share": 0.427,
    "corners_transparent": true,
-   "texture_top_gap_px": 0,
+   "texture_top_gap_px": 2,
    "texture_side_margin_px": [
-    0,
-    0
+    2,
+    2
    ]
   },
   {
@@ -153,231 +147,216 @@
    "asset_id": "base_stone",
    "era": "stone",
    "kind": "base",
-   "verdict": "FAIL",
-   "failures": [
-    "drawn 130.0 px is 61.9 % of the declared 210 px box (need 90 %)"
-   ],
+   "verdict": "PASS",
+   "failures": [],
    "file": "game\\assets\\structures\\base_stone.png",
    "mode": "RGBA",
    "texture": [
-    150,
-    130
+    295,
+    422
    ],
    "declared_box": [
     150.0,
     210.0
    ],
-   "scale": 1.0,
+   "scale": 0.4976,
    "drawn": [
-    150.0,
-    130.0
+    146.8,
+    210.0
    ],
-   "box_fill": 0.619,
-   "bottom_contact_px": 8,
+   "box_fill": 1.0,
+   "bottom_contact_px": 16,
    "component_count": 1,
    "component_areas": [
-    9484
+    66027
    ],
-   "ink_share": 0.301,
+   "ink_share": 0.461,
    "corners_transparent": true,
-   "texture_top_gap_px": 0,
+   "texture_top_gap_px": 2,
    "texture_side_margin_px": [
-    0,
-    0
+    2,
+    2
    ]
   },
   {
    "asset_id": "turret_classical",
    "era": "classical",
    "kind": "turret",
-   "verdict": "FAIL",
-   "failures": [
-    "drawn 75.0 px is 67.0 % of the declared 112 px box (need 90 %)"
-   ],
+   "verdict": "PASS",
+   "failures": [],
    "file": "game\\assets\\structures\\turret_classical.png",
    "mode": "RGBA",
    "texture": [
-    72,
-    75
+    107,
+    226
    ],
    "declared_box": [
     72.0,
     112.0
    ],
-   "scale": 1.0,
+   "scale": 0.4956,
    "drawn": [
-    72.0,
-    75.0
+    53.0,
+    112.0
    ],
-   "box_fill": 0.6696,
-   "bottom_contact_px": 3,
+   "box_fill": 1.0,
+   "bottom_contact_px": 71,
    "component_count": 1,
    "component_areas": [
-    2560
+    14077
    ],
-   "ink_share": 0.429,
+   "ink_share": 0.184,
    "corners_transparent": true,
-   "texture_top_gap_px": 0,
+   "texture_top_gap_px": 2,
    "texture_side_margin_px": [
-    0,
-    0
+    2,
+    2
    ]
   },
   {
    "asset_id": "turret_futuristic",
    "era": "futuristic",
    "kind": "turret",
-   "verdict": "FAIL",
-   "failures": [
-    "drawn 62.0 px is 50.8 % of the declared 122 px box (need 90 %)"
-   ],
+   "verdict": "PASS",
+   "failures": [],
    "file": "game\\assets\\structures\\turret_futuristic.png",
    "mode": "RGBA",
    "texture": [
-    92,
-    62
+    184,
+    246
    ],
    "declared_box": [
     92.0,
     122.0
    ],
-   "scale": 1.0,
+   "scale": 0.4959,
    "drawn": [
-    92.0,
-    62.0
+    91.3,
+    122.0
    ],
-   "box_fill": 0.5082,
-   "bottom_contact_px": 4,
+   "box_fill": 1.0,
+   "bottom_contact_px": 135,
    "component_count": 1,
    "component_areas": [
-    3422
+    19126
    ],
-   "ink_share": 0.536,
+   "ink_share": 0.523,
    "corners_transparent": true,
-   "texture_top_gap_px": 0,
+   "texture_top_gap_px": 2,
    "texture_side_margin_px": [
-    0,
-    0
+    2,
+    2
    ]
   },
   {
    "asset_id": "turret_industrial",
    "era": "industrial",
    "kind": "turret",
-   "verdict": "FAIL",
-   "failures": [
-    "drawn 61.0 px is 55.5 % of the declared 110 px box (need 90 %)"
-   ],
+   "verdict": "PASS",
+   "failures": [],
    "file": "game\\assets\\structures\\turret_industrial.png",
    "mode": "RGBA",
    "texture": [
-    96,
-    61
+    154,
+    222
    ],
    "declared_box": [
     96.0,
     110.0
    ],
-   "scale": 1.0,
+   "scale": 0.4955,
    "drawn": [
-    96.0,
-    61.0
+    76.3,
+    110.0
    ],
-   "box_fill": 0.5545,
-   "bottom_contact_px": 5,
+   "box_fill": 1.0,
+   "bottom_contact_px": 118,
    "component_count": 1,
    "component_areas": [
-    3720
+    18246
    ],
-   "ink_share": 0.386,
+   "ink_share": 0.687,
    "corners_transparent": true,
-   "texture_top_gap_px": 0,
+   "texture_top_gap_px": 2,
    "texture_side_margin_px": [
-    0,
-    0
+    2,
+    2
    ]
   },
   {
    "asset_id": "turret_medieval",
    "era": "medieval",
    "kind": "turret",
-   "verdict": "FAIL",
-   "failures": [
-    "drawn 105.0 px is 89.0 % of the declared 118 px box (need 90 %)"
-   ],
+   "verdict": "PASS",
+   "failures": [],
    "file": "game\\assets\\structures\\turret_medieval.png",
    "mode": "RGBA",
    "texture": [
-    66,
-    105
+    118,
+    218
    ],
    "declared_box": [
     66.0,
     118.0
    ],
-   "scale": 1.0,
+   "scale": 0.5413,
    "drawn": [
-    66.0,
-    105.0
+    63.9,
+    118.0
    ],
-   "box_fill": 0.8898,
-   "bottom_contact_px": 15,
+   "box_fill": 1.0,
+   "bottom_contact_px": 114,
    "component_count": 1,
    "component_areas": [
-    4957
+    16132
    ],
-   "ink_share": 0.354,
+   "ink_share": 0.228,
    "corners_transparent": true,
-   "texture_top_gap_px": 0,
+   "texture_top_gap_px": 2,
    "texture_side_margin_px": [
-    0,
-    0
+    2,
+    2
    ]
   },
   {
    "asset_id": "turret_stone",
    "era": "stone",
    "kind": "turret",
-   "verdict": "FAIL",
-   "failures": [
-    "corners are not transparent",
-    "2 detached components (areas [1225, 1])",
-    "drawn 63.0 px is 60.6 % of the declared 104 px box (need 90 %)"
-   ],
+   "verdict": "PASS",
+   "failures": [],
    "file": "game\\assets\\structures\\turret_stone.png",
    "mode": "RGBA",
    "texture": [
-    62,
-    63
+    100,
+    210
    ],
    "declared_box": [
     62.0,
     104.0
    ],
-   "scale": 1.0,
+   "scale": 0.4952,
    "drawn": [
-    62.0,
-    63.0
+    49.5,
+    104.0
    ],
-   "box_fill": 0.6058,
+   "box_fill": 1.0,
    "bottom_contact_px": 6,
-   "component_count": 2,
+   "component_count": 1,
    "component_areas": [
-    1225,
-    1
+    8805
    ],
-   "ink_share": 0.361,
-   "corners_transparent": false,
-   "texture_top_gap_px": 0,
+   "ink_share": 0.298,
+   "corners_transparent": true,
+   "texture_top_gap_px": 2,
    "texture_side_margin_px": [
-    0,
-    0
+    2,
+    2
    ]
   }
  ],
  "summary": {
   "assets": 10,
-  "pass": 1,
-  "fail": 9
+  "pass": 10,
+  "fail": 0
  }
 }

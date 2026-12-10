@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-10T02:30:00Z",
+  "updated": "2026-12-10T12:20:00Z",
   "project": "Age Evolution",
   "phase": "alpha01",
   "currentMilestone": "L",
@@ -174,7 +174,12 @@
     }
   },
   "blockers": {
-    "_about": "Open blockers, each with the category from the operating model."
+    "_about": "Open blockers, each with the category from the operating model.",
+    "BL-2": {
+      "what": "Batch 02b base_medieval renders 205 px into the 236 px footprint it declares (86.9 % box fill, the contract is 90 %), so it cannot be shipped at the scale the other four eras are held to. The shipped medieval base therefore falls back to the phase05 local_generation asset: ten structures pass the screen, but the medieval base is not the delivered generation and the five bases are not one set.",
+      "category": "EXTERNAL_CAPABILITY",
+      "requiredAction": "Ask the studio for a corrected base_medieval whose drawn height fills its declared footprint, or a corrected footprint declaration with the art regenerated at that height. Do not lower MIN_BOX_FILL."
+    }
   },
   "ownerActions": [
     {

@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""Stage verified READY art batches from the independent studio into `assets/phase08/`.
+
+The studio works in its own repository (`../age-evolution-art`, LOCAL_ONLY, no remote) and
+delivers batches as `manifests/<batch>_READY.json`: per asset a filename, dimensions, a
+declared gameplay footprint, the size it renders at, and a sha256. Nothing here is
+regenerable in this project - the generator is a hosted service with a quota - so the
+delivery has to carry its provenance and this script has to check it rather than trust it.
+
+Three things are checked before a byte is staged, and a failure is a refusal, not a warning:
+
+  1. the file exists and its sha256 equals the manifest's;
+  2. it is RGBA PNG at exactly the declared dimensions (a resized file is not the delivery);
+  3. it fills the footprint box it declares - `rendered_gameplay_size` height over
+     `target_gameplay_footprint` height must clear `MIN_BOX_FILL`, the same 0.90 contract
+     `tests/structure_import_check.py` enforces. A batch that declares a 236 px box and
+     draws 205 px is not shipped at a smaller size to make the number pass; it is refused
+     and named, because scaling it up would change the footprint the other eras are held to.
+
+Staged, not integrated: this writes `assets/phase08/`, and `scripts/sync_game_assets.py`
+remains the only path into `game/` (D50). The phase manifest it leaves behind records the
+studio, the source commit, the delivery manifests and every excluded asset with its reason,
+so a caller cannot tell half the story.
+
+Usage:
+  tools/venv/Scripts/python.exe pipelines/phase08_import_ready_batches.py --batches batch02b
+  tools/venv/Scripts/python.exe pipelines/phase08_import_ready_batches.py --batches batch02b,batch04,batch06,batch03
+  tools/venv/Scripts/python.exe pipelines/phase08_import_ready_batches.py --check
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+ART = ROOT.parent / "age-evolution-art"
+STAGE = ROOT / "assets" / "phase08"
+MIN_BOX_FILL = 0.90
+
+# The batch key the caller names -> the delivery manifest it resolves to.
+BATCHES = {
+    "batch02b": "batch02b_structures_READY.json",
+    "batch04": "batch04_vfx_READY.json",
+    "batch06": "batch06_icons_READY.json",
+    "batch03": "batch03_environment_READY.json",
+}
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def source_commit() -> str:
+    """The studio checkpoint the delivery came from, or 'unknown' rather than a guess."""
+    try:
+        out = subprocess.run(["git", "-C", str(ART), "rev-parse", "--short=12", "HEAD"],
+                             capture_output=True, text=True, timeout=30)
+        return out.stdout.strip() if out.returncode == 0 else "unknown"
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
+def manifest_commit(name: str) -> str:
+    """The commit that last changed this delivery manifest: the delivery's own checkpoint."""
+    try:
+        out = subprocess.run(["git", "-C", str(ART), "log", "-1", "--format=%h", "--",
+                              f"manifests/{name}"], capture_output=True, text=True, timeout=30)
+        return out.stdout.strip() or "unknown"
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
+def screen(asset: dict) -> tuple[bool, str, str]:
+    """(ok, reason, sha) for one manifest entry."""
+    path = ART / asset["filename"]
+    if not path.is_file():
+        return False, f"missing file {asset['filename']}", ""
+    digest = sha256(path)
+    if digest != str(asset.get("sha256", "")).lower():
+        return False, "sha256 differs from the manifest", digest
+    try:
+        with Image.open(path) as image:
+            if image.mode != "RGBA":
+                return False, f"mode is {image.mode}, not RGBA", digest
+            if list(image.size) != list(asset["dimensions"]):
+                return False, (f"dimensions {list(image.size)} but the manifest declares "
+                               f"{asset['dimensions']}"), digest
+    except OSError as exc:
+        return False, f"unreadable PNG: {exc}", digest
+
+    declared = asset.get("target_gameplay_footprint") or asset.get("target_gameplay_size")
+    rendered = asset.get("rendered_gameplay_size") or asset.get("target_gameplay_size")
+    if declared and rendered and declared[1]:
+        fill = rendered[1] / declared[1]
+        if fill < MIN_BOX_FILL:
+            return False, (f"renders {rendered[1]} px into a {declared[1]} px box "
+                           f"({fill * 100:.1f} %, the contract is {MIN_BOX_FILL * 100:.0f} %)"), digest
+    return True, "", digest
+
+
+def run(batches: list[str], check_only: bool) -> int:
+    staged: dict[str, dict] = {}
+    excluded: dict[str, dict] = {}
+    manifests = []
+    for key in batches:
+        name = BATCHES.get(key)
+        if name is None:
+            print(f"unknown batch {key!r}; known: {', '.join(BATCHES)}")
+            return 2
+        manifest_path = ART / "manifests" / name
+        if not manifest_path.is_file():
+            print(f"delivery manifest missing: {manifest_path}")
+            return 2
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if manifest.get("status") != "READY":
+            print(f"{name}: status is {manifest.get('status')!r}, not READY")
+            return 2
+        manifests.append(name)
+        for asset in manifest["assets"]:
+            ok, reason, digest = screen(asset)
+            if not ok:
+                excluded[asset["asset_id"]] = {
+                    "batch": key, "filename": asset["filename"], "reason": reason,
+                    "verdict": "REFUSED",
+                }
+                continue
+            staged[asset["filename"]] = {
+                "asset_id": asset["asset_id"], "batch": key, "sha256": digest,
+                "bytes": asset.get("bytes"), "dimensions": asset["dimensions"],
+                "kind": asset.get("kind"), "era": asset.get("era"),
+                "technical_validation": manifest.get("technical_validation"),
+                "subjective_visual_approval": manifest.get("subjective_visual_approval"),
+            }
+
+    print(f"{sum(len(json.loads((ART / 'manifests' / n).read_text(encoding='utf-8'))['assets']) for n in manifests)}"
+          f" asset(s) in {', '.join(manifests)}: {len(staged)} verified, {len(excluded)} refused")
+    for asset_id, row in sorted(excluded.items()):
+        print(f"  REFUSED {asset_id}: {row['reason']}")
+
+    if check_only:
+        return 0 if not excluded else 1
+    if excluded and not staged:
+        return 1
+
+    for relative, row in staged.items():
+        source = ART / relative
+        target = STAGE / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+
+    payload = {
+        "_about": "Externally delivered art, verified against its READY manifest and staged "
+                  "for scripts/sync_game_assets.py. Every entry is PROVISIONAL: no human has "
+                  "accepted it and a script may not approve art (D17).",
+        "provenance": {
+            "origin": "external_generation",
+            "studio": "Antigravity (independent art studio, separate repository)",
+            "source_repository": "../age-evolution-art",
+            "source_repository_remote": None,
+            "source_commit": source_commit(),
+            "_source_commit_note": "the studio HEAD when this staging ran; the studio commits "
+                                   "concurrently, so delivery_commits pins each manifest and "
+                                   "the per-file sha256 pins the bytes.",
+            "delivery_manifests": manifests,
+            "delivery_commits": {name: manifest_commit(name) for name in manifests},
+            "regenerable_here": False,
+            "note": "The generator is a hosted image service with a quota, so these bytes "
+                    "cannot be reproduced in this project. The manifest hash is the record.",
+        },
+        "min_box_fill": MIN_BOX_FILL,
+        "files": staged,
+        "refused": excluded,
+    }
+    STAGE.mkdir(parents=True, exist_ok=True)
+    (STAGE / "phase08_manifest.json").write_text(
+        json.dumps(payload, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    print(f"staged {len(staged)} file(s) in assets/phase08 (source commit {source_commit()})")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--batches", default="batch02b",
+                        help=f"comma separated, from: {', '.join(BATCHES)}")
+    parser.add_argument("--check", action="store_true",
+                        help="screen the delivery; stage nothing")
+    args = parser.parse_args()
+    return run([b.strip() for b in args.batches.split(",") if b.strip()], args.check)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
