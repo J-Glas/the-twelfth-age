@@ -1,0 +1,18 @@
+{
+ "id": "era_mythic_dawn_plates",
+ "kind": "plates",
+ "source": "local ComfyUI 0.47.5, FLUX.2 Klein 4B fp8 + pixel-art sprite LoRA, seeds 7101, 7102, 7105; workflow pipelines/comfyui/era_art_workflow.json",
+ "licence": "Apache-2.0",
+ "facing": "not-applicable",
+ "canvas": [
+  1280,
+  720
+ ],
+ "anchor": {
+  "x": "centre",
+  "y": "bottom"
+ },
+ "era": "mythic_dawn",
+ "palette": "assets/packs/palettes.json -> eras.mythic_dawn",
+ "notes": "Normalised by scripts/compose_era_packs.py: native grid recovered, era palette locked in OKLab, integer nearest-neighbour scaling, binary alpha, ground line locked at row 580 for plates."
+}

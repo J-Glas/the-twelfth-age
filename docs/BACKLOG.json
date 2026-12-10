@@ -1840,7 +1840,58 @@
    ],
    "attempts": 1,
    "notes": "assets/packs/README.md states the contract - exact canvases, anchors, the right-facing convention with its stated limitation, the Blue-versus-Orange palette rules, the licences - and scripts/validate_asset_packs.py blocks a pack before import: wrong canvas (scale), padding under the feet, a body more than 48 px off centre, a structure off its baseline, a unit missing a cycle or a team, a portrait or icon at the wrong size, a licence outside the list, and a sheet that reads as facing left against a right-facing declaration. The gate runs on every sync and inside the assets suite; --self-test mirrors the shipped roster and blocks 11 of 12 mirrored sheets, naming the one it cannot read. The import path itself waits for the owner's ComfyUI plates and curated CC0 packs (OA-4): no pack is staged yet, and the gate passes an empty directory rather than pretending there is art."
+  },
+  {
+   "id": "T-N07",
+   "title": "Era art through the local ComfyUI: workflow, job list, palette lock and integration",
+   "milestone": "M4",
+   "priority": 1,
+   "status": "done",
+   "requires": [
+    "T-N05"
+   ],
+   "requirements": [
+    "REQ-C01",
+    "REQ-C05",
+    "REQ-K01",
+    "REQ-K02",
+    "REQ-L01",
+    "REQ-L05"
+   ],
+   "verify": [
+    "assets",
+    "smoke",
+    "sim",
+    "guide",
+    "guide_playtest",
+    "acceptance",
+    "export"
+   ],
+   "attempts": 1,
+   "notes": "ComfyUI 0.47.5 (project-local) with FLUX.2 Klein 4B fp8 + the pixel-art sprite LoRA, driven by a committed workflow (pipelines/comfyui/era_art_workflow.json) and a job list with fixed seeds (jobs_era_art.json). 15 images: 3 plates, 3 ground bands, 3 midground bands, 3 bases, 3 turrets, ~10-20 s each on the 4060 Ti. scripts/compose_era_packs.py enforces the contract: native grid, era palette in OKLab, exact per-era canvas from visuals.json, binary alpha, ground line locked at row 580. Six packs pass the gate and are synced. Two defects came from looking at frames: the plate regridded to 320 px read as a different game beside the 1280 px interface (plates are now palette-locked only), and an era advance dressed the background but not the buildings already standing, so the Arcane Empire kept the Mythic gate (Battle._redress_structures now swaps the texture inside the same drawn box). Evidence: eleven suites PASS, 2929 checks, reports/screenshots/overhaul_era{0,1,2}.png."
+  },
+  {
+   "id": "T-N08",
+   "title": "Unit art for the three eras: five cycles, both teams, one pixel density",
+   "milestone": "M4",
+   "priority": 1,
+   "status": "pending",
+   "requires": [
+    "T-N07"
+   ],
+   "requirements": [
+    "REQ-C01",
+    "REQ-C04",
+    "REQ-I03"
+   ],
+   "verify": [
+    "assets",
+    "smoke",
+    "duel"
+   ],
+   "attempts": 0,
+   "notes": "The remaining inconsistency (OA-5): every era's field, buildings and interface are now that era's art, and the soldiers are still the delivered sheets. A unit needs idle/walk/attack/hit/death for blue and orange on the 256 px canvas with the feet on row 254 and the pack gate's facing corroboration, so it is a generation and animation job, not one sprite."
   }
  ],
- "updated": "2026-12-10T20:55:00Z"
+ "updated": "2026-12-10T21:35:00Z"
 }

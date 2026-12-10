@@ -851,6 +851,7 @@ func advance_era(side: int) -> bool:
 	# follows the same rule, so it is emitted here rather than inferred by an observer that
 	# would have to remember the previous era itself (REQ-I04).
 	_refresh_background()
+	_redress_structures(side)
 	_spawn_era_change(side)
 	_kick(3.0)
 	era_advanced.emit(side, era_index(side))
@@ -1861,6 +1862,39 @@ func _damage_overlay(width: float, height: float, side: int) -> Polygon2D:
 	damage.color = _team_colour(side).darkened(0.62)
 	damage.visible = false
 	return damage
+
+
+func _redress_structures(side: int) -> void:
+	## An era advance re-dresses the buildings that are already standing.
+	##
+	## Found by looking at a frame instead of at the code: reports/screenshots/overhaul_era1.png
+	## showed the Arcane Empire with the Mythic Dawn gate, because a base's art was chosen once
+	## in `_add_structure_art` and an advance only re-dressed the background. The box the sprite
+	## occupies is kept exactly - the new texture is fitted into the same drawn rectangle - so an
+	## advance cannot move a building the rules measure against.
+	var era := String(data.era(era_index(side)).get("id", ""))
+	var nodes: Array = []
+	var base: Fighter = bases[side]
+	if base != null and base.node != null:
+		nodes.append([base.node, "base"])
+	for turret in turrets_of(side):
+		if turret != null and turret.node != null:
+			nodes.append([turret.node, "turret"])
+	for entry in nodes:
+		var node: Node2D = entry[0]
+		var kind: String = entry[1]
+		var sprite := node.get_node_or_null("Art") as Sprite2D
+		if sprite == null or sprite.texture == null:
+			continue
+		var drawn := Vector2(float(sprite.texture.get_width()) * sprite.scale.x,
+			float(sprite.texture.get_height()) * sprite.scale.y)
+		var texture: Texture2D = ArtLibrary.structure(kind, era, node.get_meta("worn", false))
+		if texture == null:
+			continue
+		sprite.texture = texture
+		var factor: float = minf(drawn.y / float(maxi(texture.get_height(), 1)),
+			drawn.x / float(maxi(texture.get_width(), 1)))
+		sprite.scale = Vector2(factor, factor)
 
 
 func _add_structure_art(node: Node2D, kind: String, side: int, height: float,

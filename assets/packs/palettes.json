@@ -1,0 +1,52 @@
+{
+ "schema": 1,
+ "_about": "The three era palettes, locked. Every pixel that reaches the game from an outside pack is snapped to one of these 16 colours by scripts/compose_era_packs.py, so a plate from ComfyUI and a unit sheet from a CC0 pack cannot arrive in two different art styles. The colours are ordered dark to light within their material group, which is also the order a two-step cel shade needs: base, shadow, highlight.",
+ "rules": [
+  "One palette per era for every asset in that era: plate, ground, base, turret, unit, UI.",
+  "No colour outside the era's 16 reaches the game. Nearest-colour matching is done in OKLab, never in RGB, so a mid-grey does not snap to a hue.",
+  "Team colour is never baked into the palette: blue and orange are applied per team by the sprite pipeline (docs/ART_BIBLE.md section 4), not drawn into the era art.",
+  "Transparency is binary: alpha is 0 or 255, no soft edges, because a soft edge resampled by the engine is a grey halo."
+ ],
+ "eras": {
+  "mythic_dawn": {
+   "name": "Mythic Dawn",
+   "materials": "weathered limestone, river clay, verdigris bronze, dusty foliage",
+   "colours": [
+    "1A1410", "2B2118", "3E3025",
+    "5A4433", "7A5C42", "9C7B57", "BC9A74",
+    "8C6A3F", "B98A4E", "D9A963", "EFC98F", "F5E6C8",
+    "3B4A2A", "5E7040",
+    "8E2F28", "C2483B"
+   ]
+  },
+  "arcane_empire": {
+   "name": "Arcane Empire",
+   "materials": "blackened iron, quarried granite, arcane gold leaf, violet light",
+   "colours": [
+    "0C0D12", "15171F", "1E222E",
+    "2B3140", "3A4356", "4C5568", "5E6675", "7C8598",
+    "8A6B2A", "BF9134", "E0B44A", "F2D783", "F7E9B8",
+    "2A2440", "4B3F6E", "6E5C9E"
+   ]
+  },
+  "orbital": {
+   "name": "Orbital Age",
+   "materials": "slate composite plate, brushed steel, cyan emitter light, warning rust",
+   "colours": [
+    "070C10", "0E161C", "15222A",
+    "1E3038", "2A4450", "385664", "4A6675", "6B8896",
+    "1F7F8C", "2FB4BF", "55D8DE", "9BECF0",
+    "D8E8EC", "EFF7F9",
+    "8A3B2A", "3A3026"
+   ]
+  }
+ },
+ "secondary": {
+  "_about": "The colours the interface and the sprites add on top of an era palette. They are not in the era lists because they are not era-specific: they are the game's two teams and its ink.",
+  "team_blue_sprite": "2e6cd6",
+  "team_orange_sprite": "e27422",
+  "team_blue_ui": "6BA3FF",
+  "team_orange_ui": "FFA852",
+  "ink": "2a2018"
+ }
+}

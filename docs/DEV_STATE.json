@@ -1,11 +1,11 @@
 {
  "schema": 1,
  "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
- "updated": "2026-12-10T20:58:00Z",
+ "updated": "2026-12-10T21:35:00Z",
  "project": "Age Evolution",
  "phase": "alpha01",
- "currentMilestone": "M4b",
- "currentTask": "waiting on the owner: ComfyUI plates and bases, and the curated CC0 unit packs for assets/packs/ (OA-4)",
+ "currentMilestone": "M4c",
+ "currentTask": "units: the rosters still wear the delivered sheets, so the eras are art-coherent everywhere except the soldiers (OA-5)",
  "run": {
   "id": "20261209T162100Z",
   "startedAt": "2026-12-09T16:21:00Z",
@@ -109,67 +109,67 @@
    "status": "PASS",
    "exit": 0,
    "checks": 899,
-   "at": "2026-12-10T20:58:00Z"
+   "at": "2026-12-10T21:35:00Z"
   },
   "sim": {
    "status": "PASS",
    "exit": 0,
    "checks": 85,
-   "at": "2026-12-10T20:58:00Z"
+   "at": "2026-12-10T21:35:00Z"
   },
   "balance": {
    "status": "PASS",
    "exit": 0,
    "checks": 281,
-   "at": "2026-12-10T20:58:00Z"
+   "at": "2026-12-10T21:35:00Z"
   },
   "assets": {
    "status": "PASS",
    "exit": 0,
-   "checks": 692,
-   "at": "2026-12-10T20:58:00Z"
+   "checks": 697,
+   "at": "2026-12-10T21:35:00Z"
   },
   "guide": {
    "status": "PASS",
    "exit": 0,
    "checks": 519,
-   "at": "2026-12-10T20:58:00Z"
+   "at": "2026-12-10T21:35:00Z"
   },
   "guide_playtest": {
    "status": "PASS",
    "exit": 0,
    "checks": 316,
-   "at": "2026-12-10T20:58:00Z"
+   "at": "2026-12-10T21:35:00Z"
   },
   "duel": {
    "status": "PASS",
    "exit": 0,
    "checks": 41,
-   "at": "2026-12-10T20:58:00Z"
+   "at": "2026-12-10T21:35:00Z"
   },
   "perf": {
    "status": "PASS",
    "exit": 0,
    "checks": 14,
-   "at": "2026-12-10T20:58:00Z"
+   "at": "2026-12-10T21:35:00Z"
   },
   "probe": {
    "status": "PASS",
    "exit": 0,
    "checks": 12,
-   "at": "2026-12-10T20:58:00Z"
+   "at": "2026-12-10T21:35:00Z"
   },
   "acceptance": {
    "status": "PASS",
    "exit": 0,
    "checks": 45,
-   "at": "2026-12-10T20:58:00Z"
+   "at": "2026-12-10T21:35:00Z"
   },
   "export": {
    "status": "PASS",
    "exit": 0,
    "checks": 20,
-   "at": "2026-12-10T20:58:00Z"
+   "at": "2026-12-10T21:35:00Z"
   }
  },
  "blockers": {
@@ -199,6 +199,12 @@
    "what": "Deliver the ComfyUI plates and bases, and the curated CC0 unit packs, into assets/packs/",
    "blocking": false,
    "note": "The contract and the gate are in place (assets/packs/README.md, scripts/validate_asset_packs.py, run on every sync and in the assets suite). Nothing is staged yet, so the game still draws the delivered art aliases and the era themes are code-drawn. A pack that fails the gate does not reach game/."
+  },
+  {
+   "id": "OA-5",
+   "what": "Decide the unit art: generate and animate nine era units, or approve a curated CC0 sheet set",
+   "blocking": false,
+   "note": "Plates, ground bands, midground bands, bases and turrets are generated, palette-locked and integrated for all three eras. The units are still the delivered 256 px sheets aliased per era, which is the one visible inconsistency left: bronze-age soldiers standing in the Orbital Age. Each unit needs five cycles x two teams, which is a generation-plus-animation job rather than a single sprite."
   }
  ],
  "latestBuild": {
@@ -453,7 +459,7 @@
    "limitations": "M4a is a pilot and is NOT the finished art: the base and turret are still the delivered classical take, and they read as a different art style beside the forged plate - structures are M4b work. The trees are simple stacked silhouettes and the plate is a first pass, not the finished backdrop. Arcane Empire and the Orbital Age still borrow the delivered sheets by declared alias. No human has accepted any of it: the manifest says PROVISIONAL, and only the owner's review can change that."
   }
  ],
- "totalChecks": 2924,
+ "totalChecks": 2929,
  "performance": {
   "baseline": "reports/perf_baseline.json",
   "meanMs": 0.361,
@@ -528,6 +534,12 @@
    "id": "P-4",
    "what": "Import the first outside art pack through the gate",
    "why": "Waiting on owner art (OA-4). The gate, the contract and the sync hook exist and pass on an empty directory; importing anything now would mean inventing the art this milestone exists to receive.",
+   "status": "PENDING"
+  },
+  {
+   "id": "P-5",
+   "what": "Unit art for the three eras",
+   "why": "The pack contract needs five cycles and both teams per unit; a static sprite is not a unit. Generated as one idle frame it would either ship a frozen unit or fall back to the delivered sheets per cycle, and a half-replaced unit is the collage this milestone exists to remove.",
    "status": "PENDING"
   }
  ],

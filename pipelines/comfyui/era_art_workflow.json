@@ -1,0 +1,269 @@
+{
+ "_about": "The reusable ComfyUI workflow for era art. API format (POST it to /prompt as-is), derived from tools/sprite-forge/graphs/klein_t2i_lora.json so it runs on the pinned ComfyUI 0.47.5 with the models this repository already has: FLUX.2 Klein 4B fp8, the Qwen3 4B fp8 text encoder, the FLUX.2 VAE and the pixel-art sprite LoRA. Tuned for the RTX 4060 Ti 8 GB: 4 sampling steps (the model is distilled for it), cfg 1.0, one take per call - a batch of two at 768 px already peaks the card, and a batch of four is refused.",
+ "_inputs": {
+  "prompt": "5.text",
+  "width": "7.width",
+  "height": "7.height",
+  "seed": "8.noise_seed",
+  "scheduler_width": "10.width",
+  "scheduler_height": "10.height",
+  "lora_strength": "4.strength_model"
+ },
+ "_what_this_workflow_does_not_do": [
+  "It does not quantise colours. The per-era palette is applied after generation, in scripts/compose_era_packs.py, because a palette is a decision about the whole era and must not be re-decided per image.",
+  "It does not snap the pixel grid. The grid is recovered after generation from the actual blocks the model drew (tools/sprite-forge/spriteforge/pixel.py), which is the only place the block size can be measured.",
+  "It does not composite the mask. The mask is saved as its own image (node 25) and applied by scripts/compose_era_packs.py, because JoinImageWithAlpha on ComfyUI 0.47.5 returned the subject as the transparent part: the first cut-out structure arrived with an opaque cream background and a black hole where the fort was."
+ ],
+ "_measured": {
+  "machine": "RTX 4060 Ti 8 GB, Ryzen 5 5600X, 32 GB RAM, Windows 11",
+  "comfyui": "0.47.5",
+  "sprite_768": "26.1 s for two takes at 768x768, 4 steps (measured 2026-12-10)",
+  "note": "The launch has to put the ComfyUI root on sys.path: `python main.py` from tools/comfyui, not `python -I main.py`, because -I implies -P on Python 3.11+ and strips the script directory, so `import comfy` fails."
+ },
+ "1": {
+  "class_type": "UNETLoader",
+  "_meta": {
+   "title": "Load FLUX.2 Klein 4B fp8"
+  },
+  "inputs": {
+   "unet_name": "flux-2-klein-4b-fp8.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "_meta": {
+   "title": "Load Qwen3 4B text encoder"
+  },
+  "inputs": {
+   "clip_name": "qwen_3_4b_fp8_mixed.safetensors",
+   "type": "flux2",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "Load FLUX.2 VAE"
+  },
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "LoraLoaderModelOnly",
+  "_meta": {
+   "title": "Pixel-art sprite LoRA"
+  },
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "pixel_art_sprite_klein4b.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "5": {
+  "class_type": "CLIPTextEncode",
+  "_meta": {
+   "title": "Prompt"
+  },
+  "inputs": {
+   "text": "",
+   "clip": [
+    "2",
+    0
+   ]
+  }
+ },
+ "6": {
+  "class_type": "ConditioningZeroOut",
+  "_meta": {
+   "title": "Empty negative"
+  },
+  "inputs": {
+   "conditioning": [
+    "5",
+    0
+   ]
+  }
+ },
+ "7": {
+  "class_type": "EmptyFlux2LatentImage",
+  "_meta": {
+   "title": "Canvas"
+  },
+  "inputs": {
+   "width": 768,
+   "height": 768,
+   "batch_size": 1
+  }
+ },
+ "8": {
+  "class_type": "RandomNoise",
+  "_meta": {
+   "title": "Seed"
+  },
+  "inputs": {
+   "noise_seed": 0
+  }
+ },
+ "9": {
+  "class_type": "KSamplerSelect",
+  "_meta": {
+   "title": "Sampler"
+  },
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "10": {
+  "class_type": "Flux2Scheduler",
+  "_meta": {
+   "title": "Steps"
+  },
+  "inputs": {
+   "steps": 4,
+   "width": 768,
+   "height": 768
+  }
+ },
+ "11": {
+  "class_type": "CFGGuider",
+  "_meta": {
+   "title": "Guidance"
+  },
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "positive": [
+    "5",
+    0
+   ],
+   "negative": [
+    "6",
+    0
+   ],
+   "cfg": 1.0
+  }
+ },
+ "12": {
+  "class_type": "SamplerCustomAdvanced",
+  "_meta": {
+   "title": "Generate"
+  },
+  "inputs": {
+   "noise": [
+    "8",
+    0
+   ],
+   "guider": [
+    "11",
+    0
+   ],
+   "sampler": [
+    "9",
+    0
+   ],
+   "sigmas": [
+    "10",
+    0
+   ],
+   "latent_image": [
+    "7",
+    0
+   ]
+  }
+ },
+ "13": {
+  "class_type": "VAEDecode",
+  "_meta": {
+   "title": "Decode"
+  },
+  "inputs": {
+   "samples": [
+    "12",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "20": {
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "Save the full frame"
+  },
+  "inputs": {
+   "images": [
+    "13",
+    0
+   ],
+   "filename_prefix": "era_art/raw"
+  }
+ },
+ "21": {
+  "class_type": "LoadBackgroundRemovalModel",
+  "_meta": {
+   "title": "Load BiRefNet"
+  },
+  "inputs": {
+   "bg_removal_name": "birefnet.safetensors"
+  }
+ },
+ "22": {
+  "class_type": "RemoveBackground",
+  "_meta": {
+   "title": "Cut the subject out"
+  },
+  "inputs": {
+   "bg_removal_model": [
+    "21",
+    0
+   ],
+   "image": [
+    "13",
+    0
+   ]
+  }
+ },
+ "24": {
+  "class_type": "MaskToImage",
+  "_meta": {
+   "title": "Mask as image"
+  },
+  "inputs": {
+   "mask": [
+    "22",
+    0
+   ]
+  }
+ },
+ "_input_docs": {
+  "prompt": "The subject and the two or three details that define it. Write the view into the prompt: 'side view facing right' for units and structures, 'no characters, empty lane' for plates.",
+  "width": "Generation width, a multiple of 16. 768 for a sprite, 1280 for a plate.",
+  "height": "Generation height, a multiple of 16. 768 for a sprite, 720 for a plate.",
+  "seed": "Fixed per asset and recorded in the pack manifest, so the same prompt and seed reproduce the same take.",
+  "scheduler_width": "The scheduler needs the same width as the latent, or the sigma schedule is for another picture and the plate comes back with the wrong damage.",
+  "scheduler_height": "Same height as the latent, for the same reason.",
+  "lora_strength": "1.0. The LoRA is what makes the model draw hard pixel blocks instead of a smooth digital painting."
+ },
+ "25": {
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "Save the subject mask"
+  },
+  "inputs": {
+   "images": [
+    "24",
+    0
+   ],
+   "filename_prefix": "era_art/mask"
+  }
+ }
+}

@@ -2522,7 +2522,16 @@ func _test_generated_art() -> void:
 			if sprite != null:
 				# The file an era borrows is named after the delivered age it borrows from
 				# (ArtLibrary.ERA_ART), so the check names the file that is actually read.
-				var relative := "structures/%s_%s.png" % [kind, ArtLibrary.era_art(era_id)]
+				# The era's own art wins over the age it borrows (ArtLibrary.art_names), so the
+				# file named here is the first of those two that exists - the one actually read.
+				var relative := ""
+				for art_name in ArtLibrary.art_names(era_id):
+					var candidate := "structures/%s_%s.png" % [kind, art_name]
+					if ResourceLoader.exists("res://assets/" + candidate):
+						relative = candidate
+						break
+				if relative == "":
+					relative = "structures/%s_%s.png" % [kind, ArtLibrary.era_art(era_id)]
 				var row: Dictionary = data.visuals_for_era(era_index).get(kind, {})
 				var box_w := float(int(row.get("width", 0)))
 				var box_h := float(int(row.get("height", 0)))

@@ -1,0 +1,69 @@
+{
+ "schema": 1,
+ "_about": "The licence registry for art and tools that enter this game from outside. One record per artefact family, with the terms as they actually read - not as a summary hopes they read - and the obligations that follow. scripts/generate_third_party_notices.py renders THIRD_PARTY_NOTICES.md from this file, so a notice cannot drift from the registry. A pack whose terms cannot be checked does not get a row here, and without a row it does not enter assets/packs/.",
+ "budget": {
+  "currency": "EUR",
+  "ceiling": 0.0,
+  "rule": "Nothing in this registry may cost money: no purchases, no subscriptions, no paid API calls, no paid model weights. An asset with an unclear or paid-only licence is rejected rather than negotiated."
+ },
+ "required_terms": {
+  "commercial_use_in_released_game": true,
+  "modification_and_adaptation": true,
+  "distribution_on_steam": true,
+  "royalties_or_fees": "none",
+  "obligation_to_open_source_our_code": false
+ },
+ "entries": [
+  {
+   "id": "comfyui-flux2-klein-era-art",
+   "kind": "generated_art",
+   "what": "The three era plates, ground bands, bases and turrets under assets/packs/era_*/ (12 images), generated locally by scripts/generate_era_art.py.",
+   "terms": {
+    "licence": "Apache-2.0",
+    "commercial_use_in_released_game": true,
+    "modification_and_adaptation": true,
+    "distribution_on_steam": true,
+    "royalties_or_fees": "none",
+    "obligation_to_open_source_our_code": false
+   },
+   "holder": "Jens Glasbrenner (outputs), Black Forest Labs (model weights)",
+   "source": "local ComfyUI 0.47.5 at tools/comfyui, model flux-2-klein-4b-fp8.safetensors, text encoder qwen_3_4b_fp8_mixed.safetensors, VAE flux2-vae.safetensors, LoRA pixel_art_sprite_klein4b.safetensors",
+   "note": "FLUX.2 Klein 4B and the Qwen3 encoder are Apache-2.0; the outputs are not restricted by that licence. Generated offline on the project's own GPU, no hosted service.",
+   "attribution_required": false
+  },
+  {
+   "id": "comfyui",
+   "kind": "tool",
+   "what": "The local image generator that draws the era art. Not shipped with the game.",
+   "terms": {"licence": "GPL-3.0", "commercial_use_in_released_game": true,
+             "modification_and_adaptation": true, "distribution_on_steam": true,
+             "royalties_or_fees": "none", "obligation_to_open_source_our_code": false},
+   "holder": "Comfy-Org",
+   "source": "github.com/Comfy-Org/ComfyUI, tag v0.47.5, project-local at tools/comfyui",
+   "note": "A build tool: it is never linked, shipped or called by the game, so its GPL terms do not reach the game's code. Its outputs are not derivative works of it.",
+   "attribution_required": false
+  },
+  {
+   "id": "sprite-forge",
+   "kind": "tool",
+   "what": "Pixel regridding and palette quantisation used by scripts/compose_era_packs.py (spriteforge/pixel.py), and the reference graph the era workflow derives from.",
+   "terms": {"licence": "MIT", "commercial_use_in_released_game": true,
+             "modification_and_adaptation": true, "distribution_on_steam": true,
+             "royalties_or_fees": "none", "obligation_to_open_source_our_code": false},
+   "holder": "Noam Celermajer",
+   "source": "github.com/Noamcelermajer/comfyui-text-to-sprite-mcp, commit 3a398aa2da4fde1982061c9d9b5b5ac1aaf799e2, project-local at tools/sprite-forge",
+   "note": "Imported as a library by the compose script; MIT allows that, and the MIT notice travels with it.",
+   "attribution_required": true
+  }
+ ],
+ "rejected": [
+  {
+   "what": "ComfyUI-ProperPixelArt",
+   "why": "Not installed. The pixel grid and palette work this project needs is already implemented in the pinned Sprite Forge (spriteforge/pixel.py: regrid, palette lock, despeckle, outline, binary alpha), so a second third-party node pack would add an unaudited dependency for a capability the repository already has and has measured."
+  },
+  {
+   "what": "Paid asset stores, subscription packs, hosted generation APIs",
+   "why": "Outside the zero-euro ceiling. Rejected without negotiation."
+  }
+ ]
+}

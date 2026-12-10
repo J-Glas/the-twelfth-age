@@ -41,19 +41,43 @@ static var _cache: Dictionary = {}
 static var _missing: Array[String] = []
 
 
+## The names an era's art may be filed under, in the order they win: its own id first, then
+## the delivered age it borrows from (`ERA_ART`). An outside pack is synced under the era's own
+## name, so era-specific art takes over the moment it is staged and the borrowed age becomes
+## the fallback again - no code change, and no era that half-misses a plate.
+static func art_names(era: String) -> Array[String]:
+	var names: Array[String] = [era]
+	var borrowed := era_art(era)
+	if borrowed != era:
+		names.append(borrowed)
+	return names
+
+
+static func _era_texture(pattern: String, era: String) -> Texture2D:
+	for name in art_names(era):
+		var found := _texture(pattern % name)
+		if found != null:
+			return found
+	return null
+
+
 static func field_plate(era: String) -> Texture2D:
-	return _texture(FIELD_DIR + "field_%s.png" % era_art(era))
+	return _era_texture(FIELD_DIR + "field_%s.png", era)
 
 
 static func ground_tile(era: String) -> Texture2D:
-	return _texture(FIELD_DIR + "ground_%s.png" % era_art(era))
+	return _era_texture(FIELD_DIR + "ground_%s.png", era)
 
 
 static func mid_layer(era: String) -> Texture2D:
 	## A transparent midground layer standing between the plate and the ground band, so the
 	## field has a third depth to slide against. Optional by construction: without it the
 	## plate alone still fills the frame.
-	return _texture(FIELD_DIR + "mid_%s.png" % era_art(era))
+	##
+	## An era's own band wins over the borrowed age's, the same rule every other lookup here
+	## follows: the generated plates carry their own horizon, and a delivered painted midground
+	## over one of them was two art styles in one frame.
+	return _era_texture(FIELD_DIR + "mid_%s.png", era)
 
 
 static func structure(kind: String, era: String, damaged: bool = false) -> Texture2D:
@@ -64,12 +88,24 @@ static func structure(kind: String, era: String, damaged: bool = false) -> Textu
 	## building or change what it hides; a missing damaged take falls back to the intact one
 	## rather than to a grown silhouette, because a building that vanishes when it is hit is
 	## worse than a building that does not look hit yet.
-	var age := era_art(era)
+	# The worn take is looked for beside the intact file that was chosen, never beside another
+	# age's: the delivered damaged sprites are a different canvas, and swapping to one would
+	# resize the building at the moment it is hit (REQ-K02).
+	var name := structure_name(kind, era)
 	if damaged:
-		var worn := _texture(STRUCTURE_DIR + "%s_%s_damaged.png" % [kind, age])
+		var worn := _texture(STRUCTURE_DIR + "%s_%s_damaged.png" % [kind, name])
 		if worn != null:
 			return worn
-	return _texture(STRUCTURE_DIR + "%s_%s.png" % [kind, age])
+	return _texture(STRUCTURE_DIR + "%s_%s.png" % [kind, name])
+
+
+static func structure_name(kind: String, era: String) -> String:
+	## The name the era's intact structure is filed under: its own id when a pack staged one,
+	## otherwise the delivered age it borrows.
+	for name in art_names(era):
+		if ResourceLoader.exists(STRUCTURE_DIR + "%s_%s.png" % [kind, name]):
+			return name
+	return era_art(era)
 
 
 static func effect(file: String) -> Texture2D:

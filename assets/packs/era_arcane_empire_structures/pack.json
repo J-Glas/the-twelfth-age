@@ -1,0 +1,28 @@
+{
+ "id": "era_arcane_empire_structures",
+ "kind": "structures",
+ "source": "local ComfyUI 0.47.5, FLUX.2 Klein 4B fp8 + pixel-art sprite LoRA, seeds 7203, 7204; workflow pipelines/comfyui/era_art_workflow.json",
+ "licence": "Apache-2.0",
+ "facing": "right",
+ "canvas": [
+  160,
+  224
+ ],
+ "anchor": {
+  "x": "centre",
+  "y": "bottom"
+ },
+ "era": "arcane_empire",
+ "palette": "assets/packs/palettes.json -> eras.arcane_empire",
+ "notes": "Normalised by scripts/compose_era_packs.py: native grid recovered, era palette locked in OKLab, integer nearest-neighbour scaling, binary alpha, ground line locked at row 580 for plates.",
+ "canvases": {
+  "base": [
+   168,
+   236
+  ],
+  "turret": [
+   66,
+   118
+  ]
+ }
+}

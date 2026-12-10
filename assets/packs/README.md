@@ -212,3 +212,40 @@ file:
 
 Warnings never stop an import: they are the facing measurement saying it could not read a
 sheet, and they are there to be read by a person rather than resolved by a threshold.
+
+---
+
+## 7. How the era packs in this directory are made
+
+The six packs `era_<era>_plates` and `era_<era>_structures` are generated locally, not
+downloaded, and the chain is three files and three commands:
+
+| Step | What it does | File |
+|---|---|---|
+| draw | ComfyUI runs the pinned workflow with the job's prompt, seed and size | `pipelines/comfyui/era_art_workflow.json`, `pipelines/comfyui/jobs_era_art.json`, `scripts/generate_era_art.py` |
+| conform | regrid, lock the era palette, exact canvas and anchor, integer scaling, binary alpha, ground line | `assets/packs/palettes.json`, `scripts/compose_era_packs.py` |
+| admit | the gate below, then the sync that copies into `game/assets/` | `scripts/validate_asset_packs.py`, `scripts/sync_game_assets.py` |
+
+```bash
+tools/venv/Scripts/python.exe scripts/generate_era_art.py       # 12 jobs, ~4 minutes on a 4060 Ti
+tools/venv/Scripts/python.exe scripts/compose_era_packs.py
+tools/venv/Scripts/python.exe scripts/validate_asset_packs.py
+tools/venv/Scripts/python.exe scripts/sync_game_assets.py
+```
+
+Two consequences worth knowing before adding a pack by hand:
+
+* **A plate is not regridded.** It is drawn at 1280x720 and only its palette is locked, because
+  the window and the plate are the same size: a 320 px grid behind a 1280 px interface read as
+  a different game, and the engine's drawn midground made the mismatch obvious. An era whose
+  plate comes from a pack draws no mid layer at all (`ArtLibrary.mid_layer`), because the plate
+  carries its own horizon.
+* **A structure fills its declared box.** The box is per era (`game/data/visuals.json`:
+  160x224 / 168x236 / 172x244 for bases, 72x112 / 66x118 / 92x122 for turrets), the art is
+  regridded to that box's height, and any width overhang is cropped symmetrically. A pack that
+  ships a landscape-shaped fort would otherwise draw 30 % short of its own declared height,
+  which the smoke suite measures.
+
+`assets/packs/LICENSES.json` is the licence registry for everything in here, and
+`THIRD_PARTY_NOTICES.md` at the repository root is generated from it by
+`scripts/generate_third_party_notices.py` - never edited by hand.

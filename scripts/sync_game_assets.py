@@ -202,6 +202,45 @@ def check(operations: list[dict], manifest: dict) -> list[str]:
     return problems
 
 
+PACK_ROUTES = {
+    # pack file prefix -> where it lands inside game/assets. The era id in the filename is what
+    # art_library.gd looks for first, before it falls back to the delivered age alias.
+    "plates/field_": "battlefield",
+    "plates/ground_": "battlefield",
+    "plates/mid_": "battlefield",
+    "structures/base_": "structures",
+    "structures/turret_": "structures",
+}
+
+
+def plan_packs() -> dict[str, dict]:
+    """The outside art, routed into the same game paths the phases fill.
+
+    Packs are validated before they get here (the gate runs first in main), so this only maps
+    a file to its home. A pack file keeps its own name - `field_mythic_dawn.png` - which is how
+    the game finds era art before it falls back to the age it used to borrow.
+    """
+    operations: dict[Path, dict] = {}
+    if not PACKS.is_dir():
+        return operations
+    for pack in sorted(p for p in PACKS.iterdir() if p.is_dir()):
+        manifest = pack / "pack.json"
+        if not manifest.is_file():
+            continue
+        for source in sorted(pack.rglob("*.png")):
+            relative = source.relative_to(pack).as_posix()
+            folder = None
+            for prefix, home in PACK_ROUTES.items():
+                if relative.startswith(prefix):
+                    folder = home
+                    break
+            if folder is None:
+                continue
+            target = ART_TARGET / folder / source.name
+            operations[target] = {"source": source, "target": target, "phase": pack.name}
+    return operations
+
+
 def plan_art() -> tuple[list[dict], dict]:
     """The staged environment, structure, menu and midground art, and the manifest it makes.
 
@@ -348,6 +387,19 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     art_operations, art_manifest = plan_art()
+    # Outside art joins the same operation set, so one `--check` holds the whole tree - phases
+    # and packs - against its sources.
+    pack_operations = plan_packs()
+    for target, operation in pack_operations.items():
+        relative = target.relative_to(ART_TARGET).as_posix()
+        art_manifest["art"][relative] = {
+            "bytes": operation["source"].stat().st_size,
+            "sha256": sha256(operation["source"]),
+            "status": "PROVISIONAL",
+            "phase": operation["phase"],
+            "origin": "outside_pack",
+        }
+    art_operations = art_operations + list(pack_operations.values())
     if args.check:
         problems = check(operations, manifest) + check_art(art_operations, art_manifest)
         for problem in problems[:20]:

@@ -238,27 +238,37 @@ def check_plates(pack: Path, manifest: dict, report: Report) -> None:
 
 def check_structures(pack: Path, manifest: dict, report: Report) -> None:
     declared = tuple(manifest.get("canvas", [0, 0]))
+    # One pack may hold more than one kind of structure - a base is a different box from a
+    # turret - so a pack may declare `canvases` per role. Without it, every file in the pack
+    # is held to the single `canvas`.
+    per_role = {str(role): tuple(size)
+                for role, size in (manifest.get("canvases") or {}).items()}
     for path in frames_of(pack):
+        expected = declared
+        for role, size in per_role.items():
+            if path.name.startswith(role + "_"):
+                expected = size
+                break
         image = Image.open(path)
         report.frames += 1
-        if tuple(image.size) != declared:
-            report.block("%s: %s is %dx%d, the pack declares %dx%d"
-                         % (pack.name, path.name, image.size[0], image.size[1],
-                            declared[0], declared[1]))
+        if tuple(image.size) != expected:
+            report.block("%s: %s is %dx%d, the pack declares %dx%d for it"
+                         % (pack.name, path.relative_to(pack), image.size[0], image.size[1],
+                            expected[0], expected[1]))
             continue
         box = alpha_box(image)
         if box is None:
-            report.block("%s: %s has no visible pixels" % (pack.name, path.name))
+            report.block("%s: %s has no visible pixels" % (pack.name, path.relative_to(pack)))
             continue
         x0, _, x1, y1 = box
         if y1 != image.size[1]:
             report.block("%s: %s stands on row %d of %d; a structure must sit on the bottom "
                          "row so it lands on the ground line"
-                         % (pack.name, path.name, y1, image.size[1]))
+                         % (pack.name, path.relative_to(pack), y1, image.size[1]))
         centre = 0.5 * (x0 + x1)
         if abs(centre - image.size[0] / 2.0) > STRUCTURE_CENTRE_TOLERANCE:
             report.block("%s: %s is centred on column %.1f of %d"
-                         % (pack.name, path.name, centre, image.size[0]))
+                         % (pack.name, path.relative_to(pack), centre, image.size[0]))
 
 
 def check_units(pack: Path, manifest: dict, report: Report) -> None:

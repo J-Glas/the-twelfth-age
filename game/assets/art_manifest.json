@@ -1394,6 +1394,13 @@
    "sha256": "c3bb4361d8955207e6e1234a3649a478b74700cf24f987c5107ab9bdb25eb669",
    "status": "PROVISIONAL"
   },
+  "battlefield/field_arcane_empire.png": {
+   "bytes": 93130,
+   "origin": "outside_pack",
+   "phase": "era_arcane_empire_plates",
+   "sha256": "5d038da84c2ed149fb597493cc182bf6247079aab10138c9da1745a0c00fd06d",
+   "status": "PROVISIONAL"
+  },
   "battlefield/field_classical.png": {
    "bytes": 1053606,
    "origin": "external_cloud",
@@ -1422,11 +1429,32 @@
    "sha256": "55075b65c1d993ff84a8df634166e837d8ad79a7444d3a55549164e0f14f6ae3",
    "status": "PROVISIONAL"
   },
+  "battlefield/field_mythic_dawn.png": {
+   "bytes": 87497,
+   "origin": "outside_pack",
+   "phase": "era_mythic_dawn_plates",
+   "sha256": "280b132a8d32d8d33465d320642d71de3fb81bca5a49243f3a3df8eaecd61235",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/field_orbital.png": {
+   "bytes": 112593,
+   "origin": "outside_pack",
+   "phase": "era_orbital_plates",
+   "sha256": "a69da8ebe0fe4e41965e9d6655e524774eff0dfab43ddbbf839878973300b74b",
+   "status": "PROVISIONAL"
+  },
   "battlefield/field_stone.png": {
    "bytes": 1030902,
    "origin": "external_cloud",
    "phase": "phase06",
    "sha256": "e183afb2934933df4f4d99e37b8b2cfda761188a406e5b181747316287719afc",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/ground_arcane_empire.png": {
+   "bytes": 16801,
+   "origin": "outside_pack",
+   "phase": "era_arcane_empire_plates",
+   "sha256": "abe2b0d8125c000a4bea4308e08382bd0114b451c6eaed4b10c897c290fd15ff",
    "status": "PROVISIONAL"
   },
   "battlefield/ground_classical.png": {
@@ -1457,11 +1485,32 @@
    "sha256": "f8040f03963cfd2f54bd171c519b164b6131c97ad804b587cb86c54eb1287397",
    "status": "PROVISIONAL"
   },
+  "battlefield/ground_mythic_dawn.png": {
+   "bytes": 75898,
+   "origin": "outside_pack",
+   "phase": "era_mythic_dawn_plates",
+   "sha256": "67789f1135d047942c429229121477fa4e2e311334f512d441336e61a063ae9b",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/ground_orbital.png": {
+   "bytes": 19856,
+   "origin": "outside_pack",
+   "phase": "era_orbital_plates",
+   "sha256": "53966412b312daeba395a359880c6ff1b7921fd4e4788a7c97cd763fd76886d6",
+   "status": "PROVISIONAL"
+  },
   "battlefield/ground_stone.png": {
    "bytes": 70724,
    "origin": "external_generation",
    "phase": "phase08",
    "sha256": "a0845ce3f02f55b51cb693afeafe671e999e4a1a707a66e87099947f0906a8da",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/mid_arcane_empire.png": {
+   "bytes": 13658,
+   "origin": "outside_pack",
+   "phase": "era_arcane_empire_plates",
+   "sha256": "ca2d8f1461a16552edce7ab3cca55dc7212aa3445538d86ebfe24e4a082e257f",
    "status": "PROVISIONAL"
   },
   "battlefield/mid_classical.png": {
@@ -1490,6 +1539,20 @@
    "origin": "external_cloud",
    "phase": "phase06",
    "sha256": "16549aa88d059fd81a440365c60f8d35810e39314e3e6cf65f1ef5660efce346",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/mid_mythic_dawn.png": {
+   "bytes": 18993,
+   "origin": "outside_pack",
+   "phase": "era_mythic_dawn_plates",
+   "sha256": "27cbe7b2b23f97007fc5158ccfe14bd799523cdadd184aeb831103b564003046",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/mid_orbital.png": {
+   "bytes": 31061,
+   "origin": "outside_pack",
+   "phase": "era_orbital_plates",
+   "sha256": "182b3209eba76f2189d998cf51e3150760ef6cd06e7ada497ec7838edc7ef4e7",
    "status": "PROVISIONAL"
   },
   "battlefield/mid_stone.png": {
@@ -1604,6 +1667,13 @@
    "sha256": "53a468a0d2ed768c41662d0a4eddbd8be5f6bc6c843483fbf752588414d6fb00",
    "status": "PROVISIONAL"
   },
+  "structures/base_arcane_empire.png": {
+   "bytes": 10761,
+   "origin": "outside_pack",
+   "phase": "era_arcane_empire_structures",
+   "sha256": "308b2202916c310d1591c464bd6312d150043539236102dd5ec6b5d0f1731f19",
+   "status": "PROVISIONAL"
+  },
   "structures/base_classical.png": {
    "bytes": 151315,
    "origin": "external_generation",
@@ -1660,6 +1730,20 @@
    "sha256": "3a41eb821c904e150c98ea606609b99f108a74723d14e81affaf6c5cccf6f68f",
    "status": "PROVISIONAL"
   },
+  "structures/base_mythic_dawn.png": {
+   "bytes": 10455,
+   "origin": "outside_pack",
+   "phase": "era_mythic_dawn_structures",
+   "sha256": "5ed9b0ba3c178c7f0c92272277a71cc77348aa1c264c953574ba7182e5da94f3",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_orbital.png": {
+   "bytes": 8471,
+   "origin": "outside_pack",
+   "phase": "era_orbital_structures",
+   "sha256": "acdda29e8ea800e141cc26d62d8ec9908eace6e52e6436072ed6ce840aba0491",
+   "status": "PROVISIONAL"
+  },
   "structures/base_stone.png": {
    "bytes": 161491,
    "origin": "external_generation",
@@ -1672,6 +1756,13 @@
    "origin": "external_generation",
    "phase": "phase08",
    "sha256": "7167c038ffa8cddb997bf488686f7370d210fc042f50e22e8c12e998e96fe136",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_arcane_empire.png": {
+   "bytes": 2459,
+   "origin": "outside_pack",
+   "phase": "era_arcane_empire_structures",
+   "sha256": "d981503c127b97002b5172d9ce0842d5766d92dbcd7686fc72931686b25c6133",
    "status": "PROVISIONAL"
   },
   "structures/turret_classical.png": {
@@ -1728,6 +1819,20 @@
    "origin": "external_generation",
    "phase": "phase08",
    "sha256": "00482b1ac5b858db3eea6a73cc135a45df57fcf9f2fbca94873222d687abe957",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_mythic_dawn.png": {
+   "bytes": 2736,
+   "origin": "outside_pack",
+   "phase": "era_mythic_dawn_structures",
+   "sha256": "4719e137a94ab1a1d875a7cb12bf0347c4ee43060c99b7b3fab8255a4e517c29",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_orbital.png": {
+   "bytes": 3554,
+   "origin": "outside_pack",
+   "phase": "era_orbital_structures",
+   "sha256": "dccf8922ae0b404a8a77188e658b6f9a296de58419d82d35e6e5c2c717f97ac7",
    "status": "PROVISIONAL"
   },
   "structures/turret_stone.png": {

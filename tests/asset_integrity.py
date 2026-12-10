@@ -202,6 +202,29 @@ def main() -> int:
         check(proof.returncode == 0, "the facing rule catches a mirrored sheet",
               (proof.stdout or "").strip()[:300])
 
+    # 1d. The licence registry and the notices it generates. A notice that drifted from the
+    # registry would be a claim about terms nobody checked, so the file is a rendering and the
+    # suite holds it to its source.
+    registry = ROOT / "assets" / "packs" / "LICENSES.json"
+    notices = ROOT / "scripts" / "generate_third_party_notices.py"
+    check(registry.is_file(), "the licence registry exists", str(registry.relative_to(ROOT)))
+    check(notices.is_file(), "the notices generator exists", str(notices.relative_to(ROOT)))
+    if registry.is_file() and notices.is_file():
+        rendered = subprocess.run(
+            [str(python), str(notices), "--check"], capture_output=True, text=True, cwd=ROOT
+        )
+        check(rendered.returncode == 0,
+              "THIRD_PARTY_NOTICES.md is generated from the registry, not hand-written",
+              (rendered.stderr or rendered.stdout).strip()[:300])
+        terms = json.loads(registry.read_text(encoding="utf-8"))
+        ceiling = float(terms.get("budget", {}).get("ceiling", -1))
+        check(ceiling == 0.0, "the art budget is still zero", str(ceiling))
+        unclear = [entry["id"] for entry in terms.get("entries", [])
+                   if not entry.get("terms", {}).get("distribution_on_steam")
+                   or entry.get("terms", {}).get("royalties_or_fees") != "none"]
+        check(not unclear, "every recorded artefact allows Steam distribution with no royalties",
+              ", ".join(unclear))
+
     # 2. The manifest exists and is well formed.
     check(MANIFEST.is_file(), "units_manifest.json exists")
     if not MANIFEST.is_file():
