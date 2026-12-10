@@ -1,150 +1,153 @@
 {
-  "_about": "The accepted outcome of the fixed-seed match in game/data/golden_match_scenario.json (REQ-G01, REQ-G08). The `sim` suite replays that match and compares three things: the state fingerprint against `fingerprint`, the closing state against `final_state_fingerprint`, and the hash of the scenario file against `scenario_sha256`. If any of them differs the suite fails. `fingerprint` is a digest of the whole trajectory - every step's state is folded into one running SHA-256 - because a snapshot of the closing state alone is blind here: this match wipes out both armies, so a change to damage, attack interval or move speed can leave the last frame identical while a different fight produced it. Re-recording is deliberate: change the scenario or the rules, run `tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game --script res://tests/match_fingerprint.gd`, and write the new values here in the same commit as the change that caused them.",
-  "schema": 1,
-  "requirement": [
-    "REQ-G01",
-    "REQ-G08"
-  ],
-  "scenario": "game/data/golden_match_scenario.json",
-  "scenario_sha256": "56d28e6cb3885737ad2743b5dae2924016f143ef5f0d42a5451eea67384e55b2",
-  "seed": 20260101,
-  "steps": 3600,
-  "steps_folded": 3600,
-  "step_seconds": 0.0166666666666667,
-  "simulated_seconds": 60.0,
-  "fingerprint": "3742b6a7b8271e5bbd4a103f727f32cbf818d7ce8223297f9706a9d35b62be17",
-  "final_state_fingerprint": "1bf739666e9bf2e702656a4028786ef35106c0d84890a67cf61d586d2915c5f7",
-  "engine": "4.7.2.stable.official.ed1daf0bf",
-  "recorded_with": "Re-recorded for D72: an era advance no longer restores the whole base pool (base.era_advance_heal_fraction = 0) and long matches end through the attrition phase, so the rules that produce this match changed. The differing value is the enemy base: 1500 of 2100 after its era advance at step 3240, where the earlier record had a full 2100.",
-  "recorded_outcome": {
-    "ended": false,
-    "entities": 4,
-    "paused": false,
-    "projectiles": 0,
-    "result": "",
-    "sides": {
-      "enemy": {
-        "base_health": 1500,
-        "base_max_health": 2100,
-        "era": 1,
-        "era_name": "Classical Age",
-        "experience": 196.9,
-        "kills": 4,
-        "lost": 4,
-        "supplies": 110.2,
-        "trained": 4,
-        "turrets": 1,
-        "units": 0
-      },
-      "player": {
-        "base_health": 1725,
-        "base_max_health": 1725,
-        "era": 0,
-        "era_name": "Stone Age",
-        "experience": 177.5,
-        "kills": 4,
-        "lost": 4,
-        "supplies": 240.0,
-        "trained": 4,
-        "turrets": 1,
-        "units": 0
-      }
-    },
-    "time": 60.0
+ "_about": "The accepted outcome of the fixed-seed match in game/data/golden_match_scenario.json (REQ-G01, REQ-G08). The `sim` suite replays that match and compares three things: the state fingerprint against `fingerprint`, the closing state against `final_state_fingerprint`, and the hash of the scenario file against `scenario_sha256`. If any of them differs the suite fails. `fingerprint` is a digest of the whole trajectory - every step's state is folded into one running SHA-256 - because a snapshot of the closing state alone is blind here: this match wipes out both armies, so a change to damage, attack interval or move speed can leave the last frame identical while a different fight produced it. Re-recording is deliberate: change the scenario or the rules, run `tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game --script res://tests/match_fingerprint.gd`, and write the new values here in the same commit as the change that caused them.",
+ "schema": 1,
+ "requirement": [
+  "REQ-G01",
+  "REQ-G08"
+ ],
+ "scenario": "game/data/golden_match_scenario.json",
+ "scenario_sha256": "56d28e6cb3885737ad2743b5dae2924016f143ef5f0d42a5451eea67384e55b2",
+ "seed": 20260101,
+ "steps": 3600,
+ "steps_folded": 3600,
+ "step_seconds": 0.0166666666666667,
+ "simulated_seconds": 60.00000000000012,
+ "fingerprint": "ecc6e90cda8c9f1ec275d715745f4021f215ab39f237aa39e7a629f5c9784536",
+ "final_state_fingerprint": "d914ff0cc53da2e73af2a8568d18ed5dd61d35d92109061ba04f9accf13fb751",
+ "engine": "4.7.2.stable.official.ed1daf0bf",
+ "recorded_with": "tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game --script res://tests/match_fingerprint.gd",
+ "recorded_outcome": {
+  "ended": false,
+  "entities": 5,
+  "paused": false,
+  "projectiles": 0,
+  "result": "",
+  "sides": {
+   "enemy": {
+    "base_health": 1500,
+    "base_max_health": 2100,
+    "era": 1,
+    "era_name": "Classical Age",
+    "experience": 181.5,
+    "kills": 3,
+    "lost": 4,
+    "queue": [],
+    "supplies": 101.2,
+    "trained": 4,
+    "turrets": 1,
+    "units": 0
+   },
+   "player": {
+    "base_health": 1725,
+    "base_max_health": 1725,
+    "era": 0,
+    "era_name": "Stone Age",
+    "experience": 177.5,
+    "kills": 4,
+    "lost": 3,
+    "queue": [],
+    "supplies": 240.0,
+    "trained": 4,
+    "turrets": 1,
+    "units": 1
+   }
   },
-  "recorded_actions": [
-    {
-      "action": "train",
-      "era_after": 0,
-      "ok": true,
-      "side": "player",
-      "step": 0,
-      "unit": "prehistoric_melee"
-    },
-    {
-      "action": "train",
-      "era_after": 0,
-      "ok": true,
-      "side": "enemy",
-      "step": 0,
-      "unit": "prehistoric_melee"
-    },
-    {
-      "action": "train",
-      "era_after": 0,
-      "ok": true,
-      "side": "player",
-      "step": 0,
-      "unit": "prehistoric_hunter"
-    },
-    {
-      "action": "train",
-      "era_after": 0,
-      "ok": true,
-      "side": "enemy",
-      "step": 0,
-      "unit": "prehistoric_ranged"
-    },
-    {
-      "action": "train",
-      "era_after": 0,
-      "ok": true,
-      "side": "player",
-      "step": 360,
-      "unit": "prehistoric_melee"
-    },
-    {
-      "action": "train",
-      "era_after": 0,
-      "ok": true,
-      "side": "enemy",
-      "step": 360,
-      "unit": "prehistoric_hunter"
-    },
-    {
-      "action": "upgrade_base",
-      "era_after": 0,
-      "ok": true,
-      "side": "player",
-      "step": 720
-    },
-    {
-      "action": "buy_turret",
-      "era_after": 0,
-      "ok": true,
-      "side": "enemy",
-      "step": 720
-    },
-    {
-      "action": "buy_turret",
-      "era_after": 0,
-      "ok": true,
-      "side": "player",
-      "step": 1080
-    },
-    {
-      "action": "train",
-      "era_after": 0,
-      "ok": true,
-      "side": "player",
-      "step": 1800,
-      "unit": "prehistoric_melee"
-    },
-    {
-      "action": "train",
-      "era_after": 0,
-      "ok": true,
-      "side": "enemy",
-      "step": 1800,
-      "unit": "prehistoric_melee"
-    },
-    {
-      "action": "advance_era",
-      "era_after": 1,
-      "ok": true,
-      "side": "enemy",
-      "step": 3240
-    }
-  ],
-  "verify_with": "powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite sim"
+  "time": 60.0
+ },
+ "recorded_actions": [
+  {
+   "action": "train",
+   "era_after": 0,
+   "ok": true,
+   "side": "player",
+   "step": 0,
+   "unit": "prehistoric_melee"
+  },
+  {
+   "action": "train",
+   "era_after": 0,
+   "ok": true,
+   "side": "enemy",
+   "step": 0,
+   "unit": "prehistoric_melee"
+  },
+  {
+   "action": "train",
+   "era_after": 0,
+   "ok": true,
+   "side": "player",
+   "step": 0,
+   "unit": "prehistoric_hunter"
+  },
+  {
+   "action": "train",
+   "era_after": 0,
+   "ok": true,
+   "side": "enemy",
+   "step": 0,
+   "unit": "prehistoric_ranged"
+  },
+  {
+   "action": "train",
+   "era_after": 0,
+   "ok": true,
+   "side": "player",
+   "step": 360,
+   "unit": "prehistoric_melee"
+  },
+  {
+   "action": "train",
+   "era_after": 0,
+   "ok": true,
+   "side": "enemy",
+   "step": 360,
+   "unit": "prehistoric_hunter"
+  },
+  {
+   "action": "upgrade_base",
+   "era_after": 0,
+   "ok": true,
+   "side": "player",
+   "step": 720
+  },
+  {
+   "action": "buy_turret",
+   "era_after": 0,
+   "ok": true,
+   "side": "enemy",
+   "step": 720
+  },
+  {
+   "action": "buy_turret",
+   "era_after": 0,
+   "ok": true,
+   "side": "player",
+   "step": 1080
+  },
+  {
+   "action": "train",
+   "era_after": 0,
+   "ok": true,
+   "side": "player",
+   "step": 1800,
+   "unit": "prehistoric_melee"
+  },
+  {
+   "action": "train",
+   "era_after": 0,
+   "ok": true,
+   "side": "enemy",
+   "step": 1800,
+   "unit": "prehistoric_melee"
+  },
+  {
+   "action": "advance_era",
+   "era_after": 1,
+   "ok": true,
+   "side": "enemy",
+   "step": 3240
+  }
+ ],
+ "verify_with": "powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite sim",
+ "_reason": "Re-recorded for milestone M2: units now build before they walk (training queue), so the same scripted inputs produce a different, later fight. The scenario itself is unchanged (scenario_sha256 is the same file), which is what makes this a rules change rather than a new match."
 }

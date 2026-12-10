@@ -89,6 +89,17 @@ class TeamBadge:
 			draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), ink, 2.0)
 var _player_base_bar: ProgressBar
 var _enemy_base_bar: ProgressBar
+## The match controls in the top-right corner: the speed toggle and the pause button. Both are
+## presentation, and neither changes a rule.
+var _speed_button: Button
+var _pause_button: Button
+## The five queue slots and the caption above them. The slots are rebuilt with the bar; only
+## their contents change as orders are placed, built and cancelled.
+var _queue_row: HBoxContainer
+var _queue_slots: Array = []
+var _queue_caption: Label
+## The lane overview: where the view is in a field wider than the window.
+var _overview: Overview
 
 
 func _ready() -> void:
@@ -112,48 +123,84 @@ func _build() -> void:
 	# The status strip: one row per side, each with its team's accent bar and a real health
 	# bar under the numbers. A base's state is the thing a player checks most often, and two
 	# numbers separated by a slash are not a bar.
+	# The resource strip (top left): one compact row per side, a team badge, and a base bar.
+	# Three numbers and a bar - the Age of War 1 shape - because the metadata about a battle
+	# belongs at its edge and never on it.
 	var top := PanelContainer.new()
 	top.name = "StatusStrip"
-	top.position = Vector2(12, 10)
-	top.custom_minimum_size = Vector2(700, 0)
+	top.position = Vector2(10, 8)
+	top.custom_minimum_size = Vector2(560, 0)
 	var top_box := VBoxContainer.new()
-	top_box.add_theme_constant_override("separation", 4)
+	top_box.add_theme_constant_override("separation", 2)
 	top.add_child(top_box)
 
 	var player_row := HBoxContainer.new()
-	player_row.add_theme_constant_override("separation", 8)
+	player_row.add_theme_constant_override("separation", 6)
 	top_box.add_child(player_row)
 	_player_badge = _team_badge(player_row, Battle.SIDE_PLAYER, BLUE)
 	_player_accent = _accent_bar(player_row, BLUE)
 	var player_stack := VBoxContainer.new()
-	player_stack.add_theme_constant_override("separation", 3)
+	player_stack.add_theme_constant_override("separation", 2)
 	player_row.add_child(player_stack)
-	_player_info = _label(player_stack, "", BLUE, 16)
+	_player_info = _label(player_stack, "", BLUE, 13)
 	_player_base_bar = _health_bar(player_stack, BLUE)
 
 	var enemy_row := HBoxContainer.new()
-	enemy_row.add_theme_constant_override("separation", 8)
+	enemy_row.add_theme_constant_override("separation", 6)
 	top_box.add_child(enemy_row)
 	_enemy_badge = _team_badge(enemy_row, Battle.SIDE_ENEMY, ORANGE)
 	_enemy_accent = _accent_bar(enemy_row, ORANGE)
 	var enemy_stack := VBoxContainer.new()
-	enemy_stack.add_theme_constant_override("separation", 3)
+	enemy_stack.add_theme_constant_override("separation", 2)
 	enemy_row.add_child(enemy_stack)
-	_enemy_info = _label(enemy_stack, "", ORANGE, 16)
+	_enemy_info = _label(enemy_stack, "", ORANGE, 13)
 	_enemy_base_bar = _health_bar(enemy_stack, ORANGE)
-
-	_timer = _label(top_box, "", INK, 14)
-	# The team cue belongs with the status it explains, not plastered across the sky the
-	# playtest complained about: one short line inside the status panel. The onboarding that
-	# used to be shouted over the field now lives in the Player Experience guide (REQ-L01).
+	# The team cue in words, at 10 px inside the plate: an accessibility statement, not a
+	# caption over the field (REQ-L01). It says which colour is which side for a player who
+	# cannot separate the two hues.
 	var legend := _label(top_box,
 		"Legend: blue is you, from the left. Orange is the enemy, from the right.",
-		DIM, 12)
+		DIM, 10)
 	legend.name = "Legend"
-	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	legend.custom_minimum_size = Vector2(676, 0)
+	legend.clip_text = true
+	legend.custom_minimum_size = Vector2(548, 0)
 	_root.add_child(top)
 	top.reset_size()
+
+	# The clock and the match controls (top right). The clock is a corner readout, not a
+	# sentence: the rules it used to describe are on the buttons that act on them.
+	var corner := HBoxContainer.new()
+	corner.name = "CornerControls"
+	corner.add_theme_constant_override("separation", 6)
+	corner.position = Vector2(1040, 8)
+	corner.alignment = BoxContainer.ALIGNMENT_END
+	_timer = _label(corner, "", INK, 15)
+	_timer.custom_minimum_size = Vector2(52, 0)
+	_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_speed_button = _button(corner, "1x", func() -> void: _cycle_speed(),
+		"icon_attack_speed")
+	_speed_button.tooltip_text = ("Play at normal speed or at double speed. The simulation " \
+		+ "is the same at both; only how fast you watch it changes.")
+	_pause_button = _button(corner, "Pause", func() -> void: battle.toggle_pause())
+	_pause_button.tooltip_text = ("Stop the clock. Nothing moves and nothing is decided while " \
+		+ "the match is paused; the pause sheet opens with the settings.")
+	_root.add_child(corner)
+	corner.reset_size()
+
+	# The lane overview: a thin strip in the bottom frame showing where the view is in a field
+	# twice the window's width, and the two bases as marks on it. Clicking it jumps the view.
+	# It lives in the HUD, not over the field, because the field is exactly what it must not
+	# cover (spec §4).
+	_overview = Overview.new()
+	_overview.name = "Overview"
+	_overview.position = Vector2(620, 12)
+	_overview.size = Vector2(400, 14)
+	_overview.battle = battle
+	_overview.mouse_filter = Control.MOUSE_FILTER_STOP
+	_overview.tooltip_text = "Where you are looking. Click anywhere on this strip to move the " \
+		+ "view there."
+	_overview.pressed = func(fraction: float) -> void: goto_overview_fraction(fraction)
+	_root.add_child(_overview)
 
 	_bottom_bar()
 	_pause_sheet = _build_pause_sheet()
@@ -206,7 +253,7 @@ func _accent_bar(parent: Node, colour: Color) -> ColorRect:
 
 func _health_bar(parent: Node, colour: Color) -> ProgressBar:
 	var bar := ProgressBar.new()
-	bar.custom_minimum_size = Vector2(420, 7)
+	bar.custom_minimum_size = Vector2(300, 6)
 	bar.show_percentage = false
 	bar.max_value = 100.0
 	bar.value = 100.0
@@ -237,21 +284,47 @@ func _bottom_bar() -> void:
 	column.add_theme_constant_override("separation", 2)
 	panel.add_child(column)
 
+	# The action row: the four decisions a match is made of, then the platform buttons, then
+	# the queue at the right edge where a player who has just ordered something looks. The
+	# verbose labels the playtest saw ("Advance era (E)", "Reinforce base (B)") became the
+	# tooltip: a bar of eight sentences is a manual, not a bar.
 	var actions := HBoxContainer.new()
+	actions.name = "Actions"
+	actions.add_theme_constant_override("separation", 4)
 	column.add_child(actions)
-	var advance_button := _button(actions, "Advance era (E)", _advance_era, "icon_era")
-	advance_button.tooltip_text = ("Spend supplies and experience to reach the next era. "
-		+ "The whole field is re-dressed for it, and both sides see the new era.")
-	var turret_button := _button(actions, "Build turret (T)", _buy_turret)
+	var advance_button := _button(actions, "Era", _advance_era, "icon_era")
+	advance_button.tooltip_text = ("Spend gold and experience to reach the next era. The "
+		+ "whole field is re-dressed for it, both sides see the new era, and your base's health "
+		+ "pool is raised with it. Key E.")
+	var turret_button := _button(actions, "Turret", _buy_turret, "icon_population")
 	turret_button.tooltip_text = ("Place a defensive turret in front of your base. It fires "
-		+ "on the nearest enemy in range and counts toward your population.")
-	var base_button := _button(actions, "Reinforce base (B)", _upgrade_base, "icon_reinforce")
+		+ "on the nearest enemy in range and counts toward your population. Key T.")
+	var base_button := _button(actions, "Reinforce", _upgrade_base, "icon_reinforce")
 	base_button.tooltip_text = ("Raise the base health pool. It raises the ceiling; it does "
-		+ "not repair the damage the base has already taken.")
-	_button(actions, "Pause (Space)", func() -> void: battle.toggle_pause())
-	_button(actions, "Effects (V)", func() -> void: _toggle_effects())
-	_button(actions, "Restart (R)", func() -> void: battle.restart())
-	_button(actions, "Menu (Esc)", func() -> void: _to_menu())
+		+ "not repair the damage the base has already taken. Key B.")
+	var effects_button := _button(actions, "Effects", func() -> void: _toggle_effects())
+	effects_button.tooltip_text = ("Turn the smoke, dust and sparks on or off. The fighting "
+		+ "and the damage numbers are unchanged either way. Key V.")
+	var restart_button := _button(actions, "Restart", func() -> void: battle.restart())
+	restart_button.tooltip_text = ("Start the same match again from the beginning, with a "
+		+ "fresh field on both sides. Key R.")
+	var menu_button := _button(actions, "Menu", func() -> void: _to_menu())
+	menu_button.tooltip_text = ("Leave this match and go back to the main menu. The match is "
+		+ "not saved. Key Esc.")
+
+	var spacer := Control.new()
+	spacer.name = "ActionSpacer"
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	actions.add_child(spacer)
+	_queue_caption = _label(actions, "QUEUE", DIM, 10)
+	_queue_row = HBoxContainer.new()
+	_queue_row.name = "QueueRow"
+	_queue_row.add_theme_constant_override("separation", 3)
+	actions.add_child(_queue_row)
+	_queue_slots.clear()
+	for slot in range(battle.queue_capacity()):
+		_queue_slots.append(_build_queue_slot(slot))
 
 	# The roster grows as eras unlock, and a card is wider than a plain button was: the row
 	# scrolls sideways rather than wrapping a card out of the panel, so the twelfth unit of
@@ -275,17 +348,152 @@ func _bottom_bar() -> void:
 	_roster_row.add_theme_constant_override("separation", 6)
 	_roster_scroll.add_child(_roster_row)
 
-	# The status line: the one place that answers "what am I pointing at" and "why was that
-	# refused". It is bounded inside this panel, so it can never draw raw white text over the
-	# units it is describing (the playtest's overlapping info line). It replaces the loose
-	# notice that used to float at y = 548, across the lane.
-	_notice = _label(column, "", Color(1.0, 0.85, 0.4), 12)
+	# The tooltip strip: the one fixed line inside the frame that answers "what am I pointing
+	# at" and "why was that refused". It is bounded inside this panel, so it can never draw
+	# raw text over the units it describes, and it is one line, so it can never grow into the
+	# lane as the copy changes (spec §4, REQ-L01).
+	_notice = _label(column, "", Color(1.0, 0.85, 0.4), 11)
 	_notice.name = "StatusLine"
 	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_notice.custom_minimum_size = Vector2(1256, 0)
+	_notice.custom_minimum_size = Vector2(1256, 14)
 	_notice.clip_text = true
 	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(panel)
+
+
+## The lane overview strip. It draws the field as one bar, the two bases as marks, and the
+## window the camera shows as a lit box, and it turns a click into a camera position. It reads
+## the battle and never writes a rule: `set_camera_x` is the only thing a click does.
+class Overview extends Control:
+	var battle: Battle = null
+	var pressed: Callable
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		queue_redraw()
+
+	func _process(_delta: float) -> void:
+		if battle != null:
+			queue_redraw()
+
+	func _gui_input(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			var size_x: float = maxf(size.x, 1.0)
+			var fraction := clampf(click.position.x / size_x, 0.0, 1.0)
+			if pressed.is_valid():
+				pressed.call(fraction)
+			accept_event()
+
+	func _draw() -> void:
+		if battle == null:
+			return
+		var ink := Color(0.04, 0.045, 0.06, 0.92)
+		var frame := Color(0.42, 0.44, 0.52, 0.9)
+		draw_rect(Rect2(Vector2.ZERO, size), ink, true)
+		draw_rect(Rect2(Vector2.ZERO, size), frame, false, 1.0)
+		var width := maxf(float(battle.data.balance.get("battlefield", {}).get("width", 1.0)), 1.0)
+		# The two bases, as their own colours: the lane reads as a line between two doors.
+		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+			var base = battle.base_of(side)
+			if base == null:
+				continue
+			var x: float = clampf(base.x / width, 0.0, 1.0) * size.x
+			var colour: Color = BLUE if side == Battle.SIDE_PLAYER else ORANGE
+			draw_rect(Rect2(Vector2(x - 2.0, 1.0), Vector2(4.0, size.y - 2.0)), colour, true)
+		# The window the camera shows.
+		var span := battle.camera_max() - battle.camera_min()
+		var view_share: float = 1.0 if span <= 0.0 else 			clampf(battle._view_width() / width, 0.0, 1.0)
+		var start: float = clampf(battle.camera_fraction(), 0.0, 1.0) * (1.0 - view_share)
+		var window_rect := Rect2(Vector2(start * size.x, 2.0),
+			Vector2(maxf(view_share * size.x, 8.0), size.y - 4.0))
+		draw_rect(window_rect, Color(1.0, 1.0, 1.0, 0.18), true)
+		draw_rect(window_rect, Color(1.0, 1.0, 1.0, 0.55), false, 1.0)
+
+
+func goto_overview_fraction(fraction: float) -> void:
+	## A click on the overview, as a camera position: 0 is the player's end, 1 the enemy's.
+	battle.set_camera_x(battle.camera_min()
+		+ (battle.camera_max() - battle.camera_min()) * clampf(fraction, 0.0, 1.0))
+
+
+func _build_queue_slot(index: int) -> Button:
+	## One slot of the five-slot training queue. A slot is a button, so a click cancels that
+	## order and refunds it - the interaction the spec asks for - and it paints the share of
+	## its build that is done, so the head of the queue is legible without a number.
+	##
+	## The slot holds no rule: what it shows comes from `battle.snapshot()`, and what it does
+	## is `battle.cancel_queued()`. A slot that decided for itself whether a cancel was legal
+	## would be a second opinion about the rules.
+	var slot := Button.new()
+	slot.name = "QueueSlot%d" % index
+	slot.custom_minimum_size = Vector2(30, 26)
+	slot.focus_mode = Control.FOCUS_NONE
+	slot.clip_text = true
+	slot.set_meta("slot", index)
+	slot.tooltip_text = "An empty queue slot. Queued units are built here, one at a time, " \
+		+ "in the order you ordered them."
+	var fill := ColorRect.new()
+	fill.name = "Progress"
+	fill.color = INK
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fill.position = Vector2(2, 20)
+	fill.size = Vector2(0, 4)
+	slot.add_child(fill)
+	slot.set_meta("fill", fill)
+	slot.pressed.connect(func() -> void: _cancel_queued(index))
+	_queue_row.add_child(slot)
+	return slot
+
+
+func _cancel_queued(index: int) -> void:
+	if battle.cancel_queued(Battle.SIDE_PLAYER, index):
+		_ui_sound("click")
+		_refresh_queue_slots()
+
+
+func on_queue_changed() -> void:
+	## Called by the battle the moment the queue changes, so a slot never shows an order that
+	## has already been cancelled or a price that has already been paid.
+	if _queue_slots.is_empty():
+		return
+	_refresh_queue_slots()
+
+
+func _refresh_queue_slots() -> void:
+	if _queue_slots.is_empty():
+		return
+	var rows: Array = (battle.snapshot()["sides"]["player"].get("queue", []) as Array)
+	for index in range(_queue_slots.size()):
+		var slot: Button = _queue_slots[index]
+		var fill: ColorRect = slot.get_meta("fill")
+		if index >= rows.size():
+			slot.text = ""
+			slot.disabled = true
+			slot.tooltip_text = "An empty queue slot. Queued units are built here, one at a " \
+				+ "time, in the order you ordered them."
+			fill.size = Vector2(0, 4)
+			continue
+		var row: Dictionary = rows[index]
+		var unit := battle.data.unit(String(row.get("unit_id", "")))
+		slot.disabled = false
+		slot.text = "%d" % (index + 1) if String(unit.get("name", "")) == "" \
+			else String(unit.get("name", "")).substr(0, 1)
+		var progress := float(row.get("progress", 0.0))
+		slot.tooltip_text = ("%s - %d%% built. Click to cancel and refund %d gold."
+			% [String(unit.get("name", row.get("unit_id", ""))), int(round(progress * 100.0)),
+				int(round(float(row.get("cost", 0.0))))]) 
+		fill.size = Vector2(maxf(0.0, 26.0 * progress), 4)
+		fill.color = BLUE.lerp(INK, 0.35)
+
+
+func _cycle_speed() -> void:
+	## 1x and 2x. The multiplier is applied to how much simulation time a frame consumes, so
+	## it changes how fast the match is watched and nothing about what it decides.
+	battle.time_scale = 2.0 if is_equal_approx(battle.time_scale, 1.0) else 1.0
+	if _speed_button != null:
+		_speed_button.text = "%dx" % int(battle.time_scale)
+	_ui_sound("click")
 
 
 func _build_pause_sheet() -> Control:
@@ -522,15 +730,17 @@ func _build_era_banner() -> Control:
 	# mid-fight when their era turns over keeps playing underneath it (REQ-I04).
 	var panel := PanelContainer.new()
 	panel.name = "EraBanner"
-	panel.position = Vector2(340, 150)
-	panel.size = Vector2(600, 92)
+	# Anchored to the top band, under the resource strip: an announcement belongs at the edge
+	# of the field with the rest of the interface, not across the sky above the fighting.
+	panel.position = Vector2(340, 96)
+	panel.size = Vector2(600, 68)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.visible = false
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
 	panel.add_child(column)
-	_era_banner_title = _label(column, "", INK, 26)
-	_era_banner_blurb = _label(column, "", DIM, 15)
+	_era_banner_title = _label(column, "", INK, 19)
+	_era_banner_blurb = _label(column, "", DIM, 12)
 	_era_banner_blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_era_banner_blurb.custom_minimum_size = Vector2(560, 0)
 	_root.add_child(panel)
@@ -704,6 +914,7 @@ func _refresh() -> void:
 	if battle.era_index(Battle.SIDE_PLAYER) != _roster_era:
 		_rebuild_roster()
 	_refresh_cards()
+	_refresh_queue_slots()
 	_show_focus_hint()
 
 

@@ -80,8 +80,10 @@ func _run_all() -> void:
 	_test_combat_contact()
 	_test_hud()
 	_test_hud_stays_out_of_the_lane()
+	_test_scrolling_lane()
 	_test_presentation_settings()
 	_test_recruitment()
+	_test_training_queue()
 	_test_end_overlay()
 	_test_era_banner()
 	_test_team_identity()
@@ -1055,6 +1057,88 @@ func _test_presentation_settings() -> void:
 		"settings smoke removes its temporary profile")
 
 
+func _test_training_queue() -> void:
+	# The training queue is a rule, not a widget (spec §3): five slots, one build at a time in
+	# the order they were ordered, a full refund when a slot is cancelled, and a queued body
+	# counting against the population cap so the cap cannot be discovered on arrival.
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 31, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	check(battle.queue_capacity() == 5, "REQ-B07 the queue has five slots",
+		str(battle.queue_capacity()))
+	var unit_id := String(battle.data.roster(0)[0])
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+	var cost := float(battle.data.unit(unit_id).get("cost", 0.0))
+	var before := battle.supplies(Battle.SIDE_PLAYER)
+	for index in range(5):
+		check(battle.train_unit(Battle.SIDE_PLAYER, unit_id),
+			"REQ-B07 slot %d accepts an order" % index)
+	check(battle.queue_of(Battle.SIDE_PLAYER).size() == 5,
+		"REQ-B07 five orders fill the queue", str(battle.queue_of(Battle.SIDE_PLAYER).size()))
+	check(is_equal_approx(battle.supplies(Battle.SIDE_PLAYER), before - cost * 5.0),
+		"REQ-B07 every queued order is paid for when it is queued",
+		"%0.1f vs %0.1f" % [battle.supplies(Battle.SIDE_PLAYER), before - cost * 5.0])
+	var refused := battle.can_train(Battle.SIDE_PLAYER, unit_id)
+	check(not bool(refused["ok"]) and String(refused["reason"]) == "queue full",
+		"REQ-B07 a sixth order is refused with a reason", String(refused["reason"]))
+	check(not battle.train_unit(Battle.SIDE_PLAYER, unit_id),
+		"REQ-B07 a sixth order is refused")
+
+	# Cancelling refunds every coin and keeps the rest of the plan in order.
+	var order := battle.queue_of(Battle.SIDE_PLAYER)
+	var refund_before := battle.supplies(Battle.SIDE_PLAYER)
+	check(battle.cancel_queued(Battle.SIDE_PLAYER, 1), "REQ-B07 a queued slot can be cancelled")
+	check(is_equal_approx(battle.supplies(Battle.SIDE_PLAYER), refund_before + cost),
+		"REQ-B07 cancelling refunds the whole cost",
+		"%0.1f vs %0.1f" % [battle.supplies(Battle.SIDE_PLAYER), refund_before + cost])
+	check(battle.queue_of(Battle.SIDE_PLAYER).size() == 4
+		and String(battle.queue_of(Battle.SIDE_PLAYER)[1]["unit_id"])
+			== String(order[2]["unit_id"]),
+		"REQ-B07 the queue keeps its order after a cancel")
+	check(not battle.cancel_queued(Battle.SIDE_PLAYER, 9),
+		"REQ-B07 cancelling an empty slot is refused rather than silently ignored")
+
+	# One build at a time, the head first, and the field gains a body per completed build.
+	var queue_head := String(battle.queue_of(Battle.SIDE_PLAYER)[0]["unit_id"])
+	var units := battle.population(Battle.SIDE_PLAYER)
+	var seconds := battle.build_seconds(queue_head)
+	check(seconds > 0.0, "REQ-B07 a build takes a declared time", str(seconds))
+	battle.step(seconds * 0.5)
+	check(battle.population(Battle.SIDE_PLAYER) == units,
+		"REQ-B07 half a build puts nothing on the field")
+	check(battle.queue_progress(Battle.SIDE_PLAYER) > 0.4
+		and battle.queue_progress(Battle.SIDE_PLAYER) < 0.6,
+		"REQ-B07 the head of the queue reports its progress",
+		str(battle.queue_progress(Battle.SIDE_PLAYER)))
+	battle.step(seconds * 0.5 + 0.05)
+	check(battle.population(Battle.SIDE_PLAYER) == units + 1,
+		"REQ-B07 a finished build puts the unit on the field")
+	check(battle.queue_of(Battle.SIDE_PLAYER).size() == 3,
+		"REQ-B07 the finished order leaves the queue",
+		str(battle.queue_of(Battle.SIDE_PLAYER).size()))
+
+	# A queued body holds a place in the population, so the cap is decided before it arrives.
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+	var queued := battle.queue_of(Battle.SIDE_PLAYER).size()
+	battle.economy[Battle.SIDE_PLAYER]["queue"] = []
+	var cap := battle.population_cap()
+	while battle.population(Battle.SIDE_PLAYER) + battle.queue_of(Battle.SIDE_PLAYER).size() \
+			< cap - 1:
+		if not battle.train_unit(Battle.SIDE_PLAYER, unit_id):
+			break
+		battle.step(battle.build_seconds(unit_id) + 0.05)
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+	check(battle.train_unit(Battle.SIDE_PLAYER, unit_id),
+		"REQ-B07 a body can be queued up to the population cap")
+	var full := battle.can_train(Battle.SIDE_PLAYER, unit_id)
+	check(not bool(full["ok"]),
+		"REQ-B07 the population cap counts the bodies already queued",
+		String(full["reason"]))
+	battle.free()
+
+
 func _test_recruitment() -> void:
 	# REQ-I03: the bar explains itself. The claim is read from the data first - a shortcut is
 	# declared for every card the bar can build and no two are the same, every role the roster
@@ -1199,16 +1283,24 @@ func _test_recruitment() -> void:
 			"REQ-I03 era %d lets an affordable card say it is available" % era_index,
 			str(affordable_silent))
 
-	# The card is a control, not a picture: pressing it spends what it printed.
+	# The card is a control, not a picture: pressing it deducts what it printed and puts the
+	# unit in the queue, where it is built before it walks. Both halves are asserted, because
+	# a transaction that deducts and never delivers is the failure mode a queue introduces.
 	var first = battle.hud.roster_cards()[0]
 	var supplies_before := battle.supplies(Battle.SIDE_PLAYER)
 	var units_before := battle.population(Battle.SIDE_PLAYER)
+	var queued_before := battle.queue_of(Battle.SIDE_PLAYER).size()
 	first.button.pressed.emit()
 	check(is_equal_approx(battle.supplies(Battle.SIDE_PLAYER),
 		supplies_before - float(first.cost))
-		and battle.population(Battle.SIDE_PLAYER) == units_before + 1,
-		"REQ-I03 pressing a card buys the unit its cost promised",
-		"%0.1f vs %0.1f" % [battle.supplies(Battle.SIDE_PLAYER), supplies_before])
+		and battle.queue_of(Battle.SIDE_PLAYER).size() == queued_before + 1,
+		"REQ-I03 pressing a card deducts the cost it printed and queues the unit",
+		"%0.1f vs %0.1f, queue %d" % [battle.supplies(Battle.SIDE_PLAYER), supplies_before,
+			battle.queue_of(Battle.SIDE_PLAYER).size()])
+	battle.step(battle.build_seconds(String(first.unit_id)) + 0.05)
+	check(battle.population(Battle.SIDE_PLAYER) == units_before + 1,
+		"REQ-I03 the queued unit walks onto the field when its build is done",
+		"%d vs %d" % [battle.population(Battle.SIDE_PLAYER), units_before])
 
 	# What an unavailable card says. Supplies are taken away and the bar is asked again: every
 	# card the battle now refuses has to state that reason in words, not only grey out.
@@ -1413,6 +1505,71 @@ func _test_era_banner() -> void:
 	check(banner.visible, "REQ-I04 the banner is still up half way through its time")
 	battle.hud._process(seconds * 0.5 + 0.05)
 	check(not banner.visible, "REQ-I04 the banner takes itself away without being dismissed")
+	battle.free()
+
+
+func _test_scrolling_lane() -> void:
+	# The lane is wider than the window (spec §3): the field is 2560 px and the camera shows
+	# 1280 of it. Four claims: the field is wide enough to be worth panning, the camera cannot
+	# leave the field, the view really moves the background against the world, and the HUD's
+	# overview strip reports where the view is.
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 41, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var width := float(battle.data.balance.get("battlefield", {}).get("width", 0.0))
+	check(width >= 2400.0 and width <= 3200.0,
+		"REQ-L02 the lane is the 2400-3200 px the spec asks for", str(width))
+	check(battle.camera != null, "REQ-L02 the field is watched through a camera")
+	check(battle.camera_max() - battle.camera_min() > 1000.0,
+		"REQ-L02 there is more lane than one window",
+		"span %.0f" % (battle.camera_max() - battle.camera_min()))
+	check(is_equal_approx(battle.camera_x, battle.camera_min()),
+		"REQ-L02 the view starts at the player's end",
+		str(battle.camera_x))
+	battle.pan_camera(-5000.0)
+	check(is_equal_approx(battle.camera_x, battle.camera_min()),
+		"REQ-L02 a pan past the left end stops at the left end", str(battle.camera_x))
+	battle.pan_camera(6000.0)
+	check(is_equal_approx(battle.camera_x, battle.camera_max()),
+		"REQ-L02 a pan past the right end stops at the right end", str(battle.camera_x))
+	check(is_equal_approx(battle.camera_fraction(), 1.0),
+		"REQ-L02 the overview reports the view at its far end")
+
+	# The backdrop really slides: the horizon moves hardly at all, the ground not at all.
+	battle.set_camera_x(battle.camera_min())
+	var field_before: float = battle.background().get_node("ArtFieldGroup").position.x
+	var ground_before: float = battle.background().get_node("ArtGround").position.x
+	battle.set_camera_x(battle.camera_max())
+	var field_moved := absf(battle.background().get_node("ArtFieldGroup").position.x - field_before)
+	var ground_moved := absf(battle.background().get_node("ArtGround").position.x - ground_before)
+	check(field_moved > 100.0, "REQ-L02 the horizon slides as the view moves",
+		"%.1f" % field_moved)
+	check(ground_moved < 0.5, "REQ-L02 the ground stays under the feet that stand on it",
+		"%.2f" % ground_moved)
+	check(field_moved < (battle.camera_max() - battle.camera_min()),
+		"REQ-L02 the horizon slides slower than the near ground, which is what depth is")
+
+	# The overview strip: a click at a fraction of its width puts the view at that fraction.
+	var overview := battle.hud.find_child("Overview", true, false) as Control
+	check(overview != null, "REQ-L02 the HUD carries a lane overview")
+	if overview != null:
+		var rect := overview.get_global_rect()
+		check(rect.end.y <= float(battle.data.balance.get("battlefield", {}).get(
+			"hud_bottom_panel_y", 0.0)) + 1.0,
+			"REQ-L02 the overview sits inside the HUD frame, never over the lane",
+			str(rect))
+		battle.hud.goto_overview_fraction(0.0)
+		check(is_equal_approx(battle.camera_x, battle.camera_min()),
+			"REQ-L02 clicking the overview's left end shows the player's base")
+		battle.hud.goto_overview_fraction(1.0)
+		check(is_equal_approx(battle.camera_x, battle.camera_max()),
+			"REQ-L02 clicking the overview's right end shows the enemy's base")
+		battle.hud.goto_overview_fraction(0.5)
+		var middle := (battle.camera_min() + battle.camera_max()) * 0.5
+		check(absf(battle.camera_x - middle) < 1.0,
+			"REQ-L02 clicking the overview's middle shows the middle of the field")
 	battle.free()
 
 
@@ -2160,17 +2317,39 @@ func _test_generated_art() -> void:
 	for child in battle.background().get_children():
 		if String(child.name).begins_with("Art"):
 			order.append(String(child.name))
-	check(order.find("ArtField") < order.find("ArtMid")
-		and order.find("ArtMid") < order.find("ArtGround"),
+	# The plates are tiled groups now that the lane is wider than the window, so the order is
+	# asserted on the groups the tiles live in.
+	check(order.find("ArtFieldGroup") < order.find("ArtMidGroup")
+		and order.find("ArtMidGroup") < order.find("ArtGround"),
 		"REQ-L01 the midground layer draws between the plate and the ground band",
 		", ".join(order))
+	var field_group := battle.background().get_node_or_null("ArtFieldGroup") as Node2D
+	var mid_group := battle.background().get_node_or_null("ArtMidGroup") as Node2D
+	check(field_group != null and field_group.get_child_count() >= 3,
+		"REQ-L01 the plate is tiled across the wider lane, not stretched",
+		str(field_group.get_child_count()) if field_group != null else "no group")
+	if field_group != null:
+		var stretched := 0
+		for tile in field_group.get_children():
+			var sprite := tile as Sprite2D
+			if sprite != null and absf(sprite.scale.x - 1.0) > 0.01:
+				stretched += 1
+		check(stretched == 0,
+			"REQ-L01 no plate is scaled horizontally into a smear",
+			"%d tile(s) stretched" % stretched)
 	# The parallax is the depth: the same shake has to move the plate least and the ground
 	# most, with the midground layer between them.
+	# Layer positions are compared by how far the shake MOVED them, not by their absolute
+	# x: each layer starts on its own tiling phase, so absolute positions say nothing about
+	# depth. The claim is about how much a shake slides one layer against another.
+	var before_field: float = field_group.position.x if field_group != null else 0.0
+	var before_mid: float = mid_group.position.x if mid_group != null else 0.0
+	var before_ground: float = battle.background().get_node("ArtGround").position.x
 	battle.background().set_parallax(Vector2(10.0, 0.0))
-	var moved_field: float = battle.background().get_node("ArtField").position.x
-	var moved_mid: float = battle.background().get_node("ArtMid").position.x
-	var moved_ground: float = battle.background().get_node("ArtGround").position.x
-	check(moved_field < moved_mid and moved_mid < moved_ground,
+	var moved_field: float = (field_group.position.x if field_group != null else 0.0) - before_field
+	var moved_mid: float = (mid_group.position.x if mid_group != null else 0.0) - before_mid
+	var moved_ground: float = battle.background().get_node("ArtGround").position.x - before_ground
+	check(moved_field < moved_mid and moved_mid < moved_ground and moved_field > 0.0,
 		"REQ-L01 the midground layer slides between the plate and the ground band",
 		"%.1f < %.1f < %.1f" % [moved_field, moved_mid, moved_ground])
 	battle.background().set_parallax(Vector2.ZERO)

@@ -137,6 +137,9 @@ func _test_training_costs_and_refusal() -> void:
 	var cost := float(battle.data.unit("prehistoric_melee")["cost"])
 	var ok := battle.train_unit(Battle.SIDE_PLAYER, "prehistoric_melee")
 	check(ok, "REQ-A03 training a unit succeeds")
+	# An order goes into the queue and is built before it walks (spec §3), so the body appears
+	# when the build finishes rather than in the frame it was ordered.
+	battle.complete_builds(Battle.SIDE_PLAYER)
 	check(battle.units_of(Battle.SIDE_PLAYER).size() == 1, "REQ-A03 the unit exists")
 	check(abs((before - battle.supplies(Battle.SIDE_PLAYER)) - cost) < 0.001,
 		"REQ-B02 the cost is debited")
@@ -154,6 +157,7 @@ func _test_population_cap() -> void:
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
 	for i in range(cap):
 		battle.train_unit(Battle.SIDE_PLAYER, "prehistoric_melee")
+		battle.complete_builds(Battle.SIDE_PLAYER)
 	check(battle.population(Battle.SIDE_PLAYER) == cap, "REQ-B10 the cap is reached",
 		str(battle.population(Battle.SIDE_PLAYER)))
 	var beyond := battle.train_unit(Battle.SIDE_PLAYER, "prehistoric_melee")

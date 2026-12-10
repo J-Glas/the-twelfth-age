@@ -122,6 +122,9 @@ func _test_recruitment() -> void:
 	var trained := 0
 	while battle.train_unit(0, "prehistoric_melee") and trained < 100:
 		trained += 1
+		# Each order is built before the next one can be counted against the cap, so the
+		# queue is drained rather than assumed to arrive.
+		battle.complete_builds(0)
 	check(trained == cap, "RECRUIT-01 the population cap is enforced", "%d vs %d" % [trained, cap])
 	check(not battle.train_unit(0, "medieval_knight"),
 		"RECRUIT-02 an era-locked unit is refused")

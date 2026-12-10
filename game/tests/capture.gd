@@ -16,6 +16,7 @@ extends SceneTree
 ##   --sim=SECONDS         simulated match time before the capture (default: 45)
 ##   --era=INDEX           advance both sides to this era index before the capture (default: -1,
 ##                         which lets the AI climb on its own)
+##   --camera=FRACTION     pan the view to this share of the lane (0 = your base, 1 = theirs)
 ##   --lineup=N            place one unit of each of the era's first N roles for both sides, so a
 ##                         frame shows the roster's silhouettes and their facing side by side
 
@@ -24,6 +25,7 @@ var _out: String = "reports/gameplay_screenshot.png"
 var _sim_seconds: float = 45.0
 var _era: int = -1
 var _lineup: int = 0
+var _camera: float = 0.0
 var _frames: int = 0
 var _battle: Battle = null
 
@@ -40,6 +42,8 @@ func _initialize() -> void:
 			_era = int(arg.split("=")[1])
 		elif arg.begins_with("--lineup="):
 			_lineup = int(arg.split("=")[1])
+		elif arg.begins_with("--camera="):
+			_camera = float(arg.split("=")[1])
 
 
 func _process(_delta: float) -> bool:
@@ -116,4 +120,8 @@ func _build() -> void:
 	while elapsed < _sim_seconds and not battle.ended:
 		battle._process(step)
 		elapsed += step
+	if _camera > 0.0:
+		battle.set_camera_x(battle.camera_min()
+			+ (battle.camera_max() - battle.camera_min()) * clampf(_camera, 0.0, 1.0))
+		battle._apply_camera()
 	print("simulated %ss: %s" % [str(elapsed), JSON.stringify(battle.snapshot())])

@@ -1707,7 +1707,33 @@
    ],
    "attempts": 1,
    "notes": "Consolidation to docs/CREATIVE_DECISIONS.md + GAME_DESIGN_SPEC.md begins here. (1) The delivered phase03 sheets carried the studio's frame guides in their pixels: a solid 19-27 px team disc floating beside every head and a 1-2 px ground guide under every pair of feet, 357,960 guide pixels across 576 frames. pipelines/clean_unit_frames.py removes exactly the two saturated guide colours and proves nothing else changed; scripts/sync_game_assets.py now syncs from assets/phase03_clean, and tests/asset_integrity.py measures every shipped frame (0 guide pixels remain). (2) The runtime team ring (an ellipse drawn over each body) is gone; the team cue is the sprite tint plus the HUD's square/triangle badge. (3) The 'BASE 1335/2100' text beside each building is gone; a base states its health as a bar. (4) The HUD status rows lost the debug phrasings ('supplies', 'xp ...', 'Match time ... era advance needs N supplies'). (5) FACING: the previous fix was wrong. Measured on 12 units x 2 cycles, every delivered sheet is drawn looking RIGHT; the silhouette-centroid measure that certified 'left' was describing the weapon, not the face (8 sheets read left, 4 read right, all 12 look right). SOURCE_FACES is now per-unit data (units.json `faces`), the player is mirrored exactly when its sheet does not already look right and the enemy is its opposite, asserted for every unit and every animation state, corroborated by a face-brightness measure that reports the units it cannot read."
+  },
+  {
+   "id": "T-N02",
+   "title": "Minimalist AoW1 HUD, five-slot training queue with refund, scrolling camera and tooltip strip",
+   "milestone": "M2",
+   "priority": 2,
+   "status": "done",
+   "requires": [
+    "T-N01"
+   ],
+   "requirements": [
+    "REQ-B07",
+    "REQ-I03",
+    "REQ-L01",
+    "REQ-L02",
+    "REQ-L05"
+   ],
+   "verify": [
+    "smoke",
+    "sim",
+    "guide",
+    "guide_playtest",
+    "acceptance"
+   ],
+   "attempts": 1,
+   "notes": "The simulation gained the rule the HUD was describing. economy[side].queue holds up to economy.queue_slots (5) entries; gold is deducted when the order is placed, the head of the queue is built for build_seconds(cost*balance.economy.build_seconds_per_cost), and cancel_queued() refunds the whole cost. A queued body counts against the population cap, so the cap cannot be discovered on arrival. The queue is part of state_lines(), so the fingerprint folds it. HUD: the resource strip shrank to two 13 px rows plus a 10 px legend; the clock, a 1x/2x speed toggle and pause moved to the top-right corner; the action row lost its keyboard captions (they moved into the tooltips) and gained five queue slots that paint their build and cancel on click; the one-line tooltip strip stays inside the frame. Lane: battlefield.width 1280 -> 2560 with a Camera2D limited to the field, pans with A/D or the arrow keys, with the mouse held at an edge, and with a click on the HUD overview strip. The painted plates are now TILED (alternating mirrored copies, one spare to the left) instead of stretched, because stretching a 1280 px painting over 2560 doubles every pixel; the midground tiles on its own phase so it covers one join. KNOWN LIMITATION, recorded rather than hidden: with two plates on a 2560 lane one mirrored join still falls in the sky where nothing covers it, visible as a faint vertical line; M4 replaces the plates with 2560-wide art. Golden match re-recorded (same scenario hash, different rules) because units now build before they walk."
   }
  ],
- "updated": "2026-12-10T17:20:00Z"
+ "updated": "2026-12-10T19:05:00Z"
 }

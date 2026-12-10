@@ -402,6 +402,10 @@ func _test_intelligent_coach() -> void:
 	battle.train_unit(side, ranged_id)
 	battle.economy[enemy_side]["supplies"] = 300.0
 	battle.train_unit(enemy_side, String(GameData.shared().roster(0)[0]))
+	# The detector looks at bodies on the field, so the queue is drained: an archer still in
+	# the build queue is not an archer standing unprotected.
+	battle.complete_builds(side)
+	battle.complete_builds(enemy_side)
 	battle.match_time = 2.0
 	pr._process(1.0)
 	check(pr.coach.active_advice_key == "pr.mistake.unprotected_ranged",

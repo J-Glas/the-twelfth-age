@@ -123,6 +123,10 @@ var effects: Array = []
 var fx_spawns: int = 0
 
 var match_time: float = 0.0
+## How fast a frame of wall-clock is turned into simulation time (1x, 2x). Presentation only:
+## `step()` decides the match, and it is handed the scaled delta by `_process()`, so a speed
+## change alters nothing about what happens - it alters how long it takes to watch.
+var time_scale: float = 1.0
 var paused: bool = false
 var ended: bool = false
 var result: String = ""
@@ -172,6 +176,12 @@ var _props: BattlefieldProps
 ## The soundscape. Every cue is synthesised in this repository; the director fires them from
 ## events and never from a rule (REQ-L06).
 var _audio: AudioDirector
+## The camera that scrolls the lane. The field is 2560 px wide and the window is 1280, so the
+## view is a window onto a lane twice its width: it pans with the arrow keys, with a mouse
+## held near an edge, and with a click on the HUD's overview strip. Its limits are the field,
+## so a pan can never show the void past either base.
+var camera: Camera2D
+var camera_x: float = 0.0
 var _ground_y: float = 600.0
 var _unit_height: float = 132.0
 var _bounds: Dictionary = {}
@@ -254,6 +264,7 @@ func setup(options: Dictionary = {}) -> void:
 	_smoke_at.clear()
 	_shake = 0.0
 	position = Vector2.ZERO
+	time_scale = 1.0
 	match_time = 0.0
 	paused = false
 	ended = false
@@ -353,6 +364,107 @@ func _build_layers() -> void:
 	_effect_layer.name = "Effects"
 	_effect_layer.z_index = int(data.balance_number("depth", "effect_z", 200))
 	add_child(_effect_layer)
+	_build_camera()
+
+
+func _build_camera() -> void:
+	## One camera for the lane, created with the world and limited to it. The HUD is a
+	## CanvasLayer, so it never moves with the view.
+	var width := float(_bounds.get("width", 1280))
+	var height := float(_bounds.get("height", 720))
+	camera = Camera2D.new()
+	camera.name = "Camera"
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = int(width)
+	camera.limit_bottom = int(height)
+	camera.limit_smoothed = false
+	camera.position_smoothing_enabled = false
+	camera.enabled = true
+	add_child(camera)
+	camera_x = camera_home()
+	_apply_camera()
+
+
+func camera_home() -> float:
+	## Where the view starts: the player's base, left-hand side, which is where the first thing
+	## that happens happens.
+	return camera_min()
+
+
+func camera_min() -> float:
+	var view := _view_width()
+	return view * 0.5
+
+
+func camera_max() -> float:
+	var width := float(_bounds.get("width", 1280))
+	return maxf(camera_min(), width - _view_width() * 0.5)
+
+
+func _view_width() -> float:
+	## The window's own width in world units. Read from the viewport, and falling back to the
+	## declared field width so a headless run (where the viewport is 1280 by default) still
+	## answers with a number the limits can be built from.
+	## The window's own width, which is a project setting and therefore known before the node
+	## is in the tree. Falling back to the field width was wrong: at setup time it made the
+	## window as wide as the lane, and the camera then believed there was nothing to pan to.
+	var view := float(ProjectSettings.get_setting("display/window/size/viewport_width", 1280))
+	if is_inside_tree():
+		var measured := float(get_viewport().get_visible_rect().size.x)
+		if measured > 0.0:
+			view = measured
+	return clampf(view, 320.0, float(_bounds.get("width", 1280)))
+
+
+func set_camera_x(x: float) -> void:
+	camera_x = clampf(x, camera_min(), camera_max())
+	_apply_camera()
+
+
+func pan_camera(step: float) -> void:
+	set_camera_x(camera_x + step)
+
+
+func camera_fraction() -> float:
+	## 0 at the left limit, 1 at the right: what the overview strip paints.
+	var span := camera_max() - camera_min()
+	return 0.0 if span <= 0.0 else clampf((camera_x - camera_min()) / span, 0.0, 1.0)
+
+
+func _apply_camera() -> void:
+	if camera != null and is_instance_valid(camera):
+		camera.position = Vector2(camera_x, float(_bounds.get("height", 720)) * 0.5)
+	var travelled := camera_x - camera_min()
+	if _background != null and is_instance_valid(_background):
+		_background.set_view_offset(travelled)
+	if _props != null and is_instance_valid(_props):
+		_props.set_parallax(Vector2(-travelled, 0.0))
+
+
+func _pan_from_input(delta: float) -> void:
+	## Three ways to move the view, because a lane twice the window's width is only usable if
+	## looking down it costs nothing: A/D and the arrow keys, the mouse held at an edge, and the
+	## overview strip in the HUD (which calls set_camera_x directly).
+	if paused or ended:
+		return
+	var speed := float(_bounds.get("camera_pan_speed", 900.0))
+	var direction := 0.0
+	if Input.is_action_pressed("ui_right") or Input.is_physical_key_pressed(KEY_D):
+		direction += 1.0
+	if Input.is_action_pressed("ui_left") or Input.is_physical_key_pressed(KEY_A):
+		direction -= 1.0
+	var edge := float(_bounds.get("camera_edge_px", 28.0))
+	if is_inside_tree():
+		var mouse := get_viewport().get_mouse_position()
+		var view := get_viewport().get_visible_rect().size
+		if mouse.x >= 0.0 and mouse.x <= view.x and mouse.y >= 0.0 and mouse.y <= view.y:
+			if mouse.x <= edge:
+				direction -= 1.0
+			elif mouse.x >= view.x - edge:
+				direction += 1.0
+	if direction != 0.0:
+		pan_camera(direction * speed * delta)
 
 
 func _structure_z() -> int:
@@ -385,6 +497,11 @@ func _build_side(side: int) -> void:
 		"base_upgrades": 0,
 		"turrets_bought": 0,
 		"units_trained": 0,
+		# The training queue: what has been paid for and is not on the field yet. Each entry
+		# is {"unit_id", "elapsed", "build_seconds"} and the head of the list is the unit being
+		# built. Gold is spent when the entry is queued, so a full queue is a decision, and a
+		# cancel refunds every coin of it.
+		"queue": [],
 		"units_lost": 0,
 		"kills": 0,
 		"damage_dealt": 0.0,
@@ -490,7 +607,12 @@ func can_train(side: int, unit_id: String) -> Dictionary:
 		return {"ok": false, "reason": "era locked"}
 	if supplies(side) < float(row.get("cost", 0)):
 		return {"ok": false, "reason": "not enough supplies"}
-	if population(side) >= population_cap():
+	if queue_of(side).size() >= queue_capacity():
+		return {"ok": false, "reason": "queue full"}
+	# A body being built is a body that is coming, so it counts against the cap. Without this
+	# a player could queue five units at a full population and only learn about it when they
+	# arrived one by one.
+	if population(side) + queue_of(side).size() >= population_cap():
 		return {"ok": false, "reason": "population full"}
 	if ended:
 		return {"ok": false, "reason": "match over"}
@@ -506,10 +628,100 @@ func train_unit(side: int, unit_id: String) -> bool:
 		return false
 	var row := data.unit(unit_id)
 	economy[side]["supplies"] = supplies(side) - float(row["cost"])
-	economy[side]["units_trained"] = int(economy[side]["units_trained"]) + 1
-	_spawn_unit(side, unit_id)
-	_spawn_recruit(side)
+	var queue: Array = economy[side]["queue"]
+	queue.append({
+		"unit_id": unit_id,
+		"cost": float(row["cost"]),
+		"elapsed": 0.0,
+		"build_seconds": build_seconds(unit_id),
+	})
+	# The queue changed, so the HUD's slots are stale from this instant, not from the next
+	# frame: a card that still reads "ready" after five units are queued is a lie.
+	if hud != null and hud.has_method("on_queue_changed"):
+		hud.on_queue_changed()
 	return true
+
+
+func queue_capacity() -> int:
+	return int(data.balance.get("economy", {}).get("queue_slots", 5))
+
+
+func build_seconds(unit_id: String) -> float:
+	## How long one unit takes to build. Per unit because it is a function of what the unit is:
+	## a cheap body arrives quickly and a heavy one is a commitment the enemy can answer.
+	var row := data.unit(unit_id)
+	if row.has("build_seconds"):
+		return maxf(0.1, float(row["build_seconds"]))
+	var per_cost := float(data.balance.get("economy", {}).get("build_seconds_per_cost", 0.08))
+	return maxf(0.1, float(row.get("cost", 10)) * per_cost)
+
+
+func complete_builds(side: int) -> int:
+	## Finish every build in a side's queue at once, through the same path a finished build
+	## takes. This is a verification seam, not a rule: the suites that ask "is a body on the
+	## field after it was ordered" would otherwise have to advance the clock by a build time
+	## and then reason about what else moved in those seconds. Nothing in the game calls it.
+	var built := 0
+	while not (economy.get(side, {}).get("queue", []) as Array).is_empty():
+		_tick_queue(1e9)
+		built += 1
+		if built > 64:
+			break
+	return built
+
+
+func queue_of(side: int) -> Array:
+	## The queue as data, in build order. A copy: the caller cannot edit the match's state by
+	## editing what it was handed.
+	return (economy.get(side, {}).get("queue", []) as Array).duplicate(true)
+
+
+func queue_progress(side: int, index: int = 0) -> float:
+	## 0..1 of the entry at `index`, and 0 for anything that is not there.
+	var queue := queue_of(side)
+	if index < 0 or index >= queue.size():
+		return 0.0
+	var entry: Dictionary = queue[index]
+	var total := maxf(0.001, float(entry.get("build_seconds", 0.001)))
+	return clampf(float(entry.get("elapsed", 0.0)) / total, 0.0, 1.0)
+
+
+func cancel_queued(side: int, index: int) -> bool:
+	## Take a unit back out of the queue and refund every coin it cost. Cancelling is not a
+	## penalty action: the spec asks for a full refund, so the player can change their mind
+	## about a heavy unit without being taxed for thinking.
+	if ended or paused:
+		refused.emit(side, "match over" if ended else "paused")
+		return false
+	var queue: Array = economy.get(side, {}).get("queue", [])
+	if index < 0 or index >= queue.size():
+		refused.emit(side, "empty slot")
+		return false
+	var entry: Dictionary = queue[index]
+	economy[side]["supplies"] = supplies(side) + float(entry.get("cost", 0.0))
+	queue.remove_at(index)
+	if hud != null and hud.has_method("on_queue_changed"):
+		hud.on_queue_changed()
+	return true
+
+
+func _tick_queue(delta: float) -> void:
+	## Build the head of each side's queue. One at a time, in the order they were bought: the
+	## queue is a plan, and a plan that completes out of order is not one.
+	for side in SIDES:
+		var queue: Array = economy.get(side, {}).get("queue", [])
+		if queue.is_empty():
+			continue
+		var entry: Dictionary = queue[0]
+		entry["elapsed"] = float(entry.get("elapsed", 0.0)) + delta
+		if float(entry["elapsed"]) < float(entry.get("build_seconds", 0.0)):
+			continue
+		queue.pop_front()
+		economy[side]["units_trained"] = int(economy[side]["units_trained"]) + 1
+		_spawn_unit(side, String(entry.get("unit_id", "")))
+		_spawn_recruit(side)
+		if hud != null and hud.has_method("on_queue_changed"):
+			hud.on_queue_changed()
 
 
 func can_advance_era(side: int) -> Dictionary:
@@ -605,7 +817,12 @@ func can_buy_turret(side: int) -> Dictionary:
 		return {"ok": false, "reason": "paused"}
 	if _free_turret_slot(side) < 0:
 		return {"ok": false, "reason": "turret slots full"}
-	if population(side) >= population_cap():
+	if queue_of(side).size() >= queue_capacity():
+		return {"ok": false, "reason": "queue full"}
+	# A body being built is a body that is coming, so it counts against the cap. Without this
+	# a player could queue five units at a full population and only learn about it when they
+	# arrived one by one.
+	if population(side) + queue_of(side).size() >= population_cap():
 		return {"ok": false, "reason": "population full"}
 	if supplies(side) < float(row.get("cost", 0)):
 		return {"ok": false, "reason": "not enough supplies"}
@@ -692,6 +909,7 @@ func step(delta: float) -> void:
 		return
 	match_time += delta
 	_tick_economy(delta)
+	_tick_queue(delta)
 	_tick_ai(delta)
 	_tick_fighters(delta)
 	_tick_projectiles(delta)
@@ -736,7 +954,8 @@ func _tick_attrition(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	step(delta)
+	_pan_from_input(delta)
+	step(delta * maxf(time_scale, 0.0))
 	_sync_views()
 	_tick_animation_blends(delta)
 	_refresh_structure_damage()
@@ -2223,6 +2442,7 @@ func snapshot() -> Dictionary:
 			"units": units_of(side).size(),
 			"turrets": turrets_of(side).size(),
 			"trained": int(economy[side].get("units_trained", 0)),
+			"queue": _queue_rows(side),
 			"kills": int(economy[side].get("kills", 0)),
 			"lost": int(economy[side].get("units_lost", 0)),
 			"base_health": int(round(base.health)) if base != null else 0,
@@ -2237,6 +2457,21 @@ func snapshot() -> Dictionary:
 		"entities": entities.size(),
 		"projectiles": projectiles.size(),
 	}
+
+
+func _queue_rows(side: int) -> Array:
+	## What the HUD paints, and what a test can read without a pixel: one row per queued unit
+	## with the share of its build that is done.
+	var rows: Array = []
+	var queue := queue_of(side)
+	for index in range(queue.size()):
+		var entry: Dictionary = queue[index]
+		rows.append({
+			"unit_id": String(entry.get("unit_id", "")),
+			"progress": round(queue_progress(side, index) * 1000.0) / 1000.0,
+			"cost": float(entry.get("cost", 0.0)),
+		})
+	return rows
 
 
 func state_lines() -> PackedStringArray:
@@ -2262,6 +2497,15 @@ func state_lines() -> PackedStringArray:
 				int(e.get("base_upgrades", 0)), int(e.get("turrets_bought", 0)),
 				int(e.get("units_trained", 0)), int(e.get("units_lost", 0)),
 				int(e.get("kills", 0)), float(e.get("damage_dealt", 0.0))])
+	# The queue is state: gold already spent, bodies already promised. A fingerprint that
+	# only folded what stands on the field would call two different plans the same match.
+	for side in SIDES:
+		var plans: Array = economy.get(side, {}).get("queue", [])
+		for index in range(plans.size()):
+			var entry: Dictionary = plans[index]
+			lines.append("queue side=%d index=%d unit=%s elapsed=%.4f total=%.4f" % [
+				side, index, String(entry.get("unit_id", "")),
+				float(entry.get("elapsed", 0.0)), float(entry.get("build_seconds", 0.0))])
 	for f in entities:
 		lines.append(
 			"entity uid=%d kind=%s unit=%s side=%d x=%.4f hp=%.4f max_hp=%.4f cd=%.4f state=%s alive=%s"

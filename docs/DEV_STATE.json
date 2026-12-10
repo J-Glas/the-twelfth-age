@@ -1,11 +1,11 @@
 {
  "schema": 1,
  "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
- "updated": "2026-12-10T17:20:00Z",
+ "updated": "2026-12-10T19:05:00Z",
  "project": "Age Evolution",
  "phase": "alpha01",
- "currentMilestone": "M1",
- "currentTask": "T-N02",
+ "currentMilestone": "M2",
+ "currentTask": "T-N03",
  "run": {
   "id": "20261209T162100Z",
   "startedAt": "2026-12-09T16:21:00Z",
@@ -108,56 +108,56 @@
   "smoke": {
    "status": "PASS",
    "exit": 0,
-   "checks": 1016,
-   "at": "2026-12-10T17:20:00Z"
+   "checks": 1055,
+   "at": "2026-12-10T19:05:00Z"
   },
   "sim": {
    "status": "PASS",
    "exit": 0,
    "checks": 85,
-   "at": "2026-12-10T17:20:00Z"
+   "at": "2026-12-10T19:05:00Z"
   },
   "balance": {
    "status": "PASS",
    "exit": 0,
    "checks": 328,
-   "at": "2026-12-10T17:20:00Z"
+   "at": "2026-12-10T19:05:00Z"
   },
   "assets": {
    "status": "PASS",
    "exit": 0,
    "checks": 689,
-   "at": "2026-12-10T17:20:00Z"
+   "at": "2026-12-10T19:05:00Z"
   },
   "export": {
    "status": "PASS",
    "exit": 0,
    "checks": 20,
-   "at": "2026-12-10T17:20:00Z"
+   "at": "2026-12-10T19:05:00Z"
   },
   "duel": {
    "status": "PASS",
    "exit": 0,
    "checks": 40,
-   "at": "2026-12-10T17:20:00Z"
+   "at": "2026-12-10T19:05:00Z"
   },
   "perf": {
    "status": "PASS",
    "exit": 0,
    "checks": 14,
-   "at": "2026-12-10T17:20:00Z"
+   "at": "2026-12-10T19:05:00Z"
   },
   "probe": {
    "status": "PASS",
    "exit": 0,
    "checks": 12,
-   "at": "2026-12-10T17:20:00Z"
+   "at": "2026-12-10T19:05:00Z"
   },
   "acceptance": {
    "status": "PASS",
    "exit": 0,
    "checks": 44,
-   "at": "2026-12-10T17:20:00Z"
+   "at": "2026-12-10T19:05:00Z"
   },
   "artq": {
    "status": "PASS",
@@ -177,13 +177,13 @@
    "status": "PASS",
    "exit": 0,
    "checks": 572,
-   "at": "2026-12-10T17:20:00Z"
+   "at": "2026-12-10T19:05:00Z"
   },
   "guide_playtest": {
    "status": "PASS",
    "exit": 0,
    "checks": 326,
-   "at": "2026-12-10T17:20:00Z"
+   "at": "2026-12-10T19:05:00Z"
   }
  },
  "blockers": {
@@ -442,6 +442,11 @@
    "at": "2026-12-10T17:20:00Z",
    "milestone": "M1",
    "what": "Spec lock and legacy cleanup. docs/CREATIVE_DECISIONS.md and docs/GAME_DESIGN_SPEC.md are committed as the owner's locked scope. The delivered unit art carried the studio's frame guides in the pixels - a solid team disc beside every head and a ground guide under every feet line, 357,960 pixels across 576 frames - and those discs, not a node, were the 'floating ovals' on screen; pipelines/clean_unit_frames.py strips them and reports/unit_frame_cleaning.json records the count per frame. The runtime ring, the typed base-health label and the debug-shaped status strings are gone. Facing is corrected against measured evidence: P-7's silhouette measure tracked the weapon and certified a moonwalking army, so units.json now declares `faces` per unit, battle.flip_for() derives the mirror from it, and the regression covers every unit and every animation state with a face-brightness corroboration that names what it cannot read. New checks: smoke 1016 (+48), assets 689 (+3, no guide pixel may ship), acceptance 44 (+0, but two assertions now read the status rows they claim to read instead of the team legend). Screenshots: reports/screenshots/m1_cleanup.png, m1_facing.png (blue faces right, orange left)."
+  },
+  {
+   "at": "2026-12-10T19:05:00Z",
+   "milestone": "M2",
+   "what": "Minimalist AoW1 HUD and a scrolling lane. The training queue is a rule now, not a widget: five slots, gold deducted on order, one build at a time, cancel refunds in full, queued bodies count against the population cap, and the queue is folded into the state fingerprint. The HUD became compact: two 13 px resource rows, the clock and the 1x/2x and pause controls in the top-right corner, an action row whose keyboard captions moved into tooltips, five queue slots that paint their build progress and cancel on click, one fixed tooltip line inside the frame, and a lane overview strip that jumps the camera. The lane itself is 2560 px now with a limited Camera2D; plates tile with alternating mirrored copies instead of being stretched to twice their width. New checks: smoke 1055 (+17: five-slot capacity, refund, build order, cap counting queued bodies, camera limits, parallax depth, overview clicks). Golden match re-recorded: same scenario, different rules (units build before they walk). Tests that assumed instant training were corrected to the rule rather than the rule to the tests: match_sim, guide, guide_playtest and acceptance now drain the queue through battle.complete_builds() where they mean 'a body on the field'. Known limitation carried into M4: one uncovered mirrored plate join in the sky."
   }
  ],
  "totalChecks": 2875,
