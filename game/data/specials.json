@@ -11,6 +11,7 @@
    "radius": 170.0,
    "strikes": 3,
    "kind": "barrage",
+   "fx_colour": "#ffe98a",
    "sound": "structure",
    "blurb": "Three strikes of lightning down the enemy lane."
   },
@@ -24,6 +25,7 @@
    "radius": 190.0,
    "strikes": 2,
    "kind": "beam",
+   "fx_colour": "#ffb14a",
    "sound": "ranged",
    "blurb": "A focused beam that sweeps the enemy half of the field."
   },
@@ -37,6 +39,7 @@
    "radius": 210.0,
    "strikes": 2,
    "kind": "orbital",
+   "fx_colour": "#7fe3ff",
    "sound": "structure",
    "blurb": "A satellite laser, then the EMP that follows it."
   }

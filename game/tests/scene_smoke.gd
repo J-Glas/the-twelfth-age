@@ -1463,13 +1463,19 @@ func _test_recruitment() -> void:
 			# replaced by a picture - and the delivered mark sits beside it so the eye finds it
 			# faster. The old rule forbade any image at all, which is what left the card
 			# printing a raw "->" or "><"; the word is still the authority (REQ-I03).
+			# The card states the role in the word the spec uses (docs/GAME_DESIGN_SPEC.md §2:
+			# Melee / Ranged / Heavy), not the data key behind it. The id is `siege`; a player
+			# reads "Heavy". Both halves are asserted, so a card that printed the id would fail
+			# here rather than shipping a data key to the screen.
+			var role_word: String = data.role_label(String(card.role_id))
 			check(String(card.role_id) == data.unit_role(unit_id)
 				and String(card.role_glyph) == data.role_glyph(String(card.role_id))
-				and String(card.info_label.text).contains(String(card.role_id))
+				and String(card.info_label.text).contains(role_word)
+				and role_word != String(card.role_id)
 				and card.get_node_or_null("InfoRow/RoleIcon") != null
 				and _find_all(card, "Sprite2D").is_empty(),
 				"%s card names its role in words and marks it with the delivered icon" % label,
-				"%s %s" % [card.role_glyph, card.role_id])
+				"%s %s" % [card.role_glyph, role_word])
 			var shortcut := String(card.shortcut)
 			check(shortcut != "" and keys.has(shortcut) and RosterCard.keycode_for(shortcut) >= 0
 				and String(card.button.text).contains(shortcut),

@@ -30,9 +30,9 @@ spec's five names; the runbook's list is treated as a paraphrase.
 | WP1b vocabulary + ledger | `[x]` | `13e912b` | 11/11 suites PASS (balance 281, assets 697, smoke 899, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, export 20); `controller_check.py` PASS 44 checks |
 | WP2 refactor + zero-lint | `[x]` | this commit | 11/11 suites PASS (balance 281, assets 697, smoke 899, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, export 20); `ruff` 0 findings, `gdlint` 0 problems, `controller_check.py` PASS 44 |
 | WP3 difficulty ladder | `[x]` | this commit | 12/12 suites PASS (the 11 plus `difficulty` 45 checks); `ruff` 0, `gdlint` 0 |
-| WP4 9 pixel-art units + portraits | `[ ]` | — | — |
-| WP5 visual/HUD/audio polish | `[ ]` | — | — |
-| WP6 end-to-end QA + screenshots | `[ ]` | — | — |
+| WP4 9 pixel-art units + portraits | `[B]` blocked — see `## BLOCKERS` | — | no licence-verifiable pack ships 5 cycles x 2 team palettes for 3 roles x 3 eras |
+| WP5 visual/HUD/audio polish | `[x]` | this commit | 12/12 suites PASS (balance 281, assets 697, smoke 901, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45, export 20); `ruff` 0, `gdlint` 0, `controller_check.py` 44 PASS |
+| WP6 end-to-end QA + screenshots | `[x]` | next commit (the six renders) | full stack re-run green; six fresh 1280x720 engine renders inspected one by one |
 | WP7 Windows build + morning report | `[ ]` | — | — |
 
 ### WP1b — vocabulary unification and ledger consistency (done)
@@ -138,6 +138,55 @@ spec's five names; the runbook's list is treated as a paraphrase.
   the golden match (both sides scripted, no AI) changed its trajectory and `sim` went red with a
   different fingerprint. The scale now applies only to an AI-controlled side, the golden match
   is untouched, and that is the reason the check exists.
+
+### WP5 — visual, HUD and audio polish
+
+- **The role word is the label, not the id.** `balance.json` gained `recruitment.role_labels`
+  (`melee -> Melee`, `ranged -> Ranged`, `siege -> Heavy`) and `GameData.role_label()` reads it;
+  the roster card, the onboarding screen and the smoke assertion all print the label while the
+  data key stays `siege`, because the combat matrix, the glyphs and the golden fingerprint are
+  keyed on it. `scene_smoke` now asserts both that the card prints the label **and** that the
+  label differs from the id, which is the stronger claim.
+- **The corner row and the overview no longer collide.** The era special sits in the top-right
+  row; "Solar Cataclysm" is wide enough to push the row leftwards, and the old floor of 940 px
+  then drew "Pause" past the right edge - a defect this run's own screenshots caught twice.
+  `_place_corner()` now measures the row and shortens the lane overview to end where the row
+  begins, and the special button has a fixed width with `clip_text`, so a long ability name can
+  no longer widen the row at all.
+- **The menu's small print moved into the footer.** The column was already a screen tall; the
+  prototype note and the team-identity line were being drawn *behind* the footer panel (visible
+  as a clipped sliver at the bottom edge in the first render). Both now live wrapped inside the
+  footer, measured from the bottom edge, and the left shade holds its full strength across the
+  text column before it fades, so the key art's silhouettes stop reading through the sentences.
+- **An era special has its own effect.** Until now the ability reused `debris` + `smoke` - the
+  same marks an ordinary hit makes - and, because ambient footfalls had already spent the
+  per-second effect budget, it was usually dropped entirely: the frame proved it, five damage
+  numbers and no visual. There is now an `era_special` effect kind (bigger, brighter, `brighten`
+  so it lightens instead of darkening against the ground), each ability declares its own
+  `fx_colour` in `specials.json`, `_spawn_special_column()` raises a column of three of them at
+  every strike, and `BattleFx.spawn()` takes `guaranteed` for the one effect that must never be
+  crowded out - it still counts against `max_live`, so the ceiling on what is drawn holds.
+- **Verified audio path:** `AudioDirector` reports no silent misses for the three eras, the
+  three specials or the menu cues (`audio` assertions in `scene_smoke`); the specials' `sound`
+  rows are unchanged.
+
+### WP6 — end-to-end QA and screenshot verification
+
+- Full stack re-run green: twelve suites (`balance 281, assets 697, smoke 901, sim 85, guide
+  519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45, export 20`),
+  `controller_check.py` 44 checks PASS, `ruff` 0, `gdlint` 0, `jscpd` clean, `gitleaks` clean,
+  `Godot --check-only` clean on every script.
+- Six fresh 1280x720 engine renders in `reports/screenshots/`, each inspected frame by frame and
+  re-rendered until clean: `overnight_menu.png` (five-tier selector, footer entirely on screen),
+  `overnight_era0_mythic.png`, `overnight_era1_arcane.png`, `overnight_era2_orbital.png` (three
+  era skins, nine recruitment cards in two rows, difficulty badge, special charge),
+  `overnight_unit_lineup.png` (nine units, all right-facing, on one field), and
+  `overnight_special_vfx.png` (Solar Cataclysm's strike columns resolving in combat).
+- **The renders drove four real fixes**, which is the reason this WP exists: the clipped "Pause"
+  button, the overview strip running under the corner row, the footer-clipped small print, and
+  the invisible special effect. Each was found by looking at a frame, not by a test.
+- **Still honest:** the units in those frames are the inherited legacy sheets. `overnight_era2`
+  shows bronze-age soldiers in an Orbital Sci-Fi scene, because WP4 is blocked (see below).
 
 ## Status at the end of the Phase-3 session
 

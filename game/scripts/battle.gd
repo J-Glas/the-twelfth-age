@@ -64,7 +64,11 @@ const FX_FOOTFALL := "footfall"
 const FX_STRUCTURE := "structure"
 const FX_RECRUIT := "recruit"
 const FX_SMOKE := "smoke"
-const FX_KINDS := [FX_DUST, FX_DEBRIS, FX_MUZZLE, FX_FOOTFALL, FX_STRUCTURE, FX_RECRUIT, FX_SMOKE]
+## The era special's own effect. Not a bigger `debris`: an ability that reads as a hard hit is
+## a hit, and the one moment a match has must be legible as itself (spec §4, REQ-I04).
+const FX_SPECIAL := "era_special"
+const FX_KINDS := [FX_DUST, FX_DEBRIS, FX_MUZZLE, FX_FOOTFALL, FX_STRUCTURE, FX_RECRUIT,
+	FX_SMOKE, FX_SPECIAL]
 
 
 class Fighter extends RefCounted:
@@ -841,10 +845,22 @@ func _apply_special_strikes(side: int, row: Dictionary) -> void:
 			if absf(f.x - at) > radius:
 				continue
 			_apply_damage(side, f, damage)
+		_spawn_special_column(at, row)
 		_spawn_effect(FX_DEBRIS, at, _ground_y - 40.0, _dust_colour())
-		_spawn_effect(FX_SMOKE, at, _ground_y - 60.0, _dust_colour())
 		if _audio != null:
 			_audio.play(String(row.get("sound", "structure")), 0.0)
+
+
+func _spawn_special_column(at: float, row: Dictionary) -> void:
+	## The ability's own mark: a column of the special's colour climbing from the ground where
+	## the strike lands, so an era special is one look across all three eras and one no ordinary
+	## blow produces. Three puffs rather than one, because the rise is what reads as "from the
+	## sky" and a single sprite hovering in the air reads as a floating bug.
+	var tint := Color.from_string(String(row.get("fx_colour", "")), _dust_colour())
+	for step in range(3):
+		_fx.spawn(FX_SPECIAL, at + _fx.jitter(-10.0, 10.0),
+			_ground_y - 16.0 - float(step) * 46.0, tint.lightened(0.06 + 0.05 * float(step)),
+			true)
 
 
 func _tick_queue(delta: float) -> void:

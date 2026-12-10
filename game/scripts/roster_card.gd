@@ -45,6 +45,9 @@ var shortcut: String = ""
 var cost: int = 0
 ## melee, ranged or siege, as the data defines it.
 var role_id: String = ""
+## What the card prints for the role. The id is a data key (`siege`); the label is the word a
+## player reads, which the spec calls Heavy (docs/GAME_DESIGN_SPEC.md §2, REQ-I03).
+var role_label: String = ""
 ## The role as characters, so it reads without an image and without colour.
 var role_glyph: String = ""
 ## Empty while the purchase is legal; the battle's own reason while it is not.
@@ -63,11 +66,12 @@ var _blurb: String = ""
 
 
 func setup(row: Dictionary, shortcut_text: String, role_key: String, glyph: String,
-		compact: bool = false) -> void:
+		compact: bool = false, role_name: String = "") -> void:
 	unit_id = String(row.get("id", ""))
 	shortcut = shortcut_text
 	cost = int(row.get("cost", 0))
 	role_id = role_key
+	role_label = role_name if role_name != "" else role_key
 	role_glyph = glyph
 	name = "Card_%s" % unit_id
 	# The provisional-art marker and its tooltip sentence are gone from gameplay: the disclosure
@@ -131,7 +135,7 @@ func setup(row: Dictionary, shortcut_text: String, role_key: String, glyph: Stri
 	info_label.name = "Info"
 	info_label.add_theme_font_size_override("font_size", INFO_FONT_SIZE)
 	info_label.add_theme_color_override("font_color", READY_COLOUR)
-	info_label.text = role_id
+	info_label.text = role_label
 	info_row.add_child(info_label)
 	if compact:
 		# The role and the state are still held and still kept current - the strip and the
@@ -149,7 +153,7 @@ func set_reason(reason_text: String, ready_text: String) -> void:
 	## label when the wording actually changed.
 	reason = reason_text
 	var state := reason_text if reason_text != "" else ready_text
-	var text := "%s  ·  %s" % [role_id, state]
+	var text := "%s  ·  %s" % [role_label, state]
 	if info_label.text != text:
 		info_label.text = text
 		info_label.add_theme_color_override("font_color",

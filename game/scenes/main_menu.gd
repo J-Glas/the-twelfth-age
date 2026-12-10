@@ -73,8 +73,13 @@ func _build() -> void:
 		var shade := TextureRect.new()
 		shade.name = "Shade"
 		var gradient := Gradient.new()
+		# The shade holds its full strength across the column the words occupy and only then
+		# fades out: a linear ramp was already half transparent where the last paragraph ends,
+		# so the key art's silhouettes read through the sentence (REQ-L05).
+		gradient.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
 		gradient.set_color(0, Color(0.02, 0.022, 0.03, 0.94))
-		gradient.set_color(1, Color(0.02, 0.022, 0.03, 0.0))
+		gradient.set_color(1, Color(0.02, 0.022, 0.03, 0.86))
+		gradient.set_color(2, Color(0.02, 0.022, 0.03, 0.0))
 		var ramp := GradientTexture2D.new()
 		ramp.gradient = gradient
 		ramp.fill_from = Vector2(0.0, 0.5)
@@ -190,27 +195,38 @@ func _build() -> void:
 	_cue_on_hover(credits)
 	actions.add_child(credits)
 
-	var note := Label.new()
-	note.text = ("Prototype build. Art: " + _art_summary()
-		+ "\nProvisional cycles are marked as such in game/assets/units/units_manifest.json.")
-	note.add_theme_font_size_override("font_size", 12)
-	note.add_theme_color_override("font_color", Color(0.55, 0.58, 0.66))
-	box.add_child(note)
-
+	# The small print lives in the footer, not at the end of the column: the column is already
+	# as tall as the screen, and two more lines under the Credits button were drawn behind the
+	# footer panel instead of above it (REQ-L05). The footer is measured from the bottom edge
+	# and holds both lines, wrapped, so neither can be cut off by the window.
 	var footer := PanelContainer.new()
 	footer.name = "Footer"
 	footer.anchor_top = 1.0
 	footer.anchor_bottom = 1.0
-	footer.offset_top = -52.0
+	footer.offset_top = -48.0
 	footer.offset_left = 0.0
 	footer.offset_right = 900.0
 	add_child(footer)
+	var footer_lines := VBoxContainer.new()
+	footer_lines.name = "FooterLines"
+	footer_lines.add_theme_constant_override("separation", 2)
+	footer.add_child(footer_lines)
 	var legend := Label.new()
+	legend.name = "Legend"
 	legend.text = ("Team identity: blue from the left, orange from the right, each with a "
 		+ "ground ring, a badge and a banner — never colour alone.")
 	legend.add_theme_font_size_override("font_size", 12)
 	legend.add_theme_color_override("font_color", DIM)
-	footer.add_child(legend)
+	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	footer_lines.add_child(legend)
+	var note := Label.new()
+	note.name = "PrototypeNote"
+	note.text = ("Prototype build. Art: " + _art_summary()
+		+ " Provisional cycles are flagged in units_manifest.json.")
+	note.add_theme_font_size_override("font_size", 12)
+	note.add_theme_color_override("font_color", Color(0.55, 0.58, 0.66))
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	footer_lines.add_child(note)
 
 
 func _build_difficulty_row(parent: Control) -> void:

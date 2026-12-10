@@ -201,6 +201,15 @@
    "rise": 26.0,
    "flatness": 0.8
   },
+  "era_special": {
+   "lifetime_seconds": 1.05,
+   "particles": 12,
+   "radius": 30.0,
+   "spread": 26.0,
+   "rise": 160.0,
+   "flatness": 0.92,
+   "brighten": true
+  },
   "smoke": {
    "lifetime_seconds": 0.9,
    "particles": 3,
@@ -315,6 +324,12 @@
    "Q",
    "W"
   ],
+  "role_labels": {
+   "_about": "What a role is called on a card and in the status line, in the words docs/GAME_DESIGN_SPEC.md §2 uses (Melee / Ranged / Heavy). The id stays `siege` because it is the data key the combat matrix, the glyph table and the golden match fingerprint read; this table is the display name for that id. The card used to print the raw id, so the interface said 'siege' where the spec says Heavy - the same leak the guide's role labels had.",
+   "melee": "Melee",
+   "ranged": "Ranged",
+   "siege": "Heavy"
+  },
   "role_glyphs": {
    "melee": "><",
    "ranged": "->",

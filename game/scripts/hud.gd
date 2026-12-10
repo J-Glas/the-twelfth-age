@@ -45,6 +45,11 @@ const ROSTER_MAX_COLUMNS := 5
 const ERA_CUE_HEIGHT := 20.0
 const TOP_EDGE_Y := 26.0
 
+## Where the lane overview strip starts, and how much room the corner row may take before it
+## shortens the strip. Both are geometry: the strip reports the camera, so it must neither run
+## under the match controls nor disappear when an ability is named at length.
+const OVERVIEW_LEFT := 600.0
+
 var battle: Battle = null
 
 var _root: Control
@@ -52,6 +57,9 @@ var _player_info: Label
 var _enemy_info: Label
 var _timer: Label
 var _difficulty_badge: Label
+## The top-right row of match controls, kept so it can be re-aligned once its contents have
+## measured themselves (a button's width is not known until its text is set).
+var _corner: HBoxContainer
 var _notice: Label
 var _focused_card: RosterCard
 var _roster_scroll: ScrollContainer
@@ -187,6 +195,14 @@ func _build() -> void:
 	# triangle beside them (REQ-I02, REQ-L01). A separate legend sentence under the strip said
 	# the same thing a second time and took a line of the field to say it; it is gone, and the
 	# words it carried live on the rows they describe.
+	# The active difficulty, as a third line of the status strip. It is a fact about the match
+	# rather than a status that changes, so it is the dimmest text in the strip and it carries
+	# the tier's own name from the data (spec §3, REQ-L05). It lives here because the corner is
+	# a measured row of controls and a badge with a variable-width name pushed the Pause button
+	# past the right edge of the screen.
+	_difficulty_badge = _label(top_box, "", DIM, 11)
+	_difficulty_badge.name = "DifficultyBadge"
+	_difficulty_badge.tooltip_text = "The difficulty this match runs at."
 	_root.add_child(top)
 	top.reset_size()
 
@@ -195,14 +211,20 @@ func _build() -> void:
 	var corner := HBoxContainer.new()
 	corner.name = "CornerControls"
 	corner.add_theme_constant_override("separation", 6)
-	corner.position = Vector2(1040, TOP_EDGE_Y)
 	corner.alignment = BoxContainer.ALIGNMENT_END
+	# Right-aligned against the screen edge, not pinned at a fixed x: five controls plus the
+	# difficulty badge are wider than the gap that used to be there, and the Pause button was
+	# being drawn past the right edge (REQ-L05). The overview strip ends where this begins.
 	# The era special: one button, its cooldown painted as a fill across the button itself, so
 	# a player reads "not yet" without a number. It sits in the corner with the other match
 	# controls and never over the lane (spec §4).
 	_special_button = Button.new()
 	_special_button.name = "SpecialButton"
-	_special_button.custom_minimum_size = Vector2(120, 26)
+	# A fixed width with clipping text: the button names an ability the data file chose
+	# ("Solar Cataclysm" is the longest), and a name that widens the button widens the whole
+	# corner row into the Pause button. Clipping keeps the row's width a property of the HUD.
+	_special_button.custom_minimum_size = Vector2(150, 26)
+	_special_button.clip_text = true
 	_special_button.focus_mode = Control.FOCUS_NONE
 	_special_button.pressed.connect(func() -> void: _use_special())
 	var special_fill := ColorRect.new()
@@ -221,17 +243,13 @@ func _build() -> void:
 		"icon_attack_speed")
 	_speed_button.tooltip_text = ("Play at normal speed or at double speed. The simulation " \
 		+ "is the same at both; only how fast you watch it changes.")
-	# The active difficulty, stated in words. Subtle on purpose: it is a fact about the match,
-	# not a status that changes, so it is the dimmest text in the corner and it carries the
-	# tier's own name from the data rather than a caption invented here (spec §3).
-	_difficulty_badge = _label(corner, "", DIM, 11)
-	_difficulty_badge.name = "DifficultyBadge"
-	_difficulty_badge.tooltip_text = "The difficulty this match runs at."
 	_pause_button = _button(corner, "Pause", func() -> void: battle.toggle_pause())
 	_pause_button.tooltip_text = ("Stop the clock. Nothing moves and nothing is decided while " \
 		+ "the match is paused; the pause sheet opens with the settings.")
 	_root.add_child(corner)
 	corner.reset_size()
+	_corner = corner
+	_place_corner()
 
 	# The lane overview: a thin strip in the bottom frame showing where the view is in a field
 	# twice the window's width, and the two bases as marks on it. Clicking it jumps the view.
@@ -239,8 +257,8 @@ func _build() -> void:
 	# cover (spec §4).
 	_overview = Overview.new()
 	_overview.name = "Overview"
-	_overview.position = Vector2(620, TOP_EDGE_Y + 4.0)
-	_overview.size = Vector2(400, 14)
+	_overview.position = Vector2(OVERVIEW_LEFT, TOP_EDGE_Y + 4.0)
+	_overview.size = Vector2(380, 14)
 	_overview.battle = battle
 	_overview.mouse_filter = Control.MOUSE_FILTER_STOP
 	_overview.tooltip_text = "Where you are looking. Click anywhere on this strip to move the " \
@@ -314,6 +332,28 @@ func _health_bar(parent: Node, colour: Color) -> ProgressBar:
 	bar.add_theme_stylebox_override("fill", fill)
 	parent.add_child(bar)
 	return bar
+
+
+func _place_corner() -> void:
+	## Right-align the match controls against the screen edge. The right edge is 1272 px, and the
+	## row is placed from its own measured width: pinning it at a fixed x is what drew the Pause
+	## button past the edge (REQ-L05). Called at build time and again on refresh, because the
+	## clock's text changes width as the match runs.
+	if _corner == null or not is_instance_valid(_corner):
+		return
+	_corner.reset_size()
+	# 24 px of margin: a Button reports its minimum width from its text, and the theme's padding
+	# is drawn outside that. Pinning the row at the screen edge put half a letter of "Pause"
+	# past it. The row also grows leftwards now that the era special sits in it: a special with a
+	# long name ("Solar Cataclysm") is wider than the gap that used to be there, and a floor of
+	# 940 px pushed "Pause" off the right edge again (REQ-L05). The floor is the overview strip's
+	# left edge, and the strip is shortened to end where the row begins, so the two can never
+	# overlap however wide the ability's name is.
+	var x := maxf(OVERVIEW_LEFT + 80.0, minf(1256.0, 1256.0 - _corner.size.x))
+	_corner.position = Vector2(x, TOP_EDGE_Y)
+	if _overview != null and is_instance_valid(_overview):
+		_overview.position = Vector2(OVERVIEW_LEFT, TOP_EDGE_Y + 4.0)
+		_overview.size = Vector2(maxf(80.0, x - 16.0 - OVERVIEW_LEFT), 14.0)
 
 
 func _bottom_bar() -> void:
@@ -864,6 +904,7 @@ func _apply_era_theme() -> void:
 		box.content_margin_left = 10.0
 		box.content_margin_right = 10.0
 		_era_cue.add_theme_stylebox_override("panel", box)
+	_place_corner()
 	if _difficulty_badge != null:
 		var tier := battle.difficulty()
 		var hint := String(tier.get("hint", ""))
@@ -1122,7 +1163,7 @@ func _rebuild_roster() -> void:
 		var card := RosterCard.new()
 		card.custom_minimum_size = Vector2(card_width, 0)
 		card.setup(row, battle.data.shortcut_for_slot(slot), role_id,
-			battle.data.role_glyph(role_id), compact)
+			battle.data.role_glyph(role_id), compact, battle.data.role_label(role_id))
 		card.set_era(_theme_era)
 		var chosen: String = unit_id
 		card.button.pressed.connect(func() -> void: _train(chosen))

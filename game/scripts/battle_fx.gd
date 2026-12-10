@@ -109,12 +109,20 @@ func jitter(low: float, high: float) -> float:
 	return _rng.randf_range(low, high)
 
 
-func spawn(kind: String, x: float, y: float, colour: Color) -> Node2D:
+func spawn(kind: String, x: float, y: float, colour: Color, guaranteed := false) -> Node2D:
 	## Draw one short-lived effect, or nothing at all when the field has already spent what it
 	## may spend this second. Refusing is free: it touches no state the simulation reads.
+	##
+	## `guaranteed` is for the one effect that must never be dropped: an era special fires a
+	## handful of times a match, and a column that a crowded lane's footsteps crowded out would
+	## make the ability's own mark the least reliable thing on the field. It still counts
+	## against `max_live`, so the ceiling on what is drawn at once holds; it does not spend the
+	## per-second budget, which is what ambient contact effects compete for.
 	if not battle.show_effects or _layer == null or not is_instance_valid(_layer):
 		return null
-	if effects.size() >= fx_max_live() or not _spend_budget():
+	if effects.size() >= fx_max_live():
+		return null
+	if not guaranteed and not _spend_budget():
 		return null
 	var row := fx_row(kind)
 	var node := Node2D.new()
@@ -144,7 +152,12 @@ func spawn(kind: String, x: float, y: float, colour: Color) -> Node2D:
 			var angle := TAU * float(corner) / 6.0 + _rng.randf_range(-0.35, 0.35)
 			points.append(Vector2(cos(angle) * size, sin(angle) * size * flatness))
 		shard.polygon = points
-		shard.color = colour.darkened(_rng.randf_range(0.0, 0.25))
+		# A contact effect is a shade of the ground it came off, so it darkens. An effect that
+		# has to be read as itself against that same ground (an era special) declares
+		# `brighten` and its shards lighten instead: same geometry, opposite contrast.
+		var shade: float = _rng.randf_range(0.0, 0.25)
+		shard.color = colour.lightened(shade) if bool(row.get("brighten", false)) \
+			else colour.darkened(shade)
 		shard.position = Vector2(_rng.randf_range(-spread, spread),
 			_rng.randf_range(-spread * 0.4, spread * 0.4))
 		node.add_child(shard)

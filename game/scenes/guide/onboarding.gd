@@ -421,8 +421,9 @@ func _recruit(box: VBoxContainer) -> void:
 		var id := String(roster[i])
 		var row: Dictionary = catalog.data.unit(id)
 		var card := RosterCard.new()
-		card.setup(row, String(keys[i]) if i < keys.size() else "", catalog.data.unit_role(id),
-			catalog.data.role_glyph(catalog.data.unit_role(id)))
+		var role_key: String = catalog.data.unit_role(id)
+		card.setup(row, String(keys[i]) if i < keys.size() else "", role_key,
+			catalog.data.role_glyph(role_key), false, catalog.data.role_label(role_key))
 		cards.add_child(card)
 		card.button.focus_mode = Control.FOCUS_ALL
 		card.button.pressed.connect(func() -> void: demo_train(id))

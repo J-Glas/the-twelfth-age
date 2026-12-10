@@ -27,6 +27,9 @@ var _era: int = -1
 var _lineup: int = 0
 var _camera: float = 0.0
 var _frames: int = 0
+## Fire the player's era special immediately before the frame is taken, so one screenshot can
+## show the ability actually resolving on the field instead of a button that is charged.
+var _special: bool = false
 var _battle: Battle = null
 
 
@@ -44,6 +47,8 @@ func _initialize() -> void:
 			_lineup = int(arg.split("=")[1])
 		elif arg.begins_with("--camera="):
 			_camera = float(arg.split("=")[1])
+		elif arg.begins_with("--special="):
+			_special = int(arg.split("=")[1]) != 0
 
 
 func _process(_delta: float) -> bool:
@@ -97,7 +102,23 @@ func _build() -> void:
 	# A lineup poster: the era's roles standing on both sides of the lane with nobody fighting,
 	# so a frame can be read for silhouette, size and facing. Spawned through the battle's own
 	# spawn path, so what is captured is what a match draws.
-	if _lineup > 0:
+	if _lineup >= 9:
+		# The whole prototype roster on one poster: three roles in each of the three eras, in era
+		# order, so a single frame can be read for silhouette, relative size and facing across
+		# every unit the game ships (docs/GAME_DESIGN_SPEC.md §2).
+		var poster: Array = []
+		for era in range(3):
+			for role in ["melee", "ranged", "siege"]:
+				for unit_id in battle.data.roster(era):
+					if battle.data.unit_role(unit_id) == role and not poster.has(unit_id):
+						poster.append(unit_id)
+						break
+		var poster_gap := 105.0
+		for index in range(poster.size()):
+			battle.spawn_unit_at(Battle.SIDE_PLAYER, poster[index],
+				float(battle._bounds.get("player_spawn_x", 150.0)) + index * poster_gap)
+		print("poster: %s" % str(poster))
+	elif _lineup > 0:
 		var roster: Array = battle.data.roster(battle.era_index(Battle.SIDE_PLAYER))
 		var chosen: Array = []
 		for role in ["melee", "ranged", "siege"]:
@@ -128,6 +149,20 @@ func _build() -> void:
 				if battle.era_index(side) >= _era:
 					battle.economy[side]["experience"] = 0.0
 		elapsed += step
+	if _special:
+		# Give the player's side what an ability costs and what it needs charged, then fire it
+		# through the public call the button uses. The frames are captured a few ticks later, so
+		# the strikes are still on the field: an ability is a moment, and a screenshot of the
+		# moment after it is a screenshot of nothing.
+		battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+		battle.economy[Battle.SIDE_PLAYER]["special_cooldown"] = 0.0
+		var fired: bool = battle.use_special(Battle.SIDE_PLAYER)
+		print("special fired: %s" % str(fired))
+		# Four ticks, not twelve: the debris and smoke the strike raises live for a fraction of
+		# a second, and a frame taken 0.2 s later is a frame of the empty lane the ability
+		# already cleared.
+		for i in range(4):
+			battle._process(step)
 	if _camera > 0.0:
 		battle.set_camera_x(battle.camera_min()
 			+ (battle.camera_max() - battle.camera_min()) * clampf(_camera, 0.0, 1.0))

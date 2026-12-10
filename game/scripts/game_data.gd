@@ -365,6 +365,13 @@ func unit_role(unit_id: String) -> String:
 	return "siege"
 
 
+func role_label(role: String) -> String:
+	## The display name for a role id: "Heavy" for `siege`, and so on. The spec's vocabulary,
+	## read from data so the rule, the guide and the card cannot disagree (REQ-I03).
+	var labels: Dictionary = recruitment().get("role_labels", {})
+	return String(labels.get(role, role))
+
+
 func role_glyph(role: String) -> String:
 	## The role as characters. Never an image: a glyph costs no asset and cannot go missing
 	## from the export.
