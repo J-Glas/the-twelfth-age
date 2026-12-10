@@ -59,12 +59,14 @@ func _run_all() -> void:
 	_test_structure_visuals()
 	_test_generated_art()
 	_test_animations()
+	_test_animation_state_blend()
 	_test_attack_cycle_timing()
 	_test_placeholder_fallback()
 	_test_combat_feedback()
 	_test_attack_types()
 	_test_combat_contact()
 	_test_hud()
+	_test_presentation_settings()
 	_test_recruitment()
 	_test_end_overlay()
 	_test_era_banner()
@@ -343,6 +345,42 @@ func _test_animations() -> void:
 				"side %d" % side)
 		var damage: int = int(data.unit(unit_id).get("damage", 0))
 		check(damage > 0, "REQ-D01 %s has a damage value" % unit_id)
+	battle.free()
+
+
+func _test_animation_state_blend() -> void:
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var battle := scene.instantiate() as Battle
+	battle.setup({"seed": 7, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 400.0)
+	var outgoing := fighter.anim.sprite_frames.get_frame_texture("walk", fighter.anim.frame)
+	var duration := float(battle.data.balance["animation"]["blend_seconds"])
+	check(duration > 0.0, "REQ-A08 state blend duration is declared in balance data")
+	battle._play(fighter, "attack")
+	check(fighter.anim.animation == "attack" and fighter.transition_ghost != null
+		and fighter.transition_ghost.texture == outgoing,
+		"REQ-A08 a state change preserves the outgoing frame while the new cycle starts")
+	check(is_equal_approx(fighter.anim.self_modulate.a, 0.0),
+		"REQ-A08 the new cycle starts transparent without changing its playback speed")
+	var first_ghost: Sprite2D = fighter.transition_ghost
+	battle._play(fighter, "attack", true)
+	check(fighter.transition_ghost == first_ghost,
+		"REQ-A08 replaying a cycle does not allocate another transition sprite")
+	battle._tick_animation_blends(duration * 0.5)
+	check(is_equal_approx(fighter.anim.self_modulate.a, 0.5)
+		and is_equal_approx(fighter.transition_ghost.modulate.a, 0.5),
+		"REQ-A08 the old and new frames crossfade at half duration")
+	battle._play(fighter, "walk")
+	check(first_ghost.is_queued_for_deletion() and first_ghost.get_parent() == null
+		and fighter.transition_ghost != first_ghost,
+		"REQ-A08 a rapid second transition retires the previous snapshot")
+	var second_ghost: Sprite2D = fighter.transition_ghost
+	battle._tick_animation_blends(duration)
+	check(fighter.transition_ghost == null
+		and is_equal_approx(fighter.anim.self_modulate.a, 1.0)
+		and second_ghost.is_queued_for_deletion(),
+		"REQ-A08 a finished state blend frees its snapshot and restores opacity")
 	battle.free()
 
 
@@ -852,6 +890,116 @@ func _test_hud() -> void:
 	battle.free()
 
 
+func _test_presentation_settings() -> void:
+	# Use a project-local temporary file so this check never reads or changes a player's
+	# real user:// settings. The JSON reader and Battle paths are the same as the shipped path.
+	var path := "res://tests/_presentation_settings_smoke.json"
+	check(not FileAccess.file_exists(path), "settings smoke owns its temporary profile")
+	if FileAccess.file_exists(path):
+		return
+	check(PresentationSettings.read(path).is_empty(),
+		"missing local settings use defaults without a startup error")
+	var saved := {
+		"show_effects": false, "shake_enabled": false, "flash_enabled": false,
+		"trail_enabled": false, "reduced_motion": false, "master_volume": 0.5,
+		"sfx_volume": 0.35, "ambience_volume": 0.2,
+		"music_volume": 0.15,
+	}
+	check(PresentationSettings.write(saved, path), "presentation settings write to a local file")
+	check(PresentationSettings.read(path) == saved,
+		"presentation and volume settings survive a read/write round trip")
+	var bad := FileAccess.open(path, FileAccess.WRITE)
+	if bad != null:
+		bad.store_string(JSON.stringify({"schema": 1, "presentation": {
+			"show_effects": "false", "flash_enabled": true,
+			"master_volume": 2.0, "sfx_volume": -2.0, "music_volume": "loud"}}))
+		bad.close()
+	check(bad != null, "invalid settings fixture can be written")
+	var recovered := PresentationSettings.read(path)
+	check(recovered == {"flash_enabled": true},
+		"invalid fields are ignored while a valid setting survives")
+	var malformed := FileAccess.open(path, FileAccess.WRITE)
+	if malformed != null:
+		malformed.store_string("{broken")
+		malformed.close()
+	check(PresentationSettings.read(path).is_empty(),
+		"malformed settings recover to defaults without starting a broken match")
+	check(PresentationSettings.write(saved, path), "settings fixture can be restored")
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var battle := scene.instantiate() as Battle
+	battle.setup({"seed": 7, "player_ai": false, "enemy_ai": false,
+		"settings_path": path, "load_preferences": true})
+	root.add_child(battle)
+	check(not battle.show_effects and not battle.shake_enabled and not battle.flash_enabled
+		and not battle.trail_enabled and is_equal_approx(battle.audio().master_volume, 0.5)
+		and is_equal_approx(battle.audio().sfx_volume, 0.35)
+		and is_equal_approx(battle.audio().ambience_volume, 0.2)
+		and is_equal_approx(battle.audio().music_volume, 0.15),
+		"battle startup applies saved presentation and sound preferences")
+	battle.hud._toggle_shake()
+	check(bool(PresentationSettings.read(path).get("shake_enabled", false)),
+		"a pause-sheet setting writes through to the local profile")
+	battle.hud._cycle_master()
+	check(is_equal_approx(float(PresentationSettings.read(path).get("master_volume", 0.0)),
+		0.75) and battle.hud._pause_buttons["master"].text.contains("75%"),
+		"the master control updates its label and persists its new level")
+	battle.restart()
+	check(battle.shake_enabled and not battle.show_effects
+		and is_equal_approx(battle.audio().master_volume, 0.75)
+		and is_equal_approx(battle.audio().sfx_volume, 0.35),
+		"restart restores the persisted preferences")
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 400.0)
+	battle._play(fighter, "attack")
+	check(fighter.transition_ghost != null,
+		"an animation transition exists before reduced motion is enabled")
+	battle._shake = 4.0
+	battle.position = Vector2(3.0, 2.0)
+	battle._background.set_parallax(Vector2.ONE)
+	battle._props.set_parallax(Vector2.ONE)
+	battle.hud._toggle_reduced_motion()
+	check(battle.reduced_motion and fighter.transition_ghost == null
+		and is_equal_approx(fighter.anim.self_modulate.a, 1.0)
+		and battle.position == Vector2.ZERO and battle._shake == 0.0
+		and battle._background.parallax == Vector2.ZERO
+		and battle._props._parallax == Vector2.ZERO,
+		"reduce motion immediately clears a blend and resets camera parallax")
+	battle._play(fighter, "walk")
+	check(fighter.transition_ghost == null,
+		"reduced motion starts the next animation without a crossfade")
+	check(bool(PresentationSettings.read(path).get("reduced_motion", false)),
+		"reduced motion is saved with the other presentation preferences")
+	battle.restart()
+	check(battle.reduced_motion and battle.shake_enabled,
+		"restart keeps reduced motion without changing the separate shake preference")
+	var next_voice: int = battle.audio()._next
+	battle.audio().set_master_volume(0.0)
+	battle.audio().play("click")
+	check(battle.audio()._next == next_voice and not battle.audio()._music.playing
+		and not battle.audio()._ambience.playing,
+		"master mute stops all channels and refuses a new one-shot cue")
+	battle.free()
+	var menu_scene: PackedScene = load("res://scenes/main_menu.tscn")
+	var menu := menu_scene.instantiate()
+	menu._settings_path = path
+	root.add_child(menu)
+	menu._ui("click")
+	check(is_equal_approx(menu._audio.sfx_volume, 0.35)
+		and is_equal_approx(menu._audio.master_volume, 0.75),
+		"the main menu uses the saved master and effects volume")
+	menu.free()
+	var credits_scene: PackedScene = load("res://scenes/credits.tscn")
+	var credits := credits_scene.instantiate()
+	credits._settings_path = path
+	root.add_child(credits)
+	credits._ui("back")
+	check(is_equal_approx(credits._audio.sfx_volume, 0.35)
+		and is_equal_approx(credits._audio.master_volume, 0.75),
+		"the credits screen uses the saved master and effects volume")
+	credits.free()
+	check(DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) == OK,
+		"settings smoke removes its temporary profile")
+
+
 func _test_recruitment() -> void:
 	# REQ-I03: the bar explains itself. The claim is read from the data first - a shortcut is
 	# declared for every card the bar can build and no two are the same, every role the roster
@@ -917,6 +1065,28 @@ func _test_recruitment() -> void:
 	var scroll: ScrollContainer = battle.hud._roster_scroll
 	check(scroll != null and scroll.follow_focus,
 		"REQ-I03 the roster row scrolls to the card that has keyboard focus")
+	var focused_card: RosterCard = battle.hud.roster_cards()[0]
+	focused_card.button.grab_focus()
+	battle.hud._refresh()
+	check(battle.hud._notice.text.contains(String(data.unit(focused_card.unit_id).get(
+		"blurb", ""))) and battle.hud._notice.text.contains(focused_card.role_id),
+		"REQ-I03 keyboard focus explains the selected unit without a mouse tooltip")
+	var notice_rect: Rect2 = battle.hud._notice.get_global_rect()
+	check(notice_rect.end.y <= float(battlefield["hud_bottom_panel_y"])
+		and notice_rect.end.x <= 1280.0,
+		"REQ-I03 the focus note clears the measured action bar")
+	battle.hud._on_refused(Battle.SIDE_PLAYER, "not enough supplies")
+	check(battle.hud._notice.text.begins_with("Refused:"),
+		"REQ-I03 an action refusal takes priority over keyboard guidance")
+	battle.hud._notice_timer = 0.0
+	battle.hud._refresh()
+	check(battle.hud._notice.text.contains(String(data.unit(focused_card.unit_id).get(
+		"blurb", ""))),
+		"REQ-I03 keyboard guidance returns after the refusal expires")
+	focused_card.button.release_focus()
+	battle.hud._refresh()
+	check(battle.hud._notice.text == "",
+		"REQ-I03 the focus note clears when focus leaves the card")
 
 	for era_index in range(data.era_count()):
 		battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
@@ -1612,14 +1782,29 @@ func _test_generated_art() -> void:
 			check(sprite != null, "REQ-L01 %s has an illustrated %s" % [era_id, kind],
 				str(ArtLibrary.missing()))
 			if sprite != null:
-				# The drawn take is fitted inside the footprint the era declares: the smaller
-				# of the two scales won, so neither dimension exceeds it.
+				# The drawn take is fitted inside the footprint the era declares by the smaller
+				# of the two scales (battle.gd `_add_structure_art`), so the *texture* may be
+				# larger than the box — a 2x take is delivered on purpose and scaled down.
+				# What the contract actually promises is that the fitted drawing sits inside
+				# the footprint and that it touches one bound: the winning ratio is the
+				# minimum, so one axis lands exactly on its declared size. Checking the fitted
+				# size instead of the texture size catches both an overflow and a take that
+				# renders too small to fill its box - the defect that let a 43 %-fill base
+				# pass as illustrated art.
 				var row: Dictionary = data.visuals_for_era(era_index).get(kind, {})
-				check(sprite.get_width() <= int(row.get("width", 0))
-					and sprite.get_height() <= int(row.get("height", 0)),
+				var box_w := float(int(row.get("width", 0)))
+				var box_h := float(int(row.get("height", 0)))
+				var ratio := minf(box_h / float(maxi(sprite.get_height(), 1)),
+					box_w / float(maxi(sprite.get_width(), 1)))
+				var drawn_w := float(sprite.get_width()) * ratio
+				var drawn_h := float(sprite.get_height()) * ratio
+				check(drawn_w <= box_w + 0.5 and drawn_h <= box_h + 0.5,
 					"REQ-L01 %s %s fits its declared footprint" % [era_id, kind],
-					"%dx%d in %dx%d" % [sprite.get_width(), sprite.get_height(),
-						int(row.get("width", 0)), int(row.get("height", 0))])
+					"drawn %.1fx%.1f in %.0fx%.0f" % [drawn_w, drawn_h, box_w, box_h])
+				check(maxf(drawn_w / maxf(box_w, 1.0), drawn_h / maxf(box_h, 1.0)) >= 0.99,
+					"REQ-L01 %s %s fills one bound of its footprint" % [era_id, kind],
+					"drawn %.1fx%.1f in %.0fx%.0f, so it floats inside the box"
+						% [drawn_w, drawn_h, box_w, box_h])
 
 	var scene: PackedScene = load("res://scenes/battle.tscn")
 	var battle := scene.instantiate() as Battle

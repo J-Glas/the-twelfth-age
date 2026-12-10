@@ -51,7 +51,8 @@
     "_about": "AI tuning. The AI uses the same purchase and era rules as the player (D52); only this policy differs. `hesitation_chance` makes two otherwise identical AIs diverge instead of trading units at the exact midpoint until the time limit."
   },
   "animation": {
-    "_about": "Playback speeds for the cycles whose timing is a free choice, as multiples of the manifest's frames_per_second. The attack cycle is deliberately absent: its duration is the unit's own attack_interval, so the swing ends exactly when the unit may strike again (REQ-G05).",
+    "_about": "Playback speeds for the cycles whose timing is a free choice, as multiples of the manifest's frames_per_second. The attack cycle is deliberately absent: its duration is the unit's own attack_interval, so the swing ends exactly when the unit may strike again (REQ-G05). blend_seconds only fades the outgoing visual frame; it never changes cycle speed or combat timing.",
+    "blend_seconds": 0.12,
     "idle_speed_scale": 0.6,
     "walk_speed_scale": 1.2,
     "hit_speed_scale": 1.0,

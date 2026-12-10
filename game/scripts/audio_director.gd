@@ -45,6 +45,7 @@ const POOL := 10
 ## the game quiet but still wants to hear a hit can have that.
 var sfx_volume: float = 0.7
 var ambience_volume: float = 0.35
+var master_volume: float = 1.0
 ## Music ships off. The pack's themes are their own listening test, and starting a match with
 ## an unheard track over it is not a decision this file gets to make.
 var music_volume: float = 0.0
@@ -107,7 +108,7 @@ func _load_table() -> void:
 func play(cue: String, jitter: float = -1.0) -> void:
 	## `jitter` under zero means "use the pack's own figure for this cue", which is what most
 	## call sites want; a caller with a reason to override it still can.
-	if not enabled or sfx_volume <= 0.0 or _players.is_empty():
+	if not enabled or master_volume <= 0.0 or sfx_volume <= 0.0 or _players.is_empty():
 		return
 	if not _cues.is_empty() and _cues.has(cue):
 		_play_from_table(cue, jitter)
@@ -148,7 +149,7 @@ func _speak(stream: AudioStream, volume_db: float, jitter: float) -> void:
 	var player: AudioStreamPlayer = _players[_next]
 	_next = (_next + 1) % _players.size()
 	player.stream = stream
-	player.volume_db = volume_db
+	player.volume_db = volume_db + linear_to_db(master_volume)
 	player.pitch_scale = 1.0 + (_rng.randf_range(-jitter, jitter) if jitter > 0.0 else 0.0)
 	player.play()
 
@@ -237,7 +238,7 @@ func set_era(era: String) -> void:
 
 
 func start_ambience() -> void:
-	if _ambience == null:
+	if _ambience == null or master_volume <= 0.0 or ambience_volume <= 0.0 or not enabled:
 		return
 	var stream := _cue_stream("ambience", era_id)
 	if stream == null:
@@ -245,18 +246,19 @@ func start_ambience() -> void:
 	if stream == null:
 		return
 	_ambience.stream = _loop(stream)
-	_ambience.volume_db = linear_to_db(maxf(ambience_volume * enabled_factor(), 0.001))
+	_ambience.volume_db = linear_to_db(maxf(
+		ambience_volume * master_volume * enabled_factor(), 0.001))
 	_ambience.play()
 
 
 func start_music() -> void:
-	if _music == null or music_volume <= 0.0 or not enabled:
+	if _music == null or master_volume <= 0.0 or music_volume <= 0.0 or not enabled:
 		return
 	var stream := _cue_stream("music", era_id)
 	if stream == null:
 		return
 	_music.stream = _loop(stream)
-	_music.volume_db = linear_to_db(maxf(music_volume, 0.001))
+	_music.volume_db = linear_to_db(maxf(music_volume * master_volume, 0.001))
 	_music.play()
 
 
@@ -272,12 +274,44 @@ func stop_music() -> void:
 
 func set_sfx_volume(value: float) -> void:
 	sfx_volume = clampf(value, 0.0, 1.0)
+	if sfx_volume <= 0.0:
+		for player in _players:
+			player.stop()
+
+
+func set_master_volume(value: float) -> void:
+	master_volume = clampf(value, 0.0, 1.0)
+	# A level change also stops a cue already in flight; otherwise mute would leave its
+	# previous volume audible until that sample ended.
+	for player in _players:
+		player.stop()
+	if master_volume <= 0.0:
+		stop_ambience()
+		stop_music()
+		return
+	if _ambience != null:
+		if _ambience.playing:
+			_ambience.volume_db = linear_to_db(maxf(
+				ambience_volume * master_volume * enabled_factor(), 0.001))
+		else:
+			start_ambience()
+	if _music != null:
+		if _music.playing:
+			_music.volume_db = linear_to_db(maxf(music_volume * master_volume, 0.001))
+		else:
+			start_music()
 
 
 func set_ambience_volume(value: float) -> void:
 	ambience_volume = clampf(value, 0.0, 1.0)
-	if _ambience != null and _ambience.playing:
-		_ambience.volume_db = linear_to_db(maxf(ambience_volume * enabled_factor(), 0.001))
+	if ambience_volume <= 0.0:
+		stop_ambience()
+	elif _ambience != null:
+		if _ambience.playing:
+			_ambience.volume_db = linear_to_db(maxf(
+				ambience_volume * master_volume * enabled_factor(), 0.001))
+		else:
+			start_ambience()
 
 
 func set_music_volume(value: float) -> void:
@@ -286,7 +320,7 @@ func set_music_volume(value: float) -> void:
 		stop_music()
 		return
 	if _music != null and _music.playing:
-		_music.volume_db = linear_to_db(maxf(music_volume, 0.001))
+		_music.volume_db = linear_to_db(maxf(music_volume * master_volume, 0.001))
 	else:
 		start_music()
 
@@ -312,12 +346,14 @@ func _loop(stream: AudioStream) -> AudioStream:
 
 
 func _loop_ambience() -> void:
-	if _ambience != null and _ambience.stream != null and ambience_volume > 0.0:
+	if _ambience != null and _ambience.stream != null and ambience_volume > 0.0 \
+			and master_volume > 0.0:
 		_ambience.play()
 
 
 func _loop_music() -> void:
-	if _music != null and _music.stream != null and music_volume > 0.0:
+	if _music != null and _music.stream != null and music_volume > 0.0 \
+			and master_volume > 0.0:
 		_music.play()
 
 

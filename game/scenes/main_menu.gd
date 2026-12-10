@@ -7,6 +7,7 @@ const FATAL := preload("res://scripts/fatal_data.gd")
 const UI := preload("res://scripts/ui_theme.gd")
 const ART := preload("res://scripts/art_library.gd")
 const AUDIO := preload("res://scripts/audio_director.gd")
+const PREFS := preload("res://scripts/presentation_settings.gd")
 
 ## Main menu. Its only job is to get the player into a match, and to be honest about what
 ## this build is: a prototype whose art is partly provisional.
@@ -16,6 +17,7 @@ const DATA_FAILURE := "The game data could not be read, so a match cannot start.
 ## The menu's own sound. The pack carries cursor cues for exactly this surface, and a menu that
 ## says nothing when it is pressed reads as a menu that did not register the press (REQ-L06).
 var _audio: AudioDirector
+var _settings_path: String = PREFS.FILE_PATH
 
 const BLUE := Color(0.42, 0.64, 1.0)
 const ORANGE := Color(1.0, 0.66, 0.32)
@@ -210,6 +212,10 @@ func _ui(cue: String) -> void:
 	if _audio == null:
 		_audio = AUDIO.new()
 		_audio.name = "MenuAudio"
+		var preferences: Dictionary = PREFS.read(_settings_path)
+		_audio.set_master_volume(float(preferences.get("master_volume", _audio.master_volume)))
+		_audio.set_sfx_volume(float(preferences.get(
+			"sfx_volume", _audio.sfx_volume)))
 		add_child(_audio)
 	_audio.play(cue)
 

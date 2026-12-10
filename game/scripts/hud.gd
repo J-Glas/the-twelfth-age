@@ -30,6 +30,7 @@ var _player_info: Label
 var _enemy_info: Label
 var _timer: Label
 var _notice: Label
+var _focused_card: RosterCard
 var _roster_scroll: ScrollContainer
 var _roster_row: HBoxContainer
 ## The recruitment cards of the era on show, in roster order. The bar is rebuilt when the era
@@ -127,8 +128,10 @@ func _build() -> void:
 	_end_panel = _build_end_panel()
 	_era_banner = _build_era_banner()
 	_notice = _label(_root, "", Color(1.0, 0.85, 0.4), 15)
-	_notice.position = Vector2(24, 560)
-	_notice.size = Vector2(700, 24)
+	_notice.position = Vector2(24, 548)
+	_notice.size = Vector2(1232, 40)
+	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _accent_bar(parent: Node, colour: Color) -> ColorRect:
@@ -270,6 +273,9 @@ func _build_pause_sheet() -> Control:
 	_pause_buttons["flash"] = _button(toggles, "", _toggle_flash)
 	_pause_buttons["trails"] = _button(toggles, "", _toggle_trails)
 	_pause_buttons["effects"] = _button(toggles, "", _toggle_effects)
+	_pause_buttons["motion"] = _button(toggles, "", _toggle_reduced_motion)
+	_pause_buttons["motion"].tooltip_text = (
+		"Stops camera shake and animation blending. Unit movement remains visible.")
 
 	var sounds := _label(column, "SOUND", DIM, 12)
 	sounds.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
@@ -279,6 +285,7 @@ func _build_pause_sheet() -> Control:
 	volumes.add_theme_constant_override("h_separation", 6)
 	volumes.add_theme_constant_override("v_separation", 6)
 	column.add_child(volumes)
+	_pause_buttons["master"] = _button(volumes, "", _cycle_master)
 	_pause_buttons["sfx"] = _button(volumes, "", _cycle_sfx)
 	_pause_buttons["ambience"] = _button(volumes, "", _cycle_ambience)
 	_pause_buttons["music"] = _button(volumes, "", _cycle_music)
@@ -302,8 +309,12 @@ func _refresh_pause_buttons() -> void:
 	_pause_buttons["flash"].text = "Hit flashes: %s" % ("on" if battle.flash_enabled else "off")
 	_pause_buttons["trails"].text = "Shot trails: %s" % ("on" if battle.trail_enabled else "off")
 	_pause_buttons["effects"].text = "Dust and debris: %s" % ("on" if battle.show_effects else "off")
+	_pause_buttons["motion"].text = "Reduce motion: %s" % (
+		"on" if battle.reduced_motion else "off")
 	var sound: AudioDirector = battle.audio()
 	if sound != null:
+		_pause_buttons["master"].text = "Master volume: %d%%" % int(
+			round(sound.master_volume * 100.0))
 		_pause_buttons["sfx"].text = "Effects volume: %d%%" % int(round(sound.sfx_volume * 100.0))
 		_pause_buttons["ambience"].text = "Ambience volume: %d%%" % int(
 			round(sound.ambience_volume * 100.0))
@@ -313,11 +324,34 @@ func _refresh_pause_buttons() -> void:
 func _toggle_shake() -> void:
 	battle.shake_enabled = not battle.shake_enabled
 	_refresh_pause_buttons()
+	_persist_preferences()
 
 
 func _toggle_flash() -> void:
 	battle.flash_enabled = not battle.flash_enabled
 	_refresh_pause_buttons()
+	_persist_preferences()
+
+
+func _toggle_reduced_motion() -> void:
+	battle.set_reduced_motion(not battle.reduced_motion)
+	_refresh_pause_buttons()
+	_persist_preferences()
+
+
+func _cycle_master() -> void:
+	var sound: AudioDirector = battle.audio()
+	if sound == null:
+		return
+	var steps := [0.0, 0.25, 0.5, 0.75, 1.0]
+	var next: float = float(steps[0])
+	for step in steps:
+		if step > sound.master_volume + 0.01:
+			next = step
+			break
+	sound.set_master_volume(next)
+	_refresh_pause_buttons()
+	_persist_preferences()
 
 
 func _cycle_sfx() -> void:
@@ -336,6 +370,7 @@ func _cycle_sfx() -> void:
 	sound.set_sfx_volume(next)
 	sound.play("click", 0.0)
 	_refresh_pause_buttons()
+	_persist_preferences()
 
 
 func _cycle_ambience() -> void:
@@ -351,6 +386,7 @@ func _cycle_ambience() -> void:
 			break
 	sound.set_ambience_volume(next)
 	_refresh_pause_buttons()
+	_persist_preferences()
 
 
 func _cycle_music() -> void:
@@ -367,11 +403,19 @@ func _cycle_music() -> void:
 			break
 	sound.set_music_volume(next)
 	_refresh_pause_buttons()
+	_persist_preferences()
 
 
 func _toggle_trails() -> void:
 	battle.trail_enabled = not battle.trail_enabled
 	_refresh_pause_buttons()
+	_persist_preferences()
+
+
+func _persist_preferences() -> void:
+	if not battle.save_preferences():
+		_notice.text = "Settings could not be saved. Your changes apply to this match."
+		_notice_timer = 3.0
 
 
 func _build_end_panel() -> Control:
@@ -466,8 +510,6 @@ func _process(delta: float) -> void:
 		return
 	if _notice_timer > 0.0:
 		_notice_timer -= delta
-		if _notice_timer <= 0.0:
-			_notice.text = ""
 	if _era_banner_timer > 0.0:
 		_era_banner_timer -= delta
 		if _era_banner_timer <= 0.0:
@@ -544,6 +586,7 @@ func _toggle_effects() -> void:
 	_notice.text = "Effects %s." % ("on" if battle.show_effects else "off")
 	_notice_timer = 2.0
 	_refresh_pause_buttons()
+	_persist_preferences()
 
 
 func _advance_era() -> void:
@@ -591,6 +634,7 @@ func _refresh() -> void:
 	if battle.era_index(Battle.SIDE_PLAYER) != _roster_era:
 		_rebuild_roster()
 	_refresh_cards()
+	_show_focus_hint()
 
 
 func _supplies_for_era() -> String:
@@ -613,6 +657,7 @@ func _rebuild_roster() -> void:
 	## balance.json's recruitment section, the shortcut from the declaration there so no two
 	## cards on the bar share a key (REQ-I03).
 	_roster_era = battle.era_index(Battle.SIDE_PLAYER)
+	_focused_card = null
 	for child in _roster_row.get_children():
 		_roster_row.remove_child(child)
 		child.queue_free()
@@ -630,10 +675,36 @@ func _rebuild_roster() -> void:
 			battle.data.role_glyph(role_id), battle.data.is_provisional(unit_id))
 		var chosen: String = unit_id
 		card.button.pressed.connect(func() -> void: _train(chosen))
+		card.button.focus_entered.connect(func() -> void: _set_focused_card(card))
+		card.button.focus_exited.connect(func() -> void: _clear_focused_card(card))
 		_roster_row.add_child(card)
 		_cards.append(card)
 		slot += 1
 	_refresh_cards()
+
+
+func _set_focused_card(card: RosterCard) -> void:
+	_focused_card = card
+	_show_focus_hint()
+
+
+func _clear_focused_card(card: RosterCard) -> void:
+	if _focused_card == card:
+		_focused_card = null
+		_show_focus_hint()
+
+
+func _show_focus_hint() -> void:
+	if _notice == null or _notice_timer > 0.0:
+		return
+	var hint := ""
+	if not battle.paused and not _end_panel.visible and is_instance_valid(_focused_card) \
+			and _focused_card.button.has_focus():
+		var detail := _focused_card.button.tooltip_text.replace("\n", "  ")
+		hint = "%s  |  %s  |  %s" % [
+			_focused_card.button.text, _focused_card.role_id, detail]
+	if _notice.text != hint:
+		_notice.text = hint
 
 
 func _refresh_cards() -> void:

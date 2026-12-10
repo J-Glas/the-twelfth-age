@@ -99,12 +99,17 @@ class Fighter extends RefCounted:
 	var slot: int = -1
 	var node: Node2D = null
 	var anim: AnimatedSprite2D = null
+	var transition_ghost: Sprite2D = null
+	var transition_elapsed: float = 0.0
 	var health_fill: ColorRect = null
 
 
 # --- state ----------------------------------------------------------------------------
 
 var data: GameData
+var _animation_blend_seconds: float = 0.0
+var _settings_path: String = PresentationSettings.FILE_PATH
+var _loaded_settings: Dictionary = {}
 var entities: Array = []
 var bases: Dictionary = {}
 var economy: Dictionary = {}
@@ -143,6 +148,7 @@ var _fx_window_count: int = 0
 ## contact effects (REQ-I02). It is a display setting: it changes what is on screen and
 ## nothing about the simulation, because every effect draws from `_fx_rng`.
 var show_effects: bool = true
+var reduced_motion: bool = false
 ## Visual-only knobs, read from `balance.json` -> `visuals`. Each one changes what is on
 ## screen and nothing else: no roll, hit box, health value or AI decision reads them
 ## (REQ-H01). A player who wants a calmer field turns them off.
@@ -226,14 +232,23 @@ func setup(options: Dictionary = {}) -> void:
 	_bounds = data.balance.get("battlefield", {})
 	_ground_y = float(_bounds.get("ground_y", 600))
 	_unit_height = float(_bounds.get("unit_display_height", 132))
+	_animation_blend_seconds = maxf(0.0, data.balance_number("animation", "blend_seconds", 0.0))
+	_settings_path = String(options.get("settings_path", PresentationSettings.FILE_PATH))
+	_loaded_settings = PresentationSettings.read(_settings_path) if options.is_empty() \
+		or bool(options.get("load_preferences", false)) else {}
 	_rng.seed = int(options.get("seed", 1))
 	_fx_rng.seed = int(options.get("seed", 1)) ^ FX_SEED_SALT
-	show_effects = bool(options.get("show_effects", true))
+	show_effects = bool(options.get("show_effects", _loaded_settings.get("show_effects", true)))
+	reduced_motion = bool(options.get("reduced_motion", _loaded_settings.get(
+		"reduced_motion", false)))
 	var visuals: Dictionary = data.balance.get("visuals", {})
-	shake_enabled = bool(options.get("screen_shake", visuals.get("screen_shake", true)))
+	shake_enabled = bool(options.get("screen_shake", _loaded_settings.get(
+		"shake_enabled", visuals.get("screen_shake", true))))
 	shake_scale = float(options.get("shake_scale", visuals.get("shake_scale", 1.0)))
-	flash_enabled = bool(options.get("hit_flash", visuals.get("hit_flash", true)))
-	trail_enabled = bool(options.get("projectile_trails", visuals.get("projectile_trails", true)))
+	flash_enabled = bool(options.get("hit_flash", _loaded_settings.get(
+		"flash_enabled", visuals.get("hit_flash", true))))
+	trail_enabled = bool(options.get("projectile_trails", _loaded_settings.get(
+		"trail_enabled", visuals.get("projectile_trails", true))))
 	particle_scale = float(options.get("particles", visuals.get("particle_scale", 1.0)))
 	_footstep_at.clear()
 	_smoke_at.clear()
@@ -315,6 +330,11 @@ func _build_layers() -> void:
 	add_child(_props)
 	_audio = AudioDirector.new()
 	_audio.name = "Audio"
+	_audio.set_master_volume(float(_loaded_settings.get("master_volume", _audio.master_volume)))
+	_audio.set_sfx_volume(float(_loaded_settings.get("sfx_volume", _audio.sfx_volume)))
+	_audio.set_ambience_volume(float(_loaded_settings.get("ambience_volume",
+		_audio.ambience_volume)))
+	_audio.set_music_volume(float(_loaded_settings.get("music_volume", _audio.music_volume)))
 	add_child(_audio)
 	# The bed is the era's own: the pack carries one per age, so the field starts in the right
 	# one instead of switching on the first advance.
@@ -627,7 +647,42 @@ func toggle_pause() -> void:
 
 func restart() -> void:
 	setup({"seed": _rng.seed, "player_ai": ai_controlled[SIDE_PLAYER],
-		"enemy_ai": ai_controlled[SIDE_ENEMY], "show_effects": show_effects})
+		"enemy_ai": ai_controlled[SIDE_ENEMY], "load_preferences": true,
+		"settings_path": _settings_path})
+
+
+func save_preferences() -> bool:
+	if _audio == null:
+		return false
+	return PresentationSettings.write({
+		"show_effects": show_effects,
+		"shake_enabled": shake_enabled,
+		"flash_enabled": flash_enabled,
+		"trail_enabled": trail_enabled,
+		"reduced_motion": reduced_motion,
+		"master_volume": _audio.master_volume,
+		"sfx_volume": _audio.sfx_volume,
+		"ambience_volume": _audio.ambience_volume,
+		"music_volume": _audio.music_volume,
+	}, _settings_path)
+
+
+func set_reduced_motion(value: bool) -> void:
+	if reduced_motion == value:
+		return
+	reduced_motion = value
+	if not reduced_motion:
+		return
+	_shake = 0.0
+	_tick_shake(0.0)
+	for f in entities:
+		if f.transition_ghost != null and is_instance_valid(f.transition_ghost):
+			if f.transition_ghost.get_parent() != null:
+				f.transition_ghost.get_parent().remove_child(f.transition_ghost)
+			f.transition_ghost.queue_free()
+			f.transition_ghost = null
+		if f.anim != null and is_instance_valid(f.anim):
+			f.anim.self_modulate.a = 1.0
 
 
 # --- the simulation step ---------------------------------------------------------------
@@ -683,6 +738,7 @@ func _tick_attrition(delta: float) -> void:
 func _process(delta: float) -> void:
 	step(delta)
 	_sync_views()
+	_tick_animation_blends(delta)
 	_refresh_structure_damage()
 	_tick_shake(delta)
 
@@ -1696,7 +1752,7 @@ func _spawn_effect(kind: String, x: float, y: float, colour: Color) -> Node2D:
 func _kick(strength: float) -> void:
 	## Ask the field to shake. A setting, not a rule: turned off, nothing here runs and the
 	## match is identical (REQ-L04).
-	if not shake_enabled or not show_effects:
+	if reduced_motion or not shake_enabled or not show_effects:
 		return
 	_shake = minf(7.0, maxf(_shake, strength))
 
@@ -1709,6 +1765,8 @@ func _tick_shake(delta: float) -> void:
 			position = Vector2.ZERO
 		if _background != null and is_instance_valid(_background) and _background.parallax != Vector2.ZERO:
 			_background.set_parallax(Vector2.ZERO)
+		if _props != null and is_instance_valid(_props):
+			_props.set_parallax(Vector2.ZERO)
 		return
 	_shake = maxf(0.0, _shake - delta * 14.0)
 	_shake_phase += delta * 43.0
@@ -1883,7 +1941,43 @@ func _play(f: Fighter, animation: String, force: bool = false) -> void:
 	if f.anim == null:
 		return
 	if force or f.anim.animation != animation:
+		if f.anim.animation != animation and not reduced_motion and _animation_blend_seconds > 0.0 \
+				and f.node != null and is_instance_valid(f.node):
+			if f.transition_ghost != null and is_instance_valid(f.transition_ghost):
+				f.node.remove_child(f.transition_ghost)
+				f.transition_ghost.queue_free()
+				f.transition_ghost = null
+			var outgoing := f.anim.sprite_frames.get_frame_texture(
+				f.anim.animation, f.anim.frame)
+			if outgoing != null:
+				var ghost := Sprite2D.new()
+				ghost.name = "StateBlend"
+				ghost.texture = outgoing
+				ghost.centered = f.anim.centered
+				ghost.position = f.anim.position
+				ghost.scale = f.anim.scale
+				ghost.flip_h = f.anim.flip_h
+				f.node.add_child(ghost)
+				f.node.move_child(ghost, f.anim.get_index())
+				f.transition_ghost = ghost
+				f.transition_elapsed = 0.0
+				f.anim.self_modulate.a = 0.0
+			else:
+				f.anim.self_modulate.a = 1.0
 		f.anim.play(animation)
+
+
+func _tick_animation_blends(delta: float) -> void:
+	for f in entities:
+		if f.transition_ghost == null or not is_instance_valid(f.transition_ghost):
+			continue
+		f.transition_elapsed += delta
+		var progress := minf(1.0, f.transition_elapsed / _animation_blend_seconds)
+		f.anim.self_modulate.a = progress
+		f.transition_ghost.modulate.a = 1.0 - progress
+		if progress >= 1.0:
+			f.transition_ghost.queue_free()
+			f.transition_ghost = null
 
 
 func _sync_views() -> void:

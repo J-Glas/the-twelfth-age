@@ -15,12 +15,14 @@ const NOTICES := "res://THIRD_PARTY_NOTICES.txt"
 const UI := preload("res://scripts/ui_theme.gd")
 const ART := preload("res://scripts/art_library.gd")
 const AUDIO := preload("res://scripts/audio_director.gd")
+const PREFS := preload("res://scripts/presentation_settings.gd")
 
 const BLUE := Color(0.42, 0.64, 1.0)
 const INK := Color(0.92, 0.93, 0.96)
 const DIM := Color(0.60, 0.63, 0.70)
 
 var _audio: AudioDirector
+var _settings_path: String = PREFS.FILE_PATH
 
 
 func _ready() -> void:
@@ -95,6 +97,10 @@ func _ui(cue: String) -> void:
 	if _audio == null:
 		_audio = AUDIO.new()
 		_audio.name = "MenuAudio"
+		var preferences: Dictionary = PREFS.read(_settings_path)
+		_audio.set_master_volume(float(preferences.get("master_volume", _audio.master_volume)))
+		_audio.set_sfx_volume(float(preferences.get(
+			"sfx_volume", _audio.sfx_volume)))
 		add_child(_audio)
 	_audio.play(cue)
 
