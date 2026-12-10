@@ -19,7 +19,6 @@ Requires: project venv (tools/venv) with Pillow.
 import argparse
 import json
 import os
-import sys
 
 from PIL import Image
 
@@ -70,10 +69,12 @@ def crop_to_alpha(im, pad=2):
     bbox = im.getchannel("A").getbbox()
     if not bbox:
         return im
-    l, t, r, b = bbox
-    l = max(0, l - pad); t = max(0, t - pad)
-    r = min(im.width, r + pad); b = min(im.height, b + pad)
-    return im.crop((l, t, r, b))
+    left, top, right, bottom = bbox
+    left = max(0, left - pad)
+    top = max(0, top - pad)
+    right = min(im.width, right + pad)
+    bottom = min(im.height, bottom + pad)
+    return im.crop((left, top, right, bottom))
 
 
 def scale_to_height(im, height):

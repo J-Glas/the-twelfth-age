@@ -182,7 +182,9 @@ func goal_met(goal: String, battle: Node, catalog: RefCounted, side: int) -> boo
 			# An order counts. A unit is built from a five-slot queue before it walks (spec §3),
 			# and a tutorial that only ticks once the build finishes teaches patience, not
 			# recruitment.
-			return not battle.units_of(side).is_empty() or int(econ.get("units_trained", 0)) > 0 				or not (battle.queue_of(side) as Array).is_empty()
+			return (not battle.units_of(side).is_empty()
+					or int(econ.get("units_trained", 0)) > 0
+					or not (battle.queue_of(side) as Array).is_empty())
 		"ranged":
 			for f in battle.units_of(side):
 				if catalog != null and String(catalog.unit(String(f.unit_id)).get("role", "")) in ["ranged", "siege"]:

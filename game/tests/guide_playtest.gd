@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_harness.gd"
 
 ## Real functional playtesting for the player-experience scenes (Phase A).
 ##
@@ -26,8 +26,6 @@ const ONBOARDING_SCENE := "res://scenes/guide/onboarding.tscn"
 const FIELD_GUIDE_SCENE := "res://scenes/guide/field_guide.tscn"
 const PRACTICE_SCENE := "res://scenes/guide/practice.tscn"
 
-var checks := 0
-var failed: Array = []
 
 
 func _initialize() -> void:
@@ -64,22 +62,14 @@ func _run() -> void:
 	var summary := {
 		"suite": "guide_playtest",
 		"checks": checks,
-		"failures": failed.size(),
-		"failed": failed,
-		"status": "PASS" if failed.is_empty() else "FAIL",
+		"failures": failures.size(),
+		"failed": failures,
+		"status": "PASS" if failures.is_empty() else "FAIL",
 	}
 	print(JSON.stringify(summary))
-	quit(0 if failed.is_empty() else 1)
+	quit(0 if failures.is_empty() else 1)
 
 
-func check(condition: bool, label: String, detail: String = "") -> void:
-	checks += 1
-	if condition:
-		print("ok    %s" % label)
-	else:
-		var msg := label if detail == "" else "%s (%s)" % [label, detail]
-		failed.append(msg)
-		print("FAIL  %s" % msg)
 
 
 func _key(code: Key, ctrl: bool = false, shift: bool = false) -> InputEventKey:
@@ -961,7 +951,8 @@ func _test_strategy_accuracy_and_altered_balance() -> void:
 	var era1_base_hp := float(cat.era(1)["base_health"])
 	check(b.advance_era(side), "live Battle allows era advance after reinforcement")
 	check(is_equal_approx(b.bases[side].max_health, era1_base_hp),
-		"audit confirms current Battle resets base max_health to era 1 base_health on advance (flagged as potentially unintended)")
+		"audit confirms current Battle resets base max_health to era 1 base_health on advance " +
+		"(flagged as potentially unintended)")
 
 	# 2. Altered-balance fixture test in isolated user:// directory
 	var tmp_dir := "user://test_altered_balance_phase_f"
@@ -1044,10 +1035,10 @@ func _test_strategy_accuracy_and_altered_balance() -> void:
 	DirAccess.remove_absolute(abs_dir)
 
 
-func _find_all(root_node: Node, class_name_: String) -> Array:
+func _find_all(root_node: Node, type_name: String) -> Array:
 	var found: Array = []
 	for child in root_node.get_children():
-		if child.is_class(class_name_):
+		if child.is_class(type_name):
 			found.append(child)
-		found.append_array(_find_all(child, class_name_))
+		found.append_array(_find_all(child, type_name))
 	return found

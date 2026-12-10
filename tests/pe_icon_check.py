@@ -37,7 +37,7 @@ def _read_pe(data: bytes) -> tuple[int, int, int] | None:
     if pe + 24 > len(data) or data[pe:pe + 4] != b"PE\0\0":
         return None
     coff = pe + 4
-    sections = struct.unpack_from("<H", data, coff + 2)[0]
+    _sections = struct.unpack_from("<H", data, coff + 2)[0]
     optional_size = struct.unpack_from("<H", data, coff + 16)[0]
     optional = coff + 20
     magic = struct.unpack_from("<H", data, optional)[0]
@@ -105,7 +105,7 @@ def icon_images(path: Path) -> dict:
     if base is None:
         return {"error": "resource directory is not mapped"}
 
-    groups, images, sizes = 0, [], []
+    groups, images, _sizes = 0, [], []
     for type_id, type_target, type_dir in _entries(data, base, 0):
         if type_id not in (RT_ICON, RT_GROUP_ICON) or not type_dir:
             continue

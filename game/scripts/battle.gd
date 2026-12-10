@@ -2,6 +2,10 @@ extends Node2D
 class_name Battle
 
 const FATAL := preload("res://scripts/fatal_data.gd")
+## The contact-effect and damage-number layer (game/scripts/battle_fx.gd): the rules of the
+## match and the drawing of their consequences are separate files, so a change to how an effect
+## looks cannot move a rule.
+const BattleFx := preload("res://scripts/battle_fx.gd")
 
 ## The battlefield: two bases, the units both sides train, projectiles, turrets, and the
 ## rules that decide a match.
@@ -117,13 +121,23 @@ var entities: Array = []
 var bases: Dictionary = {}
 var economy: Dictionary = {}
 var projectiles: Array = []
-var floating: Array = []
-## Effects that are on the field right now. Every one of them counts down and frees itself,
-## so this list is what a suite can read to see that nothing was left behind.
-var effects: Array = []
-## How many effects this match has started. Kept so the rate the field is asked to draw can
-## be measured instead of assumed (REQ-I02).
-var fx_spawns: int = 0
+## The contact effects and the floating damage numbers, in their own module (REQ-I02): the
+## battlefield decides *when* a thing happened, the layer decides how it is drawn and how long
+## it lives. These three names stay here because the HUD, the audio director and three suites
+## read them, and none of them should have to know where the list lives.
+var _fx: BattleFx = BattleFx.new(self)
+
+var effects: Array:
+	get:
+		return _fx.effects
+
+var floating: Array:
+	get:
+		return _fx.floating
+
+var fx_spawns: int:
+	get:
+		return _fx.fx_spawns
 
 var match_time: float = 0.0
 ## How fast a frame of wall-clock is turned into simulation time (1x, 2x). Presentation only:
@@ -142,18 +156,14 @@ var _ai_timer: Dictionary = {SIDE_PLAYER: 0.0, SIDE_ENEMY: 0.0}
 var _next_uid: int = 1
 var _frames_cache: Dictionary = {}
 ## The simulation's generator, and the only one whose draws may change the match. Anything
-## that exists for the player's eyes draws from `_fx_rng` instead: while both used `_rng`, a
-## damage number's jitter moved every later hesitation roll, so turning the effect off decided
-## a different match (REQ-H01).
+## that exists for the player's eyes draws from the effect layer's own generator instead
+## (`game/scripts/battle_fx.gd`, seeded from the match seed with its own salt): while both
+## used `_rng`, a damage number's jitter moved every later hesitation roll, so turning the
+## effect off decided a different match (REQ-H01).
 var _rng := RandomNumberGenerator.new()
-var _fx_rng := RandomNumberGenerator.new()
-## The spawn window effects are charged to: at most `fx.max_spawns_per_second` of them may
-## start inside one second of match time, whatever the population is doing.
-var _fx_window_start: float = 0.0
-var _fx_window_count: int = 0
 ## Whether the purely visual effects are drawn at all: the floating damage numbers and the
 ## contact effects (REQ-I02). It is a display setting: it changes what is on screen and
-## nothing about the simulation, because every effect draws from `_fx_rng`.
+## nothing about the simulation, because every effect draws from the layer's generator.
 var show_effects: bool = true
 var reduced_motion: bool = false
 ## Visual-only knobs, read from `balance.json` -> `visuals`. Each one changes what is on
@@ -209,7 +219,7 @@ func background() -> BattlefieldBackground:
 	return _background
 
 
-func field_era() -> int:
+func _field_era() -> int:
 	## The era the battlefield is dressed for: the furthest either side has advanced. The
 	## lane is shared, so an era-up dresses the whole field for both players instead of
 	## letting one side's backdrop lag behind the other's.
@@ -225,7 +235,7 @@ func _refresh_background() -> void:
 	## `res://data/palette.json` and never touches the simulation (REQ-I01).
 	if _background == null or not is_instance_valid(_background) or data == null or data_failed:
 		return
-	var era_of_field := field_era()
+	var era_of_field := _field_era()
 	var era_row := data.visuals_for_era(era_of_field)
 	if _props != null and is_instance_valid(_props):
 		_props.build(_bounds, String(data.era(era_of_field).get("id", "")))
@@ -253,7 +263,7 @@ func setup(options: Dictionary = {}) -> void:
 	_loaded_settings = PresentationSettings.read(_settings_path) if options.is_empty() \
 		or bool(options.get("load_preferences", false)) else {}
 	_rng.seed = int(options.get("seed", 1))
-	_fx_rng.seed = int(options.get("seed", 1)) ^ FX_SEED_SALT
+	_fx.seed_rng(int(options.get("seed", 1)) ^ FX_SEED_SALT)
 	show_effects = bool(options.get("show_effects", _loaded_settings.get("show_effects", true)))
 	reduced_motion = bool(options.get("reduced_motion", _loaded_settings.get(
 		"reduced_motion", false)))
@@ -277,11 +287,7 @@ func setup(options: Dictionary = {}) -> void:
 	result = ""
 	_next_uid = 1
 	projectiles.clear()
-	floating.clear()
-	effects.clear()
-	fx_spawns = 0
-	_fx_window_start = 0.0
-	_fx_window_count = 0
+	_fx.clear()
 	_ai_timer = {SIDE_PLAYER: 0.0, SIDE_ENEMY: 0.0}
 	ai_controlled = {
 		SIDE_PLAYER: bool(options.get("player_ai", false)),
@@ -323,7 +329,7 @@ func _clear_world() -> void:
 	entities.clear()
 	bases.clear()
 	economy.clear()
-	effects.clear()
+	_fx.clear()
 	_background = null
 	_props = null
 	hud = null
@@ -370,6 +376,7 @@ func _build_layers() -> void:
 	_effect_layer.name = "Effects"
 	_effect_layer.z_index = int(data.balance_number("depth", "effect_z", 200))
 	add_child(_effect_layer)
+	_fx.attach_layer(_effect_layer)
 	_build_camera()
 	# Every texture this era needs has now been asked for, so this is the one moment where a
 	# miss can be named instead of degrading the field silently. Bounded to once per path, and
@@ -392,27 +399,53 @@ func _build_camera() -> void:
 	camera.position_smoothing_enabled = false
 	camera.enabled = true
 	add_child(camera)
-	camera_x = camera_home()
+	camera_x = _camera_home()
 	_apply_camera()
 
 
-func camera_home() -> float:
+func _camera_home() -> float:
 	## Where the view starts: the player's base, left-hand side, which is where the first thing
 	## that happens happens.
 	return camera_min()
 
 
 func camera_min() -> float:
-	var view := _view_width()
+	var view := view_width()
 	return view * 0.5
 
 
 func camera_max() -> float:
-	var width := float(_bounds.get("width", 1280))
-	return maxf(camera_min(), width - _view_width() * 0.5)
+	var width := lane_width()
+	return maxf(camera_min(), width - view_width() * 0.5)
 
 
-func _view_width() -> float:
+func lane_width() -> float:
+	## How wide the battlefield is, in world units. Public because the HUD draws the overview
+	## strip from it and had been reading `data.balance.battlefield.width` itself: two readers
+	## of one number means two fallbacks, and the day they disagree the overview lies about the
+	## lane the camera is panning (REQ-B07).
+	return maxf(float(_bounds.get("width", 1280)), 1.0)
+
+
+func ground_y() -> float:
+	## The y of the ground line, in world units. Public because the effect layer places a damage
+	## number relative to it, and the alternative was a second reader of the same balance row.
+	return _ground_y
+
+
+func hud_panel_y() -> float:
+	## Where the bottom HUD panel starts. The panel is the HUD's, but the number is the
+	## battlefield's, so the battlefield answers for it instead of the HUD reaching into the
+	## balance table (the coupling this replaces).
+	return float(_bounds.get("hud_bottom_panel_y", 620))
+
+
+func hud_panel_height() -> float:
+	## How tall the bottom HUD panel is. Same reason as `hud_panel_y()`.
+	return float(_bounds.get("hud_bottom_panel_height", 100))
+
+
+func view_width() -> float:
 	## The window's own width in world units. Read from the viewport, and falling back to the
 	## declared field width so a headless run (where the viewport is 1280 by default) still
 	## answers with a number the limits can be built from.
@@ -602,18 +635,18 @@ func population_cap() -> int:
 	return int(data.balance.get("match", {}).get("population_cap", 12))
 
 
-func next_era_available(side: int) -> bool:
+func _next_era_available(side: int) -> bool:
 	return era_index(side) + 1 < data.era_count()
 
 
-func era_advance_cost(side: int) -> float:
-	if not next_era_available(side):
+func _era_advance_cost(side: int) -> float:
+	if not _next_era_available(side):
 		return -1.0
 	return float(data.era(era_index(side) + 1).get("advance_cost", 0))
 
 
 func era_advance_experience(side: int) -> float:
-	if not next_era_available(side):
+	if not _next_era_available(side):
 		return -1.0
 	return float(data.era(era_index(side) + 1).get("advance_experience", 0))
 
@@ -824,9 +857,9 @@ func _tick_queue(delta: float) -> void:
 
 
 func can_advance_era(side: int) -> Dictionary:
-	if not next_era_available(side):
+	if not _next_era_available(side):
 		return {"ok": false, "reason": "final era"}
-	if supplies(side) < era_advance_cost(side):
+	if supplies(side) < _era_advance_cost(side):
 		return {"ok": false, "reason": "not enough supplies"}
 	if experience(side) < era_advance_experience(side):
 		return {"ok": false, "reason": "not enough experience"}
@@ -842,7 +875,7 @@ func advance_era(side: int) -> bool:
 	if not bool(check["ok"]):
 		refused.emit(side, String(check["reason"]))
 		return false
-	economy[side]["supplies"] = supplies(side) - era_advance_cost(side)
+	economy[side]["supplies"] = supplies(side) - _era_advance_cost(side)
 	economy[side]["era_index"] = era_index(side) + 1
 	var era := data.era(era_index(side))
 	var base: Fighter = bases[side]
@@ -876,7 +909,7 @@ func base_upgrade_cost(side: int) -> float:
 	return round(base_cost * pow(growth, bought) + era_index(side) * base_cost * 0.5)
 
 
-func can_upgrade_base(side: int) -> Dictionary:
+func _can_upgrade_base(side: int) -> Dictionary:
 	if ended:
 		return {"ok": false, "reason": "match over"}
 	if paused:
@@ -887,7 +920,7 @@ func can_upgrade_base(side: int) -> Dictionary:
 
 
 func upgrade_base(side: int) -> bool:
-	var check := can_upgrade_base(side)
+	var check := _can_upgrade_base(side)
 	if not bool(check["ok"]):
 		refused.emit(side, String(check["reason"]))
 		return false
@@ -1013,8 +1046,8 @@ func step(delta: float) -> void:
 	_tick_ai(delta)
 	_tick_fighters(delta)
 	_tick_projectiles(delta)
-	_tick_floating(delta)
-	_tick_effects(delta)
+	_fx.tick_floating(delta)
+	_fx.tick(delta)
 	_tick_attrition(delta)
 	_separate()
 	_check_end()
@@ -1316,7 +1349,7 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 			economy[attacker_side]["damage_dealt"]) + dealt
 	if target.kind == "unit":
 		target.hurt_timer = 0.28
-		_spawn_damage_number(target, round(dealt))
+		_fx.spawn_damage_number(target, round(dealt))
 	else:
 		# A building taking a hit throws its own material: the same effect family, in the
 		# colour of the thing being hit (REQ-L04).
@@ -1394,7 +1427,7 @@ func _end_match(winner_side: int) -> void:
 	result = "victory" if winner_side == SIDE_PLAYER else "defeat"
 	# The clock stops here, so an effect still counting down would hang over a frozen field
 	# for the rest of the session. Nothing outlives the match it belongs to (REQ-I02).
-	_clear_effects()
+	_fx.clear()
 	if _audio != null:
 		_audio.play("victory" if result == "victory" else "defeat", 0.0)
 	match_ended.emit(result)
@@ -1564,7 +1597,7 @@ func _ai_decide(side: int) -> void:
 
 	var army := units_of(side).size()
 	var min_army := int(cfg.get("min_army_before_era_up", 3))
-	var next_cost := era_advance_cost(side)
+	var next_cost := _era_advance_cost(side)
 	var reserve := 0.0
 
 	# 1. Era advance, when it is affordable and there is an army to survive the delay.
@@ -1619,7 +1652,7 @@ func _placeholder_texture(side: int) -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 
-func sheet_for(unit_id: String) -> String:
+func _sheet_for(unit_id: String) -> String:
 	## The delivered sheet a unit draws with. `art` in units.json is a declared placeholder
 	## until era-specific art exists; without it a unit draws itself.
 	var alias := String(data.unit(unit_id).get("art", ""))
@@ -1646,7 +1679,7 @@ func frames_for(unit_id: String, side: int) -> SpriteFrames:
 			# prototype-era unit borrows a delivered one until its own art ships (M4), and
 			# the borrowing is declared in units.json rather than guessed here.
 			var path := "res://assets/units/%s/%s/%s/%s_%02d.png" % [
-				sheet_for(unit_id), cycle, team, cycle, i]
+				_sheet_for(unit_id), cycle, team, cycle, i]
 			if not ResourceLoader.exists(path):
 				continue
 			var texture := load(path)
@@ -1979,7 +2012,7 @@ func _refresh_structure_damage() -> void:
 			var last_smoke: float = float(_smoke_at.get(base.side, -10.0))
 			if match_time - last_smoke > 0.85:
 				_smoke_at[base.side] = match_time
-				_spawn_effect(FX_SMOKE, base.x + _fx_rng.randf_range(-24.0, 24.0),
+				_spawn_effect(FX_SMOKE, base.x + _fx.jitter(-24.0, 24.0),
 					_ground_y - float(_era_visual_for(base.side).get("base", {}).get("height", 210.0))
 					* 0.62, Color(0.30, 0.30, 0.34))
 		var art := node.get_node_or_null("Art") as Sprite2D
@@ -2063,165 +2096,51 @@ func _add_health_bar(node: Node2D, f: Fighter, y: float = -12.0,
 	return fill
 
 
-func _spawn_damage_number(target: Fighter, amount: float) -> void:
-	## Purely visual. It draws its jitter from `_fx_rng`, and it draws nothing at all when the
-	## effect is off, so a display setting cannot move the simulation's generator (REQ-H01).
-	if not show_effects:
-		return
-	var label := Label.new()
-	label.name = "DamageNumber"
-	label.text = str(int(amount))
-	label.add_theme_color_override("font_color", Color(1, 0.94, 0.62))
-	label.add_theme_font_size_override("font_size", 18)
-	# An ink outline, for the same reason the sprites wear one: a pale number on a painted
-	# plate is a number nobody reads.
-	label.add_theme_constant_override("outline_size", 4)
-	label.add_theme_color_override("font_outline_color", Color(0.03, 0.03, 0.04, 0.9))
-	label.position = Vector2(target.x - 8 + _fx_rng.randf_range(-12.0, 12.0),
-		_ground_y - 128.0 + _fx_rng.randf_range(-6.0, 6.0))
-	# On the effect layer, not among the unit views: a number that shares a layer with the
-	# bodies is drawn over the ones spawned before it and under the ones spawned after, so a
-	# crowded lane hides the very feedback the hit produced (REQ-G06).
-	_effect_layer.add_child(label)
-	floating.append({"node": label, "t": 0.0, "y": float(label.position.y)})
 
 
-func _tick_floating(delta: float) -> void:
-	for entry in floating.duplicate():
-		entry["t"] = float(entry["t"]) + delta
-		var node: Label = entry["node"]
-		if is_instance_valid(node):
-			node.position = Vector2(node.position.x, float(entry["y"]) - float(entry["t"]) * 44.0)
-			node.modulate.a = clamp(1.0 - float(entry["t"]) / 0.9, 0.0, 1.0)
-		if float(entry["t"]) > 0.9:
-			if is_instance_valid(node):
-				node.queue_free()
-			floating.erase(entry)
-
-
-# --- contact effects (REQ-I02) ----------------------------------------------------------
-#
-# A damage number says how much was taken. These three say that something touched
-# something: dust where a melee blow lands, debris when a unit breaks apart, a flash at the
-# muzzle of a shot. All of them are view state and none of them is simulation state.
-#
-# Two rules keep them safe. Their particles are drawn from `_fx_rng`, never from `_rng`, so
-# no effect can move a later AI roll (REQ-H01). And they are charged against a per-second
-# budget from `balance.json`, so a full lane of shooters asks the field to draw the same
-# number of effects per second as one shooter does, instead of one per shot.
 
 
 func fx_row(kind: String) -> Dictionary:
-	return data.balance.get(FX_SECTION, {}).get(kind, {})
+	## The `balance.json` row for one effect kind. Delegated: the layer reads it, the field
+	## keeps the name because it is what the suites ask for.
+	return _fx.fx_row(kind)
 
 
 func fx_lifetime(kind: String) -> float:
-	## How long an effect of this kind stays on the field. It is the only number a suite needs
-	## to prove that the effect frees itself.
-	return maxf(float(fx_row(kind).get("lifetime_seconds", 0.4)), 0.01)
+	## How long an effect of this kind stays on the field. Delegated to the effect layer, which
+	## is the only thing that schedules one.
+	return _fx.fx_lifetime(kind)
 
 
 func fx_max_live() -> int:
-	## The ceiling on effects on the field at one moment.
-	return maxi(int(data.balance_number(FX_SECTION, "max_live", 24)), 1)
+	## The ceiling on effects on the field at one moment. Delegated.
+	return _fx.fx_max_live()
 
 
 func fx_spawn_budget() -> int:
-	## The ceiling on effects that may start inside one second of match time.
-	return maxi(int(data.balance_number(FX_SECTION, "max_spawns_per_second", 18)), 1)
+	## The ceiling on effects that may start inside one second of match time. Delegated.
+	return _fx.fx_spawn_budget()
 
 
 func effect_count() -> int:
-	return effects.size()
+	return _fx.effect_count()
 
 
-func _spend_effect_budget() -> bool:
-	if match_time - _fx_window_start >= 1.0:
-		_fx_window_start = match_time
-		_fx_window_count = 0
-	if _fx_window_count >= fx_spawn_budget():
-		return false
-	_fx_window_count += 1
-	return true
+func tick_effects(delta: float) -> void:
+	## Advance the effect layer by `delta` of match time. Public because the smoke suite ages one
+	## effect to the end of its lifetime and then ticks once to prove it frees itself (REQ-I02),
+	## and a suite should not have to reach into the layer to do that.
+	_fx.tick(delta)
+
+
 
 
 func _spawn_effect(kind: String, x: float, y: float, colour: Color) -> Node2D:
-	## Draw one short-lived effect, or nothing at all when the field has already spent what it
-	## may spend this second. Refusing is free: it touches no state the simulation reads.
-	if not show_effects or _effect_layer == null or not is_instance_valid(_effect_layer):
-		return null
-	if effects.size() >= fx_max_live() or not _spend_effect_budget():
-		return null
-	var row := fx_row(kind)
-	var node := Node2D.new()
-	node.name = "Fx_%s" % kind
-	node.position = Vector2(x, y)
-	# A delivered drawing for this kind replaces the particles rather than sitting behind them:
-	# two marks for one impact read as a defect. The particles stay as the fallback for a kind
-	# with no delivery, so a missing file degrades the effect instead of removing it.
-	var art := _effect_art(kind)
-	if art != null:
-		node.add_child(art)
-	# The particle count is a display setting and never a rule: halving it changes how busy
-	# the field looks and nothing else (REQ-L04).
-	var particles := maxi(int(round(float(row.get("particles", 4)) * particle_scale)), 1) if art == null else 0
-	var spread := float(row.get("spread", 16.0))
-	var radius := float(row.get("radius", 14.0))
-	var flatness := float(row.get("flatness", 0.55))
-	for i in range(particles):
-		# The particles are jittered so a burst does not read as one crisp disc. The jitter
-		# comes from the effects' own generator (REQ-H01).
-		var shard := Polygon2D.new()
-		shard.name = "Shard%d" % i
-		var points := PackedVector2Array()
-		var size := radius * _fx_rng.randf_range(0.45, 1.0)
-		for corner in range(6):
-			var angle := TAU * float(corner) / 6.0 + _fx_rng.randf_range(-0.35, 0.35)
-			points.append(Vector2(cos(angle) * size, sin(angle) * size * flatness))
-		shard.polygon = points
-		shard.color = colour.darkened(_fx_rng.randf_range(0.0, 0.25))
-		shard.position = Vector2(_fx_rng.randf_range(-spread, spread),
-			_fx_rng.randf_range(-spread * 0.4, spread * 0.4))
-		node.add_child(shard)
-	# On the effect layer with the damage numbers, above every body on the field: an effect
-	# hidden behind the unit it belongs to is the one thing this must not be (REQ-G06).
-	_effect_layer.add_child(node)
-	effects.append({
-		"kind": kind,
-		"node": node,
-		"t": 0.0,
-		"life": fx_lifetime(kind),
-		"x": x,
-		"y": y,
-		"rise": float(row.get("rise", 18.0)),
-		"drift": _fx_rng.randf_range(-spread, spread) * 0.35,
-	})
-	fx_spawns += 1
-	return node
+	## Where and in what colour an effect appears is a rule about the match; how long it lives and
+	## whether the field may afford it is the layer's business (game/scripts/battle_fx.gd).
+	return _fx.spawn(kind, x, y, colour)
 
 
-func _effect_art(kind: String) -> Sprite2D:
-	## The delivered contact effect for this kind, fitted to the size `visuals.json` declares,
-	## or null when the kind has no delivery.
-	##
-	## It is centred on the effect node, so it inherits the rise, the drift, the fade and the
-	## self-freeing the particles already have - one lifetime for the mark, whichever way it is
-	## drawn (REQ-I02). The team colour is deliberately not applied: these drawings carry their
-	## own palette, and tinting them would make every era's dust the same washed blue.
-	var row := data.fx_sprite(kind)
-	if row.is_empty():
-		return null
-	var texture: Texture2D = ArtLibrary.effect(String(row.get("file", "")))
-	if texture == null:
-		return null
-	var sprite := Sprite2D.new()
-	sprite.name = "Art"
-	sprite.texture = texture
-	var want_w := float(row.get("width", texture.get_width()))
-	var want_h := float(row.get("height", texture.get_height()))
-	sprite.scale = Vector2(want_w / float(maxi(texture.get_width(), 1)),
-		want_h / float(maxi(texture.get_height(), 1)))
-	return sprite
 
 
 func _kick(strength: float) -> void:
@@ -2386,7 +2305,7 @@ func _melee_cue(attacker: Fighter) -> String:
 
 func _era_id() -> String:
 	## The era the field is dressed for, as the id the audio table and the palette use.
-	return String(data.era(field_era()).get("id", "stone"))
+	return String(data.era(_field_era()).get("id", "stone"))
 
 
 func _spawn_muzzle_flash(attacker: Fighter) -> void:
@@ -2401,34 +2320,12 @@ func _dust_colour() -> Color:
 	## A blow kicks up the ground it landed on, so the puff is painted in the era's own
 	## ground colour (REQ-I01) instead of a shade invented in this script (REQ-B09).
 	return Color.from_string(
-		String(data.palette_for_era(field_era()).get("ground_line", "")),
+		String(data.palette_for_era(_field_era()).get("ground_line", "")),
 		Color(0.42, 0.36, 0.28))
 
 
-func _tick_effects(delta: float) -> void:
-	for entry in effects.duplicate():
-		entry["t"] = float(entry["t"]) + delta
-		var life := float(entry["life"])
-		var progress: float = clamp(float(entry["t"]) / life, 0.0, 1.0)
-		var node: Node2D = entry["node"]
-		if is_instance_valid(node):
-			node.position = Vector2(float(entry["x"]) + float(entry["drift"]) * progress,
-				float(entry["y"]) - float(entry["rise"]) * progress)
-			node.modulate.a = 1.0 - progress
-			node.scale = Vector2.ONE * lerpf(0.85, 1.15, progress)
-		if float(entry["t"]) >= life:
-			# Self-freeing: nothing outside this list ever has to remember an effect.
-			if is_instance_valid(node):
-				node.queue_free()
-			effects.erase(entry)
 
 
-func _clear_effects() -> void:
-	for entry in effects:
-		var node = entry.get("node", null)
-		if node != null and is_instance_valid(node):
-			node.queue_free()
-	effects.clear()
 
 
 func _play(f: Fighter, animation: String, force: bool = false) -> void:

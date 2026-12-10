@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_harness.gd"
 
 ## Scene and data smoke verification (REQ-A01, A02, A08, A10, A12, B03, C03, C04, D02, D03,
 ## G05, G06, H05, I01, I03, I04).
@@ -14,6 +14,12 @@ extends SceneTree
 ## headless" means.
 
 const EXPECTED_MIN_CHECKS := 545
+
+## The scenes this suite builds, declared once each. Every check used to call `load()` with the
+## same literal again, which is 30 identical loads of one resource and 30 chances for a typo.
+const BATTLE_SCENE := preload("res://scenes/battle.tscn")
+const MAIN_MENU_SCENE := preload("res://scenes/main_menu.tscn")
+const CREDITS_SCENE := preload("res://scenes/credits.tscn")
 
 const FATAL := preload("res://scripts/fatal_data.gd")
 
@@ -46,8 +52,6 @@ const MAX_SIDE_IMBALANCE := 0.02
 ## Below this share of the box width the delivery is a sliver rather than a narrow building.
 const MIN_VISIBLE_WIDTH_SHARE := 0.30
 
-var failures: Array = []
-var checks: int = 0
 
 
 var _started := false
@@ -108,13 +112,6 @@ func _run_all() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 
-func check(condition: bool, label: String, detail: String = "") -> void:
-	checks += 1
-	if condition:
-		print("ok    ", label)
-	else:
-		failures.append(label if detail == "" else "%s (%s)" % [label, detail])
-		print("FAIL  ", label, "  ", detail)
 
 
 func _test_data() -> void:
@@ -150,7 +147,7 @@ func _test_data() -> void:
 
 
 func _test_main_menu() -> void:
-	var scene: PackedScene = load("res://scenes/main_menu.tscn")
+	var scene: PackedScene = MAIN_MENU_SCENE
 	check(scene != null, "REQ-A01 the main menu scene loads")
 	var menu := scene.instantiate()
 	root.add_child(menu)
@@ -204,7 +201,7 @@ func _test_main_menu() -> void:
 	menu.free()
 
 	# The credits screen is reached from the menu and carries the same pair of cues.
-	var credits_scene: PackedScene = load("res://scenes/credits.tscn")
+	var credits_scene: PackedScene = CREDITS_SCENE
 	check(credits_scene != null, "REQ-H03 the credits screen loads")
 	if credits_scene != null:
 		var credits := credits_scene.instantiate()
@@ -219,7 +216,7 @@ func _test_main_menu() -> void:
 
 
 func _test_battle_layout() -> void:
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	check(scene != null, "REQ-A02 the battle scene loads")
 	var node := scene.instantiate()
 	var battle := node as Battle
@@ -283,7 +280,7 @@ func _test_battlefield_palette() -> void:
 	check(distinct.size() == rows.size(),
 		"REQ-I01 no two eras are dressed in the same colours", str(distinct.size()))
 
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": true, "player_ai": false, "enemy_ai": false})
@@ -363,7 +360,7 @@ func _test_battlefield_palette() -> void:
 
 func _test_animations() -> void:
 	var data := GameData.shared()
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": true})
@@ -383,7 +380,7 @@ func _test_animations() -> void:
 
 
 func _test_animation_state_blend() -> void:
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var battle := scene.instantiate() as Battle
 	battle.setup({"seed": 7, "no_hud": true, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)
@@ -427,7 +424,7 @@ func _test_attack_cycle_timing() -> void:
 	# the manifest's declared frame counts against the three-frame floor (the data the art
 	# pipeline produced).
 	var data := GameData.shared()
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": true})
@@ -455,7 +452,7 @@ func _test_attack_cycle_timing() -> void:
 
 
 func _test_placeholder_fallback() -> void:
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": true})
@@ -474,7 +471,7 @@ func _test_combat_feedback() -> void:
 	# sees them: the health bar shrinks, the struck sprite is tinted, a damage number
 	# appears and then rises, fades and is removed. The units are placed far apart with
 	# both AIs off so nothing but the damage under test happens in the stepped time.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 11, "no_hud": true, "player_ai": false, "enemy_ai": false})
@@ -627,7 +624,7 @@ func _test_attack_types() -> void:
 
 	# The wiring: a body on the field carries its own row's types, and the base - which has
 	# no row - carries the declared default instead of an invented one.
-	var node: Node = (load("res://scenes/battle.tscn") as PackedScene).instantiate()
+	var node: Node = (BATTLE_SCENE as PackedScene).instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 19, "no_hud": true, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)
@@ -653,7 +650,7 @@ func _test_attack_types() -> void:
 	if typeof(neutral_row) == TYPE_DICTIONARY:
 		neutral_row["neutral"] = 0.5
 	var previous := GameData.install_for_test(patched)
-	var probe_node: Node = (load("res://scenes/battle.tscn") as PackedScene).instantiate()
+	var probe_node: Node = (BATTLE_SCENE as PackedScene).instantiate()
 	var probe := probe_node as Battle
 	probe.setup({"seed": 23, "no_hud": true, "player_ai": false, "enemy_ai": false})
 	root.add_child(probe)
@@ -712,7 +709,7 @@ func _test_combat_contact() -> void:
 		"REQ-I02 the data caps how many effects may start per second",
 		str(fx.get("max_spawns_per_second", 0)))
 
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 17, "no_hud": true, "player_ai": false, "enemy_ai": false})
@@ -843,7 +840,7 @@ func _test_combat_contact() -> void:
 func _contact_trace(effects: bool) -> Dictionary:
 	## Play the same short engagement twice, once with the effects drawn and once without,
 	## and return the state digest each run reached.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var battle := scene.instantiate() as Battle
 	battle.setup({"seed": 31, "no_hud": true, "player_ai": false, "enemy_ai": false,
 		"show_effects": effects})
@@ -875,7 +872,7 @@ func _has_effect_node(battle: Battle, node: Node2D) -> bool:
 
 
 func _test_hud() -> void:
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": false})
@@ -997,8 +994,7 @@ func _test_hud() -> void:
 		var toggles := ""
 		for child in sheet.get_children():
 			for button in _find_all(child, "Button"):
-				toggles += String(button.text) + "
-"
+				toggles += String(button.text) + "\n"
 		check(toggles.contains("Screen shake: on"), "REQ-L04 the shake can be turned off",
 			str(toggles))
 		check(toggles.contains("Hit flashes: on"), "REQ-L04 the hit flash can be turned off")
@@ -1041,7 +1037,7 @@ func _test_presentation_settings() -> void:
 	check(PresentationSettings.read(path).is_empty(),
 		"malformed settings recover to defaults without starting a broken match")
 	check(PresentationSettings.write(saved, path), "settings fixture can be restored")
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var battle := scene.instantiate() as Battle
 	battle.setup({"seed": 7, "player_ai": false, "enemy_ai": false,
 		"settings_path": path, "load_preferences": true})
@@ -1101,7 +1097,7 @@ func _test_presentation_settings() -> void:
 		and not battle.audio()._ambience.playing,
 		"master mute stops all channels and refuses a new one-shot cue")
 	battle.free()
-	var menu_scene: PackedScene = load("res://scenes/main_menu.tscn")
+	var menu_scene: PackedScene = MAIN_MENU_SCENE
 	var menu := menu_scene.instantiate()
 	menu._settings_path = path
 	root.add_child(menu)
@@ -1110,7 +1106,7 @@ func _test_presentation_settings() -> void:
 		and is_equal_approx(menu._audio.master_volume, 0.75),
 		"the main menu uses the saved master and effects volume")
 	menu.free()
-	var credits_scene: PackedScene = load("res://scenes/credits.tscn")
+	var credits_scene: PackedScene = CREDITS_SCENE
 	var credits := credits_scene.instantiate()
 	credits._settings_path = path
 	root.add_child(credits)
@@ -1129,7 +1125,7 @@ func _test_era_specials() -> void:
 	# has an ability per era, the ability is refused for the right stated reason, firing it
 	# costs and charges, it actually damages what it says it does, and it cannot be spammed.
 	var data := GameData.shared()
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 51, "no_hud": false, "player_ai": false, "enemy_ai": false})
@@ -1203,7 +1199,7 @@ func _test_era_turrets() -> void:
 	# Turrets are per era, and the slots a base has are a rule the data states: a base accepts
 	# balance.battlefield.turret_max_slots of them and refuses the next one with a reason.
 	var data := GameData.shared()
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 61, "no_hud": true, "player_ai": false, "enemy_ai": false})
@@ -1239,7 +1235,7 @@ func _test_training_queue() -> void:
 	# The training queue is a rule, not a widget (spec §3): five slots, one build at a time in
 	# the order they were ordered, a full refund when a slot is cancelled, and a queued body
 	# counting against the population cap so the cap cannot be discovered on arrival.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 31, "no_hud": true, "player_ai": false, "enemy_ai": false})
@@ -1357,7 +1353,7 @@ func _test_recruitment() -> void:
 		!= String(glyphs.get(data.unit_role("mythic_sun_archer"), "")),
 		"REQ-I03 a melee card and a ranged card do not carry the same glyph")
 
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": false, "player_ai": false, "enemy_ai": false})
@@ -1488,6 +1484,15 @@ func _test_recruitment() -> void:
 			"REQ-I03 era %d lets an affordable card say it is available" % era_index,
 			str(affordable_silent))
 
+	_test_card_press(battle)
+	_test_unavailable_reasons(battle)
+	battle.free()
+
+
+
+func _test_card_press(battle: Battle) -> void:
+	## A card is a control, not a picture: pressing it deducts what it printed and the unit
+	## walks out when its build is done.
 	# The card is a control, not a picture: pressing it deducts what it printed and puts the
 	# unit in the queue, where it is built before it walks. Both halves are asserted, because
 	# a transaction that deducts and never delivers is the failure mode a queue introduces.
@@ -1507,6 +1512,10 @@ func _test_recruitment() -> void:
 		"REQ-I03 the queued unit walks onto the field when its build is done",
 		"%d vs %d" % [battle.population(Battle.SIDE_PLAYER), units_before])
 
+
+func _test_unavailable_reasons(battle: Battle) -> void:
+	## What an unavailable card says: the battle's own reason, in words, not only a grey
+	## plate - and a full population is one of those reasons.
 	# What an unavailable card says. Supplies are taken away and the bar is asked again: every
 	# card the battle now refuses has to state that reason in words, not only grey out.
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 0.0
@@ -1545,7 +1554,6 @@ func _test_recruitment() -> void:
 	check(not full_reasons.is_empty(),
 		"REQ-I03 a full population is stated on the card, not only greyed in",
 		String(battle.hud.roster_cards()[0].info_label.text))
-	battle.free()
 
 
 func _test_end_overlay() -> void:
@@ -1555,7 +1563,7 @@ func _test_end_overlay() -> void:
 	# shown when it ends, worded in the outcome's own words, blocking the field behind it,
 	# and gone again after "Play again". Both directions are provoked, because an overlay
 	# that says VICTORY after a lost base would pass a one-sided check.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": false, "player_ai": false, "enemy_ai": false})
@@ -1672,7 +1680,7 @@ func _test_era_cue() -> void:
 	# number in the corner, and not a box standing over the lane. Four claims: the cue names the
 	# era in the data's own words, appears exactly when an era is reached, is slim enough and
 	# high enough to cover no frame of the match, and takes itself away on the declared time.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": false, "player_ai": false, "enemy_ai": false})
@@ -1761,7 +1769,7 @@ func _test_era_themes() -> void:
 	check(int(ProjectSettings.get_setting("gui/theme/default_font_subpixel_positioning", -1)) == 0,
 		"REQ-L05 the interface font is not subpixel-placed")
 
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 11, "no_hud": false, "player_ai": false, "enemy_ai": false})
@@ -1808,7 +1816,7 @@ func _test_scrolling_lane() -> void:
 	# 1280 of it. Four claims: the field is wide enough to be worth panning, the camera cannot
 	# leave the field, the view really moves the background against the world, and the HUD's
 	# overview strip reports where the view is.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 41, "no_hud": false, "player_ai": false, "enemy_ai": false})
@@ -1873,7 +1881,7 @@ func _test_hud_stays_out_of_the_lane() -> void:
 	# fighters stand in. The band is derived from the data (ground line, drawn unit height and
 	# the room a head-height health bar needs), not from a screenshot, so a HUD that grows by
 	# six pixels fails here before it is committed.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 11, "no_hud": false, "player_ai": true, "enemy_ai": true})
@@ -1985,7 +1993,7 @@ func _test_structure_visuals() -> void:
 			"REQ-K03 %s projectile has a shape" % unit_id, style)
 	check(ranged > 0, "REQ-K03 the roster has ranged units to draw")
 
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 11, "no_hud": true, "player_ai": false, "enemy_ai": false})
@@ -1996,7 +2004,8 @@ func _test_structure_visuals() -> void:
 		if base.node == null:
 			continue
 		var drawn := String(base.node.get_meta("era_visual", ""))
-		var expected := String((data.visuals_for_era(battle.era_index(int(side))).get("base", {}) as Dictionary).get("name", ""))
+		var era_base: Dictionary = data.visuals_for_era(battle.era_index(int(side))).get("base", {})
+		var expected := String(era_base.get("name", ""))
 		check(drawn == expected, "REQ-K02 base %d draws its era's silhouette" % int(side),
 			"%s vs %s" % [drawn, expected])
 		check(String(base.node.get_meta("damage", "")) == "sound",
@@ -2062,7 +2071,7 @@ func _test_structure_visuals() -> void:
 
 
 func _test_team_identity() -> void:
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": true})
@@ -2180,7 +2189,7 @@ func _test_unit_facing() -> void:
 	##      its offset from the head's own axis points the way the drawing looks. This is a
 	##      corroboration on the roster, and it names the units it cannot read instead of
 	##      pretending to measure them.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 5, "no_hud": true})
@@ -2255,7 +2264,7 @@ func _test_depth_ordering() -> void:
 	# every unit, and the floating damage text owns one above both. The last two are asserted
 	# on a real shot and a real hit, because a layer that is ordered but never used hides the
 	# same defect an unordered one does.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 13, "no_hud": true, "player_ai": false, "enemy_ai": false})
@@ -2408,7 +2417,7 @@ func _test_data_failure() -> void:
 
 	# The menu: no Play button, because there is nothing behind it.
 	var previous := GameData.install_for_test(incomplete)
-	var menu: Node = (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	var menu: Node = (MAIN_MENU_SCENE as PackedScene).instantiate()
 	root.add_child(menu)
 	var play_found := false
 	for button in _find_all(menu, "Button"):
@@ -2420,7 +2429,7 @@ func _test_data_failure() -> void:
 	menu.free()
 
 	# The battlefield: refuses before it builds anything, and its clock never starts.
-	var battle_node: Node = (load("res://scenes/battle.tscn") as PackedScene).instantiate()
+	var battle_node: Node = (BATTLE_SCENE as PackedScene).instantiate()
 	var battle := battle_node as Battle
 	battle.setup({"seed": 5, "no_hud": true})
 	root.add_child(battle)
@@ -2466,6 +2475,19 @@ func _any_message(messages: PackedStringArray, needle: String) -> bool:
 
 
 func _test_generated_art() -> void:
+	## REQ-L01/L05: what is actually in the project, and whether the view uses it. Split into
+	## the parts a reader can hold in their head - the manifest's own claims, the backdrop's
+	## depth order, the soundscape - because the single function that held all three was 321
+	## lines long, and a suite nobody can read is a suite nobody trusts. Nothing here is new:
+	## it is the same assertions in the same order, one level down.
+	_test_art_manifest()
+	_test_structure_contract_fixtures()
+	_test_delivered_art_bindings()
+	_test_backdrop_layers()
+
+
+func _test_art_manifest() -> void:
+	## The art manifest ships, counts, and claims no approval it has not been given.
 	# REQ-L01/L05: what is actually in the project, and whether the view uses it. Every claim
 	# below is read from the shipped tree or from a node in a built scene, never from the
 	# manifest's own promises.
@@ -2587,7 +2609,7 @@ func _test_generated_art() -> void:
 					"REQ-L01 %s %s draws at the height its era declares" % [era_id, kind],
 					"visible %.1f of %.0f px (%.1f %%, the contract is %.0f %%); the canvas fits "
 					% [visible_h, box_h, 100.0 * visible_h / maxf(box_h, 1.0),
-					   MIN_VISIBLE_FILL * 100.0]
+					MIN_VISIBLE_FILL * 100.0]
 					+ "at %.1f px, so %.1f px of it is transparent" % [drawn_h, drawn_h - visible_h])
 				# Rect2i.end is exclusive, so a drawing on the last row ends at the height.
 				check(bounds.end.y == sprite.get_height(),
@@ -2604,10 +2626,14 @@ func _test_generated_art() -> void:
 				check(visible_w >= MIN_VISIBLE_WIDTH_SHARE * box_w,
 					"REQ-L01 %s %s is a building and not a sliver" % [era_id, kind],
 					"visible %.1f of %.0f px wide" % [visible_w, box_w])
-	_test_structure_contract_fixtures()
-	_test_delivered_art_bindings()
 
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+
+
+func _test_backdrop_layers() -> void:
+	## The built scene draws its backdrop from data: the plate, the midground and the
+	## ground band in that order, the props behind the lane, and the shake as a setting
+	## rather than a rule.
+	var scene: PackedScene = BATTLE_SCENE
 	var battle := scene.instantiate() as Battle
 	battle.setup({"seed": 3, "no_hud": true})
 	root.add_child(battle)
@@ -2786,12 +2812,13 @@ func _test_generated_art() -> void:
 	ArtLibrary.clear_cache()
 
 
-func _find_all(root_node: Node, class_name_: String) -> Array:
+
+func _find_all(root_node: Node, type_name: String) -> Array:
 	var found: Array = []
 	for child in root_node.get_children():
-		if child.is_class(class_name_):
+		if child.is_class(type_name):
 			found.append(child)
-		found.append_array(_find_all(child, class_name_))
+		found.append_array(_find_all(child, type_name))
 	return found
 
 
@@ -3000,7 +3027,7 @@ func _test_delivered_art_bindings() -> void:
 		check(prop != null, "REQ-K04 %s scenery prop loads" % era_id)
 
 	# 4. A shot in flight is the delivered sprite, fitted to the shape's declared size.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var battle := scene.instantiate() as Battle
 	battle.setup({"seed": 17, "no_hud": true, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)
@@ -3076,7 +3103,7 @@ func _test_delivered_art_bindings() -> void:
 	var drawn_kinds := 0
 	for kind in fx_rows:
 		var before := fx_battle.effect_count()
-		var mark := fx_battle._spawn_effect(String(kind), 400.0, fx_battle._ground_y - 40.0,
+		var mark := fx_battle._spawn_effect(String(kind), 400.0, fx_battle.ground_y() - 40.0,
 			Color(0.5, 0.5, 0.5))
 		if mark == null:
 			continue
@@ -3087,7 +3114,7 @@ func _test_delivered_art_bindings() -> void:
 			check(mark.get_child_count() == 1,
 				"REQ-L06 a drawn effect does not also spawn particles, so one impact is one mark")
 		fx_battle.effects[before]["t"] = float(fx_battle.effects[before]["life"]) + 0.01
-		fx_battle._tick_effects(0.0)
+		fx_battle.tick_effects(0.0)
 		check(fx_battle.effect_count() == before,
 			"REQ-L06 the %s effect frees itself on its own lifetime" % kind)
 	check(drawn_kinds >= 5, "REQ-L06 every declared effect kind draws its delivery",

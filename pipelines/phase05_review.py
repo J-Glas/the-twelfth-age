@@ -16,7 +16,6 @@ Usage:
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -43,7 +42,7 @@ def font(size: int) -> ImageFont.ImageFont:
     for name in ("segoeui.ttf", "arial.ttf"):
         try:
             return ImageFont.truetype(name, size)
-        except Exception:
+        except OSError:
             continue
     return ImageFont.load_default()
 

@@ -24,12 +24,12 @@ var reason: String = ""
 var details: PackedStringArray = PackedStringArray()
 
 
-func show_failure(reason_: String, details_: PackedStringArray) -> void:
+func show_failure(reason_text: String, details_text: PackedStringArray) -> void:
 	## Build the screen. Call it before or after adding it to the tree; nothing here needs a
 	## running scene.
 	name = "FatalDataScreen"
-	reason = reason_
-	details = details_
+	reason = reason_text
+	details = details_text
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build()

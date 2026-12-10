@@ -456,10 +456,10 @@ func facts() -> Dictionary:
 	## The tokens the strings may use, each read from game/data at the moment it is asked.
 	var b := data.balance
 	var economy: Dictionary = b.get("economy", {})
-	var match_: Dictionary = b.get("match", {})
+	var match_rules: Dictionary = b.get("match", {})
 	var base: Dictionary = b.get("base", {})
 	var field: Dictionary = b.get("battlefield", {})
-	var attrition: Dictionary = match_.get("attrition", {})
+	var attrition: Dictionary = match_rules.get("attrition", {})
 	var first := data.era(0)
 	var last := data.era(max(0, era_count() - 1))
 	var f := {
@@ -472,13 +472,13 @@ func facts() -> Dictionary:
 		"bounty_multiplier": float(economy.get("kill_bounty_multiplier", 1)),
 		"damage_xp": float(economy.get("damage_experience_per_point", 0)),
 		"kill_xp_pct": float(economy.get("kill_experience_fraction", 0)) * 100.0,
-		"population_cap": int(match_.get("population_cap", 0)),
-		"time_limit_min": float(match_.get("time_limit_seconds", 0)) / 60.0,
-		"time_limit_s": float(match_.get("time_limit_seconds", 0)),
+		"population_cap": int(match_rules.get("population_cap", 0)),
+		"time_limit_min": float(match_rules.get("time_limit_seconds", 0)) / 60.0,
+		"time_limit_s": float(match_rules.get("time_limit_seconds", 0)),
 		"attrition_after_s": float(attrition.get("starts_after_seconds", 0)),
 		"attrition_after_min": float(attrition.get("starts_after_seconds", 0)) / 60.0,
 		"attrition_pct": float(attrition.get("base_decay_fraction_per_second", 0)) * 100.0,
-		"base_retaliation_range": float(match_.get("base_retaliation_range", 0)),
+		"base_retaliation_range": float(match_rules.get("base_retaliation_range", 0)),
 		"upgrade_cost_base": float(base.get("upgrade_cost_base", 0)),
 		"upgrade_growth": float(base.get("upgrade_cost_growth", 0)),
 		"upgrade_health_pct": float(base.get("upgrade_health_fraction", 0)) * 100.0,

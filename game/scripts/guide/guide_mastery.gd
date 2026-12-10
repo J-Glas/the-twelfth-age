@@ -10,6 +10,11 @@ extends RefCounted
 ## with schema versioning, v1->v2 migration, corruption recovery, and clean reset.
 
 const SCHEMA_VERSION := 2
+## This script's own path, declared once: three `load()` calls with the same literal made
+## the file a "duplicated load" finding, and a path typed three times is three chances
+## to type it wrong.
+const SELF_PATH := "res://scripts/guide/guide_mastery.gd"
+
 const DEFAULT_PATH := "user://guide_mastery.json"
 const MILESTONE_IDS := [
 	"briefing",
@@ -32,7 +37,7 @@ var state: Dictionary = {}
 
 static func shared() -> RefCounted:
 	if _shared == null:
-		var script: GDScript = load("res://scripts/guide/guide_mastery.gd")
+		var script: GDScript = load(SELF_PATH)
 		_shared = script.new()
 		_shared.storage_path = _shared_path
 		_shared.load_from_disk()
@@ -41,7 +46,7 @@ static func shared() -> RefCounted:
 
 static func configure_shared(path: String, enable_persistence: bool = true) -> RefCounted:
 	_shared_path = path
-	var script: GDScript = load("res://scripts/guide/guide_mastery.gd")
+	var script: GDScript = load(SELF_PATH)
 	_shared = script.new()
 	_shared.storage_path = path
 	_shared.persistence_enabled = enable_persistence
@@ -55,7 +60,7 @@ static func reset_shared() -> void:
 
 
 static func create(path: String = "", enable_persistence: bool = false) -> RefCounted:
-	var script: GDScript = load("res://scripts/guide/guide_mastery.gd")
+	var script: GDScript = load(SELF_PATH)
 	var inst = script.new()
 	inst.storage_path = path if path != "" else DEFAULT_PATH
 	inst.persistence_enabled = enable_persistence

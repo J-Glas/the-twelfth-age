@@ -311,10 +311,8 @@ func _health_bar(parent: Node, colour: Color) -> ProgressBar:
 
 func _bottom_bar() -> void:
 	var panel := PanelContainer.new()
-	var panel_y: float = float(battle.data.balance.get("battlefield", {}).get(
-		"hud_bottom_panel_y", 620))
-	var panel_h: float = float(battle.data.balance.get("battlefield", {}).get(
-		"hud_bottom_panel_height", 100))
+	var panel_y: float = battle.hud_panel_y()
+	var panel_h: float = battle.hud_panel_height()
 	panel.position = Vector2(0, panel_y)
 	panel.size = Vector2(1280, panel_h)
 	var column := VBoxContainer.new()
@@ -439,7 +437,7 @@ class Overview extends Control:
 		var frame := Color(0.42, 0.44, 0.52, 0.9)
 		draw_rect(Rect2(Vector2.ZERO, size), ink, true)
 		draw_rect(Rect2(Vector2.ZERO, size), frame, false, 1.0)
-		var width := maxf(float(battle.data.balance.get("battlefield", {}).get("width", 1.0)), 1.0)
+		var width := battle.lane_width()
 		# The two bases, as their own colours: the lane reads as a line between two doors.
 		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
 			var base = battle.base_of(side)
@@ -450,7 +448,7 @@ class Overview extends Control:
 			draw_rect(Rect2(Vector2(x - 2.0, 1.0), Vector2(4.0, size.y - 2.0)), colour, true)
 		# The window the camera shows.
 		var span := battle.camera_max() - battle.camera_min()
-		var view_share: float = 1.0 if span <= 0.0 else 			clampf(battle._view_width() / width, 0.0, 1.0)
+		var view_share: float = 1.0 if span <= 0.0 else clampf(battle.view_width() / width, 0.0, 1.0)
 		var start: float = clampf(battle.camera_fraction(), 0.0, 1.0) * (1.0 - view_share)
 		var window_rect := Rect2(Vector2(start * size.x, 2.0),
 			Vector2(maxf(view_share * size.x, 8.0), size.y - 4.0))
@@ -1109,7 +1107,7 @@ func _rebuild_roster() -> void:
 		var card := RosterCard.new()
 		card.custom_minimum_size = Vector2(card_width, 0)
 		card.setup(row, battle.data.shortcut_for_slot(slot), role_id,
-			battle.data.role_glyph(role_id), battle.data.is_provisional(unit_id), compact)
+			battle.data.role_glyph(role_id), compact)
 		card.set_era(_theme_era)
 		var chosen: String = unit_id
 		card.button.pressed.connect(func() -> void: _train(chosen))

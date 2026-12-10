@@ -61,7 +61,6 @@ from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "pipelines"))
-import ae_metrics as M  # noqa: E402
 import ae_structure_contract as C  # noqa: E402
 
 VISUALS = os.path.join(ROOT, "game", "data", "visuals.json")

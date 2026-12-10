@@ -6,7 +6,8 @@ extends SceneTree
 ## (Xvfb), never on the owner's desktop:
 ##
 ##   xvfb-run -a -s "-screen 0 1920x1080x24" $GODOT --path game --resolution 1280x720 \
-##       --rendering-driver opengl3 --script res://tests/guide_capture.gd -- --out=reports/player_experience/screens/1280x720
+##       --rendering-driver opengl3 --script res://tests/guide_capture.gd \
+##       -- --out=reports/player_experience/screens/1280x720
 ##
 ## Arguments:
 ##   --out=DIR      output directory, relative to the project's parent directory

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_harness.gd"
 
 ## Duel harness: every unit against every unit, as a committed matrix (REQ-G02, REQ-G03,
 ## REQ-G04, tasks T-G02 and T-G03).
@@ -39,8 +39,6 @@ const APPROACH_OFFSET := 150.0
 ## The committed artefact, one level above the Godot project, next to the other evidence.
 const MATRIX_RELATIVE_PATH := "../reports/duel_matrix.json"
 
-var failures: Array = []
-var checks: int = 0
 var _started := false
 
 
@@ -777,10 +775,3 @@ func _replay_probes(units: Array) -> Array:
 
 # --- helpers ----------------------------------------------------------------------------
 
-func check(condition: bool, label: String, detail: String = "") -> void:
-	checks += 1
-	if condition:
-		print("ok    ", label)
-	else:
-		failures.append(label if detail == "" else "%s (%s)" % [label, detail])
-		print("FAIL  ", label, "  ", detail)

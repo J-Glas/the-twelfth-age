@@ -103,7 +103,6 @@ def structure_hit() -> np.ndarray:
 
 def recruit() -> np.ndarray:
     length = seconds(0.45)
-    t = np.arange(length) / RATE
     notes = (392.0, 523.25, 659.25)
     signal = np.zeros(length)
     for index, frequency in enumerate(notes):
@@ -146,7 +145,6 @@ def victory() -> np.ndarray:
 
 def defeat() -> np.ndarray:
     length = seconds(1.9)
-    t = np.arange(length) / RATE
     signal = np.zeros(length)
     for index, frequency in enumerate((196.0, 174.61, 146.83, 110.0)):
         start = int(index * 0.30 * RATE)

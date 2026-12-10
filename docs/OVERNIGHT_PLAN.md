@@ -27,15 +27,15 @@ spec's five names; the runbook's list is treated as a paraphrase.
 
 | WP | State | Commit(s) | Gate evidence |
 | --- | --- | --- | --- |
-| WP1b vocabulary + ledger | `[x]` | see the commit that follows this table | 11/11 suites PASS (balance 281, assets 697, smoke 899, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, export 20); `controller_check.py` PASS 44 checks |
-| WP2 refactor + zero-lint | `[ ]` | — | — |
+| WP1b vocabulary + ledger | `[x]` | `13e912b` | 11/11 suites PASS (balance 281, assets 697, smoke 899, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, export 20); `controller_check.py` PASS 44 checks |
+| WP2 refactor + zero-lint | `[x]` | this commit | 11/11 suites PASS (balance 281, assets 697, smoke 899, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, export 20); `ruff` 0 findings, `gdlint` 0 problems, `controller_check.py` PASS 44 |
 | WP3 difficulty ladder | `[ ]` | — | — |
 | WP4 9 pixel-art units + portraits | `[ ]` | — | — |
 | WP5 visual/HUD/audio polish | `[ ]` | — | — |
 | WP6 end-to-end QA + screenshots | `[ ]` | — | — |
 | WP7 Windows build + morning report | `[ ]` | — | — |
 
-### WP1b — vocabulary unification and ledger consistency
+### WP1b — vocabulary unification and ledger consistency (done)
 
 - **Role labels** now read `Melee / Ranged / Heavy` everywhere a player sees them, matching
   `docs/GAME_DESIGN_SPEC.md` §2: `role.siege`, `role.desc.siege`, `glossary.siege.*` and the
@@ -56,6 +56,45 @@ spec's five names; the runbook's list is treated as a paraphrase.
   which is what the numbering note in `PRODUCT_REQUIREMENTS.md` explicitly decided against),
   the task notes record the repair, and the numbering note now states that one reference
   survived the first cleanup. The checker passes 44/44 rather than being excused.
+
+### WP2 — refactoring, decoupling and repo-wide zero-lint
+
+- **Coupling closed.** `hud.gd` reached into the battlefield's private `_view_width()` and read
+  `battle.data.balance.get("battlefield", …)` three times for its own geometry. The battlefield
+  now answers those questions itself (`view_width()`, `lane_width()`, `hud_panel_y()`,
+  `hud_panel_height()`, `ground_y()`), and the HUD reads no balance row at all. The public
+  method count stayed inside `gdlintrc`'s 60 by privatising six methods that nothing outside
+  `battle.gd` ever called (`camera_home`, `field_era`, `next_era_available`, `era_advance_cost`,
+  `can_upgrade_base`, `sheet_for`). The budget was already exactly 60, so a new public accessor
+  had to be paid for rather than borrowed.
+- **FX layer extracted** into `game/scripts/battle_fx.gd` (`BattleFx`): the spawn budget, the
+  live-effect ceiling, the delivered art or particle fallback, the fade, the self-freeing, the
+  floating damage numbers and their generator. `battle.gd` keeps *when* an effect happens and
+  delegates *how it lives*; `effects`, `floating` and `fx_spawns` stay readable on the battle so
+  the HUD, the audio director and three suites are untouched. The smoke suite's 899 checks are
+  the same 899 after the move — a check count that drops is how a refactor hides a lost
+  assertion, and the first attempt did drop 22 of them (the suite still called `_tick_effects`),
+  which is why `tick_effects()` is now public and the suite drives the real path.
+- **Shared `TestHarness`** (`game/tests/test_harness.gd`): seven suites carried a byte-identical
+  `check()` plus their own `checks`/`failures` counters. They now extend the harness and own only
+  their scenario. The two `opencode_*` files are **copied deliverables** with a "do not edit in
+  place" header and a different failure vocabulary (`DEFECT`), so they keep their own body — the
+  harness supports that through `failure_prefix` rather than by rewriting someone else's file.
+- **`scene_smoke.gd` oversized helpers split**: `_test_generated_art` was 321 lines and is now
+  four calls into `_test_art_manifest` / `_test_backdrop_layers` (plus the two functions it
+  already called); `_test_recruitment` (231) yielded `_test_card_press` and
+  `_test_unavailable_reasons`. Pure extraction: same assertions, same order, one level down.
+- **Zero lint, repo-wide.** `pyproject.toml` declares the rule set instead of leaving it to a
+  flag: `E4,E7,E9,F` (the commit gate's set) plus `E722` (bare except), `BLE` (blind except) and
+  `S110` (swallowed except) — the three shapes of "the failure that used to be silent" — with
+  `E501` deliberately excluded because the pipelines' format strings are more readable unbroken.
+  All 39 findings fixed rather than excused. `gdlint` went 49 → 0 *after* the two files it could
+  not parse were made parseable: `selftest.gd` and `scene_smoke.gd` each held a string with a raw
+  newline inside it, which Godot accepts and gdtoolkit does not, so both files had been invisible
+  to the linter. Fixing them exposed 34 further findings, all fixed: 35 over-long lines wrapped,
+  33 duplicated `load()`s replaced by one `preload` constant per path, nine shadowing parameter
+  names renamed, three unused parameters removed from the call chain, one mixed tab/space line.
+  The gate is now 0 and stays 0 on the next commit because the hook enforces it.
 
 ## Status at the end of the Phase-3 session
 

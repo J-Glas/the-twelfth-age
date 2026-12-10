@@ -12,24 +12,27 @@ import json
 import os
 import sys
 
-from PIL import Image, ImageChops
+from PIL import Image
 
 
 def check_image(path):
     r = {"file": path, "ok": True, "problems": []}
     try:
         im = Image.open(path)
-    except Exception as e:
+    except OSError as e:
         return {"file": path, "ok": False, "problems": [f"unreadable: {e}"]}
     if im.mode != "RGBA":
-        r["ok"] = False; r["problems"].append(f"mode {im.mode} != RGBA")
+        r["ok"] = False
+        r["problems"].append(f"mode {im.mode} != RGBA")
     a = im.getchannel("A") if im.mode == "RGBA" else None
     if a is not None:
         lo, hi = a.getextrema()
         if lo == 255:
-            r["ok"] = False; r["problems"].append("no transparency (alpha min=255)")
+            r["ok"] = False
+            r["problems"].append("no transparency (alpha min=255)")
         if hi == 0:
-            r["ok"] = False; r["problems"].append("fully transparent image")
+            r["ok"] = False
+            r["problems"].append("fully transparent image")
         r["alpha_range"] = [lo, hi]
     r["size"] = list(im.size)
     return r

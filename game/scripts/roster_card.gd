@@ -62,12 +62,12 @@ var _compact: bool = false
 var _blurb: String = ""
 
 
-func setup(row: Dictionary, shortcut_text: String, role_: String, glyph: String,
-		provisional: bool, compact: bool = false) -> void:
+func setup(row: Dictionary, shortcut_text: String, role_key: String, glyph: String,
+		compact: bool = false) -> void:
 	unit_id = String(row.get("id", ""))
 	shortcut = shortcut_text
 	cost = int(row.get("cost", 0))
-	role_id = role_
+	role_id = role_key
 	role_glyph = glyph
 	name = "Card_%s" % unit_id
 	# The provisional-art marker and its tooltip sentence are gone from gameplay: the disclosure
@@ -215,11 +215,11 @@ func _paint_compact_button(p: Dictionary) -> void:
 	button.add_theme_stylebox_override("pressed", pressed)
 
 
-func _face_texture(unit_id_: String) -> Texture2D:
+func _face_texture(unit_key: String) -> Texture2D:
 	## The unit's portrait, or the role's delivered mark standing in for it, or nothing. Both
 	## are looked up through the resource system, so a pack missing either still builds a card
 	## with an empty plate rather than failing.
-	var portrait := _portrait(unit_id_)
+	var portrait := _portrait(unit_key)
 	if portrait != null:
 		return portrait
 	var path := "res://assets/ui/icons/icon_%s.png" % role_id
@@ -245,10 +245,10 @@ func _role_icon() -> TextureRect:
 	return rect
 
 
-func _portrait(unit_id_: String) -> Texture2D:
+func _portrait(unit_key: String) -> Texture2D:
 	## The generated portrait for this unit, or nothing. Loaded through the resource system so
 	## a pack without the file still builds a card.
-	var path := "res://assets/ui/portraits/%s.png" % unit_id_
+	var path := "res://assets/ui/portraits/%s.png" % unit_key
 	if not ResourceLoader.exists(path):
 		return null
 	return load(path) as Texture2D

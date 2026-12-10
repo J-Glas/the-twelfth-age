@@ -36,13 +36,13 @@ import argparse
 import glob
 import json
 import os
+import sys
 
 import numpy as np
 from PIL import Image
 from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-import sys
 sys.path.insert(0, os.path.join(ROOT, "pipelines"))
 import ae_metrics as M  # noqa: E402
 

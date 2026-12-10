@@ -300,7 +300,8 @@ func _build_compare(id: String) -> void:
 		return
 	var a: Dictionary = g.catalog.unit(id)
 	var b: Dictionary = g.catalog.unit(other)
-	box.add_child(GuideUI.label(GuideText.t("compare.title", {"a": GuideText.unit_name(a), "b": GuideText.unit_name(b)}), 15))
+	box.add_child(GuideUI.label(
+		GuideText.t("compare.title", {"a": GuideText.unit_name(a), "b": GuideText.unit_name(b)}), 15))
 	var grid := GridContainer.new()
 	grid.name = "CompareTable"
 	grid.columns = 4
@@ -321,6 +322,9 @@ func _build_compare(id: String) -> void:
 			GuideUI.ORANGE if winner == 1 else GuideUI.INK))
 		var verdict := GuideText.t("compare.neutral")
 		if int(r["better"]) != 0:
-			verdict = GuideText.t("compare.even") if winner == 0 else ("%s A" % GuideUI.MARK_A if winner == -1 else "%s B" % GuideUI.MARK_B)
+			if winner == 0:
+				verdict = GuideText.t("compare.even")
+			else:
+				verdict = "%s A" % GuideUI.MARK_A if winner == -1 else "%s B" % GuideUI.MARK_B
 		grid.add_child(GuideUI.label(verdict, 13))
 	box.add_child(GuideUI.body(GuideText.t("compare.legend"), 12, GuideUI.DIM))

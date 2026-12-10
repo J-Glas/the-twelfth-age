@@ -307,7 +307,7 @@ def cost_section():
     for path in sorted(glob.glob(os.path.join(ROOT, "reports", "_phase02_*.json"))):
         try:
             data = json.load(open(path, encoding="utf-8"))
-        except Exception:
+        except (OSError, json.JSONDecodeError):
             continue
         if isinstance(data, list):
             for run in data:

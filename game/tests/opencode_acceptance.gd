@@ -336,10 +336,10 @@ func _find_all_text(node: Node) -> Array:
 	return out
 
 
-func _find_all_class(node: Node, class_name_: String) -> Array:
+func _find_all_class(node: Node, type_name: String) -> Array:
 	var out: Array = []
 	for child in node.get_children():
-		if child.is_class(class_name_):
+		if child.is_class(type_name):
 			out.append(child)
-		out.append_array(_find_all_class(child, class_name_))
+		out.append_array(_find_all_class(child, type_name))
 	return out

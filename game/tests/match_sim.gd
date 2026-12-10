@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_harness.gd"
 
 ## Deterministic headless verification of the match rules (REQ-A03..A11, B01/B02/B04/B05/
 ## B07/B08/B10, D04, E03).
@@ -13,8 +13,6 @@ extends SceneTree
 
 const DT := 1.0 / 60.0
 
-var failures: Array = []
-var checks: int = 0
 var seed_value: int = 12345
 var perf: Dictionary = {}
 ## Closing decision of each AI-vs-AI seed, published in the suite's JSON line (REQ-H07).
@@ -88,13 +86,6 @@ func _run_all() -> void:
 
 # --- helpers ----------------------------------------------------------------------------
 
-func check(condition: bool, label: String, detail: String = "") -> void:
-	checks += 1
-	if condition:
-		print("ok    ", label)
-	else:
-		failures.append(label if detail == "" else "%s (%s)" % [label, detail])
-		print("FAIL  ", label, "  ", detail)
 
 
 func new_battle(options: Dictionary = {}) -> Battle:

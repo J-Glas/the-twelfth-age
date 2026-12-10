@@ -16,7 +16,6 @@ Usage:
   tools/venv/Scripts/python.exe pipelines/phase03_evidence.py
 """
 import glob
-import io
 import json
 import os
 import sys
@@ -37,7 +36,7 @@ CYCLE_ORDER = ["idle", "walk", "attack", "hit", "death"]
 def font(size=14):
     try:
         return ImageFont.truetype("arial.ttf", size)
-    except Exception:
+    except OSError:
         return ImageFont.load_default()
 
 
