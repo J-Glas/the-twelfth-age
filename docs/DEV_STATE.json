@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
- "updated": "2026-12-10T15:34:50Z",
+ "updated": "2026-12-10T15:35:34Z",
  "project": "Age Evolution",
  "phase": "alpha01",
  "currentMilestone": "L",
@@ -133,7 +133,7 @@
    "status": "PASS",
    "exit": 0,
    "checks": 20,
-   "at": "2026-12-10T15:31:29Z"
+   "at": "2026-12-10T15:35:34Z"
   },
   "duel": {
    "status": "PASS",
@@ -211,20 +211,20 @@
  ],
  "latestBuild": {
   "path": "game/export/windows/AgeEvolution.exe",
-  "sizeBytes": 136020168,
+  "sizeBytes": 136020632,
   "sizeMb": 129.7,
-  "sha256": "01cdf83ed456211bac1cc5b6686b741eb0424374c4451ce022a28cf34c13aa6c",
-  "exportedAt": "2026-12-10T15:09:16Z",
-  "sourceCommit": "35deb013d9b91f238e0c7d5bd8ea4a6e87f4a1c4",
-  "sourceTree": "clean at export time (an untracked supervisor dotfile .elc.json was present and is not part of the project)",
+  "sha256": "85232fdfdf1635f526697b9bc4997a9e7f25de0e2a9b8d88c1fdcd1a9bee96a8",
+  "exportedAt": "2026-12-10T15:35:16Z",
+  "sourceCommit": "57cdfca739e34e01b30710034b6e93ffc8bfb3ef",
+  "sourceTree": "clean at export time",
   "engine": "4.7.2.stable.official.ed1daf0bf",
   "pckEmbedded": true,
-  "preservedCopy": "C:/Users/jensg/agentic-coding/age-evolution-builds/AgeEvolution_35deb013_verified.exe (136020168 bytes, sha256 01cdf83e..., re-hashed after the copy: identical)",
-  "previousBuild": "C:/Users/jensg/agentic-coding/age-evolution-builds/AgeEvolution_de64179_14a8f55_preserved.exe (135646624 bytes, sha256 31983fc589a155e4da1fe33461d8e33649cdcfa055c50b68aa68b64b94ceb65d), preserved before this export and verified identical after the copy",
+  "preservedCopy": "C:/Users/jensg/agentic-coding/age-evolution-builds/AgeEvolution_57cdfca_verified.exe (136020632 bytes, sha256 85232fdf..., re-hashed after the copy: identical)",
+  "previousBuild": "C:/Users/jensg/agentic-coding/age-evolution-builds/AgeEvolution_35deb013_verified.exe (136020168 bytes, sha256 01cdf83ed456211bac1cc5b6686b741eb0424374c4451ce022a28cf34c13aa6c), preserved before this export and verified identical",
   "icon": "tests/pe_icon_check.py: OK (REQ-K05), checked inside the export suite",
-  "packContents": "the application icon, era emblems, HUD glyph set, delivered shot drawings, worn structure takes, and now the batch04c ground shadow/decals, the batch06c UI chrome and team badges and the batch06d micro-icons",
-  "evidence": "Exported by scripts/export_windows.ps1 from 35deb013, then verified by the export suite (20 checks PASS): started headless without the editor, played 421.95 s to a victory through the shipped code path, both sides reached era 4/4, 59 units trained, restarted cleanly, the pack carries THIRD_PARTY_NOTICES.txt, and the artefact names itself 'Age Evolution' 0.3.0 with Copyright (c) 2026 Jens Glasbrenner in both its version resource and its packed settings. This is the build that carries the four playtest fixes.",
-  "notVerified": "Windowed rendering. Background mode never opens a window, so this build is not evidence that it draws, and no screenshot was taken (P-1, P-2, P-7)."
+  "packContents": "as the previous build, plus the corrected unit facing (runtime; no art bytes changed)",
+  "evidence": "Exported by scripts/export_windows.ps1 from 57cdfca, then verified by the export suite (20 checks PASS): started headless without the editor, played 421.95 s to a victory, both sides reached era 4/4, 59 units trained, restarted cleanly, notices carried, version resource and packed settings name 'Age Evolution' 0.3.0. This is the build that stops the army moonwalking.",
+  "notVerified": "Windowed rendering. Background mode never opens a window, so this build is not evidence that it draws; P-7/P-9 are the human re-test."
  },
  "recentCommits": [
   "docs(report): the visual alpha run, what it measured and what it did not verify",
@@ -427,6 +427,14 @@
     "guide": 572,
     "guide_playtest": 326,
     "acceptance": 44
+   }
+  },
+  {
+   "at": "2026-12-10T15:35:34Z",
+   "milestone": "P-7",
+   "what": "Verified Windows export from 57cdfca with the facing fix. 136020632 bytes, sha256 85232fdf..., exported 2026-12-10T15:35:16Z. Export suite 20 checks PASS headless (started without the editor, 421.95 s to victory, both sides era 4/4, 59 units, clean restart, REQ-K05 icon OK, version metadata correct). Previous 35deb013 build preserved in ../age-evolution-builds and the new copy re-hashed identical. Windowed rendering stays PENDING.",
+   "suites": {
+    "export": 20
    }
   }
  ],
