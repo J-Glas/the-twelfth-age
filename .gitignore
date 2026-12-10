@@ -9,8 +9,12 @@ __pycache__/
 *.pyo
 
 # Toolchain: installed binaries, venvs, model weights (26 GB). Rebuilt by
-# scripts/bootstrap.ps1 from the pins in docs/DEPENDENCIES.md.
-tools/
+# scripts/bootstrap.ps1 from the pins in docs/DEPENDENCIES.md. Anchored to the
+# repository root so it cannot swallow a nested analysis `tools/` directory
+# (measured: research/opencode/tools and research/opencode/playtesting/tools
+# were silently untracked by the unanchored pattern while the reports
+# referenced them).
+/tools/
 
 # Godot caches and build output
 game/.godot/
@@ -42,3 +46,8 @@ desktop.ini
 
 # Autonomous controller runtime state (lock, stop flag).
 rules/
+
+# Research scratch: throwaway worktrees of the production baseline and
+# patched copies run by the playtesting lab. Reproducible from git objects;
+# only the harnesses, patches and result JSON under research/ are committed.
+.scratch/
