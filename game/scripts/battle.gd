@@ -1347,6 +1347,30 @@ func _cycle_speed(unit_id: String, cycle: String, frame_count: int, base_fps: fl
 	return max(base_fps * scale, 0.001)
 
 
+## Which way the delivered unit sheets actually face. This is measured on the alpha silhouette,
+## not assumed: in every one of the 12 units x 5 cycles the upper-body mass sits LEFT of the
+## body's vertical axis, and the orange team is the same drawing re-tinted rather than a mirror
+## (alpha-mask difference 0.000-0.003 against the same sheet, 0.07-0.20 against the mirrored one).
+## The old code assumed right-facing art and flipped the ENEMY, so the player's units moonwalked:
+## they walked right looking left. The redraw was never mirrored by the pipeline.
+## If Antigravity re-delivers right-facing sheets, change this constant and the code follows.
+const SOURCE_FACES := "left"
+
+
+func source_faces() -> String:
+	## The declared handing of the delivered sheets, so a test can hold the pixels against it.
+	return SOURCE_FACES
+
+
+func flip_for(side: int) -> bool:
+	## Whether a side's sprite must be mirrored to look the way it walks: the player holds the
+	## left end and advances right, the enemy the reverse. Derived from the measured source
+	## handing, so a re-delivered art set needs one constant changed, not a second bug.
+	var want_right := side == SIDE_PLAYER
+	var source_right := SOURCE_FACES == "right"
+	return want_right != source_right
+
+
 func _build_unit_view(f: Fighter) -> void:
 	var node := Node2D.new()
 	node.name = "Unit%d" % f.uid
@@ -1356,7 +1380,7 @@ func _build_unit_view(f: Fighter) -> void:
 	anim.centered = false
 	anim.sprite_frames = frames_for(f.unit_id, f.side)
 	anim.scale = Vector2(_unit_height / 256.0, _unit_height / 256.0)
-	anim.flip_h = f.side == SIDE_ENEMY
+	anim.flip_h = flip_for(f.side)
 	anim.position = Vector2(-_unit_height * 0.5, 0)
 	node.add_child(anim)
 	_add_ground_ring(node, f.side)

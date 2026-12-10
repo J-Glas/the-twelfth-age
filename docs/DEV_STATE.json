@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
- "updated": "2026-12-10T15:31:29Z",
+ "updated": "2026-12-10T15:34:50Z",
  "project": "Age Evolution",
  "phase": "alpha01",
  "currentMilestone": "L",
@@ -108,8 +108,8 @@
   "smoke": {
    "status": "PASS",
    "exit": 0,
-   "checks": 952,
-   "at": "2026-12-10T15:08:04Z"
+   "checks": 968,
+   "at": "2026-12-10T15:34:50Z"
   },
   "sim": {
    "status": "PASS",
@@ -414,6 +414,20 @@
    "suites": {
     "export": 20
    }
+  },
+  {
+   "at": "2026-12-10T15:34:50Z",
+   "milestone": "P-7",
+   "what": "Moonwalk root cause found and fixed. Measured the delivered unit art on the alpha silhouette: all 120 sheets (12 units x 5 cycles x 2 teams) face LEFT, and the orange team is the same drawing re-tinted rather than a mirror (alpha-mask diff 0.0000-0.0027 against the same sheet, 0.069-0.202 against its mirror; no unit/cycle inverts that). battle.gd assumed right-facing art and flipped the ENEMY, so the player walked right looking left. Fixed with a measured, data-declared constant SOURCE_FACES=\"left\" and flip_for(side), which mirrors the player and leaves the enemy as delivered. Added a pixel-backed regression test: for both sides in idle/walk/attack/hit/death the flip matches the direction the side walks, and four units' source sheets are measured against the declared handing. smoke 968 (+16), sim 85 with the golden fingerprint unchanged, balance 328, assets 686, guide 572, guide_playtest 326, acceptance 44, perf 14, probe 12. docs/AOW1_FEATURE_GAP_AUDIT.md records the Age of War 1 parity audit: training queue, cancel/refund, era specials, turret sell/upgrade and difficulty tiers are MISSING and were deliberately not built pending an owner decision.",
+   "suites": {
+    "smoke": 968,
+    "sim": 85,
+    "balance": 328,
+    "assets": 686,
+    "guide": 572,
+    "guide_playtest": 326,
+    "acceptance": 44
+   }
   }
  ],
  "totalChecks": 2875,
@@ -473,6 +487,18 @@
    "id": "P-7",
    "what": "Human visual re-test of the playtest fixes on the exported build",
    "why": "Every claim about this pass is headless geometry or suite state: the ring's y/z/alpha, the bar's visibility, the badge's shape meta, the status line's rect against the lane, the prop's lane guard. No window was opened, so nothing here says the rings look right, the bob reads as walking, or the 9-slice chrome sits well. A human must play the new build and confirm the four defects are visually gone.",
+   "status": "PENDING"
+  },
+  {
+   "id": "P-8",
+   "what": "Owner decision on the five Age of War 1 gaps reported in docs/AOW1_FEATURE_GAP_AUDIT.md",
+   "why": "Training queue with progress and cancel-refund, one era special per era, turret sell/upgrade, kill reward popups and difficulty tiers are all MISSING by measurement. Each is a system with balance consequences, so this pass reported them instead of building them. The audit states the evidence and the order of player impact; an owner decision is needed before any of them is implemented.",
+   "status": "PENDING"
+  },
+  {
+   "id": "P-9",
+   "what": "Confirm on the new build that the four visual defects reported twice are visually gone",
+   "why": "The ring/HP-bar/badge/legend/status-strip/prop fixes shipped in 35deb013 and the facing fix ships now, but the second playtest reported the same ring and text defects verbatim, which suggests the played executable predated 35deb013. Every assertion here is headless geometry; only a human on the new binary can confirm the field looks right.",
    "status": "PENDING"
   }
  ],

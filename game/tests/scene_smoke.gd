@@ -84,6 +84,7 @@ func _run_all() -> void:
 	_test_end_overlay()
 	_test_era_banner()
 	_test_team_identity()
+	_test_unit_facing()
 	_test_depth_ordering()
 	_test_data_failure()
 
@@ -1598,6 +1599,94 @@ func _test_team_identity() -> void:
 	var enemy := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 900.0)
 	check(enemy.anim.flip_h != unit.anim.flip_h,
 		"REQ-C04 the two sides face each other by direction as well")
+	battle.free()
+
+
+func _upper_body_bias(image: Image) -> float:
+	## Positive when the upper-body silhouette reaches further right than left. The delivered
+	## unit sheets are side views whose head and weapon sit on the facing side, so the sign of
+	## this measure is the direction the drawing looks.
+	if image == null:
+		return 0.0
+	var w := image.get_width()
+	var h := image.get_height()
+	var top := -1
+	var bottom := -1
+	for y in range(0, h, 4):
+		for x in range(0, w, 4):
+			if image.get_pixel(x, y).a > 0.03:
+				if top < 0:
+					top = y
+				bottom = y
+	if top < 0:
+		return 0.0
+	var limit := top + maxi(1, int(float(bottom - top) * 0.55))
+	var sum := 0.0
+	var count := 0
+	var xmin := w
+	var xmax := -1
+	for y in range(top, limit, 2):
+		for x in range(0, w, 2):
+			if image.get_pixel(x, y).a > 0.03:
+				sum += float(x)
+				count += 1
+				xmin = mini(xmin, x)
+				xmax = maxi(xmax, x)
+	if count == 0:
+		return 0.0
+	var centre := sum / float(count)
+	var left := centre - float(xmin)
+	var right := float(xmax) - centre
+	return (right - left) / maxf(float(xmax - xmin), 1.0)
+
+
+func _test_unit_facing() -> void:
+	## The moonwalk regression (REQ-C04). Two independent claims: the runtime flip matches the
+	## direction each side walks, in every animation state; and the declared source handing
+	## matches what the delivered pixels actually show, so a silent art re-delivery cannot
+	## reinstate the bug without failing here.
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 5, "no_hud": true})
+	root.add_child(battle)
+	var player := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 300.0)
+	var enemy := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 900.0)
+	for cycle in ["idle", "walk", "attack", "hit", "death"]:
+		battle._play(player, cycle, true)
+		battle._play(enemy, cycle, true)
+		check(player.anim.animation == cycle
+			and player.anim.flip_h == battle.flip_for(Battle.SIDE_PLAYER),
+			"REQ-C04 the player's %s frames are mirrored to face right" % cycle,
+			"flip %s" % str(player.anim.flip_h))
+		check(enemy.anim.animation == cycle
+			and enemy.anim.flip_h == battle.flip_for(Battle.SIDE_ENEMY),
+			"REQ-C04 the enemy's %s frames are mirrored to face left" % cycle,
+			"flip %s" % str(enemy.anim.flip_h))
+	check(battle.flip_for(Battle.SIDE_PLAYER) != battle.flip_for(Battle.SIDE_ENEMY),
+		"REQ-C04 the two sides do not share the same mirror")
+	# Pixel evidence: the idle drawing's upper-body bias says which way the art faces, and the
+	# flip has to cancel it for the player so the units look the way they walk.
+	var declared_left := battle.source_faces() == "left"
+	var measured := 0
+	var units := ["prehistoric_melee", "classical_spearman", "medieval_knight",
+		"futuristic_heavy"]
+	for unit_id in units:
+		var frames := battle.frames_for(unit_id, Battle.SIDE_PLAYER)
+		var texture: Texture2D = frames.get_frame_texture("idle", 0)
+		var bias := _upper_body_bias(texture.get_image() if texture != null else null)
+		check(bias < 0.0 if declared_left else bias > 0.0,
+			"REQ-C04 %s source frames face %s, as declared" % [unit_id, battle.source_faces()],
+			"bias %.3f" % bias)
+		if bias < 0.0:
+			measured += 1
+	# A left-facing sheet that is mirrored faces right, so "looks right" is exactly
+	# (measured left == flipped): the flip cancels the source's handing.
+	var source_left := measured * 2 > units.size()
+	var player_faces_right := source_left == battle.flip_for(Battle.SIDE_PLAYER)
+	check(player_faces_right,
+		"REQ-C04 after the flip the player's sprite looks the way it walks",
+		"%d/%d sheets measured left-facing" % [measured, units.size()])
 	battle.free()
 
 
