@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
- "updated": "2026-12-10T18:40:00Z",
+ "updated": "2026-12-10T19:05:00Z",
  "project": "Age Evolution",
  "phase": "alpha01",
  "currentMilestone": "L",
@@ -130,11 +130,10 @@
    "at": "2026-12-10T18:31:00Z"
   },
   "export": {
-   "status": "FAIL",
-   "exit": 1,
-   "checks": 1,
-   "at": "2026-12-10T18:35:00Z",
-   "detail": "the on-disk AgeEvolution.exe is the previous build and carries no application icon; the tree has not been exported since 9250e20"
+   "status": "PASS",
+   "exit": 0,
+   "checks": 20,
+   "at": "2026-12-10T19:00:00Z"
   },
   "duel": {
    "status": "PASS",
@@ -200,12 +199,18 @@
  ],
  "latestBuild": {
   "path": "game/export/windows/AgeEvolution.exe",
-  "sizeMb": 128.3,
-  "pckEmbedded": true,
+  "sizeBytes": 135056408,
+  "sizeMb": 128.8,
+  "sha256": "51a83664e9f34ca0fad37193098521bb817e12c6f6a97d0ed0f372ac03d877c8",
+  "exportedAt": "2026-12-10T13:21:17Z",
+  "sourceCommit": "4d3c85910abc169fc189c30914f29ecae69c67be",
+  "sourceTree": "clean at export time",
   "engine": "4.7.2.stable.official.ed1daf0bf",
-  "verifiedAt": "2026-12-10T02:30:00Z",
-  "commit": "9250e20 + frame registration and structure-anchor fixes",
-  "evidence": "Rebuilt after the phase 03 frame registration, the structure wear/smoke anchor fix, the registered-frame sync and the recruitment focus change. Verified headless by the export suite: started without the editor, played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly, the pack carries THIRD_PARTY_NOTICES.txt and the artefact names itself 'Age Evolution' 0.3.0 in both its version resource and its packed settings. Windowed rendering PENDING - background mode never opens a window, so this is not evidence that it draws."
+  "pckEmbedded": true,
+  "previousBuild": "C:/Users/jensg/agentic-coding/age-evolution-builds/AgeEvolution_9250e20_previous.exe (134531936 bytes, preserved)",
+  "icon": "tests/pe_icon_check.py: OK, 1 group, 6 images, largest 3086 bytes",
+  "evidence": "Exported by scripts/export_windows.ps1 from 4d3c859, then verified by the export suite (20 checks PASS): started headless without the editor, played 421.95 s to a victory through the shipped code path, both sides reached era 4/4, 59 units trained, restarted cleanly, the pack carries THIRD_PARTY_NOTICES.txt, and the artefact names itself 'Age Evolution' 0.3.0 in both its version resource and its packed settings. It is the first build that carries the application icon (REQ-K05): the previous one reported NO_ICON, which is why the export suite was red before this build.",
+  "notVerified": "Windowed rendering. Background mode never opens a window, so this build is not evidence that it draws, and no screenshot was taken."
  },
  "recentCommits": [
   "docs(report): the visual alpha run, what it measured and what it did not verify",
