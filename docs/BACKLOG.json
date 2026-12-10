@@ -1431,7 +1431,7 @@
    "title": "The game has an icon and a packaged UI glyph set",
    "milestone": "K",
    "priority": 104,
-   "status": "pending",
+   "status": "done",
    "requires": [
     "T-E01",
     "T-I03"
@@ -1443,8 +1443,8 @@
     "assets",
     "export"
    ],
-   "attempts": 0,
-   "notes": "The build ships with the engine's default icon and the UI uses characters where a glyph would read faster. Add an original icon (drawn deterministically by a committed script, no borrowed assets) plus a small glyph set for supplies, experience, population, era and the three unit roles, packaged through export_presets.cfg. assets asserts the files exist, are original and are inside the pack; export asserts the built binary carries them and the icon is set. | Landed 2026-12-10: pipelines/phase07_ui_icons.py draws the 256 px icon and a glyph per named mark (four fixed + one per role in balance.json.role_glyphs), staged in assets/phase07/ui and synced through sync_game_assets.py; export_presets.cfg now names res://assets/ui/icon.png. Both gates are now real: the assets suite re-runs the generator and compares hashes (a hand-edited or borrowed PNG fails), and the export suite parses the PE icon resource (the default-icon build carries one group whose largest image is 773 bytes, which now fails). Remaining: re-run the export suite so the build carries the icon, then REQ-K05 can leave NOT_STARTED."
+   "attempts": 1,
+   "notes": "The build ships with the engine's default icon and the UI uses characters where a glyph would read faster. Add an original icon (drawn deterministically by a committed script, no borrowed assets) plus a small glyph set for supplies, experience, population, era and the three unit roles, packaged through export_presets.cfg. assets asserts the files exist, are original and are inside the pack; export asserts the built binary carries them and the icon is set. | Landed 2026-12-10: pipelines/phase07_ui_icons.py draws the 256 px icon and a glyph per named mark (four fixed + one per role in balance.json.role_glyphs), staged in assets/phase07/ui and synced through sync_game_assets.py; export_presets.cfg now names res://assets/ui/icon.png. Both gates are now real: the assets suite re-runs the generator and compares hashes (a hand-edited or borrowed PNG fails), and the export suite parses the PE icon resource (the default-icon build carries one group whose largest image is 773 bytes, which now fails). Landed 2026-12-10: the build exported from de64179 carries the icon in its PE resource (tests/pe_icon_check.py: 1 group, 6 images, largest 3086 bytes) and the glyph set inside the pack, so REQ-K05 is TEST_VERIFIED. The export suite passes 20 checks on that artefact. The delivered batch06 HUD glyphs are NOT what ships: the generator-owned set does, verified byte-identical by the assets suite, because placing the delivery would prune icon_melee, icon_population and icon_ranged (see T-L09)."
   },
   {
    "id": "T-K06",
@@ -1688,5 +1688,5 @@
    "notes": "pipelines/phase08_import_ready_batches.py screened batch02b, batch04, batch06 and batch03 against their own READY manifests: 53 assets offered, 48 placed, 0 refused, 5 deferred with a written reason. Each one is checked on its sha256, its RGBA mode, its declared dimensions and - for a structure - the alpha bounding box measured by a common module, never on the batch's own fill claim. scripts/sync_game_assets.py stays the only path into game/ (D50) and everything lands PROVISIONAL. The batch06 HUD glyphs are deferred rather than placed: the shipped set is generator-owned, is verified byte-identical by the assets suite and carries marks the delivery drops. Two defects were found by scene_smoke REQ-K03 once its new checks were actually registered: a shot's fitted scale was overwritten by the facing (drawn at 2x the declared size) and the glow halo was read off the drawn node's polygon (a script error on every shell and plasma shot). Both are fixed and both now have a gate. Evidence: smoke 935 PASS, sim 85, balance 328, assets 686, tests/fresh_import_check.py PASS on a 704-texture cold import."
   }
  ],
- "updated": "2026-12-10T13:08:38Z"
+ "updated": "2026-12-10T13:10:15Z"
 }

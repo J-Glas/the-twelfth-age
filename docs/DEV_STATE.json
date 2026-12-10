@@ -1,11 +1,11 @@
 {
  "schema": 1,
  "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
- "updated": "2026-12-10T13:08:38Z",
+ "updated": "2026-12-10T13:10:15Z",
  "project": "Age Evolution",
  "phase": "alpha01",
  "currentMilestone": "L",
- "currentTask": "T-K05",
+ "currentTask": "T-M03",
  "run": {
   "id": "20261209T162100Z",
   "startedAt": "2026-12-09T16:21:00Z",
@@ -93,7 +93,7 @@
   "REQ-K02": "TEST_VERIFIED",
   "REQ-K03": "TEST_VERIFIED",
   "REQ-K04": "TEST_VERIFIED",
-  "REQ-K05": "NOT_STARTED",
+  "REQ-K05": "TEST_VERIFIED",
   "REQ-L01": "TEST_VERIFIED",
   "REQ-L04": "TEST_VERIFIED",
   "REQ-L05": "TEST_VERIFIED",
@@ -133,7 +133,7 @@
    "status": "PASS",
    "exit": 0,
    "checks": 20,
-   "at": "2026-12-10T19:00:00Z"
+   "at": "2026-12-10T13:10:15Z"
   },
   "duel": {
    "status": "PASS",
@@ -199,17 +199,18 @@
  ],
  "latestBuild": {
   "path": "game/export/windows/AgeEvolution.exe",
-  "sizeBytes": 135056408,
-  "sizeMb": 128.8,
-  "sha256": "51a83664e9f34ca0fad37193098521bb817e12c6f6a97d0ed0f372ac03d877c8",
-  "exportedAt": "2026-12-10T13:21:17Z",
-  "sourceCommit": "4d3c85910abc169fc189c30914f29ecae69c67be",
+  "sizeBytes": 135646624,
+  "sizeMb": 129.4,
+  "sha256": "31983fc589a155e4da1fe33461d8e33649cdcfa055c50b68aa68b64b94ceb65d",
+  "exportedAt": "2026-12-10T13:09:32Z",
+  "sourceCommit": "de64179654168b5a6a21b96ad41ad56e0a29b8ae",
   "sourceTree": "clean at export time",
   "engine": "4.7.2.stable.official.ed1daf0bf",
   "pckEmbedded": true,
-  "previousBuild": "C:/Users/jensg/agentic-coding/age-evolution-builds/AgeEvolution_9250e20_previous.exe (134531936 bytes, preserved)",
+  "previousBuild": "C:/Users/jensg/agentic-coding/age-evolution-builds/AgeEvolution_4d3c859_d22997a_preserved.exe (135056408 bytes, sha256 51a83664e9f34ca0fad37193098521bb817e12c6f6a97d0ed0f372ac03d877c8, preserved before this export and re-hashed after the copy: identical)",
   "icon": "tests/pe_icon_check.py: OK, 1 group, 6 images, largest 3086 bytes",
-  "evidence": "Exported by scripts/export_windows.ps1 from 4d3c859, then verified by the export suite (20 checks PASS): started headless without the editor, played 421.95 s to a victory through the shipped code path, both sides reached era 4/4, 59 units trained, restarted cleanly, the pack carries THIRD_PARTY_NOTICES.txt, and the artefact names itself 'Age Evolution' 0.3.0 in both its version resource and its packed settings. It is the first build that carries the application icon (REQ-K05): the previous one reported NO_ICON, which is why the export suite was red before this build.",
+  "packContents": "the application icon, the five era emblems, the shipped HUD glyph set, the eight delivered shot drawings and the ten worn structure takes are named inside the binary's pack",
+  "evidence": "Exported by scripts/export_windows.ps1 from de64179 with a clean tree, then verified by the export suite (20 checks PASS): started headless without the editor, played 421.95 s to a victory through the shipped code path, both sides reached era 4/4, 59 units trained, restarted cleanly, the pack carries THIRD_PARTY_NOTICES.txt, and the artefact names itself 'Age Evolution' 0.3.0 in both its version resource and its packed settings. This is the build that carries the delivered shots, contact effects, worn structure takes, scenery props and era emblems (T-L09).",
   "notVerified": "Windowed rendering. Background mode never opens a window, so this build is not evidence that it draws, and no screenshot was taken."
  },
  "recentCommits": [
@@ -343,6 +344,14 @@
     "sim": 85,
     "balance": 328,
     "assets": 686
+   }
+  },
+  {
+   "at": "2026-12-10T13:10:15Z",
+   "milestone": "K",
+   "what": "T-K05 closes and REQ-K05 leaves NOT_STARTED. The build exported from de64179 is the first that carries both halves of the requirement: the original icon is in the PE resource (tests/pe_icon_check.py: 1 group, 6 images, largest 3086 bytes) and the glyph set is inside the pack - the shipped HUD marks and the five era emblems delivered in batch06 are all named in the binary. The export suite passes 20 checks on the new artefact (421.95 s, victory, 4/4 both sides, 59 units, clean restart). The previous build (source 4d3c859, published as d22997a, sha256 51a83664...) was copied to ../age-evolution-builds before the export and re-hashed afterwards. Windowed rendering stays PENDING.",
+   "suites": {
+    "export": 20
    }
   }
  ],
