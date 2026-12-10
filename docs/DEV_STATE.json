@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
- "updated": "2026-12-10T13:10:15Z",
+ "updated": "2026-12-10T13:13:35Z",
  "project": "Age Evolution",
  "phase": "alpha01",
  "currentMilestone": "L",
@@ -353,6 +353,19 @@
    "suites": {
     "export": 20
    }
+  },
+  {
+   "at": "2026-12-10T13:13:35Z",
+   "milestone": "M",
+   "what": "Isolated rehearsal of the Devin player-experience lane at c540e5b (upgraded from 88c98f2, Phase H final) against production a2f55f3, in ../age-evolution-devin-rehearsal on branch rehearsal/devin-player-experience-c540e5b. The additive paths were extracted with git archive, never merged: 152 files added, 0 tracked files modified. All green headless - guide 572, guide_playtest 326, smoke 935 (the production count, so no gate was displaced), balance 328, assets 686, sim 85 with a decision block identical to production. main_menu_hook.patch still applies cleanly and was left un-applied. Nothing merged, nothing pushed, no window opened.",
+   "suites": {
+    "guide": 572,
+    "guide_playtest": 326,
+    "smoke": 935,
+    "balance": 328,
+    "assets": 686,
+    "sim": 85
+   }
   }
  ],
  "totalChecks": 2875,
@@ -400,6 +413,12 @@
    "id": "P-5",
    "what": "Remaining studio deliveries that this pipeline has not been taught to screen: batch04d (26 era combat VFX and overlays), batch06d (10 HUD micro-icons), batch03b (11 destruction takes), batch05b (60 unit refinements), batch06b/c (portraits and UI chrome) and the batch01d/e/f battlefield layers",
    "why": "data/ART_INTEGRATION_INDEX.json lists 18 READY manifests and 248 assets; this integration placed the four batches the runtime already had hooks for. The rest need runtime hooks of their own, and the batch01 family has 26 assets with no target location declared on the studio side.",
+   "status": "PENDING"
+  },
+  {
+   "id": "P-6",
+   "what": "Decide whether the player-experience package is integrated, and whether docs/player_experience/main_menu_hook.patch is applied",
+   "why": "The rehearsal proves the package is additive on a2f55f3 (152 files added, 0 tracked files modified) and green (guide 572, guide_playtest 326, smoke 935, balance 328, assets 686, sim 85, unchanged golden fingerprint). It cannot decide the product question: applying the hook patch is the first edit to a production file, and without it no menu entry reaches the guide. Evidence: reports/PLAYER_EXPERIENCE_REHEARSAL.md.",
    "status": "PENDING"
   }
  ],
