@@ -34,12 +34,22 @@ def probe_era_heal(data, cfg) -> dict:
     base directly rather than staging a match, because the question is about the
     rule, not about whether a match reaches it.
     """
+def probe_era_heal(data, cfg) -> dict:
+    """How much base health does an era advance restore?
+
+    The shipped ``advance_era`` (production efffda7) restores a fraction of the
+    *missing* health, read from ``balance.json -> base.era_advance_heal_fraction``
+    (0.0 in the shipped data, so an advance keeps every point of damage a siege
+    paid for). This probe damages a base to a chosen fraction, then advances, and
+    reports the health before, after, and the supplies paid. It measures the rule
+    through the config the lab is pinned to, never a private scenario of its own.
+    """
+    import dataclasses
+
     rows = []
     for era_i in range(4):
-        from .harness import config as make_config
-        cfg_i = make_config("baseline", data)
-        cfg_i.starting_era = era_i
-        cfg_i.starting_supplies = 5000.0
+        cfg_i = dataclasses.replace(cfg, starting_era=era_i,
+                                    starting_supplies=5000.0)
         from .harness import _import_sim
         _, _, Match = _import_sim()
         match = Match(data, cfg_i, seed=1, policies={0: None, 1: None})
@@ -71,7 +81,12 @@ def probe_era_heal(data, cfg) -> dict:
     match = _fresh(data, cfg)
     repair_enabled = bool(getattr(cfg, "repair_enabled", False))
     return {
-        "rule": "era_up_full_heal = %s" % getattr(cfg, "era_up_full_heal", True),
+        "rule": (
+            "era_up_heal_fraction_of_missing = %s"
+            % getattr(cfg, "era_up_heal_fraction_of_missing", None)
+            if getattr(cfg, "era_up_heal_fraction_of_missing", None) is not None
+            else "era_up_full_heal = %s" % getattr(cfg, "era_up_full_heal", True)
+        ),
         "repair_enabled_in_shipped_config": repair_enabled,
         "rows": rows,
         "max_single_heal": max((r["healed"] for r in rows), default=0.0),
@@ -119,16 +134,20 @@ def probe_ai_purchase_order(data, cfg, seeds=range(3)) -> dict:
     for uid in flat:
         counts[uid] = counts.get(uid, 0) + 1
     roster = [u.id for u in data.roster(0)]
+    first = first_purchases[0][0][1] if first_purchases and first_purchases[0] else None
+    costs = {u.id: u.cost for u in data.roster(0)}
     return {
         "first_purchases": first_purchases,
         "first_purchase_counts": dict(sorted(counts.items(),
                                              key=lambda kv: -kv[1])),
         "era0_roster_order": roster,
-        "first_choice": first_purchases[0][0][1] if first_purchases and first_purchases[0] else None,
-        "verdict": ("the AI's first purchase is %r, which is the first row of "
-                    "the roster, not the strongest unit" % (
-                        first_purchases[0][0][1]
-                        if first_purchases and first_purchases[0] else None)),
+        "era0_costs": costs,
+        "first_choice": first,
+        "verdict": ("the AI's first purchase is %r, the most expensive era-0 "
+                    "unit (%d supplies) - cost order, not value order: the "
+                    "club that wins the opening costs %d"
+                    % (first, costs.get(first, 0),
+                       min(costs.values()) if costs else 0)),
     }
 
 
@@ -348,6 +367,9 @@ def probe_unit_reachability(data, cfg, seeds=range(4)) -> dict:
     return {
         "per_strategy": per_strategy,
         "mono": mono,
+        "unit_index": {u.id: {"era_index": u.era_index, "role": u.role,
+                              "cost": u.cost}
+                       for u in data.units.values()},
         "unit_train_counts_by_archetypes": dict(sorted(
             used.items(), key=lambda kv: -kv[1])),
         "never_trained_by_archetypes": sorted(set(all_units) - set(used)),

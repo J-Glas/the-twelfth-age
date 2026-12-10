@@ -24,6 +24,15 @@ from pathlib import Path
 
 DATA_FILES = ("units.json", "ages.json", "structures.json", "balance.json")
 
+# The baseline the laboratory measures by default: production `age-evolution` at the
+# named commit, fetched read-only into this repository's object store (`git fetch
+# origin`, never pushed). The pin is explicit on purpose — when production advances, a
+# re-baselining commit updates this constant and re-runs every suite, so a finding is
+# always tied to a production revision rather than to whatever `HEAD` happens to be.
+# "auto" resolves the last commit touching game/data in this repository's own HEAD,
+# which is what the lab did before the production baseline existed.
+DEFAULT_BASELINE_COMMIT = "efffda7"
+
 
 class SnapshotError(RuntimeError):
     pass
@@ -67,19 +76,24 @@ def find_repo_root(start: str | Path | None = None) -> Path:
 
 
 def load(repo_root: str | Path | None = None, allow_worktree: bool = False,
-         commit: str = "HEAD") -> Snapshot:
-    """Materialise ``game/data`` from the last commit that changed it.
+         commit: str = "auto") -> Snapshot:
+    """Materialise ``game/data`` from a committed snapshot.
 
-    Resolving the data commit rather than ``HEAD`` keeps the snapshot stable
-    across commits that only touch this laboratory; the evidence then points at
-    the balance revision it actually measured.
+    ``commit`` may be any revision the repository knows: ``"auto"`` resolves the last
+    commit that changed ``game/data`` in this repository's own HEAD (the lab's original
+    behaviour), an explicit hash or ``origin/master`` pins to a fetched production
+    revision, and ``"worktree"`` reads the uncommitted files (refused unless
+    ``allow_worktree``). Resolving the data commit inside the given revision keeps the
+    snapshot stable across commits that only touch this laboratory; the evidence then
+    points at the balance revision it actually measured.
     """
     root = Path(repo_root) if repo_root else find_repo_root()
+    revision = DEFAULT_BASELINE_COMMIT if commit == "auto" else commit
     try:
-        head = _git(["rev-parse", commit], str(root)).decode().strip()
+        head = _git(["rev-parse", revision], str(root)).decode().strip()
         try:
             data_commit = _git(
-                ["log", "-1", "--format=%H", commit, "--", "game/data"],
+                ["log", "-1", "--format=%H", revision, "--", "game/data"],
                 str(root)).decode().strip()
         except SnapshotError:
             data_commit = head

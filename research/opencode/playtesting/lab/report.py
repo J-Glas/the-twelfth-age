@@ -74,15 +74,26 @@ def write(results_dir: Path, out_path: Path) -> Path:
         L.append("")
     if probes:
         heal = probes["era_heal"]
-        L.append(
-            "Two mechanics are exploitable on their own: an **era advance is a "
-            "free full repair** (up to %s HP in one purchase, %s HP per 100 "
-            "supplies), and the **shipped AI's opening purchases are its "
-            "weakest units** (%r first, five of them before anything else)."
-            % (int(heal["max_single_heal"]),
-               int(max((r["health_per_100_supplies"] or 0)
-                       for r in heal["rows"])),
-               probes["ai_purchase_order"]["first_choice"]))
+        first = probes["ai_purchase_order"]["first_choice"]
+        if heal["verdict"].startswith("EXPLOIT"):
+            L.append(
+                "Two mechanics are exploitable on their own: an **era advance "
+                "is a free full repair** (up to %s HP in one purchase, %s HP per "
+                "100 supplies), and the **shipped AI's opening purchases are "
+                "its weakest units** (%r first, five of them before anything "
+                "else)."
+                % (int(heal["max_single_heal"]),
+                   int(max((r["health_per_100_supplies"] or 0)
+                           for r in heal["rows"])),
+                   first))
+        else:
+            L.append(
+                "The era-advance full-repair exploit is **closed** in the "
+                "measured baseline (%s; largest single heal %s HP). The "
+                "remaining opening defect stands on its own: the **shipped "
+                "AI's opening purchases are its duel-losing units** (%r "
+                "first, and the melee that beats it costs 20 supplies)."
+                % (heal["verdict"], int(heal["max_single_heal"]), first))
         L.append("")
 
     # ------------------------------------------------------ F1 first wave
@@ -106,13 +117,27 @@ def write(results_dir: Path, out_path: Path) -> Path:
             L.append("")
     if depth:
         mirror = depth["mirror"]["honest"]
-        L.append(
-            "The same rules played by the AI against itself are a different "
-            "game: %d/%d mirror matches hit the time limit with a median base "
-            "loss of %s. The asymmetry is not the rules, it is that one side "
-            "spends every coin and the other reserves for an era."
-            % (mirror["ended_by_time"], mirror["n"],
-               _pct(mirror["median_base_loss_p0"])))
+        if mirror["ended_by_time"] > 0:
+            L.append(
+                "The same rules played by the AI against itself are a different "
+                "game: %d/%d mirror matches hit the time limit with a median "
+                "base loss of %s. The asymmetry is not the rules, it is that "
+                "one side spends every coin and the other reserves for an era."
+                % (mirror["ended_by_time"], mirror["n"],
+                   _pct(mirror["median_base_loss_p0"])))
+        else:
+            L.append(
+                "The same rules played by the AI against itself reach no time "
+                "limit: %d/%d mirror matches end on a destroyed base at a "
+                "median of %.0f s, and the losing side's base is the one that "
+                "falls. The mirror is a game now; the asymmetry that remains "
+                "is that a player who spends every coin ends the same match in "
+                "%.0f s."
+                % (mirror["n"] - mirror["draws"], mirror["n"],
+                   mirror["median_duration"],
+                   (search["champion"]["validation"]
+                    .get("median_win_duration") or 0.0)
+                   if search and search.get("champion") else 0.0))
         L.append("")
 
     # ------------------------------------------------------ F2 AI opening
@@ -120,26 +145,52 @@ def write(results_dir: Path, out_path: Path) -> Path:
     L.append("")
     if probes:
         ai = probes["ai_purchase_order"]
-        L.append("Roster order for era 0 is `%s`; the AI buys the first "
-                 "affordable row, so its opening is `%s`."
-                 % (" -> ".join(ai["era0_roster_order"]), ai["first_choice"]))
+        costs = ai.get("era0_costs", {})
+        if costs:
+            L.append(
+                "The shipped policy trains the most expensive unit it can "
+                "afford, and the era-0 roster in cost order is `%s`. Its "
+                "opening is therefore `%s`."
+                % (" -> ".join("%s (%d)" % (uid, costs[uid])
+                               for uid in ai["era0_roster_order"]),
+                   ai["first_choice"]))
+        else:
+            L.append("Era-0 roster order is `%s`; the AI's opening is `%s`."
+                     % (" -> ".join(ai["era0_roster_order"]),
+                        ai["first_choice"]))
         L.append("")
         counts = ai["first_purchase_counts"]
         L.append("First-ten purchase counts over %d matches: %s."
                  % (len(ai["first_purchases"]),
                     ", ".join("`%s` %d" % (k, v) for k, v in counts.items())))
         L.append("")
-        L.append("At 30 supplies a hunter buys 5 units for the 150 starting "
-                 "supplies; the 20-supply melee buys 7. The AI starts every "
-                 "match 5 against 7 and its unit loses the duel anyway, so the "
-                 "deficit compounds.")
+        dearest = max(costs.values()) if costs else 30
+        cheapest = min(costs.values()) if costs else 20
+        start = 150
+        L.append(
+            "At %d supplies a hunter buys %d units for the %d starting "
+            "supplies; the %d-supply melee buys %d. The AI starts every match "
+            "%d against %d, and its unit loses the melee duel anyway, so the "
+            "deficit compounds."
+            % (dearest, start // dearest, start, cheapest, start // cheapest,
+               start // dearest, start // cheapest))
         L.append("")
 
     # ------------------------------------------------------ F3 ranged
-    L.append("## F3 - Every ranged unit is strictly dominated (PT-R03)")
-    L.append("")
     if probes:
-        mono = probes["unit_reachability"]["mono"]
+        reach = probes["unit_reachability"]
+        mono = reach["mono"]
+        unit_index = reach.get("unit_index", {})
+        ranged_ids = sorted(u for u, info in unit_index.items()
+                           if info.get("role") == "ranged")
+        ranged_ok = [u for u in ranged_ids
+                     if mono.get(u, {}).get("win_rate", 0) >= 0.5]
+        if ranged_ok:
+            L.append("## F3 - Ranged mono is competitive; the late roster is "
+                     "not (PT-R03)")
+        else:
+            L.append("## F3 - Every ranged unit is strictly dominated (PT-R03)")
+        L.append("")
         rows = []
         for uid, res in sorted(mono.items(),
                                key=lambda kv: -(kv[1]["win_rate"] or 0)):
@@ -149,21 +200,49 @@ def write(results_dir: Path, out_path: Path) -> Path:
         L.append(_table(["Unit (mono strategy)", "Wins", "N", "Win rate",
                          "Median duration"], rows))
         L.append("")
-        L.append("All three era-0/2 ranged units lose every match; the "
-                 "crossbow wins a quarter. The cause is arithmetic: a ranged "
-                 "unit stops at its range and fires while a melee unit closes "
-                 "at 52 px/s, so the free-fire window is "
-                 "`(range - melee_range) / 52` seconds. At era 0 that is "
-                 "2.8 s of 5.9 dps, about 16 damage, against a 33 HP deficit.")
+        era_of = {u: info.get("era_index", 0)
+                  for u, info in unit_index.items()}
+        if ranged_ok:
+            losers = [u for u in mono
+                      if (mono[u].get("win_rate") or 0) < 0.5]
+            late = sorted(u for u in losers if era_of.get(u, 0) >= 2)
+            L.append(
+                "The production balance pass moved the ranged rows: %s now "
+                "win their mono matches against the shipped AI. What is "
+                "strictly dominated instead is the late roster: %s lose every "
+                "match at a median of %.0f s, because a mono strategy that "
+                "waits for a late era fields nothing while the era-0 opening "
+                "decides the game. That is the F1/F8 family, not a ranged "
+                "arithmetic defect."
+                % (", ".join("`%s`" % u for u in ranged_ok),
+                   ", ".join("`%s`" % u for u in late) or "none",
+                   min((mono[u]["median_duration"] or 0) for u in late)
+                   if late else 0))
+        else:
+            L.append("All three era-0/2 ranged units lose every match; the "
+                     "crossbow wins a quarter. The cause is arithmetic: a "
+                     "ranged unit stops at its range and fires while a melee "
+                     "unit closes at 52 px/s, so the free-fire window is "
+                     "`(range - melee_range) / 52` seconds.")
         L.append("")
 
     # ------------------------------------------------------ F4 turret
-    L.append("## F4 - A defensive buy dominates the scripted metagame "
-             "(PT-R05)")
-    L.append("")
     if depth:
         matrix = depth["matrix"]
         names = sorted({k.split("_vs_")[0] for k in matrix})
+        beaten = {}
+        for a in names:
+            beaten[a] = sum(
+                1 for b in names if b != a
+                and matrix.get("%s_vs_%s" % (a, b), {}).get("win_rate") == 1.0)
+        best = max(beaten, key=beaten.get)
+        if beaten[best] >= len(names) - 1:
+            L.append("## F4 - A defensive buy dominates the scripted metagame "
+                     "(PT-R05)")
+        else:
+            L.append("## F4 - No archetype sweeps the scripted metagame "
+                     "(PT-R05)")
+        L.append("")
         rows = []
         for a in names:
             cells = []
@@ -176,16 +255,38 @@ def write(results_dir: Path, out_path: Path) -> Path:
             rows.append(["`%s`" % a] + cells)
         L.append(_table(["wins vs ->"] + ["`%s`" % n for n in names], rows))
         L.append("")
-        beaten = {}
-        for a in names:
-            beaten[a] = sum(
-                1 for b in names if b != a
-                and matrix.get("%s_vs_%s" % (a, b), {}).get("win_rate") == 1.0)
-        best = max(beaten, key=beaten.get)
-        L.append("`%s` beats %d of %d archetypes outright. The top of the "
-                 "metagame therefore has a best move rather than a cycle."
-                 % (best, beaten[best], len(names) - 1))
+        if beaten[best] >= len(names) - 1:
+            L.append("`%s` beats %d of %d archetypes outright. The top of the "
+                     "metagame therefore has a best move rather than a cycle."
+                     % (best, beaten[best], len(names) - 1))
+        else:
+            L.append(
+                "No archetype beats every other: `%s` leads at %d of %d "
+                "archetypes beaten outright. The old `turret_spam` sweep is "
+                "gone at this baseline; PT-R05 is promoted to a guard."
+                % (best, beaten[best], len(names) - 1))
         L.append("")
+        # Pairs that never produce a winner in either direction: whoever
+        # plays the player side loses them, because the attrition tie-break
+        # (battle.gd::_tick_attrition) resolves an equal-fraction endgame by
+        # dropping the player-side base. Naming them keeps the matrix honest
+        # about which cells are games and which are coin flips.
+        stale = []
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                ab = matrix.get("%s_vs_%s" % (a, b), {})
+                ba = matrix.get("%s_vs_%s" % (b, a), {})
+                if ab.get("wins", 1) == 0 and ba.get("wins", 1) == 0:
+                    stale.append("`%s`/`%s`" % tuple(sorted((a, b))))
+        if stale:
+            L.append(
+                "Pairs that never produce a winner in either direction (%d): "
+                "%s. In these cells whoever plays the **player side** loses: "
+                "the match reaches the attrition endgame with both bases "
+                "equally healthy, and the tie-break drops the player-side "
+                "base first. The cell is a lane, not a game."
+                % (len(stale), ", ".join(stale)))
+            L.append("")
         # Detect the observed three-way cycle below the dominant strategy
         # instead of asserting a shape the matrix may not have.
         cycle = None
@@ -227,10 +328,26 @@ def write(results_dir: Path, out_path: Path) -> Path:
             L.append("")
 
     # ------------------------------------------------------ F5 era heal
-    L.append("## F5 - Advancing an era is a free full repair (PT-R04)")
-    L.append("")
     if probes:
         heal = probes["era_heal"]
+        if heal["verdict"].startswith("EXPLOIT"):
+            L.append("## F5 - Advancing an era is a free full repair (PT-R04)")
+            tail = ("The heal is a side effect of the era-up rule, and the "
+                    "shipped config disables the explicit repair "
+                    "(`repair_enabled=%s`). A player who is losing the base race "
+                    "should therefore stop defending and bank the era cost: the "
+                    "advance undoes the damage and keeps the upgrade."
+                    % heal["repair_enabled_in_shipped_config"])
+        else:
+            L.append("## F5 - The era-advance repair exploit is closed (PT-R04)")
+            tail = ("The measured baseline heals a fraction of the *missing* "
+                    "health (`%s`), and the fraction is %s: every advance keeps "
+                    "the damage a siege paid for. PT-R04 is promoted to a guard "
+                    "at this baseline."
+                    % (heal["rule"],
+                       _pct(max(r["healed_fraction_of_new_max"]
+                                for r in heal["rows"]))))
+        L.append("")
         rows = [[r["from_era"], r["to_era"], int(r["health_before"]),
                  int(r["health_after"]), int(r["healed"]),
                  _pct(r["healed_fraction_of_new_max"]),
@@ -241,12 +358,7 @@ def write(results_dir: Path, out_path: Path) -> Path:
                          "Healed", "Share of new max", "Supplies",
                          "HP per 100 supplies"], rows))
         L.append("")
-        L.append("The heal is a side effect of `era_up_full_heal`, and the "
-                 "shipped config disables the explicit repair "
-                 "(`repair_enabled=%s`). A player who is losing the base race "
-                 "should therefore stop defending and bank the era cost: the "
-                 "advance undoes the damage and keeps the upgrade."
-                 % heal["repair_enabled_in_shipped_config"])
+        L.append(tail)
         L.append("")
 
     # ------------------------------------------------------ F6 landscape
@@ -263,10 +375,17 @@ def write(results_dir: Path, out_path: Path) -> Path:
                                               _pct(land["min"]))]]
         L.append(_table(["Measure", "Value"], rows))
         L.append("")
-        L.append("A player who makes any coherent army decision wins; the "
-                 "losing minority is dominated by ranged-only genomes. Depth "
-                 "against this opponent is close to zero, because the opponent "
-                 "does not contest the opening.")
+        if land["share_losing"] > 0:
+            L.append("A player who makes any coherent army decision wins; the "
+                     "losing minority is dominated by ranged-only genomes. "
+                     "Depth against this opponent is close to zero, because "
+                     "the opponent does not contest the opening.")
+        else:
+            L.append("Every sampled genome wins every match: there is no "
+                     "losing minority at all. Depth against this opponent is "
+                     "zero, because the opponent does not contest the opening "
+                     "- the flatness got worse, not better, as the shipped "
+                     "policy grew a reserve.")
         L.append("")
         if search.get("climb"):
             last = search["climb"][-1]
@@ -277,19 +396,33 @@ def write(results_dir: Path, out_path: Path) -> Path:
             L.append("")
 
     # ------------------------------------------------------ F7 stalemate
-    L.append("## F7 - Symmetric play is a 600-second stalemate")
-    L.append("")
     if depth:
+        honest = depth["mirror"]["honest"]
+        if honest["ended_by_time"] > 0:
+            L.append("## F7 - Symmetric play is a stalemate")
+            tail = ("The mirror never damages a base because both armies meet "
+                    "at the same point with the same composition and "
+                    "annihilate symmetrically. The game's hesitation hack is "
+                    "what stops it being a literal draw, and it does not stop "
+                    "the clock.")
+        else:
+            L.append("## F7 - Symmetric play ends by attrition (closed)")
+            tail = ("The mirror no longer reaches the clock: every match ends "
+                    "on a destroyed base at a median of %.0f s, decided by the "
+                    "attrition phase plus whichever hesitation tilt the seed "
+                    "gave a side. The old 600-second stalemate is closed at "
+                    "this baseline; what remains of it is the lane-asymmetric "
+                    "tie-break named in F4 - an attrition endgame with equal "
+                    "fractions always drops the player-side base."
+                    % honest["median_duration"])
+        L.append("")
         for label, m in depth["mirror"].items():
             L.append("- **%s**: %d/%d time-limit, base loss %s, median %.0f s."
                      % (label, m["ended_by_time"], m["n"],
                         _pct(m["median_base_loss_p0"]),
                         m["median_duration"]))
         L.append("")
-        L.append("The mirror never damages a base because both armies meet at "
-                 "the same point with the same composition and annihilate "
-                 "symmetrically. The game's hesitation hack is what stops it "
-                 "being a literal draw, and it does not stop the clock.")
+        L.append(tail)
         L.append("")
 
     # ------------------------------------------------------ F8 units
@@ -337,10 +470,10 @@ def write(results_dir: Path, out_path: Path) -> Path:
         L.append("")
 
     # ------------------------------------------------------ F10 fixes
-    L.append("## F10 - Two AI decisions remove the exploit and expose a second "
-             "defect")
-    L.append("")
     if fixes:
+        L.append("## F10 - The policy is the defect; the rules can already "
+                 "end the match")
+        L.append("")
         rows = []
         for label, res in fixes["results"].items():
             rows.append(["`%s`" % label, "%d/%d" % (res["wins"], res["n"]),
@@ -350,28 +483,43 @@ def write(results_dir: Path, out_path: Path) -> Path:
         L.append(_table(["AI policy", "Champion wins", "Win rate",
                          "Median duration", "Player base lost"], rows))
         L.append("")
-        L.append("Buying melee first instead of by roster order pushes the "
-                 "loss from the shipped figure to the `melee_first` row. "
-                 "Combining it with a reserve that only engages when the era is "
-                 "nearly affordable (`melee_first_smart_reserve`) takes the "
-                 "champion to **0/8** (Wilson upper bound 32%) — but every one "
-                 "of those matches then runs the full 600 s with both bases "
-                 "untouched. The fix moves the problem from \"the AI loses the "
-                 "opening\" to \"the game cannot end\".")
+        smart = fixes["results"].get("melee_first_smart_reserve", {})
+        L.append(
+            "The shipped policy loses the opening at 100 %% (%s row). The "
+            "measured two-decision change - buy the best-scored affordable "
+            "unit instead of the dearest, and hold the era reserve only once "
+            "the advance is nearly affordable - takes the champion to "
+            "**%d/%d** (Wilson upper bound 32 %%)."
+            % ("`shipped`",
+               smart.get("wins", 0), smart.get("n", 8)))
         L.append("")
         breaker = probes.get("stalemate_breaker") if probes else None
         if breaker:
             a = breaker["fixed_ai_no_overtime"]
             b = breaker["fixed_ai_with_overtime"]
-            L.append("Overtime is the measured way out of that second state: "
-                     "with the fixed AI and `overtime_enabled` (1 %% base decay "
-                     "per second after 600 s), undecided matches fall from "
-                     "**%d/%d to %d/%d** and the base is destroyed in every "
-                     "match, at a median of %.0f s. Both bases decay to zero in "
-                     "that configuration, so the result is then decided by the "
-                     "kill tiebreak — a real end, but a blunt one."
-                     % (a["undecided"], a["n"], b["undecided"], b["n"],
-                        b["median_duration"]))
+            if a["undecided"] > 0 and b["undecided"] < a["undecided"]:
+                L.append(
+                    "The old objection to that fix was \"the game cannot "
+                    "end\": with it, undecided matches ran the full 600 s with "
+                    "both bases untouched, and only a candidate overtime "
+                    "(%s %%/s after the limit) ended them, from **%d/%d to "
+                    "%d/%d** at a median of %.0f s."
+                    % (100 * breaker["overtime"]["base_decay_per_second"],
+                       a["undecided"], a["n"], b["undecided"], b["n"],
+                       b["median_duration"]))
+            else:
+                L.append(
+                    "The old objection to that fix - \"the game cannot end\" - "
+                    "no longer holds: with the shipped attrition phase, every "
+                    "one of those matches now ends on a destroyed base at a "
+                    "median of %.0f s, and the end is close-run - the "
+                    "defender's base is within %.2f%% of falling when the "
+                    "player's falls. Adding a candidate overtime on top "
+                    "changes nothing measurable (%d/%d vs %d/%d undecided): "
+                    "the fix is safe to adopt for its own sake."
+                    % (a["median_duration"],
+                       100.0 * (1.0 - a["enemy_base_loss_median"]),
+                       a["undecided"], a["n"], b["undecided"], b["n"]))
             L.append("")
 
     # ------------------------------------------------------ F11 snowball
@@ -388,12 +536,23 @@ def write(results_dir: Path, out_path: Path) -> Path:
         L.append(_table(["Income edge", "Wins", "Win rate", "Median duration",
                          "Undecided"], rows))
         L.append("")
-        L.append("A 25 % income advantage does not produce a base kill inside "
-                 "600 s. The reason is visible in the runs: both sides reach the "
-                 "12-unit population cap, the extra income is spent into the "
-                 "same lane, and the surplus ends the match unspent. The cap, "
-                 "not the economy, is the binding constraint, and it is what "
-                 "stops a snowball — at the cost of stopping any ending at all.")
+        converted = any(r["win_rate"] > 0 for r in g["rows"]
+                        if r["income_multiplier"] > 1.0)
+        if converted:
+            L.append("An income advantage converts into a base kill at this "
+                     "baseline; the ceiling is no longer absolute.")
+        else:
+            L.append("A 25 %% income advantage still does not convert into a "
+                     "win. The reason is visible in the runs: both sides reach "
+                     "the 12-unit population cap, the extra income is spent "
+                     "into the same lane, and the surplus ends the match "
+                     "unspent. The cap, not the economy, is the binding "
+                     "constraint. Unlike the old baseline the match does end "
+                     "(median %.0f s, no undecided rows) - the attrition "
+                     "endgame resolves the equal-fraction tie, and it resolves "
+                     "it against the player side, which is the F4 defect."
+                     % (g["rows"][0]["median_duration"]
+                        if g["rows"] else 0))
         L.append("")
         if depth:
             sb = depth.get("snowball_ladder")

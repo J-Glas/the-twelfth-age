@@ -2,41 +2,41 @@
  "suite": "depth",
  "meta": {
   "snapshot": {
-   "commit": "4cfa31ec421c290caa3b1e109a226535db8d629b",
-   "short": "4cfa31ec421c",
+   "commit": "dbc631627e716d6182c7826ad336016333d65e3c",
+   "short": "dbc631627e71",
    "dirty_worktree": false,
    "source": "git",
    "files": {
     "units.json": {
-     "sha256": "5b75a100a683003cf271d6f469ef30b3421ac35b23e9d68f71e65f8d4c212a77",
-     "bytes": 6002
+     "sha256": "a63079da9f6de6cb460de488c2fa7f783f1275132939a22b230165b3a67d62e3",
+     "bytes": 7167
     },
     "ages.json": {
      "sha256": "3861fe9f747edd7cf74f686057e73d5ad1bff0eb5ec83925ebf417b53300a80e",
      "bytes": 2331
     },
     "structures.json": {
-     "sha256": "3309b90f13566bbf6a67a600bc516121c9c6ccbbdcee8466d460e51132fdd79e",
-     "bytes": 2027
+     "sha256": "f5aac06889f88ae9aacdbea26bf6ff67b2a4f10e292de6ee6d036d681d1b22bd",
+     "bytes": 2549
     },
     "balance.json": {
-     "sha256": "95a73b36f4078d62105cb25e0fc1f8cb782eca85c386dbe3586ffde2e7fd2ab1",
-     "bytes": 1877
+     "sha256": "0aa4a0e6711945db7b9f0e590e7fda775b19a9e6d8f077063c9847b49999a59c",
+     "bytes": 10574
     }
    }
   },
   "data": {
    "blobs": {
-    "units.json": "5b75a100a683003cf271d6f469ef30b3421ac35b23e9d68f71e65f8d4c212a77",
+    "units.json": "a63079da9f6de6cb460de488c2fa7f783f1275132939a22b230165b3a67d62e3",
     "ages.json": "3861fe9f747edd7cf74f686057e73d5ad1bff0eb5ec83925ebf417b53300a80e",
-    "structures.json": "3309b90f13566bbf6a67a600bc516121c9c6ccbbdcee8466d460e51132fdd79e",
-    "balance.json": "95a73b36f4078d62105cb25e0fc1f8cb782eca85c386dbe3586ffde2e7fd2ab1"
+    "structures.json": "f5aac06889f88ae9aacdbea26bf6ff67b2a4f10e292de6ee6d036d681d1b22bd",
+    "balance.json": "0aa4a0e6711945db7b9f0e590e7fda775b19a9e6d8f077063c9847b49999a59c"
    },
    "units": 12,
    "eras": 5
   },
   "config": {
-   "name": "baseline",
+   "name": "shipped_efffda7",
    "dt": 0.1,
    "time_limit": 600.0,
    "population_cap": 12,
@@ -46,27 +46,27 @@
  "mirror": {
   "honest": {
    "n": 8,
-   "wins_p0": 5,
-   "wins_p1": 2,
-   "draws": 1,
-   "ended_by_time": 8,
-   "median_duration": 600.0,
-   "p10_duration": 600.0,
-   "p90_duration": 600.0,
-   "undecided_rate": 1.0,
-   "median_base_loss_p0": 0.0
+   "wins_p0": 3,
+   "wins_p1": 5,
+   "draws": 0,
+   "ended_by_time": 0,
+   "median_duration": 410.6,
+   "p10_duration": 400.2,
+   "p90_duration": 423.2,
+   "undecided_rate": 0.0,
+   "median_base_loss_p0": 1.0
   },
   "double_hesitation": {
    "n": 8,
-   "wins_p0": 4,
-   "wins_p1": 4,
+   "wins_p0": 5,
+   "wins_p1": 3,
    "draws": 0,
-   "ended_by_time": 8,
-   "median_duration": 600.0,
-   "p10_duration": 600.0,
-   "p90_duration": 600.0,
-   "undecided_rate": 1.0,
-   "median_base_loss_p0": 0.002
+   "ended_by_time": 0,
+   "median_duration": 416.5,
+   "p10_duration": 385.7,
+   "p90_duration": 422.4,
+   "undecided_rate": 0.0,
+   "median_base_loss_p0": 0.9926
   }
  },
  "ladder": {
@@ -82,29 +82,29 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 73.2,
-   "min_duration": 70.7,
-   "max_duration": 73.6,
+   "median_duration": 72.5,
+   "min_duration": 72.1,
+   "max_duration": 87.6,
    "player_base_loss_median": 1.0,
-   "enemy_base_loss_median": 0.0
+   "enemy_base_loss_median": 0.2857
   },
   "rush_ranged": {
    "n": 8,
-   "wins": 0,
-   "losses": 8,
+   "wins": 8,
+   "losses": 0,
    "draws": 0,
-   "win_rate": 0.0,
+   "win_rate": 1.0,
    "wilson": [
-    0.0,
-    0.3244
+    0.6756,
+    1.0
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 411.2,
-   "min_duration": 387.5,
-   "max_duration": 420.6,
-   "player_base_loss_median": 1.0,
-   "enemy_base_loss_median": 0.0017
+   "median_duration": 218.2,
+   "min_duration": 181.6,
+   "max_duration": 227.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0
   },
   "balanced": {
    "n": 8,
@@ -118,9 +118,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 117.5,
-   "min_duration": 113.9,
-   "max_duration": 122.7,
+   "median_duration": 78.6,
+   "min_duration": 72.5,
+   "max_duration": 81.4,
    "player_base_loss_median": 0.0,
    "enemy_base_loss_median": 1.0
   },
@@ -136,9 +136,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 59.1,
-   "min_duration": 58.8,
-   "max_duration": 60.5,
+   "median_duration": 62.1,
+   "min_duration": 60.9,
+   "max_duration": 67.7,
    "player_base_loss_median": 0.0,
    "enemy_base_loss_median": 1.0
   }
@@ -156,9 +156,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 67.2,
-   "min_duration": 66.9,
-   "max_duration": 67.3,
+   "median_duration": 70.5,
+   "min_duration": 70.5,
+   "max_duration": 70.5,
    "player_base_loss_median": 0.0,
    "enemy_base_loss_median": 1.0
   },
@@ -172,13 +172,13 @@
     0.0,
     0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "rush_melee_vs_turret_spam": {
    "n": 3,
@@ -190,49 +190,49 @@
     0.0,
     0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "rush_melee_vs_technologist": {
    "n": 3,
-   "wins": 3,
-   "losses": 0,
-   "draws": 0,
-   "win_rate": 1.0,
-   "wilson": [
-    0.4385,
-    1.0
-   ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
-  },
-  "rush_melee_vs_balanced": {
-   "n": 3,
    "wins": 0,
-   "losses": 0,
-   "draws": 3,
+   "losses": 3,
+   "draws": 0,
    "win_rate": 0.0,
    "wilson": [
     0.0,
     0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
+  },
+  "rush_melee_vs_balanced": {
+   "n": 3,
+   "wins": 0,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.5615
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "rush_melee_vs_economist": {
    "n": 3,
@@ -246,9 +246,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 60.9,
-   "min_duration": 60.9,
-   "max_duration": 60.9,
+   "median_duration": 62.9,
+   "min_duration": 62.9,
+   "max_duration": 62.9,
    "player_base_loss_median": 0.0,
    "enemy_base_loss_median": 1.0
   },
@@ -264,9 +264,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 46.1,
-   "min_duration": 46.1,
-   "max_duration": 46.1,
+   "median_duration": 47.3,
+   "min_duration": 47.3,
+   "max_duration": 47.3,
    "player_base_loss_median": 0.0,
    "enemy_base_loss_median": 1.0
   },
@@ -282,9 +282,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 67.2,
-   "min_duration": 66.9,
-   "max_duration": 67.3,
+   "median_duration": 70.5,
+   "min_duration": 70.5,
+   "max_duration": 70.5,
    "player_base_loss_median": 1.0,
    "enemy_base_loss_median": 0.0
   },
@@ -300,9 +300,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 82.0,
-   "min_duration": 81.7,
-   "max_duration": 82.0,
+   "median_duration": 89.6,
+   "min_duration": 89.3,
+   "max_duration": 89.6,
    "player_base_loss_median": 1.0,
    "enemy_base_loss_median": 0.0
   },
@@ -318,9 +318,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 97.5,
-   "min_duration": 96.9,
-   "max_duration": 98.6,
+   "median_duration": 104.6,
+   "min_duration": 104.4,
+   "max_duration": 104.9,
    "player_base_loss_median": 1.0,
    "enemy_base_loss_median": 0.0
   },
@@ -336,11 +336,11 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 73.4,
-   "min_duration": 72.9,
-   "max_duration": 73.7,
+   "median_duration": 76.9,
+   "min_duration": 76.9,
+   "max_duration": 76.9,
    "player_base_loss_median": 1.0,
-   "enemy_base_loss_median": 0.0
+   "enemy_base_loss_median": 0.2857
   },
   "rush_ranged_vs_balanced": {
    "n": 3,
@@ -354,29 +354,29 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 78.1,
-   "min_duration": 78.1,
-   "max_duration": 78.1,
+   "median_duration": 82.9,
+   "min_duration": 82.9,
+   "max_duration": 85.1,
    "player_base_loss_median": 1.0,
    "enemy_base_loss_median": 0.0
   },
   "rush_ranged_vs_economist": {
    "n": 3,
-   "wins": 3,
-   "losses": 0,
+   "wins": 0,
+   "losses": 3,
    "draws": 0,
-   "win_rate": 1.0,
+   "win_rate": 0.0,
    "wilson": [
-    0.4385,
-    1.0
+    0.0,
+    0.5615
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 312.0,
-   "min_duration": 286.7,
-   "max_duration": 312.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 1.0
+   "median_duration": 306.6,
+   "min_duration": 306.6,
+   "max_duration": 306.6,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.1946
   },
   "rush_ranged_vs_passive": {
    "n": 3,
@@ -390,29 +390,29 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 64.8,
-   "min_duration": 64.8,
-   "max_duration": 64.8,
+   "median_duration": 77.1,
+   "min_duration": 77.1,
+   "max_duration": 77.1,
    "player_base_loss_median": 0.0,
    "enemy_base_loss_median": 1.0
   },
   "turtle_vs_rush_melee": {
    "n": 3,
-   "wins": 3,
-   "losses": 0,
+   "wins": 0,
+   "losses": 3,
    "draws": 0,
-   "win_rate": 1.0,
+   "win_rate": 0.0,
    "wilson": [
-    0.4385,
-    1.0
+    0.0,
+    0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "turtle_vs_rush_ranged": {
    "n": 3,
@@ -426,9 +426,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 83.5,
-   "min_duration": 83.3,
-   "max_duration": 83.5,
+   "median_duration": 87.8,
+   "min_duration": 87.8,
+   "max_duration": 88.6,
    "player_base_loss_median": 0.0,
    "enemy_base_loss_median": 1.0
   },
@@ -442,49 +442,49 @@
     0.0,
     0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "turtle_vs_technologist": {
    "n": 3,
    "wins": 0,
-   "losses": 0,
-   "draws": 3,
+   "losses": 3,
+   "draws": 0,
    "win_rate": 0.0,
    "wilson": [
     0.0,
     0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "turtle_vs_balanced": {
    "n": 3,
    "wins": 0,
-   "losses": 0,
-   "draws": 3,
+   "losses": 3,
+   "draws": 0,
    "win_rate": 0.0,
    "wilson": [
     0.0,
     0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "turtle_vs_economist": {
    "n": 3,
@@ -498,9 +498,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 79.9,
-   "min_duration": 79.9,
-   "max_duration": 79.9,
+   "median_duration": 90.9,
+   "min_duration": 90.9,
+   "max_duration": 90.9,
    "player_base_loss_median": 0.0,
    "enemy_base_loss_median": 1.0
   },
@@ -516,29 +516,29 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 53.9,
-   "min_duration": 53.9,
-   "max_duration": 53.9,
+   "median_duration": 55.1,
+   "min_duration": 55.1,
+   "max_duration": 55.1,
    "player_base_loss_median": 0.0,
    "enemy_base_loss_median": 1.0
   },
   "turret_spam_vs_rush_melee": {
    "n": 3,
-   "wins": 3,
-   "losses": 0,
+   "wins": 0,
+   "losses": 3,
    "draws": 0,
-   "win_rate": 1.0,
+   "win_rate": 0.0,
    "wilson": [
-    0.4385,
-    1.0
+    0.0,
+    0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "turret_spam_vs_rush_ranged": {
    "n": 3,
@@ -552,65 +552,65 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 97.5,
-   "min_duration": 97.5,
-   "max_duration": 98.6,
+   "median_duration": 104.9,
+   "min_duration": 104.6,
+   "max_duration": 105.5,
    "player_base_loss_median": 0.0,
    "enemy_base_loss_median": 1.0
   },
   "turret_spam_vs_turtle": {
    "n": 3,
-   "wins": 3,
-   "losses": 0,
+   "wins": 0,
+   "losses": 3,
    "draws": 0,
-   "win_rate": 1.0,
+   "win_rate": 0.0,
    "wilson": [
-    0.4385,
-    1.0
+    0.0,
+    0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "turret_spam_vs_technologist": {
    "n": 3,
-   "wins": 3,
-   "losses": 0,
+   "wins": 0,
+   "losses": 3,
    "draws": 0,
-   "win_rate": 1.0,
+   "win_rate": 0.0,
    "wilson": [
-    0.4385,
-    1.0
+    0.0,
+    0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "turret_spam_vs_balanced": {
    "n": 3,
-   "wins": 3,
-   "losses": 0,
+   "wins": 0,
+   "losses": 3,
    "draws": 0,
-   "win_rate": 1.0,
+   "win_rate": 0.0,
    "wilson": [
-    0.4385,
-    1.0
+    0.0,
+    0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "turret_spam_vs_economist": {
    "n": 3,
@@ -624,9 +624,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 94.1,
-   "min_duration": 94.1,
-   "max_duration": 94.1,
+   "median_duration": 125.7,
+   "min_duration": 125.7,
+   "max_duration": 125.7,
    "player_base_loss_median": 0.0,
    "enemy_base_loss_median": 1.0
   },
@@ -642,9 +642,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 60.5,
-   "min_duration": 60.5,
-   "max_duration": 60.5,
+   "median_duration": 65.0,
+   "min_duration": 65.0,
+   "max_duration": 65.0,
    "player_base_loss_median": 0.0,
    "enemy_base_loss_median": 1.0
   },
@@ -658,13 +658,13 @@
     0.0,
     0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "technologist_vs_rush_ranged": {
    "n": 3,
@@ -678,29 +678,29 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 73.1,
-   "min_duration": 72.9,
-   "max_duration": 73.7,
-   "player_base_loss_median": 0.0,
+   "median_duration": 76.9,
+   "min_duration": 76.9,
+   "max_duration": 77.5,
+   "player_base_loss_median": 0.2857,
    "enemy_base_loss_median": 1.0
   },
   "technologist_vs_turtle": {
    "n": 3,
    "wins": 0,
-   "losses": 0,
-   "draws": 3,
+   "losses": 3,
+   "draws": 0,
    "win_rate": 0.0,
    "wilson": [
     0.0,
     0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "technologist_vs_turret_spam": {
    "n": 3,
@@ -712,31 +712,31 @@
     0.0,
     0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "technologist_vs_balanced": {
    "n": 3,
    "wins": 0,
-   "losses": 0,
-   "draws": 3,
+   "losses": 3,
+   "draws": 0,
    "win_rate": 0.0,
    "wilson": [
     0.0,
     0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "technologist_vs_economist": {
    "n": 3,
@@ -750,10 +750,10 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 64.5,
-   "min_duration": 64.5,
-   "max_duration": 64.5,
-   "player_base_loss_median": 0.0,
+   "median_duration": 67.2,
+   "min_duration": 67.2,
+   "max_duration": 67.2,
+   "player_base_loss_median": 0.2857,
    "enemy_base_loss_median": 1.0
   },
   "technologist_vs_passive": {
@@ -768,29 +768,29 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 49.1,
-   "min_duration": 49.1,
-   "max_duration": 49.1,
+   "median_duration": 50.6,
+   "min_duration": 50.6,
+   "max_duration": 50.6,
    "player_base_loss_median": 0.0,
    "enemy_base_loss_median": 1.0
   },
   "balanced_vs_rush_melee": {
    "n": 3,
    "wins": 0,
-   "losses": 0,
-   "draws": 3,
+   "losses": 3,
+   "draws": 0,
    "win_rate": 0.0,
    "wilson": [
     0.0,
     0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "balanced_vs_rush_ranged": {
    "n": 3,
@@ -804,29 +804,29 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 77.2,
-   "min_duration": 77.2,
-   "max_duration": 77.3,
+   "median_duration": 82.7,
+   "min_duration": 82.1,
+   "max_duration": 82.9,
    "player_base_loss_median": 0.0,
    "enemy_base_loss_median": 1.0
   },
   "balanced_vs_turtle": {
    "n": 3,
    "wins": 0,
-   "losses": 0,
-   "draws": 3,
+   "losses": 3,
+   "draws": 0,
    "win_rate": 0.0,
    "wilson": [
     0.0,
     0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "balanced_vs_turret_spam": {
    "n": 3,
@@ -838,13 +838,13 @@
     0.0,
     0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "balanced_vs_technologist": {
    "n": 3,
@@ -856,13 +856,13 @@
     0.0,
     0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   },
   "balanced_vs_economist": {
    "n": 3,
@@ -876,9 +876,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 68.1,
-   "min_duration": 68.1,
-   "max_duration": 68.1,
+   "median_duration": 78.5,
+   "min_duration": 78.5,
+   "max_duration": 78.5,
    "player_base_loss_median": 0.0,
    "enemy_base_loss_median": 1.0
   },
@@ -894,9 +894,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 51.4,
-   "min_duration": 51.4,
-   "max_duration": 51.4,
+   "median_duration": 52.5,
+   "min_duration": 52.5,
+   "max_duration": 52.5,
    "player_base_loss_median": 0.0,
    "enemy_base_loss_median": 1.0
   },
@@ -912,29 +912,29 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 60.7,
-   "min_duration": 60.7,
-   "max_duration": 60.7,
+   "median_duration": 64.1,
+   "min_duration": 64.1,
+   "max_duration": 64.1,
    "player_base_loss_median": 1.0,
    "enemy_base_loss_median": 0.0
   },
   "economist_vs_rush_ranged": {
    "n": 3,
-   "wins": 1,
-   "losses": 2,
+   "wins": 3,
+   "losses": 0,
    "draws": 0,
-   "win_rate": 0.3333,
+   "win_rate": 1.0,
    "wilson": [
-    0.0615,
-    0.7923
+    0.4385,
+    1.0
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 286.7,
-   "min_duration": 286.7,
-   "max_duration": 528.6,
-   "player_base_loss_median": 1.0,
-   "enemy_base_loss_median": 0.0
+   "median_duration": 307.9,
+   "min_duration": 307.9,
+   "max_duration": 307.9,
+   "player_base_loss_median": 0.1946,
+   "enemy_base_loss_median": 1.0
   },
   "economist_vs_turtle": {
    "n": 3,
@@ -948,9 +948,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 79.9,
-   "min_duration": 79.9,
-   "max_duration": 79.9,
+   "median_duration": 90.9,
+   "min_duration": 90.9,
+   "max_duration": 90.9,
    "player_base_loss_median": 1.0,
    "enemy_base_loss_median": 0.0
   },
@@ -966,9 +966,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 94.1,
-   "min_duration": 94.1,
-   "max_duration": 94.1,
+   "median_duration": 125.7,
+   "min_duration": 125.7,
+   "max_duration": 125.7,
    "player_base_loss_median": 1.0,
    "enemy_base_loss_median": 0.0
   },
@@ -984,11 +984,11 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 64.5,
-   "min_duration": 64.5,
-   "max_duration": 64.5,
+   "median_duration": 67.2,
+   "min_duration": 67.2,
+   "max_duration": 67.2,
    "player_base_loss_median": 1.0,
-   "enemy_base_loss_median": 0.0
+   "enemy_base_loss_median": 0.2857
   },
   "economist_vs_balanced": {
    "n": 3,
@@ -1002,29 +1002,29 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 68.1,
-   "min_duration": 68.1,
-   "max_duration": 68.1,
+   "median_duration": 78.5,
+   "min_duration": 78.5,
+   "max_duration": 78.5,
    "player_base_loss_median": 1.0,
    "enemy_base_loss_median": 0.0
   },
   "economist_vs_passive": {
    "n": 3,
-   "wins": 0,
+   "wins": 3,
    "losses": 0,
-   "draws": 3,
-   "win_rate": 0.0,
+   "draws": 0,
+   "win_rate": 1.0,
    "wilson": [
-    0.0,
-    0.5615
+    0.4385,
+    1.0
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 0.9995,
+   "enemy_base_loss_median": 1.0
   },
   "passive_vs_rush_melee": {
    "n": 3,
@@ -1038,9 +1038,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 46.1,
-   "min_duration": 46.1,
-   "max_duration": 46.1,
+   "median_duration": 47.3,
+   "min_duration": 47.3,
+   "max_duration": 47.3,
    "player_base_loss_median": 1.0,
    "enemy_base_loss_median": 0.0
   },
@@ -1056,9 +1056,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 64.8,
-   "min_duration": 64.8,
-   "max_duration": 64.8,
+   "median_duration": 77.1,
+   "min_duration": 77.1,
+   "max_duration": 77.1,
    "player_base_loss_median": 1.0,
    "enemy_base_loss_median": 0.0
   },
@@ -1074,9 +1074,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 53.9,
-   "min_duration": 53.9,
-   "max_duration": 53.9,
+   "median_duration": 55.1,
+   "min_duration": 55.1,
+   "max_duration": 55.1,
    "player_base_loss_median": 1.0,
    "enemy_base_loss_median": 0.0
   },
@@ -1092,9 +1092,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 60.5,
-   "min_duration": 60.5,
-   "max_duration": 60.5,
+   "median_duration": 65.0,
+   "min_duration": 65.0,
+   "max_duration": 65.0,
    "player_base_loss_median": 1.0,
    "enemy_base_loss_median": 0.0
   },
@@ -1110,9 +1110,9 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 49.1,
-   "min_duration": 49.1,
-   "max_duration": 49.1,
+   "median_duration": 50.6,
+   "min_duration": 50.6,
+   "max_duration": 50.6,
    "player_base_loss_median": 1.0,
    "enemy_base_loss_median": 0.0
   },
@@ -1128,38 +1128,38 @@
    ],
    "ended_by_time": 0,
    "undecided": 0,
-   "median_duration": 51.4,
-   "min_duration": 51.4,
-   "max_duration": 51.4,
+   "median_duration": 52.5,
+   "min_duration": 52.5,
+   "max_duration": 52.5,
    "player_base_loss_median": 1.0,
    "enemy_base_loss_median": 0.0
   },
   "passive_vs_economist": {
    "n": 3,
    "wins": 0,
-   "losses": 0,
-   "draws": 3,
+   "losses": 3,
+   "draws": 0,
    "win_rate": 0.0,
    "wilson": [
     0.0,
     0.5615
    ],
-   "ended_by_time": 3,
-   "undecided": 3,
-   "median_duration": 600.0,
-   "min_duration": 600.0,
-   "max_duration": 600.0,
-   "player_base_loss_median": 0.0,
-   "enemy_base_loss_median": 0.0
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995
   }
  },
  "snowball_ladder": {
   "decided": 32,
-  "with_lead": 31,
-  "conversion": 0.581,
-  "comebacks": 13,
-  "mean_kill_gap_at_120s": 3.81,
-  "mean_final_base_gap_leader": 0.3226,
+  "with_lead": 26,
+  "conversion": 0.231,
+  "comebacks": 20,
+  "mean_kill_gap_at_120s": 6.12,
+  "mean_final_base_gap_leader": 0.2308,
   "decided_rate": 1.0
  },
  "durations_ladder": {
@@ -1170,19 +1170,19 @@
   "undecided_rate": 0.0,
   "no_base_damage": 0,
   "no_base_damage_rate": 0.0,
-  "median_duration": 93.8,
-  "p10_duration": 58.9,
-  "p90_duration": 411.4,
+  "median_duration": 74.9,
+  "p10_duration": 62.1,
+  "p90_duration": 219.8,
   "at_limit_rate": 0.0
  },
  "snowball_mirror": {
-  "decided": 7,
-  "with_lead": 4,
+  "decided": 8,
+  "with_lead": 2,
   "conversion": 0.5,
-  "comebacks": 2,
+  "comebacks": 1,
   "mean_kill_gap_at_120s": 1,
-  "mean_final_base_gap_leader": 0.0,
-  "decided_rate": 0.875
+  "mean_final_base_gap_leader": 0.035,
+  "decided_rate": 1.0
  },
  "era_curve_mirror": {
   "60": {
@@ -1222,5 +1222,5 @@
    "n": 8
   }
  },
- "seconds": 25.46
+ "seconds": 24.19
 }

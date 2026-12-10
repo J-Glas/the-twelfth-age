@@ -1,5 +1,21 @@
 # Prioritised recommendations
 
+> **Status after the efffda7 re-baseline (2026-12-10).** This file was written
+> against the old baseline. Of its recommendations: **P0-2 is CLOSED** (production
+> adopted the attrition phase, D72 — a different mechanism than the proposed
+> overtime, same goal, measured working), **P1-1 is CLOSED as stated** (the
+> production data pass made era-0 ranged mono win 6/6; the dead content moved to
+> the late roster), **P1-2 is CLOSED** (`era_advance_heal_fraction: 0.0`), and
+> **P2-1 is CLOSED** (no archetype sweeps the matrix any more). **P0-1 is
+> CONFIRMED and strengthened**: the champion still wins 12/12 at 61.7 s, the
+> flatness worsened (100 % of sampled genomes win), and the measured decisive
+> lever is the *reserve* — every no-reserve variant holds the champion to 0/8
+> while the match now ends by play, so the old "the game cannot end" objection
+> is gone. Two new open findings are recorded in `REBASELINE_efffda7.md` and
+> `FINDINGS.md`: the attrition tie-break resolves exact ties against the player
+> side (PT-R07), and the late roster remains dead content (PT-R06). The text
+> below is kept for the reasoning, not as the current to-do list.
+
 Each recommendation names the finding it answers, the file it changes, the
 measurement that justifies it and the test that flips when it is done. Numbers
 come from `results/*.json`; the measurement commands are in `README.md`.

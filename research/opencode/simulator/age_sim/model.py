@@ -184,6 +184,24 @@ class SimulationConfig:
     overtime_enabled: bool = False
     overtime_seconds: float = 120.0
     overtime_base_decay_fraction: float = 0.01
+    # Attrition: the shipped game's own long-match breaker (battle.gd::_tick_attrition,
+    # balance.json -> match.attrition). From `attrition_start_seconds` both bases lose
+    # `attrition_rate_fraction_per_second` of their pool per second, symmetrically, and in
+    # the step where either would fall only the base with the smaller remaining fraction
+    # falls. The rate is a fraction of max health, not a flat number, and a rate of 0
+    # turns the phase off, exactly as in the game.
+    attrition_enabled: bool = False
+    attrition_start_seconds: float = 360.0
+    attrition_rate_fraction_per_second: float = 0.005
+    # The shipped era-up heal formula (battle.gd::advance_era): the advance restores a
+    # fraction of the MISSING health, read from balance.json -> base.era_advance_heal_fraction.
+    # ``None`` keeps the older candidate semantics (full heal, or fraction of the gained
+    # maximum) so existing scenario results stay comparable.
+    era_up_heal_fraction_of_missing: float | None = None
+    # The shipped time-limit rule has no kill tiebreak: equal fractions within 2 % are a
+    # draw, full stop (battle.gd::_check_end). The simulator's older tiebreak stays the
+    # default so old scenario numbers do not silently change.
+    time_limit_kill_tiebreak: bool = True
     build_time_enabled: bool = False
     build_time_base: float = 1.0
     build_time_per_cost: float = 0.015

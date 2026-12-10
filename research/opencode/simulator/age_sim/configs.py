@@ -61,14 +61,49 @@ def _base_config(name: str, data: GameData) -> SimulationConfig:
 def config_by_name(name: str, data: GameData) -> SimulationConfig:
     """Return a scenario by name.
 
-    ``baseline`` models the shipped build (no armour, no upkeep, no catch-up, no
-    abilities, no repair). Every other name is a candidate and is labelled as such in the
-    reports. Ablations exist so a measured effect can be attributed, not assumed.
+    ``baseline`` and ``shipped_efffda7`` model the shipped build (no armour, no upkeep,
+    no catch-up, no abilities, no repair). ``shipped_efffda7`` is the stricter of the
+    two: it also carries the game's attrition phase, the shipped era-up heal formula and
+    the shipped time-limit draw rule, all read from the snapshot's balance.json, so it
+    is the model the playtesting lab measures the current production baseline with.
+    Every other name is a candidate and is labelled as such in the reports. Ablations
+    exist so a measured effect can be attributed, not assumed.
     """
     cfg = _base_config(name, data)
 
     if name == "baseline":
         return cfg
+
+    # The production baseline as it actually ships at commit efffda7 (fetched read-only
+    # as origin/master). Unlike "baseline" this models the game's current rules end to
+    # end: base retaliation reads the shipped 100 px / 14 / 1.2 s from balance.json, the
+    # era-up heals a fraction of the *missing* health (0.0 in the shipped data), the
+    # attrition phase decays both bases from 360 s, and the time-limit draw band has no
+    # kill tiebreak. Every number comes from the snapshot's balance.json, so this config
+    # is re-pinned by re-running the lab against a newer baseline commit.
+    if name == "shipped_efffda7":
+        match_section = data.balance.get("match", {})
+        attrition = match_section.get("attrition", {})
+        base_section = data.balance.get("base", {})
+        return SimulationConfig(
+            **{
+                **asdict(cfg),
+                "name": name,
+                "era_up_heal_fraction_of_missing": float(
+                    base_section.get("era_advance_heal_fraction", 1.0)
+                ),
+                "time_limit_kill_tiebreak": False,
+                "attrition_enabled": float(
+                    attrition.get("base_decay_fraction_per_second", 0.0)
+                ) > 0.0,
+                "attrition_start_seconds": float(
+                    attrition.get("starts_after_seconds", 360.0)
+                ),
+                "attrition_rate_fraction_per_second": float(
+                    attrition.get("base_decay_fraction_per_second", 0.005)
+                ),
+            },
+        )
 
     # The full candidate.
     base_depth = dict(
@@ -201,12 +236,14 @@ def config_by_name(name: str, data: GameData) -> SimulationConfig:
         return SimulationConfig(**merged)
 
     raise ValueError(
-        f"unknown scenario {name!r}; known: baseline, depth_v1, {', '.join(sorted(ablations))}"
+        f"unknown scenario {name!r}; known: baseline, shipped_efffda7, depth_v1, "
+        f"{', '.join(sorted(ablations))}"
     )
 
 
 ALL_SCENARIOS = [
     "baseline",
+    "shipped_efffda7",
     "depth_v1",
     "defense_only",
     "defense_ai",

@@ -1,7 +1,7 @@
 {
  "about": "Headline claims re-measured on seeds 500-511, which the search and the probes never use.",
- "data_commit": "4cfa31ec421c290caa3b1e109a226535db8d629b",
- "units_sha256": "5b75a100a683003cf271d6f469ef30b3421ac35b23e9d68f71e65f8d4c212a77",
+ "data_commit": "dbc631627e716d6182c7826ad336016333d65e3c",
+ "units_sha256": "a63079da9f6de6cb460de488c2fa7f783f1275132939a22b230165b3a67d62e3",
  "seeds": [
   500,
   501,
@@ -24,15 +24,15 @@
    0.7575,
    1.0
   ],
-  "median_duration": 59.2,
+  "median_duration": 61.6,
   "undecided": 0,
   "all_by_base": true
  },
  "ai_first_purchase": "prehistoric_hunter",
  "ai_first_purchase_counts": {
   "prehistoric_hunter": 15,
-  "prehistoric_melee": 14
+  "prehistoric_melee": 15
  },
- "era_heal_max": 4240.0,
- "era_heal_verdict": "EXPLOIT: advancing costs supplies you were going to spend anyway and restores the base to full"
+ "era_heal_max": 0.0,
+ "era_heal_verdict": "no free heal"
 }

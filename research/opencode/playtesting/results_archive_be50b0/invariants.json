@@ -1,0 +1,135 @@
+{
+ "suite": "invariants",
+ "meta": {
+  "snapshot": {
+   "commit": "4cfa31ec421c290caa3b1e109a226535db8d629b",
+   "short": "4cfa31ec421c",
+   "dirty_worktree": false,
+   "source": "git",
+   "files": {
+    "units.json": {
+     "sha256": "5b75a100a683003cf271d6f469ef30b3421ac35b23e9d68f71e65f8d4c212a77",
+     "bytes": 6002
+    },
+    "ages.json": {
+     "sha256": "3861fe9f747edd7cf74f686057e73d5ad1bff0eb5ec83925ebf417b53300a80e",
+     "bytes": 2331
+    },
+    "structures.json": {
+     "sha256": "3309b90f13566bbf6a67a600bc516121c9c6ccbbdcee8466d460e51132fdd79e",
+     "bytes": 2027
+    },
+    "balance.json": {
+     "sha256": "95a73b36f4078d62105cb25e0fc1f8cb782eca85c386dbe3586ffde2e7fd2ab1",
+     "bytes": 1877
+    }
+   }
+  },
+  "data": {
+   "blobs": {
+    "units.json": "5b75a100a683003cf271d6f469ef30b3421ac35b23e9d68f71e65f8d4c212a77",
+    "ages.json": "3861fe9f747edd7cf74f686057e73d5ad1bff0eb5ec83925ebf417b53300a80e",
+    "structures.json": "3309b90f13566bbf6a67a600bc516121c9c6ccbbdcee8466d460e51132fdd79e",
+    "balance.json": "95a73b36f4078d62105cb25e0fc1f8cb782eca85c386dbe3586ffde2e7fd2ab1"
+   },
+   "units": 12,
+   "eras": 5
+  },
+  "config": {
+   "name": "baseline",
+   "dt": 0.1,
+   "time_limit": 600.0,
+   "population_cap": 12,
+   "ai_hesitation": 0.14
+  }
+ },
+ "illegal_actions": [
+  {
+   "label": "train_without_supplies",
+   "returned": false,
+   "expect_refusal": true,
+   "state_unchanged": true,
+   "pass": true,
+   "before": null,
+   "after": null
+  },
+  {
+   "label": "turret_without_supplies",
+   "returned": false,
+   "expect_refusal": true,
+   "state_unchanged": true,
+   "pass": true,
+   "before": null,
+   "after": null
+  },
+  {
+   "label": "upgrade_without_supplies",
+   "returned": false,
+   "expect_refusal": true,
+   "state_unchanged": true,
+   "pass": true,
+   "before": null,
+   "after": null
+  },
+  {
+   "label": "repair_without_supplies",
+   "returned": false,
+   "expect_refusal": true,
+   "state_unchanged": true,
+   "pass": true,
+   "before": null,
+   "after": null
+  },
+  {
+   "label": "advance_without_experience",
+   "returned": false,
+   "expect_refusal": true,
+   "state_unchanged": true,
+   "pass": true,
+   "before": null,
+   "after": null
+  },
+  {
+   "label": "train_at_population_cap",
+   "returned": false,
+   "expect_refusal": true,
+   "state_unchanged": true,
+   "pass": true,
+   "before": null,
+   "after": null
+  },
+  {
+   "label": "turret_above_slots",
+   "returned": false,
+   "expect_refusal": true,
+   "state_unchanged": true,
+   "pass": true,
+   "turrets": 3,
+   "slots": 3
+  },
+  {
+   "label": "repair_when_disabled",
+   "returned": false,
+   "expect_refusal": true,
+   "state_unchanged": true,
+   "pass": true
+  }
+ ],
+ "fuzz": {
+  "trials": 60,
+  "actions": {
+   "train": 1353,
+   "advance": 1403,
+   "turret": 1410,
+   "upgrade": 1461,
+   "repair": 1428,
+   "step": 1345
+  },
+  "accepted": 731,
+  "refused": 6420,
+  "violations": [],
+  "ok": true
+ },
+ "seconds": 0.09,
+ "status": "PASS"
+}

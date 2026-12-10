@@ -39,7 +39,10 @@ def _write(name: str, payload: dict) -> Path:
 def prepare():
     snap = snapshot.load()
     data = snapshot.load_game_data(snap)
-    cfg = harness.config("baseline", data)
+    # The lab measures the production baseline with the model that carries the shipped
+    # rules (attrition, era-up heal formula, draw band). "baseline" stays available for
+    # comparison with the lab's original measurements.
+    cfg = harness.config("shipped_efffda7", data)
     previous = RESULTS / "snapshot.json"
     if previous.exists():
         try:

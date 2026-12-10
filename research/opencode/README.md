@@ -85,15 +85,20 @@ command a human should run.
 | `audio/` quality gate | 190 sounds checked, 190 passed, 0 failed (20 gates) |
 | `audio/` self-tests | 26 tests PASS |
 | `audio/` reproducibility | 11 sampled files rebuilt byte-identically (SHA-256) |
-| `playtesting/` lab | 90 genomes sampled, 72 % beat the shipped AI; champion 12/12 at 59 s |
+| `playtesting/` lab (re-baselined to production `efffda7`, 2026-12-10) | 90 genomes sampled, **100 % beat the shipped AI**; champion 12/12 at 61.7 s |
 | `playtesting/` invariants | 8/8 refusals leave state unchanged; 60-trial fuzz found 0 violations |
-| `playtesting/` regressions | 13 tests: 7 guards pass, 6 tripwires expected-fail |
+| `playtesting/` regressions | 14 tests: 10 guards pass (3 promoted at re-baseline), 4 tripwires expected-fail |
+| `playtesting/` calibration | honest mirror matches the game's own headless run: same winner 5/5 seeds, durations within ~5 % |
 
-The headline balance result: the shipped baseline has a dominant rush (100 % decided wins,
-97 s median); the candidate `defense_v7` removes the rush, removes mono dominance (0 of 16,
-100 seeds, upper bound 3.7 %),
-puts lead conversion at 63–83 %, and ends 96–100 % of matches by base destruction, at a
-median of 9.1 minutes. The rusher is then underpowered (27 %) — the next tuning target.
+The original balance headline (old baseline): the shipped tree had a dominant rush
+(100 % decided wins, 97 s median); the candidate `defense_v7` removed the rush and
+the mono dominance. Production has since integrated that package's data half (T-G08,
+T-H09, D72), so the lab was re-baselined on 2026-12-10: the era-heal, ranged-dominance
+and turret-sweep findings are CLOSED, the mirror stalemate is CLOSED by attrition,
+and what remains open is measured in
+`playtesting/REBASELINE_efffda7.md` — the opponent's opening (100 % of sampled
+strategies still win), the lane-asymmetric attrition tie (PT-R07), and the dead
+late roster (PT-R06).
 
 ## Status vocabulary
 

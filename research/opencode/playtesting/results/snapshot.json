@@ -1,41 +1,41 @@
 {
  "meta": {
   "snapshot": {
-   "commit": "4cfa31ec421c290caa3b1e109a226535db8d629b",
-   "short": "4cfa31ec421c",
+   "commit": "dbc631627e716d6182c7826ad336016333d65e3c",
+   "short": "dbc631627e71",
    "dirty_worktree": false,
    "source": "git",
    "files": {
     "units.json": {
-     "sha256": "5b75a100a683003cf271d6f469ef30b3421ac35b23e9d68f71e65f8d4c212a77",
-     "bytes": 6002
+     "sha256": "a63079da9f6de6cb460de488c2fa7f783f1275132939a22b230165b3a67d62e3",
+     "bytes": 7167
     },
     "ages.json": {
      "sha256": "3861fe9f747edd7cf74f686057e73d5ad1bff0eb5ec83925ebf417b53300a80e",
      "bytes": 2331
     },
     "structures.json": {
-     "sha256": "3309b90f13566bbf6a67a600bc516121c9c6ccbbdcee8466d460e51132fdd79e",
-     "bytes": 2027
+     "sha256": "f5aac06889f88ae9aacdbea26bf6ff67b2a4f10e292de6ee6d036d681d1b22bd",
+     "bytes": 2549
     },
     "balance.json": {
-     "sha256": "95a73b36f4078d62105cb25e0fc1f8cb782eca85c386dbe3586ffde2e7fd2ab1",
-     "bytes": 1877
+     "sha256": "0aa4a0e6711945db7b9f0e590e7fda775b19a9e6d8f077063c9847b49999a59c",
+     "bytes": 10574
     }
    }
   },
   "data": {
    "blobs": {
-    "units.json": "5b75a100a683003cf271d6f469ef30b3421ac35b23e9d68f71e65f8d4c212a77",
+    "units.json": "a63079da9f6de6cb460de488c2fa7f783f1275132939a22b230165b3a67d62e3",
     "ages.json": "3861fe9f747edd7cf74f686057e73d5ad1bff0eb5ec83925ebf417b53300a80e",
-    "structures.json": "3309b90f13566bbf6a67a600bc516121c9c6ccbbdcee8466d460e51132fdd79e",
-    "balance.json": "95a73b36f4078d62105cb25e0fc1f8cb782eca85c386dbe3586ffde2e7fd2ab1"
+    "structures.json": "f5aac06889f88ae9aacdbea26bf6ff67b2a4f10e292de6ee6d036d681d1b22bd",
+    "balance.json": "0aa4a0e6711945db7b9f0e590e7fda775b19a9e6d8f077063c9847b49999a59c"
    },
    "units": 12,
    "eras": 5
   },
   "config": {
-   "name": "baseline",
+   "name": "shipped_efffda7",
    "dt": 0.1,
    "time_limit": 600.0,
    "population_cap": 12,

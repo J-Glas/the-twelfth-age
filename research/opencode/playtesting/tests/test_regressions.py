@@ -36,7 +36,11 @@ def data_and_cfg():
         data = snapshot.load_game_data(snap)
         _CACHE["snap"] = snap
         _CACHE["data"] = data
-        _CACHE["cfg"] = harness.config("baseline", data)
+        # The lab's regression contract is with the production baseline as it ships
+        # (snapshot.DEFAULT_BASELINE_COMMIT): attrition, the shipped era-up heal
+        # formula and the shipped draw band included. "baseline" stays available for
+        # comparing against the lab's original measurements.
+        _CACHE["cfg"] = harness.config("shipped_efffda7", data)
     return _CACHE["data"], _CACHE["cfg"]
 
 
@@ -132,7 +136,15 @@ class ExploitTripwires(unittest.TestCase):
 
     @unittest.expectedFailure
     def test_PT_R02_ai_first_purchase_is_not_its_weakest_unit(self):
-        """PT-R02: the AI's opening purchases must not be the losing unit."""
+        """PT-R02: the AI's opening purchases must not be the losing unit.
+
+        At the efffda7 re-baseline the root cause transformed, not healed: the
+        shipped policy now trains the most expensive affordable unit (cost-
+        descending roster), and at era 0 that is still the hunter (cost 30 over
+        the sling's 26 and the club's 20). The measured defect is the same shape
+        as the old one — the opening unit loses the duel the melee wins — but
+        the lever is now "cost is not a value function", not roster order.
+        """
         data, cfg = data_and_cfg()
         order = probes.probe_ai_purchase_order(data, cfg, seeds=range(1))
         first = order["first_choice"]
@@ -140,9 +152,15 @@ class ExploitTripwires(unittest.TestCase):
             first, "prehistoric_hunter",
             "the AI opens with the hunter, which loses every mono duel")
 
-    @unittest.expectedFailure
     def test_PT_R03_ranged_units_are_competitive(self):
-        """PT-R03: a mono ranged strategy must not be strictly dominated."""
+        """PT-R03: a mono ranged strategy must not be strictly dominated.
+
+        Promoted to a guard at the efffda7 re-baseline: the production changes
+        (rifle damage 22, hunter health 62, base guard 100/14/1.2) made the
+        hunter and sling mono strategies win 6/6 against the shipped AI, where
+        they lost every match at the old baseline. The guarantee kept is the one
+        the tripwire demanded: at least one ranged mono strategy is competitive.
+        """
         results = {}
         for unit in ("prehistoric_hunter", "prehistoric_ranged",
                      "medieval_archer"):
@@ -152,9 +170,16 @@ class ExploitTripwires(unittest.TestCase):
             max(results.values()), 3,
             "every ranged mono strategy lost nearly every match: %r" % results)
 
-    @unittest.expectedFailure
     def test_PT_R04_era_advance_is_not_a_free_full_repair(self):
-        """PT-R04: advancing must not restore more than half the new maximum."""
+        """PT-R04: advancing must not restore more than half the new maximum.
+
+        Promoted to a guard at the efffda7 re-baseline: the shipped rule heals a
+        fraction of the *missing* health (balance.json -> base.
+        era_advance_heal_fraction = 0.0), so every measured advance restores 0
+        of the new maximum. The tripwire's bar (<= 50 %) is kept deliberately
+        loose: the rule may legitimately heal *something* one day, and the
+        moment it heals more than half the pool this guard goes red again.
+        """
         data, cfg = data_and_cfg()
         probe = probes.probe_era_heal(data, cfg)
         worst = max(r["healed_fraction_of_new_max"] for r in probe["rows"])
@@ -162,9 +187,14 @@ class ExploitTripwires(unittest.TestCase):
             worst, 0.5,
             "an era advance restored %.0f%% of the base" % (100 * worst))
 
-    @unittest.expectedFailure
     def test_PT_R05_no_single_archetype_beats_all_others(self):
-        """PT-R05: no scripted strategy should beat every other archetype."""
+        """PT-R05: no scripted strategy should beat every other archetype.
+
+        Promoted to a guard at the efffda7 re-baseline: turret_spam went from
+        7/7 archetype sweeps to 6 of 14 matchup matches, and no archetype wins
+        more than 6 of its 14 (2 seeds x 7 opponents). The guarantee kept is
+        "no clean sweep", measured over every ordered pair.
+        """
         data, cfg = data_and_cfg()
         table = build_archetypes()
         names = [n for n in table if not n.startswith("mono:")]
@@ -197,6 +227,41 @@ class ExploitTripwires(unittest.TestCase):
             len(never & late), 0,
             "units above era 2 never bought by any archetype: %r"
             % sorted(never & late))
+
+    @unittest.expectedFailure
+    def test_PT_R07_attrition_tie_is_lane_symmetric(self):
+        """PT-R07: an equal-fraction attrition endgame must not be a lane.
+
+        The shipped ``battle.gd::_tick_attrition`` resolves the step where
+        either base would fall by comparing remaining fractions with `<=`, so
+        a fully-mirrored endgame - both bases equally healthy, neither side
+        able to push - is decided by which side of the lane the player
+        occupies. Measured at this baseline: the game's own 5-seed AI mirror
+        reports 4 defeats to 1 victory, and 10 of 28 archetype pairs produce
+        no winner in either direction (FINDINGS F4): whoever plays the player
+        side loses. A fair rule would resolve an exact tie some other way -
+        kill counts, or a seeded coin flip - so across seeds the player side
+        is not always the one that falls.
+        """
+        data, cfg = data_and_cfg()
+        from lab.harness import _import_sim
+        _, _, Match = _import_sim()
+        enemy_wins = 0
+        for seed in range(1, 13):
+            match = Match(data, cfg, seed=seed,
+                          policies={0: None, 1: None})
+            while not match.ended and match.match_time \
+                    < cfg.attrition_start_seconds - cfg.dt:
+                match.step()
+            while not match.ended:
+                match.step()
+            if match.result == "defeat":
+                enemy_wins += 1
+        self.assertLess(
+            enemy_wins, 12,
+            "the attrition endgame dropped the player-side base on %d/12 "
+            "seeds with both bases equally healthy: the tie-break is a "
+            "lane, not a rule" % enemy_wins)
 
 
 if __name__ == "__main__":

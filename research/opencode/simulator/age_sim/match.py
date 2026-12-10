@@ -310,7 +310,16 @@ class Match:
         old_health = base.health
         new_max = era.base_health * self.config.base_health_scale
         base.max_health = new_max
-        if self.config.era_up_full_heal:
+        if self.config.era_up_heal_fraction_of_missing is not None:
+            # The shipped formula (battle.gd::advance_era): heal a fraction of what is
+            # missing, not of what was gained. At fraction 0 an advance keeps the damage
+            # every siege paid for, which is what stops an era-up being a full repair.
+            missing = max(0.0, new_max - old_health)
+            base.health = min(
+                new_max,
+                old_health + missing * self.config.era_up_heal_fraction_of_missing,
+            )
+        elif self.config.era_up_full_heal:
             base.health = new_max
         else:
             gain = max(0.0, new_max - old_max)
@@ -497,6 +506,7 @@ class Match:
         self._tick_effects(dt)
         self._tick_fighters(dt)
         self._tick_projectiles(dt)
+        self._tick_attrition(dt)
         self._separate()
         self._check_end()
 
@@ -509,6 +519,38 @@ class Match:
             if self.ended or self.match_time >= limit:
                 break
             self.step()
+
+    # ------------------------------------------------------------- attrition
+
+    def _tick_attrition(self, dt: float) -> None:
+        """The shipped long-match breaker, modelled exactly (battle.gd::_tick_attrition).
+
+        Both bases take the same siege damage per second from the start time, so the base
+        that falls is the one the fighting has already ruined. In the step where either
+        base would fall, only the base with the smaller remaining fraction falls and the
+        other keeps the health it had: a match decided by attrition ends with exactly one
+        destroyed base.
+        """
+        if not self.config.attrition_enabled:
+            return
+        if self.match_time < self.config.attrition_start_seconds:
+            return
+        rate = self.config.attrition_rate_fraction_per_second
+        if rate <= 0.0:
+            return
+        player = self.bases[SIDE_PLAYER]
+        enemy = self.bases[SIDE_ENEMY]
+        player_after = player.health - player.max_health * rate * dt
+        enemy_after = enemy.health - enemy.max_health * rate * dt
+        if player_after <= 0.0 or enemy_after <= 0.0:
+            if player.health / max(player.max_health, 0.001) \
+                    <= enemy.health / max(enemy.max_health, 0.001):
+                player.health = 0.0
+            else:
+                enemy.health = 0.0
+            return
+        player.health = player_after
+        enemy.health = enemy_after
 
     # ----------------------------------------------------------------- economy
 
@@ -909,6 +951,11 @@ class Match:
             p_frac = p.health / max(p.max_health, 0.001)
             e_frac = e.health / max(e.max_health, 0.001)
             if abs(p_frac - e_frac) < 0.02:
+                if not self.config.time_limit_kill_tiebreak:
+                    # The shipped rule (battle.gd::_check_end): equal fractions are a
+                    # draw; the clock does not consult the kill count.
+                    self._end_match(None, "time")
+                    return
                 p_kills = self.economy[SIDE_PLAYER].kills
                 e_kills = self.economy[SIDE_ENEMY].kills
                 if p_kills == e_kills:

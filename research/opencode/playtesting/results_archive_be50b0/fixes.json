@@ -1,0 +1,162 @@
+{
+ "suite": "fixes",
+ "meta": {
+  "snapshot": {
+   "commit": "4cfa31ec421c290caa3b1e109a226535db8d629b",
+   "short": "4cfa31ec421c",
+   "dirty_worktree": false,
+   "source": "git",
+   "files": {
+    "units.json": {
+     "sha256": "5b75a100a683003cf271d6f469ef30b3421ac35b23e9d68f71e65f8d4c212a77",
+     "bytes": 6002
+    },
+    "ages.json": {
+     "sha256": "3861fe9f747edd7cf74f686057e73d5ad1bff0eb5ec83925ebf417b53300a80e",
+     "bytes": 2331
+    },
+    "structures.json": {
+     "sha256": "3309b90f13566bbf6a67a600bc516121c9c6ccbbdcee8466d460e51132fdd79e",
+     "bytes": 2027
+    },
+    "balance.json": {
+     "sha256": "95a73b36f4078d62105cb25e0fc1f8cb782eca85c386dbe3586ffde2e7fd2ab1",
+     "bytes": 1877
+    }
+   }
+  },
+  "data": {
+   "blobs": {
+    "units.json": "5b75a100a683003cf271d6f469ef30b3421ac35b23e9d68f71e65f8d4c212a77",
+    "ages.json": "3861fe9f747edd7cf74f686057e73d5ad1bff0eb5ec83925ebf417b53300a80e",
+    "structures.json": "3309b90f13566bbf6a67a600bc516121c9c6ccbbdcee8466d460e51132fdd79e",
+    "balance.json": "95a73b36f4078d62105cb25e0fc1f8cb782eca85c386dbe3586ffde2e7fd2ab1"
+   },
+   "units": 12,
+   "eras": 5
+  },
+  "config": {
+   "name": "baseline",
+   "dt": 0.1,
+   "time_limit": 600.0,
+   "population_cap": 12,
+   "ai_hesitation": 0.14
+  }
+ },
+ "champion": {
+  "weights": {
+   "prehistoric_melee": 3,
+   "prehistoric_hunter": 1,
+   "prehistoric_ranged": 0,
+   "classical_spearman": 1,
+   "medieval_knight": 0,
+   "medieval_armored": 0,
+   "medieval_archer": 0,
+   "medieval_crossbow": 0,
+   "industrial_rifle": 0,
+   "industrial_grenadier": 0,
+   "futuristic_scout": 0,
+   "futuristic_heavy": 0
+  },
+  "era_rush": 0.0,
+  "turret_target": 0,
+  "upgrade_target": 0,
+  "reserve": 0.05,
+  "cheap_first": false
+ },
+ "champion_description": "era=0.00 reserve=0.05 units=prehistoric_melee+prehistoric_hunter",
+ "results": {
+  "shipped": {
+   "win_rate": 1.0,
+   "wins": 8,
+   "n": 8,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "median_duration": 58.3,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0,
+   "undecided": 0
+  },
+  "melee_first": {
+   "win_rate": 1.0,
+   "wins": 8,
+   "n": 8,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "median_duration": 96.5,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0,
+   "undecided": 0
+  },
+  "melee_first_smart_reserve": {
+   "win_rate": 0.0,
+   "wins": 0,
+   "n": 8,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "median_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0,
+   "undecided": 8
+  },
+  "melee_first_no_reserve": {
+   "win_rate": 0.0,
+   "wins": 0,
+   "n": 8,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "median_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.0,
+   "undecided": 8
+  },
+  "best_affordable": {
+   "win_rate": 1.0,
+   "wins": 8,
+   "n": 8,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "median_duration": 59.3,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0,
+   "undecided": 0
+  },
+  "ranged_first": {
+   "win_rate": 1.0,
+   "wins": 8,
+   "n": 8,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "median_duration": 59.1,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 1.0,
+   "undecided": 0
+  },
+  "no_era_reserve": {
+   "win_rate": 1.0,
+   "wins": 8,
+   "n": 8,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "median_duration": 600.0,
+   "player_base_loss_median": 0.0,
+   "enemy_base_loss_median": 0.875,
+   "undecided": 2
+  }
+ },
+ "seconds": 7.39
+}

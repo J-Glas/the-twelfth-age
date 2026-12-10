@@ -7,14 +7,16 @@ what it finds into regression tests.
 
 No GPU, no network, no paid service, no window, and it never writes to `game/`.
 The game data is read from a git object (`git show <commit>:game/data/...`), not
-from the working tree.
+from the working tree: the lab pins to the production repository's baseline
+(`snapshot.DEFAULT_BASELINE_COMMIT`, fetched read-only), so every number below
+describes the game as it ships, not as this checkout's `game/` happens to be.
 
 ## Quick start
 
 ```powershell
 cd research/opencode/playtesting
 
-# the whole laboratory: invariants, probes, depth, search, fixes (~100 s)
+# the whole laboratory: invariants, probes, depth, search, fixes (~110 s)
 python run_lab.py --suite all --seeds 8
 
 # one suite
@@ -23,7 +25,7 @@ python run_lab.py --suite probes
 python run_lab.py --suite depth
 python run_lab.py --suite search --scale full
 
-# regression suite: 7 guards pass, 6 tripwires expected-fail
+# regression suite: 10 guards pass, 4 tripwires expected-fail
 python -m unittest discover -s tests -v
 
 # regenerate FINDINGS.md from results/*.json
@@ -31,30 +33,37 @@ python -m lab.report
 
 # re-check the headline claims on seeds the search never used
 python tools/verify_claims.py
+
+# calibrate the model against the game's own headless mirror run
+python tools/calibrate_mirror.py
 ```
 
 Python 3.11+. No `pip install`. The only dependency is the sibling simulator in
 `../simulator`, imported through `sys.path`.
 
-## What it found (one line each)
+## What it found (re-baselined to production efffda7, 2026-12-10)
 
 | Finding | Measurement | Document |
 |---|---|---|
-| The AI loses to any coherent rush | 12/12 champion wins, median 59 s | F1 |
-| The AI opens with its weakest unit | first purchase `prehistoric_hunter`, mono 0/4 | F2 |
-| Every ranged unit is dominated | hunter/ranged/archer 0/4 each | F3 |
-| One defensive strategy beats all others | `turret_spam` 7/7 archetypes | F4 |
-| An era advance is a free full repair | up to 4240 HP, 886 per 100 supplies | F5 |
-| The strategy space is flat | 72 % of 90 random genomes win | F6 |
-| Symmetric play never ends | 8/8 mirror matches at 600 s, 0 % base damage | F7 |
-| Most of the roster is dead content | 8 of 12 units never bought in composed play | F8 |
+| The AI loses to any coherent rush — worse than before | champion 12/12, median 61.7 s; 100 % of 90 genomes win | F1 |
+| The AI opens with its duel-losing unit (now by cost order) | first purchase `prehistoric_hunter`, the dearest era-0 row | F2 |
+| Ranged mono is competitive now; the late roster is dead | hunter/sling mono 6/6; every era≥2 unit 0/4 at 72 s | F3 |
+| No archetype sweeps the matrix, but 10 of 28 pairs are lane-decided | best archetype 6 of 14 cells | F4 |
+| The era-advance repair exploit is **closed** | largest heal 0 HP (production ships heal fraction 0.0) | F5 |
+| The strategy space is flat against the AI — flatter than before | 100 % of 90 random genomes win | F6 |
+| Symmetric stalemate is **closed**; attrition ends matches | 0/8 time-limit, decided ~411 s | F7 |
+| Most of the roster is still dead content | 8 of 12 units never bought in composed play | F8 |
 | Resource and population state is sound | 8/8 refusals clean, 0 fuzz violations | F9 |
-| A two-line AI fix removes the exploit but leaves 600 s draws | 12/12 → 0/8, all undecided | F10 |
-| There is no snowball: a 25 % income edge still cannot kill a base | 0/6 wins at every multiplier, all 600 s | F11 |
+| The policy is the defect; a two-decision fix holds the champion to 0/8 | smart reserve 0/8, matches end by play at 560 s | F10 |
+| There is still no snowball: a 25 % income edge cannot convert | 0/6 at every multiplier, decided by attrition | F11 |
+| NEW: the attrition tie-break is a lane | 12/12 seeds drop the player-side base on an exact tie | F4/PT-R07 |
 
 Prioritised, implementation-ready changes: `RECOMMENDATIONS.md`.
 The test catalogue: `REGRESSIONS.md`. How it measures: `METHOD.md`.
 Full generated report with tables: `FINDINGS.md`.
+The re-baseline verdicts against production: `REBASELINE_efffda7.md`.
+The old baseline's results are archived in `results_archive_be50b0/` and
+`FINDINGS_be50b0.md`.
 
 ## Layout
 
