@@ -52,6 +52,9 @@ SESSION_MAX_SECONDS = 1500     # one task-level session is bounded even with hou
 SESSION_MAX_TURNS = 120
 SESSION_MAX_TOKENS = int(os.environ.get("AGEEVO_SESSION_MAX_TOKENS", "7000000"))
 MAX_ATTEMPTS = 3
+# Set by cmd_run. A dry run inspects and reports; it must not write state and must not
+# publish. Both were observed during a dry run on 2026-12-10.
+_DRY_RUN = False
 # A task is one bounded work package. A session that moves more paths than this has left its
 # own scope - one regenerated the whole asset set for a task that names two cycles, burned the
 # token cap and took the run down with it. The budget fails the session instead of committing
@@ -928,10 +931,12 @@ def cmd_stop() -> int:
 
 def cmd_run(hours: float, until_complete: bool, max_sessions: int, dry_run: bool,
             only_task: str | None) -> int:
+    global _DRY_RUN
     run_id = now().strftime("%Y%m%dT%H%M%SZ")
     lock = acquire_lock(run_id)
     if lock is None:
         return 2
+    _DRY_RUN = dry_run
     try:
         return _run_loop(run_id, hours, until_complete, max_sessions, dry_run, only_task)
     except Exception as exc:  # noqa: BLE001 - a crashed loop must still leave a record
@@ -964,7 +969,8 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
         "lastStopReason": "",
     })
     (RUNS / run_id).mkdir(parents=True, exist_ok=True)
-    save(STATE_FILE, state)
+    if not dry_run:
+        save(STATE_FILE, state)
 
     log(f"run {run_id} started: {hours}h, untilComplete={until_complete}, "
         f"maxSessions={max_sessions or 'unbounded'}")
@@ -1001,17 +1007,15 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
             time.sleep(min(120, max(5, budget)))
             continue
 
-        state["currentTask"] = task.id
-        state["currentMilestone"] = task.milestone
-        save(STATE_FILE, state)
-
         if dry_run:
             print(f"{badge('BLUE DRY RUN', BLUE)} would run {task.id}: {task.title} "
                   f"(suites: {', '.join(task.verify) or 'none'})")
-            task.status = "done"
-            write_backlog(backlog, tasks)
             sessions += 1
             continue
+
+        state["currentTask"] = task.id
+        state["currentMilestone"] = task.milestone
+        save(STATE_FILE, state)
 
         task.status = "in_progress"
         write_backlog(backlog, tasks)
@@ -1161,6 +1165,9 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
 
 
 def _finish(state: dict, run_id: str, reason: str) -> None:
+    if _DRY_RUN:
+        log(f"{badge('BLUE RUN ENDED', BLUE)} {run_id}: {reason} (dry run: nothing written)")
+        return
     state = load(STATE_FILE)
     run_state = state.setdefault("run", {})
     run_state["lastStopReason"] = reason
