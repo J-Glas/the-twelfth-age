@@ -371,7 +371,6 @@ TYPE_BY_MILESTONE = {
 
 
 def build_prompt(task: Task, state: dict) -> str:
-    acceptance = "\n".join(f"- {name}" for name in task.requirements)
     suites = ", ".join(task.verify) if task.verify else "(none - explain the verification you ran)"
     current = json.dumps(state.get("requirements", {}), indent=0)[:600]
     return f"""You are one bounded work package in an autonomous sequence on the Age Evolution
@@ -387,7 +386,7 @@ Read first, in this order:
 2. docs/DEV_STATE.json (what is already verified)
 3. docs/BACKLOG.json (this task, its dependencies, its verification suites)
 4. docs/PRODUCT_REQUIREMENTS.md (the acceptance criteria for {", ".join(task.requirements)})
-5. docs/ARCHITECTURE.md and docs/GAME_DESIGN_DOCUMENT.md for the design
+5. docs/ARCHITECTURE.md and docs/GAME_DESIGN_SPEC.md for the design
 6. The source files this task touches.
 
 Acceptance is not your opinion. The task's verification suites are: {suites}

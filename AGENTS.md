@@ -1,9 +1,12 @@
 # AGENTS.md — Age Evolution
 
-Original spiritual successor to classic early-2000s browser 2D strategy games. 10 ages
-planned (5 in the prototype), 12 unit archetypes produced, tech trees, progression and
-strategic AI on the roadmap, fully offline single-player, Windows/Linux/macOS/browser.
-All art is original, generated locally with Apache-2.0/MIT models. No copyrighted assets.
+Original spiritual successor to classic early-2000s browser 2D strategy games.
+
+**Locked prototype scope: 3 eras × 3 roles = 9 units** — `mythic_dawn`, `arcane_empire`,
+`orbital` (see `docs/GAME_DESIGN_SPEC.md` §2). Five eras remain the *post-prototype* plan,
+not the current scope: no document, test or agent instruction may describe the prototype as
+five or ten eras. Fully offline single-player, Windows/Linux/macOS/browser. All art is
+original, generated locally with Apache-2.0/MIT models. No copyrighted assets.
 
 ## Start here, every session
 
@@ -14,9 +17,14 @@ is not.
 2. `docs/BACKLOG.json` — the task list, with dependencies and verification suites.
 3. `docs/DEFINITION_OF_DONE.md` — what "done" means. It is stricter than "the edit landed".
 
-Then: `docs/PRODUCT_REQUIREMENTS.md` (the requirements and their verification methods),
-`docs/GAME_DESIGN_DOCUMENT.md` (what the game is), `docs/ARCHITECTURE.md` (how it is built),
-`docs/DECISIONS.md` (why, with measurements), `docs/ROADMAP.md` (the plan).
+Then: `docs/GAME_DESIGN_SPEC.md` (the locked prototype spec: eras, roster, difficulty
+ladder, HUD) and `docs/CREATIVE_DECISIONS.md` (the owner's locked creative scope), then
+`docs/PRODUCT_REQUIREMENTS.md` (the requirements and their verification methods),
+`docs/ARCHITECTURE.md` (how it is built), `docs/DECISIONS.md` (why, with measurements),
+`docs/ROADMAP.md` (the plan).
+
+`docs/archive/GAME_DESIGN_DOCUMENT.md` is the superseded five-age design document. It is
+kept for history only: where it disagrees with `GAME_DESIGN_SPEC.md`, the spec wins.
 
 ## Stack (mandatory)
 
@@ -62,12 +70,12 @@ to localhost only. Dependencies are pinned (see `docs/DEPENDENCIES.md`).
 - Art enters `game/` only through `scripts/sync_game_assets.py`. Never copy a PNG by hand.
 - Nothing is approved by a script. Approval is a human edit in
   `reports/human_acceptance_phase03.json`. Anything else is `CANDIDATE` or `PROVISIONAL`.
-- The seven cycles still pending review are used in the prototype as **provisional** and are
-  labelled so in `game/assets/units/units_manifest.json`. Never call them approved.
+- `game/assets/units/units_manifest.json` is the single record of which cycle is approved and
+  which is still provisional. Read the count from that file; never quote a number from prose.
 - Visual acceptance never blocks a gameplay task. Missing or unsuitable art falls back to a
   placeholder and development continues.
-- Preserve the art direction (AE Heavy Ink), the side view, the right-facing source frames
-  mirrored at runtime, and the era-scaled beard rule.
+- Preserve the art direction in `docs/ART_BIBLE.md`: crisp 16/32-bit pixel art, side view,
+  right-facing source frames mirrored at runtime, and Blue-vs-Orange team coding.
 
 ## Autonomous development
 
