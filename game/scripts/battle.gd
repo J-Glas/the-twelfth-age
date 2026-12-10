@@ -20,6 +20,9 @@ signal refused(side: int, reason: String)
 ## An era was actually reached, and not merely affordable (REQ-I04). The HUD announces this
 ## moment; the simulation itself draws nothing from it.
 signal era_advanced(side: int, era_index: int)
+## An era special was fired. The HUD paints the cooldown from this rather than from a timer of
+## its own, so the button cannot show a charge the simulation does not have.
+signal special_fired(side: int, special_id: String)
 
 const SIDE_PLAYER := 0
 const SIDE_ENEMY := 1
@@ -502,6 +505,11 @@ func _build_side(side: int) -> void:
 		# built. Gold is spent when the entry is queued, so a full queue is a decision, and a
 		# cancel refunds every coin of it.
 		"queue": [],
+		# Seconds until the era special is ready again. It belongs to the side, not to the
+		# ability, because a side can advance an era mid-cooldown and the new ability inherits
+		# the charge rather than resetting it - an era advance is not a free second strike.
+		"special_cooldown": 0.0,
+		"specials_fired": 0,
 		"units_lost": 0,
 		"kills": 0,
 		"damage_dealt": 0.0,
@@ -703,6 +711,87 @@ func cancel_queued(side: int, index: int) -> bool:
 	if hud != null and hud.has_method("on_queue_changed"):
 		hud.on_queue_changed()
 	return true
+
+
+func special_of(side: int) -> Dictionary:
+	## The era special this side has unlocked right now, straight from the data. Empty when the
+	## file or the era has none, which the HUD shows as no button at all.
+	return data.special_for_era(era_index(side))
+
+
+func special_ready(side: int) -> float:
+	## How far through the charge the ability is, 0..1. The HUD paints this; nothing decides on
+	## it, so a cooldown can never make a rule.
+	var row := special_of(side)
+	var cooldown := float(row.get("cooldown", 0.0))
+	if cooldown <= 0.0:
+		return 1.0
+	var left := float(economy.get(side, {}).get("special_cooldown", 0.0))
+	return clampf(1.0 - left / cooldown, 0.0, 1.0)
+
+
+func can_use_special(side: int) -> Dictionary:
+	var row := special_of(side)
+	if row.is_empty():
+		return {"ok": false, "reason": "no special in this era"}
+	if ended:
+		return {"ok": false, "reason": "match over"}
+	if paused:
+		return {"ok": false, "reason": "paused"}
+	if float(economy.get(side, {}).get("special_cooldown", 0.0)) > 0.0:
+		return {"ok": false, "reason": "recharging"}
+	if supplies(side) < float(row.get("cost", 0.0)):
+		return {"ok": false, "reason": "not enough supplies"}
+	return {"ok": true, "reason": ""}
+
+
+func use_special(side: int) -> bool:
+	## Fire this side's era special. The damage goes through `_apply_damage`, the same path a
+	## projectile takes, so an ability can never resolve a hit the combat model would not: the
+	## multiplier for the special's attack type against the target's armour class applies, and
+	## the kills it makes are credited to the side that fired it.
+	var check := can_use_special(side)
+	if not bool(check["ok"]):
+		refused.emit(side, String(check["reason"]))
+		return false
+	var row := special_of(side)
+	economy[side]["supplies"] = supplies(side) - float(row.get("cost", 0.0))
+	economy[side]["special_cooldown"] = float(row.get("cooldown", 0.0))
+	economy[side]["specials_fired"] = int(economy[side].get("specials_fired", 0)) + 1
+	_apply_special_strikes(side, row)
+	_kick(2.2)
+	special_fired.emit(side, String(row.get("id", "")))
+	return true
+
+
+func _apply_special_strikes(side: int, row: Dictionary) -> void:
+	## The strikes are spread across the enemy half of the lane rather than stacked on one body:
+	## an ability that only ever hit the front unit would be a bigger arrow, not a special.
+	var enemy := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
+	var strikes := maxi(1, int(row.get("strikes", 1)))
+	var radius := float(row.get("radius", 150.0))
+	var damage := float(row.get("damage", 0.0))
+	var low := float(_bounds.get("player_spawn_x" if enemy == SIDE_PLAYER else "enemy_spawn_x", 0.0))
+	var high := low
+	for f in entities:
+		if f.side == enemy and f.alive and f.kind != "base":
+			low = minf(low, f.x)
+			high = maxf(high, f.x)
+	var span := maxf(high - low, radius)
+	for index in range(strikes):
+		var share := 0.5 if strikes == 1 else float(index) / float(strikes - 1)
+		var at := low + span * (0.25 + share * 0.5)
+		# A base is a target too, but it is never the only one: the strike lands on the lane.
+		for f in entities.duplicate():
+			if f.side != enemy or not f.alive:
+				continue
+			if absf(f.x - at) > radius:
+				continue
+			_apply_damage(side, f, damage, false)
+		_spawn_effect(FX_DEBRIS, at, _ground_y - 40.0, _dust_colour())
+		_spawn_effect(FX_SMOKE, at, _ground_y - 60.0, _dust_colour())
+		if _audio != null:
+			_audio.play(String(row.get("sound", "structure")), 0.0)
 
 
 func _tick_queue(delta: float) -> void:
@@ -967,6 +1056,8 @@ func _tick_economy(delta: float) -> void:
 	for side in SIDES:
 		var rate := float(data.era(era_index(side)).get("supply_per_second", 5.0))
 		economy[side]["supplies"] = min(cap, supplies(side) + rate * delta)
+		economy[side]["special_cooldown"] = maxf(0.0,
+			float(economy[side].get("special_cooldown", 0.0)) - delta)
 
 
 func _tick_fighters(delta: float) -> void:
@@ -1515,6 +1606,13 @@ func _placeholder_texture(side: int) -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 
+func sheet_for(unit_id: String) -> String:
+	## The delivered sheet a unit draws with. `art` in units.json is a declared placeholder
+	## until era-specific art exists; without it a unit draws itself.
+	var alias := String(data.unit(unit_id).get("art", ""))
+	return alias if alias != "" else unit_id
+
+
 func frames_for(unit_id: String, side: int) -> SpriteFrames:
 	var key := "%s|%d" % [unit_id, side]
 	if _frames_cache.has(key):
@@ -1531,8 +1629,11 @@ func frames_for(unit_id: String, side: int) -> SpriteFrames:
 		var count := int(info.get("frames", 0))
 		var added := 0
 		for i in range(count):
+			# The sheet a unit draws with, which is not always a sheet named after it: a
+			# prototype-era unit borrows a delivered one until its own art ships (M4), and
+			# the borrowing is declared in units.json rather than guessed here.
 			var path := "res://assets/units/%s/%s/%s/%s_%02d.png" % [
-				unit_id, cycle, team, cycle, i]
+				sheet_for(unit_id), cycle, team, cycle, i]
 			if not ResourceLoader.exists(path):
 				continue
 			var texture := load(path)
@@ -2443,6 +2544,11 @@ func snapshot() -> Dictionary:
 			"turrets": turrets_of(side).size(),
 			"trained": int(economy[side].get("units_trained", 0)),
 			"queue": _queue_rows(side),
+			"special": String(special_of(side).get("id", "")),
+			"special_name": String(special_of(side).get("name", "")),
+			"special_ready": round(special_ready(side) * 1000.0) / 1000.0,
+			"special_cost": float(special_of(side).get("cost", 0.0)),
+			"specials_fired": int(economy[side].get("specials_fired", 0)),
 			"kills": int(economy[side].get("kills", 0)),
 			"lost": int(economy[side].get("units_lost", 0)),
 			"base_health": int(round(base.health)) if base != null else 0,
@@ -2492,11 +2598,13 @@ func state_lines() -> PackedStringArray:
 	for side in SIDES:
 		var e: Dictionary = economy.get(side, {})
 		lines.append(
-			"side=%d era=%d supplies=%.4f xp=%.4f upgrades=%d turrets_bought=%d trained=%d lost=%d kills=%d damage=%.4f"
-			% [side, era_index(side), supplies(side), experience(side),
+			("side=%d era=%d supplies=%.4f xp=%.4f upgrades=%d turrets_bought=%d trained=%d "
+				+ "lost=%d kills=%d damage=%.4f cooldown=%.4f specials=%d") % [
+				side, era_index(side), supplies(side), experience(side),
 				int(e.get("base_upgrades", 0)), int(e.get("turrets_bought", 0)),
 				int(e.get("units_trained", 0)), int(e.get("units_lost", 0)),
-				int(e.get("kills", 0)), float(e.get("damage_dealt", 0.0))])
+				int(e.get("kills", 0)), float(e.get("damage_dealt", 0.0)),
+				float(e.get("special_cooldown", 0.0)), int(e.get("specials_fired", 0))])
 	# The queue is state: gold already spent, bodies already promised. A fingerprint that
 	# only folded what stands on the field would call two different plans the same match.
 	for side in SIDES:

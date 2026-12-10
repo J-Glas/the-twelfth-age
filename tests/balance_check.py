@@ -60,8 +60,15 @@ def main() -> int:
     # --- shape -------------------------------------------------------------------------
     for section in ("economy", "match", "battlefield", "ai", "base", "combat"):
         check(section in balance, f"balance has a {section} section")
-    check(len(eras) == 5, "five playable eras", str(len(eras)))
-    check(len(unit_rows) == 12, "twelve units", str(len(unit_rows)))
+    # The prototype matrix the owner locked: 3 eras x 3 roles (docs/GAME_DESIGN_SPEC.md §2).
+    check(len(eras) == 3, "three playable prototype eras", str(len(eras)))
+    check(len(unit_rows) == 9, "nine units, three roles in each era", str(len(unit_rows)))
+    for era in eras:
+        roles = sorted(unit_rows[i].get("role", "") for i, row in enumerate(unit_rows)
+                       if row.get("era_index") == era.get("index"))
+        check(roles == ["melee", "ranged", "siege"],
+              f"{era.get('id')} fields exactly one melee, one ranged and one siege",
+              str(roles))
 
     # --- the duel thresholds are data (REQ-G03, REQ-G04) --------------------------------
     # The measurement lives in the `duel` suite, which judges the matrix it just produced.
@@ -125,8 +132,8 @@ def main() -> int:
           "the neutral pair multiplies by exactly 1, the baseline the game ships with",
           str(neutral.get("neutral") if isinstance(neutral, dict) else neutral))
 
-    used_attacks: set[str] = set()
-    used_classes: set[str] = set()
+    used_attacks: set[str] = {str(combat.get("default_attack_type", ""))}
+    used_classes: set[str] = {str(combat.get("default_armor_class", ""))}
     for rows in (unit_rows, structure_rows):
         for row in rows:
             attack = row.get("attack_type")
@@ -265,8 +272,13 @@ def main() -> int:
                       "move_speed", "bounty"):
             check(float(row.get(field, -1)) > 0, f"{row['id']} has a positive {field}")
         gap = float(row["attack_range"])
-        if row.get("projectile"):
+        role = str(row.get("role", ""))
+        if row.get("projectile") or role == "ranged":
             check(gap >= 100.0, f"{row['id']} is ranged but has a short range", str(gap))
+        elif role == "siege":
+            # A siege body swings from just outside a melee body's reach and splashes, so its
+            # reach is short but not a swordsman's.
+            check(gap <= 60.0, f"{row['id']} is siege but has a ranged reach", str(gap))
         else:
             check(gap <= 40.0, f"{row['id']} is melee but has a long range", str(gap))
 

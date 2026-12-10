@@ -1,11 +1,11 @@
 {
  "schema": 1,
  "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
- "updated": "2026-12-10T19:05:00Z",
+ "updated": "2026-12-10T20:15:00Z",
  "project": "Age Evolution",
  "phase": "alpha01",
- "currentMilestone": "M2",
- "currentTask": "T-N03",
+ "currentMilestone": "M3",
+ "currentTask": "T-N04",
  "run": {
   "id": "20261209T162100Z",
   "startedAt": "2026-12-09T16:21:00Z",
@@ -108,82 +108,68 @@
   "smoke": {
    "status": "PASS",
    "exit": 0,
-   "checks": 1055,
-   "at": "2026-12-10T19:05:00Z"
+   "checks": 871,
+   "at": "2026-12-10T20:15:00Z"
   },
   "sim": {
    "status": "PASS",
    "exit": 0,
    "checks": 85,
-   "at": "2026-12-10T19:05:00Z"
+   "at": "2026-12-10T20:15:00Z"
   },
   "balance": {
    "status": "PASS",
    "exit": 0,
-   "checks": 328,
-   "at": "2026-12-10T19:05:00Z"
+   "checks": 281,
+   "at": "2026-12-10T20:15:00Z"
   },
   "assets": {
    "status": "PASS",
    "exit": 0,
    "checks": 689,
-   "at": "2026-12-10T19:05:00Z"
+   "at": "2026-12-10T20:15:00Z"
   },
-  "export": {
+  "guide": {
    "status": "PASS",
    "exit": 0,
-   "checks": 20,
-   "at": "2026-12-10T19:05:00Z"
+   "checks": 519,
+   "at": "2026-12-10T20:15:00Z"
+  },
+  "guide_playtest": {
+   "status": "PASS",
+   "exit": 0,
+   "checks": 316,
+   "at": "2026-12-10T20:15:00Z"
   },
   "duel": {
    "status": "PASS",
    "exit": 0,
-   "checks": 40,
-   "at": "2026-12-10T19:05:00Z"
+   "checks": 37,
+   "at": "2026-12-10T20:15:00Z"
   },
   "perf": {
    "status": "PASS",
    "exit": 0,
    "checks": 14,
-   "at": "2026-12-10T19:05:00Z"
+   "at": "2026-12-10T20:15:00Z"
   },
   "probe": {
    "status": "PASS",
    "exit": 0,
    "checks": 12,
-   "at": "2026-12-10T19:05:00Z"
+   "at": "2026-12-10T20:15:00Z"
   },
   "acceptance": {
    "status": "PASS",
    "exit": 0,
    "checks": 44,
-   "at": "2026-12-10T19:05:00Z"
+   "at": "2026-12-10T20:15:00Z"
   },
-  "artq": {
+  "export": {
    "status": "PASS",
    "exit": 0,
-   "checks": 912,
-   "at": "2026-12-09T23:59:00Z",
-   "detail": "every pixel gate passes across 60 cycles after frame registration (D74)"
-  },
-  "fresh_import": {
-   "status": "PASS",
-   "exit": 0,
-   "checks": 935,
-   "at": "2026-12-10T13:08:38Z",
-   "detail": "tests/fresh_import_check.py: 2021 files copied with no .godot, 704 textures imported from scratch, smoke 935 PASS. Not a suite in tests/run_suites.ps1 - it takes a cold import"
-  },
-  "guide": {
-   "status": "PASS",
-   "exit": 0,
-   "checks": 572,
-   "at": "2026-12-10T19:05:00Z"
-  },
-  "guide_playtest": {
-   "status": "PASS",
-   "exit": 0,
-   "checks": 326,
-   "at": "2026-12-10T19:05:00Z"
+   "checks": 20,
+   "at": "2026-12-10T20:15:00Z"
   }
  },
  "blockers": {
@@ -447,9 +433,15 @@
    "at": "2026-12-10T19:05:00Z",
    "milestone": "M2",
    "what": "Minimalist AoW1 HUD and a scrolling lane. The training queue is a rule now, not a widget: five slots, gold deducted on order, one build at a time, cancel refunds in full, queued bodies count against the population cap, and the queue is folded into the state fingerprint. The HUD became compact: two 13 px resource rows, the clock and the 1x/2x and pause controls in the top-right corner, an action row whose keyboard captions moved into tooltips, five queue slots that paint their build progress and cancel on click, one fixed tooltip line inside the frame, and a lane overview strip that jumps the camera. The lane itself is 2560 px now with a limited Camera2D; plates tile with alternating mirrored copies instead of being stretched to twice their width. New checks: smoke 1055 (+17: five-slot capacity, refund, build order, cap counting queued bodies, camera limits, parallax depth, overview clicks). Golden match re-recorded: same scenario, different rules (units build before they walk). Tests that assumed instant training were corrected to the rule rather than the rule to the tests: match_sim, guide, guide_playtest and acceptance now drain the queue through battle.complete_builds() where they mean 'a body on the field'. Known limitation carried into M4: one uncovered mirrored plate join in the sky."
+  },
+  {
+   "at": "2026-12-10T20:15:00Z",
+   "milestone": "M3",
+   "what": "Mythology to sci-fi, in data. pipelines/rewrite_eras.py now generates the three prototype eras of docs/GAME_DESIGN_SPEC.md: mythic_dawn (Temple Guard, Sun Archer, Minotaur, Olympus Ballista, Wrath of the Sky), arcane_empire (Aegis Paladin, Arcane Alchemist, War Automaton, Sunfire Obelisk, Solar Cataclysm) and orbital (Plasma Blade, Railgun Marksman, Cyber-Colossus, Ion Defense Pod, Orbital Strike). Each unit carries an art alias and a canonical facing; each era names its own turret and its own cooldown special, and the special is a real rule: supplies and a cooldown, damage through the same _apply_damage path as every other hit, fired by a HUD button that draws its charge. Combat stopped pretending: the six-by-six attack-versus-armour matrix replaces the uniform multipliers that made every matchup identical and every REQ-G03 check vacuous. The era ladder became three rungs (220 supplies/90 experience, then 620/320), which is what lets the golden match reach an advance inside its 60 seconds again. The duel suite's own instrument was wrong and was fixed rather than tuned around: 'unbeaten' counted only melee and ranged opponents, so a unit which the dearest siege walker beat still passed as unbeaten; four rounds of stat edits failed to move it before the metric itself was read. Verified: all eleven suites PASS, 2,888 checks; the golden match re-recorded (51bfdc2e..., closing state e97061c2..., enemy era 1 at the final step); screenshots reports/screenshots/m3_era0.png, m3_era1.png and m3_era2.png rendered from the real engine at 1280x720.",
+   "limitations": "Era art is still an alias of the delivered ages: the Orbital Age's Railgun Marksman uses the industrial rifle sheet, so the third era's units do not yet read as one coherent set - M4 replaces the alias with era-specific sheets. The recruitment bar carries nine cards at the final era and scrolls sideways; its scrollbar is now visible, but a card still clips at the panel edge until the bar is rebuilt in M4. The XP read-out no longer says '1039/max' at the final era."
   }
  ],
- "totalChecks": 2875,
+ "totalChecks": 2888,
  "performance": {
   "baseline": "reports/perf_baseline.json",
   "meanMs": 0.361,

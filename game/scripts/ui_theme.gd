@@ -102,10 +102,13 @@ static func build() -> Theme:
 	theme.set_color("font_color", "Label", INK)
 	theme.set_font_size("font_size", "Label", 15)
 
-	theme.set_stylebox("scroll", "HScrollBar", ink_box(Color(0.2, 0.22, 0.29), Color(0, 0, 0, 0), 0, 2))
-	theme.set_stylebox("grabber", "HScrollBar", ink_box(Color(0.32, 0.35, 0.44), Color(0, 0, 0, 0), 0, 2))
+	# The recruitment row scrolls once the final era unlocks, and a scrollbar nobody can see
+	# leaves a clipped card as the only hint that the bar continues. The track and the grabber
+	# are therefore drawn a little thicker and lighter than the panel they sit on.
+	theme.set_stylebox("scroll", "HScrollBar", ink_box(Color(0.16, 0.18, 0.24), Color(0, 0, 0, 0), 0, 3))
+	theme.set_stylebox("grabber", "HScrollBar", ink_box(BLUE.lightened(0.15), Color(0, 0, 0, 0), 0, 3))
 	theme.set_stylebox("grabber_highlight", "HScrollBar",
-		ink_box(Color(0.4, 0.44, 0.55), Color(0, 0, 0, 0), 0, 2))
+		ink_box(BLUE.lightened(0.4), Color(0, 0, 0, 0), 0, 3))
 	theme.set_constant("separation", "VBoxContainer", 6)
 	theme.set_constant("separation", "HBoxContainer", 8)
 	return theme

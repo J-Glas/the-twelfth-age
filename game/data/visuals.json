@@ -1,1031 +1,744 @@
 {
-  "_about": "Drawn silhouettes for the things that are not units: one base and one turret per era, and the projectile every unit fires (REQ-K01, REQ-K02, REQ-K03). Points are normalised: x in -1..1 across the structure's width, y in -1..0 from the ground up, so a script applies width and height from the era's row and paints it. No colour is declared here - it comes from game/data/palette.json, so the field stays one palette. Nothing in this file is a gameplay number: changing a shape must never change a hit box, which is why balance.json keeps the radii. `eras.<id>.scenery` is the far-distance silhouette line: standing shapes behind the middle band, drawn on the horizon, that give the field its era without touching the ground line.",
-  "eras": {
-    "stone": {
-      "base": {
-        "name": "hide tent",
-        "height": 210,
-        "width": 150,
-        "outline": [
-          [
-            -1.0,
-            0.0
-          ],
-          [
-            -0.85,
-            -0.3
-          ],
-          [
-            -0.55,
-            -0.72
-          ],
-          [
-            -0.18,
-            -0.94
-          ],
-          [
-            0.0,
-            -1.0
-          ],
-          [
-            0.18,
-            -0.94
-          ],
-          [
-            0.55,
-            -0.72
-          ],
-          [
-            0.85,
-            -0.3
-          ],
-          [
-            1.0,
-            0.0
-          ]
-        ],
-        "detail": [
-          [
-            -0.3,
-            -0.3
-          ],
-          [
-            0.0,
-            -0.78
-          ],
-          [
-            0.3,
-            -0.3
-          ]
-        ],
-        "detail_kind": "doorway"
-      },
-      "turret": {
-        "name": "lashed frame",
-        "height": 104,
-        "width": 62,
-        "outline": [
-          [
-            -0.55,
-            0.0
-          ],
-          [
-            -0.16,
-            -1.0
-          ],
-          [
-            0.16,
-            -1.0
-          ],
-          [
-            0.55,
-            0.0
-          ]
-        ],
-        "detail": [
-          [
-            -0.85,
-            -0.18
-          ],
-          [
-            0.0,
-            -0.62
-          ],
-          [
-            0.85,
-            -0.18
-          ]
-        ],
-        "detail_kind": "crossbeam",
-        "muzzle": [
-          0.0,
-          -0.78
-        ]
-      },
-      "scenery": [
-        {
-          "kind": "upright",
-          "x": 0.14,
-          "width": 0.02,
-          "height": 0.115
-        },
-        {
-          "kind": "tapered",
-          "x": 0.19,
-          "width": 0.016,
-          "height": 0.075
-        },
-        {
-          "kind": "upright",
-          "x": 0.78,
-          "width": 0.026,
-          "height": 0.135
-        },
-        {
-          "kind": "tapered",
-          "x": 0.86,
-          "width": 0.014,
-          "height": 0.06
-        }
-      ]
-    },
-    "classical": {
-      "base": {
-        "name": "stone rampart",
-        "height": 224,
-        "width": 160,
-        "outline": [
-          [
-            -1.0,
-            0.0
-          ],
-          [
-            -1.0,
-            -0.52
-          ],
-          [
-            -0.62,
-            -0.52
-          ],
-          [
-            -0.62,
-            -0.78
-          ],
-          [
-            -0.22,
-            -0.78
-          ],
-          [
-            -0.22,
-            -1.0
-          ],
-          [
-            0.22,
-            -1.0
-          ],
-          [
-            0.22,
-            -0.78
-          ],
-          [
-            0.62,
-            -0.78
-          ],
-          [
-            0.62,
-            -0.52
-          ],
-          [
-            1.0,
-            -0.52
-          ],
-          [
-            1.0,
-            0.0
-          ]
-        ],
-        "detail": [
-          [
-            -0.22,
-            0.0
-          ],
-          [
-            -0.22,
-            -0.62
-          ],
-          [
-            0.22,
-            -0.62
-          ],
-          [
-            0.22,
-            0.0
-          ]
-        ],
-        "detail_kind": "gate"
-      },
-      "turret": {
-        "name": "ballista tower",
-        "height": 112,
-        "width": 72,
-        "outline": [
-          [
-            -0.6,
-            0.0
-          ],
-          [
-            -0.4,
-            -0.55
-          ],
-          [
-            -0.14,
-            -0.9
-          ],
-          [
-            0.14,
-            -0.9
-          ],
-          [
-            0.4,
-            -0.55
-          ],
-          [
-            0.6,
-            0.0
-          ]
-        ],
-        "detail": [
-          [
-            -0.95,
-            -0.72
-          ],
-          [
-            0.0,
-            -0.46
-          ],
-          [
-            0.95,
-            -0.72
-          ]
-        ],
-        "detail_kind": "bow",
-        "muzzle": [
-          0.0,
-          -0.66
-        ]
-      },
-      "scenery": [
-        {
-          "kind": "tapered",
-          "x": 0.1,
-          "width": 0.012,
-          "height": 0.105
-        },
-        {
-          "kind": "tapered",
-          "x": 0.14,
-          "width": 0.012,
-          "height": 0.105
-        },
-        {
-          "kind": "upright",
-          "x": 0.7,
-          "width": 0.03,
-          "height": 0.125
-        },
-        {
-          "kind": "tapered",
-          "x": 0.8,
-          "width": 0.01,
-          "height": 0.09
-        }
-      ]
-    },
-    "medieval": {
-      "base": {
-        "name": "keep",
-        "height": 236,
-        "width": 168,
-        "outline": [
-          [
-            -1.0,
-            0.0
-          ],
-          [
-            -1.0,
-            -0.8
-          ],
-          [
-            -0.8,
-            -0.8
-          ],
-          [
-            -0.8,
-            -0.96
-          ],
-          [
-            -0.52,
-            -0.96
-          ],
-          [
-            -0.52,
-            -0.8
-          ],
-          [
-            -0.18,
-            -0.8
-          ],
-          [
-            -0.18,
-            -1.0
-          ],
-          [
-            0.18,
-            -1.0
-          ],
-          [
-            0.18,
-            -0.8
-          ],
-          [
-            0.52,
-            -0.8
-          ],
-          [
-            0.52,
-            -0.96
-          ],
-          [
-            0.8,
-            -0.96
-          ],
-          [
-            0.8,
-            -0.8
-          ],
-          [
-            1.0,
-            -0.8
-          ],
-          [
-            1.0,
-            0.0
-          ]
-        ],
-        "detail": [
-          [
-            -0.24,
-            0.0
-          ],
-          [
-            -0.24,
-            -0.58
-          ],
-          [
-            0.24,
-            -0.58
-          ],
-          [
-            0.24,
-            0.0
-          ]
-        ],
-        "detail_kind": "gate"
-      },
-      "turret": {
-        "name": "crossbow tower",
-        "height": 118,
-        "width": 66,
-        "outline": [
-          [
-            -0.52,
-            0.0
-          ],
-          [
-            -0.46,
-            -0.7
-          ],
-          [
-            -0.62,
-            -0.7
-          ],
-          [
-            -0.62,
-            -0.92
-          ],
-          [
-            0.62,
-            -0.92
-          ],
-          [
-            0.62,
-            -0.7
-          ],
-          [
-            0.46,
-            -0.7
-          ],
-          [
-            0.52,
-            0.0
-          ]
-        ],
-        "detail": [
-          [
-            -0.9,
-            -0.78
-          ],
-          [
-            0.9,
-            -0.78
-          ]
-        ],
-        "detail_kind": "crossbow",
-        "muzzle": [
-          0.0,
-          -0.84
-        ]
-      },
-      "scenery": [
-        {
-          "kind": "tapered",
-          "x": 0.09,
-          "width": 0.034,
-          "height": 0.15
-        },
-        {
-          "kind": "upright",
-          "x": 0.16,
-          "width": 0.018,
-          "height": 0.085
-        },
-        {
-          "kind": "tapered",
-          "x": 0.83,
-          "width": 0.022,
-          "height": 0.11
-        },
-        {
-          "kind": "upright",
-          "x": 0.89,
-          "width": 0.012,
-          "height": 0.07
-        }
-      ]
-    },
-    "industrial": {
-      "base": {
-        "name": "foundry",
-        "height": 240,
-        "width": 176,
-        "outline": [
-          [
-            -1.0,
-            0.0
-          ],
-          [
-            -1.0,
-            -0.62
-          ],
-          [
-            -0.55,
-            -0.86
-          ],
-          [
-            -0.18,
-            -0.9
-          ],
-          [
-            -0.18,
-            -0.98
-          ],
-          [
-            0.1,
-            -0.98
-          ],
-          [
-            0.1,
-            -0.9
-          ],
-          [
-            0.55,
-            -0.86
-          ],
-          [
-            1.0,
-            -0.62
-          ],
-          [
-            1.0,
-            0.0
-          ]
-        ],
-        "detail": [
-          [
-            0.3,
-            -0.88
-          ],
-          [
-            0.3,
-            -1.3
-          ],
-          [
-            0.52,
-            -1.3
-          ],
-          [
-            0.52,
-            -0.88
-          ]
-        ],
-        "detail_kind": "chimney"
-      },
-      "turret": {
-        "name": "gun emplacement",
-        "height": 110,
-        "width": 96,
-        "outline": [
-          [
-            -0.58,
-            0.0
-          ],
-          [
-            -0.58,
-            -0.52
-          ],
-          [
-            -0.3,
-            -0.72
-          ],
-          [
-            0.3,
-            -0.72
-          ],
-          [
-            0.58,
-            -0.52
-          ],
-          [
-            0.58,
-            0.0
-          ]
-        ],
-        "detail": [
-          [
-            -0.1,
-            -0.62
-          ],
-          [
-            0.95,
-            -0.78
-          ],
-          [
-            0.95,
-            -0.62
-          ],
-          [
-            -0.1,
-            -0.5
-          ]
-        ],
-        "detail_kind": "barrel",
-        "muzzle": [
-          0.95,
-          -0.7
-        ]
-      },
-      "scenery": [
-        {
-          "kind": "tapered",
-          "x": 0.12,
-          "width": 0.014,
-          "height": 0.165
-        },
-        {
-          "kind": "tapered",
-          "x": 0.18,
-          "width": 0.014,
-          "height": 0.13
-        },
-        {
-          "kind": "upright",
-          "x": 0.75,
-          "width": 0.045,
-          "height": 0.08
-        },
-        {
-          "kind": "tapered",
-          "x": 0.86,
-          "width": 0.012,
-          "height": 0.15
-        }
-      ]
-    },
-    "futuristic": {
-      "base": {
-        "name": "reactor",
-        "height": 244,
-        "width": 172,
-        "outline": [
-          [
-            -1.0,
-            0.0
-          ],
-          [
-            -0.92,
-            -0.44
-          ],
-          [
-            -0.48,
-            -0.72
-          ],
-          [
-            -0.3,
-            -1.0
-          ],
-          [
-            0.3,
-            -1.0
-          ],
-          [
-            0.48,
-            -0.72
-          ],
-          [
-            0.92,
-            -0.44
-          ],
-          [
-            1.0,
-            0.0
-          ]
-        ],
-        "detail": [
-          [
-            -0.34,
-            -0.52
-          ],
-          [
-            0.0,
-            -0.94
-          ],
-          [
-            0.34,
-            -0.52
-          ],
-          [
-            0.0,
-            -0.34
-          ]
-        ],
-        "detail_kind": "core"
-      },
-      "turret": {
-        "name": "hard-light pylon",
-        "height": 122,
-        "width": 92,
-        "outline": [
-          [
-            -0.3,
-            0.0
-          ],
-          [
-            -0.1,
-            -1.0
-          ],
-          [
-            0.1,
-            -1.0
-          ],
-          [
-            0.3,
-            0.0
-          ]
-        ],
-        "detail": [
-          [
-            -0.72,
-            -0.86
-          ],
-          [
-            0.0,
-            -0.6
-          ],
-          [
-            0.72,
-            -0.86
-          ],
-          [
-            0.0,
-            -0.4
-          ]
-        ],
-        "detail_kind": "emitter",
-        "muzzle": [
-          0.0,
-          -0.88
-        ]
-      },
-      "scenery": [
-        {
-          "kind": "tapered",
-          "x": 0.08,
-          "width": 0.008,
-          "height": 0.175
-        },
-        {
-          "kind": "tapered",
-          "x": 0.13,
-          "width": 0.008,
-          "height": 0.14
-        },
-        {
-          "kind": "upright",
-          "x": 0.72,
-          "width": 0.02,
-          "height": 0.095
-        },
-        {
-          "kind": "tapered",
-          "x": 0.84,
-          "width": 0.007,
-          "height": 0.19
-        }
-      ]
-    }
-  },
-  "projectiles": {
-    "_about": "One shape per weapon family. `length` and `width` are pixels; the outline is normalised around the flight direction (x forward). `glow` adds a second, brighter polygon behind the shape for energy weapons.",
-    "shapes": {
-      "plain": {
-        "length": 24,
-        "width": 6,
-        "outline": [
-          [
-            -1.0,
-            -0.5
-          ],
-          [
-            1.0,
-            0.0
-          ],
-          [
-            -1.0,
-            0.5
-          ],
-          [
-            -0.6,
-            0.0
-          ]
-        ],
-        "glow": 0.0
-      },
-      "stone": {
-        "length": 14,
-        "width": 14,
-        "outline": [
-          [
-            -0.6,
-            -1.0
-          ],
-          [
-            0.6,
-            -1.0
-          ],
-          [
-            1.0,
-            0.0
-          ],
-          [
-            0.6,
-            1.0
-          ],
-          [
-            -0.6,
-            1.0
-          ],
-          [
-            -1.0,
-            0.0
-          ]
-        ],
-        "glow": 0.0
-      },
-      "arrow": {
-        "length": 34,
-        "width": 5,
-        "outline": [
-          [
-            -1.0,
-            -0.4
-          ],
-          [
-            1.0,
-            0.0
-          ],
-          [
-            -1.0,
-            0.4
-          ],
-          [
-            -0.55,
-            0.0
-          ]
-        ],
-        "glow": 0.0
-      },
-      "bolt": {
-        "length": 26,
-        "width": 8,
-        "outline": [
-          [
-            -1.0,
-            -0.7
-          ],
-          [
-            1.0,
-            0.0
-          ],
-          [
-            -1.0,
-            0.7
-          ],
-          [
-            -0.5,
-            0.0
-          ]
-        ],
-        "glow": 0.0
-      },
-      "round": {
-        "length": 18,
-        "width": 6,
-        "outline": [
-          [
-            -1.0,
-            -0.5
-          ],
-          [
-            0.8,
-            -0.5
-          ],
-          [
-            1.0,
-            0.0
-          ],
-          [
-            0.8,
-            0.5
-          ],
-          [
-            -1.0,
-            0.5
-          ]
-        ],
-        "glow": 0.0
-      },
-      "shell": {
-        "length": 22,
-        "width": 14,
-        "outline": [
-          [
-            -1.0,
-            -0.8
-          ],
-          [
-            0.6,
-            -1.0
-          ],
-          [
-            1.0,
-            0.0
-          ],
-          [
-            0.6,
-            1.0
-          ],
-          [
-            -1.0,
-            0.8
-          ]
-        ],
-        "glow": 0.15
-      },
-      "plasma": {
-        "length": 30,
-        "width": 10,
-        "outline": [
-          [
-            -1.0,
-            -0.3
-          ],
-          [
-            0.4,
-            -1.0
-          ],
-          [
-            1.0,
-            0.0
-          ],
-          [
-            0.4,
-            1.0
-          ],
-          [
-            -1.0,
-            0.3
-          ]
-        ],
-        "glow": 0.6
-      }
-    },
-    "by_unit": {
-      "prehistoric_melee": "plain",
-      "prehistoric_hunter": "arrow",
-      "prehistoric_ranged": "stone",
-      "classical_spearman": "plain",
-      "medieval_knight": "plain",
-      "medieval_armored": "plain",
-      "medieval_archer": "arrow",
-      "medieval_crossbow": "bolt",
-      "industrial_rifle": "round",
-      "industrial_grenadier": "shell",
-      "futuristic_scout": "plasma",
-      "futuristic_heavy": "plasma"
-    },
-    "sprites": {
-      "_about": "The delivered shot drawings (batch 04), one per weapon family named in `shapes`. Each is drawn at the `length` and `width` its shape already declares, so the art cannot outgrow the silhouette a test measures.",
-      "plain": "proj_plain.png",
-      "stone": "proj_stone.png",
-      "arrow": "proj_arrow.png",
-      "bolt": "proj_bolt.png",
-      "round": "proj_round.png",
-      "shell": "proj_shell.png",
-      "plasma": "proj_plasma.png"
-    },
-    "sprite_by_unit": {
-      "_about": "A unit's shot drawn differently from its weapon family. The classical spearman carries a javelin; `plain` covers a sling bolt as well, so the family alone cannot say which drawing is right.",
-      "classical_spearman": "proj_javelin.png"
-    }
-  },
-  "melee_impact": {
-    "_about": "Which body of impact material a melee blow belongs to (REQ-L06). The audio pack carries two: an edged strike and a blunt one, and a blow's family is a property of its weapon, which each unit's own art brief names in units/specs*/<id>.json under tokens.weapon. Only the blunt exceptions are listed, so the default is visible in the table rather than repeated eleven times: an unlisted unit is edged. A unit that never closes to contact is not listed at all.",
-    "by_unit": {
-      "prehistoric_melee": "blunt",
-      "futuristic_heavy": "blunt"
-    }
-  },
-  "damage_states": {
-    "_about": "When a structure starts to read as hurt. Fractions of its maximum health, highest first; the tightest threshold the structure is at or below decides the state, so a base below the lowest threshold reads as that last state. Drawing only: no rule reads these.",
-    "thresholds": [
-      {
-        "below": 0.66,
-        "state": "scored"
-      },
-      {
-        "below": 0.33,
-        "state": "broken"
-      }
+ "_about": "Drawn silhouettes for the things that are not units: one base and one turret per era, and the projectile every unit fires (REQ-K01, REQ-K02, REQ-K03). Points are normalised: x in -1..1 across the structure's width, y in -1..0 from the ground up, so a script applies width and height from the era's row and paints it. No colour is declared here - it comes from game/data/palette.json, so the field stays one palette. Nothing in this file is a gameplay number: changing a shape must never change a hit box, which is why balance.json keeps the radii. `eras.<id>.scenery` is the far-distance silhouette line: standing shapes behind the middle band, drawn on the horizon, that give the field its era without touching the ground line.",
+ "eras": {
+  "mythic_dawn": {
+   "base": {
+    "name": "stone rampart",
+    "height": 224,
+    "width": 160,
+    "outline": [
+     [
+      -1.0,
+      0.0
+     ],
+     [
+      -1.0,
+      -0.52
+     ],
+     [
+      -0.62,
+      -0.52
+     ],
+     [
+      -0.62,
+      -0.78
+     ],
+     [
+      -0.22,
+      -0.78
+     ],
+     [
+      -0.22,
+      -1.0
+     ],
+     [
+      0.22,
+      -1.0
+     ],
+     [
+      0.22,
+      -0.78
+     ],
+     [
+      0.62,
+      -0.78
+     ],
+     [
+      0.62,
+      -0.52
+     ],
+     [
+      1.0,
+      -0.52
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.22,
+      0.0
+     ],
+     [
+      -0.22,
+      -0.62
+     ],
+     [
+      0.22,
+      -0.62
+     ],
+     [
+      0.22,
+      0.0
+     ]
+    ],
+    "detail_kind": "gate"
+   },
+   "turret": {
+    "name": "ballista tower",
+    "height": 112,
+    "width": 72,
+    "outline": [
+     [
+      -0.6,
+      0.0
+     ],
+     [
+      -0.4,
+      -0.55
+     ],
+     [
+      -0.14,
+      -0.9
+     ],
+     [
+      0.14,
+      -0.9
+     ],
+     [
+      0.4,
+      -0.55
+     ],
+     [
+      0.6,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.95,
+      -0.72
+     ],
+     [
+      0.0,
+      -0.46
+     ],
+     [
+      0.95,
+      -0.72
+     ]
+    ],
+    "detail_kind": "bow",
+    "muzzle": [
+     0.0,
+     -0.66
     ]
-  },
-  "fx": {
-    "_about": "The delivered contact effects (batch 04), one drawing per effect kind and the size the game draws it at. A kind that is not listed here keeps the procedural particles in battle.gd, so a missing delivery degrades instead of breaking: an effect is view state and never a rule.",
-    "sprites": {
-      "dust": {
-        "file": "fx_dust_puff.png",
-        "width": 48,
-        "height": 48
-      },
-      "footfall": {
-        "file": "fx_dust_puff.png",
-        "width": 30,
-        "height": 30
-      },
-      "debris": {
-        "file": "fx_debris_burst.png",
-        "width": 56,
-        "height": 56
-      },
-      "structure": {
-        "file": "fx_debris_burst.png",
-        "width": 64,
-        "height": 64
-      },
-      "muzzle": {
-        "file": "fx_muzzle_flash.png",
-        "width": 48,
-        "height": 48
-      },
-      "smoke": {
-        "file": "fx_smoke_plume.png",
-        "width": 64,
-        "height": 64
-      }
+   },
+   "scenery": [
+    {
+     "kind": "tapered",
+     "x": 0.1,
+     "width": 0.012,
+     "height": 0.105
+    },
+    {
+     "kind": "tapered",
+     "x": 0.14,
+     "width": 0.012,
+     "height": 0.105
+    },
+    {
+     "kind": "upright",
+     "x": 0.7,
+     "width": 0.03,
+     "height": 0.125
+    },
+    {
+     "kind": "tapered",
+     "x": 0.8,
+     "width": 0.01,
+     "height": 0.09
     }
+   ]
   },
-  "scenery_sprites": {
-    "_about": "The delivered era scenery prop (batch 03), drawn in the far band beside the procedural horizon line. Optional by construction: without it the field keeps the silhouette it can draw.",
-    "eras": {
-      "stone": {
-        "width": 96,
-        "height": 96
-      },
-      "classical": {
-        "width": 96,
-        "height": 96
-      },
-      "medieval": {
-        "width": 96,
-        "height": 96
-      },
-      "industrial": {
-        "width": 96,
-        "height": 96
-      },
-      "futuristic": {
-        "width": 96,
-        "height": 96
-      }
+  "arcane_empire": {
+   "base": {
+    "name": "keep",
+    "height": 236,
+    "width": 168,
+    "outline": [
+     [
+      -1.0,
+      0.0
+     ],
+     [
+      -1.0,
+      -0.8
+     ],
+     [
+      -0.8,
+      -0.8
+     ],
+     [
+      -0.8,
+      -0.96
+     ],
+     [
+      -0.52,
+      -0.96
+     ],
+     [
+      -0.52,
+      -0.8
+     ],
+     [
+      -0.18,
+      -0.8
+     ],
+     [
+      -0.18,
+      -1.0
+     ],
+     [
+      0.18,
+      -1.0
+     ],
+     [
+      0.18,
+      -0.8
+     ],
+     [
+      0.52,
+      -0.8
+     ],
+     [
+      0.52,
+      -0.96
+     ],
+     [
+      0.8,
+      -0.96
+     ],
+     [
+      0.8,
+      -0.8
+     ],
+     [
+      1.0,
+      -0.8
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.24,
+      0.0
+     ],
+     [
+      -0.24,
+      -0.58
+     ],
+     [
+      0.24,
+      -0.58
+     ],
+     [
+      0.24,
+      0.0
+     ]
+    ],
+    "detail_kind": "gate"
+   },
+   "turret": {
+    "name": "crossbow tower",
+    "height": 118,
+    "width": 66,
+    "outline": [
+     [
+      -0.52,
+      0.0
+     ],
+     [
+      -0.46,
+      -0.7
+     ],
+     [
+      -0.62,
+      -0.7
+     ],
+     [
+      -0.62,
+      -0.92
+     ],
+     [
+      0.62,
+      -0.92
+     ],
+     [
+      0.62,
+      -0.7
+     ],
+     [
+      0.46,
+      -0.7
+     ],
+     [
+      0.52,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.9,
+      -0.78
+     ],
+     [
+      0.9,
+      -0.78
+     ]
+    ],
+    "detail_kind": "crossbow",
+    "muzzle": [
+     0.0,
+     -0.84
+    ]
+   },
+   "scenery": [
+    {
+     "kind": "tapered",
+     "x": 0.09,
+     "width": 0.034,
+     "height": 0.15
+    },
+    {
+     "kind": "upright",
+     "x": 0.16,
+     "width": 0.018,
+     "height": 0.085
+    },
+    {
+     "kind": "tapered",
+     "x": 0.83,
+     "width": 0.022,
+     "height": 0.11
+    },
+    {
+     "kind": "upright",
+     "x": 0.89,
+     "width": 0.012,
+     "height": 0.07
     }
+   ]
+  },
+  "orbital": {
+   "base": {
+    "name": "reactor",
+    "height": 244,
+    "width": 172,
+    "outline": [
+     [
+      -1.0,
+      0.0
+     ],
+     [
+      -0.92,
+      -0.44
+     ],
+     [
+      -0.48,
+      -0.72
+     ],
+     [
+      -0.3,
+      -1.0
+     ],
+     [
+      0.3,
+      -1.0
+     ],
+     [
+      0.48,
+      -0.72
+     ],
+     [
+      0.92,
+      -0.44
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.34,
+      -0.52
+     ],
+     [
+      0.0,
+      -0.94
+     ],
+     [
+      0.34,
+      -0.52
+     ],
+     [
+      0.0,
+      -0.34
+     ]
+    ],
+    "detail_kind": "core"
+   },
+   "turret": {
+    "name": "hard-light pylon",
+    "height": 122,
+    "width": 92,
+    "outline": [
+     [
+      -0.3,
+      0.0
+     ],
+     [
+      -0.1,
+      -1.0
+     ],
+     [
+      0.1,
+      -1.0
+     ],
+     [
+      0.3,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.72,
+      -0.86
+     ],
+     [
+      0.0,
+      -0.6
+     ],
+     [
+      0.72,
+      -0.86
+     ],
+     [
+      0.0,
+      -0.4
+     ]
+    ],
+    "detail_kind": "emitter",
+    "muzzle": [
+     0.0,
+     -0.88
+    ]
+   },
+   "scenery": [
+    {
+     "kind": "tapered",
+     "x": 0.08,
+     "width": 0.008,
+     "height": 0.175
+    },
+    {
+     "kind": "tapered",
+     "x": 0.13,
+     "width": 0.008,
+     "height": 0.14
+    },
+    {
+     "kind": "upright",
+     "x": 0.72,
+     "width": 0.02,
+     "height": 0.095
+    },
+    {
+     "kind": "tapered",
+     "x": 0.84,
+     "width": 0.007,
+     "height": 0.19
+    }
+   ]
   }
+ },
+ "projectiles": {
+  "_about": "One shape per weapon family. `length` and `width` are pixels; the outline is normalised around the flight direction (x forward). `glow` adds a second, brighter polygon behind the shape for energy weapons. Each prototype unit names its own shot, so a Railgun Marksman fires plasma and a Sun Archer fires an arrow rather than every era sharing one projectile.",
+  "shapes": {
+   "plain": {
+    "length": 24,
+    "width": 6,
+    "outline": [
+     [
+      -1.0,
+      -0.5
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      -1.0,
+      0.5
+     ],
+     [
+      -0.6,
+      0.0
+     ]
+    ],
+    "glow": 0.0
+   },
+   "stone": {
+    "length": 14,
+    "width": 14,
+    "outline": [
+     [
+      -0.6,
+      -1.0
+     ],
+     [
+      0.6,
+      -1.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      0.6,
+      1.0
+     ],
+     [
+      -0.6,
+      1.0
+     ],
+     [
+      -1.0,
+      0.0
+     ]
+    ],
+    "glow": 0.0
+   },
+   "arrow": {
+    "length": 34,
+    "width": 5,
+    "outline": [
+     [
+      -1.0,
+      -0.4
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      -1.0,
+      0.4
+     ],
+     [
+      -0.55,
+      0.0
+     ]
+    ],
+    "glow": 0.0
+   },
+   "bolt": {
+    "length": 26,
+    "width": 8,
+    "outline": [
+     [
+      -1.0,
+      -0.7
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      -1.0,
+      0.7
+     ],
+     [
+      -0.5,
+      0.0
+     ]
+    ],
+    "glow": 0.0
+   },
+   "round": {
+    "length": 18,
+    "width": 6,
+    "outline": [
+     [
+      -1.0,
+      -0.5
+     ],
+     [
+      0.8,
+      -0.5
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      0.8,
+      0.5
+     ],
+     [
+      -1.0,
+      0.5
+     ]
+    ],
+    "glow": 0.0
+   },
+   "shell": {
+    "length": 22,
+    "width": 14,
+    "outline": [
+     [
+      -1.0,
+      -0.8
+     ],
+     [
+      0.6,
+      -1.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      0.6,
+      1.0
+     ],
+     [
+      -1.0,
+      0.8
+     ]
+    ],
+    "glow": 0.15
+   },
+   "plasma": {
+    "length": 30,
+    "width": 10,
+    "outline": [
+     [
+      -1.0,
+      -0.3
+     ],
+     [
+      0.4,
+      -1.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      0.4,
+      1.0
+     ],
+     [
+      -1.0,
+      0.3
+     ]
+    ],
+    "glow": 0.6
+   }
+  },
+  "by_unit": {
+   "mythic_hoplite": "plain",
+   "mythic_sun_archer": "arrow",
+   "mythic_minotaur": "stone",
+   "arcane_paladin": "plain",
+   "arcane_alchemist": "shell",
+   "arcane_automaton": "plain",
+   "orbital_blade": "plain",
+   "orbital_railgun": "plasma",
+   "orbital_colossus": "shell"
+  },
+  "sprites": {
+   "_about": "The delivered shot drawings (batch 04), one per weapon family named in `shapes`. Each is drawn at the `length` and `width` its shape already declares, so the art cannot outgrow the silhouette a test measures.",
+   "plain": "proj_plain.png",
+   "stone": "proj_stone.png",
+   "arrow": "proj_arrow.png",
+   "bolt": "proj_bolt.png",
+   "round": "proj_round.png",
+   "shell": "proj_shell.png",
+   "plasma": "proj_plasma.png"
+  },
+  "sprite_by_unit": {
+   "_about": "A unit's shot drawn differently from its weapon family. The classical spearman carries a javelin; `plain` covers a sling bolt as well, so the family alone cannot say which drawing is right.",
+   "classical_spearman": "proj_javelin.png"
+  }
+ },
+ "melee_impact": {
+  "_about": "Which body of impact material a melee blow belongs to (REQ-L06). The audio pack carries two: an edged strike and a blunt one, and a blow's family is a property of its weapon, which each unit's own art brief names in units/specs*/<id>.json under tokens.weapon. Only the blunt exceptions are listed, so the default is visible in the table rather than repeated eleven times: an unlisted unit is edged. A unit that never closes to contact is not listed at all.",
+  "by_unit": {
+   "prehistoric_melee": "blunt",
+   "futuristic_heavy": "blunt"
+  }
+ },
+ "damage_states": {
+  "_about": "When a structure starts to read as hurt. Fractions of its maximum health, highest first; the tightest threshold the structure is at or below decides the state, so a base below the lowest threshold reads as that last state. Drawing only: no rule reads these.",
+  "thresholds": [
+   {
+    "below": 0.66,
+    "state": "scored"
+   },
+   {
+    "below": 0.33,
+    "state": "broken"
+   }
+  ]
+ },
+ "fx": {
+  "_about": "The delivered contact effects (batch 04), one drawing per effect kind and the size the game draws it at. A kind that is not listed here keeps the procedural particles in battle.gd, so a missing delivery degrades instead of breaking: an effect is view state and never a rule.",
+  "sprites": {
+   "dust": {
+    "file": "fx_dust_puff.png",
+    "width": 48,
+    "height": 48
+   },
+   "footfall": {
+    "file": "fx_dust_puff.png",
+    "width": 30,
+    "height": 30
+   },
+   "debris": {
+    "file": "fx_debris_burst.png",
+    "width": 56,
+    "height": 56
+   },
+   "structure": {
+    "file": "fx_debris_burst.png",
+    "width": 64,
+    "height": 64
+   },
+   "muzzle": {
+    "file": "fx_muzzle_flash.png",
+    "width": 48,
+    "height": 48
+   },
+   "smoke": {
+    "file": "fx_smoke_plume.png",
+    "width": 64,
+    "height": 64
+   }
+  }
+ },
+ "scenery_sprites": {
+  "_about": "The delivered era scenery prop (batch 03), drawn in the far band beside the procedural horizon line. Optional by construction: without it the field keeps the silhouette it can draw.",
+  "eras": {
+   "mythic_dawn": {
+    "width": 96,
+    "height": 96
+   },
+   "arcane_empire": {
+    "width": 96,
+    "height": 96
+   },
+   "orbital": {
+    "width": 96,
+    "height": 96
+   }
+  }
+ }
 }

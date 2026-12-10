@@ -12,6 +12,22 @@ class_name ArtLibrary
 ##
 ## Nothing here is a rule. A texture is never measured, never read for a hit box, and its
 ## absence never changes the simulation.
+##
+## ERA_ART maps an era id to the delivered age whose plates, palettes and structures it uses.
+## The three prototype eras (Mythic Dawn, Arcane Empire, Orbital) were named after the art
+## was delivered under the five age names, and re-exporting a whole environment per era is a
+## milestone of its own; without this table every era would fall back to drawn polygons, which
+## is the placeholder the art direction exists to avoid. An entry here is a declared
+## borrowing, and `tests/asset_integrity.py` still holds the file it borrows to be present.
+const ERA_ART := {
+	"mythic_dawn": "classical",
+	"arcane_empire": "medieval",
+	"orbital": "futuristic",
+}
+
+
+static func era_art(era: String) -> String:
+	return String(ERA_ART.get(era, era))
 
 const FIELD_DIR := "res://assets/battlefield/"
 const STRUCTURE_DIR := "res://assets/structures/"
@@ -26,18 +42,18 @@ static var _missing: Array[String] = []
 
 
 static func field_plate(era: String) -> Texture2D:
-	return _texture(FIELD_DIR + "field_%s.png" % era)
+	return _texture(FIELD_DIR + "field_%s.png" % era_art(era))
 
 
 static func ground_tile(era: String) -> Texture2D:
-	return _texture(FIELD_DIR + "ground_%s.png" % era)
+	return _texture(FIELD_DIR + "ground_%s.png" % era_art(era))
 
 
 static func mid_layer(era: String) -> Texture2D:
 	## A transparent midground layer standing between the plate and the ground band, so the
 	## field has a third depth to slide against. Optional by construction: without it the
 	## plate alone still fills the frame.
-	return _texture(FIELD_DIR + "mid_%s.png" % era)
+	return _texture(FIELD_DIR + "mid_%s.png" % era_art(era))
 
 
 static func structure(kind: String, era: String, damaged: bool = false) -> Texture2D:
@@ -48,11 +64,12 @@ static func structure(kind: String, era: String, damaged: bool = false) -> Textu
 	## building or change what it hides; a missing damaged take falls back to the intact one
 	## rather than to a grown silhouette, because a building that vanishes when it is hit is
 	## worse than a building that does not look hit yet.
+	var age := era_art(era)
 	if damaged:
-		var worn := _texture(STRUCTURE_DIR + "%s_%s_damaged.png" % [kind, era])
+		var worn := _texture(STRUCTURE_DIR + "%s_%s_damaged.png" % [kind, age])
 		if worn != null:
 			return worn
-	return _texture(STRUCTURE_DIR + "%s_%s.png" % [kind, era])
+	return _texture(STRUCTURE_DIR + "%s_%s.png" % [kind, age])
 
 
 static func effect(file: String) -> Texture2D:
@@ -68,12 +85,12 @@ static func projectile_sprite(file: String) -> Texture2D:
 
 static func era_emblem(era: String) -> Texture2D:
 	## The era's emblem, for the banner that announces a new age (REQ-K05).
-	return _texture(UI_DIR + "icons/era_%s.png" % era)
+	return _texture(UI_DIR + "icons/era_%s.png" % era_art(era))
 
 
 static func scenery_prop(era: String) -> Texture2D:
 	## A foreground silhouette for the era, drawn in the far band the field already has.
-	return _texture(FIELD_DIR + "scenery_%s_prop.png" % era)
+	return _texture(FIELD_DIR + "scenery_%s_prop.png" % era_art(era))
 
 
 static func menu_keyart() -> Texture2D:

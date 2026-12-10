@@ -1,37 +1,7 @@
 {
  "_about": "Where the midground props stand. `x` is a fraction of the battlefield width, `prop` names a staged sprite in game/assets/props/, and `behind` says whether it is drawn behind the lane (always true for these: a prop in front of a unit would hide the unit a player is ordering). Every value is presentation: nothing here is read by the simulation, and removing a row removes a picture and nothing else.",
  "eras": {
-  "stone": {
-   "props": [
-    {
-     "prop": "prop_stone_dead_pine",
-     "x": 0.094,
-     "scale": 0.62,
-     "contrast": 0.82
-    },
-    {
-     "prop": "prop_stone_bone_pile",
-     "x": 0.22,
-     "scale": 0.62,
-     "contrast": 0.74
-    },
-    {
-     "prop": "prop_stone_dead_pine",
-     "x": 0.796,
-     "scale": 0.496,
-     "flip": true,
-     "contrast": 0.82
-    },
-    {
-     "prop": "prop_stone_bone_pile",
-     "x": 0.923,
-     "scale": 0.558,
-     "flip": true,
-     "contrast": 0.74
-    }
-   ]
-  },
-  "classical": {
+  "mythic_dawn": {
    "props": [
     {
      "prop": "prop_classical_cypress",
@@ -61,7 +31,7 @@
     }
    ]
   },
-  "medieval": {
+  "arcane_empire": {
    "props": [
     {
      "prop": "prop_medieval_oak",
@@ -91,37 +61,7 @@
     }
    ]
   },
-  "industrial": {
-   "props": [
-    {
-     "prop": "prop_industrial_telegraph",
-     "x": 0.099,
-     "scale": 0.62,
-     "contrast": 0.82
-    },
-    {
-     "prop": "prop_industrial_coal",
-     "x": 0.242,
-     "scale": 0.527,
-     "contrast": 0.82
-    },
-    {
-     "prop": "prop_industrial_telegraph",
-     "x": 0.824,
-     "scale": 0.558,
-     "flip": true,
-     "contrast": 0.82
-    },
-    {
-     "prop": "prop_industrial_coal",
-     "x": 0.934,
-     "scale": 0.496,
-     "flip": true,
-     "contrast": 0.82
-    }
-   ]
-  },
-  "futuristic": {
+  "orbital": {
    "props": [
     {
      "prop": "prop_futuristic_pylon",

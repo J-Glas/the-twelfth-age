@@ -134,8 +134,8 @@ func _test_economy_trickle() -> void:
 func _test_training_costs_and_refusal() -> void:
 	var battle := new_battle()
 	var before := battle.supplies(Battle.SIDE_PLAYER)
-	var cost := float(battle.data.unit("prehistoric_melee")["cost"])
-	var ok := battle.train_unit(Battle.SIDE_PLAYER, "prehistoric_melee")
+	var cost := float(battle.data.unit("mythic_hoplite")["cost"])
+	var ok := battle.train_unit(Battle.SIDE_PLAYER, "mythic_hoplite")
 	check(ok, "REQ-A03 training a unit succeeds")
 	# An order goes into the queue and is built before it walks (spec §3), so the body appears
 	# when the build finishes rather than in the frame it was ordered.
@@ -144,7 +144,7 @@ func _test_training_costs_and_refusal() -> void:
 	check(abs((before - battle.supplies(Battle.SIDE_PLAYER)) - cost) < 0.001,
 		"REQ-B02 the cost is debited")
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 0.0
-	var refused := battle.train_unit(Battle.SIDE_PLAYER, "prehistoric_melee")
+	var refused := battle.train_unit(Battle.SIDE_PLAYER, "mythic_hoplite")
 	check(not refused, "REQ-B02 training without supplies is refused")
 	check(battle.units_of(Battle.SIDE_PLAYER).size() == 1,
 		"REQ-B02 a refused purchase changes nothing")
@@ -156,18 +156,18 @@ func _test_population_cap() -> void:
 	var cap := battle.population_cap()
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
 	for i in range(cap):
-		battle.train_unit(Battle.SIDE_PLAYER, "prehistoric_melee")
+		battle.train_unit(Battle.SIDE_PLAYER, "mythic_hoplite")
 		battle.complete_builds(Battle.SIDE_PLAYER)
 	check(battle.population(Battle.SIDE_PLAYER) == cap, "REQ-B10 the cap is reached",
 		str(battle.population(Battle.SIDE_PLAYER)))
-	var beyond := battle.train_unit(Battle.SIDE_PLAYER, "prehistoric_melee")
+	var beyond := battle.train_unit(Battle.SIDE_PLAYER, "mythic_hoplite")
 	check(not beyond, "REQ-B10 training beyond the cap is refused")
 	battle.free()
 
 
 func _test_movement() -> void:
 	var battle := new_battle({"enemy_ai": false})
-	var unit := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 200.0)
+	var unit := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 200.0)
 	var before := unit.x
 	run(battle, 1.5)
 	check(unit.x > before + 20.0, "REQ-A04 a unit advances toward the enemy",
@@ -177,8 +177,8 @@ func _test_movement() -> void:
 
 func _test_melee_combat() -> void:
 	var battle := new_battle()
-	var mine := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 600.0)
-	var theirs := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 640.0)
+	var mine := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 600.0)
+	var theirs := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 640.0)
 	var mine_hp := mine.health
 	var theirs_hp := theirs.health
 	run(battle, 3.0)
@@ -192,8 +192,8 @@ func _test_melee_combat() -> void:
 
 func _test_ranged_combat() -> void:
 	var battle := new_battle()
-	var archer := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_hunter", 400.0)
-	var target := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 400.0 + 28.0
+	var archer := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", 400.0)
+	var target := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 400.0 + 28.0
 		+ 28.0 + 120.0)
 	var hp := target.health
 	var start_gap: float = abs(target.x - archer.x)
@@ -207,7 +207,7 @@ func _test_ranged_combat() -> void:
 
 func _test_death_and_removal() -> void:
 	var battle := new_battle()
-	var doomed := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 900.0)
+	var doomed := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 900.0)
 	battle.force_damage(doomed, 100000.0)
 	check(not doomed.alive, "REQ-A07 a unit dies at zero health")
 	check(battle.entities.has(doomed), "REQ-A07 a dead unit is kept for its death animation")
@@ -238,9 +238,10 @@ func _test_era_advancement() -> void:
 	check(ok, "REQ-B05 era advance succeeds with supplies and experience")
 	check(battle.era_index(Battle.SIDE_PLAYER) == 1, "REQ-B05 the era index advances")
 	var roster := battle.data.roster(battle.era_index(Battle.SIDE_PLAYER))
-	check(roster.has("classical_spearman"), "REQ-B05 the new era's unit is unlocked")
-	check(battle.data.roster(0).find("classical_spearman") == -1,
-		"REQ-B05 it was not available before")
+	var unlocked := String(roster[0]) if not roster.is_empty() else ""
+	check(roster.has(unlocked), "REQ-B05 the new era's unit is unlocked", unlocked)
+	check(battle.data.roster(0).find(unlocked) == -1,
+		"REQ-B05 it was not available before", unlocked)
 	battle.free()
 
 
@@ -293,7 +294,7 @@ func _test_turret() -> void:
 	var turret = battle.turrets_of(Battle.SIDE_PLAYER)[0]
 	check(turret.x > battle.base_of(Battle.SIDE_PLAYER).x,
 		"REQ-B08 the turret stands in front of the base")
-	var intruder := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_ranged",
+	var intruder := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_sun_archer",
 		turret.x + 30.0 + 28.0 + 100.0)
 	var hp := intruder.health
 	run(battle, 4.0)
@@ -305,7 +306,7 @@ func _test_turret() -> void:
 func _test_restart() -> void:
 	var battle := new_battle({"enemy_ai": true})
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 5000.0
-	battle.train_unit(Battle.SIDE_PLAYER, "prehistoric_melee")
+	battle.train_unit(Battle.SIDE_PLAYER, "mythic_hoplite")
 	run(battle, 3.0)
 	var units_before := battle.entities.size()
 	battle.restart()

@@ -79,8 +79,8 @@ func _build(shot: String) -> void:
 		_current = guide
 		match shot.trim_suffix("_de"):
 			"guide_units_compare":
-				guide.state["unit"] = "medieval_knight"
-				guide.state["compare"] = "medieval_armored"
+				guide.state["unit"] = "arcane_paladin"
+				guide.state["compare"] = "arcane_automaton"
 				guide.show_tab("units")
 				var scroll: ScrollContainer = guide.find_child("DetailScroll", true, false)
 				scroll.set_deferred("scroll_vertical", 100000)
@@ -88,7 +88,7 @@ func _build(shot: String) -> void:
 				guide.state["role_filter"] = "ranged"
 				guide.state["sort"] = "dps"
 				guide.state["desc"] = true
-				guide.state["unit"] = "industrial_rifle"
+				guide.state["unit"] = "orbital_railgun"
 				guide.show_tab("units")
 			"guide_eras":
 				guide.state["era"] = 2

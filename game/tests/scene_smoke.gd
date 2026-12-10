@@ -84,6 +84,8 @@ func _run_all() -> void:
 	_test_presentation_settings()
 	_test_recruitment()
 	_test_training_queue()
+	_test_era_specials()
+	_test_era_turrets()
 	_test_end_overlay()
 	_test_era_banner()
 	_test_team_identity()
@@ -117,9 +119,23 @@ func check(condition: bool, label: String, detail: String = "") -> void:
 func _test_data() -> void:
 	var data := GameData.shared()
 	check(data.errors.is_empty(), "data loads without errors", str(data.errors))
-	check(data.era_count() == 5, "five eras are defined", str(data.era_count()))
-	check(data.units.size() == 12, "twelve units are defined", str(data.units.size()))
-	check(data.structures.size() == 5, "one turret per era", str(data.structures.size()))
+	check(data.era_count() == 3, "three prototype eras are defined", str(data.era_count()))
+	check(data.units.size() == 9, "nine units are defined, three per era", str(data.units.size()))
+	check(data.structures.size() == 3, "one turret per era", str(data.structures.size()))
+	# The locked matrix (docs/GAME_DESIGN_SPEC.md §2): each era fields exactly one melee, one
+	# ranged and one siege body, and names a turret and a special of its own.
+	for index in range(data.era_count()):
+		var era := data.era(index)
+		var roles: Array = []
+		for unit_id in era.get("units", []):
+			roles.append(String(data.unit(String(unit_id)).get("role", "")))
+		check(roles.size() == 3 and roles.has("melee") and roles.has("ranged")
+			and roles.has("siege"),
+			"REQ-A01 %s fields melee, ranged and siege" % era.get("id", "?"), str(roles))
+		check(not data.special(String(era.get("special", ""))).is_empty(),
+			"REQ-A01 %s names a special that exists" % era.get("id", "?"))
+		check(not data.turret_for_era(index).is_empty(),
+			"REQ-A01 %s names a turret that exists" % era.get("id", "?"))
 	for section in ["economy", "match", "battlefield", "ai", "base"]:
 		check(data.balance.has(section), "balance has the %s section" % section)
 	for era_index in range(data.era_count()):
@@ -298,7 +314,7 @@ func _test_battlefield_palette() -> void:
 	check(is_equal_approx(backdrop.ground_y, balance_ground),
 		"REQ-I01 the drawn ground line is balance.json ground_y",
 		"%f vs %f" % [backdrop.ground_y, balance_ground])
-	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 400.0)
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 400.0)
 	battle._sync_views()
 	var feet: float = fighter.node.position.y + float(data.balance.get("battlefield", {}).get(
 		"unit_display_height", 0))
@@ -370,7 +386,7 @@ func _test_animation_state_blend() -> void:
 	var battle := scene.instantiate() as Battle
 	battle.setup({"seed": 7, "no_hud": true, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)
-	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 400.0)
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 400.0)
 	var outgoing := fighter.anim.sprite_frames.get_frame_texture("walk", fighter.anim.frame)
 	var duration := float(battle.data.balance["animation"]["blend_seconds"])
 	check(duration > 0.0, "REQ-A08 state blend duration is declared in balance data")
@@ -462,8 +478,8 @@ func _test_combat_feedback() -> void:
 	var battle := node as Battle
 	battle.setup({"seed": 11, "no_hud": true, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)
-	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 260.0)
-	battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 1040.0)
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 260.0)
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 1040.0)
 	var fill: ColorRect = fighter.health_fill
 	check(fill != null, "REQ-D02 a unit carries a health bar")
 	if fill == null:
@@ -559,9 +575,42 @@ func _test_attack_types() -> void:
 				off_baseline += 1
 	check(pairs == attack_types.size() * armor_classes.size() and pairs > 0,
 		"REQ-H07 every attack type is answered against every armour class", str(pairs))
-	check(off_baseline == 0,
-		"REQ-H07 the adopted baseline multiplies every exchange by one",
-		"%d of %d pairs" % [off_baseline, pairs])
+	# The matrix is no longer the identity. What replaced "every pair is 1.0" is the claim that
+	# made the identity worth having in the first place: the neutral row and column are still
+	# exactly the baseline (so a base and a turret fall back on nothing tuned), and the rest of
+	# the table genuinely discriminates - a table of ones with a comment about counters is how
+	# a counter-play feature ships doing nothing.
+	var neutral_pairs := 0
+	var neutral_off := 0
+	for attack in attack_types:
+		for armor in armor_classes:
+			if String(attack) == "neutral" or String(armor) == "neutral":
+				neutral_pairs += 1
+				if not is_equal_approx(data.attack_multiplier(String(attack), String(armor)),
+						1.0):
+					neutral_off += 1
+	check(neutral_pairs > 0 and neutral_off == 0,
+		"REQ-H07 the neutral baseline still multiplies every exchange by one",
+		"%d of %d neutral pairs" % [neutral_off, neutral_pairs])
+	check(off_baseline > 0,
+		"REQ-H07 the table discriminates between types instead of being all ones",
+		"%d of %d pairs are tuned" % [off_baseline, pairs])
+	# Every armour class a unit can wear has at least one type that beats it and one that is
+	# wasted on it, so a counter is always expressible and never a one-way ratchet.
+	for armor in armor_classes:
+		if String(armor) == "neutral":
+			continue
+		var best := 0.0
+		var worst := 9.9
+		for attack in attack_types:
+			if String(attack) == "neutral":
+				continue
+			var value := data.attack_multiplier(String(attack), String(armor))
+			best = maxf(best, value)
+			worst = minf(worst, value)
+		check(best > 1.0 and worst < 1.0,
+			"REQ-H07 %s can be countered and resists something" % armor,
+			"best %.2f, worst %.2f" % [best, worst])
 
 	for row in data.unit_rows:
 		var declared := String(row.get("attack_type", ""))
@@ -581,8 +630,8 @@ func _test_attack_types() -> void:
 	var battle := node as Battle
 	battle.setup({"seed": 19, "no_hud": true, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)
-	var row := data.unit("prehistoric_melee")
-	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 260.0)
+	var row := data.unit("mythic_hoplite")
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 260.0)
 	check(fighter.attack_type == String(row.get("attack_type", "")),
 		"REQ-H07 a spawned unit carries its row's attack type", fighter.attack_type)
 	check(fighter.armor_class == String(row.get("armor_class", "")),
@@ -607,7 +656,10 @@ func _test_attack_types() -> void:
 	var probe := probe_node as Battle
 	probe.setup({"seed": 23, "no_hud": true, "player_ai": false, "enemy_ai": false})
 	root.add_child(probe)
-	var victim := probe.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 900.0)
+	# The base is the one body that fights and is struck as the neutral pair, so halving that
+	# cell has to halve what it takes. A unit would have been the wrong victim now that the
+	# table discriminates: its own armour class decides the multiplier.
+	var victim = probe.base_of(Battle.SIDE_ENEMY)
 	var before: float = victim.health
 	probe.force_damage(victim, 40.0, Battle.SIDE_PLAYER)
 	check(is_equal_approx(before - victim.health, 20.0),
@@ -623,7 +675,7 @@ func _test_attack_types() -> void:
 	# multiply by the identity and quietly do nothing - a counter that looks adopted. The
 	# data layer has to name it instead of shipping it.
 	var saved: String = String(patched.unit_rows[0].get("attack_type", ""))
-	patched.unit_rows[0]["attack_type"] = "pierce"
+	patched.unit_rows[0]["attack_type"] = "banana"
 	patched.errors.clear()
 	patched._validate_combat()
 	check(_any_message(patched.errors, "undeclared attack_type"),
@@ -673,8 +725,8 @@ func _test_combat_contact() -> void:
 		"REQ-I02 a fresh match starts with nothing on the field")
 
 	# A melee blow leaves dust where it lands: between the two bodies, not around the target.
-	var striker := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 600.0)
-	var victim := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 682.0)
+	var striker := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 600.0)
+	var victim := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 682.0)
 	striker.cooldown = 0.0
 	# The defender holds its own blow for one step, so exactly one strike lands here and the
 	# dust under test cannot be the other side's.
@@ -704,8 +756,8 @@ func _test_combat_contact() -> void:
 			"%0.1f vs %0.1f" % [float(debris[0]["x"]), victim.x])
 
 	# A shot leaves a flash at the muzzle it came out of.
-	var shooter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_hunter", 380.0)
-	battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 470.0)
+	var shooter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", 380.0)
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 470.0)
 	shooter.cooldown = 0.0
 	battle.step(0.02)
 	var flashes := _effects_of_kind(battle, Battle.FX_MUZZLE)
@@ -750,8 +802,8 @@ func _test_combat_contact() -> void:
 	root.add_child(cap_battle)
 	var cap := cap_battle.population_cap()
 	for i in range(cap):
-		cap_battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 560.0 + i * 4.0)
-		cap_battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 640.0 + i * 4.0)
+		cap_battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 560.0 + i * 4.0)
+		cap_battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 640.0 + i * 4.0)
 	var peak := 0
 	var steps := 0
 	while not cap_battle.ended and steps < 180:
@@ -795,10 +847,10 @@ func _contact_trace(effects: bool) -> Dictionary:
 	battle.setup({"seed": 31, "no_hud": true, "player_ai": false, "enemy_ai": false,
 		"show_effects": effects})
 	root.add_child(battle)
-	battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 600.0)
-	battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 682.0)
-	battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_hunter", 500.0)
-	battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_ranged", 780.0)
+	battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 600.0)
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 682.0)
+	battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", 500.0)
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_sun_archer", 780.0)
 	for i in range(180):
 		battle.step(1.0 / 60.0)
 	var trace := {"spawns": battle.fx_spawns, "state": battle.state_fingerprint()}
@@ -998,7 +1050,7 @@ func _test_presentation_settings() -> void:
 		and is_equal_approx(battle.audio().master_volume, 0.75)
 		and is_equal_approx(battle.audio().sfx_volume, 0.35),
 		"restart restores the persisted preferences")
-	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 400.0)
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 400.0)
 	battle._play(fighter, "attack")
 	check(fighter.transition_ghost != null,
 		"an animation transition exists before reduced motion is enabled")
@@ -1055,6 +1107,118 @@ func _test_presentation_settings() -> void:
 	credits.free()
 	check(DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) == OK,
 		"settings smoke removes its temporary profile")
+
+
+func _test_era_specials() -> void:
+	# One active ability per era, on a cooldown, with a cost (docs/GAME_DESIGN_SPEC.md §2).
+	# The claims are ordered by how badly each one breaks the game if it is wrong: the data
+	# has an ability per era, the ability is refused for the right stated reason, firing it
+	# costs and charges, it actually damages what it says it does, and it cannot be spammed.
+	var data := GameData.shared()
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 51, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	for index in range(data.era_count()):
+		check(not data.special_for_era(index).is_empty(),
+			"REQ-A02 era %d has an era special" % index)
+	check(not battle.special_of(Battle.SIDE_PLAYER).is_empty(),
+		"REQ-A02 the first era's special is the one the player holds")
+	var row := battle.special_of(Battle.SIDE_PLAYER)
+	var cost := float(row.get("cost", 0.0))
+	var cooldown := float(row.get("cooldown", 0.0))
+	check(cost > 0.0 and cooldown > 0.0,
+		"REQ-A02 the special declares a cost and a cooldown", "%.0f / %.1f" % [cost, cooldown])
+	check(is_equal_approx(battle.special_ready(Battle.SIDE_PLAYER), 1.0),
+		"REQ-A02 the special starts ready")
+
+	# Refused, with the reason the player sees.
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 0.0
+	var broke := battle.can_use_special(Battle.SIDE_PLAYER)
+	check(not bool(broke["ok"]) and String(broke["reason"]) == "not enough supplies",
+		"REQ-A02 an unaffordable special states that reason", String(broke["reason"]))
+	check(not battle.use_special(Battle.SIDE_PLAYER),
+		"REQ-A02 an unaffordable special does not fire")
+
+	# Fired: it charges, it costs, and it hurts the other side.
+	var victim := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 2300.0)
+	# A target that survives the strike, so the gold check below measures the cost and not the
+	# kill bounty the same strike would pay.
+	victim.max_health = 5000.0
+	victim.health = 5000.0
+	var before_health: float = victim.health
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = cost + 50.0
+	check(battle.use_special(Battle.SIDE_PLAYER), "REQ-A02 the special fires when it is ready")
+	check(battle.supplies(Battle.SIDE_PLAYER) <= 50.0 + 0.01,
+		"REQ-A02 firing costs what the data charges",
+		"%.1f left of %.1f" % [battle.supplies(Battle.SIDE_PLAYER), cost + 50.0])
+	check(victim.alive, "REQ-A02 the strike does not have to be lethal to be a strike")
+	check(battle.special_ready(Battle.SIDE_PLAYER) < 0.05,
+		"REQ-A02 firing starts the cooldown", str(battle.special_ready(Battle.SIDE_PLAYER)))
+	check(victim.health < before_health,
+		"REQ-A02 the strike damages what stands where it lands",
+		"%.1f -> %.1f" % [before_health, victim.health])
+
+	# And it cannot be spammed: a second press inside the cooldown is refused.
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = cost * 4.0
+	var recharging := battle.can_use_special(Battle.SIDE_PLAYER)
+	check(not bool(recharging["ok"]) and String(recharging["reason"]) == "recharging",
+		"REQ-A02 a special inside its cooldown is refused", String(recharging["reason"]))
+	battle.step(cooldown + 0.1)
+	check(is_equal_approx(battle.special_ready(Battle.SIDE_PLAYER), 1.0),
+		"REQ-A02 the cooldown ends after the declared seconds")
+	check(bool(battle.can_use_special(Battle.SIDE_PLAYER)["ok"]),
+		"REQ-A02 the special is usable again once it has recharged")
+
+	# The HUD states it, and the button carries the ability's own name.
+	battle.hud._refresh()
+	var button := battle.hud.find_child("SpecialButton", true, false) as Button
+	check(button != null and button.visible,
+		"REQ-A02 the HUD carries the era special's button")
+	if button != null:
+		check(String(button.text).contains(String(row.get("name", ""))),
+			"REQ-A02 the button names the ability it fires", String(button.text))
+		check(String(button.tooltip_text).length() > 20,
+			"REQ-A02 the button explains what it does before it is pressed",
+			String(button.tooltip_text))
+	battle.free()
+
+
+func _test_era_turrets() -> void:
+	# Turrets are per era, and the slots a base has are a rule the data states: a base accepts
+	# balance.battlefield.turret_max_slots of them and refuses the next one with a reason.
+	var data := GameData.shared()
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 61, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var field: Dictionary = data.balance.get("battlefield", {})
+	var slots := int(field.get("turret_max_slots", 0))
+	check(slots >= 1, "REQ-A03 the base declares how many turret slots it has", str(slots))
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+	var built := 0
+	while battle.buy_turret(Battle.SIDE_PLAYER) and built < 20:
+		built += 1
+	check(built == slots, "REQ-A03 the base fills exactly the slots it declares",
+		"%d built of %d slots" % [built, slots])
+	var refused := battle.can_buy_turret(Battle.SIDE_PLAYER)
+	check(not bool(refused["ok"]) and String(refused["reason"]) != "",
+		"REQ-A03 a full base states why it refuses another turret",
+		String(refused["reason"]))
+	var turret_row := battle.turret_row(Battle.SIDE_PLAYER)
+	check(String(turret_row.get("id", "")) == String(data.era(0).get("turret", "")),
+		"REQ-A03 the turret built in an era is that era's turret",
+		String(turret_row.get("id", "")))
+	check(String(turret_row.get("name", "")).length() > 3,
+		"REQ-A03 the era's turret has the name the spec gives it",
+		String(turret_row.get("name", "")))
+	if battle.turrets_of(Battle.SIDE_PLAYER).size() > 0:
+		var turret = battle.turrets_of(Battle.SIDE_PLAYER)[0]
+		check(turret.attack_type == String(turret_row.get("attack_type", "")),
+			"REQ-A03 the turret on the field fights as its row says", turret.attack_type)
+	battle.free()
 
 
 func _test_training_queue() -> void:
@@ -1172,11 +1336,11 @@ func _test_recruitment() -> void:
 			unglyphed.append("%s=%s" % [unit_id, role])
 	check(unglyphed.is_empty(), "REQ-I03 every role the bar shows has a glyph of its own",
 		str(unglyphed))
-	check(data.unit_role("industrial_grenadier") == "siege",
+	check(data.unit_role("arcane_alchemist") == "siege",
 		"REQ-I03 a unit that damages an area reads as siege, not as ranged",
-		data.unit_role("industrial_grenadier"))
-	check(String(glyphs.get(data.unit_role("prehistoric_melee"), ""))
-		!= String(glyphs.get(data.unit_role("prehistoric_hunter"), "")),
+		data.unit_role("arcane_alchemist"))
+	check(String(glyphs.get(data.unit_role("mythic_hoplite"), ""))
+		!= String(glyphs.get(data.unit_role("mythic_sun_archer"), "")),
 		"REQ-I03 a melee card and a ranged card do not carry the same glyph")
 
 	var scene: PackedScene = load("res://scenes/battle.tscn")
@@ -1331,7 +1495,7 @@ func _test_recruitment() -> void:
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
 	var cap := battle.population_cap()
 	while battle.population(Battle.SIDE_PLAYER) < cap:
-		battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 300.0)
+		battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 300.0)
 	battle.hud._refresh()
 	var full_reasons: Array = []
 	for card in battle.hud.roster_cards():
@@ -1777,7 +1941,7 @@ func _test_team_identity() -> void:
 	check(battle.TEAM_NAMES[Battle.SIDE_PLAYER] == "blue"
 		and battle.TEAM_NAMES[Battle.SIDE_ENEMY] == "orange",
 		"REQ-C04 the team names are the ones the art pipeline tinted")
-	var unit := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 300.0)
+	var unit := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 300.0)
 	# The playtest's "floating team ovals" were an ellipse drawn over the body of every unit.
 	# The team cue is the sprite's own team tint plus the shape badge in the HUD, so a unit
 	# view carries no plate, ring or oval of its own at all (zero-slop rule, REQ-C04).
@@ -1809,7 +1973,7 @@ func _test_team_identity() -> void:
 		battle._sync_views()
 		check(hp_bar.visible,
 			"REQ-D02 a wounded unit shows its bar again")
-	var enemy := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 900.0)
+	var enemy := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 900.0)
 	check(enemy.anim.flip_h != unit.anim.flip_h,
 		"REQ-C04 the two sides face each other by direction as well")
 	battle.free()
@@ -1890,17 +2054,17 @@ func _test_unit_facing() -> void:
 	var battle := node as Battle
 	battle.setup({"seed": 5, "no_hud": true})
 	root.add_child(battle)
-	var player := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 300.0)
-	var enemy := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 900.0)
+	var player := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 300.0)
+	var enemy := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 900.0)
 	for cycle in ["idle", "walk", "attack", "hit", "death"]:
 		battle._play(player, cycle, true)
 		battle._play(enemy, cycle, true)
 		check(player.anim.animation == cycle
-			and player.anim.flip_h == battle.flip_for(Battle.SIDE_PLAYER, "prehistoric_melee"),
+			and player.anim.flip_h == battle.flip_for(Battle.SIDE_PLAYER, "mythic_hoplite"),
 			"REQ-C04 the player's %s frames are mirrored to face right" % cycle,
 			"flip %s" % str(player.anim.flip_h))
 		check(enemy.anim.animation == cycle
-			and enemy.anim.flip_h == battle.flip_for(Battle.SIDE_ENEMY, "prehistoric_melee"),
+			and enemy.anim.flip_h == battle.flip_for(Battle.SIDE_ENEMY, "mythic_hoplite"),
 			"REQ-C04 the enemy's %s frames are mirrored to face left" % cycle,
 			"flip %s" % str(enemy.anim.flip_h))
 	check(battle.flip_for(Battle.SIDE_PLAYER) != battle.flip_for(Battle.SIDE_ENEMY),
@@ -1975,12 +2139,12 @@ func _test_depth_ordering() -> void:
 		return
 
 	# Depth comes from the lane position, in both directions, and never from spawn order.
-	var left := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 300.0)
-	var right := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 900.0)
+	var left := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 300.0)
+	var right := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 900.0)
 	check(right.node.z_index > left.node.z_index,
 		"REQ-G06 the unit further along the lane draws in front",
 		"%d vs %d" % [right.node.z_index, left.node.z_index])
-	var newcomer := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 200.0)
+	var newcomer := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 200.0)
 	check(newcomer.node.z_index < left.node.z_index,
 		"REQ-G06 the newest unit does not push itself in front of an older one",
 		"%d vs %d" % [newcomer.node.z_index, left.node.z_index])
@@ -2010,8 +2174,8 @@ func _test_depth_ordering() -> void:
 		"%d vs %d" % [effect_layer.z_index, projectile_layer.z_index])
 
 	# A shot that is actually in the air, and a hit that actually happened.
-	var hunter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_hunter", 400.0)
-	battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 480.0)
+	var hunter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", 400.0)
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 480.0)
 	hunter.cooldown = 0.0
 	battle.step(0.02)
 	check(battle.projectiles.size() == 1,
@@ -2144,7 +2308,7 @@ func _test_data_failure() -> void:
 	GameData.install_for_test(previous)
 
 	# A valid data set still boots: the refusal must not be a screen the game cannot leave.
-	check(GameData.shared().ok() and GameData.shared().era_count() == 5,
+	check(GameData.shared().ok() and GameData.shared().era_count() == 3,
 		"REQ-H05 the real data set is still the one the game runs on")
 
 	DirAccess.remove_absolute(BROKEN_DIR + "/balance.json")
@@ -2225,7 +2389,9 @@ func _test_generated_art() -> void:
 			check(sprite != null, "REQ-L01 %s has an illustrated %s" % [era_id, kind],
 				str(ArtLibrary.missing()))
 			if sprite != null:
-				var relative := "structures/%s_%s.png" % [kind, era_id]
+				# The file an era borrows is named after the delivered age it borrows from
+				# (ArtLibrary.ERA_ART), so the check names the file that is actually read.
+				var relative := "structures/%s_%s.png" % [kind, ArtLibrary.era_art(era_id)]
 				var row: Dictionary = data.visuals_for_era(era_index).get(kind, {})
 				var box_w := float(int(row.get("width", 0)))
 				var box_h := float(int(row.get("height", 0)))

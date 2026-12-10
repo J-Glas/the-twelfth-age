@@ -93,6 +93,8 @@ var _enemy_base_bar: ProgressBar
 ## presentation, and neither changes a rule.
 var _speed_button: Button
 var _pause_button: Button
+## The era special, with its charge painted across the button.
+var _special_button: Button
 ## The five queue slots and the caption above them. The slots are rebuilt with the bar; only
 ## their contents change as orders are placed, built and cancelled.
 var _queue_row: HBoxContainer
@@ -174,6 +176,23 @@ func _build() -> void:
 	corner.add_theme_constant_override("separation", 6)
 	corner.position = Vector2(1040, 8)
 	corner.alignment = BoxContainer.ALIGNMENT_END
+	# The era special: one button, its cooldown painted as a fill across the button itself, so
+	# a player reads "not yet" without a number. It sits in the corner with the other match
+	# controls and never over the lane (spec §4).
+	_special_button = Button.new()
+	_special_button.name = "SpecialButton"
+	_special_button.custom_minimum_size = Vector2(120, 26)
+	_special_button.focus_mode = Control.FOCUS_NONE
+	_special_button.pressed.connect(func() -> void: _use_special())
+	var special_fill := ColorRect.new()
+	special_fill.name = "Charge"
+	special_fill.color = Color(0.42, 0.64, 1.0, 0.28)
+	special_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	special_fill.position = Vector2(2, 2)
+	special_fill.size = Vector2(0, 22)
+	_special_button.add_child(special_fill)
+	_special_button.set_meta("fill", special_fill)
+	corner.add_child(_special_button)
 	_timer = _label(corner, "", INK, 15)
 	_timer.custom_minimum_size = Vector2(52, 0)
 	_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -335,7 +354,10 @@ func _bottom_bar() -> void:
 	_roster_scroll.name = "RosterScroll"
 	_roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	_roster_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_roster_scroll.custom_minimum_size = Vector2(0, card_height)
+	# The bar carries more cards than fit once the final era unlocks, so the row scrolls. The
+	# extra pixels are the scrollbar's own room: without them it drew over the card's lower
+	# edge, which read as a clipped card rather than as a row that continues sideways.
+	_roster_scroll.custom_minimum_size = Vector2(0, card_height + 6)
 	# The row follows keyboard focus. Without this a player who recruits with the keyboard
 	# moves the focus to a card that is scrolled out of the bar's one visible row and can no
 	# longer see which card the next Enter will buy (REQ-B03, REQ-I03). Found by reading the
@@ -485,6 +507,35 @@ func _refresh_queue_slots() -> void:
 				int(round(float(row.get("cost", 0.0))))]) 
 		fill.size = Vector2(maxf(0.0, 26.0 * progress), 4)
 		fill.color = BLUE.lerp(INK, 0.35)
+
+
+func _use_special() -> void:
+	if battle.use_special(Battle.SIDE_PLAYER):
+		_ui_sound("era")
+		_refresh()
+
+
+func _refresh_special() -> void:
+	## The button states the ability's own name and how much of its charge is left. When the
+	## era has no ability the button is not drawn at all, rather than drawn dead: a control that
+	## can never work is a lie about what the era can do.
+	if _special_button == null:
+		return
+	var row := battle.special_of(Battle.SIDE_PLAYER)
+	if row.is_empty():
+		_special_button.visible = false
+		return
+	_special_button.visible = true
+	var ready := battle.special_ready(Battle.SIDE_PLAYER)
+	var name := String(row.get("name", "Special"))
+	_special_button.text = name if ready >= 1.0 else "%s  %d%%" % [name, int(ready * 100.0)]
+	_special_button.disabled = not bool(battle.can_use_special(Battle.SIDE_PLAYER)["ok"])
+	_special_button.tooltip_text = ("%s - %d gold, %.0f second cooldown. %s" % [
+		name, int(row.get("cost", 0)), float(row.get("cooldown", 0.0)),
+		String(row.get("blurb", ""))])
+	var fill: ColorRect = _special_button.get_meta("fill")
+	if fill != null:
+		fill.size = Vector2(maxf(0.0, (_special_button.size.x - 4.0) * ready), 22.0)
 
 
 func _cycle_speed() -> void:
@@ -890,9 +941,12 @@ func _refresh() -> void:
 	var snap := battle.snapshot()
 	var player: Dictionary = snap["sides"]["player"]
 	var enemy: Dictionary = snap["sides"]["enemy"]
-	_player_info.text = "YOU  %s    GOLD %d    XP %d/%s    ARMY %d/%d    BASE %d/%d" % [
-		player["era_name"], int(player["supplies"]),
-		int(player["experience"]), _xp_needed(), int(player["units"]),
+	# The experience reads as a fraction only while there is a next era to spend it on: at the
+	# final era "1039/max" was a number with a word where a number belonged.
+	var needed := _xp_needed()
+	var xp := "XP %d" % int(player["experience"]) if needed == "" 		else "XP %d/%s" % [int(player["experience"]), needed]
+	_player_info.text = "YOU  %s    GOLD %d    %s    ARMY %d/%d    BASE %d/%d" % [
+		player["era_name"], int(player["supplies"]), xp, int(player["units"]),
 		battle.population_cap(), int(player["base_health"]),
 		int(player["base_max_health"])]
 	_enemy_info.text = "ENEMY  %s    GOLD -    ARMY %d/%d    BASE %d/%d" % [
@@ -915,13 +969,15 @@ func _refresh() -> void:
 		_rebuild_roster()
 	_refresh_cards()
 	_refresh_queue_slots()
+	_refresh_special()
 	_show_focus_hint()
 
 
 func _xp_needed() -> String:
+	## Empty at the final era, where there is no threshold left to name.
 	var needed := battle.era_advance_experience(Battle.SIDE_PLAYER)
 	if needed < 0.0:
-		return "max"
+		return ""
 	return str(int(needed))
 
 

@@ -75,11 +75,11 @@ func _run_all() -> void:
 	var digest := _write_matrix(matrix)
 
 	# --- the instrument ------------------------------------------------------------------
-	check(units.size() == 12, "REQ-G02 the roster that defines the pairings is loaded",
+	check(units.size() == 9, "REQ-G02 the roster that defines the pairings is loaded",
 		str(units.size()))
 	check(duels.size() == pairing_count, "REQ-G02 every pairing was played",
 		"%d of %d" % [duels.size(), pairing_count])
-	check(pairing_count == 144, "REQ-G02 the matrix holds 144 pairings", str(pairing_count))
+	check(pairing_count == 81, "REQ-G02 the matrix holds 81 pairings", str(pairing_count))
 	check(runs == pairing_count * SEEDS.size(),
 		"REQ-G02 every pairing was played once per seed",
 		"%d of %d" % [runs, pairing_count * SEEDS.size()])
@@ -194,10 +194,11 @@ func _run_all() -> void:
 			"REQ-G03 %s is not dominant against melee and ranged opponents at once" % id,
 			"melee %.3f, ranged %.3f, ceiling %.2f"
 				% [float(scores["melee"]), float(scores["ranged"]), ceiling])
-	# The strictest reading of "strictly dominant" is a unit nobody beats, and the
-	# cost-weighted score cannot see it: sweeping cheap opponents is worth little there. A
-	# sweep is allowed only for the dearest unit in the roster, where it is what the player
-	# paid for. A cheaper unit that sweeps is a unit the roster has no answer to.
+	# The strictest reading of "strictly dominant" is a unit nobody in the whole roster
+	# beats, and the cost-weighted score cannot see it: sweeping cheap opponents is worth
+	# little there. A sweep is allowed only for the dearest unit in the roster, where it is
+	# what the player paid for. A cheaper unit that sweeps is a unit the roster has no
+	# answer to.
 	check(dominance["sweep_violations"].is_empty(),
 		"REQ-G03 the only unit nobody beats is the dearest one",
 		str(dominance["unbeaten"]) + " " + str(dominance["sweep_violations"]))
@@ -544,16 +545,19 @@ func _dominance(roster: Array, results: Dictionary, ceiling: float) -> Dictionar
 			if other == id:
 				continue
 			var opponent_class := String(role[other])
+			var outcome := String(results.get("%s|%s" % [id, other], "draw"))
+			# Being unbeaten is a statement about the whole roster: a siege walker that only
+			# the dearest unit answers still answers it, so siege opponents clear the flag
+			# even though they contribute no score.
+			if outcome != "a":
+				clean = false
 			if not total.has(opponent_class):
 				continue
-			var outcome := String(results.get("%s|%s" % [id, other], "draw"))
 			var base := 0.5
 			if outcome == "a":
 				base = 1.0
 			elif outcome == "b":
 				base = 0.0
-			if outcome != "a":
-				clean = false
 			var weight: float = minf(1.0, float(cost[other]) / maxf(float(cost[id]), 0.001))
 			total[opponent_class] += base * weight
 			counted[opponent_class] += 1
