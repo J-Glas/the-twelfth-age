@@ -1076,6 +1076,28 @@ def _run_loop(run_id: str, hours: float, until_complete: bool, max_sessions: int
                 return 5
             continue
 
+        if not touched:
+            # A session that moved no path has verified nothing: the suites judge a tree this
+            # session did not change, so they pass on work that was never done. Committing here
+            # records a success nobody earned - a limit-stopped 11-second session did exactly
+            # that to T-K05 on 2026-12-10 and pushed the claim to origin.
+            consecutive_failures += 1
+            task.attempts += 1
+            task.status = "failed" if task.attempts >= MAX_ATTEMPTS else "pending"
+            if task.attempts >= MAX_ATTEMPTS:
+                task.status = "blocked"
+                task.notes = (task.notes + " | " if task.notes else "") + \
+                    f"blocked after {task.attempts} attempts with no changes"
+            log(f"{badge('ORANGE NO CHANGE', ORANGE)} {task.id}: the session moved no path; "
+                f"not verified, not committed")
+            write_backlog(backlog, tasks)
+            update_state(state, tasks, task, {"status": "NOT_RUN", "suites": []}, session)
+            if consecutive_failures >= 3:
+                _finish(state, run_id, "repeated sessions with no changes")
+                return 5
+            time.sleep(min(30 * (2 ** (consecutive_failures - 1)), max(5, budget)))
+            continue
+
         consecutive_failures = 0
         passed, suites = run_suites(task.verify, timeout=min(600, max(120, budget)))
         (session.output_dir / "suites.json").write_text(
