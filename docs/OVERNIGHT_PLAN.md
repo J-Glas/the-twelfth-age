@@ -33,7 +33,7 @@ spec's five names; the runbook's list is treated as a paraphrase.
 | WP4 9 pixel-art units + portraits | `[B]` blocked — see `## BLOCKERS` | — | no licence-verifiable pack ships 5 cycles x 2 team palettes for 3 roles x 3 eras |
 | WP5 visual/HUD/audio polish | `[x]` | `29a906b` | 12/12 suites PASS (balance 281, assets 697, smoke 901, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45, export 20); `ruff` 0, `gdlint` 0, `controller_check.py` 44 PASS |
 | WP6 end-to-end QA + screenshots | `[x]` | next commit (the six renders) | full stack re-run green; six fresh 1280x720 engine renders inspected one by one |
-| WP7 Windows build + morning report | `[ ]` | — | — |
+| WP7 Windows build + morning report | `[x]` | this commit | `AgeEvolution.exe` 128.2 MB, `verify_export.ps1` PASS 20 checks (played 509 s, victory, restarted cleanly, notices packed); `reports/OVERNIGHT_MORNING_REPORT.md` written |
 
 ### WP1b — vocabulary unification and ledger consistency (done)
 
@@ -187,6 +187,24 @@ spec's five names; the runbook's list is treated as a paraphrase.
   the invisible special effect. Each was found by looking at a frame, not by a test.
 - **Still honest:** the units in those frames are the inherited legacy sheets. `overnight_era2`
   shows bronze-age soldiers in an Orbital Sci-Fi scene, because WP4 is blocked (see below).
+
+### WP7 — the Windows build and the morning report
+
+- **`game/export/windows/AgeEvolution.exe`** — 128.2 MB, PCK embedded, release template, built by
+  `scripts/export_windows.ps1` from the committed preset with the templates inside the checkout
+  (nothing installed into the user profile).
+- **Verified, not assumed:** `scripts/verify_export.ps1` and therefore the `export` suite (20
+  checks) start the built binary without the editor, play a 509-second match to a `victory`,
+  restart it cleanly, and confirm the pack carries and reads `THIRD_PARTY_NOTICES.txt` plus the
+  version resource and packed settings. Windowed rendering stays PENDING in background mode by
+  design; `-Interactive` exercises it on request.
+- **The night's only page-turn** is `reports/OVERNIGHT_MORNING_REPORT.md`: package status, the
+  six commits, the counts, the licence table, the screenshot index, the build path and the three
+  honest blockers - including the one that matters, that the units in the frames are still the
+  inherited sheets because WP4 is blocked.
+- **Left clean:** no Godot or exported-build process still running, no untracked work in the
+  tree apart from the lifecycle tool's own `.elc.json`, and the `.uid` files Godot generated for
+  this run's new scripts committed alongside them.
 
 ## Status at the end of the Phase-3 session
 
