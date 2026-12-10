@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
- "updated": "2026-12-10T13:13:35Z",
+ "updated": "2026-12-10T14:32:44Z",
  "project": "Age Evolution",
  "phase": "alpha01",
  "currentMilestone": "L",
@@ -172,6 +172,18 @@
    "checks": 935,
    "at": "2026-12-10T13:08:38Z",
    "detail": "tests/fresh_import_check.py: 2021 files copied with no .godot, 704 textures imported from scratch, smoke 935 PASS. Not a suite in tests/run_suites.ps1 - it takes a cold import"
+  },
+  "guide": {
+   "status": "PASS",
+   "exit": 0,
+   "checks": 572,
+   "at": "2026-12-10T14:32:44Z"
+  },
+  "guide_playtest": {
+   "status": "PASS",
+   "exit": 0,
+   "checks": 326,
+   "at": "2026-12-10T14:32:44Z"
   }
  },
  "blockers": {
@@ -366,6 +378,19 @@
     "assets": 686,
     "sim": 85
    }
+  },
+  {
+   "at": "2026-12-10T14:32:44Z",
+   "milestone": "P-6",
+   "what": "Decision P-6 APPROVED by the owner: the Devin player-experience lane at c540e5b is integrated into production master and docs/player_experience/main_menu_hook.patch is applied. The 152 additive files were copied from the verified rehearsal lane ../age-evolution-devin-rehearsal unchanged; the hook patch adds 'How to play' and 'Field guide' under Play in game/scenes/main_menu.gd, the single production file this lane touches. The guide and guide_playtest suites are now first-class entries in tests/run_suites.ps1 and in -Suite all. Fresh headless import, then all six suites green: smoke 935, sim 85, balance 328, assets 686, guide 572, guide_playtest 326. No existing gate displaced; golden fingerprint unchanged. No window opened; automated interaction is not human playtesting (T-P06).",
+   "suites": {
+    "smoke": 935,
+    "sim": 85,
+    "balance": 328,
+    "assets": 686,
+    "guide": 572,
+    "guide_playtest": 326
+   }
   }
  ],
  "totalChecks": 2875,
@@ -417,9 +442,9 @@
   },
   {
    "id": "P-6",
-   "what": "Decide whether the player-experience package is integrated, and whether docs/player_experience/main_menu_hook.patch is applied",
+   "what": "Decision P-6 APPROVED and executed: the player-experience package is integrated into production master and docs/player_experience/main_menu_hook.patch is applied. 152 additive files copied unchanged from the rehearsal lane; the hook patch is the one production-file edit (game/scenes/main_menu.gd). guide and guide_playtest are wired into tests/run_suites.ps1 and -Suite all. Evidence: fresh import + six suites green (smoke 935, sim 85, balance 328, assets 686, guide 572, guide_playtest 326).",
    "why": "The rehearsal proves the package is additive on a2f55f3 (152 files added, 0 tracked files modified) and green (guide 572, guide_playtest 326, smoke 935, balance 328, assets 686, sim 85, unchanged golden fingerprint). It cannot decide the product question: applying the hook patch is the first edit to a production file, and without it no menu entry reaches the guide. Evidence: reports/PLAYER_EXPERIENCE_REHEARSAL.md.",
-   "status": "PENDING"
+   "status": "RESOLVED"
   }
  ],
  "resolvedBlockers": {

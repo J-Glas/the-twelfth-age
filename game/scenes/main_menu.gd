@@ -155,6 +155,24 @@ func _build() -> void:
 	_cue_on_hover(quit)
 	actions.add_child(quit)
 
+	# Player-experience lane: the field guide and the first-battle briefing are standalone
+	# scenes; these two buttons are their only hook into the menu.
+	var learn := HBoxContainer.new()
+	learn.add_theme_constant_override("separation", 12)
+	box.add_child(learn)
+	box.move_child(learn, actions.get_index())
+	for entry in [["How to play", "res://scenes/guide/onboarding.tscn"],
+			["Field guide", "res://scenes/guide/field_guide.tscn"]]:
+		var b := Button.new()
+		b.text = entry[0]
+		b.custom_minimum_size = Vector2(186, 40)
+		var target: String = entry[1]
+		b.pressed.connect(func() -> void:
+			_ui("click")
+			get_tree().change_scene_to_file(target))
+		_cue_on_hover(b)
+		learn.add_child(b)
+
 	var credits := Button.new()
 	credits.text = "Credits & Licences"
 	credits.custom_minimum_size = Vector2(240, 40)

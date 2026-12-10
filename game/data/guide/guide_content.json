@@ -1,0 +1,7 @@
+{
+  "_about": "Structure of the player guide (player-experience lane): which onboarding steps, lessons and glossary terms exist and in what order. The words are in guide_strings.json under the same ids; every number is read from game/data at runtime and never written here. Adding an id here without its strings is reported by tests guide_check.gd.",
+  "onboarding": ["objective", "supplies", "recruit", "roles", "combat", "experience", "eras", "turrets", "victory", "controls", "ready"],
+  "lessons": ["economy", "timing", "attack_defend", "turrets", "advance", "reinforce", "stats", "mistakes"],
+  "glossary": ["supplies", "supply_cap", "bounty", "experience", "era", "era_advance", "population", "turret", "base", "reinforce", "retaliation", "melee", "ranged", "siege", "attack_range", "attack_interval", "dps", "splash", "time_limit", "attrition", "team_colours", "provisional"],
+  "practice_goals": ["train", "ranged", "experience", "turret", "reinforce", "advance"]
+}

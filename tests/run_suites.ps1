@@ -13,7 +13,7 @@
     any suite failed, so a caller cannot mistake a red run for a green one.
 
 .PARAMETER Suite
-    all (default), smoke, sim, balance, assets or export.
+    all (default), smoke, sim, balance, assets, guide, guide_playtest or export.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite smoke
@@ -21,7 +21,7 @@
 param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'duel', 'perf',
                   'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
-                  'base_defence', 'controller', 'artq')]
+                  'base_defence', 'controller', 'artq', 'guide', 'guide_playtest')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -108,7 +108,8 @@ try {
     }
 
     $suites = if ($Suite -eq 'all') {
-        @('balance', 'assets', 'smoke', 'sim', 'duel', 'perf', 'probe', 'acceptance', 'export')
+        @('balance', 'assets', 'smoke', 'sim', 'guide', 'guide_playtest', 'duel', 'perf',
+          'probe', 'acceptance', 'export')
     } else {
         @($Suite)
     }
@@ -133,6 +134,34 @@ try {
                 if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
                 else {
                     $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/match_sim.gd', '--', '--seed=12345')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'guide' {
+                # Player-experience lane: the field guide, first-battle briefing and guided
+                # practice read their data and drive their scenes without a window.
+                $harness = Join-Path $root 'game/tests/guide_check.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"guide","status":"BLOCKED","checks":1,"detail":"game/tests/guide_check.gd does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/guide_check.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'guide_playtest' {
+                # Real-scene interaction for the player-experience scenes; automated
+                # interaction is not human playtesting (T-P06 stays open).
+                $harness = Join-Path $root 'game/tests/guide_playtest.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"guide_playtest","status":"BLOCKED","checks":1,"detail":"game/tests/guide_playtest.gd does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/guide_playtest.gd')
                     $output = $r.Output; $code = $r.Code
                 }
             }
