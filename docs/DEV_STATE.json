@@ -418,6 +418,29 @@
    "history": "Nine of the ten were integrated in 9e1aae9. base_medieval was refused at 86.9 % and shipped from phase05 instead; the studio's correction (65aa53a) reaches 99.6 % measured on visible pixels and is now integrated, which closes BL-2.",
    "gates": "measured on the alpha bounding box, not on the canvas: pipelines/ae_structure_contract.py",
    "status": "PROVISIONAL - no human acceptance record exists for any structure"
+  },
+  "antigravity_phase08_core_art": {
+   "manifests": [
+    "batch02b_structures_READY.json",
+    "batch03_environment_READY.json",
+    "batch03b_destruction_READY.json",
+    "batch04_vfx_READY.json",
+    "batch04b_advanced_vfx_READY.json",
+    "batch04c_reduced_motion_and_ground_READY.json",
+    "batch06_icons_READY.json",
+    "batch06c_ui_chrome_READY.json"
+   ],
+   "source_commit": "1c35567 (studio checkpoint; the eight manifests are byte-identical there and at studio HEAD a747c95 at staging time)",
+   "screen": "pipelines/phase08_import_ready_batches.py --batches batch02b,batch03,batch03b,batch04,batch04b,batch04c,batch06,batch06c",
+   "result": "87 staged and synced, 3 refused",
+   "refused": {
+    "ui/icons/icon_era.png": "REQ-K05 pins this path to the committed UI generator's own bytes",
+    "ui/icons/icon_experience.png": "REQ-K05 pins this path to the committed UI generator's own bytes",
+    "ui/icons/icon_supplies.png": "REQ-K05 pins this path to the committed UI generator's own bytes"
+   },
+   "what": "structures (5 bases + 5 turrets incl. damaged/severe/destroyed), environment props and ground bands, destruction states, VFX stills and animated sheets, reduced-motion variants, ground effects, era icons and UI chrome",
+   "status": "PROVISIONAL - no human acceptance record exists for any of it; whether the art reads well is an open visual-review item",
+   "evidence": "staging 87 verified / 3 refused; fresh headless import 942 steps; fresh_import_check 743 textures with no .godot and smoke PASS 847; assets PASS 686; decision D80"
   }
  },
  "developmentFactory": {

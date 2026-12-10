@@ -59,12 +59,32 @@ MIN_BOX_FILL = contract.MIN_VISIBLE_FILL
 ## refused as a mis-statement rather than a rounding difference.
 MANIFEST_TOLERANCE = 0.03
 
+## REQ-K05 pins the packaged application icon and HUD glyph set to the committed generator's own
+## bytes (`pipelines/phase07_ui_icons.py`, asserted by `tests/asset_integrity.py`). A delivered
+## batch that writes at one of those paths would replace the requirement's subject with
+## provisional art - no human has accepted it - and turn the gate red. The collision is refused
+## by name instead of being shipped and then excused by loosening the check.
+PROTECTED = frozenset({
+    "ui/icon.png",
+    "ui/icons/icon_era.png",
+    "ui/icons/icon_experience.png",
+    "ui/icons/icon_melee.png",
+    "ui/icons/icon_population.png",
+    "ui/icons/icon_ranged.png",
+    "ui/icons/icon_siege.png",
+    "ui/icons/icon_supplies.png",
+})
+
 # The batch key the caller names -> the delivery manifest it resolves to.
 BATCHES = {
     "batch02b": "batch02b_structures_READY.json",
-    "batch04": "batch04_vfx_READY.json",
-    "batch06": "batch06_icons_READY.json",
     "batch03": "batch03_environment_READY.json",
+    "batch03b": "batch03b_destruction_READY.json",
+    "batch04": "batch04_vfx_READY.json",
+    "batch04b": "batch04b_advanced_vfx_READY.json",
+    "batch04c": "batch04c_reduced_motion_and_ground_READY.json",
+    "batch06": "batch06_icons_READY.json",
+    "batch06c": "batch06c_ui_chrome_READY.json",
 }
 
 
@@ -94,6 +114,9 @@ def manifest_commit(name: str) -> str:
 
 def screen(asset: dict) -> tuple[bool, str, str]:
     """(ok, reason, sha) for one manifest entry."""
+    if asset["filename"] in PROTECTED:
+        return False, ("REQ-K05 pins this path to the committed UI generator's own bytes, so a "
+                       "delivered batch cannot replace it"), ""
     path = ART / asset["filename"]
     if not path.is_file():
         return False, f"missing file {asset['filename']}", ""
