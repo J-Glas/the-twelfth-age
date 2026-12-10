@@ -5,18 +5,23 @@ const UI := preload("res://scripts/ui_theme.gd")
 ## The heads-up display. It reads the battle, never writes to it except through the
 ## battle's own public API, so the HUD cannot invent a rule the simulation does not have.
 ##
-## Every status carries a text label as well as a colour (REQ-C04, REQ-D03): the team
-## legend says "you" and "enemy" in words, and a refused purchase prints its reason
-## instead of only flashing red.
+## Every status carries a text label as well as a colour (REQ-C04, REQ-D03): each status row
+## names its side in words ("YOU", "ENEMY") beside the shape that stands for it, and a refused
+## purchase prints its reason instead of only flashing red. There is no legend sentence under
+## the strip: the words are on the rows they describe, where they are read.
 ##
 ## The recruitment bar is built from cards and not from bare buttons (REQ-I03): each card
 ## states the unit's name, its cost, its role as characters and the key that trains it, and
 ## an unavailable card carries the reason the battle's own can_train() gave.
 ##
-## The two moments a match has are presented rather than reported (REQ-I04): an era advance
-## is announced by a banner that names the era, quotes its blurb and takes itself away, and
-## the end of a match is a panel that states the outcome, the era reached, the units trained
-## and the match time next to both ways out. Neither covers the field while the match runs.
+## The two moments a match has are presented rather than reported (REQ-I04): an era advance is
+## announced by a one-line band across the top edge that takes itself away, and the end of a
+## match is a panel that states the outcome, the era reached, the units trained and the match
+## time next to both ways out. Neither covers the field while the match runs.
+##
+## The plate around all of it is the era's (REQ-L05): three themes - stone and bronze, iron and
+## arcane gold, slate and cyan - swapped the moment the player's era changes, so the interface
+## ages with the army instead of staying a grey panel from the first minute to the last.
 
 const BLUE := Color(0.42, 0.64, 1.0)
 const ORANGE := Color(1.0, 0.66, 0.32)
@@ -31,6 +36,13 @@ const ROSTER_WIDTH := 1256.0
 const ROSTER_GAP := 6
 const ROSTER_FULL_ROWS := 1
 const ROSTER_MAX_COLUMNS := 5
+
+## The era cue: one line across the very top edge, 20 px tall, shown for the seconds the data
+## declares. The 68 px box it replaces stood in the upper lane and carried the era's blurb; a
+## match read under a text box is not a match (spec §4, REQ-I04). The top row of the interface
+## starts below it so the cue can never overlap the strip that carries the numbers.
+const ERA_CUE_HEIGHT := 20.0
+const TOP_EDGE_Y := 26.0
 
 var battle: Battle = null
 
@@ -54,11 +66,13 @@ var _end_label: Label
 var _end_summary: Label
 ## The era announcement (REQ-I04): its own timer, so it hides itself without a dismissal and
 ## without stopping the clock the match runs on.
-var _era_banner: Control
-var _era_banner_title: Label
-var _era_banner_blurb: Label
-var _era_banner_timer: float = 0.0
+var _era_cue: Control
+var _era_cue_label: Label
+var _era_cue_timer: float = 0.0
 var _notice_timer: float = 0.0
+## The era plate the interface is currently wearing, as the key `UITheme` knows. Empty until
+## the first theme is applied, which is what makes the first application unconditional.
+var _theme_era: String = ""
 ## The pause sheet: the one place a player can slow the presentation down. It is a display
 ## panel, not a rule, so it offers the visual settings and nothing that changes the match.
 var _pause_sheet: Control
@@ -126,9 +140,10 @@ func _build() -> void:
 	_root.anchor_right = 1.0
 	_root.anchor_bottom = 1.0
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# One visual language for the whole interface: the same ink-outlined plates the menu uses,
-	# so the playable screen stops looking like a developer panel (REQ-L05).
-	_root.theme = UI.build()
+	# One visual language for the whole interface, dressed in the era the match is in: the same
+	# ink-outlined plates the menu uses, so the playable screen stops looking like a developer
+	# panel, and a different plate in each of the three ages (REQ-L05).
+	_root.theme = UI.build(UI.era_key(0))
 	add_child(_root)
 
 	# The status strip: one row per side, each with its team's accent bar and a real health
@@ -139,7 +154,7 @@ func _build() -> void:
 	# belongs at its edge and never on it.
 	var top := PanelContainer.new()
 	top.name = "StatusStrip"
-	top.position = Vector2(10, 8)
+	top.position = Vector2(10, TOP_EDGE_Y)
 	top.custom_minimum_size = Vector2(560, 0)
 	var top_box := VBoxContainer.new()
 	top_box.add_theme_constant_override("separation", 2)
@@ -166,15 +181,10 @@ func _build() -> void:
 	enemy_row.add_child(enemy_stack)
 	_enemy_info = _label(enemy_stack, "", ORANGE, 13)
 	_enemy_base_bar = _health_bar(enemy_stack, ORANGE)
-	# The team cue in words, at 10 px inside the plate: an accessibility statement, not a
-	# caption over the field (REQ-L01). It says which colour is which side for a player who
-	# cannot separate the two hues.
-	var legend := _label(top_box,
-		"Legend: blue is you, from the left. Orange is the enemy, from the right.",
-		DIM, 10)
-	legend.name = "Legend"
-	legend.clip_text = true
-	legend.custom_minimum_size = Vector2(548, 0)
+	# The team cue is the words "YOU" and "ENEMY" on the two rows plus the square and the
+	# triangle beside them (REQ-I02, REQ-L01). A separate legend sentence under the strip said
+	# the same thing a second time and took a line of the field to say it; it is gone, and the
+	# words it carried live on the rows they describe.
 	_root.add_child(top)
 	top.reset_size()
 
@@ -183,7 +193,7 @@ func _build() -> void:
 	var corner := HBoxContainer.new()
 	corner.name = "CornerControls"
 	corner.add_theme_constant_override("separation", 6)
-	corner.position = Vector2(1040, 8)
+	corner.position = Vector2(1040, TOP_EDGE_Y)
 	corner.alignment = BoxContainer.ALIGNMENT_END
 	# The era special: one button, its cooldown painted as a fill across the button itself, so
 	# a player reads "not yet" without a number. It sits in the corner with the other match
@@ -221,7 +231,7 @@ func _build() -> void:
 	# cover (spec §4).
 	_overview = Overview.new()
 	_overview.name = "Overview"
-	_overview.position = Vector2(620, 12)
+	_overview.position = Vector2(620, TOP_EDGE_Y + 4.0)
 	_overview.size = Vector2(400, 14)
 	_overview.battle = battle
 	_overview.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -233,7 +243,8 @@ func _build() -> void:
 	_bottom_bar()
 	_pause_sheet = _build_pause_sheet()
 	_end_panel = _build_end_panel()
-	_era_banner = _build_era_banner()
+	_era_cue = _build_era_cue()
+	_apply_era_theme()
 
 
 func _team_badge(parent: Node, side: int, colour: Color) -> Control:
@@ -789,29 +800,92 @@ func _build_end_panel() -> Control:
 	return panel
 
 
-func _build_era_banner() -> Control:
-	# A banner and not a modal: it ignores the mouse and holds no button, so a player who is
-	# mid-fight when their era turns over keeps playing underneath it (REQ-I04).
+func _build_era_cue() -> Control:
+	## One line across the top edge, and nothing else (REQ-I04, spec §4). It ignores the mouse
+	## and holds no button, so a player who is mid-fight when their era turns over keeps
+	## playing underneath it; it is 20 px tall and lives above the status strip, so there is no
+	## frame of the match it covers.
 	var panel := PanelContainer.new()
-	panel.name = "EraBanner"
-	# Anchored to the top band, under the resource strip: an announcement belongs at the edge
-	# of the field with the rest of the interface, not across the sky above the fighting.
-	panel.position = Vector2(340, 96)
-	panel.size = Vector2(600, 68)
+	panel.name = "EraCue"
+	panel.position = Vector2(0, 0)
+	panel.custom_minimum_size = Vector2(1280, ERA_CUE_HEIGHT)
+	panel.size = Vector2(1280, ERA_CUE_HEIGHT)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.visible = false
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 4)
-	panel.add_child(column)
-	_era_banner_title = _label(column, "", INK, 19)
-	_era_banner_blurb = _label(column, "", DIM, 12)
-	_era_banner_blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_era_banner_blurb.custom_minimum_size = Vector2(560, 0)
+	# Its own plate rather than the panel theme's: the interface plate carries 8 px of padding
+	# and this band is 20 px tall, and the cue's colour is the era's accent, which is the one
+	# thing about it that changes when the era does.
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.75, 0.54, 0.29, 0.22)
+	box.border_color = Color(0.75, 0.54, 0.29)
+	box.border_width_bottom = 1
+	box.content_margin_top = 1.0
+	box.content_margin_bottom = 1.0
+	box.content_margin_left = 10.0
+	box.content_margin_right = 10.0
+	panel.add_theme_stylebox_override("panel", box)
+	var strip := HBoxContainer.new()
+	strip.name = "CueRow"
+	strip.alignment = BoxContainer.ALIGNMENT_CENTER
+	strip.add_theme_constant_override("separation", 8)
+	panel.add_child(strip)
+	_era_cue_label = _label(strip, "", INK, 11)
+	_era_cue_label.name = "EraCueText"
+	_era_cue_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_root.add_child(panel)
 	return panel
 
 
+func _apply_era_theme() -> void:
+	## Swap the whole interface plate to the era the player has reached (REQ-L05). Three things
+	## change and one does not: the panel plates, the borders and the accent colour follow the
+	## era; the team colours stay blue for the player and orange for the enemy, because that is
+	## a rule the player learned in the first minute.
+	var key := UI.era_key(battle.era_index(Battle.SIDE_PLAYER))
+	if key == _theme_era:
+		return
+	_theme_era = key
+	_root.theme = UI.build(key)
+	var p := UI.palette(key)
+	if _era_cue != null and _era_cue.get_child_count() > 0:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(p["accent"], 0.22)
+		box.border_color = Color(p["accent"])
+		box.border_width_bottom = 1
+		box.content_margin_top = 1.0
+		box.content_margin_bottom = 1.0
+		box.content_margin_left = 10.0
+		box.content_margin_right = 10.0
+		_era_cue.add_theme_stylebox_override("panel", box)
+	if _notice != null:
+		_notice.add_theme_color_override("font_color",
+			Color(p["ink"]).lerp(ORANGE, 0.45))
+	# The bars keep their team colour and take the era's well behind them, so the strip reads
+	# as part of the same plate instead of as a bar from a previous age.
+	for bar in [_player_base_bar, _enemy_base_bar]:
+		if bar == null:
+			continue
+		var back := StyleBoxFlat.new()
+		back.bg_color = Color(p["well_bg"]).darkened(0.25)
+		back.set_corner_radius_all(2)
+		bar.add_theme_stylebox_override("background", back)
+	if _special_button != null and _special_button.get_meta("fill") != null:
+		var fill: ColorRect = _special_button.get_meta("fill")
+		fill.color = Color(p["accent"], 0.28)
+	# The cards are rebuilt on the same era change; the ones already on the bar take the new
+	# accent now, so a rebuild and a re-dress can never be a frame apart.
+	for card in _cards:
+		card.set_era(key)
+
+
+## The era plate the HUD is wearing, for the geometry suite to read back: an era theme that
+## never changed would pass a test that only asked whether the overlay existed.
+func era_theme_key() -> String:
+	return _theme_era
+
+
 func _label(parent: Node, text: String, colour: Color, size: int) -> Label:
+
 	var label := Label.new()
 	label.text = text
 	label.add_theme_color_override("font_color", colour)
@@ -853,10 +927,10 @@ func _process(delta: float) -> void:
 		return
 	if _notice_timer > 0.0:
 		_notice_timer -= delta
-	if _era_banner_timer > 0.0:
-		_era_banner_timer -= delta
-		if _era_banner_timer <= 0.0:
-			_era_banner.visible = false
+	if _era_cue_timer > 0.0:
+		_era_cue_timer -= delta
+		if _era_cue_timer <= 0.0:
+			_era_cue.visible = false
 	_refresh()
 	_handle_keys()
 
@@ -978,8 +1052,12 @@ func _refresh() -> void:
 		_pause_sheet.visible = snap["paused"] and not _end_panel.visible
 	if snap["paused"]:
 		_timer.text += "  PAUSED"
+	# The plate first, then the bar: the cards are built into the era's frame, so a new era
+	# never shows a bar of cards in the previous era's colour for a frame.
 	if battle.era_index(Battle.SIDE_PLAYER) != _roster_era:
+		_apply_era_theme()
 		_rebuild_roster()
+	_apply_era_theme()
 	_refresh_cards()
 	_refresh_queue_slots()
 	_refresh_special()
@@ -1031,6 +1109,7 @@ func _rebuild_roster() -> void:
 		card.custom_minimum_size = Vector2(card_width, 0)
 		card.setup(row, battle.data.shortcut_for_slot(slot), role_id,
 			battle.data.role_glyph(role_id), battle.data.is_provisional(unit_id), compact)
+		card.set_era(_theme_era)
 		var chosen: String = unit_id
 		card.button.pressed.connect(func() -> void: _train(chosen))
 		card.button.focus_entered.connect(func() -> void: _set_focused_card(card))
@@ -1092,20 +1171,22 @@ func _on_refused(_side: int, reason: String) -> void:
 
 
 func _on_era_advanced(side: int, era_index: int) -> void:
-	## The era that was reached, in its own words: the name and the blurb come from
-	## ages.json, so the announcement and the ladder cannot drift apart (REQ-I04). Both sides
-	## are announced, because an enemy who has moved up an era is something the player has to
-	## be told before the next wave arrives.
+	## The era that was reached, in its own name from ages.json, on one line (REQ-I04). Both
+	## sides are cued, because an enemy who has moved up an era is something the player has to
+	## be told before the next wave arrives. The blurb stays in the data and off the field: it
+	## is four lines of text, and four lines of text over the lane is what this replaced.
 	var era := battle.data.era(era_index)
 	if era.is_empty():
 		return
-	var reached := "You have reached the %s"
+	var reached := "YOU HAVE REACHED THE %s"
 	if side != Battle.SIDE_PLAYER:
-		reached = "The enemy has reached the %s"
-	_era_banner_title.text = reached % String(era.get("name", "next era"))
-	_era_banner_blurb.text = String(era.get("blurb", ""))
-	_era_banner.visible = true
-	_era_banner_timer = float(battle.data.presentation().get("era_banner_seconds", 2.0))
+		reached = "THE ENEMY HAS REACHED THE %s"
+	_era_cue_label.text = reached % String(era.get("name", "next era")).to_upper()
+	# The cue wears the plate of the era it announces, so the announcement is also the moment
+	# the interface changes.
+	_apply_era_theme()
+	_era_cue.visible = true
+	_era_cue_timer = float(battle.data.presentation().get("era_banner_seconds", 2.0))
 
 
 func _on_match_ended(result: String) -> void:

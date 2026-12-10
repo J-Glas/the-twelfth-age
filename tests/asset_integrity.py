@@ -180,6 +180,28 @@ def main() -> int:
     check(guides == 0, "no shipped unit frame carries a baked team disc or ground guide",
           f"{guides} guide pixel(s)")
 
+    # 1c. The outside-art gate (Hybrid Option C). Nothing in assets/packs/ may reach game/
+    # while it fails its contract: a wrong canvas, padding under the feet, a unit missing a
+    # team, or a sheet that reads as facing left while it declares right-facing. The gate is
+    # run as a process here for the same reason as the sync check - the suite has to see the
+    # exit code a pipeline would see.
+    gate = ROOT / "scripts" / "validate_asset_packs.py"
+    check(gate.is_file(), "the assets/packs gate exists", str(gate))
+    if gate.is_file():
+        packs = subprocess.run(
+            [str(python), str(gate)], capture_output=True, text=True, cwd=ROOT
+        )
+        detail = (packs.stdout or "").strip().splitlines()
+        check(packs.returncode == 0, "every staged pack passes the intake gate",
+              detail[-1][:300] if detail else "")
+        # The gate is only worth having if it moves: mirroring a shipped sheet is a
+        # right-facing frame turned into a left-facing one, and the rule has to catch it.
+        proof = subprocess.run(
+            [str(python), str(gate), "--self-test"], capture_output=True, text=True, cwd=ROOT
+        )
+        check(proof.returncode == 0, "the facing rule catches a mirrored sheet",
+              (proof.stdout or "").strip()[:300])
+
     # 2. The manifest exists and is well formed.
     check(MANIFEST.is_file(), "units_manifest.json exists")
     if not MANIFEST.is_file():

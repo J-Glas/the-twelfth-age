@@ -1788,8 +1788,59 @@
     "acceptance"
    ],
    "attempts": 1,
-   "notes": "Stage one of M4, gated on the owner's screenshot review before the other two eras are forged. (1) The recruitment bar wraps into two rows of compact cards when the roster outgrows a single row, and its scroll container no longer scrolls: nine cards at the final era, all whole, no clipped card, panel geometry unchanged. The smoke suite now measures the computed layout against the bar's declared width instead of eyeballing a screenshot. (2) pipelines/forge_pixel_art.py draws the era's art locally - Pillow only, integer nearest-neighbour upscale, no service and no model - and emits a 2560x720 plate, a 2560x224 midground band, a 512x256 ground tile and the three Mythic Dawn unit sheets (5 cycles, 2 teams, 256x256). Two artefacts the forge itself caught and refuses to ship again: legs drawn from the baseline up left a gap under the torso (a figure in two pieces), and a snow cap drawn as a detached bar above a summit read as an object floating over the mountain. (3) The renderer no longer mirrors a plate that already spans the lane: the only copy on screen was the mirrored one, so the field was reversed rather than tiled. Pending for M4b: the other two eras, and forged structures (the base and turret are still the delivered classical take and read as a different art style beside the forged plate)."
+   "notes": "Stage one of M4, gated on the owner's screenshot review before the other two eras are forged. (1) The recruitment bar wraps into two rows of compact cards when the roster outgrows a single row, and its scroll container no longer scrolls: nine cards at the final era, all whole, no clipped card, panel geometry unchanged. The smoke suite now measures the computed layout against the bar's declared width instead of eyeballing a screenshot. (2) pipelines/forge_pixel_art.py draws the era's art locally - Pillow only, integer nearest-neighbour upscale, no service and no model - and emits a 2560x720 plate, a 2560x224 midground band, a 512x256 ground tile and the three Mythic Dawn unit sheets (5 cycles, 2 teams, 256x256). Two artefacts the forge itself caught and refuses to ship again: legs drawn from the baseline up left a gap under the torso (a figure in two pieces), and a snow cap drawn as a detached bar above a summit read as an object floating over the mountain. (3) The renderer no longer mirrors a plate that already spans the lane: the only copy on screen was the mirrored one, so the field was reversed rather than tiled. Pending for M4b: the other two eras, and forged structures (the base and turret are still the delivered classical take and read as a different art style beside the forged plate). SUPERSEDED by T-N05 (owner instruction, 2026-12-10): the forged pixel art under assets/phase09_forge/, the forge wiring in scripts/sync_game_assets.py and pipelines/forge_pixel_art.py are reverted. Only the two-row recruitment bar layout logic survived, which is what T-N05 keeps."
+  },
+  {
+   "id": "T-N05",
+   "title": "Revert the procedural pixel art, close the duel's siege gap, and rebuild the HUD for native pixel art with per-era themes",
+   "milestone": "M4",
+   "priority": 1,
+   "status": "done",
+   "requires": [
+    "T-N04"
+   ],
+   "requirements": [
+    "REQ-C01",
+    "REQ-C04",
+    "REQ-G03",
+    "REQ-I03",
+    "REQ-I04",
+    "REQ-L01",
+    "REQ-L05"
+   ],
+   "verify": [
+    "assets",
+    "smoke",
+    "duel",
+    "sim",
+    "guide",
+    "guide_playtest",
+    "acceptance"
+   ],
+   "attempts": 1,
+   "notes": "Owner instruction: stop procedural pixel art. Reverted assets/phase09_forge/, pipelines/forge_pixel_art.py, the forge unit sheets and battlefield plates, the units.json art aliases and the forge source in the sync; kept the two-row bar. Closed the duel gap: _self_test_siege_dominance adds the synthetic siege falsification case (streak ends against a siege opponent, scores unmoved, an all-siege roster declares nothing). HUD: the legend sentence is gone, the 68 px era box is replaced by a 20 px top-edge cue, three era themes (mythic_dawn stone/bronze, arcane_empire iron/gold, orbital slate/cyan) swap panels, borders and accents on each advance, nearest-neighbour sampling and a non-antialiased font are pinned in project.godot, and a recruitment card carries a framed portrait slot instead of reading as a grey text button. Evidence: eleven suites PASS (2924 checks), reports/screenshots/m4c_era{0,1,2}_theme.png."
+  },
+  {
+   "id": "T-N06",
+   "title": "Hybrid Option C asset intake: the pack contract and the gate that stops art reaching the game",
+   "milestone": "M4",
+   "priority": 1,
+   "status": "pending",
+   "requires": [
+    "T-N05"
+   ],
+   "requirements": [
+    "REQ-C01",
+    "REQ-C05",
+    "REQ-L01"
+   ],
+   "verify": [
+    "assets",
+    "smoke"
+   ],
+   "attempts": 1,
+   "notes": "assets/packs/README.md states the contract - exact canvases, anchors, the right-facing convention with its stated limitation, the Blue-versus-Orange palette rules, the licences - and scripts/validate_asset_packs.py blocks a pack before import: wrong canvas (scale), padding under the feet, a body more than 48 px off centre, a structure off its baseline, a unit missing a cycle or a team, a portrait or icon at the wrong size, a licence outside the list, and a sheet that reads as facing left against a right-facing declaration. The gate runs on every sync and inside the assets suite; --self-test mirrors the shipped roster and blocks 11 of 12 mirrored sheets, naming the one it cannot read. The import path itself waits for the owner's ComfyUI plates and curated CC0 packs (OA-4): no pack is staged yet, and the gate passes an empty directory rather than pretending there is art."
   }
  ],
- "updated": "2026-12-10T22:40:00Z"
+ "updated": "2026-12-10T20:55:00Z"
 }

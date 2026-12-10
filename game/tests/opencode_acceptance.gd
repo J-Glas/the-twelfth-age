@@ -313,7 +313,12 @@ func _test_hud_accessibility() -> void:
 	var joined := "\n".join(labels)
 	check(joined.contains("YOU"), "A11Y-01 the HUD names the player in words")
 	check(joined.contains("ENEMY"), "A11Y-02 the HUD names the enemy in words")
-	check(joined.contains("Legend"), "A11Y-03 the HUD explains the team cue")
+	# A11Y-03: the team cue is carried where it is read - the words on the status rows and
+	# the square/triangle beside them - not by a legend sentence under the strip, which is
+	# gone. The colour is never the only cue.
+	check(not joined.contains("Legend"), "A11Y-03 no separate legend sentence is needed")
+	check(battle.hud.team_cue_shape(0) == "square" and battle.hud.team_cue_shape(1) == "triangle",
+		"A11Y-03 the team cue is a shape beside the word, not a colour alone")
 	var buttons := _find_all_class(battle.hud, "Button")
 	check(buttons.size() >= 6, "A11Y-04 the HUD exposes the main actions", str(buttons.size()))
 	var roster = battle.data.roster(battle.era_index(0))

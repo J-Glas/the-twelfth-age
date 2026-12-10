@@ -20,29 +20,10 @@ class_name ArtLibrary
 ## is the placeholder the art direction exists to avoid. An entry here is a declared
 ## borrowing, and `tests/asset_integrity.py` still holds the file it borrows to be present.
 const ERA_ART := {
-	"mythic_dawn": "mythic_dawn",
-	"arcane_empire": "medieval",
-	"orbital": "futuristic",
-}
-
-## The age whose art an era borrows when its own file is not staged. M4 is forging one era at a
-## time: Mythic Dawn has its own plate, midground and ground band now, and its structures and
-## emblem are still the delivered classical take. Asking for the era first and the borrowed age
-## second means an era can be half re-dressed while every lookup still resolves.
-const ERA_BORROWED := {
 	"mythic_dawn": "classical",
 	"arcane_empire": "medieval",
 	"orbital": "futuristic",
 }
-
-
-static func era_names(era: String) -> Array[String]:
-	## The era's own name first, then the age it borrows from if that is a different word.
-	var names: Array[String] = [era]
-	var borrowed := String(ERA_BORROWED.get(era, era))
-	if borrowed != era:
-		names.append(borrowed)
-	return names
 
 
 static func era_art(era: String) -> String:
@@ -61,34 +42,18 @@ static var _missing: Array[String] = []
 
 
 static func field_plate(era: String) -> Texture2D:
-	return _first(FIELD_DIR + "field_%s.png", era)
+	return _texture(FIELD_DIR + "field_%s.png" % era_art(era))
 
 
 static func ground_tile(era: String) -> Texture2D:
-	return _first(FIELD_DIR + "ground_%s.png", era)
+	return _texture(FIELD_DIR + "ground_%s.png" % era_art(era))
 
 
 static func mid_layer(era: String) -> Texture2D:
 	## A transparent midground layer standing between the plate and the ground band, so the
 	## field has a third depth to slide against. Optional by construction: without it the
 	## plate alone still fills the frame.
-	return _first(FIELD_DIR + "mid_%s.png", era)
-
-
-static func structure_path(kind: String, era: String, damaged: bool = false) -> String:
-	## The relative path `structure()` will read, in the order it reads them, so a caller that
-	## has to name the file - a test, a manifest, a report - cannot name a different one.
-	var names := era_names(era)
-	for name in names:
-		for suffix in (["_damaged"] if damaged else []):
-			var worn := "structures/%s_%s%s.png" % [kind, name, suffix]
-			if ResourceLoader.exists("res://assets/" + worn):
-				return worn
-	for name in names:
-		var intact := "structures/%s_%s.png" % [kind, name]
-		if ResourceLoader.exists("res://assets/" + intact):
-			return intact
-	return "structures/%s_%s.png" % [kind, String(names[names.size() - 1])]
+	return _texture(FIELD_DIR + "mid_%s.png" % era_art(era))
 
 
 static func structure(kind: String, era: String, damaged: bool = false) -> Texture2D:
@@ -99,11 +64,12 @@ static func structure(kind: String, era: String, damaged: bool = false) -> Textu
 	## building or change what it hides; a missing damaged take falls back to the intact one
 	## rather than to a grown silhouette, because a building that vanishes when it is hit is
 	## worse than a building that does not look hit yet.
+	var age := era_art(era)
 	if damaged:
-		var worn := _first(STRUCTURE_DIR + "%s_%%s_damaged.png" % kind, era)
+		var worn := _texture(STRUCTURE_DIR + "%s_%s_damaged.png" % [kind, age])
 		if worn != null:
 			return worn
-	return _first(STRUCTURE_DIR + "%s_%%s.png" % kind, era)
+	return _texture(STRUCTURE_DIR + "%s_%s.png" % [kind, age])
 
 
 static func effect(file: String) -> Texture2D:
@@ -119,12 +85,12 @@ static func projectile_sprite(file: String) -> Texture2D:
 
 static func era_emblem(era: String) -> Texture2D:
 	## The era's emblem, for the banner that announces a new age (REQ-K05).
-	return _first(UI_DIR + "icons/era_%s.png", era)
+	return _texture(UI_DIR + "icons/era_%s.png" % era_art(era))
 
 
 static func scenery_prop(era: String) -> Texture2D:
 	## A foreground silhouette for the era, drawn in the far band the field already has.
-	return _first(FIELD_DIR + "scenery_%s_prop.png", era)
+	return _texture(FIELD_DIR + "scenery_%s_prop.png" % era_art(era))
 
 
 static func menu_keyart() -> Texture2D:
@@ -139,16 +105,6 @@ static func clear_cache() -> void:
 	## Used by the tests: a cached null would hide a file that appeared after the first ask.
 	_cache.clear()
 	_missing.clear()
-
-
-static func _first(pattern: String, era: String) -> Texture2D:
-	## Ask for the era's own file, then for the age it borrows, and take the first that exists.
-	## A missing file still returns null and the caller keeps its drawn fallback.
-	for name in era_names(era):
-		var found := _texture(pattern % name)
-		if found != null:
-			return found
-	return null
 
 
 static func _texture(path: String) -> Texture2D:

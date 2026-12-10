@@ -83,7 +83,7 @@ func _build() -> void:
 	# A chosen era, so a capture can show the third age without playing through two of them.
 	# The advance goes through the battle's own API, so a base that scales its health or a
 	# roster that unlocks more units behaves exactly as it does in a match.
-	if _era > 0:
+	if _era >= 0:
 		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
 			battle.economy[side]["supplies"] = 100000.0
 			battle.economy[side]["experience"] = 100000.0
@@ -119,6 +119,14 @@ func _build() -> void:
 	var elapsed := 0.0
 	while elapsed < _sim_seconds and not battle.ended:
 		battle._process(step)
+		# Hold the era the capture asked for. Both sides climb on their own during the
+		# simulated time - a frame meant to show the first era's plate was captured showing
+		# the second one - so the experience that reaches the next era is cleared once the
+		# target is reached. A harness rule, not a game rule: a match is unaffected.
+		if _era >= 0:
+			for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+				if battle.era_index(side) >= _era:
+					battle.economy[side]["experience"] = 0.0
 		elapsed += step
 	if _camera > 0.0:
 		battle.set_camera_x(battle.camera_min()

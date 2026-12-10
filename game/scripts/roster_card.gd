@@ -1,6 +1,8 @@
 extends VBoxContainer
 class_name RosterCard
 
+const UI := preload("res://scripts/ui_theme.gd")
+
 ## One entry of the recruitment bar (REQ-I03). The card states what the unit costs, what it
 ## is for and which key trains it before the player spends anything, and when the purchase is
 ## not legal it says why instead of only greying out.
@@ -9,6 +11,11 @@ class_name RosterCard
 ## `game/data`, and the reason comes from `Battle.can_train()`, which the HUD passes in on
 ## every refresh. A card that decided affordability for itself would be a second opinion
 ## about the rules, which is what D52 exists to prevent.
+##
+## What it holds instead of a rule is a face: a framed slot with the unit's portrait in it, or
+## the role's own delivered mark when the portrait is not staged yet, drawn with the era's
+## border around it. A bar of nine grey text buttons is a menu; a bar of framed portraits is a
+## roster.
 
 const INFO_FONT_SIZE := 11
 const COMPACT_FONT_SIZE := 12
@@ -18,6 +25,10 @@ const COMPACT_FONT_SIZE := 12
 ## strip, which already prints both for the card under the pointer or the focus.
 const COMPACT_HEIGHT := 24.0
 const FULL_HEIGHT := 52.0
+## The face plate. A full card has room for a portrait at a size a player can recognise; a
+## compact card has room for the mark alone.
+const SLOT_SIZE := Vector2(28, 28)
+const SLOT_SIZE_COMPACT := Vector2(20, 20)
 
 const READY_COLOUR := Color(0.62, 0.65, 0.72)
 const BLOCKED_COLOUR := Color(1.0, 0.72, 0.36)
@@ -41,6 +52,12 @@ var reason: String = ""
 
 var button: Button
 var info_label: Label
+## The framed face beside the name, and the era whose border the frame is wearing.
+var _slot: PanelContainer
+var _era: String = ""
+var _slot_painted: bool = false
+## True for the two-row bar's cards, which carry their own tighter plate (see set_era).
+var _compact: bool = false
 
 var _blurb: String = ""
 
@@ -59,32 +76,46 @@ func setup(row: Dictionary, shortcut_text: String, role_: String, glyph: String,
 	var marker := ""
 	_blurb = String(row.get("blurb", ""))
 
-	# A face beside the price: a player learns the roster by sight as well as by name. The
-	# portrait is optional by construction - without one the card is exactly what it was.
+	# A face beside the price: a player learns the roster by sight as well as by name. The slot
+	# is drawn whether or not a portrait exists, so a card is never a bare text button, and the
+	# role's own mark stands in the frame until the unit's portrait is staged.
 	var line := HBoxContainer.new()
 	line.name = "Line"
 	line.add_theme_constant_override("separation", 6)
 	add_child(line)
+	_slot = PanelContainer.new()
+	_slot.name = "PortraitSlot"
+	_slot.custom_minimum_size = SLOT_SIZE_COMPACT if compact else SLOT_SIZE
+	_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var face := _face_texture(unit_id)
+	if face != null:
+		var picture := TextureRect.new()
+		picture.name = "Face"
+		picture.texture = face
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		# Nearest neighbour: the portraits are drawn at 64 px and read at 28, and a smooth
+		# resample turns a hand-drawn figure into a smudge (REQ-L05).
+		picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_slot.add_child(picture)
+	line.add_child(_slot)
 	button = Button.new()
 	button.name = "Buy"
 	button.text = "%s  %s  %d%s" % [shortcut, String(row.get("name", unit_id)), cost, marker]
+	# The card's role must stay readable from its characters alone (REQ-I03), so the face is a
+	# plate beside the words and never the thing the words are attached to.
 	button.tooltip_text = _blurb
-	# The portrait rides as the button's own icon, not as a separate image node: the card's role
-	# must stay readable from its characters alone (REQ-I03), and a decorative frame beside the
-	# text would be a second thing a player has to decode.
-	var portrait := _portrait(unit_id)
-	if portrait != null:
-		button.icon = portrait
-		button.expand_icon = true
-		button.add_theme_constant_override("icon_max_width", 30)
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if compact:
+		_compact = true
 		# One line, smaller type, smaller face: the row has to hold five of these inside the
 		# width a single full card used to take across six.
 		button.add_theme_font_size_override("font_size", COMPACT_FONT_SIZE)
-		button.add_theme_constant_override("icon_max_width", 16)
 		button.custom_minimum_size = Vector2(0, COMPACT_HEIGHT)
 		custom_minimum_size = Vector2(custom_minimum_size.x, COMPACT_HEIGHT)
+	# The button fills the card, so the shortcut, the name and the price sit inside the plate
+	# the player clicks instead of hugging its left edge with the rest of the card dead space.
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(button)
 
 	# The role as a delivered mark beside its word, never a raw ASCII arrow ("->", "><") typed
@@ -107,6 +138,10 @@ func setup(row: Dictionary, shortcut_text: String, role_: String, glyph: String,
 		# tooltip read them - but a two-line card does not fit in a bar that has to show nine
 		# units without covering the ground line.
 		info_row.visible = false
+	# The plate is painted last, when the slot, the button and the compact shape all exist: a
+	# card that painted its frame before its own button was built left the button on the
+	# theme's 8 px padding, which is what grew a 24 px row to 31 px.
+	set_era("")
 
 
 func set_reason(reason_text: String, ready_text: String) -> void:
@@ -126,6 +161,71 @@ func set_reason(reason_text: String, ready_text: String) -> void:
 
 func is_available() -> bool:
 	return reason == ""
+
+
+func set_era(era: String) -> void:
+	## The frame around the face is the era's plate (REQ-L05): a stone border in the mythic
+	## dawn, an iron one with a gold inner edge in the arcane empire, a slate one in the orbital
+	## age. A card keeps its own rules and changes only the plate it is drawn on.
+	if era == _era and _slot_painted:
+		return
+	_era = era
+	_slot_painted = true
+	if _slot == null:
+		return
+	var p := UI.palette(era)
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(p["well_bg"])
+	box.border_color = Color(p["accent_dim"])
+	box.set_border_width_all(maxi(1, int(p.get("border_width", 2)) - 1))
+	box.set_corner_radius_all(int(p.get("corner", 0)))
+	box.content_margin_left = 1.0
+	box.content_margin_right = 1.0
+	box.content_margin_top = 1.0
+	box.content_margin_bottom = 1.0
+	_slot.add_theme_stylebox_override("panel", box)
+	if _compact:
+		_paint_compact_button(p)
+
+
+func _paint_compact_button(p: Dictionary) -> void:
+	## A compact card is 24 px tall, and the theme's own button padding (8 px above and below
+	## the label) is taller than that on its own: the card grew to 31 px, two rows of them
+	## pushed the bar's tooltip strip off the bottom of the screen, and the panel clipped the
+	## last row. So the compact button carries its own plate - the era's colours, the era's
+	## border, 3 px of padding instead of 8 - which is 21 px of content in a 24 px row.
+	if button == null:
+		return
+	var accent := Color(p["accent"])
+	var border := Color(p["panel_border"])
+	var well := Color(p["well_bg"])
+	var width: int = maxi(1, int(p.get("border_width", 2)) - 1)
+	var radius := int(p.get("corner", 0))
+	var normal := UI.ink_box(well, border, width, radius)
+	normal.content_margin_top = 3.0
+	normal.content_margin_bottom = 3.0
+	var hover := UI.ink_box(Color(p["hover_bg"]), accent.darkened(0.2), width, radius)
+	hover.content_margin_top = 3.0
+	hover.content_margin_bottom = 3.0
+	var pressed := UI.ink_box(well.darkened(0.35), accent, width, radius)
+	pressed.content_margin_top = 3.0
+	pressed.content_margin_bottom = 3.0
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+
+
+func _face_texture(unit_id_: String) -> Texture2D:
+	## The unit's portrait, or the role's delivered mark standing in for it, or nothing. Both
+	## are looked up through the resource system, so a pack missing either still builds a card
+	## with an empty plate rather than failing.
+	var portrait := _portrait(unit_id_)
+	if portrait != null:
+		return portrait
+	var path := "res://assets/ui/icons/icon_%s.png" % role_id
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	return null
 
 
 func _role_icon() -> TextureRect:

@@ -33,10 +33,9 @@ const GROUND_PARALLAX := 0.6
 ## against the plate's own scale and the two stay registered. The smoke suite asserts the
 ## shipped texture is exactly `MID_BAND_HEIGHT` tall, so a re-crop cannot slide out of
 ## alignment silently.
-## Row of the field frame the mid band starts at. Lowered by the height of a forged tree's
-## root in M4: a band that stopped short of the ground band left the trees hanging above it,
-## and a row of floating silhouettes is the artefact this backdrop exists to avoid.
-const MID_CROP_TOP := 356.0
+## Row of the field frame the mid band starts at. It is the row the delivered plates were
+## cropped at; a band that starts lower leaves the tree line hanging above the ground band.
+const MID_CROP_TOP := 340.0
 const MID_BAND_HEIGHT := 224
 
 ## The colour keys an era row has to carry. They are names, not values: the values live in

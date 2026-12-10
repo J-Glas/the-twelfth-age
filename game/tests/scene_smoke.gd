@@ -87,7 +87,8 @@ func _run_all() -> void:
 	_test_era_specials()
 	_test_era_turrets()
 	_test_end_overlay()
-	_test_era_banner()
+	_test_era_cue()
+	_test_era_themes()
 	_test_team_identity()
 	_test_unit_facing()
 	_test_depth_ordering()
@@ -917,11 +918,24 @@ func _test_hud() -> void:
 		"REQ-I03 the role mark is the delivered icon, not typed characters")
 	var field: Dictionary = battle.data.balance.get("battlefield", {})
 	var panel_top := float(field.get("hud_bottom_panel_y", 0.0))
-	var legend_label: Label = battle.hud.find_child("Legend", true, false) as Label
-	check(legend_label != null and legend_label.get_global_rect().end.y <= panel_top,
-		"REQ-L01 the team cue lives inside the status panel, not across the sky",
-		"none" if legend_label == null else "ends at %.0f vs panel %.0f"
-			% [legend_label.get_global_rect().end.y, panel_top])
+	# REQ-L01: the interface keeps off the lane. The legend sentence that used to sit under the
+	# strip is gone; what is checked is the rule it existed for - no visible interface text
+	# stands in the open lane between the top band and the action bar.
+	check(battle.hud.find_child("Legend", true, false) == null,
+		"REQ-L01 the legend sentence is gone from the HUD")
+	var lane_top := 110.0
+	var intruders: Array = []
+	for label in labels:
+		var text_label := label as Label
+		if text_label == null or not text_label.is_visible_in_tree():
+			continue
+		var rect := text_label.get_global_rect()
+		if rect.size.y > 0.0 and rect.position.y < panel_top and rect.end.y > lane_top:
+			intruders.append(String(text_label.name))
+	check(intruders.is_empty(),
+		"REQ-L01 no interface text stands over the open lane",
+		str(intruders))
+	check(panel_top > lane_top, "REQ-L01 the action bar sits below the lane", str(panel_top))
 	var buttons := _find_all(battle.hud, "Button")
 	check(buttons.size() >= 6, "REQ-B03 the HUD offers recruitment and era controls",
 		str(buttons.size()))
@@ -1653,49 +1667,139 @@ func _test_end_overlay() -> void:
 	battle.free()
 
 
-func _test_era_banner() -> void:
-	# REQ-I04: an era advance is a moment, not a number in the corner. The banner carries the
-	# era's own name and blurb from ages.json, appears exactly when an era is actually
-	# reached, never stands in front of the player's input while the match runs, and takes
-	# itself away on the time the data declares. Both directions are provoked: hidden before
-	# the advance, still up half way through its time, gone after it.
+func _test_era_cue() -> void:
+	# REQ-I04: an era advance is a moment, and the moment is one line on the top edge - not a
+	# number in the corner, and not a box standing over the lane. Four claims: the cue names the
+	# era in the data's own words, appears exactly when an era is reached, is slim enough and
+	# high enough to cover no frame of the match, and takes itself away on the declared time.
 	var scene: PackedScene = load("res://scenes/battle.tscn")
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": false, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)
-	check(battle.hud != null and battle.hud._era_banner != null,
-		"REQ-I04 the HUD carries an era banner")
-	if battle.hud == null or battle.hud._era_banner == null:
+	check(battle.hud != null and battle.hud._era_cue != null,
+		"REQ-I04 the HUD carries an era cue")
+	if battle.hud == null or battle.hud._era_cue == null:
 		battle.free()
 		return
-	var banner: Control = battle.hud._era_banner
+	var cue: Control = battle.hud._era_cue
 	var seconds := float(battle.data.presentation().get("era_banner_seconds", 0.0))
-	check(seconds > 0.0, "REQ-I04 how long the banner stays is declared in the balance data",
+	check(seconds > 0.0, "REQ-I04 how long the cue stays is declared in the balance data",
 		str(seconds))
-	check(not banner.visible, "REQ-I04 the banner stays hidden while no era changes")
-	check(banner.mouse_filter == Control.MOUSE_FILTER_IGNORE,
-		"REQ-I04 the banner never takes a click meant for the field")
+	check(not cue.visible, "REQ-I04 the cue stays hidden while no era changes")
+	check(cue.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+		"REQ-I04 the cue never takes a click meant for the field")
+	# Slim, on the top edge, one line. The box this replaced was 600x68 px at y=96: it carried
+	# the era's blurb and it stood in the upper lane.
+	var field: Dictionary = battle.data.balance.get("battlefield", {})
+	var panel_top := float(field.get("hud_bottom_panel_y", 0.0))
+	check(is_equal_approx(cue.position.y, 0.0) and cue.custom_minimum_size.y <= 24.0,
+		"REQ-I04 the cue is one slim band on the top edge",
+		"y %.0f, %.0f px tall" % [cue.position.y, cue.custom_minimum_size.y])
+	check(cue.position.y + cue.custom_minimum_size.y < panel_top,
+		"REQ-I04 the cue stands above the lane, not in it",
+		"%.0f vs bar at %.0f" % [cue.position.y + cue.custom_minimum_size.y, panel_top])
+	var cue_labels := _find_all(cue, "Label")
+	check(cue_labels.size() == 1, "REQ-I04 the cue is a single line of text",
+		"%d label(s)" % cue_labels.size())
 
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
 	battle.economy[Battle.SIDE_PLAYER]["experience"] = 100000.0
 	check(battle.advance_era(Battle.SIDE_PLAYER),
-		"REQ-I04 the player can advance an era to be announced")
-	check(banner.visible, "REQ-I04 the banner appears on an era advance")
+		"REQ-I04 the player can advance an era to be cued")
+	check(cue.visible, "REQ-I04 the cue appears on an era advance")
 	var reached := battle.data.era(battle.era_index(Battle.SIDE_PLAYER))
-	var banner_text := ""
-	for label in _find_all(banner, "Label"):
-		banner_text += String(label.text) + "\n"
-	check(banner_text.contains(String(reached.get("name", ""))),
-		"REQ-I04 the banner names the era it announces", banner_text)
-	check(String(reached.get("blurb", "")) != ""
-		and banner_text.contains(String(reached.get("blurb", ""))),
-		"REQ-I04 the banner carries the era's blurb from the data", banner_text)
+	var cue_text := String(battle.hud._era_cue_label.text)
+	check(cue_text.contains(String(reached.get("name", "")).to_upper()),
+		"REQ-I04 the cue names the era it announces", cue_text)
+	var blurb := String(reached.get("blurb", ""))
+	check(blurb == "" or not cue_text.contains(blurb),
+		"REQ-I04 the cue carries no blurb over the lane", cue_text)
 
 	battle.hud._process(seconds * 0.5)
-	check(banner.visible, "REQ-I04 the banner is still up half way through its time")
+	check(cue.visible, "REQ-I04 the cue is still up half way through its time")
 	battle.hud._process(seconds * 0.5 + 0.05)
-	check(not banner.visible, "REQ-I04 the banner takes itself away without being dismissed")
+	check(not cue.visible, "REQ-I04 the cue takes itself away without being dismissed")
+	battle.free()
+
+
+func _test_era_themes() -> void:
+	# REQ-L05: the interface is dressed in the era's plate, and the plate changes when the era
+	# does. Three of the claims are readable without a screenshot - the three palettes differ,
+	# a theme really produces a different panel plate for each, and the running HUD swaps its
+	# theme when the player advances. The fourth is a project setting, read as one: a pixel
+	# interface that is sampled smoothly is not a pixel interface.
+	var plates := {}
+	var accents: Array = []
+	for key in UITheme.era_keys():
+		var era_key := String(key)
+		var p: Dictionary = UITheme.palette(era_key)
+		accents.append(Color(p["accent"]))
+		var theme := UITheme.build(era_key)
+		var box := theme.get_stylebox("panel", "PanelContainer") as StyleBoxFlat
+		check(box != null, "REQ-L05 the %s era draws its own panel plate" % era_key)
+		if box != null:
+			check(box.border_color == Color(p["panel_border"]),
+				"REQ-L05 the %s plate wears the era's border" % era_key,
+				box.border_color.to_html())
+			plates[era_key] = "%s|%s|%d" % [box.bg_color.to_html(),
+				box.border_color.to_html(), box.border_width_top]
+	check(plates.size() == 3, "REQ-L05 three eras are themed", str(plates.keys()))
+	if plates.size() == 3:
+		var values: Array = plates.values()
+		check(values[0] != values[1] and values[1] != values[2] and values[0] != values[2],
+			"REQ-L05 each of the three eras has its own plate", str(values))
+	check(accents.size() == 3 and accents[0] != accents[1] and accents[1] != accents[2]
+			and accents[0] != accents[2],
+		"REQ-L05 each era has its own accent colour", str(accents))
+
+	check(int(ProjectSettings.get_setting(
+			"rendering/textures/canvas_textures/default_texture_filter", -1)) == 0,
+		"REQ-L05 textures are sampled nearest-neighbour, so pixel art stays crisp")
+	check(int(ProjectSettings.get_setting("gui/theme/default_font_antialiasing", -1)) == 0,
+		"REQ-L05 the interface font is not antialiased")
+	check(int(ProjectSettings.get_setting("gui/theme/default_font_subpixel_positioning", -1)) == 0,
+		"REQ-L05 the interface font is not subpixel-placed")
+
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 11, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	if battle.hud == null:
+		check(false, "REQ-L05 the HUD is built to be themed")
+		battle.free()
+		return
+	battle.hud._refresh()
+	check(battle.hud.era_theme_key() == UITheme.era_key(0),
+		"REQ-L05 the first era wears the first theme", battle.hud.era_theme_key())
+	var first := battle.hud._root.theme.get_stylebox("panel", "PanelContainer") as StyleBoxFlat
+	# A card carries a framed face, so the bar is portraits and not a row of grey text buttons.
+	var card: RosterCard = battle.hud.roster_cards()[0]
+	check(card != null and card.get_node_or_null("Line/PortraitSlot") != null,
+		"REQ-I03 a recruitment card carries a portrait slot",
+		"none" if card == null else "no slot")
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+	battle.economy[Battle.SIDE_PLAYER]["experience"] = 100000.0
+	while battle.era_index(Battle.SIDE_PLAYER) < battle.data.era_count() - 1:
+		if not battle.advance_era(Battle.SIDE_PLAYER):
+			break
+	battle.hud._refresh()
+	check(battle.hud.era_theme_key() == UITheme.era_key(battle.data.era_count() - 1),
+		"REQ-L05 the HUD swaps to the last era's theme when the player reaches it",
+		battle.hud.era_theme_key())
+	var last := battle.hud._root.theme.get_stylebox("panel", "PanelContainer") as StyleBoxFlat
+	check(first != null and last != null and first.bg_color != last.bg_color,
+		"REQ-L05 the plate around the lane really changed",
+		"none" if first == null or last == null else "%s vs %s"
+			% [first.bg_color.to_html(), last.bg_color.to_html()])
+	var themed_cards := 0
+	for race in battle.hud.roster_cards():
+		if String(race._era) == battle.hud.era_theme_key():
+			themed_cards += 1
+	check(themed_cards == battle.hud.roster_cards().size(),
+		"REQ-L05 the recruitment cards are drawn in the era's frame",
+		"%d of %d" % [themed_cards, battle.hud.roster_cards().size()])
 	battle.free()
 
 
@@ -2393,15 +2497,9 @@ func _test_generated_art() -> void:
 		check(plate != null, "REQ-L01 %s has a battlefield plate" % era_id,
 			str(ArtLibrary.missing()))
 		if plate != null:
-			# A plate is either the size of the window it fills or the size of the whole lane.
-			# The second is what M4 is moving to: a plate as wide as the lane needs no copies,
-			# so the mirror seam the 1280 px plates had to hide behind a tree cannot exist. It
-			# must never be a width that is neither, because that is a plate that is stretched.
-			var lane := float(data.balance.get("battlefield", {}).get("width", 0.0))
-			var width_ok := plate.get_width() == 1280 or float(plate.get_width()) == lane
-			check(width_ok and plate.get_height() == 720,
-				"REQ-L01 %s plate is one field or one lane wide, and one field tall" % era_id,
-				"%dx%d, lane %.0f" % [plate.get_width(), plate.get_height(), lane])
+			check(plate.get_width() == 1280 and plate.get_height() == 720,
+				"REQ-L01 %s plate is the size of the field" % era_id,
+				"%dx%d" % [plate.get_width(), plate.get_height()])
 		check(ArtLibrary.ground_tile(era_id) != null,
 			"REQ-L01 %s has a ground band" % era_id)
 		var mid: Texture2D = ArtLibrary.mid_layer(era_id)
@@ -2412,16 +2510,11 @@ func _test_generated_art() -> void:
 			# places it against the plate's own scale using that crop. The height is
 			# therefore a contract between the pipeline and the drawing, and this is where
 			# a re-crop that would silently slide the layer is caught.
-			# The crop is a contract in HEIGHT: the renderer places the layer at a row of the
-			# field frame and the texture has to be exactly the band it occupies. Its width is
-			# either one field or one lane, the same rule the plate above is held to.
-			var mid_lane := float(data.balance.get("battlefield", {}).get("width", 0.0))
-			var mid_width_ok := mid.get_width() == 1280 or float(mid.get_width()) == mid_lane
-			check(mid_width_ok
+			check(mid.get_width() == 1280
 				and mid.get_height() == BattlefieldBackground.MID_BAND_HEIGHT,
 				"REQ-L01 %s midground layer is the crop the renderer places" % era_id,
-				"%dx%d, expected 1280|%.0fx%d" % [mid.get_width(), mid.get_height(),
-					mid_lane, BattlefieldBackground.MID_BAND_HEIGHT])
+				"%dx%d, expected 1280x%d" % [mid.get_width(), mid.get_height(),
+					BattlefieldBackground.MID_BAND_HEIGHT])
 		for kind in ["base", "turret"]:
 			var sprite: Texture2D = ArtLibrary.structure(kind, era_id)
 			check(sprite != null, "REQ-L01 %s has an illustrated %s" % [era_id, kind],
@@ -2429,7 +2522,7 @@ func _test_generated_art() -> void:
 			if sprite != null:
 				# The file an era borrows is named after the delivered age it borrows from
 				# (ArtLibrary.ERA_ART), so the check names the file that is actually read.
-				var relative := ArtLibrary.structure_path(kind, era_id)
+				var relative := "structures/%s_%s.png" % [kind, ArtLibrary.era_art(era_id)]
 				var row: Dictionary = data.visuals_for_era(era_index).get(kind, {})
 				var box_w := float(int(row.get("width", 0)))
 				var box_h := float(int(row.get("height", 0)))

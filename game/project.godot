@@ -18,8 +18,23 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 
+[gui]
+
+; Crisp type (REQ-L05). The interface is authored for a 1280x720 canvas and read at integer
+; scale, so the font is never resampled smoothly: no antialiasing, no hinting, no subpixel
+; placement, no mipmaps. A blurred glyph belongs to a different art style than a hard pixel.
+theme/default_font_antialiasing=0
+theme/default_font_hinting=0
+theme/default_font_subpixel_positioning=0
+theme/default_font_multichannel_signed_distance_field=false
+theme/default_font_generate_mipmaps=false
+
 [rendering]
 
 renderer/rendering_method="compatibility"
 renderer/rendering_method.mobile="compatibility"
 textures/vram_compression/import_etc2_astc=true
+; Nearest-neighbour sampling for every 2D texture by default (REQ-L05). The pixel art is drawn
+; at its own size and scaled by whole numbers; a linear filter turns a 32 px sprite into a
+; smear the moment it is drawn at any other size.
+textures/canvas_textures/default_texture_filter=0
