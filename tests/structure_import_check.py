@@ -23,15 +23,20 @@ numbers it prints are the ones an integration decision needs.
      `battle.gd` anchors the texture's bottom edge to `ground_y`
   3. it carries one significant component: a second one is debris or smoke the art bible's
      one-component rule does not allow for a building (D72's bound is for a muzzle flash only)
-  4. it fills its box: drawn height >= MIN_BOX_FILL of the declared height, so the era does not
-     get a building with an empty band above it
+  4. it fills its box: the *visible* drawing is at least MIN_VISIBLE_FILL of the declared
+     height, so the era does not get a building with an empty band above it
 
-`MIN_BOX_FILL` is a new contract number and it is stated as one: 0.90 leaves a tenth of the box
-for the label and the health bar that sit above a structure, and it is the smallest value that
-rejects the eight assets measured on 2026-12-09 (they reach 34.5-48.5 % of the declared height).
-It is not an art-bible gate and it is not in `tests/phase03_qa.py`; that file measures units and
-its numbers are unchanged. A tolerance below this one would be a threshold chosen to make a
-batch pass, which is the thing this check exists to prevent.
+The box-fill rule used to compare the fitted *canvas* height with the box, which a canvas that
+is a tenth transparent satisfies while drawing a tenth short. `pipelines/ae_structure_contract.py`
+measures the alpha bounding box instead, and this check reads its verdicts rather than keeping
+a second copy of the numbers: the vertical contract, the bottom-flush rule, the centring rule
+and the sliver floor are all in one place, together with the fixtures that prove the gate can
+still fail. MIN_VISIBLE_FILL stays 0.90: a tenth of the box is left for the label and the health
+bar that sit above a structure, and it is the smallest value that rejects the eight assets
+measured on 2026-12-09 (they reach 34.5-48.5 % of the declared height). It is not an art-bible
+gate and it is not in `tests/phase03_qa.py`; that file measures units and its numbers are
+unchanged. A tolerance below this one would be a threshold chosen to make a batch pass, which is
+the thing this check exists to prevent.
 
 Readability is reported but not gated: the ink share at the size the building is actually drawn
 at is printed next to the game's own in-game floor (`MIN_INGAME_INK` = 0.03 from
@@ -57,17 +62,18 @@ from scipy import ndimage
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "pipelines"))
 import ae_metrics as M  # noqa: E402
+import ae_structure_contract as C  # noqa: E402
 
 VISUALS = os.path.join(ROOT, "game", "data", "visuals.json")
 SHIPPED = os.path.join(ROOT, "game", "assets", "structures")
 REPORT_DIR = os.path.join(ROOT, "reports")
 
-MIN_BOX_FILL = 0.90          # drawn height as a share of the declared footprint height
+MIN_BOX_FILL = C.MIN_VISIBLE_FILL  # visible drawn height as a share of the declared height
 MIN_BOTTOM_CONTACT = 1       # any silhouette on the last row: the texture is not padded below
                              # its own feet, because battle.gd pins that row to the ground line.
                              # The width of the contact is reported, not gated: a keep tapers to a
                              # narrow footing and is still flush.
-ALPHA_SOLID = 128            # what "opaque" means for a silhouette everywhere else in the tree
+ALPHA_SOLID = C.ALPHA_SOLID  # what "opaque" means for a silhouette everywhere else in the tree
 
 
 def declared_boxes():
@@ -104,6 +110,10 @@ def measure(path, box):
     drawn_w, drawn_h = texture_w * scale, texture_h * scale
     ink = float(((rgba[..., :3].max(axis=2) < 80) & mask).sum() / max(1, mask.sum()))
     sizes = components(mask)
+    # The fit and the visible pixels, from the one module that owns the contract. `drawn` above
+    # is the canvas the fit produces; `visible` is the ink inside it, which is what a player sees
+    # and the only number the fill gate may use.
+    contract = C.measure(path, box)
     return {
         "file": os.path.relpath(path, ROOT) if str(path).startswith(ROOT) else str(path),
         "mode": image.mode,
@@ -111,7 +121,11 @@ def measure(path, box):
         "declared_box": [declared_w, declared_h],
         "scale": round(scale, 4),
         "drawn": [round(drawn_w, 1), round(drawn_h, 1)],
-        "box_fill": round(drawn_h / declared_h, 4),
+        "visible": [round(contract.visible[0], 1), round(contract.visible[1], 1)],
+        "box_fill": round(contract.fill, 4),
+        "width_share": round(contract.width_share, 4),
+        "padding_px": list(contract.padding),
+        "side_imbalance": round(contract.side_imbalance, 4),
         "bottom_contact_px": contact,
         "component_count": len(sizes),
         "component_areas": sizes[:5],
@@ -123,8 +137,13 @@ def measure(path, box):
     }
 
 
-def judge(measured):
-    """PASS only when every rule holds; otherwise the list of what failed."""
+def judge(measured, path=None, box=None):
+    """PASS only when every rule holds; otherwise the list of what failed.
+
+    The footprint rules come from `ae_structure_contract.verdicts`, measured on the visible
+    pixels; the rules above are this checker's own. A caller that can hand over the file and box
+    gets the contract rows too, so a batch screen and a shipped audit cannot drift apart.
+    """
     failures = []
     if measured["mode"] != "RGBA":
         failures.append("not RGBA (%s)" % measured["mode"])
@@ -137,9 +156,19 @@ def judge(measured):
         failures.append("%d detached components (areas %s)"
                         % (measured["component_count"], measured["component_areas"]))
     if measured["box_fill"] < MIN_BOX_FILL:
-        failures.append("drawn %.1f px is %.1f %% of the declared %.0f px box (need %d %%)"
-                        % (measured["drawn"][1], 100.0 * measured["box_fill"],
-                           measured["declared_box"][1], int(MIN_BOX_FILL * 100)))
+        failures.append("the visible drawing is %.1f px, %.1f %% of the declared %.0f px box "
+                        "(need %d %%; the canvas fits at %.1f px, so %.1f px of it is padding)"
+                        % (measured["visible"][1], 100.0 * measured["box_fill"],
+                           measured["declared_box"][1], int(MIN_BOX_FILL * 100),
+                           measured["drawn"][1],
+                           max(0.0, measured["drawn"][1] - measured["visible"][1])))
+    if path is not None and box is not None:
+        contract = C.measure(path, box)
+        for ok, what, detail in C.verdicts(contract):
+            # The fill row is already reported above, in this checker's own wording.
+            if ok or what.startswith("the visible drawing fills"):
+                continue
+            failures.append("%s: %s" % (what, detail))
     return failures
 
 
@@ -164,7 +193,7 @@ def check_batch(manifest_path):
             continue
         digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
         measured = measure(path, boxes[(kind, era)])
-        failures = judge(measured)
+        failures = judge(measured, path, boxes[(kind, era)])
         if digest != asset.get("sha256"):
             failures.insert(0, "sha256 differs from the manifest")
         texture_manifest = asset.get("dimensions")
@@ -178,7 +207,8 @@ def check_batch(manifest_path):
                      "failures": failures, **measured})
     return {
         "_about": "Structure import screen. Every rule is one this game already relies on; "
-                  "MIN_BOX_FILL is the contract number this check adds.",
+                  "MIN_VISIBLE_FILL is the contract number this check adds, measured on the "
+                  "alpha bounding box and not on the canvas.",
         "batch": manifest.get("batch_id") or os.path.basename(manifest_path),
         "manifest": os.path.relpath(os.path.abspath(manifest_path), ROOT),
         "manifest_claims": {"status": manifest.get("status"),
@@ -204,7 +234,7 @@ def check_shipped():
             rows.append({"asset_id": "%s_%s" % (kind, era), "verdict": "MISSING"})
             continue
         measured = measure(path, box)
-        failures = judge(measured)
+        failures = judge(measured, path, box)
         rows.append({"asset_id": "%s_%s" % (kind, era), "era": era, "kind": kind,
                      "verdict": "FAIL" if failures else "PASS",
                      "failures": failures, **measured})
@@ -237,7 +267,7 @@ def main():
 
     if not a.json:
         print("%-18s %-6s %10s %7s %5s %5s  %s"
-              % ("asset", "kind", "drawn", "fill", "comp", "ink", "verdict"))
+              % ("asset", "kind", "visible", "fill", "comp", "ink", "verdict"))
         for row in report["rows"]:
             if row["verdict"] in ("MISSING", "NOT A STRUCTURE"):
                 print("%-18s %-6s %10s %7s %5s %5s  %s"
@@ -245,8 +275,8 @@ def main():
                          row["verdict"]))
                 continue
             print("%-18s %-6s %6.1fx%-5.1f %6.1f%% %5d %5.2f  %s"
-                  % (row.get("asset_id"), row.get("kind", ""), row["drawn"][0],
-                     row["drawn"][1], 100.0 * row["box_fill"], row["component_count"],
+                  % (row.get("asset_id"), row.get("kind", ""), row["visible"][0],
+                     row["visible"][1], 100.0 * row["box_fill"], row["component_count"],
                      row["ink_share"], row["verdict"]))
             for failure in row["failures"]:
                 print("%-18s   - %s" % ("", failure))

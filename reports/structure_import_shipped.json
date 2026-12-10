@@ -24,7 +24,19 @@
     94.6,
     224.0
    ],
-   "box_fill": 1.0,
+   "visible": [
+    92.6,
+    223.0
+   ],
+   "box_fill": 0.9956,
+   "width_share": 0.5787,
+   "padding_px": [
+    2,
+    0,
+    2,
+    2
+   ],
+   "side_imbalance": 0.0,
    "bottom_contact_px": 162,
    "component_count": 1,
    "component_areas": [
@@ -59,7 +71,19 @@
     137.4,
     244.0
    ],
-   "box_fill": 1.0,
+   "visible": [
+    135.4,
+    243.0
+   ],
+   "box_fill": 0.9959,
+   "width_share": 0.7875,
+   "padding_px": [
+    2,
+    0,
+    2,
+    2
+   ],
+   "side_imbalance": 0.0,
    "bottom_contact_px": 272,
    "component_count": 1,
    "component_areas": [
@@ -94,7 +118,19 @@
     140.4,
     240.0
    ],
-   "box_fill": 1.0,
+   "visible": [
+    138.4,
+    239.0
+   ],
+   "box_fill": 0.9959,
+   "width_share": 0.7865,
+   "padding_px": [
+    2,
+    0,
+    2,
+    2
+   ],
+   "side_imbalance": 0.0,
    "bottom_contact_px": 11,
    "component_count": 1,
    "component_areas": [
@@ -117,30 +153,42 @@
    "file": "game\\assets\\structures\\base_medieval.png",
    "mode": "RGBA",
    "texture": [
-    156,
-    236
+    313,
+    474
    ],
    "declared_box": [
     168.0,
     236.0
    ],
-   "scale": 1.0,
+   "scale": 0.4979,
    "drawn": [
-    156.0,
+    155.8,
     236.0
    ],
-   "box_fill": 1.0,
-   "bottom_contact_px": 3,
+   "visible": [
+    153.8,
+    235.0
+   ],
+   "box_fill": 0.9958,
+   "width_share": 0.9158,
+   "padding_px": [
+    2,
+    0,
+    2,
+    2
+   ],
+   "side_imbalance": 0.0,
+   "bottom_contact_px": 272,
    "component_count": 1,
    "component_areas": [
-    26438
+    93685
    ],
-   "ink_share": 0.277,
+   "ink_share": 0.21,
    "corners_transparent": true,
-   "texture_top_gap_px": 0,
+   "texture_top_gap_px": 2,
    "texture_side_margin_px": [
-    0,
-    0
+    2,
+    2
    ]
   },
   {
@@ -164,7 +212,19 @@
     146.8,
     210.0
    ],
-   "box_fill": 1.0,
+   "visible": [
+    144.8,
+    209.0
+   ],
+   "box_fill": 0.9953,
+   "width_share": 0.9654,
+   "padding_px": [
+    2,
+    0,
+    2,
+    2
+   ],
+   "side_imbalance": 0.0,
    "bottom_contact_px": 16,
    "component_count": 1,
    "component_areas": [
@@ -199,7 +259,19 @@
     53.0,
     112.0
    ],
-   "box_fill": 1.0,
+   "visible": [
+    51.0,
+    111.0
+   ],
+   "box_fill": 0.9912,
+   "width_share": 0.7089,
+   "padding_px": [
+    2,
+    0,
+    2,
+    2
+   ],
+   "side_imbalance": 0.0,
    "bottom_contact_px": 71,
    "component_count": 1,
    "component_areas": [
@@ -234,7 +306,19 @@
     91.3,
     122.0
    ],
-   "box_fill": 1.0,
+   "visible": [
+    89.3,
+    121.0
+   ],
+   "box_fill": 0.9919,
+   "width_share": 0.9703,
+   "padding_px": [
+    2,
+    0,
+    2,
+    2
+   ],
+   "side_imbalance": 0.0,
    "bottom_contact_px": 135,
    "component_count": 1,
    "component_areas": [
@@ -269,7 +353,19 @@
     76.3,
     110.0
    ],
-   "box_fill": 1.0,
+   "visible": [
+    74.3,
+    109.0
+   ],
+   "box_fill": 0.991,
+   "width_share": 0.7742,
+   "padding_px": [
+    2,
+    0,
+    2,
+    2
+   ],
+   "side_imbalance": 0.0,
    "bottom_contact_px": 118,
    "component_count": 1,
    "component_areas": [
@@ -304,7 +400,19 @@
     63.9,
     118.0
    ],
-   "box_fill": 1.0,
+   "visible": [
+    61.7,
+    116.9
+   ],
+   "box_fill": 0.9908,
+   "width_share": 0.9349,
+   "padding_px": [
+    2,
+    0,
+    2,
+    2
+   ],
+   "side_imbalance": 0.0,
    "bottom_contact_px": 114,
    "component_count": 1,
    "component_areas": [
@@ -339,7 +447,19 @@
     49.5,
     104.0
    ],
-   "box_fill": 1.0,
+   "visible": [
+    47.5,
+    103.0
+   ],
+   "box_fill": 0.9905,
+   "width_share": 0.7668,
+   "padding_px": [
+    2,
+    0,
+    2,
+    2
+   ],
+   "side_imbalance": 0.0,
    "bottom_contact_px": 6,
    "component_count": 1,
    "component_areas": [

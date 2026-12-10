@@ -5,13 +5,13 @@
   "studio": "Antigravity (independent art studio, separate repository)",
   "source_repository": "../age-evolution-art",
   "source_repository_remote": null,
-  "source_commit": "35709ac12201",
+  "source_commit": "0e222e088f72",
   "_source_commit_note": "the studio HEAD when this staging ran; the studio commits concurrently, so delivery_commits pins each manifest and the per-file sha256 pins the bytes.",
   "delivery_manifests": [
    "batch02b_structures_READY.json"
   ],
   "delivery_commits": {
-   "batch02b_structures_READY.json": "99569f0"
+   "batch02b_structures_READY.json": "65aa53a"
   },
   "regenerable_here": false,
   "note": "The generator is a hosted image service with a quota, so these bytes cannot be reproduced in this project. The manifest hash is the record."
@@ -71,6 +71,20 @@
    ],
    "kind": "turret",
    "era": "classical",
+   "technical_validation": "PASS",
+   "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
+  },
+  "structures/base_medieval.png": {
+   "asset_id": "base_medieval",
+   "batch": "batch02b",
+   "sha256": "b6797f956daa59f428f354f27efdd7205009bacedfde5abfe5c143e386ce9300",
+   "bytes": 178716,
+   "dimensions": [
+    313,
+    474
+   ],
+   "kind": "base",
+   "era": "medieval",
    "technical_validation": "PASS",
    "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
   },
@@ -145,12 +159,5 @@
    "subjective_visual_approval": "PENDING_HUMAN_REVIEW"
   }
  },
- "refused": {
-  "base_medieval": {
-   "batch": "batch02b",
-   "filename": "structures/base_medieval.png",
-   "reason": "renders 205 px into a 236 px box (86.9 %, the contract is 90 %)",
-   "verdict": "REFUSED"
-  }
- }
+ "refused": {}
 }

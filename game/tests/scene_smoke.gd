@@ -33,6 +33,19 @@ const MIN_CYCLE_FRAMES := 3
 ## not a colour, so an unparsable palette value is a failed check instead of a plausible black.
 const UNPARSED_COLOUR := Color(-1.0, -1.0, -1.0, -1.0)
 
+## REQ-L01: the structure footprint contract, measured on visible pixels.
+## `pipelines/ae_structure_contract.py` holds the same numbers for the delivery screen and for
+## `tests/structure_import_check.py`; the fixture test at the bottom of this file fails if the
+## two ever disagree. What "opaque" means for a silhouette, everywhere in the tree.
+const ALPHA_SOLID := 128
+## Visible drawn height as a share of the footprint the era declares. A tenth of the box is
+## left for the label and the health bar that hang above a structure.
+const MIN_VISIBLE_FILL := 0.90
+## Side padding may differ by this share of the canvas width before the drawing is off centre.
+const MAX_SIDE_IMBALANCE := 0.02
+## Below this share of the box width the delivery is a sliver rather than a narrow building.
+const MIN_VISIBLE_WIDTH_SHARE := 0.30
+
 var failures: Array = []
 var checks: int = 0
 
@@ -1782,29 +1795,80 @@ func _test_generated_art() -> void:
 			check(sprite != null, "REQ-L01 %s has an illustrated %s" % [era_id, kind],
 				str(ArtLibrary.missing()))
 			if sprite != null:
-				# The drawn take is fitted inside the footprint the era declares by the smaller
-				# of the two scales (battle.gd `_add_structure_art`), so the *texture* may be
-				# larger than the box — a 2x take is delivered on purpose and scaled down.
-				# What the contract actually promises is that the fitted drawing sits inside
-				# the footprint and that it touches one bound: the winning ratio is the
-				# minimum, so one axis lands exactly on its declared size. Checking the fitted
-				# size instead of the texture size catches both an overflow and a take that
-				# renders too small to fill its box - the defect that let a 43 %-fill base
-				# pass as illustrated art.
+				var relative := "structures/%s_%s.png" % [kind, era_id]
 				var row: Dictionary = data.visuals_for_era(era_index).get(kind, {})
 				var box_w := float(int(row.get("width", 0)))
 				var box_h := float(int(row.get("height", 0)))
+				# REQ-L01, the acceptance model this replaces. The gate used to compare the
+				# *texture's* dimensions with the footprint and to accept a take that touched
+				# one bound. Two things were wrong with that. Godot answers `get_width()` from
+				# `.godot/imported/`, so a PNG replaced without a re-import was measured as the
+				# previous take - the suite passed on art that was no longer in the tree. And a
+				# texture is a canvas, not a drawing: transparent padding costs footprint
+				# without appearing in the fit arithmetic at all, so a padded take reported
+				# "fills one bound" while standing shorter than the era declares.
+				#
+				# Three independent measurements follow, in order of how much they prove:
+				#   1. the bytes on disk are the bytes the manifest recorded (no stale import);
+				#   2. the imported texture is the size of those bytes (no stale import either);
+				#   3. the *visible* pixels fill the box, stand on the ground line and are
+				#      centred on their canvas (the drawing, not the canvas).
+				var bytes := FileAccess.get_file_as_bytes("res://assets/" + relative)
+				var entry: Dictionary = art.get(relative, {})
+				check(not bytes.is_empty(), "REQ-L01 %s is read from the project" % relative)
+				check(_sha256(bytes) == String(entry.get("sha256", "")),
+					"REQ-L01 %s is the file the manifest records" % relative,
+					"the packaged bytes differ from the sync's record")
+				var header := _png_size(bytes)
+				check(header == Vector2i(sprite.get_width(), sprite.get_height()),
+					"REQ-L01 %s is imported from the file on disk, not an earlier one" % relative,
+					"the file is %s but the engine serves %dx%d: the import cache is stale, "
+					% [str(header), sprite.get_width(), sprite.get_height()]
+					+ "so every measurement below would be about art that is not in the tree")
+				var bounds := _alpha_bounds(sprite.get_image())
+				check(bounds.size.x > 0 and bounds.size.y > 0,
+					"REQ-L01 %s has an opaque silhouette" % relative,
+					"nothing at or above alpha %d" % ALPHA_SOLID)
 				var ratio := minf(box_h / float(maxi(sprite.get_height(), 1)),
 					box_w / float(maxi(sprite.get_width(), 1)))
 				var drawn_w := float(sprite.get_width()) * ratio
 				var drawn_h := float(sprite.get_height()) * ratio
+				var visible_w := float(bounds.size.x) * ratio
+				var visible_h := float(bounds.size.y) * ratio
 				check(drawn_w <= box_w + 0.5 and drawn_h <= box_h + 0.5,
 					"REQ-L01 %s %s fits its declared footprint" % [era_id, kind],
 					"drawn %.1fx%.1f in %.0fx%.0f" % [drawn_w, drawn_h, box_w, box_h])
+				# The fit touches a bound by construction - the winning ratio is the minimum -
+				# so this row is a statement about the arithmetic, not about the picture. It is
+				# kept because a NaN or a zero-sized texture would be caught here, and it is
+				# labelled as what it is so it is never mistaken for the scale gate below.
 				check(maxf(drawn_w / maxf(box_w, 1.0), drawn_h / maxf(box_h, 1.0)) >= 0.99,
-					"REQ-L01 %s %s fills one bound of its footprint" % [era_id, kind],
-					"drawn %.1fx%.1f in %.0fx%.0f, so it floats inside the box"
-						% [drawn_w, drawn_h, box_w, box_h])
+					"REQ-L01 %s %s fits one bound of its footprint" % [era_id, kind],
+					"drawn %.1fx%.1f in %.0fx%.0f" % [drawn_w, drawn_h, box_w, box_h])
+				# The scale gate itself: visible height against the declared height. This is
+				# the number a player judges and the one a padded canvas cannot fake.
+				check(visible_h >= MIN_VISIBLE_FILL * box_h,
+					"REQ-L01 %s %s draws at the height its era declares" % [era_id, kind],
+					"visible %.1f of %.0f px (%.1f %%, the contract is %.0f %%); the canvas fits "
+					% [visible_h, box_h, 100.0 * visible_h / maxf(box_h, 1.0),
+					   MIN_VISIBLE_FILL * 100.0]
+					+ "at %.1f px, so %.1f px of it is transparent" % [drawn_h, drawn_h - visible_h])
+				# Rect2i.end is exclusive, so a drawing on the last row ends at the height.
+				check(bounds.end.y == sprite.get_height(),
+					"REQ-L01 %s %s stands on the bottom of its canvas" % [era_id, kind],
+					"%d px of transparent padding below the feet, and battle.gd pins that row "
+					% (sprite.get_height() - bounds.end.y) + "to the ground line")
+				var margin_left := bounds.position.x
+				var margin_right := sprite.get_width() - 1 - bounds.end.x
+				check(abs(margin_left - margin_right) <= int(ceil(MAX_SIDE_IMBALANCE
+						* float(sprite.get_width()))),
+					"REQ-L01 %s %s is centred on its canvas" % [era_id, kind],
+					"%d px left and %d px right; the sprite is placed by its canvas width, so the "
+					% [margin_left, margin_right] + "building would land off its own hit box")
+				check(visible_w >= MIN_VISIBLE_WIDTH_SHARE * box_w,
+					"REQ-L01 %s %s is a building and not a sliver" % [era_id, kind],
+					"visible %.1f of %.0f px wide" % [visible_w, box_w])
+	_test_structure_contract_fixtures()
 
 	var scene: PackedScene = load("res://scenes/battle.tscn")
 	var battle := scene.instantiate() as Battle
@@ -1970,3 +2034,140 @@ func _find_all(root_node: Node, class_name_: String) -> Array:
 			found.append(child)
 		found.append_array(_find_all(child, class_name_))
 	return found
+
+
+func _png_size(bytes: PackedByteArray) -> Vector2i:
+	## The dimensions the PNG file itself declares, read from its IHDR chunk.
+	##
+	## This is the anchor the import cache cannot fake. `Texture2D.get_width()` answers from
+	## `.godot/imported/`, so after a PNG is replaced without a re-import the engine keeps
+	## serving the previous take and every measurement made on the texture is about art that is
+	## no longer in the tree. The file on disk is what a build ships.
+	if bytes.size() < 24 or bytes[0] != 0x89 or bytes[1] != 0x50:
+		return Vector2i.ZERO
+	# IHDR stores both dimensions big-endian, which is the opposite of decode_u32's order.
+	return Vector2i(_be32(bytes, 16), _be32(bytes, 20))
+
+
+func _be32(bytes: PackedByteArray, offset: int) -> int:
+	return (bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) 		| bytes[offset + 3]
+
+
+func _sha256(bytes: PackedByteArray) -> String:
+	var context := HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	context.update(bytes)
+	return context.finish().hex_encode()
+
+
+func _alpha_bounds(image: Image) -> Rect2i:
+	## The bounding box of every pixel at or above ALPHA_SOLID: what is actually drawn.
+	##
+	## `Image.get_used_rect()` is faster but answers for alpha > 0, which counts a near-invisible
+	## halo as part of the drawing. The contract is about pixels a player can see, so this counts
+	## the same threshold `pipelines/ae_structure_contract.py` does. It measures 2 ms on a
+	## 156x236 take and 8 ms on a 313x474 one, which is cheap enough to run per structure.
+	if image == null:
+		return Rect2i()
+	var width := image.get_width()
+	var height := image.get_height()
+	var data := image.get_data()
+	if width <= 0 or height <= 0 or data.size() < width * height * 4:
+		return Rect2i()
+	var min_x := width
+	var min_y := height
+	var max_x := -1
+	var max_y := -1
+	for y in range(height):
+		var row := y * width * 4
+		for x in range(width):
+			if data[row + x * 4 + 3] >= ALPHA_SOLID:
+				if x < min_x:
+					min_x = x
+				if x > max_x:
+					max_x = x
+				if y < min_y:
+					min_y = y
+				max_y = y
+	if max_x < 0:
+		return Rect2i()
+	return Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1)
+
+
+func _structure_fill(image: Image, box: Vector2) -> float:
+	## Visible drawn height as a share of the declared footprint height, using the same fit
+	## `battle.gd: _add_structure_art` applies.
+	if image == null or box.y <= 0.0:
+		return 0.0
+	var bounds := _alpha_bounds(image)
+	if bounds.size.y <= 0:
+		return 0.0
+	var ratio := minf(box.y / float(maxi(image.get_height(), 1)),
+		box.x / float(maxi(image.get_width(), 1)))
+	return float(bounds.size.y) * ratio / box.y
+
+
+func _test_structure_contract_fixtures() -> void:
+	## REQ-L01: the gate above has to be able to fail, and to fail for the right reason.
+	##
+	## A gate nobody has seen refuse anything is a gate nobody knows works - the box-fill
+	## assertion that this replaced reported PASS for a whole batch of art that rendered at 34
+	## to 49 % of its declared height. These canvases are drawn in memory, so proving the gate
+	## can refuse never damages a delivery: one candidate that must pass, and four that must be
+	## refused, each for a different reason.
+	var box := Vector2(168.0, 236.0)
+	var good := _fixture_canvas(Vector2i(313, 474), 470, 2, 0, 0)
+	var padded := _fixture_canvas(Vector2i(313, 474), 300, 90, 0, 0)
+	var sunk := _fixture_canvas(Vector2i(313, 474), 380, 2, 60, 0)
+	var sideways := _fixture_canvas(Vector2i(313, 474), 470, 2, 0, 40)
+	var sliver := _fixture_canvas(Vector2i(313, 474), 470, 60, 0, 0, 24)
+	var short := _fixture_canvas(Vector2i(296, 362), 358, 2, 0, 0)
+	var empty := Image.create(313, 474, false, Image.FORMAT_RGBA8)
+
+	var good_fill := _structure_fill(good, box)
+	check(good_fill >= MIN_VISIBLE_FILL,
+		"REQ-L01 the fixture that fills its box is accepted",
+		"%.1f %% of the height" % (good_fill * 100.0))
+	var short_fill := _structure_fill(short, box)
+	check(short_fill < MIN_VISIBLE_FILL,
+		"REQ-L01 a take that renders short of its box is refused",
+		"%.1f %% of the height, and the contract is %.0f %%" % [short_fill * 100.0,
+			MIN_VISIBLE_FILL * 100.0])
+	var padded_fill := _structure_fill(padded, box)
+	check(padded_fill < MIN_VISIBLE_FILL,
+		"REQ-L01 a padded canvas around a correct drawing is refused",
+		"%.1f %% of the height: the padding costs footprint the fit cannot see"
+			% (padded_fill * 100.0))
+	var sunk_fill := _structure_fill(sunk, box)
+	check(sunk_fill < MIN_VISIBLE_FILL
+			and _alpha_bounds(sunk).end.y != sunk.get_height(),
+		"REQ-L01 a drawing that floats above the ground line is refused",
+		"%.1f %% of the height and %d px above the last row" % [sunk_fill * 100.0,
+			sunk.get_height() - _alpha_bounds(sunk).end.y])
+	var sideways_bounds := _alpha_bounds(sideways)
+	var imbalance := absf(sideways_bounds.position.x
+		- float(sideways.get_width() - 1 - sideways_bounds.end.x))
+	check(imbalance > MAX_SIDE_IMBALANCE * float(sideways.get_width()),
+		"REQ-L01 a drawing pushed to one side of its canvas is refused",
+		"%.0f px of imbalance in %d px" % [imbalance, sideways.get_width()])
+	var sliver_bounds := _alpha_bounds(sliver)
+	check(float(sliver_bounds.size.x) < MIN_VISIBLE_WIDTH_SHARE * box.x,
+		"REQ-L01 a sliver that fills the height is refused",
+		"%d px of visible width against a %.0f px floor"
+			% [sliver_bounds.size.x, MIN_VISIBLE_WIDTH_SHARE * box.x])
+	check(_alpha_bounds(empty) == Rect2i() and is_zero_approx(_structure_fill(empty, box)),
+		"REQ-L01 an empty canvas is refused")
+
+
+func _fixture_canvas(canvas: Vector2i, draw_height: int, side_pad: int, bottom_pad: int,
+		off_centre: int, body_width: int = -1) -> Image:
+	## A transparent canvas with an opaque body of a known size in a known place, so the gate
+	## above can be shown refusing a candidate without a delivery having to be damaged.
+	var image := Image.create(canvas.x, canvas.y, false, Image.FORMAT_RGBA8)
+	var width := body_width if body_width > 0 else int(float(canvas.x) * 0.62)
+	width = mini(width, maxi(1, canvas.x - 2 * side_pad))
+	var left := clampi((canvas.x - width) / 2 + off_centre, 0, canvas.x - 1)
+	var top := maxi(canvas.y - bottom_pad - draw_height, 0)
+	var body := Rect2i(left, top, width, maxi(canvas.y - bottom_pad - top, 0))
+	image.fill_rect(body, Color(0.59, 0.55, 0.51, 1.0))
+	return image

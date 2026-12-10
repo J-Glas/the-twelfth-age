@@ -11,11 +11,17 @@ Three things are checked before a byte is staged, and a failure is a refusal, no
 
   1. the file exists and its sha256 equals the manifest's;
   2. it is RGBA PNG at exactly the declared dimensions (a resized file is not the delivery);
-  3. it fills the footprint box it declares - `rendered_gameplay_size` height over
-     `target_gameplay_footprint` height must clear `MIN_BOX_FILL`, the same 0.90 contract
-     `tests/structure_import_check.py` enforces. A batch that declares a 236 px box and
-     draws 205 px is not shipped at a smaller size to make the number pass; it is refused
-     and named, because scaling it up would change the footprint the other eras are held to.
+  3. it fills the footprint box it declares - measured on the delivery's visible alpha
+     bounds, not on its own claim. `rendered_gameplay_size` is a number the delivery writes
+     about itself, so a gate that compares it with `target_gameplay_footprint` asks the
+     studio to grade its own homework: batch02b declared 156 px into a 236 px box and passed
+     while the drawing inside the canvas was still short. `ae_structure_contract` measures the
+     alpha bounding box, fits it by the same ratio `battle.gd` applies, and requires the
+     *visible* drawing to clear `MIN_VISIBLE_FILL` of the box, to stand on the canvas's last
+     row, to be centred on it, and not to be a sliver. A batch that declares a 236 px box and
+     draws 205 px is not shipped at a smaller size to make the number pass; it is refused and
+     named. The manifest's own claim is still read, as a second opinion: a delivery whose
+     declared rendered size disagrees with what its bytes show is refused too.
 
 Staged, not integrated: this writes `assets/phase08/`, and `scripts/sync_game_assets.py`
 remains the only path into `game/` (D50). The phase manifest it leaves behind records the
@@ -43,7 +49,15 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT.parent / "age-evolution-art"
 STAGE = ROOT / "assets" / "phase08"
-MIN_BOX_FILL = 0.90
+sys.path.insert(0, str(ROOT / "pipelines"))
+import ae_structure_contract as contract  # noqa: E402
+
+## The contract numbers live in one module, so the staging screen, `tests/structure_import_check.py`
+## and the suite the game ships cannot disagree about what "fills its footprint" means.
+MIN_BOX_FILL = contract.MIN_VISIBLE_FILL
+## How far the delivery's own declared render size may sit from the measurement before it is
+## refused as a mis-statement rather than a rounding difference.
+MANIFEST_TOLERANCE = 0.03
 
 # The batch key the caller names -> the delivery manifest it resolves to.
 BATCHES = {
@@ -96,13 +110,32 @@ def screen(asset: dict) -> tuple[bool, str, str]:
     except OSError as exc:
         return False, f"unreadable PNG: {exc}", digest
 
-    declared = asset.get("target_gameplay_footprint") or asset.get("target_gameplay_size")
-    rendered = asset.get("rendered_gameplay_size") or asset.get("target_gameplay_size")
-    if declared and rendered and declared[1]:
-        fill = rendered[1] / declared[1]
-        if fill < MIN_BOX_FILL:
-            return False, (f"renders {rendered[1]} px into a {declared[1]} px box "
-                           f"({fill * 100:.1f} %, the contract is {MIN_BOX_FILL * 100:.0f} %)"), digest
+    # A footprint the delivery is fitted into - a structure - is measured on its visible
+    # pixels. Everything else (an icon, a sheet, a scenery prop) is drawn at its own size, so
+    # there is no fit to contract and the fill rule would be measuring a box nobody declared.
+    footprint = asset.get("target_gameplay_footprint")
+    if footprint and len(footprint) == 2 and footprint[1]:
+        box = (float(footprint[0]), float(footprint[1]))
+        measured = contract.measure(path, box)
+        ok, reason = contract.passes(measured)
+        if not ok:
+            return False, (f"visible drawing is {measured.visible[1]:.0f}x{measured.visible[0]:.0f} "
+                           f"px inside a {box[0]:.0f}x{box[1]:.0f} px box "
+                           f"({measured.fill * 100:.1f} % of the height, the contract is "
+                           f"{MIN_BOX_FILL * 100:.0f} %) - {reason}"), digest
+        # The delivery's own arithmetic is a claim, not evidence: hold it against the bytes.
+        rendered = asset.get("rendered_gameplay_size")
+        if rendered and rendered[1]:
+            claimed = rendered[1] / box[1]
+            if abs(claimed - measured.fill) > MANIFEST_TOLERANCE:
+                return False, (f"the manifest claims {rendered[1]} px into a {box[1]} px box but "
+                               f"the bytes measure {measured.visible[1]:.1f} px "
+                               f"({measured.fill * 100:.1f} %)"), digest
+    else:
+        measured = contract.measure(path, (float(asset["dimensions"][0]),
+                                           float(asset["dimensions"][1])))
+        if measured.bbox is None:
+            return False, f"nothing opaque at or above alpha {contract.ALPHA_SOLID}", digest
     return True, "", digest
 
 

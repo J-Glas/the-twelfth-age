@@ -1,407 +1,426 @@
 {
-  "schema": 1,
-  "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
-  "updated": "2026-12-10T12:20:00Z",
-  "project": "Age Evolution",
-  "phase": "alpha01",
-  "currentMilestone": "L",
-  "currentTask": "T-K05",
-  "run": {
-    "id": "20261209T162100Z",
-    "startedAt": "2026-12-09T16:21:00Z",
-    "deadlineAt": "2026-12-09T22:30:00Z",
-    "hoursAuthorised": 6.2,
-    "elapsedSeconds": 0,
-    "sessionsCompleted": 1,
-    "tokens": {
-      "prompt": 0,
-      "completion": 0,
-      "total": 0,
-      "measured": false,
-      "note": "This session ran as one agent turn, not as controller sessions; the harness reports the token count, the agent cannot read it."
-    },
-    "costUsd": 0.0,
-    "lastStopReason": "deadline"
+ "schema": 1,
+ "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
+ "updated": "2026-12-10T18:40:00Z",
+ "project": "Age Evolution",
+ "phase": "alpha01",
+ "currentMilestone": "L",
+ "currentTask": "T-K05",
+ "run": {
+  "id": "20261209T162100Z",
+  "startedAt": "2026-12-09T16:21:00Z",
+  "deadlineAt": "2026-12-09T22:30:00Z",
+  "hoursAuthorised": 6.2,
+  "elapsedSeconds": 0,
+  "sessionsCompleted": 1,
+  "tokens": {
+   "prompt": 0,
+   "completion": 0,
+   "total": 0,
+   "measured": false,
+   "note": "This session ran as one agent turn, not as controller sessions; the harness reports the token count, the agent cannot read it."
   },
-  "requirements": {
-    "_about": "Evidence ladder from docs/DEFINITION_OF_DONE.md. Not verified work is never COMPLETE.",
-    "REQ-A01": "TEST_VERIFIED",
-    "REQ-A02": "TEST_VERIFIED",
-    "REQ-A03": "TEST_VERIFIED",
-    "REQ-A04": "TEST_VERIFIED",
-    "REQ-A05": "TEST_VERIFIED",
-    "REQ-A06": "TEST_VERIFIED",
-    "REQ-A07": "TEST_VERIFIED",
-    "REQ-A08": "TEST_VERIFIED",
-    "REQ-A09": "TEST_VERIFIED",
-    "REQ-A10": "TEST_VERIFIED",
-    "REQ-A11": "TEST_VERIFIED",
-    "REQ-A12": "TEST_VERIFIED",
-    "REQ-B01": "TEST_VERIFIED",
-    "REQ-B02": "TEST_VERIFIED",
-    "REQ-B03": "TEST_VERIFIED",
-    "REQ-B04": "TEST_VERIFIED",
-    "REQ-B05": "TEST_VERIFIED",
-    "REQ-B06": "TEST_VERIFIED",
-    "REQ-B07": "TEST_VERIFIED",
-    "REQ-B08": "TEST_VERIFIED",
-    "REQ-B09": "TEST_VERIFIED",
-    "REQ-B10": "TEST_VERIFIED",
-    "REQ-C01": "RUNTIME_VERIFIED",
-    "REQ-C02": "TEST_VERIFIED",
-    "REQ-C03": "TEST_VERIFIED",
-    "REQ-C04": "RUNTIME_VERIFIED",
-    "REQ-C05": "TEST_VERIFIED",
-    "REQ-D01": "TEST_VERIFIED",
-    "REQ-D02": "TEST_VERIFIED",
-    "REQ-D03": "TEST_VERIFIED",
-    "REQ-D04": "TEST_VERIFIED",
-    "REQ-D05": "TEST_VERIFIED",
-    "REQ-E01": "RUNTIME_VERIFIED",
-    "REQ-E02": "TEST_VERIFIED",
-    "REQ-E03": "RUNTIME_VERIFIED",
-    "REQ-E04": "RUNTIME_VERIFIED",
-    "REQ-F01": "TEST_VERIFIED",
-    "REQ-F02": "TEST_VERIFIED",
-    "REQ-F03": "TEST_VERIFIED",
-    "REQ-F04": "TEST_VERIFIED",
-    "REQ-F05": "TEST_VERIFIED",
-    "REQ-F06": "TEST_VERIFIED",
-    "REQ-G01": "TEST_VERIFIED",
-    "REQ-G02": "TEST_VERIFIED",
-    "REQ-G03": "TEST_VERIFIED",
-    "REQ-G04": "TEST_VERIFIED",
-    "REQ-G05": "TEST_VERIFIED",
-    "REQ-G06": "TEST_VERIFIED",
-    "REQ-G07": "TEST_VERIFIED",
-    "REQ-G08": "TEST_VERIFIED",
-    "REQ-G09": "TEST_VERIFIED",
-    "REQ-G10": "TEST_VERIFIED",
-    "REQ-H01": "TEST_VERIFIED",
-    "REQ-H02": "TEST_VERIFIED",
-    "REQ-H03": "TEST_VERIFIED",
-    "REQ-H04": "TEST_VERIFIED",
-    "REQ-H05": "TEST_VERIFIED",
-    "REQ-H07": "TEST_VERIFIED",
-    "REQ-H08": "TEST_VERIFIED",
-    "REQ-I01": "TEST_VERIFIED",
-    "REQ-I02": "TEST_VERIFIED",
-    "REQ-I03": "TEST_VERIFIED",
-    "REQ-I04": "TEST_VERIFIED",
-    "REQ-J01": "NOT_STARTED",
-    "REQ-K01": "TEST_VERIFIED",
-    "REQ-K02": "TEST_VERIFIED",
-    "REQ-K03": "TEST_VERIFIED",
-    "REQ-K04": "TEST_VERIFIED",
-    "REQ-K05": "NOT_STARTED",
-    "REQ-L01": "TEST_VERIFIED",
-    "REQ-L04": "TEST_VERIFIED",
-    "REQ-L05": "TEST_VERIFIED",
-    "REQ-L06": "TEST_VERIFIED",
-    "REQ-M01": "TEST_VERIFIED",
-    "REQ-M02": "IN_PROGRESS",
-    "REQ-M03": "NOT_STARTED",
-    "REQ-M04": "BLOCKED"
+  "costUsd": 0.0,
+  "lastStopReason": "deadline"
+ },
+ "requirements": {
+  "_about": "Evidence ladder from docs/DEFINITION_OF_DONE.md. Not verified work is never COMPLETE.",
+  "REQ-A01": "TEST_VERIFIED",
+  "REQ-A02": "TEST_VERIFIED",
+  "REQ-A03": "TEST_VERIFIED",
+  "REQ-A04": "TEST_VERIFIED",
+  "REQ-A05": "TEST_VERIFIED",
+  "REQ-A06": "TEST_VERIFIED",
+  "REQ-A07": "TEST_VERIFIED",
+  "REQ-A08": "TEST_VERIFIED",
+  "REQ-A09": "TEST_VERIFIED",
+  "REQ-A10": "TEST_VERIFIED",
+  "REQ-A11": "TEST_VERIFIED",
+  "REQ-A12": "TEST_VERIFIED",
+  "REQ-B01": "TEST_VERIFIED",
+  "REQ-B02": "TEST_VERIFIED",
+  "REQ-B03": "TEST_VERIFIED",
+  "REQ-B04": "TEST_VERIFIED",
+  "REQ-B05": "TEST_VERIFIED",
+  "REQ-B06": "TEST_VERIFIED",
+  "REQ-B07": "TEST_VERIFIED",
+  "REQ-B08": "TEST_VERIFIED",
+  "REQ-B09": "TEST_VERIFIED",
+  "REQ-B10": "TEST_VERIFIED",
+  "REQ-C01": "RUNTIME_VERIFIED",
+  "REQ-C02": "TEST_VERIFIED",
+  "REQ-C03": "TEST_VERIFIED",
+  "REQ-C04": "RUNTIME_VERIFIED",
+  "REQ-C05": "TEST_VERIFIED",
+  "REQ-D01": "TEST_VERIFIED",
+  "REQ-D02": "TEST_VERIFIED",
+  "REQ-D03": "TEST_VERIFIED",
+  "REQ-D04": "TEST_VERIFIED",
+  "REQ-D05": "TEST_VERIFIED",
+  "REQ-E01": "RUNTIME_VERIFIED",
+  "REQ-E02": "TEST_VERIFIED",
+  "REQ-E03": "RUNTIME_VERIFIED",
+  "REQ-E04": "RUNTIME_VERIFIED",
+  "REQ-F01": "TEST_VERIFIED",
+  "REQ-F02": "TEST_VERIFIED",
+  "REQ-F03": "TEST_VERIFIED",
+  "REQ-F04": "TEST_VERIFIED",
+  "REQ-F05": "TEST_VERIFIED",
+  "REQ-F06": "TEST_VERIFIED",
+  "REQ-G01": "TEST_VERIFIED",
+  "REQ-G02": "TEST_VERIFIED",
+  "REQ-G03": "TEST_VERIFIED",
+  "REQ-G04": "TEST_VERIFIED",
+  "REQ-G05": "TEST_VERIFIED",
+  "REQ-G06": "TEST_VERIFIED",
+  "REQ-G07": "TEST_VERIFIED",
+  "REQ-G08": "TEST_VERIFIED",
+  "REQ-G09": "TEST_VERIFIED",
+  "REQ-G10": "TEST_VERIFIED",
+  "REQ-H01": "TEST_VERIFIED",
+  "REQ-H02": "TEST_VERIFIED",
+  "REQ-H03": "TEST_VERIFIED",
+  "REQ-H04": "TEST_VERIFIED",
+  "REQ-H05": "TEST_VERIFIED",
+  "REQ-H07": "TEST_VERIFIED",
+  "REQ-H08": "TEST_VERIFIED",
+  "REQ-I01": "TEST_VERIFIED",
+  "REQ-I02": "TEST_VERIFIED",
+  "REQ-I03": "TEST_VERIFIED",
+  "REQ-I04": "TEST_VERIFIED",
+  "REQ-J01": "NOT_STARTED",
+  "REQ-K01": "TEST_VERIFIED",
+  "REQ-K02": "TEST_VERIFIED",
+  "REQ-K03": "TEST_VERIFIED",
+  "REQ-K04": "TEST_VERIFIED",
+  "REQ-K05": "NOT_STARTED",
+  "REQ-L01": "TEST_VERIFIED",
+  "REQ-L04": "TEST_VERIFIED",
+  "REQ-L05": "TEST_VERIFIED",
+  "REQ-L06": "TEST_VERIFIED",
+  "REQ-M01": "TEST_VERIFIED",
+  "REQ-M02": "IN_PROGRESS",
+  "REQ-M03": "NOT_STARTED",
+  "REQ-M04": "BLOCKED"
+ },
+ "tests": {
+  "_about": "Last observed result per suite. Written by tests/run_suites.ps1 through the controller.",
+  "smoke": {
+   "status": "PASS",
+   "exit": 0,
+   "checks": 847,
+   "at": "2026-12-10T18:30:00Z"
   },
-  "tests": {
-    "_about": "Last observed result per suite. Written by tests/run_suites.ps1 through the controller.",
-    "smoke": {
-      "status": "PASS",
-      "exit": 0,
-      "checks": 717,
-      "at": "2026-12-10T02:05:00Z"
-    },
-    "sim": {
-      "status": "PASS",
-      "exit": 0,
-      "checks": 85,
-      "at": "2026-12-10T00:25:00Z"
-    },
-    "balance": {
-      "status": "PASS",
-      "exit": 0,
-      "checks": 328,
-      "at": "2026-12-10T00:25:00Z"
-    },
-    "assets": {
-      "status": "PASS",
-      "exit": 0,
-      "checks": 666,
-      "at": "2026-12-09T23:59:00Z"
-    },
-    "export": {
-      "status": "PASS",
-      "exit": 0,
-      "checks": 20,
-      "at": "2026-12-10T02:30:00Z"
-    },
-    "duel": {
-      "status": "PASS",
-      "exit": 0,
-      "checks": 40,
-      "at": "2026-12-10T00:25:00Z"
-    },
-    "perf": {
-      "status": "PASS",
-      "exit": 0,
-      "checks": 14,
-      "at": "2026-12-09T22:40:00Z"
-    },
-    "probe": {
-      "status": "PASS",
-      "exit": 0,
-      "checks": 12,
-      "at": "2026-12-09T22:40:00Z"
-    },
-    "acceptance": {
-      "status": "PASS",
-      "exit": 0,
-      "checks": 44,
-      "at": "2026-12-09T22:40:00Z"
-    },
-    "controller": {
-      "status": "PASS",
-      "exit": 0,
-      "checks": 44,
-      "at": "2026-12-10T02:05:00Z"
-    },
-    "artq": {
-      "status": "PASS",
-      "exit": 0,
-      "checks": 912,
-      "at": "2026-12-09T23:59:00Z",
-      "detail": "every pixel gate passes across 60 cycles after frame registration (D74)"
-    }
+  "sim": {
+   "status": "PASS",
+   "exit": 0,
+   "checks": 85,
+   "at": "2026-12-10T18:32:00Z"
   },
-  "blockers": {
-    "_about": "Open blockers, each with the category from the operating model.",
-    "BL-2": {
-      "what": "Batch 02b base_medieval renders 205 px into the 236 px footprint it declares (86.9 % box fill, the contract is 90 %), so it cannot be shipped at the scale the other four eras are held to. The shipped medieval base therefore falls back to the phase05 local_generation asset: ten structures pass the screen, but the medieval base is not the delivered generation and the five bases are not one set.",
-      "category": "EXTERNAL_CAPABILITY",
-      "requiredAction": "Ask the studio for a corrected base_medieval whose drawn height fills its declared footprint, or a corrected footprint declaration with the art regenerated at that height. Do not lower MIN_BOX_FILL."
-    }
+  "balance": {
+   "status": "PASS",
+   "exit": 0,
+   "checks": 328,
+   "at": "2026-12-10T18:31:00Z"
   },
-  "ownerActions": [
-    {
-      "id": "OA-1",
-      "what": "Record the human visual verdict for the seven remaining unit cycles in reports/human_acceptance_phase03.json",
-      "blocking": false,
-      "note": "The prototype uses them as explicitly marked PROVISIONAL art. Nothing claims they are approved."
-    },
-    {
-      "id": "OA-2",
-      "what": "Enter the Kopia backup password and register the repository lifecycle",
-      "blocking": false,
-      "note": "Preserved from docs/BACKUP_AND_RECOVERY.md. The pending full Kopia backup and the clean-machine bootstrap validation are NOT done and must not be claimed."
-    },
-    {
-      "id": "OA-3",
-      "what": "Decide how the project states the origin of the five battlefield plates, which were generated by a hosted service rather than locally",
-      "blocking": false,
-      "note": "README.md and AGENTS.md say all art is original and generated locally with Apache-2.0/MIT models. The five plates staged by pipelines/phase06_prepare.py were delivered by an external studio and generated with a hosted model, so that sentence does not cover them. The provenance is recorded truthfully in game/assets/art_manifest.json (origin: external_cloud) and assets/phase06/phase06_manifest.json; the wording of the project's own claim is left for the owner, because it is a positioning and licensing statement rather than a pipeline detail. Every plate remains PROVISIONAL."
-    }
-  ],
-  "latestBuild": {
-    "path": "game/export/windows/AgeEvolution.exe",
-    "sizeMb": 128.3,
-    "pckEmbedded": true,
-    "engine": "4.7.2.stable.official.ed1daf0bf",
-    "verifiedAt": "2026-12-10T02:30:00Z",
-    "commit": "9250e20 + frame registration and structure-anchor fixes",
-    "evidence": "Rebuilt after the phase 03 frame registration, the structure wear/smoke anchor fix, the registered-frame sync and the recruitment focus change. Verified headless by the export suite: started without the editor, played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly, the pack carries THIRD_PARTY_NOTICES.txt and the artefact names itself 'Age Evolution' 0.3.0 in both its version resource and its packed settings. Windowed rendering PENDING - background mode never opens a window, so this is not evidence that it draws."
+  "assets": {
+   "status": "PASS",
+   "exit": 0,
+   "checks": 686,
+   "at": "2026-12-10T18:31:00Z"
   },
-  "recentCommits": [
-    "docs(report): the visual alpha run, what it measured and what it did not verify",
-    "the visuals pass: plates, structures, props, portraits, audio, UI theme",
-    "d76f4b2 docs(art): the take is the right unit of selection, and this take has a weapon defect",
-    "5772e63 docs(report): T-J06 is fixed in this run, not merely queued",
-    "9acdc9b fix(controller): a large path set can no longer kill the run",
-    "6f33400 docs(report): final numbers, milestone J outcomes, and the incidents that cost real time",
-    "b1e96ff chore(project): Adopt the researched mechanics one at a time, each behind its own gate",
-    "9dc9a48 chore(project): The grenadier's attack frame must not shed a fragment",
-    "8f9d181 chore(project): An AI-vs-AI match must be decided by play, not by the time limit",
-    "7b4623c chore(project): The controller's invariants are checked by a suite, and the ledger persists"
-  ],
-  "history": [
-    {
-      "at": "2026-12-09T16:42:00Z",
-      "milestone": "K",
-      "what": "Era-specific structure visuals land in the game: game/data/visuals.json (five base and five turret silhouettes, seven projectile families mapped to all twelve units, two damage-state thresholds) drawn by battle.gd, verified by scene_smoke REQ-K01..K03 (530 thresholds, 557 checks). T-J07 session path scope added to the controller.",
-      "suites": {
-        "smoke": 557,
-        "sim": 85,
-        "balance": 328,
-        "assets": 468,
-        "export": 20,
-        "duel": 40,
-        "perf": 14,
-        "probe": 12,
-        "acceptance": 44,
-        "controller": 44
-      }
-    },
-    {
-      "at": "2026-12-09T17:27:00Z",
-      "milestone": "K",
-      "what": "T-K04: each era stands four silhouette shapes on the far ridge from visuals.json scenery rows, drawn on the horizon so the ground line does not move. scene_smoke REQ-K04 (564 checks). Exported build rebuilt and self-tested to victory.",
-      "suites": {
-        "smoke": 564
-      }
-    },
-    {
-      "at": "2026-12-09T19:00:04Z",
-      "milestone": "L",
-      "what": "T-L08: the studio's delivered battlefield batch replaces the field. Five 1280x720 plates staged with a readability pass measured per era (body-to-back separation 28.4-29.4 luma against the era's own unit sprite, up from 8.0-21.5 as delivered), five seamless ground bands derived from each plate's own band (seam 0.00), and five midground layers with the delivered white-sky residue keyed out (87k px across the set) and cropped to the 224 rows that are drawn, which is 64% less texture per era. The sync gained a phase ordering so a later phase wins a shared path, and every manifest entry now records its origin and its phase. scene_smoke REQ-L01 grew eight checks (layer present, crop contract, draw order, parallax depth order, provenance) - 659 checks pass.",
-      "suites": {
-        "smoke": 659,
-        "assets": 476,
-        "sim": 85,
-        "balance": 328,
-        "duel": 40,
-        "perf": 14,
-        "probe": 12,
-        "acceptance": 44,
-        "controller": 44
-      }
-    },
-    {
-      "at": "2026-12-09T22:40:00Z",
-      "milestone": "L",
-      "what": "T-L05 completed: the delivered 190-file audio pack is the soundscape, not only the nine synthesised cues. The derivation now names every delivered take from a cue (25 cues over 25 events, 190 variants) and fails the run if any take is unreachable, named twice, or absent - the check that caught the first table leaving 40 takes with no cue at all. Era-scoped cues (firearms in two ages, an energy weapon in one, no age advancing *into* stone) carry the pack's own reason and resolve to the nearest covered era instead of going silent, which the smoke suite now proves by asking the director for every cue in every age rather than reading the table's shape. New call sites: blunt impact selected by weapon family from visuals.json, base destruction, turret collapse, structure built, supplies collected, and the UI's hover/confirm/back/denied cues on the menu, the credits screen and the pause sheet; music ships at zero with its own setting. The 190 files are recorded in docs/LICENSES.md between markers, generated by the same pipeline, because a hand-written list of 190 names is a list that drifts. Also repaired: REQ-L02 and REQ-L03 were in the ledger as TEST_VERIFIED with no definition in docs/PRODUCT_REQUIREMENTS.md and no task in the backlog; they are removed and the L series is now written down (L01, L04, L05, L06), so the controller's over-claim invariant passes on the record instead of being excused.",
-      "suites": {
-        "smoke": 710,
-        "assets": 666,
-        "sim": 85,
-        "balance": 328,
-        "duel": 40,
-        "perf": 14,
-        "probe": 12,
-        "acceptance": 44,
-        "controller": 44,
-        "export": 20
-      }
-    },
-    {
-      "at": "2026-12-09T23:59:00Z",
-      "milestone": "J",
-      "what": "T-J02 closed by measurement (D74). The failing continuity overlap was horizontal placement: Sprite Forge centres each frame on its own alpha bounding box, so a huge swinging club moves the box and the body slides up to 31 px between adjacent frames while the ground row never moves. New deterministic stage pipelines/phase03_register.py gives each cycle one horizontal anchor by iterative alignment to its own median silhouette, refuses any shift that would crop a silhouette out of the cell, leaves the ground line alone, exempts the death collapse and is idempotent; it runs between refine and teams. Measured on all 12 units: 31 of 48 non-death cycles improved, none regressed. prehistoric_melee walk 0.3110 -> 0.5036 and attack 0.3448 -> 0.4826, 0 FAIL across 60 cycles, artq PASS 912 checks, assets PASS 666, smoke PASS 710. Team variants and the game asset manifest were regenerated from the registered frames, and units/specs/prehistoric_melee.json keeps its unit-specific walk poses as the declaration to generate with (not yet generated; no GPU batch ran).",
-      "suites": {
-        "artq": 912,
-        "assets": 666,
-        "smoke": 710
-      }
-    },
-    {
-      "at": "2026-12-10T00:25:00Z",
-      "milestone": "J",
-      "what": "Codex's reported Windows-only `sim` failure reproduced and repaired (D75): the golden match scenario and the duel roster are hashed as raw file text, and this checkout runs core.autocrlf=true, so a Windows working copy hashes CRLF while the committed blob is LF - the same JSON hashed to 56d28e6c... on one platform and 2a96b030... on the other. Both readers now canonicalise to LF before hashing and .gitattributes pins the two paths to eol=lf. Verified by falsification: with both files converted to CRLF the sim suite still passes 85 checks, then restored to LF and duel passes 40 with the recorded units_sha256 unchanged. No golden value re-recorded.",
-      "suites": {
-        "sim": 85,
-        "duel": 40,
-        "balance": 328
-      }
-    },
-    {
-      "at": "2026-12-10T01:10:00Z",
-      "milestone": "K",
-      "what": "Structure wear and smoke follow the drawn height, not the declared box (D76). Measured while validating the delivered structure batch: the five shipped bases are drawn at 58.5-100 % of the height their era declares, so the burning-base puff anchored at 0.62 x declared height sat 90 px down the medieval wall and 7.9 px of plume floated above the classical roof; the damage overlay was also drawn behind the art and therefore invisible wherever the building is opaque. The overlay is now added above the art and both it and the smoke use the drawn height. No footprint, no art file and no hit box changed. Six new REQ-K02 checks: smoke PASS 716.",
-      "suites": {
-        "smoke": 716
-      }
-    },
-    {
-      "at": "2026-12-10T01:40:00Z",
-      "milestone": "M",
-      "what": "Infrastructure activation prepared (T-M01, T-M02). A deterministic structure-batch screen (tests/structure_import_check.py) now measures any delivered batch against the contract battle.gd applies: batch 02 from Antigravity is 1 PASS of 10 and the shipped phase05 art is also 1 PASS of 10, so the short-of-the-box gap is pre-existing; nothing was integrated and no footprint was changed. The registration of the four repositories is prepared as docs/REPOSITORY_REGISTRATION_PLAN.md but deliberately not applied while the Codex worktree holds live uncommitted work: age-evolution (the production repository, which has a remote and is receiving commits), age-evolution-codex and age-evolution-opencode were measured as unregistered, age-evolution-art already is LOCAL_ONLY, and age-evolution-opencode holds three commits production does not have. The Development Factory was sought and reported unavailable: ~/.devfactory is empty scaffolding.",
-      "suites": {}
-    },
-    {
-      "at": "2026-12-10T02:05:00Z",
-      "milestone": "H",
-      "what": "Codex deliverables reviewed and selectively integrated (D77): nine of nine UI components and both theme files declined as superseded by newer production work, one behaviour taken - the recruitment bar now follows keyboard focus, which nothing in production checked and the Codex seven-viewport geometry suite did. Its animation component is a crossfade plus a weapon socket this art cannot use; its test numbers describe its own stale copy of the frames. Review in reports/CODEX_INTEGRATION_REVIEW.md. smoke PASS 717.",
-      "suites": {
-        "smoke": 717,
-        "controller": 44
-      }
-    },
-    {
-      "at": "2026-12-10T02:30:00Z",
-      "milestone": "E",
-      "what": "Exported build rebuilt from the current tree and verified headless (20 export checks): 421.95 s to a victory, both sides era 4/4, 59 units trained, clean restart, notices and version resource present. Windowed rendering remains PENDING under the background-execution rule.",
-      "suites": {
-        "export": 20
-      }
-    }
-  ],
-  "totalChecks": 2875,
-  "performance": {
-    "baseline": "reports/perf_baseline.json",
-    "meanMs": 0.361,
-    "p95Ms": 0.646,
-    "unitsOnField": 24,
-    "steps": 1200,
-    "machine": "AMD Ryzen 5 5600X, headless, simulation step only",
-    "gate": "PASS: perf suite asserts mean <= 2 ms and p95 <= 4 ms at the population cap"
+  "export": {
+   "status": "FAIL",
+   "exit": 1,
+   "checks": 1,
+   "at": "2026-12-10T18:35:00Z",
+   "detail": "the on-disk AgeEvolution.exe is the previous build and carries no application icon; the tree has not been exported since 9250e20"
   },
-  "pending": [
-    {
-      "id": "P-1",
-      "what": "Windowed rendering of the exported build (scripts/verify_export.ps1 -Interactive)",
-      "why": "Background execution policy D67: an automated run may not open a window on the owner's desktop. The headless self-test does run the shipped code path for 600 s, but it never touches the renderer, so it is not evidence that the build draws.",
-      "status": "PENDING"
-    },
-    {
-      "id": "P-2",
-      "what": "Fresh in-game screenshot and animation preview capture",
-      "why": "Same policy: capture needs a windowed renderer. reports/export_build_screenshot.png is from an earlier interactive run and is not presented as current.",
-      "status": "PENDING"
-    },
-    {
-      "id": "P-3",
-      "what": "D70's two remaining gate failures were a placement defect, not a continuity one: the frames slide sideways in their cell by up to 31 px because the generator centres each frame on its own bounding box and the club is part of it. pipelines/phase03_register.py registers a cycle to one horizontal anchor (D74); walk 0.311 -> 0.5036, attack 0.3448 -> 0.4826, 0 FAIL across all 60 cycles.",
-      "why": "Measured before regenerating: five attempts on the selection and the pose declaration could not move the number because the number was never about the drawing. No gate constant was touched and no frame's drawing was edited.",
-      "status": "RESOLVED"
-    },
-    {
-      "id": "P-4",
-      "what": "A human listen to the 190-file audio pack in a windowed run: does a stone-age club landing on a classical spearman sound like the field, and does the era change carry the bed with it?",
-      "why": "Every verification of the soundscape here is headless. The smoke suite proves a cue resolves to a file that ships and that the fallback chain never goes silent; it cannot say whether the material is right. reports/phase07 has the delivered manifest, not a judgement.",
-      "status": "PENDING"
-    }
-  ],
-  "resolvedBlockers": {
-    "BL-1": {
-      "category": "EXTERNAL_AUTHORIZATION",
-      "what": "Two visual passes were in the tree at once: the locally generated phase 05 plates and the studio's delivered phase 06 batch.",
-      "resolution": "The owner directed the delivered batch into the game and asked for the procedural placeholders to be replaced where appropriate, so phase 06 wins for the battlefield plates, ground bands and the new midground layers. The phase 05 plates stay staged under assets/phase05 (they are no longer what game/assets/battlefield ships) and phase 05's structures, props, interface and audio are untouched.",
-      "resolvedAt": "2026-12-09T19:00:04Z",
-      "evidence": "pipelines/phase06_prepare.py, scripts/sync_game_assets.py (later phase wins), game/assets/art_manifest.json counts, scene_smoke REQ-L01."
-    }
+  "duel": {
+   "status": "PASS",
+   "exit": 0,
+   "checks": 40,
+   "at": "2026-12-10T18:32:00Z"
   },
-  "deliveredArt": {
-    "_about": "Structure batches that were offered and what the screen said. A batch's own READY flag is not an acceptance: reports/STRUCTURE_BATCH_EVALUATION.md carries the measured table and the reasoning.",
-    "antigravity_batch02_structures": {
-      "manifest": "../age-evolution-art/manifests/batch02_structures_READY.json",
-      "screen": "reports/structure_import_batch02_structures.json",
-      "result": "1 PASS of 10",
-      "passed": [
-        "turret_medieval (100 % of its declared box)"
-      ],
-      "failed_reason": "nine assets were fitted to a generic 360x360 (bases) / 216x216 (turrets) box and fill only 34.5-87.1 % of the height their era declares; base_industrial also carries five components",
-      "decision": "NOT INTEGRATED - the one candidate that measures well would put a single era on a second art pass. Antigravity's batch02b refinement regenerates eight of the ten and preserves the medieval pair; ship that batch and medieval together, or neither."
-    },
-    "shipped_phase05": {
-      "screen": "reports/structure_import_shipped.json",
-      "result": "1 PASS of 10 (base_medieval at 100 %), so the short-of-the-box gap predates the delivered batch",
-      "status": "PROVISIONAL - no human acceptance record exists for any structure"
-    }
+  "perf": {
+   "status": "PASS",
+   "exit": 0,
+   "checks": 14,
+   "at": "2026-12-10T18:33:00Z"
   },
-  "developmentFactory": {
-    "_about": "The Development Factory the run was told to reuse when it became available. Reported as measured, not as hoped.",
-    "available": false,
-    "path": "C:/Users/jensg/.devfactory",
-    "evidence": "app/ and bin/ exist and are empty; no implementation found in ai-engineering-optimization or ai-engineering-orchestration",
-    "action": "reported unavailable (T-M04 blocked, EXTERNAL_CAPABILITY); no global engineering configuration was modified",
-    "fallback": "local deterministic tooling: tests/run_suites.ps1, pipelines/phase03_register.py, tests/structure_import_check.py"
+  "probe": {
+   "status": "PASS",
+   "exit": 0,
+   "checks": 12,
+   "at": "2026-12-10T18:33:00Z"
+  },
+  "acceptance": {
+   "status": "PASS",
+   "exit": 0,
+   "checks": 44,
+   "at": "2026-12-10T18:33:00Z"
+  },
+  "artq": {
+   "status": "PASS",
+   "exit": 0,
+   "checks": 912,
+   "at": "2026-12-09T23:59:00Z",
+   "detail": "every pixel gate passes across 60 cycles after frame registration (D74)"
+  },
+  "fresh_import": {
+   "status": "PASS",
+   "exit": 0,
+   "checks": 847,
+   "at": "2026-12-10T18:36:00Z",
+   "detail": "tests/fresh_import_check.py: 1955 files copied with no .godot, 671 textures imported from scratch, smoke 847 PASS. Not a suite in tests/run_suites.ps1 - it takes a cold import"
   }
+ },
+ "blockers": {
+  "_about": "Open blockers, each with the category from the operating model."
+ },
+ "ownerActions": [
+  {
+   "id": "OA-1",
+   "what": "Record the human visual verdict for the seven remaining unit cycles in reports/human_acceptance_phase03.json",
+   "blocking": false,
+   "note": "The prototype uses them as explicitly marked PROVISIONAL art. Nothing claims they are approved."
+  },
+  {
+   "id": "OA-2",
+   "what": "Enter the Kopia backup password and register the repository lifecycle",
+   "blocking": false,
+   "note": "Preserved from docs/BACKUP_AND_RECOVERY.md. The pending full Kopia backup and the clean-machine bootstrap validation are NOT done and must not be claimed."
+  },
+  {
+   "id": "OA-3",
+   "what": "Decide how the project states the origin of the five battlefield plates, which were generated by a hosted service rather than locally",
+   "blocking": false,
+   "note": "README.md and AGENTS.md say all art is original and generated locally with Apache-2.0/MIT models. The five plates staged by pipelines/phase06_prepare.py were delivered by an external studio and generated with a hosted model, so that sentence does not cover them. The provenance is recorded truthfully in game/assets/art_manifest.json (origin: external_cloud) and assets/phase06/phase06_manifest.json; the wording of the project's own claim is left for the owner, because it is a positioning and licensing statement rather than a pipeline detail. Every plate remains PROVISIONAL."
+  }
+ ],
+ "latestBuild": {
+  "path": "game/export/windows/AgeEvolution.exe",
+  "sizeMb": 128.3,
+  "pckEmbedded": true,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "verifiedAt": "2026-12-10T02:30:00Z",
+  "commit": "9250e20 + frame registration and structure-anchor fixes",
+  "evidence": "Rebuilt after the phase 03 frame registration, the structure wear/smoke anchor fix, the registered-frame sync and the recruitment focus change. Verified headless by the export suite: started without the editor, played 421.95 s to a victory, both sides era 4/4, 59 units trained, restarted cleanly, the pack carries THIRD_PARTY_NOTICES.txt and the artefact names itself 'Age Evolution' 0.3.0 in both its version resource and its packed settings. Windowed rendering PENDING - background mode never opens a window, so this is not evidence that it draws."
+ },
+ "recentCommits": [
+  "docs(report): the visual alpha run, what it measured and what it did not verify",
+  "the visuals pass: plates, structures, props, portraits, audio, UI theme",
+  "d76f4b2 docs(art): the take is the right unit of selection, and this take has a weapon defect",
+  "5772e63 docs(report): T-J06 is fixed in this run, not merely queued",
+  "9acdc9b fix(controller): a large path set can no longer kill the run",
+  "6f33400 docs(report): final numbers, milestone J outcomes, and the incidents that cost real time",
+  "b1e96ff chore(project): Adopt the researched mechanics one at a time, each behind its own gate",
+  "9dc9a48 chore(project): The grenadier's attack frame must not shed a fragment",
+  "8f9d181 chore(project): An AI-vs-AI match must be decided by play, not by the time limit",
+  "7b4623c chore(project): The controller's invariants are checked by a suite, and the ledger persists"
+ ],
+ "history": [
+  {
+   "at": "2026-12-09T16:42:00Z",
+   "milestone": "K",
+   "what": "Era-specific structure visuals land in the game: game/data/visuals.json (five base and five turret silhouettes, seven projectile families mapped to all twelve units, two damage-state thresholds) drawn by battle.gd, verified by scene_smoke REQ-K01..K03 (530 thresholds, 557 checks). T-J07 session path scope added to the controller.",
+   "suites": {
+    "smoke": 557,
+    "sim": 85,
+    "balance": 328,
+    "assets": 468,
+    "export": 20,
+    "duel": 40,
+    "perf": 14,
+    "probe": 12,
+    "acceptance": 44,
+    "controller": 44
+   }
+  },
+  {
+   "at": "2026-12-09T17:27:00Z",
+   "milestone": "K",
+   "what": "T-K04: each era stands four silhouette shapes on the far ridge from visuals.json scenery rows, drawn on the horizon so the ground line does not move. scene_smoke REQ-K04 (564 checks). Exported build rebuilt and self-tested to victory.",
+   "suites": {
+    "smoke": 564
+   }
+  },
+  {
+   "at": "2026-12-09T19:00:04Z",
+   "milestone": "L",
+   "what": "T-L08: the studio's delivered battlefield batch replaces the field. Five 1280x720 plates staged with a readability pass measured per era (body-to-back separation 28.4-29.4 luma against the era's own unit sprite, up from 8.0-21.5 as delivered), five seamless ground bands derived from each plate's own band (seam 0.00), and five midground layers with the delivered white-sky residue keyed out (87k px across the set) and cropped to the 224 rows that are drawn, which is 64% less texture per era. The sync gained a phase ordering so a later phase wins a shared path, and every manifest entry now records its origin and its phase. scene_smoke REQ-L01 grew eight checks (layer present, crop contract, draw order, parallax depth order, provenance) - 659 checks pass.",
+   "suites": {
+    "smoke": 659,
+    "assets": 476,
+    "sim": 85,
+    "balance": 328,
+    "duel": 40,
+    "perf": 14,
+    "probe": 12,
+    "acceptance": 44,
+    "controller": 44
+   }
+  },
+  {
+   "at": "2026-12-09T22:40:00Z",
+   "milestone": "L",
+   "what": "T-L05 completed: the delivered 190-file audio pack is the soundscape, not only the nine synthesised cues. The derivation now names every delivered take from a cue (25 cues over 25 events, 190 variants) and fails the run if any take is unreachable, named twice, or absent - the check that caught the first table leaving 40 takes with no cue at all. Era-scoped cues (firearms in two ages, an energy weapon in one, no age advancing *into* stone) carry the pack's own reason and resolve to the nearest covered era instead of going silent, which the smoke suite now proves by asking the director for every cue in every age rather than reading the table's shape. New call sites: blunt impact selected by weapon family from visuals.json, base destruction, turret collapse, structure built, supplies collected, and the UI's hover/confirm/back/denied cues on the menu, the credits screen and the pause sheet; music ships at zero with its own setting. The 190 files are recorded in docs/LICENSES.md between markers, generated by the same pipeline, because a hand-written list of 190 names is a list that drifts. Also repaired: REQ-L02 and REQ-L03 were in the ledger as TEST_VERIFIED with no definition in docs/PRODUCT_REQUIREMENTS.md and no task in the backlog; they are removed and the L series is now written down (L01, L04, L05, L06), so the controller's over-claim invariant passes on the record instead of being excused.",
+   "suites": {
+    "smoke": 710,
+    "assets": 666,
+    "sim": 85,
+    "balance": 328,
+    "duel": 40,
+    "perf": 14,
+    "probe": 12,
+    "acceptance": 44,
+    "controller": 44,
+    "export": 20
+   }
+  },
+  {
+   "at": "2026-12-09T23:59:00Z",
+   "milestone": "J",
+   "what": "T-J02 closed by measurement (D74). The failing continuity overlap was horizontal placement: Sprite Forge centres each frame on its own alpha bounding box, so a huge swinging club moves the box and the body slides up to 31 px between adjacent frames while the ground row never moves. New deterministic stage pipelines/phase03_register.py gives each cycle one horizontal anchor by iterative alignment to its own median silhouette, refuses any shift that would crop a silhouette out of the cell, leaves the ground line alone, exempts the death collapse and is idempotent; it runs between refine and teams. Measured on all 12 units: 31 of 48 non-death cycles improved, none regressed. prehistoric_melee walk 0.3110 -> 0.5036 and attack 0.3448 -> 0.4826, 0 FAIL across 60 cycles, artq PASS 912 checks, assets PASS 666, smoke PASS 710. Team variants and the game asset manifest were regenerated from the registered frames, and units/specs/prehistoric_melee.json keeps its unit-specific walk poses as the declaration to generate with (not yet generated; no GPU batch ran).",
+   "suites": {
+    "artq": 912,
+    "assets": 666,
+    "smoke": 710
+   }
+  },
+  {
+   "at": "2026-12-10T00:25:00Z",
+   "milestone": "J",
+   "what": "Codex's reported Windows-only `sim` failure reproduced and repaired (D75): the golden match scenario and the duel roster are hashed as raw file text, and this checkout runs core.autocrlf=true, so a Windows working copy hashes CRLF while the committed blob is LF - the same JSON hashed to 56d28e6c... on one platform and 2a96b030... on the other. Both readers now canonicalise to LF before hashing and .gitattributes pins the two paths to eol=lf. Verified by falsification: with both files converted to CRLF the sim suite still passes 85 checks, then restored to LF and duel passes 40 with the recorded units_sha256 unchanged. No golden value re-recorded.",
+   "suites": {
+    "sim": 85,
+    "duel": 40,
+    "balance": 328
+   }
+  },
+  {
+   "at": "2026-12-10T01:10:00Z",
+   "milestone": "K",
+   "what": "Structure wear and smoke follow the drawn height, not the declared box (D76). Measured while validating the delivered structure batch: the five shipped bases are drawn at 58.5-100 % of the height their era declares, so the burning-base puff anchored at 0.62 x declared height sat 90 px down the medieval wall and 7.9 px of plume floated above the classical roof; the damage overlay was also drawn behind the art and therefore invisible wherever the building is opaque. The overlay is now added above the art and both it and the smoke use the drawn height. No footprint, no art file and no hit box changed. Six new REQ-K02 checks: smoke PASS 716.",
+   "suites": {
+    "smoke": 716
+   }
+  },
+  {
+   "at": "2026-12-10T01:40:00Z",
+   "milestone": "M",
+   "what": "Infrastructure activation prepared (T-M01, T-M02). A deterministic structure-batch screen (tests/structure_import_check.py) now measures any delivered batch against the contract battle.gd applies: batch 02 from Antigravity is 1 PASS of 10 and the shipped phase05 art is also 1 PASS of 10, so the short-of-the-box gap is pre-existing; nothing was integrated and no footprint was changed. The registration of the four repositories is prepared as docs/REPOSITORY_REGISTRATION_PLAN.md but deliberately not applied while the Codex worktree holds live uncommitted work: age-evolution (the production repository, which has a remote and is receiving commits), age-evolution-codex and age-evolution-opencode were measured as unregistered, age-evolution-art already is LOCAL_ONLY, and age-evolution-opencode holds three commits production does not have. The Development Factory was sought and reported unavailable: ~/.devfactory is empty scaffolding.",
+   "suites": {}
+  },
+  {
+   "at": "2026-12-10T02:05:00Z",
+   "milestone": "H",
+   "what": "Codex deliverables reviewed and selectively integrated (D77): nine of nine UI components and both theme files declined as superseded by newer production work, one behaviour taken - the recruitment bar now follows keyboard focus, which nothing in production checked and the Codex seven-viewport geometry suite did. Its animation component is a crossfade plus a weapon socket this art cannot use; its test numbers describe its own stale copy of the frames. Review in reports/CODEX_INTEGRATION_REVIEW.md. smoke PASS 717.",
+   "suites": {
+    "smoke": 717,
+    "controller": 44
+   }
+  },
+  {
+   "at": "2026-12-10T02:30:00Z",
+   "milestone": "E",
+   "what": "Exported build rebuilt from the current tree and verified headless (20 export checks): 421.95 s to a victory, both sides era 4/4, 59 units trained, clean restart, notices and version resource present. Windowed rendering remains PENDING under the background-execution rule.",
+   "suites": {
+    "export": 20
+   }
+  }
+ ],
+ "totalChecks": 2875,
+ "performance": {
+  "baseline": "reports/perf_baseline.json",
+  "meanMs": 0.361,
+  "p95Ms": 0.646,
+  "unitsOnField": 24,
+  "steps": 1200,
+  "machine": "AMD Ryzen 5 5600X, headless, simulation step only",
+  "gate": "PASS: perf suite asserts mean <= 2 ms and p95 <= 4 ms at the population cap"
+ },
+ "pending": [
+  {
+   "id": "P-1",
+   "what": "Windowed rendering of the exported build (scripts/verify_export.ps1 -Interactive)",
+   "why": "Background execution policy D67: an automated run may not open a window on the owner's desktop. The headless self-test does run the shipped code path for 600 s, but it never touches the renderer, so it is not evidence that the build draws.",
+   "status": "PENDING"
+  },
+  {
+   "id": "P-2",
+   "what": "Fresh in-game screenshot and animation preview capture",
+   "why": "Same policy: capture needs a windowed renderer. reports/export_build_screenshot.png is from an earlier interactive run and is not presented as current.",
+   "status": "PENDING"
+  },
+  {
+   "id": "P-3",
+   "what": "D70's two remaining gate failures were a placement defect, not a continuity one: the frames slide sideways in their cell by up to 31 px because the generator centres each frame on its own bounding box and the club is part of it. pipelines/phase03_register.py registers a cycle to one horizontal anchor (D74); walk 0.311 -> 0.5036, attack 0.3448 -> 0.4826, 0 FAIL across all 60 cycles.",
+   "why": "Measured before regenerating: five attempts on the selection and the pose declaration could not move the number because the number was never about the drawing. No gate constant was touched and no frame's drawing was edited.",
+   "status": "RESOLVED"
+  },
+  {
+   "id": "P-4",
+   "what": "A human listen to the 190-file audio pack in a windowed run: does a stone-age club landing on a classical spearman sound like the field, and does the era change carry the bed with it?",
+   "why": "Every verification of the soundscape here is headless. The smoke suite proves a cue resolves to a file that ships and that the fallback chain never goes silent; it cannot say whether the material is right. reports/phase07 has the delivered manifest, not a judgement.",
+   "status": "PENDING"
+  },
+  {
+   "id": "P-4",
+   "what": "Human visual review of the corrected medieval base at 1x gameplay scale: does the new central keep spire read as architecture rather than as a stub, and do the five bases now look like one set next to the units",
+   "why": "The integration decision was made on measurements that a script can defend - 153.8x235.0 visible inside a 168x236 footprint, feet on the ground line, centred, one component. Silhouette readability, architectural coherence and the base's relationship to the damaged take in batch03b are judgements, and no script in this tree may call them. The offline three-way comparison used for the decision is reproducible but is not a game render.",
+   "status": "PENDING"
+  }
+ ],
+ "resolvedBlockers": {
+  "BL-1": {
+   "category": "EXTERNAL_AUTHORIZATION",
+   "what": "Two visual passes were in the tree at once: the locally generated phase 05 plates and the studio's delivered phase 06 batch.",
+   "resolution": "The owner directed the delivered batch into the game and asked for the procedural placeholders to be replaced where appropriate, so phase 06 wins for the battlefield plates, ground bands and the new midground layers. The phase 05 plates stay staged under assets/phase05 (they are no longer what game/assets/battlefield ships) and phase 05's structures, props, interface and audio are untouched.",
+   "resolvedAt": "2026-12-09T19:00:04Z",
+   "evidence": "pipelines/phase06_prepare.py, scripts/sync_game_assets.py (later phase wins), game/assets/art_manifest.json counts, scene_smoke REQ-L01."
+  },
+  "BL-2": {
+   "category": "EXTERNAL_CAPABILITY",
+   "what": "Batch 02b base_medieval renders 205 px into the 236 px footprint it declares (86.9 % box fill, the contract is 90 %), so it cannot be shipped at the scale the other four eras are held to. The shipped medieval base therefore falls back to the phase05 local_generation asset: ten structures pass the screen, but the medieval base is not the delivered generation and the five bases are not one set.",
+   "resolution": "Antigravity delivered a corrected take at art commit 65aa53a (313x474, sha256 b6797f956daa...): its *visible* drawing (alpha >= 128) is 153.8x235.0 px inside the 168x236 footprint, 99.6 % of the declared height, bottom-flush with a 2 px symmetric border. The pre-correction take measured 86.6 %. The take was staged by pipelines/phase08_import_ready_batches.py, copied by scripts/sync_game_assets.py and re-imported; all ten structures now come from batch02b, so the five eras are one generation. MIN_VISIBLE_FILL was not lowered - the gate was made stricter, not looser.",
+   "resolvedAt": "2026-12-10T18:20:00Z",
+   "evidence": "reports/structure_import_shipped.json (10 PASS of 10), smoke REQ-L01 847 checks PASS, tests/fresh_import_check.py PASS from a cold import cache"
+  }
+ },
+ "deliveredArt": {
+  "_about": "Structure batches that were offered and what the screen said. A batch's own READY flag is not an acceptance: reports/STRUCTURE_BATCH_EVALUATION.md carries the measured table and the reasoning.",
+  "antigravity_batch02_structures": {
+   "manifest": "../age-evolution-art/manifests/batch02_structures_READY.json",
+   "screen": "reports/structure_import_batch02_structures.json",
+   "result": "1 PASS of 10",
+   "passed": [
+    "turret_medieval (100 % of its declared box)"
+   ],
+   "failed_reason": "nine assets were fitted to a generic 360x360 (bases) / 216x216 (turrets) box and fill only 34.5-87.1 % of the height their era declares; base_industrial also carries five components",
+   "decision": "NOT INTEGRATED - the one candidate that measures well would put a single era on a second art pass. Antigravity's batch02b refinement regenerates eight of the ten and preserves the medieval pair; ship that batch and medieval together, or neither."
+  },
+  "shipped_phase05": {
+   "screen": "reports/structure_import_shipped.json",
+   "result": "1 PASS of 10 (base_medieval at 100 %), so the short-of-the-box gap predates the delivered batch",
+   "status": "PROVISIONAL - no human acceptance record exists for any structure"
+  },
+  "antigravity_batch02b_structures": {
+   "manifest": "../age-evolution-art/manifests/batch02b_structures_READY.json",
+   "source_commit": "65aa53a (batch02b), studio HEAD 2603586 at staging",
+   "screen": "reports/structure_import_shipped.json",
+   "result": "10 PASS of 10",
+   "history": "Nine of the ten were integrated in 9e1aae9. base_medieval was refused at 86.9 % and shipped from phase05 instead; the studio's correction (65aa53a) reaches 99.6 % measured on visible pixels and is now integrated, which closes BL-2.",
+   "gates": "measured on the alpha bounding box, not on the canvas: pipelines/ae_structure_contract.py",
+   "status": "PROVISIONAL - no human acceptance record exists for any structure"
+  }
+ },
+ "developmentFactory": {
+  "_about": "The Development Factory the run was told to reuse when it became available. Reported as measured, not as hoped.",
+  "available": false,
+  "path": "C:/Users/jensg/.devfactory",
+  "evidence": "app/ and bin/ exist and are empty; no implementation found in ai-engineering-optimization or ai-engineering-orchestration",
+  "action": "reported unavailable (T-M04 blocked, EXTERNAL_CAPABILITY); no global engineering configuration was modified",
+  "fallback": "local deterministic tooling: tests/run_suites.ps1, pipelines/phase03_register.py, tests/structure_import_check.py"
+ }
 }

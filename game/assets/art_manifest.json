@@ -1591,10 +1591,10 @@
    "status": "PROVISIONAL"
   },
   "structures/base_medieval.png": {
-   "bytes": 56286,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "30e4b2b23f6a30180bc3f0745fc55afc454869ebf1d973d9fd8f664ced18206f",
+   "bytes": 178716,
+   "origin": "external_generation",
+   "phase": "phase08",
+   "sha256": "b6797f956daa59f428f354f27efdd7205009bacedfde5abfe5c143e386ce9300",
    "status": "PROVISIONAL"
   },
   "structures/base_stone.png": {
@@ -1831,13 +1831,17 @@
   "phase08": {
    "prepared_from": "assets/phase08/phase08_manifest.json",
    "provenance": {
+    "_source_commit_note": "the studio HEAD when this staging ran; the studio commits concurrently, so delivery_commits pins each manifest and the per-file sha256 pins the bytes.",
+    "delivery_commits": {
+     "batch02b_structures_READY.json": "65aa53a"
+    },
     "delivery_manifests": [
      "batch02b_structures_READY.json"
     ],
     "note": "The generator is a hosted image service with a quota, so these bytes cannot be reproduced in this project. The manifest hash is the record.",
     "origin": "external_generation",
     "regenerable_here": false,
-    "source_commit": "35709ac12201",
+    "source_commit": "0e222e088f72",
     "source_repository": "../age-evolution-art",
     "source_repository_remote": null,
     "studio": "Antigravity (independent art studio, separate repository)"
