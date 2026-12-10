@@ -1,0 +1,235 @@
+{
+ "behaviour": {
+  "adaptive": {
+   "decisions": {
+    "advance": 2,
+    "mistake": 6,
+    "train": 38,
+    "turret": 3,
+    "wait": 304
+   },
+   "first_era_median": 38.37,
+   "turrets_median": 2,
+   "upgrades_median": 0
+  },
+  "aggressive": {
+   "decisions": {
+    "mistake": 5,
+    "train": 45,
+    "wait": 119
+   },
+   "first_era_median": 0.0,
+   "turrets_median": 0,
+   "upgrades_median": 0
+  },
+  "balanced": {
+   "decisions": {
+    "advance": 2,
+    "mistake": 6,
+    "train": 42,
+    "turret": 2,
+    "wait": 256
+   },
+   "first_era_median": 38.27,
+   "turrets_median": 0,
+   "upgrades_median": 0
+  },
+  "defensive": {
+   "decisions": {
+    "advance": 2,
+    "mistake": 13,
+    "train": 37,
+    "turret": 3,
+    "wait": 178
+   },
+   "first_era_median": 38.27,
+   "turrets_median": 1,
+   "upgrades_median": 0
+  },
+  "economic": {
+   "decisions": {
+    "advance": 2,
+    "mistake": 4,
+    "train": 37,
+    "turret": 1,
+    "wait": 170
+   },
+   "first_era_median": 45.02,
+   "turrets_median": 0,
+   "upgrades_median": 0
+  },
+  "shipped": {
+   "decisions": {},
+   "first_era_median": 53.27,
+   "turrets_median": 0,
+   "upgrades_median": 0
+  }
+ },
+ "checks": 24,
+ "failed": [
+  "fair the aggressive profile stays under 65 % of decided wins vs the pool (8/12)"
+ ],
+ "failures": 1,
+ "matrix": {
+  "adaptive_vs_aggressive": {
+   "draws": 0,
+   "median_duration": 502.85,
+   "n": 3,
+   "wins": 0
+  },
+  "adaptive_vs_balanced": {
+   "draws": 0,
+   "median_duration": 467.13,
+   "n": 3,
+   "wins": 0
+  },
+  "adaptive_vs_defensive": {
+   "draws": 0,
+   "median_duration": 502.85,
+   "n": 3,
+   "wins": 0
+  },
+  "adaptive_vs_economic": {
+   "draws": 0,
+   "median_duration": 467.13,
+   "n": 3,
+   "wins": 0
+  },
+  "aggressive_vs_adaptive": {
+   "draws": 0,
+   "median_duration": 502.85,
+   "n": 3,
+   "wins": 2
+  },
+  "aggressive_vs_balanced": {
+   "draws": 0,
+   "median_duration": 502.85,
+   "n": 3,
+   "wins": 2
+  },
+  "aggressive_vs_defensive": {
+   "draws": 0,
+   "median_duration": 558.37,
+   "n": 3,
+   "wins": 2
+  },
+  "aggressive_vs_economic": {
+   "draws": 0,
+   "median_duration": 467.13,
+   "n": 3,
+   "wins": 2
+  },
+  "balanced_vs_adaptive": {
+   "draws": 0,
+   "median_duration": 467.13,
+   "n": 3,
+   "wins": 0
+  },
+  "balanced_vs_aggressive": {
+   "draws": 0,
+   "median_duration": 502.85,
+   "n": 3,
+   "wins": 0
+  },
+  "balanced_vs_defensive": {
+   "draws": 0,
+   "median_duration": 467.13,
+   "n": 3,
+   "wins": 0
+  },
+  "balanced_vs_economic": {
+   "draws": 0,
+   "median_duration": 467.13,
+   "n": 3,
+   "wins": 0
+  },
+  "defensive_vs_adaptive": {
+   "draws": 0,
+   "median_duration": 502.85,
+   "n": 3,
+   "wins": 2
+  },
+  "defensive_vs_aggressive": {
+   "draws": 0,
+   "median_duration": 558.37,
+   "n": 3,
+   "wins": 0
+  },
+  "defensive_vs_balanced": {
+   "draws": 0,
+   "median_duration": 467.13,
+   "n": 3,
+   "wins": 2
+  },
+  "defensive_vs_economic": {
+   "draws": 0,
+   "median_duration": 467.13,
+   "n": 3,
+   "wins": 2
+  },
+  "economic_vs_adaptive": {
+   "draws": 0,
+   "median_duration": 467.13,
+   "n": 3,
+   "wins": 0
+  },
+  "economic_vs_aggressive": {
+   "draws": 0,
+   "median_duration": 467.13,
+   "n": 3,
+   "wins": 0
+  },
+  "economic_vs_balanced": {
+   "draws": 0,
+   "median_duration": 467.13,
+   "n": 3,
+   "wins": 0
+  },
+  "economic_vs_defensive": {
+   "draws": 0,
+   "median_duration": 467.13,
+   "n": 3,
+   "wins": 0
+  }
+ },
+ "rush": {
+  "adaptive": {
+   "enemy_base_best": 0.0,
+   "median_duration": 502.85,
+   "n": 3,
+   "wins": 3
+  },
+  "aggressive": {
+   "enemy_base_best": 0.0,
+   "median_duration": 559.98,
+   "n": 3,
+   "wins": 0
+  },
+  "balanced": {
+   "enemy_base_best": 0.0,
+   "median_duration": 502.85,
+   "n": 3,
+   "wins": 3
+  },
+  "defensive": {
+   "enemy_base_best": 0.0,
+   "median_duration": 558.37,
+   "n": 3,
+   "wins": 3
+  },
+  "economic": {
+   "enemy_base_best": 0.0,
+   "median_duration": 467.13,
+   "n": 3,
+   "wins": 3
+  },
+  "shipped": {
+   "enemy_base_best": 0.0,
+   "median_duration": 68.52,
+   "n": 3,
+   "wins": 3
+  }
+ },
+ "status": "FAIL",
+ "suite": "policy_matrix"
+}

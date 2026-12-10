@@ -1,0 +1,30 @@
+diff --git a/game/scripts/battle.gd b/game/scripts/battle.gd
+index 67ecd5b..8aa682a 100644
+--- a/game/scripts/battle.gd
++++ b/game/scripts/battle.gd
+@@ -671,7 +671,24 @@ func _tick_attrition(delta: float) -> void:
+ 	# the other keeps the health it had. A match decided by attrition therefore always ends
+ 	# with a single destroyed base.
+ 	if player_after <= 0.0 or enemy_after <= 0.0:
+-		if player.health / player.max_health <= enemy.health / enemy.max_health:
++		var player_fraction: float = player.health / player.max_health
++		var enemy_fraction: float = enemy.health / enemy.max_health
++		# An exact tie in remaining health is a tie in play, and the shipped
++		# `<=` comparison resolves it by lane position: the player-side base
++		# always falls, so a fully-mirrored endgame is decided by which side of
++		# the lane the player occupies (PT-R07 in the playtesting re-baseline:
++		# 12/12 model seeds drop the player base on an exact tie; 10 of 28
++		# archetype pairs produce no winner in either direction). The tie now
++		# resolves on the seeded simulation stream instead: fair over seeds,
++		# deterministic per seed, and the match still ends with exactly one
++		# destroyed base.
++		if player_fraction == enemy_fraction:
++			if _rng.randf() < 0.5:
++				player.health = 0.0
++			else:
++				enemy.health = 0.0
++			return
++		if player_fraction < enemy_fraction:
+ 			player.health = 0.0
+ 		else:
+ 			enemy.health = 0.0

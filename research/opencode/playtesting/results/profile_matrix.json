@@ -1,0 +1,943 @@
+{
+ "what": "opponent policy profiles vs the measured rush exploit and vs each other, on the shipped efffda7 rules",
+ "snapshot": "dbc631627e71",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "attrition_tiebreak": "lane",
+ "rush": {
+  "aggressive": {
+   "wins": 4,
+   "n": 8,
+   "win_rate": 0.5,
+   "wilson": [
+    0.2152,
+    0.7848
+   ],
+   "median_duration": 559.9,
+   "player_base_loss_median": 0.9997,
+   "lane_ended": 0
+  },
+  "defensive": {
+   "wins": 8,
+   "n": 8,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "median_duration": 558.3,
+   "player_base_loss_median": 0.9915,
+   "lane_ended": 0
+  },
+  "economic": {
+   "wins": 8,
+   "n": 8,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "median_duration": 467.1,
+   "player_base_loss_median": 0.5355,
+   "lane_ended": 0
+  },
+  "adaptive": {
+   "wins": 8,
+   "n": 8,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "median_duration": 502.8,
+   "player_base_loss_median": 0.714,
+   "lane_ended": 0
+  },
+  "balanced": {
+   "wins": 4,
+   "n": 8,
+   "win_rate": 0.5,
+   "wilson": [
+    0.2152,
+    0.7848
+   ],
+   "median_duration": 559.9,
+   "player_base_loss_median": 0.9997,
+   "lane_ended": 0
+  },
+  "shipped": {
+   "wins": 8,
+   "n": 8,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "median_duration": 61.0,
+   "player_base_loss_median": 0.0,
+   "lane_ended": 0
+  }
+ },
+ "behaviour": {
+  "aggressive": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "median_duration": 62.4,
+   "first_era_median": null,
+   "turrets_median": 0.0,
+   "upgrades_median": 0.0,
+   "era_end_median": 0.0,
+   "composition": {
+    "prehistoric_melee": 22.2
+   }
+  },
+  "defensive": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "median_duration": 107.6,
+   "first_era_median": 37.3,
+   "turrets_median": 2.0,
+   "upgrades_median": 0.0,
+   "era_end_median": 1.0,
+   "composition": {
+    "prehistoric_melee": 19.1
+   }
+  },
+  "economic": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "median_duration": 96.2,
+   "first_era_median": 39.3,
+   "turrets_median": 1.0,
+   "upgrades_median": 0.0,
+   "era_end_median": 1.0,
+   "composition": {
+    "prehistoric_melee": 19.6
+   }
+  },
+  "adaptive": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "median_duration": 154.4,
+   "first_era_median": 37.5,
+   "turrets_median": 2.0,
+   "upgrades_median": 0.0,
+   "era_end_median": 1.0,
+   "composition": {
+    "prehistoric_melee": 15.9,
+    "classical_spearman": 4.1
+   }
+  },
+  "balanced": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "median_duration": 159.7,
+   "first_era_median": 37.3,
+   "turrets_median": 2.0,
+   "upgrades_median": 0.0,
+   "era_end_median": 1.0,
+   "composition": {
+    "prehistoric_melee": 22.8
+   }
+  },
+  "shipped": {
+   "n": 8,
+   "wins": 4,
+   "losses": 4,
+   "draws": 0,
+   "median_duration": 419.3,
+   "first_era_median": 52.9,
+   "turrets_median": 0.0,
+   "upgrades_median": 0.0,
+   "era_end_median": 4.0,
+   "composition": {
+    "prehistoric_melee": 21.0,
+    "prehistoric_hunter": 18.2,
+    "prehistoric_ranged": 11.6,
+    "classical_spearman": 0.5
+   }
+  }
+ },
+ "matrix_shipped_rule": {
+  "aggressive_vs_defensive": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 558.3,
+   "min_duration": 558.3,
+   "max_duration": 558.3,
+   "player_base_loss_median": 0.9915,
+   "enemy_base_loss_median": 1.0,
+   "lane_ended": 0
+  },
+  "aggressive_vs_economic": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 0.5355,
+   "enemy_base_loss_median": 1.0,
+   "lane_ended": 0
+  },
+  "aggressive_vs_adaptive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995,
+   "lane_ended": 8
+  },
+  "aggressive_vs_balanced": {
+   "n": 8,
+   "wins": 3,
+   "losses": 5,
+   "draws": 0,
+   "win_rate": 0.375,
+   "wilson": [
+    0.1368,
+    0.6943
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 467.1,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995,
+   "lane_ended": 5
+  },
+  "defensive_vs_aggressive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 558.3,
+   "min_duration": 558.3,
+   "max_duration": 558.3,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9915,
+   "lane_ended": 0
+  },
+  "defensive_vs_economic": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 0.5355,
+   "enemy_base_loss_median": 1.0,
+   "lane_ended": 0
+  },
+  "defensive_vs_adaptive": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 502.8,
+   "min_duration": 502.8,
+   "max_duration": 502.8,
+   "player_base_loss_median": 0.7221,
+   "enemy_base_loss_median": 1.0,
+   "lane_ended": 0
+  },
+  "defensive_vs_balanced": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 0.5355,
+   "enemy_base_loss_median": 1.0,
+   "lane_ended": 0
+  },
+  "economic_vs_aggressive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.5355,
+   "lane_ended": 0
+  },
+  "economic_vs_defensive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.5355,
+   "lane_ended": 0
+  },
+  "economic_vs_adaptive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9998,
+   "lane_ended": 8
+  },
+  "economic_vs_balanced": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9998,
+   "lane_ended": 8
+  },
+  "adaptive_vs_aggressive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 502.8,
+   "min_duration": 502.8,
+   "max_duration": 502.8,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.714,
+   "lane_ended": 0
+  },
+  "adaptive_vs_defensive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 502.8,
+   "min_duration": 502.8,
+   "max_duration": 502.8,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.7221,
+   "lane_ended": 0
+  },
+  "adaptive_vs_economic": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9998,
+   "lane_ended": 8
+  },
+  "adaptive_vs_balanced": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9998,
+   "lane_ended": 8
+  },
+  "balanced_vs_aggressive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 467.1,
+   "max_duration": 559.9,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9995,
+   "lane_ended": 6
+  },
+  "balanced_vs_defensive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.5355,
+   "lane_ended": 0
+  },
+  "balanced_vs_economic": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9998,
+   "lane_ended": 8
+  },
+  "balanced_vs_adaptive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9998,
+   "lane_ended": 8
+  }
+ },
+ "matrix_seed_coin_flip": {
+  "aggressive_vs_defensive": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 558.3,
+   "min_duration": 558.3,
+   "max_duration": 558.3,
+   "player_base_loss_median": 0.9915,
+   "enemy_base_loss_median": 1.0,
+   "lane_ended": 0
+  },
+  "aggressive_vs_economic": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 0.5355,
+   "enemy_base_loss_median": 1.0,
+   "lane_ended": 0
+  },
+  "aggressive_vs_adaptive": {
+   "n": 8,
+   "wins": 5,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.625,
+   "wilson": [
+    0.3057,
+    0.8632
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 559.9,
+   "max_duration": 559.9,
+   "player_base_loss_median": 0.9995,
+   "enemy_base_loss_median": 1.0,
+   "lane_ended": 0
+  },
+  "aggressive_vs_balanced": {
+   "n": 8,
+   "wins": 4,
+   "losses": 4,
+   "draws": 0,
+   "win_rate": 0.5,
+   "wilson": [
+    0.2152,
+    0.7848
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 467.1,
+   "max_duration": 559.9,
+   "player_base_loss_median": 0.9997,
+   "enemy_base_loss_median": 0.9997,
+   "lane_ended": 0
+  },
+  "defensive_vs_aggressive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 558.3,
+   "min_duration": 558.3,
+   "max_duration": 558.3,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9915,
+   "lane_ended": 0
+  },
+  "defensive_vs_economic": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 0.5355,
+   "enemy_base_loss_median": 1.0,
+   "lane_ended": 0
+  },
+  "defensive_vs_adaptive": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 502.8,
+   "min_duration": 502.8,
+   "max_duration": 502.8,
+   "player_base_loss_median": 0.7221,
+   "enemy_base_loss_median": 1.0,
+   "lane_ended": 0
+  },
+  "defensive_vs_balanced": {
+   "n": 8,
+   "wins": 8,
+   "losses": 0,
+   "draws": 0,
+   "win_rate": 1.0,
+   "wilson": [
+    0.6756,
+    1.0
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 0.5355,
+   "enemy_base_loss_median": 1.0,
+   "lane_ended": 0
+  },
+  "economic_vs_aggressive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.5355,
+   "lane_ended": 0
+  },
+  "economic_vs_defensive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.5355,
+   "lane_ended": 0
+  },
+  "economic_vs_adaptive": {
+   "n": 8,
+   "wins": 6,
+   "losses": 2,
+   "draws": 0,
+   "win_rate": 0.75,
+   "wilson": [
+    0.4093,
+    0.9285
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 0.9998,
+   "enemy_base_loss_median": 1.0,
+   "lane_ended": 0
+  },
+  "economic_vs_balanced": {
+   "n": 8,
+   "wins": 2,
+   "losses": 6,
+   "draws": 0,
+   "win_rate": 0.25,
+   "wilson": [
+    0.0715,
+    0.5907
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9998,
+   "lane_ended": 0
+  },
+  "adaptive_vs_aggressive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 502.8,
+   "min_duration": 502.8,
+   "max_duration": 502.8,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.714,
+   "lane_ended": 0
+  },
+  "adaptive_vs_defensive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 502.8,
+   "min_duration": 502.8,
+   "max_duration": 502.8,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.7221,
+   "lane_ended": 0
+  },
+  "adaptive_vs_economic": {
+   "n": 8,
+   "wins": 2,
+   "losses": 6,
+   "draws": 0,
+   "win_rate": 0.25,
+   "wilson": [
+    0.0715,
+    0.5907
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.9998,
+   "lane_ended": 0
+  },
+  "adaptive_vs_balanced": {
+   "n": 8,
+   "wins": 4,
+   "losses": 4,
+   "draws": 0,
+   "win_rate": 0.5,
+   "wilson": [
+    0.2152,
+    0.7848
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 0.9999,
+   "enemy_base_loss_median": 0.9999,
+   "lane_ended": 0
+  },
+  "balanced_vs_aggressive": {
+   "n": 8,
+   "wins": 5,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.625,
+   "wilson": [
+    0.3057,
+    0.8632
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 559.9,
+   "min_duration": 467.1,
+   "max_duration": 559.9,
+   "player_base_loss_median": 0.9995,
+   "enemy_base_loss_median": 1.0,
+   "lane_ended": 0
+  },
+  "balanced_vs_defensive": {
+   "n": 8,
+   "wins": 0,
+   "losses": 8,
+   "draws": 0,
+   "win_rate": 0.0,
+   "wilson": [
+    0.0,
+    0.3244
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 1.0,
+   "enemy_base_loss_median": 0.5355,
+   "lane_ended": 0
+  },
+  "balanced_vs_economic": {
+   "n": 8,
+   "wins": 5,
+   "losses": 3,
+   "draws": 0,
+   "win_rate": 0.625,
+   "wilson": [
+    0.3057,
+    0.8632
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 0.9998,
+   "enemy_base_loss_median": 1.0,
+   "lane_ended": 0
+  },
+  "balanced_vs_adaptive": {
+   "n": 8,
+   "wins": 7,
+   "losses": 1,
+   "draws": 0,
+   "win_rate": 0.875,
+   "wilson": [
+    0.5291,
+    0.9776
+   ],
+   "ended_by_time": 0,
+   "undecided": 0,
+   "median_duration": 467.1,
+   "min_duration": 467.1,
+   "max_duration": 467.1,
+   "player_base_loss_median": 0.9998,
+   "enemy_base_loss_median": 1.0,
+   "lane_ended": 0
+  }
+ }
+}

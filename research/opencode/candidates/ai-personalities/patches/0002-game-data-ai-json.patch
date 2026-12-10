@@ -1,0 +1,28 @@
+diff --git a/game/scripts/game_data.gd b/game/scripts/game_data.gd
+index 656381a..b8dda40 100644
+--- a/game/scripts/game_data.gd
++++ b/game/scripts/game_data.gd
+@@ -54,6 +54,11 @@ var palette: Dictionary = {}
+ ## per era (REQ-K01..REQ-K03). Visual data, read non-fatally for the same reason as the
+ ## palette: a missing silhouette costs the field a shape, not the match (REQ-B09).
+ var visuals: Dictionary = {}
++## Opponent policy profiles, read from `game/data/ai.json`. Non-fatal for the same
++## reason as the palette: a missing profile file costs the game its profile selection,
++## not its rules - the shipped policy is inline in battle.gd and reads nothing here,
++## and a requested profile row that is absent falls back to the shipped behaviour.
++var ai: Dictionary = {}
+ var eras: Array = []
+ var unit_rows: Array = []
+ var structure_rows: Array = []
+@@ -93,6 +98,11 @@ func load_all() -> bool:
+ 	balance = _read_json("%s/balance.json" % data_dir)
+ 	palette = _read_json("%s/palette.json" % data_dir, false)
+ 	visuals = _read_json("%s/visuals.json" % data_dir, false)
++	## Opponent policy profiles. Not fatal: a missing or unreadable profile file
++	## costs the game its profile selection, not its rules - the shipped policy
++	## is inline in battle.gd and needs nothing from here, and every non-shipped
++	## profile falls back to it when its row is absent.
++	ai = _read_json("%s/ai.json" % data_dir, false)
+ 	eras = _rows(_read_json("%s/ages.json" % data_dir), "eras")
+ 	unit_rows = _rows(_read_json("%s/units.json" % data_dir), "units")
+ 	structure_rows = _rows(_read_json("%s/structures.json" % data_dir), "structures")

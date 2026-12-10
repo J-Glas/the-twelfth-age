@@ -193,6 +193,23 @@ class SimulationConfig:
     attrition_enabled: bool = False
     attrition_start_seconds: float = 360.0
     attrition_rate_fraction_per_second: float = 0.005
+    # Candidate (Priority 2): scale each side's attrition damage by its share of
+    # the bodies on the lane, so a side that has won the field converts that
+    # into siege pressure instead of watching a pristine-base coin flip decide
+    # the match. At the shipped baseline a 12-club rush grinds a fortified
+    # banker down by continuous pressure while neither side's field
+    # dominance reaches the other's base; this flag measures whether field
+    # presence should be the conversion mechanism.
+    attrition_siege_scaling: bool = False
+    # How the attrition falling-step resolves an exact tie in remaining fractions.
+    # "lane" is the shipped rule: the comparison is `<=`, so the player-side base
+    # always falls first and a fully-mirrored endgame is decided by which side of
+    # the lane the player occupies (PT-R07). "kills_then_seed" resolves an exact
+    # tie on the kill ledger, then on a seeded coin flip - measured consequence:
+    # it rewards whichever side traded more bodies, which at this baseline is
+    # the era-0 rush. "seed" resolves an exact tie on a seeded coin flip alone:
+    # a mirror is a tie in play and gets a fair end.
+    attrition_tiebreak: str = "lane"
     # The shipped era-up heal formula (battle.gd::advance_era): the advance restores a
     # fraction of the MISSING health, read from balance.json -> base.era_advance_heal_fraction.
     # ``None`` keeps the older candidate semantics (full heal, or fraction of the gained

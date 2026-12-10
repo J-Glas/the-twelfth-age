@@ -1,0 +1,80 @@
+diff --git a/game/scripts/battle.gd b/game/scripts/battle.gd
+index 67ecd5b..fdba9bd 100644
+--- a/game/scripts/battle.gd
++++ b/game/scripts/battle.gd
+@@ -125,6 +125,12 @@ var result: String = ""
+ ## the clock stays at zero: a match on a broken data set is not a match (REQ-H05).
+ var data_failed: bool = false
+ var ai_controlled: Dictionary = {SIDE_PLAYER: false, SIDE_ENEMY: true}
++## Opponent policy profiles (game/data/ai.json). "shipped" (the default) means the
++## inline policy in `_ai_decide` runs untouched; any other name holds an AiPolicy
++## instance that decides through the same public purchase calls. A missing profile
++## row falls back to shipped, so a bad name can never break a match.
++var _ai_policies: Dictionary = {SIDE_PLAYER: null, SIDE_ENEMY: null}
++var _ai_profile_names: Dictionary = {SIDE_PLAYER: "shipped", SIDE_ENEMY: "shipped"}
+ 
+ var _ai_timer: Dictionary = {SIDE_PLAYER: 0.0, SIDE_ENEMY: 0.0}
+ var _next_uid: int = 1
+@@ -255,6 +261,14 @@ func setup(options: Dictionary = {}) -> void:
+ 		SIDE_PLAYER: bool(options.get("player_ai", false)),
+ 		SIDE_ENEMY: bool(options.get("enemy_ai", true)),
+ 	}
++	_ai_profile_names = {
++		SIDE_PLAYER: String(options.get("player_profile", "shipped")),
++		SIDE_ENEMY: String(options.get("enemy_profile", "shipped")),
++	}
++	_ai_policies = {
++		SIDE_PLAYER: _policy_for(_ai_profile_names[SIDE_PLAYER]),
++		SIDE_ENEMY: _policy_for(_ai_profile_names[SIDE_ENEMY]),
++	}
+ 
+ 	_clear_world()
+ 	_build_layers()
+@@ -627,7 +641,9 @@ func toggle_pause() -> void:
+ 
+ func restart() -> void:
+ 	setup({"seed": _rng.seed, "player_ai": ai_controlled[SIDE_PLAYER],
+-		"enemy_ai": ai_controlled[SIDE_ENEMY], "show_effects": show_effects})
++		"enemy_ai": ai_controlled[SIDE_ENEMY], "show_effects": show_effects,
++		"player_profile": _ai_profile_names[SIDE_PLAYER],
++		"enemy_profile": _ai_profile_names[SIDE_ENEMY]})
+ 
+ 
+ # --- the simulation step ---------------------------------------------------------------
+@@ -1130,8 +1146,34 @@ func _tick_ai(delta: float) -> void:
+ 		_ai_timer[side] = float(_ai_timer[side]) - delta
+ 		if float(_ai_timer[side]) > 0.0:
+ 			continue
+-		_ai_timer[side] = interval
+-		_ai_decide(side)
++		var policy = _ai_policies.get(side, null)
++		# A profile may think faster or slower: that is tempo data in ai.json,
++		# and the shipped path keeps the plain interval so nothing changes for it.
++		_ai_timer[side] = interval * (
++			policy.think_interval_multiplier() if policy != null else 1.0)
++		if policy != null:
++			# One hesitation roll on the same simulation stream the shipped
++			# policy uses, scaled by the profile's own tempo data.
++			if _rng.randf() < float(data.balance.get("ai", {}).get(
++					"hesitation_chance", 0.0)) * policy.hesitation_multiplier():
++				continue
++			policy.decide(self, side)
++		else:
++			_ai_decide(side)
++
++
++func _policy_for(profile_name: String):
++	## The AiPolicy for a requested profile, or null when the shipped inline
++	## policy should run. A profile row that is missing or unreadable falls back
++	## to shipped with a warning: the match must never depend on a bad name.
++	if profile_name == "" or profile_name == "shipped":
++		return null
++	var policy := AiPolicy.new(data, profile_name)
++	if not policy.exists():
++		push_warning("AI profile '%s' not found in game/data/ai.json; using the shipped policy"
++			% profile_name)
++		return null
++	return policy
+ 
+ 
+ func _ai_decide(side: int) -> void:

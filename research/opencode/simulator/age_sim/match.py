@@ -540,11 +540,59 @@ class Match:
             return
         player = self.bases[SIDE_PLAYER]
         enemy = self.bases[SIDE_ENEMY]
-        player_after = player.health - player.max_health * rate * dt
-        enemy_after = enemy.health - enemy.max_health * rate * dt
+        if self.config.attrition_siege_scaling:
+            own_p = float(len(self.units_of(SIDE_PLAYER)))
+            own_e = float(len(self.units_of(SIDE_ENEMY)))
+            share_p = own_p / max(1.0, own_p + own_e)
+            share_e = own_e / max(1.0, own_p + own_e)
+            rate_p = rate * (0.25 + 0.75 * share_p)
+            rate_e = rate * (0.25 + 0.75 * share_e)
+        else:
+            rate_p = rate
+            rate_e = rate
+        player_after = player.health - player.max_health * rate_p * dt
+        enemy_after = enemy.health - enemy.max_health * rate_e * dt
         if player_after <= 0.0 or enemy_after <= 0.0:
-            if player.health / max(player.max_health, 0.001) \
-                    <= enemy.health / max(enemy.max_health, 0.001):
+            player_fraction = player.health / max(player.max_health, 0.001)
+            enemy_fraction = enemy.health / max(enemy.max_health, 0.001)
+            if player_fraction == enemy_fraction \
+                    and self.config.attrition_tiebreak in ("kills_then_seed",
+                                                          "seed"):
+                # PT-R07: an exact tie in remaining health is a tie in play.
+                # "seed" flips a fair coin; "kills_then_seed" consults the kill
+                # ledger first (measured: that favours the heavier trader, which
+                # at this baseline is the era-0 rush). Neither falls back to
+                # which side of the lane the player occupies.
+                player_kills = self.economy[SIDE_PLAYER].kills
+                enemy_kills = self.economy[SIDE_ENEMY].kills
+                if self.config.attrition_tiebreak == "kills_then_seed" \
+                        and player_kills != enemy_kills:
+                    if player_kills < enemy_kills:
+                        player.health = 0.0
+                    else:
+                        enemy.health = 0.0
+                    self.events.append({
+                        "time": self.match_time, "event": "attrition_tie",
+                        "resolved": "kills"})
+                    return
+                if self.rng[SIDE_PLAYER].random() < 0.5:
+                    player.health = 0.0
+                else:
+                    enemy.health = 0.0
+                self.events.append({
+                    "time": self.match_time, "event": "attrition_tie",
+                    "resolved": "seed"})
+                return
+            if player_fraction == enemy_fraction \
+                    and self.config.attrition_tiebreak != "kills_then_seed":
+                # PT-R07, the shipped rule: an exact tie drops the player-side
+                # base, so a mirrored endgame is decided by lane position.
+                # Tagged so a matrix can count how many "wins" were lane
+                # decisions rather than play.
+                self.events.append({
+                    "time": self.match_time, "event": "attrition_tie",
+                    "resolved": "lane"})
+            if player_fraction <= enemy_fraction:
                 player.health = 0.0
             else:
                 enemy.health = 0.0

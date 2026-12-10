@@ -1,0 +1,264 @@
+{
+  "_about": "Opponent policy profiles (REQ from the playtesting re-baseline: the shipped policy does not contest the opening - 100% of 90 sampled spending strategies beat it, the champion rush ends the match at 61.7 s). A profile is data, not a code branch: game/scripts/ai_policy.gd is one utility loop over these rows, and every decision it makes goes through the same train_unit / advance_era / buy_turret / upgrade_base calls the player uses (production D52: no resource multiplier, no free unit). The 'shipped' profile reproduces the production battle.gd policy decision for decision, so selecting nothing and selecting 'shipped' are the same behaviour. Tuning evidence: research/opencode/playtesting/results/profile_matrix.json (simulator, baseline efffda7) and reports in research/opencode/candidates/ai-personalities/. THE MEASURED HONEST LIMIT: under a fair endgame rule the era-0 max-rate rush still grinds the banking profiles down (champion 8/8 vs defensive/economic); the profiles contest the opening (shipped loses its base at 61 s, every profile holds into the attrition endgame) and give the game five distinguishable opponents, but a full counter to a committed rush needs a rules-level change (see the candidate report), not a policy one.",
+  "default_profile": "shipped",
+  "profiles": {
+    "shipped": {
+      "name": "Shipped",
+      "description": "The production policy as it ships: dearest affordable unit, era fund banked as soon as the experience gate is met, two turrets after two minutes.",
+      "unit_choice": {
+        "mode": "cost",
+        "melee_bias": 1.0,
+        "ranged_bonus": 1.0,
+        "cost_weight": 0.0,
+        "chase_bias": 0.0,
+        "adaptation": 0.0,
+        "counter_patience": 0.0,
+        "diversity_penalty": 0.0,
+        "max_share": 0.55
+      },
+      "reserve": {
+        "mode": "early",
+        "army_floor": 3,
+        "min_army": 3,
+        "era_eager_supply_ratio": 1.5
+      },
+      "defense": {
+        "turret_after_seconds": 120.0,
+        "max_turrets": 2,
+        "turret_cost_margin": 1.6,
+        "upgrade_base": false,
+        "upgrade_after_seconds": 240.0,
+        "upgrade_cost_margin": 1.4,
+        "max_upgrades": 2,
+        "pays_from_fund": false
+      },
+      "threat": {
+        "enabled": false,
+        "army_deficit": 5,
+        "reserve_scale": 0.25,
+        "pressure_window_seconds": 30.0,
+        "emergency_gap": 420.0
+      },
+      "tempo": {
+        "hesitation_multiplier": 1.0,
+        "think_interval_multiplier": 1.0,
+        "mistake_chance": 0.0
+      }
+    },
+    "aggressive": {
+      "name": "Aggressive",
+      "description": "Spends everything on the front line from the first coin: no era fund, no turrets, no upgrades. The opening is the plan, and the opening is where the measured exploit lives.",
+      "unit_choice": {
+        "mode": "value",
+        "melee_bias": 1.5,
+        "ranged_bonus": 1.0,
+        "cost_weight": 0.25,
+        "chase_bias": 0.0,
+        "adaptation": 0.0,
+        "counter_patience": 0.0,
+        "diversity_penalty": 0.2,
+        "max_share": 0.7
+      },
+      "reserve": {
+        "mode": "none",
+        "army_floor": 99,
+        "min_army": 2,
+        "era_eager_supply_ratio": 1.2
+      },
+      "defense": {
+        "turret_after_seconds": 120.0,
+        "max_turrets": 0,
+        "turret_cost_margin": 1.6,
+        "upgrade_base": false,
+        "upgrade_after_seconds": 240.0,
+        "upgrade_cost_margin": 1.4,
+        "max_upgrades": 2,
+        "pays_from_fund": false
+      },
+      "threat": {
+        "enabled": true,
+        "army_deficit": 4,
+        "reserve_scale": 0.0,
+        "pressure_window_seconds": 15.0,
+        "emergency_gap": 300.0
+      },
+      "tempo": {
+        "hesitation_multiplier": 1.0,
+        "think_interval_multiplier": 0.9,
+        "mistake_chance": 0.03
+      }
+    },
+    "defensive": {
+      "name": "Defensive",
+      "description": "Holds the lane before anything else: turrets from the first minute, the base reinforced, and the era fund banked once a real line stands. Pressure is read as base damage, not army counts.",
+      "unit_choice": {
+        "mode": "value",
+        "melee_bias": 1.2,
+        "ranged_bonus": 1.0,
+        "cost_weight": 0.5,
+        "chase_bias": 0.0,
+        "adaptation": 0.3,
+        "counter_patience": 0.0,
+        "diversity_penalty": 0.0,
+        "max_share": 0.55
+      },
+      "reserve": {
+        "mode": "gated",
+        "army_floor": 4,
+        "min_army": 3,
+        "era_eager_supply_ratio": 1.5
+      },
+      "defense": {
+        "turret_after_seconds": 45.0,
+        "max_turrets": 3,
+        "turret_cost_margin": 1.5,
+        "upgrade_base": true,
+        "upgrade_after_seconds": 180.0,
+        "upgrade_cost_margin": 1.3,
+        "max_upgrades": 2,
+        "pays_from_fund": true
+      },
+      "threat": {
+        "enabled": true,
+        "army_deficit": 6,
+        "reserve_scale": 0.2,
+        "pressure_window_seconds": 30.0,
+        "emergency_gap": 420.0
+      },
+      "tempo": {
+        "hesitation_multiplier": 1.0,
+        "think_interval_multiplier": 1.0,
+        "mistake_chance": 0.05
+      }
+    },
+    "economic": {
+      "name": "Economic",
+      "description": "Booms: the thinnest line that holds the door, no turrets beyond one, everything else banked into the era race. Era speed is bought with fortification.",
+      "unit_choice": {
+        "mode": "value",
+        "melee_bias": 1.25,
+        "ranged_bonus": 1.3,
+        "cost_weight": 0.6,
+        "chase_bias": 0.0,
+        "adaptation": 0.3,
+        "counter_patience": 0.0,
+        "diversity_penalty": 0.0,
+        "max_share": 0.55
+      },
+      "reserve": {
+        "mode": "gated",
+        "army_floor": 5,
+        "min_army": 5,
+        "era_eager_supply_ratio": 1.1
+      },
+      "defense": {
+        "turret_after_seconds": 90.0,
+        "max_turrets": 1,
+        "turret_cost_margin": 1.5,
+        "upgrade_base": false,
+        "upgrade_after_seconds": 240.0,
+        "upgrade_cost_margin": 1.4,
+        "max_upgrades": 2,
+        "pays_from_fund": true
+      },
+      "threat": {
+        "enabled": true,
+        "army_deficit": 6,
+        "reserve_scale": 0.3,
+        "pressure_window_seconds": 30.0,
+        "emergency_gap": 420.0
+      },
+      "tempo": {
+        "hesitation_multiplier": 1.0,
+        "think_interval_multiplier": 1.0,
+        "mistake_chance": 0.02
+      }
+    },
+    "adaptive": {
+      "name": "Adaptive",
+      "description": "Reads the field: banks behind a standing line, answers the observed mix with the body that out-trades it, waits for that body instead of buying filler, keeps its own composition mixed, and catches up in eras when behind. Fund cuts react to base damage, not to being out-numbered - an arms race at equal income is a stall.",
+      "unit_choice": {
+        "mode": "value",
+        "melee_bias": 1.3,
+        "ranged_bonus": 1.3,
+        "cost_weight": 0.4,
+        "chase_bias": 0.6,
+        "adaptation": 1.0,
+        "counter_patience": 0.6,
+        "diversity_penalty": 0.35,
+        "max_share": 0.55
+      },
+      "reserve": {
+        "mode": "gated",
+        "army_floor": 3,
+        "min_army": 3,
+        "era_eager_supply_ratio": 1.5
+      },
+      "defense": {
+        "turret_after_seconds": 90.0,
+        "max_turrets": 2,
+        "turret_cost_margin": 1.5,
+        "upgrade_base": false,
+        "upgrade_after_seconds": 240.0,
+        "upgrade_cost_margin": 1.4,
+        "max_upgrades": 2,
+        "pays_from_fund": false
+      },
+      "threat": {
+        "enabled": true,
+        "army_deficit": 5,
+        "reserve_scale": 0.25,
+        "pressure_window_seconds": 30.0,
+        "emergency_gap": 420.0
+      },
+      "tempo": {
+        "hesitation_multiplier": 1.0,
+        "think_interval_multiplier": 0.85,
+        "mistake_chance": 0.02
+      }
+    },
+    "balanced": {
+      "name": "Balanced",
+      "description": "The reference opponent: a scored line, the era fund banked behind a three-unit line, defence that answers pressure. Fund cuts react to base damage, not to being out-numbered.",
+      "unit_choice": {
+        "mode": "value",
+        "melee_bias": 1.35,
+        "ranged_bonus": 1.3,
+        "cost_weight": 0.4,
+        "chase_bias": 0.0,
+        "adaptation": 0.4,
+        "counter_patience": 0.0,
+        "diversity_penalty": 0.0,
+        "max_share": 0.55
+      },
+      "reserve": {
+        "mode": "gated",
+        "army_floor": 3,
+        "min_army": 3,
+        "era_eager_supply_ratio": 1.5
+      },
+      "defense": {
+        "turret_after_seconds": 120.0,
+        "max_turrets": 2,
+        "turret_cost_margin": 1.6,
+        "upgrade_base": false,
+        "upgrade_after_seconds": 240.0,
+        "upgrade_cost_margin": 1.4,
+        "max_upgrades": 2,
+        "pays_from_fund": false
+      },
+      "threat": {
+        "enabled": true,
+        "army_deficit": 5,
+        "reserve_scale": 0.25,
+        "pressure_window_seconds": 30.0,
+        "emergency_gap": 420.0
+      },
+      "tempo": {
+        "hesitation_multiplier": 1.0,
+        "think_interval_multiplier": 1.0,
+        "mistake_chance": 0.02
+      }
+    }
+  }
+}
