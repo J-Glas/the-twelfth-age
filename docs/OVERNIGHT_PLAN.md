@@ -239,30 +239,48 @@ owner, not something to be forced.
    while keeping the checker would break it, and deleting the checker is an owner decision.
    Kept for now; it pairs with the WP4 decision in blocker 1.
 
-4. **`tests/controller_check.py` fails on a pre-existing ledger invariant**:
+4. **RESOLVED in WP1b. `tests/controller_check.py` failed on a pre-existing ledger invariant**:
    `REQ-L02` belongs to a done task but reads `NOT_STARTED` in `docs/DEV_STATE.json`. Not one
    of the 11 suites, so no gate is red, and `AGENTS.md` reserves `DEV_STATE.json` edits to
    the controller. Left untouched.
 
-5. **Repo-wide lint is not at zero.** `gdlint` reports **49** problems across `game/` and
+5. **RESOLVED in WP2. Repo-wide lint was not at zero.** `gdlint` reports **49** problems across `game/` and
    `ruff` reports **33** errors (`E4/E7/E9/F`) across `pipelines/`, `scripts/`, `tests/`.
    Most are `E702` (semicolon statements) and line-length in older pipeline scripts, plus
    gdlint style findings. Every file touched in this session is clean; the backlog is in
    files this work did not open. Driving the whole tree to zero is a separate remediation
    pass, not a cleanup that can ride along with a behaviour-free commit.
 
+
+6. **WP4 — nine curated pixel-art sheets: blocked on the art, not on the will.** The runbook
+   allows autonomous downloading, and the network was verified live (`api.github.com` 200,
+   `opengameart.org` 200). What blocks it is the contract, measured against what free packs
+   actually contain. Per `game/assets/units/units_manifest.json`, one unit is **24 frames x 2
+   team palettes = 48 drawings** (idle 4, walk 8, attack 5, hit 3, death 4); nine units are
+   **432 hand-drawn frames**, each with feet locked to row 254, strict right-facing base
+   frames, binary alpha and an era-harmonised palette. The strongest candidate,
+   Pixel Frog's *Tiny Swords* (CC0), ships colour-coded factions rather than blue/orange team
+   palettes, has no attack/hit/death cycle set per role, and is distributed through an itch.io
+   JavaScript download rather than a file URL - and the runbook forbids running third-party
+   scripts. Second tier (0x72 *DungeonTileset II*, CC0; Kenney's *Tower Defense* / *Medieval
+   RTS*, CC0) are idle+run only, or isometric, or 4-directional - none of them right-facing
+   side-view with five cycles. Generating the missing cycles means either manual art surgery on
+   each of 432 frames or procedural drawing, and the runbook explicitly forbids the procedural
+   route ("NO procedural Pillow rectangles, NO Flux-generated flickering animations").
+   **Nothing was faked**: the twelve inherited sheets are untouched, the manifest still lists
+   twelve units, `tests/asset_integrity.py` still asserts `len(units) >= 12` and was not
+   lowered (that would be weakening an assertion to go green), and the WP6 screenshots say in
+   words that the units in them are the legacy sheets. The owner's decision is what unblocks it:
+   (a) authorise one curated commercial-safe pack purchase (needs budget, so out of scope for a
+   0 EUR run), (b) authorise an artist or a paid generator for 432 frames, or (c) re-scope the
+   spec from 5 cycles x 2 teams to the 2-3 cycles the free packs actually ship
+   (idle/walk/attack) and accept a smaller animation contract in `units_manifest.json`.
+
 ## Remaining work, in order
 
-1. **WP2 remainder** — extract the FX/animation/view layer out of `battle.gd` (2,668 lines),
-   split the oversized `scene_smoke.gd` helpers, and consolidate the duplicated
-   `check()`/`_ready`/`_report` boilerplate into a shared `TestHarness`. Each of these is a
-   multi-hour refactor against a suite that takes minutes per run; they were not started
-   rather than half-finished.
-2. **WP2 remainder** — `pyproject.toml` with a `ruff` rule set, and driving the 33 + 49
-   findings to zero.
-3. **WP3** — the five difficulty tiers (`Initiate`, `Adept`, `Commander`, `Warlord`,
-   `Grandmaster`) with genuine tactical AI at tiers 4–5 and win-rate progression tests.
-4. **WP4** — 9 curated CC0 pixel-art sheets + portraits, licence registration, then
-   re-scope `asset_integrity`'s `>= 12` (blocker 1) as part of replacing the 12 inherited
-   units, and retire `assets/phase03*` / `assets/phase02`.
-5. **WP5–WP7** — polish, QA screenshots, `AgeEvolution.exe`, morning report.
+1. **WP7** — the Windows export (`AgeEvolution.exe` + `.pck`), its smoke launch and
+   `reports/OVERNIGHT_MORNING_REPORT.md`. The last open package of this run.
+2. **WP4** — see blocker 6. Unblocked by an owner decision, not by more downloading.
+3. **The 12 `assets/units/` legacy sheets** stay until WP4 lands; `assets/phase03` /
+   `assets/phase03_clean` stay for the same reason (the runbook only allows removing them once
+   the nine curated sheets are synced and verified, which is what WP4 was going to produce).
