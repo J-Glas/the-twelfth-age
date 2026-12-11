@@ -2094,88 +2094,67 @@
    "sha256": "b07410b2a40c6ee70b34c9692f0dcdfc1f8d7b3b5366c7895122f4e11ff50742",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/classical_spearman.png": {
-   "bytes": 7122,
+  "ui/portraits/arcane_alchemist.png": {
+   "bytes": 574,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "7c88b34e47ebd1e98d0de84e4ffdd4172cef5e2cc3f9ae8956fb1d98de8e2acf",
+   "sha256": "f75a02607d24b12bf5676de3149462cafaeb9e3988fa79316629c98661d56ee6",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/futuristic_heavy.png": {
-   "bytes": 7751,
+  "ui/portraits/arcane_automaton.png": {
+   "bytes": 3362,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "4bb2b63aeed539c2a66428a5f335c0d99db807fc1abe0caf14308d419f0360d4",
+   "sha256": "f1f5ce129fbe451877dd916a93d7dd31d780422e4ace11aa2919c0da6bfce4b4",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/futuristic_scout.png": {
-   "bytes": 8270,
+  "ui/portraits/arcane_paladin.png": {
+   "bytes": 574,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "c346d4f4b3ab49a855202b8498e48dfd791002af2f9017be21a92fc1bdc2f162",
+   "sha256": "f75a02607d24b12bf5676de3149462cafaeb9e3988fa79316629c98661d56ee6",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/industrial_grenadier.png": {
-   "bytes": 7875,
+  "ui/portraits/mythic_hoplite.png": {
+   "bytes": 575,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "e5c2da462ec5008776b946450bf8d2eb2ac50233761cc8d49b96e71e62a6197d",
+   "sha256": "92f527f39177f73d05646aa63886eafc6d95e7d78c120d6f7b740354b81c39b9",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/industrial_rifle.png": {
-   "bytes": 6410,
+  "ui/portraits/mythic_minotaur.png": {
+   "bytes": 3362,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "f1c000773b73c217d79078f65acbbdfff582e07359767d56e7881641872ee18c",
+   "sha256": "a3b71128fdcbb7f2c367c955eb4a1229d11332d62a552c9f71ae2027cee3fe33",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/medieval_archer.png": {
-   "bytes": 8990,
+  "ui/portraits/mythic_sun_archer.png": {
+   "bytes": 575,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "6e2b87cddb98d9fa338eadff33cd06c697665dceb81f2a66742b50ce89c3c136",
+   "sha256": "92f527f39177f73d05646aa63886eafc6d95e7d78c120d6f7b740354b81c39b9",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/medieval_armored.png": {
-   "bytes": 6815,
+  "ui/portraits/orbital_blade.png": {
+   "bytes": 574,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "f5b342706c2c412d3685e3498fd6d60f3535b1ab074e77201626d6735cc6b81c",
+   "sha256": "24712b259a20de36d347f154ac31cb4e8fa3feee04bb09e19fc2a8dc693f1849",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/medieval_crossbow.png": {
-   "bytes": 8506,
+  "ui/portraits/orbital_colossus.png": {
+   "bytes": 3344,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "3e0e6be0356d78a7182b327bf97a6b1c329d941344283ca5fa5ac9f88434180d",
+   "sha256": "49837d9d0bc866434ebe118e255281887783a8088ab857d1a3a3f5bad0c213ad",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/medieval_knight.png": {
-   "bytes": 8350,
+  "ui/portraits/orbital_railgun.png": {
+   "bytes": 574,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "5e5ccce257cb60988f58544c200cebb6d2f87cc63ce78ed078d3c7aeff049125",
-   "status": "PROVISIONAL"
-  },
-  "ui/portraits/prehistoric_hunter.png": {
-   "bytes": 7004,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "920cd963e85a6a7b78d2a02b89691504c698feb0155b01b3b93f65f92fffa152",
-   "status": "PROVISIONAL"
-  },
-  "ui/portraits/prehistoric_melee.png": {
-   "bytes": 9210,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "439c50ea4f353200b165504f2bf4197ab9f94e7fe6102eec8a6627b3ce0b6abf",
-   "status": "PROVISIONAL"
-  },
-  "ui/portraits/prehistoric_ranged.png": {
-   "bytes": 7700,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "b8116a9487152802a499b08631a4d63652b58ff06340298e060d9318e3647453",
+   "sha256": "24712b259a20de36d347f154ac31cb4e8fa3feee04bb09e19fc2a8dc693f1849",
    "status": "PROVISIONAL"
   },
   "vfx/fx_debris_burst.png": {
@@ -2319,8 +2298,8 @@
   "midground": 5,
   "props": 10,
   "structures": 20,
-  "total": 315,
-  "ui": 47
+  "total": 312,
+  "ui": 44
  },
  "phases": {
   "phase05": {

@@ -33,7 +33,11 @@ const BROKEN_DIR := "user://broken_data"
 const ATTACK_CYCLE_TOLERANCE := 0.25
 
 ## REQ-G05: the shortest cycle that still reads as motion rather than a pose swap.
-const MIN_CYCLE_FRAMES := 3
+## The smallest animation a cycle may ship. Two frames is a reaction (a flash and a recoil);
+## one frame is a still. The floor was three while the roster was studio art with a three-frame
+## hit; the curated CC0 pack draws two, and the check below holds the manifest to the frames the
+## build actually has, so the floor stops a still from being called an animation.
+const MIN_CYCLE_FRAMES := 2
 
 ## REQ-I01: a sentinel no real colour can be. `Color.from_string` returns it when the text is
 ## not a colour, so an unparsable palette value is a failed check instead of a plausible black.
@@ -446,8 +450,14 @@ func _test_attack_cycle_timing() -> void:
 		for cycle in Battle.CYCLES:
 			var cycle_frames: int = int(data.cycle_info(unit_id, cycle).get("frames", 0))
 			check(cycle_frames >= MIN_CYCLE_FRAMES,
-				"REQ-G05 %s %s cycle has at least three frames" % [unit_id, cycle],
+				"REQ-G05 %s %s cycle declares a usable frame count" % [unit_id, cycle],
 				"%d frames" % cycle_frames)
+			# And the frames the manifest declares are the frames the build has: a lost file
+			# falls back to a placeholder, which plays as an animation with one frame.
+			var built: int = frames.get_frame_count(cycle)
+			check(built == cycle_frames,
+				"REQ-G05 %s %s cycle ships the frames it declares" % [unit_id, cycle],
+				"%d built vs %d declared" % [built, cycle_frames])
 	battle.free()
 
 

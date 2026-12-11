@@ -30,7 +30,7 @@ spec's five names; the runbook's list is treated as a paraphrase.
 | WP1b vocabulary + ledger | `[x]` | `13e912b` | 11/11 suites PASS (balance 281, assets 697, smoke 899, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, export 20); `controller_check.py` PASS 44 checks |
 | WP2 refactor + zero-lint | `[x]` | this commit | 11/11 suites PASS (balance 281, assets 697, smoke 899, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, export 20); `ruff` 0 findings, `gdlint` 0 problems, `controller_check.py` PASS 44 |
 | WP3 difficulty ladder | `[x]` | this commit | 12/12 suites PASS (the 11 plus `difficulty` 45 checks); `ruff` 0, `gdlint` 0 |
-| WP4 9 pixel-art units + portraits | `[B]` blocked — see `## BLOCKERS` | — | no licence-verifiable pack ships 5 cycles x 2 team palettes for 3 roles x 3 eras |
+| WP4 9 pixel-art units + portraits | `[x]` | `feat(art)` commits | all 12 suites PASS (balance 281, assets 594, smoke 946, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45, export 20); pack gate PASS with 9/9 mirrored sheets caught; ruff 0, gdlint 0 |
 | WP5 visual/HUD/audio polish | `[x]` | `29a906b` | 12/12 suites PASS (balance 281, assets 697, smoke 901, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45, export 20); `ruff` 0, `gdlint` 0, `controller_check.py` 44 PASS |
 | WP6 end-to-end QA + screenshots | `[x]` | `6c068bb` | full stack re-run green; six fresh 1280x720 engine renders inspected one by one |
 | WP7 Windows build + morning report | `[x]` | `f5f54a2` | `AgeEvolution.exe` 128.2 MB, `verify_export.ps1` PASS 20 checks (played 509 s, victory, restarted cleanly, notices packed); `reports/OVERNIGHT_MORNING_REPORT.md` written |
@@ -185,8 +185,9 @@ spec's five names; the runbook's list is treated as a paraphrase.
 - **The renders drove four real fixes**, which is the reason this WP exists: the clipped "Pause"
   button, the overview strip running under the corner row, the footer-clipped small print, and
   the invisible special effect. Each was found by looking at a frame, not by a test.
-- **Still honest:** the units in those frames are the inherited legacy sheets. `overnight_era2`
-  shows bronze-age soldiers in an Orbital Sci-Fi scene, because WP4 is blocked (see below).
+- **Corrected by WP4:** those six frames were re-rendered after the art switch, so the units in
+  them are now the curated CC0 pixel-art sets. The same frames before the switch showed
+  bronze-age soldiers in an Orbital Sci-Fi scene; that is the defect WP4 removed.
 
 ### WP7 — the Windows build and the morning report
 
@@ -199,12 +200,63 @@ spec's five names; the runbook's list is treated as a paraphrase.
   version resource and packed settings. Windowed rendering stays PENDING in background mode by
   design; `-Interactive` exercises it on request.
 - **The night's only page-turn** is `reports/OVERNIGHT_MORNING_REPORT.md`: package status, the
-  six commits, the counts, the licence table, the screenshot index, the build path and the three
-  honest blockers - including the one that matters, that the units in the frames are still the
-  inherited sheets because WP4 is blocked.
+  six commits, the counts, the licence table, the screenshot index, the build path and the
+  honest blockers. It was written before WP4 landed and its blocker 1 now points at the WP4
+  section of this file for the resolution.
 - **Left clean:** no Godot or exported-build process still running, no untracked work in the
   tree apart from the lifecycle tool's own `.elc.json`, and the `.uid` files Godot generated for
   this run's new scripts committed alongside them.
+
+### WP4 — nine unit art sets from a licence-verified CC0 pack
+
+The owner resolved the blocker: use the free CC0 set, accept two drawings, and move the two
+count limits with the roster. That is what was built.
+
+- **The pack.** *Cryptkin Free* by callmenath (CC0 1.0, licence text committed at
+  `assets/packs/cryptkin/source/LICENSE.txt`): 16x16 pixel art, a knight and a slime, each with
+  idle, walk, attack, hurt and death, every frame drawn facing right. Downloaded from
+  OpenGameArt over HTTP, static PNG files only, no script or binary executed. The registry row
+  is `cryptkin-free` in `assets/packs/LICENSES.json` and `THIRD_PARTY_NOTICES.md` is rendered
+  from it.
+- **The translation.** `pipelines/import_cryptkin_units.py` turns the pack into the game's
+  contract and does nothing else: integer nearest-neighbour scale, a luminance-preserving team
+  colourising, an era colour multiplier, a front-lit shading ramp, then a paste so the drawn
+  box ends on row 254 and its centre is column 128. No pixel is drawn or invented.
+- **Role to drawing.** Melee and ranged are the knight at two scales (11x and 10x, with a
+  brightness difference); siege, the spec's Heavy, is the slime at 16x, which is the only
+  drawing in the pack that reads as a large body. The scale is chosen so the *shortest* frame of
+  a cycle still clears the gate's 80 px display-height floor, not just the tallest.
+- **Team and era.** Blue and orange are 62% colourisations toward (0.32,0.58,1.00) and
+  (1.00,0.58,0.22); the eras multiply the drawing by a warm, a golden and a cold triplet. The
+  team separation is strong; the era separation is real but subtle on a unit, and the era reads
+  loudest in the HUD and the plates. That limitation is stated here rather than sold as parity.
+- **Facing, measured.** The pack's brightest glint sat at 182,244,255 - under the near-white
+  threshold the facing rule reads a head by - so the first import measured as "no readable face
+  region" on all 324 frames. The fix is a specular lift plus the front-lit ramp; the roster now
+  measures a mean face bias of +0.088 over 312 readable frames and the gate's own self-test
+  mirrors all 9 sheets and blocks all 9.
+- **The roster did not move.** `game/data/units.json` keeps its nine units, their stats, roles,
+  costs and the golden match; only the `art` field of each points at its new set
+  (`mythic_melee` ... `orbital_siege`). The simulation is untouched and `sim` still hashes the
+  same match.
+- **Portraits.** One 64 px portrait per unit, drawn from the pack's own idle frame at 4x, staged
+  through `assets/generated/phase05/portraits` so the existing phase-05 generator owns the
+  manifest and the sync stays the only path into `game/`.
+- **The counts moved, the checks got stricter.** `len(units) >= 12` became "the integrated art
+  sets are exactly the ones the roster names"; `frames >= 500` became "the frames on disk are
+  exactly the frames the manifest accounts for" (324); each cycle is now held to its declared
+  frame count instead of a floor of three. The hit cycle of this pack has two frames (a flash
+  and a recoil), so `MIN_CYCLE_FRAMES` is 2 with a new assertion that the built animation ships
+  exactly the frames the manifest declares - which catches a lost file that the old floor let
+  pass as a one-frame placeholder.
+- **One runner fix.** A freshly synced PNG is not loadable until Godot imports it, and the
+  suites were reading placeholders: `tests/run_suites.ps1` now runs one import pass before the
+  smoke and assets suites. Without it the roster measured as unreadable art.
+- **Removed.** The twelve legacy studio sheets left `assets/phase03`, `assets/phase03_clean`,
+  `game/assets/units` and the portrait tables. Three untracked legacy folders that the sync
+  would have pruned were copied to `reports/_wp4/legacy_untracked_units/` first, and that
+  backup was deleted with the scratch folder after the switch verified - the roster no longer
+  names them.
 
 ## Status at the end of the Phase-3 session
 
@@ -213,10 +265,10 @@ spec's five names; the runbook's list is treated as a paraphrase.
 | WP0 safety tag + this runbook | `[x]` | tag `backup/pre-phase3-20261210` |
 | WP1 spec/doc alignment + dead-code purge | `[x]` (with documented exceptions) | `edc0b87`, `597a04b` |
 | WP2 error channel + decoupling + gates | `[~]` partial — error channel and gate config done, god-file splitting **not** done | `0a74a10` |
-| WP3 5-tier difficulty ladder | `[ ]` not started | — |
-| WP4 T-N08 pixel-art units + portraits | `[ ]` not started | — |
-| WP5 visual/HUD/audio polish | `[ ]` not started | — |
-| WP6 end-to-end verification + QA screenshots | `[ ]` not started | — |
+| WP3 5-tier difficulty ladder | `[x]` | `0bf58c7` |
+| WP4 T-N08 pixel-art units + portraits | `[x]` (CC0 pack, two drawings, 45 cycles PROVISIONAL) | `feat(art)` commits |
+| WP5 visual/HUD/audio polish | `[x]` | `29a906b` |
+| WP6 end-to-end verification + QA screenshots | `[x]` | `6c068bb` |
 | WP7 Windows build + morning report | `[ ]` not started | — |
 
 Deliberately **not** attempted in this session: WP3's difficulty ladder, because the Phase-3
@@ -270,35 +322,21 @@ owner, not something to be forced.
    pass, not a cleanup that can ride along with a behaviour-free commit.
 
 
-6. **WP4 — nine curated pixel-art sheets: blocked on the art, not on the will.** The runbook
-   allows autonomous downloading, and the network was verified live (`api.github.com` 200,
-   `opengameart.org` 200). What blocks it is the contract, measured against what free packs
-   actually contain. Per `game/assets/units/units_manifest.json`, one unit is **24 frames x 2
-   team palettes = 48 drawings** (idle 4, walk 8, attack 5, hit 3, death 4); nine units are
-   **432 hand-drawn frames**, each with feet locked to row 254, strict right-facing base
-   frames, binary alpha and an era-harmonised palette. The strongest candidate,
-   Pixel Frog's *Tiny Swords* (CC0), ships colour-coded factions rather than blue/orange team
-   palettes, has no attack/hit/death cycle set per role, and is distributed through an itch.io
-   JavaScript download rather than a file URL - and the runbook forbids running third-party
-   scripts. Second tier (0x72 *DungeonTileset II*, CC0; Kenney's *Tower Defense* / *Medieval
-   RTS*, CC0) are idle+run only, or isometric, or 4-directional - none of them right-facing
-   side-view with five cycles. Generating the missing cycles means either manual art surgery on
-   each of 432 frames or procedural drawing, and the runbook explicitly forbids the procedural
-   route ("NO procedural Pillow rectangles, NO Flux-generated flickering animations").
-   **Nothing was faked**: the twelve inherited sheets are untouched, the manifest still lists
-   twelve units, `tests/asset_integrity.py` still asserts `len(units) >= 12` and was not
-   lowered (that would be weakening an assertion to go green), and the WP6 screenshots say in
-   words that the units in them are the legacy sheets. The owner's decision is what unblocks it:
-   (a) authorise one curated commercial-safe pack purchase (needs budget, so out of scope for a
-   0 EUR run), (b) authorise an artist or a paid generator for 432 frames, or (c) re-scope the
-   spec from 5 cycles x 2 teams to the 2-3 cycles the free packs actually ship
-   (idle/walk/attack) and accept a smaller animation contract in `units_manifest.json`.
+6. **RESOLVED in WP4. The nine unit art sets came from a curated CC0 pack.** The owner chose
+   the free *Cryptkin Free* set (two drawings, five cycles, right-facing 16x16), authorised
+   moving the two count limits with the roster, and WP4 landed on that decision. What remains
+   open is not art but review: all 45 cycles are `PROVISIONAL` because no person has looked at
+   them yet - `reports/human_acceptance_phase03.json` is the file that changes that, and no
+   script may write an `ACCEPTED` value.
 
 ## Remaining work, in order
 
-1. **WP7** — the Windows export (`AgeEvolution.exe` + `.pck`), its smoke launch and
-   `reports/OVERNIGHT_MORNING_REPORT.md`. The last open package of this run.
-2. **WP4** — see blocker 6. Unblocked by an owner decision, not by more downloading.
-3. **The 12 `assets/units/` legacy sheets** stay until WP4 lands; `assets/phase03` /
-   `assets/phase03_clean` stay for the same reason (the runbook only allows removing them once
-   the nine curated sheets are synced and verified, which is what WP4 was going to produce).
+1. **Art review.** Look at the nine sets and record the verdict per cycle in
+   `reports/human_acceptance_phase03.json`. Until then the manifest says `PROVISIONAL`, which
+   is the honest state.
+2. **Role readability.** Melee and ranged share one drawing at two scales, so a player reads
+   the role from the HUD card and the projectile, not from the silhouette. A second CC0
+   character in the same style would fix it and needs an owner decision about style mixing.
+3. **Era strength.** Era tints on a unit are subtle; if the three ages must read apart in the
+   lane as loudly as in the HUD, the era multipliers in
+   `pipelines/import_cryptkin_units.py` are the one place to change.

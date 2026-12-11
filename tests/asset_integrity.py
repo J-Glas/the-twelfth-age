@@ -176,7 +176,15 @@ def main() -> int:
     for path in sorted(UNITS.glob("*/*/*/*.png")):
         frames += 1
         guides += _guide_pixels(path)
-    check(frames >= 500, "the unit frames that ship are the ones measured", str(frames))
+    # The frame count is the sum the manifest declares, not a floor: a floor let a lost cycle
+    # pass as long as another unit was generous.
+    declared = sum(
+        int(cycle.get("frames", 0)) * len(cycle.get("teams", []))
+        for entry in json.loads(MANIFEST.read_text(encoding="utf-8")).get("units", {}).values()
+        for cycle in entry.get("cycles", {}).values()
+    ) if MANIFEST.is_file() else -1
+    check(frames == declared, "the unit frames that ship are exactly the ones accounted for",
+          "%d on disk vs %d declared" % (frames, declared))
     check(guides == 0, "no shipped unit frame carries a baked team disc or ground guide",
           f"{guides} guide pixel(s)")
 
@@ -232,7 +240,17 @@ def main() -> int:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     units = manifest.get("units", {})
     acceptance = json.loads(ACCEPTANCE.read_text(encoding="utf-8"))
-    check(len(units) >= 12, "every produced unit is integrated", str(len(units)))
+    # The roster decides how many art sets exist, and a floor cannot catch a half-imported
+    # roster: an art set missing from game/assets/units/ is a unit that draws nothing. The
+    # expected number is derived from game/data/units.json, so adding a unit to the roster
+    # without its art fails here instead of shipping a blank sprite.
+    roster = json.loads((ROOT / "game" / "data" / "units.json").read_text(encoding="utf-8"))
+    wanted = {str(row.get("art", "")) for row in roster.get("units", [])}
+    check(len(units) == len(wanted),
+          "every art set the roster names is integrated, and no other", 
+          "%d integrated vs %d named" % (len(units), len(wanted)))
+    check(set(units) == wanted, "the integrated art sets are exactly the ones the roster names",
+          ", ".join(sorted(set(units) ^ wanted)))
 
     accepted_total = 0
     cycle_total = 0
@@ -256,9 +274,10 @@ def main() -> int:
                 check(directory.is_dir(), f"{unit_id}/{cycle}/{team} frames are present")
                 if directory.is_dir():
                     frames = sorted(directory.glob("*.png"))
-                    check(len(frames) >= 3,
-                          f"{unit_id}/{cycle}/{team} has a usable frame count",
-                          str(len(frames)))
+                    expected_frames = int(entry.get("cycles", {}).get(cycle, {}).get("frames", -1))
+                    check(len(frames) == expected_frames,
+                          f"{unit_id}/{cycle}/{team} ships exactly the declared frame count",
+                          "%d on disk vs %d declared" % (len(frames), expected_frames))
 
     accepted_record = sum(
         1

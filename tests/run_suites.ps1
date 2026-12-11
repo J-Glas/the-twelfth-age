@@ -72,6 +72,14 @@ try {
     $python = Join-Path $root 'tools/venv/Scripts/python.exe'
     if (-not (Test-Path $python)) { $python = 'python' }
 
+    # One import pass before the suites. A PNG that the sync has just written is not loadable
+    # until Godot has imported it, and a suite that cannot load a frame reads the placeholder
+    # instead - which is how a freshly synced roster measured as "no readable face region"
+    # until the import ran. The pass is idempotent and cheap when nothing changed.
+    if ((Test-Path $godot) -and ($Suite -eq 'all' -or $Suite -eq 'smoke' -or $Suite -eq 'assets')) {
+        Invoke-Native $godot @('--headless', '--path', 'game', '--import') | Out-Null
+    }
+
     # The independent suites (task T-H01) arrive as committed deliverables from the OpenCode
     # research track. The probe asserts the *correct* behaviour, so a failing label is a
     # reproduced defect. It reports every defect in one run; -Only is how a single repair
