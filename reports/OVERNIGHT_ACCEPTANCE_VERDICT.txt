@@ -69,3 +69,15 @@ OPEN ITEMS (non-blocking, owner decisions)
 
 No test was skipped, deleted or weakened. No third-party script or binary was executed. No
 push was performed.
+
+SECOND RE-VERIFICATION — 2026-12-11, at HEAD `0dd37b0`
+------------------------------------------------------
+`0dd37b0` landed after the verdict above was written, so the stack was re-run against it.
+No code changed in this pass. Every number reproduced: 12/12 suites PASS with the same check
+counts, `controller_check.py` 44 PASS, `gates check` 5/5 (secrets 303 files, duplication
+0.14 %, ruff 59 files, gdlint 47 files, test-integrity), `Godot --check-only` clean on 47
+scripts, asset-pack gate 7 packs / 339 frames / 0 blocking, notices regeneration
+byte-identical, `gitleaks git` no leaks in 142 commits, `verify_export.ps1` 20 checks (played
+509.32 s to `victory`). `ae security` PASS with one medium finding: no LICENSE file at the
+repository root. The six renders were re-inspected rather than re-shot, because a capture
+needs interactive mode. The verdict stays PASS.

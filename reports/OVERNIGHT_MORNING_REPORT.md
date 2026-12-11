@@ -121,3 +121,14 @@ equality checks against the data, which is stricter than the floors they replace
 hooks (identity, secrets, duplication, ruff, gdlint, test-integrity) ran on every commit and
 passed every time. Nothing was downloaded that was not a static image file; no third-party
 script or binary was executed.
+
+## Re-verification, 2026-12-11 at `0dd37b0`
+
+The stack was re-run at the current HEAD in a later pass. No repair was needed and no code
+changed: 12/12 suites PASS with the same check counts, `controller_check.py` 44 PASS,
+`gates check` 5/5 (duplication 0.14 %, ruff 59 files, gdlint 47 files), `Godot --check-only`
+clean on 47 scripts, asset-pack gate 7 packs / 339 frames / 0 blocking, notices regeneration
+byte-identical, `gitleaks git` no leaks in 142 commits, `verify_export.ps1` 20 checks with a
+509.32 s match played to `victory`. `ae security` reports one medium finding: the repository
+has no root `LICENSE` file, which is an owner decision and not a gap this run may close.
+Details are in `docs/OVERNIGHT_PLAN.md`, section "Re-verification pass 2".

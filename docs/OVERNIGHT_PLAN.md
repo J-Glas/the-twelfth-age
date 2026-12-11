@@ -212,6 +212,46 @@ frame instead of trusting the previous reading of that frame.
 - **`reports/OVERNIGHT_ACCEPTANCE_VERDICT.txt`** now records the independent re-run that
   produced those numbers, so the next pass reads a verdict instead of re-deriving one.
 
+#### Re-verification pass 2 (at `0dd37b0`, no code change)
+
+`0dd37b0` landed after the verdict was written, so this pass re-ran the whole stack at HEAD
+instead of trusting the table above. No repair was needed; every measured number matches the
+verdict.
+
+| Gate | Result this pass |
+| --- | --- |
+| 12 Godot suites (`-Suite all`) | PASS, exit 0: balance 281, assets 594, smoke 949, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45, export 20 |
+| `tests/controller_check.py` | PASS, 44 checks |
+| `tests/asset_integrity.py`, `tests/balance_check.py` | PASS, 594 and 281 checks |
+| `gates check` (gates.mjs, five gates) | PASS: secrets 303 files, duplication 0.14 % of 106 files, ruff 59 files clean, gdlint 47 files clean, test-integrity clean |
+| `gdlint game/` | Success: no problems found |
+| `Godot --check-only` | clean, 47 `.gd` scripts |
+| asset-pack gate | PASS, 7 packs, 339 frames, 0 blocking (12 cryptkin frames carry no readable face region, declared) |
+| `generate_third_party_notices.py` | no diff after the run |
+| `gitleaks git` | no leaks in 142 commits |
+| `ae security` | PASS; one medium finding, no `LICENSE` file at the repository root |
+| `verify_export.ps1` | PASS, 20 checks: started headless, played 509.32 s to `victory`, restarted cleanly, notices packed, version resource and packed settings agree. Windowed render PENDING by design |
+| six `overnight_*.png` | re-inspected one by one. They were rendered at 02:10-02:14 from this tree; `0dd37b0` only recorded them and the `capture.gd` fix behind the lineup |
+
+Three notes, because a number without its setting is a claim:
+
+- **Duplication depends on the threshold you pass.** The gate's own run reports 0.14 %. A
+  manual `jscpd --min-lines 8 --min-tokens 60` over `py/py/gd/ps1` reports 17 clones and
+  0.52 %: the same tree, a stricter window. Neither figure is zero, and neither was zero
+  before this pass.
+- **`ae check --gate` is red, and no WP asked it to be green.** It reports 50 advisory
+  heuristic findings: approximate complexity of the `main()` functions in three test scripts,
+  repeated import blocks, one licence note. It is a different tool from `gates check`, which
+  is the five-gate veto the runbook names, and it was not in the WP6 list. Recorded as
+  measured, not repaired.
+- **No screenshot was re-rendered.** `AGENTS.md` allows a capture only in interactive mode, so
+  a background pass may inspect the six frames but may not open a window to retake them.
+
+`.elc.json`, the lifecycle tool's own gate configuration, stays untracked: it is tool state,
+not project content. Two regenerated measurements (`reports/phase02_gates.json`,
+`reports/phase03_anatomy.json`) were produced by running the old phase checkers and were
+reverted, because both describe the twelve retired legacy sets and neither is a gate.
+
 ### WP7 — the Windows build and the morning report
 
 - **`game/export/windows/AgeEvolution.exe`** — 128.2 MB, PCK embedded, release template, built by
