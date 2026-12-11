@@ -103,7 +103,7 @@ func _build() -> void:
 
 	var kicker := Label.new()
 	kicker.name = "Kicker"
-	kicker.text = "FIVE AGES  ·  ONE LANE  ·  ONE BASE LEFT STANDING"
+	kicker.text = "THREE ERAS  ·  ONE LANE  ·  ONE BASE LEFT STANDING"
 	kicker.add_theme_font_size_override("font_size", 13)
 	kicker.add_theme_color_override("font_color", ORANGE)
 	box.add_child(kicker)

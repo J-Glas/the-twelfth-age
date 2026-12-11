@@ -164,6 +164,25 @@ func _test_main_menu() -> void:
 		if String(label.text).contains("AGE EVOLUTION"):
 			has_title = true
 	check(has_title, "REQ-A01 the menu shows the game title")
+	# REQ-A01 / AGENTS.md: the locked prototype is three eras, and no label may promise a
+	# different number. The menu shipped a kicker reading "FIVE AGES" long after the five-age
+	# premise was retired, because nothing read that line. The count below comes from the data,
+	# so the check follows the spec instead of repeating a number in the test.
+	var era_count := GameData.shared().era_count()
+	var retired := ""
+	for label in labels:
+		var text := String(label.text).to_lower()
+		for phrase in ["five ages", "five eras", "ten ages", "ten eras"]:
+			if text.contains(phrase):
+				retired = String(label.text)
+	check(retired == "", "REQ-A01 no menu label promises an era count the spec retired",
+		retired)
+	var kicker := menu.get_node_or_null("MenuColumn/Kicker") as Label
+	check(kicker != null, "REQ-A01 the menu states the scope on one line")
+	if kicker != null:
+		check(String(kicker.text).to_lower().contains(_era_phrase(era_count)),
+			"REQ-A01 the scope line names the %d eras the build has" % era_count,
+			String(kicker.text))
 	var play_found := false
 	for button in buttons:
 		if String(button.text) == "Play":
@@ -2827,6 +2846,21 @@ func _test_backdrop_layers() -> void:
 	battle.free()
 	ArtLibrary.clear_cache()
 
+
+
+func _era_phrase(count: int) -> String:
+	## The words a player reads for a given era count, so a check can hold the menu's scope
+	## line to the data without the test owning a second copy of the number.
+	match count:
+		2:
+			return "two eras"
+		3:
+			return "three eras"
+		4:
+			return "four eras"
+		5:
+			return "five eras"
+	return "%d eras" % count
 
 
 func _find_all(root_node: Node, type_name: String) -> Array:
