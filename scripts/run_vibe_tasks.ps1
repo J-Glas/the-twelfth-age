@@ -15,7 +15,7 @@
 param(
     [string[]]$Tasks = @('T-003', 'T-004', 'T-005', 'T-006', 'T-007', 'T-008', 'T-009', 'T-010', 'T-011'),
     [switch]$IncludeArt,
-    [int]$MaxTurns = 50,
+    [int]$MaxTurns = 80,
     [switch]$DryRun
 )
 

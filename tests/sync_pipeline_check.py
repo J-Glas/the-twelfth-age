@@ -115,8 +115,10 @@ def main() -> int:
         check=False,
     )
     expect(proc.returncode == 0, "run_vibe_tasks.ps1 -DryRun exits 0")
-    expect("T-003" in proc.stdout and "T-011" in proc.stdout,
-           "run_vibe_tasks.ps1 -DryRun schedules T-003 through T-011")
+    expect("T-004" in proc.stdout and "T-011" in proc.stdout,
+           "run_vibe_tasks.ps1 -DryRun schedules T-004 through T-011")
+    expect("--max-turns 80" in proc.stdout,
+           "run_vibe_tasks.ps1 defaults to --max-turns 80")
 
     print(json.dumps({
         "suite": "sync_pipeline",
