@@ -252,6 +252,47 @@ not project content. Two regenerated measurements (`reports/phase02_gates.json`,
 `reports/phase03_anatomy.json`) were produced by running the old phase checkers and were
 reverted, because both describe the twelve retired legacy sets and neither is a gate.
 
+#### Re-verification pass 3 (at `122d4ee`, no code change)
+
+A second continuation pass re-ran the whole stack at HEAD. Every measured number matches the
+verdict and the pass-2 table, so no repair attempt was spent and nothing was weakened.
+
+| Gate | Result this pass |
+| --- | --- |
+| 12 Godot suites (`-Suite all`) | PASS, exit 0: balance 281, assets 594, smoke 949, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45, export 20 |
+| `tests/controller_check.py` | PASS, 44 checks (`REQ-L02` ledger invariant holds) |
+| `ruff check .` | All checks passed |
+| `gdlint game/` | Success: no problems found |
+| `gates check` | PASS 5/5: secrets 303 files, duplication 0.14 % of 106 files, ruff 59 files, gdlint 47 files, test-integrity |
+| `gitleaks git` | no leaks in 143 commits |
+| `Godot --check-only`, per file | 47 scripts checked, 0 failures |
+| asset-pack gate | PASS, 7 packs, 339 frames, 0 blocking |
+| `generate_third_party_notices.py` | no diff |
+| sheet geometry, all files | 324 PNGs, every one 256x256, binary alpha, feet on row 254, body centred on column 128 |
+
+The data the WPs assert was read from the files, not from prose: `units_manifest.json` holds 9
+units (3 eras x 3 roles), each with the five cycles `idle/walk/attack/hit/death` in both `blue`
+and `orange`; `balance.json` holds the spec's five tiers with `Tactician` carrying `hint:
+"Hard"`; `ages.json` names era 3 `Orbital Sci-Fi`; `game/` contains 0 occurrences of `Legend:`.
+The five tiers also earn their names in the data rather than in prose: `Initiate` never builds a
+turret, `counter_aware` is `false` for the first two tiers and `true` from `Veteran` up, and
+`Tactician`/`Grandmaster` place a *defensive* turret at 60 s and 45 s.
+
+Frames: the four re-rendered `overnight_*` PNGs are post-`0dd37b0`, which touched only
+`game/tests/capture.gd`, so they describe HEAD's `game/` code. Inspected directly: the menu shows
+the five tier names and no era count it cannot keep; the lineup poster shows nine units, all
+right-facing and unobstructed; era 0, era 1 and era 2 render three distinct HUD skins with their
+own ability labels (`Wrath of the Sky`, `Solar Cataclysm`, `Orbital Strike`); no frame carries a
+modal over the lane and none carries a `Legend:` line. No window was opened: `AGENTS.md` allows a
+capture only in interactive mode, so this pass inspected the committed frames and re-rendered none.
+
+Three observations came out of the frame inspection. None is a gate failure and none was
+repaired, because each is either intended behaviour or an owner decision already recorded below:
+`ENEMY ... GOLD -` hides the enemy economy on purpose (`hud.gd`, one literal), `XP n` without a
+denominator is a unit at max level (the same line emits `XP n/max` otherwise), and `Effects` is a
+player-facing `show_effects` toggle, not a debug switch. What is left is cosmetic and belongs to
+the owner's art review, so it is listed under Remaining work rather than fixed unasked.
+
 ### WP7 — the Windows build and the morning report
 
 - **`game/export/windows/AgeEvolution.exe`** — 128.2 MB, PCK embedded, release template, built by
@@ -407,3 +448,16 @@ owner, not something to be forced.
 3. **Era strength.** Era tints on a unit are subtle; if the three ages must read apart in the
    lane as loudly as in the HUD, the era multipliers in
    `pipelines/import_cryptkin_units.py` are the one place to change.
+4. **Floating damage numbers are not clamped to the viewport.** `battle_fx.gd` places each
+   number at the unit and self-frees it after 0.9 s, so a number on a unit at the lane's right
+   border is cut by the screen edge (visible at x≈1240 in `overnight_era0_mythic.png`). One
+   `clampf` on the label's x would fix it; it was left alone in pass 3 because a visual change
+   cannot be re-rendered in background mode, so it could not be verified.
+5. **The menu footer names an internal file.** `main_menu.gd` ends the prototype note with
+   "Provisional cycles are flagged in units_manifest.json", which is pipeline prose on a
+   player-facing screen. Harmless for a prototype, worth a sentence from the owner before a
+   public build.
+6. **Two drawings cover nine units.** Confirmed in the lineup frame: six blue armoured figures
+   and three teal slimes. This is the same limitation as item 2, seen from the roster side, and
+   it does not soften the WP4 result — nine distinct *sheets* exist and pass the pack gate; they
+   are not nine distinct *characters*.
