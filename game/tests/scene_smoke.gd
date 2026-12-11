@@ -211,6 +211,8 @@ func _test_main_menu() -> void:
 		check(plate.size.x >= 1280.0 and plate.size.y >= 720.0,
 			"REQ-L05 the cover art fills the viewport",
 			"%s" % plate.size)
+		check(plate.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST,
+			"REQ-L05 the key art uses nearest filtering", str(plate.texture_filter))
 	var column := menu.get_node_or_null("MenuColumn") as Control
 	check(column != null, "REQ-L05 the menu lays its text out in one column")
 	if column != null:
@@ -2742,6 +2744,12 @@ func _test_backdrop_layers() -> void:
 		and order.find("ArtMidGroup") < order.find("ArtGround"),
 		"REQ-L01 the midground layer draws between the plate and the ground band",
 		", ".join(order))
+	check(battle.background().get_node_or_null("ArtGroundLine") == null,
+		"REQ-L01 no full-width horizontal ground line is drawn over the plate")
+	var art_ground := battle.background().get_node_or_null("ArtGround") as Sprite2D
+	if art_ground != null:
+		check(art_ground.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST,
+			"REQ-L01 the ground band uses nearest filtering", str(art_ground.texture_filter))
 	var field_group := battle.background().get_node_or_null("ArtFieldGroup") as Node2D
 	var mid_group := battle.background().get_node_or_null("ArtMidGroup") as Node2D
 	check(field_group != null and field_group.get_child_count() >= 3,
@@ -2749,13 +2757,19 @@ func _test_backdrop_layers() -> void:
 		str(field_group.get_child_count()) if field_group != null else "no group")
 	if field_group != null:
 		var stretched := 0
+		var filtered := 0
 		for tile in field_group.get_children():
 			var sprite := tile as Sprite2D
 			if sprite != null and absf(sprite.scale.x - 1.0) > 0.01:
 				stretched += 1
+			if sprite != null and sprite.texture_filter != CanvasItem.TEXTURE_FILTER_NEAREST:
+				filtered += 1
 		check(stretched == 0,
 			"REQ-L01 no plate is scaled horizontally into a smear",
 			"%d tile(s) stretched" % stretched)
+		check(filtered == 0,
+			"REQ-L01 every backdrop tile uses nearest filtering",
+			"%d tile(s) filtered" % filtered)
 	# The parallax is the depth: the same shake has to move the plate least and the ground
 	# most, with the midground layer between them.
 	# Layer positions are compared by how far the shake MOVED them, not by their absolute

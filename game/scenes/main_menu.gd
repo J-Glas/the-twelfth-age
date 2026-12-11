@@ -66,6 +66,7 @@ func _build() -> void:
 		plate.anchor_bottom = 1.0
 		plate.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		plate.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(plate)
 		# A horizontal shade under the text: the artwork stays visible on the right, and the

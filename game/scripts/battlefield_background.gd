@@ -78,7 +78,6 @@ var _art_field_group: Node2D
 var _art_mid_group: Node2D
 var _art_mid: Sprite2D
 var _art_ground: Sprite2D
-var _art_line: Line2D
 ## Where each layer sits when the field is still. The shake is an offset from these, so a
 ## rebuilt era cannot accumulate drift.
 var _art_field_base: Vector2 = Vector2.ZERO
@@ -101,7 +100,7 @@ func build(bounds: Dictionary, era: String, row: Dictionary, composition: Dictio
 	_build_mid(row, composition)
 	_build_ground(row, composition)
 	_build_grain(row, composition)
-	_build_art(row)
+	_build_art()
 
 
 func layer_count() -> int:
@@ -443,11 +442,9 @@ func _relayout() -> void:
 			parallax.y * MID_PARALLAX)
 	if _art_ground != null and is_instance_valid(_art_ground):
 		_art_ground.position = _art_ground_base + parallax * GROUND_PARALLAX
-	if _art_line != null and is_instance_valid(_art_line):
-		_art_line.position = parallax * GROUND_PARALLAX
 
 
-func _build_art(row: Dictionary) -> void:
+func _build_art() -> void:
 	## A generated plate for this era, when one was staged and imported; otherwise the drawn
 	## stack stays as the fallback and nothing else changes.
 	##
@@ -526,17 +523,9 @@ func _build_art(row: Dictionary) -> void:
 			maxf(view_size.y - (ground_y - GROUND_BAND_LIFT), 1.0))
 		_art_ground.position = Vector2(-view_size.x * 0.5, ground_y - GROUND_BAND_LIFT)
 		_art_ground_base = _art_ground.position
-
-	# The line the units stand on is gameplay geometry, so it is drawn as ink even over a
-	# painted plate: the eye must never have to guess where the bodies are planted.
-	var ink := _colour(row, "ground_line")
-	if ink.r >= 0.0:
-		_art_line = Line2D.new()
-		_art_line.name = "ArtGroundLine"
-		_art_line.points = PackedVector2Array([Vector2(0.0, ground_y), Vector2(view_size.x, ground_y)])
-		_art_line.width = 3.0
-		_art_line.default_color = ink.darkened(0.55)
-		add_child(_art_line)
+	# No ink line is drawn on the painted field: the ground band above is the floor the units
+	# stand on, and a full-width hairline across it read as a seam in the picture rather than as
+	# the place a body is planted (BETA_DECISIONS, "Ground Line").
 
 
 func _copies_needed(one_width: float) -> int:
@@ -558,6 +547,10 @@ func _make_sprite(node_name: String, texture: Texture2D, parent: Node = null) ->
 	var sprite := Sprite2D.new()
 	sprite.name = node_name
 	sprite.texture = texture
+	# The plates are drawn on a pixel grid and never filtered: a plate stretched across the
+	# window with a bilinear tap is a smear, and a smeared plate beside a 16 px unit is two
+	# art styles in one frame (BETA_DECISIONS, "Pixel Art Everywhere").
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if parent == null:
 		add_child(sprite)
 	else:
@@ -567,7 +560,7 @@ func _make_sprite(node_name: String, texture: Texture2D, parent: Node = null) ->
 
 func _clear_art() -> void:
 	## Rebuilding for a new era replaces the plate instead of stacking a second one.
-	for node in [_art_field_group, _art_mid_group, _art_field, _art_mid, _art_ground, _art_line]:
+	for node in [_art_field_group, _art_mid_group, _art_field, _art_mid, _art_ground]:
 		if node != null and is_instance_valid(node):
 			node.queue_free()
 	_art_field = null
@@ -575,7 +568,6 @@ func _clear_art() -> void:
 	_art_mid = null
 	_art_mid_group = null
 	_art_ground = null
-	_art_line = null
 	_art_field_base = Vector2.ZERO
 	_art_mid_base = Vector2.ZERO
 	_art_ground_base = Vector2.ZERO

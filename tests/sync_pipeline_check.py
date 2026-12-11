@@ -38,8 +38,9 @@ def main() -> int:
     with mock.patch.object(sync, "pack_gate", return_value=0), \
          mock.patch.object(sync, "load_acceptance", return_value={"units": {}}), \
          mock.patch.object(sync, "plan", return_value=([{"op": 1}], {"units": {}})), \
-         mock.patch.object(sync, "plan_art", return_value=([], {"art": {}})), \
+         mock.patch.object(sync, "plan_art", return_value=([], {"art": {}, "phases": {}})), \
          mock.patch.object(sync, "plan_packs", return_value={}), \
+         mock.patch.object(sync, "plan_post_pack_art", return_value=([], {}, {})), \
          mock.patch.object(sync, "check", return_value=[]), \
          mock.patch.object(sync, "check_art", return_value=[]), \
          mock.patch.object(sync, "refresh_godot_import") as mock_import:
@@ -51,8 +52,9 @@ def main() -> int:
     with mock.patch.object(sync, "pack_gate", return_value=0), \
          mock.patch.object(sync, "load_acceptance", return_value={"units": {}}), \
          mock.patch.object(sync, "plan", return_value=([{"op": 1}], {"units": {}})), \
-         mock.patch.object(sync, "plan_art", return_value=([], {"art": {}})), \
+         mock.patch.object(sync, "plan_art", return_value=([], {"art": {}, "phases": {}})), \
          mock.patch.object(sync, "plan_packs", return_value={}), \
+         mock.patch.object(sync, "plan_post_pack_art", return_value=([], {}, {})), \
          mock.patch.object(sync, "apply", return_value={"frames": 1, "copied": 1, "unchanged": 0, "pruned": 0}), \
          mock.patch.object(sync, "refresh_godot_import", return_value=0) as mock_import:
         code = sync.main([])
@@ -62,13 +64,43 @@ def main() -> int:
     with mock.patch.object(sync, "pack_gate", return_value=0), \
          mock.patch.object(sync, "load_acceptance", return_value={"units": {}}), \
          mock.patch.object(sync, "plan", return_value=([{"op": 1}], {"units": {}})), \
-         mock.patch.object(sync, "plan_art", return_value=([], {"art": {}})), \
+         mock.patch.object(sync, "plan_art", return_value=([], {"art": {}, "phases": {}})), \
          mock.patch.object(sync, "plan_packs", return_value={}), \
+         mock.patch.object(sync, "plan_post_pack_art", return_value=([], {}, {})), \
          mock.patch.object(sync, "apply", return_value={"frames": 1, "copied": 1, "unchanged": 0, "pruned": 0}), \
          mock.patch.object(sync, "refresh_godot_import", return_value=0) as mock_import:
         code = sync.main(["--no-import"])
         expect(code == 0, "--no-import succeeds")
         expect(mock_import.call_count == 0, "--no-import skips refresh_godot_import")
+
+    # 2b. phase09 post-pack art overrides raw pack operations on the same target path.
+    shared_target = sync.ART_TARGET / "battlefield" / "field_mythic_dawn.png"
+    pack_op = {"source": sync.ROOT / "assets" / "packs" / "dummy.png", "target": shared_target, "phase": "pack"}
+    p09_op = {"source": sync.ROOT / "assets" / "phase09" / "battlefield" / "field_mythic_dawn.png",
+              "target": shared_target, "phase": "phase09"}
+    p09_entry = {"battlefield/field_mythic_dawn.png": {"bytes": 1, "sha256": "abc", "status": "PROVISIONAL",
+                                                       "phase": "phase09", "origin": "local_pixel_regrid"}}
+    captured_ops: list[list[dict]] = []
+
+    def fake_check_art(ops, _manifest):
+        captured_ops.append(ops)
+        return []
+
+    with mock.patch.object(sync, "pack_gate", return_value=0), \
+         mock.patch.object(sync, "load_acceptance", return_value={"units": {}}), \
+         mock.patch.object(sync, "plan", return_value=([{"op": 1}], {"units": {}})), \
+         mock.patch.object(sync, "plan_art", return_value=([], {"art": {}, "phases": {}})), \
+         mock.patch.object(sync, "plan_packs", return_value={shared_target: pack_op}), \
+         mock.patch.object(sync, "plan_post_pack_art", return_value=([p09_op], p09_entry, {"phase09": {}})), \
+         mock.patch.object(sync, "check", return_value=[]), \
+         mock.patch.object(sync, "check_art", side_effect=fake_check_art):
+        with mock.patch.object(Path, "stat", return_value=mock.Mock(st_size=2)), \
+             mock.patch.object(sync, "sha256", return_value="def"):
+            code = sync.main(["--check"])
+            expect(code == 0, "merged phase09 check succeeds")
+            expect(len(captured_ops) == 1 and len(captured_ops[0]) == 1
+                   and captured_ops[0][0]["phase"] == "phase09",
+                   "phase09 overrides raw pack for the same target path")
 
     # 3. shoot.ps1 exposes -Reimport and run_vibe_tasks.ps1 dry-runs cleanly.
     shoot_text = SHOOT_SCRIPT.read_text(encoding="utf-8")

@@ -48,6 +48,7 @@ PHASE07 = ROOT / "assets" / "phase07"
 # Art delivered by the independent studio as READY manifests, staged by
 # pipelines/phase08_import_ready_batches.py only after its hashes and box fill verify.
 PHASE08 = ROOT / "assets" / "phase08"
+PHASE09 = ROOT / "assets" / "phase09"
 ART_TARGET = ROOT / "game" / "assets"
 ART_MANIFEST = ART_TARGET / "art_manifest.json"
 # Outside art (Hybrid Option C): ComfyUI plates and structures, and curated CC0 unit sheets.
@@ -66,6 +67,7 @@ GAME_DIR = ROOT / "game"
 ## from a directory listing.
 PHASES = ((PHASE05, "phase05"), (PHASE06, "phase06"), (PHASE07, "phase07"),
           (PHASE08, "phase08"))
+POST_PACK_PHASES = ((PHASE09, "phase09"),)
 
 CYCLES = ("idle", "walk", "attack", "hit", "death")
 TEAMS = ("blue", "orange")
@@ -244,20 +246,14 @@ def plan_packs() -> dict[str, dict]:
     return operations
 
 
-def plan_art() -> tuple[list[dict], dict]:
-    """The staged environment, structure, menu and midground art, and the manifest it makes.
-
-    Same rule as the units: the tree on disk is derived, never authored. Everything here is
-    `PROVISIONAL` because no human has accepted it; a script may not approve art (D17).
-
-    A file staged by two phases is copied once, from the later phase, and the entry records
-    which phase won. Provenance travels with the art: who made it, with what, and whether it
-    could be made here again - which for the delivered batch it cannot.
-    """
+def _collect_phases(
+    phase_list: tuple[tuple[Path, str], ...],
+) -> tuple[list[dict], dict[str, dict], dict[str, dict]]:
+    """Collect staged art operations, manifest entries, and phase metadata."""
     operations: dict[Path, dict] = {}
     art: dict[str, dict] = {}
     phases: dict[str, dict] = {}
-    for phase_dir, phase_name in PHASES:
+    for phase_dir, phase_name in phase_list:
         if not phase_dir.is_dir():
             continue
         prepared = phase_dir / f"{phase_name}_manifest.json"
@@ -287,24 +283,48 @@ def plan_art() -> tuple[list[dict], dict]:
                 "phase": phase_name,
                 "origin": origin,
             }
+    return list(operations.values()), art, phases
+
+
+def _art_counts(art: dict[str, dict]) -> dict[str, int]:
+    """Count synced art entries by asset group."""
+    return {
+        "backdrops": sum(1 for name in art if name.startswith("battlefield/field_")),
+        "ground": sum(1 for name in art if name.startswith("battlefield/ground_")),
+        "midground": sum(1 for name in art if name.startswith("battlefield/mid_")),
+        "structures": sum(1 for name in art if name.startswith("structures/")),
+        "props": sum(1 for name in art if name.startswith("props/")),
+        "ui": sum(1 for name in art if name.startswith("ui/")),
+        "audio": sum(1 for name in art if name.startswith("audio/")),
+        "total": len(art),
+    }
+
+
+def plan_post_pack_art() -> tuple[list[dict], dict[str, dict], dict[str, dict]]:
+    """Collect post-pack pixel-regrid art layers that override raw packs."""
+    return _collect_phases(POST_PACK_PHASES)
+
+
+def plan_art() -> tuple[list[dict], dict]:
+    """The staged environment, structure, menu and midground art, and the manifest it makes.
+
+    Same rule as the units: the tree on disk is derived, never authored. Everything here is
+    `PROVISIONAL` because no human has accepted it; a script may not approve art (D17).
+
+    A file staged by two phases is copied once, from the later phase, and the entry records
+    which phase won. Provenance travels with the art: who made it, with what, and whether it
+    could be made here again - which for the delivered batch it cannot.
+    """
+    operations, art, phases = _collect_phases(PHASES)
     manifest = {
         "_about": "Art synced from the staged phases into the Godot project. Every entry is "
                   "PROVISIONAL: the game uses it, and nothing here claims a human accepted "
                   "it. Approval would be a human edit in reports/human_acceptance_phase03.json.",
         "phases": phases,
-        "counts": {
-            "backdrops": sum(1 for name in art if name.startswith("battlefield/field_")),
-            "ground": sum(1 for name in art if name.startswith("battlefield/ground_")),
-            "midground": sum(1 for name in art if name.startswith("battlefield/mid_")),
-            "structures": sum(1 for name in art if name.startswith("structures/")),
-            "props": sum(1 for name in art if name.startswith("props/")),
-            "ui": sum(1 for name in art if name.startswith("ui/")),
-            "audio": sum(1 for name in art if name.startswith("audio/")),
-            "total": len(art),
-        },
+        "counts": _art_counts(art),
         "art": art,
     }
-    return list(operations.values()), manifest
+    return operations, manifest
 
 
 def apply_art(operations: list[dict], manifest: dict) -> dict:
@@ -407,6 +427,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     art_operations, art_manifest = plan_art()
+    merged_art: dict[Path, dict] = {op["target"]: op for op in art_operations}
     # Outside art joins the same operation set, so one `--check` holds the whole tree - phases
     # and packs - against its sources.
     pack_operations = plan_packs()
@@ -419,7 +440,15 @@ def main(argv: list[str] | None = None) -> int:
             "phase": operation["phase"],
             "origin": "outside_pack",
         }
-    art_operations = art_operations + list(pack_operations.values())
+        merged_art[target] = operation
+    # Post-pack pixel regrid overrides earlier phases and raw packs for matching paths.
+    post_operations, post_art, post_phases = plan_post_pack_art()
+    art_manifest["phases"].update(post_phases)
+    art_manifest["art"].update(post_art)
+    for operation in post_operations:
+        merged_art[operation["target"]] = operation
+    art_manifest["counts"] = _art_counts(art_manifest["art"])
+    art_operations = list(merged_art.values())
     if args.check:
         problems = check(operations, manifest) + check_art(art_operations, art_manifest)
         for problem in problems[:20]:

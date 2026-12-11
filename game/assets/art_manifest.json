@@ -1395,10 +1395,10 @@
    "status": "PROVISIONAL"
   },
   "battlefield/field_arcane_empire.png": {
-   "bytes": 93130,
-   "origin": "outside_pack",
-   "phase": "era_arcane_empire_plates",
-   "sha256": "5d038da84c2ed149fb597493cc182bf6247079aab10138c9da1745a0c00fd06d",
+   "bytes": 20182,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "393936456f7dce20aad3722ff3cd1fba1bf16fafe02a4e34ffc4857fdee7813d",
    "status": "PROVISIONAL"
   },
   "battlefield/field_classical.png": {
@@ -1430,17 +1430,17 @@
    "status": "PROVISIONAL"
   },
   "battlefield/field_mythic_dawn.png": {
-   "bytes": 87497,
-   "origin": "outside_pack",
-   "phase": "era_mythic_dawn_plates",
-   "sha256": "280b132a8d32d8d33465d320642d71de3fb81bca5a49243f3a3df8eaecd61235",
+   "bytes": 18854,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "bf0bab786af01fd3ce2b49efc9ba93c2be7ab454166702c9dce3472921af0490",
    "status": "PROVISIONAL"
   },
   "battlefield/field_orbital.png": {
-   "bytes": 112593,
-   "origin": "outside_pack",
-   "phase": "era_orbital_plates",
-   "sha256": "a69da8ebe0fe4e41965e9d6655e524774eff0dfab43ddbbf839878973300b74b",
+   "bytes": 20910,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "d4e421921884899a3514dfa248a4378a3f3c3743955beaa95c8a0cfa956c905a",
    "status": "PROVISIONAL"
   },
   "battlefield/field_stone.png": {
@@ -1451,10 +1451,10 @@
    "status": "PROVISIONAL"
   },
   "battlefield/ground_arcane_empire.png": {
-   "bytes": 16801,
-   "origin": "outside_pack",
-   "phase": "era_arcane_empire_plates",
-   "sha256": "abe2b0d8125c000a4bea4308e08382bd0114b451c6eaed4b10c897c290fd15ff",
+   "bytes": 2266,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "ce2e3779a8df53a23af5f7a8766651caed069333de510b23e1910040736332a5",
    "status": "PROVISIONAL"
   },
   "battlefield/ground_classical.png": {
@@ -1486,17 +1486,17 @@
    "status": "PROVISIONAL"
   },
   "battlefield/ground_mythic_dawn.png": {
-   "bytes": 75898,
-   "origin": "outside_pack",
-   "phase": "era_mythic_dawn_plates",
-   "sha256": "67789f1135d047942c429229121477fa4e2e311334f512d441336e61a063ae9b",
+   "bytes": 4566,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "2253cebc2ba731e7ead2b2ec4251ff7c218437abab5c76c4c2e554304662a29a",
    "status": "PROVISIONAL"
   },
   "battlefield/ground_orbital.png": {
-   "bytes": 19856,
-   "origin": "outside_pack",
-   "phase": "era_orbital_plates",
-   "sha256": "53966412b312daeba395a359880c6ff1b7921fd4e4788a7c97cd763fd76886d6",
+   "bytes": 3524,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "1c3dcaf10a83ba32dad196e543582c0cf5ae370707a74ab961e7adfcc7b842ea",
    "status": "PROVISIONAL"
   },
   "battlefield/ground_stone.png": {
@@ -1507,10 +1507,10 @@
    "status": "PROVISIONAL"
   },
   "battlefield/mid_arcane_empire.png": {
-   "bytes": 13658,
-   "origin": "outside_pack",
-   "phase": "era_arcane_empire_plates",
-   "sha256": "ca2d8f1461a16552edce7ab3cca55dc7212aa3445538d86ebfe24e4a082e257f",
+   "bytes": 3211,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "1ee36b33cb3598b92ca47db1b4a6343c75dbadc114658151d1078975dc4d5c73",
    "status": "PROVISIONAL"
   },
   "battlefield/mid_classical.png": {
@@ -1542,17 +1542,17 @@
    "status": "PROVISIONAL"
   },
   "battlefield/mid_mythic_dawn.png": {
-   "bytes": 18993,
-   "origin": "outside_pack",
-   "phase": "era_mythic_dawn_plates",
-   "sha256": "27cbe7b2b23f97007fc5158ccfe14bd799523cdadd184aeb831103b564003046",
+   "bytes": 3541,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "d011e2bded0d3e2c0e77e09e3a6b6a328cdbd1d0a0b1359649a6a5b45019c108",
    "status": "PROVISIONAL"
   },
   "battlefield/mid_orbital.png": {
-   "bytes": 31061,
-   "origin": "outside_pack",
-   "phase": "era_orbital_plates",
-   "sha256": "182b3209eba76f2189d998cf51e3150760ef6cd06e7ada497ec7838edc7ef4e7",
+   "bytes": 5317,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "f4975ca9c16f7276d4e51c9a4274181a08814f96508a2aa1b6097f1dd47ad848",
    "status": "PROVISIONAL"
   },
   "battlefield/mid_stone.png": {
@@ -2088,10 +2088,10 @@
    "status": "PROVISIONAL"
   },
   "ui/menu_keyart.png": {
-   "bytes": 663384,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "b07410b2a40c6ee70b34c9692f0dcdfc1f8d7b3b5366c7895122f4e11ff50742",
+   "bytes": 50656,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "279dd7d5bb3b5f5bfc8f9d223e61bca72806dc03736dee515b726228de0402e1",
    "status": "PROVISIONAL"
   },
   "ui/portraits/arcane_alchemist.png": {
@@ -2293,12 +2293,12 @@
  },
  "counts": {
   "audio": 199,
-  "backdrops": 5,
-  "ground": 5,
-  "midground": 5,
+  "backdrops": 8,
+  "ground": 8,
+  "midground": 8,
   "props": 10,
-  "structures": 20,
-  "total": 312,
+  "structures": 26,
+  "total": 327,
   "ui": 44
  },
  "phases": {
@@ -2361,6 +2361,26 @@
     "source_repository": "../age-evolution-art",
     "source_repository_remote": null,
     "studio": "Antigravity (independent art studio, separate repository)"
+   }
+  },
+  "phase09": {
+   "prepared_from": "assets/phase09/phase09_manifest.json",
+   "provenance": {
+    "block": 4,
+    "origin": "local_pixel_regrid",
+    "palette": "assets/packs/palettes.json -> eras.<era> for era art; median cut (32 colours, no dither) for the menu cover",
+    "sources": {
+     "battlefield/field_arcane_empire.png": "assets/packs/era_arcane_empire_plates/plates/field_arcane_empire.png",
+     "battlefield/field_mythic_dawn.png": "assets/packs/era_mythic_dawn_plates/plates/field_mythic_dawn.png",
+     "battlefield/field_orbital.png": "assets/packs/era_orbital_plates/plates/field_orbital.png",
+     "battlefield/ground_arcane_empire.png": "assets/packs/era_arcane_empire_plates/plates/ground_arcane_empire.png",
+     "battlefield/ground_mythic_dawn.png": "assets/packs/era_mythic_dawn_plates/plates/ground_mythic_dawn.png",
+     "battlefield/ground_orbital.png": "assets/packs/era_orbital_plates/plates/ground_orbital.png",
+     "battlefield/mid_arcane_empire.png": "assets/packs/era_arcane_empire_plates/plates/mid_arcane_empire.png",
+     "battlefield/mid_mythic_dawn.png": "assets/packs/era_mythic_dawn_plates/plates/mid_mythic_dawn.png",
+     "battlefield/mid_orbital.png": "assets/packs/era_orbital_plates/plates/mid_orbital.png",
+     "ui/menu_keyart.png": "assets/phase05/ui/menu_keyart.png"
+    }
    }
   }
  }
