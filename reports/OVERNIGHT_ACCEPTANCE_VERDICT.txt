@@ -113,7 +113,7 @@ No test was skipped, deleted or weakened. No third-party script or binary was ex
 `AgeEvolution.exe` build was not re-exported in this pass: the committed artefact is the one the
 `export` suite starts and plays to `victory`. No push was performed. The verdict stays PASS.
 
-FOURTH PASS — 2026-12-11, at HEAD `7beb9b9`, first pass to change code
+FOURTH PASS — 2026-12-11, base `7beb9b9`, commit `bbebaf8`, first pass to change code
 ----------------------------------------------------------------------
 The three earlier passes changed no code. This one closed the two remaining items that were
 code defects rather than owner decisions, so the evidence below is about a changed tree.

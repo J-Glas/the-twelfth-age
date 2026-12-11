@@ -293,7 +293,7 @@ denominator is a unit at max level (the same line emits `XP n/max` otherwise), a
 player-facing `show_effects` toggle, not a debug switch. What is left is cosmetic and belongs to
 the owner's art review, so it is listed under Remaining work rather than fixed unasked.
 
-#### Continuation pass 4 (at `7beb9b9`): two recorded polish defects closed
+#### Continuation pass 4 (base `7beb9b9`, commit `bbebaf8`): two recorded polish defects closed
 
 The plan held six remaining items. Items 1, 2, 3 and 6 are owner decisions, so this pass left
 them. Items 4 and 5 were code defects on a player-facing screen. This pass closed both, and each

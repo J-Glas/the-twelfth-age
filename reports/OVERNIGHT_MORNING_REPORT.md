@@ -133,7 +133,7 @@ byte-identical, `gitleaks git` no leaks in 142 commits, `verify_export.ps1` 20 c
 has no root `LICENSE` file, which is an owner decision and not a gap this run may close.
 Details are in `docs/OVERNIGHT_PLAN.md`, section "Re-verification pass 2".
 
-## Polish closure, 2026-12-11 at `7beb9b9`
+## Polish closure, 2026-12-11 at `bbebaf8`
 
 A later pass closed the two remaining plan items that were code defects instead of owner
 decisions. Both are play-visible, and both were listed in the plan as observation 4 and 5:
