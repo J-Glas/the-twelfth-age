@@ -259,7 +259,7 @@ verdict and the pass-2 table, so no repair attempt was spent and nothing was wea
 
 | Gate | Result this pass |
 | --- | --- |
-| 12 Godot suites (`-Suite all`) | PASS, exit 0: balance 281, assets 594, smoke 949, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45, export 20 |
+| 12 Godot suites (`-Suite all`) | PASS, exit 0: balance 281, assets 594, smoke 949, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45, export 20 — 2,921 checks in total |
 | `tests/controller_check.py` | PASS, 44 checks (`REQ-L02` ledger invariant holds) |
 | `ruff check .` | All checks passed |
 | `gdlint game/` | Success: no problems found |
