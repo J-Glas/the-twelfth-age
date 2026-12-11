@@ -158,7 +158,7 @@
   "effect_z": 200
  },
  "fx": {
-  "_about": "Contact effects that make a hit read as a hit (REQ-I02): `dust` where a melee blow lands, `debris` when a unit breaks apart, `muzzle` at the launch of a shot. Every lifetime is data, so a puff can be made shorter without touching a script, and `lifetime_seconds` is also the promise a suite holds an effect to - it must free itself inside that time. `max_live` caps how many may exist at once and `max_spawns_per_second` how many may start inside one second of match time: together they keep the visual load of a full lane at the cost of a nearly empty one, instead of letting it grow with the population. The particles are drawn from the effects' own generator, so none of this can move the simulation (REQ-H01).",
+  "_about": "Contact effects that make a hit read as a hit (REQ-I02): `dust` where a melee blow lands, `debris` when a unit breaks apart, `muzzle` at the launch of a shot. Every lifetime is data, so a puff can be made shorter without touching a script, and `lifetime_seconds` is also the promise a suite holds an effect to - it must free itself inside that time. `max_live` caps how many may exist at once and `max_spawns_per_second` how many may start inside one second of match time: together they keep the visual load of a full lane at the cost of a nearly empty one, instead of letting it grow with the population. `pixel` names the authored pixel sprite an effect of this kind is drawn with (see PIXEL_SPRITES in battle_fx.gd), so which drawing a kind wears is a data edit and not a branch in the script. The particles are drawn from the effects' own generator, so none of this can move the simulation (REQ-H01).",
   "max_live": 24,
   "max_spawns_per_second": 18,
   "dust": {
@@ -167,7 +167,7 @@
    "radius": 13.0,
    "spread": 15.0,
    "rise": 22.0,
-   "flatness": 0.5
+   "pixel": "puff"
   },
   "debris": {
    "lifetime_seconds": 0.62,
@@ -175,7 +175,7 @@
    "radius": 9.0,
    "spread": 26.0,
    "rise": 44.0,
-   "flatness": 0.85
+   "pixel": "chunk"
   },
   "muzzle": {
    "lifetime_seconds": 0.16,
@@ -183,7 +183,7 @@
    "radius": 7.0,
    "spread": 6.0,
    "rise": 4.0,
-   "flatness": 0.75
+   "pixel": "spark"
   },
   "footfall": {
    "lifetime_seconds": 0.5,
@@ -191,7 +191,7 @@
    "radius": 7.0,
    "spread": 7.0,
    "rise": 10.0,
-   "flatness": 0.35
+   "pixel": "puff"
   },
   "structure": {
    "lifetime_seconds": 0.55,
@@ -199,16 +199,16 @@
    "radius": 10.0,
    "spread": 18.0,
    "rise": 26.0,
-   "flatness": 0.8
+   "pixel": "chunk"
   },
   "era_special": {
    "lifetime_seconds": 1.05,
-   "particles": 12,
+   "particles": 8,
    "radius": 30.0,
    "spread": 26.0,
    "rise": 160.0,
-   "flatness": 0.92,
-   "brighten": true
+   "brighten": true,
+   "pixel": "shard"
   },
   "smoke": {
    "lifetime_seconds": 0.9,
@@ -216,7 +216,7 @@
    "radius": 16.0,
    "spread": 10.0,
    "rise": 40.0,
-   "flatness": 0.9
+   "pixel": "puff"
   },
   "recruit": {
    "lifetime_seconds": 0.5,
@@ -224,7 +224,7 @@
    "radius": 9.0,
    "spread": 12.0,
    "rise": 30.0,
-   "flatness": 0.7
+   "pixel": "spark"
   }
  },
  "duel": {

@@ -1252,6 +1252,27 @@ func _test_era_specials() -> void:
 	check(victim.health < before_health,
 		"REQ-A02 the strike damages what stands where it lands",
 		"%.1f -> %.1f" % [before_health, victim.health])
+	var poly_nodes := 0
+	var pixel_bodies := 0
+	var pixel_shards := 0
+	for fx_entry in battle.effects:
+		var fx_node: Node = fx_entry.get("node")
+		if fx_node == null or not is_instance_valid(fx_node):
+			continue
+		for child in fx_node.get_children():
+			if child is Polygon2D:
+				poly_nodes += 1
+			elif child is Sprite2D:
+				var sprite := child as Sprite2D
+				if sprite.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST:
+					if String(sprite.name) == "Body":
+						pixel_bodies += 1
+					elif String(sprite.name) == "Shard0":
+						pixel_shards += 1
+	check(poly_nodes == 0, "REQ-A02 era special spawns zero Polygon2D shapes", str(poly_nodes))
+	check(pixel_bodies > 0 and pixel_shards > 0,
+		"REQ-A02 era special spawns nearest-filtered pixel Body and Shard sprites",
+		"%d/%d" % [pixel_bodies, pixel_shards])
 
 	# And it cannot be spammed: a second press inside the cooldown is refused.
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = cost * 4.0

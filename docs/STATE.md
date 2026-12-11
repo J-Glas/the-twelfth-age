@@ -11,10 +11,10 @@ Never record a status other than `DONE`, `TODO`, `BLOCKED`, `PASS`, `FAIL`, `NOT
 | Phase | Stage 01/02 — visual parity and gameplay alignment for Open Beta v0.1 |
 | Target release | Windows `.zip`, itch.io `Age Evolution - Open Beta v0.1` |
 | Feature freeze | Sunday 18:00 CET |
-| Open `P0` tasks | `T-002`, `T-004` .. `T-009` |
-| Next task | `T-004` (replace `Polygon2D` Era Special shards; `T-002` waits for owner CC0 packs in `assets/packs/`) |
+| Open `P0` tasks | `T-002`, `T-005` .. `T-009` |
+| Next task | `T-005` (rebuild HUD with pixel-art 9-slice frames and AoW1 icon+gold cards; `T-002` waits for owner CC0 packs in `assets/packs/`) |
 | Budget | 0 EUR |
-| Last verified commit | `83dfa65` (`chore(pipeline): add Godot reimport and single-task Vibe runner`) |
+| Last verified commit | `b090a67` (`chore(pipeline): raise single-task Vibe turn cap to 80`) |
 
 ## Verified evidence
 
@@ -23,6 +23,7 @@ Never record a status other than `DONE`, `TODO`, `BLOCKED`, `PASS`, `FAIL`, `NOT
 | `python tests/controller_check.py` | `PASS` | 44 checks, `{"suite": "controller", "status": "PASS"}` |
 | Static doc consolidation (`T-001`) | `DONE` | Byte-identical `cmp` against `origin/devin/release-kit`, `../age-evolution-qa-audit`, `../age-evolution-ux-polish` |
 | Pixel backdrops & ground line (`T-003`) | `DONE` | `assets/phase09/` synced, `_art_line` removed, `TEXTURE_FILTER_NEAREST` verified, 12/12 Godot suites + `ruff` + `gdlint` + `jscpd` + `gitleaks` PASS |
+| Era Special pixel VFX (`T-004`) | `DONE` | Zero `Polygon2D` in `battle_fx.gd`, pixel bolt/lance/plasma sprites verified in `beta_t004_era0..2_vfx.png`, 12/12 Godot suites + `controller_check` + `ruff` + `gdlint` + `jscpd` + `gitleaks` PASS |
 
 ## Blockers
 

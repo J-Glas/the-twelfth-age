@@ -856,11 +856,16 @@ func _spawn_special_column(at: float, row: Dictionary) -> void:
 	## the strike lands, so an era special is one look across all three eras and one no ordinary
 	## blow produces. Three puffs rather than one, because the rise is what reads as "from the
 	## sky" and a single sprite hovering in the air reads as a floating bug.
+	##
+	## The ability's `kind` goes with each puff: it is the fact the effect layer needs to draw
+	## the shape that belongs to this era (a bolt, a lance, a plasma orb), and it is passed here
+	## because the caller is what knows which ability fired.
 	var tint := Color.from_string(String(row.get("fx_colour", "")), _dust_colour())
+	var shape := String(row.get("kind", ""))
 	for step in range(3):
 		_fx.spawn(FX_SPECIAL, at + _fx.jitter(-10.0, 10.0),
 			_ground_y - 16.0 - float(step) * 46.0, tint.lightened(0.06 + 0.05 * float(step)),
-			true)
+			true, shape)
 
 
 func _tick_queue(delta: float) -> void:

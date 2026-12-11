@@ -24,6 +24,119 @@ extends RefCounted
 ## from. The battlefield used to hold this as a constant of its own.
 const SECTION := "fx"
 
+## The effects are drawn as pixel sprites, one character per art pixel, so every mark the
+## field makes sits on the same grid as the units in front of it and the plates behind it. A
+## smooth hexagon beside 16 px art is two games in one frame (art gate "Pixel Art Everywhere"),
+## which is why nothing here is a polygon any more.
+##
+## The table is a drawing, not a generator: each row is one line of art, and the characters are
+## the inks below. `spark` and `shard` are a strike's spray, `puff` is dust and smoke, `chunk`
+## is broken structure, and `bolt`, `lance` and `plasma` are the body of one era special each -
+## three eras, three shapes, one effect this layer has to make legible as itself.
+const PIXEL_SPRITES := {
+	"spark": [
+		"..x..",
+		".x@x.",
+		"x@@@x",
+		".x@x.",
+		"..x..",
+	],
+	"shard": [
+		"....xx",
+		"...x@x",
+		"..x@@x",
+		".x@@x.",
+		"x@@x..",
+		"xx....",
+	],
+	"puff": [
+		"..xxx..",
+		".x---x.",
+		"x--@@-x",
+		"x-@@@@x",
+		".x@@@x.",
+		"..xxx..",
+	],
+	"chunk": [
+		".xxxx.",
+		"x@@@+x",
+		"x@@++x",
+		"x@+++x",
+		"x--++x",
+		".xxxx.",
+	],
+	"bolt": [
+		"..x@x..",
+		"..x+x..",
+		"..x+x..",
+		".x@+x..",
+		".x+x...",
+		".x+x...",
+		"x@+x...",
+		"x+x....",
+		"x+x....",
+		"x@+x...",
+		".x+x...",
+		".x+x...",
+		".x@+x..",
+		"..x+x..",
+		"..x+x..",
+		"..x@x..",
+	],
+	"lance": [
+		"..x+x..",
+		"..x+x..",
+		".xx+xx.",
+		".x@+@x.",
+		".x@+@x.",
+		".xx+xx.",
+		"..x+x..",
+		"..x+x..",
+		".xx+xx.",
+		".x@+@x.",
+		".x@+@x.",
+		".xx+xx.",
+		"..x+x..",
+		"..x+x..",
+		"..x+x..",
+		"..x+x..",
+	],
+	"plasma": [
+		"....xxx....",
+		"...x@+@x...",
+		"..x@+++@x..",
+		".x@+@@@+@x.",
+		"x@++@@@++@x",
+		"x@+@@@@@+@x",
+		"x@++@@@++@x",
+		".x@+@@@+@x.",
+		"..x@+++@x..",
+		"...x@+@x...",
+		"....xxx....",
+	],
+}
+
+## The dark rim every sprite wears, the same ink the units are outlined with: a pale mark on a
+## painted plate is a mark nobody reads.
+const PIXEL_RIM := Color(0.05, 0.05, 0.08, 1.0)
+
+## How far an ink sits from the colour the caller hands in. `x` is the rim; the rest are shades
+## of the tint, so the one drawing of a spark is the mythic sky's gold, the arcane sun's orange
+## and the orbital laser's cyan without a second copy per era.
+const PIXEL_SHADE := {
+	"-": -0.30,
+	"@": 0.0,
+	"+": 0.45,
+}
+
+## The era special's body per `kind` in `specials.json`. A kind with no entry draws only its
+## spray, so a fourth era degrades instead of disappearing.
+const SPECIAL_BODIES := {
+	"barrage": "bolt",
+	"beam": "lance",
+	"orbital": "plasma",
+}
+
 ## The battlefield this layer draws on. Untyped on purpose: `battle.gd` already refers to the
 ## layer, and a type reference both ways would be a cycle the parser rejects.
 var battle: Node
@@ -50,6 +163,10 @@ var _layer: Node2D = null
 ## one second of match time.
 var _window_start: float = 0.0
 var _window_count: int = 0
+
+## The pixel textures already built, by sprite name and snapped colour. Every particle of a
+## kind shares one of these instead of owning an image of its own.
+var _pixel_cache: Dictionary = {}
 
 
 func _init(host: Node) -> void:
@@ -109,7 +226,8 @@ func jitter(low: float, high: float) -> float:
 	return _rng.randf_range(low, high)
 
 
-func spawn(kind: String, x: float, y: float, colour: Color, guaranteed := false) -> Node2D:
+func spawn(kind: String, x: float, y: float, colour: Color, guaranteed := false,
+		variant := "") -> Node2D:
 	## Draw one short-lived effect, or nothing at all when the field has already spent what it
 	## may spend this second. Refusing is free: it touches no state the simulation reads.
 	##
@@ -118,6 +236,10 @@ func spawn(kind: String, x: float, y: float, colour: Color, guaranteed := false)
 	## make the ability's own mark the least reliable thing on the field. It still counts
 	## against `max_live`, so the ceiling on what is drawn at once holds; it does not spend the
 	## per-second budget, which is what ambient contact effects compete for.
+	##
+	## `variant` is the ability's declared `kind` from `specials.json` - a fact about the
+	## ability, not about drawing - and only the era special passes one, because only it has a
+	## body of its own.
 	if not battle.show_effects or _layer == null or not is_instance_valid(_layer):
 		return null
 	if effects.size() >= fx_max_live():
@@ -140,24 +262,39 @@ func spawn(kind: String, x: float, y: float, colour: Color, guaranteed := false)
 		if art == null else 0
 	var spread := float(row.get("spread", 16.0))
 	var radius := float(row.get("radius", 14.0))
-	var flatness := float(row.get("flatness", 0.55))
+	# The strike's own body, in the ability's own shape: an era special is one picture per era
+	# and not a bigger puff of dust. Sized from the radius the data declares so the drawing and
+	# the ability's reach cannot drift apart, and scaled by whole art pixels only - a half pixel
+	# is a blurred pixel.
+	var body := _pixel_texture(String(SPECIAL_BODIES.get(variant, "")), colour)
+	if body != null:
+		var column := Sprite2D.new()
+		column.name = "Body"
+		column.texture = body
+		column.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		column.scale = Vector2.ONE * float(maxi(1, int(round(
+			radius * 2.4 / float(maxi(body.get_height(), 1))))))
+		node.add_child(column)
+	var pixels := String(row.get("pixel", "spark"))
+	if not PIXEL_SPRITES.has(pixels):
+		pixels = "spark"
 	for i in range(particles):
-		# The particles are jittered so a burst does not read as one crisp disc. The jitter
-		# comes from the effects' own generator (REQ-H01).
-		var shard := Polygon2D.new()
+		# The spray is jittered so a burst does not read as one crisp disc. The jitter comes
+		# from the effects' own generator (REQ-H01).
+		var shard := Sprite2D.new()
 		shard.name = "Shard%d" % i
-		var points := PackedVector2Array()
-		var size := radius * _rng.randf_range(0.45, 1.0)
-		for corner in range(6):
-			var angle := TAU * float(corner) / 6.0 + _rng.randf_range(-0.35, 0.35)
-			points.append(Vector2(cos(angle) * size, sin(angle) * size * flatness))
-		shard.polygon = points
 		# A contact effect is a shade of the ground it came off, so it darkens. An effect that
 		# has to be read as itself against that same ground (an era special) declares
-		# `brighten` and its shards lighten instead: same geometry, opposite contrast.
+		# `brighten` and its shards lighten instead: same drawing, opposite contrast.
 		var shade: float = _rng.randf_range(0.0, 0.25)
-		shard.color = colour.lightened(shade) if bool(row.get("brighten", false)) \
+		var ink := colour.lightened(shade) if bool(row.get("brighten", false)) \
 			else colour.darkened(shade)
+		var texture := _pixel_texture(pixels, ink)
+		shard.texture = texture
+		shard.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var width := float(maxi(texture.get_width() if texture != null else 1, 1))
+		var size := radius * _rng.randf_range(0.45, 1.0)
+		shard.scale = Vector2.ONE * float(maxi(1, int(round(size / width))))
 		shard.position = Vector2(_rng.randf_range(-spread, spread),
 			_rng.randf_range(-spread * 0.4, spread * 0.4))
 		node.add_child(shard)
@@ -176,6 +313,47 @@ func spawn(kind: String, x: float, y: float, colour: Color, guaranteed := false)
 	})
 	fx_spawns += 1
 	return node
+
+
+func _pixel_texture(name: String, tint: Color) -> Texture2D:
+	## The authored pixel sprite for `name`, dyed with `tint`, or null when no such sprite is
+	## declared.
+	##
+	## The colour is snapped to sixteen steps per channel first: a key drawn from the effects'
+	## generator is continuous, and without the snap a match would mint one texture per particle
+	## instead of reusing the handful its kinds and eras actually need.
+	var ink := Color(snappedf(tint.r, 1.0 / 15.0), snappedf(tint.g, 1.0 / 15.0),
+		snappedf(tint.b, 1.0 / 15.0), 1.0)
+	var key := "%s|%s" % [name, ink.to_html(true)]
+	if _pixel_cache.has(key):
+		return _pixel_cache[key]
+	var rows: Array = PIXEL_SPRITES.get(name, [])
+	if rows.is_empty():
+		return null
+	var width: int = 0
+	for line in rows:
+		width = maxi(width, String(line).length())
+	var height := rows.size()
+	var image := Image.create(width, height, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	for y in range(height):
+		var line := String(rows[y])
+		for x in range(line.length()):
+			var symbol := line[x]
+			if not PIXEL_SHADE.has(symbol) and symbol != "x":
+				continue
+			image.set_pixel(x, y, _pixel_ink(symbol, ink))
+	var texture := ImageTexture.create_from_image(image)
+	_pixel_cache[key] = texture
+	return texture
+
+
+func _pixel_ink(symbol: String, tint: Color) -> Color:
+	## One character of a sprite, one ink: the rim, or a shade of the tint.
+	if symbol == "x":
+		return PIXEL_RIM
+	var lift := float(PIXEL_SHADE.get(symbol, 0.0))
+	return tint.lightened(lift) if lift > 0.0 else tint.darkened(-lift)
 
 
 func _effect_art(kind: String) -> Sprite2D:
