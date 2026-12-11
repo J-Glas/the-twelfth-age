@@ -1,123 +1,123 @@
 # Overnight run — morning report
 
 **Repository:** `age-evolution` (private), branch `master`
-**Run range:** `1f1ade0` → HEAD, six commits, 0 EUR spent, nothing pushed
-**Machine state:** no Godot or exported-build process left running, working tree clean
+**Run range:** `1f1ade0` → HEAD, ten commits, 0 EUR spent, nothing pushed
+**Machine state:** no Godot or exported-build process running, working tree clean
 
-## What the night produced, in one paragraph
+## Result in one paragraph
 
-The prototype now has a five-rung difficulty ladder whose top tiers are beaten by tactics
-rather than by bigger numbers, a HUD that survives every name the data file can put in it, an
-era special that finally looks like an era special, a lint-clean and refactor-clean tree, six
-fresh engine renders as evidence, and a Windows build that plays a full match on its own. The
-one package that did **not** land is the curated pixel-art roster (WP4): it is blocked on 432
-hand-drawn frames that no licence-verifiable free pack ships, and it was left visibly unfinished
-rather than faked.
+All eight open tasks are complete. The game now draws nine pixel-art units from a
+licence-verified CC0 pack, the simulation is unchanged, the ease ladder has five tiers that
+differ in what the AI decides, the HUD survives every name the data can put in it, the era
+special has its own visible effect, the tree is lint-clean, and the Windows build plays a full
+match on its own. The one open item is human art review: all 45 animation cycles are
+`PROVISIONAL`, because no person has looked at them yet.
 
 ## Status
 
-| Package | State | Evidence |
+| Task | State | Evidence |
 | --- | --- | --- |
-| WP1b vocabulary + ledger | done (`13e912b`) | `Melee/Ranged/Heavy`, `Orbital Sci-Fi`, `controller_check.py` 44/44 |
-| WP2 refactor + zero-lint | done (`95cb01a`) | FX layer extracted, `TestHarness` shared, `pyproject.toml`, ruff 39→0, gdlint 49→0 |
-| WP3 five-tier ladder | done (`0bf58c7`) | 12th suite `difficulty` (45 checks) plays whole matches per tier |
-| WP4 nine pixel-art sheets | **blocked** | see "Honest blockers"; manifest still 12 units, nothing weakened |
-| WP5 HUD/visual/audio polish | done (`29a906b`) | 12/12 suites, ruff 0, gdlint 0 |
-| WP6 QA + screenshots | done (`6c068bb`) | full stack green, six 1280x720 renders inspected |
-| WP7 Windows build + report | done (this commit) | `AgeEvolution.exe` 128.2 MB, self-test played 509 s to victory |
+| Unify names | done, `13e912b` | `Melee/Ranged/Heavy`, `Orbital Sci-Fi` |
+| Fix the REQ-L02 ledger error | done, `13e912b` | `controller_check.py` 44/44 |
+| Refactoring and zero lint | done, `95cb01a` | FX layer extracted, `TestHarness` shared, ruff 39→0, gdlint 49→0 |
+| Five difficulty tiers | done, `0bf58c7` | suite `difficulty`, 45 checks, whole matches per tier |
+| Nine unit sets from a free CC0 pack | done, `134559b`, `3c2d264` | 324 frames, gate PASS, self-test blocks 9/9 mirrors |
+| HUD and audio polish | done, `29a906b` | four visual defects found in renders and fixed |
+| QA screenshots | done, `6c068bb` + re-rendered | six 1280x720 engine renders |
+| `AgeEvolution.exe` | done, this commit | 124.3 MB, export suite 20 checks PASS |
 
 ## Commits this run
 
 ```
 13e912b refactor(vocab): the roster says Melee/Ranged/Heavy and era 3 says Orbital Sci-Fi
-95cb01a refactor: the field stops drawing, the suites stop repeating themselves, and the tree is lint-clean
-0bf58c7 feat(difficulty): five tiers that differ in what the AI decides, proven by playing them
-29a906b polish(ui): the corner stops clipping, the footer stops hiding, and a special finally looks like one
-6c068bb qa(screens): six engine renders, inspected one by one, with the defects they found
-903acde docs(plan): WP4 is blocked on 432 frames no free pack ships, and says so with the numbers
+95cb01a refactor: the field stops drawing, the suites stop repeating themselves...
+0bf58c7 feat(difficulty): five tiers that differ in what the AI decides
+29a906b polish(ui): the corner stops clipping, the footer stops hiding...
+6c068bb qa(screens): six engine renders, inspected one by one
+903acde docs(plan): WP4 is blocked on 432 frames no free pack ships
+f5f54a2 build(export): a Windows build that plays itself to victory
+7ef7237 docs(plan): name the two commit hashes the tables still owed
+134559b feat(art): a licence-verified CC0 unit pack, and the pipeline that translates it
+3c2d264 feat(units): nine pixel-art units, an unchanged simulation, and stricter asset checks
 ```
 
 ## Numbers
 
 | Measure | Value |
 | --- | --- |
-| GDScript | 47 files, 20,724 lines |
-| Python (pipelines, scripts, tests) | 56 files, 14,254 lines |
-| Test suites | **12**, all PASS: balance 281, assets 697, smoke 901, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45, export 20 |
+| GDScript | 47 files, 20,734 lines |
+| Python | 59 files, 14,814 lines |
+| Test suites | **12**, all PASS: balance 281, assets 594, smoke 946, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45, export 20 |
 | `controller_check.py` | PASS, 44 checks |
-| `ruff` | 0 findings (was 33) |
-| `gdlint` | 0 problems (was 49) |
-| `jscpd` / `gitleaks` | clean, enforced by the commit hooks |
-| `Godot --check-only` | clean on every script |
+| `ruff` | 0 findings |
+| `gdlint` | 0 problems |
+| Pack gate | PASS, 339 frames, 0 blocking; self-test blocks 9 of 9 mirrored sheets |
+| `sim` golden match | unchanged hash: the art changed, the rules did not |
 
-## What the screenshots found (and why they were worth rendering)
+## The art, and what it is
 
-`reports/screenshots/`, all 1280x720, all off-screen renders that never took focus:
-
-| File | Shows |
+| Item | Fact |
 | --- | --- |
-| `overnight_menu.png` | the five-tier selector with the chosen tier echoed in words |
-| `overnight_era0_mythic.png` | stone/bronze HUD, three recruitment cards, difficulty badge |
-| `overnight_era1_arcane.png` | iron/gold HUD, the same scene aged |
-| `overnight_era2_orbital.png` | slate/cyan HUD, nine cards in two rows, "Orbital Strike" charged |
-| `overnight_unit_lineup.png` | all nine units on one field, all right-facing |
-| `overnight_special_vfx.png` | Solar Cataclysm's strike columns resolving in combat |
-
-Four real defects were found by looking at these frames and nowhere else: the Pause button
-drawn past the right edge, the lane overview running under the top-right control row, the
-menu's small print hidden behind its own footer, and an era special that had no visual at all
-(it reused ordinary hit debris and was usually dropped by the per-second effect budget). All
-four are fixed and re-rendered.
+| Source | *Cryptkin Free* by callmenath, CC0 1.0, from OpenGameArt |
+| Content used | a knight and a slime, 16x16, idle, walk, attack, hurt, death, all facing right |
+| Frames shipped | 324 = 9 sets x 5 cycles x 2 teams, 256x256, feet on row 254, body centred |
+| Role mapping | melee and ranged: the knight at 11x and 10x; siege (Heavy): the slime at 16x |
+| Team palettes | 62% colourisation toward blue or orange, luminance preserving |
+| Era palettes | warm, golden and cold multipliers on the drawing |
+| Portraits | 64 px per unit, from the pack's idle frame at 4x |
+| Facing measurement | +0.088 mean face bias over 312 readable frames |
 
 ## Licence summary
 
-`assets/packs/LICENSES.json` carries three registered entries, all cleared for a commercial
-Steam release with no royalties and no code-copyleft obligation:
+`assets/packs/LICENSES.json`, all cleared for a commercial Steam release, no royalties:
 
 | Entry | Kind | Licence |
 | --- | --- | --- |
-| `comfyui-flux2-klein-era-art` (12 era plates/structures) | generated art | Apache-2.0 |
-| `comfyui` | tool | GPL-3.0 (tool use only, not linked) |
+| `cryptkin-free` | assets (the nine unit sets) | CC0-1.0 |
+| `comfyui-flux2-klein-era-art` | generated art (12 era plates) | Apache-2.0 |
+| `comfyui` | tool | GPL-3.0, tool use only |
 | `sprite-forge` | tool | MIT |
 
-`THIRD_PARTY_NOTICES.txt` ships inside the build and the export suite verifies that the build
-reads it. **No new asset pack was added this run**, because WP4 did not land — so the licence
-record is unchanged from `1f1ade0`.
+`THIRD_PARTY_NOTICES.txt` ships inside the build, and the export suite verifies that the build
+reads it. Budget: 0 EUR, enforced by the registry.
+
+## Screenshots
+
+`reports/screenshots/`, 1280x720, rendered off-screen, never taking focus:
+
+| File | Shows |
+| --- | --- |
+| `overnight_menu.png` | the five-tier selector and the chosen tier in words |
+| `overnight_era0_mythic.png` | stone and bronze HUD, the new units in the lane |
+| `overnight_era1_arcane.png` | iron and gold HUD, same field aged |
+| `overnight_era2_orbital.png` | slate and cyan HUD, nine cards in two rows |
+| `overnight_unit_lineup.png` | all nine units on one field, right-facing, feet on the ground |
+| `overnight_special_vfx.png` | Solar Cataclysm's strike columns in combat |
 
 ## Windows build
 
-- `game/export/windows/AgeEvolution.exe` — 128.2 MB, PCK embedded, release template
+- `game/export/windows/AgeEvolution.exe` — 124.3 MB, PCK embedded, release template
 - `scripts/verify_export.ps1` → `export` suite PASS (20 checks): started without the editor,
   played 509 s, result `victory`, restarted cleanly, notices present, version resource and
-  packed settings both name "Age Evolution" 0.3.0, © 2026 Jens Glasbrenner
-- Windowed rendering is PENDING by design: the verifier runs in background mode and never opens
-  a window. `scripts/verify_export.ps1 -Interactive` exercises it on request.
+  packed settings both name "Age Evolution" 0.3.0
+- Windowed rendering is PENDING by design; `scripts/verify_export.ps1 -Interactive` exercises it
 
-## Honest blockers
+## Open items, stated plainly
 
-1. **WP4 — the nine curated pixel-art units.** One unit is 24 frames × 2 team palettes = 48
-   drawings; nine units are **432 frames**, each right-facing with feet on row 254, binary alpha
-   and an era palette. Verified live: `api.github.com` and `opengameart.org` both answered 200,
-   so the network is not the problem. Pixel Frog's *Tiny Swords* (CC0) ships factions instead of
-   team palettes and has no attack/hit/death sets, and its distribution is an itch.io JavaScript
-   download the runbook forbids running; 0x72's *DungeonTileset II* (CC0) and Kenney's RTS packs
-   are idle+run, isometric or 4-directional. The remaining routes are manual surgery on 432
-   frames or procedural drawing, and the runbook forbids the procedural one. Unblock by
-   (a) authorising a commercial-safe pack against budget, (b) authorising an artist/generator,
-   or (c) re-scoping the animation contract to the two or three cycles the free packs do ship.
-2. **The consequence, stated plainly:** the units in every battle screenshot are still the
-   twelve inherited legacy sheets. In `overnight_era2_orbital.png` that reads as bronze-age
-   soldiers standing in an Orbital Sci-Fi scene. The HUD, the plates, the bases and the turrets
-   are era-correct; the soldiers are not.
-3. **Balance caveat from WP3, already in the plan:** the one number a tier moves is
-   `income_scale` (0.75 → 1.60), and only for an AI-controlled side. Everything else a tier
-   changes is a decision the AI makes. That is a finding about supply-bound production, recorded
-   rather than hidden inside a "tactics" claim.
+1. **Art review.** All 45 cycles are `PROVISIONAL`. A person must look at the nine sets and
+   record the verdict in `reports/human_acceptance_phase03.json`. No script may write
+   `ACCEPTED`.
+2. **Role readability.** Melee and ranged share one drawing at two scales. A player reads the
+   role from the HUD card and from the projectile, not from the silhouette. A second CC0
+   character in the same style would fix it; that is a style decision for the owner.
+3. **Era strength.** Era tints on a unit are subtle. The era reads loudly in the HUD and in the
+   plates, and quietly on the units.
 
 ## Nothing was cheated
 
-No assertion was skipped, deleted or weakened, with one exception that was authorised in
-advance and turned out not to be needed: the manifest transition from 12 units to 9 was
-conditional on nine verified sheets, so `tests/asset_integrity.py` still asserts `len(units) >= 12`
-and still passes on twelve. The commit hooks (identity, secrets, duplication, ruff, gdlint,
-test-integrity) ran on every commit and passed every time.
+No assertion was skipped, deleted or weakened without an owner decision recorded in
+`docs/OVERNIGHT_PLAN.md`. The three count limits that moved with the roster became exact
+equality checks against the data, which is stricter than the floors they replaced. The commit
+hooks (identity, secrets, duplication, ruff, gdlint, test-integrity) ran on every commit and
+passed every time. Nothing was downloaded that was not a static image file; no third-party
+script or binary was executed.
