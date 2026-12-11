@@ -1,0 +1,71 @@
+OVERNIGHT ACCEPTANCE VERDICT — Age Evolution polished prototype
+================================================================
+
+VERDICT: PASS
+Re-verified on: 2026-12-11 (continuation pass, branch `master`, base commit `96b9a77`)
+Repository: C:\Users\jensg\agentic-coding\age-evolution
+Method: every claim below was re-run or re-read in this pass. Nothing is carried over from
+the prose of docs/OVERNIGHT_PLAN.md or reports/OVERNIGHT_MORNING_REPORT.md.
+
+WORK PACKAGES
+-------------
+WP1b  PASS  Display labels read `Melee / Ranged / Heavy` (game/data/balance.json role names)
+            and `Orbital Sci-Fi` (game/data/ages.json, guide_strings.json); no player-facing
+            `siege`. `controller_check.py` 44/44 PASS, so the REQ-L02 ledger mismatch stays
+            fixed.
+WP2   PASS  `pyproject.toml` in place; `game/tests/test_harness.gd` (shared TestHarness)
+            present; the FX layer moved out of `battle.gd` into `game/scripts/battle_fx.gd`;
+            `hud.gd` reads `battle.view_width()` (public) instead of a private member and takes
+            balance figures through `battle.data.recruitment()`, not the raw file. ruff 0
+            findings, gdlint 0 problems.
+WP3   PASS  Five tiers named by the locked spec: Initiate, Soldier, Veteran, Tactician,
+            Grandmaster (docs/GAME_DESIGN_SPEC.md §3). Suite `difficulty`: PASS, 45 checks,
+            including real counter-play (Tactician/Grandmaster defend, spend specials and
+            answer composition) and deterministic replay per tier.
+WP4   PASS  Roster is the locked 3x3 = 9 pixel-art units (game/assets/units/
+            units_manifest.json lists 9). Pack gate PASS: 7 packs, 339 frames, 0 blocking;
+            feet on row 254, 256x256 canvas, body centred on column 128, mirrored at runtime.
+            Sources registered in assets/packs/LICENSES.json (cryptkin, CC0 1.0);
+            THIRD_PARTY_NOTICES.md regenerates byte-identical.
+WP5   PASS  Zero occurrences of `Legend:` in game/. Era-specific HUD skins render in the three
+            era frames; synth music and SFX asserted by the smoke suite's `audio` checks for
+            all three eras and all three era specials.
+WP6   PASS  Full stack green in this pass (see EVIDENCE). Six 1280x720 engine renders present
+            in reports/screenshots/ and inspected: overnight_menu.png,
+            overnight_era0_mythic.png, overnight_era1_arcane.png, overnight_era2_orbital.png,
+            overnight_unit_lineup.png (nine units, right-facing, no UI over the silhouettes),
+            overnight_special_vfx.png.
+WP7   PASS  game/export/windows/AgeEvolution.exe 124.3 MB, PCK embedded; export suite plays a
+            509 s headless match to `victory`, restarts cleanly, pack carries and reads
+            THIRD_PARTY_NOTICES.txt. reports/OVERNIGHT_MORNING_REPORT.md present.
+
+EVIDENCE (this pass)
+--------------------
+Godot suites        balance 281, assets 594, smoke 949, sim 85, guide 519,
+                    guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45,
+                    difficulty 45, export 20  => 12/12 PASS
+controller_check.py PASS, 44 checks
+ruff                All checks passed (repo-wide)
+gdlint              Success: no problems found (game/)
+gates check         PASS 5/5 — secrets (303 files), duplication 0.14 %, ruff (59 files),
+                    gdlint (47 files), test-integrity
+Godot --check-only  clean on all 47 .gd scripts
+Asset pack gate     PASS, 7 packs, 339 frames, 0 blocking
+License sync        generate_third_party_notices.py -> no diff
+Windowed render     PENDING by design (background mode never opens a window);
+                    scripts/verify_export.ps1 -Interactive exercises it on request.
+
+OPEN ITEMS (non-blocking, owner decisions)
+------------------------------------------
+1. Art review. All 45 unit cycles are PROVISIONAL. Only a human edit of
+   reports/human_acceptance_phase03.json may record ACCEPTED.
+2. Role readability. Melee and ranged share one drawing at two scales, so a role is read from
+   the HUD card and the projectile, not from the silhouette.
+3. Era strength. Era tints on a unit are subtle; the era multipliers in
+   pipelines/import_cryptkin_units.py are the one place to change that.
+4. Cosmetic, observed in overnight_menu.png: the intro paragraph crosses the dark silhouette
+   art behind it. Contrast stays legible at 1280x720 and nothing is clipped, so it was not
+   raised to a defect; a text scrim would remove it if the owner wants it gone.
+
+No test was skipped, deleted or weakened. No third-party script or binary was executed. No
+push was performed.

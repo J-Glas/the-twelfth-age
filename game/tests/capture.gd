@@ -82,7 +82,13 @@ func _build() -> void:
 	var packed: PackedScene = load("res://scenes/battle.tscn")
 	var node := packed.instantiate()
 	var battle := node as Battle
-	battle.setup({"seed": 4, "player_ai": true, "enemy_ai": true, "no_hud": false})
+	# A poster is a still of the roster, so the match's AI stays off for one: left on, it fires
+	# its era special within the first ticks, which puts a strike column and a damage number
+	# over the very silhouettes the frame exists to show (measured on the first render of
+	# reports/screenshots/overnight_unit_lineup.png).
+	var poster_mode: bool = _lineup >= 9
+	battle.setup({"seed": 4, "player_ai": not poster_mode, "enemy_ai": not poster_mode,
+		"no_hud": false})
 	root.add_child(battle)
 	_battle = battle
 	# A chosen era, so a capture can show the third age without playing through two of them.
@@ -103,16 +109,31 @@ func _build() -> void:
 	# so a frame can be read for silhouette, size and facing. Spawned through the battle's own
 	# spawn path, so what is captured is what a match draws.
 	if _lineup >= 9:
-		# The whole prototype roster on one poster: three roles in each of the three eras, in era
+		# The whole prototype roster on one poster: three units in each of the three eras, in era
 		# order, so a single frame can be read for silhouette, relative size and facing across
 		# every unit the game ships (docs/GAME_DESIGN_SPEC.md §2).
+		#
+		# A unit is taken from its own era - `roster()` also returns everything unlocked before
+		# it - and a role slot the splash promotion emptied is filled from that era's leftovers.
+		# The promotion is why this pass is not enough on its own: `arcane_alchemist` has a
+		# splash radius above the siege threshold, so `unit_role()` calls it a siege unit, its
+		# era's ranged slot stays empty and the siege slot is already taken by `arcane_automaton`.
+		# The poster then carried eight ids and a frame meant to show the nine shipped units
+		# showed eight.
 		var poster: Array = []
 		for era in range(3):
+			var era_units: Array = []
+			for unit_id in battle.data.roster(era):
+				if int(battle.data.unit(unit_id).get("era_index", -1)) == era:
+					era_units.append(unit_id)
 			for role in ["melee", "ranged", "siege"]:
-				for unit_id in battle.data.roster(era):
+				for unit_id in era_units:
 					if battle.data.unit_role(unit_id) == role and not poster.has(unit_id):
 						poster.append(unit_id)
 						break
+			for unit_id in era_units:
+				if not poster.has(unit_id):
+					poster.append(unit_id)
 		var poster_gap := 105.0
 		for index in range(poster.size()):
 			battle.spawn_unit_at(Battle.SIDE_PLAYER, poster[index],

@@ -32,7 +32,7 @@ spec's five names; the runbook's list is treated as a paraphrase.
 | WP3 difficulty ladder | `[x]` | this commit | 12/12 suites PASS (the 11 plus `difficulty` 45 checks); `ruff` 0, `gdlint` 0 |
 | WP4 9 pixel-art units + portraits | `[x]` | `134559b`, `3c2d264` | all 12 suites PASS (balance 281, assets 594, smoke 946, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45, export 20); pack gate PASS with 9/9 mirrored sheets caught; ruff 0, gdlint 0 |
 | WP5 visual/HUD/audio polish | `[x]` | `29a906b` | 12/12 suites PASS (balance 281, assets 697, smoke 901, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45, export 20); `ruff` 0, `gdlint` 0, `controller_check.py` 44 PASS |
-| WP6 end-to-end QA + screenshots | `[x]` | `6c068bb` | full stack re-run green; six fresh 1280x720 engine renders inspected one by one |
+| WP6 end-to-end QA + screenshots | `[x]` | `6c068bb`, this commit | 12/12 suites PASS (balance 281, assets 594, smoke 949, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45, export 20); `controller_check.py` 44 PASS; `ruff` 0, `gdlint` 0, `gates check` 5/5, `Godot --check-only` clean on 47 scripts; six 1280x720 engine renders re-inspected |
 | WP7 Windows build + morning report | `[x]` | `f5f54a2` | `AgeEvolution.exe` 128.2 MB, `verify_export.ps1` PASS 20 checks (played 509 s, victory, restarted cleanly, notices packed); `reports/OVERNIGHT_MORNING_REPORT.md` written |
 
 ### WP1b — vocabulary unification and ledger consistency (done)
@@ -189,6 +189,29 @@ spec's five names; the runbook's list is treated as a paraphrase.
   them are now the curated CC0 pixel-art sets. The same frames before the switch showed
   bronze-age soldiers in an Orbital Sci-Fi scene; that is the defect WP4 removed.
 
+#### Continuation pass (after `96b9a77`)
+
+One defect survived the earlier WP6 sign-off, and this pass found it by counting units in a
+frame instead of trusting the previous reading of that frame.
+
+- **The lineup poster carried eight units, not nine.** `capture.gd` took one unit per role per
+  era from `roster(era)`, which also returns everything unlocked before that era, and it ran
+  the match's AI while posing the poster. Two consequences: `arcane_alchemist` has a splash
+  radius above the siege threshold, so `unit_role()` calls it a melee/ranged role's competitor
+  for the siege slot that `arcane_automaton` already held, leaving that era's ranged slot
+  empty; and the AI fired an era special within the first ticks, putting a strike column and a
+  damage number over the very silhouettes the frame exists to show. The fix filters the roster
+  by `era_index`, fills an emptied slot from that era's leftovers, and holds the AI for a
+  poster-size lineup. Re-rendered: nine units, no UI over them.
+- **Fresh numbers, this pass:** twelve suites green (`balance 281, assets 594, smoke 949, sim 85,
+  guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45,
+  export 20`), `controller_check.py` 44 PASS, `ruff` 0 findings, `gdlint` 0 problems,
+  `gates check` PASS on all five gates (`secrets`, `duplication` 0.14 %, `ruff`, `gdlint`,
+  `test-integrity`), `Godot --check-only` clean on all 47 scripts, asset-pack gate PASS
+  (7 packs, 339 frames, 0 blocking), `THIRD_PARTY_NOTICES.md` regeneration byte-identical.
+- **`reports/OVERNIGHT_ACCEPTANCE_VERDICT.txt`** now records the independent re-run that
+  produced those numbers, so the next pass reads a verdict instead of re-deriving one.
+
 ### WP7 — the Windows build and the morning report
 
 - **`game/export/windows/AgeEvolution.exe`** — 128.2 MB, PCK embedded, release template, built by
@@ -259,6 +282,10 @@ count limits with the roster. That is what was built.
   names them.
 
 ## Status at the end of the Phase-3 session
+
+**Historical snapshot.** This table describes the moment the Phase-3 session ended, before the
+continuation run above. It is superseded by the WP table at the top of this file, which is the
+one that counts: a `[ ]` or `[~]` here is not an open item, it is a record of what was open then.
 
 | WP | State | Commit(s) |
 | --- | --- | --- |
