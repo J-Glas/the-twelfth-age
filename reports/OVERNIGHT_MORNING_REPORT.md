@@ -132,3 +132,25 @@ byte-identical, `gitleaks git` no leaks in 142 commits, `verify_export.ps1` 20 c
 509.32 s match played to `victory`. `ae security` reports one medium finding: the repository
 has no root `LICENSE` file, which is an owner decision and not a gap this run may close.
 Details are in `docs/OVERNIGHT_PLAN.md`, section "Re-verification pass 2".
+
+## Polish closure, 2026-12-11 at `7beb9b9`
+
+A later pass closed the two remaining plan items that were code defects instead of owner
+decisions. Both are play-visible, and both were listed in the plan as observation 4 and 5:
+
+- A floating damage number on a unit at the screen's right edge was cut by it. The label is now
+  clamped to the camera's span, not the lane's width, and `_test_damage_number_border` holds it
+  with four checks. The check was run against the unclamped code first and failed 4 of 4, so it is
+  a check that can fail.
+- The menu footer ended with "Provisional cycles are flagged in units_manifest.json", which is
+  pipeline prose on a screen a player reads. The sentence is gone, and a new `REQ-L05` check fails
+  the smoke suite if any menu label names `units_manifest` or a `.json` file.
+
+The stack was re-run at this HEAD: 12/12 suites PASS with 2,926 checks (smoke 949 → 954, five
+added, none removed), `controller_check.py` 44 PASS, `ruff` 0, `gdlint` 0, `gates check` 5/5
+(`gitleaks` no leaks in 146 commits), `Godot --check-only` clean on 47 scripts, notice
+regeneration byte-identical.
+
+The six committed frames still show the previous tree on these two cosmetics, because a fresh
+capture needs a window and this pass measured that the headless build has no rasteriser. The
+re-render is pending, not claimed.

@@ -221,8 +221,9 @@ func _build() -> void:
 	footer_lines.add_child(legend)
 	var note := Label.new()
 	note.name = "PrototypeNote"
-	note.text = ("Prototype build. Art: " + _art_summary()
-		+ " Provisional cycles are flagged in units_manifest.json.")
+	# The footer is a screen a player reads, so it states the art's status in words and names
+	# no pipeline file. Which manifest flags a cycle is a fact for the tools, not for the menu.
+	note.text = ("Prototype build. Art: " + _art_summary())
 	note.add_theme_font_size_override("font_size", 12)
 	note.add_theme_color_override("font_color", Color(0.55, 0.58, 0.66))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

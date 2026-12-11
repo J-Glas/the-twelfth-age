@@ -218,12 +218,25 @@ func spawn_damage_number(target, amount: float) -> void:
 	# plate is a number nobody reads.
 	label.add_theme_constant_override("outline_size", 4)
 	label.add_theme_color_override("font_outline_color", Color(0.03, 0.03, 0.04, 0.9))
-	label.position = Vector2(target.x - 8 + _rng.randf_range(-12.0, 12.0),
-		battle.ground_y() - 128.0 + _rng.randf_range(-6.0, 6.0))
+	# The jitter is drawn in the order it always was, so the generator's sequence is unchanged.
+	var jitter_x: float = _rng.randf_range(-12.0, 12.0)
+	var jitter_y: float = _rng.randf_range(-6.0, 6.0)
 	# On the effect layer, not among the unit views: a number that shares a layer with the
 	# bodies is drawn over the ones spawned before it and under the ones spawned after, so a
 	# crowded lane hides the very feedback the hit produced (REQ-G06).
 	_layer.add_child(label)
+	# Held inside the view: a number on a unit at the screen's right edge used to be cut by it
+	# (measured at x 1240 in reports/screenshots/overnight_era0_mythic.png). The window is the
+	# camera's span, not the lane's width - the lane is twice the view and pans - so the clamp
+	# is built from where the camera is looking, and the width is measured from the label
+	# itself, in the tree, so it is the font that is drawn and not the default theme's.
+	var view: float = battle.view_width()
+	var left: float = battle.camera_x - view * 0.5
+	var number_width: float = maxf(label.get_minimum_size().x, 1.0)
+	var min_x: float = left + 2.0
+	var max_x: float = maxf(min_x, left + view - number_width - 2.0)
+	label.position = Vector2(clampf(target.x - 8.0 + jitter_x, min_x, max_x),
+		battle.ground_y() - 128.0 + jitter_y)
 	floating.append({"node": label, "t": 0.0, "y": float(label.position.y)})
 
 

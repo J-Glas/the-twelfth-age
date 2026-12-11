@@ -112,3 +112,53 @@ denominator were read out of `hud.gd` and are intended behaviour.
 No test was skipped, deleted or weakened. No third-party script or binary was executed. The
 `AgeEvolution.exe` build was not re-exported in this pass: the committed artefact is the one the
 `export` suite starts and plays to `victory`. No push was performed. The verdict stays PASS.
+
+FOURTH PASS — 2026-12-11, at HEAD `7beb9b9`, first pass to change code
+----------------------------------------------------------------------
+The three earlier passes changed no code. This one closed the two remaining items that were
+code defects rather than owner decisions, so the evidence below is about a changed tree.
+
+WHAT CHANGED
+  game/scripts/battle_fx.gd   the damage number is clamped to the camera's span
+  game/scenes/main_menu.gd    the footer no longer names units_manifest.json
+  game/tests/scene_smoke.gd   _test_damage_number_border (4 checks) and one menu check
+
+FALSIFICATION
+  The border check was run against the unclamped code first: it reports
+  `FAIL REQ-D02 a damage number at the screen edge stays inside the view  4 of 4 cut by it`, and
+  passes once the clamp is restored. The menu check reads every page-facing Label for
+  `units_manifest` or `.json`. A check that cannot fail is not evidence, so both were shown to
+  fail.
+
+EVIDENCE (this pass, re-run at this HEAD)
+  12 Godot suites      balance 281, assets 594, smoke 954, sim 85, guide 519,
+                       guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45,
+                       difficulty 45, export 20  => 12/12 PASS, 2,926 checks
+                       (smoke 949 -> 954: five checks added, none removed)
+  controller_check.py  PASS, 44 checks
+  ruff                 All checks passed
+  gdlint               Success: no problems found (game/, 47 files)
+  gates check          PASS 5/5 — secrets 303 files, duplication 0.14 % of 106 files,
+                       ruff 59 files, gdlint 47 files, test-integrity
+  gitleaks git         no leaks in 146 commits
+  Godot --check-only   clean on all 47 .gd scripts
+  license sync         generate_third_party_notices.py -> no diff
+  export suite         PASS, 20 checks: headless start, 509.32 s played to `victory`,
+                       clean restart, notices packed, version resource agrees
+
+STILL PENDING, AND WHY
+  Windowed render. Six 1280x720 frames are committed, and they now describe the previous tree on
+  two cosmetics: `overnight_menu.png` still shows the units_manifest.json sentence and
+  `overnight_era0_mythic.png` still shows the number cut at x 1237. A fresh capture needs a
+  rasteriser, and this pass measured that the headless build has none: capture.gd under
+  --headless fails at root.get_texture().get_image() with a null image. AGENTS.md forbids an
+  automated window, so the re-render is deferred rather than claimed.
+
+OPEN ITEMS (unchanged: owner decisions)
+  The art review of 45 provisional cycles, role readability (two drawings for nine units),
+  era tint strength, and the menu intro text crossing the silhouette art. See
+  docs/OVERNIGHT_PLAN.md, "Remaining work".
+
+No test was skipped, deleted or weakened. No third-party script or binary was executed. No push
+was performed. The build was not re-exported, because the `export` suite starts and plays the
+committed artefact and no art, data or scene geometry changed. The verdict stays PASS.

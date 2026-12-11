@@ -293,6 +293,54 @@ denominator is a unit at max level (the same line emits `XP n/max` otherwise), a
 player-facing `show_effects` toggle, not a debug switch. What is left is cosmetic and belongs to
 the owner's art review, so it is listed under Remaining work rather than fixed unasked.
 
+#### Continuation pass 4 (at `7beb9b9`): two recorded polish defects closed
+
+The plan held six remaining items. Items 1, 2, 3 and 6 are owner decisions, so this pass left
+them. Items 4 and 5 were code defects on a player-facing screen. This pass closed both, and each
+one now has a check that fails when the fix is removed.
+
+| Gate | Result this pass |
+| --- | --- |
+| 12 Godot suites (`-Suite all`) | PASS, exit 0: balance 281, assets 594, smoke 954, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45, difficulty 45, export 20 — 2,926 checks |
+| `tests/controller_check.py` | PASS, 44 checks |
+| `ruff check .` / `gdlint game/` | All checks passed / no problems found |
+| `gates check` | PASS 5/5: secrets 303 files, duplication 0.14 % of 106 files, ruff 59 files, gdlint 47 files, test-integrity |
+| `gitleaks git` | no leaks in 146 commits |
+| `Godot --check-only`, per file | 47 scripts, 0 failures |
+| `generate_third_party_notices.py` | no diff after the run |
+
+- **Defect 4, a damage number cut by the screen edge.** `BattleFx.spawn_damage_number()` put the
+  label at the unit with no clamp, so the number on a unit at the right border lost its last
+  digits (the `16` at x 1237 in `overnight_era0_mythic.png`). The label is now held inside the
+  **camera's span**, not the lane's width: the lane is 2560 px and the view is 1280 px, so a clamp
+  against the lane would still let the number leave the view once the camera pans. The width comes
+  from the label's own minimum size, measured in the tree, so it follows the font that is drawn.
+  The two jitter draws keep their order, so the effect generator's sequence and the simulation are
+  untouched.
+- **The check that holds it.** `_test_damage_number_border` (`game/tests/scene_smoke.gd`) hits a
+  unit four times at the right edge, with the camera at home and away from it, and measures the
+  number's left and right edge against the view. The unit is given a 5000 point health pool first,
+  because a one-digit number sits inside the screen even without a clamp.
+- **Falsified, not assumed.** With the clamp removed the suite reports
+  `FAIL REQ-D02 a damage number at the screen edge stays inside the view  4 of 4 cut by it`; with
+  the clamp in place it passes. The file was restored from a copy after that measurement.
+- **Defect 5, the menu footer named an internal file.** The prototype note ended with "Provisional
+  cycles are flagged in units_manifest.json" - pipeline prose on a screen a player reads. That
+  sentence is gone; the note now states the art's status in words only ("0 of 45 unit cycles
+  human-accepted, the rest provisional"). The new `REQ-L05` check scans every menu `Label` for
+  `units_manifest` or `.json`, so the next such string fails the suite instead of waiting to be
+  seen in a screenshot.
+- **No assertion was removed to get here.** Smoke went 949 → 954 checks: one menu check and four
+  border checks. The five-gate `test-integrity` check confirms that no test was disabled or
+  removed.
+- **Renders stay PENDING, and that is measured.** A re-render needs a rasteriser, and this pass
+  proved the headless build has none: `capture.gd` under `--headless` fails at
+  `root.get_texture().get_image()` with a null image. `AGENTS.md` forbids an automated window, so
+  the six committed frames still show the pre-fix state of these two cosmetics - visible in them,
+  not assumed: `overnight_menu.png` carries the `units_manifest.json` sentence and
+  `overnight_era0_mythic.png` shows the number cut at the right edge. One `capture.gd` run with a
+  window closes that.
+
 ### WP7 — the Windows build and the morning report
 
 - **`game/export/windows/AgeEvolution.exe`** — 128.2 MB, PCK embedded, release template, built by
@@ -448,15 +496,17 @@ owner, not something to be forced.
 3. **Era strength.** Era tints on a unit are subtle; if the three ages must read apart in the
    lane as loudly as in the HUD, the era multipliers in
    `pipelines/import_cryptkin_units.py` are the one place to change.
-4. **Floating damage numbers are not clamped to the viewport.** `battle_fx.gd` places each
-   number at the unit and self-frees it after 0.9 s, so a number on a unit at the lane's right
-   border is cut by the screen edge (visible at x≈1240 in `overnight_era0_mythic.png`). One
-   `clampf` on the label's x would fix it; it was left alone in pass 3 because a visual change
-   cannot be re-rendered in background mode, so it could not be verified.
-5. **The menu footer names an internal file.** `main_menu.gd` ends the prototype note with
-   "Provisional cycles are flagged in units_manifest.json", which is pipeline prose on a
-   player-facing screen. Harmless for a prototype, worth a sentence from the owner before a
-   public build.
+4. **RESOLVED in pass 4. Floating damage numbers were not clamped to the viewport.** The number
+   on a unit at the screen's right edge was cut by it (visible at x 1237 in
+   `overnight_era0_mythic.png`). `battle_fx.gd` now clamps the label to the camera's span, and
+   `_test_damage_number_border` proves it: the check fails with the clamp removed (4 of 4 cut)
+   and passes with it. Only the re-render of that frame is still open, because a capture needs a
+   window.
+
+5. **RESOLVED in pass 4. The menu footer named an internal file.** `main_menu.gd` ended the
+   prototype note with "Provisional cycles are flagged in units_manifest.json". The sentence is
+   gone and `REQ-L05` now fails the smoke suite if any menu label names `units_manifest` or a
+   `.json` file.
 6. **Two drawings cover nine units.** Confirmed in the lineup frame: six blue armoured figures
    and three teal slimes. This is the same limitation as item 2, seen from the roster side, and
    it does not soften the WP4 result — nine distinct *sheets* exist and pass the pack gate; they

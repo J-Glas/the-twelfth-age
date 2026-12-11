@@ -84,6 +84,7 @@ func _run_all() -> void:
 	_test_attack_cycle_timing()
 	_test_placeholder_fallback()
 	_test_combat_feedback()
+	_test_damage_number_border()
 	_test_attack_types()
 	_test_combat_contact()
 	_test_hud()
@@ -177,6 +178,15 @@ func _test_main_menu() -> void:
 				retired = String(label.text)
 	check(retired == "", "REQ-A01 no menu label promises an era count the spec retired",
 		retired)
+	# REQ-L05: the footer is a player-facing line, so it must not name the pipeline's own files.
+	# It ended with "Provisional cycles are flagged in units_manifest.json" until a frame was
+	# read and the internal prose showed up on screen; nothing had ever read that sentence.
+	var internal := ""
+	for label in labels:
+		var text := String(label.text)
+		if text.contains("units_manifest") or text.contains(".json"):
+			internal = text
+	check(internal == "", "REQ-L05 no menu label names an internal data file", internal)
 	var kicker := menu.get_node_or_null("MenuColumn/Kicker") as Label
 	check(kicker != null, "REQ-A01 the menu states the scope on one line")
 	if kicker != null:
@@ -568,6 +578,48 @@ func _test_combat_feedback() -> void:
 	var base_bar := base_view.get_node_or_null("HpBar") as Node2D
 	check(base_bar != null and base_bar.visible,
 		"REQ-D02 a base still shows its health as a bar over the roof")
+	battle.free()
+
+
+func _test_damage_number_border() -> void:
+	# REQ-D02 at the screen's edge: the number is placed at the unit, so a unit at the right
+	# edge of the view used to push its number past it - measured at x 1240 in
+	# reports/screenshots/overnight_era0_mythic.png and missed by every check, because the
+	# number was only ever asserted to exist, rise, fade and free itself. The camera pans a
+	# lane twice the view's width, so the edges are measured with the camera off its home too.
+	# A wide health pool is set first: a one-digit number sits inside the screen even without a
+	# clamp, and a check that cannot fail is not a check.
+	var scene: PackedScene = BATTLE_SCENE
+	check(scene != null, "REQ-D02 the battle scene loads for the border check")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 5, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 260.0)
+	fighter.max_health = 5000.0
+	fighter.health = 5000.0
+	var view := battle.view_width()
+	var spawned := 0
+	var cut := 0
+	for view_x in [battle.camera_min(), (battle.camera_min() + battle.camera_max()) * 0.5]:
+		battle.set_camera_x(view_x)
+		var left: float = view_x - view * 0.5
+		var right: float = view_x + view * 0.5
+		for inset in [-2.0, -14.0]:
+			fighter.x = right + inset
+			battle.force_damage(fighter, 900.0, Battle.SIDE_ENEMY)
+			if battle.floating.is_empty():
+				continue
+			var number: Label = battle.floating[battle.floating.size() - 1]["node"]
+			spawned += 1
+			var right_edge: float = number.position.x + number.get_minimum_size().x
+			if number.position.x < left or right_edge > right:
+				cut += 1
+	check(spawned == 4, "REQ-D02 four hits at the screen edge spawn four numbers", str(spawned))
+	check(cut == 0, "REQ-D02 a damage number at the screen edge stays inside the view",
+		"%d of %d cut by it" % [cut, spawned])
+	battle.step(1.0)
+	check(battle.floating.is_empty(), "REQ-D02 the edge numbers expire and free themselves")
 	battle.free()
 
 
