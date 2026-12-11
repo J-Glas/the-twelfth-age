@@ -14,11 +14,20 @@ checked is not in this file because it is not in the project.
 
 | Artefact | Licence | Holder | Where it is | Attribution |
 |---|---|---|---|---|
-| The three era plates, ground bands, bases and turrets under assets/packs/era_*/ (12 images), generated locally by scripts/generate_era_art.py. | Apache-2.0 | Jens Glasbrenner (outputs), Black Forest Labs (model weights) | `local ComfyUI 0.47.5 at tools/comfyui, model flux-2-klein-4b-fp8.safetensors, text encoder qwen_3_4b_fp8_mixed.safetensors, VAE flux2-vae.safetensors, LoRA pixel_art_sprite_klein4b.safetensors` | no |
 | The local image generator that draws the era art. Not shipped with the game. | GPL-3.0 | Comfy-Org | `github.com/Comfy-Org/ComfyUI, tag v0.47.5, project-local at tools/comfyui` | no |
+| The three era plates, ground bands, bases and turrets under assets/packs/era_*/ (12 images), generated locally by scripts/generate_era_art.py. | Apache-2.0 | Jens Glasbrenner (outputs), Black Forest Labs (model weights) | `local ComfyUI 0.47.5 at tools/comfyui, model flux-2-klein-4b-fp8.safetensors, text encoder qwen_3_4b_fp8_mixed.safetensors, VAE flux2-vae.safetensors, LoRA pixel_art_sprite_klein4b.safetensors` | no |
+| The nine unit art sets the game ships (mythic/arcane/orbital x melee/ranged/siege), each with idle, walk, attack, hit and death for both teams, derived from the 'Cryptkin Free' 16x16 character pack by integer scaling and a luminance-preserving team and era palette. | CC0-1.0 | callmenath | `opengameart.org/content/cryptkin-free-animated-16x16-knight-and-slime, cryptkinfree_v1.0.zip, licence text committed at assets/packs/cryptkin/source/LICENSE.txt` | no |
 | Pixel regridding and palette quantisation used by scripts/compose_era_packs.py (spriteforge/pixel.py), and the reference graph the era workflow derives from. | MIT | Noam Celermajer | `github.com/Noamcelermajer/comfyui-text-to-sprite-mcp, commit 3a398aa2da4fde1982061c9d9b5b5ac1aaf799e2, project-local at tools/sprite-forge` | yes |
 
 ## Notices
+
+### comfyui
+
+- Licence: **GPL-3.0**
+- Holder: Comfy-Org
+- Source: github.com/Comfy-Org/ComfyUI, tag v0.47.5, project-local at tools/comfyui
+- Terms recorded: commercial use in a released game granted, modification granted, Steam distribution granted, royalties none, obligation to open-source our code not required
+- A build tool: it is never linked, shipped or called by the game, so its GPL terms do not reach the game's code. Its outputs are not derivative works of it.
 
 ### comfyui-flux2-klein-era-art
 
@@ -28,13 +37,13 @@ checked is not in this file because it is not in the project.
 - Terms recorded: commercial use in a released game granted, modification granted, Steam distribution granted, royalties none, obligation to open-source our code not required
 - FLUX.2 Klein 4B and the Qwen3 encoder are Apache-2.0; the outputs are not restricted by that licence. Generated offline on the project's own GPU, no hosted service.
 
-### comfyui
+### cryptkin-free
 
-- Licence: **GPL-3.0**
-- Holder: Comfy-Org
-- Source: github.com/Comfy-Org/ComfyUI, tag v0.47.5, project-local at tools/comfyui
+- Licence: **CC0-1.0**
+- Holder: callmenath
+- Source: opengameart.org/content/cryptkin-free-animated-16x16-knight-and-slime, cryptkinfree_v1.0.zip, licence text committed at assets/packs/cryptkin/source/LICENSE.txt
 - Terms recorded: commercial use in a released game granted, modification granted, Steam distribution granted, royalties none, obligation to open-source our code not required
-- A build tool: it is never linked, shipped or called by the game, so its GPL terms do not reach the game's code. Its outputs are not derivative works of it.
+- CC0 1.0 waives copyright: commercial use, modification and redistribution are permitted, credit is appreciated and not required. Normalised by pipelines/import_cryptkin_units.py; no pixel is invented, only scaled and recoloured.
 
 ### sprite-forge
 

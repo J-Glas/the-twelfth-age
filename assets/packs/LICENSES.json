@@ -15,6 +15,23 @@
  },
  "entries": [
   {
+   "id": "comfyui",
+   "kind": "tool",
+   "what": "The local image generator that draws the era art. Not shipped with the game.",
+   "terms": {
+    "licence": "GPL-3.0",
+    "commercial_use_in_released_game": true,
+    "modification_and_adaptation": true,
+    "distribution_on_steam": true,
+    "royalties_or_fees": "none",
+    "obligation_to_open_source_our_code": false
+   },
+   "holder": "Comfy-Org",
+   "source": "github.com/Comfy-Org/ComfyUI, tag v0.47.5, project-local at tools/comfyui",
+   "note": "A build tool: it is never linked, shipped or called by the game, so its GPL terms do not reach the game's code. Its outputs are not derivative works of it.",
+   "attribution_required": false
+  },
+  {
    "id": "comfyui-flux2-klein-era-art",
    "kind": "generated_art",
    "what": "The three era plates, ground bands, bases and turrets under assets/packs/era_*/ (12 images), generated locally by scripts/generate_era_art.py.",
@@ -32,24 +49,34 @@
    "attribution_required": false
   },
   {
-   "id": "comfyui",
-   "kind": "tool",
-   "what": "The local image generator that draws the era art. Not shipped with the game.",
-   "terms": {"licence": "GPL-3.0", "commercial_use_in_released_game": true,
-             "modification_and_adaptation": true, "distribution_on_steam": true,
-             "royalties_or_fees": "none", "obligation_to_open_source_our_code": false},
-   "holder": "Comfy-Org",
-   "source": "github.com/Comfy-Org/ComfyUI, tag v0.47.5, project-local at tools/comfyui",
-   "note": "A build tool: it is never linked, shipped or called by the game, so its GPL terms do not reach the game's code. Its outputs are not derivative works of it.",
+   "id": "cryptkin-free",
+   "kind": "assets",
+   "what": "The nine unit art sets the game ships (mythic/arcane/orbital x melee/ranged/siege), each with idle, walk, attack, hit and death for both teams, derived from the 'Cryptkin Free' 16x16 character pack by integer scaling and a luminance-preserving team and era palette.",
+   "terms": {
+    "licence": "CC0-1.0",
+    "commercial_use_in_released_game": true,
+    "modification_and_adaptation": true,
+    "distribution_on_steam": true,
+    "royalties_or_fees": "none",
+    "obligation_to_open_source_our_code": false
+   },
+   "holder": "callmenath",
+   "source": "opengameart.org/content/cryptkin-free-animated-16x16-knight-and-slime, cryptkinfree_v1.0.zip, licence text committed at assets/packs/cryptkin/source/LICENSE.txt",
+   "note": "CC0 1.0 waives copyright: commercial use, modification and redistribution are permitted, credit is appreciated and not required. Normalised by pipelines/import_cryptkin_units.py; no pixel is invented, only scaled and recoloured.",
    "attribution_required": false
   },
   {
    "id": "sprite-forge",
    "kind": "tool",
    "what": "Pixel regridding and palette quantisation used by scripts/compose_era_packs.py (spriteforge/pixel.py), and the reference graph the era workflow derives from.",
-   "terms": {"licence": "MIT", "commercial_use_in_released_game": true,
-             "modification_and_adaptation": true, "distribution_on_steam": true,
-             "royalties_or_fees": "none", "obligation_to_open_source_our_code": false},
+   "terms": {
+    "licence": "MIT",
+    "commercial_use_in_released_game": true,
+    "modification_and_adaptation": true,
+    "distribution_on_steam": true,
+    "royalties_or_fees": "none",
+    "obligation_to_open_source_our_code": false
+   },
    "holder": "Noam Celermajer",
    "source": "github.com/Noamcelermajer/comfyui-text-to-sprite-mcp, commit 3a398aa2da4fde1982061c9d9b5b5ac1aaf799e2, project-local at tools/sprite-forge",
    "note": "Imported as a library by the compose script; MIT allows that, and the MIT notice travels with it.",
