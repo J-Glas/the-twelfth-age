@@ -22,6 +22,7 @@ const MAIN_MENU_SCENE := preload("res://scenes/main_menu.tscn")
 const CREDITS_SCENE := preload("res://scenes/credits.tscn")
 
 const FATAL := preload("res://scripts/fatal_data.gd")
+const PixelChrome := preload("res://scripts/pixel_chrome.gd")
 
 ## REQ-H05: the broken data set the refusal is measured against. It is written under
 ## `user://` and removed again, so `game/data` is never edited in place.
@@ -98,6 +99,7 @@ func _run_all() -> void:
 	_test_end_overlay()
 	_test_era_cue()
 	_test_era_themes()
+	_test_pixel_hud_chrome()
 	_test_team_identity()
 	_test_unit_facing()
 	_test_depth_ordering()
@@ -1546,9 +1548,10 @@ func _test_recruitment() -> void:
 				% [cards.size(), card_w, columns, span, 1256.0])
 		var rows := int(ceil(float(cards.size()) / float(maxi(columns, 1))))
 		var row_h: float = float(cards[0].custom_minimum_size.y) if not cards.is_empty() else 0.0
-		check(rows <= 2 and float(battle.hud._roster_scroll.custom_minimum_size.y)
-				>= float(rows) * maxf(row_h, RosterCard.COMPACT_HEIGHT) - 0.5,
-			"REQ-I03 era %d wraps into at most two rows the bar has room for" % era_index,
+		check(rows == 1 and float(battle.hud._roster_scroll.custom_minimum_size.y)
+				>= float(rows) * maxf(row_h, RosterCard.CARD_HEIGHT) - 0.5,
+			"REQ-I03 era %d holds its whole roster on one row the bar has room for"
+			% era_index,
 			"%d rows of %.1f px in %.1f" % [rows, row_h,
 				float(battle.hud._roster_scroll.custom_minimum_size.y)])
 		var shortcuts := {}
@@ -1563,22 +1566,29 @@ func _test_recruitment() -> void:
 				and String(card.button.text).contains(str(cost)),
 				"%s card states the cost its unit row charges" % label,
 				"%s/%d vs %s/%d" % [card.unit_id, int(card.cost), unit_id, cost])
-			# The role is still readable from the card's own characters - the word is not
-			# replaced by a picture - and the delivered mark sits beside it so the eye finds it
-			# faster. The old rule forbade any image at all, which is what left the card
-			# printing a raw "->" or "><"; the word is still the authority (REQ-I03).
-			# The card states the role in the word the spec uses (docs/GAME_DESIGN_SPEC.md §2:
-			# Melee / Ranged / Heavy), not the data key behind it. The id is `siege`; a player
-			# reads "Heavy". Both halves are asserted, so a card that printed the id would fail
-			# here rather than shipping a data key to the screen.
+			# The card face is an icon and a gold price (BETA_DECISIONS, "Pixel HUD & Cards").
+			# The name, the role and the state are still held - the tooltip and the bar's
+			# status line print them - but nothing but the shortcut and the price is drawn:
+			# a bar of nine sentences is a manual, and the owner locked the AoW1 shape.
 			var role_word: String = data.role_label(String(card.role_id))
+			var face := card.get_node_or_null("Line/PortraitSlot/Face") as TextureRect
+			var unit_name := String(row.get("name", unit_id))
+			var price_only := String(card.button.text)
+			check(face != null and face.texture != null
+				and card.button.icon != null
+				and price_only.contains(str(cost))
+				and not price_only.contains(unit_name)
+				and not card.info_row.visible
+				and String(card.info_label.text).contains(role_word),
+				"%s card draws an icon and a gold price and prints no name" % label,
+				"%s | face %s | %s" % [price_only, str(face != null),
+					String(card.info_label.text)])
 			check(String(card.role_id) == data.unit_role(unit_id)
 				and String(card.role_glyph) == data.role_glyph(String(card.role_id))
-				and String(card.info_label.text).contains(role_word)
 				and role_word != String(card.role_id)
 				and card.get_node_or_null("InfoRow/RoleIcon") != null
 				and _find_all(card, "Sprite2D").is_empty(),
-				"%s card names its role in words and marks it with the delivered icon" % label,
+				"%s card holds its role in words and the delivered mark" % label,
 				"%s %s" % [card.role_glyph, role_word])
 			var shortcut := String(card.shortcut)
 			check(shortcut != "" and keys.has(shortcut) and RosterCard.keycode_for(shortcut) >= 0
@@ -1854,14 +1864,19 @@ func _test_era_themes() -> void:
 		var p: Dictionary = UITheme.palette(era_key)
 		accents.append(Color(p["accent"]))
 		var theme := UITheme.build(era_key)
-		var box := theme.get_stylebox("panel", "PanelContainer") as StyleBoxFlat
-		check(box != null, "REQ-L05 the %s era draws its own panel plate" % era_key)
-		if box != null:
-			check(box.border_color == Color(p["panel_border"]),
-				"REQ-L05 the %s plate wears the era's border" % era_key,
-				box.border_color.to_html())
-			plates[era_key] = "%s|%s|%d" % [box.bg_color.to_html(),
-				box.border_color.to_html(), box.border_width_top]
+		# A plate is a drawn 9-slice and never a flat box (BETA_DECISIONS, "Pixel HUD &
+		# Cards"): the era's own picture is what makes the three interfaces three plates.
+		var box := theme.get_stylebox("panel", "PanelContainer") as StyleBoxTexture
+		check(box != null and box.texture != null,
+			"REQ-L05 the %s era draws its own panel plate" % era_key)
+		if box != null and box.texture != null:
+			var path := String(box.texture.resource_path)
+			check(path.contains(era_key) and path.begins_with("res://assets/ui/chrome/"),
+				"REQ-L05 the %s plate is that era's pixel chrome" % era_key, path)
+			check(box.texture_margin_left >= 6.0 and box.texture_margin_top >= 6.0,
+				"REQ-L05 the %s plate is stretched as a 9-slice" % era_key,
+				"margins %.0f/%.0f" % [box.texture_margin_left, box.texture_margin_top])
+			plates[era_key] = path
 	check(plates.size() == 3, "REQ-L05 three eras are themed", str(plates.keys()))
 	if plates.size() == 3:
 		var values: Array = plates.values()
@@ -1891,7 +1906,9 @@ func _test_era_themes() -> void:
 	battle.hud._refresh()
 	check(battle.hud.era_theme_key() == UITheme.era_key(0),
 		"REQ-L05 the first era wears the first theme", battle.hud.era_theme_key())
-	var first := battle.hud._root.theme.get_stylebox("panel", "PanelContainer") as StyleBoxFlat
+	var first := battle.hud._root.theme.get_stylebox("panel", "PanelContainer") as StyleBoxTexture
+	check(battle.hud._root.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST,
+		"REQ-L05 the battle overlay samples its plates nearest-neighbour")
 	# A card carries a framed face, so the bar is portraits and not a row of grey text buttons.
 	var card: RosterCard = battle.hud.roster_cards()[0]
 	check(card != null and card.get_node_or_null("Line/PortraitSlot") != null,
@@ -1906,11 +1923,12 @@ func _test_era_themes() -> void:
 	check(battle.hud.era_theme_key() == UITheme.era_key(battle.data.era_count() - 1),
 		"REQ-L05 the HUD swaps to the last era's theme when the player reaches it",
 		battle.hud.era_theme_key())
-	var last := battle.hud._root.theme.get_stylebox("panel", "PanelContainer") as StyleBoxFlat
-	check(first != null and last != null and first.bg_color != last.bg_color,
+	var last := battle.hud._root.theme.get_stylebox("panel", "PanelContainer") as StyleBoxTexture
+	check(first != null and last != null and first.texture != null and last.texture != null
+		and first.texture.resource_path != last.texture.resource_path,
 		"REQ-L05 the plate around the lane really changed",
 		"none" if first == null or last == null else "%s vs %s"
-			% [first.bg_color.to_html(), last.bg_color.to_html()])
+			% [first.texture.resource_path, last.texture.resource_path])
 	var themed_cards := 0
 	for race in battle.hud.roster_cards():
 		if String(race._era) == battle.hud.era_theme_key():
@@ -1918,6 +1936,88 @@ func _test_era_themes() -> void:
 	check(themed_cards == battle.hud.roster_cards().size(),
 		"REQ-L05 the recruitment cards are drawn in the era's frame",
 		"%d of %d" % [themed_cards, battle.hud.roster_cards().size()])
+	battle.free()
+
+
+func _test_pixel_hud_chrome() -> void:
+	# T-005, BETA_DECISIONS "Pixel HUD & Cards": the battle interface is drawn, not filled. Three
+	# claims, and each is checkable without an opinion about taste:
+	#
+	#   1. no battle-HUD script builds a `StyleBoxFlat`, the flat rounded rectangle that made the
+	#      prototype's interface look like a debug overlay;
+	#   2. every plate in an era theme is a `StyleBoxTexture`, and the three eras wear three
+	#      different pictures rather than three colours of one box;
+	#   3. the plates are small pixel-art canvases read through the nearest filter, so they arrive
+	#      on screen as drawn blocks and not as a resize.
+	var offenders: Array = []
+	for script_path in ["res://scripts/hud.gd", "res://scripts/roster_card.gd",
+			"res://scripts/pixel_chrome.gd"]:
+		var source := FileAccess.get_file_as_string(script_path)
+		check(source != "", "T-005 %s is readable" % script_path)
+		if source.contains("StyleBoxFlat"):
+			offenders.append(script_path)
+	check(offenders.is_empty(), "T-005 no battle-HUD script draws a flat box", str(offenders))
+
+	for key in UITheme.era_keys():
+		var era_key := String(key)
+		var theme := UITheme.build(era_key)
+		var flat: Array = []
+		var plates := 0
+		for type in ["PanelContainer", "Panel", "Button"]:
+			for state in theme.get_stylebox_list(StringName(type)):
+				var box := theme.get_stylebox(StringName(state), StringName(type))
+				if box is StyleBoxTexture:
+					plates += 1
+				else:
+					flat.append("%s/%s" % [type, state])
+		check(flat.is_empty() and plates >= 5,
+			"T-005 the %s theme draws every plate as a 9-slice" % era_key,
+			"%d plate(s), flat: %s" % [plates, str(flat)])
+
+	var scene: PackedScene = BATTLE_SCENE
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 13, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	if battle.hud == null:
+		check(false, "T-005 the HUD is built to be dressed in chrome")
+		battle.free()
+		return
+	battle.hud._refresh()
+	var undrawn: Array = []
+	for bar in [battle.hud._player_base_bar, battle.hud._enemy_base_bar]:
+		for slot in ["background", "fill"]:
+			var box: StyleBox = bar.get_theme_stylebox(StringName(slot))
+			if not (box is StyleBoxTexture) or (box as StyleBoxTexture).texture == null:
+				undrawn.append("%s" % slot)
+	check(undrawn.is_empty(), "T-005 the health bars are drawn plates, not flat sliders",
+		str(undrawn))
+	# The cue's band and the cards' frames are drawn the same way, on the same plates.
+	var cue_box: StyleBox = battle.hud._era_cue.get_theme_stylebox("panel")
+	check(cue_box is StyleBoxTexture,
+		"T-005 the era cue wears a drawn band")
+	var unframed: Array = []
+	for card in battle.hud.roster_cards():
+		for state in ["normal", "hover", "pressed"]:
+			var box: StyleBox = card.button.get_theme_stylebox(StringName(state))
+			if not (box is StyleBoxTexture) or (box as StyleBoxTexture).texture == null:
+				unframed.append("%s/%s" % [card.unit_id, state])
+		var frame: StyleBox = card._slot.get_theme_stylebox("panel")
+		if not (frame is StyleBoxTexture):
+			unframed.append("%s/slot" % card.unit_id)
+	check(unframed.is_empty(), "T-005 every card button and every face frame is a drawn plate",
+		str(unframed))
+	# Small canvases, read nearest: a plate bigger than 64 px is a photograph of a plate, and a
+	# smooth filter would turn its drawn edge into a blur.
+	var oversized: Array = []
+	for key in UITheme.era_keys():
+		var texture := PixelChrome.texture("panel_%s_9slice" % String(key))
+		if texture == null or texture.get_width() > 64 or texture.get_height() > 64:
+			oversized.append(String(key))
+	check(oversized.is_empty(), "T-005 the era plates are small pixel-art canvases",
+		str(oversized))
+	check(battle.hud._root.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST,
+		"T-005 the overlay draws its chrome nearest-neighbour")
 	battle.free()
 
 

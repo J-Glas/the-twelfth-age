@@ -19,6 +19,9 @@ extends SceneTree
 ##   --camera=FRACTION     pan the view to this share of the lane (0 = your base, 1 = theirs)
 ##   --lineup=N            place one unit of each of the era's first N roles for both sides, so a
 ##                         frame shows the roster's silhouettes and their facing side by side
+##   --supplies=N          top the player's gold up to N just before the frame, so a screenshot
+##                         can show the recruitment cards in their affordable state instead of
+##                         the disabled plate a spent-out AI leaves behind
 
 var _target: String = "battle"
 var _out: String = "reports/gameplay_screenshot.png"
@@ -30,6 +33,8 @@ var _frames: int = 0
 ## Fire the player's era special immediately before the frame is taken, so one screenshot can
 ## show the ability actually resolving on the field instead of a button that is charged.
 var _special: bool = false
+## The player's gold just before the capture; -1 leaves the match's own economy alone.
+var _supplies: float = -1.0
 var _battle: Battle = null
 
 
@@ -49,6 +54,8 @@ func _initialize() -> void:
 			_camera = float(arg.split("=")[1])
 		elif arg.begins_with("--special="):
 			_special = int(arg.split("=")[1]) != 0
+		elif arg.begins_with("--supplies="):
+			_supplies = float(arg.split("=")[1])
 
 
 func _process(_delta: float) -> bool:
@@ -170,6 +177,11 @@ func _build() -> void:
 				if battle.era_index(side) >= _era:
 					battle.economy[side]["experience"] = 0.0
 		elapsed += step
+	if _supplies >= 0.0:
+		battle.economy[Battle.SIDE_PLAYER]["supplies"] = _supplies
+		if battle.hud != null:
+			battle.hud._refresh()
+		print("gold topped up to %0.0f" % _supplies)
 	if _special:
 		# Give the player's side what an ability costs and what it needs charged, then fire it
 		# through the public call the button uses. The frames are captured a few ticks later, so

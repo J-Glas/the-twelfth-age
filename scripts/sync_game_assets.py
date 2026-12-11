@@ -49,6 +49,10 @@ PHASE07 = ROOT / "assets" / "phase07"
 # pipelines/phase08_import_ready_batches.py only after its hashes and box fill verify.
 PHASE08 = ROOT / "assets" / "phase08"
 PHASE09 = ROOT / "assets" / "phase09"
+# The pixel-art 9-slice interface chrome, drawn by pipelines/phase10_hud_pixel.py. It lands in
+# `ui/chrome/` beside the delivered batch06c chrome and does not replace it: the battle HUD
+# wears an era plate from here, the menus and the guide keep the neutral delivered set.
+PHASE10 = ROOT / "assets" / "phase10"
 ART_TARGET = ROOT / "game" / "assets"
 ART_MANIFEST = ART_TARGET / "art_manifest.json"
 # Outside art (Hybrid Option C): ComfyUI plates and structures, and curated CC0 unit sheets.
@@ -67,7 +71,7 @@ GAME_DIR = ROOT / "game"
 ## from a directory listing.
 PHASES = ((PHASE05, "phase05"), (PHASE06, "phase06"), (PHASE07, "phase07"),
           (PHASE08, "phase08"))
-POST_PACK_PHASES = ((PHASE09, "phase09"),)
+POST_PACK_PHASES = ((PHASE09, "phase09"), (PHASE10, "phase10"))
 
 CYCLES = ("idle", "walk", "attack", "hit", "death")
 TEAMS = ("blue", "orange")

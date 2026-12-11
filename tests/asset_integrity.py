@@ -413,6 +413,30 @@ def main() -> int:
             check((GAME / icon).is_file(),
                   "the icon the preset names exists in the project", icon)
 
+        # T-005: the pixel 9-slice interface chrome is also a committed generator's own bytes,
+        # and it reached the game unchanged. The plates are the drawing, so a plate that was
+        # hand-edited after generation is red here instead of shipping as a half-drawn frame.
+        chrome = _chrome_module()
+        if chrome is None:
+            check(False, "the interface chrome generator is importable",
+                  "pipelines/phase10_hud_pixel.py is missing")
+        else:
+            plates = chrome.expected_assets()
+            check(len(plates) >= 26,
+                  "the chrome set is a plate per era plus the two shared plates",
+                  f"{len(plates)} plate(s)")
+            stale = []
+            for relative, payload in sorted(plates.items()):
+                staged = ROOT / "assets" / "phase10" / relative
+                synced = GAME / "assets" / relative
+                if not staged.is_file() or staged.read_bytes() != payload:
+                    stale.append(f"staged {relative}")
+                elif not synced.is_file() or synced.read_bytes() != payload:
+                    stale.append(f"packaged {relative}")
+            check(not stale,
+                  "every interface plate is the generator's own bytes, staged and packaged",
+                  ", ".join(stale[:4]) or f"{len(plates)} plate(s) match")
+
         named = sorted(set(re.findall(r'"(icon_[a-z]+)"', HUD.read_text(encoding="utf-8"))))
         unrouted = [name for name in named
                     if not (GAME / "assets" / "ui" / "icons" / f"{name}.png").is_file()]
@@ -429,6 +453,17 @@ def _ui_icons_module():
     if not path.is_file():
         return None
     spec = importlib.util.spec_from_file_location("phase07_ui_icons", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _chrome_module():
+    """Load the interface chrome generator so its expected bytes drive the check."""
+    path = ROOT / "pipelines" / "phase10_hud_pixel.py"
+    if not path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location("phase10_hud_pixel", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

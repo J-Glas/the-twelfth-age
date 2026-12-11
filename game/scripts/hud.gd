@@ -2,6 +2,7 @@ extends CanvasLayer
 class_name BattleHud
 
 const UI := preload("res://scripts/ui_theme.gd")
+const Pixel := preload("res://scripts/pixel_chrome.gd")
 
 ## The heads-up display. It reads the battle, never writes to it except through the
 ## battle's own public API, so the HUD cannot invent a rule the simulation does not have.
@@ -29,14 +30,14 @@ const ORANGE := Color(1.0, 0.66, 0.32)
 const INK := Color(0.92, 0.93, 0.96)
 const DIM := Color(0.62, 0.65, 0.72)
 
-## The width the bar has inside the panel, the gap between two cards, and the two shapes a card
-## may take: full (name, cost, role and state) while one row holds them, compact (one line)
-## once the roster outgrows a single row. The numbers are geometry, not rules - a card that
-## clips at the panel edge is the defect this exists to remove.
+## The width the bar has inside the panel, the gap between two cards, and the widest a card may
+## grow. The numbers are geometry, not rules - a card that clips at the panel edge is the defect
+## this exists to remove. A card is an icon and a price, so nine of them fit on one row and the
+## cap only stops a three-card bar from stretching each card into a banner.
 const ROSTER_WIDTH := 1256.0
 const ROSTER_GAP := 6
-const ROSTER_FULL_ROWS := 1
-const ROSTER_MAX_COLUMNS := 5
+const ROSTER_MAX_COLUMNS := 9
+const ROSTER_CARD_WIDTH_MAX := 150.0
 
 ## The era cue: one line across the very top edge, 20 px tall, shown for the seconds the data
 ## declares. The 68 px box it replaces stood in the upper lane and carried the era's blurb; a
@@ -150,6 +151,10 @@ func _build() -> void:
 	_root.anchor_right = 1.0
 	_root.anchor_bottom = 1.0
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Nearest neighbour for everything the overlay draws, stated here as well as in the project
+	# settings: the plates are 9-slices of a 20-48 px picture stretched across the screen, and a
+	# smooth filter would turn every drawn frame into a blur of itself (T-005).
+	_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	# One visual language for the whole interface, dressed in the era the match is in: the same
 	# ink-outlined plates the menu uses, so the playable screen stops looking like a developer
 	# panel, and a different plate in each of the three ages (REQ-L05).
@@ -317,19 +322,20 @@ func _accent_bar(parent: Node, colour: Color) -> ColorRect:
 
 
 func _health_bar(parent: Node, colour: Color) -> ProgressBar:
+	## A base's health, drawn as a pixel plate: the era's well behind it and a bar fill tinted
+	## to the team's colour in front. No flat box anywhere - a smooth rounded sliver beside
+	## hand-drawn pixel art is the thing this whole surface was rebuilt to remove (T-005).
 	var bar := ProgressBar.new()
-	bar.custom_minimum_size = Vector2(300, 6)
+	bar.custom_minimum_size = Vector2(300, 8)
 	bar.show_percentage = false
 	bar.max_value = 100.0
 	bar.value = 100.0
-	var back := StyleBoxFlat.new()
-	back.bg_color = Color(0.05, 0.055, 0.075)
-	back.set_corner_radius_all(2)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = colour.darkened(0.15)
-	fill.set_corner_radius_all(2)
-	bar.add_theme_stylebox_override("background", back)
-	bar.add_theme_stylebox_override("fill", fill)
+	var back := Pixel.well(_theme_era)
+	if back != null:
+		bar.add_theme_stylebox_override("background", back)
+	var fill := Pixel.bar_fill(colour.darkened(0.1))
+	if fill != null:
+		bar.add_theme_stylebox_override("fill", fill)
 	parent.add_child(bar)
 	return bar
 
@@ -861,16 +867,11 @@ func _build_era_cue() -> Control:
 	panel.visible = false
 	# Its own plate rather than the panel theme's: the interface plate carries 8 px of padding
 	# and this band is 20 px tall, and the cue's colour is the era's accent, which is the one
-	# thing about it that changes when the era does.
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.75, 0.54, 0.29, 0.22)
-	box.border_color = Color(0.75, 0.54, 0.29)
-	box.border_width_bottom = 1
-	box.content_margin_top = 1.0
-	box.content_margin_bottom = 1.0
-	box.content_margin_left = 10.0
-	box.content_margin_right = 10.0
-	panel.add_theme_stylebox_override("panel", box)
+	# thing about it that changes when the era does. The plate is drawn, not filled - a wash of
+	# the era's accent with a lit bottom edge (T-005).
+	var box := Pixel.band("", Color(0.75, 0.54, 0.29))
+	if box != null:
+		panel.add_theme_stylebox_override("panel", box)
 	var strip := HBoxContainer.new()
 	strip.name = "CueRow"
 	strip.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -895,15 +896,9 @@ func _apply_era_theme() -> void:
 	_root.theme = UI.build(key)
 	var p := UI.palette(key)
 	if _era_cue != null and _era_cue.get_child_count() > 0:
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color(p["accent"], 0.22)
-		box.border_color = Color(p["accent"])
-		box.border_width_bottom = 1
-		box.content_margin_top = 1.0
-		box.content_margin_bottom = 1.0
-		box.content_margin_left = 10.0
-		box.content_margin_right = 10.0
-		_era_cue.add_theme_stylebox_override("panel", box)
+		var box := Pixel.band(key, Color(p["accent"]))
+		if box != null:
+			_era_cue.add_theme_stylebox_override("panel", box)
 	_place_corner()
 	if _difficulty_badge != null:
 		var tier := battle.difficulty()
@@ -917,12 +912,10 @@ func _apply_era_theme() -> void:
 			Color(p["ink"]).lerp(ORANGE, 0.45))
 	# The bars keep their team colour and take the era's well behind them, so the strip reads
 	# as part of the same plate instead of as a bar from a previous age.
+	var back := Pixel.well(key)
 	for bar in [_player_base_bar, _enemy_base_bar]:
-		if bar == null:
+		if bar == null or back == null:
 			continue
-		var back := StyleBoxFlat.new()
-		back.bg_color = Color(p["well_bg"]).darkened(0.25)
-		back.set_corner_radius_all(2)
 		bar.add_theme_stylebox_override("background", back)
 	if _special_button != null and _special_button.get_meta("fill") != null:
 		var fill: ColorRect = _special_button.get_meta("fill")
@@ -1140,20 +1133,16 @@ func _rebuild_roster() -> void:
 	_cards.clear()
 	var section: Dictionary = battle.data.recruitment()
 	var roster := battle.data.roster(_roster_era)
-	# How many rows and columns the cards need, decided from the roster size before a single
-	# card exists: one row at full size while it fits, two rows of compact cards when it does
-	# not. The card width is then whatever divides the bar evenly, so the last card in a row
-	# ends inside the panel instead of being cut off by it.
+	# One row, always: an icon and a price is a narrow card, so the whole roster of the last era
+	# - nine units - fits across the bar without wrapping, without scrolling and without
+	# clipping a card at the panel edge (BETA_DECISIONS, "Pixel HUD & Cards"). The width is the
+	# bar's divided by the roster, capped so three cards do not stretch into three banners.
 	var columns: int = clampi(roster.size(), 1, ROSTER_MAX_COLUMNS)
 	var rows: int = int(ceil(float(roster.size()) / float(maxi(columns, 1))))
-	var compact: bool = rows > ROSTER_FULL_ROWS
-	if compact:
-		columns = int(ceil(float(roster.size()) / 2.0))
-		rows = int(ceil(float(roster.size()) / float(maxi(columns, 1))))
+	var card_width: float = minf(ROSTER_CARD_WIDTH_MAX,
+		(ROSTER_WIDTH - float(columns - 1) * float(ROSTER_GAP)) / float(maxi(columns, 1)))
 	_roster_row.columns = columns
-	var card_width: float = (ROSTER_WIDTH - float(columns - 1) * float(ROSTER_GAP)) \
-		/ float(maxi(columns, 1))
-	var card_height: float = _card_height(compact)
+	var card_height: float = _card_height(false)
 	_roster_scroll.custom_minimum_size = Vector2(0, float(rows) * card_height
 		+ float(rows - 1) * 2.0)
 	var slot := 0
@@ -1163,7 +1152,7 @@ func _rebuild_roster() -> void:
 		var card := RosterCard.new()
 		card.custom_minimum_size = Vector2(card_width, 0)
 		card.setup(row, battle.data.shortcut_for_slot(slot), role_id,
-			battle.data.role_glyph(role_id), compact, battle.data.role_label(role_id))
+			battle.data.role_glyph(role_id), battle.data.role_label(role_id))
 		card.set_era(_theme_era)
 		var chosen: String = unit_id
 		card.button.pressed.connect(func() -> void: _train(chosen))
@@ -1175,13 +1164,10 @@ func _rebuild_roster() -> void:
 	_refresh_cards()
 
 
-func _card_height(compact: bool) -> float:
-	## The height one row of cards takes. A compact card is the button alone - the role and the
-	## state it cannot spell out in one line are on the bar's tooltip strip and in its tooltip -
-	## and it is what lets nine cards sit in two rows inside a panel that may not grow.
-	if compact:
-		return RosterCard.COMPACT_HEIGHT
-	return float(battle.data.recruitment().get("card_min_height", 52))
+func _card_height(_compact: bool) -> float:
+	## The height one row of cards takes. A card is one shape now - a face and a price - so the
+	## row is as tall as a card and not as tall as the longest sentence a card used to print.
+	return RosterCard.CARD_HEIGHT
 
 
 func _set_focused_card(card: RosterCard) -> void:

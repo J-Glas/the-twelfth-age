@@ -1849,11 +1849,60 @@
    "sha256": "05e33d708bae25ea54edcaf4b38491fbdd0efe40903262d379998c8493cf4da1",
    "status": "PROVISIONAL"
   },
+  "ui/chrome/band_arcane_empire_9slice.png": {
+   "bytes": 102,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "d32676130956766a76f9732de5084807fd041bedcec8feab903ed10f3c5dac92",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/band_mythic_dawn_9slice.png": {
+   "bytes": 102,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "cf4edd69e9828047e6a817ca169b7de73878e65cfd34021807466b315b6d04b6",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/band_orbital_9slice.png": {
+   "bytes": 102,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "22cc035714210ee14c750439e977fcc24c4cdc2b9718cd27f710b511b92cde23",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/bar_fill_9slice.png": {
+   "bytes": 96,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "6373f3fb9cdf6a01c87e848b0fedfc23696f570dfd00006d252a50f4c3aefc22",
+   "status": "PROVISIONAL"
+  },
   "ui/chrome/btn_disabled_9slice.png": {
    "bytes": 678,
    "origin": "external_generation",
    "phase": "phase08",
    "sha256": "145e0e58b6e7a0f04a8cfc5301698391781aa59d0962738162e76bce7c73e63c",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_disabled_arcane_empire_9slice.png": {
+   "bytes": 158,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "c6f33cc04ed3b64e4b0fb05955d4d3b6a89e22958a36b669b50b1a33a39bc0bc",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_disabled_mythic_dawn_9slice.png": {
+   "bytes": 158,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "dce7d3b8561b2d50947e28a2c508e2baf89da09ac80ff2cbb9e80a8435835ff9",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_disabled_orbital_9slice.png": {
+   "bytes": 158,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "b7f769f7603c1774c824d1db8c89220140b9ca368397ba64124c63735e47585d",
    "status": "PROVISIONAL"
   },
   "ui/chrome/btn_hover_9slice.png": {
@@ -1863,6 +1912,27 @@
    "sha256": "76d34697b275fe54849f8636035ac072da52518cbcfe6a57a8a0b1b32fa5b068",
    "status": "PROVISIONAL"
   },
+  "ui/chrome/btn_hover_arcane_empire_9slice.png": {
+   "bytes": 149,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "30f58dc452f01a4df84cfd21936b3c3ad4d508126198c1434dcae4e92acc2813",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_hover_mythic_dawn_9slice.png": {
+   "bytes": 149,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "33c4402a09e0db23a202362d15c5319d1565677273458578d9aa007a5e269dab",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_hover_orbital_9slice.png": {
+   "bytes": 149,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "17baffc19a6064f08d95b7282a67b78512eee48fd246685307ada670623e1c94",
+   "status": "PROVISIONAL"
+  },
   "ui/chrome/btn_normal_9slice.png": {
    "bytes": 726,
    "origin": "external_generation",
@@ -1870,11 +1940,60 @@
    "sha256": "f93e04c3a1e3cae270f41a0f73e38ff7e79d38ff6cad10fe1754233dbfd50512",
    "status": "PROVISIONAL"
   },
+  "ui/chrome/btn_normal_arcane_empire_9slice.png": {
+   "bytes": 158,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "cb2dc24f46d97b6be5b6d759a30a64dd686fc50f79bcb5ded3bd20bb348c536e",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_normal_mythic_dawn_9slice.png": {
+   "bytes": 158,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "3944663c2b6320f3f36c3a7b22030bd61cbf60e819d113380c90cbde7ec22fc9",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_normal_orbital_9slice.png": {
+   "bytes": 158,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "23abdc94f59f211f04f490781ae045aba898d6d57657283d9a10ccff183948c4",
+   "status": "PROVISIONAL"
+  },
   "ui/chrome/btn_pressed_9slice.png": {
    "bytes": 753,
    "origin": "external_generation",
    "phase": "phase08",
    "sha256": "268e9d26e9f00804c1d6ba6e4794c39f55e76fdccee860cafa953e3ede5d8a7f",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_pressed_arcane_empire_9slice.png": {
+   "bytes": 149,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "c8a3b2e5e6dbf3d81a9227b663d54ed505d7c9c8b949ed64740e21c992b8af60",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_pressed_mythic_dawn_9slice.png": {
+   "bytes": 149,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "9b664cd8d858e6c4cc851a9a117fd691341bff2d15abdf1dc1fbd36657d8d918",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_pressed_orbital_9slice.png": {
+   "bytes": 149,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "d819bf8528807231daa6f8299e26ce8c24c23ed22735da9e66a7287fc69f8bd1",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/focus_ring_9slice.png": {
+   "bytes": 113,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "1834e37d4840ebda7659a1d111eff7fc128f7d9929d34dda78d5f8d0ee4509b2",
    "status": "PROVISIONAL"
   },
   "ui/chrome/icon_pause.png": {
@@ -1891,11 +2010,32 @@
    "sha256": "23cda4876c38b38557239a4add973dbd56c71b5f65fc6c5b578c6661047e7cb2",
    "status": "PROVISIONAL"
   },
+  "ui/chrome/panel_arcane_empire_9slice.png": {
+   "bytes": 309,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "0ed9628e1b51c4b7afd8566e2dbadf3dc739c0591829d9b001bff98c842b04e6",
+   "status": "PROVISIONAL"
+  },
   "ui/chrome/panel_hud_9slice.png": {
    "bytes": 1303,
    "origin": "external_generation",
    "phase": "phase08",
    "sha256": "bbf1ad02445865796185d25ce8364f48703f35152766cd6d94c63c0cfb11a9aa",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/panel_mythic_dawn_9slice.png": {
+   "bytes": 317,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "8d333fa3d2a86bc720960695a673509d113873ed2ac0c790690d61e6c589e637",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/panel_orbital_9slice.png": {
+   "bytes": 272,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "397aa4df7224b77c51ef6d73c76d5d7f406950cd301b63d6c872e1a8c92394fc",
    "status": "PROVISIONAL"
   },
   "ui/chrome/panel_tooltip_9slice.png": {
@@ -1912,6 +2052,27 @@
    "sha256": "e7e0f4486d37580c861976ad92a80a0dcaa83fa6a1c305b63d398d09fbd0dbef",
    "status": "PROVISIONAL"
   },
+  "ui/chrome/slot_arcane_empire_9slice.png": {
+   "bytes": 143,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "eabe7cd0ef3b64c58d036a476f9341303d59a8c4b87210636fe588d75a81a25e",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/slot_mythic_dawn_9slice.png": {
+   "bytes": 143,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "2f460acc4ac02c5c9f92a96cf971f2d08a2853a0906a2fc8364b6864cb16a09b",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/slot_orbital_9slice.png": {
+   "bytes": 143,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "ba25f9cd92501293791fa4af4d47647c542c4646b0ea2618208fc7a7b97d0802",
+   "status": "PROVISIONAL"
+  },
   "ui/chrome/team_badge_blue_shield.png": {
    "bytes": 1030,
    "origin": "external_generation",
@@ -1924,6 +2085,27 @@
    "origin": "external_generation",
    "phase": "phase08",
    "sha256": "18f372eaa27839a70ccfcd952e154e7dd3dc159fbcb316f9f2ac129264e4e767",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/well_arcane_empire_9slice.png": {
+   "bytes": 146,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "b2bf43989acda14c9ed861fb1faefeb96aee0bff037ffc9441dd52085049c7aa",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/well_mythic_dawn_9slice.png": {
+   "bytes": 146,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "eeb42a6d003f6375a78b153d0b7107d974ba712c5d1cc8f17e6da3fcad78f5b6",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/well_orbital_9slice.png": {
+   "bytes": 146,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "58a4a40e84d6c32a905304aafc275bc1c87f405355361c9f45cae7e19fdf1538",
    "status": "PROVISIONAL"
   },
   "ui/icon.png": {
@@ -2298,8 +2480,8 @@
   "midground": 8,
   "props": 10,
   "structures": 26,
-  "total": 327,
-  "ui": 44
+  "total": 353,
+  "ui": 70
  },
  "phases": {
   "phase05": {
@@ -2381,6 +2563,14 @@
      "battlefield/mid_orbital.png": "assets/packs/era_orbital_plates/plates/mid_orbital.png",
      "ui/menu_keyart.png": "assets/phase05/ui/menu_keyart.png"
     }
+   }
+  },
+  "phase10": {
+   "prepared_from": "assets/phase10/phase10_manifest.json",
+   "provenance": {
+    "generator": "pipelines/phase10_hud_pixel.py",
+    "note": "Integer rectangles drawn by Pillow; no source image, no download.",
+    "origin": "local_generation"
    }
   }
  }
