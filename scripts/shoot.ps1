@@ -31,7 +31,8 @@ param(
     [int]$Era = -1,
     [int]$Lineup = 0,
     [double]$Camera = 0.0,
-    [int]$Special = 0
+    [int]$Special = 0,
+    [switch]$Reimport
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -40,6 +41,27 @@ $dir = Join-Path $root 'reports/screenshots'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 $shot = Join-Path $dir $Out
 if (Test-Path $shot) { Remove-Item $shot -Force }
+
+if ($Reimport) {
+    $impPsi = New-Object System.Diagnostics.ProcessStartInfo
+    $impPsi.FileName = $godot
+    $impPsi.Arguments = '--headless --path game --import'
+    $impPsi.UseShellExecute = $false
+    $impPsi.CreateNoWindow = $true
+    $impPsi.RedirectStandardOutput = $true
+    $impPsi.RedirectStandardError = $true
+    $impPsi.WorkingDirectory = $root
+    $impProc = New-Object System.Diagnostics.Process
+    $impProc.StartInfo = $impPsi
+    [void]$impProc.Start()
+    $null = $impProc.StandardError.ReadToEndAsync()
+    $null = $impProc.StandardOutput.ReadToEnd()
+    $impProc.WaitForExit()
+    if ($impProc.ExitCode -ne 0) {
+        Write-Host "GODOT IMPORT FAILED: exit $($impProc.ExitCode)" -ForegroundColor Red
+        exit $impProc.ExitCode
+    }
+}
 
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $godot

@@ -26,6 +26,7 @@ import filecmp
 import hashlib
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -55,6 +56,8 @@ ART_MANIFEST = ART_TARGET / "art_manifest.json"
 # through a later phase by accident. See assets/packs/README.md.
 PACKS = ROOT / "assets" / "packs"
 PACK_GATE = ROOT / "scripts" / "validate_asset_packs.py"
+GODOT = ROOT / "tools" / "godot" / "Godot_v4.7.2-stable_win64_console.exe"
+GAME_DIR = ROOT / "game"
 
 ## The staged art phases, in the order they win. A later phase may stage a file at the same
 ## relative path as an earlier one - phase 06 replaced phase 05's battlefield plates and
@@ -367,12 +370,29 @@ def pack_gate() -> int:
     return 0 if not report.blocking else 1
 
 
+def refresh_godot_import() -> int:
+    """Refresh Godot's .godot/imported cache after PNG assets change."""
+    if not GODOT.is_file():
+        print(f"missing Godot console binary: {GODOT}", file=sys.stderr)
+        return 1
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    proc = subprocess.run(
+        [str(GODOT), "--headless", "--path", str(GAME_DIR), "--import"],
+        cwd=str(ROOT),
+        creationflags=flags,
+        check=False,
+    )
+    return proc.returncode
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="verify only; copy nothing")
     parser.add_argument("--skip-packs", action="store_true",
                         help="do not run the assets/packs gate (only for pipeline work "
                              "inside this repository)")
+    parser.add_argument("--no-import", action="store_true",
+                        help="skip Godot --import cache refresh after copying assets")
     args = parser.parse_args(argv)
 
     # Before the import, not after: a blocked pack must not reach game/ even once.
@@ -425,13 +445,20 @@ def main(argv: list[str] | None = None) -> int:
         f"{result['pruned']} pruned); {accepted}/{total} cycles ACCEPTED, "
         f"the rest PROVISIONAL"
     )
+    changed = result["copied"] > 0 or result["pruned"] > 0
     if art_operations:
         art = apply_art(art_operations, art_manifest)
+        changed = changed or art["copied"] > 0 or art["pruned"] > 0
         print(
             f"synced {art['total']} staged art files into game/assets "
             f"({art['copied']} copied, {art['unchanged']} unchanged, "
             f"{art['pruned']} pruned); all PROVISIONAL"
         )
+    if changed and not args.no_import:
+        import_code = refresh_godot_import()
+        if import_code != 0:
+            print(f"Godot --import failed with exit code {import_code}", file=sys.stderr)
+            return import_code
     return 0
 
 
