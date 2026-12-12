@@ -6,6 +6,13 @@ rules. Nothing in this document is approved art yet - the chosen direction is a
 **candidate** awaiting the owner's visual acceptance
 (`reports/human_acceptance.json`).
 
+**Update 2026-12-12 (owner decision):** the art direction is now **pixel art**
+built on the AE Heavy Ink rules below. This replaces the former "no pixel art"
+rule; see `docs/decisions/2026-12-12-pixel-art.md`. The Heavy Ink rules
+(contour, cel shading, proportions, side elevation, ground line, beard rule,
+team colours and badges) remain in force unchanged - they are now executed on
+a pixel grid instead of in 256 px cartoon cells.
+
 ## 1. Why the Phase 01 look was rejected
 
 Measured against the sprites in `reports/art_direction_comparison.png`:
@@ -23,10 +30,12 @@ Measured against the sprites in `reports/art_direction_comparison.png`:
 Every row above now has either a generation rule or an automated gate in
 `tests/phase02_gates.py`.
 
-## 2. The direction (candidate A - "AE Heavy Ink")
+## 2. The direction (pixel art on the AE Heavy Ink rules)
 
-Chosen from three candidates (section 3) because it is the only one that holds
-all of these at 64 px:
+Originally chosen from three candidates (section 3) as "AE Heavy Ink" because
+it is the only one that holds all of these at 64 px. Since the owner decision
+of 2026-12-12 these rules are executed as pixel art (see "Pixel rules" below
+and `docs/decisions/2026-12-12-pixel-art.md`):
 
 - **One ink contour, constant width.** Every shape is wrapped by a single dark
   contour (near-black brown `#2a2018`, luminance < 95). Measured on the delivered
@@ -50,9 +59,30 @@ all of these at 64 px:
 
 ### Explicitly out
 
-No anime faces or eyes, no manga hatching, no blush, no pixel art, no
-photorealism, no gradients, no drop shadows, no outlines thinner than 1.5 px at
-96 px, no copied characters, costumes, weapons or UI from existing games.
+No anime faces or eyes, no manga hatching, no blush, no photorealism, no
+gradients, no drop shadows, no smoothed or anti-aliased upscaling of pixel
+sprites, no outlines thinner than 1 px at the 64 px reference grid, no copied
+characters, costumes, weapons or UI from existing games.
+
+### Pixel rules (owner decision 2026-12-12)
+
+- **Reference grid 64x64 px per frame.** Sprites are authored and reviewed at
+  target size; readability is checked directly on the 64 px frame, not on a
+  downsample of a larger cell.
+- **Integer upscale only** (2x, 3x, ...). In Godot: texture filter **Nearest**,
+  mipmaps off, so pixels stay square and the contour stays one colour.
+- **Deterministic generation.** Unit sprites come from a versioned generator
+  script (Python + Pillow), reproducible byte for byte; ComfyUI / Sprite Forge
+  remain available for concept art, not as the mandatory unit pipeline.
+- **Limited palette per unit** plus the ink contour `#2a2018`; flat two-step
+  cel shading as above, no gradients, no anti-aliased edges against
+  transparency.
+- Everything else in this document still applies: head 1/4-1/3 of total
+  height, true side elevation facing right (enemy mirrored at runtime),
+  shared ground line, era-scaled beards (section 7b), team blue `#2460d6`
+  with disc badge / orange `#ee7a0e` with diamond badge (section 8) -
+  colour is never the only channel, so teams stay readable with
+  colour-vision deficiency.
 
 ### The gates in force (Phase 03, `tests/phase03_qa.py`)
 
@@ -177,7 +207,7 @@ advisory cues in the gate report.
 | Proportions | chunky, head 1/4.3 | chibi, head 1/3 | stocky, simplified anatomy |
 | Read at 64 px | best | weakest (face detail mush) | clean but generic |
 | Anime risk | low | high (eyes, blush) | low |
-| Decision | **chosen direction, candidate** | rejected | runner-up |
+| Decision | chosen 2026, superseded 2026-12-12 by pixel art on these rules (section 2) | rejected | runner-up |
 
 Style prompts live in `spriteforge_styles/ae_*.json` and are versioned with the
 project, so a candidate can be reproduced byte for byte.
@@ -204,8 +234,9 @@ project, so a candidate can be reproduced byte for byte.
 - Prefer frame animation for the final game assets; the rig exists for variants
   (team recolours, cheap new units) and is not yet visually equivalent.
 - A cycle is assembled from **selected candidates plus one deterministic pass**
-  (see `docs/ASSET_PIPELINE.md`): never ship raw generator output, never fix a
-  single frame by hand-editing pixels.
+  (see `docs/ASSET_PIPELINE.md`): never ship raw generator output, and never
+  fix a single frame by hand-editing pixels - fixes go into the generator or
+  the unit spec so the result stays reproducible.
 - Facing direction is a human check. The gates attach silhouette cues as evidence
   but no threshold there is authoritative; look at the 64 px GIF.
 
@@ -348,6 +379,11 @@ badge shapes survives deuteranopia, protanopia and tritanopia because it is a
 shape difference.
 
 ## 9. Production rules proven in Phase 03
+
+These rules describe the ComfyUI / Sprite Forge candidate pipeline. Since
+2026-12-12 unit sprites are produced by the deterministic pixel generator
+(section 2); the seed/candidate rules below remain the record for concept-art
+generation and for the Phase 03 candidate set.
 
 - Two seeds per cycle, one candidate each (the 8 GB tier caps `frame_candidates`
   at 1); the selector keeps one frame and books the other as a rejection.
