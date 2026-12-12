@@ -22,9 +22,13 @@ Then: `docs/PRODUCT_REQUIREMENTS.md` (the requirements and their verification me
 
 - Godot 4 (pinned 4.7.2-stable, project-local at `tools/godot/`) — GDScript — Compatibility
   renderer (web-exportable)
-- ComfyUI (pinned tag) + FLUX.2 Klein 4B fp8 (Apache-2.0) — local, offline, 8 GB VRAM
-- Sprite Forge (pinned commit) — CLI `forge.py` (+ MCP where supported)
-- Python + Pillow for the asset pipeline and the deterministic checkers
+- Python + Pillow for the deterministic pixel-art unit generator, the asset
+  pipeline and the deterministic checkers (art direction since 2026-12-12:
+  pixel art, see `docs/decisions/2026-12-12-pixel-art.md`)
+- ComfyUI (pinned tag) + FLUX.2 Klein 4B fp8 (Apache-2.0) — local, offline,
+  8 GB VRAM; concept art only, no longer the mandatory unit pipeline
+- Sprite Forge (pinned commit) — CLI `forge.py` (+ MCP where supported);
+  concept art only
 - Data-driven architecture: `game/data/*.json` drives eras, units, structures and balance
 
 ## Isolation rules (strict)
@@ -66,8 +70,11 @@ to localhost only. Dependencies are pinned (see `docs/DEPENDENCIES.md`).
   labelled so in `game/assets/units/units_manifest.json`. Never call them approved.
 - Visual acceptance never blocks a gameplay task. Missing or unsuitable art falls back to a
   placeholder and development continues.
-- Preserve the art direction (AE Heavy Ink), the side view, the right-facing source frames
-  mirrored at runtime, and the era-scaled beard rule.
+- Preserve the art direction: **pixel art** on the AE Heavy Ink rules
+  (`docs/ART_BIBLE.md` section 2, decision `docs/decisions/2026-12-12-pixel-art.md`) -
+  64x64 px reference grid, integer upscale only, Godot texture filter Nearest,
+  mipmaps off, deterministic generator script. Preserve the side view, the
+  right-facing source frames mirrored at runtime, and the era-scaled beard rule.
 
 ## Autonomous development
 
