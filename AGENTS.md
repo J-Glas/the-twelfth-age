@@ -1,115 +1,28 @@
-# AGENTS.md — Age Evolution
+# AGENTS.md — Age Evolution (Open Beta v0.1)
 
-Original spiritual successor to classic early-2000s browser 2D strategy games. 10 ages
-planned (5 in the prototype), 12 unit archetypes produced, tech trees, progression and
-strategic AI on the roadmap, fully offline single-player, Windows/Linux/macOS/browser.
-All art is original, generated locally with Apache-2.0/MIT models. No copyrighted assets.
+Offline 2D single-player lane-war game in Godot 4.7.2-stable (Compatibility renderer).
+Target release: Windows `.zip` on itch.io (`Age Evolution - Open Beta v0.1`). Feature freeze: Sunday 18:00 CET.
+Locked scope: 3 eras (`mythic_dawn`, `arcane_empire`, `orbital`) x 3 roles (`Melee`, `Ranged`, `Heavy`) = 9 units.
 
-## Start here, every session
+## ICM Routing Table
 
-Read these three before touching anything. They are the persistent state; the conversation
-is not.
+| Layer | Path | Read when |
+| --- | --- | --- |
+| L1 Rules | `AGENTS.md` | Always (this file) |
+| L2 Stage 1 | `docs/stages/01_art_and_hud/CONTEXT.md` | Replacing unit sprites, backgrounds, bases, turrets, VFX, or pixel HUD |
+| L2 Stage 2 | `docs/stages/02_gameplay_and_ai/CONTEXT.md` | Fixing bugs, turret mounting, combat juice, settings, or balance |
+| L2 Stage 3 | `docs/stages/03_qa_and_export/CONTEXT.md` | Running suites, capturing screenshots, or building Windows `.zip` |
+| L3 Decisions | `docs/factory/BETA_DECISIONS.md` | Checking locked owner rules and canonical data pointers |
+| L4 State | `docs/STATE.md` | Checking current phase, blockers, and last verified commit |
+| L4 Tasks | `docs/TASKS.md` | Selecting the next highest-priority unblocked task |
 
-1. `docs/DEV_STATE.json` — where the project is, what is verified, what is next.
-2. `docs/BACKLOG.json` — the task list, with dependencies and verification suites.
-3. `docs/DEFINITION_OF_DONE.md` — what "done" means. It is stricter than "the edit landed".
+## Canonical Ledgers (Do Not Break)
+- `docs/DEV_STATE.json`, `docs/BACKLOG.json`, and `tests/controller_check.py` remain active for `elc` hooks.
+- Canonical data lives only in `game/data/*.json` and `assets/packs/LICENSES.json`. Never duplicate numbers in Markdown.
 
-Then: `docs/PRODUCT_REQUIREMENTS.md` (the requirements and their verification methods),
-`docs/GAME_DESIGN_DOCUMENT.md` (what the game is), `docs/ARCHITECTURE.md` (how it is built),
-`docs/DECISIONS.md` (why, with measurements), `docs/ROADMAP.md` (the plan).
-
-## Stack (mandatory)
-
-- Godot 4 (pinned 4.7.2-stable, project-local at `tools/godot/`) — GDScript — Compatibility
-  renderer (web-exportable)
-- Python + Pillow for the deterministic pixel-art unit generator, the asset
-  pipeline and the deterministic checkers (art direction since 2026-12-12:
-  pixel art, see `docs/decisions/2026-12-12-pixel-art.md`)
-- ComfyUI (pinned tag) + FLUX.2 Klein 4B fp8 (Apache-2.0) — local, offline,
-  8 GB VRAM; concept art only, no longer the mandatory unit pipeline
-- Sprite Forge (pinned commit) — CLI `forge.py` (+ MCP where supported);
-  concept art only
-- Data-driven architecture: `game/data/*.json` drives eras, units, structures and balance
-
-## Isolation rules (strict)
-
-Everything lives inside this project directory. No admin rights, no global installs, no
-PATH/registry changes, no Docker, no cloud, no paid APIs, no purchases. Local services bind
-to localhost only. Dependencies are pinned (see `docs/DEPENDENCIES.md`).
-
-## Layout
-
-    game/       Godot project: scenes/, scripts/, data/, tests/, assets/units/
-    units/      declarative unit specifications and shared cycle/beard templates
-    pipelines/  asset pipeline: refine, idle, teams, evidence, props
-    scripts/    production drivers, bootstrap, asset sync, export, controller
-    tests/      QA gates, simulation launcher, deterministic checkers
-    assets/     phase03 refined candidates (provisional), approved/ (human-accepted)
-    docs/       the documents listed above
-    reports/    phase reports, gate evidence, acceptance records, run reports
-
-`tools/` (about 26 GB) and `assets/generated/` are not in Git; both are reproducible.
-
-## Workflow for a work package
-
-1. Pick the highest-priority unblocked task in `docs/BACKLOG.json`.
-2. Implement it. Read a file before you edit it.
-3. Run the task's verification suites: `powershell -File tests/run_suites.ps1 -Suite <name>`
-   (or `-Suite all`). Read the output; do not infer it.
-4. Update `docs/DEV_STATE.json` (requirement statuses, the suite result, the next task) and
-   `docs/BACKLOG.json` (task status) in the same commit as the code.
-5. Commit at the milestone, Conventional Commits, only the files this package owns, never
-   `git add .`.
-
-## Art rules (non-negotiable)
-
-- Art enters `game/` only through `scripts/sync_game_assets.py`. Never copy a PNG by hand.
-- Nothing is approved by a script. Approval is a human edit in
-  `reports/human_acceptance_phase03.json`. Anything else is `CANDIDATE` or `PROVISIONAL`.
-- The seven cycles still pending review are used in the prototype as **provisional** and are
-  labelled so in `game/assets/units/units_manifest.json`. Never call them approved.
-- Visual acceptance never blocks a gameplay task. Missing or unsuitable art falls back to a
-  placeholder and development continues.
-- Preserve the art direction: **pixel art** on the AE Heavy Ink rules
-  (`docs/ART_BIBLE.md` section 2, decision `docs/decisions/2026-12-12-pixel-art.md`) -
-  64x64 px reference grid, integer upscale only, Godot texture filter Nearest,
-  mipmaps off, deterministic generator script. Preserve the side view, the
-  right-facing source frames mirrored at runtime, and the era-scaled beard rule.
-
-## Autonomous development
-
-- `.\develop.ps1 -Status` — milestone, task, requirements done, time, tokens, tests, commits,
-  blockers, latest build.
-- `.\develop.ps1 -Hours 4` — run autonomously for four wall-clock hours, then stop and write
-  `AUTONOMOUS_RUN_REPORT.md`.
-- `.\develop.ps1 -Resume` / `-Stop` / `-Hours 48 -UntilComplete`.
-- Only one controller runs at a time (`rules/.controller.lock`). Never start a second one by
-  hand, and never launch a controller from inside a controller session.
-
-## Git
-
-Conventional Commits, atomic commits at milestones. Never commit `tools/`, venvs, model
-weights, `assets/generated/` or export binaries. Keep the remote private; no force-push, no
-history rewrite. See `docs/DECISIONS.md` and `docs/RELEASE_PROCESS.md`.
-
-## Background execution (mandatory)
-
-The owner uses this desktop while development runs. An automated process that opens a
-window, steals focus or flashes a console is a defect, not a cosmetic nuisance.
-
-- Every Godot run is `--headless`. That covers the `smoke`, `sim`, `duel`, `perf`, `probe`
-  and `acceptance` suites, the export, and any script that only reads or asserts state.
-- Child processes are launched windowless: `CreateNoWindow` in PowerShell
-  (`tests/run_suites.ps1`, `scripts/export_windows.ps1`) and `CREATE_NO_WINDOW` in Python
-  (`scripts/develop.py`). Never `& $godot ...` or `& $exe ...` in a script an agent runs.
-- `develop.ps1` is background by default (`AGEEVO_BACKGROUND=1`). `-Interactive` is the
-  explicit opt-in for a manual playtest and is the only way a window may appear.
-- The windowed-render stage of `scripts/verify_export.ps1` is deferred and reported as
-  PENDING in background mode. Headless never touches the renderer, so a headless pass is
-  **never** evidence that windowed rendering works. Run `-Interactive` to claim that.
-- Screenshots are taken only in interactive mode (off-screen window, then a screen capture).
-  In background mode a screenshot is reported as pending rather than taken.
-- Never open the editor, a browser preview, an image viewer or a game window automatically,
-  and never `Start-Sleep` a session open just to keep a window on screen.
-- If a check genuinely needs a window, defer it and report it as pending. A deferred check
-  is honest; an interrupted owner is not.
+## Non-Negotiable Guardrails
+- Budget: 0 EUR. Private repos only. Never touch `netcup-vps` or `~/.agents/`.
+- Static assets only (`PNG`, `WAV`, `OGG`, `TTF`, `OTF`, `JSON`, `TXT`, `LICENSE`). Never run third-party scripts or binaries.
+- Every Godot CLI run is `--headless` and windowless (`CreateNoWindow`). Capture interactive screenshots only in `-Interactive` passes.
+- Never weaken or skip tests. Pass `run_suites.ps1 -Suite all`, `controller_check.py`, `ruff`, `gdlint`, `jscpd`, `gitleaks`, `Godot --check-only`, and `generate_third_party_notices.py --check`.
+- Use English code comments only. Commit atomically per task via `elc`. Max 3 repair attempts per blocker.
