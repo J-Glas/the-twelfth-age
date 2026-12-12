@@ -19,11 +19,19 @@
 .PARAMETER Debug
     Export with the debug template instead of the release one.
 
+.PARAMETER GodotPath
+    Optional path to Godot_v4.7.2-stable_win64_console.exe.
+
+.PARAMETER TemplatesDir
+    Optional directory that holds windows_release_x86_64.exe and windows_debug_x86_64.exe.
+
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File scripts/export_windows.ps1
 #>
 param(
-    [switch]$Debug
+    [switch]$Debug,
+    [string]$GodotPath = '',
+    [string]$TemplatesDir = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,7 +40,21 @@ Push-Location $root
 $presetPath = Join-Path $root 'game/export_presets.cfg'
 $originalPreset = $null
 try {
-    $godot = Join-Path $root 'tools/godot/Godot_v4.7.2-stable_win64_console.exe'
+    # Resolve the Godot console binary from parameter, env var, project tools, or PATH.
+    $localGodot = Join-Path $root 'tools/godot/Godot_v4.7.2-stable_win64_console.exe'
+    $godot = $localGodot
+    if (-not [string]::IsNullOrWhiteSpace($GodotPath)) {
+        $godot = $GodotPath
+    }
+    elseif (-not [string]::IsNullOrWhiteSpace($env:AGE_EVOLUTION_GODOT) -and (Test-Path $env:AGE_EVOLUTION_GODOT)) {
+        $godot = $env:AGE_EVOLUTION_GODOT
+    }
+    elseif (-not (Test-Path $localGodot)) {
+        $cmd = Get-Command 'Godot_v4.7.2-stable_win64_console.exe' -ErrorAction SilentlyContinue
+        if ($cmd -and $cmd.Source) {
+            $godot = $cmd.Source
+        }
+    }
     # Background execution policy: CreateNoWindow keeps the console binary invisible while
     # its output is still captured. Never '& $godot ...' here: that allocates a console.
     function Invoke-GodotHidden {
@@ -68,12 +90,23 @@ try {
     $flavour = if ($Debug) { 'debug' } else { 'release' }
     $templateName = "windows_${flavour}_x86_64.exe"
 
-    # Project-local first (D56), then the conventional per-user location, so a machine that
-    # already had templates installed the normal way still builds.
-    $candidates = @(
-        (Join-Path $root "tools/godot/export_templates/$version/$templateName"),
-        (Join-Path $env:APPDATA "Godot/export_templates/$version.stable/$templateName")
-    )
+    # Search explicit parameter, env var, project-local tools, Godot sibling folder, and user profile.
+    $candidates = @()
+    if (-not [string]::IsNullOrWhiteSpace($TemplatesDir)) {
+        $candidates += (Join-Path $TemplatesDir $templateName)
+    }
+    if (-not [string]::IsNullOrWhiteSpace($env:AGE_EVOLUTION_EXPORT_TEMPLATES)) {
+        $candidates += (Join-Path $env:AGE_EVOLUTION_EXPORT_TEMPLATES $templateName)
+    }
+    $candidates += (Join-Path $root "tools/godot/export_templates/$version/$templateName")
+    $godotDir = Split-Path -Parent $godot
+    if (-not [string]::IsNullOrWhiteSpace($godotDir)) {
+        $candidates += (Join-Path $godotDir "export_templates/$version/$templateName")
+    }
+    if (-not [string]::IsNullOrWhiteSpace($env:APPDATA)) {
+        $candidates += (Join-Path $env:APPDATA "Godot/export_templates/$version.stable/$templateName")
+    }
+    $candidates = @($candidates | Select-Object -Unique)
     $template = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
     if (-not $template) {
         Write-Host "BLOCKED: no Windows $flavour export template for Godot $version." -ForegroundColor Yellow
@@ -106,6 +139,10 @@ try {
     $patched = $originalPreset -replace 'custom_template/debug="[^"]*"', "custom_template/debug=`"$template`""
     $patched = $patched -replace 'custom_template/release="[^"]*"', "custom_template/release=`"$template`""
     Write-Preset $presetPath $patched
+
+    # Run one headless import pass so fresh checkouts without game/.godot/ export all assets.
+    Write-Host "running headless import pass..." -ForegroundColor Cyan
+    [void](Invoke-GodotHidden -Exe $godot -Arguments @('--headless', '--path', 'game', '--import'))
 
     $mode = if ($Debug) { '--export-debug' } else { '--export-release' }
     Write-Host "exporting $mode -> $outFile" -ForegroundColor Cyan
