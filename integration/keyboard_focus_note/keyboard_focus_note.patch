@@ -1,0 +1,122 @@
+diff --git a/game/scripts/hud.gd b/game/scripts/hud.gd
+index d8b864b..9931891 100644
+--- a/game/scripts/hud.gd
++++ b/game/scripts/hud.gd
+@@ -30,6 +30,7 @@ var _player_info: Label
+ var _enemy_info: Label
+ var _timer: Label
+ var _notice: Label
++var _focused_card: RosterCard
+ var _roster_scroll: ScrollContainer
+ var _roster_row: HBoxContainer
+ ## The recruitment cards of the era on show, in roster order. The bar is rebuilt when the era
+@@ -127,8 +128,10 @@ func _build() -> void:
+ 	_end_panel = _build_end_panel()
+ 	_era_banner = _build_era_banner()
+ 	_notice = _label(_root, "", Color(1.0, 0.85, 0.4), 15)
+-	_notice.position = Vector2(24, 560)
+-	_notice.size = Vector2(700, 24)
++	_notice.position = Vector2(24, 548)
++	_notice.size = Vector2(1232, 40)
++	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
++	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ 
+ 
+ func _accent_bar(parent: Node, colour: Color) -> ColorRect:
+@@ -466,8 +469,6 @@ func _process(delta: float) -> void:
+ 		return
+ 	if _notice_timer > 0.0:
+ 		_notice_timer -= delta
+-		if _notice_timer <= 0.0:
+-			_notice.text = ""
+ 	if _era_banner_timer > 0.0:
+ 		_era_banner_timer -= delta
+ 		if _era_banner_timer <= 0.0:
+@@ -591,6 +592,7 @@ func _refresh() -> void:
+ 	if battle.era_index(Battle.SIDE_PLAYER) != _roster_era:
+ 		_rebuild_roster()
+ 	_refresh_cards()
++	_show_focus_hint()
+ 
+ 
+ func _supplies_for_era() -> String:
+@@ -613,6 +615,7 @@ func _rebuild_roster() -> void:
+ 	## balance.json's recruitment section, the shortcut from the declaration there so no two
+ 	## cards on the bar share a key (REQ-I03).
+ 	_roster_era = battle.era_index(Battle.SIDE_PLAYER)
++	_focused_card = null
+ 	for child in _roster_row.get_children():
+ 		_roster_row.remove_child(child)
+ 		child.queue_free()
+@@ -630,12 +633,38 @@ func _rebuild_roster() -> void:
+ 			battle.data.role_glyph(role_id), battle.data.is_provisional(unit_id))
+ 		var chosen: String = unit_id
+ 		card.button.pressed.connect(func() -> void: _train(chosen))
++		card.button.focus_entered.connect(func() -> void: _set_focused_card(card))
++		card.button.focus_exited.connect(func() -> void: _clear_focused_card(card))
+ 		_roster_row.add_child(card)
+ 		_cards.append(card)
+ 		slot += 1
+ 	_refresh_cards()
+ 
+ 
++func _set_focused_card(card: RosterCard) -> void:
++	_focused_card = card
++	_show_focus_hint()
++
++
++func _clear_focused_card(card: RosterCard) -> void:
++	if _focused_card == card:
++		_focused_card = null
++		_show_focus_hint()
++
++
++func _show_focus_hint() -> void:
++	if _notice == null or _notice_timer > 0.0:
++		return
++	var hint := ""
++	if not battle.paused and not _end_panel.visible and is_instance_valid(_focused_card) \
++			and _focused_card.button.has_focus():
++		var detail := _focused_card.button.tooltip_text.replace("\n", "  ")
++		hint = "%s  |  %s  |  %s" % [
++			_focused_card.button.text, _focused_card.role_id, detail]
++	if _notice.text != hint:
++		_notice.text = hint
++
++
+ func _refresh_cards() -> void:
+ 	## What the battle says about each purchase right now. The reason is the battle's own
+ 	## wording from can_train(), so a card can never explain a refusal the rules do not make.
+diff --git a/game/tests/scene_smoke.gd b/game/tests/scene_smoke.gd
+index f1d4379..468c223 100644
+--- a/game/tests/scene_smoke.gd
++++ b/game/tests/scene_smoke.gd
+@@ -917,6 +917,28 @@ func _test_recruitment() -> void:
+ 	var scroll: ScrollContainer = battle.hud._roster_scroll
+ 	check(scroll != null and scroll.follow_focus,
+ 		"REQ-I03 the roster row scrolls to the card that has keyboard focus")
++	var focused_card: RosterCard = battle.hud.roster_cards()[0]
++	focused_card.button.grab_focus()
++	battle.hud._refresh()
++	check(battle.hud._notice.text.contains(String(data.unit(focused_card.unit_id).get(
++		"blurb", ""))) and battle.hud._notice.text.contains(focused_card.role_id),
++		"REQ-I03 keyboard focus explains the selected unit without a mouse tooltip")
++	var notice_rect: Rect2 = battle.hud._notice.get_global_rect()
++	check(notice_rect.end.y <= float(battlefield["hud_bottom_panel_y"])
++		and notice_rect.end.x <= 1280.0,
++		"REQ-I03 the focus note clears the measured action bar")
++	battle.hud._on_refused(Battle.SIDE_PLAYER, "not enough supplies")
++	check(battle.hud._notice.text.begins_with("Refused:"),
++		"REQ-I03 an action refusal takes priority over keyboard guidance")
++	battle.hud._notice_timer = 0.0
++	battle.hud._refresh()
++	check(battle.hud._notice.text.contains(String(data.unit(focused_card.unit_id).get(
++		"blurb", ""))),
++		"REQ-I03 keyboard guidance returns after the refusal expires")
++	focused_card.button.release_focus()
++	battle.hud._refresh()
++	check(battle.hud._notice.text == "",
++		"REQ-I03 the focus note clears when focus leaves the card")
+ 
+ 	for era_index in range(data.era_count()):
+ 		battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0

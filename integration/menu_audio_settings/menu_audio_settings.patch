@@ -1,0 +1,84 @@
+diff --git a/game/scenes/credits.gd b/game/scenes/credits.gd
+index 50e79b4..5bee8da 100644
+--- a/game/scenes/credits.gd
++++ b/game/scenes/credits.gd
+@@ -15,12 +15,14 @@ const NOTICES := "res://THIRD_PARTY_NOTICES.txt"
+ const UI := preload("res://scripts/ui_theme.gd")
+ const ART := preload("res://scripts/art_library.gd")
+ const AUDIO := preload("res://scripts/audio_director.gd")
++const PREFS := preload("res://scripts/presentation_settings.gd")
+ 
+ const BLUE := Color(0.42, 0.64, 1.0)
+ const INK := Color(0.92, 0.93, 0.96)
+ const DIM := Color(0.60, 0.63, 0.70)
+ 
+ var _audio: AudioDirector
++var _settings_path: String = PREFS.FILE_PATH
+ 
+ 
+ func _ready() -> void:
+@@ -95,6 +97,8 @@ func _ui(cue: String) -> void:
+ 	if _audio == null:
+ 		_audio = AUDIO.new()
+ 		_audio.name = "MenuAudio"
++		_audio.set_sfx_volume(float(PREFS.read(_settings_path).get(
++			"sfx_volume", _audio.sfx_volume)))
+ 		add_child(_audio)
+ 	_audio.play(cue)
+ 
+diff --git a/game/scenes/main_menu.gd b/game/scenes/main_menu.gd
+index 8246f60..2bcc0c9 100644
+--- a/game/scenes/main_menu.gd
++++ b/game/scenes/main_menu.gd
+@@ -7,6 +7,7 @@ const FATAL := preload("res://scripts/fatal_data.gd")
+ const UI := preload("res://scripts/ui_theme.gd")
+ const ART := preload("res://scripts/art_library.gd")
+ const AUDIO := preload("res://scripts/audio_director.gd")
++const PREFS := preload("res://scripts/presentation_settings.gd")
+ 
+ ## Main menu. Its only job is to get the player into a match, and to be honest about what
+ ## this build is: a prototype whose art is partly provisional.
+@@ -16,6 +17,7 @@ const DATA_FAILURE := "The game data could not be read, so a match cannot start.
+ ## The menu's own sound. The pack carries cursor cues for exactly this surface, and a menu that
+ ## says nothing when it is pressed reads as a menu that did not register the press (REQ-L06).
+ var _audio: AudioDirector
++var _settings_path: String = PREFS.FILE_PATH
+ 
+ const BLUE := Color(0.42, 0.64, 1.0)
+ const ORANGE := Color(1.0, 0.66, 0.32)
+@@ -210,6 +212,8 @@ func _ui(cue: String) -> void:
+ 	if _audio == null:
+ 		_audio = AUDIO.new()
+ 		_audio.name = "MenuAudio"
++		_audio.set_sfx_volume(float(PREFS.read(_settings_path).get(
++			"sfx_volume", _audio.sfx_volume)))
+ 		add_child(_audio)
+ 	_audio.play(cue)
+ 
+diff --git a/game/tests/scene_smoke.gd b/game/tests/scene_smoke.gd
+index 172d4c1..e96de2f 100644
+--- a/game/tests/scene_smoke.gd
++++ b/game/tests/scene_smoke.gd
+@@ -942,6 +942,22 @@ func _test_presentation_settings() -> void:
+ 		and is_equal_approx(battle.audio().sfx_volume, 0.35),
+ 		"restart restores the persisted preferences")
+ 	battle.free()
++	var menu_scene: PackedScene = load("res://scenes/main_menu.tscn")
++	var menu := menu_scene.instantiate()
++	menu._settings_path = path
++	root.add_child(menu)
++	menu._ui("click")
++	check(is_equal_approx(menu._audio.sfx_volume, 0.35),
++		"the main menu uses the saved effects volume")
++	menu.free()
++	var credits_scene: PackedScene = load("res://scenes/credits.tscn")
++	var credits := credits_scene.instantiate()
++	credits._settings_path = path
++	root.add_child(credits)
++	credits._ui("back")
++	check(is_equal_approx(credits._audio.sfx_volume, 0.35),
++		"the credits screen uses the saved effects volume")
++	credits.free()
+ 	check(DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) == OK,
+ 		"settings smoke removes its temporary profile")
+ 

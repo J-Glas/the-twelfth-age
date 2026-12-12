@@ -1,0 +1,151 @@
+diff --git a/game/data/balance.json b/game/data/balance.json
+index e1d09b2..f9d7f0d 100644
+--- a/game/data/balance.json
++++ b/game/data/balance.json
+@@ -51,7 +51,8 @@
+     "_about": "AI tuning. The AI uses the same purchase and era rules as the player (D52); only this policy differs. `hesitation_chance` makes two otherwise identical AIs diverge instead of trading units at the exact midpoint until the time limit."
+   },
+   "animation": {
+-    "_about": "Playback speeds for the cycles whose timing is a free choice, as multiples of the manifest's frames_per_second. The attack cycle is deliberately absent: its duration is the unit's own attack_interval, so the swing ends exactly when the unit may strike again (REQ-G05).",
++    "_about": "Playback speeds for the cycles whose timing is a free choice, as multiples of the manifest's frames_per_second. The attack cycle is deliberately absent: its duration is the unit's own attack_interval, so the swing ends exactly when the unit may strike again (REQ-G05). blend_seconds only fades the outgoing visual frame; it never changes cycle speed or combat timing.",
++    "blend_seconds": 0.12,
+     "idle_speed_scale": 0.6,
+     "walk_speed_scale": 1.2,
+     "hit_speed_scale": 1.0,
+diff --git a/game/scripts/battle.gd b/game/scripts/battle.gd
+index 67ecd5b..b824a5b 100644
+--- a/game/scripts/battle.gd
++++ b/game/scripts/battle.gd
+@@ -99,12 +99,15 @@ class Fighter extends RefCounted:
+ 	var slot: int = -1
+ 	var node: Node2D = null
+ 	var anim: AnimatedSprite2D = null
++	var transition_ghost: Sprite2D = null
++	var transition_elapsed: float = 0.0
+ 	var health_fill: ColorRect = null
+ 
+ 
+ # --- state ----------------------------------------------------------------------------
+ 
+ var data: GameData
++var _animation_blend_seconds: float = 0.0
+ var entities: Array = []
+ var bases: Dictionary = {}
+ var economy: Dictionary = {}
+@@ -226,6 +229,7 @@ func setup(options: Dictionary = {}) -> void:
+ 	_bounds = data.balance.get("battlefield", {})
+ 	_ground_y = float(_bounds.get("ground_y", 600))
+ 	_unit_height = float(_bounds.get("unit_display_height", 132))
++	_animation_blend_seconds = maxf(0.0, data.balance_number("animation", "blend_seconds", 0.0))
+ 	_rng.seed = int(options.get("seed", 1))
+ 	_fx_rng.seed = int(options.get("seed", 1)) ^ FX_SEED_SALT
+ 	show_effects = bool(options.get("show_effects", true))
+@@ -683,6 +687,7 @@ func _tick_attrition(delta: float) -> void:
+ func _process(delta: float) -> void:
+ 	step(delta)
+ 	_sync_views()
++	_tick_animation_blends(delta)
+ 	_refresh_structure_damage()
+ 	_tick_shake(delta)
+ 
+@@ -1883,9 +1888,45 @@ func _play(f: Fighter, animation: String, force: bool = false) -> void:
+ 	if f.anim == null:
+ 		return
+ 	if force or f.anim.animation != animation:
++		if f.anim.animation != animation and _animation_blend_seconds > 0.0 \
++				and f.node != null and is_instance_valid(f.node):
++			if f.transition_ghost != null and is_instance_valid(f.transition_ghost):
++				f.node.remove_child(f.transition_ghost)
++				f.transition_ghost.queue_free()
++				f.transition_ghost = null
++			var outgoing := f.anim.sprite_frames.get_frame_texture(
++				f.anim.animation, f.anim.frame)
++			if outgoing != null:
++				var ghost := Sprite2D.new()
++				ghost.name = "StateBlend"
++				ghost.texture = outgoing
++				ghost.centered = f.anim.centered
++				ghost.position = f.anim.position
++				ghost.scale = f.anim.scale
++				ghost.flip_h = f.anim.flip_h
++				f.node.add_child(ghost)
++				f.node.move_child(ghost, f.anim.get_index())
++				f.transition_ghost = ghost
++				f.transition_elapsed = 0.0
++				f.anim.self_modulate.a = 0.0
++			else:
++				f.anim.self_modulate.a = 1.0
+ 		f.anim.play(animation)
+ 
+ 
++func _tick_animation_blends(delta: float) -> void:
++	for f in entities:
++		if f.transition_ghost == null or not is_instance_valid(f.transition_ghost):
++			continue
++		f.transition_elapsed += delta
++		var progress := minf(1.0, f.transition_elapsed / _animation_blend_seconds)
++		f.anim.self_modulate.a = progress
++		f.transition_ghost.modulate.a = 1.0 - progress
++		if progress >= 1.0:
++			f.transition_ghost.queue_free()
++			f.transition_ghost = null
++
++
+ func _sync_views() -> void:
+ 	for f in entities:
+ 		if f.node == null or not is_instance_valid(f.node):
+diff --git a/game/tests/scene_smoke.gd b/game/tests/scene_smoke.gd
+index 468c223..4a3495e 100644
+--- a/game/tests/scene_smoke.gd
++++ b/game/tests/scene_smoke.gd
+@@ -59,6 +59,7 @@ func _run_all() -> void:
+ 	_test_structure_visuals()
+ 	_test_generated_art()
+ 	_test_animations()
++	_test_animation_state_blend()
+ 	_test_attack_cycle_timing()
+ 	_test_placeholder_fallback()
+ 	_test_combat_feedback()
+@@ -346,6 +347,42 @@ func _test_animations() -> void:
+ 	battle.free()
+ 
+ 
++func _test_animation_state_blend() -> void:
++	var scene: PackedScene = load("res://scenes/battle.tscn")
++	var battle := scene.instantiate() as Battle
++	battle.setup({"seed": 7, "no_hud": true, "player_ai": false, "enemy_ai": false})
++	root.add_child(battle)
++	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 400.0)
++	var outgoing := fighter.anim.sprite_frames.get_frame_texture("walk", fighter.anim.frame)
++	var duration := float(battle.data.balance["animation"]["blend_seconds"])
++	check(duration > 0.0, "REQ-A08 state blend duration is declared in balance data")
++	battle._play(fighter, "attack")
++	check(fighter.anim.animation == "attack" and fighter.transition_ghost != null
++		and fighter.transition_ghost.texture == outgoing,
++		"REQ-A08 a state change preserves the outgoing frame while the new cycle starts")
++	check(is_equal_approx(fighter.anim.self_modulate.a, 0.0),
++		"REQ-A08 the new cycle starts transparent without changing its playback speed")
++	var first_ghost: Sprite2D = fighter.transition_ghost
++	battle._play(fighter, "attack", true)
++	check(fighter.transition_ghost == first_ghost,
++		"REQ-A08 replaying a cycle does not allocate another transition sprite")
++	battle._tick_animation_blends(duration * 0.5)
++	check(is_equal_approx(fighter.anim.self_modulate.a, 0.5)
++		and is_equal_approx(fighter.transition_ghost.modulate.a, 0.5),
++		"REQ-A08 the old and new frames crossfade at half duration")
++	battle._play(fighter, "walk")
++	check(first_ghost.is_queued_for_deletion() and first_ghost.get_parent() == null
++		and fighter.transition_ghost != first_ghost,
++		"REQ-A08 a rapid second transition retires the previous snapshot")
++	var second_ghost: Sprite2D = fighter.transition_ghost
++	battle._tick_animation_blends(duration)
++	check(fighter.transition_ghost == null
++		and is_equal_approx(fighter.anim.self_modulate.a, 1.0)
++		and second_ghost.is_queued_for_deletion(),
++		"REQ-A08 a finished state blend frees its snapshot and restores opacity")
++	battle.free()
++
++
+ func _test_attack_cycle_timing() -> void:
+ 	# REQ-G05: the swing a player sees has to last as long as the cooldown it belongs to.
+ 	# Five frames at the manifest's play speed are 0.36 s against attack intervals of 0.8 s

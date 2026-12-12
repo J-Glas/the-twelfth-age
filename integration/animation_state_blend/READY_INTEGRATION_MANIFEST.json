@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "status": "VERIFIED_PATCH_COMMIT_BLOCKED",
+  "integration_owner": "Mistral Vibe",
+  "source_branch": "codex/integration-rehearsal",
+  "source_commit": null,
+  "source_snapshot": "efffda7d0de38606e9a9f3bde1f3a8e2ceaff5ae",
+  "latest_main_checked": "5d9997bad2dd3525cf3ad184282cb8b9641ce99c",
+  "patch": "integration/animation_state_blend/animation_state_blend.patch",
+  "patch_sha256": "9f440ecbabce0eff9bf304d34d61c0b08c075f46e50c55ac64b62e2f2f96b35e",
+  "changed_files": ["game/data/balance.json", "game/scripts/battle.gd", "game/tests/scene_smoke.gd"],
+  "target_paths": ["game/data/balance.json", "game/scripts/battle.gd", "game/tests/scene_smoke.gd"],
+  "expected_effect": "On a unit animation state change, the outgoing frame fades out while the existing AnimatedSprite2D begins the new cycle. A repeated play in the same state creates no snapshot; rapid transitions retire the prior snapshot.",
+  "dependencies": ["Godot 4.7.2-stable", "Current Battle Fighter and SpriteFrames contracts", "No new package, model, asset or GPU workload"],
+  "compatibility": "The patch changes only visual nodes and adds animation.blend_seconds=0.12 to balance.json. It leaves _cycle_speed, the attack interval, projectile timing, simulation RNG and hit boxes unchanged. It applies cleanly to the latest main checked above.",
+  "verification": {
+    "baseline": "smoke PASS 717, sim PASS 85 on source snapshot",
+    "after_combined_ui_and_animation_candidates": ["smoke PASS 729", "sim PASS 85", "balance PASS 328", "assets PASS 666", "git diff --check PASS", "git apply --check --cached PASS on source index", "git apply --check PASS on latest main"],
+    "visual": "NOT VERIFIED: headless tests assert the sprite lifecycle and opacity but cannot prove rendered smoothness",
+    "performance": "NOT VERIFIED for rendered FPS; the sim timing report measures simulation steps only",
+    "review": "Simulated adversarial review of rapid transitions and cleanup; no separate reviewer or visual acceptance"
+  },
+  "rollback": "In the integration branch, reverse this patch with git apply -R before committing, or revert the integration commit after it is created.",
+  "publication_blocker": "elc status reports this Codex clone UNREGISTERED and commit not allowed. The implementation and patch are preserved locally; no hook or policy was bypassed."
+}

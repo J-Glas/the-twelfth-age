@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "source_snapshot": "efffda7d0de38606e9a9f3bde1f3a8e2ceaff5ae",
+  "tasks": [
+    {
+      "id": "CX-01",
+      "priority": 0,
+      "status": "verified_patch_commit_blocked",
+      "owner": "Codex",
+      "title": "Expose recruitment explanation on keyboard focus",
+      "package": "integration/keyboard_focus_note/READY_INTEGRATION_MANIFEST.json"
+    },
+    {
+      "id": "CX-02",
+      "priority": 1,
+      "status": "verified_patch_commit_blocked",
+      "owner": "Codex",
+      "title": "Rehearse a visual-only animation state crossfade against current main",
+      "constraint": "Keep attack cycle timing and gameplay state unchanged; do not attach a second weapon to painted sprites",
+      "package": "integration/animation_state_blend/READY_INTEGRATION_MANIFEST.json"
+    },
+    {
+      "id": "CX-04",
+      "priority": 2,
+      "status": "verified_patch_commit_blocked",
+      "owner": "Codex",
+      "title": "Persist local presentation and volume settings with malformed-file recovery",
+      "constraint": "Use one validated user profile and preserve existing pause controls",
+      "package": "integration/presentation_settings/READY_INTEGRATION_MANIFEST.json"
+    },
+    {
+      "id": "CX-05",
+      "priority": 3,
+      "status": "verified_patch_commit_blocked",
+      "owner": "Codex",
+      "title": "Apply the saved effects volume to menu and credits cues",
+      "constraint": "Do not change battle mix or gameplay timing",
+      "package": "integration/menu_audio_settings/READY_INTEGRATION_MANIFEST.json"
+    },
+    {
+      "id": "CX-06",
+      "priority": 4,
+      "status": "verified_patch_commit_blocked",
+      "owner": "Codex",
+      "title": "Add a master-volume control without expanding the pause sheet",
+      "constraint": "The four-button sound grid must retain its measured height, and mute must cover menu, credits and match audio",
+      "package": "integration/master_volume/READY_INTEGRATION_MANIFEST.json"
+    },
+    {
+      "id": "CX-07",
+      "priority": 5,
+      "status": "verified_patch_commit_blocked",
+      "owner": "Codex",
+      "title": "Add a reduced-motion preference that suppresses visual transitions and camera shake",
+      "constraint": "Keep combat timing and independent display toggles unchanged",
+      "package": "integration/reduced_motion/READY_INTEGRATION_MANIFEST.json"
+    },
+    {
+      "id": "CX-08",
+      "priority": 6,
+      "status": "pending",
+      "owner": "Codex",
+      "title": "Measure production HUD focus and pause geometry across common viewports",
+      "constraint": "Headless geometry is not rendered visual approval; use the existing layout dump as the starting point"
+    },
+    {
+      "id": "CX-03",
+      "priority": 7,
+      "status": "pending_external",
+      "owner": "Mistral Vibe",
+      "title": "Integrate verified Codex patches and run packed export and interactive visual review"
+    }
+  ]
+}

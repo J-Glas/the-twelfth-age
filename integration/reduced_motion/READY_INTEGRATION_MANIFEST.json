@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "status": "VERIFIED_PATCH_COMMIT_BLOCKED",
+  "integration_owner": "Mistral Vibe",
+  "source_branch": "codex/integration-rehearsal",
+  "source_commit": null,
+  "source_snapshot": "efffda7d0de38606e9a9f3bde1f3a8e2ceaff5ae",
+  "latest_main_checked": "79545aefe8ff4ca950d128068bc9cec1e7829cbf",
+  "patch": "integration/reduced_motion/reduced_motion.patch",
+  "patch_sha256": "ae113d4fa76cc85f56b531ed986576f6487fdf78b1add2a2b41ea3c9f680d812",
+  "changed_files": ["game/scripts/battle.gd", "game/scripts/hud.gd", "game/scripts/presentation_settings.gd", "game/tests/scene_smoke.gd"],
+  "target_paths": ["game/scripts/battle.gd", "game/scripts/hud.gd", "game/scripts/presentation_settings.gd", "game/tests/scene_smoke.gd"],
+  "apply_after": ["integration/animation_state_blend/animation_state_blend.patch", "integration/presentation_settings/presentation_settings.patch", "integration/menu_audio_settings/menu_audio_settings.patch", "integration/master_volume/master_volume.patch"],
+  "expected_effect": "A saved Reduce motion toggle stops current and future animation crossfades and camera shake while preserving separate shake, flash, trail and effect choices.",
+  "dependencies": ["Godot 4.7.2-stable", "Preceding visual and settings packages", "No new package, asset, API or GPU workload"],
+  "compatibility": "Turning the preference on restores the current sprite opacity, frees the transition sprite and resets the battlefield, backdrop and prop parallax. It does not alter unit movement, attack timing or combat state. Older settings files default to false.",
+  "verification": {
+    "after_combined_candidates": ["smoke PASS 750", "sim PASS 85 with unchanged outcomes", "balance PASS 328", "assets PASS 666", "git diff --check PASS", "git apply --check --cached PASS after declared dependencies"],
+    "runtime_scope": "A real Battle scene enabled reduced motion during a test-induced blend and shake, checked immediate cleanup, saved the preference and checked it after restart.",
+    "visual": "NOT VERIFIED: no renderer window was opened; the test proves node state and layout geometry only",
+    "review": "Simulated adversarial review of mid-transition cleanup and independent shake preference; no separate reviewer"
+  },
+  "data_flow": "One more local boolean preference is stored; no identifier, match state or network call is added.",
+  "rollback": "Reverse this patch with git apply -R before committing, or revert its integration commit afterward. Older readers ignore reduced_motion.",
+  "publication_blocker": "elc status reports this Codex clone UNREGISTERED and commit not allowed. The implementation and patch are preserved locally."
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "status": "VERIFIED_PATCH_COMMIT_BLOCKED",
+  "integration_owner": "Mistral Vibe",
+  "source_branch": "codex/integration-rehearsal",
+  "source_commit": null,
+  "source_snapshot": "efffda7d0de38606e9a9f3bde1f3a8e2ceaff5ae",
+  "patch": "integration/menu_audio_settings/menu_audio_settings.patch",
+  "patch_sha256": "97f0eb667837767532961e77ddca3ceb88ecd1dcd8233eb85893e723f0940158",
+  "changed_files": ["game/scenes/main_menu.gd", "game/scenes/credits.gd", "game/tests/scene_smoke.gd"],
+  "target_paths": ["game/scenes/main_menu.gd", "game/scenes/credits.gd", "game/tests/scene_smoke.gd"],
+  "apply_after": ["integration/animation_state_blend/animation_state_blend.patch", "integration/presentation_settings/presentation_settings.patch"],
+  "expected_effect": "Menu and credits cues honor the saved effects volume, including zero, when their AudioDirector is first created.",
+  "dependencies": ["Godot 4.7.2-stable", "PresentationSettings and AudioDirector from the preceding package", "No new package, asset, API or GPU workload"],
+  "verification": {
+    "after_combined_candidates": ["smoke PASS 743", "sim PASS 85 from the preceding settings package", "balance PASS 328", "assets PASS 666", "git diff --check PASS", "git apply --check --cached PASS after settings and animation patches"],
+    "runtime_scope": "Real menu and credits scenes create AudioDirector instances using a project-local test profile. The test removes that profile.",
+    "visual_and_listening": "NOT VERIFIED: no renderer or audio listening session was run"
+  },
+  "rollback": "Reverse this patch with git apply -R before integration commit, or revert its integration commit afterward.",
+  "publication_blocker": "elc status reports this Codex clone UNREGISTERED and commit not allowed. The implementation and patch are preserved locally."
+}

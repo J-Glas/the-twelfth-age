@@ -1,0 +1,174 @@
+diff --git a/game/scripts/battle.gd b/game/scripts/battle.gd
+index fb3713b..f57036b 100644
+--- a/game/scripts/battle.gd
++++ b/game/scripts/battle.gd
+@@ -148,6 +148,7 @@ var _fx_window_count: int = 0
+ ## contact effects (REQ-I02). It is a display setting: it changes what is on screen and
+ ## nothing about the simulation, because every effect draws from `_fx_rng`.
+ var show_effects: bool = true
++var reduced_motion: bool = false
+ ## Visual-only knobs, read from `balance.json` -> `visuals`. Each one changes what is on
+ ## screen and nothing else: no roll, hit box, health value or AI decision reads them
+ ## (REQ-H01). A player who wants a calmer field turns them off.
+@@ -238,6 +239,8 @@ func setup(options: Dictionary = {}) -> void:
+ 	_rng.seed = int(options.get("seed", 1))
+ 	_fx_rng.seed = int(options.get("seed", 1)) ^ FX_SEED_SALT
+ 	show_effects = bool(options.get("show_effects", _loaded_settings.get("show_effects", true)))
++	reduced_motion = bool(options.get("reduced_motion", _loaded_settings.get(
++		"reduced_motion", false)))
+ 	var visuals: Dictionary = data.balance.get("visuals", {})
+ 	shake_enabled = bool(options.get("screen_shake", _loaded_settings.get(
+ 		"shake_enabled", visuals.get("screen_shake", true))))
+@@ -656,6 +659,7 @@ func save_preferences() -> bool:
+ 		"shake_enabled": shake_enabled,
+ 		"flash_enabled": flash_enabled,
+ 		"trail_enabled": trail_enabled,
++		"reduced_motion": reduced_motion,
+ 		"master_volume": _audio.master_volume,
+ 		"sfx_volume": _audio.sfx_volume,
+ 		"ambience_volume": _audio.ambience_volume,
+@@ -663,6 +667,24 @@ func save_preferences() -> bool:
+ 	}, _settings_path)
+ 
+ 
++func set_reduced_motion(value: bool) -> void:
++	if reduced_motion == value:
++		return
++	reduced_motion = value
++	if not reduced_motion:
++		return
++	_shake = 0.0
++	_tick_shake(0.0)
++	for f in entities:
++		if f.transition_ghost != null and is_instance_valid(f.transition_ghost):
++			if f.transition_ghost.get_parent() != null:
++				f.transition_ghost.get_parent().remove_child(f.transition_ghost)
++			f.transition_ghost.queue_free()
++			f.transition_ghost = null
++		if f.anim != null and is_instance_valid(f.anim):
++			f.anim.self_modulate.a = 1.0
++
++
+ # --- the simulation step ---------------------------------------------------------------
+ 
+ func step(delta: float) -> void:
+@@ -1730,7 +1752,7 @@ func _spawn_effect(kind: String, x: float, y: float, colour: Color) -> Node2D:
+ func _kick(strength: float) -> void:
+ 	## Ask the field to shake. A setting, not a rule: turned off, nothing here runs and the
+ 	## match is identical (REQ-L04).
+-	if not shake_enabled or not show_effects:
++	if reduced_motion or not shake_enabled or not show_effects:
+ 		return
+ 	_shake = minf(7.0, maxf(_shake, strength))
+ 
+@@ -1743,6 +1765,8 @@ func _tick_shake(delta: float) -> void:
+ 			position = Vector2.ZERO
+ 		if _background != null and is_instance_valid(_background) and _background.parallax != Vector2.ZERO:
+ 			_background.set_parallax(Vector2.ZERO)
++		if _props != null and is_instance_valid(_props):
++			_props.set_parallax(Vector2.ZERO)
+ 		return
+ 	_shake = maxf(0.0, _shake - delta * 14.0)
+ 	_shake_phase += delta * 43.0
+@@ -1917,7 +1941,7 @@ func _play(f: Fighter, animation: String, force: bool = false) -> void:
+ 	if f.anim == null:
+ 		return
+ 	if force or f.anim.animation != animation:
+-		if f.anim.animation != animation and _animation_blend_seconds > 0.0 \
++		if f.anim.animation != animation and not reduced_motion and _animation_blend_seconds > 0.0 \
+ 				and f.node != null and is_instance_valid(f.node):
+ 			if f.transition_ghost != null and is_instance_valid(f.transition_ghost):
+ 				f.node.remove_child(f.transition_ghost)
+diff --git a/game/scripts/hud.gd b/game/scripts/hud.gd
+index 49c711c..c59c159 100644
+--- a/game/scripts/hud.gd
++++ b/game/scripts/hud.gd
+@@ -273,6 +273,9 @@ func _build_pause_sheet() -> Control:
+ 	_pause_buttons["flash"] = _button(toggles, "", _toggle_flash)
+ 	_pause_buttons["trails"] = _button(toggles, "", _toggle_trails)
+ 	_pause_buttons["effects"] = _button(toggles, "", _toggle_effects)
++	_pause_buttons["motion"] = _button(toggles, "", _toggle_reduced_motion)
++	_pause_buttons["motion"].tooltip_text = (
++		"Stops camera shake and animation blending. Unit movement remains visible.")
+ 
+ 	var sounds := _label(column, "SOUND", DIM, 12)
+ 	sounds.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
+@@ -306,6 +309,8 @@ func _refresh_pause_buttons() -> void:
+ 	_pause_buttons["flash"].text = "Hit flashes: %s" % ("on" if battle.flash_enabled else "off")
+ 	_pause_buttons["trails"].text = "Shot trails: %s" % ("on" if battle.trail_enabled else "off")
+ 	_pause_buttons["effects"].text = "Dust and debris: %s" % ("on" if battle.show_effects else "off")
++	_pause_buttons["motion"].text = "Reduce motion: %s" % (
++		"on" if battle.reduced_motion else "off")
+ 	var sound: AudioDirector = battle.audio()
+ 	if sound != null:
+ 		_pause_buttons["master"].text = "Master volume: %d%%" % int(
+@@ -328,6 +333,12 @@ func _toggle_flash() -> void:
+ 	_persist_preferences()
+ 
+ 
++func _toggle_reduced_motion() -> void:
++	battle.set_reduced_motion(not battle.reduced_motion)
++	_refresh_pause_buttons()
++	_persist_preferences()
++
++
+ func _cycle_master() -> void:
+ 	var sound: AudioDirector = battle.audio()
+ 	if sound == null:
+diff --git a/game/scripts/presentation_settings.gd b/game/scripts/presentation_settings.gd
+index f179704..9daf6f2 100644
+--- a/game/scripts/presentation_settings.gd
++++ b/game/scripts/presentation_settings.gd
+@@ -6,7 +6,8 @@ class_name PresentationSettings
+ 
+ const FILE_PATH := "user://presentation_settings.json"
+ const VERSION := 1
+-const FLAGS := ["show_effects", "shake_enabled", "flash_enabled", "trail_enabled"]
++const FLAGS := ["show_effects", "shake_enabled", "flash_enabled", "trail_enabled",
++	"reduced_motion"]
+ const VOLUMES := ["master_volume", "sfx_volume", "ambience_volume", "music_volume"]
+ 
+ 
+diff --git a/game/tests/scene_smoke.gd b/game/tests/scene_smoke.gd
+index 4e84f1b..4b7efd2 100644
+--- a/game/tests/scene_smoke.gd
++++ b/game/tests/scene_smoke.gd
+@@ -901,7 +901,7 @@ func _test_presentation_settings() -> void:
+ 		"missing local settings use defaults without a startup error")
+ 	var saved := {
+ 		"show_effects": false, "shake_enabled": false, "flash_enabled": false,
+-		"trail_enabled": false, "master_volume": 0.5,
++		"trail_enabled": false, "reduced_motion": false, "master_volume": 0.5,
+ 		"sfx_volume": 0.35, "ambience_volume": 0.2,
+ 		"music_volume": 0.15,
+ 	}
+@@ -948,6 +948,29 @@ func _test_presentation_settings() -> void:
+ 		and is_equal_approx(battle.audio().master_volume, 0.75)
+ 		and is_equal_approx(battle.audio().sfx_volume, 0.35),
+ 		"restart restores the persisted preferences")
++	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 400.0)
++	battle._play(fighter, "attack")
++	check(fighter.transition_ghost != null,
++		"an animation transition exists before reduced motion is enabled")
++	battle._shake = 4.0
++	battle.position = Vector2(3.0, 2.0)
++	battle._background.set_parallax(Vector2.ONE)
++	battle._props.set_parallax(Vector2.ONE)
++	battle.hud._toggle_reduced_motion()
++	check(battle.reduced_motion and fighter.transition_ghost == null
++		and is_equal_approx(fighter.anim.self_modulate.a, 1.0)
++		and battle.position == Vector2.ZERO and battle._shake == 0.0
++		and battle._background.parallax == Vector2.ZERO
++		and battle._props._parallax == Vector2.ZERO,
++		"reduce motion immediately clears a blend and resets camera parallax")
++	battle._play(fighter, "walk")
++	check(fighter.transition_ghost == null,
++		"reduced motion starts the next animation without a crossfade")
++	check(bool(PresentationSettings.read(path).get("reduced_motion", false)),
++		"reduced motion is saved with the other presentation preferences")
++	battle.restart()
++	check(battle.reduced_motion and battle.shake_enabled,
++		"restart keeps reduced motion without changing the separate shake preference")
+ 	var next_voice: int = battle.audio()._next
+ 	battle.audio().set_master_volume(0.0)
+ 	battle.audio().play("click")

@@ -1,0 +1,317 @@
+diff --git a/game/scenes/credits.gd b/game/scenes/credits.gd
+index 5bee8da..291fe56 100644
+--- a/game/scenes/credits.gd
++++ b/game/scenes/credits.gd
+@@ -97,7 +97,9 @@ func _ui(cue: String) -> void:
+ 	if _audio == null:
+ 		_audio = AUDIO.new()
+ 		_audio.name = "MenuAudio"
+-		_audio.set_sfx_volume(float(PREFS.read(_settings_path).get(
++		var preferences: Dictionary = PREFS.read(_settings_path)
++		_audio.set_master_volume(float(preferences.get("master_volume", _audio.master_volume)))
++		_audio.set_sfx_volume(float(preferences.get(
+ 			"sfx_volume", _audio.sfx_volume)))
+ 		add_child(_audio)
+ 	_audio.play(cue)
+diff --git a/game/scenes/main_menu.gd b/game/scenes/main_menu.gd
+index 2bcc0c9..6d6d7ab 100644
+--- a/game/scenes/main_menu.gd
++++ b/game/scenes/main_menu.gd
+@@ -212,7 +212,9 @@ func _ui(cue: String) -> void:
+ 	if _audio == null:
+ 		_audio = AUDIO.new()
+ 		_audio.name = "MenuAudio"
+-		_audio.set_sfx_volume(float(PREFS.read(_settings_path).get(
++		var preferences: Dictionary = PREFS.read(_settings_path)
++		_audio.set_master_volume(float(preferences.get("master_volume", _audio.master_volume)))
++		_audio.set_sfx_volume(float(preferences.get(
+ 			"sfx_volume", _audio.sfx_volume)))
+ 		add_child(_audio)
+ 	_audio.play(cue)
+diff --git a/game/scripts/audio_director.gd b/game/scripts/audio_director.gd
+index efb79fa..d090e40 100644
+--- a/game/scripts/audio_director.gd
++++ b/game/scripts/audio_director.gd
+@@ -45,6 +45,7 @@ const POOL := 10
+ ## the game quiet but still wants to hear a hit can have that.
+ var sfx_volume: float = 0.7
+ var ambience_volume: float = 0.35
++var master_volume: float = 1.0
+ ## Music ships off. The pack's themes are their own listening test, and starting a match with
+ ## an unheard track over it is not a decision this file gets to make.
+ var music_volume: float = 0.0
+@@ -107,7 +108,7 @@ func _load_table() -> void:
+ func play(cue: String, jitter: float = -1.0) -> void:
+ 	## `jitter` under zero means "use the pack's own figure for this cue", which is what most
+ 	## call sites want; a caller with a reason to override it still can.
+-	if not enabled or sfx_volume <= 0.0 or _players.is_empty():
++	if not enabled or master_volume <= 0.0 or sfx_volume <= 0.0 or _players.is_empty():
+ 		return
+ 	if not _cues.is_empty() and _cues.has(cue):
+ 		_play_from_table(cue, jitter)
+@@ -148,7 +149,7 @@ func _speak(stream: AudioStream, volume_db: float, jitter: float) -> void:
+ 	var player: AudioStreamPlayer = _players[_next]
+ 	_next = (_next + 1) % _players.size()
+ 	player.stream = stream
+-	player.volume_db = volume_db
++	player.volume_db = volume_db + linear_to_db(master_volume)
+ 	player.pitch_scale = 1.0 + (_rng.randf_range(-jitter, jitter) if jitter > 0.0 else 0.0)
+ 	player.play()
+ 
+@@ -237,7 +238,7 @@ func set_era(era: String) -> void:
+ 
+ 
+ func start_ambience() -> void:
+-	if _ambience == null:
++	if _ambience == null or master_volume <= 0.0 or ambience_volume <= 0.0 or not enabled:
+ 		return
+ 	var stream := _cue_stream("ambience", era_id)
+ 	if stream == null:
+@@ -245,18 +246,19 @@ func start_ambience() -> void:
+ 	if stream == null:
+ 		return
+ 	_ambience.stream = _loop(stream)
+-	_ambience.volume_db = linear_to_db(maxf(ambience_volume * enabled_factor(), 0.001))
++	_ambience.volume_db = linear_to_db(maxf(
++		ambience_volume * master_volume * enabled_factor(), 0.001))
+ 	_ambience.play()
+ 
+ 
+ func start_music() -> void:
+-	if _music == null or music_volume <= 0.0 or not enabled:
++	if _music == null or master_volume <= 0.0 or music_volume <= 0.0 or not enabled:
+ 		return
+ 	var stream := _cue_stream("music", era_id)
+ 	if stream == null:
+ 		return
+ 	_music.stream = _loop(stream)
+-	_music.volume_db = linear_to_db(maxf(music_volume, 0.001))
++	_music.volume_db = linear_to_db(maxf(music_volume * master_volume, 0.001))
+ 	_music.play()
+ 
+ 
+@@ -272,12 +274,44 @@ func stop_music() -> void:
+ 
+ func set_sfx_volume(value: float) -> void:
+ 	sfx_volume = clampf(value, 0.0, 1.0)
++	if sfx_volume <= 0.0:
++		for player in _players:
++			player.stop()
++
++
++func set_master_volume(value: float) -> void:
++	master_volume = clampf(value, 0.0, 1.0)
++	# A level change also stops a cue already in flight; otherwise mute would leave its
++	# previous volume audible until that sample ended.
++	for player in _players:
++		player.stop()
++	if master_volume <= 0.0:
++		stop_ambience()
++		stop_music()
++		return
++	if _ambience != null:
++		if _ambience.playing:
++			_ambience.volume_db = linear_to_db(maxf(
++				ambience_volume * master_volume * enabled_factor(), 0.001))
++		else:
++			start_ambience()
++	if _music != null:
++		if _music.playing:
++			_music.volume_db = linear_to_db(maxf(music_volume * master_volume, 0.001))
++		else:
++			start_music()
+ 
+ 
+ func set_ambience_volume(value: float) -> void:
+ 	ambience_volume = clampf(value, 0.0, 1.0)
+-	if _ambience != null and _ambience.playing:
+-		_ambience.volume_db = linear_to_db(maxf(ambience_volume * enabled_factor(), 0.001))
++	if ambience_volume <= 0.0:
++		stop_ambience()
++	elif _ambience != null:
++		if _ambience.playing:
++			_ambience.volume_db = linear_to_db(maxf(
++				ambience_volume * master_volume * enabled_factor(), 0.001))
++		else:
++			start_ambience()
+ 
+ 
+ func set_music_volume(value: float) -> void:
+@@ -286,7 +320,7 @@ func set_music_volume(value: float) -> void:
+ 		stop_music()
+ 		return
+ 	if _music != null and _music.playing:
+-		_music.volume_db = linear_to_db(maxf(music_volume, 0.001))
++		_music.volume_db = linear_to_db(maxf(music_volume * master_volume, 0.001))
+ 	else:
+ 		start_music()
+ 
+@@ -312,12 +346,14 @@ func _loop(stream: AudioStream) -> AudioStream:
+ 
+ 
+ func _loop_ambience() -> void:
+-	if _ambience != null and _ambience.stream != null and ambience_volume > 0.0:
++	if _ambience != null and _ambience.stream != null and ambience_volume > 0.0 \
++			and master_volume > 0.0:
+ 		_ambience.play()
+ 
+ 
+ func _loop_music() -> void:
+-	if _music != null and _music.stream != null and music_volume > 0.0:
++	if _music != null and _music.stream != null and music_volume > 0.0 \
++			and master_volume > 0.0:
+ 		_music.play()
+ 
+ 
+diff --git a/game/scripts/battle.gd b/game/scripts/battle.gd
+index 74c45eb..fb3713b 100644
+--- a/game/scripts/battle.gd
++++ b/game/scripts/battle.gd
+@@ -327,6 +327,7 @@ func _build_layers() -> void:
+ 	add_child(_props)
+ 	_audio = AudioDirector.new()
+ 	_audio.name = "Audio"
++	_audio.set_master_volume(float(_loaded_settings.get("master_volume", _audio.master_volume)))
+ 	_audio.set_sfx_volume(float(_loaded_settings.get("sfx_volume", _audio.sfx_volume)))
+ 	_audio.set_ambience_volume(float(_loaded_settings.get("ambience_volume",
+ 		_audio.ambience_volume)))
+@@ -655,6 +656,7 @@ func save_preferences() -> bool:
+ 		"shake_enabled": shake_enabled,
+ 		"flash_enabled": flash_enabled,
+ 		"trail_enabled": trail_enabled,
++		"master_volume": _audio.master_volume,
+ 		"sfx_volume": _audio.sfx_volume,
+ 		"ambience_volume": _audio.ambience_volume,
+ 		"music_volume": _audio.music_volume,
+diff --git a/game/scripts/hud.gd b/game/scripts/hud.gd
+index 03316bf..49c711c 100644
+--- a/game/scripts/hud.gd
++++ b/game/scripts/hud.gd
+@@ -282,6 +282,7 @@ func _build_pause_sheet() -> Control:
+ 	volumes.add_theme_constant_override("h_separation", 6)
+ 	volumes.add_theme_constant_override("v_separation", 6)
+ 	column.add_child(volumes)
++	_pause_buttons["master"] = _button(volumes, "", _cycle_master)
+ 	_pause_buttons["sfx"] = _button(volumes, "", _cycle_sfx)
+ 	_pause_buttons["ambience"] = _button(volumes, "", _cycle_ambience)
+ 	_pause_buttons["music"] = _button(volumes, "", _cycle_music)
+@@ -307,6 +308,8 @@ func _refresh_pause_buttons() -> void:
+ 	_pause_buttons["effects"].text = "Dust and debris: %s" % ("on" if battle.show_effects else "off")
+ 	var sound: AudioDirector = battle.audio()
+ 	if sound != null:
++		_pause_buttons["master"].text = "Master volume: %d%%" % int(
++			round(sound.master_volume * 100.0))
+ 		_pause_buttons["sfx"].text = "Effects volume: %d%%" % int(round(sound.sfx_volume * 100.0))
+ 		_pause_buttons["ambience"].text = "Ambience volume: %d%%" % int(
+ 			round(sound.ambience_volume * 100.0))
+@@ -325,6 +328,21 @@ func _toggle_flash() -> void:
+ 	_persist_preferences()
+ 
+ 
++func _cycle_master() -> void:
++	var sound: AudioDirector = battle.audio()
++	if sound == null:
++		return
++	var steps := [0.0, 0.25, 0.5, 0.75, 1.0]
++	var next: float = float(steps[0])
++	for step in steps:
++		if step > sound.master_volume + 0.01:
++			next = step
++			break
++	sound.set_master_volume(next)
++	_refresh_pause_buttons()
++	_persist_preferences()
++
++
+ func _cycle_sfx() -> void:
+ 	## Four steps, not a slider: a prototype is played with a keyboard, and a stepped value is
+ 	## readable in the button's own label.
+diff --git a/game/scripts/presentation_settings.gd b/game/scripts/presentation_settings.gd
+index be94555..f179704 100644
+--- a/game/scripts/presentation_settings.gd
++++ b/game/scripts/presentation_settings.gd
+@@ -7,7 +7,7 @@ class_name PresentationSettings
+ const FILE_PATH := "user://presentation_settings.json"
+ const VERSION := 1
+ const FLAGS := ["show_effects", "shake_enabled", "flash_enabled", "trail_enabled"]
+-const VOLUMES := ["sfx_volume", "ambience_volume", "music_volume"]
++const VOLUMES := ["master_volume", "sfx_volume", "ambience_volume", "music_volume"]
+ 
+ 
+ static func read(path: String = FILE_PATH) -> Dictionary:
+diff --git a/game/tests/scene_smoke.gd b/game/tests/scene_smoke.gd
+index e96de2f..4e84f1b 100644
+--- a/game/tests/scene_smoke.gd
++++ b/game/tests/scene_smoke.gd
+@@ -901,7 +901,8 @@ func _test_presentation_settings() -> void:
+ 		"missing local settings use defaults without a startup error")
+ 	var saved := {
+ 		"show_effects": false, "shake_enabled": false, "flash_enabled": false,
+-		"trail_enabled": false, "sfx_volume": 0.35, "ambience_volume": 0.2,
++		"trail_enabled": false, "master_volume": 0.5,
++		"sfx_volume": 0.35, "ambience_volume": 0.2,
+ 		"music_volume": 0.15,
+ 	}
+ 	check(PresentationSettings.write(saved, path), "presentation settings write to a local file")
+@@ -911,7 +912,7 @@ func _test_presentation_settings() -> void:
+ 	if bad != null:
+ 		bad.store_string(JSON.stringify({"schema": 1, "presentation": {
+ 			"show_effects": "false", "flash_enabled": true,
+-			"sfx_volume": -2.0, "music_volume": "loud"}}))
++			"master_volume": 2.0, "sfx_volume": -2.0, "music_volume": "loud"}}))
+ 		bad.close()
+ 	check(bad != null, "invalid settings fixture can be written")
+ 	var recovered := PresentationSettings.read(path)
+@@ -930,33 +931,47 @@ func _test_presentation_settings() -> void:
+ 		"settings_path": path, "load_preferences": true})
+ 	root.add_child(battle)
+ 	check(not battle.show_effects and not battle.shake_enabled and not battle.flash_enabled
+-		and not battle.trail_enabled and is_equal_approx(battle.audio().sfx_volume, 0.35)
++		and not battle.trail_enabled and is_equal_approx(battle.audio().master_volume, 0.5)
++		and is_equal_approx(battle.audio().sfx_volume, 0.35)
+ 		and is_equal_approx(battle.audio().ambience_volume, 0.2)
+ 		and is_equal_approx(battle.audio().music_volume, 0.15),
+ 		"battle startup applies saved presentation and sound preferences")
+ 	battle.hud._toggle_shake()
+ 	check(bool(PresentationSettings.read(path).get("shake_enabled", false)),
+ 		"a pause-sheet setting writes through to the local profile")
++	battle.hud._cycle_master()
++	check(is_equal_approx(float(PresentationSettings.read(path).get("master_volume", 0.0)),
++		0.75) and battle.hud._pause_buttons["master"].text.contains("75%"),
++		"the master control updates its label and persists its new level")
+ 	battle.restart()
+ 	check(battle.shake_enabled and not battle.show_effects
++		and is_equal_approx(battle.audio().master_volume, 0.75)
+ 		and is_equal_approx(battle.audio().sfx_volume, 0.35),
+ 		"restart restores the persisted preferences")
++	var next_voice: int = battle.audio()._next
++	battle.audio().set_master_volume(0.0)
++	battle.audio().play("click")
++	check(battle.audio()._next == next_voice and not battle.audio()._music.playing
++		and not battle.audio()._ambience.playing,
++		"master mute stops all channels and refuses a new one-shot cue")
+ 	battle.free()
+ 	var menu_scene: PackedScene = load("res://scenes/main_menu.tscn")
+ 	var menu := menu_scene.instantiate()
+ 	menu._settings_path = path
+ 	root.add_child(menu)
+ 	menu._ui("click")
+-	check(is_equal_approx(menu._audio.sfx_volume, 0.35),
+-		"the main menu uses the saved effects volume")
++	check(is_equal_approx(menu._audio.sfx_volume, 0.35)
++		and is_equal_approx(menu._audio.master_volume, 0.75),
++		"the main menu uses the saved master and effects volume")
+ 	menu.free()
+ 	var credits_scene: PackedScene = load("res://scenes/credits.tscn")
+ 	var credits := credits_scene.instantiate()
+ 	credits._settings_path = path
+ 	root.add_child(credits)
+ 	credits._ui("back")
+-	check(is_equal_approx(credits._audio.sfx_volume, 0.35),
+-		"the credits screen uses the saved effects volume")
++	check(is_equal_approx(credits._audio.sfx_volume, 0.35)
++		and is_equal_approx(credits._audio.master_volume, 0.75),
++		"the credits screen uses the saved master and effects volume")
+ 	credits.free()
+ 	check(DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) == OK,
+ 		"settings smoke removes its temporary profile")

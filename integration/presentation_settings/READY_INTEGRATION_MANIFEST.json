@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "status": "VERIFIED_PATCH_COMMIT_BLOCKED",
+  "integration_owner": "Mistral Vibe",
+  "source_branch": "codex/integration-rehearsal",
+  "source_commit": null,
+  "source_snapshot": "efffda7d0de38606e9a9f3bde1f3a8e2ceaff5ae",
+  "latest_main_checked": "79545aefe8ff4ca950d128068bc9cec1e7829cbf",
+  "patch": "integration/presentation_settings/presentation_settings.patch",
+  "patch_sha256": "4c41f5d2be717e3119b8b4e652c34668e4300ae1bb82fca0c3c7a2adf8f94ada",
+  "changed_files": ["game/scripts/presentation_settings.gd", "game/scripts/presentation_settings.gd.uid", "game/scripts/battle.gd", "game/scripts/hud.gd", "game/tests/scene_smoke.gd"],
+  "target_paths": ["game/scripts/presentation_settings.gd", "game/scripts/presentation_settings.gd.uid", "game/scripts/battle.gd", "game/scripts/hud.gd", "game/tests/scene_smoke.gd"],
+  "apply_after": ["integration/animation_state_blend/animation_state_blend.patch"],
+  "expected_effect": "The existing pause-sheet visual toggles and three volume levels persist across match restart and the next normal battle. Missing, malformed, outdated and individually invalid settings fall back to current defaults without crashing. A failed write is reported in the HUD.",
+  "dependencies": ["Godot 4.7.2-stable", "Current Battle and AudioDirector contracts", "No new package, model, asset, API or cloud service"],
+  "compatibility": "Patch applies after the animation patch, with or without the keyboard-focus patch. Scripted test matches that pass setup options keep their deterministic defaults unless they explicitly set load_preferences. Normal menu-to-battle startup loads user://presentation_settings.json.",
+  "verification": {
+    "baseline": "smoke PASS 717, sim PASS 85 on source snapshot",
+    "after_combined_candidates": ["headless import PASS", "smoke PASS 741 without parser backtraces", "sim PASS 85", "balance PASS 328", "assets PASS 666", "git diff --check PASS", "git apply --check --cached PASS after animation patch"],
+    "runtime_scope": "A real Battle scene loaded a project-local test profile, applied preferences, saved a pause-sheet change and retained it after restart. The test removed its profile.",
+    "visual": "NOT VERIFIED: no renderer window was opened",
+    "packed_export": "NOT VERIFIED in this clone",
+    "review": "Simulated adversarial review of malformed and mixed-validity settings; no separate reviewer"
+  },
+  "data_flow": "Only four presentation booleans and three 0..1 volume levels are stored in the user's local Godot profile. No identifier, match state, telemetry, network call or third-party integration is added.",
+  "rollback": "Reverse this patch with git apply -R in the integration branch or revert its integration commit. The local settings file can be deleted to reset preferences; older builds ignore it.",
+  "known_limitations": ["The main menu and credits audio do not yet read the saved effects volume", "Master volume, UI scale, display mode and key remapping are separate pending work"],
+  "publication_blocker": "elc status reports this Codex clone UNREGISTERED and commit not allowed. The implementation and patch are preserved locally; no hook or policy was bypassed."
+}

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "status": "VERIFIED_PATCH_COMMIT_BLOCKED",
+  "integration_owner": "Mistral Vibe",
+  "source_branch": "codex/integration-rehearsal",
+  "source_commit": null,
+  "source_snapshot": "efffda7d0de38606e9a9f3bde1f3a8e2ceaff5ae",
+  "latest_main_checked": "5d9997bad2dd3525cf3ad184282cb8b9641ce99c",
+  "patch": "integration/keyboard_focus_note/keyboard_focus_note.patch",
+  "patch_sha256": "8c3356b371f3d79b916d3fa560182fa37c0721a3917ca41f5c1d91fab7243e71",
+  "changed_files": ["game/scripts/hud.gd", "game/tests/scene_smoke.gd"],
+  "target_paths": ["game/scripts/hud.gd", "game/tests/scene_smoke.gd"],
+  "expected_effect": "Keyboard focus on a recruitment card shows its role and existing unit blurb in the HUD notice area. Refusal notices retain priority and the focus explanation returns when they expire.",
+  "dependencies": ["Godot 4.7.2-stable", "Current RosterCard tooltip and role contract", "No new dependency, asset, data field or GPU workload"],
+  "compatibility": "Patch applies cleanly to the latest main checked above. It uses the existing 1280x720 HUD notice area above hud_bottom_panel_y=592 and does not change match state, costs, input mappings or asset paths.",
+  "verification": {
+    "baseline": "smoke PASS 717 on source snapshot after headless import",
+    "after": ["smoke PASS 722", "sim PASS 85", "balance PASS 328", "assets PASS 666", "git diff --check PASS", "git apply --check --cached PASS on source index", "git apply --check PASS on latest main"],
+    "visual": "NOT VERIFIED: background policy forbids an automated renderer window; the test checks control geometry and text, not pixels or subjective readability",
+    "review": "Simulated independent review against REQ-I03; no separate reviewer or visual acceptance"
+  },
+  "rollback": "In the integration branch, reverse this patch with git apply -R before committing, or revert the integration commit after it is created.",
+  "publication_blocker": "elc status reports this Codex clone UNREGISTERED and commit not allowed. The implementation and patch are preserved locally; no hook or policy was bypassed."
+}

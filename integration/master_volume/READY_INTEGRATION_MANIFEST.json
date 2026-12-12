@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "status": "VERIFIED_PATCH_COMMIT_BLOCKED",
+  "integration_owner": "Mistral Vibe",
+  "source_branch": "codex/integration-rehearsal",
+  "source_commit": null,
+  "source_snapshot": "efffda7d0de38606e9a9f3bde1f3a8e2ceaff5ae",
+  "latest_main_checked": "79545aefe8ff4ca950d128068bc9cec1e7829cbf",
+  "patch": "integration/master_volume/master_volume.patch",
+  "patch_sha256": "c3729e76755cb5d12f0faec26293f4b2e2d8d0ef9c5c4362682187a00ed78a6b",
+  "changed_files": ["game/scripts/audio_director.gd", "game/scripts/battle.gd", "game/scripts/hud.gd", "game/scripts/presentation_settings.gd", "game/scenes/main_menu.gd", "game/scenes/credits.gd", "game/tests/scene_smoke.gd"],
+  "target_paths": ["game/scripts/audio_director.gd", "game/scripts/battle.gd", "game/scripts/hud.gd", "game/scripts/presentation_settings.gd", "game/scenes/main_menu.gd", "game/scenes/credits.gd", "game/tests/scene_smoke.gd"],
+  "apply_after": ["integration/animation_state_blend/animation_state_blend.patch", "integration/presentation_settings/presentation_settings.patch", "integration/menu_audio_settings/menu_audio_settings.patch"],
+  "expected_effect": "A Master volume control fills the existing fourth sound-grid cell. It scales effects, ambience and music in battle, menu and credits, persists locally, and stops active cues when muted.",
+  "dependencies": ["Godot 4.7.2-stable", "Preceding local settings packages", "No new package, asset, API or GPU workload"],
+  "compatibility": "The four-button sound grid remains two rows high; the pause sheet still clears the action bar. Existing individual volume levels retain their meaning. The optional master_volume field defaults to 1.0 in older settings files.",
+  "verification": {
+    "after_combined_candidates": ["smoke PASS 745", "sim PASS 85 with unchanged outcomes", "balance PASS 328", "assets PASS 666", "git diff --check PASS", "git apply --check --cached PASS after declared dependencies"],
+    "runtime_scope": "Real Battle, menu and credits scenes loaded a project-local profile. The test cycled master volume, restarted, checked the saved level, muted and checked that new one-shot cues were refused.",
+    "layout": "Headless smoke confirms the pause sheet still clears hud_bottom_panel_y; rendered layout NOT VERIFIED",
+    "listening": "NOT VERIFIED: no speaker or manual audio listening session was run"
+  },
+  "data_flow": "One more 0..1 numeric preference joins the local settings file; no match data, identifier or network call is added.",
+  "rollback": "Reverse this patch with git apply -R before integration commit, or revert its integration commit afterward. Older settings readers ignore master_volume.",
+  "publication_blocker": "elc status reports this Codex clone UNREGISTERED and commit not allowed. The implementation and patch are preserved locally."
+}
