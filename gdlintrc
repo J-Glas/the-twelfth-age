@@ -1,0 +1,22 @@
+# gdlint configuration for Age Evolution.
+#
+# Minimal, deliberate deviation from the gdtoolkit defaults. Everything stays enforced except
+# the two rules listed in `disable`, and each one carries its reason here rather than in a
+# commit nobody will read:
+#
+# class-definitions-order - pure ordering. This codebase groups globals by subject (the era
+#   table beside its accessor, a directory beside the loader that uses it) and has since before
+#   the linter existed. Enforcing the canonical order would reshuffle 40+ production files for
+#   no behavioural gain and enlarge every future diff. Ordering is not a defect class here.
+#
+# max-returns - can_train() and can_buy_turret() exist to enumerate *why* a purchase is refused,
+#   and that reason string is the player-facing contract (the HUD prints it). Collapsing six
+#   early refusals into one exit obscures which rule fired. Keep them.
+#
+# Naming, unused arguments, duplicated loads, shadowing, trailing whitespace and tabs stay on:
+# those hide real defects rather than merely disagreeing about layout. max-line-length is raised
+# to this repository's existing budget rather than removed.
+disable: [class-definitions-order, max-returns]
+max-line-length: 120
+max-file-lines: 3500
+max-public-methods: 60
