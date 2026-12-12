@@ -442,14 +442,44 @@ func _test_progression() -> void:
 		if float(ramp[index]["player_base"]) > float(ramp[index - 1]["player_base"]):
 			breaks.append("%s|%s" % [String(ramp[index]["tier"]),
 				String(ramp[index - 1]["tier"])])
+	# The two ends of the ladder, measured on the bases rather than on a body count. The same
+	# scripted play has to keep its own base healthier on the gentlest tier than on the
+	# cruellest one, and has to leave the AI's base standing on the cruellest and not on the
+	# gentlest. On losses alone Initiate once looked harder than Grandmaster, because the match
+	# the player won lasted longer than the match it lost.
+	var initiate_player_base := 0.0
+	var grandmaster_player_base := 0.0
+	var initiate_enemy_base := 0.0
+	var grandmaster_enemy_base := 0.0
+	for match in initiate:
+		initiate_player_base += float(match["player_base"])
+		initiate_enemy_base += float(match["enemy_base"])
+	for match in grandmaster:
+		grandmaster_player_base += float(match["player_base"])
+		grandmaster_enemy_base += float(match["enemy_base"])
+	check(initiate_player_base > grandmaster_player_base,
+		"REQ-G04 the same play keeps its own base healthier on Initiate than on Grandmaster",
+		"%.0f vs %.0f" % [initiate_player_base, grandmaster_player_base])
+	check(grandmaster_enemy_base > initiate_enemy_base,
+		"REQ-G04 the same play leaves the AI's base standing on Grandmaster and not on Initiate",
+		"%.0f vs %.0f" % [grandmaster_enemy_base, initiate_enemy_base])
 	# A tier easier than the one below it makes the ladder a list. The measurement is allowed
 	# to find one - this one was found by this check - but it is not allowed to pass silently:
 	# every inversion has to be declared in `difficulty.spot_check.known_inversions` with the
 	# issue that owns it, so a new one fails the suite and a fixed one has to be undeclared.
+	# A declaration that names neither the issue that owns the defect nor the measurement that
+	# found it is an excuse, not a record. Both fields are required, so the entry someone reads
+	# later can still say who owes the fix and what the ladder looked like when it was declared.
 	var declared: Array = []
+	var incomplete: Array = []
 	for entry in spot.get("known_inversions", []):
 		declared.append("%s|%s" % [String(entry.get("tier", "")),
 			String(entry.get("easier_than", ""))])
+		if int(entry.get("issue", 0)) <= 0 or String(entry.get("measured", "")) == "":
+			incomplete.append(String(entry.get("tier", "")))
+	check(incomplete.is_empty(),
+		"REQ-G04 a declared inversion names its issue and what was measured",
+		", ".join(PackedStringArray(incomplete)))
 	var undeclared: Array = []
 	for pair in breaks:
 		if not declared.has(String(pair)):

@@ -95,12 +95,6 @@ def unit_names() -> dict:
     return {str(row["id"]): str(row.get("name", row["id"])) for row in units.get("units", [])}
 
 
-def short(unit_id: str) -> str:
-    """`mythic_sun_archer` -> `sun_archer`: the era is already its own column."""
-    parts = unit_id.split("_", 1)
-    return parts[1] if len(parts) == 2 else unit_id
-
-
 def table(header: list[str], rows: list[list[str]]) -> list[str]:
     lines = ["| " + " | ".join(header) + " |",
              "| " + " | ".join("---" for _ in header) + " |"]
@@ -168,7 +162,7 @@ def ladder_rows(ladder: dict) -> list[list[str]]:
     return rows
 
 
-def findings(playtest: dict, ladder: dict, balance: dict) -> list[str]:
+def findings(playtest: dict, ladder: dict, balance: dict, duel: dict) -> list[str]:
     """What the two artefacts show, derived rather than asserted.
 
     Each line is computed from the measurement, so a re-run after a change rewrites the
@@ -209,15 +203,31 @@ def findings(playtest: dict, ladder: dict, balance: dict) -> list[str]:
             f"era {int(row['era_index'])} {float(row['cross_era']['winrate']):.3f}"
             for row in eras
         )
-        lines.append(
-            f"Cross-era winrate rises with the era - {cross} - which is the deliberate "
-            f"cross-era power jump: an older era does not answer a newer one."
-        )
+        rates = [float(row["cross_era"]["winrate"]) for row in eras]
+        rises = all(rates[index] > rates[index - 1] for index in range(1, len(rates)))
+        if rises:
+            lines.append(
+                f"Cross-era winrate rises with the era - {cross} - which is the deliberate "
+                f"cross-era power jump: an older era does not answer a newer one."
+            )
+        else:
+            lines.append(
+                f"Cross-era winrate does not rise cleanly with the era - {cross} - so at least "
+                f"one era pair is inverted and the cross-era power jump is not holding."
+            )
         spreads = [float(row["ttk"]["max"]) - float(row["ttk"]["min"]) for row in eras]
+        unresolved = int(duel.get("summary", {}).get("unresolved", 0))
+        window = float(duel.get("rules", {}).get("duel_seconds", 0.0))
         lines.append(
             "Time to kill stays bounded: the widest gap between the fastest and the slowest "
-            f"kill inside one era is {max(spreads):.2f} s, and no duel in the matrix ran to its "
-            "window, so no matchup is decided by a fight that never ends."
+            f"kill inside one era is {max(spreads):.2f} s. "
+            + (
+                f"No duel ran to its {window:.0f} s window, so no matchup is decided by a "
+                "fight that never ends."
+                if unresolved == 0
+                else f"{unresolved} duel(s) ran to the {window:.0f} s window, so those "
+                "matchups are undecided rather than balanced."
+            )
         )
     tiers = ladder.get("tiers", [])
     basic = [row for row in tiers if row.get("policy") == "basic"]
@@ -235,20 +245,30 @@ def findings(playtest: dict, ladder: dict, balance: dict) -> list[str]:
             f"needs a decision that is not a value edit."
         )
     if basic:
+        matches = ladder.get("matches", [])
+        unended = [row for row in matches if not bool(row.get("ended", False))]
         seconds = [float(row["seconds"]) for row in basic]
+        verdict = (
+            f"All {len(matches)} sampled matches reached their own ending"
+            if not unended
+            else f"{len(unended)} of {len(matches)} sampled matches never ended"
+        )
         lines.append(
-            "Every sampled match reached its own ending, between "
-            f"{min(seconds):.1f} s and {max(seconds):.1f} s. The target pace written down in "
-            "`docs/factory/BETA_DECISIONS.md` is the number to compare that against; this "
-            "script does not restate it."
+            f"{verdict}, between {min(seconds):.1f} s and {max(seconds):.1f} s on the five "
+            "tiers. The target pace written down in `docs/factory/BETA_DECISIONS.md` is the "
+            "number to compare that against; this script does not restate it."
         )
     default = str(balance.get("difficulty", {}).get("default", ""))
-    if basic and default:
+    rungs = [str(row["tier"]) for row in basic]
+    third = rungs[2] if len(rungs) >= 3 else ""
+    if default and third and default != third:
+        rung = rungs.index(default) + 1 if default in rungs else 0
         lines.append(
-            f"The declared default tier is `{default}`. `docs/factory/BETA_DECISIONS.md` locks "
-            f"the default at the third tier, so the shipped value and the owner decision "
-            f"disagree; changing it now would *lower* the difficulty the player meets, because "
-            f"of the inversion above, so it is reported rather than edited."
+            f"The declared default tier is `{default}`, which this sample places at rung "
+            f"{rung} of five. `docs/factory/BETA_DECISIONS.md` locks the default at the third "
+            f"tier (`{third}`), so the shipped value and the owner decision disagree. It is "
+            f"reported rather than edited: with the inversion above in place, moving the "
+            f"default up the list would not make the default harder."
         )
     spot = balance.get("difficulty", {}).get("spot_check", {})
     declared = [
@@ -319,7 +339,7 @@ def render(duel: dict, ladder: dict, balance: dict) -> str:
         ladder_rows(ladder),
     )
     lines += ["", "## What the measurement says", ""]
-    for line in findings(playtest, ladder, balance):
+    for line in findings(playtest, ladder, balance, duel):
         lines.append(f"- {line}")
     lines += [
         "",
