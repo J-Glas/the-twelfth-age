@@ -26,3 +26,14 @@ Locked scope: 3 eras (`mythic_dawn`, `arcane_empire`, `orbital`) x 3 roles (`Mel
 - Every Godot CLI run is `--headless` and windowless (`CreateNoWindow`). Capture interactive screenshots only in `-Interactive` passes.
 - Never weaken or skip tests. Pass `run_suites.ps1 -Suite all`, `controller_check.py`, `ruff`, `gdlint`, `jscpd`, `gitleaks`, `Godot --check-only`, and `generate_third_party_notices.py --check`.
 - Use English code comments only. Commit atomically per task via `elc`. Max 3 repair attempts per blocker.
+
+## Art Direction (owner decision 2026-12-12)
+
+- Pixel art on the AE Heavy Ink rules (`docs/ART_BIBLE.md` section 2,
+  decision `docs/decisions/2026-12-12-pixel-art.md`): 64x64 px reference
+  grid, integer upscale only, Godot texture filter Nearest, mipmaps off,
+  deterministic Python + Pillow generator script.
+- ComfyUI and Sprite Forge are concept-art tools only, no longer the
+  mandatory unit pipeline.
+- Preserve the side view, right-facing source frames mirrored at runtime,
+  the era-scaled beard rule, and human asset approval before sync.
