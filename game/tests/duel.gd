@@ -212,6 +212,71 @@ func _run_all() -> void:
 		"%s vs %s" % [str(dominance["worst"]["id"]),
 			str(recorded.get("summary", {}).get("dominance", {}).get("worst", {}).get("id", ""))])
 
+	# --- winrate and time-to-kill (issue #5) ---------------------------------------------
+	# The table the balance decision is read from, checked as a ledger instead of trusted as a
+	# printout. Every duel has one winner and one loser, so a table whose wins and losses do
+	# not add up has quietly lost or duplicated a row - and every reading taken from it would
+	# be wrong in a way no screenshot would show.
+	var playtest: Dictionary = matrix["summary"]["playtest"]
+	var table: Array = playtest.get("units", [])
+	check(table.size() == units.size(),
+		"REQ-G02 the playtest table lists every unit", "%d of %d" % [table.size(), units.size()])
+	var matchups_per_unit := (units.size() - 1) * 2
+	var wins := 0
+	var losses := 0
+	var draws := 0
+	var outside: Array = []
+	var short: Array = []
+	for row in table:
+		var id := String(row["id"])
+		wins += int(row["wins"])
+		losses += int(row["losses"])
+		draws += int(row["draws"])
+		if float(row["winrate"]) < 0.0 or float(row["winrate"]) > 1.0:
+			outside.append(id)
+		if int(row["matchups"]) != matchups_per_unit \
+				or int(row["ttk"]["runs"]) != matchups_per_unit * SEEDS.size():
+			short.append("%s: %d matchups, %d ttk runs"
+				% [id, int(row["matchups"]), int(row["ttk"]["runs"])])
+	check(wins == losses, "REQ-G02 the winrate ledger balances",
+		"%d wins, %d losses" % [wins, losses])
+	check(wins + losses + draws == units.size() * matchups_per_unit,
+		"REQ-G02 every matchup of every unit is in the winrate ledger",
+		"%d of %d" % [wins + losses + draws, units.size() * matchups_per_unit])
+	check(outside.is_empty(), "REQ-G02 every winrate is a fraction",
+		", ".join(PackedStringArray(outside)))
+	check(short.is_empty(), "REQ-G02 every unit met the whole roster from both sides",
+		", ".join(PackedStringArray(short.slice(0, 4))))
+	var era_rows: Array = playtest.get("eras", [])
+	check(era_rows.size() == 3, "REQ-G02 the playtest table is read per era too",
+		str(era_rows.size()))
+	var era_units := 0
+	var era_shapes: Array = []
+	for row in era_rows:
+		era_units += int(row["units"])
+		var ledger_matchups := int(row["cross_era"]["matchups"]) \
+			+ int(row["intra_era"]["matchups"])
+		if ledger_matchups != int(row["units"]) * matchups_per_unit:
+			era_shapes.append("era %d: %d of %d"
+				% [int(row["era_index"]), ledger_matchups,
+					int(row["units"]) * matchups_per_unit])
+	check(era_units == units.size(), "REQ-G02 every unit belongs to exactly one era",
+		"%d of %d" % [era_units, units.size()])
+	check(era_shapes.is_empty(), "REQ-G02 each era row holds the matchups of its own units",
+		", ".join(PackedStringArray(era_shapes)))
+
+	print("playtest: %-24s %-6s %-3s %2s %2s %2s  %-6s %6s %6s"
+		% ["unit", "role", "era", "W", "L", "D", "rate", "ttk med", "ttk max"])
+	for row in table:
+		print("  %-24s %-6s %-3d %2d %2d %2d  %6.3f %6.2f %6.2f" % [
+			String(row["id"]), String(row["role"]), int(row["era_index"]),
+			int(row["wins"]), int(row["losses"]), int(row["draws"]),
+			float(row["winrate"]), float(row["ttk"]["median"]), float(row["ttk"]["max"])])
+	for row in era_rows:
+		print("  era %d: %d units, cross-era rate %.3f, intra-era rate %.3f, ttk median %.2f"
+			% [int(row["era_index"]), int(row["units"]), float(row["cross_era"]["winrate"]),
+				float(row["intra_era"]["winrate"]), float(row["ttk"]["median"])])
+
 	# --- reproducibility of the instrument itself ---------------------------------------
 	# A matrix nobody can reproduce is an anecdote. Four pairings are replayed after the run
 	# and must land on exactly the same outcome and the same resolution second.
@@ -515,6 +580,171 @@ func _summarise(units: Array, duels: Array) -> Dictionary:
 		"counter": counters,
 		"dominance": dominance,
 		"disputed": contradictions,
+		"playtest": _playtest(units, duels),
+	}
+
+
+func _playtest(units: Array, duels: Array) -> Dictionary:
+	## Winrate and time-to-kill per unit and per era. The scoreboard above answers how often a
+	## unit won; this answers how fast, which is the half of a balance picture a win count
+	## cannot see: a 12-0 unit that needs 16 s to close every matchup is a different design
+	## from one that needs 4 s, and a role that only wins slowly is a role that stalls a lane.
+	##
+	## Counted over ordered pairings only. A unit meets each of the other eight twice, once
+	## from either side of the lane, and never itself: a mirror duel has no winner to credit
+	## (the harness breaks the tie by spawn order), so counting it would invent a loss.
+	##
+	## A mutual destruction counts as half a win, the convention the dominance score already
+	## uses, so a unit that trades itself for a dearer one is not reported as a loss.
+	##
+	## The time-to-kill of a run is the second at which one of the two units fell. It is the
+	## duel's own clock, so it includes the approach: reach and move speed are part of how
+	## fast a matchup resolves.
+	var era_of := {}
+	for row in units:
+		era_of[String(row["id"])] = int(row.get("era_index", -1))
+
+	var per_unit := {}
+	var per_era := {}
+	for row in units:
+		var era_index := int(row.get("era_index", -1))
+		per_unit[String(row["id"])] = {
+			"wins": 0, "losses": 0, "draws": 0, "seconds": [],
+			"cross": _empty_ledger(), "intra": _empty_ledger(),
+		}
+		if not per_era.has(era_index):
+			per_era[era_index] = {
+				"units": 0, "seconds": [],
+				"cross": _empty_ledger(), "intra": _empty_ledger(),
+			}
+		per_era[era_index]["units"] = int(per_era[era_index]["units"]) + 1
+
+	for duel in duels:
+		var a := String(duel["a"])
+		var b := String(duel["b"])
+		if a == b or not per_unit.has(a) or not per_unit.has(b):
+			continue
+		var outcome := String(duel["outcome"])
+		if outcome != "a" and outcome != "b" and outcome != "draw":
+			continue
+		var draw := outcome == "draw"
+		var cross := int(era_of[a]) != int(era_of[b])
+		var bucket := "cross" if cross else "intra"
+		var era_a := int(era_of[a])
+		var era_b := int(era_of[b])
+		# Two ledgers per row, one for each unit and one for each era, filled from the same
+		# outcome so no two tables can disagree about what happened in a duel.
+		_tally(per_unit[a], outcome == "a", draw)
+		_tally(per_unit[b], outcome == "b", draw)
+		_tally(per_unit[a][bucket], outcome == "a", draw)
+		_tally(per_unit[b][bucket], outcome == "b", draw)
+		_tally(per_era[era_a][bucket], outcome == "a", draw)
+		_tally(per_era[era_b][bucket], outcome == "b", draw)
+		for run in duel["seeds"]:
+			var seconds := float(run["seconds"])
+			per_unit[a]["seconds"].append(seconds)
+			per_unit[b]["seconds"].append(seconds)
+			per_era[era_a]["seconds"].append(seconds)
+			per_era[era_b]["seconds"].append(seconds)
+
+	var roster: Array = []
+	for row in units:
+		var id := String(row["id"])
+		var entry: Dictionary = per_unit[id]
+		roster.append({
+			"id": id,
+			"role": row.get("role", ""),
+			"era_index": int(era_of[id]),
+			"cost": row.get("cost", 0),
+			"wins": int(entry["wins"]),
+			"losses": int(entry["losses"]),
+			"draws": int(entry["draws"]),
+			"matchups": int(entry["wins"]) + int(entry["losses"]) + int(entry["draws"]),
+			"winrate": _winrate(entry),
+			"cross_era_winrate": _winrate(entry["cross"]),
+			"intra_era_winrate": _winrate(entry["intra"]),
+			"ttk": _ttk(entry["seconds"]),
+		})
+
+	var eras: Array = []
+	var era_indexes: Array = []
+	for index in per_era:
+		era_indexes.append(int(index))
+	era_indexes.sort()
+	for index in era_indexes:
+		var row: Dictionary = per_era[index]
+		eras.append({
+			"era_index": int(index),
+			"units": int(row["units"]),
+			"cross_era": _ledger(row["cross"]),
+			"intra_era": _ledger(row["intra"]),
+			"ttk": _ttk(row["seconds"]),
+		})
+
+	return {
+		"units": roster,
+		"eras": eras,
+	}
+
+
+func _empty_ledger() -> Dictionary:
+	return {"wins": 0, "losses": 0, "draws": 0}
+
+
+func _tally(ledger: Dictionary, won: bool, draw: bool) -> void:
+	if draw:
+		ledger["draws"] = int(ledger["draws"]) + 1
+	elif won:
+		ledger["wins"] = int(ledger["wins"]) + 1
+	else:
+		ledger["losses"] = int(ledger["losses"]) + 1
+
+
+func _matches(ledger: Dictionary) -> int:
+	return int(ledger["wins"]) + int(ledger["losses"]) + int(ledger["draws"])
+
+
+func _winrate(ledger: Dictionary) -> float:
+	## Wins plus half of every mutual destruction, over the matchups the row was in. A row
+	## nobody fought is 0.0 rather than a division by zero.
+	var matchups := _matches(ledger)
+	if matchups <= 0:
+		return 0.0
+	return snappedf((float(ledger["wins"]) + 0.5 * float(ledger["draws"])) / float(matchups),
+		0.001)
+
+
+func _ledger(ledger: Dictionary) -> Dictionary:
+	return {
+		"wins": int(ledger["wins"]),
+		"losses": int(ledger["losses"]),
+		"draws": int(ledger["draws"]),
+		"matchups": _matches(ledger),
+		"winrate": _winrate(ledger),
+	}
+
+
+func _ttk(seconds: Array) -> Dictionary:
+	## The kill clock of one row: fastest, mean, median and slowest of the runs it was in.
+	## Median beside mean because one duel that ran to the window would drag a mean and not a
+	## median, and the point of the pair is to show when that has happened.
+	if seconds.is_empty():
+		return {"runs": 0, "min": 0.0, "mean": 0.0, "median": 0.0, "max": 0.0}
+	var ordered: Array = seconds.duplicate()
+	ordered.sort()
+	var total := 0.0
+	for value in ordered:
+		total += float(value)
+	var middle := ordered.size() / 2
+	var median := float(ordered[middle])
+	if ordered.size() % 2 == 0:
+		median = (float(ordered[middle - 1]) + median) * 0.5
+	return {
+		"runs": ordered.size(),
+		"min": snappedf(float(ordered[0]), 0.01),
+		"mean": snappedf(total / float(ordered.size()), 0.01),
+		"median": snappedf(median, 0.01),
+		"max": snappedf(float(ordered[ordered.size() - 1]), 0.01),
 	}
 
 

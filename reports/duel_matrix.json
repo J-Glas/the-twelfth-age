@@ -4041,6 +4041,267 @@
     "longest_seconds": 16.22,
     "mutual_destruction": 2,
     "pairings": 81,
+    "playtest": {
+      "eras": [
+        {
+          "cross_era": {
+            "draws": 0,
+            "losses": 32,
+            "matchups": 36,
+            "winrate": 0.111,
+            "wins": 4
+          },
+          "era_index": 0,
+          "intra_era": {
+            "draws": 0,
+            "losses": 6,
+            "matchups": 12,
+            "winrate": 0.5,
+            "wins": 6
+          },
+          "ttk": {
+            "max": 12.53,
+            "mean": 7.73,
+            "median": 7.6,
+            "min": 2.33,
+            "runs": 144
+          },
+          "units": 3
+        },
+        {
+          "cross_era": {
+            "draws": 0,
+            "losses": 20,
+            "matchups": 36,
+            "winrate": 0.444,
+            "wins": 16
+          },
+          "era_index": 1,
+          "intra_era": {
+            "draws": 0,
+            "losses": 6,
+            "matchups": 12,
+            "winrate": 0.5,
+            "wins": 6
+          },
+          "ttk": {
+            "max": 14.08,
+            "mean": 8.79,
+            "median": 8.48,
+            "min": 4.42,
+            "runs": 144
+          },
+          "units": 3
+        },
+        {
+          "cross_era": {
+            "draws": 0,
+            "losses": 2,
+            "matchups": 36,
+            "winrate": 0.944,
+            "wins": 34
+          },
+          "era_index": 2,
+          "intra_era": {
+            "draws": 0,
+            "losses": 6,
+            "matchups": 12,
+            "winrate": 0.5,
+            "wins": 6
+          },
+          "ttk": {
+            "max": 14.08,
+            "mean": 8.04,
+            "median": 7.43,
+            "min": 2.33,
+            "runs": 144
+          },
+          "units": 3
+        }
+      ],
+      "units": [
+        {
+          "cost": 22.0,
+          "cross_era_winrate": 0.167,
+          "draws": 0,
+          "era_index": 0,
+          "id": "mythic_hoplite",
+          "intra_era_winrate": 0.5,
+          "losses": 12,
+          "matchups": 16,
+          "role": "melee",
+          "ttk": {
+            "max": 9.42,
+            "mean": 7.09,
+            "median": 6.59,
+            "min": 5.68,
+            "runs": 48
+          },
+          "winrate": 0.25,
+          "wins": 4
+        },
+        {
+          "cost": 34.0,
+          "cross_era_winrate": 0.0,
+          "draws": 0,
+          "era_index": 0,
+          "id": "mythic_sun_archer",
+          "intra_era_winrate": 0.0,
+          "losses": 16,
+          "matchups": 16,
+          "role": "ranged",
+          "ttk": {
+            "max": 8.05,
+            "mean": 5.85,
+            "median": 6.53,
+            "min": 2.33,
+            "runs": 48
+          },
+          "winrate": 0.0,
+          "wins": 0
+        },
+        {
+          "cost": 64.0,
+          "cross_era_winrate": 0.167,
+          "draws": 0,
+          "era_index": 0,
+          "id": "mythic_minotaur",
+          "intra_era_winrate": 1.0,
+          "losses": 10,
+          "matchups": 16,
+          "role": "siege",
+          "ttk": {
+            "max": 12.53,
+            "mean": 10.23,
+            "median": 10.47,
+            "min": 7.6,
+            "runs": 48
+          },
+          "winrate": 0.375,
+          "wins": 6
+        },
+        {
+          "cost": 58.0,
+          "cross_era_winrate": 0.5,
+          "draws": 0,
+          "era_index": 1,
+          "id": "arcane_paladin",
+          "intra_era_winrate": 0.5,
+          "losses": 8,
+          "matchups": 16,
+          "role": "melee",
+          "ttk": {
+            "max": 10.47,
+            "mean": 8.16,
+            "median": 8.11,
+            "min": 6.18,
+            "runs": 48
+          },
+          "winrate": 0.5,
+          "wins": 8
+        },
+        {
+          "cost": 76.0,
+          "cross_era_winrate": 0.167,
+          "draws": 0,
+          "era_index": 1,
+          "id": "arcane_alchemist",
+          "intra_era_winrate": 0.0,
+          "losses": 14,
+          "matchups": 16,
+          "role": "ranged",
+          "ttk": {
+            "max": 11.85,
+            "mean": 7.74,
+            "median": 7.67,
+            "min": 4.42,
+            "runs": 48
+          },
+          "winrate": 0.125,
+          "wins": 2
+        },
+        {
+          "cost": 120.0,
+          "cross_era_winrate": 0.667,
+          "draws": 0,
+          "era_index": 1,
+          "id": "arcane_automaton",
+          "intra_era_winrate": 1.0,
+          "losses": 4,
+          "matchups": 16,
+          "role": "siege",
+          "ttk": {
+            "max": 14.08,
+            "mean": 10.46,
+            "median": 10.79,
+            "min": 5.68,
+            "runs": 48
+          },
+          "winrate": 0.75,
+          "wins": 12
+        },
+        {
+          "cost": 108.0,
+          "cross_era_winrate": 1.0,
+          "draws": 0,
+          "era_index": 2,
+          "id": "orbital_blade",
+          "intra_era_winrate": 0.5,
+          "losses": 2,
+          "matchups": 16,
+          "role": "melee",
+          "ttk": {
+            "max": 11.53,
+            "mean": 7.21,
+            "median": 6.7,
+            "min": 3.8,
+            "runs": 48
+          },
+          "winrate": 0.875,
+          "wins": 14
+        },
+        {
+          "cost": 136.0,
+          "cross_era_winrate": 0.833,
+          "draws": 0,
+          "era_index": 2,
+          "id": "orbital_railgun",
+          "intra_era_winrate": 0.0,
+          "losses": 6,
+          "matchups": 16,
+          "role": "ranged",
+          "ttk": {
+            "max": 14.08,
+            "mean": 8.08,
+            "median": 7.35,
+            "min": 2.33,
+            "runs": 48
+          },
+          "winrate": 0.625,
+          "wins": 10
+        },
+        {
+          "cost": 196.0,
+          "cross_era_winrate": 1.0,
+          "draws": 0,
+          "era_index": 2,
+          "id": "orbital_colossus",
+          "intra_era_winrate": 1.0,
+          "losses": 0,
+          "matchups": 16,
+          "role": "siege",
+          "ttk": {
+            "max": 13.68,
+            "mean": 8.82,
+            "median": 7.73,
+            "min": 6.02,
+            "runs": 48
+          },
+          "winrate": 1.0,
+          "wins": 16
+        }
+      ]
+    },
     "resolved": 81,
     "scoreboard": {
       "arcane_alchemist": {
