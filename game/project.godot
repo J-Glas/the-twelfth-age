@@ -29,6 +29,25 @@ theme/default_font_subpixel_positioning=0
 theme/default_font_multichannel_signed_distance_field=false
 theme/default_font_generate_mipmaps=false
 
+[importer_defaults]
+
+; Every imported texture is pixel art: a 64 px sprite on an integer grid, a plate drawn on the
+; same grid, an icon set and a 9-slice frame. These are the defaults that keep it that way on a
+; clean checkout, where `game/.godot/` does not exist yet and every PNG is imported for the
+; first time (`docs/ART_BIBLE.md` section 2, decision 2026-12-12-pixel-art).
+; - lossless: a block-compressed sprite gets edge artefacts that read as dirt at 64 px;
+; - no mipmaps: a mip level is a resample, and the pixel grid is the art;
+; - no 3D detection: the renderer is Compatibility and every texture here is 2D, so the
+;   importer must not decide to recompress one as VRAM;
+; - no alpha border fix: that bleeds colour into fully transparent texels, which is a byte of
+;   the drawing this project did not author.
+texture={
+"compress/mode": 0,
+"detect_3d/compress_to": 0,
+"mipmaps/generate": false,
+"process/fix_alpha_border": false
+}
+
 [rendering]
 
 renderer/rendering_method="compatibility"

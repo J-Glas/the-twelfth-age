@@ -82,32 +82,68 @@ static func mid_layer(era: String) -> Texture2D:
 	return _era_texture(FIELD_DIR + "mid_%s.png", era)
 
 
-static func structure(kind: String, era: String, damaged: bool = false) -> Texture2D:
-	## `kind` is "base" or "turret"; `era` is the era id from ages.json.
+## The damage states `damage_states` in visuals.json can name, against the file suffixes a
+## delivery may carry for them, richest first. A state the delivery has no take for falls back
+## to the take below it and finally to the intact drawing: a building that vanishes or grows a
+## canvas the moment it is hit is worse than a building that does not look hit yet (REQ-K02).
+## The list is the whole rule, so an era with two takes and an era with four are both legal.
+const DAMAGE_TAKES := {
+	"sound": [""],
+	"scored": ["_damaged", ""],
+	"broken": ["_severe", "_damaged", ""],
+	"destroyed": ["_destroyed", "_severe", "_damaged", ""],
+}
+
+## The four frames a delivered turret sheet carries, in the order the package draws them: idle,
+## aim, fire, recoil. A sheet is drawn as the mounted turret, one frame at a time.
+const TURRET_FRAMES := ["idle", "aim", "fire", "recoil"]
+
+
+static func structure(kind: String, era: String, damaged: bool = false,
+		team: String = "") -> Texture2D:
+	## `kind` is "base" or "turret"; `era` is the era id from ages.json; `team` is "orange" for
+	## the side that fights under the diamond badge, or "" for the neutral drawing.
 	##
-	## `damaged` asks for the worn take the studio delivered beside the intact one. The two are
+	## `damaged` asks for the worn take the delivery ships beside the intact one. The takes are
 	## the same canvas size and the same footprint, so a swap at runtime cannot move the
-	## building or change what it hides; a missing damaged take falls back to the intact one
-	## rather than to a grown silhouette, because a building that vanishes when it is hit is
-	## worse than a building that does not look hit yet.
-	# The worn take is looked for beside the intact file that was chosen, never beside another
-	# age's: the delivered damaged sprites are a different canvas, and swapping to one would
-	# resize the building at the moment it is hit (REQ-K02).
-	var name := structure_name(kind, era)
-	if damaged:
-		var worn := _texture(STRUCTURE_DIR + "%s_%s_damaged.png" % [kind, name])
-		if worn != null:
-			return worn
-	return _texture(STRUCTURE_DIR + "%s_%s.png" % [kind, name])
+	## building or change what it hides.
+	return structure_take(kind, era, "scored" if damaged else "sound", team)
 
 
-static func structure_name(kind: String, era: String) -> String:
-	## The name the era's intact structure is filed under: its own id when a pack staged one,
-	## otherwise the delivered age it borrows.
+static func structure_take(kind: String, era: String, state: String, team: String = "") -> Texture2D:
+	## The drawing for one declared damage state, sided to one team.
+	##
+	## The lookup walks the era's own name before the age it borrows, and within one name walks
+	## the state's takes richest first, each side-suffixed before its neutral form. A staged
+	## pack that ships only the intact drawing therefore still answers every state, which is why
+	## the four-state data and a two-take delivery can coexist without a missing-file report.
+	var team_suffix := "_orange" if team == "orange" else ""
 	for name in art_names(era):
-		if ResourceLoader.exists(STRUCTURE_DIR + "%s_%s.png" % [kind, name]):
-			return name
-	return era_art(era)
+		for take in (DAMAGE_TAKES.get(state, DAMAGE_TAKES["sound"]) as Array):
+			var tails: Array[String] = [take]
+			if team_suffix != "":
+				tails = [String(take) + team_suffix, take]
+			for tail in tails:
+				var found := _texture(STRUCTURE_DIR + "%s_%s%s.png" % [kind, name, tail])
+				if found != null:
+					return found
+	return null
+
+
+static func turret_sheet(era: String, team: String = "") -> Texture2D:
+	## A turret delivered as one sheet of `TURRET_FRAMES` frames rather than as a still. The
+	## mounted weapon aims, fires and recoils from this, so it is looked for before the still
+	## and falls back to it: a delivery without a sheet draws the turret it always drew.
+	var team_suffix := "_orange" if team == "orange" else ""
+	for name in art_names(era):
+		var tails: Array[String] = [""]
+		if team_suffix != "":
+			tails = [team_suffix, ""]
+		for tail in tails:
+			var found := _texture(STRUCTURE_DIR + "turret_%s_sheet%s.png" % [name, tail])
+			if found != null:
+				return found
+	return null
 
 
 static func effect(file: String) -> Texture2D:
