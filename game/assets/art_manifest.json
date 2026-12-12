@@ -1668,10 +1668,59 @@
    "status": "PROVISIONAL"
   },
   "structures/base_arcane_empire.png": {
-   "bytes": 10761,
-   "origin": "outside_pack",
-   "phase": "era_arcane_empire_structures",
-   "sha256": "308b2202916c310d1591c464bd6312d150043539236102dd5ec6b5d0f1731f19",
+   "bytes": 954,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "03fa81353dcd7ea75c097ff9ab9007508ec222d9ffa026485d8972e3b6f75a43",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_arcane_empire_damaged.png": {
+   "bytes": 1400,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "b261d6db649cb75ecf8ea2e062907624958a38108389a7548f3055ab7ff936da",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_arcane_empire_damaged_orange.png": {
+   "bytes": 1394,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "b9c5ea79a6cbd8f5040d117830f1e595aab5816596d8f0f5b6cd06a76ba9529d",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_arcane_empire_destroyed.png": {
+   "bytes": 1239,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "85b29b9510a9fb40b5a52843e3dba8c2c2d78aebda51ace152ba5e2f463d0548",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_arcane_empire_destroyed_orange.png": {
+   "bytes": 1239,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "85b29b9510a9fb40b5a52843e3dba8c2c2d78aebda51ace152ba5e2f463d0548",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_arcane_empire_orange.png": {
+   "bytes": 951,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "c98ff4e60bb84e8cb2096440013be8e1c0cabe3ec39f471febee6ba059f934af",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_arcane_empire_severe.png": {
+   "bytes": 1764,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "91330d4189b63a7be40b3dbad9898f669ae41f6d1b2bc24b52c270bd400e9ef1",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_arcane_empire_severe_orange.png": {
+   "bytes": 1781,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "335ab1b81cb3fec4733f0a54f3b133b87657c19d1d662588267e6812eed0c658",
    "status": "PROVISIONAL"
   },
   "structures/base_classical.png": {
@@ -1731,17 +1780,115 @@
    "status": "PROVISIONAL"
   },
   "structures/base_mythic_dawn.png": {
-   "bytes": 10455,
-   "origin": "outside_pack",
-   "phase": "era_mythic_dawn_structures",
-   "sha256": "5ed9b0ba3c178c7f0c92272277a71cc77348aa1c264c953574ba7182e5da94f3",
+   "bytes": 1074,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "30ba90852e95bcb3ad55dd3d4035bf2e97a0fc13e85bc5279dc219f09c6938c5",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_mythic_dawn_damaged.png": {
+   "bytes": 1504,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "0e1d85756832db8dc3c6b8fc954706dc3034016f473ddecf54454c6a76a0fa01",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_mythic_dawn_damaged_orange.png": {
+   "bytes": 1510,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "0826fdf88e4c7a7d9637006a5e09244ff88ec32352fbe541017cb1519f45436b",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_mythic_dawn_destroyed.png": {
+   "bytes": 2292,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "3f255c6b65352f07bf2dd8425ea2e403307b78f44b898bf9d77a11dd2c7c11e2",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_mythic_dawn_destroyed_orange.png": {
+   "bytes": 2303,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "9ed24936f4457db7ce02e96f0b7e8a1a36cd71f90f6d3c306ab7da357b299dc5",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_mythic_dawn_orange.png": {
+   "bytes": 1061,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "42a10b746ff649acc02708ac54283bf193d92b130ea210182bb74ec05cf1b667",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_mythic_dawn_severe.png": {
+   "bytes": 1773,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "f82cee44953b92f7ca52a709ff08081d97fc5aa387a043216eaff4af15e60874",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_mythic_dawn_severe_orange.png": {
+   "bytes": 1763,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "689289ffc5a36997730132c755a1bbbcf50e02d615fa3c8b39311c73e4d3e8ba",
    "status": "PROVISIONAL"
   },
   "structures/base_orbital.png": {
-   "bytes": 8471,
-   "origin": "outside_pack",
-   "phase": "era_orbital_structures",
-   "sha256": "acdda29e8ea800e141cc26d62d8ec9908eace6e52e6436072ed6ce840aba0491",
+   "bytes": 1151,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "3f904467f77e70e5df64a0af98c5a42a9ec7b734878dd1f600a029400f83f10f",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_orbital_damaged.png": {
+   "bytes": 1634,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "ea02adb751124424c76c1a9754d816c9484a68489e25c8d7e4341333b7868c89",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_orbital_damaged_orange.png": {
+   "bytes": 1632,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "4b23dc3945940f40e8c4dd22601f08850eda2767bc36885ce30d9cb60ac33b30",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_orbital_destroyed.png": {
+   "bytes": 1458,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "a02d6a25a956aed5363a55bf314612c6aa2994c81b73af37297bb2c7ce64647c",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_orbital_destroyed_orange.png": {
+   "bytes": 1458,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "a02d6a25a956aed5363a55bf314612c6aa2994c81b73af37297bb2c7ce64647c",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_orbital_orange.png": {
+   "bytes": 1151,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "6f1bf739614ef27884eae11f9a0c731d52355e62e24cb8eda1c290836c0115dc",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_orbital_severe.png": {
+   "bytes": 1861,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "0420f3d76da2f7e3ce60312059e927a0f3a28df26e5332a4cf84d4dc79cc02b2",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_orbital_severe_orange.png": {
+   "bytes": 1840,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "ce150bb76c32eb391f14ab7bb119fbf7d79d9772e85e7a84f0a90612f02f7f6a",
    "status": "PROVISIONAL"
   },
   "structures/base_stone.png": {
@@ -1759,10 +1906,31 @@
    "status": "PROVISIONAL"
   },
   "structures/turret_arcane_empire.png": {
-   "bytes": 2459,
-   "origin": "outside_pack",
-   "phase": "era_arcane_empire_structures",
-   "sha256": "d981503c127b97002b5172d9ce0842d5766d92dbcd7686fc72931686b25c6133",
+   "bytes": 813,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "4b92206ca0a5a76c1033a4af43778d7ebcff4a699c5895388adefb5c22e89e48",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_arcane_empire_orange.png": {
+   "bytes": 815,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "fba7c3ba199cb30ace094e055775a3d55ac6201a8cfe63b5c6b3959a4e1a3775",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_arcane_empire_orange_sheet.png": {
+   "bytes": 1394,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "3e757dee5e07860678aa5cd1a99da9724bb2afea0ef8c671b641fe16da488272",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_arcane_empire_sheet.png": {
+   "bytes": 1380,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "eb1eb4b0b48056fb0fa360bbdec2415eee2c2bc94ab3965794710523f31b94db",
    "status": "PROVISIONAL"
   },
   "structures/turret_classical.png": {
@@ -1822,17 +1990,59 @@
    "status": "PROVISIONAL"
   },
   "structures/turret_mythic_dawn.png": {
-   "bytes": 2736,
-   "origin": "outside_pack",
-   "phase": "era_mythic_dawn_structures",
-   "sha256": "4719e137a94ab1a1d875a7cb12bf0347c4ee43060c99b7b3fab8255a4e517c29",
+   "bytes": 797,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "6cbc3135cf22d8ca449d01fb09b0b0b15e335bbc57106dd9b21e9763f87d19a4",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_mythic_dawn_orange.png": {
+   "bytes": 794,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "c20104f1d45afc6b9b248dc885e46341151e69a9e05a885737b06fd81a1fbcfb",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_mythic_dawn_orange_sheet.png": {
+   "bytes": 1472,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "e01e77b184e59d8d855df81c3a5e25848523d888a6b01dcc8ff937f77937c63f",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_mythic_dawn_sheet.png": {
+   "bytes": 1467,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "248f2d803f0adaf68a437ea0843cdf95dad5e8bb945c1f636f57e406e93a8985",
    "status": "PROVISIONAL"
   },
   "structures/turret_orbital.png": {
-   "bytes": 3554,
-   "origin": "outside_pack",
-   "phase": "era_orbital_structures",
-   "sha256": "dccf8922ae0b404a8a77188e658b6f9a296de58419d82d35e6e5c2c717f97ac7",
+   "bytes": 731,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "9495ac85b7b6e9ed3c1ef1e7a85cbedb91c11cac5ac76c345ab8b89cf9d4611a",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_orbital_orange.png": {
+   "bytes": 713,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "f1d182ff7095466fd8d25cd4a35ce6a8193fa10a5bfaee64bed714530df3f50c",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_orbital_orange_sheet.png": {
+   "bytes": 1287,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "29b78127db8ee2956e6a9f13544f4d0b9646f41967e456d1d3ad10280564ec6f",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_orbital_sheet.png": {
+   "bytes": 1302,
+   "origin": "outside_package",
+   "phase": "phase11",
+   "sha256": "1dc6027eedf098a50e13229957f930a74fe7f5d9fb453a5f463892b81c7e1129",
    "status": "PROVISIONAL"
   },
   "structures/turret_stone.png": {
@@ -2479,8 +2689,8 @@
   "ground": 8,
   "midground": 8,
   "props": 10,
-  "structures": 26,
-  "total": 353,
+  "structures": 56,
+  "total": 383,
   "ui": 70
  },
  "phases": {
@@ -2571,6 +2781,18 @@
     "generator": "pipelines/phase10_hud_pixel.py",
     "note": "Integer rectangles drawn by Pillow; no source image, no download.",
     "origin": "local_generation"
+   }
+  },
+  "phase11": {
+   "prepared_from": "assets/phase11/phase11_manifest.json",
+   "provenance": {
+    "generator": "age-evolution-art pixel/generate_environment.py + generate_turrets.py",
+    "note": "Generated by the art repository's own generators; this repository can read the result but cannot generate it.",
+    "origin": "outside_package",
+    "package": "C:\\Users\\jensg\\AppData\\Local\\AgeEvolutionRunners\\vibe-work\\art\\pixel",
+    "package_hash_mismatch": [],
+    "reproducible_here": false,
+    "revision": "d72fcc6dd7e222bc24ea0498a9772cbb1bbdf1b1"
    }
   }
  }

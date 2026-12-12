@@ -4,8 +4,8 @@
   "mythic_dawn": {
    "base": {
     "name": "stone rampart",
-    "height": 224,
-    "width": 160,
+    "height": 204,
+    "width": 196,
     "outline": [
      [
       -1.0,
@@ -78,8 +78,8 @@
    },
    "turret": {
     "name": "ballista tower",
-    "height": 112,
-    "width": 72,
+    "height": 154,
+    "width": 128,
     "outline": [
      [
       -0.6,
@@ -156,8 +156,8 @@
   "arcane_empire": {
    "base": {
     "name": "keep",
-    "height": 236,
-    "width": 168,
+    "height": 212,
+    "width": 214,
     "outline": [
      [
       -1.0,
@@ -246,8 +246,8 @@
    },
    "turret": {
     "name": "crossbow tower",
-    "height": 118,
-    "width": 66,
+    "height": 164,
+    "width": 128,
     "outline": [
      [
       -0.52,
@@ -328,8 +328,8 @@
   "orbital": {
    "base": {
     "name": "reactor",
-    "height": 244,
-    "width": 172,
+    "height": 228,
+    "width": 202,
     "outline": [
      [
       -1.0,
@@ -386,8 +386,8 @@
    },
    "turret": {
     "name": "hard-light pylon",
-    "height": 122,
-    "width": 92,
+    "height": 156,
+    "width": 128,
     "outline": [
      [
       -0.3,
@@ -689,6 +689,10 @@
    {
     "below": 0.33,
     "state": "broken"
+   },
+   {
+    "below": 0.15,
+    "state": "destroyed"
    }
   ]
  },
