@@ -309,6 +309,12 @@ class Match:
         old_max = base.max_health
         old_health = base.health
         new_max = era.base_health * self.config.base_health_scale
+        if self.config.era_pool_floor and new_max < base.max_health:
+            # Candidate rule (era-pool-floor): the era's flat pool is a floor,
+            # not an overwrite, so purchased reinforcement above it survives the
+            # advance. Kept behind a config flag so the default mirrors the
+            # shipped reset exactly.
+            new_max = base.max_health
         base.max_health = new_max
         if self.config.era_up_heal_fraction_of_missing is not None:
             # The shipped formula (battle.gd::advance_era): heal a fraction of what is

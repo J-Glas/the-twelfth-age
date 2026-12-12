@@ -16,7 +16,7 @@ sys.path.insert(0, str(HERE.parent))
 
 import age_sim  # noqa: E402
 from age_sim import Match, config_by_name, load_game_data  # noqa: E402
-from age_sim.ai import MonoPolicy, PassivePolicy, Policy, policy_by_name  # noqa: E402
+from age_sim.ai import MonoPolicy, PassivePolicy, policy_by_name  # noqa: E402
 from age_sim.combat import simulate_duel  # noqa: E402
 
 
@@ -288,6 +288,63 @@ class TestPolicies(unittest.TestCase):
             self.assertLessEqual(match.population(1), cfg.population_cap)
             if match.ended:
                 break
+
+
+class TestEraPoolFloor(unittest.TestCase):
+    """The era advance's pool rule: the shipped overwrite vs the floor candidate.
+
+    battle.gd::advance_era resets the pool to the next era's flat value, which
+    discards purchased reinforcement above it; the era-pool-floor candidate
+    treats the flat value as a floor. The shipped rule stays the simulator's
+    default so baseline numbers are comparable.
+    """
+
+    def _prepared_match(self, floor: bool):
+        cfg = config_by_name("shipped_efffda7", DATA)
+        cfg.era_pool_floor = floor
+        match = Match(DATA, cfg, seed=1,
+                      policies={0: PassivePolicy(), 1: PassivePolicy()})
+        match.economy[0].supplies = 10_000.0
+        match.economy[0].experience = 10_000.0
+        return match
+
+    def test_shipped_rule_discards_purchased_pool(self) -> None:
+        match = self._prepared_match(floor=False)
+        base = match.bases[0]
+        for _ in range(3):
+            self.assertTrue(match.upgrade_base(0))
+        purchased = base.max_health
+        self.assertGreater(purchased, match.data.era(1).base_health,
+                            "three purchases must lift the pool above the "
+                            "next era's flat value for the discard to bite")
+        self.assertTrue(match.advance_era(0))
+        self.assertEqual(base.max_health, match.data.era(1).base_health)
+        self.assertLess(base.max_health, purchased,
+                        "the shipped overwrite discards purchased pool")
+
+    def test_floor_keeps_purchased_pool(self) -> None:
+        match = self._prepared_match(floor=True)
+        base = match.bases[0]
+        for _ in range(3):
+            self.assertTrue(match.upgrade_base(0))
+        purchased = base.max_health
+        self.assertTrue(match.advance_era(0))
+        self.assertAlmostEqual(base.max_health, purchased, places=3)
+
+    def test_floor_preserves_the_top_up_path(self) -> None:
+        # Two purchases stay below the next era's flat pool, so both rules
+        # must top the pool up to the flat value identically.
+        for floor in (False, True):
+            with self.subTest(floor=floor):
+                match = self._prepared_match(floor=floor)
+                base = match.bases[0]
+                for _ in range(2):
+                    self.assertTrue(match.upgrade_base(0))
+                self.assertLess(base.max_health,
+                                match.data.era(1).base_health)
+                self.assertTrue(match.advance_era(0))
+                self.assertEqual(base.max_health,
+                                 match.data.era(1).base_health)
 
 
 class TestExperimentsShape(unittest.TestCase):

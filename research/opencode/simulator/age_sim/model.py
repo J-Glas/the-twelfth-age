@@ -215,6 +215,14 @@ class SimulationConfig:
     # ``None`` keeps the older candidate semantics (full heal, or fraction of the gained
     # maximum) so existing scenario results stay comparable.
     era_up_heal_fraction_of_missing: float | None = None
+    # Candidate: an era advance treats the era's base_health as a floor instead of
+    # overwriting the pool, so reinforcements a side paid for are never discarded.
+    # The shipped battle.gd::advance_era resets max_health to the next era's flat
+    # value, which clamps away purchased pool above it (three or more `Reinforce
+    # base` purchases in one era; era 0: 2281 -> 2100). False keeps the shipped
+    # overwrite so baseline numbers stay comparable; the era-pool-floor candidate
+    # package measures both rules.
+    era_pool_floor: bool = False
     # The shipped time-limit rule has no kill tiebreak: equal fractions within 2 % are a
     # draw, full stop (battle.gd::_check_end). The simulator's older tiebreak stays the
     # default so old scenario numbers do not silently change.
