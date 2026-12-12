@@ -27,6 +27,15 @@ Locked scope: 3 eras (`mythic_dawn`, `arcane_empire`, `orbital`) x 3 roles (`Mel
 - Never weaken or skip tests. Pass `run_suites.ps1 -Suite all`, `controller_check.py`, `ruff`, `gdlint`, `jscpd`, `gitleaks`, `Godot --check-only`, and `generate_third_party_notices.py --check`.
 - Use English code comments only. Commit atomically per task via `elc`. Max 3 repair attempts per blocker.
 
+## Agenten-Koordination
+
+- Create follow-up tasks yourself. Do not wait for Jens or Muse.
+- Open a GitHub issue with the matching runner label (`vibe-ready`, `agy-ready`, or `codex-ready`) or create a Devin task.
+- Include the goal, scope, non-goals, and acceptance criteria in each issue or Devin task.
+- Report each blocker immediately in a comment on the related GitHub issue. State what you need to continue.
+- Use your own branch for each task. Open a pull request against `master`. Do not merge it.
+- Keep costs at 0 EUR. Use a runner or Devin only if the task is free.
+
 ## Art Direction (owner decision 2026-12-12)
 
 - Pixel art on the AE Heavy Ink rules (`docs/ART_BIBLE.md` section 2,
