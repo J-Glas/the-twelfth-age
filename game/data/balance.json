@@ -49,6 +49,18 @@
  "difficulty": {
   "_about": "The five-tier ladder of docs/GAME_DESIGN_SPEC.md §3, as data. Every tier is the same AI with different *decisions*: no tier multiplies a unit's health or damage, because a harder AI that simply hits harder is a slider and not an opponent. `income_scale` is the one economy knob and it is deliberately small - the honest difference between Initiate and Grandmaster is what they train, when they advance and whether they fire an ability, not that one of them is richer. `counter_aware` makes the policy read the player's composition and answer it through the matrix under `combat`; `special_policy` decides whether an era special is fired at all (`never`), at the first opportunity (`ready`) or only into a cluster worth it (`clustered`); `defensive_turret_seconds` places a turret early when this side's base is being pushed. `hesitation_chance` exists for the reason it always did: two identical policies meeting mid-lane trade units until the time limit, so a small seeded hesitation stops the freeze. The tier names are the spec's, in the spec's order, and tests/difficulty.gd asserts exactly that.",
   "default": "soldier",
+  "spot_check": {
+   "_about": "How the ladder is judged when it is sampled as whole matches (issue #5, `difficulty` suite, artefact reports/difficulty_ladder.json). `min_match_seconds` is the floor below which a match is not a difficulty but a collision: one side was removed before either could play. The design target is 10-15 minutes (docs/factory/BETA_DECISIONS.md), so this floor is deliberately far below it and catches a collapse, not a pace that is merely quicker than the goal. `known_inversions` are tiers measured to be *easier* than the tier below them - the property that makes a ladder a list. Each entry names the issue that owns the defect; the suite fails on an inversion that is not declared here and also fails on a declared one that has disappeared, so the list cannot outlive the defect it records. An empty list is the goal.",
+   "min_match_seconds": 120.0,
+   "known_inversions": [
+    {
+     "tier": "veteran",
+     "easier_than": "soldier",
+     "issue": 5,
+     "measured": "3 seeds, scripted basic player: the player ends with 455 of 1500 base health against Veteran and 95 against Soldier, and wins all three matches on both. An isolated probe (game/tests/tier_probe.gd) puts the cause in when the tier advances an era, not in a unit number: the era-clear rule (docs/factory/BETA_DECISIONS.md) removes the AI's own army on the advance, and the earlier a tier advances the more pressure it throws away. Holding Veteran's advance thresholds at Soldier's values moves the player's closing base from 455 to 258; switching off its counter-aware pick moves it to 345. Neither knob alone restores the order, so this is a policy question, not a value to tune, and it is recorded open rather than guessed at."
+    }
+   ]
+  },
   "tiers": [
    {
     "id": "initiate",

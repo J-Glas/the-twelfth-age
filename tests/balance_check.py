@@ -11,6 +11,7 @@ Exit code 0 means every check passed; 1 means at least one failed.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -43,6 +44,28 @@ def load(name: str) -> dict:
     except json.JSONDecodeError as exc:  # pragma: no cover - only on a broken edit
         failures.append(f"{name} is not valid JSON: {exc}")
         return {}
+
+
+def load_report(name: str) -> dict:
+    """A committed measurement artefact. A missing one is a failure, not a skip: the published
+    balance table is built from these files, and a file that is not there is a report nobody
+    can reproduce."""
+    path = ROOT / "reports" / name
+    if not path.is_file():
+        failures.append(f"missing measurement artefact reports/{name}")
+        return {}
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:  # pragma: no cover - only on a broken write
+        failures.append(f"reports/{name} is not valid JSON: {exc}")
+        return {}
+
+
+def _balance_sha256() -> str:
+    """The digest the artefacts record, canonicalised the way Godot computes it: a CRLF
+    checkout must not change a number that says "the data is unchanged"."""
+    raw = (DATA / "balance.json").read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(raw).hexdigest()
 
 
 def main() -> int:
@@ -315,6 +338,76 @@ def main() -> int:
     for field in ("cost", "bounty", "attack_interval"):
         hits = re.findall(rf"\b{field}\s*=\s*[0-9]", script_text)
         check(not hits, f"no script hard-codes a {field} value", str(hits))
+
+    # --- the evidence a balance decision is read from (issue #5) -----------------------
+    # The two artefacts are committed measurements, not source: `reports/duel_matrix.json`
+    # (written by game/tests/duel.gd) and `reports/difficulty_ladder.json` (written by
+    # game/tests/difficulty.gd). Both pin themselves to the data they were measured from, and
+    # `scripts/balance_playtest.py` builds the published table out of them. A report cannot be
+    # judged here - only whether the evidence it reads is complete, closed and current.
+    duel = load_report("duel_matrix.json")
+    playtest = (duel.get("summary") or {}).get("playtest") or {}
+    roster = [row for row in playtest.get("units", []) if isinstance(row, dict)]
+    seeds = len((duel.get("rules") or {}).get("seeds") or [])
+    check(len(roster) == len(unit_rows),
+          "the duel matrix measures every roster unit", f"{len(roster)} of {len(unit_rows)}")
+    check(sorted(str(row.get("id")) for row in roster) == sorted(by_id),
+          "the duel matrix measures the units the roster declares")
+    wins = sum(int(row.get("wins", 0)) for row in roster)
+    losses = sum(int(row.get("losses", 0)) for row in roster)
+    draws = sum(int(row.get("draws", 0)) for row in roster)
+    check(wins == losses, "every duel in the matrix has one winner and one loser",
+          f"{wins} wins, {losses} losses")
+    expected_matchups = 2 * (len(unit_rows) - 1)
+    check(all(int(row.get("matchups", -1)) == expected_matchups for row in roster),
+          "every unit in the matrix met the whole roster from both sides",
+          str(expected_matchups))
+    check(wins + losses + draws == len(unit_rows) * expected_matchups,
+          "the matrix winrate ledger accounts for every matchup")
+    check(all(0.0 <= float(row.get("winrate", -1)) <= 1.0 for row in roster),
+          "every winrate in the matrix is a fraction")
+    check(all(int((row.get("ttk") or {}).get("runs", -1)) == expected_matchups * seeds
+              for row in roster),
+          "every unit in the matrix carries a time to kill for every run it was in")
+    eras_measured = [row for row in playtest.get("eras", []) if isinstance(row, dict)]
+    check(sorted(int(row.get("era_index", -1)) for row in eras_measured)
+          == sorted(int(era.get("index", -1)) for era in eras),
+          "the matrix measures every era the ages declare")
+    check(sum(int(row.get("units", 0)) for row in eras_measured) == len(unit_rows),
+          "every unit in the matrix belongs to exactly one era")
+
+    ladder = load_report("difficulty_ladder.json")
+    ladder_tiers = [row for row in ladder.get("tiers", []) if isinstance(row, dict)]
+    basic = [row for row in ladder_tiers if str(row.get("policy")) == "basic"]
+    check(sorted(str(row.get("tier")) for row in basic)
+          == sorted(str(tier.get("id")) for tier in balance.get("difficulty", {})
+                    .get("tiers", [])),
+          "the ladder spot check samples every declared tier")
+    check(len(ladder.get("matches", [])) == len(ladder_tiers)
+          * len((ladder.get("rules") or {}).get("seeds") or []),
+          "the ladder artefact holds one row per sampled match",
+          f"{len(ladder.get('matches', []))} rows for {len(ladder_tiers)} tier rows")
+    check(str(ladder.get("balance_sha256", "")) == _balance_sha256(),
+          "the ladder spot check was measured from the current balance.json")
+
+    # A declared inversion is a recorded defect. It has to match the matchups table beside
+    # it, so a declaration cannot linger after the tier it names was fixed - the same rule the
+    # `difficulty` suite enforces from the other side.
+    declared = {
+        (str(entry.get("tier")), str(entry.get("easier_than")))
+        for entry in balance.get("difficulty", {}).get("spot_check", {})
+        .get("known_inversions", [])
+        if isinstance(entry, dict)
+    }
+    measured = {
+        (str(basic[index]["tier"]), str(basic[index - 1]["tier"]))
+        for index in range(1, len(basic))
+        if float(basic[index].get("player_base", 0.0))
+        > float(basic[index - 1].get("player_base", 0.0))
+    }
+    check(declared == measured,
+          "every declared difficulty inversion is one the ladder artefact still measures",
+          f"declared {sorted(declared)}, measured {sorted(measured)}")
 
     print(json.dumps({
         "suite": "balance",
