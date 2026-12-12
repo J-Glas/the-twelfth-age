@@ -29,6 +29,9 @@ extends "res://tests/test_harness.gd"
 const BATTLE_SCENE := preload("res://scenes/battle.tscn")
 const SPEC_PATH := "../docs/GAME_DESIGN_SPEC.md"
 
+## The spot-check artefact, one level above the Godot project, beside the duel matrix.
+const LADDER_RELATIVE_PATH := "../reports/difficulty_ladder.json"
+
 ## The five names the spec gives, in the order the spec gives them. Read from the file by
 ## `_spec_tier_names()`; this constant is only the shape of what is expected there, used when
 ## the file is not reachable (an exported build has no docs/ beside it).
@@ -285,10 +288,16 @@ func _play_match(tier_id: String, seed_value: int, policy: String) -> Dictionary
 
 	var result := {
 		"tier": tier_id,
+		"policy": policy,
+		"seed": seed_value,
+		"seconds": snappedf(battle.match_time, 0.01),
+		"era_reached": battle.era_index(Battle.SIDE_PLAYER),
 		"result": battle.result,
 		"ended": battle.ended,
 		"player_base": battle.base_of(Battle.SIDE_PLAYER).health,
 		"enemy_base": battle.base_of(Battle.SIDE_ENEMY).health,
+		"player_base_max": battle.base_of(Battle.SIDE_PLAYER).max_health,
+		"enemy_base_max": battle.base_of(Battle.SIDE_ENEMY).max_health,
 		"player_lost": int(battle.economy[Battle.SIDE_PLAYER].get("units_lost", 0)),
 		"enemy_lost": int(battle.economy[Battle.SIDE_ENEMY].get("units_lost", 0)),
 		"player_specials": int(battle.economy[Battle.SIDE_PLAYER].get("specials_fired", 0)),
@@ -324,69 +333,138 @@ func _train_first_affordable(battle: Battle, cheapest_only: bool) -> bool:
 
 
 func _test_progression() -> void:
-	var seeds := [11, 23, 37]
-	var initiate := []
-	var grandmaster := []
-	var spam := []
-	var tactician_spam := []
-	for seed_value in seeds:
-		initiate.append(_play_match("initiate", int(seed_value), "basic"))
-		grandmaster.append(_play_match("grandmaster", int(seed_value), "basic"))
-		spam.append(_play_match("grandmaster", int(seed_value), "spam"))
-		tactician_spam.append(_play_match("tactician", int(seed_value), "spam"))
+	## The whole ladder, sampled once. Every tier is played by the naive player; the two tiers
+	## the brief calls unforgiving are played by the spammer as well, because "Tiers 4-5 punish
+	## single-unit spam" is the claim the top of the ladder is sold on. The sample is played
+	## once and then read by both the checks below and reports/difficulty_ladder.json, so a
+	## number the report quotes and a number a check compares cannot come from two runs.
+	var sample := _sample_ladder()
+	var matches: Array = sample["matches"]
+	var digest := _write_ladder(sample)
+	var spot: Dictionary = _data.balance.get("difficulty", {}).get("spot_check", {})
+	print("ladder: %d matches, %d tiers, %d seeds, file %s"
+		% [matches.size(), _data.difficulty_tiers().size(), sample["seeds"].size(),
+			digest.substr(0, 12)])
 
-	var initiate_wins := 0
-	for match in initiate:
-		if String(match["result"]) == "victory":
-			initiate_wins += 1
-	check(initiate_wins == seeds.size(),
-		"REQ-G04 Initiate is beatable by basic play",
-		"%d of %d" % [initiate_wins, seeds.size()])
+	var recorded := _read_ladder()
+	check(not recorded.is_empty(), "REQ-G04 the ladder spot check is recorded in reports/",
+		_ladder_path())
+	check(int(recorded.get("matches", []).size()) == matches.size(),
+		"REQ-G04 the recorded spot check holds every match",
+		"%d of %d" % [int(recorded.get("matches", []).size()), matches.size()])
+	# Pinned to the data it was measured from, for the same reason as the duel matrix: a tuned
+	# balance.json beside a stale spot check is a claim about a ladder that no longer exists.
+	check(String(recorded.get("balance_sha256", "")) == _balance_sha256(),
+		"REQ-G04 the recorded spot check was measured from the current balance.json",
+		"recorded %s, now %s" % [String(recorded.get("balance_sha256", "")), _balance_sha256()])
 
-	var grandmaster_wins := 0
-	for match in grandmaster:
-		if String(match["result"]) == "victory":
-			grandmaster_wins += 1
-	check(grandmaster_wins == 0,
-		"REQ-G04 Grandmaster is not beaten by the same basic play",
-		"%d of %d" % [grandmaster_wins, seeds.size()])
+	# --- every tier was sampled ---------------------------------------------------------
+	var tiers: Array = _data.difficulty_tiers()
+	var missing: Array = []
+	for tier in tiers:
+		var id := String(tier.get("id", ""))
+		if _tier_matches(matches, id, "basic").size() != 3:
+			missing.append(id)
+	check(missing.is_empty(), "REQ-G04 every tier is sampled by the naive player",
+		", ".join(PackedStringArray(missing)))
+	var top_spam := _tier_matches(matches, "grandmaster", "spam").size() \
+		+ _tier_matches(matches, "tactician", "spam").size()
+	check(top_spam == 6, "REQ-G04 both unforgiving tiers are sampled by the spammer",
+		str(top_spam))
 
-	var spam_wins := 0
-	for match in spam:
-		if String(match["result"]) == "victory":
-			spam_wins += 1
-	check(spam_wins == 0,
-		"REQ-G04 one-role spam does not beat Grandmaster",
-		"%d of %d" % [spam_wins, seeds.size()])
+	# --- no tier is trivial ---------------------------------------------------------------
+	# A match that ends in a few seconds is not a difficulty, it is a collision: one side was
+	# removed before either could play. The floor is data, because the number a collapse is
+	# told apart from belongs to the design, not to this suite.
+	var floor_seconds := float(spot.get("min_match_seconds", -1.0))
+	check(floor_seconds > 0.0, "REQ-G04 the triviality floor is a number in balance.json",
+		str(spot.get("min_match_seconds", "missing")))
+	var brief: Array = []
+	var shortest := -1.0
+	for match in matches:
+		var seconds := float(match["seconds"])
+		shortest = seconds if shortest < 0.0 else min(shortest, seconds)
+		if seconds < floor_seconds:
+			brief.append("%s/%s/%d: %.1f s" % [String(match["tier"]), String(match["policy"]),
+				int(match["seed"]), seconds])
+	check(brief.is_empty(), "REQ-G04 no tier is decided before the field is met",
+		"shortest %.1f s, floor %.1f s: %s" % [shortest, floor_seconds,
+			", ".join(PackedStringArray(brief.slice(0, 4)))])
 
-	var tactician_spam_wins := 0
-	for match in tactician_spam:
-		if String(match["result"]) == "victory":
-			tactician_spam_wins += 1
-	check(tactician_spam_wins == 0,
-		"REQ-G04 one-role spam does not beat Tactician either",
-		"%d of %d" % [tactician_spam_wins, seeds.size()])
+	# --- no tier is impossible ------------------------------------------------------------
+	# An impossible tier is one whose match never ends: the scripted player is neither beaten
+	# nor able to beat, so the ladder delivers a stalemate instead of an opponent. Every match
+	# therefore has to reach its own ending, and Initiate has to stay winnable.
+	var unended: Array = []
+	for match in matches:
+		if not bool(match["ended"]):
+			unended.append("%s/%s/%d" % [String(match["tier"]), String(match["policy"]),
+				int(match["seed"])])
+	check(unended.is_empty(), "REQ-G04 every scripted match on the ladder reaches its own ending",
+		", ".join(PackedStringArray(unended.slice(0, 4))))
 
-	# The same script ends in a different place on the two ends of the ladder. The measure is
-	# the two bases, because a body count is not comparable between a grind the player wins slowly
-	# and a rout the player loses quickly: measured on losses alone, Initiate looked harder than
-	# Grandmaster simply because the winning match lasted longer.
-	var initiate_player_base := 0.0
-	var grandmaster_player_base := 0.0
-	var initiate_enemy_base := 0.0
-	var grandmaster_enemy_base := 0.0
-	for match in initiate:
-		initiate_player_base += float(match["player_base"])
-		initiate_enemy_base += float(match["enemy_base"])
-	for match in grandmaster:
-		grandmaster_player_base += float(match["player_base"])
-		grandmaster_enemy_base += float(match["enemy_base"])
-	check(initiate_player_base > grandmaster_player_base,
-		"REQ-G04 the same play keeps its own base healthier on Initiate than on Grandmaster",
-		"%.0f vs %.0f" % [initiate_player_base, grandmaster_player_base])
-	check(grandmaster_enemy_base > initiate_enemy_base,
-		"REQ-G04 the same play leaves the AI's base standing on Grandmaster and not on Initiate",
-		"%.0f vs %.0f" % [grandmaster_enemy_base, initiate_enemy_base])
+	var initiate := _tier_matches(matches, "initiate", "basic")
+	var initiate_wins := _victories(initiate)
+	check(initiate_wins == initiate.size(), "REQ-G04 Initiate is beatable by basic play",
+		"%d of %d" % [initiate_wins, initiate.size()])
+
+	var grandmaster := _tier_matches(matches, "grandmaster", "basic")
+	var grandmaster_wins := _victories(grandmaster)
+	check(grandmaster_wins == 0, "REQ-G04 Grandmaster is not beaten by the same basic play",
+		"%d of %d" % [grandmaster_wins, grandmaster.size()])
+
+	var spam := _tier_matches(matches, "grandmaster", "spam")
+	var spam_wins := _victories(spam)
+	check(spam_wins == 0, "REQ-G04 one-role spam does not beat Grandmaster",
+		"%d of %d" % [spam_wins, spam.size()])
+
+	var tactician_spam := _tier_matches(matches, "tactician", "spam")
+	var tactician_spam_wins := _victories(tactician_spam)
+	check(tactician_spam_wins == 0, "REQ-G04 one-role spam does not beat Tactician either",
+		"%d of %d" % [tactician_spam_wins, tactician_spam.size()])
+
+	# --- the ladder is a ramp, not five labels -------------------------------------------
+	# The measure is the bases, because a body count is not comparable between a grind the
+	# player wins slowly and a rout the player loses quickly: on losses alone Initiate looked
+	# harder than Grandmaster simply because the winning match lasted longer.
+	var ramp: Array = []
+	for tier in tiers:
+		ramp.append(_tier_summary(String(tier.get("id", "")), tier, "basic",
+			_tier_matches(matches, String(tier.get("id", "")), "basic")))
+	for row in ramp:
+		print("  %-12s %-7s base %6.0f/%-6.0f enemy base %6.0f  %5.1f s  era %d  W%d L%d"
+			% [String(row["tier"]), String(row["policy"]), float(row["player_base"]),
+				float(row["player_base_max"]), float(row["enemy_base"]),
+				float(row["seconds"]), int(row["era_reached"]), int(row["victories"]),
+				int(row["defeats"])])
+	var breaks: Array = []
+	for index in range(1, ramp.size()):
+		if float(ramp[index]["player_base"]) > float(ramp[index - 1]["player_base"]):
+			breaks.append("%s|%s" % [String(ramp[index]["tier"]),
+				String(ramp[index - 1]["tier"])])
+	# A tier easier than the one below it makes the ladder a list. The measurement is allowed
+	# to find one - this one was found by this check - but it is not allowed to pass silently:
+	# every inversion has to be declared in `difficulty.spot_check.known_inversions` with the
+	# issue that owns it, so a new one fails the suite and a fixed one has to be undeclared.
+	var declared: Array = []
+	for entry in spot.get("known_inversions", []):
+		declared.append("%s|%s" % [String(entry.get("tier", "")),
+			String(entry.get("easier_than", ""))])
+	var undeclared: Array = []
+	for pair in breaks:
+		if not declared.has(String(pair)):
+			undeclared.append(String(pair).replace("|", " is easier than "))
+	var stale: Array = []
+	for pair in declared:
+		if not breaks.has(String(pair)):
+			stale.append(String(pair).replace("|", " is easier than "))
+	if not breaks.is_empty():
+		print("ramp: measured inversions %s, declared %s" % [str(breaks), str(declared)])
+	check(undeclared.is_empty(),
+		"REQ-G04 no tier is easier than the one below it unless the defect is declared",
+		", ".join(PackedStringArray(undeclared)))
+	check(stale.is_empty(), "REQ-G04 no declared inversion outlives the defect it records",
+		", ".join(PackedStringArray(stale)))
 
 	# The specials are actually fired by the tiers that declare one and never by Initiate.
 	var initiate_specials := 0
@@ -400,12 +478,140 @@ func _test_progression() -> void:
 	check(grandmaster_specials > 0,
 		"REQ-G04 Grandmaster fires the era special it is given", str(grandmaster_specials))
 
-	# The spammer's own report: it must be a real match, not a script that never resolved. A
-	# suite that "wins" because the loop exited early would be the cheapest way to fake this.
-	var played := 0
-	for match in spam:
-		if bool(match["ended"]):
-			played += 1
-	check(played == spam.size(),
-		"REQ-G04 every scripted match reaches its own ending",
-		"%d of %d" % [played, spam.size()])
+
+# --- the ladder sample and its artefact ---------------------------------------------------
+
+func _sample_ladder() -> Dictionary:
+	## Five tiers x three seeds for the naive player, plus the two unforgiving tiers for the
+	## spammer. Seeds are the acceptance parameters of this suite, not game tuning, so they are
+	## constants here and not in `game/data/`.
+	var seeds := [11, 23, 37]
+	var matches: Array = []
+	for tier in _data.difficulty_tiers():
+		var id := String(tier.get("id", ""))
+		for seed_value in seeds:
+			matches.append(_play_match(id, int(seed_value), "basic"))
+	for id in ["tactician", "grandmaster"]:
+		for seed_value in seeds:
+			matches.append(_play_match(id, int(seed_value), "spam"))
+	return {"seeds": seeds, "matches": matches}
+
+
+func _tier_matches(matches: Array, tier_id: String, policy: String) -> Array:
+	var picked: Array = []
+	for match in matches:
+		if String(match["tier"]) == tier_id and String(match["policy"]) == policy:
+			picked.append(match)
+	return picked
+
+
+func _victories(matches: Array) -> int:
+	var total := 0
+	for match in matches:
+		if String(match["result"]) == "victory":
+			total += 1
+	return total
+
+
+func _tier_summary(tier_id: String, tier: Dictionary, policy: String,
+		matches: Array) -> Dictionary:
+	## One line of the table: how the scripted player finished against this tier, averaged over
+	## the seeds. Bases are averaged in their own right - they are the measure a grind and a
+	## rout can both be read from.
+	var player_base := 0.0
+	var player_base_max := 0.0
+	var enemy_base := 0.0
+	var enemy_base_max := 0.0
+	var seconds := 0.0
+	var era_reached := 0
+	var victories := 0
+	var defeats := 0
+	for match in matches:
+		player_base += float(match["player_base"])
+		player_base_max += float(match["player_base_max"])
+		enemy_base += float(match["enemy_base"])
+		enemy_base_max += float(match["enemy_base_max"])
+		seconds += float(match["seconds"])
+		era_reached += int(match["era_reached"])
+		if String(match["result"]) == "victory":
+			victories += 1
+		elif String(match["result"]) == "defeat":
+			defeats += 1
+	var count: int = max(matches.size(), 1)
+	return {
+		"tier": tier_id,
+		"name": String(tier.get("name", "")),
+		"policy": policy,
+		"matches": matches.size(),
+		"victories": victories,
+		"defeats": defeats,
+		"winrate": snappedf(float(victories) / float(count), 0.001),
+		"seconds": snappedf(seconds / float(count), 0.01),
+		"player_base": snappedf(player_base / float(count), 0.1),
+		"player_base_max": snappedf(player_base_max / float(count), 0.1),
+		"enemy_base": snappedf(enemy_base / float(count), 0.1),
+		"enemy_base_max": snappedf(enemy_base_max / float(count), 0.1),
+		"era_reached": snappedf(float(era_reached) / float(count), 0.01),
+	}
+
+
+func _write_ladder(sample: Dictionary) -> String:
+	## The artefact. It is written from the sample this run played, never edited by hand, and
+	## pinned to the balance data it was measured from.
+	var matches: Array = sample["matches"]
+	var table: Array = []
+	for tier in _data.difficulty_tiers():
+		var id := String(tier.get("id", ""))
+		table.append(_tier_summary(id, tier, "basic", _tier_matches(matches, id, "basic")))
+	for id in ["tactician", "grandmaster"]:
+		table.append(_tier_summary(id, _data.difficulty_tier(id), "spam",
+			_tier_matches(matches, id, "spam")))
+	var report := {
+		"_about": "The five-tier difficulty ladder, played out by a scripted naive player and "
+			+ "by a single-role spammer (docs/GAME_DESIGN_SPEC.md section 3, docs/factory/"
+			+ "BETA_DECISIONS.md). Generated by game/tests/difficulty.gd and regenerated by the "
+			+ "`difficulty` suite; never edited by hand. One row per match, the tier table "
+			+ "above it. A match is a whole game played to its own ending through the same "
+			+ "public calls a human uses (train_unit, advance_era, use_special), so the numbers "
+			+ "are what the shipped rules do, not a model of them.",
+		"generated_by": "game/tests/difficulty.gd",
+		"balance_sha256": _balance_sha256(),
+		"rules": {
+			"step_seconds": DT,
+			"player_interval_seconds": PLAYER_INTERVAL,
+			"seeds": sample["seeds"],
+			"policies": ["basic", "spam"],
+			"note": "The player is scripted, not human: `basic` trains the dearest unit it can "
+				+ "afford, advances when it may and fires the special; `spam` trains the first "
+				+ "card only. Both are a floor of human play, not an optimal agent.",
+		},
+		"tiers": table,
+		"matches": matches,
+	}
+	var text := JSON.stringify(report, "  ") + "\n"
+	var file := FileAccess.open(_ladder_path(), FileAccess.WRITE)
+	if file == null:
+		failures.append("could not write %s" % _ladder_path())
+		check(false, "REQ-G04 the ladder spot check could be written", _ladder_path())
+		return ""
+	file.store_string(text)
+	file.close()
+	return text.sha256_text()
+
+
+func _read_ladder() -> Dictionary:
+	var path := _ladder_path()
+	if not FileAccess.file_exists(path):
+		return {}
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if typeof(parsed) == TYPE_DICTIONARY else {}
+
+
+func _ladder_path() -> String:
+	return ProjectSettings.globalize_path("res://").path_join(LADDER_RELATIVE_PATH).simplify_path()
+
+
+func _balance_sha256() -> String:
+	## Canonicalised like the duel matrix's digest: the number says "the data is unchanged",
+	## not "this machine checked the file out".
+	return FileAccess.get_file_as_string("res://data/balance.json").replace("\r\n", "\n").sha256_text()
