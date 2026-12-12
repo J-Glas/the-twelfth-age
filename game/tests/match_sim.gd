@@ -282,9 +282,35 @@ func _test_turret() -> void:
 	var ok := battle.buy_turret(Battle.SIDE_PLAYER)
 	check(ok, "REQ-B08 a turret can be bought")
 	check(battle.turrets_of(Battle.SIDE_PLAYER).size() == 1, "REQ-B08 the turret exists")
+	var base = battle.base_of(Battle.SIDE_PLAYER)
 	var turret = battle.turrets_of(Battle.SIDE_PLAYER)[0]
-	check(turret.x > battle.base_of(Battle.SIDE_PLAYER).x,
-		"REQ-B08 the turret stands in front of the base")
+	check(turret.x > base.x, "REQ-B08 the turret stands on its own side of the base")
+	# A turret is mounted on a slot on the base tower, not on the lane in front of it
+	# (docs/factory/BETA_DECISIONS.md, Bases & Turrets). Its hit box and its drawing are the
+	# same point, so both halves of that are measured here.
+	check(absf(turret.x - base.x) <= base.radius,
+		"REQ-B08 the turret is mounted on the base tower",
+		"turret x %0.1f, base x %0.1f, radius %0.1f" % [turret.x, base.x, base.radius])
+	var slot_y: float = turret.node.position.y if turret.node != null else 0.0
+	check(turret.node != null and slot_y < battle.ground_y(),
+		"REQ-B08 the mounted turret stands above the ground line",
+		"node y %0.1f, ground %0.1f" % [slot_y, battle.ground_y()])
+	check(turret.node != null and turret.fire_y < slot_y,
+		"REQ-B08 the mounted turret fires from its slot and not from its feet",
+		"fire y %0.1f, slot y %0.1f" % [turret.fire_y, slot_y])
+	# The slots are a stack, not a queue on the ground: each one is a different place.
+	var stack: Array = []
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 5000.0
+	battle.buy_turret(Battle.SIDE_PLAYER)
+	battle.buy_turret(Battle.SIDE_PLAYER)
+	for t in battle.turrets_of(Battle.SIDE_PLAYER):
+		stack.append(Vector2(t.x, t.node.position.y if t.node != null else 0.0))
+	check(stack.size() == 3, "REQ-B08 three turrets fill the three slots", str(stack.size()))
+	var unique := {}
+	for place in stack:
+		unique[place] = true
+	check(unique.size() == stack.size(), "REQ-B08 no two mounted turrets share a slot",
+		str(stack))
 	var intruder := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_sun_archer",
 		turret.x + 30.0 + 28.0 + 100.0)
 	var hp := intruder.health

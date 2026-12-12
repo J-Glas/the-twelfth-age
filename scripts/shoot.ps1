@@ -33,6 +33,7 @@ param(
     [double]$Camera = 0.0,
     [int]$Special = 0,
     [double]$Supplies = -1,
+    [int]$Turrets = 0,
     [switch]$Reimport
 )
 $ErrorActionPreference = 'Stop'
@@ -71,7 +72,7 @@ $psi.Arguments = (@('--path', 'game', '--rendering-method', 'gl_compatibility',
         '--script', 'res://tests/capture.gd', '--',
         "--scene=$Scene", "--out=reports/screenshots/$Out", "--sim=$Sim",
         "--era=$Era", "--lineup=$Lineup", "--camera=$Camera", "--special=$Special",
-        "--supplies=$Supplies") -join ' ')
+        "--supplies=$Supplies", "--turrets=$Turrets") -join ' ')
 $psi.UseShellExecute = $false
 $psi.CreateNoWindow = $true
 $psi.RedirectStandardOutput = $true

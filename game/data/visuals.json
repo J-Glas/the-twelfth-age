@@ -652,7 +652,10 @@
    "arcane_automaton": "plain",
    "orbital_blade": "plain",
    "orbital_railgun": "plasma",
-   "orbital_colossus": "shell"
+   "orbital_colossus": "shell",
+   "olympus_ballista": "bolt",
+   "sunfire_obelisk": "shell",
+   "ion_pod": "plasma"
   },
   "sprites": {
    "_about": "The delivered shot drawings (batch 04), one per weapon family named in `shapes`. Each is drawn at the `length` and `width` its shape already declares, so the art cannot outgrow the silhouette a test measures.",

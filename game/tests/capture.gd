@@ -22,19 +22,28 @@ extends SceneTree
 ##   --supplies=N          top the player's gold up to N just before the frame, so a screenshot
 ##                         can show the recruitment cards in their affordable state instead of
 ##                         the disabled plate a spent-out AI leaves behind
+##   --turrets=N           build N turrets on each side's base tower and hold the frame while one
+##                         of them is firing, so the mounted slots and their shots are visible
 
 var _target: String = "battle"
 var _out: String = "reports/gameplay_screenshot.png"
 var _sim_seconds: float = 45.0
 var _era: int = -1
 var _lineup: int = 0
-var _camera: float = 0.0
+## The camera's share of the lane, or -1 for "leave the view where the match put it". The
+## frame is captured a couple of engine frames after the build, and those frames pan the view
+## from the mouse if it happens to sit at a window edge; a capture that has steered the camera
+## must therefore re-apply it last, and 0.0 is a real position (the left limit), not "unset".
+var _camera: float = -1.0
 var _frames: int = 0
 ## Fire the player's era special immediately before the frame is taken, so one screenshot can
 ## show the ability actually resolving on the field instead of a button that is charged.
 var _special: bool = false
 ## The player's gold just before the capture; -1 leaves the match's own economy alone.
 var _supplies: float = -1.0
+## Turrets to build on each side before the capture, so a frame can show the slots on the base
+## tower and a mounted turret firing. 0 builds none.
+var _turrets: int = 0
 var _battle: Battle = null
 
 
@@ -56,6 +65,8 @@ func _initialize() -> void:
 			_special = int(arg.split("=")[1]) != 0
 		elif arg.begins_with("--supplies="):
 			_supplies = float(arg.split("=")[1])
+		elif arg.begins_with("--turrets="):
+			_turrets = int(arg.split("=")[1])
 
 
 func _process(_delta: float) -> bool:
@@ -177,6 +188,46 @@ func _build() -> void:
 				if battle.era_index(side) >= _era:
 					battle.economy[side]["experience"] = 0.0
 		elapsed += step
+	if _turrets > 0:
+		# A turret frame: one turret per slot on each base tower, placed after the match has
+		# been simulated so the frame shows intact mounts, then one target per turret inside
+		# its range. The frame is taken a few ticks after the first of them fires, which is the
+		# only moment that proves a mounted turret actually shoots.
+		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+			battle.economy[side]["supplies"] = 100000.0
+			for i in range(_turrets):
+				battle.buy_turret(side)
+		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+			var foe: int = Battle.SIDE_ENEMY if side == Battle.SIDE_PLAYER else Battle.SIDE_PLAYER
+			var roster: Array = battle.data.roster(battle.era_index(foe))
+			var toward := 1.0 if side == Battle.SIDE_PLAYER else -1.0
+			for turret in battle.turrets_of(side):
+				battle.spawn_unit_at(foe, String(roster[0]), float(turret.x) + toward * 170.0)
+		var slots: int = 0
+		# The frame is about the player's tower, so the shot that matters is the player's: a
+		# frame is only proof of a mounted turret firing when the shot in it belongs to a mount
+		# the camera can see, and when it has left the muzzle far enough to be seen at all.
+		var mounts: Dictionary = {}
+		for turret in battle.turrets_of(Battle.SIDE_PLAYER):
+			mounts[float(turret.fire_y)] = float(turret.x)
+			slots += 1
+		var travel := 110.0
+		for i in range(400):
+			battle._process(step)
+			var away := false
+			for shot in battle.projectiles:
+				if int(shot["side"]) != Battle.SIDE_PLAYER:
+					continue
+				for y in mounts:
+					if absf(float(shot["y"]) - float(y)) < 0.5 							and absf(float(shot["x"]) - float(mounts[y])) >= travel:
+						away = true
+			if away:
+				break
+		var flying: Array = []
+		for shot in battle.projectiles:
+			flying.append("%d@%0.0f,%0.0f" % [int(shot["side"]), float(shot["x"]),
+				float(shot["y"])])
+		print("turrets: %d player slots, shots in flight %s" % [slots, str(flying)])
 	if _supplies >= 0.0:
 		battle.economy[Battle.SIDE_PLAYER]["supplies"] = _supplies
 		if battle.hud != null:
@@ -196,8 +247,12 @@ func _build() -> void:
 		# already cleared.
 		for i in range(4):
 			battle._process(step)
-	if _camera > 0.0:
+	if _camera >= 0.0:
 		battle.set_camera_x(battle.camera_min()
 			+ (battle.camera_max() - battle.camera_min()) * clampf(_camera, 0.0, 1.0))
 		battle._apply_camera()
+	# Freeze the match for the grab. A capture is a still, and a node that keeps processing
+	# between the build and the grab pans the view from wherever the mouse happens to sit and
+	# advances the fight past the moment the frame exists to show.
+	battle.set_process(false)
 	print("simulated %ss: %s" % [str(elapsed), JSON.stringify(battle.snapshot())])
