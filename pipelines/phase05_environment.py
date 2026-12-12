@@ -66,6 +66,8 @@ class Vram(threading.Thread):
         self.peak = 0
         self.temp = 0.0
         self.running = True
+        # Why the last sample failed, so a summary can say "no reading" instead of "0 MB".
+        self.error = None
 
     def run(self):
         import subprocess
@@ -79,8 +81,10 @@ class Vram(threading.Thread):
                 used, temp = (int(float(x)) for x in out.split(","))
                 self.peak = max(self.peak, used)
                 self.temp = max(self.temp, temp)
-            except Exception:
-                pass
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                # Losing one sample is not a reason to abandon the run, but a sampler that
+                # was never able to read the GPU must not report a comfortable peak of 0.
+                self.error = str(exc)
             time.sleep(1.0)
 
 

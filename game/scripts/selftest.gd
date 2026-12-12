@@ -156,7 +156,9 @@ static func run(tree: SceneTree) -> int:
 		failures.append("both bases fell at once")
 
 	# Read the run stats before restart, which clears them.
-	var units_trained := int(battle.economy[Battle.SIDE_PLAYER]["units_trained"]) 		if battle.economy.has(Battle.SIDE_PLAYER) else 0
+	var units_trained := 0
+	if battle.economy.has(Battle.SIDE_PLAYER):
+		units_trained = int(battle.economy[Battle.SIDE_PLAYER]["units_trained"])
 	var kills := int(battle.economy[Battle.SIDE_PLAYER]["kills"]) 		if battle.economy.has(Battle.SIDE_PLAYER) else 0
 
 	# Restart must return the world to a clean starting state.
@@ -193,7 +195,6 @@ static func run(tree: SceneTree) -> int:
 	if out != "":
 		var handle := FileAccess.open(out, FileAccess.WRITE)
 		if handle != null:
-			handle.store_string(text + "
-")
+			handle.store_string(text + "\n")
 			handle.close()
 	return 0 if failures.is_empty() else 1

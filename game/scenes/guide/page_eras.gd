@@ -137,7 +137,8 @@ func show_era(index: int) -> void:
 	if index + 1 < g.catalog.era_count():
 		var next: Dictionary = g.catalog.era(index + 1)
 		progress.add_child(GuideUI.body(GuideText.t("era.progress.next",
-			{"name": GuideText.era_name(next), "cost": next["advance_cost"], "xp": next["advance_experience"]}), 14, GuideUI.BLUE))
+			{"name": GuideText.era_name(next), "cost": next["advance_cost"],
+				"xp": next["advance_experience"]}), 14, GuideUI.BLUE))
 	else:
 		progress.add_child(GuideUI.body(GuideText.t("era.progress.final"), 14, GuideUI.DIM))
 
@@ -164,7 +165,8 @@ func show_era(index: int) -> void:
 			b.add_theme_constant_override("icon_max_width", 44)
 		b.pressed.connect(func() -> void: g.open_unit(id))
 		strip.add_child(b)
-	units.add_child(GuideUI.body(GuideText.t("era.trainable", {"count": (e["trainable"] as Array).size()}), 13, GuideUI.DIM))
+	units.add_child(GuideUI.body(
+		GuideText.t("era.trainable", {"count": (e["trainable"] as Array).size()}), 13, GuideUI.DIM))
 
 	var t: Dictionary = e["turret"]
 	if not t.is_empty():

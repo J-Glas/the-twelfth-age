@@ -1,0 +1,39 @@
+[tool.ruff]
+# The Python side of Age Evolution: the asset pipelines, the deterministic checkers and the
+# controller. The GDScript half is gdlint's (`gdlintrc`).
+#
+# This file exists so the rule set is a decision in the repository instead of a flag somebody
+# typed once. The commit gate runs `ruff check --select E4,E7,E9,F`; everything below is a
+# superset of that, chosen for the two things this project has actually been bitten by:
+#
+#   * an error that was thrown away. `except:` with no type catches KeyboardInterrupt and
+#     SystemExit, and `except Exception: pass` turns a failed import into a silent empty
+#     result - both were part of "the failure that used to be silent" (commit 0a74a10, D-).
+#     E722 is the bare except, BLE the blind one, S110 the swallowed one.
+#   * code that is there but does nothing. F401 (unused import) and F841 (unused local) are
+#     the dead-code family ruff can prove without reading the program, which is exactly the
+#     kind of finding that should never be explained away in a review.
+#
+# Deliberately NOT selected: E501 (line length) - the pipelines have long, deliberately
+# unbroken format strings, and wrapping them makes a format string harder to read than the
+# glimpse of it that a terminal gives. T201 (print) - a pipeline prints its measurements; that
+# is its output, not debugging.
+line-length = 100
+target-version = "py312"
+src = ["pipelines", "scripts", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E4",   # import conventions: duplicate, unsorted, star
+    "E7",   # statements that are not statements (E702 semicolons), ambiguous names
+    "E9",   # runtime errors: syntax, unpacking, comparison to a literal
+    "F",    # pyflakes: undefined names, unused imports and locals, dead branches
+    "E722", # bare except
+    "BLE",  # blind except: the error class is thrown away
+    "S110", # try/except/pass: the error is swallowed
+]
+
+[tool.ruff.lint.per-file-ignores]
+# The deterministic checkers run a subprocess whose failure *is* the finding they report, and
+# the report is a JSON line, so a caught-and-reported exception is the contract here.
+"tests/controller_check.py" = ["S110"]

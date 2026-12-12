@@ -132,7 +132,7 @@ behind it are in <a href="phase03_qa.json">phase03_qa.json</a>. Facing direction
 verdict and has to be judged here.</p>
 <h2 style="margin-top:18px">Core roster (phase 03)</h2>
 {''.join(unit_section(u) for u in core)}
-{f"<h2 style='margin-top:22px'>Extension roster (scalability check)</h2>" + ''.join(unit_section(u) for u in ext) if ext else ''}
+{"<h2 style='margin-top:22px'>Extension roster (scalability check)</h2>" + ''.join(unit_section(u) for u in ext) if ext else ''}
 {prop_section()}
 {report_section(qa)}
 </body></html>"""

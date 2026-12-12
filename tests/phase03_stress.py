@@ -70,7 +70,6 @@ def main():
               "note": "one GPU job at a time; every stage below waits for the previous one"}
 
     print(f"[1/4] baseline {job}")
-    before = state()["jobs"][job]
     report["baseline"] = run(sel)
     report["baseline"]["wall_s_recorded"] = state()["jobs"][job].get("wall_s")
     report["baseline"]["cached"] = state()["jobs"][job].get("cached")

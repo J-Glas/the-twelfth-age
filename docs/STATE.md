@@ -1,0 +1,41 @@
+# STATE — Age Evolution (Open Beta v0.1)
+
+Persistent session state. Update this file, `docs/TASKS.md` and
+`docs/factory/BETA_DECISIONS.md` in the commit of the task that changes them.
+Never record a status other than `DONE`, `TODO`, `BLOCKED`, `PASS`, `FAIL`, `NOT VERIFIED`.
+
+## Now
+
+| Field | Value |
+| --- | --- |
+| Phase | Stage 01/02 — visual parity and gameplay alignment for Open Beta v0.1 |
+| Target release | Windows `.zip`, itch.io `Age Evolution - Open Beta v0.1` |
+| Feature freeze | Sunday 18:00 CET |
+| Open `P0` tasks | `T-002`, `T-006` .. `T-009` |
+| Next task | `T-006` (mount turrets onto stacked slots on base towers with distinct era bases and damage states; `T-002` waits for owner CC0 packs in `assets/packs/`) |
+| Budget | 0 EUR |
+| Last verified commit | `7ef7948` (`feat(fx): replace Polygon2D Era Special shards with pixel-art sprites`) |
+
+## Verified evidence
+
+| Gate | Status | Evidence |
+| --- | --- | --- |
+| `python tests/controller_check.py` | `PASS` | 44 checks, `{"suite": "controller", "status": "PASS"}` |
+| Static doc consolidation (`T-001`) | `DONE` | Byte-identical `cmp` against `origin/devin/release-kit`, `../age-evolution-qa-audit`, `../age-evolution-ux-polish` |
+| Pixel backdrops & ground line (`T-003`) | `DONE` | `assets/phase09/` synced, `_art_line` removed, `TEXTURE_FILTER_NEAREST` verified, 12/12 Godot suites + `ruff` + `gdlint` + `jscpd` + `gitleaks` PASS |
+| Era Special pixel VFX (`T-004`) | `DONE` | Zero `Polygon2D` in `battle_fx.gd`, pixel bolt/lance/plasma sprites verified in `beta_t004_era0..2_vfx.png`, 12/12 Godot suites + `controller_check` + `ruff` + `gdlint` + `jscpd` + `gitleaks` PASS |
+| Pixel 9-slice HUD & AoW1 cards (`T-005`) | `DONE` | 26 pixel 9-slice plates generated (`pipelines/phase10_hud_pixel.py`) and synced; zero `StyleBoxFlat` in battle HUD; `TEXTURE_FILTER_NEAREST`; 3 era themes and icon/gold cards verified in `beta_t005_era0..2.png`; 12/12 Godot suites + `controller_check` + `ruff` + `gdlint` + `jscpd` + `gitleaks` + `--check-only` + `generate_third_party_notices.py --check` PASS |
+
+## Blockers
+
+None.
+
+## Guardrails active in this phase
+
+- Budget 0 EUR. Private repositories only. Never touch `netcup-vps` or `~/.agents/`.
+- Static assets only (`PNG`, `WAV`, `OGG`, `TTF`, `OTF`, `JSON`, `TXT`, `LICENSE`).
+  Never run a third-party script or binary.
+- Every Godot CLI run is `--headless` and windowless.
+- Never weaken or skip a test. Max 3 repair attempts per blocker, then set `BLOCKED`.
+- `docs/DEV_STATE.json` and `docs/BACKLOG.json` stay the canonical machine ledgers.
+  `docs/TASKS.md` is the beta working ledger and does not replace them.

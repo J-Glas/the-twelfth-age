@@ -462,8 +462,6 @@ def cycle_qa(unit, cycle, declarations=None):
                     "medieval_armored) - but it simply does not exist on helmets and visors."},
     }
     if cycle == "death":
-        tol = 0.08
-        rising = [i for i in range(len(heights) - 1) if heights[i + 1] > heights[i] * (1 + tol)]
         cores = [r["core_height"] for r in reports]
         aspects = [r["core_aspect"] for r in reports]
         core_growth = [i for i in range(len(cores) - 1)

@@ -40,7 +40,12 @@ static func theme() -> Theme:
 	t.set_color("font_placeholder_color", "LineEdit", Color(0.5, 0.53, 0.6))
 	t.set_font_size("font_size", "LineEdit", 15)
 	for state in ["normal", "hover", "pressed", "disabled"]:
-		var box: StyleBoxFlat = (t.get_stylebox(state, "Button") as StyleBoxFlat).duplicate()
+		# The base theme draws buttons as pixel 9-slices, so the copy is a `StyleBox` and not a
+		# flat one: the guide's drop-downs must wear the same plate as every other button.
+		var source := t.get_stylebox(state, "Button") as StyleBox
+		if source == null:
+			continue
+		var box: StyleBox = source.duplicate()
 		box.content_margin_top = 5.0
 		box.content_margin_bottom = 5.0
 		t.set_stylebox(state, "OptionButton", box)

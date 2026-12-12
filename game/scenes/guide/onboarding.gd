@@ -78,6 +78,7 @@ func _ready() -> void:
 		plate.set_anchors_preset(Control.PRESET_FULL_RECT)
 		plate.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		plate.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		plate.modulate = Color(0.25, 0.26, 0.32, 1.0)
 		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(plate)
@@ -421,8 +422,9 @@ func _recruit(box: VBoxContainer) -> void:
 		var id := String(roster[i])
 		var row: Dictionary = catalog.data.unit(id)
 		var card := RosterCard.new()
-		card.setup(row, String(keys[i]) if i < keys.size() else "", catalog.data.unit_role(id),
-			catalog.data.role_glyph(catalog.data.unit_role(id)), catalog.data.is_provisional(id))
+		var role_key: String = catalog.data.unit_role(id)
+		card.setup(row, String(keys[i]) if i < keys.size() else "", role_key,
+			catalog.data.role_glyph(role_key), catalog.data.role_label(role_key))
 		cards.add_child(card)
 		card.button.focus_mode = Control.FOCUS_ALL
 		card.button.pressed.connect(func() -> void: demo_train(id))
@@ -609,7 +611,10 @@ func _controls(box: VBoxContainer) -> void:
 	card.add_child(grid)
 	grid.add_child(GuideUI.chip("%s … %s" % [facts.get("first_key", "?"), facts.get("last_key", "?")], GuideUI.INK))
 	grid.add_child(GuideUI.label(GuideText.t("ctl.train", facts), 15))
-	var actions := {"E": "ctl.e", "T": "ctl.t", "B": "ctl.b", "Space": "ctl.space", "V": "ctl.v", "R": "ctl.r", "Esc": "ctl.esc"}
+	var actions := {
+		"E": "ctl.e", "T": "ctl.t", "B": "ctl.b", "Space": "ctl.space",
+		"V": "ctl.v", "R": "ctl.r", "Esc": "ctl.esc",
+	}
 	for key in KEYS:
 		grid.add_child(GuideUI.chip(String(key), GuideUI.INK))
 		grid.add_child(GuideUI.label(GuideText.t(actions[key]), 15))

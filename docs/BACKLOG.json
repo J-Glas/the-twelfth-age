@@ -1686,7 +1686,211 @@
    ],
    "attempts": 1,
    "notes": "pipelines/phase08_import_ready_batches.py screened batch02b, batch04, batch06 and batch03 against their own READY manifests: 53 assets offered, 48 placed, 0 refused, 5 deferred with a written reason. Each one is checked on its sha256, its RGBA mode, its declared dimensions and - for a structure - the alpha bounding box measured by a common module, never on the batch's own fill claim. scripts/sync_game_assets.py stays the only path into game/ (D50) and everything lands PROVISIONAL. The batch06 HUD glyphs are deferred rather than placed: the shipped set is generator-owned, is verified byte-identical by the assets suite and carries marks the delivery drops. Two defects were found by scene_smoke REQ-K03 once its new checks were actually registered: a shot's fitted scale was overwritten by the facing (drawn at 2x the declared size) and the glow halo was read off the drawn node's polygon (a script error on every shell and plasma shot). Both are fixed and both now have a gate. Evidence: smoke 935 PASS, sim 85, balance 328, assets 686, tests/fresh_import_check.py PASS on a 704-texture cold import."
+  },
+  {
+   "id": "T-N01",
+   "title": "Zero-slop pass: strip baked team marks, floating ovals and in-field text; certify facing",
+   "milestone": "M1",
+   "priority": 1,
+   "status": "done",
+   "requires": [],
+   "requirements": [
+    "REQ-C04",
+    "REQ-G06",
+    "REQ-L01",
+    "REQ-L05"
+   ],
+   "verify": [
+    "smoke",
+    "assets",
+    "acceptance"
+   ],
+   "attempts": 1,
+   "notes": "Consolidation to docs/CREATIVE_DECISIONS.md + GAME_DESIGN_SPEC.md begins here. (1) The delivered phase03 sheets carried the studio's frame guides in their pixels: a solid 19-27 px team disc floating beside every head and a 1-2 px ground guide under every pair of feet, 357,960 guide pixels across 576 frames. pipelines/clean_unit_frames.py removes exactly the two saturated guide colours and proves nothing else changed; scripts/sync_game_assets.py now syncs from assets/phase03_clean, and tests/asset_integrity.py measures every shipped frame (0 guide pixels remain). (2) The runtime team ring (an ellipse drawn over each body) is gone; the team cue is the sprite tint plus the HUD's square/triangle badge. (3) The 'BASE 1335/2100' text beside each building is gone; a base states its health as a bar. (4) The HUD status rows lost the debug phrasings ('supplies', 'xp ...', 'Match time ... era advance needs N supplies'). (5) FACING: the previous fix was wrong. Measured on 12 units x 2 cycles, every delivered sheet is drawn looking RIGHT; the silhouette-centroid measure that certified 'left' was describing the weapon, not the face (8 sheets read left, 4 read right, all 12 look right). SOURCE_FACES is now per-unit data (units.json `faces`), the player is mirrored exactly when its sheet does not already look right and the enemy is its opposite, asserted for every unit and every animation state, corroborated by a face-brightness measure that reports the units it cannot read."
+  },
+  {
+   "id": "T-N02",
+   "title": "Minimalist AoW1 HUD, five-slot training queue with refund, scrolling camera and tooltip strip",
+   "milestone": "M2",
+   "priority": 2,
+   "status": "done",
+   "requires": [
+    "T-N01"
+   ],
+   "requirements": [
+    "REQ-B07",
+    "REQ-I03",
+    "REQ-L01",
+    "REQ-L05"
+   ],
+   "verify": [
+    "smoke",
+    "sim",
+    "guide",
+    "guide_playtest",
+    "acceptance"
+   ],
+   "attempts": 1,
+   "notes": "The simulation gained the rule the HUD was describing. economy[side].queue holds up to economy.queue_slots (5) entries; gold is deducted when the order is placed, the head of the queue is built for build_seconds(cost*balance.economy.build_seconds_per_cost), and cancel_queued() refunds the whole cost. A queued body counts against the population cap, so the cap cannot be discovered on arrival. The queue is part of state_lines(), so the fingerprint folds it. HUD: the resource strip shrank to two 13 px rows plus a 10 px legend; the clock, a 1x/2x speed toggle and pause moved to the top-right corner; the action row lost its keyboard captions (they moved into the tooltips) and gained five queue slots that paint their build and cancel on click; the one-line tooltip strip stays inside the frame. Lane: battlefield.width 1280 -> 2560 with a Camera2D limited to the field, pans with A/D or the arrow keys, with the mouse held at an edge, and with a click on the HUD overview strip. The painted plates are now TILED (alternating mirrored copies, one spare to the left) instead of stretched, because stretching a 1280 px painting over 2560 doubles every pixel; the midground tiles on its own phase so it covers one join. KNOWN LIMITATION, recorded rather than hidden: with two plates on a 2560 lane one mirrored join still falls in the sky where nothing covers it, visible as a faint vertical line; M4 replaces the plates with 2560-wide art. Golden match re-recorded (same scenario hash, different rules) because units now build before they walk. LEDGER REPAIR (2026-12-10): this task listed REQ-L02, an id that was removed from the ledger on 2026-12-09 because docs/PRODUCT_REQUIREMENTS.md never defined it (see the numbering note there); nothing was ever verified under it, so the dangling reference is gone rather than retro-fitted with a definition. tests/controller_check.py holds this invariant and now passes on the record."
+  },
+  {
+   "id": "T-N03",
+   "title": "Three-era sci-fi data, per-era turrets, cooldown era specials and a real counter matrix",
+   "milestone": "M3",
+   "priority": 1,
+   "status": "done",
+   "requires": [
+    "T-N02"
+   ],
+   "requirements": [
+    "REQ-B05",
+    "REQ-B06",
+    "REQ-G02",
+    "REQ-G03",
+    "REQ-G08",
+    "REQ-I02"
+   ],
+   "verify": [
+    "smoke",
+    "sim",
+    "balance",
+    "duel",
+    "guide",
+    "guide_playtest",
+    "assets"
+   ],
+   "attempts": 1,
+   "notes": "generated by pipelines/rewrite_eras.py: mythic_dawn, arcane_empire and orbital, three roles each, one turret and one special per era. Combat replaced its uniform multipliers with a six-by-six attack-versus-armour matrix, so REQ-G03's matchup table now discriminates instead of reporting 1.0 everywhere. The era ladder is three rungs (220/90 then 620/320). The duel suite's 'unbeaten' rule was corrected: it decided the flag from melee and ranged opponents only, so a unit that only the dearest siege walker answered counted as unbeaten. Known limitation for M4: era art is an alias of the delivered ages, so the Orbital Age still fields industrial-rifle sprites, and the recruitment bar needs a sideways scroll once the final era unlocks (its scrollbar is now visible)."
+  },
+  {
+   "id": "T-N04",
+   "title": "M4a pilot: a recruitment bar that cannot clip, and one forged era of pixel art",
+   "milestone": "M4",
+   "priority": 1,
+   "status": "done",
+   "requires": [
+    "T-N03"
+   ],
+   "requirements": [
+    "REQ-C01",
+    "REQ-C04",
+    "REQ-I03",
+    "REQ-L01",
+    "REQ-L05"
+   ],
+   "verify": [
+    "smoke",
+    "assets",
+    "sim",
+    "guide",
+    "guide_playtest",
+    "acceptance"
+   ],
+   "attempts": 1,
+   "notes": "Stage one of M4, gated on the owner's screenshot review before the other two eras are forged. (1) The recruitment bar wraps into two rows of compact cards when the roster outgrows a single row, and its scroll container no longer scrolls: nine cards at the final era, all whole, no clipped card, panel geometry unchanged. The smoke suite now measures the computed layout against the bar's declared width instead of eyeballing a screenshot. (2) pipelines/forge_pixel_art.py draws the era's art locally - Pillow only, integer nearest-neighbour upscale, no service and no model - and emits a 2560x720 plate, a 2560x224 midground band, a 512x256 ground tile and the three Mythic Dawn unit sheets (5 cycles, 2 teams, 256x256). Two artefacts the forge itself caught and refuses to ship again: legs drawn from the baseline up left a gap under the torso (a figure in two pieces), and a snow cap drawn as a detached bar above a summit read as an object floating over the mountain. (3) The renderer no longer mirrors a plate that already spans the lane: the only copy on screen was the mirrored one, so the field was reversed rather than tiled. Pending for M4b: the other two eras, and forged structures (the base and turret are still the delivered classical take and read as a different art style beside the forged plate). SUPERSEDED by T-N05 (owner instruction, 2026-12-10): the forged pixel art under assets/phase09_forge/, the forge wiring in scripts/sync_game_assets.py and pipelines/forge_pixel_art.py are reverted. Only the two-row recruitment bar layout logic survived, which is what T-N05 keeps."
+  },
+  {
+   "id": "T-N05",
+   "title": "Revert the procedural pixel art, close the duel's siege gap, and rebuild the HUD for native pixel art with per-era themes",
+   "milestone": "M4",
+   "priority": 1,
+   "status": "done",
+   "requires": [
+    "T-N04"
+   ],
+   "requirements": [
+    "REQ-C01",
+    "REQ-C04",
+    "REQ-G03",
+    "REQ-I03",
+    "REQ-I04",
+    "REQ-L01",
+    "REQ-L05"
+   ],
+   "verify": [
+    "assets",
+    "smoke",
+    "duel",
+    "sim",
+    "guide",
+    "guide_playtest",
+    "acceptance"
+   ],
+   "attempts": 1,
+   "notes": "Owner instruction: stop procedural pixel art. Reverted assets/phase09_forge/, pipelines/forge_pixel_art.py, the forge unit sheets and battlefield plates, the units.json art aliases and the forge source in the sync; kept the two-row bar. Closed the duel gap: _self_test_siege_dominance adds the synthetic siege falsification case (streak ends against a siege opponent, scores unmoved, an all-siege roster declares nothing). HUD: the legend sentence is gone, the 68 px era box is replaced by a 20 px top-edge cue, three era themes (mythic_dawn stone/bronze, arcane_empire iron/gold, orbital slate/cyan) swap panels, borders and accents on each advance, nearest-neighbour sampling and a non-antialiased font are pinned in project.godot, and a recruitment card carries a framed portrait slot instead of reading as a grey text button. Evidence: eleven suites PASS (2924 checks), reports/screenshots/m4c_era{0,1,2}_theme.png."
+  },
+  {
+   "id": "T-N06",
+   "title": "Hybrid Option C asset intake: the pack contract and the gate that stops art reaching the game",
+   "milestone": "M4",
+   "priority": 1,
+   "status": "pending",
+   "requires": [
+    "T-N05"
+   ],
+   "requirements": [
+    "REQ-C01",
+    "REQ-C05",
+    "REQ-L01"
+   ],
+   "verify": [
+    "assets",
+    "smoke"
+   ],
+   "attempts": 1,
+   "notes": "assets/packs/README.md states the contract - exact canvases, anchors, the right-facing convention with its stated limitation, the Blue-versus-Orange palette rules, the licences - and scripts/validate_asset_packs.py blocks a pack before import: wrong canvas (scale), padding under the feet, a body more than 48 px off centre, a structure off its baseline, a unit missing a cycle or a team, a portrait or icon at the wrong size, a licence outside the list, and a sheet that reads as facing left against a right-facing declaration. The gate runs on every sync and inside the assets suite; --self-test mirrors the shipped roster and blocks 11 of 12 mirrored sheets, naming the one it cannot read. The import path itself waits for the owner's ComfyUI plates and curated CC0 packs (OA-4): no pack is staged yet, and the gate passes an empty directory rather than pretending there is art."
+  },
+  {
+   "id": "T-N07",
+   "title": "Era art through the local ComfyUI: workflow, job list, palette lock and integration",
+   "milestone": "M4",
+   "priority": 1,
+   "status": "done",
+   "requires": [
+    "T-N05"
+   ],
+   "requirements": [
+    "REQ-C01",
+    "REQ-C05",
+    "REQ-K01",
+    "REQ-K02",
+    "REQ-L01",
+    "REQ-L05"
+   ],
+   "verify": [
+    "assets",
+    "smoke",
+    "sim",
+    "guide",
+    "guide_playtest",
+    "acceptance",
+    "export"
+   ],
+   "attempts": 1,
+   "notes": "ComfyUI 0.47.5 (project-local) with FLUX.2 Klein 4B fp8 + the pixel-art sprite LoRA, driven by a committed workflow (pipelines/comfyui/era_art_workflow.json) and a job list with fixed seeds (jobs_era_art.json). 15 images: 3 plates, 3 ground bands, 3 midground bands, 3 bases, 3 turrets, ~10-20 s each on the 4060 Ti. scripts/compose_era_packs.py enforces the contract: native grid, era palette in OKLab, exact per-era canvas from visuals.json, binary alpha, ground line locked at row 580. Six packs pass the gate and are synced. Two defects came from looking at frames: the plate regridded to 320 px read as a different game beside the 1280 px interface (plates are now palette-locked only), and an era advance dressed the background but not the buildings already standing, so the Arcane Empire kept the Mythic gate (Battle._redress_structures now swaps the texture inside the same drawn box). Evidence: eleven suites PASS, 2929 checks, reports/screenshots/overhaul_era{0,1,2}.png."
+  },
+  {
+   "id": "T-N08",
+   "title": "Unit art for the three eras: five cycles, both teams, one pixel density",
+   "milestone": "M4",
+   "priority": 1,
+   "status": "pending",
+   "requires": [
+    "T-N07"
+   ],
+   "requirements": [
+    "REQ-C01",
+    "REQ-C04",
+    "REQ-I03"
+   ],
+   "verify": [
+    "assets",
+    "smoke",
+    "duel"
+   ],
+   "attempts": 0,
+   "notes": "The remaining inconsistency (OA-5): every era's field, buildings and interface are now that era's art, and the soldiers are still the delivered sheets. A unit needs idle/walk/attack/hit/death for blue and orange on the 256 px canvas with the feet on row 254 and the pack gate's facing corroboration, so it is a generation and animation job, not one sprite."
   }
  ],
- "updated": "2026-12-10T15:34:50Z"
+ "updated": "2026-12-10T21:35:00Z"
 }

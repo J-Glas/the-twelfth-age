@@ -1,0 +1,162 @@
+{
+ "_about": "The era art jobs. One record per image, each with the prompt, the seed and the generation size, so the whole set is reproducible from this file plus scripts/generate_era_art.py. Seeds are fixed per asset and never randomised: a plate that changes every run is a plate nobody can compare against the last one.",
+ "_conventions": {
+  "view": "side view, facing right - the game mirrors the left side at runtime",
+  "no_text": "no text, no letters, no numbers, no watermark, no UI",
+  "palette": "colours are replaced by the era palette after generation (scripts/compose_era_packs.py), so a prompt only has to be in the right family",
+  "plates": "empty lane, no characters, horizon a fifth from the bottom, so the engine's ground band lands on it",
+  "mid": "a band, not a landscape: hills, walls or masts standing alone on a plain backdrop, cut out by BiRefNet, cropped to the 224 px band the renderer places at MID_CROP_TOP"
+ },
+ "jobs": [
+  {
+   "name": "plate_mythic_dawn",
+   "era": "mythic_dawn",
+   "kind": "plate",
+   "width": 1280,
+   "height": 720,
+   "seed": 7101,
+   "cutout": false,
+   "prompt": "empty ancient Greek battlefield background for a 2D side-scrolling strategy game, pixel art, ruined limestone arcades and bronze-age walls on the horizon, cypress trees, distant mountains, calm dusk sky, flat horizontal ground line one fifth from the bottom edge, no characters, no text, side view"
+  },
+  {
+   "name": "ground_mythic_dawn",
+   "era": "mythic_dawn",
+   "kind": "ground",
+   "width": 512,
+   "height": 512,
+   "seed": 7102,
+   "cutout": false,
+   "prompt": "seamless tileable texture of dry trampled earth and gravel with scattered small stones and a few patches of dry grass, top-down flat even lighting, pixel art, no shadows, no perspective, no single large object, the pattern fills the whole square evenly to every edge"
+  },
+  {
+   "name": "base_mythic_dawn",
+   "era": "mythic_dawn",
+   "kind": "base",
+   "width": 768,
+   "height": 1024,
+   "seed": 7103,
+   "cutout": true,
+   "prompt": "ancient bronze-age stone gatehouse fort, weathered limestone blocks, bronze fittings, a wooden gate with iron bands, banners, standing alone, side view facing right, pixel art, flat cel shading, dark ink outline, plain flat light grey background"
+  },
+  {
+   "name": "turret_mythic_dawn",
+   "era": "mythic_dawn",
+   "kind": "turret",
+   "width": 640,
+   "height": 1024,
+   "seed": 7104,
+   "cutout": true,
+   "prompt": "ancient bronze-age ballista tower on a square stone plinth, wooden bolt thrower aimed to the right, bronze and rope reinforcement, standing alone, side view facing right, pixel art, flat cel shading, dark ink outline, plain flat light grey background"
+  },
+  {
+   "name": "plate_arcane_empire",
+   "era": "arcane_empire",
+   "kind": "plate",
+   "width": 1280,
+   "height": 720,
+   "seed": 7201,
+   "cutout": false,
+   "prompt": "empty dark fantasy battlefield background for a 2D side-scrolling strategy game, pixel art, blackened iron walls and tall gothic towers on the horizon, arcane gold braziers and floating glowing sigils, storm clouds, flat horizontal ground line one fifth from the bottom edge, no characters, no text, side view"
+  },
+  {
+   "name": "ground_arcane_empire",
+   "era": "arcane_empire",
+   "kind": "ground",
+   "width": 512,
+   "height": 512,
+   "seed": 7202,
+   "cutout": false,
+   "prompt": "seamless tileable texture of cracked dark flagstones with iron studs and faint gold inlay lines, top-down flat even lighting, pixel art, no shadows, no perspective, no single large object, the pattern fills the whole square evenly to every edge"
+  },
+  {
+   "name": "base_arcane_empire",
+   "era": "arcane_empire",
+   "kind": "base",
+   "width": 768,
+   "height": 1024,
+   "seed": 7203,
+   "cutout": true,
+   "prompt": "dark fantasy iron fortress gate, riveted blackened steel plates, gothic pointed arch, arcane gold trim and a glowing rune keystone, banners, standing alone, side view facing right, pixel art, flat cel shading, dark ink outline, plain flat light grey background"
+  },
+  {
+   "name": "turret_arcane_empire",
+   "era": "arcane_empire",
+   "kind": "turret",
+   "width": 640,
+   "height": 1024,
+   "seed": 7204,
+   "cutout": true,
+   "prompt": "arcane sunfire obelisk turret on an iron base, dark stone shaft with gold inlay and a floating glowing crystal aimed to the right, standing alone, side view facing right, pixel art, flat cel shading, dark ink outline, plain flat light grey background"
+  },
+  {
+   "name": "plate_orbital",
+   "era": "orbital",
+   "kind": "plate",
+   "width": 1280,
+   "height": 720,
+   "seed": 7301,
+   "cutout": false,
+   "prompt": "empty science fiction battlefield background for a 2D side-scrolling strategy game, pixel art, ruined industrial megastructures and antenna towers on the horizon, shattered orbital ring arching across a dark violet sky, low fog, flat horizontal ground line one fifth from the bottom edge, no characters, no text, side view"
+  },
+  {
+   "name": "ground_orbital",
+   "era": "orbital",
+   "kind": "ground",
+   "width": 512,
+   "height": 512,
+   "seed": 7302,
+   "cutout": false,
+   "prompt": "seamless tileable texture of worn dark metal deck plating with rivet seams and cyan light strips, top-down flat even lighting, pixel art, no shadows, no perspective, no single large object, the pattern fills the whole square evenly to every edge"
+  },
+  {
+   "name": "base_orbital",
+   "era": "orbital",
+   "kind": "base",
+   "width": 768,
+   "height": 1024,
+   "seed": 7303,
+   "cutout": true,
+   "prompt": "science fiction fortified gate of a forward base, slate composite armour plates, cyan emitter strips, armoured blast door, antenna spires, standing alone, side view facing right, pixel art, flat cel shading, dark ink outline, plain flat light grey background"
+  },
+  {
+   "name": "turret_orbital",
+   "era": "orbital",
+   "kind": "turret",
+   "width": 640,
+   "height": 1024,
+   "seed": 7304,
+   "cutout": true,
+   "prompt": "science fiction point defence turret on a slate composite tripod base, twin cyan plasma barrels aimed to the right, warning stripes, standing alone, side view facing right, pixel art, flat cel shading, dark ink outline, plain flat light grey background"
+  },
+  {
+   "name": "mid_mythic_dawn",
+   "era": "mythic_dawn",
+   "kind": "mid",
+   "width": 1280,
+   "height": 384,
+   "seed": 7105,
+   "cutout": true,
+   "prompt": "midground hillside band for a 2D side-scrolling strategy game, pixel art, low rolling grassy hills, a few cypress trees and a ruined watchtower, silhouetted against the sky, standing alone on a plain flat light grey background, no ground plane, no sky, wide thin horizontal band composition"
+  },
+  {
+   "name": "mid_arcane_empire",
+   "era": "arcane_empire",
+   "kind": "mid",
+   "width": 1280,
+   "height": 384,
+   "seed": 7205,
+   "cutout": true,
+   "prompt": "midground band for a dark fantasy 2D side-scrolling strategy game, pixel art, low blackened iron walls, a broken gothic spire and hanging banners on a ridge, silhouetted, standing alone on a plain flat light grey background, no ground plane, no sky, wide thin horizontal band composition"
+  },
+  {
+   "name": "mid_orbital",
+   "era": "orbital",
+   "kind": "mid",
+   "width": 1280,
+   "height": 384,
+   "seed": 7305,
+   "cutout": true,
+   "prompt": "midground band for a science fiction 2D side-scrolling strategy game, pixel art, ruined antenna masts and a broken piece of orbital ring on a low ridge, silhouetted, standing alone on a plain flat light grey background, no ground plane, no sky, wide thin horizontal band composition"
+  }
+ ]
+}

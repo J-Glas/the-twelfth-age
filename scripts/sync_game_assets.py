@@ -26,11 +26,16 @@ import filecmp
 import hashlib
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "assets" / "phase03"
+# The cleaned delivery, not the raw one. pipelines/clean_unit_frames.py strips the studio's
+# baked frame guides - the solid team disc beside each head and the ground guide under the
+# feet - and writes the same layout here. The raw assets/phase03 stays as evidence, and this
+# is the only thing the game is ever synced from.
+SOURCE = ROOT / "assets" / "phase03_clean"
 ACCEPTANCE = ROOT / "reports" / "human_acceptance_phase03.json"
 TARGET = ROOT / "game" / "assets" / "units"
 MANIFEST = TARGET / "units_manifest.json"
@@ -43,8 +48,21 @@ PHASE07 = ROOT / "assets" / "phase07"
 # Art delivered by the independent studio as READY manifests, staged by
 # pipelines/phase08_import_ready_batches.py only after its hashes and box fill verify.
 PHASE08 = ROOT / "assets" / "phase08"
+PHASE09 = ROOT / "assets" / "phase09"
+# The pixel-art 9-slice interface chrome, drawn by pipelines/phase10_hud_pixel.py. It lands in
+# `ui/chrome/` beside the delivered batch06c chrome and does not replace it: the battle HUD
+# wears an era plate from here, the menus and the guide keep the neutral delivered set.
+PHASE10 = ROOT / "assets" / "phase10"
 ART_TARGET = ROOT / "game" / "assets"
 ART_MANIFEST = ART_TARGET / "art_manifest.json"
+# Outside art (Hybrid Option C): ComfyUI plates and structures, and curated CC0 unit sheets.
+# Nothing in `assets/packs/` is copied by this script yet - the gate runs first and refuses the
+# whole import while a pack is blocked, so art that fails its contract cannot reach game/
+# through a later phase by accident. See assets/packs/README.md.
+PACKS = ROOT / "assets" / "packs"
+PACK_GATE = ROOT / "scripts" / "validate_asset_packs.py"
+GODOT = ROOT / "tools" / "godot" / "Godot_v4.7.2-stable_win64_console.exe"
+GAME_DIR = ROOT / "game"
 
 ## The staged art phases, in the order they win. A later phase may stage a file at the same
 ## relative path as an earlier one - phase 06 replaced phase 05's battlefield plates and
@@ -53,6 +71,7 @@ ART_MANIFEST = ART_TARGET / "art_manifest.json"
 ## from a directory listing.
 PHASES = ((PHASE05, "phase05"), (PHASE06, "phase06"), (PHASE07, "phase07"),
           (PHASE08, "phase08"))
+POST_PACK_PHASES = ((PHASE09, "phase09"), (PHASE10, "phase10"))
 
 CYCLES = ("idle", "walk", "attack", "hit", "death")
 TEAMS = ("blue", "orange")
@@ -131,7 +150,7 @@ def plan(acceptance: dict) -> tuple[list[dict], dict]:
             "accepted that cycle; PROVISIONAL means the prototype uses it while the human "
             "verdict is still pending. PROVISIONAL is not approval."
         ),
-        "source": "assets/phase03",
+        "source": "assets/phase03_clean",
         "acceptance_record": "reports/human_acceptance_phase03.json",
         "frames_per_second": 10,
         "units": manifest_units,
@@ -192,20 +211,53 @@ def check(operations: list[dict], manifest: dict) -> list[str]:
     return problems
 
 
-def plan_art() -> tuple[list[dict], dict]:
-    """The staged environment, structure, menu and midground art, and the manifest it makes.
+PACK_ROUTES = {
+    # pack file prefix -> where it lands inside game/assets. The era id in the filename is what
+    # art_library.gd looks for first, before it falls back to the delivered age alias.
+    "plates/field_": "battlefield",
+    "plates/ground_": "battlefield",
+    "plates/mid_": "battlefield",
+    "structures/base_": "structures",
+    "structures/turret_": "structures",
+}
 
-    Same rule as the units: the tree on disk is derived, never authored. Everything here is
-    `PROVISIONAL` because no human has accepted it; a script may not approve art (D17).
 
-    A file staged by two phases is copied once, from the later phase, and the entry records
-    which phase won. Provenance travels with the art: who made it, with what, and whether it
-    could be made here again - which for the delivered batch it cannot.
+def plan_packs() -> dict[str, dict]:
+    """The outside art, routed into the same game paths the phases fill.
+
+    Packs are validated before they get here (the gate runs first in main), so this only maps
+    a file to its home. A pack file keeps its own name - `field_mythic_dawn.png` - which is how
+    the game finds era art before it falls back to the age it used to borrow.
     """
+    operations: dict[Path, dict] = {}
+    if not PACKS.is_dir():
+        return operations
+    for pack in sorted(p for p in PACKS.iterdir() if p.is_dir()):
+        manifest = pack / "pack.json"
+        if not manifest.is_file():
+            continue
+        for source in sorted(pack.rglob("*.png")):
+            relative = source.relative_to(pack).as_posix()
+            folder = None
+            for prefix, home in PACK_ROUTES.items():
+                if relative.startswith(prefix):
+                    folder = home
+                    break
+            if folder is None:
+                continue
+            target = ART_TARGET / folder / source.name
+            operations[target] = {"source": source, "target": target, "phase": pack.name}
+    return operations
+
+
+def _collect_phases(
+    phase_list: tuple[tuple[Path, str], ...],
+) -> tuple[list[dict], dict[str, dict], dict[str, dict]]:
+    """Collect staged art operations, manifest entries, and phase metadata."""
     operations: dict[Path, dict] = {}
     art: dict[str, dict] = {}
     phases: dict[str, dict] = {}
-    for phase_dir, phase_name in PHASES:
+    for phase_dir, phase_name in phase_list:
         if not phase_dir.is_dir():
             continue
         prepared = phase_dir / f"{phase_name}_manifest.json"
@@ -235,24 +287,48 @@ def plan_art() -> tuple[list[dict], dict]:
                 "phase": phase_name,
                 "origin": origin,
             }
+    return list(operations.values()), art, phases
+
+
+def _art_counts(art: dict[str, dict]) -> dict[str, int]:
+    """Count synced art entries by asset group."""
+    return {
+        "backdrops": sum(1 for name in art if name.startswith("battlefield/field_")),
+        "ground": sum(1 for name in art if name.startswith("battlefield/ground_")),
+        "midground": sum(1 for name in art if name.startswith("battlefield/mid_")),
+        "structures": sum(1 for name in art if name.startswith("structures/")),
+        "props": sum(1 for name in art if name.startswith("props/")),
+        "ui": sum(1 for name in art if name.startswith("ui/")),
+        "audio": sum(1 for name in art if name.startswith("audio/")),
+        "total": len(art),
+    }
+
+
+def plan_post_pack_art() -> tuple[list[dict], dict[str, dict], dict[str, dict]]:
+    """Collect post-pack pixel-regrid art layers that override raw packs."""
+    return _collect_phases(POST_PACK_PHASES)
+
+
+def plan_art() -> tuple[list[dict], dict]:
+    """The staged environment, structure, menu and midground art, and the manifest it makes.
+
+    Same rule as the units: the tree on disk is derived, never authored. Everything here is
+    `PROVISIONAL` because no human has accepted it; a script may not approve art (D17).
+
+    A file staged by two phases is copied once, from the later phase, and the entry records
+    which phase won. Provenance travels with the art: who made it, with what, and whether it
+    could be made here again - which for the delivered batch it cannot.
+    """
+    operations, art, phases = _collect_phases(PHASES)
     manifest = {
         "_about": "Art synced from the staged phases into the Godot project. Every entry is "
                   "PROVISIONAL: the game uses it, and nothing here claims a human accepted "
                   "it. Approval would be a human edit in reports/human_acceptance_phase03.json.",
         "phases": phases,
-        "counts": {
-            "backdrops": sum(1 for name in art if name.startswith("battlefield/field_")),
-            "ground": sum(1 for name in art if name.startswith("battlefield/ground_")),
-            "midground": sum(1 for name in art if name.startswith("battlefield/mid_")),
-            "structures": sum(1 for name in art if name.startswith("structures/")),
-            "props": sum(1 for name in art if name.startswith("props/")),
-            "ui": sum(1 for name in art if name.startswith("ui/")),
-            "audio": sum(1 for name in art if name.startswith("audio/")),
-            "total": len(art),
-        },
+        "counts": _art_counts(art),
         "art": art,
     }
-    return list(operations.values()), manifest
+    return operations, manifest
 
 
 def apply_art(operations: list[dict], manifest: dict) -> dict:
@@ -292,10 +368,61 @@ def check_art(operations: list[dict], manifest: dict) -> list[str]:
     return problems
 
 
+def pack_gate() -> int:
+    """Run the outside-art gate before anything is imported, and report what it found.
+
+    The gate is the only thing standing between a pack and `game/assets/`, so it runs on
+    every sync rather than on request: a pack staged with the wrong canvas or a left-facing
+    sheet stops the import here, with the file named, instead of arriving in the build.
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("validate_asset_packs", PACK_GATE)
+    if spec is None or spec.loader is None:
+        print(f"cannot load the pack gate at {PACK_GATE}", file=sys.stderr)
+        return 1
+    gate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gate)
+    report = gate.validate(PACKS)
+    for message in report.warnings:
+        print(f"pack warning: {message}", file=sys.stderr)
+    for message in report.blocking:
+        print(f"pack BLOCKED: {message}", file=sys.stderr)
+    if report.packs:
+        print(f"packs: {len(report.packs)} staged, {report.frames} frame(s) checked, "
+              f"{len(report.blocking)} blocking")
+    return 0 if not report.blocking else 1
+
+
+def refresh_godot_import() -> int:
+    """Refresh Godot's .godot/imported cache after PNG assets change."""
+    if not GODOT.is_file():
+        print(f"missing Godot console binary: {GODOT}", file=sys.stderr)
+        return 1
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    proc = subprocess.run(
+        [str(GODOT), "--headless", "--path", str(GAME_DIR), "--import"],
+        cwd=str(ROOT),
+        creationflags=flags,
+        check=False,
+    )
+    return proc.returncode
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="verify only; copy nothing")
+    parser.add_argument("--skip-packs", action="store_true",
+                        help="do not run the assets/packs gate (only for pipeline work "
+                             "inside this repository)")
+    parser.add_argument("--no-import", action="store_true",
+                        help="skip Godot --import cache refresh after copying assets")
     args = parser.parse_args(argv)
+
+    # Before the import, not after: a blocked pack must not reach game/ even once.
+    if not args.skip_packs and pack_gate() != 0:
+        print("the pack gate blocked this sync; nothing was imported", file=sys.stderr)
+        return 1
 
     acceptance = load_acceptance()
     operations, manifest = plan(acceptance)
@@ -304,6 +431,28 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     art_operations, art_manifest = plan_art()
+    merged_art: dict[Path, dict] = {op["target"]: op for op in art_operations}
+    # Outside art joins the same operation set, so one `--check` holds the whole tree - phases
+    # and packs - against its sources.
+    pack_operations = plan_packs()
+    for target, operation in pack_operations.items():
+        relative = target.relative_to(ART_TARGET).as_posix()
+        art_manifest["art"][relative] = {
+            "bytes": operation["source"].stat().st_size,
+            "sha256": sha256(operation["source"]),
+            "status": "PROVISIONAL",
+            "phase": operation["phase"],
+            "origin": "outside_pack",
+        }
+        merged_art[target] = operation
+    # Post-pack pixel regrid overrides earlier phases and raw packs for matching paths.
+    post_operations, post_art, post_phases = plan_post_pack_art()
+    art_manifest["phases"].update(post_phases)
+    art_manifest["art"].update(post_art)
+    for operation in post_operations:
+        merged_art[operation["target"]] = operation
+    art_manifest["counts"] = _art_counts(art_manifest["art"])
+    art_operations = list(merged_art.values())
     if args.check:
         problems = check(operations, manifest) + check_art(art_operations, art_manifest)
         for problem in problems[:20]:
@@ -329,13 +478,20 @@ def main(argv: list[str] | None = None) -> int:
         f"{result['pruned']} pruned); {accepted}/{total} cycles ACCEPTED, "
         f"the rest PROVISIONAL"
     )
+    changed = result["copied"] > 0 or result["pruned"] > 0
     if art_operations:
         art = apply_art(art_operations, art_manifest)
+        changed = changed or art["copied"] > 0 or art["pruned"] > 0
         print(
             f"synced {art['total']} staged art files into game/assets "
             f"({art['copied']} copied, {art['unchanged']} unchanged, "
             f"{art['pruned']} pruned); all PROVISIONAL"
         )
+    if changed and not args.no_import:
+        import_code = refresh_godot_import()
+        if import_code != 0:
+            print(f"Godot --import failed with exit code {import_code}", file=sys.stderr)
+            return import_code
     return 0
 
 

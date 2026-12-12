@@ -2,6 +2,10 @@ extends Node2D
 class_name Battle
 
 const FATAL := preload("res://scripts/fatal_data.gd")
+## The contact-effect and damage-number layer (game/scripts/battle_fx.gd): the rules of the
+## match and the drawing of their consequences are separate files, so a change to how an effect
+## looks cannot move a rule.
+const BattleFx := preload("res://scripts/battle_fx.gd")
 
 ## The battlefield: two bases, the units both sides train, projectiles, turrets, and the
 ## rules that decide a match.
@@ -20,6 +24,9 @@ signal refused(side: int, reason: String)
 ## An era was actually reached, and not merely affordable (REQ-I04). The HUD announces this
 ## moment; the simulation itself draws nothing from it.
 signal era_advanced(side: int, era_index: int)
+## An era special was fired. The HUD paints the cooldown from this rather than from a timer of
+## its own, so the button cannot show a charge the simulation does not have.
+signal special_fired(side: int, special_id: String)
 
 const SIDE_PLAYER := 0
 const SIDE_ENEMY := 1
@@ -57,7 +64,11 @@ const FX_FOOTFALL := "footfall"
 const FX_STRUCTURE := "structure"
 const FX_RECRUIT := "recruit"
 const FX_SMOKE := "smoke"
-const FX_KINDS := [FX_DUST, FX_DEBRIS, FX_MUZZLE, FX_FOOTFALL, FX_STRUCTURE, FX_RECRUIT, FX_SMOKE]
+## The era special's own effect. Not a bigger `debris`: an ability that reads as a hard hit is
+## a hit, and the one moment a match has must be legible as itself (spec §4, REQ-I04).
+const FX_SPECIAL := "era_special"
+const FX_KINDS := [FX_DUST, FX_DEBRIS, FX_MUZZLE, FX_FOOTFALL, FX_STRUCTURE, FX_RECRUIT,
+	FX_SMOKE, FX_SPECIAL]
 
 
 class Fighter extends RefCounted:
@@ -97,6 +108,10 @@ class Fighter extends RefCounted:
 	## turret that dies frees its place and the next purchase reuses it instead of standing
 	## on a living one (REQ-H01). Units and bases keep -1.
 	var slot: int = -1
+	## The world y a shot by this body leaves at. A turret is mounted on a slot on its base
+	## tower, so its shot has to start at the barrel on that slot instead of at the lane's one
+	## projectile height. Drawing only: no rule reads a shot's y. -1 means "the lane's height".
+	var fire_y: float = -1.0
 	var node: Node2D = null
 	var anim: AnimatedSprite2D = null
 	var transition_ghost: Sprite2D = null
@@ -114,15 +129,29 @@ var entities: Array = []
 var bases: Dictionary = {}
 var economy: Dictionary = {}
 var projectiles: Array = []
-var floating: Array = []
-## Effects that are on the field right now. Every one of them counts down and frees itself,
-## so this list is what a suite can read to see that nothing was left behind.
-var effects: Array = []
-## How many effects this match has started. Kept so the rate the field is asked to draw can
-## be measured instead of assumed (REQ-I02).
-var fx_spawns: int = 0
+## The contact effects and the floating damage numbers, in their own module (REQ-I02): the
+## battlefield decides *when* a thing happened, the layer decides how it is drawn and how long
+## it lives. These three names stay here because the HUD, the audio director and three suites
+## read them, and none of them should have to know where the list lives.
+var _fx: BattleFx = BattleFx.new(self)
+
+var effects: Array:
+	get:
+		return _fx.effects
+
+var floating: Array:
+	get:
+		return _fx.floating
+
+var fx_spawns: int:
+	get:
+		return _fx.fx_spawns
 
 var match_time: float = 0.0
+## How fast a frame of wall-clock is turned into simulation time (1x, 2x). Presentation only:
+## `step()` decides the match, and it is handed the scaled delta by `_process()`, so a speed
+## change alters nothing about what happens - it alters how long it takes to watch.
+var time_scale: float = 1.0
 var paused: bool = false
 var ended: bool = false
 var result: String = ""
@@ -130,23 +159,30 @@ var result: String = ""
 ## the clock stays at zero: a match on a broken data set is not a match (REQ-H05).
 var data_failed: bool = false
 var ai_controlled: Dictionary = {SIDE_PLAYER: false, SIDE_ENEMY: true}
+## The tier this match runs at (docs/GAME_DESIGN_SPEC.md §3). It changes the AI's decisions
+## and nothing about a unit: no health, damage or cost is multiplied by a difficulty.
+var difficulty_id: String = ""
+## The tier the menu last chose, so a match started from the menu carries the choice. A static
+## because the menu and the battlefield are different scenes and there is no run-time object
+## that outlives both; it is set by the menu and read by `setup()` as a default.
+static var selected_difficulty: String = ""
+## Nothing. The tier's economy knob is read at the point it applies (`_income_multiplier()`),
+## because it belongs to the side the tier actually drives: two scripted sides - the golden
+## match - must run on the neutral economy or a difficulty change would rewrite the recorded
+## trajectory of a match neither tier played.
 
 var _ai_timer: Dictionary = {SIDE_PLAYER: 0.0, SIDE_ENEMY: 0.0}
 var _next_uid: int = 1
 var _frames_cache: Dictionary = {}
 ## The simulation's generator, and the only one whose draws may change the match. Anything
-## that exists for the player's eyes draws from `_fx_rng` instead: while both used `_rng`, a
-## damage number's jitter moved every later hesitation roll, so turning the effect off decided
-## a different match (REQ-H01).
+## that exists for the player's eyes draws from the effect layer's own generator instead
+## (`game/scripts/battle_fx.gd`, seeded from the match seed with its own salt): while both
+## used `_rng`, a damage number's jitter moved every later hesitation roll, so turning the
+## effect off decided a different match (REQ-H01).
 var _rng := RandomNumberGenerator.new()
-var _fx_rng := RandomNumberGenerator.new()
-## The spawn window effects are charged to: at most `fx.max_spawns_per_second` of them may
-## start inside one second of match time, whatever the population is doing.
-var _fx_window_start: float = 0.0
-var _fx_window_count: int = 0
 ## Whether the purely visual effects are drawn at all: the floating damage numbers and the
 ## contact effects (REQ-I02). It is a display setting: it changes what is on screen and
-## nothing about the simulation, because every effect draws from `_fx_rng`.
+## nothing about the simulation, because every effect draws from the layer's generator.
 var show_effects: bool = true
 var reduced_motion: bool = false
 ## Visual-only knobs, read from `balance.json` -> `visuals`. Each one changes what is on
@@ -172,10 +208,19 @@ var _props: BattlefieldProps
 ## The soundscape. Every cue is synthesised in this repository; the director fires them from
 ## events and never from a rule (REQ-L06).
 var _audio: AudioDirector
+## The camera that scrolls the lane. The field is 2560 px wide and the window is 1280, so the
+## view is a window onto a lane twice its width: it pans with the arrow keys, with a mouse
+## held near an edge, and with a click on the HUD's overview strip. Its limits are the field,
+## so a pan can never show the void past either base.
+var camera: Camera2D
+var camera_x: float = 0.0
 var _ground_y: float = 600.0
 var _unit_height: float = 132.0
 var _bounds: Dictionary = {}
-var hud: CanvasLayer = null
+## The HUD is a typed dependency, not a duck-typed maybe. It used to be loaded by path
+## and probed with `has_method()` before every call, which meant renaming the callback
+## silently stopped the training queue from refreshing and nothing anywhere said so.
+var hud: BattleHud = null
 
 
 func _ready() -> void:
@@ -193,7 +238,7 @@ func background() -> BattlefieldBackground:
 	return _background
 
 
-func field_era() -> int:
+func _field_era() -> int:
 	## The era the battlefield is dressed for: the furthest either side has advanced. The
 	## lane is shared, so an era-up dresses the whole field for both players instead of
 	## letting one side's backdrop lag behind the other's.
@@ -209,7 +254,7 @@ func _refresh_background() -> void:
 	## `res://data/palette.json` and never touches the simulation (REQ-I01).
 	if _background == null or not is_instance_valid(_background) or data == null or data_failed:
 		return
-	var era_of_field := field_era()
+	var era_of_field := _field_era()
 	var era_row := data.visuals_for_era(era_of_field)
 	if _props != null and is_instance_valid(_props):
 		_props.build(_bounds, String(data.era(era_of_field).get("id", "")))
@@ -237,7 +282,8 @@ func setup(options: Dictionary = {}) -> void:
 	_loaded_settings = PresentationSettings.read(_settings_path) if options.is_empty() \
 		or bool(options.get("load_preferences", false)) else {}
 	_rng.seed = int(options.get("seed", 1))
-	_fx_rng.seed = int(options.get("seed", 1)) ^ FX_SEED_SALT
+	_fx.seed_rng(int(options.get("seed", 1)) ^ FX_SEED_SALT)
+	_resolve_difficulty(String(options.get("difficulty", "")))
 	show_effects = bool(options.get("show_effects", _loaded_settings.get("show_effects", true)))
 	reduced_motion = bool(options.get("reduced_motion", _loaded_settings.get(
 		"reduced_motion", false)))
@@ -254,17 +300,14 @@ func setup(options: Dictionary = {}) -> void:
 	_smoke_at.clear()
 	_shake = 0.0
 	position = Vector2.ZERO
+	time_scale = 1.0
 	match_time = 0.0
 	paused = false
 	ended = false
 	result = ""
 	_next_uid = 1
 	projectiles.clear()
-	floating.clear()
-	effects.clear()
-	fx_spawns = 0
-	_fx_window_start = 0.0
-	_fx_window_count = 0
+	_fx.clear()
 	_ai_timer = {SIDE_PLAYER: 0.0, SIDE_ENEMY: 0.0}
 	ai_controlled = {
 		SIDE_PLAYER: bool(options.get("player_ai", false)),
@@ -306,7 +349,7 @@ func _clear_world() -> void:
 	entities.clear()
 	bases.clear()
 	economy.clear()
-	effects.clear()
+	_fx.clear()
 	_background = null
 	_props = null
 	hud = null
@@ -353,6 +396,135 @@ func _build_layers() -> void:
 	_effect_layer.name = "Effects"
 	_effect_layer.z_index = int(data.balance_number("depth", "effect_z", 200))
 	add_child(_effect_layer)
+	_fx.attach_layer(_effect_layer)
+	_build_camera()
+	# Every texture this era needs has now been asked for, so this is the one moment where a
+	# miss can be named instead of degrading the field silently. Bounded to once per path, and
+	# silent under a suite, which has its own assertions about the same list.
+	ArtLibrary.report_missing()
+
+
+func _build_camera() -> void:
+	## One camera for the lane, created with the world and limited to it. The HUD is a
+	## CanvasLayer, so it never moves with the view.
+	var width := float(_bounds.get("width", 1280))
+	var height := float(_bounds.get("height", 720))
+	camera = Camera2D.new()
+	camera.name = "Camera"
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = int(width)
+	camera.limit_bottom = int(height)
+	camera.limit_smoothed = false
+	camera.position_smoothing_enabled = false
+	camera.enabled = true
+	add_child(camera)
+	camera_x = _camera_home()
+	_apply_camera()
+
+
+func _camera_home() -> float:
+	## Where the view starts: the player's base, left-hand side, which is where the first thing
+	## that happens happens.
+	return camera_min()
+
+
+func camera_min() -> float:
+	var view := view_width()
+	return view * 0.5
+
+
+func camera_max() -> float:
+	var width := lane_width()
+	return maxf(camera_min(), width - view_width() * 0.5)
+
+
+func lane_width() -> float:
+	## How wide the battlefield is, in world units. Public because the HUD draws the overview
+	## strip from it and had been reading `data.balance.battlefield.width` itself: two readers
+	## of one number means two fallbacks, and the day they disagree the overview lies about the
+	## lane the camera is panning (REQ-B07).
+	return maxf(float(_bounds.get("width", 1280)), 1.0)
+
+
+func ground_y() -> float:
+	## The y of the ground line, in world units. Public because the effect layer places a damage
+	## number relative to it, and the alternative was a second reader of the same balance row.
+	return _ground_y
+
+
+func hud_panel_box() -> Vector2:
+	## The bottom HUD panel as (y, height). The panel is the HUD's, but the numbers are the
+	## battlefield's, so the battlefield answers for them instead of the HUD reaching into the
+	## balance table (the coupling this replaced). One call, because two accessors for one box
+	## is how the two ends of a panel drift apart.
+	return Vector2(float(_bounds.get("hud_bottom_panel_y", 620)),
+		float(_bounds.get("hud_bottom_panel_height", 100)))
+
+
+func view_width() -> float:
+	## The window's own width in world units. Read from the viewport, and falling back to the
+	## declared field width so a headless run (where the viewport is 1280 by default) still
+	## answers with a number the limits can be built from.
+	## The window's own width, which is a project setting and therefore known before the node
+	## is in the tree. Falling back to the field width was wrong: at setup time it made the
+	## window as wide as the lane, and the camera then believed there was nothing to pan to.
+	var view := float(ProjectSettings.get_setting("display/window/size/viewport_width", 1280))
+	if is_inside_tree():
+		var measured := float(get_viewport().get_visible_rect().size.x)
+		if measured > 0.0:
+			view = measured
+	return clampf(view, 320.0, float(_bounds.get("width", 1280)))
+
+
+func set_camera_x(x: float) -> void:
+	camera_x = clampf(x, camera_min(), camera_max())
+	_apply_camera()
+
+
+func pan_camera(step: float) -> void:
+	set_camera_x(camera_x + step)
+
+
+func camera_fraction() -> float:
+	## 0 at the left limit, 1 at the right: what the overview strip paints.
+	var span := camera_max() - camera_min()
+	return 0.0 if span <= 0.0 else clampf((camera_x - camera_min()) / span, 0.0, 1.0)
+
+
+func _apply_camera() -> void:
+	if camera != null and is_instance_valid(camera):
+		camera.position = Vector2(camera_x, float(_bounds.get("height", 720)) * 0.5)
+	var travelled := camera_x - camera_min()
+	if _background != null and is_instance_valid(_background):
+		_background.set_view_offset(travelled)
+	if _props != null and is_instance_valid(_props):
+		_props.set_parallax(Vector2(-travelled, 0.0))
+
+
+func _pan_from_input(delta: float) -> void:
+	## Three ways to move the view, because a lane twice the window's width is only usable if
+	## looking down it costs nothing: A/D and the arrow keys, the mouse held at an edge, and the
+	## overview strip in the HUD (which calls set_camera_x directly).
+	if paused or ended:
+		return
+	var speed := float(_bounds.get("camera_pan_speed", 900.0))
+	var direction := 0.0
+	if Input.is_action_pressed("ui_right") or Input.is_physical_key_pressed(KEY_D):
+		direction += 1.0
+	if Input.is_action_pressed("ui_left") or Input.is_physical_key_pressed(KEY_A):
+		direction -= 1.0
+	var edge := float(_bounds.get("camera_edge_px", 28.0))
+	if is_inside_tree():
+		var mouse := get_viewport().get_mouse_position()
+		var view := get_viewport().get_visible_rect().size
+		if mouse.x >= 0.0 and mouse.x <= view.x and mouse.y >= 0.0 and mouse.y <= view.y:
+			if mouse.x <= edge:
+				direction -= 1.0
+			elif mouse.x >= view.x - edge:
+				direction += 1.0
+	if direction != 0.0:
+		pan_camera(direction * speed * delta)
 
 
 func _structure_z() -> int:
@@ -385,6 +557,16 @@ func _build_side(side: int) -> void:
 		"base_upgrades": 0,
 		"turrets_bought": 0,
 		"units_trained": 0,
+		# The training queue: what has been paid for and is not on the field yet. Each entry
+		# is {"unit_id", "elapsed", "build_seconds"} and the head of the list is the unit being
+		# built. Gold is spent when the entry is queued, so a full queue is a decision, and a
+		# cancel refunds every coin of it.
+		"queue": [],
+		# Seconds until the era special is ready again. It belongs to the side, not to the
+		# ability, because a side can advance an era mid-cooldown and the new ability inherits
+		# the charge rather than resetting it - an era advance is not a free second strike.
+		"special_cooldown": 0.0,
+		"specials_fired": 0,
 		"units_lost": 0,
 		"kills": 0,
 		"damage_dealt": 0.0,
@@ -413,13 +595,19 @@ func _build_side(side: int) -> void:
 
 
 func _build_hud() -> void:
-	var script = load("res://scripts/hud.gd")
-	if script == null:
-		return
-	hud = script.new()
+	hud = BattleHud.new()
 	hud.name = "Hud"
 	hud.battle = self
 	add_child(hud)
+
+
+func _notify_queue_changed() -> void:
+	## One owner for the queue-refresh call, so the three places that change the queue cannot
+	## drift apart. A missing HUD is a real state (it is freed during teardown); a HUD that is
+	## present but has no callback was the silent case and is now named.
+	if hud == null or not is_instance_valid(hud):
+		return
+	hud.on_queue_changed()
 
 
 # --- public API used by the HUD, the AI and the tests -----------------------------------
@@ -464,18 +652,18 @@ func population_cap() -> int:
 	return int(data.balance.get("match", {}).get("population_cap", 12))
 
 
-func next_era_available(side: int) -> bool:
+func _next_era_available(side: int) -> bool:
 	return era_index(side) + 1 < data.era_count()
 
 
-func era_advance_cost(side: int) -> float:
-	if not next_era_available(side):
+func _era_advance_cost(side: int) -> float:
+	if not _next_era_available(side):
 		return -1.0
 	return float(data.era(era_index(side) + 1).get("advance_cost", 0))
 
 
 func era_advance_experience(side: int) -> float:
-	if not next_era_available(side):
+	if not _next_era_available(side):
 		return -1.0
 	return float(data.era(era_index(side) + 1).get("advance_experience", 0))
 
@@ -490,7 +678,12 @@ func can_train(side: int, unit_id: String) -> Dictionary:
 		return {"ok": false, "reason": "era locked"}
 	if supplies(side) < float(row.get("cost", 0)):
 		return {"ok": false, "reason": "not enough supplies"}
-	if population(side) >= population_cap():
+	if queue_of(side).size() >= queue_capacity():
+		return {"ok": false, "reason": "queue full"}
+	# A body being built is a body that is coming, so it counts against the cap. Without this
+	# a player could queue five units at a full population and only learn about it when they
+	# arrived one by one.
+	if population(side) + queue_of(side).size() >= population_cap():
 		return {"ok": false, "reason": "population full"}
 	if ended:
 		return {"ok": false, "reason": "match over"}
@@ -506,16 +699,201 @@ func train_unit(side: int, unit_id: String) -> bool:
 		return false
 	var row := data.unit(unit_id)
 	economy[side]["supplies"] = supplies(side) - float(row["cost"])
-	economy[side]["units_trained"] = int(economy[side]["units_trained"]) + 1
-	_spawn_unit(side, unit_id)
-	_spawn_recruit(side)
+	var queue: Array = economy[side]["queue"]
+	queue.append({
+		"unit_id": unit_id,
+		"cost": float(row["cost"]),
+		"elapsed": 0.0,
+		"build_seconds": build_seconds(unit_id),
+	})
+	# The queue changed, so the HUD's slots are stale from this instant, not from the next
+	# frame: a card that still reads "ready" after five units are queued is a lie.
+	_notify_queue_changed()
 	return true
 
 
+func queue_capacity() -> int:
+	return int(data.balance.get("economy", {}).get("queue_slots", 5))
+
+
+func build_seconds(unit_id: String) -> float:
+	## How long one unit takes to build. Per unit because it is a function of what the unit is:
+	## a cheap body arrives quickly and a heavy one is a commitment the enemy can answer.
+	var row := data.unit(unit_id)
+	if row.has("build_seconds"):
+		return maxf(0.1, float(row["build_seconds"]))
+	var per_cost := float(data.balance.get("economy", {}).get("build_seconds_per_cost", 0.08))
+	return maxf(0.1, float(row.get("cost", 10)) * per_cost)
+
+
+func complete_builds(side: int) -> int:
+	## Finish every build in a side's queue at once, through the same path a finished build
+	## takes. This is a verification seam, not a rule: the suites that ask "is a body on the
+	## field after it was ordered" would otherwise have to advance the clock by a build time
+	## and then reason about what else moved in those seconds. Nothing in the game calls it.
+	var built := 0
+	while not (economy.get(side, {}).get("queue", []) as Array).is_empty():
+		_tick_queue(1e9)
+		built += 1
+		if built > 64:
+			break
+	return built
+
+
+func queue_of(side: int) -> Array:
+	## The queue as data, in build order. A copy: the caller cannot edit the match's state by
+	## editing what it was handed.
+	return (economy.get(side, {}).get("queue", []) as Array).duplicate(true)
+
+
+func queue_progress(side: int, index: int = 0) -> float:
+	## 0..1 of the entry at `index`, and 0 for anything that is not there.
+	var queue := queue_of(side)
+	if index < 0 or index >= queue.size():
+		return 0.0
+	var entry: Dictionary = queue[index]
+	var total := maxf(0.001, float(entry.get("build_seconds", 0.001)))
+	return clampf(float(entry.get("elapsed", 0.0)) / total, 0.0, 1.0)
+
+
+func cancel_queued(side: int, index: int) -> bool:
+	## Take a unit back out of the queue and refund every coin it cost. Cancelling is not a
+	## penalty action: the spec asks for a full refund, so the player can change their mind
+	## about a heavy unit without being taxed for thinking.
+	if ended or paused:
+		refused.emit(side, "match over" if ended else "paused")
+		return false
+	var queue: Array = economy.get(side, {}).get("queue", [])
+	if index < 0 or index >= queue.size():
+		refused.emit(side, "empty slot")
+		return false
+	var entry: Dictionary = queue[index]
+	economy[side]["supplies"] = supplies(side) + float(entry.get("cost", 0.0))
+	queue.remove_at(index)
+	_notify_queue_changed()
+	return true
+
+
+func special_of(side: int) -> Dictionary:
+	## The era special this side has unlocked right now, straight from the data. Empty when the
+	## file or the era has none, which the HUD shows as no button at all.
+	return data.special_for_era(era_index(side))
+
+
+func special_ready(side: int) -> float:
+	## How far through the charge the ability is, 0..1. The HUD paints this; nothing decides on
+	## it, so a cooldown can never make a rule.
+	var row := special_of(side)
+	var cooldown := float(row.get("cooldown", 0.0))
+	if cooldown <= 0.0:
+		return 1.0
+	var left := float(economy.get(side, {}).get("special_cooldown", 0.0))
+	return clampf(1.0 - left / cooldown, 0.0, 1.0)
+
+
+func can_use_special(side: int) -> Dictionary:
+	var row := special_of(side)
+	if row.is_empty():
+		return {"ok": false, "reason": "no special in this era"}
+	if ended:
+		return {"ok": false, "reason": "match over"}
+	if paused:
+		return {"ok": false, "reason": "paused"}
+	if float(economy.get(side, {}).get("special_cooldown", 0.0)) > 0.0:
+		return {"ok": false, "reason": "recharging"}
+	if supplies(side) < float(row.get("cost", 0.0)):
+		return {"ok": false, "reason": "not enough supplies"}
+	return {"ok": true, "reason": ""}
+
+
+func use_special(side: int) -> bool:
+	## Fire this side's era special. The damage goes through `_apply_damage`, the same path a
+	## projectile takes, so an ability can never resolve a hit the combat model would not: the
+	## multiplier for the special's attack type against the target's armour class applies, and
+	## the kills it makes are credited to the side that fired it.
+	var check := can_use_special(side)
+	if not bool(check["ok"]):
+		refused.emit(side, String(check["reason"]))
+		return false
+	var row := special_of(side)
+	economy[side]["supplies"] = supplies(side) - float(row.get("cost", 0.0))
+	economy[side]["special_cooldown"] = float(row.get("cooldown", 0.0))
+	economy[side]["specials_fired"] = int(economy[side].get("specials_fired", 0)) + 1
+	_apply_special_strikes(side, row)
+	_kick(2.2)
+	special_fired.emit(side, String(row.get("id", "")))
+	return true
+
+
+func _apply_special_strikes(side: int, row: Dictionary) -> void:
+	## The strikes are spread across the enemy half of the lane rather than stacked on one body:
+	## an ability that only ever hit the front unit would be a bigger arrow, not a special.
+	var enemy := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
+	var strikes := maxi(1, int(row.get("strikes", 1)))
+	var radius := float(row.get("radius", 150.0))
+	var damage := float(row.get("damage", 0.0))
+	var low := float(_bounds.get("player_spawn_x" if enemy == SIDE_PLAYER else "enemy_spawn_x", 0.0))
+	var high := low
+	for f in entities:
+		if f.side == enemy and f.alive and f.kind != "base":
+			low = minf(low, f.x)
+			high = maxf(high, f.x)
+	var span := maxf(high - low, radius)
+	for index in range(strikes):
+		var share := 0.5 if strikes == 1 else float(index) / float(strikes - 1)
+		var at := low + span * (0.25 + share * 0.5)
+		# A base is a target too, but it is never the only one: the strike lands on the lane.
+		for f in entities.duplicate():
+			if f.side != enemy or not f.alive:
+				continue
+			if absf(f.x - at) > radius:
+				continue
+			_apply_damage(side, f, damage)
+		_spawn_special_column(at, row)
+		_spawn_effect(FX_DEBRIS, at, _ground_y - 40.0, _dust_colour())
+		if _audio != null:
+			_audio.play(String(row.get("sound", "structure")), 0.0)
+
+
+func _spawn_special_column(at: float, row: Dictionary) -> void:
+	## The ability's own mark: a column of the special's colour climbing from the ground where
+	## the strike lands, so an era special is one look across all three eras and one no ordinary
+	## blow produces. Three puffs rather than one, because the rise is what reads as "from the
+	## sky" and a single sprite hovering in the air reads as a floating bug.
+	##
+	## The ability's `kind` goes with each puff: it is the fact the effect layer needs to draw
+	## the shape that belongs to this era (a bolt, a lance, a plasma orb), and it is passed here
+	## because the caller is what knows which ability fired.
+	var tint := Color.from_string(String(row.get("fx_colour", "")), _dust_colour())
+	var shape := String(row.get("kind", ""))
+	for step in range(3):
+		_fx.spawn(FX_SPECIAL, at + _fx.jitter(-10.0, 10.0),
+			_ground_y - 16.0 - float(step) * 46.0, tint.lightened(0.06 + 0.05 * float(step)),
+			true, shape)
+
+
+func _tick_queue(delta: float) -> void:
+	## Build the head of each side's queue. One at a time, in the order they were bought: the
+	## queue is a plan, and a plan that completes out of order is not one.
+	for side in SIDES:
+		var queue: Array = economy.get(side, {}).get("queue", [])
+		if queue.is_empty():
+			continue
+		var entry: Dictionary = queue[0]
+		entry["elapsed"] = float(entry.get("elapsed", 0.0)) + delta
+		if float(entry["elapsed"]) < float(entry.get("build_seconds", 0.0)):
+			continue
+		queue.pop_front()
+		economy[side]["units_trained"] = int(economy[side]["units_trained"]) + 1
+		_spawn_unit(side, String(entry.get("unit_id", "")))
+		_spawn_recruit(side)
+		_notify_queue_changed()
+
+
 func can_advance_era(side: int) -> Dictionary:
-	if not next_era_available(side):
+	if not _next_era_available(side):
 		return {"ok": false, "reason": "final era"}
-	if supplies(side) < era_advance_cost(side):
+	if supplies(side) < _era_advance_cost(side):
 		return {"ok": false, "reason": "not enough supplies"}
 	if experience(side) < era_advance_experience(side):
 		return {"ok": false, "reason": "not enough experience"}
@@ -531,7 +909,7 @@ func advance_era(side: int) -> bool:
 	if not bool(check["ok"]):
 		refused.emit(side, String(check["reason"]))
 		return false
-	economy[side]["supplies"] = supplies(side) - era_advance_cost(side)
+	economy[side]["supplies"] = supplies(side) - _era_advance_cost(side)
 	economy[side]["era_index"] = era_index(side) + 1
 	var era := data.era(era_index(side))
 	var base: Fighter = bases[side]
@@ -550,6 +928,7 @@ func advance_era(side: int) -> bool:
 	# follows the same rule, so it is emitted here rather than inferred by an observer that
 	# would have to remember the previous era itself (REQ-I04).
 	_refresh_background()
+	_redress_structures(side)
 	_spawn_era_change(side)
 	_kick(3.0)
 	era_advanced.emit(side, era_index(side))
@@ -564,7 +943,7 @@ func base_upgrade_cost(side: int) -> float:
 	return round(base_cost * pow(growth, bought) + era_index(side) * base_cost * 0.5)
 
 
-func can_upgrade_base(side: int) -> Dictionary:
+func _can_upgrade_base(side: int) -> Dictionary:
 	if ended:
 		return {"ok": false, "reason": "match over"}
 	if paused:
@@ -575,7 +954,7 @@ func can_upgrade_base(side: int) -> Dictionary:
 
 
 func upgrade_base(side: int) -> bool:
-	var check := can_upgrade_base(side)
+	var check := _can_upgrade_base(side)
 	if not bool(check["ok"]):
 		refused.emit(side, String(check["reason"]))
 		return false
@@ -605,7 +984,12 @@ func can_buy_turret(side: int) -> Dictionary:
 		return {"ok": false, "reason": "paused"}
 	if _free_turret_slot(side) < 0:
 		return {"ok": false, "reason": "turret slots full"}
-	if population(side) >= population_cap():
+	if queue_of(side).size() >= queue_capacity():
+		return {"ok": false, "reason": "queue full"}
+	# A body being built is a body that is coming, so it counts against the cap. Without this
+	# a player could queue five units at a full population and only learn about it when they
+	# arrived one by one.
+	if population(side) + queue_of(side).size() >= population_cap():
 		return {"ok": false, "reason": "population full"}
 	if supplies(side) < float(row.get("cost", 0)):
 		return {"ok": false, "reason": "not enough supplies"}
@@ -625,6 +1009,23 @@ func _free_turret_slot(side: int) -> int:
 		if not taken.has(i):
 			return i
 	return -1
+
+
+func _turret_mount(side: int, slot: int) -> Vector2:
+	## Where a turret stands: on a slot of its own base tower, never on the lane in front of
+	## it (BETA_DECISIONS.md, Bases & Turrets). The slots stack up the tower and step back
+	## toward it, so a second turret stands above and behind the first instead of beside it.
+	## `x` is the body's place on the lane and decides what it can reach; `y` is the drawing
+	## only. Both numbers are data, so the stack can move without a rule moving with it.
+	var base_x: float = float(_bounds.get("player_base_x" if side == SIDE_PLAYER
+		else "enemy_base_x", 92))
+	var direction := 1.0 if side == SIDE_PLAYER else -1.0
+	var offset := float(_bounds.get("turret_slot_offset", 44))
+	var spacing := float(_bounds.get("turret_slot_spacing", 28))
+	var ground := float(_bounds.get("turret_mount_height", 44))
+	var stack := float(_bounds.get("turret_mount_stack", 58))
+	return Vector2(base_x + direction * (offset - spacing * float(slot)),
+		_ground_y - ground - stack * float(slot))
 
 
 func buy_turret(side: int) -> bool:
@@ -648,7 +1049,7 @@ func toggle_pause() -> void:
 func restart() -> void:
 	setup({"seed": _rng.seed, "player_ai": ai_controlled[SIDE_PLAYER],
 		"enemy_ai": ai_controlled[SIDE_ENEMY], "load_preferences": true,
-		"settings_path": _settings_path})
+		"settings_path": _settings_path, "difficulty": difficulty_id})
 
 
 func save_preferences() -> bool:
@@ -692,11 +1093,12 @@ func step(delta: float) -> void:
 		return
 	match_time += delta
 	_tick_economy(delta)
+	_tick_queue(delta)
 	_tick_ai(delta)
 	_tick_fighters(delta)
 	_tick_projectiles(delta)
-	_tick_floating(delta)
-	_tick_effects(delta)
+	_fx.tick_floating(delta)
+	_fx.tick(delta)
 	_tick_attrition(delta)
 	_separate()
 	_check_end()
@@ -736,7 +1138,8 @@ func _tick_attrition(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	step(delta)
+	_pan_from_input(delta)
+	step(delta * maxf(time_scale, 0.0))
 	_sync_views()
 	_tick_animation_blends(delta)
 	_refresh_structure_damage()
@@ -747,7 +1150,10 @@ func _tick_economy(delta: float) -> void:
 	var cap := float(data.balance.get("economy", {}).get("supply_cap", 900))
 	for side in SIDES:
 		var rate := float(data.era(era_index(side)).get("supply_per_second", 5.0))
+		rate *= _income_multiplier(side)
 		economy[side]["supplies"] = min(cap, supplies(side) + rate * delta)
+		economy[side]["special_cooldown"] = maxf(0.0,
+			float(economy[side].get("special_cooldown", 0.0)) - delta)
 
 
 func _tick_fighters(delta: float) -> void:
@@ -811,7 +1217,7 @@ func _base_retaliate(base: Fighter) -> void:
 			best_gap = gap
 	if best != null:
 		base.cooldown = base.attack_interval
-		_apply_damage(base.side, best, base.damage, false, 0.0, base.attack_type)
+		_apply_damage(base.side, best, base.damage, 0.0, base.attack_type)
 
 
 func _move(f: Fighter, delta: float) -> void:
@@ -847,7 +1253,7 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 		projectiles.append({
 			"side": attacker.side,
 			"x": attacker.x,
-			"y": _projectile_height(attacker.side),
+			"y": _shot_height(attacker),
 			"target": target,
 			"speed": attacker.projectile_speed,
 			"damage": attacker.damage,
@@ -857,14 +1263,25 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 		})
 		_spawn_muzzle_flash(attacker)
 	else:
-		_apply_damage(attacker.side, target, attacker.damage, false, 0.0, attacker.attack_type)
+		_apply_damage(attacker.side, target, attacker.damage, 0.0, attacker.attack_type)
 		_spawn_impact_dust(attacker, target)
 	if attacker.anim != null and attacker.kind == "unit":
 		_play(attacker, "attack", true)
 
 
-func _projectile_height(side: int) -> float:
+func _projectile_height() -> float:
+	## A shot leaves the hand at one height for every body: the lane is level, so a per-side
+	## value would be a constant that lies about being a calculation.
 	return _ground_y - 78.0
+
+
+func _shot_height(attacker: Fighter) -> float:
+	## A turret stands in a slot on its base tower, so its shot starts at the barrel on that
+	## slot instead of at the lane's one height. Drawing only, like the height it replaces: no
+	## rule reads a shot's y, only its x.
+	if attacker != null and attacker.fire_y >= 0.0:
+		return attacker.fire_y
+	return _projectile_height()
 
 
 func _build_projectile_view(attacker: Fighter) -> Node2D:
@@ -934,7 +1351,7 @@ func _build_projectile_view(attacker: Fighter) -> Node2D:
 		trail.points = PackedVector2Array()
 		_projectile_layer.add_child(trail)
 		arrow.set_meta("trail", trail)
-	arrow.position = Vector2(attacker.x, _projectile_height(attacker.side))
+	arrow.position = Vector2(attacker.x, _shot_height(attacker))
 	_projectile_layer.add_child(arrow)
 	return arrow
 
@@ -953,7 +1370,7 @@ func _tick_projectiles(delta: float) -> void:
 		if abs(target.x - float(p["x"])) <= 10.0 or direction * (p["x"] - target.x) > 0.0:
 			if _audio != null:
 				_audio.play("impact", 0.02)
-			_apply_damage(int(p["side"]), target, float(p["damage"]), true,
+			_apply_damage(int(p["side"]), target, float(p["damage"]),
 				float(p["splash"]), String(p["attack_type"]))
 			done.append(p)
 			continue
@@ -975,7 +1392,7 @@ func _tick_projectiles(delta: float) -> void:
 		projectiles.erase(p)
 
 
-func _apply_damage(attacker_side: int, target: Fighter, amount: float, is_ranged: bool,
+func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 		splash: float = 0.0, attack_type: String = "") -> void:
 	if target == null or not target.alive:
 		return
@@ -993,7 +1410,7 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float, is_ranged
 			economy[attacker_side]["damage_dealt"]) + dealt
 	if target.kind == "unit":
 		target.hurt_timer = 0.28
-		_spawn_damage_number(target, round(dealt))
+		_fx.spawn_damage_number(target, round(dealt))
 	else:
 		# A building taking a hit throws its own material: the same effect family, in the
 		# colour of the thing being hit (REQ-L04).
@@ -1071,7 +1488,7 @@ func _end_match(winner_side: int) -> void:
 	result = "victory" if winner_side == SIDE_PLAYER else "defeat"
 	# The clock stops here, so an effect still counting down would hang over a frozen field
 	# for the rest of the session. Nothing outlives the match it belongs to (REQ-I02).
-	_clear_effects()
+	_fx.clear()
 	if _audio != null:
 		_audio.play("victory" if result == "victory" else "defeat", 0.0)
 	match_ended.emit(result)
@@ -1166,7 +1583,7 @@ func force_damage(target: Fighter, amount: float, attacker_side: int = -1) -> vo
 	## or a unit to a chosen health without simulating twenty seconds of combat first.
 	## Passing a side makes the kill credit that side, which is how a victory or a defeat
 	## is provoked deterministically.
-	_apply_damage(attacker_side, target, amount, false)
+	_apply_damage(attacker_side, target, amount)
 
 
 func _spawn_turret(side: int, row: Dictionary) -> void:
@@ -1176,13 +1593,12 @@ func _spawn_turret(side: int, row: Dictionary) -> void:
 	f.side = side
 	f.uid = _next_uid
 	_next_uid += 1
-	var base_x: float = float(_bounds.get("player_base_x" if side == SIDE_PLAYER else "enemy_base_x", 92))
-	var offset := float(_bounds.get("turret_slot_offset", 92))
-	var spacing := float(_bounds.get("turret_slot_spacing", 34))
 	var slot := _free_turret_slot(side)
-	var direction := 1.0 if side == SIDE_PLAYER else -1.0
 	f.slot = slot
-	f.x = base_x + direction * (offset + slot * spacing)
+	# The mount decides the turret's place: it stands in a slot on its own base tower
+	# (BETA_DECISIONS.md), so the tower it is drawn on and the position the combat model
+	# measures are the same point.
+	f.x = _turret_mount(side, slot).x
 	f.radius = float(_bounds.get("turret_radius", 30))
 	f.max_health = float(row.get("health", 200))
 	f.health = f.max_health
@@ -1220,19 +1636,173 @@ func _tick_ai(delta: float) -> void:
 		_ai_decide(side)
 
 
+func _resolve_difficulty(requested: String) -> void:
+	## Pick the tier this match runs at: the caller's choice, then the menu's last choice, then
+	## the data's default. An id the data does not declare falls back to the default rather than
+	## silently behaving like tier one, because "a tier you cannot see" is the bug this avoids.
+	var wanted := requested
+	if wanted == "":
+		wanted = selected_difficulty
+	if data.difficulty_tier(wanted).is_empty():
+		wanted = data.difficulty_default()
+	difficulty_id = wanted
+
+
+
+func _income_multiplier(side: int) -> float:
+	## The tier's `income_scale`, for a side the tier is playing. A side driven by a script or by
+	## the player gets 1.0: the ladder is a handicap on the opponent, not on the person using it,
+	## and a recorded match with no AI in it must not move because a tier was retuned.
+	if not bool(ai_controlled.get(side, false)):
+		return 1.0
+	return float(difficulty().get("income_scale", 1.0))
+
+
+func difficulty() -> Dictionary:
+	## The tier in force, as data. The HUD reads its name; a suite reads its numbers.
+	return data.difficulty_tier(difficulty_id)
+
+
+func _ai_cfg() -> Dictionary:
+	## The tier's own numbers over the shared `ai` defaults. A missing key means the shared
+	## number is still right, so a new tier does not have to restate all of them.
+	var cfg: Dictionary = (data.balance.get("ai", {}) as Dictionary).duplicate()
+	for key in difficulty():
+		cfg[key] = difficulty()[key]
+	return cfg
+
+
+func _ai_pressure(side: int) -> int:
+	## How many enemy bodies are inside this side's own half of the lane: the signal the
+	## defensive branch reads. It is a count of what is on the field, not a hidden roll.
+	var foe := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
+	var own_x := float(_bounds.get("player_base_x" if side == SIDE_PLAYER else "enemy_base_x", 92))
+	var threat := 0
+	for f in entities:
+		if f.side != foe or not f.alive or f.kind == "base":
+			continue
+		if absf(f.x - own_x) < lane_width() * 0.35:
+			threat += 1
+	return threat
+
+
+func _ai_cluster(side: int, radius: float) -> int:
+	## The largest number of enemy bodies within `radius` of one another. An era special is
+	## worth its cooldown and its supplies when it lands on a group, so that is what the policy
+	## waits for instead of firing at the first body it can see.
+	var foe := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
+	var xs: Array = []
+	for f in entities:
+		if f.side != foe or not f.alive or f.kind == "base":
+			continue
+		xs.append(f.x)
+	var best := 0
+	for a in xs:
+		var group := 0
+		for b in xs:
+			if absf(float(a) - float(b)) <= radius:
+				group += 1
+		best = maxi(best, group)
+	return best
+
+
+func _ai_wants_special(side: int, cfg: Dictionary) -> bool:
+	var policy := String(cfg.get("special_policy", "never"))
+	if policy == "never":
+		return false
+	if not bool(can_use_special(side)["ok"]):
+		return false
+	if policy == "ready":
+		return true
+	# `clustered`: two bodies, one of them inside the ability's own radius. Never on an empty
+	# lane - an ability fired at nothing is a cooldown thrown away.
+	var radius := float(special_of(side).get("radius", 150.0))
+	return _ai_cluster(side, radius) >= 2
+
+
+func _ai_role_counts(side: int) -> Dictionary:
+	## How many living bodies this side already stands on, per role, plus the same for the enemy.
+	## The composition term needs both: what it has and what it is being asked to answer.
+	var counts := {"own": {}, "foe": {}}
+	for f in entities:
+		if not f.alive or f.kind != "unit":
+			continue
+		var bucket: Dictionary = counts["own"] if f.side == side else counts["foe"]
+		var role := data.unit_role(f.unit_id)
+		bucket[role] = int(bucket.get(role, 0)) + 1
+	return counts
+
+
+func _ai_unit_score(side: int, unit_id: String) -> float:
+	## How well this unit answers the enemy's composition, read through the combat matrix and
+	## not through a hard-coded role list (REQ-G03, REQ-H07). Two halves: what this unit's attack
+	## type does to the armour the enemy actually fields, and how little the enemy's attack types
+	## do to this unit's armour. A composition of one role has an answer, and finding that answer
+	## is the whole point of tiers four and five.
+	var foe := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
+	var row := data.unit(unit_id)
+	var attack := String(row.get("attack_type", ""))
+	var armor := String(row.get("armor_class", ""))
+	var offence := 0.0
+	var defence := 0.0
+	var seen := 0
+	for f in entities:
+		if f.side != foe or not f.alive or f.kind != "unit":
+			continue
+		var foe_row := data.unit(f.unit_id)
+		offence += data.attack_multiplier(attack, String(foe_row.get("armor_class", "")))
+		var incoming := data.attack_multiplier(String(foe_row.get("attack_type", "")), armor)
+		defence += 1.0 / maxf(incoming, 0.01)
+		seen += 1
+	if seen == 0:
+		return 1.0
+	var score := (offence / float(seen)) * 0.55 + (defence / float(seen)) * 0.25
+	# The third half is depth. A wall of bodies with nothing behind it trades badly against a
+	# line that has something behind it, which is the rule the HUD states and the simulation
+	# obeys (ranged fire over the front line). So a counter-aware tier keeps at least one
+	# shooting unit for every two bodies, and answers a one-role player with the role that
+	# reaches it.
+	var counts := _ai_role_counts(side)
+	var own: Dictionary = counts["own"]
+	var their: Dictionary = counts["foe"]
+	var role := data.unit_role(unit_id)
+	var ranged_own := int(own.get("ranged", 0)) + int(own.get("siege", 0))
+	var front_own := int(own.get("melee", 0))
+	if (role == "ranged" or role == "siege") and ranged_own * 2 <= front_own:
+		score += 0.30
+	var foe_total := 0
+	for key in their:
+		foe_total += int(their[key])
+	if foe_total > 0:
+		var foe_melee := int(their.get("melee", 0))
+		var foe_shooting := int(their.get("ranged", 0)) + int(their.get("siege", 0))
+		if foe_melee * 5 >= foe_total * 4:
+			# A player who only pushes bodies is answered from behind the front line, where a
+			# melee unit cannot reach it.
+			if role == "ranged" or role == "siege":
+				score += 0.25
+		elif foe_shooting * 5 >= foe_total * 4:
+			# A player who only shoots is answered by bodies that arrive.
+			if role == "melee":
+				score += 0.25
+	return score
+
+
 func _ai_decide(side: int) -> void:
-	## One policy, three priorities, no cheating: the AI calls exactly the same
-	## train_unit/advance_era/buy_turret the player does (D52), so the balance file tunes
-	## both sides at once.
+	## One policy, four priorities, no cheating: the AI calls exactly the same train / advance /
+	## turret / special calls the player does (D52), so the balance file tunes both sides at once.
+	## What the difficulty tier changes is the *policy* - how patient it is, what it trains, when
+	## it advances, when it spends an ability - never a unit's numbers. A tier that multiplied a
+	## unit's health would be a slider; this is an opponent.
 	##
 	## The subtle part is the savings reserve. A policy that spends whenever it can afford
 	## anything never accumulates an era's cost, so it sits in the first era for the whole
 	## match; a policy that stops spending entirely loses its army and its base. The reserve
 	## is the middle: once the experience gate is met, supplies below the era cost are not
-	## spendable, and everything above it still buys units.
+	## spendable, and everything above it still trains units.
 	if ended:
 		return
-	var cfg: Dictionary = data.balance.get("ai", {})
+	var cfg := _ai_cfg()
 	# Two identical policies meeting in the middle would freeze the lane: every unit dies in
 	# the same place at the same time and the match runs to the draw. A seeded hesitation
 	# breaks the symmetry without giving either side an advantage on average.
@@ -1241,36 +1811,72 @@ func _ai_decide(side: int) -> void:
 
 	var army := units_of(side).size()
 	var min_army := int(cfg.get("min_army_before_era_up", 3))
-	var next_cost := era_advance_cost(side)
+	var next_cost := _era_advance_cost(side)
 	var reserve := 0.0
+	# A side whose own half is being pushed does not climb a rung. An advance costs an era's
+	# worth of supplies and delivers nothing for the twenty seconds it takes to arrive, which is
+	# exactly the window a push needs. This is the mistake the probe caught the AI making.
+	var threatened := _ai_pressure(side) >= 2
 
-	# 1. Era advance, when it is affordable and there is an army to survive the delay.
-	if next_cost > 0.0:
+	# 1. The era special, when this tier fires one and the moment is worth it. Before the
+	#    advance, because a special that is ready is strength already paid for.
+	if _ai_wants_special(side, cfg):
+		use_special(side)
+		return
+
+	# 2. Era advance, when it is affordable and there is an army to survive the delay. The
+	#    tier moves both halves: how small the army may be and how much of the next era's cost
+	#    must be in hand, which is the difference between a slow ladder and a fast one.
+	if next_cost > 0.0 and not threatened:
 		var affordable: bool = can_advance_era(side)["ok"]
-		if affordable and (army >= min_army or supplies(side) >= next_cost * 1.5):
+		if affordable and army >= min_army \
+				and supplies(side) >= next_cost * float(cfg.get("era_up_supply_ratio", 1.5)):
 			advance_era(side)
 			return
 		var next_xp := era_advance_experience(side)
-		if experience(side) >= next_xp:
+		if experience(side) >= next_xp and army >= min_army:
 			reserve = next_cost
 
-	# 2. One turret once the match has warmed up, without eating the army's budget.
-	if match_time > float(cfg.get("turret_after_seconds", 120.0)):
+	# 3. Turrets. Two triggers: the match has warmed up (the shared rule), or this side's own
+	#    half of the lane is being pushed and this tier defends - which is the placement decision
+	#    a hard AI makes and a passive one does not.
+	var turret_timer := float(cfg.get("turret_after_seconds", 120.0))
+	var defensive_timer := float(cfg.get("defensive_turret_seconds", 9999.0))
+	var wants_turret := match_time > turret_timer
+	if not wants_turret and _ai_pressure(side) >= 2:
+		wants_turret = match_time > defensive_timer
+	if wants_turret:
 		var max_turrets := int(cfg.get("max_turrets", 2))
 		if turrets_of(side).size() < max_turrets and can_buy_turret(side)["ok"]:
 			if supplies(side) - reserve >= float(turret_row(side).get("cost", 0)) * 1.6:
 				buy_turret(side)
 				return
 
-	# 3. Train the most expensive unit it can afford above the reserve: a legible
-	#    "best I can do right now".
+	# 4. Train. A counter-aware tier scores every affordable unit against the enemy's own
+	#    composition; the others take the most expensive one it can afford, which is a legible
+	#    "best I can do right now" and the behaviour the earlier tiers keep.
+	var counter_aware := bool(cfg.get("counter_aware", false))
+	var best_id := ""
+	var best_score := -1.0
 	for unit_id in data.roster(era_index(side)):
 		var row := data.unit(unit_id)
 		if supplies(side) - reserve < float(row.get("cost", 0)):
 			continue
-		if can_train(side, unit_id)["ok"]:
-			train_unit(side, unit_id)
-			return
+		if not bool(can_train(side, unit_id)["ok"]):
+			continue
+		if not counter_aware:
+			best_id = String(unit_id)
+			break
+		var score := _ai_unit_score(side, String(unit_id))
+		# Affordability is a tie-break, not a goal: among answers that score the same, the
+		# dearest one is the one still standing in ten seconds. The weight is deliberately
+		# tiny so it can never outvote a counter.
+		score += float(row.get("cost", 0)) * 0.0001
+		if score > best_score:
+			best_score = score
+			best_id = String(unit_id)
+	if best_id != "":
+		train_unit(side, best_id)
 
 
 # --- views -----------------------------------------------------------------------------
@@ -1296,6 +1902,13 @@ func _placeholder_texture(side: int) -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 
+func _sheet_for(unit_id: String) -> String:
+	## The delivered sheet a unit draws with. `art` in units.json is a declared placeholder
+	## until era-specific art exists; without it a unit draws itself.
+	var alias := String(data.unit(unit_id).get("art", ""))
+	return alias if alias != "" else unit_id
+
+
 func frames_for(unit_id: String, side: int) -> SpriteFrames:
 	var key := "%s|%d" % [unit_id, side]
 	if _frames_cache.has(key):
@@ -1312,8 +1925,11 @@ func frames_for(unit_id: String, side: int) -> SpriteFrames:
 		var count := int(info.get("frames", 0))
 		var added := 0
 		for i in range(count):
+			# The sheet a unit draws with, which is not always a sheet named after it: a
+			# prototype-era unit borrows a delivered one until its own art ships (M4), and
+			# the borrowing is declared in units.json rather than guessed here.
 			var path := "res://assets/units/%s/%s/%s/%s_%02d.png" % [
-				unit_id, cycle, team, cycle, i]
+				_sheet_for(unit_id), cycle, team, cycle, i]
 			if not ResourceLoader.exists(path):
 				continue
 			var texture := load(path)
@@ -1347,27 +1963,38 @@ func _cycle_speed(unit_id: String, cycle: String, frame_count: int, base_fps: fl
 	return max(base_fps * scale, 0.001)
 
 
-## Which way the delivered unit sheets actually face. This is measured on the alpha silhouette,
-## not assumed: in every one of the 12 units x 5 cycles the upper-body mass sits LEFT of the
-## body's vertical axis, and the orange team is the same drawing re-tinted rather than a mirror
-## (alpha-mask difference 0.000-0.003 against the same sheet, 0.07-0.20 against the mirrored one).
-## The old code assumed right-facing art and flipped the ENEMY, so the player's units moonwalked:
-## they walked right looking left. The redraw was never mirrored by the pipeline.
-## If Antigravity re-delivers right-facing sheets, change this constant and the code follows.
-const SOURCE_FACES := "left"
+## Which way a unit's delivered sheet faces, per unit, from units.json (`faces`).
+##
+## This is data and not a constant, for one measured reason. The delivered sheets are side
+## views in which the body, the weapon and the gear each lean a different way: across the 12
+## units the upper-body centroid sits left of the body axis for 8 of them and right for 4, and
+## the head silhouette disagrees again, because a club held behind the hip drags the centroid
+## one way and a spear held forward drags it the other. No single geometric measure survives
+## that mixed vocabulary - which is how a whole army came to moonwalk while a green test said
+## the facing was correct.
+##
+## What the sheets do agree on is which way the FACE points: all 12 were drawn looking right,
+## which the delivered frames show plainly (reports/screenshots/facing_reference.png). That is
+## recorded per unit in `units.json`, and every frame the game draws derives its mirror from
+## it. A unit re-delivered looking the other way is re-declared in one JSON field.
+const CANONICAL_FACING := "right"
 
 
-func source_faces() -> String:
-	## The declared handing of the delivered sheets, so a test can hold the pixels against it.
-	return SOURCE_FACES
+func source_faces(unit_id: String = "") -> String:
+	## The declared handing of one unit's sheets, so a test can hold the pixels against it.
+	if unit_id != "":
+		var row := String(data.unit(unit_id).get("faces", ""))
+		if row == "left" or row == "right":
+			return row
+	return CANONICAL_FACING
 
 
-func flip_for(side: int) -> bool:
+func flip_for(side: int, unit_id: String = "") -> bool:
 	## Whether a side's sprite must be mirrored to look the way it walks: the player holds the
-	## left end and advances right, the enemy the reverse. Derived from the measured source
-	## handing, so a re-delivered art set needs one constant changed, not a second bug.
+	## left end and advances right, the enemy the reverse, and the mirror is the difference
+	## between the direction the drawing looks and the direction the body walks.
 	var want_right := side == SIDE_PLAYER
-	var source_right := SOURCE_FACES == "right"
+	var source_right := source_faces(unit_id) == "right"
 	return want_right != source_right
 
 
@@ -1380,10 +2007,9 @@ func _build_unit_view(f: Fighter) -> void:
 	anim.centered = false
 	anim.sprite_frames = frames_for(f.unit_id, f.side)
 	anim.scale = Vector2(_unit_height / 256.0, _unit_height / 256.0)
-	anim.flip_h = flip_for(f.side)
+	anim.flip_h = flip_for(f.side, f.unit_id)
 	anim.position = Vector2(-_unit_height * 0.5, 0)
 	node.add_child(anim)
-	_add_ground_ring(node, f.side)
 	# A slim bar above the head, not over the body, and hidden until the unit is wounded.
 	f.health_fill = _add_health_bar(node, f, -16.0, 46.0, true)
 	node.position = Vector2(f.x, _ground_y - _unit_height)
@@ -1448,12 +2074,26 @@ func _build_turret_view(f: Fighter) -> void:
 		detail.polygon = _silhouette(profile["detail"], width, height)
 		detail.color = _team_colour(f.side)
 		node.add_child(detail)
+	# A mounted turret is drawn smaller than a free-standing one: it has to fit the slot on
+	# the tower it stands in, and three of them stack up that tower. The share is data, so a
+	# new pack's turret art can be given a different one without touching this function.
+	var fit := float(_bounds.get("turret_draw_scale", 0.75))
 	# The era is exposed on the node so a test can read which shape was drawn without a pixel.
 	node.set_meta("era_visual", String(profile.get("name", "")))
 	node.set_meta("damage", "sound")
-	node.set_meta("art", _add_structure_art(node, "turret", f.side, height, width))
-	f.health_fill = _add_health_bar(node, f, -height - 16.0)
-	node.position = Vector2(f.x, _ground_y)
+	node.set_meta("art", _add_structure_art(node, "turret", f.side, height, width, fit))
+	var drawn_height := _structure_drawn_height(node, height * fit)
+	_add_slot_seat(node, f.side)
+	var mount := _turret_mount(f.side, f.slot)
+	# The shot leaves the barrel on the slot, not the lane: a projectile that starts at the
+	# ground under a turret standing four metres up reads as a shot from nowhere.
+	f.fire_y = mount.y - drawn_height * 0.62
+	node.set_meta("drawn_height", drawn_height)
+	# A turret's bar is hidden while the mount is untouched: three bars stacked over three
+	# slots read as a panel over the tower, and the base's own bar already carries the fight
+	# (the same rule a unit's bar follows). A damaged mount shows it.
+	f.health_fill = _add_health_bar(node, f, -drawn_height - 12.0, 44.0, true)
+	node.position = mount
 	node.z_index = _lane_z(f.x)
 	_unit_layer.add_child(node)
 	f.node = node
@@ -1487,13 +2127,10 @@ func _build_base_view(base: Fighter) -> void:
 	var art_added := _add_structure_art(node, "base", base.side, height, width)
 	var drawn_height := _structure_drawn_height(node, height)
 	node.add_child(_damage_overlay(width, drawn_height, base.side))
-	var label := Label.new()
-	label.name = "BaseLabel"
-	label.text = "BASE %d" % int(round(base.max_health))
-	label.position = Vector2(-56, -drawn_height - 46)
-	label.add_theme_color_override("font_color", _team_colour(base.side).lightened(0.35))
-	node.add_child(label)
-	base.health_fill = _add_health_bar(node, base, -drawn_height - 18.0, 140.0)
+	# No text over the building. The base's health is a bar in the HUD and a bar over the roof;
+	# a typed "BASE 1335 / 2100" floating in the sky beside it was a debug readout that made
+	# the field look like a developer panel (CREATIVE_DECISIONS.md, zero-slop rule).
+	base.health_fill = _add_health_bar(node, base, -drawn_height - 18.0, 120.0)
 	node.set_meta("era_visual", String(profile.get("name", "")))
 	node.set_meta("damage", "sound")
 	node.set_meta("art", art_added)
@@ -1504,6 +2141,44 @@ func _build_base_view(base: Fighter) -> void:
 	node.z_index = _structure_z()
 	add_child(node)
 	base.node = node
+
+
+func _add_slot_seat(node: Node2D, side: int) -> void:
+	## A mounted turret stands against the stone of the tower it is mounted on, and stone on
+	## stone is two browns in front of each other. The slot is therefore read the way a sprite
+	## on a wall has always been read: a shadowed inset with a sill under it, the sill in the
+	## side's own colour, so the niche says whose mount it is before the silhouette does. Both are built
+	## from the drawing's own box, so a new pack's turret art gets a niche that fits it without
+	## a number here changing.
+	var art := node.get_node_or_null("Art") as Sprite2D
+	if art == null or art.texture == null:
+		return
+	var box := Vector2(float(art.texture.get_width()) * art.scale.x,
+		float(art.texture.get_height()) * art.scale.y)
+	var seat := Polygon2D.new()
+	seat.name = "Seat"
+	var colour := _team_colour(side)
+	seat.polygon = PackedVector2Array([
+		Vector2(-box.x * 0.60, -box.y * 0.98),
+		Vector2(box.x * 0.60, -box.y * 0.98),
+		Vector2(box.x * 0.66, 0.0),
+		Vector2(-box.x * 0.66, 0.0),
+	])
+	seat.color = Color(0.03, 0.03, 0.04, 0.45)
+	node.add_child(seat)
+	var sill := Polygon2D.new()
+	sill.name = "Sill"
+	sill.polygon = PackedVector2Array([
+		Vector2(-box.x * 0.70, 0.0),
+		Vector2(box.x * 0.70, 0.0),
+		Vector2(box.x * 0.70, 4.0),
+		Vector2(-box.x * 0.70, 4.0),
+	])
+	sill.color = Color(colour.darkened(0.30), 0.95)
+	node.add_child(sill)
+	# Behind the drawing, in front of the tower: the seat first, then the sill over its foot.
+	node.move_child(sill, art.get_index())
+	node.move_child(seat, art.get_index())
 
 
 func _structure_drawn_height(node: Node2D, declared: float) -> float:
@@ -1536,12 +2211,47 @@ func _damage_overlay(width: float, height: float, side: int) -> Polygon2D:
 	return damage
 
 
+func _redress_structures(side: int) -> void:
+	## An era advance re-dresses the buildings that are already standing.
+	##
+	## Found by looking at a frame instead of at the code: reports/screenshots/overhaul_era1.png
+	## showed the Arcane Empire with the Mythic Dawn gate, because a base's art was chosen once
+	## in `_add_structure_art` and an advance only re-dressed the background. The box the sprite
+	## occupies is kept exactly - the new texture is fitted into the same drawn rectangle - so an
+	## advance cannot move a building the rules measure against.
+	var era := String(data.era(era_index(side)).get("id", ""))
+	var nodes: Array = []
+	var base: Fighter = bases[side]
+	if base != null and base.node != null:
+		nodes.append([base.node, "base"])
+	for turret in turrets_of(side):
+		if turret != null and turret.node != null:
+			nodes.append([turret.node, "turret"])
+	for entry in nodes:
+		var node: Node2D = entry[0]
+		var kind: String = entry[1]
+		var sprite := node.get_node_or_null("Art") as Sprite2D
+		if sprite == null or sprite.texture == null:
+			continue
+		var drawn := Vector2(float(sprite.texture.get_width()) * sprite.scale.x,
+			float(sprite.texture.get_height()) * sprite.scale.y)
+		var texture: Texture2D = ArtLibrary.structure(kind, era, node.get_meta("worn", false))
+		if texture == null:
+			continue
+		sprite.texture = texture
+		var factor: float = minf(drawn.y / float(maxi(texture.get_height(), 1)),
+			drawn.x / float(maxi(texture.get_width(), 1)))
+		sprite.scale = Vector2(factor, factor)
+
+
 func _add_structure_art(node: Node2D, kind: String, side: int, height: float,
-		width: float) -> bool:
+		width: float, fit: float = 1.0) -> bool:
 	## The generated building for this era, when one was staged and imported (REQ-L01).
 	## Returns whether it drew one. The drawn silhouette stays in the tree as the fallback and
 	## as what a test can read, but it is not painted: two materials for one building would
-	## read as a defect rather than as art direction.
+	## read as a defect rather than as art direction. `fit` is the share of the era's footprint
+	## the drawing may use - 1.0 for a base, less for a turret mounted in a slot on one. It is
+	## recorded on the sprite so a later worn-take swap refits at the same size.
 	var era := String(data.era(era_index(side)).get("id", ""))
 	var texture: Texture2D = ArtLibrary.structure(kind, era)
 	if texture == null:
@@ -1555,12 +2265,13 @@ func _add_structure_art(node: Node2D, kind: String, side: int, height: float,
 	# the hit box the rules give it. The smaller of the two scales wins, which keeps the
 	# picture's proportions and its place on the field.
 	var scale_factor: float = minf(height / float(maxi(texture.get_height(), 1)),
-		width / float(maxi(texture.get_width(), 1)))
+		width / float(maxi(texture.get_width(), 1))) * fit
 	sprite.scale = Vector2(scale_factor, scale_factor)
 	var drawn_height := float(texture.get_height()) * scale_factor
 	sprite.position = Vector2(-float(texture.get_width()) * scale_factor * 0.5, -drawn_height)
 	sprite.flip_h = side == SIDE_ENEMY
 	sprite.set_meta("team_tint", _team_tint(side))
+	sprite.set_meta("fit", fit)
 	sprite.modulate = _team_tint(side)
 	node.add_child(sprite)
 	# The team cue is not a banner on a pole beside the building any more: a raw square or
@@ -1606,7 +2317,7 @@ func _refresh_structure_damage() -> void:
 			var last_smoke: float = float(_smoke_at.get(base.side, -10.0))
 			if match_time - last_smoke > 0.85:
 				_smoke_at[base.side] = match_time
-				_spawn_effect(FX_SMOKE, base.x + _fx_rng.randf_range(-24.0, 24.0),
+				_spawn_effect(FX_SMOKE, base.x + _fx.jitter(-24.0, 24.0),
 					_ground_y - float(_era_visual_for(base.side).get("base", {}).get("height", 210.0))
 					* 0.62, Color(0.30, 0.30, 0.34))
 		var art := node.get_node_or_null("Art") as Sprite2D
@@ -1623,6 +2334,47 @@ func _refresh_structure_damage() -> void:
 			var tint: Color = art.get_meta("team_tint", Color(1, 1, 1))
 			art.modulate = tint.darkened(soot)
 			art.rotation = 0.0 if state == "sound" else 0.02
+	# A turret wears the same three states from the same declared thresholds. It stands on
+	# the base and fights for it, so a wounded one has to read as wounded from across the
+	# field instead of only as a shorter bar over its slot (REQ-K02).
+	for side in SIDES:
+		for turret in turrets_of(side):
+			_refresh_turret_damage(turret)
+
+
+func _refresh_turret_damage(turret: Fighter) -> void:
+	## The wear of one mounted turret, drawn from its own health and the damage thresholds in
+	## `visuals.json`: the delivered worn take when the era's pack shipped one, soot on the
+	## paint when it did not, and a slow puff from the slot. Drawing only - a turret's health
+	## is still the number the rules read.
+	if turret == null:
+		return
+	var node: Node2D = turret.node
+	if node == null or not is_instance_valid(node):
+		return
+	var fraction: float = float(turret.health) / max(1.0, float(turret.max_health))
+	var state := _damage_state(fraction)
+	if String(node.get_meta("damage", "")) == state:
+		return
+	node.set_meta("damage", state)
+	var art := node.get_node_or_null("Art") as Sprite2D
+	if art == null:
+		return
+	_apply_worn_art(art, "turret", String(data.era(era_index(turret.side)).get("id", "")),
+		state != "sound")
+	var soot := 0.0 if state == "sound" else (0.18 if state == "damaged" else 0.34)
+	var tint: Color = art.get_meta("team_tint", Color(1, 1, 1))
+	art.modulate = tint.darkened(soot)
+	art.rotation = 0.0 if state == "sound" else 0.03
+	if state == "sound":
+		return
+	var key := "turret%d" % turret.uid
+	var last_smoke: float = float(_smoke_at.get(key, -10.0))
+	if match_time - last_smoke > 0.85:
+		_smoke_at[key] = match_time
+		var drawn := float(node.get_meta("drawn_height", 40.0))
+		_spawn_effect(FX_SMOKE, turret.x + _fx.jitter(-10.0, 10.0),
+			node.position.y - drawn * 0.85, Color(0.30, 0.30, 0.34))
 
 
 func _apply_worn_art(art: Sprite2D, kind: String, era: String, worn: bool) -> void:
@@ -1641,41 +2393,19 @@ func _apply_worn_art(art: Sprite2D, kind: String, era: String, worn: bool) -> vo
 	art.texture = texture
 	# The delivered worn take is the same canvas as the intact one, so the sprite keeps its
 	# scale and its planted feet. A take that is not the same canvas is refitted from the era's
-	# declared footprint rather than left at a scale that belonged to another drawing.
+	# declared footprint rather than left at a scale that belonged to another drawing, at the
+	# same `fit` the structure was drawn with: a turret mounted in a slot on a tower must not
+	# grow to a free-standing one the moment it is hit.
 	if previous == null or previous.get_size() != texture.get_size():
 		var profile: Dictionary = _era_visual_for_era(era).get(kind, {})
 		var box := Vector2(float(profile.get("width", texture.get_width())),
 			float(profile.get("height", texture.get_height())))
 		var scale_factor: float = minf(box.y / float(maxi(texture.get_height(), 1)),
-			box.x / float(maxi(texture.get_width(), 1)))
+			box.x / float(maxi(texture.get_width(), 1))) * float(art.get_meta("fit", 1.0))
 		art.scale = Vector2(scale_factor, scale_factor)
 		art.position = Vector2(-float(texture.get_width()) * scale_factor * 0.5,
 			-float(texture.get_height()) * scale_factor)
 	art.set_meta("art_state", wanted)
-
-
-func _add_ground_ring(node: Node2D, side: int) -> void:
-	## A thin, half-transparent ellipse lying on the ground under the body: the team cue in
-	## shape as well as hue, never a plate. The unit view's origin sits at the TOP of the
-	## sprite (the feet are at local y = +_unit_height), so the ring is placed at the feet, and
-	## it carries a negative z because it was previously added after the sprite and painted
-	## over it - a solid pancake floating above the unit's head (the playtest's "floating
-	## ovals"). A ring that can cover the silhouette is a bug, not a marker (REQ-C04, REQ-G06).
-	var ring := Polygon2D.new()
-	ring.name = "TeamRing"
-	var radius_x := 26.0
-	var radius_y := 6.5
-	var points := PackedVector2Array()
-	for i in range(22):
-		var angle := TAU * float(i) / 22.0
-		points.append(Vector2(cos(angle) * radius_x, sin(angle) * radius_y))
-	ring.polygon = points
-	var colour := _team_colour(side)
-	colour.a = 0.32
-	ring.color = colour
-	ring.position = Vector2(0.0, _unit_height - radius_y * 0.5)
-	ring.z_index = -2
-	node.add_child(ring)
 
 
 func _add_health_bar(node: Node2D, f: Fighter, y: float = -12.0,
@@ -1714,165 +2444,51 @@ func _add_health_bar(node: Node2D, f: Fighter, y: float = -12.0,
 	return fill
 
 
-func _spawn_damage_number(target: Fighter, amount: float) -> void:
-	## Purely visual. It draws its jitter from `_fx_rng`, and it draws nothing at all when the
-	## effect is off, so a display setting cannot move the simulation's generator (REQ-H01).
-	if not show_effects:
-		return
-	var label := Label.new()
-	label.name = "DamageNumber"
-	label.text = str(int(amount))
-	label.add_theme_color_override("font_color", Color(1, 0.94, 0.62))
-	label.add_theme_font_size_override("font_size", 18)
-	# An ink outline, for the same reason the sprites wear one: a pale number on a painted
-	# plate is a number nobody reads.
-	label.add_theme_constant_override("outline_size", 4)
-	label.add_theme_color_override("font_outline_color", Color(0.03, 0.03, 0.04, 0.9))
-	label.position = Vector2(target.x - 8 + _fx_rng.randf_range(-12.0, 12.0),
-		_ground_y - 128.0 + _fx_rng.randf_range(-6.0, 6.0))
-	# On the effect layer, not among the unit views: a number that shares a layer with the
-	# bodies is drawn over the ones spawned before it and under the ones spawned after, so a
-	# crowded lane hides the very feedback the hit produced (REQ-G06).
-	_effect_layer.add_child(label)
-	floating.append({"node": label, "t": 0.0, "y": float(label.position.y)})
 
 
-func _tick_floating(delta: float) -> void:
-	for entry in floating.duplicate():
-		entry["t"] = float(entry["t"]) + delta
-		var node: Label = entry["node"]
-		if is_instance_valid(node):
-			node.position = Vector2(node.position.x, float(entry["y"]) - float(entry["t"]) * 44.0)
-			node.modulate.a = clamp(1.0 - float(entry["t"]) / 0.9, 0.0, 1.0)
-		if float(entry["t"]) > 0.9:
-			if is_instance_valid(node):
-				node.queue_free()
-			floating.erase(entry)
-
-
-# --- contact effects (REQ-I02) ----------------------------------------------------------
-#
-# A damage number says how much was taken. These three say that something touched
-# something: dust where a melee blow lands, debris when a unit breaks apart, a flash at the
-# muzzle of a shot. All of them are view state and none of them is simulation state.
-#
-# Two rules keep them safe. Their particles are drawn from `_fx_rng`, never from `_rng`, so
-# no effect can move a later AI roll (REQ-H01). And they are charged against a per-second
-# budget from `balance.json`, so a full lane of shooters asks the field to draw the same
-# number of effects per second as one shooter does, instead of one per shot.
 
 
 func fx_row(kind: String) -> Dictionary:
-	return data.balance.get(FX_SECTION, {}).get(kind, {})
+	## The `balance.json` row for one effect kind. Delegated: the layer reads it, the field
+	## keeps the name because it is what the suites ask for.
+	return _fx.fx_row(kind)
 
 
 func fx_lifetime(kind: String) -> float:
-	## How long an effect of this kind stays on the field. It is the only number a suite needs
-	## to prove that the effect frees itself.
-	return maxf(float(fx_row(kind).get("lifetime_seconds", 0.4)), 0.01)
+	## How long an effect of this kind stays on the field. Delegated to the effect layer, which
+	## is the only thing that schedules one.
+	return _fx.fx_lifetime(kind)
 
 
 func fx_max_live() -> int:
-	## The ceiling on effects on the field at one moment.
-	return maxi(int(data.balance_number(FX_SECTION, "max_live", 24)), 1)
+	## The ceiling on effects on the field at one moment. Delegated.
+	return _fx.fx_max_live()
 
 
 func fx_spawn_budget() -> int:
-	## The ceiling on effects that may start inside one second of match time.
-	return maxi(int(data.balance_number(FX_SECTION, "max_spawns_per_second", 18)), 1)
+	## The ceiling on effects that may start inside one second of match time. Delegated.
+	return _fx.fx_spawn_budget()
 
 
 func effect_count() -> int:
-	return effects.size()
+	return _fx.effect_count()
 
 
-func _spend_effect_budget() -> bool:
-	if match_time - _fx_window_start >= 1.0:
-		_fx_window_start = match_time
-		_fx_window_count = 0
-	if _fx_window_count >= fx_spawn_budget():
-		return false
-	_fx_window_count += 1
-	return true
+func tick_effects(delta: float) -> void:
+	## Advance the effect layer by `delta` of match time. Public because the smoke suite ages one
+	## effect to the end of its lifetime and then ticks once to prove it frees itself (REQ-I02),
+	## and a suite should not have to reach into the layer to do that.
+	_fx.tick(delta)
+
+
 
 
 func _spawn_effect(kind: String, x: float, y: float, colour: Color) -> Node2D:
-	## Draw one short-lived effect, or nothing at all when the field has already spent what it
-	## may spend this second. Refusing is free: it touches no state the simulation reads.
-	if not show_effects or _effect_layer == null or not is_instance_valid(_effect_layer):
-		return null
-	if effects.size() >= fx_max_live() or not _spend_effect_budget():
-		return null
-	var row := fx_row(kind)
-	var node := Node2D.new()
-	node.name = "Fx_%s" % kind
-	node.position = Vector2(x, y)
-	# A delivered drawing for this kind replaces the particles rather than sitting behind them:
-	# two marks for one impact read as a defect. The particles stay as the fallback for a kind
-	# with no delivery, so a missing file degrades the effect instead of removing it.
-	var art := _effect_art(kind)
-	if art != null:
-		node.add_child(art)
-	# The particle count is a display setting and never a rule: halving it changes how busy
-	# the field looks and nothing else (REQ-L04).
-	var particles := maxi(int(round(float(row.get("particles", 4)) * particle_scale)), 1) if art == null else 0
-	var spread := float(row.get("spread", 16.0))
-	var radius := float(row.get("radius", 14.0))
-	var flatness := float(row.get("flatness", 0.55))
-	for i in range(particles):
-		# The particles are jittered so a burst does not read as one crisp disc. The jitter
-		# comes from the effects' own generator (REQ-H01).
-		var shard := Polygon2D.new()
-		shard.name = "Shard%d" % i
-		var points := PackedVector2Array()
-		var size := radius * _fx_rng.randf_range(0.45, 1.0)
-		for corner in range(6):
-			var angle := TAU * float(corner) / 6.0 + _fx_rng.randf_range(-0.35, 0.35)
-			points.append(Vector2(cos(angle) * size, sin(angle) * size * flatness))
-		shard.polygon = points
-		shard.color = colour.darkened(_fx_rng.randf_range(0.0, 0.25))
-		shard.position = Vector2(_fx_rng.randf_range(-spread, spread),
-			_fx_rng.randf_range(-spread * 0.4, spread * 0.4))
-		node.add_child(shard)
-	# On the effect layer with the damage numbers, above every body on the field: an effect
-	# hidden behind the unit it belongs to is the one thing this must not be (REQ-G06).
-	_effect_layer.add_child(node)
-	effects.append({
-		"kind": kind,
-		"node": node,
-		"t": 0.0,
-		"life": fx_lifetime(kind),
-		"x": x,
-		"y": y,
-		"rise": float(row.get("rise", 18.0)),
-		"drift": _fx_rng.randf_range(-spread, spread) * 0.35,
-	})
-	fx_spawns += 1
-	return node
+	## Where and in what colour an effect appears is a rule about the match; how long it lives and
+	## whether the field may afford it is the layer's business (game/scripts/battle_fx.gd).
+	return _fx.spawn(kind, x, y, colour)
 
 
-func _effect_art(kind: String) -> Sprite2D:
-	## The delivered contact effect for this kind, fitted to the size `visuals.json` declares,
-	## or null when the kind has no delivery.
-	##
-	## It is centred on the effect node, so it inherits the rise, the drift, the fade and the
-	## self-freeing the particles already have - one lifetime for the mark, whichever way it is
-	## drawn (REQ-I02). The team colour is deliberately not applied: these drawings carry their
-	## own palette, and tinting them would make every era's dust the same washed blue.
-	var row := data.fx_sprite(kind)
-	if row.is_empty():
-		return null
-	var texture: Texture2D = ArtLibrary.effect(String(row.get("file", "")))
-	if texture == null:
-		return null
-	var sprite := Sprite2D.new()
-	sprite.name = "Art"
-	sprite.texture = texture
-	var want_w := float(row.get("width", texture.get_width()))
-	var want_h := float(row.get("height", texture.get_height()))
-	sprite.scale = Vector2(want_w / float(maxi(texture.get_width(), 1)),
-		want_h / float(maxi(texture.get_height(), 1)))
-	return sprite
 
 
 func _kick(strength: float) -> void:
@@ -2037,13 +2653,13 @@ func _melee_cue(attacker: Fighter) -> String:
 
 func _era_id() -> String:
 	## The era the field is dressed for, as the id the audio table and the palette use.
-	return String(data.era(field_era()).get("id", "stone"))
+	return String(data.era(_field_era()).get("id", "stone"))
 
 
 func _spawn_muzzle_flash(attacker: Fighter) -> void:
 	var direction: float = 1.0 if attacker.side == SIDE_PLAYER else -1.0
 	_spawn_effect(FX_MUZZLE, attacker.x + direction * attacker.radius * 0.9,
-		_projectile_height(attacker.side), _team_colour(attacker.side).lightened(0.55))
+		_shot_height(attacker), _team_colour(attacker.side).lightened(0.55))
 	if _audio != null:
 		_audio.play(_shot_cue(attacker))
 
@@ -2052,34 +2668,12 @@ func _dust_colour() -> Color:
 	## A blow kicks up the ground it landed on, so the puff is painted in the era's own
 	## ground colour (REQ-I01) instead of a shade invented in this script (REQ-B09).
 	return Color.from_string(
-		String(data.palette_for_era(field_era()).get("ground_line", "")),
+		String(data.palette_for_era(_field_era()).get("ground_line", "")),
 		Color(0.42, 0.36, 0.28))
 
 
-func _tick_effects(delta: float) -> void:
-	for entry in effects.duplicate():
-		entry["t"] = float(entry["t"]) + delta
-		var life := float(entry["life"])
-		var progress: float = clamp(float(entry["t"]) / life, 0.0, 1.0)
-		var node: Node2D = entry["node"]
-		if is_instance_valid(node):
-			node.position = Vector2(float(entry["x"]) + float(entry["drift"]) * progress,
-				float(entry["y"]) - float(entry["rise"]) * progress)
-			node.modulate.a = 1.0 - progress
-			node.scale = Vector2.ONE * lerpf(0.85, 1.15, progress)
-		if float(entry["t"]) >= life:
-			# Self-freeing: nothing outside this list ever has to remember an effect.
-			if is_instance_valid(node):
-				node.queue_free()
-			effects.erase(entry)
 
 
-func _clear_effects() -> void:
-	for entry in effects:
-		var node = entry.get("node", null)
-		if node != null and is_instance_valid(node):
-			node.queue_free()
-	effects.clear()
 
 
 func _play(f: Fighter, animation: String, force: bool = false) -> void:
@@ -2240,6 +2834,12 @@ func snapshot() -> Dictionary:
 			"units": units_of(side).size(),
 			"turrets": turrets_of(side).size(),
 			"trained": int(economy[side].get("units_trained", 0)),
+			"queue": _queue_rows(side),
+			"special": String(special_of(side).get("id", "")),
+			"special_name": String(special_of(side).get("name", "")),
+			"special_ready": round(special_ready(side) * 1000.0) / 1000.0,
+			"special_cost": float(special_of(side).get("cost", 0.0)),
+			"specials_fired": int(economy[side].get("specials_fired", 0)),
 			"kills": int(economy[side].get("kills", 0)),
 			"lost": int(economy[side].get("units_lost", 0)),
 			"base_health": int(round(base.health)) if base != null else 0,
@@ -2254,6 +2854,21 @@ func snapshot() -> Dictionary:
 		"entities": entities.size(),
 		"projectiles": projectiles.size(),
 	}
+
+
+func _queue_rows(side: int) -> Array:
+	## What the HUD paints, and what a test can read without a pixel: one row per queued unit
+	## with the share of its build that is done.
+	var rows: Array = []
+	var queue := queue_of(side)
+	for index in range(queue.size()):
+		var entry: Dictionary = queue[index]
+		rows.append({
+			"unit_id": String(entry.get("unit_id", "")),
+			"progress": round(queue_progress(side, index) * 1000.0) / 1000.0,
+			"cost": float(entry.get("cost", 0.0)),
+		})
+	return rows
 
 
 func state_lines() -> PackedStringArray:
@@ -2274,11 +2889,22 @@ func state_lines() -> PackedStringArray:
 	for side in SIDES:
 		var e: Dictionary = economy.get(side, {})
 		lines.append(
-			"side=%d era=%d supplies=%.4f xp=%.4f upgrades=%d turrets_bought=%d trained=%d lost=%d kills=%d damage=%.4f"
-			% [side, era_index(side), supplies(side), experience(side),
+			("side=%d era=%d supplies=%.4f xp=%.4f upgrades=%d turrets_bought=%d trained=%d "
+				+ "lost=%d kills=%d damage=%.4f cooldown=%.4f specials=%d") % [
+				side, era_index(side), supplies(side), experience(side),
 				int(e.get("base_upgrades", 0)), int(e.get("turrets_bought", 0)),
 				int(e.get("units_trained", 0)), int(e.get("units_lost", 0)),
-				int(e.get("kills", 0)), float(e.get("damage_dealt", 0.0))])
+				int(e.get("kills", 0)), float(e.get("damage_dealt", 0.0)),
+				float(e.get("special_cooldown", 0.0)), int(e.get("specials_fired", 0))])
+	# The queue is state: gold already spent, bodies already promised. A fingerprint that
+	# only folded what stands on the field would call two different plans the same match.
+	for side in SIDES:
+		var plans: Array = economy.get(side, {}).get("queue", [])
+		for index in range(plans.size()):
+			var entry: Dictionary = plans[index]
+			lines.append("queue side=%d index=%d unit=%s elapsed=%.4f total=%.4f" % [
+				side, index, String(entry.get("unit_id", "")),
+				float(entry.get("elapsed", 0.0)), float(entry.get("build_seconds", 0.0))])
 	for f in entities:
 		lines.append(
 			"entity uid=%d kind=%s unit=%s side=%d x=%.4f hp=%.4f max_hp=%.4f cd=%.4f state=%s alive=%s"

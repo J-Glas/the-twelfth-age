@@ -20,10 +20,8 @@ Usage:
       --out assets/generated/phase021/selected/walk
 """
 import argparse
-import glob
 import json
 import os
-import shutil
 
 import numpy as np
 from PIL import Image

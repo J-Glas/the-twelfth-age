@@ -183,7 +183,8 @@ func _economy_lines(lines: VBoxContainer, supplies: float) -> void:
 		var next: Dictionary = g.catalog.era(era_index + 1)
 		var cost := float(next["advance_cost"])
 		var key := "calc.advance_ready" if supplies >= cost else "calc.advance"
-		lines.add_child(GuideUI.label("▶ " + GuideText.t(key, {"pct": GuideText.pct(minf(1.0, supplies / cost) if cost > 0 else 1.0),
+		lines.add_child(GuideUI.label("▶ " + GuideText.t(key, {
+			"pct": GuideText.pct(minf(1.0, supplies / cost) if cost > 0 else 1.0),
 			"cost": cost, "xp": next["advance_experience"]}), 14, GuideUI.BLUE))
 	else:
 		lines.add_child(GuideUI.label("▶ " + GuideText.t("calc.final"), 14, GuideUI.DIM))
@@ -261,8 +262,11 @@ func _advance() -> void:
 	box.add_child(picker)
 	var from: Dictionary = g.catalog.era(int(g.state["calc_era"]))
 	var to: Dictionary = g.catalog.era(int(g.state["calc_era"]) + 1)
-	box.add_child(GuideUI.label(GuideText.t("advance.cost", {"cost": to["advance_cost"], "xp": to["advance_experience"]}), 16))
-	box.add_child(GuideUI.label(GuideText.t("advance.income", {"from": from["supply_per_second"], "to": to["supply_per_second"]}), 14))
+	box.add_child(GuideUI.label(
+		GuideText.t("advance.cost", {"cost": to["advance_cost"], "xp": to["advance_experience"]}), 16))
+	box.add_child(GuideUI.label(
+		GuideText.t("advance.income",
+			{"from": from["supply_per_second"], "to": to["supply_per_second"]}), 14))
 	box.add_child(GuideUI.label(GuideText.t("advance.health", {"from": from["base_health"], "to": to["base_health"]}), 14))
 	if float(to.get("payback_seconds", 0.0)) > 0.0:
 		box.add_child(GuideUI.label(GuideText.t("advance.payback", {"s": to["payback_seconds"]}), 14, GuideUI.BLUE))

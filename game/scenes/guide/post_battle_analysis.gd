@@ -105,12 +105,20 @@ func _build() -> void:
 	var p: Dictionary = measured["player"]
 	var e: Dictionary = measured["enemy"]
 	var res_str := String(report["result"])
-	var res_color: Color = GuideUI.GOOD if res_str == "victory" else (GuideUI.WARN if res_str == "defeat" else GuideUI.BLUE)
+	var res_color: Color = GuideUI.BLUE
+	if res_str == "victory":
+		res_color = GuideUI.GOOD
+	elif res_str == "defeat":
+		res_color = GuideUI.WARN
 
 	# Verdict banner
 	var cat := GuideCatalog.create()
-	var p_era_lbl := GuideText.era_name(cat.era(int(p["era"]))) if cat.ok() and not cat.era(int(p["era"])).is_empty() else String(p["era_name"])
-	var e_era_lbl := GuideText.era_name(cat.era(int(e["era"]))) if cat.ok() and not cat.era(int(e["era"])).is_empty() else String(e["era_name"])
+	var p_era_lbl := String(p["era_name"])
+	if cat.ok() and not cat.era(int(p["era"])).is_empty():
+		p_era_lbl = GuideText.era_name(cat.era(int(p["era"])))
+	var e_era_lbl := String(e["era_name"])
+	if cat.ok() and not cat.era(int(e["era"])).is_empty():
+		e_era_lbl = GuideText.era_name(cat.era(int(e["era"])))
 	var verdict := GuideUI.card(body, GuideText.t("pba.verdict." + res_str), GuideUI.CARD_BG, res_color)
 	verdict.name = "VerdictCard"
 	verdict.add_child(GuideUI.body(GuideText.t("pba.duration", {
@@ -133,15 +141,22 @@ func _build() -> void:
 	grid.add_theme_constant_override("h_separation", 18)
 	grid.add_theme_constant_override("v_separation", 6)
 	meas_card.add_child(grid)
-	_grid_row(grid, GuideText.t("pba.col.metric"), GuideText.t("pba.col.player"), GuideText.t("pba.col.enemy"), GuideUI.DIM)
-	_grid_row(grid, GuideText.t("pba.row.era"), "%s (%d)" % [p_era_lbl, int(p["era"]) + 1], "%s (%d)" % [e_era_lbl, int(e["era"]) + 1])
-	_grid_row(grid, GuideText.t("pba.row.base_hp"), "%d / %d" % [p["base_health"], p["base_max_health"]], "%d / %d" % [e["base_health"], e["base_max_health"]])
+	_grid_row(grid, GuideText.t("pba.col.metric"), GuideText.t("pba.col.player"),
+		GuideText.t("pba.col.enemy"), GuideUI.DIM)
+	_grid_row(grid, GuideText.t("pba.row.era"),
+		"%s (%d)" % [p_era_lbl, int(p["era"]) + 1],
+		"%s (%d)" % [e_era_lbl, int(e["era"]) + 1])
+	_grid_row(grid, GuideText.t("pba.row.base_hp"),
+		"%d / %d" % [p["base_health"], p["base_max_health"]],
+		"%d / %d" % [e["base_health"], e["base_max_health"]])
 	_grid_row(grid, GuideText.t("pba.row.trained"), str(p["trained"]), str(e["trained"]))
 	_grid_row(grid, GuideText.t("pba.row.kills"), str(p["kills"]), str(e["kills"]))
 	_grid_row(grid, GuideText.t("pba.row.lost"), str(p["lost"]), str(e["lost"]))
 	_grid_row(grid, GuideText.t("pba.row.turrets"), str(p["turrets"]), str(e["turrets"]))
-	_grid_row(grid, GuideText.t("pba.row.supplies"), GuideText.num(float(p["supplies"]), 0), GuideText.num(float(e["supplies"]), 0))
-	_grid_row(grid, GuideText.t("pba.row.experience"), GuideText.num(float(p["experience"]), 0), GuideText.num(float(e["experience"]), 0))
+	_grid_row(grid, GuideText.t("pba.row.supplies"),
+		GuideText.num(float(p["supplies"]), 0), GuideText.num(float(e["supplies"]), 0))
+	_grid_row(grid, GuideText.t("pba.row.experience"),
+		GuideText.num(float(p["experience"]), 0), GuideText.num(float(e["experience"]), 0))
 
 	# 2. INFERRED section
 	var inf_card := GuideUI.card(body, GuideText.t("pba.section.inferred"), GuideUI.CARD_BG, GuideUI.ORANGE.darkened(0.35))

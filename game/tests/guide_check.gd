@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_harness.gd"
 
 ## Player guide verification (player-experience lane): the field guide, the first-battle
 ## briefing and the guided practice.
@@ -26,8 +26,6 @@ const STRINGS := "res://data/guide/guide_strings.json"
 const CONTENT := "res://data/guide/guide_content.json"
 const BROKEN_DIR := "user://guide_broken"
 
-var failures: Array = []
-var checks: int = 0
 var _started := false
 
 
@@ -66,13 +64,6 @@ func _run_all() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 
-func check(condition: bool, label: String, detail: String = "") -> void:
-	checks += 1
-	if condition:
-		print("ok    ", label)
-	else:
-		failures.append(label if detail == "" else "%s (%s)" % [label, detail])
-		print("FAIL  ", label, "  ", detail)
 
 
 func _json(path: String) -> Variant:
@@ -215,7 +206,8 @@ func _test_catalog() -> void:
 		var e: Dictionary = catalog.era(i)
 		var row: Dictionary = data.era(i)
 		check(String(e["name"]) == String(row.get("name", "")), "era %d shows the data's name" % i)
-		check(is_equal_approx(float(e["base_health"]), float(row.get("base_health", 0.0))), "era %d shows the data's base health" % i)
+		check(is_equal_approx(float(e["base_health"]), float(row.get("base_health", 0.0))),
+			"era %d shows the data's base health" % i)
 		var trainable: Array = e["trainable"]
 		var roster: Array = data.roster(i)
 		trainable = trainable.duplicate()
@@ -231,7 +223,8 @@ func _test_catalog() -> void:
 	if costs.size() == 3:
 		probe.data = data
 		probe.economy = {0: {"era_index": 0, "base_upgrades": 2}}
-		check(is_equal_approx(float(costs[2]), float(probe.base_upgrade_cost(0))), "the reinforcement ladder matches Battle.base_upgrade_cost")
+		check(is_equal_approx(float(costs[2]), float(probe.base_upgrade_cost(0))),
+			"the reinforcement ladder matches Battle.base_upgrade_cost")
 	probe.free()
 	var facts: Dictionary = catalog.facts()
 	for key in ["starting_supplies", "supply_cap", "population_cap", "first_income", "last_income", "era_count",
@@ -261,7 +254,8 @@ func _test_query() -> void:
 	check(found.has(all[0]), "search is case-insensitive on the name", first)
 	check(catalog.query(-1, "", "zzzz-no-such-unit").is_empty(), "a search with no match is empty")
 	var by_role: Array = catalog.query(-1, "", "fernkampf", "", false, {"ranged": "Fernkampf"})
-	check(not by_role.is_empty() and catalog.unit(by_role[0])["role"] == "ranged", "search matches the translated role name")
+	check(not by_role.is_empty() and catalog.unit(by_role[0])["role"] == "ranged",
+		"search matches the translated role name")
 	for key in ["cost", "dps", "health", "attack_range", "health_per_supply"]:
 		var asc: Array = catalog.query(-1, "", "", key, false)
 		var desc: Array = catalog.query(-1, "", "", key, true)
@@ -339,7 +333,9 @@ func _test_fallbacks() -> void:
 	bad.close()
 	GuideText.reset()
 	check(not GuideText.ensure_loaded(BROKEN_DIR + "/strings.json"), "an invalid strings file is refused")
-	check(GuideText.load_error.contains("not valid JSON"), "and the reason says it is not valid JSON", GuideText.load_error)
+	check(GuideText.load_error.contains("not valid JSON"),
+		"and the reason says it is not valid JSON",
+		GuideText.load_error)
 	GuideText.reset()
 	GuideText.ensure_loaded()
 	# Broken game data: the catalog reports it instead of crashing, and is empty.
@@ -441,12 +437,15 @@ func _test_field_guide() -> void:
 		search.text = GuideText.t("glossary.turret.title")
 		search.text_changed.emit(search.text)
 	var narrowed: int = glossary.visible_terms().size()
-	check(search != null and narrowed >= 1 and narrowed < total, "glossary search narrows the terms", "%d of %d" % [narrowed, total])
+	check(search != null and narrowed >= 1 and narrowed < total,
+		"glossary search narrows the terms",
+		"%d of %d" % [narrowed, total])
 	# Language switch rebuilds in German and back.
 	guide._toggle_language()
 	await process_frame
 	check(GuideText.language == "de", "the guide switches to German")
-	check(String((guide.find_child("Title", true, false) as Label).text) == GuideText.t("app.title"), "the guide's title is German")
+	check(String((guide.find_child("Title", true, false) as Label).text) == GuideText.t("app.title"),
+		"the guide's title is German")
 	guide._toggle_language()
 	await process_frame
 	var closed := [false]
@@ -465,7 +464,9 @@ func _test_onboarding() -> void:
 	root.add_child(ob)
 	await process_frame
 	var steps: Array = ob.step_ids()
-	check(ob.step_count() == steps.size() and steps.size() >= 8, "the briefing has every manifest step", str(ob.step_count()))
+	check(ob.step_count() == steps.size() and steps.size() >= 8,
+		"the briefing has every manifest step",
+		str(ob.step_count()))
 	check(ob.step == 0, "the briefing starts at the first step")
 	for i in range(steps.size()):
 		ob.go_to(i)
@@ -474,7 +475,9 @@ func _test_onboarding() -> void:
 		check(title != null and title.text == GuideText.t("ob.%s.title" % steps[i], ob.facts), "step %s renders" % steps[i])
 		check(ob.find_child("Illustration", true, false).get_child_count() > 0, "step %s has an illustration" % steps[i])
 		var f := root.get_viewport().gui_get_focus_owner()
-		check(f != null and String(f.name) in ["Next", "Practice"], "step %s focuses the way forward" % steps[i], str(f.name if f else "none"))
+		check(f != null and String(f.name) in ["Next", "Practice"],
+			"step %s focuses the way forward" % steps[i],
+			str(f.name if f else "none"))
 	ob.go_to(0)
 	ob._unhandled_input(_key(KEY_PAGEDOWN))
 	check(ob.step == 1, "Page Down goes to the next step")
@@ -499,7 +502,8 @@ func _test_onboarding() -> void:
 	if cheapest == "":
 		cheapest = String(GameData.shared().roster(0)[GameData.shared().roster(0).size() - 1])
 	var cost := float(GameData.shared().unit(cheapest).get("cost", 0.0))
-	check(ob.demo_train(cheapest) and is_equal_approx(ob.demo_supplies(), start - cost), "a demo purchase costs the real price")
+	check(ob.demo_train(cheapest) and is_equal_approx(ob.demo_supplies(), start - cost),
+		"a demo purchase costs the real price")
 	while ob.demo_supplies() >= cost:
 		ob.demo_train(cheapest)
 	check(not ob.demo_train(cheapest), "the demo refuses a purchase it cannot afford")
@@ -518,7 +522,8 @@ func _test_onboarding() -> void:
 	check(more != null and more.visible, "Tell me more unfolds")
 	ob._toggle_language()
 	await process_frame
-	check(GuideText.language == "de" and ob.step == steps.find("objective"), "the briefing switches language and keeps its step")
+	check(GuideText.language == "de" and ob.step == steps.find("objective"),
+		"the briefing switches language and keeps its step")
 	ob._toggle_language()
 	var closed := [false]
 	ob.closed.connect(func() -> void: closed[0] = true)
@@ -536,7 +541,8 @@ func _test_practice() -> void:
 	var battle = practice.battle
 	check(battle != null and battle.has_method("train_unit"), "the practice runs the real battle")
 	check(battle.hud != null, "the real HUD is there")
-	check(bool(battle.ai_controlled[1]) and not bool(battle.ai_controlled[0]), "the enemy is the standard AI and the player is in charge")
+	check(bool(battle.ai_controlled[1]) and not bool(battle.ai_controlled[0]),
+		"the enemy is the standard AI and the player is in charge")
 	check(practice.done.is_empty() and practice.next_goal() == String(practice.goals[0]), "no goal starts done")
 	var side := int(battle.SIDE_PLAYER)
 	battle.economy[side]["supplies"] = 5000.0
@@ -555,7 +561,8 @@ func _test_practice() -> void:
 	check(battle.advance_era(side), "the player can advance in practice")
 	practice._process(1.0)
 	check(practice.done.has("experience") and practice.done.has("advance"), "the experience and era goals tick")
-	check(practice.next_goal() == "" and practice.hint_text() == GuideText.t("pr.done"), "all goals done shows the finish line")
+	check(practice.next_goal() == "" and practice.hint_text() == GuideText.t("pr.done"),
+		"all goals done shows the finish line")
 	practice.toggle()
 	check(practice.find_child("Goal_train", true, false) == null, "F1 folds the coach")
 	practice._unhandled_input(_key(KEY_F1))
@@ -599,10 +606,10 @@ func _test_leaks() -> void:
 	check(after <= baseline, "repeated open/close leaves no nodes behind", "%d -> %d" % [baseline, after])
 
 
-func _find_all(root_node: Node, class_name_: String) -> Array:
+func _find_all(root_node: Node, type_name: String) -> Array:
 	var found: Array = []
 	for child in root_node.get_children():
-		if child.is_class(class_name_):
+		if child.is_class(type_name):
 			found.append(child)
-		found.append_array(_find_all(child, class_name_))
+		found.append_array(_find_all(child, type_name))
 	return found

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_harness.gd"
 
 ## Real functional playtesting for the player-experience scenes (Phase A).
 ##
@@ -26,8 +26,6 @@ const ONBOARDING_SCENE := "res://scenes/guide/onboarding.tscn"
 const FIELD_GUIDE_SCENE := "res://scenes/guide/field_guide.tscn"
 const PRACTICE_SCENE := "res://scenes/guide/practice.tscn"
 
-var checks := 0
-var failed: Array = []
 
 
 func _initialize() -> void:
@@ -64,22 +62,14 @@ func _run() -> void:
 	var summary := {
 		"suite": "guide_playtest",
 		"checks": checks,
-		"failures": failed.size(),
-		"failed": failed,
-		"status": "PASS" if failed.is_empty() else "FAIL",
+		"failures": failures.size(),
+		"failed": failures,
+		"status": "PASS" if failures.is_empty() else "FAIL",
 	}
 	print(JSON.stringify(summary))
-	quit(0 if failed.is_empty() else 1)
+	quit(0 if failures.is_empty() else 1)
 
 
-func check(condition: bool, label: String, detail: String = "") -> void:
-	checks += 1
-	if condition:
-		print("ok    %s" % label)
-	else:
-		var msg := label if detail == "" else "%s (%s)" % [label, detail]
-		failed.append(msg)
-		print("FAIL  %s" % msg)
 
 
 func _key(code: Key, ctrl: bool = false, shift: bool = false) -> InputEventKey:
@@ -402,6 +392,10 @@ func _test_intelligent_coach() -> void:
 	battle.train_unit(side, ranged_id)
 	battle.economy[enemy_side]["supplies"] = 300.0
 	battle.train_unit(enemy_side, String(GameData.shared().roster(0)[0]))
+	# The detector looks at bodies on the field, so the queue is drained: an archer still in
+	# the build queue is not an archer standing unprotected.
+	battle.complete_builds(side)
+	battle.complete_builds(enemy_side)
 	battle.match_time = 2.0
 	pr._process(1.0)
 	check(pr.coach.active_advice_key == "pr.mistake.unprotected_ranged",
@@ -470,14 +464,14 @@ func _test_language_switch_during_navigation() -> void:
 	# Field guide: toggle language on each tab, preserving state
 	var fg: Node = await _goto(FIELD_GUIDE_SCENE)
 	fg.state["era_filter"] = 2
-	fg.state["unit"] = "medieval_knight"
-	fg.state["compare"] = "medieval_armored"
+	fg.state["unit"] = "arcane_paladin"
+	fg.state["compare"] = "arcane_automaton"
 	fg.show_tab("units")
 	await process_frame
 	check(_press(fg, "Language"), "field guide Language toggle DE->EN works")
 	await process_frame
-	check(GuideText.language == "en" and String(fg.state["unit"]) == "medieval_knight"
-		and String(fg.state["compare"]) == "medieval_armored" and int(fg.state["era_filter"]) == 2,
+	check(GuideText.language == "en" and String(fg.state["unit"]) == "arcane_paladin"
+		and String(fg.state["compare"]) == "arcane_automaton" and int(fg.state["era_filter"]) == 2,
 		"field guide preserves unit, compare, and era filter across language switch")
 	# Verify no unresolved {placeholder} in rendered labels across all tabs in both languages
 	for lang in ["en", "de"]:
@@ -520,7 +514,7 @@ func _test_unit_comparison_and_filtering_ui() -> void:
 	search.text = ""
 	search.text_changed.emit("")
 	var era_opt := fg.find_child("EraFilter", true, false) as OptionButton
-	check(era_opt != null and era_opt.item_count >= 6, "EraFilter has All + 5 eras")
+	check(era_opt != null and era_opt.item_count >= 4, "EraFilter has All + 3 eras")
 	era_opt.select(1)
 	era_opt.item_selected.emit(1)
 	await process_frame
@@ -546,12 +540,12 @@ func _test_unit_comparison_and_filtering_ui() -> void:
 	fg.state["role_filter"] = "siege"
 	fg.show_tab("eras")
 	await process_frame
-	var open_btn := fg.find_child("Open_prehistoric_melee", true, false) as Button
-	check(open_btn != null, "Era 0 renders clickable Open_prehistoric_melee unit card")
+	var open_btn := fg.find_child("Open_mythic_hoplite", true, false) as Button
+	check(open_btn != null, "Era 0 renders clickable Open_mythic_hoplite unit card")
 	if open_btn != null:
 		open_btn.pressed.emit()
 		await process_frame
-		check(String(fg.state["tab"]) == "units" and String(fg.state["unit"]) == "prehistoric_melee"
+		check(String(fg.state["tab"]) == "units" and String(fg.state["unit"]) == "mythic_hoplite"
 			and String(fg.state["role_filter"]) == "",
 			"clicking era unit card switches to Units tab, selects unit, and clears filters")
 
@@ -561,7 +555,7 @@ func _test_unit_comparison_and_filtering_ui() -> void:
 func _test_invalid_and_missing_catalog_entries() -> void:
 	var cat := GuideCatalog.create()
 	check(cat.unit("does_not_exist").is_empty(), "unknown unit returns empty dict")
-	check(cat.compare("prehistoric_melee", "does_not_exist").is_empty(), "compare with unknown unit returns empty")
+	check(cat.compare("mythic_hoplite", "does_not_exist").is_empty(), "compare with unknown unit returns empty")
 	check(cat.traits("does_not_exist")["strengths"].is_empty(), "traits for unknown unit returns empty strengths")
 	check(cat.situations("does_not_exist").is_empty(), "situations for unknown unit returns empty")
 	check(cat.era(999).is_empty() and cat.era(-5).is_empty(), "out-of-range era returns empty dict")
@@ -909,23 +903,23 @@ func _test_localization_completeness() -> void:
 	check(GuideText.unit_name({"id": "custom_mod_unit", "name": "Mod Unit"}) == "Mod Unit",
 		"unknown unit id falls back to data name in German")
 	# Real German UI: verify unit name, era name, and German search
-	FieldGuideScript.pending = {"tab": "units", "unit": "prehistoric_melee"}
+	FieldGuideScript.pending = {"tab": "units", "unit": "mythic_hoplite"}
 	var fg: Node = await _goto(FIELD_GUIDE_SCENE)
 	var u_name: Label = fg._page.find_child("UnitName", true, false)
-	check(u_name != null and u_name.text == "Keulenkrieger",
-		"Units page renders German unit name (Keulenkrieger)")
+	check(u_name != null and u_name.text == "Tempelwache",
+		"Units page renders German unit name (Tempelwache)")
 	var search: LineEdit = fg._page.find_child("Search", true, false)
-	search.text = "Keulenkrieger"
-	search.text_changed.emit("Keulenkrieger")
+	search.text = "Tempelwache"
+	search.text_changed.emit("Tempelwache")
 	await process_frame
 	var list_node: Node = fg._page.find_child("List", true, false)
 	check(list_node != null and list_node.get_child_count() == 1,
-		"German search 'Keulenkrieger' narrows unit list to 1")
+		"German search 'Tempelwache' narrows unit list to 1")
 	fg.show_tab("eras")
 	await process_frame
 	var e_name: Label = fg._page.find_child("EraName", true, false)
-	check(e_name != null and e_name.text == "Steinzeit",
-		"Eras page renders German era name (Steinzeit)")
+	check(e_name != null and e_name.text == "Mythischer Anbruch",
+		"Eras page renders German era name (Mythischer Anbruch)")
 	GuideText.set_language("en")
 
 
@@ -957,7 +951,8 @@ func _test_strategy_accuracy_and_altered_balance() -> void:
 	var era1_base_hp := float(cat.era(1)["base_health"])
 	check(b.advance_era(side), "live Battle allows era advance after reinforcement")
 	check(is_equal_approx(b.bases[side].max_health, era1_base_hp),
-		"audit confirms current Battle resets base max_health to era 1 base_health on advance (flagged as potentially unintended)")
+		"audit confirms current Battle resets base max_health to era 1 base_health on advance " +
+		"(flagged as potentially unintended)")
 
 	# 2. Altered-balance fixture test in isolated user:// directory
 	var tmp_dir := "user://test_altered_balance_phase_f"
@@ -970,16 +965,16 @@ func _test_strategy_accuracy_and_altered_balance() -> void:
 			var parsed = JSON.parse_string(raw)
 			if fn == "units.json" and typeof(parsed) == TYPE_DICTIONARY:
 				for u in parsed["units"]:
-					if String(u["id"]) == "prehistoric_melee":
+					if String(u["id"]) == "mythic_hoplite":
 						u["cost"] = 250
 						u["health"] = 600
 						u["damage"] = 40
-					elif String(u["id"]) == "prehistoric_ranged":
+					elif String(u["id"]) == "mythic_sun_archer":
 						u["cost"] = 25
 						u["damage"] = 2
 			elif fn == "ages.json" and typeof(parsed) == TYPE_DICTIONARY:
 				for e in parsed["eras"]:
-					if String(e["id"]) == "classical":
+					if String(e["id"]) == "arcane_empire":
 						e["advance_cost"] = 900
 						e["supply_per_second"] = 40
 			var out := FileAccess.open(tmp_dir + "/" + fn, FileAccess.WRITE)
@@ -992,21 +987,21 @@ func _test_strategy_accuracy_and_altered_balance() -> void:
 	var alt_cat := GuideCatalog.create(alt_data)
 	check(alt_cat.ok(), "GuideCatalog builds from altered-balance GameData")
 
-	var alt_melee: Dictionary = alt_cat.unit("prehistoric_melee")
-	var alt_ranged: Dictionary = alt_cat.unit("prehistoric_ranged")
+	var alt_melee: Dictionary = alt_cat.unit("mythic_hoplite")
+	var alt_ranged: Dictionary = alt_cat.unit("mythic_sun_archer")
 	check(is_equal_approx(float(alt_melee["cost"]), 250.0) and is_equal_approx(float(alt_melee["health"]), 600.0),
 		"altered-balance catalog reflects mutated cost and health")
 	check(is_equal_approx(float(alt_melee["health_per_supply"]), 600.0 / 250.0),
 		"altered-balance health_per_supply recalculates dynamically")
 	# Comparison winner on cost flips: prehistoric_ranged (25) now beats prehistoric_melee (250)
-	var cmp: Array = alt_cat.compare("prehistoric_melee", "prehistoric_ranged")
+	var cmp: Array = alt_cat.compare("mythic_hoplite", "mythic_sun_archer")
 	var cost_winner := 0
 	for row in cmp:
 		if String(row["key"]) == "cost":
 			cost_winner = int(row["winner"])
 	check(cost_winner == 1, "altered-balance comparison flips cost winner to cheaper ranged unit")
 	# Traits update: prehistoric_melee is now expensive (limitation on cost, not strength)
-	var melee_traits: Dictionary = alt_cat.traits("prehistoric_melee")
+	var melee_traits: Dictionary = alt_cat.traits("mythic_hoplite")
 	var limit_keys: Array = []
 	for item in melee_traits["limits"]:
 		limit_keys.append(String(item["key"]))
@@ -1016,9 +1011,9 @@ func _test_strategy_accuracy_and_altered_balance() -> void:
 	var melee_count := -1
 	var ranged_count := -1
 	for row in aff:
-		if String(row["id"]) == "prehistoric_melee":
+		if String(row["id"]) == "mythic_hoplite":
 			melee_count = int(row["count"])
-		elif String(row["id"]) == "prehistoric_ranged":
+		elif String(row["id"]) == "mythic_sun_archer":
 			ranged_count = int(row["count"])
 	check(melee_count == 1 and ranged_count == 10,
 		"altered-balance affordability calculator updates unit counts dynamically")
@@ -1040,10 +1035,10 @@ func _test_strategy_accuracy_and_altered_balance() -> void:
 	DirAccess.remove_absolute(abs_dir)
 
 
-func _find_all(root_node: Node, class_name_: String) -> Array:
+func _find_all(root_node: Node, type_name: String) -> Array:
 	var found: Array = []
 	for child in root_node.get_children():
-		if child.is_class(class_name_):
+		if child.is_class(type_name):
 			found.append(child)
-		found.append_array(_find_all(child, class_name_))
+		found.append_array(_find_all(child, type_name))
 	return found

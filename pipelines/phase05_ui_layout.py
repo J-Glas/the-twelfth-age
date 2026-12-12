@@ -41,7 +41,7 @@ def font(size: int) -> ImageFont.ImageFont:
     for name in ("segoeui.ttf", "arial.ttf"):
         try:
             return ImageFont.truetype(name, size)
-        except Exception:
+        except OSError:
             continue
     return ImageFont.load_default()
 

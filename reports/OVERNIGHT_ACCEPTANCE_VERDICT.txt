@@ -1,0 +1,164 @@
+OVERNIGHT ACCEPTANCE VERDICT — Age Evolution polished prototype
+================================================================
+
+VERDICT: PASS
+Re-verified on: 2026-12-11 (continuation pass, branch `master`, base commit `96b9a77`)
+Repository: C:\Users\jensg\agentic-coding\age-evolution
+Method: every claim below was re-run or re-read in this pass. Nothing is carried over from
+the prose of docs/OVERNIGHT_PLAN.md or reports/OVERNIGHT_MORNING_REPORT.md.
+
+WORK PACKAGES
+-------------
+WP1b  PASS  Display labels read `Melee / Ranged / Heavy` (game/data/balance.json role names)
+            and `Orbital Sci-Fi` (game/data/ages.json, guide_strings.json); no player-facing
+            `siege`. `controller_check.py` 44/44 PASS, so the REQ-L02 ledger mismatch stays
+            fixed.
+WP2   PASS  `pyproject.toml` in place; `game/tests/test_harness.gd` (shared TestHarness)
+            present; the FX layer moved out of `battle.gd` into `game/scripts/battle_fx.gd`;
+            `hud.gd` reads `battle.view_width()` (public) instead of a private member and takes
+            balance figures through `battle.data.recruitment()`, not the raw file. ruff 0
+            findings, gdlint 0 problems.
+WP3   PASS  Five tiers named by the locked spec: Initiate, Soldier, Veteran, Tactician,
+            Grandmaster (docs/GAME_DESIGN_SPEC.md §3). Suite `difficulty`: PASS, 45 checks,
+            including real counter-play (Tactician/Grandmaster defend, spend specials and
+            answer composition) and deterministic replay per tier.
+WP4   PASS  Roster is the locked 3x3 = 9 pixel-art units (game/assets/units/
+            units_manifest.json lists 9). Pack gate PASS: 7 packs, 339 frames, 0 blocking;
+            feet on row 254, 256x256 canvas, body centred on column 128, mirrored at runtime.
+            Sources registered in assets/packs/LICENSES.json (cryptkin, CC0 1.0);
+            THIRD_PARTY_NOTICES.md regenerates byte-identical.
+WP5   PASS  Zero occurrences of `Legend:` in game/. Era-specific HUD skins render in the three
+            era frames; synth music and SFX asserted by the smoke suite's `audio` checks for
+            all three eras and all three era specials.
+WP6   PASS  Full stack green in this pass (see EVIDENCE). Six 1280x720 engine renders present
+            in reports/screenshots/ and inspected: overnight_menu.png,
+            overnight_era0_mythic.png, overnight_era1_arcane.png, overnight_era2_orbital.png,
+            overnight_unit_lineup.png (nine units, right-facing, no UI over the silhouettes),
+            overnight_special_vfx.png.
+WP7   PASS  game/export/windows/AgeEvolution.exe 124.3 MB, PCK embedded; export suite plays a
+            509 s headless match to `victory`, restarts cleanly, pack carries and reads
+            THIRD_PARTY_NOTICES.txt. reports/OVERNIGHT_MORNING_REPORT.md present.
+
+EVIDENCE (this pass)
+--------------------
+Godot suites        balance 281, assets 594, smoke 949, sim 85, guide 519,
+                    guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45,
+                    difficulty 45, export 20  => 12/12 PASS
+controller_check.py PASS, 44 checks
+ruff                All checks passed (repo-wide)
+gdlint              Success: no problems found (game/)
+gates check         PASS 5/5 — secrets (303 files), duplication 0.14 %, ruff (59 files),
+                    gdlint (47 files), test-integrity
+Godot --check-only  clean on all 47 .gd scripts
+Asset pack gate     PASS, 7 packs, 339 frames, 0 blocking
+License sync        generate_third_party_notices.py -> no diff
+Windowed render     PENDING by design (background mode never opens a window);
+                    scripts/verify_export.ps1 -Interactive exercises it on request.
+
+OPEN ITEMS (non-blocking, owner decisions)
+------------------------------------------
+1. Art review. All 45 unit cycles are PROVISIONAL. Only a human edit of
+   reports/human_acceptance_phase03.json may record ACCEPTED.
+2. Role readability. Melee and ranged share one drawing at two scales, so a role is read from
+   the HUD card and the projectile, not from the silhouette.
+3. Era strength. Era tints on a unit are subtle; the era multipliers in
+   pipelines/import_cryptkin_units.py are the one place to change that.
+4. Cosmetic, observed in overnight_menu.png: the intro paragraph crosses the dark silhouette
+   art behind it. Contrast stays legible at 1280x720 and nothing is clipped, so it was not
+   raised to a defect; a text scrim would remove it if the owner wants it gone.
+
+No test was skipped, deleted or weakened. No third-party script or binary was executed. No
+push was performed.
+
+SECOND RE-VERIFICATION — 2026-12-11, at HEAD `0dd37b0`
+------------------------------------------------------
+`0dd37b0` landed after the verdict above was written, so the stack was re-run against it.
+No code changed in this pass. Every number reproduced: 12/12 suites PASS with the same check
+counts, `controller_check.py` 44 PASS, `gates check` 5/5 (secrets 303 files, duplication
+0.14 %, ruff 59 files, gdlint 47 files, test-integrity), `Godot --check-only` clean on 47
+scripts, asset-pack gate 7 packs / 339 frames / 0 blocking, notices regeneration
+byte-identical, `gitleaks git` no leaks in 142 commits, `verify_export.ps1` 20 checks (played
+509.32 s to `victory`). `ae security` PASS with one medium finding: no LICENSE file at the
+repository root. The six renders were re-inspected rather than re-shot, because a capture
+needs interactive mode. The verdict stays PASS.
+
+THIRD RE-VERIFICATION — 2026-12-11, at HEAD `122d4ee`
+-----------------------------------------------------
+A third pass re-ran the whole stack at `122d4ee`. No code changed in this pass and no repair
+attempt was spent. Every number reproduced: 12/12 suites PASS (balance 281, assets 594,
+smoke 949, sim 85, guide 519, guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45,
+difficulty 45, export 20 — 2,921 checks), `controller_check.py` 44 PASS, `ruff` 0 findings,
+`gdlint` 0 problems, `gates check` 5/5 (secrets 303 files, duplication 0.14 % of 106 files,
+ruff 59 files, gdlint 47 files, test-integrity), `Godot --check-only` 47 scripts / 0 failures,
+asset-pack gate 7 packs / 339 frames / 0 blocking, notices regeneration byte-identical,
+`gitleaks git` no leaks in 143 commits.
+
+Two claims were checked against the files instead of the prose this time. The nine sheets carry
+the five cycles `idle/walk/attack/hit/death` in both `blue` and `orange`, and all 324 PNGs are
+256x256 with binary alpha, feet on row 254 and a body centred on column 128. The five tiers are
+rows in `balance.json`, differing in turret timing, defensive turret timing, `counter_aware` and
+`special_policy`, not in a branch of the battlefield.
+
+The six renders were inspected again rather than re-shot (a capture needs interactive mode). The
+menu shows the five spec tier names, all three era frames show a distinct HUD skin and ability
+label, the lineup poster shows nine units right-facing and unobstructed, and no frame carries a
+`Legend:` line or a modal over the lane. Three observations, all non-blocking and none a
+regression: floating damage numbers are not clamped to the viewport, so a hit on a unit at the
+lane's right border can be cut by the screen edge; the menu footer names `units_manifest.json`,
+which is pipeline prose on a player-facing screen; and two drawings cover nine units, which is
+the recorded role-readability item, not a new one. `ENEMY ... GOLD -` and `XP n` without a
+denominator were read out of `hud.gd` and are intended behaviour.
+
+No test was skipped, deleted or weakened. No third-party script or binary was executed. The
+`AgeEvolution.exe` build was not re-exported in this pass: the committed artefact is the one the
+`export` suite starts and plays to `victory`. No push was performed. The verdict stays PASS.
+
+FOURTH PASS — 2026-12-11, base `7beb9b9`, commit `bbebaf8`, first pass to change code
+----------------------------------------------------------------------
+The three earlier passes changed no code. This one closed the two remaining items that were
+code defects rather than owner decisions, so the evidence below is about a changed tree.
+
+WHAT CHANGED
+  game/scripts/battle_fx.gd   the damage number is clamped to the camera's span
+  game/scenes/main_menu.gd    the footer no longer names units_manifest.json
+  game/tests/scene_smoke.gd   _test_damage_number_border (4 checks) and one menu check
+
+FALSIFICATION
+  The border check was run against the unclamped code first: it reports
+  `FAIL REQ-D02 a damage number at the screen edge stays inside the view  4 of 4 cut by it`, and
+  passes once the clamp is restored. The menu check reads every page-facing Label for
+  `units_manifest` or `.json`. A check that cannot fail is not evidence, so both were shown to
+  fail.
+
+EVIDENCE (this pass, re-run at this HEAD)
+  12 Godot suites      balance 281, assets 594, smoke 954, sim 85, guide 519,
+                       guide_playtest 316, duel 41, perf 14, probe 12, acceptance 45,
+                       difficulty 45, export 20  => 12/12 PASS, 2,926 checks
+                       (smoke 949 -> 954: five checks added, none removed)
+  controller_check.py  PASS, 44 checks
+  ruff                 All checks passed
+  gdlint               Success: no problems found (game/, 47 files)
+  gates check          PASS 5/5 — secrets 303 files, duplication 0.14 % of 106 files,
+                       ruff 59 files, gdlint 47 files, test-integrity
+  gitleaks git         no leaks in 146 commits
+  Godot --check-only   clean on all 47 .gd scripts
+  license sync         generate_third_party_notices.py -> no diff
+  export suite         PASS, 20 checks: headless start, 509.32 s played to `victory`,
+                       clean restart, notices packed, version resource agrees
+
+STILL PENDING, AND WHY
+  Windowed render. Six 1280x720 frames are committed, and they now describe the previous tree on
+  two cosmetics: `overnight_menu.png` still shows the units_manifest.json sentence and
+  `overnight_era0_mythic.png` still shows the number cut at x 1237. A fresh capture needs a
+  rasteriser, and this pass measured that the headless build has none: capture.gd under
+  --headless fails at root.get_texture().get_image() with a null image. AGENTS.md forbids an
+  automated window, so the re-render is deferred rather than claimed.
+
+OPEN ITEMS (unchanged: owner decisions)
+  The art review of 45 provisional cycles, role readability (two drawings for nine units),
+  era tint strength, and the menu intro text crossing the silhouette art. See
+  docs/OVERNIGHT_PLAN.md, "Remaining work".
+
+No test was skipped, deleted or weakened. No third-party script or binary was executed. No push
+was performed. The build was not re-exported, because the `export` suite starts and plays the
+committed artefact and no art, data or scene geometry changed. The verdict stays PASS.

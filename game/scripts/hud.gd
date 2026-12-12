@@ -1,27 +1,55 @@
 extends CanvasLayer
+class_name BattleHud
 
 const UI := preload("res://scripts/ui_theme.gd")
+const Pixel := preload("res://scripts/pixel_chrome.gd")
 
 ## The heads-up display. It reads the battle, never writes to it except through the
 ## battle's own public API, so the HUD cannot invent a rule the simulation does not have.
 ##
-## Every status carries a text label as well as a colour (REQ-C04, REQ-D03): the team
-## legend says "you" and "enemy" in words, and a refused purchase prints its reason
-## instead of only flashing red.
+## Every status carries a text label as well as a colour (REQ-C04, REQ-D03): each status row
+## names its side in words ("YOU", "ENEMY") beside the shape that stands for it, and a refused
+## purchase prints its reason instead of only flashing red. There is no legend sentence under
+## the strip: the words are on the rows they describe, where they are read.
 ##
 ## The recruitment bar is built from cards and not from bare buttons (REQ-I03): each card
 ## states the unit's name, its cost, its role as characters and the key that trains it, and
 ## an unavailable card carries the reason the battle's own can_train() gave.
 ##
-## The two moments a match has are presented rather than reported (REQ-I04): an era advance
-## is announced by a banner that names the era, quotes its blurb and takes itself away, and
-## the end of a match is a panel that states the outcome, the era reached, the units trained
-## and the match time next to both ways out. Neither covers the field while the match runs.
+## The two moments a match has are presented rather than reported (REQ-I04): an era advance is
+## announced by a one-line band across the top edge that takes itself away, and the end of a
+## match is a panel that states the outcome, the era reached, the units trained and the match
+## time next to both ways out. Neither covers the field while the match runs.
+##
+## The plate around all of it is the era's (REQ-L05): three themes - stone and bronze, iron and
+## arcane gold, slate and cyan - swapped the moment the player's era changes, so the interface
+## ages with the army instead of staying a grey panel from the first minute to the last.
 
 const BLUE := Color(0.42, 0.64, 1.0)
 const ORANGE := Color(1.0, 0.66, 0.32)
 const INK := Color(0.92, 0.93, 0.96)
 const DIM := Color(0.62, 0.65, 0.72)
+
+## The width the bar has inside the panel, the gap between two cards, and the widest a card may
+## grow. The numbers are geometry, not rules - a card that clips at the panel edge is the defect
+## this exists to remove. A card is an icon and a price, so nine of them fit on one row and the
+## cap only stops a three-card bar from stretching each card into a banner.
+const ROSTER_WIDTH := 1256.0
+const ROSTER_GAP := 6
+const ROSTER_MAX_COLUMNS := 9
+const ROSTER_CARD_WIDTH_MAX := 150.0
+
+## The era cue: one line across the very top edge, 20 px tall, shown for the seconds the data
+## declares. The 68 px box it replaces stood in the upper lane and carried the era's blurb; a
+## match read under a text box is not a match (spec §4, REQ-I04). The top row of the interface
+## starts below it so the cue can never overlap the strip that carries the numbers.
+const ERA_CUE_HEIGHT := 20.0
+const TOP_EDGE_Y := 26.0
+
+## Where the lane overview strip starts, and how much room the corner row may take before it
+## shortens the strip. Both are geometry: the strip reports the camera, so it must neither run
+## under the match controls nor disappear when an ability is named at length.
+const OVERVIEW_LEFT := 600.0
 
 var battle: Battle = null
 
@@ -29,10 +57,14 @@ var _root: Control
 var _player_info: Label
 var _enemy_info: Label
 var _timer: Label
+var _difficulty_badge: Label
+## The top-right row of match controls, kept so it can be re-aligned once its contents have
+## measured themselves (a button's width is not known until its text is set).
+var _corner: HBoxContainer
 var _notice: Label
 var _focused_card: RosterCard
 var _roster_scroll: ScrollContainer
-var _roster_row: HBoxContainer
+var _roster_row: GridContainer
 ## The recruitment cards of the era on show, in roster order. The bar is rebuilt when the era
 ## changes and the cards are re-asked every frame, so a card never states a price the player
 ## has already been charged or a reason that has stopped being true (REQ-I03).
@@ -45,11 +77,13 @@ var _end_label: Label
 var _end_summary: Label
 ## The era announcement (REQ-I04): its own timer, so it hides itself without a dismissal and
 ## without stopping the clock the match runs on.
-var _era_banner: Control
-var _era_banner_title: Label
-var _era_banner_blurb: Label
-var _era_banner_timer: float = 0.0
+var _era_cue: Control
+var _era_cue_label: Label
+var _era_cue_timer: float = 0.0
 var _notice_timer: float = 0.0
+## The era plate the interface is currently wearing, as the key `UITheme` knows. Empty until
+## the first theme is applied, which is what makes the first application unconditional.
+var _theme_era: String = ""
 ## The pause sheet: the one place a player can slow the presentation down. It is a display
 ## panel, not a rule, so it offers the visual settings and nothing that changes the match.
 var _pause_sheet: Control
@@ -89,6 +123,19 @@ class TeamBadge:
 			draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), ink, 2.0)
 var _player_base_bar: ProgressBar
 var _enemy_base_bar: ProgressBar
+## The match controls in the top-right corner: the speed toggle and the pause button. Both are
+## presentation, and neither changes a rule.
+var _speed_button: Button
+var _pause_button: Button
+## The era special, with its charge painted across the button.
+var _special_button: Button
+## The five queue slots and the caption above them. The slots are rebuilt with the bar; only
+## their contents change as orders are placed, built and cancelled.
+var _queue_row: HBoxContainer
+var _queue_slots: Array = []
+var _queue_caption: Label
+## The lane overview: where the view is in a field wider than the window.
+var _overview: Overview
 
 
 func _ready() -> void:
@@ -104,61 +151,131 @@ func _build() -> void:
 	_root.anchor_right = 1.0
 	_root.anchor_bottom = 1.0
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# One visual language for the whole interface: the same ink-outlined plates the menu uses,
-	# so the playable screen stops looking like a developer panel (REQ-L05).
-	_root.theme = UI.build()
+	# Nearest neighbour for everything the overlay draws, stated here as well as in the project
+	# settings: the plates are 9-slices of a 20-48 px picture stretched across the screen, and a
+	# smooth filter would turn every drawn frame into a blur of itself (T-005).
+	_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# One visual language for the whole interface, dressed in the era the match is in: the same
+	# ink-outlined plates the menu uses, so the playable screen stops looking like a developer
+	# panel, and a different plate in each of the three ages (REQ-L05).
+	_root.theme = UI.build(UI.era_key(0))
 	add_child(_root)
 
 	# The status strip: one row per side, each with its team's accent bar and a real health
 	# bar under the numbers. A base's state is the thing a player checks most often, and two
 	# numbers separated by a slash are not a bar.
+	# The resource strip (top left): one compact row per side, a team badge, and a base bar.
+	# Three numbers and a bar - the Age of War 1 shape - because the metadata about a battle
+	# belongs at its edge and never on it.
 	var top := PanelContainer.new()
 	top.name = "StatusStrip"
-	top.position = Vector2(12, 10)
-	top.custom_minimum_size = Vector2(700, 0)
+	top.position = Vector2(10, TOP_EDGE_Y)
+	top.custom_minimum_size = Vector2(560, 0)
 	var top_box := VBoxContainer.new()
-	top_box.add_theme_constant_override("separation", 4)
+	top_box.add_theme_constant_override("separation", 2)
 	top.add_child(top_box)
 
 	var player_row := HBoxContainer.new()
-	player_row.add_theme_constant_override("separation", 8)
+	player_row.add_theme_constant_override("separation", 6)
 	top_box.add_child(player_row)
 	_player_badge = _team_badge(player_row, Battle.SIDE_PLAYER, BLUE)
 	_player_accent = _accent_bar(player_row, BLUE)
 	var player_stack := VBoxContainer.new()
-	player_stack.add_theme_constant_override("separation", 3)
+	player_stack.add_theme_constant_override("separation", 2)
 	player_row.add_child(player_stack)
-	_player_info = _label(player_stack, "", BLUE, 16)
+	_player_info = _label(player_stack, "", BLUE, 13)
 	_player_base_bar = _health_bar(player_stack, BLUE)
 
 	var enemy_row := HBoxContainer.new()
-	enemy_row.add_theme_constant_override("separation", 8)
+	enemy_row.add_theme_constant_override("separation", 6)
 	top_box.add_child(enemy_row)
 	_enemy_badge = _team_badge(enemy_row, Battle.SIDE_ENEMY, ORANGE)
 	_enemy_accent = _accent_bar(enemy_row, ORANGE)
 	var enemy_stack := VBoxContainer.new()
-	enemy_stack.add_theme_constant_override("separation", 3)
+	enemy_stack.add_theme_constant_override("separation", 2)
 	enemy_row.add_child(enemy_stack)
-	_enemy_info = _label(enemy_stack, "", ORANGE, 16)
+	_enemy_info = _label(enemy_stack, "", ORANGE, 13)
 	_enemy_base_bar = _health_bar(enemy_stack, ORANGE)
-
-	_timer = _label(top_box, "", INK, 14)
-	# The team cue belongs with the status it explains, not plastered across the sky the
-	# playtest complained about: one short line inside the status panel. The onboarding that
-	# used to be shouted over the field now lives in the Player Experience guide (REQ-L01).
-	var legend := _label(top_box,
-		"Legend: YOU are blue, from the left; the ENEMY is orange, from the right.",
-		DIM, 12)
-	legend.name = "Legend"
-	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	legend.custom_minimum_size = Vector2(676, 0)
+	# The team cue is the words "YOU" and "ENEMY" on the two rows plus the square and the
+	# triangle beside them (REQ-I02, REQ-L01). A separate legend sentence under the strip said
+	# the same thing a second time and took a line of the field to say it; it is gone, and the
+	# words it carried live on the rows they describe.
+	# The active difficulty, as a third line of the status strip. It is a fact about the match
+	# rather than a status that changes, so it is the dimmest text in the strip and it carries
+	# the tier's own name from the data (spec §3, REQ-L05). It lives here because the corner is
+	# a measured row of controls and a badge with a variable-width name pushed the Pause button
+	# past the right edge of the screen.
+	_difficulty_badge = _label(top_box, "", DIM, 11)
+	_difficulty_badge.name = "DifficultyBadge"
+	_difficulty_badge.tooltip_text = "The difficulty this match runs at."
 	_root.add_child(top)
 	top.reset_size()
+
+	# The clock and the match controls (top right). The clock is a corner readout, not a
+	# sentence: the rules it used to describe are on the buttons that act on them.
+	var corner := HBoxContainer.new()
+	corner.name = "CornerControls"
+	corner.add_theme_constant_override("separation", 6)
+	corner.alignment = BoxContainer.ALIGNMENT_END
+	# Right-aligned against the screen edge, not pinned at a fixed x: five controls plus the
+	# difficulty badge are wider than the gap that used to be there, and the Pause button was
+	# being drawn past the right edge (REQ-L05). The overview strip ends where this begins.
+	# The era special: one button, its cooldown painted as a fill across the button itself, so
+	# a player reads "not yet" without a number. It sits in the corner with the other match
+	# controls and never over the lane (spec §4).
+	_special_button = Button.new()
+	_special_button.name = "SpecialButton"
+	# A fixed width with clipping text: the button names an ability the data file chose
+	# ("Solar Cataclysm" is the longest), and a name that widens the button widens the whole
+	# corner row into the Pause button. Clipping keeps the row's width a property of the HUD.
+	_special_button.custom_minimum_size = Vector2(150, 26)
+	_special_button.clip_text = true
+	_special_button.focus_mode = Control.FOCUS_NONE
+	_special_button.pressed.connect(func() -> void: _use_special())
+	var special_fill := ColorRect.new()
+	special_fill.name = "Charge"
+	special_fill.color = Color(0.42, 0.64, 1.0, 0.28)
+	special_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	special_fill.position = Vector2(2, 2)
+	special_fill.size = Vector2(0, 22)
+	_special_button.add_child(special_fill)
+	_special_button.set_meta("fill", special_fill)
+	corner.add_child(_special_button)
+	_timer = _label(corner, "", INK, 15)
+	_timer.custom_minimum_size = Vector2(52, 0)
+	_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_speed_button = _button(corner, "1x", func() -> void: _cycle_speed(),
+		"icon_attack_speed")
+	_speed_button.tooltip_text = ("Play at normal speed or at double speed. The simulation " \
+		+ "is the same at both; only how fast you watch it changes.")
+	_pause_button = _button(corner, "Pause", func() -> void: battle.toggle_pause())
+	_pause_button.tooltip_text = ("Stop the clock. Nothing moves and nothing is decided while " \
+		+ "the match is paused; the pause sheet opens with the settings.")
+	_root.add_child(corner)
+	corner.reset_size()
+	_corner = corner
+	_place_corner()
+
+	# The lane overview: a thin strip in the bottom frame showing where the view is in a field
+	# twice the window's width, and the two bases as marks on it. Clicking it jumps the view.
+	# It lives in the HUD, not over the field, because the field is exactly what it must not
+	# cover (spec §4).
+	_overview = Overview.new()
+	_overview.name = "Overview"
+	_overview.position = Vector2(OVERVIEW_LEFT, TOP_EDGE_Y + 4.0)
+	_overview.size = Vector2(380, 14)
+	_overview.battle = battle
+	_overview.mouse_filter = Control.MOUSE_FILTER_STOP
+	_overview.tooltip_text = "Where you are looking. Click anywhere on this strip to move the " \
+		+ "view there."
+	_overview.pressed = func(fraction: float) -> void: goto_overview_fraction(fraction)
+	_root.add_child(_overview)
 
 	_bottom_bar()
 	_pause_sheet = _build_pause_sheet()
 	_end_panel = _build_end_panel()
-	_era_banner = _build_era_banner()
+	_era_cue = _build_era_cue()
+	_apply_era_theme()
 
 
 func _team_badge(parent: Node, side: int, colour: Color) -> Control:
@@ -205,29 +322,51 @@ func _accent_bar(parent: Node, colour: Color) -> ColorRect:
 
 
 func _health_bar(parent: Node, colour: Color) -> ProgressBar:
+	## A base's health, drawn as a pixel plate: the era's well behind it and a bar fill tinted
+	## to the team's colour in front. No flat box anywhere - a smooth rounded sliver beside
+	## hand-drawn pixel art is the thing this whole surface was rebuilt to remove (T-005).
 	var bar := ProgressBar.new()
-	bar.custom_minimum_size = Vector2(420, 7)
+	bar.custom_minimum_size = Vector2(300, 8)
 	bar.show_percentage = false
 	bar.max_value = 100.0
 	bar.value = 100.0
-	var back := StyleBoxFlat.new()
-	back.bg_color = Color(0.05, 0.055, 0.075)
-	back.set_corner_radius_all(2)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = colour.darkened(0.15)
-	fill.set_corner_radius_all(2)
-	bar.add_theme_stylebox_override("background", back)
-	bar.add_theme_stylebox_override("fill", fill)
+	var back := Pixel.well(_theme_era)
+	if back != null:
+		bar.add_theme_stylebox_override("background", back)
+	var fill := Pixel.bar_fill(colour.darkened(0.1))
+	if fill != null:
+		bar.add_theme_stylebox_override("fill", fill)
 	parent.add_child(bar)
 	return bar
 
 
+func _place_corner() -> void:
+	## Right-align the match controls against the screen edge. The right edge is 1272 px, and the
+	## row is placed from its own measured width: pinning it at a fixed x is what drew the Pause
+	## button past the edge (REQ-L05). Called at build time and again on refresh, because the
+	## clock's text changes width as the match runs.
+	if _corner == null or not is_instance_valid(_corner):
+		return
+	_corner.reset_size()
+	# 24 px of margin: a Button reports its minimum width from its text, and the theme's padding
+	# is drawn outside that. Pinning the row at the screen edge put half a letter of "Pause"
+	# past it. The row also grows leftwards now that the era special sits in it: a special with a
+	# long name ("Solar Cataclysm") is wider than the gap that used to be there, and a floor of
+	# 940 px pushed "Pause" off the right edge again (REQ-L05). The floor is the overview strip's
+	# left edge, and the strip is shortened to end where the row begins, so the two can never
+	# overlap however wide the ability's name is.
+	var x := maxf(OVERVIEW_LEFT + 80.0, minf(1256.0, 1256.0 - _corner.size.x))
+	_corner.position = Vector2(x, TOP_EDGE_Y)
+	if _overview != null and is_instance_valid(_overview):
+		_overview.position = Vector2(OVERVIEW_LEFT, TOP_EDGE_Y + 4.0)
+		_overview.size = Vector2(maxf(80.0, x - 16.0 - OVERVIEW_LEFT), 14.0)
+
+
 func _bottom_bar() -> void:
 	var panel := PanelContainer.new()
-	var panel_y: float = float(battle.data.balance.get("battlefield", {}).get(
-		"hud_bottom_panel_y", 620))
-	var panel_h: float = float(battle.data.balance.get("battlefield", {}).get(
-		"hud_bottom_panel_height", 100))
+	var panel_box := battle.hud_panel_box()
+	var panel_y: float = panel_box.x
+	var panel_h: float = panel_box.y
 	panel.position = Vector2(0, panel_y)
 	panel.size = Vector2(1280, panel_h)
 	var column := VBoxContainer.new()
@@ -237,55 +376,252 @@ func _bottom_bar() -> void:
 	column.add_theme_constant_override("separation", 2)
 	panel.add_child(column)
 
+	# The action row: the four decisions a match is made of, then the platform buttons, then
+	# the queue at the right edge where a player who has just ordered something looks. The
+	# verbose labels the playtest saw ("Advance era (E)", "Reinforce base (B)") became the
+	# tooltip: a bar of eight sentences is a manual, not a bar.
 	var actions := HBoxContainer.new()
+	actions.name = "Actions"
+	actions.add_theme_constant_override("separation", 4)
 	column.add_child(actions)
-	var advance_button := _button(actions, "Advance era (E)", _advance_era, "icon_era")
-	advance_button.tooltip_text = ("Spend supplies and experience to reach the next era. "
-		+ "The whole field is re-dressed for it, and both sides see the new era.")
-	var turret_button := _button(actions, "Build turret (T)", _buy_turret)
+	var advance_button := _button(actions, "Era", _advance_era, "icon_era")
+	advance_button.tooltip_text = ("Spend gold and experience to reach the next era. The "
+		+ "whole field is re-dressed for it, both sides see the new era, and your base's health "
+		+ "pool is raised with it. Key E.")
+	var turret_button := _button(actions, "Turret", _buy_turret, "icon_population")
 	turret_button.tooltip_text = ("Place a defensive turret in front of your base. It fires "
-		+ "on the nearest enemy in range and counts toward your population.")
-	var base_button := _button(actions, "Reinforce base (B)", _upgrade_base, "icon_reinforce")
+		+ "on the nearest enemy in range and counts toward your population. Key T.")
+	var base_button := _button(actions, "Reinforce", _upgrade_base, "icon_reinforce")
 	base_button.tooltip_text = ("Raise the base health pool. It raises the ceiling; it does "
-		+ "not repair the damage the base has already taken.")
-	_button(actions, "Pause (Space)", func() -> void: battle.toggle_pause())
-	_button(actions, "Effects (V)", func() -> void: _toggle_effects())
-	_button(actions, "Restart (R)", func() -> void: battle.restart())
-	_button(actions, "Menu (Esc)", func() -> void: _to_menu())
+		+ "not repair the damage the base has already taken. Key B.")
+	var effects_button := _button(actions, "Effects", func() -> void: _toggle_effects())
+	effects_button.tooltip_text = ("Turn the smoke, dust and sparks on or off. The fighting "
+		+ "and the damage numbers are unchanged either way. Key V.")
+	var restart_button := _button(actions, "Restart", func() -> void: battle.restart())
+	restart_button.tooltip_text = ("Start the same match again from the beginning, with a "
+		+ "fresh field on both sides. Key R.")
+	var menu_button := _button(actions, "Menu", func() -> void: _to_menu())
+	menu_button.tooltip_text = ("Leave this match and go back to the main menu. The match is "
+		+ "not saved. Key Esc.")
 
-	# The roster grows as eras unlock, and a card is wider than a plain button was: the row
-	# scrolls sideways rather than wrapping a card out of the panel, so the twelfth unit of
-	# the final era is still reachable instead of being clipped away by the bar's height.
+	var spacer := Control.new()
+	spacer.name = "ActionSpacer"
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	actions.add_child(spacer)
+	_queue_caption = _label(actions, "QUEUE", DIM, 10)
+	_queue_row = HBoxContainer.new()
+	_queue_row.name = "QueueRow"
+	_queue_row.add_theme_constant_override("separation", 3)
+	actions.add_child(_queue_row)
+	_queue_slots.clear()
+	for slot in range(battle.queue_capacity()):
+		_queue_slots.append(_build_queue_slot(slot))
+
+	# The roster grows as eras unlock: three cards in the first era, nine in the last. A single
+	# row of full-size cards cannot hold nine inside this panel, and both ways out of that were
+	# wrong - a scrolling row clips a card at the panel edge and hides the rest behind a
+	# gesture, and a taller panel is a panel over the ground line the units walk on. So the bar
+	# keeps one row while the cards fit at full size and wraps into two rows of compact cards
+	# when they do not. Nothing scrolls and nothing clips at any era (REQ-I03, REQ-L05).
 	var section: Dictionary = battle.data.recruitment()
 	var card_height: float = float(section.get("card_min_height", 52))
 	_roster_scroll = ScrollContainer.new()
 	_roster_scroll.name = "RosterScroll"
-	_roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	# Kept as the row's container because the focus rule below is about a row that can scroll;
+	# with the wrap it no longer does, and the container now only guarantees that a bar which
+	# somehow overflowed still could not paint outside the panel.
+	_roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_roster_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_roster_scroll.custom_minimum_size = Vector2(0, card_height)
-	# The row follows keyboard focus. Without this a player who recruits with the keyboard
-	# moves the focus to a card that is scrolled out of the bar's one visible row and can no
-	# longer see which card the next Enter will buy (REQ-B03, REQ-I03). Found by reading the
-	# Codex UI studio's seven-viewport geometry suite, which is the only place it was checked.
+	# The row still follows keyboard focus. Without this a player who recruits from the
+	# keyboard cannot see which card the next Enter fires (REQ-B03, REQ-I03). Found by reading
+	# the Codex UI studio's seven-viewport geometry suite, the only place it was read.
 	_roster_scroll.follow_focus = true
 	column.add_child(_roster_scroll)
 
-	_roster_row = HBoxContainer.new()
+	_roster_row = GridContainer.new()
 	_roster_row.name = "RosterRow"
-	_roster_row.add_theme_constant_override("separation", 6)
+	_roster_row.add_theme_constant_override("h_separation", ROSTER_GAP)
+	_roster_row.add_theme_constant_override("v_separation", 2)
+	_roster_row.columns = 1
 	_roster_scroll.add_child(_roster_row)
 
-	# The status line: the one place that answers "what am I pointing at" and "why was that
-	# refused". It is bounded inside this panel, so it can never draw raw white text over the
-	# units it is describing (the playtest's overlapping info line). It replaces the loose
-	# notice that used to float at y = 548, across the lane.
-	_notice = _label(column, "", Color(1.0, 0.85, 0.4), 12)
+	# The tooltip strip: the one fixed line inside the frame that answers "what am I pointing
+	# at" and "why was that refused". It is bounded inside this panel, so it can never draw
+	# raw text over the units it describes, and it is one line, so it can never grow into the
+	# lane as the copy changes (spec §4, REQ-L01).
+	_notice = _label(column, "", Color(1.0, 0.85, 0.4), 11)
 	_notice.name = "StatusLine"
 	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_notice.custom_minimum_size = Vector2(1256, 0)
+	_notice.custom_minimum_size = Vector2(1256, 14)
 	_notice.clip_text = true
 	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(panel)
+
+
+## The lane overview strip. It draws the field as one bar, the two bases as marks, and the
+## window the camera shows as a lit box, and it turns a click into a camera position. It reads
+## the battle and never writes a rule: `set_camera_x` is the only thing a click does.
+class Overview extends Control:
+	var battle: Battle = null
+	var pressed: Callable
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		queue_redraw()
+
+	func _process(_delta: float) -> void:
+		if battle != null:
+			queue_redraw()
+
+	func _gui_input(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			var size_x: float = maxf(size.x, 1.0)
+			var fraction := clampf(click.position.x / size_x, 0.0, 1.0)
+			if pressed.is_valid():
+				pressed.call(fraction)
+			accept_event()
+
+	func _draw() -> void:
+		if battle == null:
+			return
+		var ink := Color(0.04, 0.045, 0.06, 0.92)
+		var frame := Color(0.42, 0.44, 0.52, 0.9)
+		draw_rect(Rect2(Vector2.ZERO, size), ink, true)
+		draw_rect(Rect2(Vector2.ZERO, size), frame, false, 1.0)
+		var width := battle.lane_width()
+		# The two bases, as their own colours: the lane reads as a line between two doors.
+		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+			var base = battle.base_of(side)
+			if base == null:
+				continue
+			var x: float = clampf(base.x / width, 0.0, 1.0) * size.x
+			var colour: Color = BLUE if side == Battle.SIDE_PLAYER else ORANGE
+			draw_rect(Rect2(Vector2(x - 2.0, 1.0), Vector2(4.0, size.y - 2.0)), colour, true)
+		# The window the camera shows.
+		var span := battle.camera_max() - battle.camera_min()
+		var view_share: float = 1.0 if span <= 0.0 else clampf(battle.view_width() / width, 0.0, 1.0)
+		var start: float = clampf(battle.camera_fraction(), 0.0, 1.0) * (1.0 - view_share)
+		var window_rect := Rect2(Vector2(start * size.x, 2.0),
+			Vector2(maxf(view_share * size.x, 8.0), size.y - 4.0))
+		draw_rect(window_rect, Color(1.0, 1.0, 1.0, 0.18), true)
+		draw_rect(window_rect, Color(1.0, 1.0, 1.0, 0.55), false, 1.0)
+
+
+func goto_overview_fraction(fraction: float) -> void:
+	## A click on the overview, as a camera position: 0 is the player's end, 1 the enemy's.
+	battle.set_camera_x(battle.camera_min()
+		+ (battle.camera_max() - battle.camera_min()) * clampf(fraction, 0.0, 1.0))
+
+
+func _build_queue_slot(index: int) -> Button:
+	## One slot of the five-slot training queue. A slot is a button, so a click cancels that
+	## order and refunds it - the interaction the spec asks for - and it paints the share of
+	## its build that is done, so the head of the queue is legible without a number.
+	##
+	## The slot holds no rule: what it shows comes from `battle.snapshot()`, and what it does
+	## is `battle.cancel_queued()`. A slot that decided for itself whether a cancel was legal
+	## would be a second opinion about the rules.
+	var slot := Button.new()
+	slot.name = "QueueSlot%d" % index
+	slot.custom_minimum_size = Vector2(30, 26)
+	slot.focus_mode = Control.FOCUS_NONE
+	slot.clip_text = true
+	slot.set_meta("slot", index)
+	slot.tooltip_text = "An empty queue slot. Queued units are built here, one at a time, " \
+		+ "in the order you ordered them."
+	var fill := ColorRect.new()
+	fill.name = "Progress"
+	fill.color = INK
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fill.position = Vector2(2, 20)
+	fill.size = Vector2(0, 4)
+	slot.add_child(fill)
+	slot.set_meta("fill", fill)
+	slot.pressed.connect(func() -> void: _cancel_queued(index))
+	_queue_row.add_child(slot)
+	return slot
+
+
+func _cancel_queued(index: int) -> void:
+	if battle.cancel_queued(Battle.SIDE_PLAYER, index):
+		_ui_sound("click")
+		_refresh_queue_slots()
+
+
+func on_queue_changed() -> void:
+	## Called by the battle the moment the queue changes, so a slot never shows an order that
+	## has already been cancelled or a price that has already been paid.
+	if _queue_slots.is_empty():
+		return
+	_refresh_queue_slots()
+
+
+func _refresh_queue_slots() -> void:
+	if _queue_slots.is_empty():
+		return
+	var rows: Array = (battle.snapshot()["sides"]["player"].get("queue", []) as Array)
+	for index in range(_queue_slots.size()):
+		var slot: Button = _queue_slots[index]
+		var fill: ColorRect = slot.get_meta("fill")
+		if index >= rows.size():
+			slot.text = ""
+			slot.disabled = true
+			slot.tooltip_text = "An empty queue slot. Queued units are built here, one at a " \
+				+ "time, in the order you ordered them."
+			fill.size = Vector2(0, 4)
+			continue
+		var row: Dictionary = rows[index]
+		var unit := battle.data.unit(String(row.get("unit_id", "")))
+		slot.disabled = false
+		slot.text = "%d" % (index + 1) if String(unit.get("name", "")) == "" \
+			else String(unit.get("name", "")).substr(0, 1)
+		var progress := float(row.get("progress", 0.0))
+		slot.tooltip_text = ("%s - %d%% built. Click to cancel and refund %d gold."
+			% [String(unit.get("name", row.get("unit_id", ""))), int(round(progress * 100.0)),
+				int(round(float(row.get("cost", 0.0))))])
+		fill.size = Vector2(maxf(0.0, 26.0 * progress), 4)
+		fill.color = BLUE.lerp(INK, 0.35)
+
+
+func _use_special() -> void:
+	if battle.use_special(Battle.SIDE_PLAYER):
+		_ui_sound("era")
+		_refresh()
+
+
+func _refresh_special() -> void:
+	## The button states the ability's own name and how much of its charge is left. When the
+	## era has no ability the button is not drawn at all, rather than drawn dead: a control that
+	## can never work is a lie about what the era can do.
+	if _special_button == null:
+		return
+	var row := battle.special_of(Battle.SIDE_PLAYER)
+	if row.is_empty():
+		_special_button.visible = false
+		return
+	_special_button.visible = true
+	var ready := battle.special_ready(Battle.SIDE_PLAYER)
+	var name := String(row.get("name", "Special"))
+	_special_button.text = name if ready >= 1.0 else "%s  %d%%" % [name, int(ready * 100.0)]
+	_special_button.disabled = not bool(battle.can_use_special(Battle.SIDE_PLAYER)["ok"])
+	_special_button.tooltip_text = ("%s - %d gold, %.0f second cooldown. %s" % [
+		name, int(row.get("cost", 0)), float(row.get("cooldown", 0.0)),
+		String(row.get("blurb", ""))])
+	var fill: ColorRect = _special_button.get_meta("fill")
+	if fill != null:
+		fill.size = Vector2(maxf(0.0, (_special_button.size.x - 4.0) * ready), 22.0)
+
+
+func _cycle_speed() -> void:
+	## 1x and 2x. The multiplier is applied to how much simulation time a frame consumes, so
+	## it changes how fast the match is watched and nothing about what it decides.
+	battle.time_scale = 2.0 if is_equal_approx(battle.time_scale, 1.0) else 1.0
+	if _speed_button != null:
+		_speed_button.text = "%dx" % int(battle.time_scale)
+	_ui_sound("click")
 
 
 func _build_pause_sheet() -> Control:
@@ -517,27 +853,87 @@ func _build_end_panel() -> Control:
 	return panel
 
 
-func _build_era_banner() -> Control:
-	# A banner and not a modal: it ignores the mouse and holds no button, so a player who is
-	# mid-fight when their era turns over keeps playing underneath it (REQ-I04).
+func _build_era_cue() -> Control:
+	## One line across the top edge, and nothing else (REQ-I04, spec §4). It ignores the mouse
+	## and holds no button, so a player who is mid-fight when their era turns over keeps
+	## playing underneath it; it is 20 px tall and lives above the status strip, so there is no
+	## frame of the match it covers.
 	var panel := PanelContainer.new()
-	panel.name = "EraBanner"
-	panel.position = Vector2(340, 150)
-	panel.size = Vector2(600, 92)
+	panel.name = "EraCue"
+	panel.position = Vector2(0, 0)
+	panel.custom_minimum_size = Vector2(1280, ERA_CUE_HEIGHT)
+	panel.size = Vector2(1280, ERA_CUE_HEIGHT)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.visible = false
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 4)
-	panel.add_child(column)
-	_era_banner_title = _label(column, "", INK, 26)
-	_era_banner_blurb = _label(column, "", DIM, 15)
-	_era_banner_blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_era_banner_blurb.custom_minimum_size = Vector2(560, 0)
+	# Its own plate rather than the panel theme's: the interface plate carries 8 px of padding
+	# and this band is 20 px tall, and the cue's colour is the era's accent, which is the one
+	# thing about it that changes when the era does. The plate is drawn, not filled - a wash of
+	# the era's accent with a lit bottom edge (T-005).
+	var box := Pixel.band("", Color(0.75, 0.54, 0.29))
+	if box != null:
+		panel.add_theme_stylebox_override("panel", box)
+	var strip := HBoxContainer.new()
+	strip.name = "CueRow"
+	strip.alignment = BoxContainer.ALIGNMENT_CENTER
+	strip.add_theme_constant_override("separation", 8)
+	panel.add_child(strip)
+	_era_cue_label = _label(strip, "", INK, 11)
+	_era_cue_label.name = "EraCueText"
+	_era_cue_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_root.add_child(panel)
 	return panel
 
 
+func _apply_era_theme() -> void:
+	## Swap the whole interface plate to the era the player has reached (REQ-L05). Three things
+	## change and one does not: the panel plates, the borders and the accent colour follow the
+	## era; the team colours stay blue for the player and orange for the enemy, because that is
+	## a rule the player learned in the first minute.
+	var key := UI.era_key(battle.era_index(Battle.SIDE_PLAYER))
+	if key == _theme_era:
+		return
+	_theme_era = key
+	_root.theme = UI.build(key)
+	var p := UI.palette(key)
+	if _era_cue != null and _era_cue.get_child_count() > 0:
+		var box := Pixel.band(key, Color(p["accent"]))
+		if box != null:
+			_era_cue.add_theme_stylebox_override("panel", box)
+	_place_corner()
+	if _difficulty_badge != null:
+		var tier := battle.difficulty()
+		var hint := String(tier.get("hint", ""))
+		var name := String(tier.get("name", ""))
+		_difficulty_badge.text = name if hint == "" else "%s (%s)" % [name, hint]
+		_difficulty_badge.tooltip_text = ("The difficulty this match runs at: %s. %s"
+			% [name, String(tier.get("blurb", ""))])
+	if _notice != null:
+		_notice.add_theme_color_override("font_color",
+			Color(p["ink"]).lerp(ORANGE, 0.45))
+	# The bars keep their team colour and take the era's well behind them, so the strip reads
+	# as part of the same plate instead of as a bar from a previous age.
+	var back := Pixel.well(key)
+	for bar in [_player_base_bar, _enemy_base_bar]:
+		if bar == null or back == null:
+			continue
+		bar.add_theme_stylebox_override("background", back)
+	if _special_button != null and _special_button.get_meta("fill") != null:
+		var fill: ColorRect = _special_button.get_meta("fill")
+		fill.color = Color(p["accent"], 0.28)
+	# The cards are rebuilt on the same era change; the ones already on the bar take the new
+	# accent now, so a rebuild and a re-dress can never be a frame apart.
+	for card in _cards:
+		card.set_era(key)
+
+
+## The era plate the HUD is wearing, for the geometry suite to read back: an era theme that
+## never changed would pass a test that only asked whether the overlay existed.
+func era_theme_key() -> String:
+	return _theme_era
+
+
 func _label(parent: Node, text: String, colour: Color, size: int) -> Label:
+
 	var label := Label.new()
 	label.text = text
 	label.add_theme_color_override("font_color", colour)
@@ -579,10 +975,10 @@ func _process(delta: float) -> void:
 		return
 	if _notice_timer > 0.0:
 		_notice_timer -= delta
-	if _era_banner_timer > 0.0:
-		_era_banner_timer -= delta
-		if _era_banner_timer <= 0.0:
-			_era_banner.visible = false
+	if _era_cue_timer > 0.0:
+		_era_cue_timer -= delta
+		if _era_cue_timer <= 0.0:
+			_era_cue.visible = false
 	_refresh()
 	_handle_keys()
 
@@ -680,16 +1076,20 @@ func _refresh() -> void:
 	var snap := battle.snapshot()
 	var player: Dictionary = snap["sides"]["player"]
 	var enemy: Dictionary = snap["sides"]["enemy"]
-	_player_info.text = "YOU (blue)  %s  supplies %d  xp %d/%s  army %d/%d  base %d/%d" % [
-		player["era_name"], int(player["supplies"]),
-		int(player["experience"]), _xp_needed(), int(player["units"]),
+	# The experience reads as a fraction only while there is a next era to spend it on: at the
+	# final era "1039/max" was a number with a word where a number belonged.
+	var needed := _xp_needed()
+	var xp := "XP %d" % int(player["experience"]) if needed == "" 		else "XP %d/%s" % [int(player["experience"]), needed]
+	_player_info.text = "YOU  %s    GOLD %d    %s    ARMY %d/%d    BASE %d/%d" % [
+		player["era_name"], int(player["supplies"]), xp, int(player["units"]),
 		battle.population_cap(), int(player["base_health"]),
 		int(player["base_max_health"])]
-	_enemy_info.text = "ENEMY (orange)  %s  supplies %d  army %d  base %d/%d" % [
-		enemy["era_name"], int(enemy["supplies"]), int(enemy["units"]),
+	_enemy_info.text = "ENEMY  %s    GOLD -    ARMY %d/%d    BASE %d/%d" % [
+		enemy["era_name"], int(enemy["units"]), battle.population_cap(),
 		int(enemy["base_health"]), int(enemy["base_max_health"])]
-	_timer.text = "Match time %d:%02d   ·   era advance needs %s supplies" % [
-		int(snap["time"]) / 60, int(snap["time"]) % 60, _supplies_for_era()]
+	# The clock alone. The line used to carry "era advance needs 420 supplies" beside it, which
+	# is a rule the Advance button already states and a second thing to read over the field.
+	_timer.text = "%d:%02d" % [int(snap["time"]) / 60, int(snap["time"]) % 60]
 	if _player_base_bar != null:
 		_player_base_bar.value = 100.0 * clampf(
 			float(player["base_health"]) / maxf(float(player["base_max_health"]), 0.001), 0.0, 1.0)
@@ -700,23 +1100,23 @@ func _refresh() -> void:
 		_pause_sheet.visible = snap["paused"] and not _end_panel.visible
 	if snap["paused"]:
 		_timer.text += "  PAUSED"
+	# The plate first, then the bar: the cards are built into the era's frame, so a new era
+	# never shows a bar of cards in the previous era's colour for a frame.
 	if battle.era_index(Battle.SIDE_PLAYER) != _roster_era:
+		_apply_era_theme()
 		_rebuild_roster()
+	_apply_era_theme()
 	_refresh_cards()
+	_refresh_queue_slots()
+	_refresh_special()
 	_show_focus_hint()
 
 
-func _supplies_for_era() -> String:
-	var cost := battle.era_advance_cost(Battle.SIDE_PLAYER)
-	if cost < 0.0:
-		return "- (final era)"
-	return str(int(cost))
-
-
 func _xp_needed() -> String:
+	## Empty at the final era, where there is no threshold left to name.
 	var needed := battle.era_advance_experience(Battle.SIDE_PLAYER)
 	if needed < 0.0:
-		return "max"
+		return ""
 	return str(int(needed))
 
 
@@ -732,8 +1132,19 @@ func _rebuild_roster() -> void:
 		child.queue_free()
 	_cards.clear()
 	var section: Dictionary = battle.data.recruitment()
-	var card_width: float = float(section.get("card_min_width", 132))
 	var roster := battle.data.roster(_roster_era)
+	# One row, always: an icon and a price is a narrow card, so the whole roster of the last era
+	# - nine units - fits across the bar without wrapping, without scrolling and without
+	# clipping a card at the panel edge (BETA_DECISIONS, "Pixel HUD & Cards"). The width is the
+	# bar's divided by the roster, capped so three cards do not stretch into three banners.
+	var columns: int = clampi(roster.size(), 1, ROSTER_MAX_COLUMNS)
+	var rows: int = int(ceil(float(roster.size()) / float(maxi(columns, 1))))
+	var card_width: float = minf(ROSTER_CARD_WIDTH_MAX,
+		(ROSTER_WIDTH - float(columns - 1) * float(ROSTER_GAP)) / float(maxi(columns, 1)))
+	_roster_row.columns = columns
+	var card_height: float = _card_height(false)
+	_roster_scroll.custom_minimum_size = Vector2(0, float(rows) * card_height
+		+ float(rows - 1) * 2.0)
 	var slot := 0
 	for unit_id in roster:
 		var row := battle.data.unit(unit_id)
@@ -741,7 +1152,8 @@ func _rebuild_roster() -> void:
 		var card := RosterCard.new()
 		card.custom_minimum_size = Vector2(card_width, 0)
 		card.setup(row, battle.data.shortcut_for_slot(slot), role_id,
-			battle.data.role_glyph(role_id), battle.data.is_provisional(unit_id))
+			battle.data.role_glyph(role_id), battle.data.role_label(role_id))
+		card.set_era(_theme_era)
 		var chosen: String = unit_id
 		card.button.pressed.connect(func() -> void: _train(chosen))
 		card.button.focus_entered.connect(func() -> void: _set_focused_card(card))
@@ -750,6 +1162,12 @@ func _rebuild_roster() -> void:
 		_cards.append(card)
 		slot += 1
 	_refresh_cards()
+
+
+func _card_height(_compact: bool) -> float:
+	## The height one row of cards takes. A card is one shape now - a face and a price - so the
+	## row is as tall as a card and not as tall as the longest sentence a card used to print.
+	return RosterCard.CARD_HEIGHT
 
 
 func _set_focused_card(card: RosterCard) -> void:
@@ -794,20 +1212,22 @@ func _on_refused(_side: int, reason: String) -> void:
 
 
 func _on_era_advanced(side: int, era_index: int) -> void:
-	## The era that was reached, in its own words: the name and the blurb come from
-	## ages.json, so the announcement and the ladder cannot drift apart (REQ-I04). Both sides
-	## are announced, because an enemy who has moved up an era is something the player has to
-	## be told before the next wave arrives.
+	## The era that was reached, in its own name from ages.json, on one line (REQ-I04). Both
+	## sides are cued, because an enemy who has moved up an era is something the player has to
+	## be told before the next wave arrives. The blurb stays in the data and off the field: it
+	## is four lines of text, and four lines of text over the lane is what this replaced.
 	var era := battle.data.era(era_index)
 	if era.is_empty():
 		return
-	var reached := "You have reached the %s"
+	var reached := "YOU HAVE REACHED THE %s"
 	if side != Battle.SIDE_PLAYER:
-		reached = "The enemy has reached the %s"
-	_era_banner_title.text = reached % String(era.get("name", "next era"))
-	_era_banner_blurb.text = String(era.get("blurb", ""))
-	_era_banner.visible = true
-	_era_banner_timer = float(battle.data.presentation().get("era_banner_seconds", 2.0))
+		reached = "THE ENEMY HAS REACHED THE %s"
+	_era_cue_label.text = reached % String(era.get("name", "next era")).to_upper()
+	# The cue wears the plate of the era it announces, so the announcement is also the moment
+	# the interface changes.
+	_apply_era_theme()
+	_era_cue.visible = true
+	_era_cue_timer = float(battle.data.presentation().get("era_banner_seconds", 2.0))
 
 
 func _on_match_ended(result: String) -> void:

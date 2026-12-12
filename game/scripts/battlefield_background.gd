@@ -33,6 +33,8 @@ const GROUND_PARALLAX := 0.6
 ## against the plate's own scale and the two stay registered. The smoke suite asserts the
 ## shipped texture is exactly `MID_BAND_HEIGHT` tall, so a re-crop cannot slide out of
 ## alignment silently.
+## Row of the field frame the mid band starts at. It is the row the delivered plates were
+## cropped at; a band that starts lower leaves the tree line hanging above the ground band.
 const MID_CROP_TOP := 340.0
 const MID_BAND_HEIGHT := 224
 
@@ -69,10 +71,13 @@ var art_enabled: bool = true
 ## How far the layers slide against each other, in pixels. Only a visual impression of
 ## depth; it is fed from impact shake and never from the simulation.
 var parallax: Vector2 = Vector2.ZERO
+## How far the camera has panned from its left limit, in world pixels.
+var _view_travelled: float = 0.0
 var _art_field: Sprite2D
+var _art_field_group: Node2D
+var _art_mid_group: Node2D
 var _art_mid: Sprite2D
 var _art_ground: Sprite2D
-var _art_line: Line2D
 ## Where each layer sits when the field is still. The shake is an offset from these, so a
 ## rebuilt era cannot accumulate drift.
 var _art_field_base: Vector2 = Vector2.ZERO
@@ -95,7 +100,7 @@ func build(bounds: Dictionary, era: String, row: Dictionary, composition: Dictio
 	_build_mid(row, composition)
 	_build_ground(row, composition)
 	_build_grain(row, composition)
-	_build_art(row)
+	_build_art()
 
 
 func layer_count() -> int:
@@ -410,22 +415,45 @@ func _ridge_points(dunes: Array, base_y: float) -> PackedVector2Array:
 # --- generated plate ------------------------------------------------------------------------
 
 func set_parallax(offset: Vector2) -> void:
-	## Slide the layers against each other. Three depths are enough to read as distance
-	## without the field appearing to swim.
+	## The shake: a decaying wobble that slides the layers against each other. Three depths are
+	## enough to read as distance without the field appearing to swim.
 	parallax = offset
-	if _art_field != null and is_instance_valid(_art_field):
-		_art_field.position = _art_field_base + offset * PLATE_PARALLAX
-	if _art_mid != null and is_instance_valid(_art_mid):
-		_art_mid.position = _art_mid_base + offset * MID_PARALLAX
+	_relayout()
+
+
+func set_view_offset(travelled: float) -> void:
+	## The camera: how far the view has panned from its left limit. The horizon barely moves,
+	## the midground moves a little, and the ground band is locked to the world the bodies walk
+	## on - a ground that slides under a unit's feet detaches it from the ground it stands on.
+	_view_travelled = travelled
+	_relayout()
+
+
+func _relayout() -> void:
+	## One place that turns the camera and the shake into layer positions, because two places
+	## would be two answers about where the horizon is.
+	if _art_field_group != null and is_instance_valid(_art_field_group):
+		_art_field_group.position = _art_field_base + Vector2(
+			_view_travelled * (1.0 - PLATE_PARALLAX) + parallax.x * PLATE_PARALLAX,
+			parallax.y * PLATE_PARALLAX)
+	if _art_mid_group != null and is_instance_valid(_art_mid_group):
+		_art_mid_group.position = _art_mid_base + Vector2(
+			_view_travelled * (1.0 - MID_PARALLAX) + parallax.x * MID_PARALLAX,
+			parallax.y * MID_PARALLAX)
 	if _art_ground != null and is_instance_valid(_art_ground):
-		_art_ground.position = _art_ground_base + offset * GROUND_PARALLAX
-	if _art_line != null and is_instance_valid(_art_line):
-		_art_line.position = offset * GROUND_PARALLAX
+		_art_ground.position = _art_ground_base + parallax * GROUND_PARALLAX
 
 
-func _build_art(row: Dictionary) -> void:
+func _build_art() -> void:
 	## A generated plate for this era, when one was staged and imported; otherwise the drawn
 	## stack stays as the fallback and nothing else changes.
+	##
+	## The lane is wider than the window (2560 against 1280), so a plate is TILED, never
+	## stretched: scaling a 1280 px painting across 2560 doubles every pixel horizontally and
+	## turns crisp pixel art into a smear, which is the one thing the art direction forbids.
+	## Copies alternate their handing, so the seam between two plates is a mirror line and not
+	## a hard discontinuity, and one spare copy sits to the left of the field so a camera that
+	## pans right never opens a gap behind it.
 	_clear_art()
 	var plate: Texture2D = ArtLibrary.field_plate(era_id) if art_enabled else null
 	if plate == null:
@@ -437,24 +465,49 @@ func _build_art(row: Dictionary) -> void:
 		# The drawn shapes stay in the tree — a test can still count what the data asked for —
 		# but they are not painted, so they cannot show through the plate.
 		layer(layer_name).visible = false
-	# A hair larger than the field, so a parallax slide never opens an edge.
-	_art_field = _make_sprite("ArtField", plate)
-	_art_field.centered = false
-	_art_field.scale = Vector2(view_size.x / float(plate.get_width()),
-		view_size.y / float(plate.get_height())) * 1.03
-	_art_field.position = Vector2(-view_size.x * 0.015, -view_size.y * 0.015)
-	_art_field_base = _art_field.position
+	var scale := Vector2(1.0, view_size.y / float(maxi(plate.get_height(), 1)))
+	_art_field_group = _make_group("ArtFieldGroup")
+	_art_field_group.position = Vector2(-float(plate.get_width()) * scale.x, 0.0)
+	_art_field_base = _art_field_group.position
+	var copies := _copies_needed(float(plate.get_width()) * scale.x)
+	# Mirroring a copy hides the join where two plates meet. A plate that already spans the
+	# whole lane has no join to hide, and mirroring it while it is the only copy on screen
+	# showed the era's landmark on the wrong side of the field: the field was reversed, not
+	# tiled. So the mirror is kept for plates narrower than the lane and dropped for the rest.
+	var mirror := float(plate.get_width()) * scale.x < view_size.x - 0.5
+	for index in range(copies):
+		var sprite := _make_sprite("ArtField%d" % index, plate, _art_field_group)
+		sprite.centered = false
+		sprite.scale = scale
+		sprite.flip_h = mirror and index % 2 == 1
+		sprite.position = Vector2(float(plate.get_width()) * scale.x * float(index), 0.0)
+		if _art_field == null:
+			_art_field = sprite
 
-	# The midground layer, between the plate and the ground band. It is placed with the
-	# plate's own scale and its top row is a row of the delivered frame, so the layer stays
-	# registered to the plate it was drawn against however the window is sized.
+	# The midground layer, between the plate and the ground band, tiled on the same rule and
+	# registered to the plate it was drawn against: its top row is a row of the delivered frame.
 	var mid: Texture2D = ArtLibrary.mid_layer(era_id) if art_enabled else null
 	if mid != null:
-		_art_mid = _make_sprite("ArtMid", mid)
-		_art_mid.centered = false
-		_art_mid.scale = _art_field.scale
-		_art_mid.position = _art_field_base + Vector2(0.0, MID_CROP_TOP * _art_field.scale.y)
-		_art_mid_base = _art_mid.position
+		_art_mid_group = _make_group("ArtMidGroup")
+		# The midground tiles on its OWN phase, a third of a plate off the plate's, so the
+		# mirror seam where two plate copies meet is covered by a tree instead of being a line
+		# down the middle of the sky. A tiled painting with a visible repeat is the cheapest
+		# way to make a field look manufactured; hiding the join behind the nearer layer is
+		# how a two-plate lane stays readable until the wider plates are drawn.
+		var phase := float(mid.get_width()) * scale.x * 0.34
+		_art_mid_group.position = Vector2(-float(mid.get_width()) * scale.x + phase,
+			MID_CROP_TOP * scale.y)
+		_art_mid_base = _art_mid_group.position
+		var mid_copies := _copies_needed(float(mid.get_width()) * scale.x)
+		var mid_mirror := float(mid.get_width()) * scale.x < view_size.x - 0.5
+		for index in range(mid_copies):
+			var sprite := _make_sprite("ArtMid%d" % index, mid, _art_mid_group)
+			sprite.centered = false
+			sprite.scale = scale
+			sprite.flip_h = mid_mirror and index % 2 == 1
+			sprite.position = Vector2(float(mid.get_width()) * scale.x * float(index), 0.0)
+			if _art_mid == null:
+				_art_mid = sprite
 		art_mid_active = true
 
 	var tile: Texture2D = ArtLibrary.ground_tile(era_id)
@@ -463,40 +516,58 @@ func _build_art(row: Dictionary) -> void:
 		_art_ground.centered = false
 		_art_ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		_art_ground.region_enabled = true
-		_art_ground.region_rect = Rect2(0.0, 0.0, view_size.x + 40.0,
+		# The band is a repeating texture, so it is given enough span to survive the widest pan
+		# at its own parallax factor, and it is locked to the world: a unit's feet stand on the
+		# ground it walks, and a ground band that slides under them detaches them from it.
+		_art_ground.region_rect = Rect2(0.0, 0.0, view_size.x * 2.0,
 			maxf(view_size.y - (ground_y - GROUND_BAND_LIFT), 1.0))
-		_art_ground.position = Vector2(-20.0, ground_y - GROUND_BAND_LIFT)
+		_art_ground.position = Vector2(-view_size.x * 0.5, ground_y - GROUND_BAND_LIFT)
 		_art_ground_base = _art_ground.position
-
-	# The line the units stand on is gameplay geometry, so it is drawn as ink even over a
-	# painted plate: the eye must never have to guess where the bodies are planted.
-	var ink := _colour(row, "ground_line")
-	if ink.r >= 0.0:
-		_art_line = Line2D.new()
-		_art_line.name = "ArtGroundLine"
-		_art_line.points = PackedVector2Array([Vector2(0.0, ground_y), Vector2(view_size.x, ground_y)])
-		_art_line.width = 3.0
-		_art_line.default_color = ink.darkened(0.55)
-		add_child(_art_line)
+	# No ink line is drawn on the painted field: the ground band above is the floor the units
+	# stand on, and a full-width hairline across it read as a seam in the picture rather than as
+	# the place a body is planted (BETA_DECISIONS, "Ground Line").
 
 
-func _make_sprite(node_name: String, texture: Texture2D) -> Sprite2D:
+func _copies_needed(one_width: float) -> int:
+	## Enough plates to cover the window twice over: one spare on the left for a camera that has
+	## panned right, and one on the right for a camera at the far limit.
+	if one_width <= 0.0:
+		return 1
+	return maxi(2, int(ceil((view_size.x * 2.0) / one_width)) + 1)
+
+
+func _make_group(node_name: String) -> Node2D:
+	var group := Node2D.new()
+	group.name = node_name
+	add_child(group)
+	return group
+
+
+func _make_sprite(node_name: String, texture: Texture2D, parent: Node = null) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.name = node_name
 	sprite.texture = texture
-	add_child(sprite)
+	# The plates are drawn on a pixel grid and never filtered: a plate stretched across the
+	# window with a bilinear tap is a smear, and a smeared plate beside a 16 px unit is two
+	# art styles in one frame (BETA_DECISIONS, "Pixel Art Everywhere").
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if parent == null:
+		add_child(sprite)
+	else:
+		parent.add_child(sprite)
 	return sprite
 
 
 func _clear_art() -> void:
 	## Rebuilding for a new era replaces the plate instead of stacking a second one.
-	for node in [_art_field, _art_mid, _art_ground, _art_line]:
+	for node in [_art_field_group, _art_mid_group, _art_field, _art_mid, _art_ground]:
 		if node != null and is_instance_valid(node):
 			node.queue_free()
 	_art_field = null
+	_art_field_group = null
 	_art_mid = null
+	_art_mid_group = null
 	_art_ground = null
-	_art_line = null
 	_art_field_base = Vector2.ZERO
 	_art_mid_base = Vector2.ZERO
 	_art_ground_base = Vector2.ZERO

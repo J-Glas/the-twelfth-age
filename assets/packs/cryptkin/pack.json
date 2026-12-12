@@ -1,0 +1,18 @@
+{
+ "id": "cryptkin",
+ "kind": "units",
+ "source": "callmenath, 'Cryptkin Free' 16x16 character pack (idle, walk, attack, hurt, death; every frame faces right), https://opengameart.org/content/cryptkin-free-animated-16x16-knight-and-slime; normalised by pipelines/import_cryptkin_units.py",
+ "licence": "CC0-1.0",
+ "facing": "right",
+ "canvas": [
+  256,
+  256
+ ],
+ "anchor": {
+  "x": "centre",
+  "y": "bottom"
+ },
+ "author": "callmenath",
+ "attribution": "Cryptkin Free by callmenath (CC0 1.0). Credit appreciated, not required.",
+ "notes": "Integer nearest-neighbour scaling, binary alpha, luminance-preserving team colourising, feet anchored on row 254, body centred on column 128. Role to drawing: melee and ranged are the knight at two scales, siege (Heavy) is the slime."
+}

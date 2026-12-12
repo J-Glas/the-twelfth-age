@@ -1394,6 +1394,13 @@
    "sha256": "c3bb4361d8955207e6e1234a3649a478b74700cf24f987c5107ab9bdb25eb669",
    "status": "PROVISIONAL"
   },
+  "battlefield/field_arcane_empire.png": {
+   "bytes": 20182,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "393936456f7dce20aad3722ff3cd1fba1bf16fafe02a4e34ffc4857fdee7813d",
+   "status": "PROVISIONAL"
+  },
   "battlefield/field_classical.png": {
    "bytes": 1053606,
    "origin": "external_cloud",
@@ -1422,11 +1429,32 @@
    "sha256": "55075b65c1d993ff84a8df634166e837d8ad79a7444d3a55549164e0f14f6ae3",
    "status": "PROVISIONAL"
   },
+  "battlefield/field_mythic_dawn.png": {
+   "bytes": 18854,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "bf0bab786af01fd3ce2b49efc9ba93c2be7ab454166702c9dce3472921af0490",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/field_orbital.png": {
+   "bytes": 20910,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "d4e421921884899a3514dfa248a4378a3f3c3743955beaa95c8a0cfa956c905a",
+   "status": "PROVISIONAL"
+  },
   "battlefield/field_stone.png": {
    "bytes": 1030902,
    "origin": "external_cloud",
    "phase": "phase06",
    "sha256": "e183afb2934933df4f4d99e37b8b2cfda761188a406e5b181747316287719afc",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/ground_arcane_empire.png": {
+   "bytes": 2266,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "ce2e3779a8df53a23af5f7a8766651caed069333de510b23e1910040736332a5",
    "status": "PROVISIONAL"
   },
   "battlefield/ground_classical.png": {
@@ -1457,11 +1485,32 @@
    "sha256": "f8040f03963cfd2f54bd171c519b164b6131c97ad804b587cb86c54eb1287397",
    "status": "PROVISIONAL"
   },
+  "battlefield/ground_mythic_dawn.png": {
+   "bytes": 4566,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "2253cebc2ba731e7ead2b2ec4251ff7c218437abab5c76c4c2e554304662a29a",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/ground_orbital.png": {
+   "bytes": 3524,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "1c3dcaf10a83ba32dad196e543582c0cf5ae370707a74ab961e7adfcc7b842ea",
+   "status": "PROVISIONAL"
+  },
   "battlefield/ground_stone.png": {
    "bytes": 70724,
    "origin": "external_generation",
    "phase": "phase08",
    "sha256": "a0845ce3f02f55b51cb693afeafe671e999e4a1a707a66e87099947f0906a8da",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/mid_arcane_empire.png": {
+   "bytes": 3211,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "1ee36b33cb3598b92ca47db1b4a6343c75dbadc114658151d1078975dc4d5c73",
    "status": "PROVISIONAL"
   },
   "battlefield/mid_classical.png": {
@@ -1490,6 +1539,20 @@
    "origin": "external_cloud",
    "phase": "phase06",
    "sha256": "16549aa88d059fd81a440365c60f8d35810e39314e3e6cf65f1ef5660efce346",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/mid_mythic_dawn.png": {
+   "bytes": 3541,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "d011e2bded0d3e2c0e77e09e3a6b6a328cdbd1d0a0b1359649a6a5b45019c108",
+   "status": "PROVISIONAL"
+  },
+  "battlefield/mid_orbital.png": {
+   "bytes": 5317,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "f4975ca9c16f7276d4e51c9a4274181a08814f96508a2aa1b6097f1dd47ad848",
    "status": "PROVISIONAL"
   },
   "battlefield/mid_stone.png": {
@@ -1604,6 +1667,13 @@
    "sha256": "53a468a0d2ed768c41662d0a4eddbd8be5f6bc6c843483fbf752588414d6fb00",
    "status": "PROVISIONAL"
   },
+  "structures/base_arcane_empire.png": {
+   "bytes": 10761,
+   "origin": "outside_pack",
+   "phase": "era_arcane_empire_structures",
+   "sha256": "308b2202916c310d1591c464bd6312d150043539236102dd5ec6b5d0f1731f19",
+   "status": "PROVISIONAL"
+  },
   "structures/base_classical.png": {
    "bytes": 151315,
    "origin": "external_generation",
@@ -1660,6 +1730,20 @@
    "sha256": "3a41eb821c904e150c98ea606609b99f108a74723d14e81affaf6c5cccf6f68f",
    "status": "PROVISIONAL"
   },
+  "structures/base_mythic_dawn.png": {
+   "bytes": 10455,
+   "origin": "outside_pack",
+   "phase": "era_mythic_dawn_structures",
+   "sha256": "5ed9b0ba3c178c7f0c92272277a71cc77348aa1c264c953574ba7182e5da94f3",
+   "status": "PROVISIONAL"
+  },
+  "structures/base_orbital.png": {
+   "bytes": 8471,
+   "origin": "outside_pack",
+   "phase": "era_orbital_structures",
+   "sha256": "acdda29e8ea800e141cc26d62d8ec9908eace6e52e6436072ed6ce840aba0491",
+   "status": "PROVISIONAL"
+  },
   "structures/base_stone.png": {
    "bytes": 161491,
    "origin": "external_generation",
@@ -1672,6 +1756,13 @@
    "origin": "external_generation",
    "phase": "phase08",
    "sha256": "7167c038ffa8cddb997bf488686f7370d210fc042f50e22e8c12e998e96fe136",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_arcane_empire.png": {
+   "bytes": 2459,
+   "origin": "outside_pack",
+   "phase": "era_arcane_empire_structures",
+   "sha256": "d981503c127b97002b5172d9ce0842d5766d92dbcd7686fc72931686b25c6133",
    "status": "PROVISIONAL"
   },
   "structures/turret_classical.png": {
@@ -1730,6 +1821,20 @@
    "sha256": "00482b1ac5b858db3eea6a73cc135a45df57fcf9f2fbca94873222d687abe957",
    "status": "PROVISIONAL"
   },
+  "structures/turret_mythic_dawn.png": {
+   "bytes": 2736,
+   "origin": "outside_pack",
+   "phase": "era_mythic_dawn_structures",
+   "sha256": "4719e137a94ab1a1d875a7cb12bf0347c4ee43060c99b7b3fab8255a4e517c29",
+   "status": "PROVISIONAL"
+  },
+  "structures/turret_orbital.png": {
+   "bytes": 3554,
+   "origin": "outside_pack",
+   "phase": "era_orbital_structures",
+   "sha256": "dccf8922ae0b404a8a77188e658b6f9a296de58419d82d35e6e5c2c717f97ac7",
+   "status": "PROVISIONAL"
+  },
   "structures/turret_stone.png": {
    "bytes": 27457,
    "origin": "external_generation",
@@ -1744,11 +1849,60 @@
    "sha256": "05e33d708bae25ea54edcaf4b38491fbdd0efe40903262d379998c8493cf4da1",
    "status": "PROVISIONAL"
   },
+  "ui/chrome/band_arcane_empire_9slice.png": {
+   "bytes": 102,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "d32676130956766a76f9732de5084807fd041bedcec8feab903ed10f3c5dac92",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/band_mythic_dawn_9slice.png": {
+   "bytes": 102,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "cf4edd69e9828047e6a817ca169b7de73878e65cfd34021807466b315b6d04b6",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/band_orbital_9slice.png": {
+   "bytes": 102,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "22cc035714210ee14c750439e977fcc24c4cdc2b9718cd27f710b511b92cde23",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/bar_fill_9slice.png": {
+   "bytes": 96,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "6373f3fb9cdf6a01c87e848b0fedfc23696f570dfd00006d252a50f4c3aefc22",
+   "status": "PROVISIONAL"
+  },
   "ui/chrome/btn_disabled_9slice.png": {
    "bytes": 678,
    "origin": "external_generation",
    "phase": "phase08",
    "sha256": "145e0e58b6e7a0f04a8cfc5301698391781aa59d0962738162e76bce7c73e63c",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_disabled_arcane_empire_9slice.png": {
+   "bytes": 158,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "c6f33cc04ed3b64e4b0fb05955d4d3b6a89e22958a36b669b50b1a33a39bc0bc",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_disabled_mythic_dawn_9slice.png": {
+   "bytes": 158,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "dce7d3b8561b2d50947e28a2c508e2baf89da09ac80ff2cbb9e80a8435835ff9",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_disabled_orbital_9slice.png": {
+   "bytes": 158,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "b7f769f7603c1774c824d1db8c89220140b9ca368397ba64124c63735e47585d",
    "status": "PROVISIONAL"
   },
   "ui/chrome/btn_hover_9slice.png": {
@@ -1758,6 +1912,27 @@
    "sha256": "76d34697b275fe54849f8636035ac072da52518cbcfe6a57a8a0b1b32fa5b068",
    "status": "PROVISIONAL"
   },
+  "ui/chrome/btn_hover_arcane_empire_9slice.png": {
+   "bytes": 149,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "30f58dc452f01a4df84cfd21936b3c3ad4d508126198c1434dcae4e92acc2813",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_hover_mythic_dawn_9slice.png": {
+   "bytes": 149,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "33c4402a09e0db23a202362d15c5319d1565677273458578d9aa007a5e269dab",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_hover_orbital_9slice.png": {
+   "bytes": 149,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "17baffc19a6064f08d95b7282a67b78512eee48fd246685307ada670623e1c94",
+   "status": "PROVISIONAL"
+  },
   "ui/chrome/btn_normal_9slice.png": {
    "bytes": 726,
    "origin": "external_generation",
@@ -1765,11 +1940,60 @@
    "sha256": "f93e04c3a1e3cae270f41a0f73e38ff7e79d38ff6cad10fe1754233dbfd50512",
    "status": "PROVISIONAL"
   },
+  "ui/chrome/btn_normal_arcane_empire_9slice.png": {
+   "bytes": 158,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "cb2dc24f46d97b6be5b6d759a30a64dd686fc50f79bcb5ded3bd20bb348c536e",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_normal_mythic_dawn_9slice.png": {
+   "bytes": 158,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "3944663c2b6320f3f36c3a7b22030bd61cbf60e819d113380c90cbde7ec22fc9",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_normal_orbital_9slice.png": {
+   "bytes": 158,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "23abdc94f59f211f04f490781ae045aba898d6d57657283d9a10ccff183948c4",
+   "status": "PROVISIONAL"
+  },
   "ui/chrome/btn_pressed_9slice.png": {
    "bytes": 753,
    "origin": "external_generation",
    "phase": "phase08",
    "sha256": "268e9d26e9f00804c1d6ba6e4794c39f55e76fdccee860cafa953e3ede5d8a7f",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_pressed_arcane_empire_9slice.png": {
+   "bytes": 149,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "c8a3b2e5e6dbf3d81a9227b663d54ed505d7c9c8b949ed64740e21c992b8af60",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_pressed_mythic_dawn_9slice.png": {
+   "bytes": 149,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "9b664cd8d858e6c4cc851a9a117fd691341bff2d15abdf1dc1fbd36657d8d918",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/btn_pressed_orbital_9slice.png": {
+   "bytes": 149,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "d819bf8528807231daa6f8299e26ce8c24c23ed22735da9e66a7287fc69f8bd1",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/focus_ring_9slice.png": {
+   "bytes": 113,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "1834e37d4840ebda7659a1d111eff7fc128f7d9929d34dda78d5f8d0ee4509b2",
    "status": "PROVISIONAL"
   },
   "ui/chrome/icon_pause.png": {
@@ -1786,11 +2010,32 @@
    "sha256": "23cda4876c38b38557239a4add973dbd56c71b5f65fc6c5b578c6661047e7cb2",
    "status": "PROVISIONAL"
   },
+  "ui/chrome/panel_arcane_empire_9slice.png": {
+   "bytes": 309,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "0ed9628e1b51c4b7afd8566e2dbadf3dc739c0591829d9b001bff98c842b04e6",
+   "status": "PROVISIONAL"
+  },
   "ui/chrome/panel_hud_9slice.png": {
    "bytes": 1303,
    "origin": "external_generation",
    "phase": "phase08",
    "sha256": "bbf1ad02445865796185d25ce8364f48703f35152766cd6d94c63c0cfb11a9aa",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/panel_mythic_dawn_9slice.png": {
+   "bytes": 317,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "8d333fa3d2a86bc720960695a673509d113873ed2ac0c790690d61e6c589e637",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/panel_orbital_9slice.png": {
+   "bytes": 272,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "397aa4df7224b77c51ef6d73c76d5d7f406950cd301b63d6c872e1a8c92394fc",
    "status": "PROVISIONAL"
   },
   "ui/chrome/panel_tooltip_9slice.png": {
@@ -1807,6 +2052,27 @@
    "sha256": "e7e0f4486d37580c861976ad92a80a0dcaa83fa6a1c305b63d398d09fbd0dbef",
    "status": "PROVISIONAL"
   },
+  "ui/chrome/slot_arcane_empire_9slice.png": {
+   "bytes": 143,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "eabe7cd0ef3b64c58d036a476f9341303d59a8c4b87210636fe588d75a81a25e",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/slot_mythic_dawn_9slice.png": {
+   "bytes": 143,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "2f460acc4ac02c5c9f92a96cf971f2d08a2853a0906a2fc8364b6864cb16a09b",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/slot_orbital_9slice.png": {
+   "bytes": 143,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "ba25f9cd92501293791fa4af4d47647c542c4646b0ea2618208fc7a7b97d0802",
+   "status": "PROVISIONAL"
+  },
   "ui/chrome/team_badge_blue_shield.png": {
    "bytes": 1030,
    "origin": "external_generation",
@@ -1819,6 +2085,27 @@
    "origin": "external_generation",
    "phase": "phase08",
    "sha256": "18f372eaa27839a70ccfcd952e154e7dd3dc159fbcb316f9f2ac129264e4e767",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/well_arcane_empire_9slice.png": {
+   "bytes": 146,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "b2bf43989acda14c9ed861fb1faefeb96aee0bff037ffc9441dd52085049c7aa",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/well_mythic_dawn_9slice.png": {
+   "bytes": 146,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "eeb42a6d003f6375a78b153d0b7107d974ba712c5d1cc8f17e6da3fcad78f5b6",
+   "status": "PROVISIONAL"
+  },
+  "ui/chrome/well_orbital_9slice.png": {
+   "bytes": 146,
+   "origin": "local_generation",
+   "phase": "phase10",
+   "sha256": "58a4a40e84d6c32a905304aafc275bc1c87f405355361c9f45cae7e19fdf1538",
    "status": "PROVISIONAL"
   },
   "ui/icon.png": {
@@ -1983,94 +2270,73 @@
    "status": "PROVISIONAL"
   },
   "ui/menu_keyart.png": {
-   "bytes": 663384,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "b07410b2a40c6ee70b34c9692f0dcdfc1f8d7b3b5366c7895122f4e11ff50742",
+   "bytes": 50656,
+   "origin": "local_pixel_regrid",
+   "phase": "phase09",
+   "sha256": "279dd7d5bb3b5f5bfc8f9d223e61bca72806dc03736dee515b726228de0402e1",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/classical_spearman.png": {
-   "bytes": 7122,
+  "ui/portraits/arcane_alchemist.png": {
+   "bytes": 574,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "7c88b34e47ebd1e98d0de84e4ffdd4172cef5e2cc3f9ae8956fb1d98de8e2acf",
+   "sha256": "f75a02607d24b12bf5676de3149462cafaeb9e3988fa79316629c98661d56ee6",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/futuristic_heavy.png": {
-   "bytes": 7751,
+  "ui/portraits/arcane_automaton.png": {
+   "bytes": 3362,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "4bb2b63aeed539c2a66428a5f335c0d99db807fc1abe0caf14308d419f0360d4",
+   "sha256": "f1f5ce129fbe451877dd916a93d7dd31d780422e4ace11aa2919c0da6bfce4b4",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/futuristic_scout.png": {
-   "bytes": 8270,
+  "ui/portraits/arcane_paladin.png": {
+   "bytes": 574,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "c346d4f4b3ab49a855202b8498e48dfd791002af2f9017be21a92fc1bdc2f162",
+   "sha256": "f75a02607d24b12bf5676de3149462cafaeb9e3988fa79316629c98661d56ee6",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/industrial_grenadier.png": {
-   "bytes": 7875,
+  "ui/portraits/mythic_hoplite.png": {
+   "bytes": 575,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "e5c2da462ec5008776b946450bf8d2eb2ac50233761cc8d49b96e71e62a6197d",
+   "sha256": "92f527f39177f73d05646aa63886eafc6d95e7d78c120d6f7b740354b81c39b9",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/industrial_rifle.png": {
-   "bytes": 6410,
+  "ui/portraits/mythic_minotaur.png": {
+   "bytes": 3362,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "f1c000773b73c217d79078f65acbbdfff582e07359767d56e7881641872ee18c",
+   "sha256": "a3b71128fdcbb7f2c367c955eb4a1229d11332d62a552c9f71ae2027cee3fe33",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/medieval_archer.png": {
-   "bytes": 8990,
+  "ui/portraits/mythic_sun_archer.png": {
+   "bytes": 575,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "6e2b87cddb98d9fa338eadff33cd06c697665dceb81f2a66742b50ce89c3c136",
+   "sha256": "92f527f39177f73d05646aa63886eafc6d95e7d78c120d6f7b740354b81c39b9",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/medieval_armored.png": {
-   "bytes": 6815,
+  "ui/portraits/orbital_blade.png": {
+   "bytes": 574,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "f5b342706c2c412d3685e3498fd6d60f3535b1ab074e77201626d6735cc6b81c",
+   "sha256": "24712b259a20de36d347f154ac31cb4e8fa3feee04bb09e19fc2a8dc693f1849",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/medieval_crossbow.png": {
-   "bytes": 8506,
+  "ui/portraits/orbital_colossus.png": {
+   "bytes": 3344,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "3e0e6be0356d78a7182b327bf97a6b1c329d941344283ca5fa5ac9f88434180d",
+   "sha256": "49837d9d0bc866434ebe118e255281887783a8088ab857d1a3a3f5bad0c213ad",
    "status": "PROVISIONAL"
   },
-  "ui/portraits/medieval_knight.png": {
-   "bytes": 8350,
+  "ui/portraits/orbital_railgun.png": {
+   "bytes": 574,
    "origin": "local_generation",
    "phase": "phase05",
-   "sha256": "5e5ccce257cb60988f58544c200cebb6d2f87cc63ce78ed078d3c7aeff049125",
-   "status": "PROVISIONAL"
-  },
-  "ui/portraits/prehistoric_hunter.png": {
-   "bytes": 7004,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "920cd963e85a6a7b78d2a02b89691504c698feb0155b01b3b93f65f92fffa152",
-   "status": "PROVISIONAL"
-  },
-  "ui/portraits/prehistoric_melee.png": {
-   "bytes": 9210,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "439c50ea4f353200b165504f2bf4197ab9f94e7fe6102eec8a6627b3ce0b6abf",
-   "status": "PROVISIONAL"
-  },
-  "ui/portraits/prehistoric_ranged.png": {
-   "bytes": 7700,
-   "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "b8116a9487152802a499b08631a4d63652b58ff06340298e060d9318e3647453",
+   "sha256": "24712b259a20de36d347f154ac31cb4e8fa3feee04bb09e19fc2a8dc693f1849",
    "status": "PROVISIONAL"
   },
   "vfx/fx_debris_burst.png": {
@@ -2209,13 +2475,13 @@
  },
  "counts": {
   "audio": 199,
-  "backdrops": 5,
-  "ground": 5,
-  "midground": 5,
+  "backdrops": 8,
+  "ground": 8,
+  "midground": 8,
   "props": 10,
-  "structures": 20,
-  "total": 315,
-  "ui": 47
+  "structures": 26,
+  "total": 353,
+  "ui": 70
  },
  "phases": {
   "phase05": {
@@ -2277,6 +2543,34 @@
     "source_repository": "../age-evolution-art",
     "source_repository_remote": null,
     "studio": "Antigravity (independent art studio, separate repository)"
+   }
+  },
+  "phase09": {
+   "prepared_from": "assets/phase09/phase09_manifest.json",
+   "provenance": {
+    "block": 4,
+    "origin": "local_pixel_regrid",
+    "palette": "assets/packs/palettes.json -> eras.<era> for era art; median cut (32 colours, no dither) for the menu cover",
+    "sources": {
+     "battlefield/field_arcane_empire.png": "assets/packs/era_arcane_empire_plates/plates/field_arcane_empire.png",
+     "battlefield/field_mythic_dawn.png": "assets/packs/era_mythic_dawn_plates/plates/field_mythic_dawn.png",
+     "battlefield/field_orbital.png": "assets/packs/era_orbital_plates/plates/field_orbital.png",
+     "battlefield/ground_arcane_empire.png": "assets/packs/era_arcane_empire_plates/plates/ground_arcane_empire.png",
+     "battlefield/ground_mythic_dawn.png": "assets/packs/era_mythic_dawn_plates/plates/ground_mythic_dawn.png",
+     "battlefield/ground_orbital.png": "assets/packs/era_orbital_plates/plates/ground_orbital.png",
+     "battlefield/mid_arcane_empire.png": "assets/packs/era_arcane_empire_plates/plates/mid_arcane_empire.png",
+     "battlefield/mid_mythic_dawn.png": "assets/packs/era_mythic_dawn_plates/plates/mid_mythic_dawn.png",
+     "battlefield/mid_orbital.png": "assets/packs/era_orbital_plates/plates/mid_orbital.png",
+     "ui/menu_keyart.png": "assets/phase05/ui/menu_keyart.png"
+    }
+   }
+  },
+  "phase10": {
+   "prepared_from": "assets/phase10/phase10_manifest.json",
+   "provenance": {
+    "generator": "pipelines/phase10_hud_pixel.py",
+    "note": "Integer rectangles drawn by Pillow; no source image, no download.",
+    "origin": "local_generation"
    }
   }
  }

@@ -1,0 +1,411 @@
+extends "res://tests/test_harness.gd"
+
+## The five-tier difficulty ladder (docs/GAME_DESIGN_SPEC.md §3, task WP3).
+##
+## Run:
+##   tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game \
+##       --script res://tests/difficulty.gd
+##
+## Three kinds of claim, in the order they are worth doubting:
+##
+##   1. The ladder is the spec's ladder. Five tiers, the spec's five names in the spec's
+##      order, read out of the spec file itself rather than copied here so the two cannot
+##      drift; and the numbers move in one direction - a later tier hesitates less, thinks
+##      more often, earns a little more, defends with more turrets and answers the player's
+##      composition.
+##   2. A tier is a decision, not a multiplier. The same seed and the same policy produce a
+##      different match on a different tier, and the same seed and tier produce the same
+##      match twice. That is what makes "the AI is harder" a checkable statement instead of an
+##      opinion, and it is also the guard against a difficulty that quietly multiplies health.
+##   3. The ladder is a progression a player can feel: a basic opponent beats Initiate and
+##      does not beat Grandmaster, a single-unit spammer loses to Grandmaster, and the damage
+##      a passive player takes grows from tier to tier.
+##
+## Claim 3 runs whole matches to their end, with the player driven by a script through the
+## same public calls a human uses (train_unit / advance_era / use_special). The script is
+## deliberately naive: it is the floor of human play, not an optimal agent. If the ladder
+## cannot tell a naive player from a spammer, it is not a ladder.
+
+const BATTLE_SCENE := preload("res://scenes/battle.tscn")
+const SPEC_PATH := "../docs/GAME_DESIGN_SPEC.md"
+
+## The five names the spec gives, in the order the spec gives them. Read from the file by
+## `_spec_tier_names()`; this constant is only the shape of what is expected there, used when
+## the file is not reachable (an exported build has no docs/ beside it).
+const EXPECTED_TIERS := ["Initiate", "Soldier", "Veteran", "Tactician", "Grandmaster"]
+
+## One simulated step. The matches below are deterministic and headless; 1/60th of a second is
+## the step the game itself runs at, so a scripted player and the AI see the same clock.
+const DT := 1.0 / 60.0
+
+## How often a scripted player acts. A human does not click sixty times a second.
+const PLAYER_INTERVAL := 0.75
+
+var _data: GameData
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	_data = GameData.shared()
+	check(_data.ok(), "the game data loads", str(_data.errors))
+	if not _data.ok():
+		_report()
+		return
+	_test_ladder_is_the_specs()
+	_test_tiers_are_decisions()
+	_test_progression()
+	_report()
+
+
+func _report() -> void:
+	var summary := summary("difficulty")
+	print(JSON.stringify(summary))
+	quit(0 if failures.is_empty() else 1)
+
+
+# --- 1. the ladder is the spec's ladder ---------------------------------------------------
+
+func _spec_tier_names() -> Array:
+	## The five bold names in the spec's difficulty list, in the order they appear. Reading the
+	## spec is the point: a rename in one file and not the other is exactly the drift this
+	## suite exists to catch.
+	var path := ProjectSettings.globalize_path("res://").path_join(SPEC_PATH)
+	if not FileAccess.file_exists(path):
+		return []
+	var text := FileAccess.get_file_as_string(path)
+	var names: Array = []
+	var in_ladder := false
+	for line in text.split("\n"):
+		if line.contains("Difficulty Ladder"):
+			in_ladder = true
+			continue
+		if not in_ladder:
+			continue
+		if line.begins_with("## ") or line.begins_with("## 4"):
+			break
+		# "  1. **Initiate:** passive AI, ..."
+		var start := line.find("**")
+		if start < 0:
+			continue
+		var end := line.find("**", start + 2)
+		if end < 0:
+			continue
+		var name := line.substr(start + 2, end - start - 2).strip_edges()
+		# "**Initiate:**" - the colon belongs to the sentence, not to the name.
+		name = name.trim_suffix(":")
+		# The spec writes one tier as "Tactician (Hard)"; the data keeps the name and the hint
+		# apart, so the parenthesised hint is dropped here.
+		var bracket := name.find(" (")
+		if bracket > 0:
+			name = name.substr(0, bracket)
+		names.append(name)
+	return names
+
+
+func _test_ladder_is_the_specs() -> void:
+	var tiers: Array = _data.difficulty_tiers()
+	check(tiers.size() == 5, "REQ-G04 the ladder has five tiers", str(tiers.size()))
+
+	var spec_names := _spec_tier_names()
+	check(spec_names.size() == 5,
+		"REQ-G04 docs/GAME_DESIGN_SPEC.md §3 states five tiers",
+		", ".join(PackedStringArray(spec_names)))
+	if spec_names.size() == 5:
+		check(spec_names == EXPECTED_TIERS,
+			"REQ-G04 the spec's five names are the five this suite expects",
+			", ".join(PackedStringArray(spec_names)))
+
+	var names: Array = []
+	var ids := {}
+	var hinted := 0
+	for tier in tiers:
+		var name := String(tier.get("name", ""))
+		var id := String(tier.get("id", ""))
+		names.append(name)
+		check(id != "" and not ids.has(id), "REQ-G04 every tier has its own id", id)
+		ids[id] = true
+		check(String(tier.get("blurb", "")) != "", "REQ-G04 %s says what it is" % name)
+		if String(tier.get("hint", "")) != "":
+			hinted += 1
+	check(names == EXPECTED_TIERS, "REQ-G04 the data names the tiers in the spec's order",
+		", ".join(PackedStringArray(names)))
+	check(hinted == 1, "REQ-G04 exactly one tier carries a parenthesised hint", str(hinted))
+	check(not _data.difficulty_tier(_data.difficulty_default()).is_empty(),
+		"REQ-G04 the declared default tier exists",
+		_data.difficulty_default())
+
+	# The numbers move one way and only one way. A ladder whose fifth rung is gentler than its
+	# first is a list, not a ladder.
+	var previous: Dictionary = {}
+	var monotone := true
+	var details: Array = []
+	for tier in tiers:
+		var name := String(tier.get("name", ""))
+		var row := {
+			"hesitation": float(tier.get("hesitation_chance", 0.0)),
+			"think": float(tier.get("think_interval_seconds", 0.0)),
+			"income": float(tier.get("income_scale", 1.0)),
+			"turrets": int(tier.get("max_turrets", 0)),
+			"army": int(tier.get("min_army_before_era_up", 0)),
+		}
+		if not previous.is_empty():
+			if row["hesitation"] > previous["hesitation"] \
+					or row["think"] > previous["think"] \
+					or row["income"] < previous["income"] \
+					or row["turrets"] < previous["turrets"] \
+					or row["army"] > previous["army"]:
+				monotone = false
+				details.append(name)
+		previous = row
+	check(monotone, "REQ-G04 the ladder gets harder rung by rung, not sideways",
+		", ".join(PackedStringArray(details)))
+
+	# Tiers four and five are the ones the brief calls "genuine": they must read the player's
+	# composition, defend with a turret and spend their era special. A tier that only waits
+	# longer is not a tactician.
+	var tactical: Array = []
+	for index in range(tiers.size()):
+		var tier: Dictionary = tiers[index]
+		if index >= 3:
+			var ok := bool(tier.get("counter_aware", false)) \
+				and String(tier.get("special_policy", "never")) != "never" \
+				and int(tier.get("max_turrets", 0)) >= 2
+			if ok:
+				tactical.append(String(tier.get("name", "")))
+	check(tactical.size() == 2,
+		"REQ-G04 Tactician and Grandmaster read the player, defend and spend their special",
+		", ".join(PackedStringArray(tactical)))
+	check(tiers.size() == 5 and not bool(tiers[0].get("counter_aware", true)),
+		"REQ-G04 Initiate does not counter, so the bottom of the ladder is a real floor")
+	check(tiers.size() == 5 and float(tiers[4].get("hesitation_chance", 1.0)) == 0.0,
+		"REQ-G04 Grandmaster leaves nothing to chance")
+
+
+# --- 2. a tier is a decision -------------------------------------------------------------
+
+func _new_battle(tier_id: String, seed_value: int) -> Battle:
+	var battle := BATTLE_SCENE.instantiate() as Battle
+	battle.setup({"seed": seed_value, "no_hud": true, "player_ai": false,
+		"enemy_ai": true, "show_effects": false, "difficulty": tier_id})
+	root.add_child(battle)
+	return battle
+
+
+func _fingerprint_after(tier_id: String, seed_value: int, seconds: float) -> String:
+	var battle := _new_battle(tier_id, seed_value)
+	battle.step(seconds)
+	var printed := battle.state_fingerprint()
+	battle.free()
+	return printed
+
+
+func _test_tiers_are_decisions() -> void:
+	# The tier reaches the battlefield and names itself.
+	for tier in _data.difficulty_tiers():
+		var id := String(tier.get("id", ""))
+		var battle := _new_battle(id, 7)
+		check(battle.difficulty().get("name", "") == tier.get("name", ""),
+			"REQ-G04 a match runs at %s and says so" % String(tier.get("name", "")),
+			String(battle.difficulty().get("name", "")))
+		check(battle.difficulty_id == id, "REQ-G04 the tier id is the one that was asked for", id)
+		battle.free()
+
+	# An id the data does not declare falls back to the declared default instead of quietly
+	# behaving like a tier the player cannot see.
+	var unknown := _new_battle("not_a_tier", 7)
+	check(unknown.difficulty_id == _data.difficulty_default(),
+		"REQ-G04 an unknown tier falls back to the declared default", unknown.difficulty_id)
+	unknown.free()
+
+	# Determinism, the property the whole suite stands on: same tier and seed, same match.
+	var first := _fingerprint_after("grandmaster", 4242, 90.0)
+	var second := _fingerprint_after("grandmaster", 4242, 90.0)
+	check(first == second, "REQ-G02 a tier replays exactly", first.substr(0, 12))
+
+	# And a different tier is a different match, not a relabelled one.
+	var initiate := _fingerprint_after("initiate", 4242, 90.0)
+	check(initiate != first, "REQ-G04 two tiers do not play the same match",
+		"%s vs %s" % [initiate.substr(0, 12), first.substr(0, 12)])
+
+	# The economy knob is the only number a tier moves, and it moves the AI's side only: after
+	# the same ninety seconds the enemy's supplies differ between the coldest and the warmest
+	# tier while the player's do not.
+	var cold := _new_battle("initiate", 99)
+	cold.step(60.0)
+	var cold_player := cold.supplies(Battle.SIDE_PLAYER)
+	var cold_enemy := cold.supplies(Battle.SIDE_ENEMY)
+	cold.free()
+	var warm := _new_battle("grandmaster", 99)
+	warm.step(60.0)
+	var warm_player := warm.supplies(Battle.SIDE_PLAYER)
+	warm.step(0.0)
+	var warm_enemy := warm.supplies(Battle.SIDE_ENEMY)
+	warm.free()
+	check(is_equal_approx(cold_player, warm_player),
+		"REQ-G04 the ladder does not touch the player's income",
+		"%.1f vs %.1f" % [cold_player, warm_player])
+	check(warm_enemy != cold_enemy,
+		"REQ-G04 the ladder moves the AI's economy",
+		"%.1f vs %.1f" % [cold_enemy, warm_enemy])
+
+
+# --- 3. the ladder is a progression ------------------------------------------------------
+
+func _play_match(tier_id: String, seed_value: int, policy: String) -> Dictionary:
+	## Play one whole match against `tier_id` with the player driven by `policy`, and return
+	## what happened. `basic` is a floor-of-human-play script: train what it can afford, advance
+	## when it may, fire the special when it is ready. `spam` trains one unit and nothing else,
+	## which is the behaviour the top of the ladder is meant to punish.
+	var battle := _new_battle(tier_id, seed_value)
+	var timer := 0.0
+	var steps := 0
+	var limit := float(battle.data.balance.get("match", {}).get("time_limit_seconds", 600.0)) + 30.0
+	while not battle.ended and float(steps) * DT < limit:
+		battle.step(DT)
+		steps += 1
+		timer -= DT
+		if timer > 0.0:
+			continue
+		timer = PLAYER_INTERVAL
+		if battle.ended:
+			break
+		if policy == "spam":
+			_train_first_affordable(battle, true)
+			continue
+		# basic
+		if bool(battle.can_use_special(Battle.SIDE_PLAYER)["ok"]):
+			battle.use_special(Battle.SIDE_PLAYER)
+		if bool(battle.can_advance_era(Battle.SIDE_PLAYER)["ok"]):
+			battle.advance_era(Battle.SIDE_PLAYER)
+			continue
+		_train_first_affordable(battle, false)
+
+	var result := {
+		"tier": tier_id,
+		"result": battle.result,
+		"ended": battle.ended,
+		"player_base": battle.base_of(Battle.SIDE_PLAYER).health,
+		"enemy_base": battle.base_of(Battle.SIDE_ENEMY).health,
+		"player_lost": int(battle.economy[Battle.SIDE_PLAYER].get("units_lost", 0)),
+		"enemy_lost": int(battle.economy[Battle.SIDE_ENEMY].get("units_lost", 0)),
+		"player_specials": int(battle.economy[Battle.SIDE_PLAYER].get("specials_fired", 0)),
+		"enemy_specials": int(battle.economy[Battle.SIDE_ENEMY].get("specials_fired", 0)),
+		"fingerprint": battle.state_fingerprint(),
+	}
+	battle.free()
+	return result
+
+
+func _train_first_affordable(battle: Battle, cheapest_only: bool) -> bool:
+	## The naive player's whole strategy: walk the roster and train the first unit it can pay
+	## for. `cheapest_only` is the spammer: it never looks past the first card, which is the
+	## melee unit in every era - one role, no answer to anything.
+	var roster := battle.data.roster(battle.era_index(Battle.SIDE_PLAYER))
+	if roster.is_empty():
+		return false
+	var order := roster.duplicate()
+	if not cheapest_only:
+		# The basic player prefers the dearest it can pay for, which is what a player does
+		# after reading the cards once. The spammer never gets here.
+		order.sort_custom(func(a, b) -> bool:
+			return float(battle.data.unit(String(a)).get("cost", 0)) \
+				> float(battle.data.unit(String(b)).get("cost", 0)))
+	for unit_id in order:
+		if bool(battle.can_train(Battle.SIDE_PLAYER, String(unit_id))["ok"]):
+			battle.train_unit(Battle.SIDE_PLAYER, String(unit_id))
+			return true
+		if cheapest_only:
+			# One card, every time. If it cannot be paid for, the spammer waits.
+			return false
+	return false
+
+
+func _test_progression() -> void:
+	var seeds := [11, 23, 37]
+	var initiate := []
+	var grandmaster := []
+	var spam := []
+	var tactician_spam := []
+	for seed_value in seeds:
+		initiate.append(_play_match("initiate", int(seed_value), "basic"))
+		grandmaster.append(_play_match("grandmaster", int(seed_value), "basic"))
+		spam.append(_play_match("grandmaster", int(seed_value), "spam"))
+		tactician_spam.append(_play_match("tactician", int(seed_value), "spam"))
+
+	var initiate_wins := 0
+	for match in initiate:
+		if String(match["result"]) == "victory":
+			initiate_wins += 1
+	check(initiate_wins == seeds.size(),
+		"REQ-G04 Initiate is beatable by basic play",
+		"%d of %d" % [initiate_wins, seeds.size()])
+
+	var grandmaster_wins := 0
+	for match in grandmaster:
+		if String(match["result"]) == "victory":
+			grandmaster_wins += 1
+	check(grandmaster_wins == 0,
+		"REQ-G04 Grandmaster is not beaten by the same basic play",
+		"%d of %d" % [grandmaster_wins, seeds.size()])
+
+	var spam_wins := 0
+	for match in spam:
+		if String(match["result"]) == "victory":
+			spam_wins += 1
+	check(spam_wins == 0,
+		"REQ-G04 one-role spam does not beat Grandmaster",
+		"%d of %d" % [spam_wins, seeds.size()])
+
+	var tactician_spam_wins := 0
+	for match in tactician_spam:
+		if String(match["result"]) == "victory":
+			tactician_spam_wins += 1
+	check(tactician_spam_wins == 0,
+		"REQ-G04 one-role spam does not beat Tactician either",
+		"%d of %d" % [tactician_spam_wins, seeds.size()])
+
+	# The same script ends in a different place on the two ends of the ladder. The measure is
+	# the two bases, because a body count is not comparable between a grind the player wins slowly
+	# and a rout the player loses quickly: measured on losses alone, Initiate looked harder than
+	# Grandmaster simply because the winning match lasted longer.
+	var initiate_player_base := 0.0
+	var grandmaster_player_base := 0.0
+	var initiate_enemy_base := 0.0
+	var grandmaster_enemy_base := 0.0
+	for match in initiate:
+		initiate_player_base += float(match["player_base"])
+		initiate_enemy_base += float(match["enemy_base"])
+	for match in grandmaster:
+		grandmaster_player_base += float(match["player_base"])
+		grandmaster_enemy_base += float(match["enemy_base"])
+	check(initiate_player_base > grandmaster_player_base,
+		"REQ-G04 the same play keeps its own base healthier on Initiate than on Grandmaster",
+		"%.0f vs %.0f" % [initiate_player_base, grandmaster_player_base])
+	check(grandmaster_enemy_base > initiate_enemy_base,
+		"REQ-G04 the same play leaves the AI's base standing on Grandmaster and not on Initiate",
+		"%.0f vs %.0f" % [grandmaster_enemy_base, initiate_enemy_base])
+
+	# The specials are actually fired by the tiers that declare one and never by Initiate.
+	var initiate_specials := 0
+	for match in initiate:
+		initiate_specials += int(match["enemy_specials"])
+	var grandmaster_specials := 0
+	for match in grandmaster:
+		grandmaster_specials += int(match["enemy_specials"])
+	check(initiate_specials == 0,
+		"REQ-G04 Initiate never fires an era special", str(initiate_specials))
+	check(grandmaster_specials > 0,
+		"REQ-G04 Grandmaster fires the era special it is given", str(grandmaster_specials))
+
+	# The spammer's own report: it must be a real match, not a script that never resolved. A
+	# suite that "wins" because the loop exited early would be the cheapest way to fake this.
+	var played := 0
+	for match in spam:
+		if bool(match["ended"]):
+			played += 1
+	check(played == spam.size(),
+		"REQ-G04 every scripted match reaches its own ending",
+		"%d of %d" % [played, spam.size()])

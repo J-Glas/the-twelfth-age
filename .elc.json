@@ -1,0 +1,6 @@
+{
+  "description": "Gate commands for Age Evolution. The balance suite is the deterministic commit gate; tests/run_suites.ps1 stays the canonical full runner.",
+  "commands": {
+    "test": ["C:/Users/jensg/agentic-coding/age-evolution/tools/venv/Scripts/python.exe", "tests/balance_check.py"]
+  }
+}

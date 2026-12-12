@@ -30,6 +30,7 @@ assets/generated/
 # phase03_qa.json, phase03_anatomy.json, phase02_gates.json, human_acceptance*.json,
 # validate_approved.json, the review figures and the acceptance/gallery pages.
 reports/_*
+reports/**/_*
 reports/comfyui.log
 reports/comfyui.pid
 

@@ -79,7 +79,7 @@ func _test_pause_blocks_purchases() -> void:
 	battle.economy[0]["experience"] = 100000.0
 	battle.toggle_pause()
 	# A pause that stops the simulation must also stop the decisions that spend into it.
-	var trained = battle.train_unit(0, "prehistoric_melee")
+	var trained = battle.train_unit(0, "mythic_hoplite")
 	check(not trained, "PAUSE-01 pause blocks training",
 		"train_unit succeeded while paused")
 	var advanced = battle.advance_era(0)
@@ -130,14 +130,14 @@ func _test_dead_turret_is_removed() -> void:
 
 func _test_splash_xp_counts_actual_damage() -> void:
 	var battle = new_battle()
-	var attacker = battle.spawn_unit_at(0, "industrial_grenadier", 400.0)
-	var primary = battle.spawn_unit_at(1, "prehistoric_melee", 480.0)
-	var secondary = battle.spawn_unit_at(1, "prehistoric_melee", 500.0)
+	var attacker = battle.spawn_unit_at(0, "arcane_alchemist", 400.0)
+	var primary = battle.spawn_unit_at(1, "mythic_hoplite", 480.0)
+	var secondary = battle.spawn_unit_at(1, "mythic_hoplite", 500.0)
 	secondary.health = 10.0
 	var before = battle.experience(0)
 	# 100 direct damage kills the primary; 60 splash damage kills a 10 HP secondary. The
 	# XP must count 10 damage, not 60. The kill bounty is added separately.
-	battle._apply_damage(0, primary, 100.0, true, 55.0)
+	battle._apply_damage(0, primary, 100.0, 55.0)
 	var gained = battle.experience(0) - before
 	# Correct upper bound: 95 direct damage x0.5 + 10 actual splash damage x0.5 + two
 	# kill bounties (9 x0.6 each). A correct implementation cannot exceed 63.3.

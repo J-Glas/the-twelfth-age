@@ -33,9 +33,37 @@ const LEGACY_CUES := {
 }
 const LEGACY_AMBIENCE := "ambience.wav"
 
-## The era ladder, in the order ages.json declares it. Only used to pick the nearest material
-## when a cue the pack limited to some ages is asked for in another one.
-const ERA_ORDER := ["stone", "classical", "medieval", "industrial", "futuristic"]
+## The era ladder, in the order `game/data/ages.json` declares it. Derived rather than typed
+## out: the previous hard-coded list (stone, classical, medieval, industrial, futuristic) named
+## the five delivered art ages, but every cue in the table is tagged with a prototype era id
+## (mythic_dawn, arcane_empire, orbital). `find()` therefore always answered -1 and the
+## nearest-era fallback could only ever return "", which meant a cue the pack scoped to some
+## eras resolved to nothing and the game stayed silent without saying so.
+const AGES_TABLE := "res://data/ages.json"
+
+static var _era_order: Array[String] = []
+
+
+static func era_order() -> Array[String]:
+	if not _era_order.is_empty():
+		return _era_order
+	var text := FileAccess.get_file_as_string(AGES_TABLE)
+	if text.is_empty():
+		push_error("audio: %s could not be read; era-scoped cues have no ladder to fall back on" % AGES_TABLE)
+		return _era_order
+	var parsed: Variant = JSON.parse_string(text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("audio: %s is not a JSON object; era-scoped cues have no ladder" % AGES_TABLE)
+		return _era_order
+	for row in (parsed as Dictionary).get("eras", []):
+		if typeof(row) != TYPE_DICTIONARY:
+			continue
+		var id := String((row as Dictionary).get("id", ""))
+		if id != "":
+			_era_order.append(id)
+	if _era_order.is_empty():
+		push_error("audio: %s declares no eras; era-scoped cues cannot resolve" % AGES_TABLE)
+	return _era_order
 
 ## Players held for one-shots. A lane can land several hits in one frame and a turret can fire
 ## into the same frame as a melee blow; one player would cut the previous hit off.
@@ -189,13 +217,14 @@ func _pick(row: Dictionary, era: String) -> Dictionary:
 func _nearest_era(era: String, covered: Array) -> String:
 	## The covered era closest to the one asked for, measured on ages.json's own ladder. Ties
 	## break towards the earlier age, so the answer is a rule rather than a coin toss.
-	var at := ERA_ORDER.find(era)
+	var order := era_order()
+	var at := order.find(era)
 	if at < 0:
 		return ""
 	var best := ""
 	var best_distance := 1 << 30
 	for candidate in covered:
-		var index := ERA_ORDER.find(String(candidate))
+		var index := order.find(String(candidate))
 		if index < 0:
 			continue
 		var distance: int = absi(index - at)

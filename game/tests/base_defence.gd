@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_harness.gd"
 
 ## Base-defence harness: what a base does to the unit standing in front of it (REQ-H07,
 ## task T-H09).
@@ -35,8 +35,6 @@ const TOLL_SECONDS := 90.0
 ## roster offers, four of them, which is what a player can pay for out of the opening bank.
 const WAVE_SIZE := 4
 
-var failures: Array = []
-var checks: int = 0
 var _started := false
 
 
@@ -105,14 +103,14 @@ func _run_all() -> void:
 
 	# --- the toll ---------------------------------------------------------------------
 	var toll := _intruder_toll(rush_id, enemy_base_x, base_radius, unit_radius,
-		guard_range, guard_damage, guard_interval)
+		guard_range, guard_interval)
 	check(int(toll["guard_hits"]) > 0, "the base fired on the intruder", str(toll["guard_hits"]))
 	check(float(toll["base_damage"]) > 0.0, "the intruder damaged the base before it died",
 		"%.1f" % float(toll["base_damage"]))
 
 	# --- the wave ---------------------------------------------------------------------
 	var wave := _wave_toll(rush_id, enemy_base_x, base_radius, unit_radius,
-		guard_range, guard_damage, guard_interval)
+		guard_range, guard_interval)
 	check(int(wave["guard_hits"]) > 0, "the base fired on the wave", str(wave["guard_hits"]))
 
 	_finish({
@@ -177,7 +175,7 @@ func _first_hit(unit_id: String, base_x: float, base_radius: float, unit_radius:
 
 
 func _intruder_toll(unit_id: String, base_x: float, base_radius: float, unit_radius: float,
-		guard_range: float, guard_damage: float, guard_interval: float) -> Dictionary:
+		guard_range: float, guard_interval: float) -> Dictionary:
 	## One unit on the base's doorstep, nothing else on the field: how long it survives, how
 	## many volleys it eats, and how much of the base it takes with it.
 	var battle := _new_battle()
@@ -209,7 +207,7 @@ func _intruder_toll(unit_id: String, base_x: float, base_radius: float, unit_rad
 
 
 func _wave_toll(unit_id: String, base_x: float, base_radius: float, unit_radius: float,
-		guard_range: float, guard_damage: float, guard_interval: float) -> Dictionary:
+		guard_range: float, guard_interval: float) -> Dictionary:
 	## The rush as it is actually played: several cheap bodies arriving together, with only
 	## the base between them and the loss.
 	var battle := _new_battle()
@@ -272,10 +270,3 @@ func _new_battle() -> Battle:
 	return battle
 
 
-func check(condition: bool, label: String, detail: String = "") -> void:
-	checks += 1
-	if condition:
-		print("ok    ", label)
-	else:
-		failures.append(label if detail == "" else "%s (%s)" % [label, detail])
-		print("FAIL  ", label, "  ", detail)

@@ -19,7 +19,6 @@ import json
 import os
 import sys
 
-import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -85,7 +84,7 @@ def paste_ground(canvas, im, x, ground_y):
 
 def before_after(display_h=124):
     f_title, f_row, f_note = font(24), font(15), font(13)
-    pad, label_w, gap = 16, 78, 24
+    pad, label_w = 16, 78
     cell_w = int(display_h * 2.6)
     header = 78
     block_h = 22 + 2 * (display_h + 26) + 16

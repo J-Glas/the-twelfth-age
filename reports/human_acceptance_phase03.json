@@ -1,93 +1,72 @@
 {
- "_about": "Human acceptance record for Phase 03 candidates. Generated as all-PENDING by pipelines/phase03_evidence.py; only a human changes a value. A cycle is ACCEPTED only after the owner has looked at that animation in reports/acceptance_phase03.html.",
+ "_about": "The human review record for the unit animation cycles. A cycle is ACCEPTED only when a person looked at it and said so; anything else stays PROVISIONAL. The nine art sets below come from the curated CC0 Cryptkin pack (pipelines/import_cryptkin_units.py) and have not been reviewed yet, so every value is empty on purpose. Editing this file is how art gets accepted; no script may.",
  "phase": "03",
- "accepted": false,
+ "accepted": 0,
  "reviewer": "owner (Phase 03 review, recorded from the run brief)",
  "date": "2026-12-09",
  "units": {
-  "futuristic_heavy": {
-   "idle": "ACCEPTED",
-   "walk": "ACCEPTED",
-   "attack": "ACCEPTED",
-   "hit": "ACCEPTED",
-   "death": "ACCEPTED"
+  "mythic_melee": {
+   "idle": "",
+   "walk": "",
+   "attack": "",
+   "hit": "",
+   "death": ""
   },
-  "industrial_rifle": {
-   "idle": "ACCEPTED",
-   "walk": "ACCEPTED",
-   "attack": "ACCEPTED",
-   "hit": "ACCEPTED",
-   "death": "ACCEPTED"
+  "mythic_ranged": {
+   "idle": "",
+   "walk": "",
+   "attack": "",
+   "hit": "",
+   "death": ""
   },
-  "medieval_archer": {
-   "idle": "PENDING",
-   "walk": "PENDING",
-   "attack": "PENDING",
-   "hit": "PENDING",
-   "death": "PENDING"
+  "mythic_siege": {
+   "idle": "",
+   "walk": "",
+   "attack": "",
+   "hit": "",
+   "death": ""
   },
-  "medieval_armored": {
-   "idle": "PENDING",
-   "death": "PENDING",
-   "walk": "PENDING",
-   "attack": "PENDING",
-   "hit": "PENDING"
+  "arcane_melee": {
+   "idle": "",
+   "walk": "",
+   "attack": "",
+   "hit": "",
+   "death": ""
   },
-  "prehistoric_melee": {
-   "idle": "PENDING",
-   "walk": "PENDING",
-   "attack": "PENDING",
-   "hit": "PENDING",
-   "death": "PENDING"
+  "arcane_ranged": {
+   "idle": "",
+   "walk": "",
+   "attack": "",
+   "hit": "",
+   "death": ""
   },
-  "prehistoric_ranged": {
-   "idle": "PENDING",
-   "walk": "PENDING",
-   "attack": "PENDING",
-   "hit": "PENDING",
-   "death": "PENDING"
+  "arcane_siege": {
+   "idle": "",
+   "walk": "",
+   "attack": "",
+   "hit": "",
+   "death": ""
   },
-  "classical_spearman": {
-   "idle": "PENDING",
-   "walk": "PENDING",
-   "attack": "PENDING",
-   "hit": "PENDING",
-   "death": "PENDING"
+  "orbital_melee": {
+   "idle": "",
+   "walk": "",
+   "attack": "",
+   "hit": "",
+   "death": ""
   },
-  "futuristic_scout": {
-   "idle": "ACCEPTED",
-   "walk": "ACCEPTED",
-   "attack": "ACCEPTED",
-   "hit": "ACCEPTED",
-   "death": "ACCEPTED"
+  "orbital_ranged": {
+   "idle": "",
+   "walk": "",
+   "attack": "",
+   "hit": "",
+   "death": ""
   },
-  "industrial_grenadier": {
-   "idle": "ACCEPTED",
-   "walk": "ACCEPTED",
-   "attack": "ACCEPTED",
-   "hit": "ACCEPTED",
-   "death": "ACCEPTED"
-  },
-  "medieval_crossbow": {
-   "idle": "PENDING",
-   "walk": "PENDING",
-   "attack": "PENDING",
-   "hit": "PENDING",
-   "death": "PENDING"
-  },
-  "medieval_knight": {
-   "idle": "PENDING",
-   "walk": "PENDING",
-   "attack": "PENDING",
-   "hit": "PENDING",
-   "death": "PENDING"
-  },
-  "prehistoric_hunter": {
-   "idle": "PENDING",
-   "walk": "PENDING",
-   "attack": "PENDING",
-   "hit": "PENDING",
-   "death": "PENDING"
+  "orbital_siege": {
+   "idle": "",
+   "walk": "",
+   "attack": "",
+   "hit": "",
+   "death": ""
   }
  },
  "revisions": [

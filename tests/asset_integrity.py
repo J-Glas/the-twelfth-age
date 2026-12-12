@@ -34,6 +34,10 @@ MANIFEST = UNITS / "units_manifest.json"
 ACCEPTANCE = ROOT / "reports" / "human_acceptance_phase03.json"
 LICENCES = ROOT / "docs" / "LICENSES.md"
 SYNC = ROOT / "scripts" / "sync_game_assets.py"
+CLEAN = ROOT / "pipelines" / "clean_unit_frames.py"
+# The studio's frame guides (see pipelines/clean_unit_frames.py). Team disc and ground guide
+# are the only pixels drawn in a saturated team hue; every art pixel is muted.
+GUIDE_COLOURS = {(36, 96, 214), (238, 122, 14)}
 ART_BIBLE = ROOT / "docs" / "ART_BIBLE.md"
 DECISIONS = ROOT / "docs" / "DECISIONS.md"
 QA_CHECKER = ROOT / "tests" / "phase03_qa.py"
@@ -134,6 +138,19 @@ def _number(cell: str) -> float | None:
     return None if cell in {"n/a", "-", ""} else float(cell)
 
 
+def _guide_pixels(path: Path) -> int:
+    """Guide-coloured pixels in a shipped frame, read without decoding the whole image twice."""
+    from PIL import Image
+
+    image = Image.open(path).convert("RGBA")
+    data = image.tobytes()
+    count = 0
+    for index in range(0, len(data), 4):
+        if data[index + 3] and (data[index], data[index + 1], data[index + 2]) in GUIDE_COLOURS:
+            count += 1
+    return count
+
+
 def main() -> int:
     python = ROOT / "tools" / "venv" / "Scripts" / "python.exe"
     if not python.is_file():
@@ -146,6 +163,76 @@ def main() -> int:
     check(result.returncode == 0, "the synced art tree matches its source",
           (result.stderr or "").strip()[:300])
 
+    # 1b. The zero-slop rule at the pixel level: no delivered frame carries the studio's baked
+    # team disc or ground guide into the game. This is measured on the PNGs the game loads, not
+    # on the delivery, so a hand-copied frame or a stale clean fails here as well.
+    cleaned = subprocess.run(
+        [str(python), str(CLEAN), "--check"], capture_output=True, text=True, cwd=ROOT
+    )
+    check(cleaned.returncode == 0, "the cleaned frames are up to date with the delivery",
+          (cleaned.stderr or "").strip()[:300])
+    guides = 0
+    frames = 0
+    for path in sorted(UNITS.glob("*/*/*/*.png")):
+        frames += 1
+        guides += _guide_pixels(path)
+    # The frame count is the sum the manifest declares, not a floor: a floor let a lost cycle
+    # pass as long as another unit was generous.
+    declared = sum(
+        int(cycle.get("frames", 0)) * len(cycle.get("teams", []))
+        for entry in json.loads(MANIFEST.read_text(encoding="utf-8")).get("units", {}).values()
+        for cycle in entry.get("cycles", {}).values()
+    ) if MANIFEST.is_file() else -1
+    check(frames == declared, "the unit frames that ship are exactly the ones accounted for",
+          "%d on disk vs %d declared" % (frames, declared))
+    check(guides == 0, "no shipped unit frame carries a baked team disc or ground guide",
+          f"{guides} guide pixel(s)")
+
+    # 1c. The outside-art gate (Hybrid Option C). Nothing in assets/packs/ may reach game/
+    # while it fails its contract: a wrong canvas, padding under the feet, a unit missing a
+    # team, or a sheet that reads as facing left while it declares right-facing. The gate is
+    # run as a process here for the same reason as the sync check - the suite has to see the
+    # exit code a pipeline would see.
+    gate = ROOT / "scripts" / "validate_asset_packs.py"
+    check(gate.is_file(), "the assets/packs gate exists", str(gate))
+    if gate.is_file():
+        packs = subprocess.run(
+            [str(python), str(gate)], capture_output=True, text=True, cwd=ROOT
+        )
+        detail = (packs.stdout or "").strip().splitlines()
+        check(packs.returncode == 0, "every staged pack passes the intake gate",
+              detail[-1][:300] if detail else "")
+        # The gate is only worth having if it moves: mirroring a shipped sheet is a
+        # right-facing frame turned into a left-facing one, and the rule has to catch it.
+        proof = subprocess.run(
+            [str(python), str(gate), "--self-test"], capture_output=True, text=True, cwd=ROOT
+        )
+        check(proof.returncode == 0, "the facing rule catches a mirrored sheet",
+              (proof.stdout or "").strip()[:300])
+
+    # 1d. The licence registry and the notices it generates. A notice that drifted from the
+    # registry would be a claim about terms nobody checked, so the file is a rendering and the
+    # suite holds it to its source.
+    registry = ROOT / "assets" / "packs" / "LICENSES.json"
+    notices = ROOT / "scripts" / "generate_third_party_notices.py"
+    check(registry.is_file(), "the licence registry exists", str(registry.relative_to(ROOT)))
+    check(notices.is_file(), "the notices generator exists", str(notices.relative_to(ROOT)))
+    if registry.is_file() and notices.is_file():
+        rendered = subprocess.run(
+            [str(python), str(notices), "--check"], capture_output=True, text=True, cwd=ROOT
+        )
+        check(rendered.returncode == 0,
+              "THIRD_PARTY_NOTICES.md is generated from the registry, not hand-written",
+              (rendered.stderr or rendered.stdout).strip()[:300])
+        terms = json.loads(registry.read_text(encoding="utf-8"))
+        ceiling = float(terms.get("budget", {}).get("ceiling", -1))
+        check(ceiling == 0.0, "the art budget is still zero", str(ceiling))
+        unclear = [entry["id"] for entry in terms.get("entries", [])
+                   if not entry.get("terms", {}).get("distribution_on_steam")
+                   or entry.get("terms", {}).get("royalties_or_fees") != "none"]
+        check(not unclear, "every recorded artefact allows Steam distribution with no royalties",
+              ", ".join(unclear))
+
     # 2. The manifest exists and is well formed.
     check(MANIFEST.is_file(), "units_manifest.json exists")
     if not MANIFEST.is_file():
@@ -153,7 +240,17 @@ def main() -> int:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     units = manifest.get("units", {})
     acceptance = json.loads(ACCEPTANCE.read_text(encoding="utf-8"))
-    check(len(units) >= 12, "every produced unit is integrated", str(len(units)))
+    # The roster decides how many art sets exist, and a floor cannot catch a half-imported
+    # roster: an art set missing from game/assets/units/ is a unit that draws nothing. The
+    # expected number is derived from game/data/units.json, so adding a unit to the roster
+    # without its art fails here instead of shipping a blank sprite.
+    roster = json.loads((ROOT / "game" / "data" / "units.json").read_text(encoding="utf-8"))
+    wanted = {str(row.get("art", "")) for row in roster.get("units", [])}
+    check(len(units) == len(wanted),
+          "every art set the roster names is integrated, and no other", 
+          "%d integrated vs %d named" % (len(units), len(wanted)))
+    check(set(units) == wanted, "the integrated art sets are exactly the ones the roster names",
+          ", ".join(sorted(set(units) ^ wanted)))
 
     accepted_total = 0
     cycle_total = 0
@@ -177,9 +274,10 @@ def main() -> int:
                 check(directory.is_dir(), f"{unit_id}/{cycle}/{team} frames are present")
                 if directory.is_dir():
                     frames = sorted(directory.glob("*.png"))
-                    check(len(frames) >= 3,
-                          f"{unit_id}/{cycle}/{team} has a usable frame count",
-                          str(len(frames)))
+                    expected_frames = int(entry.get("cycles", {}).get(cycle, {}).get("frames", -1))
+                    check(len(frames) == expected_frames,
+                          f"{unit_id}/{cycle}/{team} ships exactly the declared frame count",
+                          "%d on disk vs %d declared" % (len(frames), expected_frames))
 
     accepted_record = sum(
         1
@@ -315,6 +413,30 @@ def main() -> int:
             check((GAME / icon).is_file(),
                   "the icon the preset names exists in the project", icon)
 
+        # T-005: the pixel 9-slice interface chrome is also a committed generator's own bytes,
+        # and it reached the game unchanged. The plates are the drawing, so a plate that was
+        # hand-edited after generation is red here instead of shipping as a half-drawn frame.
+        chrome = _chrome_module()
+        if chrome is None:
+            check(False, "the interface chrome generator is importable",
+                  "pipelines/phase10_hud_pixel.py is missing")
+        else:
+            plates = chrome.expected_assets()
+            check(len(plates) >= 26,
+                  "the chrome set is a plate per era plus the two shared plates",
+                  f"{len(plates)} plate(s)")
+            stale = []
+            for relative, payload in sorted(plates.items()):
+                staged = ROOT / "assets" / "phase10" / relative
+                synced = GAME / "assets" / relative
+                if not staged.is_file() or staged.read_bytes() != payload:
+                    stale.append(f"staged {relative}")
+                elif not synced.is_file() or synced.read_bytes() != payload:
+                    stale.append(f"packaged {relative}")
+            check(not stale,
+                  "every interface plate is the generator's own bytes, staged and packaged",
+                  ", ".join(stale[:4]) or f"{len(plates)} plate(s) match")
+
         named = sorted(set(re.findall(r'"(icon_[a-z]+)"', HUD.read_text(encoding="utf-8"))))
         unrouted = [name for name in named
                     if not (GAME / "assets" / "ui" / "icons" / f"{name}.png").is_file()]
@@ -331,6 +453,17 @@ def _ui_icons_module():
     if not path.is_file():
         return None
     spec = importlib.util.spec_from_file_location("phase07_ui_icons", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _chrome_module():
+    """Load the interface chrome generator so its expected bytes drive the check."""
+    path = ROOT / "pipelines" / "phase10_hud_pixel.py"
+    if not path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location("phase10_hud_pixel", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

@@ -1,0 +1,21 @@
+{
+ "art_sets": [
+  "arcane_melee",
+  "arcane_ranged",
+  "arcane_siege",
+  "mythic_melee",
+  "mythic_ranged",
+  "mythic_siege",
+  "orbital_melee",
+  "orbital_ranged",
+  "orbital_siege"
+ ],
+ "author": "callmenath",
+ "frames_per_set": 36,
+ "licence": "CC0-1.0",
+ "pack": "cryptkin",
+ "source_url": "https://opengameart.org/content/cryptkin-free-animated-16x16-knight-and-slime",
+ "stale": 0,
+ "unchanged": 0,
+ "written": 648
+}

@@ -1,0 +1,47 @@
+{
+ "_about": "One active era special per era (docs/GAME_DESIGN_SPEC.md §2): a cost in gold, a cooldown in seconds, and a strike pattern. The battle applies them through the same damage path as a projectile, so a special can never invent damage the combat model does not already resolve.",
+ "specials": [
+  {
+   "id": "wrath_of_the_sky",
+   "name": "Wrath of the Sky",
+   "era_index": 0,
+   "cost": 120,
+   "cooldown": 32.0,
+   "damage": 95.0,
+   "radius": 170.0,
+   "strikes": 3,
+   "kind": "barrage",
+   "fx_colour": "#ffe98a",
+   "sound": "structure",
+   "blurb": "Three strikes of lightning down the enemy lane."
+  },
+  {
+   "id": "solar_cataclysm",
+   "name": "Solar Cataclysm",
+   "era_index": 1,
+   "cost": 180,
+   "cooldown": 38.0,
+   "damage": 150.0,
+   "radius": 190.0,
+   "strikes": 2,
+   "kind": "beam",
+   "fx_colour": "#ffb14a",
+   "sound": "ranged",
+   "blurb": "A focused beam that sweeps the enemy half of the field."
+  },
+  {
+   "id": "orbital_strike",
+   "name": "Orbital Strike",
+   "era_index": 2,
+   "cost": 260,
+   "cooldown": 44.0,
+   "damage": 240.0,
+   "radius": 210.0,
+   "strikes": 2,
+   "kind": "orbital",
+   "fx_colour": "#7fe3ff",
+   "sound": "structure",
+   "blurb": "A satellite laser, then the EMP that follows it."
+  }
+ ]
+}

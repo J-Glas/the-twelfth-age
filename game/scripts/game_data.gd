@@ -59,6 +59,11 @@ var unit_rows: Array = []
 var structure_rows: Array = []
 var units: Dictionary = {}
 var structures: Dictionary = {}
+## One active era special per era (docs/GAME_DESIGN_SPEC.md §2): cost, cooldown and the
+## strike pattern. Read here so the battle and the HUD cannot disagree about when an ability
+## is available; a missing file leaves the roster playable with no special rather than
+## refusing to start.
+var specials: Dictionary = {}
 var manifest: Dictionary = {}
 var errors: PackedStringArray = []
 ## Not fatal. Missing art metadata costs the game its provisional labels, not its rules: a
@@ -96,6 +101,7 @@ func load_all() -> bool:
 	eras = _rows(_read_json("%s/ages.json" % data_dir), "eras")
 	unit_rows = _rows(_read_json("%s/units.json" % data_dir), "units")
 	structure_rows = _rows(_read_json("%s/structures.json" % data_dir), "structures")
+	specials = _read_json("%s/specials.json" % data_dir, false)
 	manifest = _read_json(manifest_path, false)
 
 	_index_units()
@@ -359,12 +365,39 @@ func unit_role(unit_id: String) -> String:
 	return "siege"
 
 
+func role_label(role: String) -> String:
+	## The display name for a role id: "Heavy" for `siege`, and so on. The spec's vocabulary,
+	## read from data so the rule, the guide and the card cannot disagree (REQ-I03).
+	var labels: Dictionary = recruitment().get("role_labels", {})
+	return String(labels.get(role, role))
+
+
 func role_glyph(role: String) -> String:
 	## The role as characters. Never an image: a glyph costs no asset and cannot go missing
 	## from the export.
 	var section := recruitment()
 	var glyphs: Dictionary = section.get("role_glyphs", {})
 	return String(glyphs.get(role, section.get("fallback_glyph", "?")))
+
+
+func special_for_era(era_index_value: int) -> Dictionary:
+	## The era special unlocked at or below this era: the one the ladder has reached. An empty
+	## dictionary means there is no ability to fire, which the HUD states instead of drawing a
+	## button that does nothing.
+	var found: Dictionary = {}
+	for row in (specials.get("specials", []) as Array):
+		if typeof(row) != TYPE_DICTIONARY:
+			continue
+		if int(row.get("era_index", 99)) <= era_index_value:
+			found = row
+	return found
+
+
+func special(id: String) -> Dictionary:
+	for row in (specials.get("specials", []) as Array):
+		if typeof(row) == TYPE_DICTIONARY and String(row.get("id", "")) == id:
+			return row
+	return {}
 
 
 func turret_for_era(era_index: int) -> Dictionary:
@@ -445,8 +478,16 @@ func palette_composition() -> Dictionary:
 	return palette.get("composition", {})
 
 
+func sheet_of(unit_id: String) -> String:
+	## The delivered sheet a unit draws with: its own name, or the one its row borrows through
+	## `art` until era-specific art ships. The manifest, the frame counts and the review status
+	## all key on the sheet, not on the prototype name.
+	var alias := String(unit(unit_id).get("art", ""))
+	return alias if alias != "" else unit_id
+
+
 func cycle_info(unit_id: String, cycle: String) -> Dictionary:
-	var entry: Dictionary = manifest.get("units", {}).get(unit_id, {})
+	var entry: Dictionary = manifest.get("units", {}).get(sheet_of(unit_id), {})
 	return entry.get("cycles", {}).get(cycle, {})
 
 
@@ -457,7 +498,7 @@ func review_status(unit_id: String, cycle: String) -> String:
 
 
 func is_provisional(unit_id: String) -> bool:
-	return manifest.get("units", {}).get(unit_id, {}).get("provisional", false)
+	return manifest.get("units", {}).get(sheet_of(unit_id), {}).get("provisional", false)
 
 
 func animation_fps() -> float:
@@ -466,6 +507,27 @@ func animation_fps() -> float:
 
 func balance_number(section: String, key: String, fallback: float) -> float:
 	return float(balance.get(section, {}).get(key, fallback))
+
+
+func difficulty_tiers() -> Array:
+	## The five-tier ladder (docs/GAME_DESIGN_SPEC.md §3), in the order it is climbed. The list
+	## is data so a tier is a JSON edit and not a branch in the battlefield, and so a test can
+	## assert the spec's names without reading the AI's code.
+	return balance.get("difficulty", {}).get("tiers", [])
+
+
+func difficulty_tier(id: String) -> Dictionary:
+	## One tier by id, or an empty dictionary for an id the data does not declare. The caller
+	## decides what an unknown id means; here it is honest and says "nothing".
+	for row in difficulty_tiers():
+		if String(row.get("id", "")) == id:
+			return row
+	return {}
+
+
+func difficulty_default() -> String:
+	## The tier a match runs at when nobody chose one.
+	return String(balance.get("difficulty", {}).get("default", ""))
 
 
 func combat() -> Dictionary:

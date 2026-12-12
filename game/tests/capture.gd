@@ -14,11 +14,36 @@ extends SceneTree
 ##   --scene=menu|credits|battle   which scene to capture (default: battle)
 ##   --out=PATH            output file, relative to the project's parent directory
 ##   --sim=SECONDS         simulated match time before the capture (default: 45)
+##   --era=INDEX           advance both sides to this era index before the capture (default: -1,
+##                         which lets the AI climb on its own)
+##   --camera=FRACTION     pan the view to this share of the lane (0 = your base, 1 = theirs)
+##   --lineup=N            place one unit of each of the era's first N roles for both sides, so a
+##                         frame shows the roster's silhouettes and their facing side by side
+##   --supplies=N          top the player's gold up to N just before the frame, so a screenshot
+##                         can show the recruitment cards in their affordable state instead of
+##                         the disabled plate a spent-out AI leaves behind
+##   --turrets=N           build N turrets on each side's base tower and hold the frame while one
+##                         of them is firing, so the mounted slots and their shots are visible
 
 var _target: String = "battle"
 var _out: String = "reports/gameplay_screenshot.png"
 var _sim_seconds: float = 45.0
+var _era: int = -1
+var _lineup: int = 0
+## The camera's share of the lane, or -1 for "leave the view where the match put it". The
+## frame is captured a couple of engine frames after the build, and those frames pan the view
+## from the mouse if it happens to sit at a window edge; a capture that has steered the camera
+## must therefore re-apply it last, and 0.0 is a real position (the left limit), not "unset".
+var _camera: float = -1.0
 var _frames: int = 0
+## Fire the player's era special immediately before the frame is taken, so one screenshot can
+## show the ability actually resolving on the field instead of a button that is charged.
+var _special: bool = false
+## The player's gold just before the capture; -1 leaves the match's own economy alone.
+var _supplies: float = -1.0
+## Turrets to build on each side before the capture, so a frame can show the slots on the base
+## tower and a mounted turret firing. 0 builds none.
+var _turrets: int = 0
 var _battle: Battle = null
 
 
@@ -30,6 +55,18 @@ func _initialize() -> void:
 			_out = arg.split("=")[1]
 		elif arg.begins_with("--sim="):
 			_sim_seconds = float(arg.split("=")[1])
+		elif arg.begins_with("--era="):
+			_era = int(arg.split("=")[1])
+		elif arg.begins_with("--lineup="):
+			_lineup = int(arg.split("=")[1])
+		elif arg.begins_with("--camera="):
+			_camera = float(arg.split("=")[1])
+		elif arg.begins_with("--special="):
+			_special = int(arg.split("=")[1]) != 0
+		elif arg.begins_with("--supplies="):
+			_supplies = float(arg.split("=")[1])
+		elif arg.begins_with("--turrets="):
+			_turrets = int(arg.split("=")[1])
 
 
 func _process(_delta: float) -> bool:
@@ -63,14 +100,159 @@ func _build() -> void:
 	var packed: PackedScene = load("res://scenes/battle.tscn")
 	var node := packed.instantiate()
 	var battle := node as Battle
-	battle.setup({"seed": 4, "player_ai": true, "enemy_ai": true, "no_hud": false})
+	# A poster is a still of the roster, so the match's AI stays off for one: left on, it fires
+	# its era special within the first ticks, which puts a strike column and a damage number
+	# over the very silhouettes the frame exists to show (measured on the first render of
+	# reports/screenshots/overnight_unit_lineup.png).
+	var poster_mode: bool = _lineup >= 9
+	battle.setup({"seed": 4, "player_ai": not poster_mode, "enemy_ai": not poster_mode,
+		"no_hud": false})
 	root.add_child(battle)
 	_battle = battle
+	# A chosen era, so a capture can show the third age without playing through two of them.
+	# The advance goes through the battle's own API, so a base that scales its health or a
+	# roster that unlocks more units behaves exactly as it does in a match.
+	if _era >= 0:
+		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+			battle.economy[side]["supplies"] = 100000.0
+			battle.economy[side]["experience"] = 100000.0
+			while battle.era_index(side) < _era:
+				if not battle.advance_era(side):
+					break
+		# Spend the banked economy again so the capture shows a field with units on it.
+		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+			battle.economy[side]["supplies"] = 200.0
+			battle.economy[side]["experience"] = 0.0
+	# A lineup poster: the era's roles standing on both sides of the lane with nobody fighting,
+	# so a frame can be read for silhouette, size and facing. Spawned through the battle's own
+	# spawn path, so what is captured is what a match draws.
+	if _lineup >= 9:
+		# The whole prototype roster on one poster: three units in each of the three eras, in era
+		# order, so a single frame can be read for silhouette, relative size and facing across
+		# every unit the game ships (docs/GAME_DESIGN_SPEC.md §2).
+		#
+		# A unit is taken from its own era - `roster()` also returns everything unlocked before
+		# it - and a role slot the splash promotion emptied is filled from that era's leftovers.
+		# The promotion is why this pass is not enough on its own: `arcane_alchemist` has a
+		# splash radius above the siege threshold, so `unit_role()` calls it a siege unit, its
+		# era's ranged slot stays empty and the siege slot is already taken by `arcane_automaton`.
+		# The poster then carried eight ids and a frame meant to show the nine shipped units
+		# showed eight.
+		var poster: Array = []
+		for era in range(3):
+			var era_units: Array = []
+			for unit_id in battle.data.roster(era):
+				if int(battle.data.unit(unit_id).get("era_index", -1)) == era:
+					era_units.append(unit_id)
+			for role in ["melee", "ranged", "siege"]:
+				for unit_id in era_units:
+					if battle.data.unit_role(unit_id) == role and not poster.has(unit_id):
+						poster.append(unit_id)
+						break
+			for unit_id in era_units:
+				if not poster.has(unit_id):
+					poster.append(unit_id)
+		var poster_gap := 105.0
+		for index in range(poster.size()):
+			battle.spawn_unit_at(Battle.SIDE_PLAYER, poster[index],
+				float(battle._bounds.get("player_spawn_x", 150.0)) + index * poster_gap)
+		print("poster: %s" % str(poster))
+	elif _lineup > 0:
+		var roster: Array = battle.data.roster(battle.era_index(Battle.SIDE_PLAYER))
+		var chosen: Array = []
+		for role in ["melee", "ranged", "siege"]:
+			for unit_id in roster:
+				if battle.data.unit_role(unit_id) == role and not chosen.has(unit_id):
+					chosen.append(unit_id)
+					break
+		chosen = chosen.slice(0, _lineup)
+		var gap := 150.0
+		for index in range(chosen.size()):
+			battle.spawn_unit_at(Battle.SIDE_PLAYER, chosen[index],
+				float(battle._bounds.get("player_spawn_x", 150.0)) + index * gap)
+			battle.spawn_unit_at(Battle.SIDE_ENEMY, chosen[index],
+				float(battle._bounds.get("enemy_spawn_x", 1130.0)) - index * gap)
+		print("lineup: %s" % str(chosen))
 	# Advance the real simulation so the capture shows combat, not two bases staring at an
 	# empty field. _process on the battle advances the state and syncs the views.
 	var step := 1.0 / 60.0
 	var elapsed := 0.0
 	while elapsed < _sim_seconds and not battle.ended:
 		battle._process(step)
+		# Hold the era the capture asked for. Both sides climb on their own during the
+		# simulated time - a frame meant to show the first era's plate was captured showing
+		# the second one - so the experience that reaches the next era is cleared once the
+		# target is reached. A harness rule, not a game rule: a match is unaffected.
+		if _era >= 0:
+			for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+				if battle.era_index(side) >= _era:
+					battle.economy[side]["experience"] = 0.0
 		elapsed += step
+	if _turrets > 0:
+		# A turret frame: one turret per slot on each base tower, placed after the match has
+		# been simulated so the frame shows intact mounts, then one target per turret inside
+		# its range. The frame is taken a few ticks after the first of them fires, which is the
+		# only moment that proves a mounted turret actually shoots.
+		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+			battle.economy[side]["supplies"] = 100000.0
+			for i in range(_turrets):
+				battle.buy_turret(side)
+		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+			var foe: int = Battle.SIDE_ENEMY if side == Battle.SIDE_PLAYER else Battle.SIDE_PLAYER
+			var roster: Array = battle.data.roster(battle.era_index(foe))
+			var toward := 1.0 if side == Battle.SIDE_PLAYER else -1.0
+			for turret in battle.turrets_of(side):
+				battle.spawn_unit_at(foe, String(roster[0]), float(turret.x) + toward * 170.0)
+		var slots: int = 0
+		# The frame is about the player's tower, so the shot that matters is the player's: a
+		# frame is only proof of a mounted turret firing when the shot in it belongs to a mount
+		# the camera can see, and when it has left the muzzle far enough to be seen at all.
+		var mounts: Dictionary = {}
+		for turret in battle.turrets_of(Battle.SIDE_PLAYER):
+			mounts[float(turret.fire_y)] = float(turret.x)
+			slots += 1
+		var travel := 110.0
+		for i in range(400):
+			battle._process(step)
+			var away := false
+			for shot in battle.projectiles:
+				if int(shot["side"]) != Battle.SIDE_PLAYER:
+					continue
+				for y in mounts:
+					if absf(float(shot["y"]) - float(y)) < 0.5 							and absf(float(shot["x"]) - float(mounts[y])) >= travel:
+						away = true
+			if away:
+				break
+		var flying: Array = []
+		for shot in battle.projectiles:
+			flying.append("%d@%0.0f,%0.0f" % [int(shot["side"]), float(shot["x"]),
+				float(shot["y"])])
+		print("turrets: %d player slots, shots in flight %s" % [slots, str(flying)])
+	if _supplies >= 0.0:
+		battle.economy[Battle.SIDE_PLAYER]["supplies"] = _supplies
+		if battle.hud != null:
+			battle.hud._refresh()
+		print("gold topped up to %0.0f" % _supplies)
+	if _special:
+		# Give the player's side what an ability costs and what it needs charged, then fire it
+		# through the public call the button uses. The frames are captured a few ticks later, so
+		# the strikes are still on the field: an ability is a moment, and a screenshot of the
+		# moment after it is a screenshot of nothing.
+		battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+		battle.economy[Battle.SIDE_PLAYER]["special_cooldown"] = 0.0
+		var fired: bool = battle.use_special(Battle.SIDE_PLAYER)
+		print("special fired: %s" % str(fired))
+		# Four ticks, not twelve: the debris and smoke the strike raises live for a fraction of
+		# a second, and a frame taken 0.2 s later is a frame of the empty lane the ability
+		# already cleared.
+		for i in range(4):
+			battle._process(step)
+	if _camera >= 0.0:
+		battle.set_camera_x(battle.camera_min()
+			+ (battle.camera_max() - battle.camera_min()) * clampf(_camera, 0.0, 1.0))
+		battle._apply_camera()
+	# Freeze the match for the grab. A capture is a still, and a node that keeps processing
+	# between the build and the grab pans the view from wherever the mouse happens to sit and
+	# advances the fight past the moment the frame exists to show.
+	battle.set_process(false)
 	print("simulated %ss: %s" % [str(elapsed), JSON.stringify(battle.snapshot())])

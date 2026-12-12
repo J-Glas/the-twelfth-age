@@ -175,7 +175,8 @@ func _rebuild() -> void:
 
 	var second := GuideUI.row(6)
 	_body.add_child(second)
-	var progress := GuideUI.label(GuideText.t("pr.progress", {"done": done.size(), "total": goals.size()}), 12, GuideUI.DIM)
+	var progress := GuideUI.label(
+		GuideText.t("pr.progress", {"done": done.size(), "total": goals.size()}), 12, GuideUI.DIM)
 	progress.name = "Progress"
 	progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	second.add_child(progress)
@@ -186,7 +187,8 @@ func _rebuild() -> void:
 	end.name = "End"
 	second.add_child(end)
 
-	var bar := GuideUI.bar(coach.progress_fraction(), GuideUI.GOOD if done.size() >= goals.size() else GuideUI.BLUE, 304.0, 6.0)
+	var tint: Color = GuideUI.GOOD if done.size() >= goals.size() else GuideUI.BLUE
+	var bar := GuideUI.bar(coach.progress_fraction(), tint, 304.0, 6.0)
 	bar.name = "ProgressBar"
 	_body.add_child(bar)
 

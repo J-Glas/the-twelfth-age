@@ -205,7 +205,6 @@ def animation_gif(out_path, fps=10, target_h=220):
 def export_rig_sequences():
     """Copy the Godot-captured rig frames into committed, cropped assets so the
     HTML preview and the docs work from a clean checkout."""
-    import shutil
     jobs = []
     for team in ("blue", "orange"):
         for anim in ("walk", "idle", "attack"):

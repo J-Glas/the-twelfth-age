@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_harness.gd"
 
 ## Duel harness: every unit against every unit, as a committed matrix (REQ-G02, REQ-G03,
 ## REQ-G04, tasks T-G02 and T-G03).
@@ -39,8 +39,6 @@ const APPROACH_OFFSET := 150.0
 ## The committed artefact, one level above the Godot project, next to the other evidence.
 const MATRIX_RELATIVE_PATH := "../reports/duel_matrix.json"
 
-var failures: Array = []
-var checks: int = 0
 var _started := false
 
 
@@ -75,11 +73,11 @@ func _run_all() -> void:
 	var digest := _write_matrix(matrix)
 
 	# --- the instrument ------------------------------------------------------------------
-	check(units.size() == 12, "REQ-G02 the roster that defines the pairings is loaded",
+	check(units.size() == 9, "REQ-G02 the roster that defines the pairings is loaded",
 		str(units.size()))
 	check(duels.size() == pairing_count, "REQ-G02 every pairing was played",
 		"%d of %d" % [duels.size(), pairing_count])
-	check(pairing_count == 144, "REQ-G02 the matrix holds 144 pairings", str(pairing_count))
+	check(pairing_count == 81, "REQ-G02 the matrix holds 81 pairings", str(pairing_count))
 	check(runs == pairing_count * SEEDS.size(),
 		"REQ-G02 every pairing was played once per seed",
 		"%d of %d" % [runs, pairing_count * SEEDS.size()])
@@ -194,16 +192,19 @@ func _run_all() -> void:
 			"REQ-G03 %s is not dominant against melee and ranged opponents at once" % id,
 			"melee %.3f, ranged %.3f, ceiling %.2f"
 				% [float(scores["melee"]), float(scores["ranged"]), ceiling])
-	# The strictest reading of "strictly dominant" is a unit nobody beats, and the
-	# cost-weighted score cannot see it: sweeping cheap opponents is worth little there. A
-	# sweep is allowed only for the dearest unit in the roster, where it is what the player
-	# paid for. A cheaper unit that sweeps is a unit the roster has no answer to.
+	# The strictest reading of "strictly dominant" is a unit nobody in the whole roster
+	# beats, and the cost-weighted score cannot see it: sweeping cheap opponents is worth
+	# little there. A sweep is allowed only for the dearest unit in the roster, where it is
+	# what the player paid for. A cheaper unit that sweeps is a unit the roster has no
+	# answer to.
 	check(dominance["sweep_violations"].is_empty(),
 		"REQ-G03 the only unit nobody beats is the dearest one",
 		str(dominance["unbeaten"]) + " " + str(dominance["sweep_violations"]))
 	# A ceiling nothing can trip measures nothing. The metric and the sweep rule are
-	# exercised on synthetic rosters before they are trusted with the real one.
+	# exercised on synthetic rosters before they are trusted with the real one, and the
+	# fourth role gets its own falsification case.
 	_self_test_dominance(ceiling)
+	_self_test_siege_dominance(ceiling)
 
 	check(String(recorded.get("summary", {}).get("dominance", {}).get("worst", {}).get("id", ""))
 			== String(dominance["worst"]["id"]),
@@ -544,16 +545,19 @@ func _dominance(roster: Array, results: Dictionary, ceiling: float) -> Dictionar
 			if other == id:
 				continue
 			var opponent_class := String(role[other])
+			var outcome := String(results.get("%s|%s" % [id, other], "draw"))
+			# Being unbeaten is a statement about the whole roster: a siege walker that only
+			# the dearest unit answers still answers it, so siege opponents clear the flag
+			# even though they contribute no score.
+			if outcome != "a":
+				clean = false
 			if not total.has(opponent_class):
 				continue
-			var outcome := String(results.get("%s|%s" % [id, other], "draw"))
 			var base := 0.5
 			if outcome == "a":
 				base = 1.0
 			elif outcome == "b":
 				base = 0.0
-			if outcome != "a":
-				clean = false
 			var weight: float = minf(1.0, float(cost[other]) / maxf(float(cost[id]), 0.001))
 			total[opponent_class] += base * weight
 			counted[opponent_class] += 1
@@ -643,6 +647,77 @@ func _self_test_dominance(ceiling: float) -> void:
 		str(paid["unbeaten"]))
 
 
+func _self_test_siege_dominance(ceiling: float) -> void:
+	## The synthetic siege falsification case (REQ-G03, T-G03). `_dominance` scores melee and
+	## ranged opponents and nothing else, and a siege walker is the row that lives in that
+	## hole. Three claims are made about it, and each one is written as the wrong
+	## implementation it catches: the roster is arranged so the naive version of the very line
+	## the claim is about is what fails.
+	var roster: Array = [
+		{"id": "cheap", "role": "melee", "cost": 10.0},
+		{"id": "dear_melee", "role": "melee", "cost": 120.0},
+		{"id": "dear_ranged", "role": "ranged", "cost": 140.0},
+		{"id": "siege", "role": "siege", "cost": 90.0},
+	]
+	# The cheap melee unit beats every melee and ranged opponent and loses only to the siege
+	# walker; the dearest unit beats everything; the siege walker beats both cheap units and
+	# loses to the dearest one.
+	var table := {
+		"cheap|dear_melee": "a", "dear_melee|cheap": "b",
+		"cheap|dear_ranged": "a", "dear_ranged|cheap": "b",
+		"dear_melee|dear_ranged": "b", "dear_ranged|dear_melee": "a",
+		"cheap|siege": "b", "siege|cheap": "a",
+		"dear_melee|siege": "b", "siege|dear_melee": "a",
+		"dear_ranged|siege": "a", "siege|dear_ranged": "b",
+	}
+	var sieged := _dominance(roster, table, ceiling)
+	# 1. A siege opponent contributes no score, and it must still be able to end a streak. If
+	#    the unbeaten flag were set after the role filter instead of before it, the cheap unit
+	#    would be reported unbeaten here and the roster would be flagged as having no answer.
+	check(not sieged["unbeaten"].has("cheap"),
+		"REQ-G03 losing to a siege opponent ends an unbeaten streak",
+		str(sieged["unbeaten"]))
+	var swept_ids: Array = []
+	for row in sieged["sweep_violations"]:
+		swept_ids.append(String(row["id"]))
+	# This is the claim that catches the bug: with the unbeaten flag set after the role filter,
+	# the cheap unit would look unbeaten against the whole roster, it is cheaper than every other
+	# unit, and the sweep rule would fire on a roster that has an answer to it.
+	check(swept_ids.is_empty(),
+		"REQ-G03 a roster with a siege walker raises no sweep, because the walker answers it",
+		str(swept_ids))
+	# 2. The score average is over melee and ranged opponents only: adding the siege walker to
+	#    a roster must not move a single number. Catches a total that quietly grew a third key
+	#    (or divided by a count that included the siege row), which would let one row shift
+	#    every other unit's score.
+	var without_siege := {
+		"cheap|dear_melee": "a", "dear_melee|cheap": "b",
+		"cheap|dear_ranged": "a", "dear_ranged|cheap": "b",
+		"dear_melee|dear_ranged": "b", "dear_ranged|dear_melee": "a",
+	}
+	var plain := _dominance(roster.slice(0, 3), without_siege, ceiling)
+	var unchanged := true
+	for id in ["cheap", "dear_melee", "dear_ranged"]:
+		for key in ["melee", "ranged"]:
+			unchanged = unchanged and is_equal_approx(float(sieged["scores"][id][key]),
+				float(plain["scores"][id][key]))
+	check(unchanged, "REQ-G03 a siege opponent leaves every melee and ranged score unchanged",
+		"%s vs %s" % [str(sieged["scores"]), str(plain["scores"])])
+	# 3. A roster with nothing but siege walkers has no score to divide by: the walkers are
+	#    not declared unbeaten off an empty average, and nobody is called dominant. Catches a
+	#    missing denominator guard, which would report every siege unit as a sweep.
+	var only_siege: Array = [
+		{"id": "siege_a", "role": "siege", "cost": 90.0},
+		{"id": "siege_b", "role": "siege", "cost": 110.0},
+	]
+	var empty := _dominance(only_siege,
+		{"siege_a|siege_b": "a", "siege_b|siege_a": "b"}, ceiling)
+	check(empty["unbeaten"].is_empty() and empty["violations"].is_empty()
+			and empty["sweep_violations"].is_empty(),
+		"REQ-G03 a roster of siege walkers alone declares no dominance at all",
+		"unbeaten %s, violations %s" % [str(empty["unbeaten"]), str(empty["violations"])])
+
+
 func _count_runs(duels: Array) -> int:
 	var total := 0
 	for duel in duels:
@@ -700,10 +775,3 @@ func _replay_probes(units: Array) -> Array:
 
 # --- helpers ----------------------------------------------------------------------------
 
-func check(condition: bool, label: String, detail: String = "") -> void:
-	checks += 1
-	if condition:
-		print("ok    ", label)
-	else:
-		failures.append(label if detail == "" else "%s (%s)" % [label, detail])
-		print("FAIL  ", label, "  ", detail)

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/test_harness.gd"
 
 ## Scene and data smoke verification (REQ-A01, A02, A08, A10, A12, B03, C03, C04, D02, D03,
 ## G05, G06, H05, I01, I03, I04).
@@ -15,7 +15,14 @@ extends SceneTree
 
 const EXPECTED_MIN_CHECKS := 545
 
+## The scenes this suite builds, declared once each. Every check used to call `load()` with the
+## same literal again, which is 30 identical loads of one resource and 30 chances for a typo.
+const BATTLE_SCENE := preload("res://scenes/battle.tscn")
+const MAIN_MENU_SCENE := preload("res://scenes/main_menu.tscn")
+const CREDITS_SCENE := preload("res://scenes/credits.tscn")
+
 const FATAL := preload("res://scripts/fatal_data.gd")
+const PixelChrome := preload("res://scripts/pixel_chrome.gd")
 
 ## REQ-H05: the broken data set the refusal is measured against. It is written under
 ## `user://` and removed again, so `game/data` is never edited in place.
@@ -27,7 +34,11 @@ const BROKEN_DIR := "user://broken_data"
 const ATTACK_CYCLE_TOLERANCE := 0.25
 
 ## REQ-G05: the shortest cycle that still reads as motion rather than a pose swap.
-const MIN_CYCLE_FRAMES := 3
+## The smallest animation a cycle may ship. Two frames is a reaction (a flash and a recoil);
+## one frame is a still. The floor was three while the roster was studio art with a three-frame
+## hit; the curated CC0 pack draws two, and the check below holds the manifest to the frames the
+## build actually has, so the floor stops a still from being called an animation.
+const MIN_CYCLE_FRAMES := 2
 
 ## REQ-I01: a sentinel no real colour can be. `Color.from_string` returns it when the text is
 ## not a colour, so an unparsable palette value is a failed check instead of a plausible black.
@@ -46,8 +57,6 @@ const MAX_SIDE_IMBALANCE := 0.02
 ## Below this share of the box width the delivery is a sliver rather than a narrow building.
 const MIN_VISIBLE_WIDTH_SHARE := 0.30
 
-var failures: Array = []
-var checks: int = 0
 
 
 var _started := false
@@ -76,13 +85,21 @@ func _run_all() -> void:
 	_test_attack_cycle_timing()
 	_test_placeholder_fallback()
 	_test_combat_feedback()
+	_test_damage_number_border()
 	_test_attack_types()
 	_test_combat_contact()
 	_test_hud()
+	_test_hud_stays_out_of_the_lane()
+	_test_scrolling_lane()
 	_test_presentation_settings()
 	_test_recruitment()
+	_test_training_queue()
+	_test_era_specials()
+	_test_era_turrets()
 	_test_end_overlay()
-	_test_era_banner()
+	_test_era_cue()
+	_test_era_themes()
+	_test_pixel_hud_chrome()
 	_test_team_identity()
 	_test_unit_facing()
 	_test_depth_ordering()
@@ -102,21 +119,28 @@ func _run_all() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 
-func check(condition: bool, label: String, detail: String = "") -> void:
-	checks += 1
-	if condition:
-		print("ok    ", label)
-	else:
-		failures.append(label if detail == "" else "%s (%s)" % [label, detail])
-		print("FAIL  ", label, "  ", detail)
 
 
 func _test_data() -> void:
 	var data := GameData.shared()
 	check(data.errors.is_empty(), "data loads without errors", str(data.errors))
-	check(data.era_count() == 5, "five eras are defined", str(data.era_count()))
-	check(data.units.size() == 12, "twelve units are defined", str(data.units.size()))
-	check(data.structures.size() == 5, "one turret per era", str(data.structures.size()))
+	check(data.era_count() == 3, "three prototype eras are defined", str(data.era_count()))
+	check(data.units.size() == 9, "nine units are defined, three per era", str(data.units.size()))
+	check(data.structures.size() == 3, "one turret per era", str(data.structures.size()))
+	# The locked matrix (docs/GAME_DESIGN_SPEC.md §2): each era fields exactly one melee, one
+	# ranged and one siege body, and names a turret and a special of its own.
+	for index in range(data.era_count()):
+		var era := data.era(index)
+		var roles: Array = []
+		for unit_id in era.get("units", []):
+			roles.append(String(data.unit(String(unit_id)).get("role", "")))
+		check(roles.size() == 3 and roles.has("melee") and roles.has("ranged")
+			and roles.has("siege"),
+			"REQ-A01 %s fields melee, ranged and siege" % era.get("id", "?"), str(roles))
+		check(not data.special(String(era.get("special", ""))).is_empty(),
+			"REQ-A01 %s names a special that exists" % era.get("id", "?"))
+		check(not data.turret_for_era(index).is_empty(),
+			"REQ-A01 %s names a turret that exists" % era.get("id", "?"))
 	for section in ["economy", "match", "battlefield", "ai", "base"]:
 		check(data.balance.has(section), "balance has the %s section" % section)
 	for era_index in range(data.era_count()):
@@ -130,7 +154,7 @@ func _test_data() -> void:
 
 
 func _test_main_menu() -> void:
-	var scene: PackedScene = load("res://scenes/main_menu.tscn")
+	var scene: PackedScene = MAIN_MENU_SCENE
 	check(scene != null, "REQ-A01 the main menu scene loads")
 	var menu := scene.instantiate()
 	root.add_child(menu)
@@ -143,6 +167,34 @@ func _test_main_menu() -> void:
 		if String(label.text).contains("AGE EVOLUTION"):
 			has_title = true
 	check(has_title, "REQ-A01 the menu shows the game title")
+	# REQ-A01 / AGENTS.md: the locked prototype is three eras, and no label may promise a
+	# different number. The menu shipped a kicker reading "FIVE AGES" long after the five-age
+	# premise was retired, because nothing read that line. The count below comes from the data,
+	# so the check follows the spec instead of repeating a number in the test.
+	var era_count := GameData.shared().era_count()
+	var retired := ""
+	for label in labels:
+		var text := String(label.text).to_lower()
+		for phrase in ["five ages", "five eras", "ten ages", "ten eras"]:
+			if text.contains(phrase):
+				retired = String(label.text)
+	check(retired == "", "REQ-A01 no menu label promises an era count the spec retired",
+		retired)
+	# REQ-L05: the footer is a player-facing line, so it must not name the pipeline's own files.
+	# It ended with "Provisional cycles are flagged in units_manifest.json" until a frame was
+	# read and the internal prose showed up on screen; nothing had ever read that sentence.
+	var internal := ""
+	for label in labels:
+		var text := String(label.text)
+		if text.contains("units_manifest") or text.contains(".json"):
+			internal = text
+	check(internal == "", "REQ-L05 no menu label names an internal data file", internal)
+	var kicker := menu.get_node_or_null("MenuColumn/Kicker") as Label
+	check(kicker != null, "REQ-A01 the menu states the scope on one line")
+	if kicker != null:
+		check(String(kicker.text).to_lower().contains(_era_phrase(era_count)),
+			"REQ-A01 the scope line names the %d eras the build has" % era_count,
+			String(kicker.text))
 	var play_found := false
 	for button in buttons:
 		if String(button.text) == "Play":
@@ -161,6 +213,8 @@ func _test_main_menu() -> void:
 		check(plate.size.x >= 1280.0 and plate.size.y >= 720.0,
 			"REQ-L05 the cover art fills the viewport",
 			"%s" % plate.size)
+		check(plate.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST,
+			"REQ-L05 the key art uses nearest filtering", str(plate.texture_filter))
 	var column := menu.get_node_or_null("MenuColumn") as Control
 	check(column != null, "REQ-L05 the menu lays its text out in one column")
 	if column != null:
@@ -184,7 +238,7 @@ func _test_main_menu() -> void:
 	menu.free()
 
 	# The credits screen is reached from the menu and carries the same pair of cues.
-	var credits_scene: PackedScene = load("res://scenes/credits.tscn")
+	var credits_scene: PackedScene = CREDITS_SCENE
 	check(credits_scene != null, "REQ-H03 the credits screen loads")
 	if credits_scene != null:
 		var credits := credits_scene.instantiate()
@@ -199,7 +253,7 @@ func _test_main_menu() -> void:
 
 
 func _test_battle_layout() -> void:
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	check(scene != null, "REQ-A02 the battle scene loads")
 	var node := scene.instantiate()
 	var battle := node as Battle
@@ -263,7 +317,7 @@ func _test_battlefield_palette() -> void:
 	check(distinct.size() == rows.size(),
 		"REQ-I01 no two eras are dressed in the same colours", str(distinct.size()))
 
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": true, "player_ai": false, "enemy_ai": false})
@@ -295,7 +349,7 @@ func _test_battlefield_palette() -> void:
 	check(is_equal_approx(backdrop.ground_y, balance_ground),
 		"REQ-I01 the drawn ground line is balance.json ground_y",
 		"%f vs %f" % [backdrop.ground_y, balance_ground])
-	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 400.0)
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 400.0)
 	battle._sync_views()
 	var feet: float = fighter.node.position.y + float(data.balance.get("battlefield", {}).get(
 		"unit_display_height", 0))
@@ -343,7 +397,7 @@ func _test_battlefield_palette() -> void:
 
 func _test_animations() -> void:
 	var data := GameData.shared()
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": true})
@@ -363,11 +417,11 @@ func _test_animations() -> void:
 
 
 func _test_animation_state_blend() -> void:
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var battle := scene.instantiate() as Battle
 	battle.setup({"seed": 7, "no_hud": true, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)
-	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 400.0)
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 400.0)
 	var outgoing := fighter.anim.sprite_frames.get_frame_texture("walk", fighter.anim.frame)
 	var duration := float(battle.data.balance["animation"]["blend_seconds"])
 	check(duration > 0.0, "REQ-A08 state blend duration is declared in balance data")
@@ -407,7 +461,7 @@ func _test_attack_cycle_timing() -> void:
 	# the manifest's declared frame counts against the three-frame floor (the data the art
 	# pipeline produced).
 	var data := GameData.shared()
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": true})
@@ -429,13 +483,19 @@ func _test_attack_cycle_timing() -> void:
 		for cycle in Battle.CYCLES:
 			var cycle_frames: int = int(data.cycle_info(unit_id, cycle).get("frames", 0))
 			check(cycle_frames >= MIN_CYCLE_FRAMES,
-				"REQ-G05 %s %s cycle has at least three frames" % [unit_id, cycle],
+				"REQ-G05 %s %s cycle declares a usable frame count" % [unit_id, cycle],
 				"%d frames" % cycle_frames)
+			# And the frames the manifest declares are the frames the build has: a lost file
+			# falls back to a placeholder, which plays as an animation with one frame.
+			var built: int = frames.get_frame_count(cycle)
+			check(built == cycle_frames,
+				"REQ-G05 %s %s cycle ships the frames it declares" % [unit_id, cycle],
+				"%d built vs %d declared" % [built, cycle_frames])
 	battle.free()
 
 
 func _test_placeholder_fallback() -> void:
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": true})
@@ -454,13 +514,13 @@ func _test_combat_feedback() -> void:
 	# sees them: the health bar shrinks, the struck sprite is tinted, a damage number
 	# appears and then rises, fades and is removed. The units are placed far apart with
 	# both AIs off so nothing but the damage under test happens in the stepped time.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 11, "no_hud": true, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)
-	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 260.0)
-	battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 1040.0)
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 260.0)
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 1040.0)
 	var fill: ColorRect = fighter.health_fill
 	check(fill != null, "REQ-D02 a unit carries a health bar")
 	if fill == null:
@@ -514,11 +574,56 @@ func _test_combat_feedback() -> void:
 
 	battle.force_damage(battle.base_of(Battle.SIDE_ENEMY), 40.0, Battle.SIDE_PLAYER)
 	battle._sync_views()
-	var base_label: Label = battle.base_of(Battle.SIDE_ENEMY).node.get_node_or_null("BaseLabel")
-	check(base_label != null and String(base_label.text).contains(
-		str(int(round(battle.base_of(Battle.SIDE_ENEMY).health)))),
-		"REQ-D02 the base health label follows the damage it takes",
-		String(base_label.text) if base_label != null else "no label")
+	# A base states its health with a bar and nothing else: the typed "BASE 1335 / 2100"
+	# floated in the sky beside the building and read as a debug overlay (zero-slop rule).
+	var base_view: Node2D = battle.base_of(Battle.SIDE_ENEMY).node
+	check(base_view.get_node_or_null("BaseLabel") == null,
+		"REQ-L01 no typed health readout floats beside a base")
+	var base_bar := base_view.get_node_or_null("HpBar") as Node2D
+	check(base_bar != null and base_bar.visible,
+		"REQ-D02 a base still shows its health as a bar over the roof")
+	battle.free()
+
+
+func _test_damage_number_border() -> void:
+	# REQ-D02 at the screen's edge: the number is placed at the unit, so a unit at the right
+	# edge of the view used to push its number past it - measured at x 1240 in
+	# reports/screenshots/overnight_era0_mythic.png and missed by every check, because the
+	# number was only ever asserted to exist, rise, fade and free itself. The camera pans a
+	# lane twice the view's width, so the edges are measured with the camera off its home too.
+	# A wide health pool is set first: a one-digit number sits inside the screen even without a
+	# clamp, and a check that cannot fail is not a check.
+	var scene: PackedScene = BATTLE_SCENE
+	check(scene != null, "REQ-D02 the battle scene loads for the border check")
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 5, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 260.0)
+	fighter.max_health = 5000.0
+	fighter.health = 5000.0
+	var view := battle.view_width()
+	var spawned := 0
+	var cut := 0
+	for view_x in [battle.camera_min(), (battle.camera_min() + battle.camera_max()) * 0.5]:
+		battle.set_camera_x(view_x)
+		var left: float = view_x - view * 0.5
+		var right: float = view_x + view * 0.5
+		for inset in [-2.0, -14.0]:
+			fighter.x = right + inset
+			battle.force_damage(fighter, 900.0, Battle.SIDE_ENEMY)
+			if battle.floating.is_empty():
+				continue
+			var number: Label = battle.floating[battle.floating.size() - 1]["node"]
+			spawned += 1
+			var right_edge: float = number.position.x + number.get_minimum_size().x
+			if number.position.x < left or right_edge > right:
+				cut += 1
+	check(spawned == 4, "REQ-D02 four hits at the screen edge spawn four numbers", str(spawned))
+	check(cut == 0, "REQ-D02 a damage number at the screen edge stays inside the view",
+		"%d of %d cut by it" % [cut, spawned])
+	battle.step(1.0)
+	check(battle.floating.is_empty(), "REQ-D02 the edge numbers expire and free themselves")
 	battle.free()
 
 
@@ -553,9 +658,42 @@ func _test_attack_types() -> void:
 				off_baseline += 1
 	check(pairs == attack_types.size() * armor_classes.size() and pairs > 0,
 		"REQ-H07 every attack type is answered against every armour class", str(pairs))
-	check(off_baseline == 0,
-		"REQ-H07 the adopted baseline multiplies every exchange by one",
-		"%d of %d pairs" % [off_baseline, pairs])
+	# The matrix is no longer the identity. What replaced "every pair is 1.0" is the claim that
+	# made the identity worth having in the first place: the neutral row and column are still
+	# exactly the baseline (so a base and a turret fall back on nothing tuned), and the rest of
+	# the table genuinely discriminates - a table of ones with a comment about counters is how
+	# a counter-play feature ships doing nothing.
+	var neutral_pairs := 0
+	var neutral_off := 0
+	for attack in attack_types:
+		for armor in armor_classes:
+			if String(attack) == "neutral" or String(armor) == "neutral":
+				neutral_pairs += 1
+				if not is_equal_approx(data.attack_multiplier(String(attack), String(armor)),
+						1.0):
+					neutral_off += 1
+	check(neutral_pairs > 0 and neutral_off == 0,
+		"REQ-H07 the neutral baseline still multiplies every exchange by one",
+		"%d of %d neutral pairs" % [neutral_off, neutral_pairs])
+	check(off_baseline > 0,
+		"REQ-H07 the table discriminates between types instead of being all ones",
+		"%d of %d pairs are tuned" % [off_baseline, pairs])
+	# Every armour class a unit can wear has at least one type that beats it and one that is
+	# wasted on it, so a counter is always expressible and never a one-way ratchet.
+	for armor in armor_classes:
+		if String(armor) == "neutral":
+			continue
+		var best := 0.0
+		var worst := 9.9
+		for attack in attack_types:
+			if String(attack) == "neutral":
+				continue
+			var value := data.attack_multiplier(String(attack), String(armor))
+			best = maxf(best, value)
+			worst = minf(worst, value)
+		check(best > 1.0 and worst < 1.0,
+			"REQ-H07 %s can be countered and resists something" % armor,
+			"best %.2f, worst %.2f" % [best, worst])
 
 	for row in data.unit_rows:
 		var declared := String(row.get("attack_type", ""))
@@ -571,12 +709,12 @@ func _test_attack_types() -> void:
 
 	# The wiring: a body on the field carries its own row's types, and the base - which has
 	# no row - carries the declared default instead of an invented one.
-	var node: Node = (load("res://scenes/battle.tscn") as PackedScene).instantiate()
+	var node: Node = (BATTLE_SCENE as PackedScene).instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 19, "no_hud": true, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)
-	var row := data.unit("prehistoric_melee")
-	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 260.0)
+	var row := data.unit("mythic_hoplite")
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 260.0)
 	check(fighter.attack_type == String(row.get("attack_type", "")),
 		"REQ-H07 a spawned unit carries its row's attack type", fighter.attack_type)
 	check(fighter.armor_class == String(row.get("armor_class", "")),
@@ -597,11 +735,14 @@ func _test_attack_types() -> void:
 	if typeof(neutral_row) == TYPE_DICTIONARY:
 		neutral_row["neutral"] = 0.5
 	var previous := GameData.install_for_test(patched)
-	var probe_node: Node = (load("res://scenes/battle.tscn") as PackedScene).instantiate()
+	var probe_node: Node = (BATTLE_SCENE as PackedScene).instantiate()
 	var probe := probe_node as Battle
 	probe.setup({"seed": 23, "no_hud": true, "player_ai": false, "enemy_ai": false})
 	root.add_child(probe)
-	var victim := probe.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 900.0)
+	# The base is the one body that fights and is struck as the neutral pair, so halving that
+	# cell has to halve what it takes. A unit would have been the wrong victim now that the
+	# table discriminates: its own armour class decides the multiplier.
+	var victim = probe.base_of(Battle.SIDE_ENEMY)
 	var before: float = victim.health
 	probe.force_damage(victim, 40.0, Battle.SIDE_PLAYER)
 	check(is_equal_approx(before - victim.health, 20.0),
@@ -617,7 +758,7 @@ func _test_attack_types() -> void:
 	# multiply by the identity and quietly do nothing - a counter that looks adopted. The
 	# data layer has to name it instead of shipping it.
 	var saved: String = String(patched.unit_rows[0].get("attack_type", ""))
-	patched.unit_rows[0]["attack_type"] = "pierce"
+	patched.unit_rows[0]["attack_type"] = "banana"
 	patched.errors.clear()
 	patched._validate_combat()
 	check(_any_message(patched.errors, "undeclared attack_type"),
@@ -653,7 +794,7 @@ func _test_combat_contact() -> void:
 		"REQ-I02 the data caps how many effects may start per second",
 		str(fx.get("max_spawns_per_second", 0)))
 
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 17, "no_hud": true, "player_ai": false, "enemy_ai": false})
@@ -667,8 +808,8 @@ func _test_combat_contact() -> void:
 		"REQ-I02 a fresh match starts with nothing on the field")
 
 	# A melee blow leaves dust where it lands: between the two bodies, not around the target.
-	var striker := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 600.0)
-	var victim := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 682.0)
+	var striker := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 600.0)
+	var victim := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 682.0)
 	striker.cooldown = 0.0
 	# The defender holds its own blow for one step, so exactly one strike lands here and the
 	# dust under test cannot be the other side's.
@@ -698,8 +839,8 @@ func _test_combat_contact() -> void:
 			"%0.1f vs %0.1f" % [float(debris[0]["x"]), victim.x])
 
 	# A shot leaves a flash at the muzzle it came out of.
-	var shooter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_hunter", 380.0)
-	battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 470.0)
+	var shooter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", 380.0)
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 470.0)
 	shooter.cooldown = 0.0
 	battle.step(0.02)
 	var flashes := _effects_of_kind(battle, Battle.FX_MUZZLE)
@@ -744,8 +885,8 @@ func _test_combat_contact() -> void:
 	root.add_child(cap_battle)
 	var cap := cap_battle.population_cap()
 	for i in range(cap):
-		cap_battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 560.0 + i * 4.0)
-		cap_battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 640.0 + i * 4.0)
+		cap_battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 560.0 + i * 4.0)
+		cap_battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 640.0 + i * 4.0)
 	var peak := 0
 	var steps := 0
 	while not cap_battle.ended and steps < 180:
@@ -784,15 +925,15 @@ func _test_combat_contact() -> void:
 func _contact_trace(effects: bool) -> Dictionary:
 	## Play the same short engagement twice, once with the effects drawn and once without,
 	## and return the state digest each run reached.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var battle := scene.instantiate() as Battle
 	battle.setup({"seed": 31, "no_hud": true, "player_ai": false, "enemy_ai": false,
 		"show_effects": effects})
 	root.add_child(battle)
-	battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 600.0)
-	battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 682.0)
-	battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_hunter", 500.0)
-	battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_ranged", 780.0)
+	battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 600.0)
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 682.0)
+	battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", 500.0)
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_sun_archer", 780.0)
 	for i in range(180):
 		battle.step(1.0 / 60.0)
 	var trace := {"spawns": battle.fx_spawns, "state": battle.state_fingerprint()}
@@ -816,7 +957,7 @@ func _has_effect_node(battle: Battle, node: Node2D) -> bool:
 
 
 func _test_hud() -> void:
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": false})
@@ -832,8 +973,8 @@ func _test_hud() -> void:
 		joined += String(label.text) + "\n"
 	check(joined.contains("YOU"), "REQ-D03 the HUD names the player's side in words")
 	check(joined.contains("ENEMY"), "REQ-D03 the HUD names the enemy side in words")
-	check(joined.contains("supplies"), "REQ-D03 the HUD shows supplies with a label")
-	check(joined.contains("base"), "REQ-D03 the HUD shows base health with a label")
+	check(joined.contains("GOLD"), "REQ-D03 the HUD shows gold with a label")
+	check(joined.contains("BASE"), "REQ-D03 the HUD shows base health with a label")
 	# The four defects a human playtest found, held to a measurement rather than an opinion.
 	check(battle.hud.team_cue_shape(Battle.SIDE_PLAYER) == "square"
 		and battle.hud.team_cue_shape(Battle.SIDE_ENEMY) == "triangle",
@@ -859,11 +1000,24 @@ func _test_hud() -> void:
 		"REQ-I03 the role mark is the delivered icon, not typed characters")
 	var field: Dictionary = battle.data.balance.get("battlefield", {})
 	var panel_top := float(field.get("hud_bottom_panel_y", 0.0))
-	var legend_label: Label = battle.hud.find_child("Legend", true, false) as Label
-	check(legend_label != null and legend_label.get_global_rect().end.y <= panel_top,
-		"REQ-L01 the team cue lives inside the status panel, not across the sky",
-		"none" if legend_label == null else "ends at %.0f vs panel %.0f"
-			% [legend_label.get_global_rect().end.y, panel_top])
+	# REQ-L01: the interface keeps off the lane. The legend sentence that used to sit under the
+	# strip is gone; what is checked is the rule it existed for - no visible interface text
+	# stands in the open lane between the top band and the action bar.
+	check(battle.hud.find_child("Legend", true, false) == null,
+		"REQ-L01 the legend sentence is gone from the HUD")
+	var lane_top := 110.0
+	var intruders: Array = []
+	for label in labels:
+		var text_label := label as Label
+		if text_label == null or not text_label.is_visible_in_tree():
+			continue
+		var rect := text_label.get_global_rect()
+		if rect.size.y > 0.0 and rect.position.y < panel_top and rect.end.y > lane_top:
+			intruders.append(String(text_label.name))
+	check(intruders.is_empty(),
+		"REQ-L01 no interface text stands over the open lane",
+		str(intruders))
+	check(panel_top > lane_top, "REQ-L01 the action bar sits below the lane", str(panel_top))
 	var buttons := _find_all(battle.hud, "Button")
 	check(buttons.size() >= 6, "REQ-B03 the HUD offers recruitment and era controls",
 		str(buttons.size()))
@@ -925,8 +1079,7 @@ func _test_hud() -> void:
 		var toggles := ""
 		for child in sheet.get_children():
 			for button in _find_all(child, "Button"):
-				toggles += String(button.text) + "
-"
+				toggles += String(button.text) + "\n"
 		check(toggles.contains("Screen shake: on"), "REQ-L04 the shake can be turned off",
 			str(toggles))
 		check(toggles.contains("Hit flashes: on"), "REQ-L04 the hit flash can be turned off")
@@ -969,7 +1122,7 @@ func _test_presentation_settings() -> void:
 	check(PresentationSettings.read(path).is_empty(),
 		"malformed settings recover to defaults without starting a broken match")
 	check(PresentationSettings.write(saved, path), "settings fixture can be restored")
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var battle := scene.instantiate() as Battle
 	battle.setup({"seed": 7, "player_ai": false, "enemy_ai": false,
 		"settings_path": path, "load_preferences": true})
@@ -992,7 +1145,7 @@ func _test_presentation_settings() -> void:
 		and is_equal_approx(battle.audio().master_volume, 0.75)
 		and is_equal_approx(battle.audio().sfx_volume, 0.35),
 		"restart restores the persisted preferences")
-	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 400.0)
+	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 400.0)
 	battle._play(fighter, "attack")
 	check(fighter.transition_ghost != null,
 		"an animation transition exists before reduced motion is enabled")
@@ -1029,7 +1182,7 @@ func _test_presentation_settings() -> void:
 		and not battle.audio()._ambience.playing,
 		"master mute stops all channels and refuses a new one-shot cue")
 	battle.free()
-	var menu_scene: PackedScene = load("res://scenes/main_menu.tscn")
+	var menu_scene: PackedScene = MAIN_MENU_SCENE
 	var menu := menu_scene.instantiate()
 	menu._settings_path = path
 	root.add_child(menu)
@@ -1038,7 +1191,7 @@ func _test_presentation_settings() -> void:
 		and is_equal_approx(menu._audio.master_volume, 0.75),
 		"the main menu uses the saved master and effects volume")
 	menu.free()
-	var credits_scene: PackedScene = load("res://scenes/credits.tscn")
+	var credits_scene: PackedScene = CREDITS_SCENE
 	var credits := credits_scene.instantiate()
 	credits._settings_path = path
 	root.add_child(credits)
@@ -1049,6 +1202,221 @@ func _test_presentation_settings() -> void:
 	credits.free()
 	check(DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) == OK,
 		"settings smoke removes its temporary profile")
+
+
+func _test_era_specials() -> void:
+	# One active ability per era, on a cooldown, with a cost (docs/GAME_DESIGN_SPEC.md §2).
+	# The claims are ordered by how badly each one breaks the game if it is wrong: the data
+	# has an ability per era, the ability is refused for the right stated reason, firing it
+	# costs and charges, it actually damages what it says it does, and it cannot be spammed.
+	var data := GameData.shared()
+	var scene: PackedScene = BATTLE_SCENE
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 51, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	for index in range(data.era_count()):
+		check(not data.special_for_era(index).is_empty(),
+			"REQ-A02 era %d has an era special" % index)
+	check(not battle.special_of(Battle.SIDE_PLAYER).is_empty(),
+		"REQ-A02 the first era's special is the one the player holds")
+	var row := battle.special_of(Battle.SIDE_PLAYER)
+	var cost := float(row.get("cost", 0.0))
+	var cooldown := float(row.get("cooldown", 0.0))
+	check(cost > 0.0 and cooldown > 0.0,
+		"REQ-A02 the special declares a cost and a cooldown", "%.0f / %.1f" % [cost, cooldown])
+	check(is_equal_approx(battle.special_ready(Battle.SIDE_PLAYER), 1.0),
+		"REQ-A02 the special starts ready")
+
+	# Refused, with the reason the player sees.
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 0.0
+	var broke := battle.can_use_special(Battle.SIDE_PLAYER)
+	check(not bool(broke["ok"]) and String(broke["reason"]) == "not enough supplies",
+		"REQ-A02 an unaffordable special states that reason", String(broke["reason"]))
+	check(not battle.use_special(Battle.SIDE_PLAYER),
+		"REQ-A02 an unaffordable special does not fire")
+
+	# Fired: it charges, it costs, and it hurts the other side.
+	var victim := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 2300.0)
+	# A target that survives the strike, so the gold check below measures the cost and not the
+	# kill bounty the same strike would pay.
+	victim.max_health = 5000.0
+	victim.health = 5000.0
+	var before_health: float = victim.health
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = cost + 50.0
+	check(battle.use_special(Battle.SIDE_PLAYER), "REQ-A02 the special fires when it is ready")
+	check(battle.supplies(Battle.SIDE_PLAYER) <= 50.0 + 0.01,
+		"REQ-A02 firing costs what the data charges",
+		"%.1f left of %.1f" % [battle.supplies(Battle.SIDE_PLAYER), cost + 50.0])
+	check(victim.alive, "REQ-A02 the strike does not have to be lethal to be a strike")
+	check(battle.special_ready(Battle.SIDE_PLAYER) < 0.05,
+		"REQ-A02 firing starts the cooldown", str(battle.special_ready(Battle.SIDE_PLAYER)))
+	check(victim.health < before_health,
+		"REQ-A02 the strike damages what stands where it lands",
+		"%.1f -> %.1f" % [before_health, victim.health])
+	var poly_nodes := 0
+	var pixel_bodies := 0
+	var pixel_shards := 0
+	for fx_entry in battle.effects:
+		var fx_node: Node = fx_entry.get("node")
+		if fx_node == null or not is_instance_valid(fx_node):
+			continue
+		for child in fx_node.get_children():
+			if child is Polygon2D:
+				poly_nodes += 1
+			elif child is Sprite2D:
+				var sprite := child as Sprite2D
+				if sprite.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST:
+					if String(sprite.name) == "Body":
+						pixel_bodies += 1
+					elif String(sprite.name) == "Shard0":
+						pixel_shards += 1
+	check(poly_nodes == 0, "REQ-A02 era special spawns zero Polygon2D shapes", str(poly_nodes))
+	check(pixel_bodies > 0 and pixel_shards > 0,
+		"REQ-A02 era special spawns nearest-filtered pixel Body and Shard sprites",
+		"%d/%d" % [pixel_bodies, pixel_shards])
+
+	# And it cannot be spammed: a second press inside the cooldown is refused.
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = cost * 4.0
+	var recharging := battle.can_use_special(Battle.SIDE_PLAYER)
+	check(not bool(recharging["ok"]) and String(recharging["reason"]) == "recharging",
+		"REQ-A02 a special inside its cooldown is refused", String(recharging["reason"]))
+	battle.step(cooldown + 0.1)
+	check(is_equal_approx(battle.special_ready(Battle.SIDE_PLAYER), 1.0),
+		"REQ-A02 the cooldown ends after the declared seconds")
+	check(bool(battle.can_use_special(Battle.SIDE_PLAYER)["ok"]),
+		"REQ-A02 the special is usable again once it has recharged")
+
+	# The HUD states it, and the button carries the ability's own name.
+	battle.hud._refresh()
+	var button := battle.hud.find_child("SpecialButton", true, false) as Button
+	check(button != null and button.visible,
+		"REQ-A02 the HUD carries the era special's button")
+	if button != null:
+		check(String(button.text).contains(String(row.get("name", ""))),
+			"REQ-A02 the button names the ability it fires", String(button.text))
+		check(String(button.tooltip_text).length() > 20,
+			"REQ-A02 the button explains what it does before it is pressed",
+			String(button.tooltip_text))
+	battle.free()
+
+
+func _test_era_turrets() -> void:
+	# Turrets are per era, and the slots a base has are a rule the data states: a base accepts
+	# balance.battlefield.turret_max_slots of them and refuses the next one with a reason.
+	var data := GameData.shared()
+	var scene: PackedScene = BATTLE_SCENE
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 61, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var field: Dictionary = data.balance.get("battlefield", {})
+	var slots := int(field.get("turret_max_slots", 0))
+	check(slots >= 1, "REQ-A03 the base declares how many turret slots it has", str(slots))
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+	var built := 0
+	while battle.buy_turret(Battle.SIDE_PLAYER) and built < 20:
+		built += 1
+	check(built == slots, "REQ-A03 the base fills exactly the slots it declares",
+		"%d built of %d slots" % [built, slots])
+	var refused := battle.can_buy_turret(Battle.SIDE_PLAYER)
+	check(not bool(refused["ok"]) and String(refused["reason"]) != "",
+		"REQ-A03 a full base states why it refuses another turret",
+		String(refused["reason"]))
+	var turret_row := battle.turret_row(Battle.SIDE_PLAYER)
+	check(String(turret_row.get("id", "")) == String(data.era(0).get("turret", "")),
+		"REQ-A03 the turret built in an era is that era's turret",
+		String(turret_row.get("id", "")))
+	check(String(turret_row.get("name", "")).length() > 3,
+		"REQ-A03 the era's turret has the name the spec gives it",
+		String(turret_row.get("name", "")))
+	if battle.turrets_of(Battle.SIDE_PLAYER).size() > 0:
+		var turret = battle.turrets_of(Battle.SIDE_PLAYER)[0]
+		check(turret.attack_type == String(turret_row.get("attack_type", "")),
+			"REQ-A03 the turret on the field fights as its row says", turret.attack_type)
+	battle.free()
+
+
+func _test_training_queue() -> void:
+	# The training queue is a rule, not a widget (spec §3): five slots, one build at a time in
+	# the order they were ordered, a full refund when a slot is cancelled, and a queued body
+	# counting against the population cap so the cap cannot be discovered on arrival.
+	var scene: PackedScene = BATTLE_SCENE
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 31, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	check(battle.queue_capacity() == 5, "REQ-B07 the queue has five slots",
+		str(battle.queue_capacity()))
+	var unit_id := String(battle.data.roster(0)[0])
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+	var cost := float(battle.data.unit(unit_id).get("cost", 0.0))
+	var before := battle.supplies(Battle.SIDE_PLAYER)
+	for index in range(5):
+		check(battle.train_unit(Battle.SIDE_PLAYER, unit_id),
+			"REQ-B07 slot %d accepts an order" % index)
+	check(battle.queue_of(Battle.SIDE_PLAYER).size() == 5,
+		"REQ-B07 five orders fill the queue", str(battle.queue_of(Battle.SIDE_PLAYER).size()))
+	check(is_equal_approx(battle.supplies(Battle.SIDE_PLAYER), before - cost * 5.0),
+		"REQ-B07 every queued order is paid for when it is queued",
+		"%0.1f vs %0.1f" % [battle.supplies(Battle.SIDE_PLAYER), before - cost * 5.0])
+	var refused := battle.can_train(Battle.SIDE_PLAYER, unit_id)
+	check(not bool(refused["ok"]) and String(refused["reason"]) == "queue full",
+		"REQ-B07 a sixth order is refused with a reason", String(refused["reason"]))
+	check(not battle.train_unit(Battle.SIDE_PLAYER, unit_id),
+		"REQ-B07 a sixth order is refused")
+
+	# Cancelling refunds every coin and keeps the rest of the plan in order.
+	var order := battle.queue_of(Battle.SIDE_PLAYER)
+	var refund_before := battle.supplies(Battle.SIDE_PLAYER)
+	check(battle.cancel_queued(Battle.SIDE_PLAYER, 1), "REQ-B07 a queued slot can be cancelled")
+	check(is_equal_approx(battle.supplies(Battle.SIDE_PLAYER), refund_before + cost),
+		"REQ-B07 cancelling refunds the whole cost",
+		"%0.1f vs %0.1f" % [battle.supplies(Battle.SIDE_PLAYER), refund_before + cost])
+	check(battle.queue_of(Battle.SIDE_PLAYER).size() == 4
+		and String(battle.queue_of(Battle.SIDE_PLAYER)[1]["unit_id"])
+			== String(order[2]["unit_id"]),
+		"REQ-B07 the queue keeps its order after a cancel")
+	check(not battle.cancel_queued(Battle.SIDE_PLAYER, 9),
+		"REQ-B07 cancelling an empty slot is refused rather than silently ignored")
+
+	# One build at a time, the head first, and the field gains a body per completed build.
+	var queue_head := String(battle.queue_of(Battle.SIDE_PLAYER)[0]["unit_id"])
+	var units := battle.population(Battle.SIDE_PLAYER)
+	var seconds := battle.build_seconds(queue_head)
+	check(seconds > 0.0, "REQ-B07 a build takes a declared time", str(seconds))
+	battle.step(seconds * 0.5)
+	check(battle.population(Battle.SIDE_PLAYER) == units,
+		"REQ-B07 half a build puts nothing on the field")
+	check(battle.queue_progress(Battle.SIDE_PLAYER) > 0.4
+		and battle.queue_progress(Battle.SIDE_PLAYER) < 0.6,
+		"REQ-B07 the head of the queue reports its progress",
+		str(battle.queue_progress(Battle.SIDE_PLAYER)))
+	battle.step(seconds * 0.5 + 0.05)
+	check(battle.population(Battle.SIDE_PLAYER) == units + 1,
+		"REQ-B07 a finished build puts the unit on the field")
+	check(battle.queue_of(Battle.SIDE_PLAYER).size() == 3,
+		"REQ-B07 the finished order leaves the queue",
+		str(battle.queue_of(Battle.SIDE_PLAYER).size()))
+
+	# A queued body holds a place in the population, so the cap is decided before it arrives.
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+	var queued := battle.queue_of(Battle.SIDE_PLAYER).size()
+	battle.economy[Battle.SIDE_PLAYER]["queue"] = []
+	var cap := battle.population_cap()
+	while battle.population(Battle.SIDE_PLAYER) + battle.queue_of(Battle.SIDE_PLAYER).size() \
+			< cap - 1:
+		if not battle.train_unit(Battle.SIDE_PLAYER, unit_id):
+			break
+		battle.step(battle.build_seconds(unit_id) + 0.05)
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+	check(battle.train_unit(Battle.SIDE_PLAYER, unit_id),
+		"REQ-B07 a body can be queued up to the population cap")
+	var full := battle.can_train(Battle.SIDE_PLAYER, unit_id)
+	check(not bool(full["ok"]),
+		"REQ-B07 the population cap counts the bodies already queued",
+		String(full["reason"]))
+	battle.free()
 
 
 func _test_recruitment() -> void:
@@ -1084,14 +1452,14 @@ func _test_recruitment() -> void:
 			unglyphed.append("%s=%s" % [unit_id, role])
 	check(unglyphed.is_empty(), "REQ-I03 every role the bar shows has a glyph of its own",
 		str(unglyphed))
-	check(data.unit_role("industrial_grenadier") == "siege",
+	check(data.unit_role("arcane_alchemist") == "siege",
 		"REQ-I03 a unit that damages an area reads as siege, not as ranged",
-		data.unit_role("industrial_grenadier"))
-	check(String(glyphs.get(data.unit_role("prehistoric_melee"), ""))
-		!= String(glyphs.get(data.unit_role("prehistoric_hunter"), "")),
+		data.unit_role("arcane_alchemist"))
+	check(String(glyphs.get(data.unit_role("mythic_hoplite"), ""))
+		!= String(glyphs.get(data.unit_role("mythic_sun_archer"), "")),
 		"REQ-I03 a melee card and a ranged card do not carry the same glyph")
 
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": false, "player_ai": false, "enemy_ai": false})
@@ -1158,6 +1526,34 @@ func _test_recruitment() -> void:
 		check(cards.size() == roster.size(),
 			"REQ-I03 era %d shows one card per roster entry" % era_index,
 			"%d of %d" % [cards.size(), roster.size()])
+		# The bar holds as many cards as the era unlocked, and every one of them has to be
+		# whole: a card cut off by the panel edge is the defect the wrap and the compact card
+		# exist to remove. The layout is asserted as the rule it is - the widths the bar
+		# computed, against the width it has - because a container only positions its children
+		# when the frame is laid out, and this suite runs before any frame is drawn. The
+		# rendered screenshots are what show the geometry itself (REQ-I03, REQ-L05).
+		var columns := int(battle.hud._roster_row.columns)
+		var card_w: float = 0.0
+		if not cards.is_empty():
+			card_w = float(cards[0].custom_minimum_size.x)
+		var uniform := true
+		for card in cards:
+			uniform = uniform and is_equal_approx(float(card.custom_minimum_size.x), card_w)
+		# 1256 px and a 6 px gap are the bar's declared geometry (hud.gd, ROSTER_WIDTH /
+		# ROSTER_GAP): read here as the numbers the bar was built against.
+		var span := float(columns) * card_w + float(columns - 1) * 6.0
+		check(columns > 0 and uniform and span <= 1256.0 + 0.5,
+			"REQ-I03 era %d lays its cards out inside the bar's width" % era_index,
+			"%d cards of %.1f px over %d columns span %.1f of %.1f"
+				% [cards.size(), card_w, columns, span, 1256.0])
+		var rows := int(ceil(float(cards.size()) / float(maxi(columns, 1))))
+		var row_h: float = float(cards[0].custom_minimum_size.y) if not cards.is_empty() else 0.0
+		check(rows == 1 and float(battle.hud._roster_scroll.custom_minimum_size.y)
+				>= float(rows) * maxf(row_h, RosterCard.CARD_HEIGHT) - 0.5,
+			"REQ-I03 era %d holds its whole roster on one row the bar has room for"
+			% era_index,
+			"%d rows of %.1f px in %.1f" % [rows, row_h,
+				float(battle.hud._roster_scroll.custom_minimum_size.y)])
 		var shortcuts := {}
 		var affordable_silent: Array = []
 		for position in range(mini(cards.size(), roster.size())):
@@ -1170,17 +1566,30 @@ func _test_recruitment() -> void:
 				and String(card.button.text).contains(str(cost)),
 				"%s card states the cost its unit row charges" % label,
 				"%s/%d vs %s/%d" % [card.unit_id, int(card.cost), unit_id, cost])
-			# The role is still readable from the card's own characters - the word is not
-			# replaced by a picture - and the delivered mark sits beside it so the eye finds it
-			# faster. The old rule forbade any image at all, which is what left the card
-			# printing a raw "->" or "><"; the word is still the authority (REQ-I03).
+			# The card face is an icon and a gold price (BETA_DECISIONS, "Pixel HUD & Cards").
+			# The name, the role and the state are still held - the tooltip and the bar's
+			# status line print them - but nothing but the shortcut and the price is drawn:
+			# a bar of nine sentences is a manual, and the owner locked the AoW1 shape.
+			var role_word: String = data.role_label(String(card.role_id))
+			var face := card.get_node_or_null("Line/PortraitSlot/Face") as TextureRect
+			var unit_name := String(row.get("name", unit_id))
+			var price_only := String(card.button.text)
+			check(face != null and face.texture != null
+				and card.button.icon != null
+				and price_only.contains(str(cost))
+				and not price_only.contains(unit_name)
+				and not card.info_row.visible
+				and String(card.info_label.text).contains(role_word),
+				"%s card draws an icon and a gold price and prints no name" % label,
+				"%s | face %s | %s" % [price_only, str(face != null),
+					String(card.info_label.text)])
 			check(String(card.role_id) == data.unit_role(unit_id)
 				and String(card.role_glyph) == data.role_glyph(String(card.role_id))
-				and String(card.info_label.text).contains(String(card.role_id))
+				and role_word != String(card.role_id)
 				and card.get_node_or_null("InfoRow/RoleIcon") != null
 				and _find_all(card, "Sprite2D").is_empty(),
-				"%s card names its role in words and marks it with the delivered icon" % label,
-				"%s %s" % [card.role_glyph, card.role_id])
+				"%s card holds its role in words and the delivered mark" % label,
+				"%s %s" % [card.role_glyph, role_word])
 			var shortcut := String(card.shortcut)
 			check(shortcut != "" and keys.has(shortcut) and RosterCard.keycode_for(shortcut) >= 0
 				and String(card.button.text).contains(shortcut),
@@ -1195,17 +1604,38 @@ func _test_recruitment() -> void:
 			"REQ-I03 era %d lets an affordable card say it is available" % era_index,
 			str(affordable_silent))
 
-	# The card is a control, not a picture: pressing it spends what it printed.
+	_test_card_press(battle)
+	_test_unavailable_reasons(battle)
+	battle.free()
+
+
+
+func _test_card_press(battle: Battle) -> void:
+	## A card is a control, not a picture: pressing it deducts what it printed and the unit
+	## walks out when its build is done.
+	# The card is a control, not a picture: pressing it deducts what it printed and puts the
+	# unit in the queue, where it is built before it walks. Both halves are asserted, because
+	# a transaction that deducts and never delivers is the failure mode a queue introduces.
 	var first = battle.hud.roster_cards()[0]
 	var supplies_before := battle.supplies(Battle.SIDE_PLAYER)
 	var units_before := battle.population(Battle.SIDE_PLAYER)
+	var queued_before := battle.queue_of(Battle.SIDE_PLAYER).size()
 	first.button.pressed.emit()
 	check(is_equal_approx(battle.supplies(Battle.SIDE_PLAYER),
 		supplies_before - float(first.cost))
-		and battle.population(Battle.SIDE_PLAYER) == units_before + 1,
-		"REQ-I03 pressing a card buys the unit its cost promised",
-		"%0.1f vs %0.1f" % [battle.supplies(Battle.SIDE_PLAYER), supplies_before])
+		and battle.queue_of(Battle.SIDE_PLAYER).size() == queued_before + 1,
+		"REQ-I03 pressing a card deducts the cost it printed and queues the unit",
+		"%0.1f vs %0.1f, queue %d" % [battle.supplies(Battle.SIDE_PLAYER), supplies_before,
+			battle.queue_of(Battle.SIDE_PLAYER).size()])
+	battle.step(battle.build_seconds(String(first.unit_id)) + 0.05)
+	check(battle.population(Battle.SIDE_PLAYER) == units_before + 1,
+		"REQ-I03 the queued unit walks onto the field when its build is done",
+		"%d vs %d" % [battle.population(Battle.SIDE_PLAYER), units_before])
 
+
+func _test_unavailable_reasons(battle: Battle) -> void:
+	## What an unavailable card says: the battle's own reason, in words, not only a grey
+	## plate - and a full population is one of those reasons.
 	# What an unavailable card says. Supplies are taken away and the bar is asked again: every
 	# card the battle now refuses has to state that reason in words, not only grey out.
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 0.0
@@ -1235,7 +1665,7 @@ func _test_recruitment() -> void:
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
 	var cap := battle.population_cap()
 	while battle.population(Battle.SIDE_PLAYER) < cap:
-		battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 300.0)
+		battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 300.0)
 	battle.hud._refresh()
 	var full_reasons: Array = []
 	for card in battle.hud.roster_cards():
@@ -1244,7 +1674,6 @@ func _test_recruitment() -> void:
 	check(not full_reasons.is_empty(),
 		"REQ-I03 a full population is stated on the card, not only greyed in",
 		String(battle.hud.roster_cards()[0].info_label.text))
-	battle.free()
 
 
 func _test_end_overlay() -> void:
@@ -1254,7 +1683,7 @@ func _test_end_overlay() -> void:
 	# shown when it ends, worded in the outcome's own words, blocking the field behind it,
 	# and gone again after "Play again". Both directions are provoked, because an overlay
 	# that says VICTORY after a lost base would pass a one-sided check.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": false, "player_ai": false, "enemy_ai": false})
@@ -1366,49 +1795,348 @@ func _test_end_overlay() -> void:
 	battle.free()
 
 
-func _test_era_banner() -> void:
-	# REQ-I04: an era advance is a moment, not a number in the corner. The banner carries the
-	# era's own name and blurb from ages.json, appears exactly when an era is actually
-	# reached, never stands in front of the player's input while the match runs, and takes
-	# itself away on the time the data declares. Both directions are provoked: hidden before
-	# the advance, still up half way through its time, gone after it.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+func _test_era_cue() -> void:
+	# REQ-I04: an era advance is a moment, and the moment is one line on the top edge - not a
+	# number in the corner, and not a box standing over the lane. Four claims: the cue names the
+	# era in the data's own words, appears exactly when an era is reached, is slim enough and
+	# high enough to cover no frame of the match, and takes itself away on the declared time.
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": false, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)
-	check(battle.hud != null and battle.hud._era_banner != null,
-		"REQ-I04 the HUD carries an era banner")
-	if battle.hud == null or battle.hud._era_banner == null:
+	check(battle.hud != null and battle.hud._era_cue != null,
+		"REQ-I04 the HUD carries an era cue")
+	if battle.hud == null or battle.hud._era_cue == null:
 		battle.free()
 		return
-	var banner: Control = battle.hud._era_banner
+	var cue: Control = battle.hud._era_cue
 	var seconds := float(battle.data.presentation().get("era_banner_seconds", 0.0))
-	check(seconds > 0.0, "REQ-I04 how long the banner stays is declared in the balance data",
+	check(seconds > 0.0, "REQ-I04 how long the cue stays is declared in the balance data",
 		str(seconds))
-	check(not banner.visible, "REQ-I04 the banner stays hidden while no era changes")
-	check(banner.mouse_filter == Control.MOUSE_FILTER_IGNORE,
-		"REQ-I04 the banner never takes a click meant for the field")
+	check(not cue.visible, "REQ-I04 the cue stays hidden while no era changes")
+	check(cue.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+		"REQ-I04 the cue never takes a click meant for the field")
+	# Slim, on the top edge, one line. The box this replaced was 600x68 px at y=96: it carried
+	# the era's blurb and it stood in the upper lane.
+	var field: Dictionary = battle.data.balance.get("battlefield", {})
+	var panel_top := float(field.get("hud_bottom_panel_y", 0.0))
+	check(is_equal_approx(cue.position.y, 0.0) and cue.custom_minimum_size.y <= 24.0,
+		"REQ-I04 the cue is one slim band on the top edge",
+		"y %.0f, %.0f px tall" % [cue.position.y, cue.custom_minimum_size.y])
+	check(cue.position.y + cue.custom_minimum_size.y < panel_top,
+		"REQ-I04 the cue stands above the lane, not in it",
+		"%.0f vs bar at %.0f" % [cue.position.y + cue.custom_minimum_size.y, panel_top])
+	var cue_labels := _find_all(cue, "Label")
+	check(cue_labels.size() == 1, "REQ-I04 the cue is a single line of text",
+		"%d label(s)" % cue_labels.size())
 
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
 	battle.economy[Battle.SIDE_PLAYER]["experience"] = 100000.0
 	check(battle.advance_era(Battle.SIDE_PLAYER),
-		"REQ-I04 the player can advance an era to be announced")
-	check(banner.visible, "REQ-I04 the banner appears on an era advance")
+		"REQ-I04 the player can advance an era to be cued")
+	check(cue.visible, "REQ-I04 the cue appears on an era advance")
 	var reached := battle.data.era(battle.era_index(Battle.SIDE_PLAYER))
-	var banner_text := ""
-	for label in _find_all(banner, "Label"):
-		banner_text += String(label.text) + "\n"
-	check(banner_text.contains(String(reached.get("name", ""))),
-		"REQ-I04 the banner names the era it announces", banner_text)
-	check(String(reached.get("blurb", "")) != ""
-		and banner_text.contains(String(reached.get("blurb", ""))),
-		"REQ-I04 the banner carries the era's blurb from the data", banner_text)
+	var cue_text := String(battle.hud._era_cue_label.text)
+	check(cue_text.contains(String(reached.get("name", "")).to_upper()),
+		"REQ-I04 the cue names the era it announces", cue_text)
+	var blurb := String(reached.get("blurb", ""))
+	check(blurb == "" or not cue_text.contains(blurb),
+		"REQ-I04 the cue carries no blurb over the lane", cue_text)
 
 	battle.hud._process(seconds * 0.5)
-	check(banner.visible, "REQ-I04 the banner is still up half way through its time")
+	check(cue.visible, "REQ-I04 the cue is still up half way through its time")
 	battle.hud._process(seconds * 0.5 + 0.05)
-	check(not banner.visible, "REQ-I04 the banner takes itself away without being dismissed")
+	check(not cue.visible, "REQ-I04 the cue takes itself away without being dismissed")
+	battle.free()
+
+
+func _test_era_themes() -> void:
+	# REQ-L05: the interface is dressed in the era's plate, and the plate changes when the era
+	# does. Three of the claims are readable without a screenshot - the three palettes differ,
+	# a theme really produces a different panel plate for each, and the running HUD swaps its
+	# theme when the player advances. The fourth is a project setting, read as one: a pixel
+	# interface that is sampled smoothly is not a pixel interface.
+	var plates := {}
+	var accents: Array = []
+	for key in UITheme.era_keys():
+		var era_key := String(key)
+		var p: Dictionary = UITheme.palette(era_key)
+		accents.append(Color(p["accent"]))
+		var theme := UITheme.build(era_key)
+		# A plate is a drawn 9-slice and never a flat box (BETA_DECISIONS, "Pixel HUD &
+		# Cards"): the era's own picture is what makes the three interfaces three plates.
+		var box := theme.get_stylebox("panel", "PanelContainer") as StyleBoxTexture
+		check(box != null and box.texture != null,
+			"REQ-L05 the %s era draws its own panel plate" % era_key)
+		if box != null and box.texture != null:
+			var path := String(box.texture.resource_path)
+			check(path.contains(era_key) and path.begins_with("res://assets/ui/chrome/"),
+				"REQ-L05 the %s plate is that era's pixel chrome" % era_key, path)
+			check(box.texture_margin_left >= 6.0 and box.texture_margin_top >= 6.0,
+				"REQ-L05 the %s plate is stretched as a 9-slice" % era_key,
+				"margins %.0f/%.0f" % [box.texture_margin_left, box.texture_margin_top])
+			plates[era_key] = path
+	check(plates.size() == 3, "REQ-L05 three eras are themed", str(plates.keys()))
+	if plates.size() == 3:
+		var values: Array = plates.values()
+		check(values[0] != values[1] and values[1] != values[2] and values[0] != values[2],
+			"REQ-L05 each of the three eras has its own plate", str(values))
+	check(accents.size() == 3 and accents[0] != accents[1] and accents[1] != accents[2]
+			and accents[0] != accents[2],
+		"REQ-L05 each era has its own accent colour", str(accents))
+
+	check(int(ProjectSettings.get_setting(
+			"rendering/textures/canvas_textures/default_texture_filter", -1)) == 0,
+		"REQ-L05 textures are sampled nearest-neighbour, so pixel art stays crisp")
+	check(int(ProjectSettings.get_setting("gui/theme/default_font_antialiasing", -1)) == 0,
+		"REQ-L05 the interface font is not antialiased")
+	check(int(ProjectSettings.get_setting("gui/theme/default_font_subpixel_positioning", -1)) == 0,
+		"REQ-L05 the interface font is not subpixel-placed")
+
+	var scene: PackedScene = BATTLE_SCENE
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 11, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	if battle.hud == null:
+		check(false, "REQ-L05 the HUD is built to be themed")
+		battle.free()
+		return
+	battle.hud._refresh()
+	check(battle.hud.era_theme_key() == UITheme.era_key(0),
+		"REQ-L05 the first era wears the first theme", battle.hud.era_theme_key())
+	var first := battle.hud._root.theme.get_stylebox("panel", "PanelContainer") as StyleBoxTexture
+	check(battle.hud._root.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST,
+		"REQ-L05 the battle overlay samples its plates nearest-neighbour")
+	# A card carries a framed face, so the bar is portraits and not a row of grey text buttons.
+	var card: RosterCard = battle.hud.roster_cards()[0]
+	check(card != null and card.get_node_or_null("Line/PortraitSlot") != null,
+		"REQ-I03 a recruitment card carries a portrait slot",
+		"none" if card == null else "no slot")
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+	battle.economy[Battle.SIDE_PLAYER]["experience"] = 100000.0
+	while battle.era_index(Battle.SIDE_PLAYER) < battle.data.era_count() - 1:
+		if not battle.advance_era(Battle.SIDE_PLAYER):
+			break
+	battle.hud._refresh()
+	check(battle.hud.era_theme_key() == UITheme.era_key(battle.data.era_count() - 1),
+		"REQ-L05 the HUD swaps to the last era's theme when the player reaches it",
+		battle.hud.era_theme_key())
+	var last := battle.hud._root.theme.get_stylebox("panel", "PanelContainer") as StyleBoxTexture
+	check(first != null and last != null and first.texture != null and last.texture != null
+		and first.texture.resource_path != last.texture.resource_path,
+		"REQ-L05 the plate around the lane really changed",
+		"none" if first == null or last == null else "%s vs %s"
+			% [first.texture.resource_path, last.texture.resource_path])
+	var themed_cards := 0
+	for race in battle.hud.roster_cards():
+		if String(race._era) == battle.hud.era_theme_key():
+			themed_cards += 1
+	check(themed_cards == battle.hud.roster_cards().size(),
+		"REQ-L05 the recruitment cards are drawn in the era's frame",
+		"%d of %d" % [themed_cards, battle.hud.roster_cards().size()])
+	battle.free()
+
+
+func _test_pixel_hud_chrome() -> void:
+	# T-005, BETA_DECISIONS "Pixel HUD & Cards": the battle interface is drawn, not filled. Three
+	# claims, and each is checkable without an opinion about taste:
+	#
+	#   1. no battle-HUD script builds a `StyleBoxFlat`, the flat rounded rectangle that made the
+	#      prototype's interface look like a debug overlay;
+	#   2. every plate in an era theme is a `StyleBoxTexture`, and the three eras wear three
+	#      different pictures rather than three colours of one box;
+	#   3. the plates are small pixel-art canvases read through the nearest filter, so they arrive
+	#      on screen as drawn blocks and not as a resize.
+	var offenders: Array = []
+	for script_path in ["res://scripts/hud.gd", "res://scripts/roster_card.gd",
+			"res://scripts/pixel_chrome.gd"]:
+		var source := FileAccess.get_file_as_string(script_path)
+		check(source != "", "T-005 %s is readable" % script_path)
+		if source.contains("StyleBoxFlat"):
+			offenders.append(script_path)
+	check(offenders.is_empty(), "T-005 no battle-HUD script draws a flat box", str(offenders))
+
+	for key in UITheme.era_keys():
+		var era_key := String(key)
+		var theme := UITheme.build(era_key)
+		var flat: Array = []
+		var plates := 0
+		for type in ["PanelContainer", "Panel", "Button"]:
+			for state in theme.get_stylebox_list(StringName(type)):
+				var box := theme.get_stylebox(StringName(state), StringName(type))
+				if box is StyleBoxTexture:
+					plates += 1
+				else:
+					flat.append("%s/%s" % [type, state])
+		check(flat.is_empty() and plates >= 5,
+			"T-005 the %s theme draws every plate as a 9-slice" % era_key,
+			"%d plate(s), flat: %s" % [plates, str(flat)])
+
+	var scene: PackedScene = BATTLE_SCENE
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 13, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	if battle.hud == null:
+		check(false, "T-005 the HUD is built to be dressed in chrome")
+		battle.free()
+		return
+	battle.hud._refresh()
+	var undrawn: Array = []
+	for bar in [battle.hud._player_base_bar, battle.hud._enemy_base_bar]:
+		for slot in ["background", "fill"]:
+			var box: StyleBox = bar.get_theme_stylebox(StringName(slot))
+			if not (box is StyleBoxTexture) or (box as StyleBoxTexture).texture == null:
+				undrawn.append("%s" % slot)
+	check(undrawn.is_empty(), "T-005 the health bars are drawn plates, not flat sliders",
+		str(undrawn))
+	# The cue's band and the cards' frames are drawn the same way, on the same plates.
+	var cue_box: StyleBox = battle.hud._era_cue.get_theme_stylebox("panel")
+	check(cue_box is StyleBoxTexture,
+		"T-005 the era cue wears a drawn band")
+	var unframed: Array = []
+	for card in battle.hud.roster_cards():
+		for state in ["normal", "hover", "pressed"]:
+			var box: StyleBox = card.button.get_theme_stylebox(StringName(state))
+			if not (box is StyleBoxTexture) or (box as StyleBoxTexture).texture == null:
+				unframed.append("%s/%s" % [card.unit_id, state])
+		var frame: StyleBox = card._slot.get_theme_stylebox("panel")
+		if not (frame is StyleBoxTexture):
+			unframed.append("%s/slot" % card.unit_id)
+	check(unframed.is_empty(), "T-005 every card button and every face frame is a drawn plate",
+		str(unframed))
+	# Small canvases, read nearest: a plate bigger than 64 px is a photograph of a plate, and a
+	# smooth filter would turn its drawn edge into a blur.
+	var oversized: Array = []
+	for key in UITheme.era_keys():
+		var texture := PixelChrome.texture("panel_%s_9slice" % String(key))
+		if texture == null or texture.get_width() > 64 or texture.get_height() > 64:
+			oversized.append(String(key))
+	check(oversized.is_empty(), "T-005 the era plates are small pixel-art canvases",
+		str(oversized))
+	check(battle.hud._root.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST,
+		"T-005 the overlay draws its chrome nearest-neighbour")
+	battle.free()
+
+
+func _test_scrolling_lane() -> void:
+	# The lane is wider than the window (spec §3): the field is 2560 px and the camera shows
+	# 1280 of it. Four claims: the field is wide enough to be worth panning, the camera cannot
+	# leave the field, the view really moves the background against the world, and the HUD's
+	# overview strip reports where the view is.
+	var scene: PackedScene = BATTLE_SCENE
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 41, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var width := float(battle.data.balance.get("battlefield", {}).get("width", 0.0))
+	check(width >= 2400.0 and width <= 3200.0,
+		"REQ-L02 the lane is the 2400-3200 px the spec asks for", str(width))
+	check(battle.camera != null, "REQ-L02 the field is watched through a camera")
+	check(battle.camera_max() - battle.camera_min() > 1000.0,
+		"REQ-L02 there is more lane than one window",
+		"span %.0f" % (battle.camera_max() - battle.camera_min()))
+	check(is_equal_approx(battle.camera_x, battle.camera_min()),
+		"REQ-L02 the view starts at the player's end",
+		str(battle.camera_x))
+	battle.pan_camera(-5000.0)
+	check(is_equal_approx(battle.camera_x, battle.camera_min()),
+		"REQ-L02 a pan past the left end stops at the left end", str(battle.camera_x))
+	battle.pan_camera(6000.0)
+	check(is_equal_approx(battle.camera_x, battle.camera_max()),
+		"REQ-L02 a pan past the right end stops at the right end", str(battle.camera_x))
+	check(is_equal_approx(battle.camera_fraction(), 1.0),
+		"REQ-L02 the overview reports the view at its far end")
+
+	# The backdrop really slides: the horizon moves hardly at all, the ground not at all.
+	battle.set_camera_x(battle.camera_min())
+	var field_before: float = battle.background().get_node("ArtFieldGroup").position.x
+	var ground_before: float = battle.background().get_node("ArtGround").position.x
+	battle.set_camera_x(battle.camera_max())
+	var field_moved := absf(battle.background().get_node("ArtFieldGroup").position.x - field_before)
+	var ground_moved := absf(battle.background().get_node("ArtGround").position.x - ground_before)
+	check(field_moved > 100.0, "REQ-L02 the horizon slides as the view moves",
+		"%.1f" % field_moved)
+	check(ground_moved < 0.5, "REQ-L02 the ground stays under the feet that stand on it",
+		"%.2f" % ground_moved)
+	check(field_moved < (battle.camera_max() - battle.camera_min()),
+		"REQ-L02 the horizon slides slower than the near ground, which is what depth is")
+
+	# The overview strip: a click at a fraction of its width puts the view at that fraction.
+	var overview := battle.hud.find_child("Overview", true, false) as Control
+	check(overview != null, "REQ-L02 the HUD carries a lane overview")
+	if overview != null:
+		var rect := overview.get_global_rect()
+		check(rect.end.y <= float(battle.data.balance.get("battlefield", {}).get(
+			"hud_bottom_panel_y", 0.0)) + 1.0,
+			"REQ-L02 the overview sits inside the HUD frame, never over the lane",
+			str(rect))
+		battle.hud.goto_overview_fraction(0.0)
+		check(is_equal_approx(battle.camera_x, battle.camera_min()),
+			"REQ-L02 clicking the overview's left end shows the player's base")
+		battle.hud.goto_overview_fraction(1.0)
+		check(is_equal_approx(battle.camera_x, battle.camera_max()),
+			"REQ-L02 clicking the overview's right end shows the enemy's base")
+		battle.hud.goto_overview_fraction(0.5)
+		var middle := (battle.camera_min() + battle.camera_max()) * 0.5
+		check(absf(battle.camera_x - middle) < 1.0,
+			"REQ-L02 clicking the overview's middle shows the middle of the field")
+	battle.free()
+
+
+func _test_hud_stays_out_of_the_lane() -> void:
+	# The zero-slop rule, made measurable: no piece of the interface may sit over the band the
+	# fighters stand in. The band is derived from the data (ground line, drawn unit height and
+	# the room a head-height health bar needs), not from a screenshot, so a HUD that grows by
+	# six pixels fails here before it is committed.
+	var scene: PackedScene = BATTLE_SCENE
+	var node := scene.instantiate()
+	var battle := node as Battle
+	battle.setup({"seed": 11, "no_hud": false, "player_ai": true, "enemy_ai": true})
+	root.add_child(battle)
+	if battle.hud == null:
+		check(false, "REQ-L05 the HUD exists to be measured")
+		battle.free()
+		return
+	var field: Dictionary = battle.data.balance.get("battlefield", {})
+	var ground_y := float(field.get("ground_y", 0.0))
+	var unit_h := float(field.get("unit_display_height", 0.0))
+	var bar_room := 46.0
+	var band_top := ground_y - unit_h - bar_room
+	var band_bottom := float(field.get("hud_bottom_panel_y", ground_y))
+	check(band_bottom > band_top,
+		"REQ-L05 the fighting band is a real interval",
+		"%.0f..%.0f" % [band_top, band_bottom])
+
+	# Give the match something to show: a wounded unit, a queued recruit and a live banner are
+	# the three pieces that earn themselves new rows.
+	battle.step(1.0)
+	var hud_nodes := _find_all(battle.hud, "Control")
+	check(hud_nodes.size() > 10, "REQ-L05 the HUD is on screen to be measured",
+		str(hud_nodes.size()))
+	var offenders: Array = []
+	var viewport := Vector2(root.size)
+	for control in hud_nodes:
+		var node2d := control as Control
+		if node2d == null or not node2d.is_visible_in_tree():
+			continue
+		var rect := node2d.get_global_rect()
+		if rect.size.x < 3.0 or rect.size.y < 3.0:
+			continue
+		# A full-bleed layout wrapper paints nothing: every plate inside it is measured on its
+		# own, so skipping the wrapper cannot hide a panel that covers the lane.
+		if rect.size.x >= viewport.x - 0.5 and rect.size.y >= viewport.y - 0.5:
+			continue
+		# A full-width panel is what the rule is about; a 3 px divider cannot cover anything.
+		if rect.end.y <= band_top or rect.position.y >= band_bottom:
+			continue
+		# The lane is the whole width of the field, so any overlap at all counts.
+		offenders.append("%s(%.0f..%.0f)" % [node2d.name, rect.position.y, rect.end.y])
+	check(offenders.is_empty(),
+		"REQ-L05 no visible HUD element overlaps the fighting band",
+		"band %.0f..%.0f: %s" % [band_top, band_bottom, ", ".join(offenders)])
 	battle.free()
 
 
@@ -1475,7 +2203,7 @@ func _test_structure_visuals() -> void:
 			"REQ-K03 %s projectile has a shape" % unit_id, style)
 	check(ranged > 0, "REQ-K03 the roster has ranged units to draw")
 
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 11, "no_hud": true, "player_ai": false, "enemy_ai": false})
@@ -1486,7 +2214,8 @@ func _test_structure_visuals() -> void:
 		if base.node == null:
 			continue
 		var drawn := String(base.node.get_meta("era_visual", ""))
-		var expected := String((data.visuals_for_era(battle.era_index(int(side))).get("base", {}) as Dictionary).get("name", ""))
+		var era_base: Dictionary = data.visuals_for_era(battle.era_index(int(side))).get("base", {})
+		var expected := String(era_base.get("name", ""))
 		check(drawn == expected, "REQ-K02 base %d draws its era's silhouette" % int(side),
 			"%s vs %s" % [drawn, expected])
 		check(String(base.node.get_meta("damage", "")) == "sound",
@@ -1552,7 +2281,7 @@ func _test_structure_visuals() -> void:
 
 
 func _test_team_identity() -> void:
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 7, "no_hud": true})
@@ -1562,31 +2291,29 @@ func _test_team_identity() -> void:
 	check(battle.TEAM_NAMES[Battle.SIDE_PLAYER] == "blue"
 		and battle.TEAM_NAMES[Battle.SIDE_ENEMY] == "orange",
 		"REQ-C04 the team names are the ones the art pipeline tinted")
-	var unit := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 300.0)
-	var ring := unit.node.get_node_or_null("TeamRing")
-	check(ring != null, "REQ-C04 every unit carries a shape marker, not only a hue")
-	# The playtest's "floating ovals": the ring was drawn at the sprite's head and painted over
-	# it. A marker belongs at the feet and under the body, so it measures both here.
-	if ring != null:
-		var ring_node := ring as Polygon2D
-		check(ring_node.position.y >= float(battle._unit_height) - 12.0,
-			"REQ-G06 the ground ring sits at the unit's feet, not above its head",
-			"ring y %.1f, unit height %.1f" % [ring_node.position.y, battle._unit_height])
-		check(ring_node.position.y <= float(battle._unit_height) + 2.0,
-			"REQ-G06 the ground ring does not fall below the feet either",
-			"ring y %.1f" % ring_node.position.y)
-		check(ring_node.z_index < 0,
-			"REQ-G06 the ground ring draws under the body, never over the sprite",
-			"z %d vs sprite z 0" % ring_node.z_index)
-		check(ring_node.color.a < 0.6,
-			"REQ-G06 the ground ring is a translucent mark, not a solid plate",
-			"alpha %.2f" % ring_node.color.a)
-		var ring_top := 1e9
-		for point in ring_node.polygon:
-			ring_top = minf(ring_top, (point as Vector2).y)
-		check(ring_node.position.y + ring_top >= float(battle._unit_height) - 14.0,
-			"REQ-G06 no part of the ground ring rises above the unit's feet line",
-			"highest ring point %.1f, feet %.1f" % [ring_node.position.y + ring_top, battle._unit_height])
+	var unit := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 300.0)
+	# The playtest's "floating team ovals" were an ellipse drawn over the body of every unit.
+	# The team cue is the sprite's own team tint plus the shape badge in the HUD, so a unit
+	# view carries no plate, ring or oval of its own at all (zero-slop rule, REQ-C04).
+	check(unit.node.get_node_or_null("TeamRing") == null,
+		"REQ-C04 no coloured oval is drawn over a unit's body")
+	var overlaid := 0
+	for child in unit.node.get_children():
+		if child is Polygon2D or child is Sprite2D:
+			var node2d := child as Node2D
+			# A body-anchored overlay sits inside the sprite's box. The contact shadow is the
+			# one thing allowed under it, and it is below the feet by construction.
+			if node2d.position.y < float(battle._unit_height) - 6.0:
+				overlaid += 1
+	check(overlaid == 0, "REQ-G06 nothing is drawn over the unit but its own sprite",
+		"%d overlay(s)" % overlaid)
+	var shadow := unit.node.get_node_or_null("ContactShadow") as Node2D
+	check(shadow != null, "REQ-G06 the unit stands on a contact shadow")
+	if shadow != null:
+		check(absf(shadow.position.y - (float(battle._unit_height) - 3.0)) < 1.0,
+			"REQ-G06 the contact shadow sits at the feet, not at the head",
+			"shadow y %.1f, unit height %.1f" % [shadow.position.y, battle._unit_height])
+		check(shadow.z_index < 0, "REQ-G06 the contact shadow draws under the body")
 	battle._sync_views()
 	var hp_bar := unit.node.get_node_or_null("HpBar") as Node2D
 	check(hp_bar != null and not hp_bar.visible,
@@ -1596,97 +2323,146 @@ func _test_team_identity() -> void:
 		battle._sync_views()
 		check(hp_bar.visible,
 			"REQ-D02 a wounded unit shows its bar again")
-	var enemy := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 900.0)
+	var enemy := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 900.0)
 	check(enemy.anim.flip_h != unit.anim.flip_h,
 		"REQ-C04 the two sides face each other by direction as well")
 	battle.free()
 
 
-func _upper_body_bias(image: Image) -> float:
-	## Positive when the upper-body silhouette reaches further right than left. The delivered
-	## unit sheets are side views whose head and weapon sit on the facing side, so the sign of
-	## this measure is the direction the drawing looks.
+func _face_bias(image: Image):
+	## Positive when the FACE sits right of the head's own axis: the direction the drawing looks.
+	##
+	## This replaces a silhouette-centroid measure that was wrong often enough to certify a
+	## moonwalking army. A club held behind the hip and a spear held forward drag a centroid in
+	## opposite directions, so the centroid describes the props, not the face. The bright pixels
+	## of the head - the eye and the lit side of the face - do not have that ambiguity: in all
+	## twelve delivered sheets they sit on the side the character is looking towards.
+	##
+	## Returns null when the frame has no readable bright region in its head band, so the caller
+	## can report a unit it cannot certify instead of reading noise as a direction.
 	if image == null:
-		return 0.0
+		return null
 	var w := image.get_width()
 	var h := image.get_height()
 	var top := -1
 	var bottom := -1
-	for y in range(0, h, 4):
-		for x in range(0, w, 4):
-			if image.get_pixel(x, y).a > 0.03:
+	for y in range(h):
+		for x in range(w):
+			if image.get_pixel(x, y).a > 0.12:
 				if top < 0:
 					top = y
 				bottom = y
+				break
 	if top < 0:
-		return 0.0
-	var limit := top + maxi(1, int(float(bottom - top) * 0.55))
+		return null
+	var limit := top + maxi(2, int(float(bottom - top) * 0.26))
 	var sum := 0.0
 	var count := 0
 	var xmin := w
 	var xmax := -1
-	for y in range(top, limit, 2):
-		for x in range(0, w, 2):
-			if image.get_pixel(x, y).a > 0.03:
+	for y in range(top, mini(limit, h)):
+		for x in range(w):
+			var pixel := image.get_pixel(x, y)
+			if pixel.a <= 0.12:
+				continue
+			xmin = mini(xmin, x)
+			xmax = maxi(xmax, x)
+			var red := pixel.r * 255.0
+			var green := pixel.g * 255.0
+			var blue := pixel.b * 255.0
+			var brightest := maxf(red, maxf(green, blue))
+			var dimmest := minf(red, minf(green, blue))
+			if dimmest > 196.0 and brightest - dimmest < 40.0:
 				sum += float(x)
 				count += 1
-				xmin = mini(xmin, x)
-				xmax = maxi(xmax, x)
-	if count == 0:
-		return 0.0
+	if count < 4 or xmax <= xmin:
+		return null
 	var centre := sum / float(count)
-	var left := centre - float(xmin)
-	var right := float(xmax) - centre
-	return (right - left) / maxf(float(xmax - xmin), 1.0)
+	var axis := 0.5 * (float(xmin) + float(xmax))
+	return (centre - axis) / maxf(float(xmax - xmin), 1.0)
 
 
 func _test_unit_facing() -> void:
-	## The moonwalk regression (REQ-C04). Two independent claims: the runtime flip matches the
-	## direction each side walks, in every animation state; and the declared source handing
-	## matches what the delivered pixels actually show, so a silent art re-delivery cannot
-	## reinstate the bug without failing here.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	## The moonwalk regression (REQ-C04), rebuilt around what the art actually is.
+	##
+	## An earlier version of this test certified the facing by measuring where the upper-body
+	## silhouette's mass sits, and it was wrong: the club behind a hip and a spear held forward
+	## move that centroid in opposite directions, so eight of the twelve sheets measured "left"
+	## and four measured "right" while every one of them was drawn looking right. The army
+	## moonwalked with a green suite.
+	##
+	## The test now claims three things instead, each of which can fail on its own:
+	##   1. every declared unit carries an explicit `faces` value in units.json,
+	##   2. the runtime mirror is derived from it - the player is mirrored exactly when the sheet
+	##      does not already look right, and the enemy is its opposite, in every state, and
+	##   3. the pixels agree with the declaration: the face is the brightest part of the head, and
+	##      its offset from the head's own axis points the way the drawing looks. This is a
+	##      corroboration on the roster, and it names the units it cannot read instead of
+	##      pretending to measure them.
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 5, "no_hud": true})
 	root.add_child(battle)
-	var player := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 300.0)
-	var enemy := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 900.0)
+	var player := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 300.0)
+	var enemy := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 900.0)
 	for cycle in ["idle", "walk", "attack", "hit", "death"]:
 		battle._play(player, cycle, true)
 		battle._play(enemy, cycle, true)
 		check(player.anim.animation == cycle
-			and player.anim.flip_h == battle.flip_for(Battle.SIDE_PLAYER),
+			and player.anim.flip_h == battle.flip_for(Battle.SIDE_PLAYER, "mythic_hoplite"),
 			"REQ-C04 the player's %s frames are mirrored to face right" % cycle,
 			"flip %s" % str(player.anim.flip_h))
 		check(enemy.anim.animation == cycle
-			and enemy.anim.flip_h == battle.flip_for(Battle.SIDE_ENEMY),
+			and enemy.anim.flip_h == battle.flip_for(Battle.SIDE_ENEMY, "mythic_hoplite"),
 			"REQ-C04 the enemy's %s frames are mirrored to face left" % cycle,
 			"flip %s" % str(enemy.anim.flip_h))
 	check(battle.flip_for(Battle.SIDE_PLAYER) != battle.flip_for(Battle.SIDE_ENEMY),
 		"REQ-C04 the two sides do not share the same mirror")
-	# Pixel evidence: the idle drawing's upper-body bias says which way the art faces, and the
-	# flip has to cancel it for the player so the units look the way they walk.
-	var declared_left := battle.source_faces() == "left"
-	var measured := 0
-	var units := ["prehistoric_melee", "classical_spearman", "medieval_knight",
-		"futuristic_heavy"]
+
+	# Every declared unit, not a sample: the facing rule is a property of the roster.
+	var units: Array = []
+	for era in range(battle.data.era_count()):
+		for unit_id in battle.data.roster(era):
+			if not units.has(unit_id):
+				units.append(unit_id)
+	check(units.size() >= 3, "REQ-C04 the roster has units to measure", str(units.size()))
+	var read_ok := 0
+	var unreadable: Array = []
 	for unit_id in units:
+		var declared := String(battle.data.unit(unit_id).get("faces", ""))
+		check(declared == "left" or declared == "right",
+			"REQ-C04 %s declares which way its sheets face" % unit_id, declared)
+		check(battle.source_faces(unit_id) == declared,
+			"REQ-C04 %s reads its declaration, not a global guess" % unit_id)
+		# The player walks right, the enemy walks left, and the mirror is whatever closes the
+		# gap between the drawing's direction and the body's. Derived, not asserted by hand.
+		var player_flip := battle.flip_for(Battle.SIDE_PLAYER, unit_id)
+		var enemy_flip := battle.flip_for(Battle.SIDE_ENEMY, unit_id)
+		check(player_flip == (declared == "left"),
+			"REQ-C04 %s is mirrored exactly when its sheet does not look right" % unit_id,
+			"declared %s, flip %s" % [declared, str(player_flip)])
+		check(enemy_flip != player_flip,
+			"REQ-C04 %s faces its enemy in the opposite mirror" % unit_id)
+		# The face is the brightest region of the head. Its offset from the head's own axis
+		# says which way the drawing looks, in idle and in walk: a walk frame re-exported
+		# mirrored is exactly the moonwalk, and an idle-only check would miss it.
 		var frames := battle.frames_for(unit_id, Battle.SIDE_PLAYER)
-		var texture: Texture2D = frames.get_frame_texture("idle", 0)
-		var bias := _upper_body_bias(texture.get_image() if texture != null else null)
-		check(bias < 0.0 if declared_left else bias > 0.0,
-			"REQ-C04 %s source frames face %s, as declared" % [unit_id, battle.source_faces()],
-			"bias %.3f" % bias)
-		if bias < 0.0:
-			measured += 1
-	# A left-facing sheet that is mirrored faces right, so "looks right" is exactly
-	# (measured left == flipped): the flip cancels the source's handing.
-	var source_left := measured * 2 > units.size()
-	var player_faces_right := source_left == battle.flip_for(Battle.SIDE_PLAYER)
-	check(player_faces_right,
-		"REQ-C04 after the flip the player's sprite looks the way it walks",
-		"%d/%d sheets measured left-facing" % [measured, units.size()])
+		for cycle in ["idle", "walk"]:
+			var texture: Texture2D = frames.get_frame_texture(cycle, 0)
+			var bias = _face_bias(texture.get_image() if texture != null else null)
+			if bias == null:
+				unreadable.append("%s/%s" % [unit_id, cycle])
+				continue
+			var faces_right: bool = float(bias) > 0.0
+			if faces_right == (declared == "right"):
+				read_ok += 1
+			else:
+				unreadable.append("%s/%s(%+.3f)" % [unit_id, cycle, float(bias)])
+	var readable := units.size() * 2
+	check(read_ok * 4 >= readable * 3,
+		"REQ-C04 the pixels corroborate the declared facing for the roster",
+		"%d/%d readable, unread: %s" % [read_ok, readable, ", ".join(unreadable)])
 	battle.free()
 
 
@@ -1698,7 +2474,7 @@ func _test_depth_ordering() -> void:
 	# every unit, and the floating damage text owns one above both. The last two are asserted
 	# on a real shot and a real hit, because a layer that is ordered but never used hides the
 	# same defect an unordered one does.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
 	battle.setup({"seed": 13, "no_hud": true, "player_ai": false, "enemy_ai": false})
@@ -1713,12 +2489,12 @@ func _test_depth_ordering() -> void:
 		return
 
 	# Depth comes from the lane position, in both directions, and never from spawn order.
-	var left := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 300.0)
-	var right := battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 900.0)
+	var left := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 300.0)
+	var right := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 900.0)
 	check(right.node.z_index > left.node.z_index,
 		"REQ-G06 the unit further along the lane draws in front",
 		"%d vs %d" % [right.node.z_index, left.node.z_index])
-	var newcomer := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_melee", 200.0)
+	var newcomer := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 200.0)
 	check(newcomer.node.z_index < left.node.z_index,
 		"REQ-G06 the newest unit does not push itself in front of an older one",
 		"%d vs %d" % [newcomer.node.z_index, left.node.z_index])
@@ -1748,8 +2524,8 @@ func _test_depth_ordering() -> void:
 		"%d vs %d" % [effect_layer.z_index, projectile_layer.z_index])
 
 	# A shot that is actually in the air, and a hit that actually happened.
-	var hunter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "prehistoric_hunter", 400.0)
-	battle.spawn_unit_at(Battle.SIDE_ENEMY, "prehistoric_melee", 480.0)
+	var hunter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", 400.0)
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 480.0)
 	hunter.cooldown = 0.0
 	battle.step(0.02)
 	check(battle.projectiles.size() == 1,
@@ -1851,7 +2627,7 @@ func _test_data_failure() -> void:
 
 	# The menu: no Play button, because there is nothing behind it.
 	var previous := GameData.install_for_test(incomplete)
-	var menu: Node = (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	var menu: Node = (MAIN_MENU_SCENE as PackedScene).instantiate()
 	root.add_child(menu)
 	var play_found := false
 	for button in _find_all(menu, "Button"):
@@ -1863,7 +2639,7 @@ func _test_data_failure() -> void:
 	menu.free()
 
 	# The battlefield: refuses before it builds anything, and its clock never starts.
-	var battle_node: Node = (load("res://scenes/battle.tscn") as PackedScene).instantiate()
+	var battle_node: Node = (BATTLE_SCENE as PackedScene).instantiate()
 	var battle := battle_node as Battle
 	battle.setup({"seed": 5, "no_hud": true})
 	root.add_child(battle)
@@ -1882,7 +2658,7 @@ func _test_data_failure() -> void:
 	GameData.install_for_test(previous)
 
 	# A valid data set still boots: the refusal must not be a screen the game cannot leave.
-	check(GameData.shared().ok() and GameData.shared().era_count() == 5,
+	check(GameData.shared().ok() and GameData.shared().era_count() == 3,
 		"REQ-H05 the real data set is still the one the game runs on")
 
 	DirAccess.remove_absolute(BROKEN_DIR + "/balance.json")
@@ -1909,6 +2685,19 @@ func _any_message(messages: PackedStringArray, needle: String) -> bool:
 
 
 func _test_generated_art() -> void:
+	## REQ-L01/L05: what is actually in the project, and whether the view uses it. Split into
+	## the parts a reader can hold in their head - the manifest's own claims, the backdrop's
+	## depth order, the soundscape - because the single function that held all three was 321
+	## lines long, and a suite nobody can read is a suite nobody trusts. Nothing here is new:
+	## it is the same assertions in the same order, one level down.
+	_test_art_manifest()
+	_test_structure_contract_fixtures()
+	_test_delivered_art_bindings()
+	_test_backdrop_layers()
+
+
+func _test_art_manifest() -> void:
+	## The art manifest ships, counts, and claims no approval it has not been given.
 	# REQ-L01/L05: what is actually in the project, and whether the view uses it. Every claim
 	# below is read from the shipped tree or from a node in a built scene, never from the
 	# manifest's own promises.
@@ -1963,7 +2752,18 @@ func _test_generated_art() -> void:
 			check(sprite != null, "REQ-L01 %s has an illustrated %s" % [era_id, kind],
 				str(ArtLibrary.missing()))
 			if sprite != null:
-				var relative := "structures/%s_%s.png" % [kind, era_id]
+				# The file an era borrows is named after the delivered age it borrows from
+				# (ArtLibrary.ERA_ART), so the check names the file that is actually read.
+				# The era's own art wins over the age it borrows (ArtLibrary.art_names), so the
+				# file named here is the first of those two that exists - the one actually read.
+				var relative := ""
+				for art_name in ArtLibrary.art_names(era_id):
+					var candidate := "structures/%s_%s.png" % [kind, art_name]
+					if ResourceLoader.exists("res://assets/" + candidate):
+						relative = candidate
+						break
+				if relative == "":
+					relative = "structures/%s_%s.png" % [kind, ArtLibrary.era_art(era_id)]
 				var row: Dictionary = data.visuals_for_era(era_index).get(kind, {})
 				var box_w := float(int(row.get("width", 0)))
 				var box_h := float(int(row.get("height", 0)))
@@ -2019,7 +2819,7 @@ func _test_generated_art() -> void:
 					"REQ-L01 %s %s draws at the height its era declares" % [era_id, kind],
 					"visible %.1f of %.0f px (%.1f %%, the contract is %.0f %%); the canvas fits "
 					% [visible_h, box_h, 100.0 * visible_h / maxf(box_h, 1.0),
-					   MIN_VISIBLE_FILL * 100.0]
+					MIN_VISIBLE_FILL * 100.0]
 					+ "at %.1f px, so %.1f px of it is transparent" % [drawn_h, drawn_h - visible_h])
 				# Rect2i.end is exclusive, so a drawing on the last row ends at the height.
 				check(bounds.end.y == sprite.get_height(),
@@ -2036,10 +2836,14 @@ func _test_generated_art() -> void:
 				check(visible_w >= MIN_VISIBLE_WIDTH_SHARE * box_w,
 					"REQ-L01 %s %s is a building and not a sliver" % [era_id, kind],
 					"visible %.1f of %.0f px wide" % [visible_w, box_w])
-	_test_structure_contract_fixtures()
-	_test_delivered_art_bindings()
 
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+
+
+func _test_backdrop_layers() -> void:
+	## The built scene draws its backdrop from data: the plate, the midground and the
+	## ground band in that order, the props behind the lane, and the shake as a setting
+	## rather than a rule.
+	var scene: PackedScene = BATTLE_SCENE
 	var battle := scene.instantiate() as Battle
 	battle.setup({"seed": 3, "no_hud": true})
 	root.add_child(battle)
@@ -2055,17 +2859,51 @@ func _test_generated_art() -> void:
 	for child in battle.background().get_children():
 		if String(child.name).begins_with("Art"):
 			order.append(String(child.name))
-	check(order.find("ArtField") < order.find("ArtMid")
-		and order.find("ArtMid") < order.find("ArtGround"),
+	# The plates are tiled groups now that the lane is wider than the window, so the order is
+	# asserted on the groups the tiles live in.
+	check(order.find("ArtFieldGroup") < order.find("ArtMidGroup")
+		and order.find("ArtMidGroup") < order.find("ArtGround"),
 		"REQ-L01 the midground layer draws between the plate and the ground band",
 		", ".join(order))
+	check(battle.background().get_node_or_null("ArtGroundLine") == null,
+		"REQ-L01 no full-width horizontal ground line is drawn over the plate")
+	var art_ground := battle.background().get_node_or_null("ArtGround") as Sprite2D
+	if art_ground != null:
+		check(art_ground.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST,
+			"REQ-L01 the ground band uses nearest filtering", str(art_ground.texture_filter))
+	var field_group := battle.background().get_node_or_null("ArtFieldGroup") as Node2D
+	var mid_group := battle.background().get_node_or_null("ArtMidGroup") as Node2D
+	check(field_group != null and field_group.get_child_count() >= 3,
+		"REQ-L01 the plate is tiled across the wider lane, not stretched",
+		str(field_group.get_child_count()) if field_group != null else "no group")
+	if field_group != null:
+		var stretched := 0
+		var filtered := 0
+		for tile in field_group.get_children():
+			var sprite := tile as Sprite2D
+			if sprite != null and absf(sprite.scale.x - 1.0) > 0.01:
+				stretched += 1
+			if sprite != null and sprite.texture_filter != CanvasItem.TEXTURE_FILTER_NEAREST:
+				filtered += 1
+		check(stretched == 0,
+			"REQ-L01 no plate is scaled horizontally into a smear",
+			"%d tile(s) stretched" % stretched)
+		check(filtered == 0,
+			"REQ-L01 every backdrop tile uses nearest filtering",
+			"%d tile(s) filtered" % filtered)
 	# The parallax is the depth: the same shake has to move the plate least and the ground
 	# most, with the midground layer between them.
+	# Layer positions are compared by how far the shake MOVED them, not by their absolute
+	# x: each layer starts on its own tiling phase, so absolute positions say nothing about
+	# depth. The claim is about how much a shake slides one layer against another.
+	var before_field: float = field_group.position.x if field_group != null else 0.0
+	var before_mid: float = mid_group.position.x if mid_group != null else 0.0
+	var before_ground: float = battle.background().get_node("ArtGround").position.x
 	battle.background().set_parallax(Vector2(10.0, 0.0))
-	var moved_field: float = battle.background().get_node("ArtField").position.x
-	var moved_mid: float = battle.background().get_node("ArtMid").position.x
-	var moved_ground: float = battle.background().get_node("ArtGround").position.x
-	check(moved_field < moved_mid and moved_mid < moved_ground,
+	var moved_field: float = (field_group.position.x if field_group != null else 0.0) - before_field
+	var moved_mid: float = (mid_group.position.x if mid_group != null else 0.0) - before_mid
+	var moved_ground: float = battle.background().get_node("ArtGround").position.x - before_ground
+	check(moved_field < moved_mid and moved_mid < moved_ground and moved_field > 0.0,
 		"REQ-L01 the midground layer slides between the plate and the ground band",
 		"%.1f < %.1f < %.1f" % [moved_field, moved_mid, moved_ground])
 	battle.background().set_parallax(Vector2.ZERO)
@@ -2196,12 +3034,28 @@ func _test_generated_art() -> void:
 	ArtLibrary.clear_cache()
 
 
-func _find_all(root_node: Node, class_name_: String) -> Array:
+
+func _era_phrase(count: int) -> String:
+	## The words a player reads for a given era count, so a check can hold the menu's scope
+	## line to the data without the test owning a second copy of the number.
+	match count:
+		2:
+			return "two eras"
+		3:
+			return "three eras"
+		4:
+			return "four eras"
+		5:
+			return "five eras"
+	return "%d eras" % count
+
+
+func _find_all(root_node: Node, type_name: String) -> Array:
 	var found: Array = []
 	for child in root_node.get_children():
-		if child.is_class(class_name_):
+		if child.is_class(type_name):
 			found.append(child)
-		found.append_array(_find_all(child, class_name_))
+		found.append_array(_find_all(child, type_name))
 	return found
 
 
@@ -2410,7 +3264,7 @@ func _test_delivered_art_bindings() -> void:
 		check(prop != null, "REQ-K04 %s scenery prop loads" % era_id)
 
 	# 4. A shot in flight is the delivered sprite, fitted to the shape's declared size.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var battle := scene.instantiate() as Battle
 	battle.setup({"seed": 17, "no_hud": true, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)
@@ -2486,7 +3340,7 @@ func _test_delivered_art_bindings() -> void:
 	var drawn_kinds := 0
 	for kind in fx_rows:
 		var before := fx_battle.effect_count()
-		var mark := fx_battle._spawn_effect(String(kind), 400.0, fx_battle._ground_y - 40.0,
+		var mark := fx_battle._spawn_effect(String(kind), 400.0, fx_battle.ground_y() - 40.0,
 			Color(0.5, 0.5, 0.5))
 		if mark == null:
 			continue
@@ -2497,7 +3351,7 @@ func _test_delivered_art_bindings() -> void:
 			check(mark.get_child_count() == 1,
 				"REQ-L06 a drawn effect does not also spawn particles, so one impact is one mark")
 		fx_battle.effects[before]["t"] = float(fx_battle.effects[before]["life"]) + 0.01
-		fx_battle._tick_effects(0.0)
+		fx_battle.tick_effects(0.0)
 		check(fx_battle.effect_count() == before,
 			"REQ-L06 the %s effect frees itself on its own lifetime" % kind)
 	check(drawn_kinds >= 5, "REQ-L06 every declared effect kind draws its delivery",

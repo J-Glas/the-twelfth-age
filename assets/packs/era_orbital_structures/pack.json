@@ -1,0 +1,28 @@
+{
+ "id": "era_orbital_structures",
+ "kind": "structures",
+ "source": "local ComfyUI 0.47.5, FLUX.2 Klein 4B fp8 + pixel-art sprite LoRA, seeds 7303, 7304; workflow pipelines/comfyui/era_art_workflow.json",
+ "licence": "Apache-2.0",
+ "facing": "right",
+ "canvas": [
+  160,
+  224
+ ],
+ "anchor": {
+  "x": "centre",
+  "y": "bottom"
+ },
+ "era": "orbital",
+ "palette": "assets/packs/palettes.json -> eras.orbital",
+ "notes": "Normalised by scripts/compose_era_packs.py: native grid recovered, era palette locked in OKLab, integer nearest-neighbour scaling, binary alpha, ground line locked at row 580 for plates.",
+ "canvases": {
+  "base": [
+   172,
+   244
+  ],
+  "turret": [
+   92,
+   122
+  ]
+ }
+}
