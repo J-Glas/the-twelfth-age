@@ -1,0 +1,113 @@
+{
+ "_about": "Staged from the pixel-art package in the art repository by pipelines/phase11_pixel_assets.py. Files are cut from the package's 64x64 sheets; nothing here was drawn in this repository. `package_hashes` states whether the package's own manifest reproduced before staging.",
+ "package": {
+  "frame_layout": {
+   "cell": 64,
+   "cycles": {
+    "attack": [
+     12,
+     16
+    ],
+    "death": [
+     20,
+     23
+    ],
+    "hit": [
+     17,
+     19
+    ],
+    "idle": [
+     0,
+     3
+    ],
+    "walk": [
+     4,
+     11
+    ]
+   },
+   "facing": "right",
+   "frames": 24,
+   "ground_y": 59
+  },
+  "path": "C:\\Users\\jensg\\AppData\\Local\\AgeEvolutionRunners\\vibe-work\\art\\pixel",
+  "revision": "d72fcc6dd7e222bc24ea0498a9772cbb1bbdf1b1"
+ },
+ "package_hash_mismatch": [
+  "spritesheets/classical_shieldbearer_sheet_64x64.png",
+  "spritesheets/futuristic_heavy_sheet_64x64.png",
+  "spritesheets/futuristic_scout_sheet_64x64.png",
+  "spritesheets/industrial_rifle_sheet_64x64.png",
+  "spritesheets/medieval_archer_sheet_64x64.png",
+  "spritesheets/medieval_armored_sheet_64x64.png",
+  "spritesheets/medieval_knight_sheet_64x64.png",
+  "spritesheets/prehistoric_melee_sheet_64x64.png",
+  "spritesheets/prehistoric_ranged_sheet_64x64.png",
+  "team_orange/classical_shieldbearer_sheet_64x64.png",
+  "team_orange/futuristic_heavy_sheet_64x64.png",
+  "team_orange/futuristic_scout_sheet_64x64.png",
+  "team_orange/industrial_rifle_sheet_64x64.png",
+  "team_orange/medieval_archer_sheet_64x64.png",
+  "team_orange/medieval_armored_sheet_64x64.png",
+  "team_orange/medieval_knight_sheet_64x64.png",
+  "team_orange/prehistoric_melee_sheet_64x64.png",
+  "team_orange/prehistoric_ranged_sheet_64x64.png"
+ ],
+ "roster": {
+  "arcane_melee": "medieval_armored",
+  "arcane_ranged": "medieval_archer",
+  "arcane_siege": "medieval_knight",
+  "mythic_melee": "prehistoric_melee",
+  "mythic_ranged": "prehistoric_ranged",
+  "mythic_siege": "classical_shieldbearer",
+  "orbital_melee": "futuristic_scout",
+  "orbital_ranged": "industrial_rifle",
+  "orbital_siege": "futuristic_heavy"
+ },
+ "sheets": {
+  "arcane_melee": {
+   "cells": 48,
+   "drawn_pixels": 42816,
+   "package_unit": "medieval_armored"
+  },
+  "arcane_ranged": {
+   "cells": 48,
+   "drawn_pixels": 46176,
+   "package_unit": "medieval_archer"
+  },
+  "arcane_siege": {
+   "cells": 48,
+   "drawn_pixels": 45324,
+   "package_unit": "medieval_knight"
+  },
+  "mythic_melee": {
+   "cells": 48,
+   "drawn_pixels": 40708,
+   "package_unit": "prehistoric_melee"
+  },
+  "mythic_ranged": {
+   "cells": 48,
+   "drawn_pixels": 51844,
+   "package_unit": "prehistoric_ranged"
+  },
+  "mythic_siege": {
+   "cells": 48,
+   "drawn_pixels": 44442,
+   "package_unit": "classical_shieldbearer"
+  },
+  "orbital_melee": {
+   "cells": 48,
+   "drawn_pixels": 39266,
+   "package_unit": "futuristic_scout"
+  },
+  "orbital_ranged": {
+   "cells": 48,
+   "drawn_pixels": 42738,
+   "package_unit": "industrial_rifle"
+  },
+  "orbital_siege": {
+   "cells": 48,
+   "drawn_pixels": 57508,
+   "package_unit": "futuristic_heavy"
+  }
+ }
+}

@@ -112,6 +112,9 @@ class Fighter extends RefCounted:
 	## tower, so its shot has to start at the barrel on that slot instead of at the lane's one
 	## projectile height. Drawing only: no rule reads a shot's y. -1 means "the lane's height".
 	var fire_y: float = -1.0
+	## How long the turret's sheet still plays its shot. Presentation only: `_fire` sets it and
+	## the frame picker reads it, and no rule asks what frame a weapon is drawn on.
+	var turret_fire: float = 0.0
 	var node: Node2D = null
 	var anim: AnimatedSprite2D = null
 	var transition_ghost: Sprite2D = null
@@ -174,6 +177,10 @@ static var selected_difficulty: String = ""
 var _ai_timer: Dictionary = {SIDE_PLAYER: 0.0, SIDE_ENEMY: 0.0}
 var _next_uid: int = 1
 var _frames_cache: Dictionary = {}
+## The cell a unit's frames are drawn in and the row its feet stand on, measured once per sheet:
+## the delivered cells are 256 px and the staged pixel package's are 64, and a sprite scaled by
+## a constant 256 drew the pixel art a quarter of the size it was drawn at.
+var _cell_cache: Dictionary = {}
 ## The simulation's generator, and the only one whose draws may change the match. Anything
 ## that exists for the player's eyes draws from the effect layer's own generator instead
 ## (`game/scripts/battle_fx.gd`, seeded from the match seed with its own salt): while both
@@ -1143,6 +1150,7 @@ func _process(delta: float) -> void:
 	_sync_views()
 	_tick_animation_blends(delta)
 	_refresh_structure_damage()
+	_tick_turret_frames(delta)
 	_tick_shake(delta)
 
 
@@ -1267,6 +1275,8 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 		_spawn_impact_dust(attacker, target)
 	if attacker.anim != null and attacker.kind == "unit":
 		_play(attacker, "attack", true)
+	if attacker.kind == "turret":
+		attacker.turret_fire = TURRET_FIRE_SECONDS
 
 
 func _projectile_height() -> float:
@@ -1909,6 +1919,37 @@ func _sheet_for(unit_id: String) -> String:
 	return alias if alias != "" else unit_id
 
 
+func _cell_geometry(unit_id: String, side: int) -> Dictionary:
+	## `cell` is the frame the unit is drawn in, `ground` is the row its feet stand on counted
+	## from the top of that frame - `ground == cell.y` means the feet are on the last row, which
+	## is what the delivered 256 px sheets do. Measured from the idle frame and cached, because
+	## the numbers decide the sprite's scale and its place, not its pixels.
+	var key := "%s|%d" % [unit_id, side]
+	if _cell_cache.has(key):
+		return _cell_cache[key]
+	var geometry := {"cell": Vector2(256.0, 256.0), "ground": 256.0}
+	var frame: Texture2D = frames_for(unit_id, side).get_frame_texture("idle", 0)
+	if frame != null:
+		var image := frame.get_image()
+		if image != null and image.get_width() > 0 and image.get_height() > 0:
+			geometry = {
+				"cell": Vector2(float(image.get_width()), float(image.get_height())),
+				"ground": float(_lowest_drawn_row(image) + 1),
+			}
+	_cell_cache[key] = geometry
+	return geometry
+
+
+func _lowest_drawn_row(image: Image) -> int:
+	## The last row of the frame that has ink on it. Read bottom-up so an idle pose that stands
+	## on its ground line costs one row of the cell, not the whole cell.
+	for y in range(image.get_height() - 1, -1, -1):
+		for x in range(image.get_width()):
+			if image.get_pixel(x, y).a > 0.12:
+				return y
+	return image.get_height() - 1
+
+
 func frames_for(unit_id: String, side: int) -> SpriteFrames:
 	var key := "%s|%d" % [unit_id, side]
 	if _frames_cache.has(key):
@@ -1979,6 +2020,12 @@ func _cycle_speed(unit_id: String, cycle: String, frame_count: int, base_fps: fl
 ## it. A unit re-delivered looking the other way is re-declared in one JSON field.
 const CANONICAL_FACING := "right"
 
+## How long a mounted turret's sheet shows the shot and then the recoil, in real seconds. The
+## four frames are idle, aim, fire, recoil; the shot reads as a flash and the rest of the hold
+## as the weapon coming back up, so the mount is never a still picture while it fights. It is a
+## display term like the frame blend below: no rule reads it.
+const TURRET_FIRE_SECONDS := 0.24
+
 
 func source_faces(unit_id: String = "") -> String:
 	## The declared handing of one unit's sheets, so a test can hold the pixels against it.
@@ -2006,9 +2053,15 @@ func _build_unit_view(f: Fighter) -> void:
 	anim.name = "Anim"
 	anim.centered = false
 	anim.sprite_frames = frames_for(f.unit_id, f.side)
-	anim.scale = Vector2(_unit_height / 256.0, _unit_height / 256.0)
+	# The cell decides the scale and the seat. A 256 px delivery fills its cell, so this is the
+	# `_unit_height / 256` it always was; a 64 px pixel cell is scaled up whole and its feet are
+	# put on the ground line, not on the bottom of a cell it does not fill.
+	var geometry := _cell_geometry(f.unit_id, f.side)
+	var cell: Vector2 = geometry["cell"]
+	var factor: float = _unit_height / maxf(cell.y, 1.0)
+	anim.scale = Vector2(factor, factor)
 	anim.flip_h = flip_for(f.side, f.unit_id)
-	anim.position = Vector2(-_unit_height * 0.5, 0)
+	anim.position = Vector2(-cell.x * factor * 0.5, _unit_height - float(geometry["ground"]) * factor)
 	node.add_child(anim)
 	# A slim bar above the head, not over the body, and hidden until the unit is wounded.
 	f.health_fill = _add_health_bar(node, f, -16.0, 46.0, true)
@@ -2153,8 +2206,8 @@ func _add_slot_seat(node: Node2D, side: int) -> void:
 	var art := node.get_node_or_null("Art") as Sprite2D
 	if art == null or art.texture == null:
 		return
-	var box := Vector2(float(art.texture.get_width()) * art.scale.x,
-		float(art.texture.get_height()) * art.scale.y)
+	# The frame, not the canvas: a turret delivered as a sheet of four is one weapon wide.
+	var box := _art_frame_size(art) * art.scale
 	var seat := Polygon2D.new()
 	seat.name = "Seat"
 	var colour := _team_colour(side)
@@ -2211,6 +2264,44 @@ func _damage_overlay(width: float, height: float, side: int) -> Polygon2D:
 	return damage
 
 
+func _structure_art(kind: String, era: String, state: String, side: int) -> Dictionary:
+	## The drawing one structure wears right now, and how many frames it carries across.
+	##
+	## A turret is the four-frame sheet the delivery ships when it ships one - idle, aim, fire,
+	## recoil - because a mounted weapon that never moves its arm is the one thing on the field
+	## that does not react to the fight. A delivery without a sheet keeps the still it always
+	## had. A base has no animation at all.
+	if kind == "turret":
+		var sheet: Texture2D = ArtLibrary.turret_sheet(era, _team_name(side))
+		if sheet != null:
+			return {"texture": sheet, "frames": ArtLibrary.TURRET_FRAMES.size()}
+	# A still has one frame. Its worn takes are fewer than a base's, and the lookup falls back
+	# from the state the rules declare to the richest take the file actually ships.
+	return {"texture": ArtLibrary.structure_take(kind, era, state, _team_name(side)), "frames": 1}
+
+
+func _art_frame_size(sprite: Sprite2D) -> Vector2:
+	## The drawn size of one frame of a structure's art. A turret sheet carries its frames side
+	## by side, so the canvas is `hframes` times as wide as the weapon that stands on the tower,
+	## and a fit that used the canvas width would shrink the turret by that factor.
+	var texture: Texture2D = sprite.texture
+	if texture == null:
+		return Vector2.ZERO
+	return Vector2(float(texture.get_width()) / float(maxi(sprite.hframes, 1)),
+		float(texture.get_height()) / float(maxi(sprite.vframes, 1)))
+
+
+func _fit_structure_art(sprite: Sprite2D, box: Vector2, fit: float) -> void:
+	## Fit the current frame into the era's footprint and plant it on the node's origin. Both
+	## the first draw and every later swap of take go through here, so a building cannot change
+	## size because a different file happened to have a different canvas.
+	var frame := _art_frame_size(sprite)
+	var scale_factor: float = minf(box.y / maxf(frame.y, 1.0), box.x / maxf(frame.x, 1.0)) * fit
+	sprite.scale = Vector2(scale_factor, scale_factor)
+	var drawn_height := frame.y * scale_factor
+	sprite.position = Vector2(-frame.x * scale_factor * 0.5, -drawn_height)
+
+
 func _redress_structures(side: int) -> void:
 	## An era advance re-dresses the buildings that are already standing.
 	##
@@ -2233,14 +2324,16 @@ func _redress_structures(side: int) -> void:
 		var sprite := node.get_node_or_null("Art") as Sprite2D
 		if sprite == null or sprite.texture == null:
 			continue
-		var drawn := Vector2(float(sprite.texture.get_width()) * sprite.scale.x,
-			float(sprite.texture.get_height()) * sprite.scale.y)
-		var texture: Texture2D = ArtLibrary.structure(kind, era, node.get_meta("worn", false))
+		var drawn := _art_frame_size(sprite) * sprite.scale
+		var art := _structure_art(kind, era, String(node.get_meta("damage", "sound")), side)
+		var texture: Texture2D = art.get("texture")
 		if texture == null:
 			continue
 		sprite.texture = texture
-		var factor: float = minf(drawn.y / float(maxi(texture.get_height(), 1)),
-			drawn.x / float(maxi(texture.get_width(), 1)))
+		sprite.hframes = int(art.get("frames", 1))
+		var new_frame := _art_frame_size(sprite)
+		var factor: float = minf(drawn.y / float(maxi(new_frame.y, 1.0)),
+			drawn.x / float(maxi(new_frame.x, 1.0)))
 		sprite.scale = Vector2(factor, factor)
 
 
@@ -2253,25 +2346,29 @@ func _add_structure_art(node: Node2D, kind: String, side: int, height: float,
 	## the drawing may use - 1.0 for a base, less for a turret mounted in a slot on one. It is
 	## recorded on the sprite so a later worn-take swap refits at the same size.
 	var era := String(data.era(era_index(side)).get("id", ""))
-	var texture: Texture2D = ArtLibrary.structure(kind, era)
+	var art := _structure_art(kind, era, "sound", side)
+	var texture: Texture2D = art.get("texture")
 	if texture == null:
 		return false
 	var sprite := Sprite2D.new()
 	sprite.name = "Art"
 	sprite.texture = texture
 	sprite.centered = false
+	# A turret sheet carries its frames side by side, so the frame decides the fit, not the
+	# canvas: a sprite sliced into four and fitted by its full width is a quarter-size turret.
+	sprite.hframes = int(art.get("frames", 1))
 	# The take is fitted inside the footprint the era already declared — its height and the
 	# width the drawn shape used — so a detailed drawing of a wide building cannot grow past
 	# the hit box the rules give it. The smaller of the two scales wins, which keeps the
 	# picture's proportions and its place on the field.
-	var scale_factor: float = minf(height / float(maxi(texture.get_height(), 1)),
-		width / float(maxi(texture.get_width(), 1))) * fit
-	sprite.scale = Vector2(scale_factor, scale_factor)
-	var drawn_height := float(texture.get_height()) * scale_factor
-	sprite.position = Vector2(-float(texture.get_width()) * scale_factor * 0.5, -drawn_height)
+	var box := Vector2(width, height)
+	_fit_structure_art(sprite, box, fit)
+	var drawn_height := _art_frame_size(sprite).y * sprite.scale.y
 	sprite.flip_h = side == SIDE_ENEMY
 	sprite.set_meta("team_tint", _team_tint(side))
 	sprite.set_meta("fit", fit)
+	sprite.set_meta("damage", "sound")
+	sprite.set_meta("frame", 0)
 	sprite.modulate = _team_tint(side)
 	node.add_child(sprite)
 	# The team cue is not a banner on a pole beside the building any more: a raw square or
@@ -2327,7 +2424,7 @@ func _refresh_structure_damage() -> void:
 			# only being told so by a bar. The swap is between two canvases of identical size
 			# and footprint, so the sprite does not move (REQ-K02).
 			_apply_worn_art(art, "base", String(data.era(era_index(base.side)).get("id", "")),
-				state != "sound")
+				base.side, state)
 			# Worn paint on top of it: soot and a slight list as the building is beaten down,
 			# always from the same declared state thresholds (REQ-K02).
 			var soot := 0.0 if state == "sound" else (0.18 if state == "damaged" else 0.34)
@@ -2361,7 +2458,7 @@ func _refresh_turret_damage(turret: Fighter) -> void:
 	if art == null:
 		return
 	_apply_worn_art(art, "turret", String(data.era(era_index(turret.side)).get("id", "")),
-		state != "sound")
+		turret.side, state)
 	var soot := 0.0 if state == "sound" else (0.18 if state == "damaged" else 0.34)
 	var tint: Color = art.get_meta("team_tint", Color(1, 1, 1))
 	art.modulate = tint.darkened(soot)
@@ -2377,35 +2474,35 @@ func _refresh_turret_damage(turret: Fighter) -> void:
 			node.position.y - drawn * 0.85, Color(0.30, 0.30, 0.34))
 
 
-func _apply_worn_art(art: Sprite2D, kind: String, era: String, worn: bool) -> void:
-	## Swap a structure's drawing between the intact and the worn take, remembering which one is
-	## up so a settled building is not re-read every frame. A missing worn take leaves the intact
-	## drawing in place: `ArtLibrary.structure` falls back to it.
+func _apply_worn_art(art: Sprite2D, kind: String, era: String, side: int,
+		state: String) -> void:
+	## Swap a structure's drawing between the takes its delivery ships, remembering which state
+	## is up so a settled building is not re-read every frame. A state the delivery has no take
+	## for falls back inside `ArtLibrary` and finally to the intact drawing, which is why a
+	## four-state rule reads correctly on a two-take pack (REQ-K02).
 	if art == null or era == "":
 		return
-	var wanted := "worn" if worn else "intact"
-	if String(art.get_meta("art_state", "")) == wanted:
+	if String(art.get_meta("art_state", "")) == state:
 		return
-	var texture: Texture2D = ArtLibrary.structure(kind, era, worn)
+	var riding := _structure_art(kind, era, state, side)
+	var texture: Texture2D = riding.get("texture")
 	if texture == null:
 		return
 	var previous: Texture2D = art.texture
+	var previous_frame := _art_frame_size(art)
 	art.texture = texture
-	# The delivered worn take is the same canvas as the intact one, so the sprite keeps its
-	# scale and its planted feet. A take that is not the same canvas is refitted from the era's
-	# declared footprint rather than left at a scale that belonged to another drawing, at the
-	# same `fit` the structure was drawn with: a turret mounted in a slot on a tower must not
-	# grow to a free-standing one the moment it is hit.
-	if previous == null or previous.get_size() != texture.get_size():
+	art.hframes = int(riding.get("frames", 1))
+	# The takes of one structure are the same canvas, so the sprite keeps its scale and its
+	# planted feet. A take that is not the same canvas is refitted from the era's declared
+	# footprint rather than left at a scale that belonged to another drawing, at the same `fit`
+	# the structure was drawn with: a turret mounted in a slot on a tower must not grow to a
+	# free-standing one the moment it is hit.
+	if previous == null or previous_frame != _art_frame_size(art):
 		var profile: Dictionary = _era_visual_for_era(era).get(kind, {})
 		var box := Vector2(float(profile.get("width", texture.get_width())),
 			float(profile.get("height", texture.get_height())))
-		var scale_factor: float = minf(box.y / float(maxi(texture.get_height(), 1)),
-			box.x / float(maxi(texture.get_width(), 1))) * float(art.get_meta("fit", 1.0))
-		art.scale = Vector2(scale_factor, scale_factor)
-		art.position = Vector2(-float(texture.get_width()) * scale_factor * 0.5,
-			-float(texture.get_height()) * scale_factor)
-	art.set_meta("art_state", wanted)
+		_fit_structure_art(art, box, float(art.get_meta("fit", 1.0)))
+	art.set_meta("art_state", state)
 
 
 func _add_health_bar(node: Node2D, f: Fighter, y: float = -12.0,
@@ -2704,6 +2801,32 @@ func _play(f: Fighter, animation: String, force: bool = false) -> void:
 			else:
 				f.anim.self_modulate.a = 1.0
 		f.anim.play(animation)
+
+
+func _tick_turret_frames(delta: float) -> void:
+	## Which of a turret sheet's four frames is drawn: idle while nothing is in range, aim while
+	## a target is held, fire on the frame of the shot and recoil while the weapon comes back.
+	##
+	## It reads the wall clock and the cooldown the rules already keep, so nothing here can move
+	## a shot or a hit: `_fire` decides what happens, this decides what it looks like. A turret
+	## drawn from a still keeps frame 0 and costs one comparison a frame.
+	for side in SIDES:
+		for turret in turrets_of(side):
+			if turret.node == null or not is_instance_valid(turret.node):
+				continue
+			var art := turret.node.get_node_or_null("Art") as Sprite2D
+			if art == null or art.hframes < 2:
+				continue
+			turret.turret_fire = maxf(0.0, turret.turret_fire - delta)
+			var frame := 0
+			if turret.turret_fire > 0.0:
+				# The shot is the flash; the rest of the hold is the recoil, so the mount is
+				# never drawn mid-flash for the whole interval between two shots.
+				frame = 2 if turret.turret_fire > TURRET_FIRE_SECONDS * 0.5 else 3
+			elif turret.target != null and is_instance_valid(turret.target) and turret.target.alive:
+				frame = 1
+			if art.frame != frame:
+				art.frame = frame
 
 
 func _tick_animation_blends(delta: float) -> void:

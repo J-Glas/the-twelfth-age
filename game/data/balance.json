@@ -39,7 +39,7 @@
   "turret_mount_stack": 72,
   "turret_draw_scale": 0.75,
   "turret_max_slots": 3,
-  "unit_display_height": 108,
+  "unit_display_height": 128,
   "unit_radius": 40,
   "turret_radius": 30,
   "base_radius": 70,

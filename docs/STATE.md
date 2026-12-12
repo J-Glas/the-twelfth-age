@@ -8,7 +8,7 @@ Never record a status other than `DONE`, `TODO`, `BLOCKED`, `PASS`, `FAIL`, `NOT
 
 | Field | Value |
 | --- | --- |
-| Phase | Stage 01/02 — visual parity and gameplay alignment for Open Beta v0.1 |
+| Phase | Stage 01/02 — visual parity and gameplay alignment for Open Beta v0.1; the pixel package is in the game (`T-013`) |
 | Target release | Windows `.zip`, itch.io `Age Evolution - Open Beta v0.1` |
 | Feature freeze | Sunday 18:00 CET |
 | Open `P0` tasks | `T-002`, `T-006` .. `T-009` |
@@ -20,6 +20,7 @@ Never record a status other than `DONE`, `TODO`, `BLOCKED`, `PASS`, `FAIL`, `NOT
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
+| Pixel package integrated (`T-013`) | `DONE` | `pipelines/phase11_pixel_assets.py` stages 432 unit frames (9 sheets) and 36 structure files from the art repository's pixel package; `scripts/sync_game_assets.py --check` reports the tree up to date; 4 base damage states and both team takes wired; turret sheets drawn idle/aim/fire/recoil; 5 screenshots `reports/screenshots/beta_pixel_*.png`; `run_suites.ps1 -Suite all` 11/12 PASS, `export` blocked because no build exists in this checkout |
 | `python tests/controller_check.py` | `PASS` | 44 checks, `{"suite": "controller", "status": "PASS"}` |
 | Static doc consolidation (`T-001`) | `DONE` | Byte-identical `cmp` against `origin/devin/release-kit`, `../age-evolution-qa-audit`, `../age-evolution-ux-polish` |
 | Pixel backdrops & ground line (`T-003`) | `DONE` | `assets/phase09/` synced, `_art_line` removed, `TEXTURE_FILTER_NEAREST` verified, 12/12 Godot suites + `ruff` + `gdlint` + `jscpd` + `gitleaks` PASS |

@@ -46,6 +46,12 @@ except ImportError:  # pragma: no cover - the interpreter that lacks Pillow is r
 ROOT = Path(__file__).resolve().parents[1]
 PACKS = ROOT / "assets" / "packs"
 DELIVERED_UNITS = ROOT / "game" / "assets" / "units"
+## The art the facing rule is calibrated on and `--self-test` mirrors: the cleaned delivery, not
+## the shipped tree. The shipped roster draws from the pixel package since task T-013, whose
+## 64 px frames carry no lit face region for the rule to read (`tests/asset_integrity.py`
+## records that gap); the delivered sheets are committed, declare their facing in units.json
+## and are the art the rule was measured against.
+FACING_REFERENCE = ROOT / "assets" / "phase03_clean"
 
 # --- the contract the game is built on, all of it measured from the shipped art ----------
 
@@ -391,10 +397,10 @@ def validate(root: Path = None) -> Report:
 def self_test() -> int:
     """Prove the facing rule moves: mirror the shipped roster and see what the gate catches.
 
-    The shipped roster is the only art in this repository whose facing is known - it is
-    certified by the smoke suite - so its mirror is a right-facing sheet turned into a
-    left-facing one. This prints how many of those the measurement catches and how many it
-    cannot read, because a rule that catches nothing would pass every pack silently.
+    The cleaned delivery is the committed art whose facing is declared and whose frames the
+    brightness rule can read, so its mirror is a right-facing sheet turned into a left-facing
+    one. This prints how many of those the measurement catches and how many it cannot read,
+    because a rule that catches nothing would pass every pack silently.
     """
     if Image is None:
         print(json.dumps({"status": "BLOCKED", "detail": "Pillow is not importable"}))
@@ -403,7 +409,7 @@ def self_test() -> int:
     unreadable = 0
     passed_anyway = 0
     checked = 0
-    teams = sorted({path.parent for path in DELIVERED_UNITS.glob("*/idle/blue/*.png")})
+    teams = sorted({path.parent for path in FACING_REFERENCE.glob("*/idle/teams/blue/*.png")})
     for team_dir in teams:
         checked += 1
         biases = []
