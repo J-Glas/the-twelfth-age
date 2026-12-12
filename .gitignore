@@ -47,3 +47,7 @@ rules/
 # They are run output, not project content; the durable record is controller.log plus
 # docs/DEV_STATE.json.
 reports/autonomous/
+
+# Machine-installed research toolchain and reference dumps (563 MB of pyc/pyd/venv
+# content). Rebuilt from docs/DEPENDENCIES.md; not project content.
+research/
