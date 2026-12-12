@@ -28,7 +28,10 @@ param(
     # Background by default. A windowed start renders through the Compatibility
     # renderer, which the headless pass never touches, but it also takes the
     # foreground; so it runs only when a human asks for it (AGENTS.md, D67).
-    [switch]$Interactive
+    [switch]$Interactive,
+    [string]$ExePath = '',
+    [string]$GodotPath = '',
+    [string]$TemplatesDir = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -45,18 +48,68 @@ function Report([string]$status, [int]$code, [string]$detail, [int]$checks = 1) 
     exit $code
 }
 
-$godot = Join-Path $root 'tools/godot/Godot_v4.7.2-stable_win64_console.exe'
+# Run Godot hidden so background verification never flashes a console window.
+function Get-GodotVersionHidden {
+    param([string]$Exe)
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $Exe
+    $psi.Arguments = '--version'
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $proc = New-Object System.Diagnostics.Process
+    $proc.StartInfo = $psi
+    [void]$proc.Start()
+    $null = $proc.StandardError.ReadToEndAsync()
+    $text = $proc.StandardOutput.ReadToEnd()
+    $proc.WaitForExit()
+    return ($text -split "`r?`n" | Where-Object { $_ -ne '' }) -join ''
+}
+
+$localGodot = Join-Path $root 'tools/godot/Godot_v4.7.2-stable_win64_console.exe'
+$godot = $localGodot
+if (-not [string]::IsNullOrWhiteSpace($GodotPath)) {
+    $godot = $GodotPath
+}
+elseif (-not [string]::IsNullOrWhiteSpace($env:AGE_EVOLUTION_GODOT) -and (Test-Path $env:AGE_EVOLUTION_GODOT)) {
+    $godot = $env:AGE_EVOLUTION_GODOT
+}
+elseif (-not (Test-Path $localGodot)) {
+    $cmd = Get-Command 'Godot_v4.7.2-stable_win64_console.exe' -ErrorAction SilentlyContinue
+    if ($cmd -and $cmd.Source) {
+        $godot = $cmd.Source
+    }
+}
+
 $version = '4.7.2'
 if (Test-Path $godot) {
-    $parts = ((& $godot --version) -join '').Split('.')
-    $version = "$($parts[0]).$($parts[1]).$($parts[2])"
+    $reported = Get-GodotVersionHidden -Exe $godot
+    $parts = $reported.Split('.')
+    if ($parts.Length -ge 3) {
+        $version = "$($parts[0]).$($parts[1]).$($parts[2])"
+    }
 }
-$template = @(
-    (Join-Path $root "tools/godot/export_templates/$version/windows_release_x86_64.exe"),
-    (Join-Path $env:APPDATA "Godot/export_templates/$version.stable/windows_release_x86_64.exe")
-) | Where-Object { Test-Path $_ } | Select-Object -First 1
 
-$exe = Join-Path $root 'game/export/windows/AgeEvolution.exe'
+$templateName = 'windows_release_x86_64.exe'
+$templateCandidates = @()
+if (-not [string]::IsNullOrWhiteSpace($TemplatesDir)) {
+    $templateCandidates += (Join-Path $TemplatesDir $templateName)
+}
+if (-not [string]::IsNullOrWhiteSpace($env:AGE_EVOLUTION_EXPORT_TEMPLATES)) {
+    $templateCandidates += (Join-Path $env:AGE_EVOLUTION_EXPORT_TEMPLATES $templateName)
+}
+$templateCandidates += (Join-Path $root "tools/godot/export_templates/$version/$templateName")
+$godotDir = Split-Path -Parent $godot
+if (-not [string]::IsNullOrWhiteSpace($godotDir)) {
+    $templateCandidates += (Join-Path $godotDir "export_templates/$version/$templateName")
+}
+if (-not [string]::IsNullOrWhiteSpace($env:APPDATA)) {
+    $templateCandidates += (Join-Path $env:APPDATA "Godot/export_templates/$version.stable/$templateName")
+}
+$template = $templateCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+$exe = if (-not [string]::IsNullOrWhiteSpace($ExePath)) { $ExePath } else { Join-Path $root 'game/export/windows/AgeEvolution.exe' }
 
 if (-not (Test-Path $exe)) {
     if (-not $template) {
