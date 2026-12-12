@@ -171,10 +171,25 @@ def main() -> int:
     )
     check(cleaned.returncode == 0, "the cleaned frames are up to date with the delivery",
           (cleaned.stderr or "").strip()[:300])
+    # The rule is the studio delivery's rule: its guide disc and ground guide were drawn in the
+    # two saturated team hues, and the cleaning pass removes them. The pixel package stages its
+    # team badge in those same two hues on purpose (ART_BIBLE section 8: blue disc, orange
+    # diamond, colour never the only channel), so the rule follows the source a sheet came from
+    # - `origin` in the manifest - instead of the palette alone. A frame that is not from the
+    # delivery cannot carry a delivery guide, and a delivery frame still cannot hide one.
+    origins = {unit_id: str(entry.get("origin", "")) for unit_id, entry in (
+        json.loads(MANIFEST.read_text(encoding="utf-8")).get("units", {})
+        if MANIFEST.is_file() else {}).items()}
+    check(all(origin in {"phase03_clean", "phase11_pixel_units"} for origin in origins.values()),
+          "every integrated art sheet records the staged source it was copied from",
+          ", ".join(sorted({origin for origin in origins.values()
+                            if origin not in {"phase03_clean", "phase11_pixel_units"}})))
     guides = 0
     frames = 0
     for path in sorted(UNITS.glob("*/*/*/*.png")):
         frames += 1
+        if origins.get(path.parent.parent.parent.name, "") != "phase03_clean":
+            continue
         guides += _guide_pixels(path)
     # The frame count is the sum the manifest declares, not a floor: a floor let a lost cycle
     # pass as long as another unit was generous.
