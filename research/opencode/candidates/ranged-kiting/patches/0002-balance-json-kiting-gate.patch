@@ -1,0 +1,16 @@
+diff --git a/game/data/balance.json b/game/data/balance.json
+index e1d09b2..73a5135 100644
+--- a/game/data/balance.json
++++ b/game/data/balance.json
+@@ -146,7 +146,10 @@
+       "neutral": {
+         "neutral": 1.0
+       }
+-    }
++    },
++    "kiting_enabled": false,
++    "kiting_break_ratio": 0.5,
++    "kiting_floor_offset": 240
+   },
+   "roster": {
+     "_about": "The bar an era's roster is held to, so an era offers a decision instead of one answer (REQ-G10, D67). A roster of two or more units passes with either at least `distinct_roles_minimum` different roles or a cost spread of `cost_spread_minimum` or more between its cheapest and dearest entry. tests/balance_check.py refuses a value below what the requirement states, so the bar can be raised here and never softened.",

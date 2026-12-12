@@ -1,0 +1,20 @@
+diff --git a/game/scripts/battle.gd b/game/scripts/battle.gd
+--- a/game/scripts/battle.gd
++++ b/game/scripts/battle.gd
+@@ -536,6 +536,16 @@ func advance_era(side: int) -> bool:
+ 	var era := data.era(era_index(side))
+ 	var base: Fighter = bases[side]
+ 	var new_max := float(era.get("base_health", base.max_health))
++	# An era advance never discards reinforcements the side paid for (REQ-B07):
++	# the era's pool is a floor, not an overwrite. Shipped, three or more
++	# `Reinforce base` purchases in one era lost pool and health on the advance
++	# (era 0: 2281 -> 2100, a ~230-supply purchase erased; measured by
++	# tests/era_pool_probe.gd), and balance.json already states the contract:
++	# reinforcement is "on top of the health it gains from era advancement".
++	# Inert unless the purchased pool exceeds the next era's flat value, which
++	# no shipped policy reaches (profiles cap upgrades at two, the AI buys none).
++	if new_max < base.max_health:
++		new_max = base.max_health
+ 	# A new era raises the pool; how much of it is actually restored is a balance number
+ 	# (REQ-B06, REQ-H07). Restoring everything made an era advance a full repair, so every
+ 	# siege the other side had paid for was erased by a purchase the defender makes anyway and

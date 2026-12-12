@@ -1,0 +1,61 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+duel: 12 units, 144 pairings, 3 seeds, 90 s window
+ok    REQ-G02 the roster that defines the pairings is loaded
+ok    REQ-G02 every pairing was played
+ok    REQ-G02 the matrix holds 144 pairings
+ok    REQ-G02 every pairing was played once per seed
+ok    REQ-G02 every duel resolves inside the window
+ok    REQ-G02 the duels are unit against unit, not base against base
+ok    REQ-G02 the winner is stable across three seeds
+ok    REQ-G02 the lane side does not decide the winner
+ok    REQ-G04 the matrix is recorded in reports/
+ok    REQ-G04 the recorded matrix holds every pairing
+ok    REQ-G04 the recorded matrix holds every run
+ok    REQ-G04 the recorded matrix lists every duel
+ok    REQ-G04 the recorded matrix was measured from the current units.json
+ok    REQ-G04 the recorded matrix carries the counter list
+ok    REQ-G04 the cheaper unit beats the dearer one in at least four pairs
+ok    REQ-G03 the dominance ceiling is a number in balance.json
+ok    REQ-G04 the data does not lower the counter floor below four
+ok    REQ-G04 the matrix meets the counter floor in balance.json
+ok    REQ-G04 the counters come from more than one era, not from one unit
+dominance: ceiling 0.70, per unit melee / ranged
+  prehistoric_melee      melee   0.000 / 0.286
+  prehistoric_hunter     ranged  0.000 / 0.144
+  prehistoric_ranged     ranged  0.000 / 0.000
+  classical_spearman     melee   0.096 / 0.154
+  medieval_knight        melee   0.490 / 0.486
+  medieval_armored       melee   0.196 / 0.422
+  medieval_archer        ranged  0.248 / 0.161
+  medieval_crossbow      ranged  0.218 / 0.288
+  industrial_rifle       ranged  0.698 / 0.646
+  industrial_grenadier   ranged  0.122 / 0.254
+  futuristic_scout       ranged  0.455 / 0.452
+  futuristic_heavy       melee   0.385 / 0.371
+ok    REQ-G03 every unit in the roster is scored
+ok    REQ-G03 prehistoric_melee is not dominant against melee and ranged opponents at once
+ok    REQ-G03 prehistoric_hunter is not dominant against melee and ranged opponents at once
+ok    REQ-G03 prehistoric_ranged is not dominant against melee and ranged opponents at once
+ok    REQ-G03 classical_spearman is not dominant against melee and ranged opponents at once
+ok    REQ-G03 medieval_knight is not dominant against melee and ranged opponents at once
+ok    REQ-G03 medieval_armored is not dominant against melee and ranged opponents at once
+ok    REQ-G03 medieval_archer is not dominant against melee and ranged opponents at once
+ok    REQ-G03 medieval_crossbow is not dominant against melee and ranged opponents at once
+ok    REQ-G03 industrial_rifle is not dominant against melee and ranged opponents at once
+ok    REQ-G03 industrial_grenadier is not dominant against melee and ranged opponents at once
+ok    REQ-G03 futuristic_scout is not dominant against melee and ranged opponents at once
+ok    REQ-G03 futuristic_heavy is not dominant against melee and ranged opponents at once
+FAIL  REQ-G03 the only unit nobody beats is the dearest one  ["industrial_rifle"] [{ "id": "industrial_rifle", "cost": 96.0, "dearest": 155.0 }]
+ok    REQ-G03 a cheap unit that wins every matchup breaches the ceiling
+ok    REQ-G03 a cheap unit nobody beats is reported as a sweep
+ok    REQ-G03 a cheap unit that loses every matchup is not called dominant
+ok    REQ-G03 a unit that loses every matchup is not reported as a sweep
+ok    REQ-G03 the dearest unit may beat every unit without being called dominant
+ok    REQ-G03 the recorded matrix carries the dominance table
+ok    REQ-G02 replaying a duel reproduces it exactly
+{"checks":40,"failed":["REQ-G03 the only unit nobody beats is the dearest one ([\"industrial_rifle\"] [{ \"id\": \"industrial_rifle\", \"cost\": 96.0, \"dearest\": 155.0 }])"],"failures":1,"matrix":{"duel_seconds":90.0,"pairings":144,"path":"reports/duel_matrix.json","runs":432,"seeds":[1000,1001,1002],"sha256":"b98b0272071828b8ce402a64040d9dc4f7971b4cd2f16035d11a6deb1b89513d","units":12},"status":"FAIL","suite":"duel","summary":{"cheaper_beats_dearer":9,"counter":[{"cost_ratio":1.12,"loser":"industrial_grenadier","loser_cost":118.0,"seconds":8.75,"winner":"futuristic_scout","winner_cost":105.0,"winner_era":4},{"cost_ratio":1.23,"loser":"industrial_grenadier","loser_cost":118.0,"seconds":7.18,"winner":"industrial_rifle","winner_cost":96.0,"winner_era":3},{"cost_ratio":1.09,"loser":"futuristic_scout","loser_cost":105.0,"seconds":5.23,"winner":"industrial_rifle","winner_cost":96.0,"winner_era":3},{"cost_ratio":1.61,"loser":"futuristic_heavy","loser_cost":155.0,"seconds":14.6,"winner":"industrial_rifle","winner_cost":96.0,"winner_era":3},{"cost_ratio":1.28,"loser":"industrial_grenadier","loser_cost":118.0,"seconds":20.45,"winner":"medieval_armored","winner_cost":92.0,"winner_era":2},{"cost_ratio":1.23,"loser":"medieval_armored","loser_cost":92.0,"seconds":15.53,"winner":"medieval_knight","winner_cost":75.0,"winner_era":2},{"cost_ratio":1.57,"loser":"industrial_grenadier","loser_cost":118.0,"seconds":14.0,"winner":"medieval_knight","winner_cost":75.0,"winner_era":2},{"cost_ratio":1.5,"loser":"prehistoric_hunter","loser_cost":30.0,"seconds":11.78,"winner":"prehistoric_melee","winner_cost":20.0,"winner_era":0},{"cost_ratio":1.3,"loser":"prehistoric_ranged","loser_cost":26.0,"seconds":10.63,"winner":"prehistoric_melee","winner_cost":20.0,"winner_era":0}],"counter_eras":4,"disputed":[],"dominance":{"ceiling":0.7,"metric":"result (win 1, mutual destruction 0.5, loss 0) x min(1, opponent cost / own cost), averaged over the opponents of each role","rule":"a unit violates the ceiling when its score exceeds it against melee and against ranged opponents at once","scored_units":12,"scores":{"classical_spearman":{"melee":0.096,"ranged":0.154},"futuristic_heavy":{"melee":0.385,"ranged":0.371},"futuristic_scout":{"melee":0.455,"ranged":0.452},"industrial_grenadier":{"melee":0.122,"ranged":0.254},"industrial_rifle":{"melee":0.698,"ranged":0.646},"medieval_archer":{"melee":0.248,"ranged":0.161},"medieval_armored":{"melee":0.196,"ranged":0.422},"medieval_crossbow":{"melee":0.218,"ranged":0.288},"medieval_knight":{"melee":0.49,"ranged":0.486},"prehistoric_hunter":{"melee":0.0,"ranged":0.144},"prehistoric_melee":{"melee":0.0,"ranged":0.286},"prehistoric_ranged":{"melee":0.0,"ranged":0.0}},"sweep_violations":[{"cost":96.0,"dearest":155.0,"id":"industrial_rifle"}],"unbeaten":["industrial_rifle"],"violations":[],"worst":{"gap":0.646,"id":"industrial_rifle","melee":0.698,"ranged":0.646}},"lane_swap_contradictions":0,"longest_seconds":24.07,"mutual_destruction":4,"pairings":144,"resolved":144,"scoreboard":{"classical_spearman":{"draws":0,"losses":16,"wins":6},"futuristic_heavy":{"draws":0,"losses":2,"wins":20},"futuristic_scout":{"draws":0,"losses":4,"wins":18},"industrial_grenadier":{"draws":0,"losses":10,"wins":12},"industrial_rifle":{"draws":0,"losses":0,"wins":22},"medieval_archer":{"draws":0,"losses":14,"wins":8},"medieval_armored":{"draws":0,"losses":8,"wins":14},"medieval_crossbow":{"draws":0,"losses":12,"wins":10},"medieval_knight":{"draws":0,"losses":6,"wins":16},"prehistoric_hunter":{"draws":0,"losses":20,"wins":2},"prehistoric_melee":{"draws":0,"losses":18,"wins":4},"prehistoric_ranged":{"draws":0,"losses":22,"wins":0}},"shortest_seconds":2.38,"unresolved":0,"unstable":0}}
+WARNING: 858 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

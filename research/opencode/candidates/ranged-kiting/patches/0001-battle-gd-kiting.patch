@@ -1,0 +1,61 @@
+diff --git a/game/scripts/battle.gd b/game/scripts/battle.gd
+index 67ecd5b..ca7ff96 100644
+--- a/game/scripts/battle.gd
++++ b/game/scripts/battle.gd
+@@ -727,6 +727,47 @@ func _unit_think(f: Fighter, delta: float) -> void:
+ 		_move(f, delta)
+ 		_spawn_footfall(f)
+ 		return
++	# Kiting (candidate, data-gated): a ranged body that a gap-attacker has
++	# nearly reached steps back while its attack recharges, buying free-fire
++	# time instead of standing inside the swing. The shipped behaviour - stop
++	# at range and hold - is why every era-0 ranged row loses its duel: the
++	# free-fire window is (range - melee_range) / closing_speed seconds and the
++	# damage it buys is smaller than the melee row's health advantage.
++	#
++	# The floor matters as much as the retreat: a kiter that retreats without
++	# bound lures the chase into its own base zone (measured: 114 of 432 duel
++	# runs ended with base damage because the melee reached the base behind
++	# the kiter), and a kiter that never stops cannot be caught by anything
++	# slower, which un-resolves duels the window must decide. So the retreat
++	# runs to `kiting_floor_offset` in front of the own base and then holds:
++	# every chase resolves, no base is involved, and the free-fire time the
++	# kite buys is bounded and measurable. `combat.kiting_enabled` is false by
++	# default: nothing changes until the data says so.
++	if bool(data.balance.get("combat", {}).get("kiting_enabled", false)) \
++			and f.projectile and target.kind == "unit" \
++			and float(target.attack_range) < 40.0:
++		var gap: float = abs(target.x - f.x) - (target.radius + f.radius)
++		var break_ratio: float = float(data.balance.get("combat", {}).get(
++			"kiting_break_ratio", 0.5))
++		var own_base_x: float = float(_bounds.get(
++			"player_base_x" if f.side == SIDE_PLAYER else "enemy_base_x", 92))
++		var floor_offset: float = float(data.balance.get("combat", {}).get(
++			"kiting_floor_offset", 240.0))
++		var floor_x: float = own_base_x + floor_offset \
++			if f.side == SIDE_PLAYER else own_base_x - floor_offset
++		var behind_floor: bool = f.x <= floor_x if f.side == SIDE_PLAYER \
++			else f.x >= floor_x
++		if gap < f.attack_range * break_ratio and not behind_floor:
++			f.state = "retreat"
++			var direction := -1.0 if f.side == SIDE_PLAYER else 1.0
++			var low := 50.0
++			var high := float(_bounds.get("width", 1280)) - 50.0
++			f.x = clampf(f.x + direction * f.move_speed * delta, low, high)
++			_spawn_footfall(f)
++			if f.cooldown <= 0.0:
++				f.state = "attack"
++				_fire(f, target)
++			return
+ 	if f.cooldown <= 0.0:
+ 		f.state = "attack"
+ 		_fire(f, target)
+@@ -1900,7 +1941,7 @@ func _sync_views() -> void:
+ 				_play(f, "death")
+ 			elif f.hurt_timer > 0.0:
+ 				_play(f, "hit", true)
+-			elif f.state == "advance":
++			elif f.state == "advance" or f.state == "retreat":
+ 				_play(f, "walk")
+ 			elif f.state == "attack":
+ 				pass
