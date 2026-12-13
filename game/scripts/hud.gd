@@ -1465,12 +1465,18 @@ func _xp_needed() -> String:
 
 
 func _refresh_era_button() -> void:
-	## State the exact next era and its price, so the Advance button is a label and not a
-	## mystery key. At the last era it says there is nothing left to advance to.
+	## The button itself answers "can I advance and how close am I", so the state is on the
+	## control and not only in a tooltip: disabled with the XP shortfall on its face while
+	## the threshold is unmet, enabled and marked READY once it is met, and disabled and
+	## marked MAX at the final era. The verdict comes from the battle's own
+	## can_advance_era() and the price from era_advance_experience() - experience alone,
+	## PR #29's XP-only advance - so the HUD reads the rule and never re-decides it.
 	if _era_button == null:
 		return
 	var needed := battle.era_advance_experience(Battle.SIDE_PLAYER)
 	if needed < 0.0:
+		_era_button.text = "Era MAX"
+		_era_button.disabled = true
 		_era_button.tooltip_text = ("You are in the final era; there is no further era to "
 			+ "advance to.")
 		return
@@ -1479,6 +1485,15 @@ func _refresh_era_button() -> void:
 	_era_button.tooltip_text = ("Advance to %s at %d experience. Experience comes from "
 		+ "fighting, so the bank is not touched. Unlocks that era's units, turret and era "
 		+ "special, and raises your base health pool. Key R.") % [next_name, int(needed)]
+	var check := battle.can_advance_era(Battle.SIDE_PLAYER)
+	var xp := int(battle.experience(Battle.SIDE_PLAYER))
+	# The face says how close the experience is; the enabled state follows the battle's
+	# verdict, so a paused or ended match greys a READY button instead of relabelling it.
+	if xp >= int(needed):
+		_era_button.text = "Advance [R] READY"
+	else:
+		_era_button.text = "Era [R] %d/%d XP" % [xp, int(needed)]
+	_era_button.disabled = not bool(check["ok"])
 
 
 func _rebuild_roster() -> void:
