@@ -4,7 +4,8 @@ Date: 2026-12-13. Scope: copy for the free public open-beta store page. This fil
 the source copy for the itch.io page; every URL and form link is a clearly marked
 placeholder until the release owner publishes the real page. Controls, eras, and the
 era-advance rule below match the current build (`game/scripts/hud.gd`,
-`game/scripts/battle.gd`, `game/data/*.json`, after PR #29). The full player guide
+`game/scripts/battle.gd`, `game/data/*.json`, checked against `master` commit
+`2ee89fd`). The full player guide
 lives in `docs/PLAYER_GUIDE.md`; the in-package player readme is
 `docs/release/PLAYER_README.txt`; the short announcement blurb is
 `docs/release/BETA_ANNOUNCEMENT.md`.
@@ -34,11 +35,11 @@ This open beta contains the full first ladder — **Mythic Dawn**, **Arcane Empi
 and **Orbital Sci-Fi**. Each era adds a Melee, a Ranged, and a Heavy unit, plus its
 own turret and era special:
 
-| Era | Melee | Ranged | Heavy | Era special |
-|---|---|---|---|---|
-| **Mythic Dawn** | Temple Guard | Sun Archer | Minotaur | Wrath of the Sky |
-| **Arcane Empire** | Aegis Paladin | Arcane Alchemist | War Automaton | Solar Cataclysm |
-| **Orbital Sci-Fi** | Plasma Blade Trooper | Railgun Marksman | Cyber-Colossus | Orbital Strike |
+| Era | Melee | Ranged | Heavy | Era special | Turret |
+|---|---|---|---|---|---|
+| **Mythic Dawn** | Temple Guard | Sun Archer | Minotaur | Wrath of the Sky | Olympus Ballista |
+| **Arcane Empire** | Aegis Paladin | Arcane Alchemist | War Automaton | Solar Cataclysm | Sunfire Obelisk |
+| **Orbital Sci-Fi** | Plasma Blade Trooper | Railgun Marksman | Cyber-Colossus | Orbital Strike | Ion Defense Pod |
 
 Five AI difficulty tiers are available — Initiate, Soldier, Veteran, Tactician, and
 Grandmaster — and new matches default to Veteran. The enemy plays by the same economy
@@ -99,6 +100,7 @@ Everything important can also be clicked in the HUD.
 | `V` | Toggle combat effects and damage numbers |
 | `Esc` | Pause or resume; after the match, return to the main menu |
 | `F11` | Toggle fullscreen |
+| Restart button | Restart the match |
 | `Enter` | Start a match from the main menu |
 
 The speed button beside the clock switches between normal and double playback speed.
@@ -121,7 +123,10 @@ damage already taken, and increases your supply trickle.
   currently restores some health as well as raising the ceiling.
 - Era specials can currently damage bases; the beta design target is for them to be
   devastating to units only.
-- Default-tier matches currently measure shorter than the target beta pace.
+- Default-match pacing is **pacing-unverified** for the current shipped rules. The
+  10-15 minute Veteran pace is a target, not a verified result; keep this caveat unless
+  and until a fresh authoritative headless Godot measurement on the exact merge base
+  passes. PR #120's historical result is not evidence for current master.
 - Art, animation, audio, balance, and interface details are still under active beta
   revision.
 - No multiplayer, campaign, endless mode, fourth era, achievement system, mid-match

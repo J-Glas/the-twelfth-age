@@ -53,18 +53,28 @@ Play two or three matches and share your notes here: `[INSERT GOOGLE FORM URL]`
 
 ### Controls (Verify Against Final Merged Build Before Publishing)
 
-> Note: Check this block after `#7` and `T-009` merge. Update the table if `T-009` changes key bindings before upload.
+| Input | Action |
+| --- | --- |
+| Left-click a unit card | Pay for that unit and place it in the training queue |
+| `1`, `2`, `3` | Train the first three visible unit cards; later cards print their own shortcut |
+| Left-click a filled queue slot | Cancel that order for a full refund |
+| `A` / `D` or Left / Right arrows | Pan the camera along the lane |
+| Mouse at the left or right window edge | Pan the camera |
+| Drag the battlefield with a mouse button | Pan the camera |
+| Click or drag the overview strip | Move the view along the whole lane |
+| `Q` | Mount a defensive turret on your base tower |
+| `E` | Sell a mounted turret for a partial refund |
+| `B` | Reinforce the base |
+| `R` | Advance to the next era when you have enough experience |
+| `Space` | Fire the era special when it is charged and affordable |
+| `V` | Toggle combat effects and damage numbers |
+| `Esc` | Pause or resume during a match; after the match, return to the main menu |
+| Pause button | Pause or resume during a match |
+| `F11` | Toggle fullscreen |
+| Restart button | Restart the match |
+| `Enter` | Start a match from the main menu |
 
-| Input | Current Shipped (`master`) | Target Beta (`T-009`) |
-| --- | --- | --- |
-| Train unit | Click card or card key | Click card or `1` / `2` / `3` |
-| Pan camera | `A`/`D`, Left/Right Arrow, mouse edge, overview strip | `A`/`D`, Left/Right Arrow, mouse edge/drag |
-| Era Special | HUD button | `Space` |
-| Advance Era | `E` | `R` |
-| Turret actions | `T` (buy turret) | `Q` / `E` |
-| Base upgrade | `B` | Check `T-008` / `T-009` final state |
-| Pause | `Space` | `Esc` |
-| Restart / Menu | `R` (restart), `Esc` (main menu) | Pause sheet / End screen |
+The speed button beside the clock switches between normal and double playback speed.
 
 ### Install and SmartScreen Note for Players
 

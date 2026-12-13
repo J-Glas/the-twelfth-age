@@ -41,8 +41,10 @@ Current Controls
 - R: advance to the next era when you have enough experience
 - Space: fire the era special when charged and affordable
 - V: toggle combat effects and damage numbers
+- 1x / 2x buttons: normal or double playback speed
 - Esc: pause or resume; after a match, return to the main menu
 - F11: toggle fullscreen
+- Restart button: restart the match
 - Enter: start a match from the main menu
 
 Eras and Advancement

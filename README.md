@@ -11,13 +11,11 @@ third-party dependencies.
 
 ## Status
 
-| Phase | What it did | Outcome |
-|---|---|---|
-| 01 | isolated toolchain, first asset | art failed review |
-| 02 | art direction and animation R&D | AE Heavy Ink direction, candidate art |
-| 02.1 | animation refinement | walk/idle/attack pass every automatable gate |
-| 03 | 12 archetypes x 5 cycles from declarative specs | gates green, cost model measured |
-| 03-rev | owner review: two units repaired, era-scaled beard rule | revised candidates pending re-review |
+Open Beta v0.1 (feature freeze Sunday 18:00 CET). Locked scope: 3 eras
+(`Mythic Dawn`, `Arcane Empire`, `Orbital Sci-Fi`) x 3 roles (`Melee`, `Ranged`,
+`Heavy`) = 9 units, plus per-era turrets and era specials. Target release: Windows
+`.zip` on itch.io. Current phase and open tasks: `docs/STATE.md`, `docs/TASKS.md`;
+locked owner rules: `docs/factory/BETA_DECISIONS.md`.
 
 The art direction is owner-accepted (`reports/human_acceptance.json`), and the
 beta pixel package is integrated in `game/`. Asset review status, provenance and
@@ -29,6 +27,19 @@ Reports: `reports/PHASE_01_REPORT.md`, `PHASE_02_REPORT.md`, `PHASE_02_1_REPORT.
 
 Review surfaces: `reports/acceptance_phase03.html` (sign-off form),
 `reports/gallery.html` (everything, with the numbers).
+
+Release-facing copy and notes live in `docs/release/ITCH_BETA_KIT.md`,
+`docs/KNOWN_ISSUES.md` and `CHANGELOG.md`.
+
+### Art pipeline history
+
+| Phase | What it did | Outcome |
+|---|---|---|
+| 01 | isolated toolchain, first asset | art failed review |
+| 02 | art direction and animation R&D | AE Heavy Ink direction, candidate art |
+| 02.1 | animation refinement | walk/idle/attack pass every automatable gate |
+| 03 | 12 archetypes x 5 cycles from declarative specs | gates green, cost model measured |
+| 03-rev | owner review: two units repaired, era-scaled beard rule | revised candidates pending re-review |
 
 ## Layout
 
@@ -51,8 +62,10 @@ The game is playable now:
 tools/godot/Godot_v4.7.2-stable_win64_console.exe --path game
 ```
 
-The open-beta slice contains three eras, nine units, turrets, base reinforcement,
-era specials, five difficulty tiers and an enemy AI. Player-facing install,
+The open-beta slice contains three eras, nine units, tower-mounted turrets, base
+reinforcement, era specials, five difficulty tiers and an enemy AI. All shipped
+art is original pixel art (AE Heavy Ink rules, `docs/ART_BIBLE.md`); provenance is
+tracked in the art manifests under `game/assets/`. Player-facing install,
 controls, objective, known-issue and bug-report documentation lives in
 `docs/PLAYER_GUIDE.md`; the short itch.io announcement copy is in
 `docs/release/BETA_ANNOUNCEMENT.md`. Game art is synced from the pipeline by
@@ -115,6 +128,9 @@ Stop/cleanup: `scripts/stop_all.sh`, `scripts/cleanup.sh`.
 | `docs/PLAYER_GUIDE.md` | player install/run steps, controls, objective, eras, known issues, bug reports |
 | `docs/release/BETA_ANNOUNCEMENT.md` | short itch.io open-beta announcement copy |
 | `docs/release/ITCH_BETA_KIT.md` | full itch.io store-page copy: title, blurb, feature bullets, controls, feedback |
+| `docs/KNOWN_ISSUES.md` | documented quirks and limitations of the current beta build |
+| `docs/decisions/2026-12-13-default-match-pacing-measurement.md` | recorded default-match pacing measurement and its scope |
+| `CHANGELOG.md` | release notes (Keep a Changelog) |
 | `docs/release/PLAYER_README.txt` | player readme shipped inside the Windows ZIP as README.txt |
 | `docs/ART_BIBLE.md` | the visual law: direction, proportions, contour, palette, beard rule |
 | `docs/ASSET_PIPELINE.md` | how an asset is produced, stage by stage |
