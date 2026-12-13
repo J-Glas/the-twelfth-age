@@ -24,9 +24,11 @@ const CONTENT := "res://data/guide/guide_content.json"
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 const GUIDE_SCENE := "res://scenes/guide/field_guide.tscn"
 const PRACTICE_SCENE := "res://scenes/guide/practice.tscn"
-const KEYS := ["R", "Q", "E", "B", "Space", "V", "R", "Esc"]
+# Battle controls only: R advances the era during a match (restart lives on the
+# result screen's button), so the chart must not list R twice with two meanings.
+const KEYS := ["R", "Q", "E", "B", "Space", "V", "Esc"]
 const ACTIONS := [
-	"ctl.advance", "ctl.q", "ctl.e", "ctl.b", "ctl.space", "ctl.v", "ctl.r", "ctl.esc",
+	"ctl.advance", "ctl.q", "ctl.e", "ctl.b", "ctl.space", "ctl.v", "ctl.esc",
 ]
 
 ## Where Skip and "Back to main menu" lead when the briefing is its own scene.

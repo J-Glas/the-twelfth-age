@@ -172,9 +172,6 @@ settings do not change combat outcomes.
 
 ## Known beta issues and limits
 
-- The in-game **How to play** control chart is stale. Use the table above: in a
-  battle, `Q` buys a turret, `E` sells one, `Space` fires the special, `R`
-  advances the era, and `Esc` pauses.
 - The era button tooltip says previous-era units are cleared, but the current
   beta keeps them trainable and does not remove survivors.
 - The reinforce button tooltip says it does not repair the base, but the

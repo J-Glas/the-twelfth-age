@@ -64,7 +64,6 @@ design target.
 
 Known Beta Issues and Limits
 ----------------------------
-- The in-game "How to play" control chart is stale. Use the controls above.
 - Advancing eras currently keeps previous-era units trainable and does not clear
   survivors; this is a known difference from the beta design target.
 - The reinforce tooltip says it does not repair, but reinforcing currently
