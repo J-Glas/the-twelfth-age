@@ -70,6 +70,9 @@ var _difficulty_badge: Label
 ## The top-right row of match controls, kept so it can be re-aligned once its contents have
 ## measured themselves (a button's width is not known until its text is set).
 var _corner: HBoxContainer
+## The top-left status strip, kept so the overview strip can start after its measured width
+## instead of a fixed left edge that era progress can grow past (issue #17).
+var _status_strip: PanelContainer
 var _notice: Label
 var _focused_card: RosterCard
 ## The card under the pointer, so a mouse read explains a unit the way keyboard focus does.
@@ -208,6 +211,10 @@ func _build() -> void:
 	_player_info = _label(player_stack, "", BLUE, 13)
 	_player_info.tooltip_text = ("Your era (current of total), gold, experience toward the "
 		+ "next era, army size and base health.")
+	# Godot 4 Labels default to MOUSE_FILTER_IGNORE and never answer a hover, so a tooltip
+	# set on one is invisible until the label is told to pass the pointer through (the guide
+	# does the same for its tooltip labels).
+	_player_info.mouse_filter = Control.MOUSE_FILTER_PASS
 	_player_base_bar = _health_bar(player_stack, BLUE)
 
 	var enemy_row := HBoxContainer.new()
@@ -220,6 +227,7 @@ func _build() -> void:
 	enemy_row.add_child(enemy_stack)
 	_enemy_info = _label(enemy_stack, "", ORANGE, 13)
 	_enemy_info.tooltip_text = "The enemy's era, army size and base health."
+	_enemy_info.mouse_filter = Control.MOUSE_FILTER_PASS
 	_enemy_base_bar = _health_bar(enemy_stack, ORANGE)
 	# The team cue is the words "YOU" and "ENEMY" on the two rows plus the square and the
 	# triangle beside them (REQ-I02, REQ-L01). A separate legend sentence under the strip said
@@ -233,8 +241,10 @@ func _build() -> void:
 	_difficulty_badge = _label(top_box, "", DIM, 11)
 	_difficulty_badge.name = "DifficultyBadge"
 	_difficulty_badge.tooltip_text = "The difficulty this match runs at."
+	_difficulty_badge.mouse_filter = Control.MOUSE_FILTER_PASS
 	_root.add_child(top)
 	top.reset_size()
+	_status_strip = top
 
 	# The clock and the match controls (top right). The clock is a corner readout, not a
 	# sentence: the rules it used to describe are on the buttons that act on them.
@@ -268,6 +278,7 @@ func _build() -> void:
 	corner.add_child(_special_button)
 	_timer = _label(corner, "", INK, 15)
 	_timer.tooltip_text = "Match time. Pauses do not run the clock."
+	_timer.mouse_filter = Control.MOUSE_FILTER_PASS
 	_timer.custom_minimum_size = Vector2(52, 0)
 	_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_speed_button = _button(corner, "1x", func() -> void: _cycle_speed(),
@@ -382,11 +393,21 @@ func _place_corner() -> void:
 	# 940 px pushed "Pause" off the right edge again (REQ-L05). The floor is the overview strip's
 	# left edge, and the strip is shortened to end where the row begins, so the two can never
 	# overlap however wide the ability's name is.
-	var x := maxf(OVERVIEW_LEFT + 80.0, minf(1256.0, 1256.0 - _corner.size.x))
+	# Era progress ("2/3", "3/3") widens the status strip past OVERVIEW_LEFT, so the
+	# overview starts after the strip's measured width rather than under it. The corner row
+	# also starts after the overview, so neither strip can ever overlap the other.
+	var overview_left := OVERVIEW_LEFT
+	if _status_strip != null and is_instance_valid(_status_strip):
+		# Measure the strip first: the era counter's text is what widens it, and a size left
+		# over from the previous era would put the overview back under the new text.
+		_status_strip.reset_size()
+		overview_left = maxf(OVERVIEW_LEFT,
+			_status_strip.position.x + _status_strip.size.x + 12.0)
+	var x := maxf(overview_left + 80.0, minf(1256.0, 1256.0 - _corner.size.x))
 	_corner.position = Vector2(x, TOP_EDGE_Y)
 	if _overview != null and is_instance_valid(_overview):
-		_overview.position = Vector2(OVERVIEW_LEFT, TOP_EDGE_Y + 4.0)
-		_overview.size = Vector2(maxf(80.0, x - 16.0 - OVERVIEW_LEFT), 14.0)
+		_overview.position = Vector2(overview_left, TOP_EDGE_Y + 4.0)
+		_overview.size = Vector2(maxf(0.0, x - 16.0 - overview_left), 14.0)
 
 
 func _bottom_bar() -> void:
@@ -412,9 +433,9 @@ func _bottom_bar() -> void:
 	actions.add_theme_constant_override("separation", 4)
 	column.add_child(actions)
 	_era_button = _button(actions, "Era [R]", _advance_era, "icon_era")
-	_era_button.tooltip_text = ("Spend experience to reach the next era. Experience comes "
-		+ "from fighting, so the bank is not touched. Clears previous-era units and raises "
-		+ "your base health pool. Key R.")
+	_era_button.tooltip_text = ("Reach the experience threshold to advance to the next era. "
+		+ "Experience comes from fighting, so the bank is not touched. Unlocks that era's "
+		+ "units, turret and era special, and raises your base health pool. Key R.")
 	_turret_button = _button(actions, "Turret [Q]", _buy_turret, "icon_population")
 	_turret_button.tooltip_text = ("Mount a defensive turret on your base tower. "
 		+ "It fires on the nearest enemy in range. Key Q.")
@@ -1345,9 +1366,9 @@ func _refresh_era_button() -> void:
 		return
 	var next := battle.data.era(battle.era_index(Battle.SIDE_PLAYER) + 1)
 	var next_name := String(next.get("name", "the next era"))
-	_era_button.tooltip_text = ("Advance to %s for %d experience. Experience comes from "
-		+ "fighting, so the bank is not touched. Clears previous-era units and raises your "
-		+ "base health pool. Key R.") % [next_name, int(needed)]
+	_era_button.tooltip_text = ("Advance to %s at %d experience. Experience comes from "
+		+ "fighting, so the bank is not touched. Unlocks that era's units, turret and era "
+		+ "special, and raises your base health pool. Key R.") % [next_name, int(needed)]
 
 
 func _rebuild_roster() -> void:

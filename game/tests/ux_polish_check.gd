@@ -12,6 +12,7 @@ static func run(suite) -> void:
 	_test_end_screen_stats(suite)
 	_test_first_run_hint(suite)
 	_test_card_hover_feedback(suite)
+	_test_hud_tooltips_and_era_copy(suite)
 
 
 static func _test_main_menu_settings(suite) -> void:
@@ -321,6 +322,11 @@ static func _test_first_run_hint(suite) -> void:
 	battle.hud._dismiss_first_run_hint()
 	suite.check(not cue.visible and bool(PREFS.read(path).get("battle_hint_seen", false)),
 		"UX-HINT dismissing hides the hint and remembers it")
+	# Saving the battle's own preferences must keep the hint flag the HUD wrote; the merge is
+	# what stops a later volume or effects change from showing the hint again (issue #17).
+	battle.save_preferences()
+	suite.check(bool(PREFS.read(path).get("battle_hint_seen", false)),
+		"UX-HINT saving battle preferences keeps battle_hint_seen true")
 	battle.free()
 
 	var second := (BATTLE_SCENE as PackedScene).instantiate() as Battle
@@ -337,8 +343,12 @@ static func _test_first_run_hint(suite) -> void:
 static func _test_card_hover_feedback(suite) -> void:
 	# The bar already explains a unit for the card that holds keyboard focus; the pointer gets
 	# the same read, so a mouse player is not left with a card that says only a price (issue #17).
+	var path := "res://tests/_ux_card_hover_prefs.json"
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	var battle := (BATTLE_SCENE as PackedScene).instantiate() as Battle
-	battle.setup({"seed": 43, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	battle.setup({"seed": 43, "no_hud": false, "player_ai": false, "enemy_ai": false,
+		"settings_path": path})
 	suite.root.add_child(battle)
 	battle.hud._refresh()
 	var card: RosterCard = battle.hud.roster_cards()[0]
@@ -350,6 +360,73 @@ static func _test_card_hover_feedback(suite) -> void:
 	suite.check(String(battle.hud._notice.text) == "",
 		"UX-HOVER leaving the card clears the explanation")
 	battle.free()
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+static func _test_hud_tooltips_and_era_copy(suite) -> void:
+	# Issue #17: Label tooltips only appear when the label answers the mouse, the era progress
+	# is visible on both status rows, the Era tooltip names the next era and its price, and the
+	# overview starts after the status strip instead of under it.
+	var path := "res://tests/_ux_hud_tooltips_prefs.json"
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var battle := (BATTLE_SCENE as PackedScene).instantiate() as Battle
+	battle.setup({"seed": 44, "no_hud": false, "player_ai": false, "enemy_ai": false,
+		"settings_path": path})
+	suite.root.add_child(battle)
+	battle.hud._refresh()
+
+	var labels := [
+		["player info", battle.hud._player_info],
+		["enemy info", battle.hud._enemy_info],
+		["timer", battle.hud._timer],
+	]
+	for entry in labels:
+		var label_name := String(entry[0])
+		var label: Label = entry[1]
+		suite.check(String(label.tooltip_text) != "",
+			"UX-HUD %s label carries a tooltip" % label_name)
+		suite.check(label.mouse_filter != Control.MOUSE_FILTER_IGNORE,
+			"UX-HUD %s label receives the mouse for its tooltip" % label_name)
+	suite.check(battle.hud._player_info.text.contains("1/3")
+		and battle.hud._enemy_info.text.contains("1/3"),
+		"UX-HUD both status rows show the 1/3 era progress counter",
+		"%s | %s" % [battle.hud._player_info.text, battle.hud._enemy_info.text])
+
+	var next_era := battle.data.era(battle.era_index(Battle.SIDE_PLAYER) + 1)
+	var next_name := String(next_era.get("name", ""))
+	var needed := battle.era_advance_experience(Battle.SIDE_PLAYER)
+	suite.check(needed >= 0.0 and String(battle.hud._era_button.tooltip_text).contains(next_name)
+		and String(battle.hud._era_button.tooltip_text).contains(str(int(needed))),
+		"UX-HUD era tooltip names the next era and its XP threshold",
+		battle.hud._era_button.tooltip_text)
+
+	var strip: PanelContainer = battle.hud._status_strip
+	var overview: Control = battle.hud._overview
+	var corner: HBoxContainer = battle.hud._corner
+	if strip != null and overview != null and corner != null:
+		suite.check(overview.position.x >= strip.position.x + strip.size.x,
+			"UX-HUD overview starts after the status strip",
+			"overview %.1f strip end %.1f" % [
+				overview.position.x, strip.position.x + strip.size.x])
+		suite.check(overview.position.x + overview.size.x <= corner.position.x,
+			"UX-HUD overview ends before the corner controls",
+			"overview end %.1f corner %.1f" % [
+				overview.position.x + overview.size.x, corner.position.x])
+
+	battle.economy[Battle.SIDE_PLAYER]["experience"] = 1000000.0
+	battle.advance_era(Battle.SIDE_PLAYER)
+	battle.advance_era(Battle.SIDE_PLAYER)
+	battle.hud._refresh()
+	suite.check(battle.era_index(Battle.SIDE_PLAYER) == battle.data.era_count() - 1,
+		"UX-HUD reached the final era for the tooltip check")
+	suite.check(String(battle.hud._era_button.tooltip_text).to_lower().contains("final era"),
+		"UX-HUD era tooltip states the final-era message at the last era",
+		battle.hud._era_button.tooltip_text)
+	battle.free()
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 static func _count_fx(battle: Battle, kind: String) -> int:
