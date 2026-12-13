@@ -601,24 +601,36 @@ func _build_queue_slot(index: int) -> Button:
 	fill.size = Vector2(0, 4)
 	slot.add_child(fill)
 	slot.set_meta("fill", fill)
-	# Bind the order on press in case training completes before release.
+	# Capture the order on mouse down, in case training completes before release. The queue
+	# is read first (the slot's painted order can already be stale); a double-click cancels
+	# nothing, so it records no order.
 	slot.button_down.connect(func() -> void:
 		var orders: Array = battle.queue_of(Battle.SIDE_PLAYER)
 		if index < orders.size():
-			slot.set_meta("pressed_order", orders[index]["order_id"])
+			slot.set_meta("pressed_order", int(orders[index].get("order_id", -1)))
 	)
-	slot.pressed.connect(func() -> void: _cancel_queued(index))
+	slot.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			var order_id := -1
+			if not event.double_click:
+				var orders: Array = battle.queue_of(Battle.SIDE_PLAYER)
+				if index < orders.size():
+					order_id = int(orders[index].get("order_id", -1))
+				else:
+					order_id = int(slot.get_meta("order_id", -1))
+			slot.set_meta("pressed_order", order_id)
+	)
+	slot.pressed.connect(func() -> void: _cancel_queued(slot, index))
 	_queue_row.add_child(slot)
 	return slot
 
 
-func _cancel_queued(index: int) -> void:
-	var slot: Button = _queue_slots[index]
+func _cancel_queued(slot: Button, index: int) -> void:
 	var now := Time.get_ticks_msec()
-	if not slot.has_meta("pressed_order"):
+	var order_id := int(slot.get_meta("pressed_order", -1))
+	slot.set_meta("pressed_order", -1)
+	if order_id < 0:
 		return
-	var order_id := int(slot.get_meta("pressed_order"))
-	slot.remove_meta("pressed_order")
 	if now < int(slot.get_meta("unlock_ms", 0)):
 		return
 	if battle.cancel_queued(Battle.SIDE_PLAYER, index, order_id):
@@ -655,6 +667,7 @@ func _refresh_queue_slots() -> void:
 			fill.size = Vector2(0, 4)
 			continue
 		var row: Dictionary = rows[index]
+		slot.set_meta("order_id", row["order_id"])
 		var unit := battle.data.unit(String(row.get("unit_id", "")))
 		slot.disabled = false
 		slot.text = "%d" % (index + 1) if String(unit.get("name", "")) == "" \
@@ -1295,7 +1308,7 @@ func _toggle_effects() -> void:
 
 
 func _advance_era() -> void:
-	if _blocked_by_pause():
+	if _blocked_by_pause() or _accent_flash_timer > 0.0:
 		return
 	var now := Time.get_ticks_msec()
 	if now >= _era_unlock_ms and battle.advance_era(Battle.SIDE_PLAYER):
