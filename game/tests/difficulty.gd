@@ -68,6 +68,9 @@ const DT := 1.0 / 60.0
 const PLAYER_INTERVAL := 0.75
 
 var _data: GameData
+## The default-tier measurement of issue #25, published in this suite's JSON line so the table
+## in a pull request is a reading of a committed run rather than a number typed by hand.
+var default_tier: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -89,6 +92,8 @@ func _run() -> void:
 
 func _report() -> void:
 	var summary := summary("difficulty")
+	if not default_tier.is_empty():
+		summary["default_tier"] = default_tier
 	print(JSON.stringify(summary))
 	quit(0 if failures.is_empty() else 1)
 
@@ -341,9 +346,11 @@ func _play_match(tier_id: String, seed_value: int, policy: String) -> Dictionary
 	## ladder is meant to punish.
 	var battle := _new_battle(tier_id, seed_value)
 	var timer := 0.0
+	var era_one_seconds := -1.0
 	var steps := 0
 	var player_era1_at := -1.0
-	var limit := float(battle.data.balance.get("match", {}).get("time_limit_seconds", 600.0)) + 30.0
+	var limit_seconds := float(battle.data.balance.get("match", {}).get("time_limit_seconds", 600.0))
+	var limit := limit_seconds + 30.0
 	while not battle.ended and float(steps) * DT < limit:
 		battle.step(DT)
 		steps += 1
@@ -356,17 +363,22 @@ func _play_match(tier_id: String, seed_value: int, policy: String) -> Dictionary
 		_step_player_policy(battle, policy)
 		if player_era1_at < 0.0 and battle.era_index(Battle.SIDE_PLAYER) >= 1:
 			player_era1_at = snappedf(float(steps) * DT, 0.01)
+			era_one_seconds = player_era1_at
 
+	var snap := battle.snapshot()
 	var result := {
 		"tier": tier_id,
 		"seed": seed_value,
 		"result": battle.result,
 		"ended": battle.ended,
 		"seconds": snappedf(float(steps) * DT, 0.01),
+		"era_one_seconds": era_one_seconds,
+		"time_limit_seconds": limit_seconds,
+		"decided_by_the_time_limit": float(battle.match_time) >= limit_seconds,
+		"player_era": int(snap["sides"]["player"]["era"]),
+		"enemy_era": int(snap["sides"]["enemy"]["era"]),
 		"player_base": battle.base_of(Battle.SIDE_PLAYER).health,
 		"enemy_base": battle.base_of(Battle.SIDE_ENEMY).health,
-		"player_era": battle.era_index(Battle.SIDE_PLAYER),
-		"enemy_era": battle.era_index(Battle.SIDE_ENEMY),
 		"player_era1_at": player_era1_at,
 		"player_lost": int(battle.economy[Battle.SIDE_PLAYER].get("units_lost", 0)),
 		"enemy_lost": int(battle.economy[Battle.SIDE_ENEMY].get("units_lost", 0)),
@@ -539,7 +551,11 @@ func _test_default_tier_is_fun() -> void:
 	## has to behave like a game inside the owner's 10-15 minute (600-900 s) target band.
 	## An era-saving script plays the default tier across five seeds, and the match must resolve
 	## on a destroyed base inside 600-900 s, with the player reaching Era 1 partway through and
-	## both sides fighting actively.
+	## both sides fighting actively. The rows are published in the suite's JSON line under
+	## `default_tier`, so the table in the pull request is a reading of a committed run and not
+	## a number typed by hand. A match that ends on the time limit is a comparison of two health
+	## bars, and a match that ends in ninety seconds is a rout: neither is the ten to fifteen
+	## minute match the brief asks for.
 	var tier_id := _data.difficulty_default()
 	var matches: Array = []
 	for seed_value in DEFAULT_TIER_SEEDS:
@@ -552,6 +568,8 @@ func _test_default_tier_is_fun() -> void:
 	var longest := 0.0
 	var quiet := 0
 	var era1_times := PackedStringArray()
+	var climbed := 0
+	var on_the_clock := 0
 	for row in matches:
 		var seconds := float(row["seconds"])
 		shortest = seconds if shortest < 0.0 else minf(shortest, seconds)
@@ -562,6 +580,10 @@ func _test_default_tier_is_fun() -> void:
 		if int(row["player_era"]) >= 1 and era1_at > 0.0 and era1_at < seconds:
 			player_reached_era1 += 1
 		era1_times.append("%d:%.1fs" % [int(row["seed"]), era1_at])
+		if int(row["player_era"]) >= 1 and int(row["enemy_era"]) >= 1:
+			climbed += 1
+		if bool(row["decided_by_the_time_limit"]):
+			on_the_clock += 1
 		if not bool(row["ended"]):
 			continue
 		decided += 1
@@ -574,6 +596,9 @@ func _test_default_tier_is_fun() -> void:
 	check(decided_on_a_base == matches.size(),
 		"REQ-G04 the default tier is decided by a base falling, not by the clock",
 		"%d of %d" % [decided_on_a_base, matches.size()])
+	check(on_the_clock == 0,
+		"REQ-G04 no match on the default tier is decided by the time limit alone",
+		"%d of %d" % [on_the_clock, matches.size()])
 	check(shortest >= FUN_MINIMUM_SECONDS and longest <= FUN_MAXIMUM_SECONDS,
 		"REQ-G04 the default tier resolves inside the 10-15 minute (600-900 s) target band",
 		"%.1f-%.1f s, band %.0f-%.0f s"
@@ -585,3 +610,31 @@ func _test_default_tier_is_fun() -> void:
 		"REQ-G04 both sides fight on the default tier instead of walking past each other",
 		"%d of %d matches under %d losses a side"
 			% [quiet, matches.size(), FUN_MINIMUM_LOSSES])
+	check(climbed == matches.size(),
+		"REQ-G04 both sides climb the era ladder on the default tier (issue #25)",
+		"%d of %d" % [climbed, matches.size()])
+
+	var rows: Array = []
+	for row in matches:
+		rows.append({
+			"seed": int(row["seed"]),
+			"result": String(row["result"]),
+			"seconds": float(row["seconds"]),
+			"era_one_seconds": float(row["era_one_seconds"]),
+			"player_era": int(row["player_era"]),
+			"enemy_era": int(row["enemy_era"]),
+			"player_base": int(float(row["player_base"])),
+			"enemy_base": int(float(row["enemy_base"])),
+			"decided_by_the_time_limit": bool(row["decided_by_the_time_limit"]),
+		})
+	default_tier = {
+		"what": "a whole match on the default tier, naive script, in simulated seconds",
+		"tier": tier_id,
+		"seeds": DEFAULT_TIER_SEEDS,
+		"rows": rows,
+		"seconds_min": shortest,
+		"seconds_max": longest,
+		"decided_by_the_time_limit": on_the_clock,
+		"time_limit_seconds": float(matches[0]["time_limit_seconds"]) if not matches.is_empty() else 0.0,
+		"pacing_target_seconds": [600.0, 900.0],
+	}

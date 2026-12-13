@@ -12,8 +12,8 @@
  "steps_folded": 3600,
  "step_seconds": 0.0166666666666667,
  "simulated_seconds": 60.0,
- "fingerprint": "f1018bed9809b08fbadd0d9b4f01594389ad750b62a02f9a9e2a49e9d288b13b",
- "final_state_fingerprint": "e9556503bc939806a6c3d38d6a2f94abf77dd351af204b949d250510d2891efa",
+ "fingerprint": "95482c7030ffbb0d8385bad8ab8bfdcf6f4b2a9dbfc5925437d3c70dc371e2c8",
+ "final_state_fingerprint": "b59b7111c7dbf829467a0bee5b2b10aa4911e988dae1cb1df5b2e366abd799fa",
  "engine": "4.7.2.stable.official.ed1daf0bf",
  "recorded_with": "tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game --script res://tests/match_fingerprint.gd",
  "recorded_outcome": {
@@ -37,7 +37,7 @@
     "special_name": "Solar Cataclysm",
     "special_ready": 1.0,
     "specials_fired": 0,
-    "supplies": 114.0,
+    "supplies": 334.0,
     "trained": 4,
     "turrets": 1,
     "units": 0
@@ -159,5 +159,5 @@
   }
  ],
  "verify_with": "powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite sim",
- "_reason": "Re-recorded for T-006: turrets are mounted on stacked slots on their base tower instead of standing on the lane in front of it (docs/factory/BETA_DECISIONS.md, Bases & Turrets), so the two turrets this scenario places cover a different stretch of the lane. The closing state is unchanged - the same units, the same kills, the same base health - and only the trajectory digest moved, which is exactly the difference a snapshot cannot see. Determinism itself was not touched: two runs in one process and a run in a second process still agree, and the scenario file is unmodified."
+ "_reason": "Re-recorded for issue #25: an era advance is paid with experience and no gold (docs/factory/BETA_DECISIONS.md, \"XP only for Era Advance; Gold only for units and turrets\"), so the enemy side keeps the 220 supplies its step to the Arcane Empire used to cost - 114 becomes 334 - and the trajectory digest moves with the bank it folds in. The closing state is otherwise unchanged: the same units, the same kills, the same base health, the same era. The scenario file is unmodified and determinism was not touched: two runs in one process and a run in a second process still agree."
 }

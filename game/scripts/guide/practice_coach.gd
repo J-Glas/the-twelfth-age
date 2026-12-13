@@ -350,6 +350,5 @@ func _hint_params(battle: Node, catalog: RefCounted, facts: Dictionary, side: in
 	if catalog != null and catalog.ok() and catalog.era_count() > 1 and battle != null and is_instance_valid(battle):
 		var era: int = int(battle.era_index(side)) + 1
 		var row: Dictionary = catalog.era(min(era, catalog.era_count() - 1))
-		params["cost"] = row.get("advance_cost", 0.0)
 		params["xp"] = row.get("advance_experience", 0.0)
 	return params

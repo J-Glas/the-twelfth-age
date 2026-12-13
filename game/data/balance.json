@@ -18,6 +18,11 @@
   "base_retaliation_damage": 14,
   "base_retaliation_interval": 1.2,
   "starting_era": 0,
+  "double_gold": {
+   "_about": "The anti-stalemate rule of docs/factory/BETA_DECISIONS.md: from `starts_after_seconds` (15 minutes) both sides' passive income is multiplied by `multiplier`, so a match neither side can finish is decided by what the two players do with a much larger bank instead of by the clock. It is symmetric and it starts past the 10-15 minute pace the brief asks for, so it never decides a match that was going somewhere. A multiplier of 1 turns it off.",
+   "starts_after_seconds": 900,
+   "multiplier": 2.0
+  },
   "attrition": {
    "_about": "A long match is decided by play, not by the clock (REQ-H07, D72). From `starts_after_seconds` both bases take the same siege damage of `base_decay_fraction_per_second` of their pool per second, so the side whose base the fighting has already ruined falls first and the match ends on a destroyed base instead of on a health comparison at the limit. It is symmetric: it decides nothing by itself and only carries damage that play already dealt to the end the rules already have. `starts_after_seconds` is set at 720 s (12 min) inside the 10-15 minute target band (issue #25), so mid-game Era 1 and Era 2 fights play out naturally before endgame decay closes a stalemate well before the 1080 s limit. A rate of 0 turns the phase off.",
    "starts_after_seconds": 720,
@@ -60,7 +65,6 @@
     "hesitation_chance": 0.3,
     "income_scale": 0.75,
     "min_army_before_era_up": 5,
-    "era_up_supply_ratio": 1.3,
     "turret_after_seconds": 9999.0,
     "defensive_turret_seconds": 9999.0,
     "max_turrets": 0,
@@ -76,7 +80,6 @@
     "hesitation_chance": 0.2,
     "income_scale": 0.9,
     "min_army_before_era_up": 4,
-    "era_up_supply_ratio": 1.1,
     "turret_after_seconds": 150.0,
     "defensive_turret_seconds": 9999.0,
     "max_turrets": 1,
@@ -92,7 +95,6 @@
     "hesitation_chance": 0.12,
     "income_scale": 1.18,
     "min_army_before_era_up": 3,
-    "era_up_supply_ratio": 0.95,
     "turret_after_seconds": 110.0,
     "defensive_turret_seconds": 90.0,
     "max_turrets": 2,
@@ -108,7 +110,6 @@
     "hesitation_chance": 0.05,
     "income_scale": 1.5,
     "min_army_before_era_up": 3,
-    "era_up_supply_ratio": 0.85,
     "turret_after_seconds": 85.0,
     "defensive_turret_seconds": 60.0,
     "max_turrets": 2,
@@ -124,7 +125,6 @@
     "hesitation_chance": 0.0,
     "income_scale": 1.6,
     "min_army_before_era_up": 2,
-    "era_up_supply_ratio": 0.75,
     "turret_after_seconds": 70.0,
     "defensive_turret_seconds": 45.0,
     "max_turrets": 3,
@@ -138,7 +138,6 @@
   "early_reserve_supplies": 40,
   "early_game_seconds": 90,
   "min_army_before_era_up": 3,
-  "era_up_supply_ratio": 0.9,
   "turret_after_seconds": 120,
   "max_turrets": 2,
   "hesitation_chance": 0.14,
@@ -237,7 +236,7 @@
   "counter_pairs_minimum": 4
  },
  "combat": {
-  "_about": "What an attack counts as and what a body counts as when it is struck (REQ-H07). Every unit and structure row declares attack_type and armor_class; the multiplier for one against the other is looked up here by game_data.gd and applied in battle.gd, so a counter is a data edit and not a special case in a script. The matrix is no longer the identity: the three prototype eras wear cloth and hide, then bronze and plate, then plate and shields, and each era's weapons answer the armour in front of it. pierce beats cloth and is wasted on plate; blunt breaks plate and hide; slash cuts unarmoured bodies and glances off shields; fire burns cloth and is answered by plate; energy is the Orbital Age's answer to shields and is resisted by bronze. The neutral row and column stay exactly 1.0 - the baseline a base and a turret fall back on cannot become a tuning knob. Three rules are enforced by tests/balance_check.py: a type or class may not be declared that no row uses, every attack type needs an explicit multiplier against every armour class, and the neutral pair must remain 1.0.",
+  "_about": "What an attack counts as and what a body counts as when it is struck (REQ-H07). Every unit and structure row declares attack_type and armor_class; the multiplier for one against the other is looked up here by game_data.gd and applied in battle.gd, so a counter is a data edit and not a special case in a script. The matrix is no longer the identity: the three prototype eras wear cloth and hide, then bronze and plate, then plate and shields, and each era's weapons answer the armour in front of it. pierce beats cloth and is wasted on plate; blunt breaks plate and hide; slash cuts unarmoured bodies and glances off shields; fire burns cloth and is answered by plate; energy is the Orbital Age's answer to shields and is resisted by bronze. The neutral row and column stay exactly 1.0 - the baseline a base and a turret fall back on cannot become a tuning knob. `target_preference_bonus` is the score a unit with a declared `preferred_target` in its units.json row subtracts from a candidate wearing that armour class in `_acquire_target`, so a counter preference is a data edit; it only has to exceed any gap inside the weapon's range, which is why it is a large constant rather than a tuned number. Three rules are enforced by tests/balance_check.py: a type or class may not be declared that no row uses, every attack type needs an explicit multiplier against every armour class, and the neutral pair must remain 1.0.",
   "attack_types": [
    "neutral",
    "pierce",
@@ -256,6 +255,7 @@
   ],
   "default_attack_type": "neutral",
   "default_armor_class": "neutral",
+  "target_preference_bonus": 1000.0,
   "multipliers": {
    "neutral": {
     "neutral": 1.0,
@@ -294,7 +294,7 @@
     "cloth": 1.35,
     "hide": 1.2,
     "bronze": 0.95,
-    "plate": 1.0,
+    "plate": 0.9,
     "shielded": 0.9
    },
    "energy": {

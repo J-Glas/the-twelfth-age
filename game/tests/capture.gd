@@ -25,6 +25,7 @@ extends SceneTree
 ##   --turrets=N           build N turrets on each side's base tower and hold the frame while one
 ##                         of them is firing, so the mounted slots and their shots are visible
 
+var _release := false
 var _target: String = "battle"
 var _out: String = "reports/gameplay_screenshot.png"
 var _sim_seconds: float = 45.0
@@ -52,7 +53,10 @@ var _battle: Battle = null
 
 func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--scene="):
+		if arg == "--release":
+			_release = true
+			seed(4)
+		elif arg.begins_with("--scene="):
 			_target = arg.split("=")[1]
 		elif arg.begins_with("--out="):
 			_out = arg.split("=")[1]
@@ -81,7 +85,12 @@ func _initialize() -> void:
 func _process(_delta: float) -> bool:
 	_frames += 1
 	if _frames == 1:
+		if _release:
+			root.gui_disable_input = true
 		_build()
+		if _release and _target == "battle" and not _hold_release_frame():
+			push_error("Release scene or animation unavailable")
+			quit(1)
 		return false
 	if _frames == 3:
 		# The engine has now drawn the built scene at least once.
@@ -101,6 +110,8 @@ func _build() -> void:
 	if _target == "menu":
 		var scene: PackedScene = load("res://scenes/main_menu.tscn")
 		var menu := scene.instantiate()
+		if _release:
+			menu.set("_settings_path", "res://tests/unused_release_settings.json")
 		root.add_child(menu)
 		if _settings and menu.has_method("open_settings"):
 			menu.open_settings()
@@ -116,9 +127,9 @@ func _build() -> void:
 	# its era special within the first ticks, which puts a strike column and a damage number
 	# over the very silhouettes the frame exists to show (measured on the first render of
 	# reports/screenshots/overnight_unit_lineup.png).
-	var poster_mode: bool = _lineup >= 9
+	var poster_mode: bool = _release or _lineup >= 9
 	battle.setup({"seed": 4, "player_ai": not poster_mode, "enemy_ai": not poster_mode,
-		"no_hud": false})
+		"no_hud": false, "reduced_motion": _release})
 	root.add_child(battle)
 	_battle = battle
 	# A chosen era, so a capture can show the third age without playing through two of them.
@@ -135,6 +146,15 @@ func _build() -> void:
 		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
 			battle.economy[side]["supplies"] = 200.0
 			battle.economy[side]["experience"] = 0.0
+	if _release and _end == "":
+		var offset := 200.0
+		for unit_id in battle.data.roster(_era):
+			if int(battle.data.unit(unit_id)["era_index"]) != _era:
+				continue
+			var center := battle.lane_width() * 0.5
+			battle.spawn_unit_at(Battle.SIDE_PLAYER, unit_id, center - offset)
+			battle.spawn_unit_at(Battle.SIDE_ENEMY, unit_id, center + offset)
+			offset += 130.0
 	# A lineup poster: the era's roles standing on both sides of the lane with nobody fighting,
 	# so a frame can be read for silhouette, size and facing. Spawned through the battle's own
 	# spawn path, so what is captured is what a match draws.
@@ -281,3 +301,25 @@ func _build() -> void:
 	# advances the fight past the moment the frame exists to show.
 	battle.set_process(false)
 	print("simulated %ss: %s" % [str(elapsed), JSON.stringify(battle.snapshot())])
+
+
+func _hold_release_frame() -> bool:
+	if _battle == null or _battle.hud == null:
+		return false
+	if _end != "":
+		return _battle.ended and _battle.result == _end
+	# Manual battle ticks advance the simulation, but AnimatedSprite2D uses engine time.
+	for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+		var units := _battle.units_of(side)
+		if _battle.era_index(side) != _era or units.size() != 3:
+			return false
+		for unit in units:
+			var sprite: AnimatedSprite2D = unit.anim
+			if sprite == null or not sprite.is_playing() or sprite.animation != "walk":
+				return false
+			var count := sprite.sprite_frames.get_frame_count("walk")
+			if count < 3 or sprite.get_playing_speed() <= 0.0:
+				return false
+			sprite.pause()
+			sprite.frame = floori(count * 0.5)
+	return not _battle.ended

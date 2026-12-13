@@ -308,6 +308,17 @@ def _png(image: Image.Image) -> bytes:
     return buffer.getvalue()
 
 
+def _same_png_pixels(path: Path, payload: bytes) -> bool:
+    if not path.is_file():
+        return False
+    try:
+        with Image.open(path) as actual, Image.open(io.BytesIO(payload)) as expected:
+            return (actual.size == expected.size
+                    and actual.convert("RGBA").tobytes() == expected.convert("RGBA").tobytes())
+    except (OSError, ValueError):
+        return False
+
+
 def expected_assets() -> dict[str, bytes]:
     """Every file this module writes, as `{relative path: bytes}`.
 
@@ -367,11 +378,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.check:
             if not target.is_file():
                 problems.append(f"missing: {target.relative_to(ROOT).as_posix()}")
-            elif target.read_bytes() != payload:
+            elif not _same_png_pixels(target, payload):
                 problems.append(f"stale: {target.relative_to(ROOT).as_posix()}")
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
-        if not target.is_file() or target.read_bytes() != payload:
+        if not target.is_file() or not _same_png_pixels(target, payload):
             target.write_bytes(payload)
             print(f"wrote {target.relative_to(ROOT).as_posix()}")
 

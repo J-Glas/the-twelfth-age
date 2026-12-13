@@ -131,6 +131,28 @@ def main() -> int:
           "the neutral pair multiplies by exactly 1, the baseline the game ships with",
           str(neutral.get("neutral") if isinstance(neutral, dict) else neutral))
 
+    # Issue #24: protected fire support against the Mythic heavy.
+    archer = by_id.get("mythic_sun_archer", {})
+    guard = by_id.get("mythic_hoplite", {})
+    heavy = by_id.get("mythic_minotaur", {})
+    check((archer.get("role"), archer.get("attack_type"), archer.get("armor_class"))
+          == ("ranged", "fire", "cloth"), "Sun Archer is cloth-armoured fire support")
+    fire = multipliers.get(archer.get("attack_type"), {})
+    check(heavy.get("armor_class") == "hide" and guard.get("armor_class") == "bronze"
+          and fire.get("hide", 0) > 1 and fire.get("cloth", 0) > 1
+          and fire.get("bronze", 1) < 1 and fire.get("neutral") == 1,
+          "Sun Archer counters Minotaurs and cloth but bronze resists its arrows")
+    check(multipliers.get(guard.get("attack_type"), {}).get("cloth", 0) > 1,
+          "Temple Guard punishes an exposed Sun Archer")
+    check(archer.get("projectile") is True and archer.get("projectile_speed", 0) > 0
+          and archer.get("splash_radius") == 0 and archer.get("damage", 0) > 0
+          and archer.get("attack_interval", 0) > 0,
+          "Sun Archer fires damaging single-target projectiles")
+    check(all(archer.get("attack_range", 0) > front.get("attack_range", float("inf"))
+              and 0 < archer.get("health", 0) < front.get("health", 0)
+              for front in (guard, heavy)),
+          "Sun Archer outranges both Mythic frontliners but has less health")
+
     used_attacks: set[str] = {str(combat.get("default_attack_type", ""))}
     used_classes: set[str] = {str(combat.get("default_armor_class", ""))}
     for rows in (unit_rows, structure_rows):
@@ -150,16 +172,40 @@ def main() -> int:
           "every declared armour class is carried by a row that wears it",
           str(sorted(set(armor_classes) - used_classes)))
 
+    # --- optional preferred_target and the preference bonus (issue #24) -----------------
+    # A row's optional preferred_target must be empty or a declared armour class, and the
+    # bonus the targeting rule subtracts for it must be a positive number. A typo in either
+    # would read as "no preference" and turn the declared counter into a silent no-op, which
+    # is exactly what this file exists to name (same failure mode as an undeclared type).
+    bonus = combat.get("target_preference_bonus")
+    check(isinstance(bonus, (int, float)) and float(bonus) > 0.0,
+          "combat declares a positive target_preference_bonus", str(bonus))
+    for rows in (unit_rows, structure_rows):
+        for row in rows:
+            if "preferred_target" not in row:
+                continue
+            preferred = row.get("preferred_target")
+            check(preferred == "" or preferred in armor_classes,
+                  f"{row['id']} preferred_target is empty or a declared armour class",
+                  str(preferred))
+
     # --- eras --------------------------------------------------------------------------
     indices = [int(era.get("index", -1)) for era in eras]
     check(indices == list(range(len(eras))), "era indices are 0..n-1 in order", str(indices))
-    previous_cost = -1.0
+    previous_experience = -1.0
     previous_health = -1.0
     previous_rate = -1.0
     for era in eras:
-        cost = float(era.get("advance_cost", 0))
-        check(cost >= previous_cost, f"era {era['id']} does not get cheaper", str(cost))
-        previous_cost = cost
+        # The advance is bought with experience and nothing else
+        # (docs/factory/BETA_DECISIONS.md: "XP only for Era Advance; Gold only for units and
+        # turrets"), so the table may not price it in gold and the XP gate may not fall.
+        check("advance_cost" not in era,
+              f"era {era['id']} charges no gold for the advance",
+              str(era.get("advance_cost")))
+        experience = float(era.get("advance_experience", 0))
+        check(experience >= previous_experience,
+              f"era {era['id']} does not get cheaper in experience", str(experience))
+        previous_experience = experience
         health = float(era.get("base_health", 0))
         check(health > previous_health, f"era {era['id']} raises base health", str(health))
         previous_health = health
@@ -170,13 +216,14 @@ def main() -> int:
         check(era.get("turret", "") in {row["id"] for row in structure_rows},
               f"era {era['id']} names a defined turret")
 
-    # A cap below the most expensive era makes that era unreachable, and an AI that banks
-    # toward an unaffordable era stops buying units entirely. This is exactly the failure
-    # the first autonomous run hit, so it is a check now.
+    # A cap below the dearest thing a bank must hold makes that body impossible to field, and
+    # an AI that banks toward an unaffordable purchase stops buying. The advance is no longer
+    # part of this: it costs experience, so what the cap has to clear is the dearest unit or
+    # turret on the roster, not an era price.
     cap = float(balance.get("economy", {}).get("supply_cap", 0))
-    dearest = max(float(era.get("advance_cost", 0)) for era in eras)
+    dearest = max(float(row.get("cost", 0)) for row in list(unit_rows) + list(structure_rows))
     check(cap > dearest * 1.15,
-          "the supply cap leaves room above the most expensive era", f"{cap} vs {dearest}")
+          "the supply cap leaves room above the dearest body on the field", f"{cap} vs {dearest}")
 
     # --- unit / era consistency --------------------------------------------------------
     for era in eras:

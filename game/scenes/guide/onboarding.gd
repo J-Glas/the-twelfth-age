@@ -532,7 +532,7 @@ func _era_steps(box: VBoxContainer, limit: int) -> void:
 		line.add_child(text)
 		text.add_child(GuideUI.label("%d  %s" % [i + 1, GuideText.era_name(e)], 15))
 		var cost := GuideText.t("era.start") if i == 0 else GuideText.t("demo.era_cost",
-			{"cost": e["advance_cost"], "xp": e["advance_experience"]})
+			{"xp": e["advance_experience"]})
 		text.add_child(GuideUI.label("%s  ·  %s %s  ·  %s %s" % [cost, GuideText.num(e["supply_per_second"]), "/s",
 			GuideText.num(e["base_health"]), "♥"], 13, GuideUI.DIM))
 		ladder.add_child(line)

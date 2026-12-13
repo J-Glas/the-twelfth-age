@@ -45,6 +45,7 @@ func _run_all() -> void:
 	_test_movement()
 	_test_melee_combat()
 	_test_ranged_combat()
+	_test_preferred_target()
 	_test_death_and_removal()
 	_test_pause()
 	_test_era_advancement()
@@ -56,6 +57,7 @@ func _run_all() -> void:
 	_test_ai_vs_passive_player()
 	_test_ai_vs_ai_completes()
 	_test_attrition_phase_is_data_and_starts_late()
+	_test_double_gold_after_fifteen_minutes()
 	_test_ai_vs_ai_is_decided_by_play()
 	_test_effects_do_not_steer_the_ai()
 	_test_deterministic_fingerprint()
@@ -196,6 +198,57 @@ func _test_ranged_combat() -> void:
 	battle.free()
 
 
+func _test_preferred_target() -> void:
+	## The Sun Archer declares `preferred_target: cloth` (issue #24): among everything in
+	## reach it shoots the countered body first, and a preferred body out of reach does not
+	## stop it from shooting what is in reach. Both gaps below are edge gaps
+	## (|dx| - both radii), so 80.0 + n is a gap of n; the archer's reach is 158.
+	var battle := new_battle()
+	var archer := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", 400.0)
+	# Closest body in reach, but bronze: not the armour class the archer prefers.
+	var hoplite := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite",
+		400.0 + 80.0 + 40.0)
+	# Farther, still in reach, and cloth: the countered body the preference hunts.
+	var cloth := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_sun_archer",
+		400.0 + 80.0 + 140.0)
+	var hoplite_hp := hoplite.health
+	var cloth_hp := cloth.health
+	run(battle, 0.1)
+	check(archer.target == cloth,
+		"preferred_target the archer picks the cloth body over the closer bronze one",
+		"target %s" % str(archer.target))
+	# One arrow (speed 420) crosses the 220 px to the cloth body in about 0.5 s.
+	run(battle, 0.8)
+	check(cloth.health < cloth_hp, "preferred_target the cloth body is damaged first",
+		"%f -> %f" % [cloth_hp, cloth.health])
+	check(hoplite.health == hoplite_hp,
+		"preferred_target the closer bronze body is not shot while cloth is in reach",
+		"%f -> %f" % [hoplite_hp, hoplite.health])
+	battle.free()
+
+	# A preferred body out of reach changes nothing: the archer shoots what is in reach.
+	var second := new_battle()
+	var archer2 := second.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", 400.0)
+	var hoplite2 := second.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite",
+		400.0 + 80.0 + 40.0)
+	var far_cloth := second.spawn_unit_at(Battle.SIDE_ENEMY, "arcane_alchemist",
+		400.0 + 80.0 + 400.0)
+	var hoplite2_hp := hoplite2.health
+	var far_cloth_hp := far_cloth.health
+	run(second, 0.1)
+	check(archer2.target == hoplite2,
+		"preferred_target an out-of-range cloth body does not outrank an in-range bronze one",
+		"target %s" % str(archer2.target))
+	run(second, 1.2)
+	check(hoplite2.health < hoplite2_hp,
+		"preferred_target the archer still shoots the in-range non-cloth body",
+		"%f -> %f" % [hoplite2_hp, hoplite2.health])
+	check(far_cloth.health == far_cloth_hp,
+		"preferred_target the out-of-range cloth body is not shot",
+		"%f -> %f" % [far_cloth_hp, far_cloth.health])
+	second.free()
+
+
 func _test_death_and_removal() -> void:
 	var battle := new_battle()
 	var doomed := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 900.0)
@@ -220,13 +273,22 @@ func _test_pause() -> void:
 
 
 func _test_era_advancement() -> void:
+	## The ladder is climbed with experience alone (REQ-B05,
+	## docs/factory/BETA_DECISIONS.md: "XP only for Era Advance; Gold only for units and
+	## turrets"), so the bank is not a gate and is not spent.
 	var battle := new_battle()
-	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 5000.0
+	var bank := battle.supplies(Battle.SIDE_PLAYER)
 	var blocked := battle.advance_era(Battle.SIDE_PLAYER)
 	check(not blocked, "REQ-B05 era advance is refused without experience")
 	battle.economy[Battle.SIDE_PLAYER]["experience"] = 5000.0
 	var ok := battle.advance_era(Battle.SIDE_PLAYER)
-	check(ok, "REQ-B05 era advance succeeds with supplies and experience")
+	check(ok, "REQ-B05 era advance succeeds on experience alone")
+	check(is_equal_approx(battle.supplies(Battle.SIDE_PLAYER), bank),
+		"REQ-B05 an era advance spends no supplies",
+		"%f -> %f" % [bank, battle.supplies(Battle.SIDE_PLAYER)])
+	check(battle.experience(Battle.SIDE_PLAYER) >= 5000.0,
+		"REQ-B05 the experience is a threshold and is not spent either",
+		"%f" % battle.experience(Battle.SIDE_PLAYER))
 	check(battle.era_index(Battle.SIDE_PLAYER) == 1, "REQ-B05 the era index advances")
 	var roster := battle.data.roster(battle.era_index(Battle.SIDE_PLAYER))
 	var unlocked := String(roster[0]) if not roster.is_empty() else ""
@@ -473,6 +535,19 @@ func _test_attrition_phase_is_data_and_starts_late() -> void:
 	check(rate > 0.0, "REQ-H07 the attrition phase is configured in game/data", str(cfg))
 	var start := float(cfg.get("starts_after_seconds", 0.0))
 	check(start > 0.0, "REQ-H07 the attrition phase has a data-driven start", str(start))
+	# The acceptance criterion of issue #25 - no match ends on the clock alone - is a property
+	# of these two numbers together, so it is checked as arithmetic and not only as five
+	# played seeds: a base at its *full* pool, decaying at the data's rate from the data's
+	# start, has to fall before the limit. A retune that put the start or the rate back past
+	# the limit would reopen exactly the hole this task closed, and it would do it silently.
+	var limit_seconds := float(battle.data.balance.get("match", {}).get("time_limit_seconds", 0.0))
+	var slowest_fall := start + 1.0 / rate
+	check(slowest_fall <= limit_seconds,
+		"REQ-H07 a stalemate falls before the time limit, so the clock cannot decide",
+		"%.0f s of decay ends at %.0f s, limit %.0f s" % [1.0 / rate, slowest_fall, limit_seconds])
+	check(start >= 600.0,
+		"REQ-H07 the attrition phase starts inside the brief's 10-15 minute pace, not before it",
+		"%.0f s" % start)
 	# The phase must let the clock alone change nothing: a decided match is never cut short by
 	# it, so before the start neither base loses a single point, and once it starts both lose
 	# exactly the rate the data states.
@@ -503,6 +578,64 @@ func _test_attrition_phase_is_data_and_starts_late() -> void:
 		"REQ-H07 the attrition phase hits both bases equally",
 		"%f vs %f" % [player_base.health, enemy_base.health])
 	cfg["starts_after_seconds"] = old_start
+	battle.free()
+
+
+func _test_double_gold_after_fifteen_minutes() -> void:
+	## docs/factory/BETA_DECISIONS.md, "Anti-Stalemate": past 15 minutes both sides earn at
+	## double rate. The rule is read from the data and measured on the clock the simulation
+	## carries, and it is measured on both sides: a version that doubled only the AI's income
+	## would be a handicap, not an anti-stalemate rule.
+	var battle := new_battle()
+	var cfg: Dictionary = battle.data.balance.get("match", {}).get("double_gold", {})
+	var start := float(cfg.get("starts_after_seconds", 0.0))
+	var multiplier := float(cfg.get("multiplier", 1.0))
+	check(start > 0.0, "REQ-H07 the double-gold rule has a data-driven start", str(cfg))
+	check(multiplier > 1.0, "REQ-H07 the double-gold rule multiplies the trickle", str(multiplier))
+	# The rule is the brief's answer to a match neither side can finish, so it has to be able
+	# to act before the attrition phase ends that match on its own.
+	var attrition: Dictionary = battle.data.balance.get("match", {}).get("attrition", {})
+	var decay := maxf(float(attrition.get("base_decay_fraction_per_second", 0.001)), 0.000001)
+	var attrition_end := float(attrition.get("starts_after_seconds", 0.0)) + 1.0 / decay
+	check(start < attrition_end,
+		"REQ-H07 the double-gold rule starts before attrition can end the match",
+		"%.0f s vs %.0f s" % [start, attrition_end])
+	var rate := float(battle.data.era(battle.era_index(Battle.SIDE_PLAYER))
+		.get("supply_per_second", 0.0))
+	var half := 0.5
+	# The rule sits at fifteen minutes and the match limit has to be past it for the clock to
+	# reach it at all, so the limit is moved for this measurement and put back afterwards -
+	# the same seam the attrition test uses for its start.
+	var match_rules: Dictionary = battle.data.balance.get("match", {})
+	var old_limit = match_rules.get("time_limit_seconds", 600.0)
+	match_rules["time_limit_seconds"] = start + 60.0
+	# Half a second before the rule the bank grows at the era's own rate ...
+	battle.match_time = start - 1.0
+	var player_before := battle.supplies(Battle.SIDE_PLAYER)
+	var enemy_before := battle.supplies(Battle.SIDE_ENEMY)
+	battle.step(half)
+	var player_plain := battle.supplies(Battle.SIDE_PLAYER) - player_before
+	var enemy_plain := battle.supplies(Battle.SIDE_ENEMY) - enemy_before
+	check(absf(player_plain - rate * half) < 0.001,
+		"REQ-H07 the trickle is the era's own rate before the double-gold start",
+		"gained %f, data says %f" % [player_plain, rate * half])
+	check(absf(enemy_plain - player_plain) < 0.001,
+		"REQ-H07 both sides start from the same trickle before the rule",
+		"%f vs %f" % [player_plain, enemy_plain])
+	# ... and half a second after it, at the multiplier.
+	player_before = battle.supplies(Battle.SIDE_PLAYER)
+	enemy_before = battle.supplies(Battle.SIDE_ENEMY)
+	battle.step(half)
+	var player_doubled := battle.supplies(Battle.SIDE_PLAYER) - player_before
+	var enemy_doubled := battle.supplies(Battle.SIDE_ENEMY) - enemy_before
+	var expected := rate * multiplier * half
+	check(absf(player_doubled - expected) < 0.001,
+		"REQ-H07 past the start the trickle is multiplied",
+		"gained %f, data says %f" % [player_doubled, expected])
+	check(absf(enemy_doubled - player_doubled) < 0.001,
+		"REQ-H07 the double-gold rule is symmetric",
+		"%f vs %f" % [player_doubled, enemy_doubled])
+	match_rules["time_limit_seconds"] = old_limit
 	battle.free()
 
 
