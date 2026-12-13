@@ -135,7 +135,7 @@ def main() -> int:
                 print(f"missing: {target}", file=sys.stderr)
                 stale += 1
                 continue
-            if target.read_bytes() != _encode(operation["image"]):
+            if not _same_pixels(target, operation["image"]):
                 print(f"differs: {target}", file=sys.stderr)
                 stale += 1
         if stale:
@@ -154,6 +154,15 @@ def main() -> int:
     print(f"cleaned {len(operations)} frames, removed {total_removed} guide pixels "
           f"-> {TARGET.relative_to(ROOT)}")
     return 0
+
+
+def _same_pixels(path: Path, image: Image.Image) -> bool:
+    try:
+        with Image.open(path) as actual:
+            return (actual.size == image.size
+                    and actual.convert("RGBA").tobytes() == image.convert("RGBA").tobytes())
+    except (OSError, ValueError):
+        return False
 
 
 def _encode(image: Image.Image) -> bytes:
