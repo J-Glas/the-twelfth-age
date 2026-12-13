@@ -12,7 +12,7 @@
    "strikes": 3,
    "kind": "barrage",
    "fx_colour": "#ffe98a",
-   "sound": "structure",
+   "sound": "special",
    "blurb": "Three strikes of lightning down the enemy lane."
   },
   {
@@ -26,7 +26,7 @@
    "strikes": 2,
    "kind": "beam",
    "fx_colour": "#ffb14a",
-   "sound": "ranged",
+   "sound": "special",
    "blurb": "A focused beam that sweeps the enemy half of the field."
   },
   {
@@ -40,7 +40,7 @@
    "strikes": 2,
    "kind": "orbital",
    "fx_colour": "#7fe3ff",
-   "sound": "structure",
+   "sound": "special",
    "blurb": "A satellite laser, then the EMP that follows it."
   }
  ]

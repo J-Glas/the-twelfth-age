@@ -1,0 +1,857 @@
+{
+ "status": "PENDING_OWNER_APPROVAL",
+ "sample_rate": 44100,
+ "channels": 2,
+ "entries": [
+  {
+   "cue": "click",
+   "event": "ui.click",
+   "era": "any",
+   "selector": "none",
+   "source": "assets/phase07/audio/sfx/ui/menu_click_01.wav",
+   "start_s": 0.35,
+   "duration_s": 0.2,
+   "peak_dbfs": -14.0
+  },
+  {
+   "cue": "melee",
+   "event": "combat.melee_hit",
+   "era": "arcane_empire",
+   "selector": "industrial",
+   "source": "assets/phase07/audio/sfx/impact/sword_impact_industrial_01.wav",
+   "start_s": 1.08,
+   "duration_s": 0.846508,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "melee",
+   "event": "combat.melee_hit",
+   "era": "arcane_empire",
+   "selector": "medieval",
+   "source": "assets/phase07/audio/sfx/impact/sword_impact_medieval_01.wav",
+   "start_s": 2.456508,
+   "duration_s": 0.839909,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "melee",
+   "event": "combat.melee_hit",
+   "era": "mythic_dawn",
+   "selector": "classical",
+   "source": "assets/phase07/audio/sfx/impact/sword_impact_classical_01.wav",
+   "start_s": 3.826417,
+   "duration_s": 0.737007,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "melee",
+   "event": "combat.melee_hit",
+   "era": "mythic_dawn",
+   "selector": "stone",
+   "source": "assets/phase07/audio/sfx/impact/sword_impact_stone_01.wav",
+   "start_s": 5.093424,
+   "duration_s": 0.67381,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "melee",
+   "event": "combat.melee_hit",
+   "era": "orbital",
+   "selector": "futuristic",
+   "source": "assets/phase07/audio/sfx/impact/sword_impact_futuristic_01.wav",
+   "start_s": 6.297234,
+   "duration_s": 0.941791,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "ranged",
+   "event": "combat.projectile_loose",
+   "era": "arcane_empire",
+   "selector": "industrial",
+   "source": "assets/phase07/audio/sfx/projectile/grenade_release_industrial_01.wav",
+   "start_s": 7.769025,
+   "duration_s": 0.62,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "ranged",
+   "event": "combat.projectile_loose",
+   "era": "arcane_empire",
+   "selector": "medieval",
+   "source": "assets/phase07/audio/sfx/projectile/bow_release_medieval_01.wav",
+   "start_s": 8.919025,
+   "duration_s": 0.55,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "ranged",
+   "event": "combat.projectile_loose",
+   "era": "mythic_dawn",
+   "selector": "classical",
+   "source": "assets/phase07/audio/sfx/projectile/sling_release_classical_01.wav",
+   "start_s": 9.999025,
+   "duration_s": 0.34,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "ranged",
+   "event": "combat.projectile_loose",
+   "era": "mythic_dawn",
+   "selector": "stone",
+   "source": "assets/phase07/audio/sfx/projectile/sling_release_stone_01.wav",
+   "start_s": 10.869025,
+   "duration_s": 0.34,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "ranged",
+   "event": "combat.projectile_loose",
+   "era": "orbital",
+   "selector": "futuristic",
+   "source": "assets/phase07/audio/sfx/projectile/energy_bolt_release_futuristic_01.wav",
+   "start_s": 11.739025,
+   "duration_s": 0.46,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "structure",
+   "event": "base.damage",
+   "era": "arcane_empire",
+   "selector": "industrial",
+   "source": "assets/phase07/audio/sfx/battle/base_damage_industrial_01.wav",
+   "start_s": 12.729025,
+   "duration_s": 1.43,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "structure",
+   "event": "base.damage",
+   "era": "arcane_empire",
+   "selector": "medieval",
+   "source": "assets/phase07/audio/sfx/battle/base_damage_medieval_01.wav",
+   "start_s": 14.689025,
+   "duration_s": 1.37,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "structure",
+   "event": "base.damage",
+   "era": "mythic_dawn",
+   "selector": "classical",
+   "source": "assets/phase07/audio/sfx/battle/base_damage_classical_01.wav",
+   "start_s": 16.589025,
+   "duration_s": 1.31,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "structure",
+   "event": "base.damage",
+   "era": "mythic_dawn",
+   "selector": "stone",
+   "source": "assets/phase07/audio/sfx/battle/base_damage_stone_01.wav",
+   "start_s": 18.429025,
+   "duration_s": 1.25,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "structure",
+   "event": "base.damage",
+   "era": "orbital",
+   "selector": "futuristic",
+   "source": "assets/phase07/audio/sfx/battle/base_damage_futuristic_01.wav",
+   "start_s": 20.209025,
+   "duration_s": 1.49,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "recruit",
+   "event": "unit.trained",
+   "era": "arcane_empire",
+   "selector": "industrial",
+   "source": "assets/phase07/audio/sfx/recruit/recruit_industrial_01.wav",
+   "start_s": 22.229025,
+   "duration_s": 1.85,
+   "peak_dbfs": -6.0
+  },
+  {
+   "cue": "recruit",
+   "event": "unit.trained",
+   "era": "arcane_empire",
+   "selector": "medieval",
+   "source": "assets/phase07/audio/sfx/recruit/recruit_medieval_01.wav",
+   "start_s": 24.609025,
+   "duration_s": 1.75,
+   "peak_dbfs": -6.0
+  },
+  {
+   "cue": "recruit",
+   "event": "unit.trained",
+   "era": "mythic_dawn",
+   "selector": "classical",
+   "source": "assets/phase07/audio/sfx/recruit/recruit_classical_01.wav",
+   "start_s": 26.889025,
+   "duration_s": 1.65,
+   "peak_dbfs": -6.0
+  },
+  {
+   "cue": "recruit",
+   "event": "unit.trained",
+   "era": "mythic_dawn",
+   "selector": "stone",
+   "source": "assets/phase07/audio/sfx/recruit/recruit_stone_01.wav",
+   "start_s": 29.069025,
+   "duration_s": 1.55,
+   "peak_dbfs": -6.0
+  },
+  {
+   "cue": "recruit",
+   "event": "unit.trained",
+   "era": "orbital",
+   "selector": "futuristic",
+   "source": "assets/phase07/audio/sfx/recruit/recruit_futuristic_01.wav",
+   "start_s": 31.149025,
+   "duration_s": 1.95,
+   "peak_dbfs": -6.0
+  },
+  {
+   "cue": "era",
+   "event": "progression.era_advanced",
+   "era": "arcane_empire",
+   "selector": "industrial",
+   "source": "assets/phase07/audio/sfx/progression/era_advance_industrial_01.wav",
+   "start_s": 33.629025,
+   "duration_s": 5.0,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "era",
+   "event": "progression.era_advanced",
+   "era": "arcane_empire",
+   "selector": "medieval",
+   "source": "assets/phase07/audio/sfx/progression/era_advance_medieval_01.wav",
+   "start_s": 39.159025,
+   "duration_s": 5.0,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "era",
+   "event": "progression.era_advanced",
+   "era": "mythic_dawn",
+   "selector": "classical",
+   "source": "assets/phase07/audio/sfx/progression/era_advance_classical_01.wav",
+   "start_s": 44.689025,
+   "duration_s": 5.0,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "era",
+   "event": "progression.era_advanced",
+   "era": "orbital",
+   "selector": "futuristic",
+   "source": "assets/phase07/audio/sfx/progression/era_advance_futuristic_01.wav",
+   "start_s": 50.219025,
+   "duration_s": 5.0,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "special",
+   "event": "special.era_special",
+   "era": "arcane_empire",
+   "selector": "medieval",
+   "source": "assets/phase07/audio/sfx/progression/era_special_medieval_01.wav",
+   "start_s": 55.749025,
+   "duration_s": 2.8,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "special",
+   "event": "special.era_special",
+   "era": "mythic_dawn",
+   "selector": "stone",
+   "source": "assets/phase07/audio/sfx/progression/era_special_stone_01.wav",
+   "start_s": 59.079025,
+   "duration_s": 2.6,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "special",
+   "event": "special.era_special",
+   "era": "orbital",
+   "selector": "futuristic",
+   "source": "assets/phase07/audio/sfx/progression/era_special_futuristic_01.wav",
+   "start_s": 62.209025,
+   "duration_s": 3.0,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "victory",
+   "event": "result.victory",
+   "era": "any",
+   "selector": "none",
+   "source": "assets/phase07/audio/sfx/result/victory_01.wav",
+   "start_s": 65.739025,
+   "duration_s": 5.0,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "defeat",
+   "event": "result.defeat",
+   "era": "any",
+   "selector": "none",
+   "source": "assets/phase07/audio/sfx/result/defeat_01.wav",
+   "start_s": 71.269025,
+   "duration_s": 5.2,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "footstep",
+   "event": "unit.footstep",
+   "era": "arcane_empire",
+   "selector": "industrial",
+   "source": "assets/phase07/audio/sfx/footstep/footstep_industrial_01.wav",
+   "start_s": 76.999025,
+   "duration_s": 0.39,
+   "peak_dbfs": -18.584
+  },
+  {
+   "cue": "footstep",
+   "event": "unit.footstep",
+   "era": "arcane_empire",
+   "selector": "medieval",
+   "source": "assets/phase07/audio/sfx/footstep/footstep_medieval_01.wav",
+   "start_s": 77.919025,
+   "duration_s": 0.36,
+   "peak_dbfs": -18.926
+  },
+  {
+   "cue": "footstep",
+   "event": "unit.footstep",
+   "era": "mythic_dawn",
+   "selector": "classical",
+   "source": "assets/phase07/audio/sfx/footstep/footstep_classical_01.wav",
+   "start_s": 78.809025,
+   "duration_s": 0.33,
+   "peak_dbfs": -19.137
+  },
+  {
+   "cue": "footstep",
+   "event": "unit.footstep",
+   "era": "mythic_dawn",
+   "selector": "stone",
+   "source": "assets/phase07/audio/sfx/footstep/footstep_stone_01.wav",
+   "start_s": 79.669025,
+   "duration_s": 0.3,
+   "peak_dbfs": -19.708
+  },
+  {
+   "cue": "footstep",
+   "event": "unit.footstep",
+   "era": "orbital",
+   "selector": "futuristic",
+   "source": "assets/phase07/audio/sfx/footstep/footstep_futuristic_01.wav",
+   "start_s": 80.499025,
+   "duration_s": 0.42,
+   "peak_dbfs": -18.397
+  },
+  {
+   "cue": "death",
+   "event": "unit.died",
+   "era": "arcane_empire",
+   "selector": "industrial",
+   "source": "assets/phase07/audio/sfx/death/unit_death_industrial_01.wav",
+   "start_s": 81.449025,
+   "duration_s": 0.97,
+   "peak_dbfs": -8.0
+  },
+  {
+   "cue": "death",
+   "event": "unit.died",
+   "era": "arcane_empire",
+   "selector": "medieval",
+   "source": "assets/phase07/audio/sfx/death/unit_death_medieval_01.wav",
+   "start_s": 82.949025,
+   "duration_s": 0.94,
+   "peak_dbfs": -8.0
+  },
+  {
+   "cue": "death",
+   "event": "unit.died",
+   "era": "mythic_dawn",
+   "selector": "classical",
+   "source": "assets/phase07/audio/sfx/death/unit_death_classical_01.wav",
+   "start_s": 84.419025,
+   "duration_s": 0.91,
+   "peak_dbfs": -8.0
+  },
+  {
+   "cue": "death",
+   "event": "unit.died",
+   "era": "mythic_dawn",
+   "selector": "stone",
+   "source": "assets/phase07/audio/sfx/death/unit_death_stone_01.wav",
+   "start_s": 85.859025,
+   "duration_s": 0.88,
+   "peak_dbfs": -8.0
+  },
+  {
+   "cue": "death",
+   "event": "unit.died",
+   "era": "orbital",
+   "selector": "futuristic",
+   "source": "assets/phase07/audio/sfx/death/unit_death_futuristic_01.wav",
+   "start_s": 87.269025,
+   "duration_s": 1.0,
+   "peak_dbfs": -8.0
+  },
+  {
+   "cue": "turret",
+   "event": "turret.fire",
+   "era": "arcane_empire",
+   "selector": "industrial",
+   "source": "assets/phase07/audio/sfx/battle/turret_fire_industrial_01.wav",
+   "start_s": 88.799025,
+   "duration_s": 0.85,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "turret",
+   "event": "turret.fire",
+   "era": "arcane_empire",
+   "selector": "medieval",
+   "source": "assets/phase07/audio/sfx/battle/turret_fire_medieval_01.wav",
+   "start_s": 90.179025,
+   "duration_s": 0.62,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "turret",
+   "event": "turret.fire",
+   "era": "mythic_dawn",
+   "selector": "classical",
+   "source": "assets/phase07/audio/sfx/battle/turret_fire_classical_01.wav",
+   "start_s": 91.329025,
+   "duration_s": 0.5,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "turret",
+   "event": "turret.fire",
+   "era": "mythic_dawn",
+   "selector": "stone",
+   "source": "assets/phase07/audio/sfx/battle/turret_fire_stone_01.wav",
+   "start_s": 92.359025,
+   "duration_s": 0.55,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "turret",
+   "event": "turret.fire",
+   "era": "orbital",
+   "selector": "futuristic",
+   "source": "assets/phase07/audio/sfx/battle/turret_fire_futuristic_01.wav",
+   "start_s": 93.439025,
+   "duration_s": 0.62,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "collapse",
+   "event": "structure.destroyed",
+   "era": "arcane_empire",
+   "selector": "industrial",
+   "source": "assets/phase07/audio/sfx/battle/structure_destroy_industrial_01.wav",
+   "start_s": 94.589025,
+   "duration_s": 3.2,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "collapse",
+   "event": "structure.destroyed",
+   "era": "arcane_empire",
+   "selector": "medieval",
+   "source": "assets/phase07/audio/sfx/battle/structure_destroy_medieval_01.wav",
+   "start_s": 98.319025,
+   "duration_s": 3.1,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "collapse",
+   "event": "structure.destroyed",
+   "era": "mythic_dawn",
+   "selector": "classical",
+   "source": "assets/phase07/audio/sfx/battle/structure_destroy_classical_01.wav",
+   "start_s": 101.949025,
+   "duration_s": 3.0,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "collapse",
+   "event": "structure.destroyed",
+   "era": "mythic_dawn",
+   "selector": "stone",
+   "source": "assets/phase07/audio/sfx/battle/structure_destroy_stone_01.wav",
+   "start_s": 105.479025,
+   "duration_s": 2.9,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "collapse",
+   "event": "structure.destroyed",
+   "era": "orbital",
+   "selector": "futuristic",
+   "source": "assets/phase07/audio/sfx/battle/structure_destroy_futuristic_01.wav",
+   "start_s": 108.909025,
+   "duration_s": 3.3,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "build",
+   "event": "structure.built",
+   "era": "arcane_empire",
+   "selector": "industrial",
+   "source": "assets/phase07/audio/sfx/build/structure_build_industrial_01.wav",
+   "start_s": 112.739025,
+   "duration_s": 1.45,
+   "peak_dbfs": -8.0
+  },
+  {
+   "cue": "build",
+   "event": "structure.built",
+   "era": "arcane_empire",
+   "selector": "medieval",
+   "source": "assets/phase07/audio/sfx/build/structure_build_medieval_01.wav",
+   "start_s": 114.719025,
+   "duration_s": 1.45,
+   "peak_dbfs": -8.0
+  },
+  {
+   "cue": "build",
+   "event": "structure.built",
+   "era": "mythic_dawn",
+   "selector": "classical",
+   "source": "assets/phase07/audio/sfx/build/structure_build_classical_01.wav",
+   "start_s": 116.699025,
+   "duration_s": 1.45,
+   "peak_dbfs": -8.0
+  },
+  {
+   "cue": "build",
+   "event": "structure.built",
+   "era": "mythic_dawn",
+   "selector": "stone",
+   "source": "assets/phase07/audio/sfx/build/structure_build_stone_01.wav",
+   "start_s": 118.679025,
+   "duration_s": 1.45,
+   "peak_dbfs": -8.0
+  },
+  {
+   "cue": "build",
+   "event": "structure.built",
+   "era": "orbital",
+   "selector": "futuristic",
+   "source": "assets/phase07/audio/sfx/build/structure_build_futuristic_01.wav",
+   "start_s": 120.659025,
+   "duration_s": 1.45,
+   "peak_dbfs": -8.0
+  },
+  {
+   "cue": "impact",
+   "event": "combat.projectile_hit",
+   "era": "arcane_empire",
+   "selector": "industrial",
+   "source": "assets/phase07/audio/sfx/projectile/arrow_impact_industrial_01.wav",
+   "start_s": 122.639025,
+   "duration_s": 0.475306,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "impact",
+   "event": "combat.projectile_hit",
+   "era": "arcane_empire",
+   "selector": "medieval",
+   "source": "assets/phase07/audio/sfx/projectile/arrow_impact_medieval_01.wav",
+   "start_s": 123.644331,
+   "duration_s": 0.435397,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "impact",
+   "event": "combat.projectile_hit",
+   "era": "mythic_dawn",
+   "selector": "classical",
+   "source": "assets/phase07/audio/sfx/projectile/arrow_impact_classical_01.wav",
+   "start_s": 124.609728,
+   "duration_s": 0.447596,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "impact",
+   "event": "combat.projectile_hit",
+   "era": "mythic_dawn",
+   "selector": "stone",
+   "source": "assets/phase07/audio/sfx/projectile/arrow_impact_stone_01.wav",
+   "start_s": 125.587324,
+   "duration_s": 0.398005,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "impact",
+   "event": "combat.projectile_hit",
+   "era": "orbital",
+   "selector": "futuristic",
+   "source": "assets/phase07/audio/sfx/projectile/energy_impact_futuristic_01.wav",
+   "start_s": 126.515329,
+   "duration_s": 0.55,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "gun",
+   "event": "combat.gunshot",
+   "era": "arcane_empire",
+   "selector": "industrial",
+   "source": "assets/phase07/audio/sfx/weapon/heavy_gun_shot_01.wav",
+   "start_s": 127.595329,
+   "duration_s": 0.943696,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "gun",
+   "event": "combat.gunshot",
+   "era": "orbital",
+   "selector": "futuristic",
+   "source": "assets/phase07/audio/sfx/weapon/pulse_carbine_01.wav",
+   "start_s": 129.069025,
+   "duration_s": 0.4,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "energy",
+   "event": "combat.energy_weapon",
+   "era": "orbital",
+   "selector": "charge",
+   "source": "assets/phase07/audio/sfx/weapon/charge_01.wav",
+   "start_s": 129.999025,
+   "duration_s": 1.15,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "energy",
+   "event": "combat.energy_weapon",
+   "era": "orbital",
+   "selector": "laser",
+   "source": "assets/phase07/audio/sfx/weapon/laser_01.wav",
+   "start_s": 131.679025,
+   "duration_s": 0.34,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "energy",
+   "event": "combat.energy_weapon",
+   "era": "orbital",
+   "selector": "plasma",
+   "source": "assets/phase07/audio/sfx/weapon/plasma_01.wav",
+   "start_s": 132.549025,
+   "duration_s": 0.62,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "energy",
+   "event": "combat.energy_weapon",
+   "era": "orbital",
+   "selector": "shield",
+   "source": "assets/phase07/audio/sfx/weapon/shield_01.wav",
+   "start_s": 133.699025,
+   "duration_s": 0.72,
+   "peak_dbfs": -5.0
+  },
+  {
+   "cue": "blunt",
+   "event": "combat.blunt_hit",
+   "era": "arcane_empire",
+   "selector": "industrial",
+   "source": "assets/phase07/audio/sfx/impact/club_impact_industrial_01.wav",
+   "start_s": 134.949025,
+   "duration_s": 0.958005,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "blunt",
+   "event": "combat.blunt_hit",
+   "era": "arcane_empire",
+   "selector": "medieval",
+   "source": "assets/phase07/audio/sfx/impact/club_impact_medieval_01.wav",
+   "start_s": 136.437029,
+   "duration_s": 0.859909,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "blunt",
+   "event": "combat.blunt_hit",
+   "era": "mythic_dawn",
+   "selector": "classical",
+   "source": "assets/phase07/audio/sfx/impact/club_impact_classical_01.wav",
+   "start_s": 137.826939,
+   "duration_s": 0.8439,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "blunt",
+   "event": "combat.blunt_hit",
+   "era": "mythic_dawn",
+   "selector": "stone",
+   "source": "assets/phase07/audio/sfx/impact/club_impact_stone_01.wav",
+   "start_s": 139.200839,
+   "duration_s": 0.808299,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "blunt",
+   "event": "combat.blunt_hit",
+   "era": "orbital",
+   "selector": "futuristic",
+   "source": "assets/phase07/audio/sfx/impact/club_impact_futuristic_01.wav",
+   "start_s": 140.539138,
+   "duration_s": 0.993311,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "basedeath",
+   "event": "base.destroyed",
+   "era": "arcane_empire",
+   "selector": "industrial",
+   "source": "assets/phase07/audio/sfx/basedeath/base_destroy_industrial_01.wav",
+   "start_s": 142.062449,
+   "duration_s": 4.5,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "basedeath",
+   "event": "base.destroyed",
+   "era": "arcane_empire",
+   "selector": "medieval",
+   "source": "assets/phase07/audio/sfx/basedeath/base_destroy_medieval_01.wav",
+   "start_s": 147.092449,
+   "duration_s": 4.4,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "basedeath",
+   "event": "base.destroyed",
+   "era": "mythic_dawn",
+   "selector": "classical",
+   "source": "assets/phase07/audio/sfx/basedeath/base_destroy_classical_01.wav",
+   "start_s": 152.022449,
+   "duration_s": 4.3,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "basedeath",
+   "event": "base.destroyed",
+   "era": "mythic_dawn",
+   "selector": "stone",
+   "source": "assets/phase07/audio/sfx/basedeath/base_destroy_stone_01.wav",
+   "start_s": 156.852449,
+   "duration_s": 4.2,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "basedeath",
+   "event": "base.destroyed",
+   "era": "orbital",
+   "selector": "futuristic",
+   "source": "assets/phase07/audio/sfx/basedeath/base_destroy_futuristic_01.wav",
+   "start_s": 161.582449,
+   "duration_s": 4.6,
+   "peak_dbfs": -4.0
+  },
+  {
+   "cue": "collect",
+   "event": "economy.collect",
+   "era": "arcane_empire",
+   "selector": "coin",
+   "source": "assets/phase07/audio/sfx/economy/resource_collect_coin_medieval_01.wav",
+   "start_s": 166.712449,
+   "duration_s": 0.55,
+   "peak_dbfs": -9.0
+  },
+  {
+   "cue": "collect",
+   "event": "economy.collect",
+   "era": "arcane_empire",
+   "selector": "scrap",
+   "source": "assets/phase07/audio/sfx/economy/resource_collect_scrap_industrial_01.wav",
+   "start_s": 167.792449,
+   "duration_s": 0.55,
+   "peak_dbfs": -9.0
+  },
+  {
+   "cue": "collect",
+   "event": "economy.collect",
+   "era": "mythic_dawn",
+   "selector": "coin",
+   "source": "assets/phase07/audio/sfx/economy/resource_collect_coin_classical_01.wav",
+   "start_s": 168.872449,
+   "duration_s": 0.55,
+   "peak_dbfs": -9.0
+  },
+  {
+   "cue": "collect",
+   "event": "economy.collect",
+   "era": "mythic_dawn",
+   "selector": "pebble",
+   "source": "assets/phase07/audio/sfx/economy/resource_collect_pebble_stone_01.wav",
+   "start_s": 169.952449,
+   "duration_s": 0.55,
+   "peak_dbfs": -9.0
+  },
+  {
+   "cue": "collect",
+   "event": "economy.collect",
+   "era": "orbital",
+   "selector": "credit",
+   "source": "assets/phase07/audio/sfx/economy/resource_collect_credit_futuristic_01.wav",
+   "start_s": 171.032449,
+   "duration_s": 0.55,
+   "peak_dbfs": -9.0
+  },
+  {
+   "cue": "hover",
+   "event": "ui.hover",
+   "era": "any",
+   "selector": "none",
+   "source": "assets/phase07/audio/sfx/ui/menu_hover_01.wav",
+   "start_s": 172.112449,
+   "duration_s": 0.11,
+   "peak_dbfs": -14.0
+  },
+  {
+   "cue": "confirm",
+   "event": "ui.confirm",
+   "era": "any",
+   "selector": "none",
+   "source": "assets/phase07/audio/sfx/ui/menu_confirm_01.wav",
+   "start_s": 172.752449,
+   "duration_s": 0.48,
+   "peak_dbfs": -14.0
+  },
+  {
+   "cue": "back",
+   "event": "ui.back",
+   "era": "any",
+   "selector": "none",
+   "source": "assets/phase07/audio/sfx/ui/menu_back_01.wav",
+   "start_s": 173.762449,
+   "duration_s": 0.22,
+   "peak_dbfs": -14.0
+  },
+  {
+   "cue": "denied",
+   "event": "ui.denied",
+   "era": "any",
+   "selector": "none",
+   "source": "assets/phase07/audio/sfx/ui/menu_denied_01.wav",
+   "start_s": 174.512449,
+   "duration_s": 0.3,
+   "peak_dbfs": -14.0
+  }
+ ]
+}

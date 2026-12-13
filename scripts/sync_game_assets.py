@@ -298,6 +298,9 @@ def _collect_phases(
             "provenance": provenance,
         }
         origin = provenance.get("origin", "local_generation")
+        file_origins = provenance.get("file_origins", {})
+        if not isinstance(file_origins, dict):
+            file_origins = {}
         # Pictures and the staged sound cues travel the same sanctioned path, so a cue is
         # covered by the same manifest and the same PROVISIONAL rule as a plate.
         staged_files = sorted(list(phase_dir.rglob("*.png")) + list(phase_dir.rglob("*.wav")))
@@ -307,12 +310,17 @@ def _collect_phases(
             # A later phase overwrites the operation, not the disk: one file, one copy, and
             # the check has exactly one source to hold the target against.
             operations[target] = {"source": source, "target": target, "phase": phase_name}
+            file_origin = origin
+            for prefix, mapped_origin in file_origins.items():
+                if relative.as_posix().startswith(str(prefix)):
+                    file_origin = str(mapped_origin)
+                    break
             art[relative.as_posix()] = {
                 "bytes": source.stat().st_size,
                 "sha256": sha256(source),
                 "status": "PROVISIONAL",
                 "phase": phase_name,
-                "origin": origin,
+                "origin": file_origin,
             }
     return list(operations.values()), art, phases
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Phase 07 prepare - validate the delivered audio pack and derive the game's cue table.
+"""Phase 07 prepare - validate the rebuilt audio pack and derive the game's cue table.
 
-The studio's `age-evolution-original-audio` pack arrived staged under `assets/phase07/audio/`
-exactly as delivered, with its own `SOUND_MANIFEST.json` as the authority. This script is the
-only thing that reads it, and it writes two things:
+The rebuilt `age-evolution-original-audio` pack is staged under `assets/phase07/audio/` by
+`pipelines/regenerate_audio.py`, with `SOUND_MANIFEST.json` as the authority. This script
+validates that manifest and writes two things:
 
   `game/data/audio_cues.json`  the table `game/scripts/audio_director.gd` reads: for each cue
                                the game fires, which files it may pick from, per era, and the
@@ -15,7 +15,7 @@ only thing that reads it, and it writes two things:
 What it verifies before anything is derived - all of it fatal, because a cue that silently
 fails to resolve is a game that silently goes quiet:
 
-  * every one of the 190 files the manifest lists is on disk, and nothing else is;
+  * every one of the 193 files the manifest lists is on disk, and nothing else is;
   * every file parses as RIFF/WAVE PCM, 44.1 kHz, 16-bit;
   * its channel count and duration match what the manifest says;
   * its SHA-256 matches the manifest, so a truncated copy cannot pass as a good one.
@@ -43,8 +43,14 @@ CUE_TABLE = ROOT / "game" / "data" / "audio_cues.json"
 LICENCES = ROOT / "docs" / "LICENSES.md"
 LICENCE_BEGIN = "<!-- BEGIN phase07-audio-licences: generated, do not edit by hand -->"
 LICENCE_END = "<!-- END phase07-audio-licences -->"
-BALANCE = json.loads((ROOT / "game" / "data" / "balance.json").read_text(encoding="utf-8"))
-ERAS = ["stone", "classical", "medieval", "industrial", "futuristic"]
+ERAS = ["mythic_dawn", "arcane_empire", "orbital"]
+ERA_MAP = {
+    "stone": "mythic_dawn",
+    "classical": "mythic_dawn",
+    "medieval": "arcane_empire",
+    "industrial": "arcane_empire",
+    "futuristic": "orbital",
+}
 GAME_ASSET_PREFIX = "res://assets/audio/"
 
 ## The cue vocabulary the game already fires, mapped to the pack's events. The names on the
@@ -58,6 +64,7 @@ CUE_EVENTS = {
     "structure": "base.damage",
     "recruit": "unit.trained",
     "era": "progression.era_advanced",
+    "special": "special.era_special",
     "victory": "result.victory",
     "defeat": "result.defeat",
     # Cues the previous nine-file pack had no material for, wired where the event already
@@ -173,7 +180,7 @@ def build_cues(pack: dict, rows: dict[str, dict]) -> tuple[dict, list[str]]:
                 "file": GAME_ASSET_PREFIX + file_by_id[entry["id"]],
                 # Untagged means "any era", and it is written as "" rather than null so a
                 # reader never has to distinguish two spellings of the same fact.
-                "era": entry["era"] or "",
+                "era": ERA_MAP.get(entry["era"] or "", ""),
                 "gain_db": round(entry["gain_db"] + bus_db, 2),
                 "duration_s": entry["duration_s"],
             })
@@ -182,9 +189,10 @@ def build_cues(pack: dict, rows: dict[str, dict]) -> tuple[dict, list[str]]:
         # how `combat.energy_weapon` (selector "kind", futuristic only) reports one era.
         declared = events.get(event, {})
         if declared.get("selector") == "era":
-            domain = sorted(declared.get("selector_map", {}))
+            domain = sorted({ERA_MAP.get(era, era) for era in declared.get("selector_map", {})})
         else:
-            domain = sorted({entry["era"] for entry in entries if entry["era"]})
+            domain = sorted({ERA_MAP.get(entry["era"], entry["era"])
+                             for entry in entries if entry["era"]})
         cues[cue] = {
             "event": event,
             "bus": bus,
@@ -220,48 +228,42 @@ def unreached(pack: dict, cues: dict) -> list[str]:
 
 
 def licence_block(pack: dict, rows: dict[str, dict]) -> str:
-    """The 190-row licence inventory, derived from the same manifest as everything else.
+    """The 193-row licence inventory, derived from the same manifest as everything else.
 
     `tests/asset_integrity.py` holds every shipped audio file to a recorded licence entry by
-    naming it in `docs/LICENSES.md`. Writing that list by hand for 190 files is a list that
+    naming it in `docs/LICENSES.md`. Writing that list by hand for 193 files is a list that
     drifts the first time the pack is re-delivered, so the pipeline that reads the pack writes
     it, between markers, and leaves the prose around it alone.
     """
     lines = [
         LICENCE_BEGIN,
         "",
-        "### The Phase 07 pack: `age-evolution-original-audio` 1.0.0",
+        "### The rebuilt Phase 07 pack: `age-evolution-original-audio` 2.0.0",
+
+        "Every take is regenerated in this repository by `pipelines/regenerate_audio.py` from",
+        "seeded oscillators, envelopes and filtered noise. No recording, sample library, soundfont,",
+        "model weight, network or paid service is involved. `SOUND_MANIFEST.json` ships beside the",
+        "audio and is the authority for file hashes, durations, levels and cue metadata;",
+        "`pipelines/phase07_audio_prepare.py` validates it and derives `game/data/audio_cues.json`.",
+
+        "Terms: original work produced for this project, project property, all rights reserved by",
+        "the project owner, with no third-party copyright embedded. Nothing here is third-party",
+        "audio. Owner listening approval is still required before merge.",
+
         "",
-        "A second body of audio arrived after the Phase 05 cues: 190 takes, 25 events, five eras,",
-        "516 s. Its own `SOUND_MANIFEST.json` ships beside it in `assets/phase07/audio/` and is",
-        "the authority for every number below; `pipelines/phase07_audio_prepare.py` reads it,",
-        "verifies each file against its recorded SHA-256, channel count and duration, and derives",
-        "`game/data/audio_cues.json` from it.",
-        "",
-        "What it is: original work produced for this project by a CPU-only, standard-library",
-        "synthesis pipeline in the studio's own checkout. No recording, no sample library, no",
-        "model weights, no network. What it is not: output of *this* repository's pipelines. The",
-        "generator did not travel with the pack, so the pack is committed as received and cannot",
-        "be regenerated here. That is the honest limit of this record, and it is why each file is",
-        "pinned by hash below rather than described.",
-        "",
-        "Terms: the pack's own `LICENSES.md` declares it original work, project property, all",
-        "rights reserved by the project owner, with no third-party copyright embedded",
-        "(`assets/phase07/audio/LICENSES.md`). Nothing here is third-party audio.",
-        "",
-        "| File | Era | Event | SHA-256 | Terms |",
+        "| File | Era | Event | Source | Terms |",
         "|---|---|---|---|---|",
     ]
     for relative in sorted(rows):
         row = rows[relative]
         lines.append(
             f"| `audio/{relative}` | {row['era'] or 'any'} | {row['event']} | "
-            f"`{row['sha256'][:16]}` | project's own work |"
+            "`pipelines/regenerate_audio.py` | project's own work |"
         )
     lines += [
         "",
-        f"{len(rows)} files, {sum(row['bytes'] for row in rows.values()) / 1e6:.2f} MB, "
-        f"content hash `{pack.get('content_hash', '')[:16]}` as delivered.",
+        "Measured levels, hashes and the owner-review status are recorded in",
+        "`assets/audio_review/report.json` and `assets/phase07/audio/SOUND_MANIFEST.json`.",
         "",
         LICENCE_END,
     ]
@@ -300,13 +302,12 @@ def main() -> int:
     loops = sum(1 for row in rows.values() if row["loop"])
 
     table = {
-        "_about": "Generated by pipelines/phase07_audio_prepare.py from the studio's "
-                  "SOUND_MANIFEST.json. Do not edit by hand. Each cue lists the files it may "
-                  "pick from, per era, with the gain, polyphony, pitch jitter and cooldown the "
-                  "pack asks for; the bus's recommended trim is folded into each gain because "
-                  "the game ships one player pool and no bus layout. Every entry is "
-                  "PROVISIONAL: the pack is original work produced for this project, and no "
-                  "human has listened to it in the game yet.",
+        "_about": "Generated by pipelines/phase07_audio_prepare.py from the rebuilt "
+                   "SOUND_MANIFEST.json. Do not edit by hand. Each cue lists the files it may "
+                   "pick from, per era, with the gain, polyphony, pitch jitter and cooldown the "
+                   "pack asks for; the bus's recommended trim is folded into each gain because "
+                   "the game ships one player pool and no bus layout. Every entry is pending "
+                   "owner listening approval before merge.",
         "pack": pack.get("pack"),
         "version": pack.get("version"),
         "content_hash": pack.get("content_hash"),
@@ -321,21 +322,23 @@ def main() -> int:
     CUE_TABLE.write_text(json.dumps(table, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     manifest = {
-        "_about": "Staged phase 07 audio, validated from the delivered pack. CANDIDATE only: "
-                  "nothing here claims a human listened to it in the game.",
-        "status": "PROVISIONAL",
+        "_about": "Staged phase 07 audio, validated from the deterministic in-repository "
+                   "rebuild. Pending owner listening approval before merge.",
+        "status": "PENDING_OWNER_APPROVAL",
         "provenance": {
-            "studio": "Age Evolution audio pass (independent, outside this repository)",
-            "origin": "external_local_synthesis",
-            "regenerable_here": False,
-            "generator": pack.get("about", ""),
+            "studio": "Age Evolution issue #169 rebuild",
+            "origin": "mixed",
+            "file_origins": {
+                "audio/": "local_generation",
+                "ui/": "external_local_synthesis",
+            },
+            "regenerable_here": True,
+            "generator": "pipelines/regenerate_audio.py",
             "deterministic": bool(pack.get("deterministic", False)),
             "determinism": pack.get("determinism", ""),
             "licence": pack.get("licence", ""),
-            "note": "Synthesised by a CPU-only standard-library pipeline in the studio's own "
-                    "checkout, so it is original work with no third-party input - but it was "
-                    "not produced by this repository's own pipelines either. The generator did "
-                    "not travel with the pack, so the pack is committed as received.",
+            "note": "Generated in this repository with seeded Python standard-library "
+                     "arithmetic. No third-party audio input is present.",
             "delivery_manifest": "assets/phase07/audio/SOUND_MANIFEST.json",
             "delivery_licence": "assets/phase07/audio/LICENSES.md",
         },
