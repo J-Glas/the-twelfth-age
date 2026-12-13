@@ -45,6 +45,87 @@ def load(name: str) -> dict:
         return {}
 
 
+def report() -> int:
+    print(json.dumps({
+        "suite": "balance",
+        "checks": checks,
+        "failures": len(failures),
+        "failed": failures,
+        "status": "PASS" if not failures else "FAIL",
+    }))
+    return 0 if not failures else 1
+
+
+def check_tables(eras: list, units: list, structures: list) -> None:
+    seen = set()
+    for table, rows in (("eras", eras), ("units", units), ("structures", structures)):
+        for position, row in enumerate(rows):
+            key = row.get("id")
+            label = f"{table}[{position}]"
+            if not isinstance(key, str) or not key.strip():
+                check(False, f"{label} needs a nonempty id")
+                continue
+            check(key not in seen, f"{label} has a unique id", key)
+            seen.add(key)
+            if table == "eras":
+                check(type(row.get("index")) is int and row["index"] == position,
+                      f"{key} has the correct era index")
+                roster = row.get("units")
+                check(isinstance(roster, list) and all(isinstance(u, str) for u in roster)
+                      and len(roster) == len(set(roster)), f"{key} lists distinct unit ids")
+                continue
+
+            cost = row.get("cost")
+            check(type(cost) in (int, float) and cost > 0, f"{key} has a positive numeric cost", str(cost))
+            index = row.get("era_index")
+            if type(index) is not int or not 0 <= index < len(eras):
+                check(False, f"{key} needs a valid era_index", str(index))
+                continue
+            era = eras[index]
+            if table == "units":
+                roster = era.get("units")
+                check(isinstance(roster, list) and key in roster,
+                      f"{key} appears in its unlock era", str(index))
+            else:
+                check(row.get("kind") == "turret" and era.get("turret") == key,
+                      f"{key} is the turret of its unlock era", str(index))
+
+
+def check_animations(eras: list, units: list, structures: list) -> None:
+    assets = ROOT / "game" / "assets"
+    directory = assets / "units"
+    sheets = json.loads((directory / "units_manifest.json").read_text(encoding="utf-8"))["units"]
+    for row in units:
+        key = row["id"]
+        sheet = row.get("art") or key
+        if not isinstance(sheet, str) or sheet not in sheets:
+            check(False, f"{key} resolves to a unit sheet", str(sheet))
+            continue
+        cycles = sheets[sheet].get("cycles", {})
+        # Match battle.gd frames_for: a missing PNG silently shortens the cycle.
+        for cycle in ("idle", "walk", "attack", "hit", "death"):
+            info = cycles.get(cycle, {})
+            count = info.get("frames")
+            if type(count) is not int or count <= 0:
+                check(False, f"{key} needs a positive frame count for {cycle}", str(count))
+                continue
+            for team in ("blue", "orange"):
+                folder = directory / sheet / cycle / team
+                missing = [i for i in range(count) if not (folder / f"{cycle}_{i:02}.png").is_file()]
+                check(team in info.get("teams", []) and not missing,
+                      f"{key} has all frames for {sheet}/{cycle}/{team}", f"missing indices {missing}")
+
+    for row in structures:
+        # The legacy still uses art_era. ArtLibrary loads animated sheets by playable era.
+        era = eras[row["era_index"]]["id"]
+        for suffix in ("", "_orange"):
+            path = assets / "structures" / f"turret_{era}{suffix}_sheet.png"
+            check(path.is_file(), f"{row['id']} resolves to {path.name}")
+        alias = row.get("art_era", "")
+        check((assets / "structures" / f"turret_{alias}.png").is_file(),
+              f"{row['id']} has a valid art_era", str(alias))
+
+
 def main() -> int:
     balance = load("balance.json")
     ages = load("ages.json")
@@ -54,6 +135,11 @@ def main() -> int:
     eras = ages.get("eras", [])
     unit_rows = units.get("units", [])
     structure_rows = structures.get("structures", [])
+    # Validate before indexing: a duplicate id would otherwise overwrite a row.
+    check_tables(eras, unit_rows, structure_rows)
+    if failures:
+        return report()
+    check_animations(eras, unit_rows, structure_rows)
     by_id = {row["id"]: row for row in unit_rows}
 
     # --- shape -------------------------------------------------------------------------
@@ -341,14 +427,7 @@ def main() -> int:
         hits = re.findall(rf"\b{field}\s*=\s*[0-9]", script_text)
         check(not hits, f"no script hard-codes a {field} value", str(hits))
 
-    print(json.dumps({
-        "suite": "balance",
-        "checks": checks,
-        "failures": len(failures),
-        "failed": failures,
-        "status": "PASS" if not failures else "FAIL",
-    }))
-    return 0 if not failures else 1
+    return report()
 
 
 if __name__ == "__main__":
