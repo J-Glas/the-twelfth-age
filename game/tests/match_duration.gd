@@ -75,6 +75,7 @@ func _run_all() -> void:
 			"pacing the era-1 time lies inside the match",
 			"seed %d era_one=%f total=%f" % [seed_value, era_one, total])
 
+	_check_era_one(tier_id)
 	var era_one_values := _column(rows, "era_one_seconds")
 	var total_values := _column(rows, "total_seconds")
 	var what := "the default match played headless: match start, first era-1 reach and match " \
@@ -104,15 +105,77 @@ func _report() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 
+func _start_match(tier_id: String, seed_value: int) -> Battle:
+	var battle := BATTLE_SCENE.instantiate() as Battle
+	battle.setup({"seed": seed_value, "no_hud": true, "player_ai": false,
+		"enemy_ai": true, "show_effects": false, "difficulty": tier_id})
+	root.add_child(battle)
+	return battle
+
+
+# Keep the pacing rows unchanged. In a separate match, hold era 1 until every
+# new purchase has appeared on the field, then resume the usual player.
+func _check_era_one(tier_id: String) -> void:
+	var battle := _start_match(tier_id, CAPTURE_SEED)
+	var side := Battle.SIDE_PLAYER
+	var era := battle.data.era(1)
+	var pending: Array = era["units"].duplicate()
+	var required := battle.era_advance_experience(side)
+	var limit := int(float(battle.data.balance["match"]["time_limit_seconds"]) / DT)
+	var timer := 0.0
+	check(battle.era_index(side) == 0 and battle.experience(side) < required
+		and not battle.can_advance_era(side)["ok"], "player starts below the XP gate")
+	for id in pending:
+		check(battle.can_train(side, id)["reason"] == "era locked", "%s starts locked" % id)
+	for _tick in range(limit):
+		if battle.ended or battle.era_index(side) != 0:
+			break
+		timer = _step_default_match(battle, timer)
+	var xp := battle.experience(side)
+	check(battle.era_index(side) == 1 and xp >= required, "earned XP enables era 1")
+	print("ERA_CHECK seed %d player 0->%d t=%.2f xp=%.2f required=%.2f" % [
+		CAPTURE_SEED, battle.era_index(side), battle.match_time, xp, required])
+	check(battle.base_of(side).max_health == float(era["base_health"]), "base upgrades")
+	var spawned := {}
+	var turret := false
+	for _tick in range(limit):
+		if battle.ended or (turret and spawned.size() == era["units"].size()):
+			break
+		battle.step(DT)
+		if not pending.is_empty():
+			if battle.can_train(side, pending.front())["ok"]:
+				check(battle.train_unit(side, pending.pop_front()), "era 1 order accepted")
+		elif not turret and battle.can_buy_turret(side)["ok"]:
+			check(battle.buy_turret(side), "era 1 turret purchased")
+			for building in battle.turrets_of(side):
+				turret = turret or building.unit_id == era["turret"]
+			check(turret, "era 1 turret mounted")
+			if not turret:
+				break
+		for unit in battle.units_of(side):
+			if unit.unit_id in era["units"]:
+				spawned[unit.unit_id] = true
+	check(turret and spawned.size() == era["units"].size(), "era 1 purchases spawned",
+		str(spawned.keys()))
+	for _tick in range(limit):
+		if battle.ended:
+			break
+		timer = _step_default_match(battle, timer)
+	check(battle.experience(side) > xp, "combat awards XP after advance")
+	check(battle.ended and battle.result in ["victory", "defeat"] and (
+		battle.base_of(side).health <= 0 or battle.base_of(Battle.SIDE_ENEMY).health <= 0),
+		"era 1 match ends by base destruction")
+	print("ERA_CHECK spawned=%s turret=%s xp=%.2f result=%s t=%.2f" % [
+		spawned.keys(), turret, battle.experience(side), battle.result, battle.match_time])
+	battle.free()
+
+
 func _play_default_match(tier_id: String, seed_value: int) -> Dictionary:
 	## One whole match on the default tier, the player driven by the same naive script the
 	## difficulty suite uses: fire the special when it is ready, climb when it may, train the
 	## dearest unit it can pay for. The durations come from the battle's own instrumentation,
 	## not from this script's stopwatch, so they are the ones a player's match records too.
-	var battle := BATTLE_SCENE.instantiate() as Battle
-	battle.setup({"seed": seed_value, "no_hud": true, "player_ai": false,
-		"enemy_ai": true, "show_effects": false, "difficulty": tier_id})
-	root.add_child(battle)
+	var battle := _start_match(tier_id, seed_value)
 	var limit_seconds := float(battle.data.balance.get("match", {}).get("time_limit_seconds", 600.0))
 	var limit := limit_seconds + 30.0
 	var timer := 0.0
