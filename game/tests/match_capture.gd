@@ -18,34 +18,31 @@ func _process(_delta: float) -> bool:
 			quit(1)
 			return false
 		root.gui_disable_input = true
-		seed(37)
+		seed(CAPTURE_SEED)
 		_battle = BATTLE_SCENE.instantiate() as Battle
-		_battle.setup({"seed": 37, "player_ai": false, "enemy_ai": true,
-			"difficulty": GameData.shared().difficulty_default(), "show_effects": false})
+		_battle.setup({"seed": CAPTURE_SEED, "player_ai": false, "enemy_ai": true,
+			"difficulty": GameData.shared().difficulty_default(), "show_effects": false,
+			"reduced_motion": true})
 		root.add_child(_battle)
 		_battle.set_process(false)
 		_battle.set_process_unhandled_input(false)
+		if _battle.hud != null:
+			_battle.hud.set_process(false)
 		_capture(_battle.camera_min())
 		return false
 
 	# Yield regularly so the renderer can update animations and retire queued nodes.
-	for tick in range(15):
+	for _tick in range(60):
 		_timer = _step_default_match(_battle, _timer)
+		_battle._tick_turret_frames(DT)
 		if _battle.ended:
 			push_error("Match ended before checkpoint %d" % _checkpoint)
 			quit(1)
 			return false
-		var era := _battle.era_index(Battle.SIDE_PLAYER)
-		if _checkpoint == 1 and era == 1:
-			_capture(_battle.lane_width() * 0.5)
+		var camera_x := _checkpoint_camera_x(_battle, _checkpoint)
+		if not is_nan(camera_x):
+			_capture(camera_x)
 			return false
-		if _checkpoint == 2 and era >= 2:
-			for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
-				var base := _battle.base_of(side)
-				if base.health <= base.max_health * 0.5:
-					_capture(base.x)
-					return false
-	_battle._sync_views()
 	return false
 
 

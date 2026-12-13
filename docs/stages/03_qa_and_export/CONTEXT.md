@@ -79,7 +79,7 @@ The interactive command replaces only these files in `reports/_release_screensho
 | --- | --- |
 | `match_start.png` | Opening view of the player base in era 0 |
 | `first_advance.png` | Lane center on the tick the player enters era 1 |
-| `late_match.png` | Threatened base at or below half health in the player's final era |
+| `late_match.png` | Threatened base at or below half health after the player reaches era 1 |
 
 One default-tier battle uses the pacing suite's scripted player, seed 37 and effects
 disabled. Keep the game window untouched. Both commands check for distinct, intact
