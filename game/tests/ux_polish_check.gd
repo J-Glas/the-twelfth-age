@@ -10,6 +10,8 @@ static func run(suite) -> void:
 	_test_controls_and_drag(suite)
 	_test_combat_juice(suite)
 	_test_end_screen_stats(suite)
+	_test_first_run_hint(suite)
+	_test_card_hover_feedback(suite)
 
 
 static func _test_main_menu_settings(suite) -> void:
@@ -297,6 +299,56 @@ static func _test_end_screen_stats(suite) -> void:
 	suite.check(summary.contains("Era reached:"), "UX-END shows era reached", summary)
 	suite.check(summary.contains("Difficulty: Veteran"), "UX-END shows difficulty", summary)
 	suite.check(summary.contains("Units killed: 1"), "UX-END shows units killed", summary)
+	battle.free()
+
+
+static func _test_first_run_hint(suite) -> void:
+	# A fresh profile is told the goal and the keys once, on the era cue band, and the hint is
+	# remembered so a returning player is not told the rules again (issue #17).
+	var path := "res://tests/_ux_first_run_prefs.json"
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var battle := (BATTLE_SCENE as PackedScene).instantiate() as Battle
+	battle.setup({"seed": 41, "no_hud": false, "player_ai": false, "enemy_ai": false,
+		"settings_path": path})
+	suite.root.add_child(battle)
+	var cue: Control = battle.hud._era_cue
+	suite.check(cue != null and cue.visible and battle.hud._first_run_hint_active,
+		"UX-HINT a fresh profile shows the first-run hint on the cue band")
+	var text := String(battle.hud._era_cue_label.text)
+	suite.check(text.contains("GOAL") and text.to_lower().contains("destroy"),
+		"UX-HINT the hint names the goal and how to win", text)
+	battle.hud._dismiss_first_run_hint()
+	suite.check(not cue.visible and bool(PREFS.read(path).get("battle_hint_seen", false)),
+		"UX-HINT dismissing hides the hint and remembers it")
+	battle.free()
+
+	var second := (BATTLE_SCENE as PackedScene).instantiate() as Battle
+	second.setup({"seed": 42, "no_hud": false, "player_ai": false, "enemy_ai": false,
+		"settings_path": path})
+	suite.root.add_child(second)
+	suite.check(not second.hud._first_run_hint_active and not second.hud._era_cue.visible,
+		"UX-HINT a returning profile does not show the hint again")
+	second.free()
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+static func _test_card_hover_feedback(suite) -> void:
+	# The bar already explains a unit for the card that holds keyboard focus; the pointer gets
+	# the same read, so a mouse player is not left with a card that says only a price (issue #17).
+	var battle := (BATTLE_SCENE as PackedScene).instantiate() as Battle
+	battle.setup({"seed": 43, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	suite.root.add_child(battle)
+	battle.hud._refresh()
+	var card: RosterCard = battle.hud.roster_cards()[0]
+	card.button.mouse_entered.emit()
+	var notice := String(battle.hud._notice.text)
+	suite.check(notice.contains(card.role_id) and notice.contains(String(card.button.text)),
+		"UX-HOVER hovering a card explains its unit like keyboard focus", notice)
+	card.button.mouse_exited.emit()
+	suite.check(String(battle.hud._notice.text) == "",
+		"UX-HOVER leaving the card clears the explanation")
 	battle.free()
 
 
