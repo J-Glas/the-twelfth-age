@@ -16,7 +16,7 @@
 
 ## 3. Core Systems & Formulas
 - **Battlefield:** Scrolling 2D lane (width ~2400–3200 px), camera pan via mouse edge / A-D / Left-Right arrows + mini-overview click. Friendly units queue behind allies without stacking; ranged units fire over frontline allies.
-- **Economy:** Passive income + kill bounty (Gold + XP). Era advance requires XP threshold + Gold cost; advancing upgrades base visuals, heals/scales base HP, and unlocks next-era units/turrets/special.
+- **Economy:** Passive income + kill bounty (Gold + XP). Era advance requires an XP threshold and no Gold (owner decision in `docs/factory/BETA_DECISIONS.md`: "XP only for Era Advance; Gold only for units and turrets"); advancing upgrades base visuals, raises the base HP pool, and unlocks next-era units/turrets/special.
 - **Training Queue:** Up to 5 queued units; clicking a queued icon cancels and refunds 100% Gold.
 - **Difficulty Ladder (5 Tiers):**
   1. **Initiate:** Passive AI, slow economy, forgiving timings.
