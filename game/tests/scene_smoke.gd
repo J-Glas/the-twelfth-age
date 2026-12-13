@@ -13,7 +13,7 @@ extends "res://tests/test_harness.gd"
 ## every status. A green run here plus a green match_sim run is what "the game works
 ## headless" means.
 
-const EXPECTED_MIN_CHECKS := 545
+const EXPECTED_MIN_CHECKS := 549
 
 ## The scenes this suite builds, declared once each. Every check used to call `load()` with the
 ## same literal again, which is 30 identical loads of one resource and 30 chances for a typo.
@@ -1124,6 +1124,32 @@ func _test_presentation_settings() -> void:
 		malformed.close()
 	check(PresentationSettings.read(path).is_empty(),
 		"malformed settings recover to defaults without starting a broken match")
+	# A truncated file (valid prefix, cut off mid-object) is a corrupt profile: the JSON
+	# parser reports a non-OK status, read() must recover to defaults and warn, not crash.
+	var truncated := FileAccess.open(path, FileAccess.WRITE)
+	if truncated != null:
+		truncated.store_string("{\"schema\":1,\"presentation\":{")
+		truncated.close()
+	check(PresentationSettings.read(path).is_empty(),
+		"truncated settings recover to defaults without a crash")
+	# An old or unknown schema number (0 is older than VERSION 1, 99 is newer/unknown) must
+	# be refused: the stored shape may not match today's reader, so read() uses defaults.
+	var old_schema := FileAccess.open(path, FileAccess.WRITE)
+	if old_schema != null:
+		old_schema.store_string(JSON.stringify({"schema": 0, "presentation": {"flash_enabled": true}}))
+		old_schema.close()
+	check(PresentationSettings.read(path).is_empty(),
+		"an old settings schema version recovers to defaults")
+	var future_schema := FileAccess.open(path, FileAccess.WRITE)
+	if future_schema != null:
+		future_schema.store_string(JSON.stringify({"schema": 99, "presentation": {"flash_enabled": true}}))
+		future_schema.close()
+	check(PresentationSettings.read(path).is_empty(),
+		"an unsupported future settings schema version recovers to defaults")
+	# A write error: a path under a directory that does not exist cannot be opened for
+	# writing. write() must report false and not crash, so callers keep their in-memory state.
+	check(not PresentationSettings.write(saved, "res://tests/_no_such_dir/_settings.json"),
+		"a settings write to a missing directory fails without a crash")
 	check(PresentationSettings.write(saved, path), "settings fixture can be restored")
 	var scene: PackedScene = BATTLE_SCENE
 	var battle := scene.instantiate() as Battle
