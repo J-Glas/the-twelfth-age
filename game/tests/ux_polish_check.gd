@@ -34,9 +34,13 @@ static func _test_color_accessibility(suite) -> void:
 	var battle := (BATTLE_SCENE as PackedScene).instantiate() as Battle
 	battle.setup({"seed": 7, "no_hud": true, "player_ai": false, "enemy_ai": false})
 	suite.root.add_child(battle)
-	var player_image := battle._placeholder_texture(Battle.SIDE_PLAYER).get_image()
-	var enemy_image := battle._placeholder_texture(Battle.SIDE_ENEMY).get_image()
+	var player_image := Image.create(56, 96, false, Image.FORMAT_RGBA8)
+	var enemy_image := Image.create(56, 96, false, Image.FORMAT_RGBA8)
+	player_image.fill(Color(0, 0, 0, 0))
+	enemy_image.fill(Color(0, 0, 0, 0))
 	var centre := Vector2i(28, 52)
+	TeamBadge.paint(player_image, Battle.SIDE_PLAYER, centre, 7)
+	TeamBadge.paint(enemy_image, Battle.SIDE_ENEMY, centre, 7)
 	var diagonal := centre + Vector2i(4, 3)
 	var axis := centre + Vector2i(5, 0)
 	suite.check(_is_badge_fill(player_image.get_pixel(diagonal))
@@ -44,11 +48,18 @@ static func _test_color_accessibility(suite) -> void:
 		and _is_badge_fill(player_image.get_pixel(axis))
 		and _is_badge_fill(enemy_image.get_pixel(axis)),
 		"A11Y-COLOUR fallback units use round and diamond badges, not colour alone")
+	var player_placeholder := battle._placeholder_texture(Battle.SIDE_PLAYER).get_image()
+	var enemy_placeholder := battle._placeholder_texture(Battle.SIDE_ENEMY).get_image()
+	suite.check(player_placeholder.get_pixel(diagonal) == player_image.get_pixel(diagonal)
+		and enemy_placeholder.get_pixel(diagonal) == enemy_image.get_pixel(diagonal)
+		and player_placeholder.get_pixel(axis) == player_image.get_pixel(axis)
+		and enemy_placeholder.get_pixel(axis) == enemy_image.get_pixel(axis),
+		"A11Y-COLOUR battle placeholders use the shared team badge helper")
 
 	var player_host := Node2D.new()
 	var enemy_host := Node2D.new()
-	battle._add_fallback_team_badge(player_host, Battle.SIDE_PLAYER, 100.0, 60.0)
-	battle._add_fallback_team_badge(enemy_host, Battle.SIDE_ENEMY, 100.0, 60.0)
+	TeamBadge.add_fallback(player_host, Battle.SIDE_PLAYER, 100.0, 60.0)
+	TeamBadge.add_fallback(enemy_host, Battle.SIDE_ENEMY, 100.0, 60.0)
 	var player_badge := player_host.get_node_or_null("TeamBadge") as Polygon2D
 	var enemy_badge := enemy_host.get_node_or_null("TeamBadge") as Polygon2D
 	suite.check(player_badge != null and enemy_badge != null
@@ -62,7 +73,7 @@ static func _test_color_accessibility(suite) -> void:
 
 	var unit := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 300.0)
 	var fill: ColorRect = unit.health_fill
-	var health_colour := battle._team_colour(unit.side).lightened(0.15)
+	var health_colour := TeamBadge.team_colour(unit.side).lightened(0.15)
 	suite.check(fill != null and fill.color == health_colour,
 		"A11Y-COLOUR a health bar keeps its team colour instead of switching red or green")
 	battle.force_damage(unit, 10.0, Battle.SIDE_ENEMY)
