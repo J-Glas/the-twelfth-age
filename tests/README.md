@@ -73,6 +73,22 @@ push dry-run, in-game visual playtest, gamepad/keyboard input pass — are liste
 `docs/windows-verification.md` and are each marked non-blocking manual QA. If such an item is
 unrun or red at release time, record `BLOCKED` / `NOT VERIFIED`, never `PASS`.
 
+`test_pacing_regression.py` is the durable regression gate for issue #25 pacing and the
+PR #29 XP-only era advance: `python -m pytest tests/test_pacing_regression.py` (or
+`python tests/test_pacing_regression.py`) plays one default match headless/simulated with
+no GUI and no real-time wait - the fast-forward hooks are the engine harness's
+`battle.step(1/60)` loop (live mode, when a Godot binary is on the host) and the
+pure-Python whole-second simulation driven by `game/data/*.json` (always runs, no engine
+needed) - and asserts (a) the match reaches era 1, (b) the match duration lands in the
+10-15 minute (600-900 s) band of `docs/factory/BETA_DECISIONS.md`, and (c) an era advance
+is still gated and paid by experience alone (behavioural checks on the advance predicate
+plus static checks that `battle.gd`'s `can_advance_era`/`advance_era` never touch
+`supplies` and `ages.json` prices the ladder in `advance_experience` only). With no Godot
+binary the live half is reported SKIP with a note - the engine run is the documented
+Windows step, never a CI blocker - and the simulation carries the hard checks. A negative
+pytest case proves the gate is not vacuous: tampered pacing data (early attrition, an
+unreachable era-1 threshold) must fail.
+
 `run_log_check.py` is the issue #25 instrumentation evidence: `python tests/run_log_check.py`
 plays one default match headless through `game/tests/run_log.gd` with the battle's opt-in run
 log on (`{"run_log": true}` in `setup()`, or `--run-log` on the command line), which prints one
