@@ -13,8 +13,8 @@ Jens completes the upload after all P0 blockers close.
 | Platform | Windows x64 (`.zip`) | No macOS, Linux, Web, or Steam build in beta scope |
 | Price | Free (`0 EUR`) | No paid tiers or microtransactions |
 | Engine | Godot `4.7.2-stable` | Compatibility renderer (`gl_compatibility`) |
-| Archive File | `AgeEvolution-OpenBeta-v0.1-win64.zip` | Built by `scripts/package_windows_zip.ps1` |
-| Archive Contents | `AgeEvolution.exe`, `README.txt`, `THIRD_PARTY_NOTICES.txt` | Only 3 player files inside `AgeEvolution-OpenBeta-v0.1/` |
+| Archive File | `AgeEvolution-OpenBeta-v0.1-win64.zip` | Built by `python scripts/package_release.py` after `scripts/export_windows.ps1` |
+| Archive Contents | `.itch.toml`, `AgeEvolution.exe`, `README.txt`, `THIRD_PARTY_NOTICES.txt`, `VERSION.txt` | Only these 5 player files at the ZIP root; `.itch.toml` stays at the top level for itch.io |
 
 ## 2. Ready-to-Paste Store Page Copy
 
@@ -105,15 +105,16 @@ powershell -ExecutionPolicy Bypass -File scripts/shoot.ps1 -Scene battle -Era 0 
 
 1. Merge PRs in order (`#7` -> `#3` -> `#4`, plus any approved follow-up PRs).
 2. Confirm clean `master` checkout and close all P0 items in `docs/release/RELEASE_BLOCKERS.md`.
-3. Build and verify the release ZIP from a clean state:
+3. Build the executable and package the release ZIP from a clean state:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts/package_windows_zip.ps1
+   powershell -ExecutionPolicy Bypass -File scripts/export_windows.ps1
+   python scripts/package_release.py
    ```
 
-   If Godot lives outside `tools/godot/`, pass `-GodotPath <path-to-Godot_v4.7.2-stable_win64_console.exe>`.
-4. Read `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.zip.sha256` and `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.manifest.json`.
-5. Extract `AgeEvolution-OpenBeta-v0.1-win64.zip` into a fresh desktop folder and complete the 15-minute playtest in `docs/qa/HUMAN_PLAYTEST_SCRIPT.md`.
+   If Godot lives outside `tools/godot/`, pass `-GodotPath <path-to-Godot_v4.7.2-stable_win64_console.exe>` to `export_windows.ps1`. See `docs/release/PACKAGING.md` for exact outputs and Windows-only verification steps.
+4. Read `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.zip.sha256`, `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.manifest.json`, and `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.itch.md`.
+5. Extract `AgeEvolution-OpenBeta-v0.1-win64.zip` into a fresh desktop folder, run `scripts/verify_export.ps1 -ExePath <extracted-exe>`, and complete the 15-minute playtest in `docs/qa/HUMAN_PLAYTEST_SCRIPT.md`.
 6. Check the current itch.io policy for AI-assisted or locally generated asset disclosure (`docs/RELEASE_PROCESS.md` section 4) and record the check date.
 7. Open the itch.io project dashboard:
    - Set **Title** to `Age Evolution - Open Beta v0.1`.
