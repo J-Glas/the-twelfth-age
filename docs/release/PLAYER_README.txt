@@ -41,9 +41,11 @@ Current Controls
 - R: advance to the next era when you have enough experience
 - Space: fire the era special when charged and affordable
 - V: toggle combat effects and damage numbers
+- 1x / 2x: normal or double playback speed
 - Esc: pause or resume; after a match, return to the main menu
 - F11: toggle fullscreen
 - Enter: start a match from the main menu
+- Restart button: restart the match
 
 Eras and Advancement
 --------------------
@@ -64,12 +66,14 @@ design target.
 
 Known Beta Issues and Limits
 ----------------------------
+- Offline single-player only: no multiplayer, no telemetry, no network access.
 - Advancing eras currently keeps previous-era units trainable and does not clear
   survivors; this is a known difference from the beta design target.
 - The reinforce tooltip says it does not repair, but reinforcing currently
   restores some health as well as raising the health ceiling.
 - Era specials can currently damage bases; the design target is units only.
 - Art, animation, audio, balance, and interface details remain in beta revision.
+- Some unit sprites and features are provisional during Open Beta testing.
 - No multiplayer, campaign, endless mode, fourth era, achievements, mid-match
   save/load, or Steam build are included.
 
