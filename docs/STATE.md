@@ -33,7 +33,18 @@ Never record a status other than `DONE`, `TODO`, `BLOCKED`, `PASS`, `FAIL`, `NOT
 
 ## Blockers
 
-None.
+None on this branch. On `master` as of `ef89884` the project did **not** compile: the inner
+`class TeamBadge` in `game/scripts/hud.gd` hid the global `class_name TeamBadge` in
+`game/scripts/team_badge.gd`, and Godot refused the parse
+(`Class "TeamBadge" hides a global script class`). Because `hud.gd` is loaded by `battle.gd`,
+which is loaded by `main_menu.gd`, no scene could load and the game did not start. The fix
+renames the inner class to `BadgeWidget` and adds the `class_names` gate, which fails when an
+inner class name equals a global class name. The node the widget is added to keeps the name
+`"TeamBadge"`, because the node name is what the geometry suites read.
+
+The compile is the check that matters for the release:
+`godot --headless --path game --quit` must print no `SCRIPT ERROR`. Run it before any
+release build.
 
 ## Guardrails active in this phase
 
