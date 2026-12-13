@@ -91,8 +91,7 @@ Each unit belongs to one of three roles:
 
 Turrets mount in stacked slots on your base tower and fire at enemies in range.
 Bases also retaliate against enemies that come close. Reinforcing a base raises
-its health ceiling; in the current beta it also restores some health, despite
-the tooltip saying otherwise.
+its health ceiling and restores some of its current health.
 
 ## Basic strategy
 
@@ -146,7 +145,7 @@ and the GOLD supply resource is not spent on era advancement.**
 Advancing an era:
 
 - unlocks that era's units, turret, and special;
-- raises your base health pool without repairing damage already taken;
+- raises your base health pool and restores part of the missing health;
 - increases your supply trickle;
 - re-dresses your base, turrets, battlefield, and HUD for the new era.
 
@@ -173,10 +172,6 @@ settings do not change combat outcomes.
 
 ## Known beta issues and limits
 
-- The era button tooltip says previous-era units are cleared, but the current
-  beta keeps them trainable and does not remove survivors.
-- The reinforce button tooltip says it does not repair the base, but the
-  purchase currently restores some health as well as raising the ceiling.
 - Because era experience is a non-deducted threshold, a second quick era press
   can chain into the next era when the total already passes both thresholds.
 - Queue cancellation uses the visible slot position. A very fast second click

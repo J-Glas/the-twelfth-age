@@ -55,8 +55,8 @@ GOLD in the HUD. You earn it by dealing damage and killing enemy units. Era
 advancement is an experience threshold check, not a purchase:
 when your total reaches the next threshold, the experience is not deducted and
 the GOLD resource is not spent. Advancing unlocks new units, a new turret, and
-a new special; raises your base health pool without repairing old damage; and
-increases your supply income.
+a new special; raises your base health pool and restores part of the missing
+health; and increases your supply income.
 
 In the current beta, previous-era unit cards remain available after advancing
 and existing units are not cleared. This is a known difference from the beta
@@ -66,8 +66,6 @@ Known Beta Issues and Limits
 ----------------------------
 - Advancing eras currently keeps previous-era units trainable and does not clear
   survivors; this is a known difference from the beta design target.
-- The reinforce tooltip says it does not repair, but reinforcing currently
-  restores some health as well as raising the health ceiling.
 - Era specials can currently damage bases; the design target is units only.
 - Art, animation, audio, balance, and interface details remain in beta revision.
 - No multiplayer, campaign, endless mode, fourth era, achievements, mid-match

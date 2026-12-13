@@ -22,7 +22,7 @@ owner decision, not implemented behind their back.
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Two currencies: supplies and experience | DONE | `battle.gd` `economy[side]` with supplies/experience; earn in `_kill` (`battle.gd:1037-1049`), spend in `train_unit`/`advance_era`. |
+| Two currencies: supplies and experience | DONE | `battle.gd` `economy[side]` tracks supplies and experience. Supplies are spent on units, base reinforcement and turrets; `advance_era` checks cumulative experience and spends neither resource (issue #25). |
 | Era advance costs XP only (owner rule) | DONE | `can_advance_era` consults `era_advance_experience` alone and `advance_era` spends no supplies (issue #25). |
 | Base evolves per era (art + HP pool) | DONE | per-era base art `_build_base_view` + `ArtLibrary.structure`; `new_max` from `ages.json` `base_health` (`battle.gd:536-546`). |
 | Era advance does not fully repair the base | DONE | `base.era_advance_heal_fraction` in `battle.gd:543-546`; D72 documents why a full heal erased paid siege damage. |

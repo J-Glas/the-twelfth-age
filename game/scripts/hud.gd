@@ -494,8 +494,8 @@ func _bottom_bar() -> void:
 	_sell_turret_button = _button(actions, "Sell [E]", _sell_turret)
 	_sell_turret_button.tooltip_text = SELL_TURRET_TOOLTIP
 	var base_button := _button(actions, "Reinforce [B]", _upgrade_base, "icon_reinforce")
-	base_button.tooltip_text = ("Raise the base health pool. It raises the ceiling; it does "
-		+ "not repair the damage the base has already taken. Key B.")
+	base_button.tooltip_text = ("Raise the base health pool and restore some of the base's "
+		+ "current health. Each reinforcement costs more than the last. Key B.")
 	var effects_button := _button(actions, "Effects [V]", func() -> void: _toggle_effects())
 	effects_button.tooltip_text = ("Turn the smoke, dust and sparks on or off. The fighting "
 		+ "and the damage numbers are unchanged either way. Key V.")
