@@ -230,6 +230,26 @@ func _validate_combat() -> void:
 			if typeof(row_multipliers) != TYPE_DICTIONARY or not row_multipliers.has(armor):
 				errors.append("%s %s attacks into a pair with no declared multiplier (%s vs %s)"
 					% [label, id, attack, armor])
+			# An optional `preferred_target` names the armour class a body prefers to hit.
+			# It must be empty or a declared class: a typo would read as no preference and
+			# turn the row's counter into a silent no-op, the same failure mode as an
+			# undeclared type above.
+			if row.has("preferred_target"):
+				var preferred: String = String(row.get("preferred_target", ""))
+				if preferred != "" and not armor_classes.has(preferred):
+					errors.append("%s %s prefers an undeclared armour class '%s'"
+						% [label, id, preferred])
+	# The score a declared preference subtracts from a candidate in battle.gd's
+	# `_acquire_target` has to be a positive number. Zero, a missing key or a typo'd value
+	# would all read as "no preference" while the row still declares one.
+	if not section.has("target_preference_bonus"):
+		errors.append("combat declares no target_preference_bonus")
+	else:
+		var bonus = section["target_preference_bonus"]
+		if typeof(bonus) != TYPE_FLOAT and typeof(bonus) != TYPE_INT:
+			errors.append("combat target_preference_bonus is not a number")
+		elif float(bonus) <= 0.0:
+			errors.append("combat target_preference_bonus is not positive: %s" % str(bonus))
 
 
 func _validate_eras() -> void:
