@@ -178,6 +178,7 @@ var _special_button: Button
 var _queue_row: HBoxContainer
 var _queue_slots: Array = []
 var _era_unlock_ms := 0
+var _turret_unlock_ms := 0
 var _queue_caption: Label
 ## The lane overview: where the view is in a field wider than the window.
 var _overview: Overview
@@ -493,12 +494,8 @@ func _bottom_bar() -> void:
 	var effects_button := _button(actions, "Effects [V]", func() -> void: _toggle_effects())
 	effects_button.tooltip_text = ("Turn the smoke, dust and sparks on or off. The fighting "
 		+ "and the damage numbers are unchanged either way. Key V.")
-	var restart_button := _button(actions, "Restart", func() -> void: battle.restart())
-	restart_button.tooltip_text = ("Start the same match again from the beginning, with a "
-		+ "fresh field on both sides.")
-	var menu_button := _button(actions, "Menu", func() -> void: _to_menu())
-	menu_button.tooltip_text = ("Leave this match and go back to the main menu. The match is "
-		+ "not saved.")
+	var menu_button := _button(actions, "Match menu", func() -> void: battle.toggle_pause())
+	menu_button.tooltip_text = "Pause to restart or leave this match. Esc resumes play."
 
 	var spacer := Control.new()
 	spacer.name = "ActionSpacer"
@@ -1277,6 +1274,12 @@ func _process(delta: float) -> void:
 	_handle_keys()
 
 
+func _input(event: InputEvent) -> void:
+	# Space is polled below. Keep Godot's ui_accept from also pressing a focused button.
+	if event is InputEventKey and event.keycode == KEY_SPACE and battle != null and not battle.ended:
+		get_viewport().set_input_as_handled()
+
+
 func _handle_keys() -> void:
 	if _just_pressed("escape", KEY_ESCAPE):
 		handle_key_code(KEY_ESCAPE)
@@ -1400,7 +1403,9 @@ func _advance_era() -> void:
 func _buy_turret() -> void:
 	if _blocked_by_pause():
 		return
-	battle.buy_turret(Battle.SIDE_PLAYER)
+	var now := Time.get_ticks_msec()
+	if now >= _turret_unlock_ms and battle.buy_turret(Battle.SIDE_PLAYER):
+		_turret_unlock_ms = now + REPEAT_GUARD_MS
 
 
 func _sell_turret() -> void:
@@ -1484,6 +1489,7 @@ func _refresh() -> void:
 			float(enemy["base_health"]) / maxf(float(enemy["base_max_health"]), 0.001), 0.0, 1.0)
 	if _pause_sheet != null:
 		_pause_sheet.visible = snap["paused"] and not _end_panel.visible
+		_pause_button.text = "Resume" if snap["paused"] else "Pause"
 	if snap["paused"]:
 		_timer.text += "  PAUSED"
 	_place_corner()
