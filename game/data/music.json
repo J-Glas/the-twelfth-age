@@ -1,0 +1,15 @@
+{
+  "eras": {
+    "mythic_dawn": "dawn",
+    "arcane_empire": "empire",
+    "orbital": "orbit"
+  },
+  "progression": [
+    "dawn", "dawn", "dawn", "dawn",
+    "empire", "empire", "empire", "empire",
+    "orbit", "orbit", "orbit", "orbit"
+  ],
+  "menu": "menu",
+  "victory": "victory",
+  "defeat": "defeat"
+}

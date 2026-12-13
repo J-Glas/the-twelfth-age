@@ -977,7 +977,6 @@ func _cycle_ambience() -> void:
 
 
 func _cycle_music() -> void:
-	## The themes ship at zero: a track nobody has heard yet should not open over a match.
 	var sound: AudioDirector = battle.audio()
 	if sound == null:
 		return

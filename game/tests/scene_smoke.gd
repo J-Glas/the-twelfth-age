@@ -3044,11 +3044,27 @@ func _test_backdrop_layers() -> void:
 		sound.set_sfx_volume(0.0)
 		check(is_equal_approx(sound.sfx_volume, 0.0),
 			"REQ-L06 the effects volume can be set to silence")
-		check(is_equal_approx(sound.music_volume, 0.0),
-			"REQ-L06 the music ships off until someone listens to it")
-		sound.set_music_volume(0.3)
-		check(is_equal_approx(sound.music_volume, 0.3),
+		check(is_equal_approx(sound.music_volume, 0.3) and sound._music.playing,
+			"REQ-L06 the first era starts at thirty percent")
+		for era in AudioDirector.era_order():
+			var previous := sound._music.stream
+			sound.set_era(era)
+			check(sound._music.stream == load(sound.score_path(era)) and sound._music.playing,
+				"REQ-L06 the score follows %s" % era)
+			if previous != sound._music.stream:
+				check(sound._outgoing.playing and sound._outgoing.stream == previous,
+					"REQ-L06 the old arrangement overlaps the new one")
+				sound._process(2.0)
+				check(not sound._outgoing.playing, "REQ-L06 the crossfade releases its old voice")
+		sound.set_music_volume(0.0)
+		check(not sound._music.playing, "REQ-L06 music can be silenced")
+		sound.set_music_volume(0.5)
+		check(is_equal_approx(sound.music_volume, 0.5) and sound._music.playing,
 			"REQ-L06 the music volume can be raised and lowered")
+		sound.finish_music("victory")
+		check(sound._music.stream == load("res://score/victory.wav")
+			and (sound._music.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_DISABLED,
+			"REQ-L06 victory plays once")
 		sound.set_music_volume(0.0)
 
 	# REQ-L06: the delivered pack's cue table. Three things are held to, and the second one is

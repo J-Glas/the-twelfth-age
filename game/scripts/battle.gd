@@ -481,7 +481,7 @@ func _build_layers() -> void:
 	# one instead of switching on the first advance.
 	_audio.set_era(_era_id())
 	_audio.start_ambience()
-	_audio.start_music()
+	_audio.start_music("battle")
 	_unit_layer = Node2D.new()
 	_unit_layer.name = "Units"
 	_unit_layer.z_index = 0
@@ -2105,7 +2105,7 @@ func _end_match(winner_side: int) -> void:
 	_clear_pending_specials()
 	_clear_fading_trails()
 	if _audio != null:
-		_audio.play("victory" if result == "victory" else "defeat", 0.0)
+		_audio.finish_music(result)
 	_run_log_match_end("base_fell")
 	match_ended.emit(result)
 
