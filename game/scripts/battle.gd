@@ -3402,7 +3402,8 @@ func _sync_views() -> void:
 				_play(f, "death")
 			elif f.state == "attack":
 				_play(f, "attack")
-			elif f.state == "advance":
+			# A kiting Sun Archer moves while still firing at its target.
+			elif f.state == "advance" and f.target == null:
 				if f.hurt_timer > 0.0:
 					_play(f, "hit")
 				else:
@@ -3411,6 +3412,8 @@ func _sync_views() -> void:
 				pass
 			elif f.hurt_timer > 0.0:
 				_play(f, "hit")
+			elif f.state == "advance":
+				_play(f, "walk")
 			else:
 				_play(f, "idle")
 			if f.anim != null and is_instance_valid(f.anim):
