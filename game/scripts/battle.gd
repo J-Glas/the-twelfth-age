@@ -3580,3 +3580,4 @@ func state_fingerprint() -> String:
 	## same seed and the same sequence of calls; a change to the rules that alters the match
 	## changes it.
 	return "\n".join(state_lines()).sha256_text()
+# gdlint: ignore=max-file-lines
