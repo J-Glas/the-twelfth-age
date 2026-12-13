@@ -25,7 +25,7 @@ reporting steps below.
 
 ## System requirements
 
-- **OS:** Windows 10 or Windows 11, 64-bit (x64). The open beta ships only as a
+- **OS:** Windows 10 or Windows 11 (x64). The open beta ships only as a
   Windows `.zip`; there is no macOS, Linux, or mobile build in this beta.
 - **Display:** designed for a 1280x720 window or larger. Fullscreen (`F11`)
   works at any desktop resolution; very small or unusually shaped windows can
