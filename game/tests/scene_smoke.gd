@@ -1366,6 +1366,26 @@ func _test_turret_module_rendering() -> void:
 				check(art.texture.get_height() > art.region_rect.size.y,
 					"issue-175 %s side %d slot %d omits the tower shaft"
 					% [data.era(era_index).get("id", ""), side, slot])
+				var image := art.texture.get_image()
+				var frame_width := int(art.region_rect.size.x / float(maxi(art.hframes, 1)))
+				var boundary := int(art.region_rect.end.y)
+				var clean_boundary := boundary > 0 and boundary < image.get_height()
+				if clean_boundary:
+					for frame in range(art.hframes):
+						var contour_changed := false
+						for x in range(frame_width):
+							var above := image.get_pixel(frame * frame_width + x, boundary - 1).a
+							var below := image.get_pixel(frame * frame_width + x, boundary).a
+							if not is_equal_approx(above, below):
+								contour_changed = true
+								break
+						if not contour_changed:
+							clean_boundary = false
+							break
+				check(clean_boundary,
+					"issue-175 %s side %d slot %d ends at an alpha contour, not inside a feature"
+					% [data.era(era_index).get("id", ""), side, slot],
+					"boundary row %d of %d" % [boundary, image.get_height()])
 				var drawn_height := float(turret.node.get_meta("drawn_height", 0.0))
 				check(drawn_height > 0.0 and drawn_height <= float(field.get("turret_mount_stack", 0.0)),
 					"issue-175 %s side %d slot %d is a compact module"
@@ -1390,8 +1410,6 @@ func _test_turret_module_rendering() -> void:
 				check(visible_polygons == 0,
 					"issue-175 %s side %d slot %d has no placeholder rectangle"
 					% [data.era(era_index).get("id", ""), side, slot])
-				var image := art.texture.get_image()
-				var frame_width := int(art.region_rect.size.x / float(maxi(art.hframes, 1)))
 				var transparent := 0
 				var solid := 0
 				for frame in range(art.hframes):

@@ -19,6 +19,8 @@ import json
 import unittest
 from pathlib import Path
 
+from animation_audit_check import decode_png
+
 ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "game"
 DATA = GAME / "data"
@@ -365,8 +367,24 @@ class AnimationDataWiringTest(unittest.TestCase):
         visuals = load_data("visuals")["eras"]
         for era in ERAS:
             profile = visuals[era["id"]]["turret"]
-            self.assertGreater(int(profile["module_height"]), 0)
-            self.assertLess(int(profile["module_height"]), int(profile["height"]))
+            boundary = int(profile["module_height"])
+            self.assertGreater(boundary, 0)
+            self.assertLess(boundary, int(profile["height"]))
+            for team_suffix in ("", "_orange"):
+                sheet = STRUCTURES_DIR / f"turret_{era['id']}{team_suffix}_sheet.png"
+                width, height, color_type, bpp, pixels = decode_png(sheet)
+                self.assertEqual(color_type, 6)
+                self.assertLess(boundary, height)
+                frame_width = width // TURRET_FRAME_COUNT
+                for frame in range(TURRET_FRAME_COUNT):
+                    rows = []
+                    for y in (boundary - 1, boundary):
+                        start = (y * width + frame * frame_width) * bpp + 3
+                        rows.append(pixels[start:start + frame_width * 4:4])
+                    self.assertNotEqual(
+                        rows[0], rows[1],
+                        f"{era['id']}{team_suffix} frame {frame} cuts through a uniform drawn feature",
+                    )
         region = function_body(BATTLE_SCRIPT, "_set_turret_module_region")
         self.assertIn("sprite.region_enabled = true", region)
         self.assertIn("sprite.region_filter_clip_enabled = true", region)

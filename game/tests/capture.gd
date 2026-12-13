@@ -310,6 +310,8 @@ func _build() -> void:
 func _hold_release_frame() -> bool:
 	if _battle == null or _battle.hud == null:
 		return false
+	if _turrets > 0:
+		return not _battle.ended
 	if _end != "":
 		return _battle.ended and _battle.result == _end
 	# Manual battle ticks advance the simulation, but AnimatedSprite2D uses engine time.

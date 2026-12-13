@@ -80,7 +80,7 @@
     "name": "ballista tower",
     "height": 154,
     "width": 128,
-    "module_height": 42,
+    "module_height": 30,
     "outline": [
      [
       -0.6,
@@ -249,7 +249,7 @@
     "name": "crossbow tower",
     "height": 164,
     "width": 128,
-    "module_height": 38,
+    "module_height": 23,
     "outline": [
      [
       -0.52,
@@ -390,7 +390,7 @@
     "name": "hard-light pylon",
     "height": 156,
     "width": 128,
-    "module_height": 44,
+    "module_height": 24,
     "outline": [
      [
       -0.3,
