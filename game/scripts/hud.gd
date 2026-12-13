@@ -53,7 +53,7 @@ const TOP_EDGE_Y := 26.0
 ## controls a new player needs first. It is shown once on a fresh profile and then remembered,
 ## so it reuses the existing one-line band instead of adding a screen or a box over the lane.
 const FIRST_RUN_HINT_SECONDS := 12.0
-const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-9 train  ·  Q turret  ·  "
+const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-3 train  ·  Q turret  ·  "
 	+ "Space special  ·  R era  ·  A/D pan  ·  Esc pause")
 const HINT_SEEN_KEY := "battle_hint_seen"
 
@@ -123,6 +123,10 @@ var _theme_era: String = ""
 ## The pause sheet: the one place a player can slow the presentation down. It is a display
 ## panel, not a rule, so it offers the visual settings and nothing that changes the match.
 var _pause_sheet: Control
+## The static quick-help overlay opened from the pause sheet (issue #9): a fixed reference of
+## the controls and the era-advance rule. It is deliberately not the dynamic first-run hint
+## system (issue #17) - nothing on it changes with match state.
+var _help_panel: Control
 var _pause_buttons: Dictionary = {}
 var _master_slider: HSlider
 var _era_button: Button
@@ -178,7 +182,6 @@ var _special_button: Button
 var _queue_row: HBoxContainer
 var _queue_slots: Array = []
 var _era_unlock_ms := 0
-var _turret_unlock_ms := 0
 var _queue_caption: Label
 ## The lane overview: where the view is in a field wider than the window.
 var _overview: Overview
@@ -334,6 +337,8 @@ func _build() -> void:
 
 	_bottom_bar()
 	_pause_sheet = _build_pause_sheet()
+	# Added after the pause sheet so the quick help draws on top of it when both are up.
+	_help_panel = _build_help_panel()
 	_end_panel = _build_end_panel()
 	_era_cue = _build_era_cue()
 	_event_log = _build_event_log()
@@ -494,8 +499,12 @@ func _bottom_bar() -> void:
 	var effects_button := _button(actions, "Effects [V]", func() -> void: _toggle_effects())
 	effects_button.tooltip_text = ("Turn the smoke, dust and sparks on or off. The fighting "
 		+ "and the damage numbers are unchanged either way. Key V.")
-	var menu_button := _button(actions, "Match menu", func() -> void: battle.toggle_pause())
-	menu_button.tooltip_text = "Pause to restart or leave this match. Esc resumes play."
+	var restart_button := _button(actions, "Restart", func() -> void: battle.restart())
+	restart_button.tooltip_text = ("Start the same match again from the beginning, with a "
+		+ "fresh field on both sides.")
+	var menu_button := _button(actions, "Menu", func() -> void: _to_menu())
+	menu_button.tooltip_text = ("Leave this match and go back to the main menu. The match is "
+		+ "not saved.")
 
 	var spacer := Control.new()
 	spacer.name = "ActionSpacer"
@@ -810,6 +819,9 @@ func _build_pause_sheet() -> Control:
 		battle.toggle_pause())
 	_button(actions, "Restart", func() -> void: battle.restart())
 	_button(actions, "Main menu", func() -> void: _to_menu())
+	var help_button := _button(actions, "Help", func() -> void: _toggle_help())
+	help_button.tooltip_text = ("Quick reference: the controls and the era-advance rule. " \
+		+ "Esc closes the panel without unpausing.")
 
 	var keys_hint := _label(column,
 		"Keys: 1-9 Train | Q/E Turret | Space Special | R Era | A/D Pan | Esc Pause | F11 Full",
@@ -880,6 +892,76 @@ func _build_pause_sheet() -> Control:
 	_refresh_pause_buttons()
 	_root.add_child(panel)
 	return panel
+
+
+func _build_help_panel() -> Control:
+	## The in-game quick reference (issue #9): one static panel, opened from the pause sheet,
+	## listing the controls and stating the era-advance rule in words. It mirrors the control
+	## table in docs/PLAYER_GUIDE.md and changes nothing with match state, so it is not the
+	## queued dynamic hint system (issue #17).
+	var panel := PanelContainer.new()
+	panel.name = "HelpPanel"
+	panel.position = Vector2(316, 78)
+	panel.custom_minimum_size = Vector2(648, 0)
+	panel.visible = false
+	var column := VBoxContainer.new()
+	column.name = "Column"
+	column.add_theme_constant_override("separation", 5)
+	panel.add_child(column)
+
+	var title := UI.outline(Label.new(), 26)
+	title.text = "QUICK HELP"
+	column.add_child(title)
+	var goal := _label(column, "GOAL: destroy the enemy base before yours falls. Your units "
+		+ "march and fight on their own - you spend GOLD, time the era special, and advance.",
+		INK, 13)
+	goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	goal.custom_minimum_size = Vector2(616, 0)
+
+	column.add_child(_label(column, "CONTROLS", DIM, 12))
+	var lines := [
+		"Click a unit card or its printed key (1-9): train that unit",
+		"Click a filled queue slot: cancel the order for a full refund",
+		"A / D, Left / Right arrows, screen edge, or drag: pan the camera",
+		"Click or drag the overview strip: jump along the lane",
+		"Q: mount a turret    E: sell a turret    B: reinforce the base",
+		"R: advance to the next era    Space: fire the era special",
+		"V: toggle combat effects    Esc: pause    F11: fullscreen",
+	]
+	for line in lines:
+		var row := _label(column, "·  " + line, INK, 13)
+		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.custom_minimum_size = Vector2(616, 0)
+
+	column.add_child(_label(column, "ERAS AND ERA ADVANCE", DIM, 12))
+	var data := GameData.shared()
+	var ladder := ""
+	for i in range(data.era_count()):
+		ladder += ("" if i == 0 else "  ->  ") + data.era_name(i)
+	var rule := _label(column, "Eras: " + ladder + ". You earn experience (XP) by dealing damage "
+		+ "and killing enemy units. Press R when your XP total reaches the next era's "
+		+ "threshold: the advance costs experience only - XP is not deducted and GOLD is "
+		+ "not spent. Each era unlocks new units, a turret and a special, raises your base "
+		+ "health pool, and increases your supply income.", INK, 13)
+	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rule.custom_minimum_size = Vector2(616, 0)
+
+	_button(column, "Close (Esc)", func() -> void: _set_help(false))
+	_root.add_child(panel)
+	return panel
+
+
+func _toggle_help() -> void:
+	if _help_panel == null:
+		return
+	_set_help(not _help_panel.visible)
+
+
+func _set_help(open: bool) -> void:
+	if _help_panel == null:
+		return
+	_help_panel.visible = open
+	_ui_sound("click" if open else "back")
 
 
 func _refresh_pause_buttons() -> void:
@@ -1274,12 +1356,6 @@ func _process(delta: float) -> void:
 	_handle_keys()
 
 
-func _input(event: InputEvent) -> void:
-	# Space is polled below. Keep Godot's ui_accept from also pressing a focused button.
-	if event is InputEventKey and event.keycode == KEY_SPACE and battle != null and not battle.ended:
-		get_viewport().set_input_as_handled()
-
-
 func _handle_keys() -> void:
 	if _just_pressed("escape", KEY_ESCAPE):
 		handle_key_code(KEY_ESCAPE)
@@ -1304,6 +1380,10 @@ func handle_key_code(code: int) -> bool:
 		return false
 	_dismiss_first_run_hint()
 	if code == KEY_ESCAPE:
+		# Esc closes the quick help first, so the pause underneath survives the keypress.
+		if _help_panel != null and _help_panel.visible:
+			_set_help(false)
+			return true
 		if battle.ended:
 			_to_menu()
 		else:
@@ -1403,9 +1483,7 @@ func _advance_era() -> void:
 func _buy_turret() -> void:
 	if _blocked_by_pause():
 		return
-	var now := Time.get_ticks_msec()
-	if now >= _turret_unlock_ms and battle.buy_turret(Battle.SIDE_PLAYER):
-		_turret_unlock_ms = now + REPEAT_GUARD_MS
+	battle.buy_turret(Battle.SIDE_PLAYER)
 
 
 func _sell_turret() -> void:
@@ -1489,7 +1567,9 @@ func _refresh() -> void:
 			float(enemy["base_health"]) / maxf(float(enemy["base_max_health"]), 0.001), 0.0, 1.0)
 	if _pause_sheet != null:
 		_pause_sheet.visible = snap["paused"] and not _end_panel.visible
-		_pause_button.text = "Resume" if snap["paused"] else "Pause"
+	# The quick help only exists on top of the pause sheet, so it goes away with it.
+	if _help_panel != null and _help_panel.visible and (not snap["paused"] or _end_panel.visible):
+		_help_panel.visible = false
 	if snap["paused"]:
 		_timer.text += "  PAUSED"
 	_place_corner()

@@ -58,6 +58,39 @@ controls, objective, known-issue and bug-report documentation lives in
 `docs/release/BETA_ANNOUNCEMENT.md`. Game art is synced from the pipeline by
 `scripts/sync_game_assets.py`.
 
+## Playing the open beta
+
+The full player guide lives in `docs/PLAYER_GUIDE.md`; the short itch.io
+announcement copy is in `docs/release/BETA_ANNOUNCEMENT.md`. The essentials:
+
+- **Install and run.** Windows 10/11 (x64): download the `.zip` from the itch.io
+  page, extract the whole archive into a new folder, and run `AgeEvolution.exe`
+  — no installer, no network connection, no account. The beta executable is not
+  code-signed, so Windows SmartScreen may warn on first launch; choose
+  **More info** and then **Run anyway** if you trust the download source.
+  macOS and Linux have no beta build; from a source checkout the game runs with
+  the pinned Godot 4.7.2 via `godot --path game`.
+- **Goal of a match.** Destroy the enemy base before yours falls. Your units
+  march and fight on their own; you spend supplies (GOLD), time the era special,
+  and choose when to advance.
+- **Controls.** Click a unit card or its printed key (`1`-`9`) to train; click
+  a filled queue slot to cancel the order for a full refund; `A`/`D`, the arrow
+  keys, the screen edge, or dragging pan the camera; `Q` mounts a turret, `E`
+  sells one, `B` reinforces the base, `R` advances the era, `Space` fires the
+  era special, `V` toggles combat effects, `Esc` pauses, `F11` toggles
+  fullscreen. Everything important is also clickable in the HUD, and the pause
+  sheet has a **Help** button that opens the same quick reference in-game.
+- **Eras and era advance.** Three eras — Mythic Dawn, Arcane Empire, Orbital
+  Sci-Fi — each adding a Melee, a Ranged, and a Heavy unit plus a turret and an
+  era special. Era advance is XP-based: you earn experience by dealing damage
+  and killing enemy units, and `R` advances the era when the XP total in the
+  HUD reaches the next threshold. The experience is not deducted and no GOLD
+  is spent (the rule locked in PR #29; see
+  `docs/decisions/2026-12-14-xp-only-era-advance-and-pacing.md`).
+- **Known issues.** See "Known beta issues and limits" in
+  `docs/PLAYER_GUIDE.md` and `docs/KNOWN_ISSUES.md`; report bugs through the
+  itch.io page as described in the guide.
+
 ## Autonomous development
 
 ```powershell
@@ -114,8 +147,6 @@ Stop/cleanup: `scripts/stop_all.sh`, `scripts/cleanup.sh`.
 |---|---|
 | `docs/PLAYER_GUIDE.md` | player install/run steps, controls, objective, eras, known issues, bug reports |
 | `docs/release/BETA_ANNOUNCEMENT.md` | short itch.io open-beta announcement copy |
-| `docs/release/ITCH_BETA_KIT.md` | full itch.io store-page copy: title, blurb, feature bullets, controls, feedback |
-| `docs/release/PLAYER_README.txt` | player readme shipped inside the Windows ZIP as README.txt |
 | `docs/ART_BIBLE.md` | the visual law: direction, proportions, contour, palette, beard rule |
 | `docs/ASSET_PIPELINE.md` | how an asset is produced, stage by stage |
 | `docs/ARCHITECTURE.md` | game architecture and planned systems |

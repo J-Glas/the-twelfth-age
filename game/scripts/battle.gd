@@ -100,8 +100,6 @@ class Fighter extends RefCounted:
 	## from at move_speed instead of being traded with. 0 (the default) means no kiting,
 	## so every body without the field moves exactly as before.
 	var kite_radius: float = 0.0
-	var base_followup_multiplier: float = 1.0
-	var charging_base_shot := false
 	var bounty: float = 0.0
 	var alive: bool = true
 	var cooldown: float = 0.0
@@ -866,7 +864,7 @@ func cancel_queued(side: int, index: int, expected_id: int = -1) -> bool:
 		refused.emit(side, "empty slot")
 		return false
 	var entry: Dictionary = queue[index]
-	if expected_id >= 0 and entry["order_id"] != expected_id:
+	if expected_id >= 0 and entry.get("order_id") != expected_id:
 		return false
 	economy[side]["supplies"] = supplies(side) + float(entry.get("cost", 0.0))
 	queue.remove_at(index)
@@ -1684,8 +1682,6 @@ func _tick_fighters(delta: float) -> void:
 
 func _unit_think(f: Fighter, delta: float) -> void:
 	var target = _acquire_target(f)
-	if target != f.target:
-		f.charging_base_shot = false
 	f.target = target
 	# A body with a kite radius answers a closing enemy with distance, not a stand:
 	# it backs away while its weapon cools and still fires when the shot is ready.
@@ -1740,7 +1736,7 @@ func _move(f: Fighter, delta: float, direction: float = 0.0) -> void:
 
 
 func _kite_threat(self_ref: Fighter):
-	## The nearest living enemy unit inside the body's declared kite radius, or null. The
+	## The nearest living enemy inside the body's declared kite radius, or null. The
 	## radius is per unit row (`kite_radius` in units.json), so the trait is a data edit
 	## and not a branch per unit; 0 means no kiting and every other body is unaffected.
 	if self_ref.kite_radius <= 0.0:
@@ -1748,7 +1744,7 @@ func _kite_threat(self_ref: Fighter):
 	var threat = null
 	var best_gap := INF
 	for e in entities:
-		if e.kind != "unit" or not e.alive or e.side == self_ref.side:
+		if not e.alive or e.side == self_ref.side:
 			continue
 		var gap: float = abs(e.x - self_ref.x) - (e.radius + self_ref.radius)
 		if gap <= self_ref.kite_radius and gap < best_gap:
@@ -1763,7 +1759,6 @@ func _away_from(f: Fighter, threat: Fighter) -> float:
 
 func _acquire_target(self_ref: Fighter):
 	var best = null
-	var fallback_base = null
 	var best_gap := INF
 	# A body that declares a preferred target armour class (the Sun Archer hunts cloth)
 	# picks the countered body among everything in reach before distance alone decides.
@@ -1776,35 +1771,31 @@ func _acquire_target(self_ref: Fighter):
 		var gap: float = abs(e.x - self_ref.x) - (e.radius + self_ref.radius)
 		if gap > self_ref.attack_range:
 			continue
-		# A base can overlap its defenders. Only attack it when none are in reach.
-		if e.kind == "base":
-			fallback_base = e
-			continue
-		var score: float = gap
-		if self_ref.preferred_target != "" and e.armor_class == self_ref.preferred_target:
-			score -= preference_bonus
+		# A base is the last thing to hit, never the first: prefer units and turrets at
+		# the same distance so a defender in front of the base soaks the damage. The
+		# preference bonus is guarded the same way, so even a future row that prefers
+		# 'neutral' can never make a base outrank a defender.
+		var weight := 0.0 if e.kind == "base" else -1.0
+		if e.kind != "base" and self_ref.preferred_target != "" \
+				and e.armor_class == self_ref.preferred_target:
+			weight -= preference_bonus
+		var score: float = gap + weight
 		if score < best_gap:
 			best = e
 			best_gap = score
-	return best if best != null else fallback_base
+	return best
 
 
 func _fire(attacker: Fighter, target: Fighter) -> void:
 	attacker.cooldown = attacker.attack_interval
-	var charged := attacker.charging_base_shot and target.kind == "base"
 	if attacker.projectile:
-		# Draw the follow-up during a normal reload. Releasing it consumes the charge.
-		attacker.charging_base_shot = (
-			attacker.base_followup_multiplier > 1.0 and target.kind == "base" and not charged
-		)
-		var multiplier := attacker.base_followup_multiplier if charged else 1.0
 		projectiles.append({
 			"side": attacker.side,
 			"x": attacker.x,
 			"y": _shot_height(attacker),
 			"target": target,
 			"speed": attacker.projectile_speed,
-			"damage": attacker.damage * multiplier,
+			"damage": attacker.damage,
 			"attack_type": attacker.attack_type,
 			"splash": attacker.splash_radius,
 			"node": _build_projectile_view(attacker),
@@ -1817,9 +1808,6 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 		_spawn_impact_dust(attacker, target)
 	if attacker.anim != null and attacker.kind == "unit":
 		_play(attacker, "attack", true)
-		if charged:
-			# Skip the draw frames on release.
-			attacker.anim.frame = floori(attacker.anim.sprite_frames.get_frame_count("attack") * 0.5)
 	if attacker.kind == "turret":
 		attacker.turret_fire = TURRET_FIRE_SECONDS
 
@@ -2175,7 +2163,6 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.armor_class = String(row.get("armor_class", ""))
 	f.preferred_target = String(row.get("preferred_target", ""))
 	f.kite_radius = float(row.get("kite_radius", 0.0))
-	f.base_followup_multiplier = float(row.get("base_followup_multiplier", 1.0))
 	f.bounty = float(row.get("bounty", 0))
 	f.movable = true
 	f.state = "advance"
@@ -3012,7 +2999,7 @@ func _refresh_structure_damage() -> void:
 	## A base below its damage threshold also starts to smoke: the health bar says how much is
 	## left, and the roof says the same thing from across the field.
 	for side in bases:
-		var base: Fighter = bases[side]
+		var base = bases[side]
 		var node: Node2D = base.node
 		if node == null or not is_instance_valid(node):
 			continue
@@ -3428,7 +3415,7 @@ func _tick_turret_frames(delta: float) -> void:
 	## a shot or a hit: `_fire` decides what happens, this decides what it looks like. A turret
 	## drawn from a still keeps frame 0 and costs one comparison a frame.
 	for side in SIDES:
-		for turret: Fighter in turrets_of(side):
+		for turret in turrets_of(side):
 			if turret.node == null or not is_instance_valid(turret.node):
 				continue
 			var art := turret.art_sprite
@@ -3519,10 +3506,6 @@ func _sync_views() -> void:
 			_assign_unit_depth(f)
 			if not f.alive:
 				_play(f, "death")
-			elif f.charging_base_shot and f.cooldown <= f.attack_interval * 0.5 and f.anim != null:
-				_play(f, "attack")
-				var release := floori(f.anim.sprite_frames.get_frame_count("attack") * 0.5)
-				f.anim.frame = maxi(0, release - 1)
 			elif f.state == "attack":
 				_play(f, "attack")
 			# A kiting Sun Archer moves while still firing at its target.
