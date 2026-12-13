@@ -80,7 +80,7 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
   and rejected because they broke higher-difficulty checks. The role is now a
   counter, not a bigger stat line: the Sun Archer declares `preferred_target: cloth`
   (`game/data/units.json`), so `_acquire_target` in `game/scripts/battle.gd` makes
-  it hunt unarmoured bodies from behind the melee front, while its fire damage is
+  it hunt unarmoured bodies from behind the melee front, while its pierce damage is
   wasted on plate and shields. It stays fragile in isolation - cloth armour means
   anything that reaches it deletes it - so it remains second-line support, never the
   front line. Its stat line is unchanged. As a movement trait it also declares
