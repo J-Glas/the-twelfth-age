@@ -43,6 +43,10 @@ func _ready() -> void:
 		var code: int = SELFTEST.run(get_tree())
 		get_tree().quit(code)
 		return
+	if SELFTEST.smoke_requested():
+		var smoke_code: int = SELFTEST.run_smoke(get_tree())
+		get_tree().quit(smoke_code)
+		return
 	anchor_right = 1.0
 	anchor_bottom = 1.0
 	# REQ-H05: no readable data, no menu. A Play button would lead into a battlefield that

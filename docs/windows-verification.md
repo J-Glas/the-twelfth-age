@@ -181,7 +181,7 @@ Ownership map — each concern has exactly one owner, nothing is double-owned:
 | Default-match playtest, era 1, 10–15 min pacing | `tests/default_match_pacing_check.py`, `tests/pacing_check.py`, `tests/duration_check.py`, `tests/test_playtest.py`, `tests/balance_check.py` | W3 (human playtest + pacing feel on the shipped `.exe`) |
 | Input | `tests/controller_check.py` (headless agent-controller check, **not** a gamepad test) | W4 (physical gamepad/keyboard pass) |
 | Unit animations | `tests/animation_audit_check.py`, `tests/animation_data_check.py` (assets, data, wiring) | W5 (visual cycle check in a real match) |
-| Release evidence / screenshots | `tests/release_smoke.py`, `tests/test_smoke_evidence.py` (`pytest tests/ -k smoke`), `tests/release_screenshots.py --check` — the issue #10 automation | W6 (`-Interactive` windowed captures, attached to the PR) |
+| Release evidence / screenshots | `tests/smoke_boot.py` (boot + command-surface smoke; supersedes PR #143), `tests/release_smoke.py`, `tests/test_smoke_evidence.py` (`pytest tests/ -k smoke`), `tests/release_screenshots.py --check` — the issue #10 automation | W6 (`-Interactive` windowed captures, attached to the PR) |
 
 If any Windows-only item above is red or unrun at the release moment, record `BLOCKED` /
 `NOT VERIFIED` in the release notes — never `PASS` — and proceed; the night run does not wait
