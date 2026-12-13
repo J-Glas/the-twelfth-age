@@ -97,6 +97,10 @@ class Fighter extends RefCounted:
 	## these changes no number - it makes a counter expressible without a branch here.
 	var attack_type: String = ""
 	var armor_class: String = ""
+	## The armour class this body prefers to shoot when its data row declares one
+	## (`preferred_target` in units.json). `_acquire_target` reads it, so a counter
+	## preference is a data edit and not a branch per unit. "" means no preference.
+	var preferred_target: String = ""
 	var bounty: float = 0.0
 	var alive: bool = true
 	var cooldown: float = 0.0
@@ -1416,6 +1420,11 @@ func _move(f: Fighter, delta: float) -> void:
 func _acquire_target(self_ref: Fighter):
 	var best = null
 	var best_gap := INF
+	# A body that declares a preferred target armour class (the Sun Archer hunts cloth)
+	# picks the countered body among everything in reach before distance alone decides.
+	# The bonus is data (`combat.target_preference_bonus`) and only has to exceed any gap
+	# inside the weapon's range, so it outranks distance without outranking reach itself.
+	var preference_bonus := data.balance_number("combat", "target_preference_bonus", 1000.0)
 	for e in entities:
 		if not e.alive or e.side == self_ref.side:
 			continue
@@ -1425,6 +1434,8 @@ func _acquire_target(self_ref: Fighter):
 		# A base is the last thing to hit, never the first: prefer units and turrets at
 		# the same distance so a defender in front of the base soaks the damage.
 		var weight := 0.0 if e.kind == "base" else -1.0
+		if self_ref.preferred_target != "" and e.armor_class == self_ref.preferred_target:
+			weight -= preference_bonus
 		var score: float = gap + weight
 		if score < best_gap:
 			best = e
@@ -1788,6 +1799,7 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.splash_radius = float(row.get("splash_radius", 0))
 	f.attack_type = String(row.get("attack_type", ""))
 	f.armor_class = String(row.get("armor_class", ""))
+	f.preferred_target = String(row.get("preferred_target", ""))
 	f.bounty = float(row.get("bounty", 0))
 	f.movable = true
 	f.state = "advance"
