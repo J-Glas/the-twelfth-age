@@ -117,20 +117,8 @@ func _play_default_match(tier_id: String, seed_value: int) -> Dictionary:
 	var timer := 0.0
 	var steps := 0
 	while not battle.ended and float(steps) * DT < limit:
-		battle.step(DT)
+		timer = _step_default_match(battle, timer)
 		steps += 1
-		timer -= DT
-		if timer > 0.0:
-			continue
-		timer = PLAYER_INTERVAL
-		if battle.ended:
-			break
-		if bool(battle.can_use_special(Battle.SIDE_PLAYER)["ok"]):
-			battle.use_special(Battle.SIDE_PLAYER)
-		if bool(battle.can_advance_era(Battle.SIDE_PLAYER)["ok"]):
-			battle.advance_era(Battle.SIDE_PLAYER)
-			continue
-		_train_first_affordable(battle)
 	var snap := battle.snapshot()
 	var row := {
 		"seed": seed_value,
@@ -140,6 +128,20 @@ func _play_default_match(tier_id: String, seed_value: int) -> Dictionary:
 	}
 	battle.free()
 	return row
+
+
+func _step_default_match(battle: Battle, timer: float) -> float:
+	battle.step(DT)
+	timer -= DT
+	if timer > 0.0 or battle.ended:
+		return timer
+	if bool(battle.can_use_special(Battle.SIDE_PLAYER)["ok"]):
+		battle.use_special(Battle.SIDE_PLAYER)
+	if bool(battle.can_advance_era(Battle.SIDE_PLAYER)["ok"]):
+		battle.advance_era(Battle.SIDE_PLAYER)
+	else:
+		_train_first_affordable(battle)
+	return PLAYER_INTERVAL
 
 
 func _train_first_affordable(battle: Battle) -> bool:
