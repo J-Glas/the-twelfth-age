@@ -467,47 +467,56 @@ class FullLifecycleSequenceTest(unittest.TestCase):
     its declared states in order - walk, hit, idle, attack, death - and each one actually
     advances through its frames rather than sitting on frame 0."""
 
-    @staticmethod
-    def _observe(f: Fighter, enemies: list[Fighter], seconds: float, seen: dict) -> None:
+    def _observe(
+        self, f: Fighter, enemies: list[Fighter], seconds: float, cycle: str
+    ) -> dict[str, set[int]]:
+        seen: dict[str, set[int]] = {}
         elapsed = 0.0
         while elapsed < seconds:
             step(f, 0.02, enemies)
             seen.setdefault(f.anim.animation, set()).add(f.anim.frame)
             elapsed += 0.02
+        self.assertEqual(f.anim.animation, cycle)
+        return seen
 
     def test_every_unit_plays_every_declared_state(self):
         for era_index, unit_id in ALL_UNITS:
             for side in (0, 1):
                 with self.subTest(era=era_index, unit=unit_id, side=side):
                     model = frames_model(unit_id, side)
-                    seen: dict[str, set[int]] = {}
+                    phases: dict[str, dict[str, set[int]]] = {}
                     enemy = Fighter(unit_id, 1 - side, 5000.0)  # out of range: nothing to fight
                     enemy.health = enemy.max_health = 1e9
                     f = Fighter(unit_id, side, 900.0 if side == 0 else 1600.0)
                     # Walk: down the lane towards an enemy that is out of range.
-                    self._observe(f, [enemy], 1.2, seen)
+                    phases["walk"] = self._observe(f, [enemy], 1.2, "walk")
                     # Hit: a blow while the weapon is cooling down.
                     f.cooldown = 999.0
                     _apply_damage(f, 1.0)
-                    self._observe(f, [enemy], 0.6, seen)
+                    phases["hit"] = self._observe(f, [enemy], 0.24, "hit")
                     # Idle: in range of nothing and holding (cooling down beside a target).
                     enemy.x = f.x + (f.radius + enemy.radius + 5.0) * (1 if side == 0 else -1)
                     f.kite_radius = 0.0  # judge the idle pose, not the archer's retreat
-                    self._observe(f, [enemy], 1.5, seen)
+                    for _ in range(5):
+                        if f.anim.animation == "idle":
+                            break
+                        step(f, 0.02, [enemy])
+                    phases["idle"] = self._observe(f, [enemy], 1.5, "idle")
                     # Attack: a ready weapon in range swings through the whole cycle.
                     f.cooldown = 0.0
                     f.attack_range = max(f.attack_range, 12.0)
-                    self._observe(f, [enemy], f.attack_interval * 0.99, seen)
+                    phases["attack"] = self._observe(
+                        f, [enemy], f.attack_interval - 0.02, "attack"
+                    )
                     # Death: the last blow plays the death cycle to its final frame.
                     _apply_damage(f, f.max_health * 2.0)
-                    self._observe(f, [enemy], 1.2, seen)
+                    phases["death"] = self._observe(f, [enemy], 1.2, "death")
                     for cycle in CYCLES:
-                        self.assertIn(cycle, seen, f"{unit_id}/{side}: {cycle} never played")
-                        self.assertGreater(len(seen[cycle]), 1,
-                                           f"{unit_id}/{side}: {cycle} stuck on one frame")
-                    self.assertEqual(seen["attack"], set(range(model["attack"]["frames"])))
-                    self.assertEqual(seen["walk"], set(range(model["walk"]["frames"])))
-                    self.assertEqual(seen["death"], set(range(model["death"]["frames"])))
+                        self.assertEqual(
+                            phases[cycle],
+                            {cycle: set(range(model[cycle]["frames"]))},
+                            f"{unit_id}/{side}: {cycle} did not play its exact frame set",
+                        )
                     self.assertEqual(f.anim.animation, "death")
                     self.assertEqual(f.anim.frame, model["death"]["frames"] - 1)
                     self.assertFalse(f.anim.playing)

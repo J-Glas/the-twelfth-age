@@ -9,14 +9,18 @@ turret frame machine and base damage states. No new art, no new units.
   `tests/test_animation_state_machine.py`.
 - Extended that model from one representative unit per era to **all nine units on both teams**
   and added `FullLifecycleSequenceTest`: a scripted frame-sequence run (walk -> hit -> idle ->
-  attack -> death) asserting each cycle plays, visits every frame (attack/walk/death), loops only
-  idle/walk, ends death on its last frame, and finishes before the 1.4 s corpse removal.
+  attack -> death) that records observations separately for each phase, requires only the
+  expected cycle in each phase, and asserts the exact frame sets for all five cycles: idle=4,
+  walk=8, attack=5, hit=3, death=4. It also asserts death ends on its last frame and stops;
+  the companion timing test verifies death finishes before the 1.4 s corpse removal, and the
+  wiring test verifies only idle/walk loop.
 
 ## Findings
-No broken or missing state was found in the code or data: all 9 units declare 5/4/3/4/8-frame
-cycles on disk for blue and orange, attack length equals `attack_interval` (REQ-G05), hit
-returns to idle/walk, death settles and does not restart, the kiting Sun Archer keeps its
-swing while retreating, and turrets cycle idle -> aim -> fire -> recoil. No game code changed.
+No broken or missing state was found in the code or data: all 9 units declare idle=4, walk=8,
+attack=5, hit=3, death=4 frames on disk for blue and orange, attack length equals
+`attack_interval` (REQ-G05), hit returns to idle/walk, death settles and does not restart, the
+kiting Sun Archer keeps its swing while retreating, and turrets cycle idle -> aim -> fire ->
+recoil. No game code changed.
 
 ## Results (Linux, no Godot binary available)
 - `python3 tests/test_animation_state_machine.py` - 17 tests OK
