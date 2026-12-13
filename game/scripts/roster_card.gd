@@ -6,7 +6,7 @@ const Pixel := preload("res://scripts/pixel_chrome.gd")
 
 ## One entry of the recruitment bar, in the Age of War 1 shape (BETA_DECISIONS, "Pixel HUD &
 ## Cards"): a framed face and the price. A player reads who they can buy and what it costs in
-## one glance across nine cards; a bar of nine sentences is a manual, not a bar.
+## one glance across the era's three cards; a bar of sentences is a manual, not a bar.
 ##
 ## What the card keeps and does not show: the unit's name, its role and the state the battle
 ## reports are all held here and all kept current, because the tooltip, the bar's status line
@@ -89,7 +89,7 @@ func setup(row: Dictionary, shortcut_text: String, role_key: String, glyph: Stri
 	var line := HBoxContainer.new()
 	line.name = "Line"
 	line.add_theme_constant_override("separation", 6)
-	# Centred, because the bar gives three cards the width of nine: a face and a price hugging
+	# Centred, because the bar gives three cards a capped width: a face and a price hugging
 	# the left edge of a 400 px plate reads as a broken card.
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(line)

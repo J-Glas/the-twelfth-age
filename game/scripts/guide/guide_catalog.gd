@@ -146,14 +146,15 @@ func metric_max(key: String) -> float:
 
 
 func peers(id: String) -> Array:
-	## The units a player can field beside this one when it first unlocks: everything trainable
-	## at its era, the same set the battle's recruitment bar offers (GameData.roster).
+	## The units a player can field beside this one when it first unlocks: exactly its
+	## era's three units, the same set the battle's recruitment bar offers
+	## (GameData.roster, issue #170).
 	var e := unit(id)
 	if e.is_empty():
 		return []
 	var ids: Array = []
 	for other in _order:
-		if int(unit(other)["era_index"]) <= int(e["era_index"]):
+		if int(unit(other)["era_index"]) == int(e["era_index"]):
 			ids.append(other)
 	return ids
 
@@ -329,6 +330,9 @@ func era(index: int) -> Dictionary:
 	if row.is_empty():
 		return {}
 	var turret_row := data.turret_for_era(index)
+	var turret_rows: Array = []
+	for choice in data.turrets_for_era(index):
+		turret_rows.append(turret(choice))
 	var e := {
 		"index": index,
 		"id": String(row.get("id", "")),
@@ -339,6 +343,7 @@ func era(index: int) -> Dictionary:
 		"supply_per_second": float(row.get("supply_per_second", 0)),
 		"featured": row.get("units", []),
 		"turret": turret(turret_row),
+		"turrets": turret_rows,
 		"new_units": [],
 		"trainable": [],
 	}
@@ -346,7 +351,8 @@ func era(index: int) -> Dictionary:
 		var u: Dictionary = _entries[id]
 		if int(u["era_index"]) == index:
 			e["new_units"].append(id)
-		if int(u["era_index"]) <= index:
+			# Trainable at this era means this era's own units only (issue #170): an
+			# advance replaces the roster, so earlier eras' units are history here too.
 			e["trainable"].append(id)
 	if index > 0:
 		## The step costs experience and nothing else (docs/factory/BETA_DECISIONS.md), so there

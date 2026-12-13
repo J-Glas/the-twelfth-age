@@ -69,11 +69,10 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
   never matter in normal play.
   Source: issue `#25`; `docs/decisions/2026-12-14-xp-only-era-advance-and-pacing.md`.
 
-- **Era advancement:** Advancing does not clear units already on the field or in the
-  queue. Older-era units also remain trainable because the recruitment roster is
-  cumulative. The game does not yet follow the intended current-era-only reset. The
-  HUD tooltip that says the advance clears previous-era units is wrong.
-  Source: issue `#21` item `S-3`; issue `#30`; `T-008`; `game/scripts/game_data.gd`.
+- **Era advancement (fixed, issue #170):** Advancing replaces the roster - exactly the
+  new era's 3 units and 3 turret choices are trainable, earlier-era field units are
+  cleared on both sides, their queued orders are refunded in full, and built turrets
+  stay standing. The `era_roster` suite walks a match through all three eras.
 
 - **Sun Archer role (answered, not a stat line):** In the measured duel matrix the
   Mythic Dawn Sun Archer won 0 of 16 pairings, and stat-only fixes were measured
@@ -172,11 +171,11 @@ Fight to earn experience, then press `R` or click the era button when enough exp
 is available. Gold is not the era price. Reaching the experience threshold unlocks the
 advance; the current implementation does not subtract that XP.
 
-### Why did my old units stay after I advanced?
+### Why did my old units disappear after I advanced?
 
-That is a known unfinished rule, not a player mistake. The current implementation keeps
-existing field and queue units and keeps older-era cards in the recruitment roster. The
-intended reset rule is still open in the beta task ledger.
+Era advancement replaces the roster (issue #170): earlier-era units on the field are
+cleared on both sides and their queued orders refunded, and only the new era's three
+units and turret choices can be trained or bought. Turrets already built stay standing.
 
 ### How long should a match take?
 

@@ -111,13 +111,13 @@ dealing damage and killing enemy units. Era advancement is an experience thresho
 check, not a purchase: when your total reaches the next threshold, press `R`. **The
 experience total is not deducted, and GOLD is not spent on era advancement** — save
 gold for units, turrets, base reinforcement, and era specials. Advancing unlocks the
-new era's units, turret, and special, raises your base health pool without repairing
+new era's 3 units and 3 turret choices at once, raises your base health pool without repairing
 damage already taken, and increases your supply trickle.
 
 #### Known beta issues and limits
 
-- Advancing eras currently keeps previous-era units trainable and does not clear
-  survivors; this is a known difference from the beta design target.
+- Advancing replaces the era roster: earlier-era field units are cleared on both
+  sides and their queued orders refunded; built turrets stay standing.
 - Era specials can currently damage bases; the beta design target is for them to be
   devastating to units only.
 - Art, animation, audio, balance, and interface details are still under active beta

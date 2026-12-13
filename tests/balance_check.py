@@ -52,8 +52,10 @@ def check_tables(eras: list, units: list, structures: list) -> None:
                 check(isinstance(roster, list) and key in roster,
                       f"{key} appears in its unlock era", str(index))
             else:
-                check(row.get("kind") == "turret" and era.get("turret") == key,
-                      f"{key} is the turret of its unlock era", str(index))
+                # Issue #170: three turret choices per era. The primary (`turret`) is one
+                # of them, so membership in `turrets` is the unlock rule, not equality.
+                check(row.get("kind") == "turret" and key in era.get("turrets", []),
+                      f"{key} is a turret choice of its unlock era", str(index))
 
 
 def check_animations(eras: list, units: list, structures: list) -> None:
@@ -263,9 +265,15 @@ def main() -> int:
         rate = float(era.get("supply_per_second", 0))
         check(rate > previous_rate, f"era {era['id']} raises the supply rate", str(rate))
         previous_rate = rate
-        check(len(era.get("units", [])) >= 1, f"era {era['id']} unlocks at least one unit")
-        check(era.get("turret", "") in {row["id"] for row in structure_rows},
-              f"era {era['id']} names a defined turret")
+        # Issue #170: exactly this era's 3 units and exactly its 3 turret choices.
+        check(len(era.get("units", [])) == 3, f"era {era['id']} unlocks exactly 3 units",
+              str(era.get("units", [])))
+        era_turrets = era.get("turrets", [])
+        check(len(era_turrets) == 3 and len(set(era_turrets)) == 3
+              and era.get("turret", "") in era_turrets
+              and era.get("turret", "") in {row["id"] for row in structure_rows},
+              f"era {era['id']} offers exactly 3 turret choices, primary included",
+              str(era_turrets))
 
     # A cap below the dearest thing a bank must hold makes that body impossible to field, and
     # an AI that banks toward an unaffordable purchase stops buying. The advance is no longer
@@ -281,8 +289,8 @@ def main() -> int:
         for unit_id in era.get("units", []):
             check(unit_id in by_id, f"era {era['id']} lists a defined unit", unit_id)
             if unit_id in by_id:
-                check(int(by_id[unit_id]["era_index"]) <= int(era["index"]),
-                      f"{unit_id} is not listed before its era unlocks it")
+                check(int(by_id[unit_id]["era_index"]) == int(era["index"]),
+                      f"{unit_id} is listed by its own era only (issue #170)")
 
     unlocked_ever = set()
     for era in eras:
@@ -336,8 +344,10 @@ def main() -> int:
             check(wait <= budget_seconds,
                   f"era {era['id']} income reaches {unit_id} in time",
                   f"{wait:.1f}s of {budget_seconds:.0f}s")
-        turret = turret_by_id.get(era.get("turret", ""))
-        if turret is not None:
+        for turret_id in era.get("turrets", []):
+            turret = turret_by_id.get(turret_id)
+            if turret is None:
+                continue
             cost = float(turret["cost"])
             check(cost <= cap,
                   f"{turret['id']} costs no more than the supply cap in era {era['id']}",

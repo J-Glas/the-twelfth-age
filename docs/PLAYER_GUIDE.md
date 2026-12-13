@@ -146,14 +146,16 @@ and the GOLD supply resource is not spent on era advancement.**
 
 Advancing an era:
 
-- unlocks that era's units, turret, and special;
+- unlocks that era's units, turrets, and special immediately;
 - raises your base health pool without repairing damage already taken;
 - increases your supply trickle;
 - re-dresses your base, turrets, battlefield, and HUD for the new era.
 
-In the current beta, era advancement is additive: previous-era cards remain
-trainable and units already on the field are not cleared. That is a known
-difference from the beta design target, not a hidden feature.
+Era advancement replaces the roster: each era offers exactly its
+own 3 units (keys `1`-`3`) and 3 turret choices (keys `Q`/`W`/`T`). Advancing
+clears earlier-era units still on the field on both sides and refunds their
+queued orders in full; turrets already built stay standing with their bought
+stats, but only the new era's turrets can be bought next.
 
 Era specials cost supplies and recharge after use. Your strike resolves
 immediately in target zones chosen around enemy forces; an enemy special is
