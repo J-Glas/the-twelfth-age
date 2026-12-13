@@ -52,8 +52,11 @@ def check_tables(eras: list, units: list, structures: list) -> None:
                 check(isinstance(roster, list) and key in roster,
                       f"{key} appears in its unlock era", str(index))
             else:
-                check(row.get("kind") == "turret" and era.get("turret") == key,
-                      f"{key} is the turret of its unlock era", str(index))
+                # Issue #170: three turret choices per era. A structure belongs to
+                # its era by standing in that era's `turrets` list; the singular
+                # `turret` field names the primary choice of the same list.
+                check(row.get("kind") == "turret" and key in (era.get("turrets") or []),
+                      f"{key} is a turret choice of its unlock era", str(index))
 
 
 def check_animations(eras: list, units: list, structures: list) -> None:
@@ -119,6 +122,16 @@ def main() -> int:
         check(roles == ["melee", "ranged", "siege"],
               f"{era.get('id')} fields exactly one melee, one ranged and one siege",
               str(roles))
+        # Issue #170: each era lists exactly its own 3 units and 3 turret choices,
+        # and its units list is the roster the bar shows for that era alone.
+        check(sorted(era.get("units") or []) == sorted(
+            row["id"] for row in unit_rows if row.get("era_index") == era.get("index")),
+            f"{era.get('id')} lists exactly its own 3 units", str(era.get("units")))
+        era_turrets = [row.get("id") for row in structure_rows
+                       if row.get("era_index") == era.get("index")]
+        check(sorted(era.get("turrets") or []) == sorted(era_turrets) and len(era_turrets) == 3,
+              f"{era.get('id')} lists exactly its own 3 turret choices",
+              str(era.get("turrets")))
 
     # --- the duel thresholds are data (REQ-G03, REQ-G04) --------------------------------
     # The measurement lives in the `duel` suite, which judges the matrix it just produced.

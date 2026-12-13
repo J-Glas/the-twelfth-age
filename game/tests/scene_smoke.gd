@@ -113,7 +113,7 @@ func _test_data() -> void:
 	check(data.errors.is_empty(), "data loads without errors", str(data.errors))
 	check(data.era_count() == 3, "three prototype eras are defined", str(data.era_count()))
 	check(data.units.size() == 9, "nine units are defined, three per era", str(data.units.size()))
-	check(data.structures.size() == 3, "one turret per era", str(data.structures.size()))
+	check(data.structures.size() == 9, "three turret choices per era", str(data.structures.size()))
 	# The locked matrix (docs/GAME_DESIGN_SPEC.md §2): each era fields exactly one melee, one
 	# ranged and one siege body, and names a turret and a special of its own.
 	for index in range(data.era_count()):
@@ -1642,9 +1642,14 @@ func _test_recruitment() -> void:
 	check(not section.is_empty(), "REQ-I03 the recruitment bar is described in the balance data",
 		str(data.warnings))
 	var keys: Array = section.get("shortcut_keys", [])
-	check(keys.size() >= data.units.size(),
+	# Issue #170: the bar shows only the current era's roster, so the keys it can
+	# ever need are the largest single-era roster (3), read from the data itself.
+	var largest_roster := 0
+	for era_number in range(data.era_count()):
+		largest_roster = maxi(largest_roster, data.roster(era_number).size())
+	check(keys.size() >= largest_roster,
 		"REQ-I03 a shortcut is declared for every unit the bar can show",
-		"%d keys for %d units" % [keys.size(), data.units.size()])
+		"%d keys for a largest era roster of %d" % [keys.size(), largest_roster])
 	var declared := {}
 	var repeated: Array = []
 	for entry in keys:
@@ -1734,6 +1739,22 @@ func _test_recruitment() -> void:
 		check(cards.size() == roster.size(),
 			"REQ-I03 era %d shows one card per roster entry" % era_index,
 			"%d of %d" % [cards.size(), roster.size()])
+		# Issue #170: the bar holds exactly the current era's 3 units and exactly
+		# its 3 turret choices, at every era - never a cumulative roster.
+		check(roster.size() == 3 and cards.size() == 3,
+			"issue #170 era %d shows exactly 3 unit cards" % era_index,
+			"roster %d, cards %d" % [roster.size(), cards.size()])
+		var turret_choices: Array = data.turrets_for_era(era_index)
+		var turret_buttons: Array = battle.hud._turret_buttons
+		var choices_shown := turret_choices.size() == 3 and turret_buttons.size() == 3
+		if choices_shown:
+			for choice_pos in range(turret_choices.size()):
+				var shown_button: Button = turret_buttons[choice_pos]
+				choices_shown = choices_shown and shown_button.visible \
+					and shown_button.text.contains(String(turret_choices[choice_pos].get("name", "")))
+		check(choices_shown,
+			"issue #170 era %d shows exactly its 3 turret choices" % era_index,
+			"%d choices, %d buttons" % [turret_choices.size(), turret_buttons.size()])
 		# The bar holds as many cards as the era unlocked, and every one of them has to be
 		# whole: a card cut off by the panel edge is the defect the wrap and the compact card
 		# exist to remove. The layout is asserted as the rule it is - the widths the bar

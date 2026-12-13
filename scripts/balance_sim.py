@@ -735,7 +735,8 @@ class BalanceSimulation:
         if not row:
             return {"ok": False, "reason": "unknown unit"}
         state = self.sides[side]
-        if int(row.get("era_index", 0)) > state.era_index:
+        # Issue #170: only the current era's units are trainable, mirroring battle.gd.
+        if int(row.get("era_index", 0)) != state.era_index:
             return {"ok": False, "reason": "era locked"}
         if state.supplies < float(row["cost"]):
             return {"ok": False, "reason": "not enough supplies"}
@@ -820,6 +821,23 @@ class BalanceSimulation:
             self.era_one_at[side] = self.time
         if state.era_index == 2 and self.era_two_at[side] < 0.0:
             self.era_two_at[side] = self.time
+        # Issue #170: clear previous-era units on both sides and refund queued
+        # orders for them in full, mirroring battle.gd _clear_previous_era.
+        # Turrets are not units and stay standing.
+        for entity in [e for e in self.entities if e.kind == "unit" and e.alive
+                       and int(self._unit(e.unit_id).get("era_index", 0)) < state.era_index]:
+            entity.alive = False
+            entity.health = 0.0
+            self.sides[entity.side].units_lost += 1
+            self.entities.remove(entity)
+        for other in self.sides:
+            kept = []
+            for order in other.queue:
+                if int(self._unit(order.unit_id).get("era_index", 0)) < state.era_index:
+                    other.supplies += float(order.cost)
+                else:
+                    kept.append(order)
+            other.queue = kept
         base = self.bases[side]
         new_max = float(self.data["ages"]["eras"][state.era_index]["base_health"])
         heal_fraction = float(self.data["balance"]["base"]["era_advance_heal_fraction"])
@@ -974,9 +992,10 @@ class BalanceSimulation:
         return next((row for row in self.data["units"]["units"] if row["id"] == unit_id), {})
 
     def _roster(self, era_index: int) -> list[str]:
+        # Issue #170: exactly the current era's units, mirroring game_data.gd roster().
         return sorted(
             (row["id"] for row in self.data["units"]["units"]
-             if int(row["era_index"]) <= era_index),
+             if int(row["era_index"]) == era_index),
             key=lambda unit_id: float(self._unit(unit_id)["cost"]),
             reverse=True,
         )

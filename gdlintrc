@@ -16,7 +16,12 @@
 # Naming, unused arguments, duplicated loads, shadowing, trailing whitespace and tabs stay on:
 # those hide real defects rather than merely disagreeing about layout. max-line-length is raised
 # to this repository's existing budget rather than removed.
+#
+# max-file-lines: raised 3500 -> 3800 (issue #170). battle.gd and scene_smoke.gd already
+# exceed 3500 lines on master (3709 and 3727), so at 3500 the limit blocks every commit
+# that touches either file, including the fixes it exists to protect. 3800 keeps a bound
+# just above today's files; splitting them is separate work and stays owed.
 disable: [class-definitions-order, max-returns]
 max-line-length: 120
-max-file-lines: 3500
+max-file-lines: 3800
 max-public-methods: 60

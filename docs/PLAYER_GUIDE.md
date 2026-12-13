@@ -129,8 +129,8 @@ its health ceiling and restores some of its current health.
 
 ## Eras and era advance
 
-The beta ladder has three eras. Each era adds a Melee, a Ranged, and a Heavy
-unit, plus its own turret and era special.
+The beta ladder has three eras. Each era fields a Melee, a Ranged, and a Heavy
+unit, plus its own 3 turret choices and era special.
 
 | Era | Melee | Ranged | Heavy | Era special |
 | --- | --- | --- | --- | --- |
@@ -146,14 +146,16 @@ and the GOLD supply resource is not spent on era advancement.**
 
 Advancing an era:
 
-- unlocks that era's units, turret, and special;
+- unlocks that era's 3 units and its 3 turret choices, and its special;
 - raises your base health pool without repairing damage already taken;
 - increases your supply trickle;
-- re-dresses your base, turrets, battlefield, and HUD for the new era.
+- re-dresses your base, turrets, battlefield, and HUD for the new era;
+- clears previous-era units on the field on both sides. Queued orders for
+  those units are removed and refunded in full. Turrets already built stay
+  standing.
 
-In the current beta, era advancement is additive: previous-era cards remain
-trainable and units already on the field are not cleared. That is a known
-difference from the beta design target, not a hidden feature.
+Only the current era's units stay trainable: keys `1`-`3` always name the
+units of the era you are in.
 
 Era specials cost supplies and recharge after use. Your strike resolves
 immediately in target zones chosen around enemy forces; an enemy special is

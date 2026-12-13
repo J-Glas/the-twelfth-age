@@ -49,6 +49,7 @@ func _run_all() -> void:
 	_test_death_and_removal()
 	_test_pause()
 	_test_era_advancement()
+	_test_era_roster_replacement()
 	_test_era_advance_does_not_repair_the_base()
 	_test_base_upgrade()
 	_test_turret()
@@ -296,6 +297,138 @@ func _test_era_advancement() -> void:
 	check(battle.data.roster(0).find(unlocked) == -1,
 		"REQ-B05 it was not available before", unlocked)
 	battle.free()
+
+
+func _test_era_roster_replacement() -> void:
+	## Issue #170: each era offers exactly its 3 trainable units and its 3 turret
+	## choices, an advance clears previous-era units on both sides (queued orders
+	## refunded in full), built turrets stay standing, and the new era's units are
+	## trainable at once. Played through all 3 eras on the real battle rules.
+	var battle := new_battle()
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+	battle.economy[Battle.SIDE_ENEMY]["supplies"] = 100000.0
+	battle.economy[Battle.SIDE_PLAYER]["experience"] = 100000.0
+	var turret_uids: Array = []
+	for era in range(3):
+		var era_row: Dictionary = battle.data.era(era)
+		check(battle.era_index(Battle.SIDE_PLAYER) == era,
+			"issue #170 the player stands in era %d" % era)
+		var roster: Array = battle.data.roster(era)
+		var listed_units: Array = era_row.get("units", [])
+		var roster_ok := roster.size() == 3 and listed_units.size() == 3
+		for unit_id in listed_units:
+			roster_ok = roster_ok and roster.has(String(unit_id))
+		check(roster_ok, "issue #170 era %d roster is exactly its 3 units" % era,
+			str(roster))
+		check(String(battle.data.shortcut_for_slot(0)) == "1"
+			and String(battle.data.shortcut_for_slot(1)) == "2"
+			and String(battle.data.shortcut_for_slot(2)) == "3"
+			and String(battle.data.shortcut_for_slot(3)) == "",
+			"issue #170 era %d train keys are 1-3 and nothing beyond" % era)
+		var choice_ids: Array = battle.data.turret_choice_ids(era)
+		var choices_ok := choice_ids.size() == 3
+		for turret_id in era_row.get("turrets", []):
+			choices_ok = choices_ok and choice_ids.has(String(turret_id))
+		check(choices_ok, "issue #170 era %d offers exactly its 3 turret choices" % era,
+			str(choice_ids))
+		var all_trainable := true
+		for unit_id in roster:
+			all_trainable = all_trainable \
+				and bool(battle.can_train(Battle.SIDE_PLAYER, String(unit_id))["ok"])
+		check(all_trainable, "issue #170 era %d units are trainable now" % era)
+		var others_locked := true
+		for uid_variant in battle.data.units.keys():
+			var other_id := String(uid_variant)
+			if int(battle.data.unit(other_id).get("era_index", 0)) != era:
+				others_locked = others_locked \
+					and not bool(battle.can_train(Battle.SIDE_PLAYER, other_id)["ok"])
+		check(others_locked, "issue #170 era %d refuses every other era's units" % era)
+		# One field unit per side from each side's own current era. The enemy never
+		# advances in this test, so its unit is an old-era body from the player's
+		# view after the first advance: the clear below must still remove it.
+		var enemy_roster: Array = battle.data.roster(battle.era_index(Battle.SIDE_ENEMY))
+		var queued_id := String(roster[1])
+		var enemy_queued_id := String(enemy_roster[1])
+		check(battle.train_unit(Battle.SIDE_PLAYER, String(roster[2]))
+			and battle.train_unit(Battle.SIDE_ENEMY, String(enemy_roster[2])),
+			"issue #170 era %d field units train" % era)
+		battle.complete_builds(Battle.SIDE_PLAYER)
+		battle.complete_builds(Battle.SIDE_ENEMY)
+		check(battle.units_of(Battle.SIDE_PLAYER).size() == 1
+			and battle.units_of(Battle.SIDE_ENEMY).size() == 1,
+			"issue #170 era %d one field unit per side" % era)
+		var queued_cost := float(battle.data.unit(queued_id).get("cost", 0))
+		var enemy_queued_cost := float(battle.data.unit(enemy_queued_id).get("cost", 0))
+		check(battle.train_unit(Battle.SIDE_PLAYER, queued_id)
+			and battle.train_unit(Battle.SIDE_ENEMY, enemy_queued_id),
+			"issue #170 era %d second units queue" % era)
+		if era == 0:
+			for choice in battle.data.turrets_for_era(0):
+				check(battle.buy_turret(Battle.SIDE_PLAYER, String(choice.get("id", ""))),
+					"issue #170 turret choice %s is purchasable" % String(choice.get("id", "")))
+			check(battle.buy_turret(Battle.SIDE_ENEMY),
+				"issue #170 the enemy buys its primary turret")
+			for turret in battle.turrets_of(Battle.SIDE_PLAYER):
+				turret_uids.append(turret.uid)
+			check(not bool(battle.can_buy_turret(Battle.SIDE_ENEMY, "ion_pod")["ok"])
+				and String(battle.can_buy_turret(Battle.SIDE_ENEMY, "ion_pod")["reason"])
+					== "turret not in this era",
+				"issue #170 a later era's turret choice is refused in era 0")
+		check(battle.turrets_of(Battle.SIDE_PLAYER).size() == 3,
+			"issue #170 era %d the built turrets are still standing" % era,
+			str(battle.turrets_of(Battle.SIDE_PLAYER).size()))
+		if era < 2:
+			var supplies_before := battle.supplies(Battle.SIDE_PLAYER)
+			var enemy_supplies_before := battle.supplies(Battle.SIDE_ENEMY)
+			check(battle.advance_era(Battle.SIDE_PLAYER),
+				"issue #170 advance from era %d succeeds" % era)
+			check(battle.units_of(Battle.SIDE_PLAYER).is_empty()
+				and battle.units_of(Battle.SIDE_ENEMY).is_empty(),
+				"issue #170 advance clears old-era units on both sides")
+			check(battle.queue_of(Battle.SIDE_PLAYER).is_empty()
+				and battle.queue_of(Battle.SIDE_ENEMY).is_empty(),
+				"issue #170 advance clears queued old-era units on both sides")
+			check(is_equal_approx(battle.supplies(Battle.SIDE_PLAYER),
+					supplies_before + queued_cost)
+				and is_equal_approx(battle.supplies(Battle.SIDE_ENEMY),
+					enemy_supplies_before + enemy_queued_cost),
+				"issue #170 queued old-era units refund in full on advance")
+			check(int(battle.economy[Battle.SIDE_PLAYER].get("units_lost", 0)) == era + 1
+				and int(battle.economy[Battle.SIDE_ENEMY].get("units_lost", 0)) == era + 1,
+				"issue #170 cleared units count as lost with no kill credit")
+			var standing: Array = []
+			for turret in battle.turrets_of(Battle.SIDE_PLAYER):
+				standing.append(turret.uid)
+			check(standing == turret_uids and battle.turrets_of(Battle.SIDE_ENEMY).size() == 1,
+				"issue #170 built turrets stay standing across the advance")
+			var new_trainable := true
+			for unit_id in battle.data.roster(era + 1):
+				new_trainable = new_trainable \
+					and bool(battle.can_train(Battle.SIDE_PLAYER, String(unit_id))["ok"])
+			check(new_trainable,
+				"issue #170 era %d units are trainable right after the advance" % (era + 1))
+			battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+			battle.economy[Battle.SIDE_ENEMY]["supplies"] = 100000.0
+	battle.free()
+	# Every era's choices are purchasable in that era, and another era's choice is
+	# refused there. A fresh battle per era carries the era as a seam: the advance
+	# path itself is covered above, this isolates the buy rule per era.
+	for era in range(3):
+		var fresh := new_battle()
+		fresh.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
+		fresh.economy[Battle.SIDE_PLAYER]["era_index"] = era
+		for choice in fresh.data.turrets_for_era(era):
+			check(fresh.buy_turret(Battle.SIDE_PLAYER, String(choice.get("id", ""))),
+				"issue #170 era %d turret choice %s is purchasable in its era"
+				% [era, String(choice.get("id", ""))])
+		check(fresh.turrets_of(Battle.SIDE_PLAYER).size() == 3,
+			"issue #170 era %d mounts all 3 choices" % era)
+		var foreign_id := String(fresh.data.turrets_for_era((era + 1) % 3)[0].get("id", ""))
+		check(not bool(fresh.can_buy_turret(Battle.SIDE_PLAYER, foreign_id)["ok"])
+			and String(fresh.can_buy_turret(Battle.SIDE_PLAYER, foreign_id)["reason"])
+				== "turret not in this era",
+			"issue #170 era %d refuses another era's turret choice" % era)
+		fresh.free()
 
 
 func _test_era_advance_does_not_repair_the_base() -> void:

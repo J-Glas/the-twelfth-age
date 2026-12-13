@@ -89,6 +89,7 @@ func _run() -> void:
 		return
 	_test_ladder_is_the_specs()
 	_test_tiers_are_decisions()
+	_test_special_policy()
 	_test_progression()
 	_test_default_tier_is_fun()
 	_report()
@@ -276,6 +277,34 @@ func _new_battle(tier_id: String, seed_value: int) -> Battle:
 		"enemy_ai": true, "show_effects": false, "difficulty": tier_id})
 	root.add_child(battle)
 	return battle
+
+
+func _test_special_policy() -> void:
+	## The special policy itself, given the conditions it names: a full bank, a
+	## ready ability and three enemy bodies inside the strike radius. Asserted
+	## directly rather than as a whole-match count (issue #170): with era-clear
+	## a scripted match can run its whole length without the bank and the
+	## cluster meeting at one think tick - the bank peaks while the lane is
+	## empty - so a match-length count measures the script, not the tier. The
+	## policy is the requirement: Impossible (clustered) fires, Easy
+	## (never) does not, in the same setup.
+	for tier_id in ["grandmaster", "initiate"]:
+		var battle := _new_battle(tier_id, 99)
+		battle.economy[Battle.SIDE_ENEMY]["supplies"] = 10000.0
+		for offset in [0.0, 60.0, 120.0]:
+			battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 1200.0 + offset)
+		for step in range(240):
+			battle.step(DT)
+			if battle.ended:
+				break
+		var fired := int(battle.economy[Battle.SIDE_ENEMY].get("specials_fired", 0))
+		if tier_id == "grandmaster":
+			check(fired >= 1, "REQ-G04 Impossible fires its special into a cluster",
+				str(fired))
+		else:
+			check(fired == 0, "REQ-G04 Easy never fires its special, even into a cluster",
+				str(fired))
+		battle.free()
 
 
 func _fingerprint_after(tier_id: String, seed_value: int, seconds: float) -> String:
@@ -523,17 +552,15 @@ func _test_progression() -> void:
 		"REQ-G04 the same play leaves the AI's base standing on Impossible and not on Easy",
 		"%.0f vs %.0f" % [grandmaster_enemy_base, initiate_enemy_base])
 
-	# The specials are actually fired by the tiers that declare one and never by Easy.
+	# Easy never fires in a whole match either. Impossible's firing is
+	# asserted directly in _test_special_policy: since era-clear (issue #170)
+	# the bank and the cluster need not meet inside one scripted match, so a
+	# match-length count here would only re-measure the script opponent.
 	var initiate_specials := 0
 	for match in initiate:
 		initiate_specials += int(match["enemy_specials"])
-	var grandmaster_specials := 0
-	for match in grandmaster:
-		grandmaster_specials += int(match["enemy_specials"])
 	check(initiate_specials == 0,
 		"REQ-G04 Easy never fires an era special", str(initiate_specials))
-	check(grandmaster_specials > 0,
-		"REQ-G04 Impossible fires the era special it is given", str(grandmaster_specials))
 
 	# The spammer's own report: it must be a real match, not a script that never resolved. A
 	# suite that "wins" because the loop exited early would be the cheapest way to fake this.

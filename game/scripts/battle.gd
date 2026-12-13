@@ -770,7 +770,9 @@ func can_train(side: int, unit_id: String) -> Dictionary:
 	var row := data.unit(unit_id)
 	if row.is_empty():
 		return {"ok": false, "reason": "unknown unit"}
-	if int(row.get("era_index", 0)) > era_index(side):
+	# Issue #170: only the current era's units are trainable. A future era is locked
+	# and a previous era is gone, so both read as the same refusal a card can state.
+	if int(row.get("era_index", 0)) != era_index(side):
 		return {"ok": false, "reason": "era locked"}
 	if supplies(side) < float(row.get("cost", 0)):
 		return {"ok": false, "reason": "not enough supplies"}
@@ -1097,6 +1099,11 @@ func advance_era(side: int) -> bool:
 		refused.emit(side, String(check["reason"]))
 		return false
 	economy[side]["era_index"] = era_index(side) + 1
+	# Issue #170: an advance replaces the roster on the field, not only on the bar.
+	# Units from before the new era leave both armies at once (the same rule for the
+	# player and the AI), queued orders for them are refunded in full, and turrets
+	# already standing stay standing with the stats they were bought with.
+	_clear_previous_era(side)
 	# Pacing instrumentation: the first time a side climbs to era 1, on the sim clock.
 	if era_index(side) == 1 and not _era_one_at.has(side):
 		_era_one_at[side] = match_time
@@ -1128,6 +1135,40 @@ func advance_era(side: int) -> bool:
 			"experience": snappedf(experience(side), 0.01), "required": snappedf(required, 0.01),
 		})
 	return true
+
+
+func _clear_previous_era(advancing_side: int) -> void:
+	## Remove every unit from before the advancing side's new era, on both sides
+	## (issue #170), and refund queued orders for such units in full. The refund is
+	## the documented choice for queue contents on advance: it is the same full
+	## refund `cancel_queued` gives, so advancing never taxes the bank for a queue
+	## the rules themselves retire. Cleared units count as lost for their owner but
+	## grant no bounty, experience or kill credit: no attacker removed them.
+	## Turrets are not units and are never touched here; a built turret keeps its
+	## row, its stats and its slot across an advance.
+	var new_era := era_index(advancing_side)
+	for f in entities.duplicate():
+		if f.kind != "unit" or not f.alive:
+			continue
+		if int(data.unit(f.unit_id).get("era_index", 0)) >= new_era:
+			continue
+		f.alive = false
+		f.health = 0.0
+		if economy.has(f.side):
+			economy[f.side]["units_lost"] = int(economy[f.side].get("units_lost", 0)) + 1
+		_remove(f)
+	var refunded := false
+	for side in SIDES:
+		var queue: Array = economy.get(side, {}).get("queue", [])
+		for index in range(queue.size() - 1, -1, -1):
+			var entry: Dictionary = queue[index]
+			if int(data.unit(String(entry.get("unit_id", ""))).get("era_index", 0)) >= new_era:
+				continue
+			economy[side]["supplies"] = supplies(side) + float(entry.get("cost", 0.0))
+			queue.remove_at(index)
+			refunded = true
+	if refunded:
+		_notify_queue_changed()
 
 
 func base_upgrade_cost(side: int) -> float:
@@ -1165,14 +1206,22 @@ func upgrade_base(side: int) -> bool:
 	return true
 
 
-func turret_row(side: int) -> Dictionary:
+func turret_row(side: int, turret_id: String = "") -> Dictionary:
+	## The turret a purchase would mount: the named choice, or the era's primary
+	## turret when no choice is named (the AI, the Q key and scripted matches).
+	if turret_id != "":
+		return data.structures.get(turret_id, {})
 	return data.turret_for_era(era_index(side))
 
 
-func can_buy_turret(side: int) -> Dictionary:
-	var row := turret_row(side)
+func can_buy_turret(side: int, turret_id: String = "") -> Dictionary:
+	var row := turret_row(side, turret_id)
 	if row.is_empty():
 		return {"ok": false, "reason": "no turret for this era"}
+	# Only the current era's choices are offered. A turret from another era standing
+	# on the tower stays sellable, but it cannot be bought again after an advance.
+	if turret_id != "" and not data.turret_choice_ids(era_index(side)).has(turret_id):
+		return {"ok": false, "reason": "turret not in this era"}
 	if ended:
 		return {"ok": false, "reason": "match over"}
 	if paused:
@@ -1223,12 +1272,12 @@ func _turret_mount(side: int, slot: int) -> Vector2:
 		_ground_y - ground - stack * float(slot))
 
 
-func buy_turret(side: int) -> bool:
-	var check := can_buy_turret(side)
+func buy_turret(side: int, turret_id: String = "") -> bool:
+	var check := can_buy_turret(side, turret_id)
 	if not bool(check["ok"]):
 		refused.emit(side, String(check["reason"]))
 		return false
-	var row := turret_row(side)
+	var row := turret_row(side, turret_id)
 	economy[side]["supplies"] = supplies(side) - float(row["cost"])
 	economy[side]["turrets_bought"] = int(economy[side]["turrets_bought"]) + 1
 	_spawn_turret(side, row)

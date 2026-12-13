@@ -1,5 +1,5 @@
 {
- "_about": "One turret per era (docs/GAME_DESIGN_SPEC.md §2). `art_era` names the delivered age whose turret art each one draws with until M4 ships era-specific art.",
+ "_about": "Three turret choices per era (issue #170): the era's original turret plus a rapid and a heavy variant. Every variant draws with its own era's turret sheet (`art_era` per era), so the turret graphics are unchanged. `art_era` names the delivered age whose turret art each one draws with until M4 ships era-specific art.",
  "structures": [
   {
    "id": "olympus_ballista",
@@ -18,6 +18,38 @@
    "blurb": "A siege engine mounted on a temple step."
   },
   {
+   "id": "temple_scorpio",
+   "name": "Temple Scorpio",
+   "era_index": 0,
+   "kind": "turret",
+   "art_era": "classical",
+   "cost": 55,
+   "health": 140,
+   "damage": 8,
+   "attack_type": "pierce",
+   "armor_class": "bronze",
+   "attack_range": 135,
+   "attack_interval": 0.95,
+   "projectile_speed": 480,
+   "blurb": "A torsion engine rebuilt for speed. Cheap, quick, and fragile."
+  },
+  {
+   "id": "olympus_catapult",
+   "name": "Olympus Catapult",
+   "era_index": 0,
+   "kind": "turret",
+   "art_era": "classical",
+   "cost": 112,
+   "health": 285,
+   "damage": 21,
+   "attack_type": "blunt",
+   "armor_class": "bronze",
+   "attack_range": 178,
+   "attack_interval": 2.25,
+   "projectile_speed": 360,
+   "blurb": "A stone-thrower of temple weight. Slow, but every shot lands hard."
+  },
+  {
    "id": "sunfire_obelisk",
    "name": "Sunfire Obelisk",
    "era_index": 1,
@@ -34,6 +66,38 @@
    "blurb": "A standing stone that answers with light."
   },
   {
+   "id": "arcane_boltspire",
+   "name": "Arcane Boltspire",
+   "era_index": 1,
+   "kind": "turret",
+   "art_era": "medieval",
+   "cost": 98,
+   "health": 210,
+   "damage": 13,
+   "attack_type": "fire",
+   "armor_class": "plate",
+   "attack_range": 150,
+   "attack_interval": 1.05,
+   "projectile_speed": 430,
+   "blurb": "A spire that trades weight for pace. Rapid fire, short reach."
+  },
+  {
+   "id": "sunforge_mortar",
+   "name": "Sunforge Mortar",
+   "era_index": 1,
+   "kind": "turret",
+   "art_era": "medieval",
+   "cost": 188,
+   "health": 425,
+   "damage": 33,
+   "attack_type": "fire",
+   "armor_class": "plate",
+   "attack_range": 188,
+   "attack_interval": 2.35,
+   "projectile_speed": 340,
+   "blurb": "A forge-mortar lobbed over the front line. Slow, heavy, and hard to shift."
+  },
+  {
    "id": "ion_pod",
    "name": "Ion Defense Pod",
    "era_index": 2,
@@ -48,6 +112,38 @@
    "attack_interval": 1.2,
    "projectile_speed": 820,
    "blurb": "Point defence with a targeting solution and no patience."
+  },
+  {
+   "id": "rail_lance_pod",
+   "name": "Rail Lance Pod",
+   "era_index": 2,
+   "kind": "turret",
+   "art_era": "futuristic",
+   "cost": 158,
+   "health": 285,
+   "damage": 20,
+   "attack_type": "energy",
+   "armor_class": "shielded",
+   "attack_range": 196,
+   "attack_interval": 0.8,
+   "projectile_speed": 950,
+   "blurb": "A rapid lance pod. Fast shots at a fair reach, light protection."
+  },
+  {
+   "id": "plasma_bastion",
+   "name": "Plasma Bastion",
+   "era_index": 2,
+   "kind": "turret",
+   "art_era": "futuristic",
+   "cost": 298,
+   "health": 575,
+   "damage": 50,
+   "attack_type": "energy",
+   "armor_class": "shielded",
+   "attack_range": 238,
+   "attack_interval": 1.8,
+   "projectile_speed": 700,
+   "blurb": "A bastion pod built around one heavy plasma charge. Slow and difficult to break."
   }
  ]
 }

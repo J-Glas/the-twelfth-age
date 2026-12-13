@@ -20,7 +20,7 @@ class PlaytestChecks(unittest.TestCase):
         self.assertLess(cancel.index("now <"), cancel.index("battle.cancel_queued"))
         self.assertIn("index, order_id)", cancel)
         rule = body("battle", "cancel_queued")
-        guard = 'if expected_id >= 0 and entry.get("order_id") != expected_id:\n\t\treturn false'
+        guard = 'if expected_id >= 0 and entry["order_id"] != expected_id:\n\t\treturn false'
         self.assertLess(rule.index(guard), rule.index('["supplies"]'))
 
     def test_match_menu_requires_explicit_exit_or_restart(self):
@@ -65,8 +65,8 @@ class PlaytestChecks(unittest.TestCase):
     def test_era_xp_progress_bar_and_card_highlight(self):
         # Issue #17 UX batch: the player status strip carries a visible XP progress bar
         # toward the next era (PR #29's XP-only advance), the hovered/focused unit card is
-        # marked on its face, the pause-sheet key hint matches the cumulative 1-9 roster,
-        # and the Sell button says when no turret is mounted.
+        # marked on its face, the pause-sheet key hint matches the current-era 1-3 roster
+        # (issue #170), and the Sell button says when no turret is mounted.
         hud = (SCRIPTS / "hud.gd").read_text(encoding="utf-8")
         build = body("hud", "_build")
         self.assertIn("_xp_bar = _xp_progress_bar(player_stack)", build)
@@ -79,8 +79,8 @@ class PlaytestChecks(unittest.TestCase):
         card = (SCRIPTS / "roster_card.gd").read_text(encoding="utf-8")
         self.assertIn("func set_active(", card)
         self.assertIn("Pixel.focus_ring", card)
-        self.assertIn("1-9 Train", hud)
-        self.assertNotIn("1-3 Train", hud)
+        self.assertIn("1-3 Train", hud)
+        self.assertNotIn("1-9 Train", hud)
         self.assertIn("No turret is mounted right now.", refresh)
 
     def test_terminal_combat(self):

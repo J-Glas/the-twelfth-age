@@ -290,6 +290,26 @@ func _validate_eras() -> void:
 			errors.append("era %s has no turret" % label)
 		elif not structures.has(turret):
 			errors.append("era %s points at unknown structure %s" % [label, turret])
+		# Issue #170: each era offers exactly 3 turret choices. The list is declared in
+		# ages.json beside the singular primary `turret`, so the validation reads both
+		# and a short or duplicated list is a broken ladder, not a silent short bar.
+		var choices = row.get("turrets", [])
+		if typeof(choices) != TYPE_ARRAY or (choices as Array).size() != 3:
+			errors.append("era %s must declare exactly 3 turret choices" % label)
+		else:
+			var seen_choices := {}
+			for choice_id in choices:
+				var choice: String = String(choice_id)
+				if seen_choices.has(choice):
+					errors.append("era %s repeats turret choice %s" % [label, choice])
+				seen_choices[choice] = true
+				if not structures.has(choice):
+					errors.append("era %s points at unknown turret choice %s" % [label, choice])
+				elif int((structures[choice] as Dictionary).get("era_index", 99)) != position:
+					errors.append("era %s offers turret choice %s from another era" % [label, choice])
+			if (choices as Array).size() > 0 and String(choices[0]) != turret:
+				errors.append("era %s lists %s first but names %s as its primary turret"
+					% [label, String(choices[0]), turret])
 
 
 func _read_json(path: String, fatal: bool = true) -> Dictionary:
@@ -337,12 +357,12 @@ func unit(id: String) -> Dictionary:
 
 
 func roster(era_index: int) -> Array:
-	## Unit ids unlocked at or below this era, strongest first. The prototype shows the
-	## whole unlocked roster rather than only the newest era, so an era-up is an addition
-	## rather than a replacement.
+	## Unit ids of exactly this era, strongest first (issue #170). An era advance
+	## replaces the roster instead of extending it: the bar always holds the current
+	## era's 3 trainable units and nothing from another era.
 	var ids: Array = []
 	for row in unit_rows:
-		if int(row.get("era_index", 99)) <= era_index:
+		if int(row.get("era_index", 99)) == era_index:
 			ids.append(row["id"])
 	ids.sort_custom(func(a, b): return int(unit(a).get("cost", 0)) > int(unit(b).get("cost", 0)))
 	return ids
@@ -421,9 +441,39 @@ func special(id: String) -> Dictionary:
 
 
 func turret_for_era(era_index: int) -> Dictionary:
+	## The era's primary turret choice: the singular `turret` field, which the AI and
+	## the golden match buy. The other choices sit beside it in `turrets_for_era`.
 	var row := era(era_index)
 	var id: String = row.get("turret", "")
+	if id == "":
+		var choices: Array = row.get("turrets", [])
+		id = String(choices[0]) if not choices.is_empty() else ""
 	return structures.get(id, {})
+
+
+func turrets_for_era(era_index_value: int) -> Array:
+	## The era's turret choices as rows, in the order ages.json declares them
+	## (issue #170: exactly 3 per era), so the HUD bar, the buy rule and the tests
+	## read one list. A missing list falls back to the primary turret alone.
+	var row := era(era_index_value)
+	var choices: Array = row.get("turrets", [])
+	if choices.is_empty():
+		var primary := turret_for_era(era_index_value)
+		return [primary] if not primary.is_empty() else []
+	var rows: Array = []
+	for choice_id in choices:
+		var structure: Dictionary = structures.get(String(choice_id), {})
+		if not structure.is_empty():
+			rows.append(structure)
+	return rows
+
+
+func turret_choice_ids(era_index_value: int) -> Array:
+	## The ids of `turrets_for_era`, for the buy rule's membership test.
+	var ids: Array = []
+	for row in turrets_for_era(era_index_value):
+		ids.append(String((row as Dictionary).get("id", "")))
+	return ids
 
 
 func palette_for_era(era_index: int) -> Dictionary:

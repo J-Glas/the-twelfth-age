@@ -153,7 +153,8 @@ func peers(id: String) -> Array:
 		return []
 	var ids: Array = []
 	for other in _order:
-		if int(unit(other)["era_index"]) <= int(e["era_index"]):
+		# Issue #170: only the current era's units can be fielded beside this one.
+		if int(unit(other)["era_index"]) == int(e["era_index"]):
 			ids.append(other)
 	return ids
 
@@ -346,7 +347,9 @@ func era(index: int) -> Dictionary:
 		var u: Dictionary = _entries[id]
 		if int(u["era_index"]) == index:
 			e["new_units"].append(id)
-		if int(u["era_index"]) <= index:
+			# Issue #170: trainable is exactly this era's roster, the set
+			# GameData.roster(index) returns - the guide must stop listing
+			# previous eras as trainable once the era has been left behind.
 			e["trainable"].append(id)
 	if index > 0:
 		## The step costs experience and nothing else (docs/factory/BETA_DECISIONS.md), so there

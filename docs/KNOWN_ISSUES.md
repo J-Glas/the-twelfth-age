@@ -43,12 +43,12 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
 | Input | Action |
 | --- | --- |
 | Left-click a unit card | Train that unit |
-| Number on the card | Train that unit (`1`-`3` at first; cumulative roster can reach `1`-`9`) |
+| Number on the card | Train that unit (`1`-`3`: the current era's 3 units, issue `#170`) |
 | `A` / `D` or Left / Right Arrow | Pan the camera |
 | Mouse at the left/right screen edge | Pan the camera |
 | Drag the battlefield with a mouse button | Pan the camera |
 | Click or drag on the lane overview strip | Jump the camera along the lane |
-| `Q` | Buy a turret |
+| `Q` | Buy the primary turret choice (all 3 choices also have buttons) |
 | `E` | Sell a turret for a partial refund |
 | `Space` | Fire the era special |
 | `R` | Advance to the next era |
@@ -69,11 +69,12 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
   never matter in normal play.
   Source: issue `#25`; `docs/decisions/2026-12-14-xp-only-era-advance-and-pacing.md`.
 
-- **Era advancement:** Advancing does not clear units already on the field or in the
-  queue. Older-era units also remain trainable because the recruitment roster is
-  cumulative. The game does not yet follow the intended current-era-only reset. The
-  HUD tooltip that says the advance clears previous-era units is wrong.
-  Source: issue `#21` item `S-3`; issue `#30`; `T-008`; `game/scripts/game_data.gd`.
+- **Era advancement (fixed by issue `#170`):** Advancing now clears previous-era
+  units on the field on both sides, removes queued orders for them with a full
+  refund, and the recruitment roster holds only the current era's 3 units and
+  its 3 turret choices. Turrets already built stay standing.
+  Source: issue `#21` item `S-3`; issue `#30`; issue `#170`; `T-008`;
+  `game/scripts/game_data.gd`; `game/scripts/battle.gd`.
 
 - **Sun Archer role (answered, not a stat line):** In the measured duel matrix the
   Mythic Dawn Sun Archer won 0 of 16 pairings, and stat-only fixes were measured
@@ -117,9 +118,10 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
 ### Interface, copy, and layout
 
 - **Control copy:** Several guide and practice strings still say `E` advances the
-  era. The current key is `R`; `E` sells a turret. The pause sheet itself says `1-3`
-  train even though the current cumulative roster can bind `1`-`9`. Players can be
-  taught the wrong keys; use the table above.
+  era. The current key is `R`; `E` sells a turret. The pause sheet says `1-3`
+  train, and since issue `#170` the roster binds exactly `1`-`3` at every era.
+  Players can still be taught the wrong key for era advance by those older
+  strings; use the table above.
   Source: issue `#21` item `S-5`; `game/data/guide/guide_strings.json`;
   `docs/release/PLAYER_README.txt`.
 
