@@ -1,0 +1,22 @@
+{
+ "suite": "smoke_default_match_replay",
+ "kind": "recorded replay of the default match for hosts without a Godot binary (issue #10 smoke evidence)",
+ "recorded": {
+  "engine": "Godot v4.7.2-stable, Windows console exe, --headless",
+  "harness": "game/tests/match_duration.gd (default tier, naive script, seeds 11/23/37) and the 900 s soak window",
+  "sources": [
+   "docs/decisions/2026-12-14-xp-only-era-advance-and-pacing.md (default-tier table, seeds 11/23/37)",
+   "tests/fixtures/soak_default_match.log (SOAK-END match results, seed 20261209)"
+  ]
+ },
+ "time_limit_seconds": 1200,
+ "engine_exit_code": 0,
+ "matches": [
+  {"seed": 11, "result": "defeat", "total_seconds": 304.32, "player_era": 2, "enemy_era": 2, "decided_by_clock": false},
+  {"seed": 23, "result": "defeat", "total_seconds": 309.43, "player_era": 2, "enemy_era": 2, "decided_by_clock": false},
+  {"seed": 37, "result": "defeat", "total_seconds": 312.47, "player_era": 2, "enemy_era": 2, "decided_by_clock": false},
+  {"seed": 20261209, "result": "victory", "total_seconds": 295.0, "ended": true, "from_soak_log": true},
+  {"seed": 20261209, "result": "defeat", "total_seconds": 301.5, "ended": true, "from_soak_log": true},
+  {"seed": 20261209, "result": "victory", "total_seconds": 300.0, "ended": true, "from_soak_log": true}
+ ]
+}

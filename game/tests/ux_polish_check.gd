@@ -402,6 +402,25 @@ static func _test_hud_tooltips_and_era_copy(suite) -> void:
 		"UX-HUD era tooltip names the next era and its XP threshold",
 		battle.hud._era_button.tooltip_text)
 
+	# The button's own face carries the advance state (issue #17 era-advance HUD slice):
+	# disabled with the XP shortfall before the threshold, enabled and READY at it, MAX and
+	# disabled at the final era. The player info line carries the same XP progress.
+	suite.check(needed > 0.0 and battle.hud._era_button.disabled
+		and battle.hud._era_button.text.contains("0/%d XP" % int(needed)),
+		"UX-HUD era button is disabled and shows the 0 XP shortfall before the threshold",
+		battle.hud._era_button.text)
+	suite.check(battle.hud._player_info.text.contains("XP 0/%d" % int(needed)),
+		"UX-HUD player info shows XP progress toward the next era",
+		battle.hud._player_info.text)
+	battle.economy[Battle.SIDE_PLAYER]["experience"] = needed
+	battle.hud._refresh()
+	suite.check(not battle.hud._era_button.disabled
+		and battle.hud._era_button.text.contains("READY"),
+		"UX-HUD era button is enabled and marked READY at the XP threshold",
+		battle.hud._era_button.text)
+	battle.economy[Battle.SIDE_PLAYER]["experience"] = 0.0
+	battle.hud._refresh()
+
 	var strip: PanelContainer = battle.hud._status_strip
 	var overview: Control = battle.hud._overview
 	var corner: HBoxContainer = battle.hud._corner
@@ -424,6 +443,10 @@ static func _test_hud_tooltips_and_era_copy(suite) -> void:
 	suite.check(String(battle.hud._era_button.tooltip_text).to_lower().contains("final era"),
 		"UX-HUD era tooltip states the final-era message at the last era",
 		battle.hud._era_button.tooltip_text)
+	suite.check(battle.hud._era_button.disabled
+		and battle.hud._era_button.text.contains("MAX"),
+		"UX-HUD era button is disabled and marked MAX at the final era",
+		battle.hud._era_button.text)
 	battle.free()
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

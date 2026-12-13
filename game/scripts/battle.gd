@@ -101,6 +101,11 @@ class Fighter extends RefCounted:
 	## (`preferred_target` in units.json). `_acquire_target` reads it, so a counter
 	## preference is a data edit and not a branch per unit. "" means no preference.
 	var preferred_target: String = ""
+	## The movement trait behind a skirmisher row: when a unit's data row declares
+	## `kite_radius` in units.json, the nearest enemy inside that radius is retreated
+	## from at move_speed instead of being traded with. 0 (the default) means no kiting,
+	## so every body without the field moves exactly as before.
+	var kite_radius: float = 0.0
 	var bounty: float = 0.0
 	var alive: bool = true
 	var cooldown: float = 0.0
@@ -125,6 +130,17 @@ class Fighter extends RefCounted:
 	var transition_ghost: Sprite2D = null
 	var transition_elapsed: float = 0.0
 	var health_fill: ColorRect = null
+	## Cached child nodes of `node`, resolved once when the view is built: `_sync_views` and
+	## the frame tickers run per entity per frame, and a get_node_or_null per body per frame
+	## is the most expensive thing a 60 fps match with many units can do.
+	var shadow: Node2D = null
+	var hp_bar: Node2D = null
+	var hp_full_width: float = 0.0
+	var hp_hide_when_full: bool = false
+	var art_sprite: Sprite2D = null
+	var body_poly: Polygon2D = null
+	var damage_overlay: Polygon2D = null
+	var base_label: Label = null
 
 
 # --- state ----------------------------------------------------------------------------
@@ -248,6 +264,26 @@ var _bounds: Dictionary = {}
 ## silently stopped the training queue from refreshing and nothing anywhere said so.
 var hud: BattleHud = null
 
+## --- performance counter and soak logging ----------------------------------------------
+## The in-game FPS/frame-time counter and the structured log lines a soak run parses
+## (docs/qa/SOAK_TEST.md). Both are off unless asked for on the command line: `--fps-counter`
+## shows the on-screen readout, `--soak` prints one `SOAK {json}` line per SOAK_SAMPLE_SECONDS
+## of wall time and one `SOAK-END {json}` line per finished match, so a full-match soak log
+## carries avg/min FPS, frame-time spikes, memory growth and the crash signal (a missing
+## SOAK-END) that tests/soak_check.py judges.
+const SOAK_SAMPLE_SECONDS := 5.0
+## How many recent frames the frame-time percentiles are computed over (4 s at 60 FPS).
+const FRAME_WINDOW := 240
+
+var _frame_ms: Array = []
+var _wall_s: float = 0.0
+var _soak_wall_s: float = 0.0
+var _soak_samples: int = 0
+var _soak_end_reported: bool = false
+var _counter_wall_s: float = 0.0
+var _fps_layer: CanvasLayer = null
+var _fps_label: Label = null
+
 
 func _ready() -> void:
 	if entities.is_empty() and bases.is_empty() and not data_failed:
@@ -334,6 +370,7 @@ func setup(options: Dictionary = {}) -> void:
 	match_time = 0.0
 	paused = false
 	ended = false
+	_soak_end_reported = false
 	result = ""
 	_match_started_at = 0.0
 	_match_ended_at = -1.0
@@ -806,7 +843,7 @@ func cancel_queued(side: int, index: int, expected_id: int = -1) -> bool:
 		refused.emit(side, "empty slot")
 		return false
 	var entry: Dictionary = queue[index]
-	if expected_id != -1 and entry["order_id"] != expected_id:
+	if expected_id >= 0 and entry.get("order_id") != expected_id:
 		return false
 	economy[side]["supplies"] = supplies(side) + float(entry.get("cost", 0.0))
 	queue.remove_at(index)
@@ -1324,6 +1361,7 @@ func _tick_attrition(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_track_performance(delta)
 	if paused:
 		return
 	_pan_from_input(delta)
@@ -1333,6 +1371,136 @@ func _process(delta: float) -> void:
 	_refresh_structure_damage()
 	_tick_turret_frames(delta)
 	_tick_shake(delta)
+
+
+func _exit_tree() -> void:
+	# A normal quit mid-match still terminates the soak log properly; a crash cannot, and
+	# that difference is exactly the crash signal the log parser reads.
+	if _perf_flag("--soak") and not _soak_end_reported and _soak_samples > 0:
+		_soak_end_reported = true
+		_emit_soak_end()
+
+
+static func _perf_flag(flag: String) -> bool:
+	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+		if arg == flag:
+			return true
+	return false
+
+
+func _track_performance(delta: float) -> void:
+	## Frame-time bookkeeping for the on-screen counter and the soak log. Runs before the
+	## pause check: a paused match still renders, and its frame time is still real.
+	_wall_s += delta
+	_frame_ms.append(delta * 1000.0)
+	if _frame_ms.size() > FRAME_WINDOW:
+		_frame_ms.pop_front()
+	if _perf_flag("--fps-counter"):
+		_counter_wall_s += delta
+		if _counter_wall_s >= 0.25:
+			_counter_wall_s = 0.0
+			_update_fps_label()
+	if not _perf_flag("--soak"):
+		return
+	_soak_wall_s += delta
+	if _soak_wall_s >= SOAK_SAMPLE_SECONDS:
+		_soak_wall_s = 0.0
+		_emit_soak_sample()
+	if ended and not _soak_end_reported:
+		_soak_end_reported = true
+		_emit_soak_end()
+
+
+func _frame_stats() -> Dictionary:
+	## FPS and frame-time percentiles over the last FRAME_WINDOW frames. The window is short
+	## on purpose: a soak cares about the recent past, not about a whole-match average.
+	if _frame_ms.is_empty():
+		return {"fps": 0.0, "frame_ms_avg": 0.0, "frame_ms_p95": 0.0, "frame_ms_max": 0.0}
+	var total := 0.0
+	var worst := 0.0
+	for ms in _frame_ms:
+		total += ms
+		worst = maxf(worst, ms)
+	var sorted := _frame_ms.duplicate()
+	sorted.sort()
+	var avg := total / _frame_ms.size()
+	return {
+		"fps": roundf(1000.0 / avg * 10.0) / 10.0 if avg > 0.0 else 0.0,
+		"frame_ms_avg": roundf(avg * 100.0) / 100.0,
+		"frame_ms_p95": roundf(_percentile(sorted, 0.95) * 100.0) / 100.0,
+		"frame_ms_max": roundf(worst * 100.0) / 100.0,
+	}
+
+
+static func _percentile(sorted_values: Array, p: float) -> float:
+	if sorted_values.is_empty():
+		return 0.0
+	var idx := clampi(int(ceil(p * (sorted_values.size() - 1))), 0, sorted_values.size() - 1)
+	return float(sorted_values[idx])
+
+
+func _emit_soak_sample() -> void:
+	## One parseable line per soak window. Every number the beta soak gates judge
+	## (tests/soak_check.py) is in this line: FPS, frame-time avg/p95/max, and the memory
+	## monitors the engine exposes. Single-line JSON after the SOAK tag so a log parser
+	## never has to understand GDScript.
+	_soak_samples += 1
+	var stats := _frame_stats()
+	print("SOAK " + JSON.stringify({
+		"sample": _soak_samples,
+		"wall_s": roundf(_wall_s * 10.0) / 10.0,
+		"match_s": roundf(match_time * 10.0) / 10.0,
+		"fps": stats["fps"],
+		"frame_ms_avg": stats["frame_ms_avg"],
+		"frame_ms_p95": stats["frame_ms_p95"],
+		"frame_ms_max": stats["frame_ms_max"],
+		"mem_static_mb": roundf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0 * 10.0) / 10.0,
+		"mem_static_max_mb": roundf(Performance.get_monitor(Performance.MEMORY_STATIC_MAX) / 1048576.0 * 10.0) / 10.0,
+		"objects": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+		"resources": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
+	}))
+
+
+func _emit_soak_end() -> void:
+	## The soak log's terminator: one line per finished match. A soak log without this line
+	## ended abnormally (crash or kill), which tests/soak_check.py counts as a crash.
+	print("SOAK-END " + JSON.stringify({
+		"wall_s": roundf(_wall_s * 10.0) / 10.0,
+		"match_s": roundf(match_time * 10.0) / 10.0,
+		"result": result,
+		"ended": ended,
+		"samples": _soak_samples,
+	}))
+
+
+func _update_fps_label() -> void:
+	## The on-screen counter (`--fps-counter`): a small readout pinned to the top-right of the
+	## window on its own CanvasLayer, so it draws above the HUD and never intercepts input.
+	## Created lazily, so a normal run carries no extra node.
+	if _fps_label == null or not is_instance_valid(_fps_label):
+		_fps_layer = CanvasLayer.new()
+		_fps_layer.name = "FpsCounter"
+		_fps_layer.layer = 100
+		add_child(_fps_layer)
+		_fps_label = Label.new()
+		_fps_label.name = "FpsLabel"
+		_fps_label.anchor_left = 1.0
+		_fps_label.anchor_right = 1.0
+		_fps_label.offset_left = -240.0
+		_fps_label.offset_right = -8.0
+		_fps_label.offset_top = 8.0
+		_fps_label.offset_bottom = 28.0
+		_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_fps_label.add_theme_font_size_override("font_size", 14)
+		_fps_label.add_theme_color_override("font_color", Color(0.92, 0.93, 0.96))
+		_fps_label.add_theme_color_override("font_outline_color", Color(0.05, 0.055, 0.075))
+		_fps_label.add_theme_constant_override("outline_size", 4)
+		_fps_layer.add_child(_fps_label)
+	var stats := _frame_stats()
+	_fps_label.text = "FPS %s  |  frame %s / p95 %s / max %s ms" % [
+		str(stats["fps"]), str(stats["frame_ms_avg"]),
+		str(stats["frame_ms_p95"]), str(stats["frame_ms_max"])]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1384,28 +1552,35 @@ func _gold_multiplier() -> float:
 
 func _tick_fighters(delta: float) -> void:
 	var finished: Array = []
-	# A turret that dies leaves `entities` inside this loop, so the loop runs over a
-	# snapshot: erasing from an array while iterating it skips the next fighter.
-	for f in entities.duplicate():
+	# A turret that dies leaves `entities` inside this loop, so the loop walks the live
+	# array by index and only advances when the element at the index is still the fighter
+	# just processed: a removal at or before the index shifts an unvisited fighter onto it,
+	# a removal after it does not. Every surviving fighter is therefore ticked exactly
+	# once, in order - the same visits a `duplicate()` snapshot gave, without copying the
+	# whole entity array every frame.
+	var i := 0
+	while i < entities.size():
+		var f: Fighter = entities[i]
 		if f.kind == "base":
 			f.cooldown = max(0.0, f.cooldown - delta)
 			f.hurt_timer = max(0.0, f.hurt_timer - delta)
 			_base_retaliate(f)
-			continue
-		if not f.alive:
+		elif not f.alive:
 			if f.kind == "unit":
 				f.death_timer += delta
 				if f.death_timer > 1.4:
 					finished.append(f)
-			continue
-		f.cooldown = max(0.0, f.cooldown - delta)
-		f.hurt_timer = max(0.0, f.hurt_timer - delta)
-		if f.movable:
-			_unit_think(f, delta)
 		else:
-			_turret_think(f)
-		if ended:
-			return
+			f.cooldown = max(0.0, f.cooldown - delta)
+			f.hurt_timer = max(0.0, f.hurt_timer - delta)
+			if f.movable:
+				_unit_think(f, delta)
+			else:
+				_turret_think(f)
+			if ended:
+				return
+		if i >= entities.size() or entities[i] == f:
+			i += 1
 	for f in finished:
 		_remove(f)
 
@@ -1413,15 +1588,22 @@ func _tick_fighters(delta: float) -> void:
 func _unit_think(f: Fighter, delta: float) -> void:
 	var target = _acquire_target(f)
 	f.target = target
-	if target == null:
+	# A body with a kite radius answers a closing enemy with distance, not a stand:
+	# it backs away while its weapon cools and still fires when the shot is ready.
+	var threat = _kite_threat(f)
+	if threat != null:
+		f.state = "advance"
+		_move(f, delta, _away_from(f, threat))
+		_spawn_footfall(f)
+	elif target == null:
 		f.state = "advance"
 		_move(f, delta)
 		_spawn_footfall(f)
 		return
-	if f.cooldown <= 0.0:
+	if target != null and f.cooldown <= 0.0:
 		f.state = "attack"
 		_fire(f, target)
-	else:
+	elif threat == null:
 		f.state = "hold"
 
 
@@ -1449,12 +1631,35 @@ func _base_retaliate(base: Fighter) -> void:
 		_apply_damage(base.side, best, base.damage, 0.0, base.attack_type)
 
 
-func _move(f: Fighter, delta: float) -> void:
-	var direction := 1.0 if f.side == SIDE_PLAYER else -1.0
+func _move(f: Fighter, delta: float, direction: float = 0.0) -> void:
+	if direction == 0.0:
+		direction = 1.0 if f.side == SIDE_PLAYER else -1.0
 	f.x += direction * f.move_speed * delta
 	var low := 50.0
 	var high := float(_bounds.get("width", 1280)) - 50.0
 	f.x = clamp(f.x, low, high)
+
+
+func _kite_threat(self_ref: Fighter):
+	## The nearest living enemy inside the body's declared kite radius, or null. The
+	## radius is per unit row (`kite_radius` in units.json), so the trait is a data edit
+	## and not a branch per unit; 0 means no kiting and every other body is unaffected.
+	if self_ref.kite_radius <= 0.0:
+		return null
+	var threat = null
+	var best_gap := INF
+	for e in entities:
+		if not e.alive or e.side == self_ref.side:
+			continue
+		var gap: float = abs(e.x - self_ref.x) - (e.radius + self_ref.radius)
+		if gap <= self_ref.kite_radius and gap < best_gap:
+			threat = e
+			best_gap = gap
+	return threat
+
+
+func _away_from(f: Fighter, threat: Fighter) -> float:
+	return -1.0 if threat.x > f.x else 1.0
 
 
 func _acquire_target(self_ref: Fighter):
@@ -1634,11 +1839,12 @@ func _tick_projectiles(delta: float) -> void:
 			p["node"].position = Vector2(p["x"], float(p["y"]))
 			var trail = p["node"].get_meta("trail", null)
 			if trail != null and is_instance_valid(trail):
-				var points: PackedVector2Array = (trail as Line2D).points
-				points.append(Vector2(p["x"], float(p["y"])))
-				while points.size() > 10:
-					points.remove_at(0)
-				(trail as Line2D).points = points
+				# add_point/remove_point mutate the Line2D in place; reading `points` first
+				# would copy the whole PackedVector2Array once per projectile per frame.
+				var line := trail as Line2D
+				line.add_point(Vector2(p["x"], float(p["y"])))
+				while line.get_point_count() > 10:
+					line.remove_point(0)
 	for p in done:
 		if p["node"] != null:
 			var trail = p["node"].get_meta("trail", null)
@@ -1859,6 +2065,7 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.attack_type = String(row.get("attack_type", ""))
 	f.armor_class = String(row.get("armor_class", ""))
 	f.preferred_target = String(row.get("preferred_target", ""))
+	f.kite_radius = float(row.get("kite_radius", 0.0))
 	f.bounty = float(row.get("bounty", 0))
 	f.movable = true
 	f.state = "advance"
@@ -1920,6 +2127,7 @@ func _remove(f: Fighter) -> void:
 		f.node.queue_free()
 		f.node = null
 	_footstep_at.erase(f.uid)
+	_smoke_at.erase("turret%d" % f.uid)
 	entities.erase(f)
 
 
@@ -1935,6 +2143,8 @@ func _tick_ai(delta: float) -> void:
 			continue
 		_ai_timer[side] = interval
 		_ai_decide(side)
+		if ended:
+			return
 
 
 func _resolve_difficulty(requested: String) -> void:
@@ -2330,7 +2540,9 @@ func flip_for(side: int, unit_id: String = "") -> bool:
 func _build_unit_view(f: Fighter) -> void:
 	var node := Node2D.new()
 	node.name = "Unit%d" % f.uid
-	node.add_child(_contact_shadow(f))
+	var shadow := _contact_shadow(f)
+	node.add_child(shadow)
+	f.shadow = shadow
 	var anim := AnimatedSprite2D.new()
 	anim.name = "Anim"
 	anim.centered = false
@@ -2403,6 +2615,7 @@ func _build_turret_view(f: Fighter) -> void:
 	body.polygon = _silhouette(outline, width, height)
 	body.color = _team_colour(f.side).darkened(0.30)
 	node.add_child(body)
+	f.body_poly = body
 	if profile.has("detail"):
 		var detail := Polygon2D.new()
 		detail.name = "Detail"
@@ -2417,6 +2630,7 @@ func _build_turret_view(f: Fighter) -> void:
 	node.set_meta("era_visual", String(profile.get("name", "")))
 	node.set_meta("damage", "sound")
 	node.set_meta("art", _add_structure_art(node, "turret", f.side, height, width, fit))
+	f.art_sprite = node.get_node_or_null("Art") as Sprite2D
 	var drawn_height := _structure_drawn_height(node, height * fit)
 	_add_slot_seat(node, f.side)
 	var mount := _turret_mount(f.side, f.slot)
@@ -2447,6 +2661,7 @@ func _build_base_view(base: Fighter) -> void:
 	body.polygon = _silhouette(outline, width, height)
 	body.color = _team_colour(base.side).darkened(0.38)
 	node.add_child(body)
+	base.body_poly = body
 	if profile.has("detail"):
 		var detail := Polygon2D.new()
 		detail.name = "Detail"
@@ -2460,8 +2675,11 @@ func _build_base_view(base: Fighter) -> void:
 	# and therefore comes out shorter than the declared box whenever it is wider than it is
 	# tall, and an overlay under an opaque drawing is an overlay nobody sees.
 	var art_added := _add_structure_art(node, "base", base.side, height, width)
+	base.art_sprite = node.get_node_or_null("Art") as Sprite2D
 	var drawn_height := _structure_drawn_height(node, height)
-	node.add_child(_damage_overlay(width, drawn_height, base.side))
+	var overlay := _damage_overlay(width, drawn_height, base.side)
+	node.add_child(overlay)
+	base.damage_overlay = overlay
 	# No text over the building. The base's health is a bar in the HUD and a bar over the roof;
 	# a typed "BASE 1335 / 2100" floating in the sky beside it was a debug readout that made
 	# the field look like a developer panel (CREATIVE_DECISIONS.md, zero-slop rule).
@@ -2476,6 +2694,9 @@ func _build_base_view(base: Fighter) -> void:
 	node.z_index = _structure_z()
 	add_child(node)
 	base.node = node
+	# No view ever builds a BaseLabel (the typed readout was removed), but the lookup is
+	# cached anyway so the per-frame sync never walks the child list for it.
+	base.base_label = node.get_node_or_null("BaseLabel") as Label
 
 
 func _add_slot_seat(node: Node2D, side: int) -> void:
@@ -2687,15 +2908,13 @@ func _refresh_structure_damage() -> void:
 		var state := _damage_state(fraction)
 		if String(node.get_meta("damage", "")) != state:
 			node.set_meta("damage", state)
-			var overlay := node.get_node_or_null("Damage")
-			if overlay != null:
-				(overlay as Polygon2D).visible = state != "sound"
-			var body := node.get_node_or_null("Body")
-			if body != null:
-				(body as Polygon2D).color = _team_colour(base.side).darkened(
+			if base.damage_overlay != null and is_instance_valid(base.damage_overlay):
+				base.damage_overlay.visible = state != "sound"
+			if base.body_poly != null and is_instance_valid(base.body_poly):
+				base.body_poly.color = _team_colour(base.side).darkened(
 					0.38 if state == "sound" else 0.50)
-			var art := node.get_node_or_null("Art") as Sprite2D
-			if art != null:
+			var art := base.art_sprite
+			if art != null and is_instance_valid(art):
 				_apply_worn_art(art, "base", String(data.era(era_index(base.side)).get("id", "")),
 					base.side, state)
 				var soot := 0.0 if state == "sound" else (0.18 if state == "scored" else 0.34)
@@ -2704,7 +2923,7 @@ func _refresh_structure_damage() -> void:
 				art.set_meta("base_modulate", base_tint)
 				art.modulate = base_tint
 				art.rotation = 0.0 if state == "sound" else 0.02
-		if state != "sound":
+		if not ended and state != "sound":
 			var last_smoke: float = float(_smoke_at.get(base.side, -10.0))
 			if match_time - last_smoke > 0.85:
 				_smoke_at[base.side] = match_time
@@ -2728,8 +2947,8 @@ func _refresh_turret_damage(turret: Fighter) -> void:
 	var state := _damage_state(fraction)
 	if String(node.get_meta("damage", "")) != state:
 		node.set_meta("damage", state)
-		var art := node.get_node_or_null("Art") as Sprite2D
-		if art != null:
+		var art := turret.art_sprite
+		if art != null and is_instance_valid(art):
 			_apply_worn_art(art, "turret", String(data.era(era_index(turret.side)).get("id", "")),
 				turret.side, state)
 			var soot := 0.0 if state == "sound" else (0.18 if state == "scored" else 0.34)
@@ -2738,7 +2957,7 @@ func _refresh_turret_damage(turret: Fighter) -> void:
 			art.set_meta("base_modulate", base_tint)
 			art.modulate = base_tint
 			art.rotation = 0.0 if state == "sound" else 0.03
-	if state == "sound":
+	if ended or state == "sound":
 		return
 	var key := "turret%d" % turret.uid
 	var last_smoke: float = float(_smoke_at.get(key, -10.0))
@@ -2813,6 +3032,13 @@ func _add_health_bar(node: Node2D, f: Fighter, y: float = -12.0,
 	# Above the body: the bar shares nothing with the ground ring's layer.
 	bar.z_index = 3
 	node.add_child(bar)
+	# The per-frame sync reads these from the fighter instead of walking meta lookups:
+	# `full_width` is the fill's width at build time, exactly what the old first-frame
+	# `set_meta` recorded, so the bar's geometry is unchanged.
+	fill.set_meta("full_width", width - 2.0)
+	f.hp_bar = bar
+	f.hp_full_width = width - 2.0
+	f.hp_hide_when_full = hide_when_full
 	return fill
 
 
@@ -3086,8 +3312,8 @@ func _tick_turret_frames(delta: float) -> void:
 		for turret in turrets_of(side):
 			if turret.node == null or not is_instance_valid(turret.node):
 				continue
-			var art := turret.node.get_node_or_null("Art") as Sprite2D
-			if art == null or art.hframes < 2:
+			var art := turret.art_sprite
+			if art == null or not is_instance_valid(art) or art.hframes < 2:
 				continue
 			turret.turret_fire = maxf(0.0, turret.turret_fire - delta)
 			var frame := 0
@@ -3196,9 +3422,8 @@ func _sync_views() -> void:
 					var fade := 1.0 if f.death_timer <= 0.8 \
 						else clampf(1.0 - (f.death_timer - 0.8) / 0.6, 0.0, 1.0)
 					f.anim.modulate = Color(1.0, 1.0, 1.0, fade)
-					var shadow := f.node.get_node_or_null("ContactShadow") as Node2D
-					if shadow != null:
-						shadow.modulate.a = fade * 0.55
+					if f.shadow != null and is_instance_valid(f.shadow):
+						f.shadow.modulate.a = fade * 0.55
 				else:
 					f.anim.modulate = Color.WHITE
 			_apply_unit_motion(f)
@@ -3206,40 +3431,30 @@ func _sync_views() -> void:
 			_sync_structure_flash(f)
 		if f.health_fill != null and is_instance_valid(f.health_fill):
 			var ratio: float = clamp(f.health / max(f.max_health, 0.001), 0.0, 1.0)
-			var width: float = f.health_fill.get_meta("full_width", 74.0)
-			if not f.health_fill.has_meta("full_width"):
-				f.health_fill.set_meta("full_width", f.health_fill.size.x)
-				width = f.health_fill.size.x
-			f.health_fill.size.x = width * ratio
-			var hp_bar := f.health_fill.get_parent() as Node2D
-			if hp_bar != null:
+			f.health_fill.size.x = f.hp_full_width * ratio
+			if f.hp_bar != null and is_instance_valid(f.hp_bar):
 				if not f.alive:
-					hp_bar.visible = false
-				elif hp_bar.has_meta("hide_when_full") \
-						and bool(hp_bar.get_meta("hide_when_full")):
-					hp_bar.visible = ratio < 0.999
+					f.hp_bar.visible = false
+				elif f.hp_hide_when_full:
+					f.hp_bar.visible = ratio < 0.999
 	for side in SIDES:
 		var base: Fighter = bases.get(side, null)
 		if base != null and base.node != null and is_instance_valid(base.node):
 			_sync_structure_flash(base)
-			var label: Label = base.node.get_node_or_null("BaseLabel")
-			if label != null:
-				label.text = "BASE %d / %d" % [int(round(max(base.health, 0))),
+			if base.base_label != null and is_instance_valid(base.base_label):
+				base.base_label.text = "BASE %d / %d" % [int(round(max(base.health, 0))),
 					int(round(base.max_health))]
-			if base.health_fill != null:
-				var base_width: float = base.health_fill.get_meta("full_width", 138.0)
-				if not base.health_fill.has_meta("full_width"):
-					base.health_fill.set_meta("full_width", base.health_fill.size.x)
-					base_width = base.health_fill.size.x
-				base.health_fill.size.x = base_width * clamp(
+			if base.health_fill != null and is_instance_valid(base.health_fill):
+				base.health_fill.size.x = base.hp_full_width * clamp(
 					base.health / max(base.max_health, 0.001), 0.0, 1.0)
 
 
 func _sync_structure_flash(f: Fighter) -> void:
 	if f == null or f.node == null or not is_instance_valid(f.node):
 		return
-	var art := f.node.get_node_or_null("Art") as Sprite2D
-	if art != null:
+	# Cached at view build time: this runs per structure per frame.
+	var art := f.art_sprite
+	if art != null and is_instance_valid(art):
 		var base_modulate: Color = art.get_meta("base_modulate", _team_tint(f.side))
 		if flash_enabled and not reduced_motion and f.hurt_timer > 0.0 and f.alive:
 			var weight := clampf(f.hurt_timer / 0.12, 0.0, 1.0)
@@ -3247,8 +3462,8 @@ func _sync_structure_flash(f: Fighter) -> void:
 		else:
 			art.modulate = base_modulate
 		return
-	var body := f.node.get_node_or_null("Body") as Polygon2D
-	if body != null:
+	var body := f.body_poly
+	if body != null and is_instance_valid(body):
 		if flash_enabled and not reduced_motion and f.hurt_timer > 0.0 and f.alive:
 			body.modulate = HIT_FLASH_COLOUR
 		else:
@@ -3330,6 +3545,7 @@ func _queue_rows(side: int) -> Array:
 	for index in range(queue.size()):
 		var entry: Dictionary = queue[index]
 		rows.append({
+			"order_id": entry.get("order_id", -1),
 			"unit_id": String(entry.get("unit_id", "")),
 			"progress": round(queue_progress(side, index) * 1000.0) / 1000.0,
 			"cost": float(entry.get("cost", 0.0)),
