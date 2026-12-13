@@ -140,7 +140,12 @@ var _enemy_badge: Control
 
 ## A square or a triangle painted in the team colour, used only when the delivered badge art
 ## is not staged. It is a fallback for the same cue, never a second, competing one.
-class TeamBadge:
+## The class is named `BadgeWidget`, not `TeamBadge`, because `TeamBadge` is the name of the
+## global helper in `team_badge.gd` that owns the team colours. An inner class with that name
+## hides the global one and the project fails to parse ("Class "TeamBadge" hides a global
+## script class"). The node the widget is added to keeps the name "TeamBadge": the node name
+## is read by the geometry suites, and the node name is not the class name.
+class BadgeWidget:
 	extends Control
 	var colour: Color = Color.WHITE
 	var shape: String = "square"
@@ -358,7 +363,7 @@ func _team_badge(parent: Node, side: int, colour: Color) -> Control:
 		tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		node = tex
 	else:
-		var badge := TeamBadge.new()
+		var badge := BadgeWidget.new()
 		badge.colour = colour
 		badge.shape = shape
 		node = badge
