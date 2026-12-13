@@ -172,11 +172,6 @@ func _build() -> void:
 		var row := GuideUI.row(10)
 		row.name = "Insight_" + String(item["id"])
 		inf_card.add_child(row)
-		var mark := "✓" if sev == "good" else ("!" if sev == "warn" else "i")
-		var severity_mark := GuideUI.label("%s %s" % [mark, GuideText.t("pba.severity." + sev)],
-			14, col)
-		severity_mark.name = "SeverityMark"
-		row.add_child(severity_mark)
 		var info := GuideUI.column(2)
 		row.add_child(info)
 		info.add_child(GuideUI.label(GuideText.t(String(item["title_key"]), item["vars"]), 15, col))

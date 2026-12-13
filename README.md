@@ -5,20 +5,21 @@ games, built with Godot 4. Fully offline, single-player, data-driven, with local
 generated original cartoon art.
 
 Private repository: `https://github.com/J-Glas/age-evolution` (private, owner
-`J-Glas`). Nothing in this project is published, released or licensed for reuse;
-see `docs/LICENSES.md` for the ownership split between this project and its
-third-party dependencies.
+`J-Glas`). The game itself is not open source and is not licensed for reuse; the
+free Open Beta v0.1 is distributed as a Windows `.zip` on itch.io
+(`Age Evolution - Open Beta v0.1`). See `docs/LICENSES.md` for the ownership split
+between this project and its third-party dependencies.
 
 ## Status
 
-| Phase | What it did | Outcome |
-|---|---|---|
-| 01 | isolated toolchain, first asset | art failed review |
-| 02 | art direction and animation R&D | AE Heavy Ink direction, candidate art |
-| 02.1 | animation refinement | walk/idle/attack pass every automatable gate |
-| 03 | 12 archetypes x 5 cycles from declarative specs | gates green, cost model measured |
-| 03-rev | owner review: two units repaired, era-scaled beard rule | revised candidates pending re-review |
+Open Beta v0.1 (feature freeze Sunday 18:00 CET). Locked scope: 3 eras
+(`Mythic Dawn`, `Arcane Empire`, `Orbital Sci-Fi`) x 3 roles (`Melee`, `Ranged`,
+`Heavy`) = 9 units, plus per-era turrets and era specials. Target release: Windows
+`.zip` on itch.io. Current phase and open tasks: `docs/STATE.md`, `docs/TASKS.md`;
+locked owner rules: `docs/factory/BETA_DECISIONS.md`.
 
+Release-facing copy and notes live in `docs/release/ITCH_BETA_KIT.md`,
+`docs/KNOWN_ISSUES.md` and `CHANGELOG.md`.
 The art direction is owner-accepted (`reports/human_acceptance.json`), and the
 beta pixel package is integrated in `game/`. Asset review status, provenance and
 remaining provisional material are tracked in `reports/` rather than duplicated
@@ -51,6 +52,10 @@ The game is playable now:
 tools/godot/Godot_v4.7.2-stable_win64_console.exe --path game
 ```
 
+Three eras, nine units, turrets mounted on the base tower, base reinforcement,
+era specials, an enemy AI with five difficulty tiers, victory and defeat.
+All shipped art is original pixel art (AE Heavy Ink rules, `docs/ART_BIBLE.md`);
+artwork provenance is tracked in the art manifests under `game/assets/`.
 The open-beta slice contains three eras, nine units, turrets, base reinforcement,
 era specials, five difficulty tiers and an enemy AI. Player-facing install,
 controls, objective, known-issue and bug-report documentation lives in
@@ -114,8 +119,6 @@ Stop/cleanup: `scripts/stop_all.sh`, `scripts/cleanup.sh`.
 |---|---|
 | `docs/PLAYER_GUIDE.md` | player install/run steps, controls, objective, eras, known issues, bug reports |
 | `docs/release/BETA_ANNOUNCEMENT.md` | short itch.io open-beta announcement copy |
-| `docs/release/ITCH_BETA_KIT.md` | full itch.io store-page copy: title, blurb, feature bullets, controls, feedback |
-| `docs/release/PLAYER_README.txt` | player readme shipped inside the Windows ZIP as README.txt |
 | `docs/ART_BIBLE.md` | the visual law: direction, proportions, contour, palette, beard rule |
 | `docs/ASSET_PIPELINE.md` | how an asset is produced, stage by stage |
 | `docs/ARCHITECTURE.md` | game architecture and planned systems |
@@ -126,6 +129,9 @@ Stop/cleanup: `scripts/stop_all.sh`, `scripts/cleanup.sh`.
 | `docs/LICENSES.md` | ownership split, third-party licences, commercial-use status |
 | `docs/BACKUP_AND_RECOVERY.md` | what is backed up, where, and how to restore |
 | `docs/RELEASE_PROCESS.md` | what a release may contain and how it is produced |
+| `docs/release/ITCH_BETA_KIT.md` | itch.io store page copy and beta survey for the Open Beta |
+| `docs/KNOWN_ISSUES.md` | documented quirks and limitations of the current beta build |
+| `CHANGELOG.md` | release notes (Keep a Changelog) |
 | `docs/GAME_DESIGN_SPEC.md`, `docs/ROADMAP.md` | product design and phase plan |
 
 ## Ground rules

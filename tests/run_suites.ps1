@@ -22,7 +22,8 @@ param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'package', 'duel', 'perf',
                   'soak', 'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
                   'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty', 'era_feedback', 'sun_archer_role')]
+                  'difficulty', 'sun_archer_role', 'era_advance', 'combat_rules',
+                  'economy_rules', 'turrets', 'specials', 'era_feedback')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -118,7 +119,8 @@ try {
 
     $suites = if ($Suite -eq 'all') {
         @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'guide_playtest',
-          'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package', 'export', 'soak')
+          'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'export', 'era_advance',
+          'combat_rules', 'economy_rules', 'turrets', 'specials', 'package', 'soak')
     } else {
         @($Suite)
     }
@@ -223,6 +225,75 @@ try {
                 }
                 else {
                     $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/base_defence.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'era_advance' {
+                # The era ladder climb: XP-only price, base pool and heal fraction,
+                # roster/turret/special following the new era, final-era refusal (REQ-B05/B06).
+                $harness = Join-Path $root 'game/tests/era_advance.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"era_advance","status":"BLOCKED","checks":1,"detail":"game/tests/era_advance.gd does not exist"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/era_advance.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'combat_rules' {
+                # The damage path: multipliers, XP per point, bounty, splash, projectiles,
+                # defenders before the base, attrition (REQ-A05..A07, H07).
+                $harness = Join-Path $root 'game/tests/combat_rules.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"combat_rules","status":"BLOCKED","checks":1,"detail":"game/tests/combat_rules.gd does not exist"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/combat_rules.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'economy_rules' {
+                # Gold in and out: trickle, cap, double gold, queue, refunds, refusal
+                # reasons, base reinforcement (REQ-B01/B02/B07/B10, REQ-A03).
+                $harness = Join-Path $root 'game/tests/economy_rules.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"economy_rules","status":"BLOCKED","checks":1,"detail":"game/tests/economy_rules.gd does not exist"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/economy_rules.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'turrets' {
+                # Mount rules: slot geometry, cap, firing range, slot reuse after a death,
+                # sell refund, bounty (REQ-B08, T-006).
+                $harness = Join-Path $root 'game/tests/turrets.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"turrets","status":"BLOCKED","checks":1,"detail":"game/tests/turrets.gd does not exist"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/turrets.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'specials' {
+                # The era special: strike spread, radius, telegraph delay, credits, refusals.
+                $harness = Join-Path $root 'game/tests/specials.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"specials","status":"BLOCKED","checks":1,"detail":"game/tests/specials.gd does not exist"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/specials.gd')
                     $output = $r.Output; $code = $r.Code
                 }
             }

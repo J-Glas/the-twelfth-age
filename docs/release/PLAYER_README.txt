@@ -1,5 +1,4 @@
 Age Evolution - Open Beta v0.1 (Windows x64)
-==============================================
 
 Age Evolution is an offline single-player 2D lane-war game.
 You command the blue base on the left; the orange enemy holds the right.
@@ -18,6 +17,22 @@ trust the download source. A correct first launch reaches the main menu
 without asking for a network connection or an account; pressing Enter starts a
 battle.
 
+Current Shipped Controls (Open Beta Build)
+------------------------------------------
+- Left-click a unit card or press the number printed on it: Train that unit
+  (keys 1-3 in the first era; the roster is cumulative, so later eras can reach 1-9)
+- A / D, Left / Right Arrow, mouse at screen edge, or drag: Pan camera
+- Overview strip click or drag: Jump camera along the lane
+- Q: Mount a defensive turret (buy a turret, it mounts on the base tower)
+- E: Sell a mounted turret (the oldest mounted turret, for a partial refund)
+- Space: Fire the era special
+- R: Advance to the next era (experience threshold, not gold)
+- B: Reinforce the base (raises its health pool)
+- V: Toggle combat effects (hit effects and damage numbers)
+- 1x / 2x buttons: Normal or double playback speed
+- Esc or Pause button: Pause / resume; after a match ends, Esc returns to the main menu
+- F11: Toggle fullscreen
+- Restart button: Restart the match
 Goal of a Match
 ---------------
 Destroy the enemy base before yours falls. Units walk and fight on their own.
@@ -64,10 +79,14 @@ design target.
 
 Known Beta Issues and Limits
 ----------------------------
-- Advancing eras currently keeps previous-era units trainable and does not clear
-  survivors; this is a known difference from the beta design target.
+- The in-game "How to play" control chart is stale. Use the controls above.
+- The era button tooltip says previous-era units are cleared, but they are not.
 - The reinforce tooltip says it does not repair, but reinforcing currently
   restores some health as well as raising the health ceiling.
+- Because era experience is not deducted, a second quick era press can chain
+  into the next era when the total already passes both thresholds.
+- A very fast second click on a queue slot can cancel the order that shifted
+  into that slot; cancelled orders are still refunded.
 - Era specials can currently damage bases; the design target is units only.
 - Default-tier matches currently measure shorter than the target beta pace.
 - Art, animation, audio, balance, and interface details remain in beta revision.
@@ -78,8 +97,7 @@ Reporting Bugs
 --------------
 Use the official feedback or bug-report link on the itch.io page when it is
 present; otherwise use the page comments or the private testing channel through
-which you received the build.
-Please include "Open Beta v0.1", your Windows
+which you received the build. Please include "Open Beta v0.1", your Windows
 version, the difficulty tier, what you expected, what happened, and steps to
 reproduce it. A screenshot or short video helps. Never include passwords,
 account tokens, or other private information.

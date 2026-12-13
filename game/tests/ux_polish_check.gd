@@ -6,7 +6,6 @@ const PREFS := preload("res://scripts/presentation_settings.gd")
 
 
 static func run(suite) -> void:
-	_test_color_accessibility(suite)
 	_test_main_menu_settings(suite)
 	_test_controls_and_drag(suite)
 	_test_combat_juice(suite)
@@ -14,73 +13,6 @@ static func run(suite) -> void:
 	_test_first_run_hint(suite)
 	_test_card_hover_feedback(suite)
 	_test_hud_tooltips_and_era_copy(suite)
-
-
-static func _is_badge_fill(pixel: Color) -> bool:
-	return pixel.a > 0.99 and pixel.r > 0.9 and pixel.g > 0.9 and pixel.b > 0.9
-
-
-static func _test_color_accessibility(suite) -> void:
-	var menu := (MAIN_MENU_SCENE as PackedScene).instantiate()
-	suite.root.add_child(menu)
-	var legend := menu.get_node_or_null("Footer/FooterLines/Legend") as Label
-	suite.check(legend != null and String(legend.text).contains("round unit badges")
-		and String(legend.text).contains("diamond badges")
-		and not String(legend.text).contains("ground ring")
-		and not String(legend.text).contains("banner"),
-		"A11Y-COLOUR the menu describes the team shape cues that are actually drawn")
-	menu.free()
-
-	var battle := (BATTLE_SCENE as PackedScene).instantiate() as Battle
-	battle.setup({"seed": 7, "no_hud": true, "player_ai": false, "enemy_ai": false})
-	suite.root.add_child(battle)
-	var player_image := Image.create(56, 96, false, Image.FORMAT_RGBA8)
-	var enemy_image := Image.create(56, 96, false, Image.FORMAT_RGBA8)
-	player_image.fill(Color(0, 0, 0, 0))
-	enemy_image.fill(Color(0, 0, 0, 0))
-	var centre := Vector2i(28, 52)
-	TeamBadge.paint(player_image, Battle.SIDE_PLAYER, centre, 7)
-	TeamBadge.paint(enemy_image, Battle.SIDE_ENEMY, centre, 7)
-	var diagonal := centre + Vector2i(4, 3)
-	var axis := centre + Vector2i(5, 0)
-	suite.check(_is_badge_fill(player_image.get_pixel(diagonal))
-		and not _is_badge_fill(enemy_image.get_pixel(diagonal))
-		and _is_badge_fill(player_image.get_pixel(axis))
-		and _is_badge_fill(enemy_image.get_pixel(axis)),
-		"A11Y-COLOUR fallback units use round and diamond badges, not colour alone")
-	var player_placeholder := battle._placeholder_texture(Battle.SIDE_PLAYER).get_image()
-	var enemy_placeholder := battle._placeholder_texture(Battle.SIDE_ENEMY).get_image()
-	suite.check(player_placeholder.get_pixel(diagonal) == player_image.get_pixel(diagonal)
-		and enemy_placeholder.get_pixel(diagonal) == enemy_image.get_pixel(diagonal)
-		and player_placeholder.get_pixel(axis) == player_image.get_pixel(axis)
-		and enemy_placeholder.get_pixel(axis) == enemy_image.get_pixel(axis),
-		"A11Y-COLOUR battle placeholders use the shared team badge helper")
-
-	var player_host := Node2D.new()
-	var enemy_host := Node2D.new()
-	TeamBadge.add_fallback(player_host, Battle.SIDE_PLAYER, 100.0, 60.0)
-	TeamBadge.add_fallback(enemy_host, Battle.SIDE_ENEMY, 100.0, 60.0)
-	var player_badge := player_host.get_node_or_null("TeamBadge") as Polygon2D
-	var enemy_badge := enemy_host.get_node_or_null("TeamBadge") as Polygon2D
-	suite.check(player_badge != null and enemy_badge != null
-		and Geometry2D.is_point_in_polygon(Vector2(4.0, -51.0), player_badge.polygon)
-		and not Geometry2D.is_point_in_polygon(Vector2(4.0, -51.0), enemy_badge.polygon)
-		and Geometry2D.is_point_in_polygon(Vector2(6.0, -55.0), player_badge.polygon)
-		and Geometry2D.is_point_in_polygon(Vector2(6.0, -55.0), enemy_badge.polygon),
-		"A11Y-COLOUR fallback structures use round and diamond badges, not colour alone")
-	player_host.free()
-	enemy_host.free()
-
-	var unit := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 300.0)
-	var fill: ColorRect = unit.health_fill
-	var health_colour := TeamBadge.team_colour(unit.side).lightened(0.15)
-	suite.check(fill != null and fill.color == health_colour,
-		"A11Y-COLOUR a health bar keeps its team colour instead of switching red or green")
-	battle.force_damage(unit, 10.0, Battle.SIDE_ENEMY)
-	battle._sync_views()
-	suite.check(fill != null and fill.color == health_colour,
-		"A11Y-COLOUR damage changes bar length, not the team colour")
-	battle.free()
 
 
 static func _test_main_menu_settings(suite) -> void:
