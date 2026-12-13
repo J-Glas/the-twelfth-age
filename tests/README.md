@@ -42,6 +42,19 @@ starts without crash, reaches a configurable minimum duration (`--min-duration S
 and ends cleanly on a base-fall result; the per-match durations and the log summary are
 printed as evidence and the harness exits non-zero on failure.
 
+`test_ai_match_smoke.py` is the AI-vs-AI half of the issue #10 smoke gate:
+`python -m pytest tests/test_ai_match_smoke.py` (or `python tests/test_ai_match_smoke.py`)
+runs `game/tests/ai_match_smoke.gd` headless with both sides AI-driven at the fixed seed 12345
+on the default tier, stepping the real simulation in a tight loop (accelerated time scale, no
+rendered frames). It asserts the engine exits 0, the log carries no ERROR/FATAL/SCRIPT ERROR
+entries, the match reaches its end state or the 18-minute target with a reported result, at
+least one era transition happened and combat happened (units trained and killed), all inside a
+5-minute wall-clock budget, and it writes the engine log plus the JSON report to
+`reports/_ai_match_smoke/<UTC timestamp>/` (git-ignored) as release-note evidence. A Godot
+binary is required (pinned console exe, `GODOT` env var or godot/godot4 on PATH); running the
+same smoke against the Windows `.exe` build is the documented manual Windows step, never a CI
+blocker. The screenshot-capture half of issue #10 stays with `release_smoke.py -Interactive`.
+
 **Windows-only verification is manual QA and never blocks CI.** The steps that need a
 Windows desktop — local Windows build (`scripts/package_windows_zip.ps1`), itch.io butler
 push dry-run, in-game visual playtest, gamepad/keyboard input pass — are listed in
