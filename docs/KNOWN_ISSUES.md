@@ -83,7 +83,10 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
   it hunt unarmoured bodies from behind the melee front, while its pierce damage is
   wasted on plate and shields. It stays fragile in isolation - cloth armour means
   anything that reaches it deletes it - so it remains second-line support, never the
-  front line. Its stat line is unchanged.
+  front line. Its stat line is unchanged. As a movement trait it also declares
+  `kite_radius: 70`: when an enemy closes inside that radius, `_unit_think` in
+  `game/scripts/battle.gd` makes it back away at `move_speed` while still firing, so
+  only faster melee (e.g. the era 2 Plasma Blade) actually reaches it.
   Source: issue `#24`; `docs/decisions/2026-12-13-default-tier-and-fun-check.md`;
   `docs/decisions/2026-12-13-sun-archer-lane-role.md`; `tests/sun_archer_role_check.py`.
 

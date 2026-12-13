@@ -22,6 +22,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from checklib import check, finish
+
 ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "game"
 AGES = GAME / "data" / "ages.json"
@@ -35,18 +37,6 @@ MANIFEST = UNITS_DIR / "units_manifest.json"
 STATES = ("idle", "walk", "attack", "hit", "death")
 TEAMS = ("blue", "orange")
 
-failures: list[str] = []
-checks = 0
-
-
-def check(condition: bool, label: str, detail: str = "") -> None:
-    global checks
-    checks += 1
-    if condition:
-        print(f"ok    {label}")
-    else:
-        failures.append(label if not detail else f"{label} ({detail})")
-        print(f"FAIL  {label}  {detail}")
 
 
 def main() -> int:
@@ -112,18 +102,7 @@ def main() -> int:
     check(len(seen_units) == 9,
           "the three eras cover all nine units of the roster", str(len(seen_units)))
 
-    print(
-        json.dumps(
-            {
-                "suite": "animation_data",
-                "checks": checks,
-                "failures": len(failures),
-                "failed": failures,
-                "status": "PASS" if not failures else "FAIL",
-            }
-        )
-    )
-    return 0 if not failures else 1
+    return finish("animation_data")
 
 
 if __name__ == "__main__":

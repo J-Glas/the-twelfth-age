@@ -1,5 +1,4 @@
 extends "res://tests/test_harness.gd"
-
 ## Scene and data smoke verification (REQ-A01, A02, A08, A10, A12, B03, C03, C04, D02, D03,
 ## G05, G06, H05, I01, I03, I04).
 ##
@@ -12,39 +11,31 @@ extends "res://tests/test_harness.gd"
 ## cycle last as long as the unit's attack interval, does the HUD show a text label for
 ## every status. A green run here plus a green match_sim run is what "the game works
 ## headless" means.
-
 const EXPECTED_MIN_CHECKS := 545
-
 ## The scenes this suite builds, declared once each. Every check used to call `load()` with the
 ## same literal again, which is 30 identical loads of one resource and 30 chances for a typo.
 const BATTLE_SCENE := preload("res://scenes/battle.tscn")
 const MAIN_MENU_SCENE := preload("res://scenes/main_menu.tscn")
 const CREDITS_SCENE := preload("res://scenes/credits.tscn")
-
 const FATAL := preload("res://scripts/fatal_data.gd")
 const PixelChrome := preload("res://scripts/pixel_chrome.gd")
 const UxPolishCheck := preload("res://tests/ux_polish_check.gd")
-
 ## REQ-H05: the broken data set the refusal is measured against. It is written under
 ## `user://` and removed again, so `game/data` is never edited in place.
 const BROKEN_DIR := "user://broken_data"
-
 ## REQ-G05: how far the played attack cycle may sit from the unit's attack interval, as a
 ## fraction of that interval. The requirement sets the bar, so it lives in the checker and
 ## not in the balance data a designer may retune.
 const ATTACK_CYCLE_TOLERANCE := 0.25
-
 ## REQ-G05: the shortest cycle that still reads as motion rather than a pose swap.
 ## The smallest animation a cycle may ship. Two frames is a reaction (a flash and a recoil);
 ## one frame is a still. The floor was three while the roster was studio art with a three-frame
 ## hit; the curated CC0 pack draws two, and the check below holds the manifest to the frames the
 ## build actually has, so the floor stops a still from being called an animation.
 const MIN_CYCLE_FRAMES := 2
-
 ## REQ-I01: a sentinel no real colour can be. `Color.from_string` returns it when the text is
 ## not a colour, so an unparsable palette value is a failed check instead of a plausible black.
 const UNPARSED_COLOUR := Color(-1.0, -1.0, -1.0, -1.0)
-
 ## REQ-L01: the structure footprint contract, measured on visible pixels.
 ## `pipelines/ae_structure_contract.py` holds the same numbers for the delivery screen and for
 ## `tests/structure_import_check.py`; the fixture test at the bottom of this file fails if the
@@ -57,11 +48,7 @@ const MIN_VISIBLE_FILL := 0.90
 const MAX_SIDE_IMBALANCE := 0.02
 ## Below this share of the box width the delivery is a sliver rather than a narrow building.
 const MIN_VISIBLE_WIDTH_SHARE := 0.30
-
-
-
 var _started := false
-
 
 func _process(_delta: float) -> bool:
 	# The suites run on the first frame rather than in _initialize(): nodes added during
@@ -72,7 +59,6 @@ func _process(_delta: float) -> bool:
 		_started = true
 		_run_all()
 	return false
-
 
 func _run_all() -> void:
 	_test_data()
@@ -95,6 +81,8 @@ func _run_all() -> void:
 	_test_presentation_settings()
 	_test_recruitment()
 	_test_training_queue()
+	_test_queue_clicks()
+	_test_lethal_projectiles()
 	_test_playtest_regressions()
 	_test_era_specials()
 	_test_era_turrets()
@@ -120,9 +108,6 @@ func _run_all() -> void:
 	}
 	print(JSON.stringify(summary))
 	quit(0 if failures.is_empty() else 1)
-
-
-
 
 func _test_data() -> void:
 	var data := GameData.shared()
@@ -154,7 +139,6 @@ func _test_data() -> void:
 			var row := data.unit(unit_id)
 			check(int(row.get("era_index", 99)) <= era_index,
 				"era %d does not list a future unit" % era_index, String(unit_id))
-
 
 func _test_main_menu() -> void:
 	var scene: PackedScene = MAIN_MENU_SCENE
@@ -254,7 +238,6 @@ func _test_main_menu() -> void:
 				"REQ-L06 the credits screen's back cue resolves to a file")
 		credits.free()
 
-
 func _test_battle_layout() -> void:
 	var scene: PackedScene = BATTLE_SCENE
 	check(scene != null, "REQ-A02 the battle scene loads")
@@ -275,7 +258,6 @@ func _test_battle_layout() -> void:
 	battle.toggle_pause()
 	check(battle.snapshot()["paused"] == true, "REQ-A12 pausing is reflected in the state")
 	battle.free()
-
 
 func _test_battlefield_palette() -> void:
 	# REQ-I01: the battlefield has to read as a place, and the way it does so is data. Two
@@ -397,7 +379,6 @@ func _test_battlefield_palette() -> void:
 		str(backdrop.ground_y))
 	battle.free()
 
-
 func _test_animations() -> void:
 	var data := GameData.shared()
 	var scene: PackedScene = BATTLE_SCENE
@@ -417,7 +398,6 @@ func _test_animations() -> void:
 		var damage: int = int(data.unit(unit_id).get("damage", 0))
 		check(damage > 0, "REQ-D01 %s has a damage value" % unit_id)
 	battle.free()
-
 
 func _test_animation_state_blend() -> void:
 	var scene: PackedScene = BATTLE_SCENE
@@ -453,7 +433,6 @@ func _test_animation_state_blend() -> void:
 		and second_ghost.is_queued_for_deletion(),
 		"REQ-A08 a finished state blend frees its snapshot and restores opacity")
 	battle.free()
-
 
 func _test_attack_cycle_timing() -> void:
 	# REQ-G05: the swing a player sees has to last as long as the cooldown it belongs to.
@@ -496,7 +475,6 @@ func _test_attack_cycle_timing() -> void:
 				"%d built vs %d declared" % [built, cycle_frames])
 	battle.free()
 
-
 func _test_placeholder_fallback() -> void:
 	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
@@ -510,7 +488,6 @@ func _test_placeholder_fallback() -> void:
 			all_present = false
 	check(all_present, "REQ-C03 missing art falls back to a placeholder, not a crash")
 	battle.free()
-
 
 func _test_combat_feedback() -> void:
 	# REQ-D02: a hit must be visible. Three things are asserted, in the order a player
@@ -587,7 +564,6 @@ func _test_combat_feedback() -> void:
 		"REQ-D02 a base still shows its health as a bar over the roof")
 	battle.free()
 
-
 func _test_damage_number_border() -> void:
 	# REQ-D02 at the screen's edge: the number is placed at the unit, so a unit at the right
 	# edge of the view used to push its number past it - measured at x 1240 in
@@ -628,7 +604,6 @@ func _test_damage_number_border() -> void:
 	battle.step(1.0)
 	check(battle.floating.is_empty(), "REQ-D02 the edge numbers expire and free themselves")
 	battle.free()
-
 
 func _test_attack_types() -> void:
 	# REQ-H07: a counter is expressible as data, and expressing it changed nothing yet. The
@@ -768,7 +743,6 @@ func _test_attack_types() -> void:
 		"REQ-H07 a unit naming an undeclared attack type is a named data error",
 		str(patched.errors))
 	patched.unit_rows[0]["attack_type"] = saved
-
 
 func _test_combat_contact() -> void:
 	# REQ-I02: a damage number says how much, these three say that something touched
@@ -924,7 +898,6 @@ func _test_combat_contact() -> void:
 		"%s vs %s" % [String(with_fx["state"]).substr(0, 12),
 			String(without["state"]).substr(0, 12)])
 
-
 func _contact_trace(effects: bool) -> Dictionary:
 	## Play the same short engagement twice, once with the effects drawn and once without,
 	## and return the state digest each run reached.
@@ -943,7 +916,6 @@ func _contact_trace(effects: bool) -> Dictionary:
 	battle.free()
 	return trace
 
-
 func _effects_of_kind(battle: Battle, kind: String) -> Array:
 	var found: Array = []
 	for entry in battle.effects:
@@ -951,13 +923,11 @@ func _effects_of_kind(battle: Battle, kind: String) -> Array:
 			found.append(entry)
 	return found
 
-
 func _has_effect_node(battle: Battle, node: Node2D) -> bool:
 	for entry in battle.effects:
 		if entry.get("node", null) == node:
 			return true
 	return false
-
 
 func _test_hud() -> void:
 	var scene: PackedScene = BATTLE_SCENE
@@ -1089,7 +1059,6 @@ func _test_hud() -> void:
 		check(toggles.contains("Dust and debris: on"), "REQ-L04 the particles can be turned off")
 	battle.free()
 
-
 func _test_presentation_settings() -> void:
 	# Use a project-local temporary file so this check never reads or changes a player's
 	# real user:// settings. The JSON reader and Battle paths are the same as the shipped path.
@@ -1206,7 +1175,6 @@ func _test_presentation_settings() -> void:
 	check(DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) == OK,
 		"settings smoke removes its temporary profile")
 
-
 func _test_era_specials() -> void:
 	# One active ability per era, on a cooldown, with a cost (docs/GAME_DESIGN_SPEC.md §2).
 	# The claims are ordered by how badly each one breaks the game if it is wrong: the data
@@ -1303,7 +1271,6 @@ func _test_era_specials() -> void:
 			String(button.tooltip_text))
 	battle.free()
 
-
 func _test_era_turrets() -> void:
 	# Turrets are per era, and the slots a base has are a rule the data states: a base accepts
 	# balance.battlefield.turret_max_slots of them and refuses the next one with a reason.
@@ -1339,6 +1306,53 @@ func _test_era_turrets() -> void:
 			"REQ-A03 the turret on the field fights as its row says", turret.attack_type)
 	battle.free()
 
+func _test_queue_clicks() -> void:
+	var battle := BATTLE_SCENE.instantiate() as Battle
+	battle.setup({"no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var side := Battle.SIDE_PLAYER
+	battle.economy[side]["supplies"] = 100000.0
+	var unit_id := String(battle.data.roster(0)[0])
+	for index in range(3):
+		check(battle.train_unit(side, unit_id), "QA-01 enqueue order %d" % index)
+	var slot: Button = battle.hud._queue_slots[0]
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	slot.gui_input.emit(click)
+	slot.pressed.emit()
+	var refunded := battle.supplies(side)
+	click.double_click = true
+	slot.gui_input.emit(click)
+	slot.pressed.emit()
+	check(battle.queue_of(side).size() == 2 and battle.supplies(side) == refunded,
+		"QA-01 double-click refunds only one order")
+	click.double_click = false
+	slot.gui_input.emit(click)
+	battle._tick_queue(battle.build_seconds(unit_id))
+	slot.pressed.emit()
+	check(battle.queue_of(side).size() == 1 and battle.supplies(side) == refunded,
+		"QA-01 a release after training finishes leaves the replacement order alone")
+	battle.free()
+
+func _test_lethal_projectiles() -> void:
+	for winner in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+		var battle := BATTLE_SCENE.instantiate() as Battle
+		battle.setup({"no_hud": true, "player_ai": false, "enemy_ai": false})
+		root.add_child(battle)
+		for side in [winner, 1 - winner]:
+			var target: Battle.Fighter = battle.bases[1 - side]
+			battle.projectiles.append({
+				"side": side, "target": target, "x": target.x, "speed": 1.0,
+				"damage": target.max_health * 10.0, "splash": 0.0, "attack_type": "", "node": null,
+			})
+		battle.step(0.01)
+		var survivor: Battle.Fighter = battle.bases[winner]
+		var expected := "victory" if winner == Battle.SIDE_PLAYER else "defeat"
+		check(battle.ended and battle.result == expected and survivor.health == survivor.max_health
+			and battle.economy[1 - winner]["damage_dealt"] == 0,
+			"QA-05 the first lethal hit settles %s before the return shot" % expected)
+		battle.free()
 
 func _test_playtest_regressions() -> void:
 	var battle := BATTLE_SCENE.instantiate() as Battle
@@ -1445,7 +1459,6 @@ func _test_playtest_regressions() -> void:
 	check(is_equal_approx(first.x, second.x), "QA-05 defeat skips unit separation")
 	battle.free()
 
-
 func _test_training_queue() -> void:
 	# The training queue is a rule, not a widget (spec §3): five slots, one build at a time in
 	# the order they were ordered, a full refund when a slot is cancelled, and a queued body
@@ -1526,7 +1539,6 @@ func _test_training_queue() -> void:
 		"REQ-B07 the population cap counts the bodies already queued",
 		String(full["reason"]))
 	battle.free()
-
 
 func _test_recruitment() -> void:
 	# REQ-I03: the bar explains itself. The claim is read from the data first - a shortcut is
@@ -1717,8 +1729,6 @@ func _test_recruitment() -> void:
 	_test_unavailable_reasons(battle)
 	battle.free()
 
-
-
 func _test_card_press(battle: Battle) -> void:
 	## A card is a control, not a picture: pressing it deducts what it printed and the unit
 	## walks out when its build is done.
@@ -1740,7 +1750,6 @@ func _test_card_press(battle: Battle) -> void:
 	check(battle.population(Battle.SIDE_PLAYER) == units_before + 1,
 		"REQ-I03 the queued unit walks onto the field when its build is done",
 		"%d vs %d" % [battle.population(Battle.SIDE_PLAYER), units_before])
-
 
 func _test_unavailable_reasons(battle: Battle) -> void:
 	## What an unavailable card says: the battle's own reason, in words, not only a grey
@@ -1783,7 +1792,6 @@ func _test_unavailable_reasons(battle: Battle) -> void:
 	check(not full_reasons.is_empty(),
 		"REQ-I03 a full population is stated on the card, not only greyed in",
 		String(battle.hud.roster_cards()[0].info_label.text))
-
 
 func _test_end_overlay() -> void:
 	# REQ-A10, REQ-D03: a verdict the player never sees is not a verdict. The battle already
@@ -1903,7 +1911,6 @@ func _test_end_overlay() -> void:
 		"REQ-A10 the defeat overlay does not also claim a victory", defeat_text)
 	battle.free()
 
-
 func _test_era_cue() -> void:
 	# REQ-I04: an era advance is a moment, and the moment is one line on the top edge - not a
 	# number in the corner, and not a box standing over the lane. Four claims: the cue names the
@@ -1951,6 +1958,8 @@ func _test_era_cue() -> void:
 	battle.economy[Battle.SIDE_PLAYER]["experience"] = 100000.0
 	check(battle.advance_era(Battle.SIDE_PLAYER),
 		"REQ-I04 the player can advance an era to be cued")
+	battle.hud.handle_key_code(KEY_R)
+	check(battle.era_index(Battle.SIDE_PLAYER) == 1, "QA-02 rapid advance cannot skip an era")
 	check(cue.visible, "REQ-I04 the cue appears on an era advance")
 	var reached := battle.data.era(battle.era_index(Battle.SIDE_PLAYER))
 	var cue_text := String(battle.hud._era_cue_label.text)
@@ -1964,10 +1973,11 @@ func _test_era_cue() -> void:
 	check(cue.visible, "REQ-I04 the cue is still up half way through its time")
 	battle.hud._process(seconds * 0.5 + 0.05)
 	check(not cue.visible, "REQ-I04 the cue takes itself away without being dismissed")
+	battle.hud.handle_key_code(KEY_R)
+	check(battle.era_index(Battle.SIDE_PLAYER) == 2, "QA-02 a fresh advance works after the cue")
 	if FileAccess.file_exists(hint_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(hint_path))
 	battle.free()
-
 
 func _test_era_themes() -> void:
 	# REQ-L05: the interface is dressed in the era's plate, and the plate changes when the era
@@ -2056,7 +2066,6 @@ func _test_era_themes() -> void:
 		"%d of %d" % [themed_cards, battle.hud.roster_cards().size()])
 	battle.free()
 
-
 func _test_pixel_hud_chrome() -> void:
 	# T-005, BETA_DECISIONS "Pixel HUD & Cards": the battle interface is drawn, not filled. Three
 	# claims, and each is checkable without an opinion about taste:
@@ -2138,7 +2147,6 @@ func _test_pixel_hud_chrome() -> void:
 		"T-005 the overlay draws its chrome nearest-neighbour")
 	battle.free()
 
-
 func _test_scrolling_lane() -> void:
 	# The lane is wider than the window (spec §3): the field is 2560 px and the camera shows
 	# 1280 of it. Four claims: the field is wide enough to be worth panning, the camera cannot
@@ -2203,7 +2211,6 @@ func _test_scrolling_lane() -> void:
 			"REQ-L02 clicking the overview's middle shows the middle of the field")
 	battle.free()
 
-
 func _test_hud_stays_out_of_the_lane() -> void:
 	# The zero-slop rule, made measurable: no piece of the interface may sit over the band the
 	# fighters stand in. The band is derived from the data (ground line, drawn unit height and
@@ -2256,7 +2263,6 @@ func _test_hud_stays_out_of_the_lane() -> void:
 		"REQ-L05 no visible HUD element overlaps the fighting band",
 		"band %.0f..%.0f: %s" % [band_top, band_bottom, ", ".join(offenders)])
 	battle.free()
-
 
 func _test_structure_visuals() -> void:
 	# REQ-K01/K02/K03: the turret, the base and the projectile are the three things a player
@@ -2397,7 +2403,6 @@ func _test_structure_visuals() -> void:
 				"puff %.1f, roof %.1f, ground %.1f" % [puff_y, roof, battle._ground_y])
 	battle.free()
 
-
 func _test_team_identity() -> void:
 	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
@@ -2445,7 +2450,6 @@ func _test_team_identity() -> void:
 	check(enemy.anim.flip_h != unit.anim.flip_h,
 		"REQ-C04 the two sides face each other by direction as well")
 	battle.free()
-
 
 func _face_bias(image: Image):
 	## Positive when the FACE sits right of the head's own axis: the direction the drawing looks.
@@ -2498,7 +2502,6 @@ func _face_bias(image: Image):
 	var centre := sum / float(count)
 	var axis := 0.5 * (float(xmin) + float(xmax))
 	return (centre - axis) / maxf(float(xmax - xmin), 1.0)
-
 
 func _test_unit_facing() -> void:
 	## The moonwalk regression (REQ-C04), rebuilt around what the art actually is.
@@ -2619,7 +2622,6 @@ func _test_unit_facing() -> void:
 			"REQ-C04 %s is declared right-facing, as the package draws it" % unit_id,
 			battle.source_faces(unit_id))
 
-
 func _test_depth_ordering() -> void:
 	# REQ-G06: in a crowd the overlap has to read as depth, and an effect must never be
 	# hidden behind a body. Three claims are measured here, and the ordering of the claims is
@@ -2700,7 +2702,6 @@ func _test_depth_ordering() -> void:
 	check(_find_all(units_layer, "Label").is_empty(),
 		"REQ-G06 no floating text shares a layer with the unit bodies")
 	battle.free()
-
 
 func _test_data_failure() -> void:
 	# REQ-H05: a missing or malformed data file has to end in a named refusal, not in a
@@ -2821,7 +2822,6 @@ func _test_data_failure() -> void:
 	DirAccess.remove_absolute(BROKEN_DIR + "/structures.json")
 	DirAccess.remove_absolute(BROKEN_DIR)
 
-
 func _write(path: String, text: String) -> bool:
 	var handle := FileAccess.open(path, FileAccess.WRITE)
 	if handle == null:
@@ -2830,13 +2830,11 @@ func _write(path: String, text: String) -> bool:
 	handle.close()
 	return true
 
-
 func _any_message(messages: PackedStringArray, needle: String) -> bool:
 	for message in messages:
 		if String(message).contains(needle):
 			return true
 	return false
-
 
 func _test_generated_art() -> void:
 	## REQ-L01/L05: what is actually in the project, and whether the view uses it. Split into
@@ -2848,7 +2846,6 @@ func _test_generated_art() -> void:
 	_test_structure_contract_fixtures()
 	_test_delivered_art_bindings()
 	_test_backdrop_layers()
-
 
 func _test_art_manifest() -> void:
 	## The art manifest ships, counts, and claims no approval it has not been given.
@@ -2990,8 +2987,6 @@ func _test_art_manifest() -> void:
 				check(visible_w >= MIN_VISIBLE_WIDTH_SHARE * box_w,
 					"REQ-L01 %s %s is a building and not a sliver" % [era_id, kind],
 					"visible %.1f of %.0f px wide" % [visible_w, box_w])
-
-
 
 func _test_backdrop_layers() -> void:
 	## The built scene draws its backdrop from data: the plate, the midground and the
@@ -3187,8 +3182,6 @@ func _test_backdrop_layers() -> void:
 	battle.free()
 	ArtLibrary.clear_cache()
 
-
-
 func _era_phrase(count: int) -> String:
 	## The words a player reads for a given era count, so a check can hold the menu's scope
 	## line to the data without the test owning a second copy of the number.
@@ -3203,7 +3196,6 @@ func _era_phrase(count: int) -> String:
 			return "five eras"
 	return "%d eras" % count
 
-
 func _find_all(root_node: Node, type_name: String) -> Array:
 	var found: Array = []
 	for child in root_node.get_children():
@@ -3211,7 +3203,6 @@ func _find_all(root_node: Node, type_name: String) -> Array:
 			found.append(child)
 		found.append_array(_find_all(child, type_name))
 	return found
-
 
 func _png_size(bytes: PackedByteArray) -> Vector2i:
 	## The dimensions the PNG file itself declares, read from its IHDR chunk.
@@ -3225,17 +3216,14 @@ func _png_size(bytes: PackedByteArray) -> Vector2i:
 	# IHDR stores both dimensions big-endian, which is the opposite of decode_u32's order.
 	return Vector2i(_be32(bytes, 16), _be32(bytes, 20))
 
-
 func _be32(bytes: PackedByteArray, offset: int) -> int:
 	return (bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) 		| bytes[offset + 3]
-
 
 func _sha256(bytes: PackedByteArray) -> String:
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
 	context.update(bytes)
 	return context.finish().hex_encode()
-
 
 func _alpha_bounds(image: Image) -> Rect2i:
 	## The bounding box of every pixel at or above ALPHA_SOLID: what is actually drawn.
@@ -3270,7 +3258,6 @@ func _alpha_bounds(image: Image) -> Rect2i:
 		return Rect2i()
 	return Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1)
 
-
 func _structure_fill(image: Image, box: Vector2) -> float:
 	## Visible drawn height as a share of the declared footprint height, using the same fit
 	## `battle.gd: _add_structure_art` applies.
@@ -3282,7 +3269,6 @@ func _structure_fill(image: Image, box: Vector2) -> float:
 	var ratio := minf(box.y / float(maxi(image.get_height(), 1)),
 		box.x / float(maxi(image.get_width(), 1)))
 	return float(bounds.size.y) * ratio / box.y
-
 
 func _test_structure_contract_fixtures() -> void:
 	## REQ-L01: the gate above has to be able to fail, and to fail for the right reason.
@@ -3335,7 +3321,6 @@ func _test_structure_contract_fixtures() -> void:
 	check(_alpha_bounds(empty) == Rect2i() and is_zero_approx(_structure_fill(empty, box)),
 		"REQ-L01 an empty canvas is refused")
 
-
 func _fixture_canvas(canvas: Vector2i, draw_height: int, side_pad: int, bottom_pad: int,
 		off_centre: int, body_width: int = -1) -> Image:
 	## A transparent canvas with an opaque body of a known size in a known place, so the gate
@@ -3348,7 +3333,6 @@ func _fixture_canvas(canvas: Vector2i, draw_height: int, side_pad: int, bottom_p
 	var body := Rect2i(left, top, width, maxi(canvas.y - bottom_pad - top, 0))
 	image.fill_rect(body, Color(0.59, 0.55, 0.51, 1.0))
 	return image
-
 
 func _test_delivered_art_bindings() -> void:
 	## REQ-K03/K05/L06: the delivered drawings are not just files in the tree - the running game
