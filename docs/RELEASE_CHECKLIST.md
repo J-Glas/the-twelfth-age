@@ -1,0 +1,175 @@
+# RELEASE CHECKLIST — Age Evolution Open Beta v0.1 → itch.io
+
+Release moment: **2026-12-13 18:00 CET** (feature freeze Sunday 18:00 CET, `AGENTS.md`).
+Target: free Windows x64 `.zip` on itch.io, page title `Age Evolution - Open Beta v0.1`.
+Sources: `docs/factory/BETA_DECISIONS.md` (locked scope and distribution), `game/export_presets.cfg` (Windows Desktop preset), `docs/release/ITCH_IO_RELEASE_CHECKLIST.md` (store copy and upload steps), `docs/release/RELEASE_BLOCKERS.md` (open P0/P1 items), `docs/RELEASE_PROCESS.md` (licensing/disclosure), `scripts/package_windows_zip.ps1` / `scripts/export_windows.ps1` / `scripts/verify_export.ps1` (build, package, fresh-folder verify), `docs/qa/HUMAN_PLAYTEST_SCRIPT.md` (manual smoke test), `docs/release/ITCH_BETA_KIT.md` (feedback form questions).
+
+Owner legend: **agent** = run by the agent on a host with the repo tooling; **Jens** = owner-only step (Windows desktop, itch.io account, Google account). The agent never uploads to itch.io and never publishes; Jens completes steps 9–12 after all P0 blockers close.
+
+## Step 0 — Preconditions on master (owner: agent, verify: Jens)
+
+1. Checkout is clean and on the intended commit:
+   ```powershell
+   git status --porcelain   # must print nothing
+   git rev-parse --short HEAD
+   git branch --show-current   # master
+   ```
+2. All P0 items in `docs/release/RELEASE_BLOCKERS.md` (`P0-1` … `P0-7`) are closed/merged on `master`. Do not start the release with an open P0.
+3. Open P1 items are either resolved or explicitly documented as known limits in the store page copy (notably `P1-1` version label vs. binary stamp `0.3.0`, `P1-8` feedback form URL).
+
+Verification: `git status` clean, blocker table shows no open P0, commit hash recorded for the release notes.
+
+## Step 1 — Tooling on the build host (owner: agent or Jens on the Windows host)
+
+1. Run the bootstrap (installs Godot 4.7.2-stable console binary and Windows export templates into `tools/godot/`):
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1
+   powershell -ExecutionPolicy Bypass -File scripts/fetch_export_templates.ps1
+   ```
+2. Confirm the binary:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -Command "& 'tools/godot/Godot_v4.7.2-stable_win64_console.exe' --version"
+   ```
+
+Manual alternative if bootstrap cannot run (e.g. no network or fail-open download concern `P1-5`): download `Godot_v4.7.2-stable_win64_console.exe` and the matching `4.7.2-stable` Windows export templates from godotengine.org manually, place them under `tools/godot/` and `tools/godot/export_templates/4.7.2-stable/`, and pass explicit paths in step 3:
+```powershell
+-GodotPath "C:\path\to\Godot_v4.7.2-stable_win64_console.exe" -TemplatesDir "C:\path\to\templates"
+```
+
+Verification: `--version` prints `4.7.2.stable`; `export_windows.ps1` exits 0 (it exits 3 `BLOCKED` with the exact command to run if templates are missing — never download templates from anywhere else).
+
+## Step 2 — Full quality gates on the release commit (owner: agent)
+
+Run from the repo root, all must be green (`docs/stages/03_qa_and_export/CONTEXT.md`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite all
+python tests/controller_check.py
+ruff check
+gdlint game
+jscpd scripts/export_windows.ps1 scripts/verify_export.ps1 scripts/package_windows_zip.ps1 --silent
+python scripts/generate_third_party_notices.py --check
+```
+
+Godot script check (headless, windowless):
+```powershell
+powershell -ExecutionPolicy Bypass -Command "& 'tools/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path game --check-only --quit"
+```
+
+Secret scan:
+```powershell
+gitleaks detect --source .
+```
+Manual alternative for `gitleaks` (`P1-7`): the binary is not installed on every host — run it on any host where it is installed, or install it once at 0 EUR; record the host and date. Do not skip: mark `NOT VERIFIED` in the release notes if it truly cannot run.
+
+Verification: every command exits 0 / prints `status: PASS`. Record each command, exit code, and commit hash as evidence.
+
+## Step 3 — Build and package the Windows ZIP (owner: agent or Jens on the Windows host)
+
+One command builds the export, stages exactly the three player files, writes the deterministic ZIP plus SHA256 and manifest, and verifies the extracted build in a fresh temp folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/package_windows_zip.ps1
+```
+
+If Godot lives outside `tools/godot/`, add `-GodotPath` / `-TemplatesDir` as in step 1. Under the hood this runs `scripts/export_windows.ps1` (preset `Windows Desktop` in `game/export_presets.cfg`, output `game/export/windows/AgeEvolution.exe`, embedded PCK, x86_64) and then `scripts/verify_export.ps1` on the extracted copy.
+
+Verification:
+- Script prints a JSON line with `"suite": "package_windows_zip", "status": "PASS"` and `freshFolderStatus: PASS` (20 checks, `--selftest` plays a full match).
+- Artefacts exist:
+  - `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.zip`
+  - `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.zip.sha256`
+  - `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.manifest.json`
+- Archive contains only `AgeEvolution-OpenBeta-v0.1/AgeEvolution.exe`, `.../README.txt`, `.../THIRD_PARTY_NOTICES.txt` (the script itself fails on any other entry).
+
+## Step 4 — Record the artefact hashes (owner: agent)
+
+```powershell
+Get-Content game/export/release/AgeEvolution-OpenBeta-v0.1-win64.zip.sha256
+Get-Content game/export/release/AgeEvolution-OpenBeta-v0.1-win64.manifest.json
+```
+
+Verification: copy archive SHA256, archive byte size, and `gitCommit` from the manifest into the release notes (per `docs/RELEASE_PROCESS.md` section 3 step 7). Reproducibility check (optional, `RELEASE_BLOCKERS.md` precedent): rerun with `-SkipBuild` and confirm the identical SHA256.
+
+## Step 5 — Fresh-folder smoke test on a real Windows desktop (owner: Jens)
+
+1. Copy `AgeEvolution-OpenBeta-v0.1-win64.zip` to the Windows desktop.
+2. Extract the full archive into a **new, empty folder** (right-click → **Extract All…** → new folder). Do not run from the ZIP preview.
+3. Run `AgeEvolution.exe` from the extracted folder. If SmartScreen warns (no paid code-signing certificate): click **More info** → **Run anyway**.
+4. Complete the full 15-minute playtest in `docs/qa/HUMAN_PLAYTEST_SCRIPT.md`, recording PASS/FAIL/BLOCKED per timed step.
+5. Confirm the ZIP SHA256 on the desktop copy matches step 4 (`Get-FileHash`).
+
+Verification: playtest report has no unexplained `FAIL`; every untested step is marked `BLOCKED`, never `PASS`. This closes `P0-7`.
+
+## Step 6 — Capture final store screenshots (owner: agent, after pixel assets are merged)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/shoot.ps1 -Scene menu -Out itch_menu.png -Reimport
+powershell -ExecutionPolicy Bypass -File scripts/shoot.ps1 -Scene battle -Era 0 -Sim 45 -Out itch_era0.png
+powershell -ExecutionPolicy Bypass -File scripts/shoot.ps1 -Scene battle -Era 1 -Sim 45 -Out itch_era1.png
+powershell -ExecutionPolicy Bypass -File scripts/shoot.ps1 -Scene battle -Era 2 -Sim 45 -Out itch_era2.png
+powershell -ExecutionPolicy Bypass -File scripts/shoot.ps1 -Scene battle -Era 0 -Special 1 -Out itch_special.png
+powershell -ExecutionPolicy Bypass -File scripts/shoot.ps1 -Scene battle -Era 0 -Turrets 2 -Out itch_turrets.png
+```
+
+Screenshots are taken only in an explicit `-Interactive` pass; in background mode they are pending, never taken. Crop the cover image to `630x500` px. Do not publish placeholder screenshots (`docs/release/ITCH_IO_RELEASE_CHECKLIST.md` section 3).
+
+Verification: each PNG exists, shows the final pixel build, and matches its slot in the store-art table.
+
+## Step 7 — Create the beta feedback form (owner: Jens)
+
+1. In Google Forms, create a new form titled `Age Evolution — Open Beta v0.1 Feedback`.
+2. Add the ten questions **verbatim** from `docs/release/ITCH_BETA_KIT.md` ("Playtester survey"), keeping the labelled `1-5` endpoints as labelled scales.
+3. Copy the form's share link. This closes `P1-8`.
+
+Verification: every question matches the kit text; the link opens publicly without sign-in.
+
+## Step 8 — Store-policy disclosure check (owner: Jens, before upload)
+
+1. Open the current itch.io policy on AI-assisted / locally generated content.
+2. Record the check date in the release notes (`docs/RELEASE_PROCESS.md` section 4: store-policy obligation, check current wording, do not assume last year's).
+3. All artwork is original output of locally run Apache-2.0/MIT models plus human curation; Godot MIT notice ships as `THIRD_PARTY_NOTICES.txt` inside the ZIP.
+
+Verification: dated policy check recorded; disclosure decision (if any) documented.
+
+## Step 9 — Configure the itch.io project page (owner: Jens)
+
+Click path in the itch.io creator dashboard for the project:
+
+1. **Edit game** → **Title**: `Age Evolution - Open Beta v0.1`.
+2. **Classification**: `Game`; **Kind of project**: `Downloadable`.
+3. **Pricing**: `No payments (Free)` — 0 EUR, no paid tiers.
+4. **Uploads** → **Upload files**: select `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.zip`; mark the file **Windows** (x64). Verify the displayed file name and size against the step 4 manifest.
+5. **Description**: paste the ready-to-paste copy from `docs/release/ITCH_IO_RELEASE_CHECKLIST.md` section 2 (short tagline, full description, install + SmartScreen note). Verify the controls table against the final merged build before pasting.
+6. Replace `[INSERT GOOGLE FORM URL]` with the step 7 form link under **Send Feedback**.
+7. **Screenshots**: upload the step 6 captures (cover `630x500`, menu, era 1/2/3 battles, special VFX, turrets).
+8. **Visibility**: set **Draft** (or **Restricted** with a test key), save.
+
+Verification: page preview shows title, free pricing, one Windows ZIP with the correct SHA256/size, description, form link, and screenshots.
+
+## Step 10 — Private download test, then publish (owner: Jens)
+
+1. While still Draft/Restricted, download the ZIP from the itch.io page with a fresh browser session (incognito).
+2. Extract to a fresh folder, run `AgeEvolution.exe`, confirm the menu and one battle load (short smoke, not the full playtest).
+3. Compare the downloaded file hash with step 4: `Get-FileHash AgeEvolution-OpenBeta-v0.1-win64.zip -Algorithm SHA256`.
+4. Switch visibility to **Public** at the release moment (2026-12-13 18:00 CET).
+
+Verification: downloaded hash equals the manifest hash; page is public; store copy live with the feedback form link.
+
+## Step 11 — Post-release record (owner: agent)
+
+1. Append the release entry to the release notes: commit hash, Godot `4.7.2-stable`, archive name, byte size, SHA256, fresh-folder verdict, playtest result, policy-check date, itch.io page URL.
+2. Update `docs/release/RELEASE_BLOCKERS.md` and `docs/STATE.md` statuses to their final values (`DONE` / `NOT VERIFIED` only — never mark unrun work as passed).
+
+Verification: every recorded claim has a command, file, or dated evidence behind it.
+
+## Known manual fallbacks (no step is blocked by missing tooling)
+
+| Step | Automated path | Manual alternative |
+| --- | --- | --- |
+| 1 | `scripts/bootstrap.ps1` + `fetch_export_templates.ps1` | Manual download of Godot 4.7.2-stable + templates, `-GodotPath` / `-TemplatesDir` flags |
+| 2 | `gitleaks detect` | Run on any host with `gitleaks` installed; otherwise record `NOT VERIFIED` (P1-7) |
+| 3 | `package_windows_zip.ps1` (build + ZIP + fresh verify) | `export_windows.ps1` then `verify_export.ps1 -ExePath game/export/windows/AgeEvolution.exe`, stage the 3 files by hand into `AgeEvolution-OpenBeta-v0.1/` and zip |
+| 5 | Fresh-folder extract + `HUMAN_PLAYTEST_SCRIPT.md` | Already manual by design — requires a human at a Windows desktop |
+| 7 | Google Forms | Any public form tool with the same 10 questions; link goes on the page |
+| 9–10 | itch.io dashboard | Browser-only; no API token or paid service needed |
