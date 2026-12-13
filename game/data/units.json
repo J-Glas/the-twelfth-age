@@ -32,7 +32,7 @@
    "cost": 34,
    "health": 68,
    "damage": 11,
-   "attack_type": "pierce",
+   "attack_type": "fire",
    "armor_class": "cloth",
    "attack_range": 158,
    "attack_interval": 1.55,
@@ -41,7 +41,7 @@
    "projectile_speed": 420,
    "splash_radius": 0,
    "bounty": 13,
-   "blurb": "Fires over the front line. Fragile the moment anything reaches it."
+   "blurb": "Keep behind Temple Guards. Fire arrows punish Minotaurs and cloth, but bronze resists them."
   },
   {
    "id": "mythic_minotaur",
