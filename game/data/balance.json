@@ -6,11 +6,11 @@
   "build_seconds_per_cost": 0.09,
   "supply_cap": 1800,
   "kill_bounty_multiplier": 1.0,
-  "damage_experience_per_point": 0.5,
-  "kill_experience_fraction": 0.6
+  "damage_experience_per_point": 0.004,
+  "kill_experience_fraction": 0.004
  },
  "match": {
-  "_about": "Match pacing and endgame rules. Target (docs/factory/BETA_DECISIONS.md, issue #25): default-difficulty (Veteran) matches reach Era 1 partway through and resolve on a destroyed base in the 10-15 minute (600-900 s) band. All pacing knobs for this target are centralized in balance.json: time_limit_seconds (1080 s = 18 min hard ceiling), attrition.starts_after_seconds (720 s = 12 min onset), attrition.base_decay_fraction_per_second (0.005), and the default tier's difficulty.tiers[veteran].income_scale (1.18). The XP rates match the golden scenario’s original economy. Attrition alone takes until 920 s to destroy an undamaged base, leaving time for double gold.",
+  "_about": "Match pacing and endgame rules. Target (docs/factory/BETA_DECISIONS.md, issue #25): default-difficulty (Veteran) matches reach Era 1 partway through and resolve on a destroyed base in the 10-15 minute (600-900 s) band. All pacing knobs for this target are centralized in balance.json: time_limit_seconds (1080 s = 18 min hard ceiling), attrition.starts_after_seconds (720 s = 12 min onset), attrition.base_decay_fraction_per_second (0.005), and the default tier's difficulty.tiers[veteran].income_scale (1.18). Early-game economy and unit stats are unchanged so docs/GOLDEN_MATCH.json and the duel matrix remain exact.",
   "population_cap": 12,
   "time_limit_seconds": 1080,
   "fixed_timestep_hz": 60,
