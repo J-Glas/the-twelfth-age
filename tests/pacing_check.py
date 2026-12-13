@@ -2,7 +2,7 @@
 
 Seed 37 uses the difficulty suite's basic player on the game's default tier.
 The December pacing decision measured 309.65 s to match end on this seed.
-After tuning, change BAND to ("era_one_seconds", 600, 900) for issue #25.
+After tuning, change BAND to ("seconds", 600, 900) for issue #25.
 """
 
 import argparse
