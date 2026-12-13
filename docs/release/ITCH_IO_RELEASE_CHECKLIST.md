@@ -63,6 +63,10 @@ any upload or publication. Only Jens handles a later release after the
    can edit the intended draft. Copy the owner and project slug from its URL.
    Check the page fields, comments, Windows platform, cover and gallery against
    the kit locally. Record the current AI asset disclosure requirements and date.
+   **P1-8 — BLOCKED** until the owner supplies the confirmed Google Form link.
+   Before publication, open the link from “Feedback and bug reports” in a private
+   browser window and verify that players can access the form without owner permissions.
+   Confirm that comments are enabled as a fallback.
    Check any existing channel named `windows` belongs to this project and platform.
    Leave the dashboard unchanged.
 

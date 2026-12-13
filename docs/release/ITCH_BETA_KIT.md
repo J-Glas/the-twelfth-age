@@ -13,6 +13,8 @@ The [player guide](../PLAYER_GUIDE.md) covers controls and installation in detai
 | Cover | Crop a copy of `reports/_release_screenshots/menu.png` to 630×500 with the title centered. Review at thumbnail size. |
 | Gallery | From `reports/_release_screenshots/`, use `mythic_dawn.png`, `arcane_empire.png`, `orbital.png`, then `victory.png` in order. |
 
+**Owner only** — Before publishing, link the words “Google Form” in “Feedback and bug reports” to the confirmed Google Form URL. Keep itch.io comments enabled as a fallback.
+
 ## itch.io store page copy
 
 ### Page title
@@ -136,7 +138,7 @@ Play two or three battles, then tell us what you think. The most useful feedback
 specific: which unit felt useless, which fight felt unreadable, which tier felt
 unfair, and whether you wanted one more match after the first result.
 
-Leave feedback in the comments on this page.
+Share your feedback through the Google Form. If you can’t open it, leave a comment on this page.
 
 Please include `Open Beta v0.1`, your Windows version, the difficulty tier, what you
 expected, what happened instead, and whether it repeats; a screenshot or short video
