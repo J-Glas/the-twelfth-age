@@ -84,7 +84,7 @@ def main() -> int:
 
     # Negative checks: the gate must bite. Strip the terminators -> a crash is counted and
     # the thresholds fail; halve the FPS -> the FPS gates fail.
-    stripped = "\n".join(line for line in text.splitlines() if not line.startswith("SOAK-END")) + "\n"
+    stripped = "\n".join(l for l in text.splitlines() if not l.startswith("SOAK-END")) + "\n"
     bad_crash = soak_test.summarize(soak_test.parse_soak_log(stripped))
     expect(bad_crash["crashes"] >= 1, "log without SOAK-END counts as a crash")
     expect(soak_test.evaluate(bad_crash), "log without SOAK-END fails evaluate()")

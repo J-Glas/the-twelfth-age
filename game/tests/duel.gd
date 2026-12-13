@@ -226,8 +226,6 @@ func _run_all() -> void:
 		"REQ-G02 replaying a duel reproduces it exactly",
 		"%d of %d" % [reproduced, replays.size()])
 
-	_check_protected_archer()
-
 	var summary: Dictionary = matrix["summary"]
 	print(JSON.stringify({
 		"suite": "duel",
@@ -247,46 +245,6 @@ func _run_all() -> void:
 		"summary": summary,
 	}))
 	quit(0 if failures.is_empty() else 1)
-
-
-func _check_protected_archer() -> void:
-	var data := GameData.shared()
-	var guard_cost := float(data.unit("mythic_hoplite")["cost"])
-	var mixed_cost := guard_cost + float(data.unit("mythic_sun_archer")["cost"])
-	# Round to the nearest whole Guard so the control gets the slightly larger budget.
-	var guard_count := roundi(mixed_cost / guard_cost)
-	var mixed_hp := _minotaur_health(["mythic_hoplite", "mythic_sun_archer"])
-	var guards: Array = []
-	guards.resize(guard_count)
-	guards.fill("mythic_hoplite")
-	var guards_hp := _minotaur_health(guards)
-	check(mixed_hp < guards_hp,
-		"A protected Sun Archer leaves less Minotaur health after four seconds",
-		"mixed %.1f HP (%.0f gold), %d Guards %.1f HP (%.0f gold)"
-			% [mixed_hp, mixed_cost, guard_count, guards_hp, guard_count * guard_cost])
-
-
-func _minotaur_health(line: Array) -> float:
-	var battle := _new_battle(int(SEEDS[0]))
-	var mid := float(battle.data.balance["battlefield"]["width"]) * 0.5
-	var x := mid - APPROACH_OFFSET
-	var defenders: Array = []
-	for id in line:
-		var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, id, x)
-		defenders.append(fighter)
-		x -= 2.0 * fighter.radius
-	var enemy := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_minotaur",
-		mid + APPROACH_OFFSET)
-	for tick in range(roundi(4.0 / DT)):
-		battle.step(DT)
-	if line.has("mythic_sun_archer"):
-		var guard: Battle.Fighter = defenders[0]
-		var archer: Battle.Fighter = defenders[1]
-		check(guard.alive and guard.health < guard.max_health and archer.health == archer.max_health,
-			"The Guard takes the hit while the Sun Archer stays unharmed")
-	var remaining := maxf(enemy.health, 0.0)
-	battle.free()
-	return remaining
 
 
 # --- playing one duel -------------------------------------------------------------------

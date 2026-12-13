@@ -6,8 +6,8 @@
    "index": 0,
    "name": "Mythic Dawn",
    "advance_experience": 0,
-   "base_health": 6000,
-   "supply_per_second": 5.5,
+   "base_health": 1500,
+   "supply_per_second": 2.75,
    "units": [
     "mythic_hoplite",
     "mythic_sun_archer",
@@ -22,8 +22,8 @@
    "index": 1,
    "name": "Arcane Empire",
    "advance_experience": 90,
-   "base_health": 8400,
-   "supply_per_second": 7.0,
+   "base_health": 2100,
+   "supply_per_second": 3.5,
    "units": [
     "arcane_paladin",
     "arcane_alchemist",
@@ -38,8 +38,8 @@
    "index": 2,
    "name": "Orbital Sci-Fi",
    "advance_experience": 320,
-   "base_health": 11600,
-   "supply_per_second": 9.0,
+   "base_health": 2900,
+   "supply_per_second": 4.5,
    "units": [
     "orbital_blade",
     "orbital_railgun",

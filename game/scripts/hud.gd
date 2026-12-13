@@ -18,10 +18,9 @@ const PREFS := preload("res://scripts/presentation_settings.gd")
 ## an unavailable card carries the reason the battle's own can_train() gave.
 ##
 ## The two moments a match has are presented rather than reported (REQ-I04): an era advance is
-## announced by a one-line band across the top edge that takes itself away, with a sound cue and
-## a line in the event log beside it, and the end of a match is a panel that states the outcome,
-## the era reached, the units trained and the match time next to both ways out. Neither covers
-## the field while the match runs.
+## announced by a one-line band across the top edge that takes itself away, and the end of a
+## match is a panel that states the outcome, the era reached, the units trained and the match
+## time next to both ways out. Neither covers the field while the match runs.
 ##
 ## The plate around all of it is the era's (REQ-L05): three themes - stone and bronze, iron and
 ## arcane gold, slate and cyan - swapped the moment the player's era changes, so the interface
@@ -53,14 +52,9 @@ const TOP_EDGE_Y := 26.0
 ## controls a new player needs first. It is shown once on a fresh profile and then remembered,
 ## so it reuses the existing one-line band instead of adding a screen or a box over the lane.
 const FIRST_RUN_HINT_SECONDS := 12.0
-const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-9 train  ·  Q turret  ·  "
+const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-3 train  ·  Q turret  ·  "
 	+ "Space special  ·  R era  ·  A/D pan  ·  Esc pause")
 const HINT_SEEN_KEY := "battle_hint_seen"
-
-## The Sell button's standing explanation, kept in one place so the refresh that appends the
-## empty state ("no turret mounted") cannot drift from the text the button was built with.
-const SELL_TURRET_TOOLTIP := ("Sell your oldest mounted turret for 50% gold refund "
-	+ "and free its tower slot. Key E.")
 
 ## Where the lane overview strip starts, and how much room the corner row may take before it
 ## shortens the strip. Both are geometry: the strip reports the camera, so it must neither run
@@ -105,18 +99,8 @@ var _era_cue_warning: bool = false
 ## True while the cue is showing the first-run hint rather than an era announcement.
 var _first_run_hint_active: bool = false
 var _notice_timer: float = 0.0
-## True once the one-shot attrition warning has been shown for this match (issue #17).
-var _attrition_warned: bool = false
 var _gold_flash_timer: float = 0.0
 var _accent_flash_timer: float = 0.0
-## The event log (REQ-I04): the last few announcements the match made, one line each,
-## newest on top, in the upper HUD margin below the lane overview so the field is never
-## covered. The cap keeps the log inside that margin: four 13 px lines with 1 px
-## separations take 55 px from y=50, so the last line ends by y=105, above the open
-## lane's 110 px mark (REQ-L01, REQ-L05).
-const EVENT_LOG_LINES := 4
-var _event_log: VBoxContainer
-var _event_entries: Array = []
 ## The era plate the interface is currently wearing, as the key `UITheme` knows. Empty until
 ## the first theme is applied, which is what makes the first application unconditional.
 var _theme_era: String = ""
@@ -163,10 +147,6 @@ class TeamBadge:
 			draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), ink, 2.0)
 var _player_base_bar: ProgressBar
 var _enemy_base_bar: ProgressBar
-## The experience bar under the player's line: the share of the next era's XP threshold
-## already banked, so era progress reads at a glance instead of only as the "XP x/y" text
-## (issue #17). It wears the era's accent, the same plate language as the health bars.
-var _xp_bar: ProgressBar
 ## The match controls in the top-right corner: the speed toggle and the pause button. Both are
 ## presentation, and neither changes a rule.
 var _speed_button: Button
@@ -178,7 +158,6 @@ var _special_button: Button
 var _queue_row: HBoxContainer
 var _queue_slots: Array = []
 var _era_unlock_ms := 0
-var _turret_unlock_ms := 0
 var _queue_caption: Label
 ## The lane overview: where the view is in a field wider than the window.
 var _overview: Overview
@@ -232,14 +211,13 @@ func _build() -> void:
 	player_stack.add_theme_constant_override("separation", 2)
 	player_row.add_child(player_stack)
 	_player_info = _label(player_stack, "", BLUE, 13)
-	_player_info.tooltip_text = ("Your era (current of total), gold, army size and base "
-		+ "health. The thin bar under this line is your experience toward the next era.")
+	_player_info.tooltip_text = ("Your era (current of total), gold, experience toward the "
+		+ "next era, army size and base health.")
 	# Godot 4 Labels default to MOUSE_FILTER_IGNORE and never answer a hover, so a tooltip
 	# set on one is invisible until the label is told to pass the pointer through (the guide
 	# does the same for its tooltip labels).
 	_player_info.mouse_filter = Control.MOUSE_FILTER_PASS
 	_player_base_bar = _health_bar(player_stack, BLUE)
-	_xp_bar = _xp_progress_bar(player_stack)
 
 	var enemy_row := HBoxContainer.new()
 	enemy_row.add_theme_constant_override("separation", 6)
@@ -336,7 +314,6 @@ func _build() -> void:
 	_pause_sheet = _build_pause_sheet()
 	_end_panel = _build_end_panel()
 	_era_cue = _build_era_cue()
-	_event_log = _build_event_log()
 	_apply_era_theme()
 	_maybe_show_first_run_hint()
 
@@ -397,28 +374,6 @@ func _health_bar(parent: Node, colour: Color) -> ProgressBar:
 	if back != null:
 		bar.add_theme_stylebox_override("background", back)
 	var fill := Pixel.bar_fill(colour.darkened(0.1))
-	if fill != null:
-		bar.add_theme_stylebox_override("fill", fill)
-	parent.add_child(bar)
-	return bar
-
-
-func _xp_progress_bar(parent: Node) -> ProgressBar:
-	## The experience-toward-next-era bar: a slimmer sibling of the base health bar, in the
-	## era's accent, so the XP threshold of PR #29's XP-only advance reads as a fill and not
-	## only as the "XP x/y" text on the info line. It reads the battle's own
-	## era_advance_experience() and never re-decides the rule.
-	var bar := ProgressBar.new()
-	bar.name = "XpBar"
-	bar.custom_minimum_size = Vector2(300, 5)
-	bar.show_percentage = false
-	bar.max_value = 100.0
-	bar.value = 0.0
-	bar.mouse_filter = Control.MOUSE_FILTER_PASS
-	var back := Pixel.well(_theme_era)
-	if back != null:
-		bar.add_theme_stylebox_override("background", back)
-	var fill := Pixel.bar_fill(Color(UI.palette(_theme_era)["accent"]))
 	if fill != null:
 		bar.add_theme_stylebox_override("fill", fill)
 	parent.add_child(bar)
@@ -487,15 +442,20 @@ func _bottom_bar() -> void:
 	_turret_button.tooltip_text = ("Mount a defensive turret on your base tower. "
 		+ "It fires on the nearest enemy in range. Key Q.")
 	_sell_turret_button = _button(actions, "Sell [E]", _sell_turret)
-	_sell_turret_button.tooltip_text = SELL_TURRET_TOOLTIP
+	_sell_turret_button.tooltip_text = ("Sell your oldest mounted turret for 50% gold refund "
+		+ "and free its tower slot. Key E.")
 	var base_button := _button(actions, "Reinforce [B]", _upgrade_base, "icon_reinforce")
 	base_button.tooltip_text = ("Raise the base health pool. It raises the ceiling; it does "
 		+ "not repair the damage the base has already taken. Key B.")
 	var effects_button := _button(actions, "Effects [V]", func() -> void: _toggle_effects())
 	effects_button.tooltip_text = ("Turn the smoke, dust and sparks on or off. The fighting "
 		+ "and the damage numbers are unchanged either way. Key V.")
-	var menu_button := _button(actions, "Match menu", func() -> void: battle.toggle_pause())
-	menu_button.tooltip_text = "Pause to restart or leave this match. Esc resumes play."
+	var restart_button := _button(actions, "Restart", func() -> void: battle.restart())
+	restart_button.tooltip_text = ("Start the same match again from the beginning, with a "
+		+ "fresh field on both sides.")
+	var menu_button := _button(actions, "Menu", func() -> void: _to_menu())
+	menu_button.tooltip_text = ("Leave this match and go back to the main menu. The match is "
+		+ "not saved.")
 
 	var spacer := Control.new()
 	spacer.name = "ActionSpacer"
@@ -641,31 +601,27 @@ func _build_queue_slot(index: int) -> Button:
 	fill.size = Vector2(0, 4)
 	slot.add_child(fill)
 	slot.set_meta("fill", fill)
-	# Capture the displayed order on mouse down. Training can finish before release.
-	slot.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			slot.set_meta("pressed_order", -1 if event.double_click else slot.get_meta("order_id", -1))
-	)
 	# Bind the order on press in case training completes before release.
 	slot.button_down.connect(func() -> void:
 		var orders: Array = battle.queue_of(Battle.SIDE_PLAYER)
 		if index < orders.size():
 			slot.set_meta("pressed_order", orders[index]["order_id"])
 	)
-	slot.pressed.connect(func() -> void: _cancel_queued(slot, index))
+	slot.pressed.connect(func() -> void: _cancel_queued(index))
 	_queue_row.add_child(slot)
 	return slot
 
 
-func _cancel_queued(slot: Button, index: int) -> void:
+func _cancel_queued(index: int) -> void:
+	var slot: Button = _queue_slots[index]
+	var now := Time.get_ticks_msec()
 	if not slot.has_meta("pressed_order"):
 		return
-	var order_id := int(slot.get_meta("pressed_order", -1))
-	slot.set_meta("pressed_order", -1)
-	var now := Time.get_ticks_msec()
+	var order_id := int(slot.get_meta("pressed_order"))
+	slot.remove_meta("pressed_order")
 	if now < int(slot.get_meta("unlock_ms", 0)):
 		return
-	if order_id >= 0 and battle.cancel_queued(Battle.SIDE_PLAYER, index, order_id):
+	if battle.cancel_queued(Battle.SIDE_PLAYER, index, order_id):
 		slot.set_meta("unlock_ms", now + REPEAT_GUARD_MS)
 		_ui_sound("click")
 		_refresh_queue_slots()
@@ -679,32 +635,26 @@ func on_queue_changed() -> void:
 	_refresh_queue_slots()
 
 
-func _refresh_queue_slots(rows = null) -> void:
+func _refresh_queue_slots() -> void:
 	if _queue_slots.is_empty():
 		return
-	# `rows` is the queue the caller's snapshot already built: `_refresh` runs every frame and
-	# must not pay for a second `battle.snapshot()` (two side dictionaries and four unit-list
-	# arrays each call) just to paint the queue strip. Callers without a snapshot pass nothing.
-	if rows == null:
-		rows = (battle.snapshot()["sides"]["player"].get("queue", []) as Array)
-	var queue_rows: Array = rows
+	var rows: Array = (battle.snapshot()["sides"]["player"].get("queue", []) as Array)
 	if _queue_caption != null:
-		var full := queue_rows.size() >= _queue_slots.size()
+		var full := rows.size() >= _queue_slots.size()
 		_queue_caption.text = "QUEUE FULL" if full else "QUEUE %d/%d" % [
-			queue_rows.size(), _queue_slots.size()]
+			rows.size(), _queue_slots.size()]
 		_queue_caption.add_theme_color_override("font_color", ORANGE if full else DIM)
 	for index in range(_queue_slots.size()):
 		var slot: Button = _queue_slots[index]
 		var fill: ColorRect = slot.get_meta("fill")
-		if index >= queue_rows.size():
+		if index >= rows.size():
 			slot.text = ""
 			slot.disabled = true
 			slot.tooltip_text = "An empty queue slot. Queued units are built here, one at a " \
 				+ "time, in the order you ordered them."
 			fill.size = Vector2(0, 4)
 			continue
-		var row: Dictionary = queue_rows[index]
-		slot.set_meta("order_id", row["order_id"])
+		var row: Dictionary = rows[index]
 		var unit := battle.data.unit(String(row.get("unit_id", "")))
 		slot.disabled = false
 		slot.text = "%d" % (index + 1) if String(unit.get("name", "")) == "" \
@@ -812,10 +762,8 @@ func _build_pause_sheet() -> Control:
 	_button(actions, "Main menu", func() -> void: _to_menu())
 
 	var keys_hint := _label(column,
-		"Keys: 1-9 Train | Q/E Turret | Space Special | R Era | A/D Pan | Esc Pause | F11 Full",
+		"Keys: 1-3 Train | Q/E Turret | Space Special | R Era | A/D Pan | Esc Pause | F11 Full",
 		DIM, 11)
-	# The roster is cumulative, so the printed card keys run 1-9 from the second era on; the
-	# old "1-3" line taught a player to ignore the keys the cards actually print.
 	keys_hint.name = "KeysHint"
 
 	var rule := ColorRect.new()
@@ -1082,41 +1030,6 @@ func _build_era_cue() -> Control:
 	return panel
 
 
-func _build_event_log() -> VBoxContainer:
-	## The running log of the match's own announcements: a few lines in the upper HUD
-	## margin, below the lane overview, so it sits on the HUD's edge and never over the
-	## lane or the fighting band (REQ-L01, REQ-L05, spec §4). Anchored to the top edge
-	## rather than to the bottom panel: the bottom panel's top edge is 592 and the ground
-	## line is 580, so anything measured up from it lands in the open lane. From y=50
-	## the four capped lines end by y=105, above the lane's 110 px mark.
-	## It ignores the mouse; there is nothing to click, it only records.
-	var box := VBoxContainer.new()
-	box.name = "EventLog"
-	box.add_theme_constant_override("separation", 1)
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.position = Vector2(OVERVIEW_LEFT, TOP_EDGE_Y + 24.0)
-	_root.add_child(box)
-	return box
-
-
-func _log_event(text: String) -> void:
-	## One line into the event log, stamped with the match clock and newest on top. The cap
-	## trims the oldest line, so the log is a window on the last few moments, not a scroll.
-	if _event_log == null or not is_instance_valid(_event_log):
-		return
-	var stamped := "%d:%02d  %s" % [int(battle.match_time) / 60, int(battle.match_time) % 60, text]
-	var line := _label(_event_log, stamped, DIM, 10)
-	line.name = "EventLine"
-	# Newest on top in the container's visual order too, so what is drawn matches
-	# _event_entries and the docstring.
-	_event_log.move_child(line, 0)
-	_event_entries.push_front(line)
-	while _event_entries.size() > EVENT_LOG_LINES:
-		var old: Control = _event_entries.pop_back()
-		_event_log.remove_child(old)
-		old.queue_free()
-
-
 func _maybe_show_first_run_hint() -> void:
 	## A fresh profile gets one line naming the goal and the controls, on the same cue band an
 	## era announcement uses, so it covers no frame of the match. It is remembered after the
@@ -1184,17 +1097,12 @@ func _apply_era_theme() -> void:
 		_notice.add_theme_color_override("font_color",
 			Color(p["ink"]).lerp(ORANGE, 0.45))
 	# The bars keep their team colour and take the era's well behind them, so the strip reads
-	# as part of the same plate instead of as a bar from a previous age. The XP bar takes the
-	# era's accent as its fill, so era progress wears the same plate language as everything else.
+	# as part of the same plate instead of as a bar from a previous age.
 	var back := Pixel.well(key)
-	for bar in [_player_base_bar, _enemy_base_bar, _xp_bar]:
+	for bar in [_player_base_bar, _enemy_base_bar]:
 		if bar == null or back == null:
 			continue
 		bar.add_theme_stylebox_override("background", back)
-	if _xp_bar != null:
-		var xp_fill := Pixel.bar_fill(Color(p["accent"]))
-		if xp_fill != null:
-			_xp_bar.add_theme_stylebox_override("fill", xp_fill)
 	if _special_button != null and _special_button.get_meta("fill") != null:
 		var fill: ColorRect = _special_button.get_meta("fill")
 		fill.color = Color(p["accent"], 0.28)
@@ -1272,12 +1180,6 @@ func _process(delta: float) -> void:
 		_era_cue.modulate.a = pulse
 	_refresh()
 	_handle_keys()
-
-
-func _input(event: InputEvent) -> void:
-	# Space is polled below. Keep Godot's ui_accept from also pressing a focused button.
-	if event is InputEventKey and event.keycode == KEY_SPACE and battle != null and not battle.ended:
-		get_viewport().set_input_as_handled()
 
 
 func _handle_keys() -> void:
@@ -1393,7 +1295,7 @@ func _toggle_effects() -> void:
 
 
 func _advance_era() -> void:
-	if _blocked_by_pause() or _accent_flash_timer > 0.0:
+	if _blocked_by_pause():
 		return
 	var now := Time.get_ticks_msec()
 	if now >= _era_unlock_ms and battle.advance_era(Battle.SIDE_PLAYER):
@@ -1403,9 +1305,7 @@ func _advance_era() -> void:
 func _buy_turret() -> void:
 	if _blocked_by_pause():
 		return
-	var now := Time.get_ticks_msec()
-	if now >= _turret_unlock_ms and battle.buy_turret(Battle.SIDE_PLAYER):
-		_turret_unlock_ms = now + REPEAT_GUARD_MS
+	battle.buy_turret(Battle.SIDE_PLAYER)
 
 
 func _sell_turret() -> void:
@@ -1455,10 +1355,6 @@ func _refresh() -> void:
 			_turret_button.disabled = false
 	if _sell_turret_button != null:
 		_sell_turret_button.disabled = current_turrets <= 0
-		# A greyed button that says nothing leaves the player guessing; when no turret is
-		# mounted the tooltip says so instead of only the standing explanation.
-		_sell_turret_button.tooltip_text = SELL_TURRET_TOOLTIP + (
-			" No turret is mounted right now." if current_turrets <= 0 else "")
 	if _player_accent != null:
 		_player_accent.custom_minimum_size = Vector2(
 			8.0 if _accent_flash_timer > 0.0 else 4.0, 0.0)
@@ -1468,28 +1364,11 @@ func _refresh() -> void:
 	if _player_base_bar != null:
 		_player_base_bar.value = 100.0 * clampf(
 			float(player["base_health"]) / maxf(float(player["base_max_health"]), 0.001), 0.0, 1.0)
-	if _xp_bar != null:
-		# The fill is the share of the next era's XP threshold already banked; at the final
-		# era there is no threshold left, so the bar rests full instead of showing a number
-		# with no meaning behind it.
-		var needed_xp := battle.era_advance_experience(Battle.SIDE_PLAYER)
-		var xp_now := float(player["experience"])
-		if needed_xp < 0.0:
-			_xp_bar.value = 100.0
-			_xp_bar.tooltip_text = "Final era reached - there is no further era to advance to."
-		else:
-			_xp_bar.value = 100.0 * clampf(xp_now / maxf(needed_xp, 0.001), 0.0, 1.0)
-			var next_era_name := String(battle.data.era(battle.era_index(Battle.SIDE_PLAYER)
-				+ 1).get("name", "the next era"))
-			_xp_bar.tooltip_text = ("Experience toward %s: %d/%d XP. The era advance costs "
-				+ "experience only, not gold - press R or click the era button when the bar "
-				+ "is full.") % [next_era_name, int(xp_now), int(needed_xp)]
 	if _enemy_base_bar != null:
 		_enemy_base_bar.value = 100.0 * clampf(
 			float(enemy["base_health"]) / maxf(float(enemy["base_max_health"]), 0.001), 0.0, 1.0)
 	if _pause_sheet != null:
 		_pause_sheet.visible = snap["paused"] and not _end_panel.visible
-		_pause_button.text = "Resume" if snap["paused"] else "Pause"
 	if snap["paused"]:
 		_timer.text += "  PAUSED"
 	_place_corner()
@@ -1500,30 +1379,9 @@ func _refresh() -> void:
 		_rebuild_roster()
 	_apply_era_theme()
 	_refresh_cards()
-	# The queue rows come from the snapshot `_refresh` already built above.
-	_refresh_queue_slots(player.get("queue", []))
+	_refresh_queue_slots()
 	_refresh_special()
-	_maybe_warn_attrition()
 	_show_focus_hint()
-
-
-func _maybe_warn_attrition() -> void:
-	## From `match.attrition.starts_after_seconds` both bases crumble on their own. A player
-	## who has never seen it reads that as the base being attacked, so the HUD says once,
-	## in words, what the clock is now doing (issue #17).
-	if _attrition_warned or battle.ended:
-		return
-	var cfg: Dictionary = battle.data.balance.get("match", {}).get("attrition", {})
-	var starts_after := float(cfg.get("starts_after_seconds", 0.0))
-	var rate := float(cfg.get("base_decay_fraction_per_second", 0.0))
-	if rate <= 0.0 or starts_after <= 0.0:
-		return
-	if battle.match_time < starts_after:
-		return
-	_attrition_warned = true
-	_notice.text = ("ATTRITION: both bases are crumbling on their own — push now and "
-		+ "destroy the enemy base.")
-	_notice_timer = 5.0
 
 
 func _xp_needed() -> String:
@@ -1535,18 +1393,12 @@ func _xp_needed() -> String:
 
 
 func _refresh_era_button() -> void:
-	## The button itself answers "can I advance and how close am I", so the state is on the
-	## control and not only in a tooltip: disabled with the XP shortfall on its face while
-	## the threshold is unmet, enabled and marked READY once it is met, and disabled and
-	## marked MAX at the final era. The verdict comes from the battle's own
-	## can_advance_era() and the price from era_advance_experience() - experience alone,
-	## PR #29's XP-only advance - so the HUD reads the rule and never re-decides it.
+	## State the exact next era and its price, so the Advance button is a label and not a
+	## mystery key. At the last era it says there is nothing left to advance to.
 	if _era_button == null:
 		return
 	var needed := battle.era_advance_experience(Battle.SIDE_PLAYER)
 	if needed < 0.0:
-		_era_button.text = "Era MAX"
-		_era_button.disabled = true
 		_era_button.tooltip_text = ("You are in the final era; there is no further era to "
 			+ "advance to.")
 		return
@@ -1555,15 +1407,6 @@ func _refresh_era_button() -> void:
 	_era_button.tooltip_text = ("Advance to %s at %d experience. Experience comes from "
 		+ "fighting, so the bank is not touched. Unlocks that era's units, turret and era "
 		+ "special, and raises your base health pool. Key R.") % [next_name, int(needed)]
-	var check := battle.can_advance_era(Battle.SIDE_PLAYER)
-	var xp := int(battle.experience(Battle.SIDE_PLAYER))
-	# The face says how close the experience is; the enabled state follows the battle's
-	# verdict, so a paused or ended match greys a READY button instead of relabelling it.
-	if xp >= int(needed):
-		_era_button.text = "Advance [R] READY"
-	else:
-		_era_button.text = "Era [R] %d/%d XP" % [xp, int(needed)]
-	_era_button.disabled = not bool(check["ok"])
 
 
 func _rebuild_roster() -> void:
@@ -1652,18 +1495,11 @@ func _active_card() -> RosterCard:
 
 
 func _show_focus_hint() -> void:
-	# The card the hint describes is marked on its face (issue #17): one card carries the
-	# era accent's ring, so the words in the status line and the picture on the bar agree.
-	# This runs even while a notice owns the status line, so the ring follows the pointer
-	# immediately instead of waiting out a "Queued:" message.
-	var card := _active_card()
-	var can_describe := not battle.paused and not _end_panel.visible and is_instance_valid(card)
-	for c in _cards:
-		c.set_active(can_describe and c == card)
 	if _notice == null or _notice_timer > 0.0:
 		return
 	var hint := ""
-	if can_describe:
+	var card := _active_card()
+	if not battle.paused and not _end_panel.visible and is_instance_valid(card):
 		var detail := card.button.tooltip_text.replace("\n", "  ")
 		# The role reads as the word a player knows (Melee, Ranged, Heavy - the spec's
 		# vocabulary, issue #24), with the data key beside it; the card tooltip names both too.
@@ -1682,14 +1518,12 @@ func _refresh_cards() -> void:
 
 
 func _on_refused(_side: int, reason: String) -> void:
-	## The status line keeps the battle's own reason key and adds what it means in plain words,
-	## so a first refusal teaches the rule instead of naming a rule key (issue #17).
 	if reason == "queue full":
 		_notice.text = (
 			"Refused: queue full (%d/%d) — click a queue slot to cancel and refund."
 			% [_queue_slots.size(), _queue_slots.size()])
 	else:
-		_notice.text = "Refused: %s — %s" % [reason, RosterCard.explain_reason(reason)]
+		_notice.text = "Refused: %s" % reason
 	if reason == "not enough supplies":
 		_gold_flash_timer = 0.45
 	_notice_timer = 2.5
@@ -1724,14 +1558,6 @@ func _on_era_advanced(side: int, era_index: int) -> void:
 	_apply_era_theme()
 	_era_cue.visible = true
 	_era_cue_timer = float(battle.data.presentation().get("era_banner_seconds", 2.0))
-	# The same moment in the event log, so a player who looked away from the banner still
-	# has the era on record. The sound cue is not played here: the battle's _spawn_era_change()
-	# already plays the "era" cue - a second call this close would be swallowed by the cue's
-	# 500 ms cooldown and would double-trigger the legacy fallback.
-	var log_line := "Era reached: %s" % String(era.get("name", era_title))
-	if side != Battle.SIDE_PLAYER:
-		log_line = "Enemy era reached: %s" % String(era.get("name", era_title))
-	_log_event(log_line)
 
 
 func _on_special_telegraphed(side: int, special_id: String, _positions: Array) -> void:

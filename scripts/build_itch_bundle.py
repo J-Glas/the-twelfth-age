@@ -1,17 +1,36 @@
-"""Export and package the Windows itch.io release. Use --executable for an existing export.
+"""Assemble the itch.io release bundle for Age Evolution.
 
-The legacy build_bundle API produces a source snapshot for tooling only.
+One script, three products, all derived from one version source:
+
+1. A clean export folder `game/export/itch/AgeEvolution-v<version>/` containing the
+   `game/` project minus every dev/test file (`tests/`, `export/`, `.godot/`, Python
+   caches, OS files) - the same exclusion list the Godot preset declares in
+   `game/export_presets.cfg` (`exclude_filter="tests/*,export/*"`) plus the editor
+   cache `docs/RELEASE_PROCESS.md` forbids in a release.
+2. A version stamp: `VERSION.txt` inside the bundle and a `.manifest.json` next to
+   the archive, both reading the version from the single source `game/project.godot`
+   (`config/version`). Nothing else in the repository is consulted for the version.
+3. A deterministic ZIP `AgeEvolution-v<version>.zip` (sorted entries, fixed 1980
+   timestamps, one top-level folder) plus a `.sha256` sidecar. Same input tree gives
+   the same archive bytes, which is what makes a butler push diffable.
+
+The archive layout is the one itch.io butler push expects from this project: a ZIP
+whose single top-level folder extracts cleanly on the player's machine. The push
+itself is Windows-only and is NOT run here; the exact command is printed at the end:
+
+    butler push "game\\export\\itch\\AgeEvolution-v<version>.zip" <itch-user>/age-evolution:<channel>
+
+Usage:
+    python scripts/build_itch_bundle.py [--output-dir DIR] [--channel CHANNEL] [--itch-user USER]
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
-import importlib.util
 import json
 import re
 import shutil
-import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -169,35 +188,34 @@ def build_bundle(root: Path = ROOT, output_dir: Path | None = None) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    spec = importlib.util.spec_from_file_location(
-        "package_release", Path(__file__).with_name("package_release.py")
-    )
-    package_release = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(package_release)
-
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--channel", default="windows")
-    parser.add_argument("--executable", type=Path, help="reuse a self-contained Windows export")
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--output-dir", type=Path, default=None,
+                        help="where to write the bundle (default: game/export/itch)")
+    parser.add_argument("--channel", default="beta",
+                        help="itch.io butler channel for the printed push command (default: beta)")
+    parser.add_argument("--itch-user", default="<itch-user>",
+                        help="itch.io username for the printed push command")
     args = parser.parse_args(argv)
-    options = ["--output-dir", str(args.output_dir), "--channel", args.channel]
-    if args.executable:
-        options.extend(["--executable", str(args.executable)])
-    else:
-        try:
-            export = subprocess.run(
-                ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
-                 "-File", str(ROOT / "scripts" / "export_windows.ps1")],
-                cwd=ROOT, check=False, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                stdout=sys.stderr,
-            )
-        except OSError as exc:
-            print(f"Windows PowerShell export unavailable ({exc}). "
-                  "Use --executable with an existing Windows export.", file=sys.stderr)
-            return 1
-        if export.returncode:
-            return export.returncode
-    return package_release.main(options)
+
+    result = build_bundle(ROOT, args.output_dir)
+    if not result["preset_version_matches"]:
+        print("WARNING: game/export_presets.cfg stamps a different version than "
+              "game/project.godot; align them in the release-metadata task before upload.",
+              file=sys.stderr)
+
+    try:
+        zip_rel = Path(result["zip"]).relative_to(ROOT).as_posix()
+    except ValueError:
+        zip_rel = result["zip"]  # --output-dir outside the repository
+    print(json.dumps({"build": "itch_bundle", "status": "PASS", **result}))
+    print("bundle folder : " + result["bundle_dir"])
+    print("archive       : " + result["zip"])
+    print("sha256        : " + result["zip_sha256"])
+    print("files         : " + str(result["file_count"]))
+    print("butler push (Windows only, run manually - not executed by this script):")
+    print(f'  butler push "{zip_rel.replace("/", "\\")}" '
+          f"{args.itch_user}/age-evolution:{args.channel}")
+    return 0
 
 
 if __name__ == "__main__":

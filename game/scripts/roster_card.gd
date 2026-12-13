@@ -65,9 +65,6 @@ var _slot_painted: bool = false
 
 var _blurb: String = ""
 var _name: String = ""
-## True while the pointer or the keyboard is asking about this card, so the face carries the
-## era accent's focus ring and the status line's description has a visibly marked card.
-var _active: bool = false
 
 
 func setup(row: Dictionary, shortcut_text: String, role_key: String, glyph: String,
@@ -169,70 +166,17 @@ func set_reason(reason_text: String, ready_text: String) -> void:
 
 func _tooltip(reason_text: String) -> String:
 	## Everything the card face no longer prints. The price and the name in words, the role,
-	## and - when the purchase is refused - the battle's own reason, with the plain words for
-	## what the reason means and what to do about it (issue #17).
+	## and - when the purchase is refused - the battle's own reason.
 	var text := "%s  —  %s gold  ·  %s" % [_name, cost, role_label]
 	if _blurb != "":
 		text += "\n" + _blurb
 	if reason_text != "":
-		text += "\nUnavailable: %s — %s" % [reason_text, explain_reason(reason_text)]
+		text += "\nUnavailable: %s" % reason_text
 	return text
-
-
-static func explain_reason(reason: String) -> String:
-	## The battle's refusal reasons are rule keys ("population full"); a first-time player
-	## needs the sentence. The key stays in the message beside the explanation, so the
-	## battle's own wording is never contradicted, only unpacked (issue #17).
-	match reason:
-		"not enough supplies":
-			return "wait for income or a kill bounty, or buy something cheaper"
-		"queue full":
-			return "the five training slots are full - click a queue slot to cancel and refund"
-		"population full":
-			return "your army is at the population cap - wait for a slot or spend on a turret or reinforce"
-		"era locked":
-			return "this unit unlocks in a later era - advance with R once your experience is enough"
-		"not enough experience":
-			return "deal damage in a fight to earn experience, then press R"
-		"final era":
-			return "there is no further era to advance to"
-		"recharging":
-			return "the special is still cooling down"
-		"no special in this era":
-			return "this era has no era special"
-		"match over":
-			return "the match has ended - restart or return to the menu"
-		"paused":
-			return "resume with Esc before spending"
-		_:
-			return "not available right now"
 
 
 func is_available() -> bool:
 	return reason == ""
-
-
-func set_active(active: bool) -> void:
-	## The card the player is asking about - under the pointer or holding keyboard focus -
-	## gets the era accent's focus ring on its face, so the status line's description points at
-	## a visibly marked card instead of at a row of identical prices (issue #17). The ring
-	## is hollow, so the portrait stays visible under it.
-	if _active == active:
-		return
-	_active = active
-	_paint_slot()
-
-
-func _paint_slot() -> void:
-	## The face's frame: the era's slot plate normally, the accent focus ring while the card
-	## is the one being asked about. One painter, so an era change repainting the frame cannot
-	## silently drop the highlight.
-	if _slot == null:
-		return
-	var accent: Color = UI.palette(_era).get("accent", Color.WHITE)
-	var box := Pixel.focus_ring(accent) if _active else Pixel.slot(_era)
-	if box != null:
-		_slot.add_theme_stylebox_override("panel", box)
 
 
 func set_era(era: String) -> void:
@@ -245,7 +189,9 @@ func set_era(era: String) -> void:
 	_slot_painted = true
 	if _slot == null:
 		return
-	_paint_slot()
+	var frame := Pixel.slot(era)
+	if frame != null:
+		_slot.add_theme_stylebox_override("panel", frame)
 	_paint_button()
 
 

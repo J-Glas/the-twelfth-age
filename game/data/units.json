@@ -32,19 +32,17 @@
    "cost": 34,
    "health": 68,
    "damage": 11,
-   "attack_type": "fire",
+   "attack_type": "pierce",
    "armor_class": "cloth",
    "preferred_target": "cloth",
    "attack_range": 158,
    "attack_interval": 1.55,
    "move_speed": 54,
-   "kite_radius": 70,
-   "base_followup_multiplier": 1.5,
    "projectile": true,
    "projectile_speed": 420,
    "splash_radius": 0,
    "bounty": 13,
-   "blurb": "Fires over the front line at unarmoured bodies; plate and shields waste its arrows. Backs away from threats. Every second uninterrupted shot at a base deals bonus damage."
+   "blurb": "Fires over the front line at unarmoured bodies; plate and shields waste its arrows. Fragile the moment anything reaches it."
   },
   {
    "id": "mythic_minotaur",

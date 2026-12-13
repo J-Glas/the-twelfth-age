@@ -2,7 +2,7 @@
 
 ## The role in one sentence
 
-The Sun Archer is Mythic Dawn's unarmoured-body hunter: a fragile fire shooter that
+The Sun Archer is Mythic Dawn's unarmoured-body hunter: a fragile pierce shooter that
 stands behind the melee front, prefers to shoot cloth-armoured bodies over anything else
 in reach, and is deliberately wasted on plate and shields.
 
@@ -18,8 +18,8 @@ in `game/data/units.json` changed in this decision.
 
 ## The counter relationship
 
-The Sun Archer's `attack_type` is `fire` and its own `armor_class` is `cloth`
-(`game/data/units.json`, row `mythic_sun_archer`). What fire does to each armour class
+The Sun Archer's `attack_type` is `pierce` and its own `armor_class` is `cloth`
+(`game/data/units.json`, row `mythic_sun_archer`). What pierce does to each armour class
 is declared in `game/data/balance.json` under `combat.multipliers`: it beats `cloth` and
 is wasted on `plate` and `shielded`. That matrix is the whole counter — the multipliers
 were already there, the missing piece was that nothing in the rules *used* them as a
@@ -45,7 +45,7 @@ arrives deletes it, which is why it must not be the front line.
 ## Implementation
 
 - `game/data/units.json`: `mythic_sun_archer` declares `"preferred_target": "cloth"` (a
-  declared armour class) and `"kite_radius": 70`, and its blurb states the role in words.
+  declared armour class), and its blurb states the role in words.
 - `game/data/balance.json`: `combat.target_preference_bonus` is the score bonus a
   preferred target earns; it only has to exceed any gap inside the weapon's range.
 - `game/scripts/battle.gd`: `Fighter.preferred_target` is copied from the row in
@@ -56,23 +56,6 @@ arrives deletes it, which is why it must not be the front line.
   counter (the multiplier against the preferred class beats 1.0 and against plate and
   shielded does not), the targeting code reads the preference, the bonus dominates any
   in-range gap, and the other ranged units keep their different answers.
-
-## The movement trait: kiting
-
-The targeting preference says *what* the Sun Archer shoots; the kite radius says *how it
-survives being reached*. `kite_radius: 70` in the Sun Archer's row is read into
-`Fighter.kite_radius` by `_spawn_unit`, and `_unit_think` asks `_kite_threat` for the
-nearest living enemy inside that radius. When one is found the archer backs away at its
-`move_speed` instead of standing in `hold`, and still fires when its cooldown is ready -
-a skirmisher, not a statue. The radius is well inside its own 158 attack range, so the
-archer keeps shooting while it retreats, and it is short enough that a body cornered at
-its own base edge (the lane clamps at x=50) is still caught: slow melee (Temple Guard 52,
-Minotaur 39) never closes the gap, while the era 2 Plasma Blade (66) walks through it.
-That is the whole distinction from the other ranged units: the Alchemist is the anti-pack
-splash answer, the Railgun Marksman is the extreme-reach single-target answer, and the
-Sun Archer is the fragile mobile skirmisher that hunts cloth and keeps melee at arm's
-length. The trait is data (`kite_radius` on the row); 0 - every other unit, turret and
-base - means no kiting, and no unit id appears in the script.
 
 ## Verification
 
