@@ -19,6 +19,8 @@ import json
 import unittest
 from pathlib import Path
 
+from animation_audit_check import decode_png
+
 ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "game"
 DATA = GAME / "data"
@@ -360,6 +362,40 @@ class AnimationDataWiringTest(unittest.TestCase):
         self.assertIn('const TURRET_FRAMES := ["idle", "aim", "fire", "recoil"]', ART_LIBRARY)
         tick = function_body(BATTLE_SCRIPT, "_tick_turret_frames")
         self.assertIn("frame = 2 if turret.turret_fire > TURRET_FIRE_SECONDS * 0.5 else 3", tick)
+
+    def test_turret_modules_clip_tower_shafts_without_shadow_boxes(self):
+        visuals = load_data("visuals")["eras"]
+        for era in ERAS:
+            profile = visuals[era["id"]]["turret"]
+            boundary = int(profile["module_height"])
+            self.assertGreater(boundary, 0)
+            self.assertLess(boundary, int(profile["height"]))
+            for team_suffix in ("", "_orange"):
+                sheet = STRUCTURES_DIR / f"turret_{era['id']}{team_suffix}_sheet.png"
+                width, height, color_type, bpp, pixels = decode_png(sheet)
+                self.assertEqual(color_type, 6)
+                self.assertLess(boundary, height)
+                frame_width = width // TURRET_FRAME_COUNT
+                for frame in range(TURRET_FRAME_COUNT):
+                    rows = []
+                    for y in (boundary - 1, boundary):
+                        start = (y * width + frame * frame_width) * bpp + 3
+                        rows.append(pixels[start:start + frame_width * 4:4])
+                    self.assertNotEqual(
+                        rows[0], rows[1],
+                        f"{era['id']}{team_suffix} frame {frame} cuts through a uniform drawn feature",
+                    )
+        region = function_body(BATTLE_SCRIPT, "_set_turret_module_region")
+        self.assertIn("sprite.region_enabled = true", region)
+        self.assertIn("sprite.region_filter_clip_enabled = true", region)
+        self.assertIn("sprite.region_rect = Rect2", region)
+        self.assertIn("sprite.region_rect.size if sprite.region_enabled",
+                      function_body(BATTLE_SCRIPT, "_art_frame_size"))
+        for name in ("_add_structure_art", "_redress_structures", "_apply_worn_art"):
+            self.assertIn("_set_turret_module_region", function_body(BATTLE_SCRIPT, name))
+        self.assertNotIn("_add_slot_seat", BATTLE_SCRIPT)
+        self.assertNotIn('"Seat"', BATTLE_SCRIPT)
+        self.assertNotIn('"Sill"', BATTLE_SCRIPT)
 
 
 class UnitStateMachineTest(unittest.TestCase):
