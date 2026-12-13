@@ -93,5 +93,5 @@ without a desktop. Record the printed simulation times and visual review in the 
 counter (`--fps-counter`), the structured `SOAK` log lines (`--soak`), the headless Linux CI
 command that produces a soak log, and the beta thresholds. The Python gate is
 `tests/soak_check.py` (suite `soak` in `tests/run_suites.ps1`), which parses the recorded
-log `tests/fixtures/soak_default_match.log` with `scripts/soak_test.py`. Windowed Windows soak
+log `tests/fixtures/soak_default_match.txt` with `scripts/soak_test.py`. Windowed Windows soak
 steps are documented there as manual and non-blocking.

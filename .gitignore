@@ -10,7 +10,13 @@ __pycache__/
 
 # Toolchain: installed binaries, venvs, model weights (26 GB). Rebuilt by
 # scripts/bootstrap.ps1 from the pins in docs/DEPENDENCIES.md.
-tools/
+tools/*
+# Committed project source that lives under tools/ (the issue #77 localization checker is a
+# standalone stdlib tool, not an installed binary): keep it tracked despite the rule above.
+# A directory cannot be re-included once excluded, so tools/ is ignored by its contents
+# (tools/*) and the two source files are whitelisted individually.
+!tools/i18n_check.py
+!tools/i18n_check_selftest.py
 
 # Godot caches and build output
 game/.godot/
