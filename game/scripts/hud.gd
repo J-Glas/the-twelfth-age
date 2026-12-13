@@ -18,9 +18,10 @@ const PREFS := preload("res://scripts/presentation_settings.gd")
 ## an unavailable card carries the reason the battle's own can_train() gave.
 ##
 ## The two moments a match has are presented rather than reported (REQ-I04): an era advance is
-## announced by a one-line band across the top edge that takes itself away, and the end of a
-## match is a panel that states the outcome, the era reached, the units trained and the match
-## time next to both ways out. Neither covers the field while the match runs.
+## announced by a one-line band across the top edge that takes itself away, with a sound cue and
+## a line in the event log beside it, and the end of a match is a panel that states the outcome,
+## the era reached, the units trained and the match time next to both ways out. Neither covers
+## the field while the match runs.
 ##
 ## The plate around all of it is the era's (REQ-L05): three themes - stone and bronze, iron and
 ## arcane gold, slate and cyan - swapped the moment the player's era changes, so the interface
@@ -85,6 +86,12 @@ var _era_cue_warning: bool = false
 var _notice_timer: float = 0.0
 var _gold_flash_timer: float = 0.0
 var _accent_flash_timer: float = 0.0
+## The event log (REQ-I04): the last few announcements the match made, one line each,
+## newest on top, bottom-left above the bottom bar so the field is never covered. The cap
+## keeps a long match from scrolling the log over the lane.
+const EVENT_LOG_LINES := 4
+var _event_log: VBoxContainer
+var _event_entries: Array = []
 ## The era plate the interface is currently wearing, as the key `UITheme` knows. Empty until
 ## the first theme is applied, which is what makes the first application unconditional.
 var _theme_era: String = ""
@@ -285,6 +292,7 @@ func _build() -> void:
 	_pause_sheet = _build_pause_sheet()
 	_end_panel = _build_end_panel()
 	_era_cue = _build_era_cue()
+	_event_log = _build_event_log()
 	_apply_era_theme()
 
 
@@ -971,6 +979,34 @@ func _build_era_cue() -> Control:
 	return panel
 
 
+func _build_event_log() -> VBoxContainer:
+	## The running log of the match's own announcements: a few lines at the bottom-left, just
+	## above the bottom bar, so it sits on the HUD's edge and never over the lane (spec §4).
+	## It ignores the mouse; there is nothing to click, it only records.
+	var box := VBoxContainer.new()
+	box.name = "EventLog"
+	box.add_theme_constant_override("separation", 1)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var panel_box := battle.hud_panel_box()
+	box.position = Vector2(10, panel_box.x - EVENT_LOG_LINES * 13.0 - 6.0)
+	_root.add_child(box)
+	return box
+
+
+func _log_event(text: String) -> void:
+	## One line into the event log, stamped with the match clock and newest on top. The cap
+	## trims the oldest line, so the log is a window on the last few moments, not a scroll.
+	if _event_log == null or not is_instance_valid(_event_log):
+		return
+	var stamped := "%d:%02d  %s" % [int(battle.match_time) / 60, int(battle.match_time) % 60, text]
+	var line := _label(_event_log, stamped, DIM, 10)
+	line.name = "EventLine"
+	_event_entries.push_front(line)
+	while _event_entries.size() > EVENT_LOG_LINES:
+		var old: Control = _event_entries.pop_back()
+		old.queue_free()
+
+
 func _apply_era_theme() -> void:
 	## Swap the whole interface plate to the era the player has reached (REQ-L05). Three things
 	## change and one does not: the panel plates, the borders and the accent colour follow the
@@ -1392,6 +1428,13 @@ func _on_era_advanced(side: int, era_index: int) -> void:
 	_apply_era_theme()
 	_era_cue.visible = true
 	_era_cue_timer = float(battle.data.presentation().get("era_banner_seconds", 2.0))
+	# The same moment in the other two channels: the era cue of the sound pack, and one line in
+	# the event log, so a player who looked away from the banner still has the era on record.
+	_ui_sound("era")
+	var log_line := "Era reached: %s" % String(era.get("name", era_title))
+	if side != Battle.SIDE_PLAYER:
+		log_line = "Enemy era reached: %s" % String(era.get("name", era_title))
+	_log_event(log_line)
 
 
 func _on_special_telegraphed(side: int, special_id: String, _positions: Array) -> void:

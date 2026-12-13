@@ -22,7 +22,7 @@ param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'duel', 'perf',
                   'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
                   'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty')]
+                  'difficulty', 'era_feedback')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -261,6 +261,19 @@ try {
                 }
                 else {
                     $r = Invoke-Native $python @('tests/controller_check.py')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'era_feedback' {
+                # Task-41 / REQ-I04: the era-advance banner, sound cue and event-log entry,
+                # checked statically against the real GDScript and JSON (no Godot needed).
+                $harness = Join-Path $root 'tests/era_feedback_check.py'
+                if (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"era_feedback","status":"BLOCKED","checks":1,"detail":"tests/era_feedback_check.py does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $python @('tests/era_feedback_check.py')
                     $output = $r.Output; $code = $r.Code
                 }
             }
