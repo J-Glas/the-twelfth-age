@@ -120,8 +120,8 @@ func _build() -> void:
 	kicker.add_theme_color_override("font_color", ORANGE)
 	box.add_child(kicker)
 
-	var title := UI.outline(Label.new(), 60)
-	title.text = ProjectSettings.get_setting("application/config/name")
+	var title := UI.outline(Label.new(), 68)
+	title.text = "AGE EVOLUTION"
 	title.add_theme_constant_override("outline_size", 10)
 	box.add_child(title)
 

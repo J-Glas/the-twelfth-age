@@ -1,4 +1,4 @@
-# gdlint configuration for The Twelfth Age.
+# gdlint configuration for Age Evolution.
 #
 # Minimal, deliberate deviation from the gdtoolkit defaults. Everything stays enforced except
 # the two rules listed in `disable`, and each one carries its reason here rather than in a

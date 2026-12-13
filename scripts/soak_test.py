@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Soak-test driver and soak-log parser for The Twelfth Age open beta (docs/qa/SOAK_TEST.md).
+"""Soak-test driver and soak-log parser for the Age Evolution open beta (docs/qa/SOAK_TEST.md).
 
 Two modes:
 

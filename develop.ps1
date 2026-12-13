@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Autonomous development controller for The Twelfth Age.
+    Autonomous development controller for Age Evolution.
 
 .DESCRIPTION
     Runs bounded Vibe sessions against the project's own backlog until the wall-clock

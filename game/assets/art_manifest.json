@@ -2706,7 +2706,7 @@
     "note": "Generated outside this project on a hosted service, unlike the locally generated art staged by phase05. Recorded rather than approved: the project's art claim and the licence of this generator are an owner decision, not a pipeline decision.",
     "origin": "external_cloud",
     "regenerable_here": false,
-    "studio": "The Twelfth Age Independent Cloud Art Studio"
+    "studio": "Age Evolution Independent Cloud Art Studio"
    }
   },
   "phase07": {
@@ -2721,7 +2721,7 @@
     "note": "Synthesised by a CPU-only standard-library pipeline in the studio's own checkout, so it is original work with no third-party input - but it was not produced by this repository's own pipelines either. The generator did not travel with the pack, so the pack is committed as received.",
     "origin": "external_local_synthesis",
     "regenerable_here": false,
-    "studio": "The Twelfth Age audio pass (independent, outside this repository)"
+    "studio": "Age Evolution audio pass (independent, outside this repository)"
    }
   },
   "phase08": {

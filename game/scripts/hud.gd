@@ -126,7 +126,6 @@ var _pause_sheet: Control
 var _pause_buttons: Dictionary = {}
 var _master_slider: HSlider
 var _era_button: Button
-var _base_button: Button
 var _turret_button: Button
 var _sell_turret_button: Button
 var _player_accent: ColorRect
@@ -485,9 +484,13 @@ func _bottom_bar() -> void:
 		+ "Experience comes from fighting, so the bank is not touched. Unlocks that era's "
 		+ "units, turret and era special, and raises your base health pool. Key R.")
 	_turret_button = _button(actions, "Turret [Q]", _buy_turret, "icon_population")
+	_turret_button.tooltip_text = ("Mount a defensive turret on your base tower. "
+		+ "It fires on the nearest enemy in range. Key Q.")
 	_sell_turret_button = _button(actions, "Sell [E]", _sell_turret)
 	_sell_turret_button.tooltip_text = SELL_TURRET_TOOLTIP
-	_base_button = _button(actions, "Reinforce [B]", _upgrade_base, "icon_reinforce")
+	var base_button := _button(actions, "Reinforce [B]", _upgrade_base, "icon_reinforce")
+	base_button.tooltip_text = ("Raise the base health pool. It raises the ceiling; it does "
+		+ "not repair the damage the base has already taken. Key B.")
 	var effects_button := _button(actions, "Effects [V]", func() -> void: _toggle_effects())
 	effects_button.tooltip_text = ("Turn the smoke, dust and sparks on or off. The fighting "
 		+ "and the damage numbers are unchanged either way. Key V.")
@@ -1443,17 +1446,7 @@ func _refresh() -> void:
 	var max_turrets := int(battle.data.balance.get("battlefield", {}).get(
 		"turret_max_slots", 3))
 	var current_turrets := int(player.get("turrets", 0))
-	if _base_button != null:
-		_base_button.tooltip_text = ("Reinforce [B] - %d gold.\n"
-			+ "Increase maximum base health and repair damage.") % int(
-				battle.base_upgrade_cost(Battle.SIDE_PLAYER))
 	if _turret_button != null:
-		var turret := battle.turret_row(Battle.SIDE_PLAYER)
-		if turret.is_empty():
-			_turret_button.tooltip_text = "No turret available in this era."
-		else:
-			_turret_button.tooltip_text = ("Turret [Q] - %d gold.\n"
-				+ "Mount a turret that fires at the nearest enemy in range.") % int(turret["cost"])
 		if current_turrets >= max_turrets:
 			_turret_button.text = "Turrets Full"
 			_turret_button.disabled = true

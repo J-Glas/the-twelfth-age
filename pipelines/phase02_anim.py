@@ -115,7 +115,7 @@ def make_sheet(frames):
 def make_atlas(sheet, n, cell, fps, name):
     return {
         "meta": {"image": f"{name}_sheet.png", "size": {"w": sheet.width, "h": sheet.height},
-                 "app": "the-twelfth-age-phase02", "format": "RGBA8888", "ground_line": cell - GROUND_MARGIN},
+                 "app": "age-evolution-phase02", "format": "RGBA8888", "ground_line": cell - GROUND_MARGIN},
         "frames": {f"frame_{i}": {"frame": {"x": i * cell, "y": 0, "w": cell, "h": cell},
                                   "rotated": False, "trimmed": False,
                                   "sourceSize": {"w": cell, "h": cell},

@@ -122,7 +122,7 @@ def build_bundle(root: Path = ROOT, output_dir: Path | None = None) -> dict:
     out = (output_dir or DEFAULT_OUTPUT).resolve()
     out.mkdir(parents=True, exist_ok=True)
 
-    top = f"TheTwelfthAge-v{version}"
+    top = f"AgeEvolution-v{version}"
     bundle_dir = out / top
     if bundle_dir.exists():
         shutil.rmtree(bundle_dir)
@@ -135,7 +135,7 @@ def build_bundle(root: Path = ROOT, output_dir: Path | None = None) -> dict:
         shutil.copy2(game_dir / rel, dest)
 
     # The version stamp travels inside the bundle and beside the archive.
-    (bundle_dir / "VERSION.txt").write_text(f"The Twelfth Age v{version}\n", encoding="utf-8")
+    (bundle_dir / "VERSION.txt").write_text(f"Age Evolution v{version}\n", encoding="utf-8")
 
     zip_path = out / f"{top}.zip"
     entries = write_zip_deterministic(bundle_dir, top, zip_path)
@@ -143,7 +143,7 @@ def build_bundle(root: Path = ROOT, output_dir: Path | None = None) -> dict:
     (out / f"{top}.zip.sha256").write_text(f"{zip_sha}  {zip_path.name}\n", encoding="utf-8")
 
     manifest = {
-        "name": "The Twelfth Age",
+        "name": "Age Evolution",
         "version": version,
         "top_folder": top,
         "zip": zip_path.name,

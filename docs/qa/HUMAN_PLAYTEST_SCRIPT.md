@@ -1,6 +1,6 @@
 # Windows executable playtest: 15 minutes
 
-Use the Windows `.exe` that the owner plans to review. Write its file name and build date before the test. The normal export path is `game/export/windows/TheTwelfthAge.exe`. Use a mouse and keyboard. Record `PASS`, `FAIL`, or `BLOCKED` for each step. Write what you saw for each failure. A test that you do not run is `BLOCKED`.
+Use the Windows `.exe` that the owner plans to review. Write its file name and build date before the test. The normal export path is `game/export/windows/AgeEvolution.exe`. Use a mouse and keyboard. Record `PASS`, `FAIL`, or `BLOCKED` for each step. Write what you saw for each failure. A test that you do not run is `BLOCKED`.
 
 Build file: ____________________  Build date: ____________________
 

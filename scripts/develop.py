@@ -1,4 +1,4 @@
-"""Autonomous development controller for The Twelfth Age.
+"""Autonomous development controller for Age Evolution.
 
 One controller, one bounded session at a time. Each session gets a compact, task-specific
 brief, a wall-clock limit and a token cap; the controller then decides for itself whether
@@ -373,7 +373,7 @@ TYPE_BY_MILESTONE = {
 def build_prompt(task: Task, state: dict) -> str:
     suites = ", ".join(task.verify) if task.verify else "(none - explain the verification you ran)"
     current = json.dumps(state.get("requirements", {}), indent=0)[:600]
-    return f"""You are one bounded work package in an autonomous sequence on The Twelfth Age
+    return f"""You are one bounded work package in an autonomous sequence on the Age Evolution
 project (an original Godot 4 side-view era-progression strategy game). Work only on the task
 below, then report. Do not pick a different task.
 
@@ -846,7 +846,7 @@ def cmd_status() -> int:
     complete, total, _counts = requirements_summary(state)
     run_state = state.get("run", {})
     print()
-    print(colour("THE TWELFTH AGE - autonomous development status", BLUE))
+    print(colour("AGE EVOLUTION - autonomous development status", BLUE))
     print(colour("=" * 62, DIM))
     print(f"  {badge('BLUE MILESTONE', BLUE)} {state.get('currentMilestone')}"
           f"  |  current task {state.get('currentTask')}")

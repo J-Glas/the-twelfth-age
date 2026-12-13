@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Run the deterministic verification suites for The Twelfth Age.
+    Run the deterministic verification suites for Age Evolution.
 
 .DESCRIPTION
     This script is the single place that knows how a suite is executed. Tasks in

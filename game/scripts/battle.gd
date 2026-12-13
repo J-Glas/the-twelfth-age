@@ -95,7 +95,6 @@ class Fighter extends RefCounted:
 	## (`preferred_target` in units.json). `_acquire_target` reads it, so a counter
 	## preference is a data edit and not a branch per unit. "" means no preference.
 	var preferred_target: String = ""
-	var finish_preferred_targets: bool = false
 	## The movement trait behind a skirmisher row: when a unit's data row declares
 	## `kite_radius` in units.json, the nearest enemy inside that radius is retreated
 	## from at move_speed instead of being traded with. 0 (the default) means no kiting,
@@ -124,7 +123,6 @@ class Fighter extends RefCounted:
 	var turret_fire: float = 0.0
 	var node: Node2D = null
 	var anim: AnimatedSprite2D = null
-	var anim_anchor := Vector2.ZERO
 	var transition_ghost: Sprite2D = null
 	var transition_elapsed: float = 0.0
 	var health_fill: ColorRect = null
@@ -868,7 +866,7 @@ func cancel_queued(side: int, index: int, expected_id: int = -1) -> bool:
 		refused.emit(side, "empty slot")
 		return false
 	var entry: Dictionary = queue[index]
-	if expected_id >= 0 and entry.get("order_id") != expected_id:
+	if expected_id >= 0 and entry["order_id"] != expected_id:
 		return false
 	economy[side]["supplies"] = supplies(side) + float(entry.get("cost", 0.0))
 	queue.remove_at(index)
@@ -1405,12 +1403,11 @@ func _process(delta: float) -> void:
 	if paused:
 		return
 	_pan_from_input(delta)
-	var match_delta := delta * maxf(time_scale, 0.0)
-	step(match_delta)
+	step(delta * maxf(time_scale, 0.0))
 	_sync_views()
-	_tick_animation_blends(match_delta)
+	_tick_animation_blends(delta)
 	_refresh_structure_damage()
-	_tick_turret_frames(match_delta)
+	_tick_turret_frames(delta)
 	_tick_shake(delta)
 
 
@@ -1743,7 +1740,7 @@ func _move(f: Fighter, delta: float, direction: float = 0.0) -> void:
 
 
 func _kite_threat(self_ref: Fighter):
-	## The nearest living enemy inside the body's declared kite radius, or null. The
+	## The nearest living enemy unit inside the body's declared kite radius, or null. The
 	## radius is per unit row (`kite_radius` in units.json), so the trait is a data edit
 	## and not a branch per unit; 0 means no kiting and every other body is unaffected.
 	if self_ref.kite_radius <= 0.0:
@@ -1751,7 +1748,7 @@ func _kite_threat(self_ref: Fighter):
 	var threat = null
 	var best_gap := INF
 	for e in entities:
-		if not e.alive or e.side == self_ref.side:
+		if e.kind != "unit" or not e.alive or e.side == self_ref.side:
 			continue
 		var gap: float = abs(e.x - self_ref.x) - (e.radius + self_ref.radius)
 		if gap <= self_ref.kite_radius and gap < best_gap:
@@ -1766,6 +1763,7 @@ func _away_from(f: Fighter, threat: Fighter) -> float:
 
 func _acquire_target(self_ref: Fighter):
 	var best = null
+	var fallback_base = null
 	var best_gap := INF
 	# A body that declares a preferred target armour class (the Sun Archer hunts cloth)
 	# picks the countered body among everything in reach before distance alone decides.
@@ -1778,25 +1776,17 @@ func _acquire_target(self_ref: Fighter):
 		var gap: float = abs(e.x - self_ref.x) - (e.radius + self_ref.radius)
 		if gap > self_ref.attack_range:
 			continue
-		# A base is the last thing to hit, never the first: prefer units and turrets at
-		# the same distance so a defender in front of the base soaks the damage. The
-		# preference bonus is guarded the same way, so even a future row that prefers
-		# 'neutral' can never make a base outrank a defender.
-		var weight := 0.0 if e.kind == "base" else -1.0
-		if e.kind != "base" and self_ref.preferred_target != "" \
-				and e.armor_class == self_ref.preferred_target:
-			weight -= preference_bonus
-			# Keep distance as the tiebreaker among lethal shots.
-			if self_ref.finish_preferred_targets and e.kind == "unit":
-				var hit := self_ref.damage * data.attack_multiplier(
-					self_ref.attack_type, e.armor_class)
-				if e.health <= hit:
-					weight -= preference_bonus
-		var score: float = gap + weight
+		# A base can overlap its defenders. Only attack it when none are in reach.
+		if e.kind == "base":
+			fallback_base = e
+			continue
+		var score: float = gap
+		if self_ref.preferred_target != "" and e.armor_class == self_ref.preferred_target:
+			score -= preference_bonus
 		if score < best_gap:
 			best = e
 			best_gap = score
-	return best
+	return best if best != null else fallback_base
 
 
 func _fire(attacker: Fighter, target: Fighter) -> void:
@@ -2184,7 +2174,6 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.attack_type = String(row.get("attack_type", ""))
 	f.armor_class = String(row.get("armor_class", ""))
 	f.preferred_target = String(row.get("preferred_target", ""))
-	f.finish_preferred_targets = bool(row.get("finish_preferred_targets", false))
 	f.kite_radius = float(row.get("kite_radius", 0.0))
 	f.base_followup_multiplier = float(row.get("base_followup_multiplier", 1.0))
 	f.bounty = float(row.get("bounty", 0))
@@ -2674,7 +2663,6 @@ func _build_unit_view(f: Fighter) -> void:
 	anim.scale = Vector2(factor, factor)
 	anim.flip_h = flip_for(f.side, f.unit_id)
 	anim.position = Vector2(-cell.x * factor * 0.5, _unit_height - float(geometry["ground"]) * factor)
-	f.anim_anchor = anim.position
 	node.add_child(anim)
 	# A slim bar above the head, not over the body, and hidden until the unit is wounded.
 	f.health_fill = _add_health_bar(node, f, -16.0, 46.0, true)
@@ -3325,8 +3313,8 @@ func _spawn_era_change(side: int) -> void:
 	## lane say that the ground itself has moved under the battle.
 	var x: float = float(_bounds.get("player_base_x" if side == SIDE_PLAYER else "enemy_base_x", 92))
 	for i in range(3):
-		_fx.spawn(FX_DUST, x + (92.0 if side == SIDE_PLAYER else -92.0) * float(i + 1),
-			_ground_y - 6.0, _dust_colour(), true)
+		_spawn_effect(FX_DUST, x + (92.0 if side == SIDE_PLAYER else -92.0) * float(i + 1),
+			_ground_y - 6.0, _dust_colour())
 
 
 func _spawn_impact_dust(attacker: Fighter, target: Fighter) -> void:
@@ -3436,7 +3424,7 @@ func _tick_turret_frames(delta: float) -> void:
 	## Which of a turret sheet's four frames is drawn: idle while nothing is in range, aim while
 	## a target is held, fire on the frame of the shot and recoil while the weapon comes back.
 	##
-	## It reads match time and the cooldown the rules already keep, so nothing here can move
+	## It reads the wall clock and the cooldown the rules already keep, so nothing here can move
 	## a shot or a hit: `_fire` decides what happens, this decides what it looks like. A turret
 	## drawn from a still keeps frame 0 and costs one comparison a frame.
 	for side in SIDES:
@@ -3486,7 +3474,7 @@ const MOTION_KNOCKBACK_PX := 4.0
 func _apply_unit_motion(f: Fighter) -> void:
 	if f.anim == null or not is_instance_valid(f.anim):
 		return
-	var anchor := f.anim_anchor
+	var anchor := Vector2(-_unit_height * 0.5, 0.0)
 	# Reduced motion pins every term to zero: the sprite stays exactly where it was placed,
 	# and the unit still moves along the lane because that is simulation, not presentation.
 	if reduced_motion:
@@ -3502,7 +3490,7 @@ func _apply_unit_motion(f: Fighter) -> void:
 		f.anim.position = anchor + Vector2(-6.0 * facing, 2.0)
 		f.anim.rotation = 0.0
 		return
-	if f.anim.animation == "walk":
+	if f.state == "advance":
 		var stride := sin(match_time * TAU * MOTION_WALK_HZ + phase)
 		bob = -absf(stride) * MOTION_BOB_PX
 		lean = -MOTION_LEAN_RAD * facing

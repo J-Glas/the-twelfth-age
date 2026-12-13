@@ -1,4 +1,4 @@
-# The Twelfth Age - project-local ignores
+# Age Evolution - project-local ignores
 #
 # Rule of thumb: what a human judges or what reproduces the judgement is committed;
 # what is downloaded, installed, machine-specific or re-derivable is not.
@@ -33,10 +33,6 @@ reports/_*
 reports/**/_*
 reports/comfyui.log
 reports/comfyui.pid
-
-# Release-evidence screenshots captured by tests/era_animation_screenshots.py: binary run
-# output, referenced by path (and attached to the PR) instead of committed.
-artifacts/
 
 # Temporary and OS files
 *.tmp

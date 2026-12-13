@@ -1,6 +1,6 @@
-# Release Checklist — The Twelfth Age Open Beta v0.1 (itch.io)
+# Release Checklist — Age Evolution Open Beta v0.1 (itch.io)
 
-Concise release and packaging checklist for **The Twelfth Age - Open Beta v0.1** (issue `#9`).
+Concise release and packaging checklist for **Age Evolution - Open Beta v0.1** (issue `#9`).
 This file clearly separates **Linux-verifiable packaging steps** from **Windows-only** and
 **itch.io-only** steps so automated Linux runs never block on Windows tooling or manual store uploads.
 
@@ -35,7 +35,7 @@ itch.io credentials required).
   python3 -m unittest tests/test_package_release.py
   ```
 - [ ] Dry-run the version-stamped beta packager locally on Linux (produces a deterministic,
-      non-shippable bundle using a placeholder `TheTwelfthAge.exe`, player docs from `docs/`,
+      non-shippable bundle using a placeholder `AgeEvolution.exe`, player docs from `docs/`,
       and `CHANGELOG.md`):
   ```bash
   python3 scripts/package_release.py \
@@ -52,9 +52,9 @@ itch.io credentials required).
 Expected bundle layout for `--date-stamp YYYYMMDD --include-beta-docs`:
 
 ```text
-the-twelfth-age-beta-YYYYMMDD/
+age-evolution-beta-YYYYMMDD/
   .itch.toml
-  TheTwelfthAge.exe
+  AgeEvolution.exe
   CHANGELOG.md
   README.txt
   THIRD_PARTY_NOTICES.txt
@@ -62,11 +62,11 @@ the-twelfth-age-beta-YYYYMMDD/
   docs/
     KNOWN_ISSUES.md
     PLAYER_GUIDE.md
-the-twelfth-age-beta-YYYYMMDD.zip
-the-twelfth-age-beta-YYYYMMDD.zip.sha256
-the-twelfth-age-beta-YYYYMMDD.manifest.json
-the-twelfth-age-beta-YYYYMMDD.itch.md
-the-twelfth-age-beta-YYYYMMDD.files.log
+age-evolution-beta-YYYYMMDD.zip
+age-evolution-beta-YYYYMMDD.zip.sha256
+age-evolution-beta-YYYYMMDD.manifest.json
+age-evolution-beta-YYYYMMDD.itch.md
+age-evolution-beta-YYYYMMDD.files.log
 ```
 
 > **Dry-run safety rule:** A `--dry-run` archive stamps `dry_run=true` in `VERSION.txt`, sets
@@ -105,22 +105,22 @@ and Windows export templates).
 - [ ] **[Windows-only]** Assemble the shippable Windows release package (NO `--dry-run`):
       ```powershell
       python scripts/package_release.py `
-        --executable game/export/windows/TheTwelfthAge.exe `
+        --executable game/export/windows/AgeEvolution.exe `
         --date-stamp YYYYMMDD `
         --include-beta-docs `
         --output-dir game/export/release
       ```
       *(Or omit `--date-stamp` / `--include-beta-docs` if shipping the minimal 5-file canonical
-      `TheTwelfthAge-OpenBeta-v0.1-win64.zip` layout documented in `docs/release/PACKAGING.md`.)*
+      `AgeEvolution-OpenBeta-v0.1-win64.zip` layout documented in `docs/release/PACKAGING.md`.)*
 - [ ] **[Windows-only]** Re-run the packaging command into a second directory and verify identical
       archive SHA256.
 - [ ] **[Windows-only]** Extract the release `.zip` into a fresh empty folder and verify the
       extracted binary:
       ```powershell
       powershell -ExecutionPolicy Bypass -File scripts/verify_export.ps1 `
-        -ExePath "<fresh-folder>\TheTwelfthAge.exe"
+        -ExePath "<fresh-folder>\AgeEvolution.exe"
       powershell -ExecutionPolicy Bypass -File scripts/verify_export.ps1 `
-        -ExePath "<fresh-folder>\TheTwelfthAge.exe" -Interactive
+        -ExePath "<fresh-folder>\AgeEvolution.exe" -Interactive
       ```
 - [ ] **[Windows-only]** Complete the 15-minute desktop playtest in
       `docs/qa/HUMAN_PLAYTEST_SCRIPT.md` (including SmartScreen **More info -> Run anyway** check
@@ -144,17 +144,17 @@ Status on Linux CI: **`NOT VERIFIED`** (non-blocking; owner-only with itch.io ac
 - [ ] **[itch.io-only]** *(Optional CLI preview — does NOT upload)* Run butler dry-run against the
       real Windows build directory or `.zip`:
       ```powershell
-      butler push --dry-run game/export/release/<build-name> <itch-user>/the-twelfth-age:windows
+      butler push --dry-run game/export/release/<build-name> <itch-user>/age-evolution:windows
       ```
 - [ ] **[itch.io-only]** Upload the verified Windows build to itch.io (choose one):
       - **Dashboard upload (default):** upload `<build-name>.zip` in the itch.io creator dashboard
         and mark it as **Windows (x64)**.
       - **Butler CLI upload (owner-invoked only):**
         ```powershell
-        butler push game/export/release/<build-name> <itch-user>/the-twelfth-age:windows
+        butler push game/export/release/<build-name> <itch-user>/age-evolution:windows
         ```
 - [ ] **[itch.io-only]** Configure the itch.io page (`docs/release/ITCH_IO_RELEASE_CHECKLIST.md`):
-      - Title: `The Twelfth Age - Open Beta v0.1`
+      - Title: `Age Evolution - Open Beta v0.1`
       - Classification: `Game` / Kind: `Downloadable` / Pricing: `No payments (Free)` (0 EUR)
       - Paste verified store copy, controls table, SmartScreen note, screenshots, and feedback
         form URL.

@@ -1,4 +1,4 @@
-# MODEL MANIFEST - The Twelfth Age
+# MODEL MANIFEST - Age Evolution
 
 Weights are never committed and never redistributed. This is the inventory a fresh
 machine needs in order to rebuild `tools/comfyui/models`, plus the fingerprint of the

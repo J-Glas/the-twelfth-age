@@ -92,7 +92,7 @@ def art_direction_sheet(out_path):
     total_h = header_h + body_h + 16
     sheet = Image.new("RGB", (total_w, total_h), BG)
     d = ImageDraw.Draw(sheet)
-    d.text((20, 14), "The Twelfth Age - Phase 02 art direction comparison", font=f_title, fill=INK)
+    d.text((20, 14), "Age Evolution - Phase 02 art direction comparison", font=f_title, fill=INK)
     d.text((20, 46), "Same prehistoric melee warrior, same model (FLUX.2 Klein 4B fp8, 4 steps, cfg 1.0, no pixel-art LoRA);",
            font=f_small, fill=MUTED)
     d.text((20, 64), "only the style prompt differs. Rows are the character height in game pixels.",

@@ -230,7 +230,7 @@ def licence_block(pack: dict, rows: dict[str, dict]) -> str:
     lines = [
         LICENCE_BEGIN,
         "",
-        f"### The Phase 07 pack: `{pack['pack']}` {pack['version']}",
+        "### The Phase 07 pack: `age-evolution-original-audio` 1.0.0",
         "",
         "A second body of audio arrived after the Phase 05 cues: 190 takes, 25 events, five eras,",
         "516 s. Its own `SOUND_MANIFEST.json` ships beside it in `assets/phase07/audio/` and is",
@@ -325,7 +325,7 @@ def main() -> int:
                   "nothing here claims a human listened to it in the game.",
         "status": "PROVISIONAL",
         "provenance": {
-            "studio": "The Twelfth Age audio pass (independent, outside this repository)",
+            "studio": "Age Evolution audio pass (independent, outside this repository)",
             "origin": "external_local_synthesis",
             "regenerable_here": False,
             "generator": pack.get("about", ""),

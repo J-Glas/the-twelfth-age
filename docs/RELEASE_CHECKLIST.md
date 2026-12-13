@@ -1,7 +1,7 @@
-# RELEASE CHECKLIST — The Twelfth Age Open Beta v0.1 → itch.io
+# RELEASE CHECKLIST — Age Evolution Open Beta v0.1 → itch.io
 
 Release moment: **2026-12-13 18:00 CET** (feature freeze Sunday 18:00 CET, `AGENTS.md`).
-Target: free Windows x64 `.zip` on itch.io, page title `The Twelfth Age - Open Beta v0.1`.
+Target: free Windows x64 `.zip` on itch.io, page title `Age Evolution - Open Beta v0.1`.
 Sources: `docs/factory/BETA_DECISIONS.md` (locked scope and distribution), `game/export_presets.cfg` (Windows Desktop preset), `docs/release/ITCH_IO_RELEASE_CHECKLIST.md` (store copy and upload steps), `docs/release/RELEASE_BLOCKERS.md` (open P0/P1 items), `docs/RELEASE_PROCESS.md` (licensing/disclosure), `scripts/package_windows_zip.ps1` / `scripts/export_windows.ps1` / `scripts/verify_export.ps1` (build, package, fresh-folder verify), `docs/qa/HUMAN_PLAYTEST_SCRIPT.md` (manual smoke test), `docs/release/ITCH_BETA_KIT.md` (feedback form questions).
 
 Owner legend: **agent** = run by the agent on a host with the repo tooling; **Jens** = owner-only step (Windows desktop, itch.io account, Google account). The agent never uploads to itch.io and never publishes. The owner-only steps are **5, 7, 8, 9, and 10** — the itch.io upload and publish happen in Steps 9–10 — after all P0 blockers close. Step 11 is owned by the agent; there is no Step 12.
@@ -40,7 +40,7 @@ Verification: `--version` output starts with `4.7.2.stable`, and `tools/godot/ex
 
 ## Step 2 — Full quality gates on the release commit (owner: agent)
 
-Ordering note: on a clean checkout `game/export/windows/TheTwelfthAge.exe` does not exist yet, and `-Suite all` includes the `export` suite (`scripts/verify_export.ps1`), which exits 1 (`FAIL`) once the templates are present but no `.exe` has been built. So build first — run `scripts/export_windows.ps1` (or `scripts/package_windows_zip.ps1`, which also runs the fresh-folder verify of Step 3) before `-Suite all` — so every command in this quality gate exits 0 on a clean checkout. If `P1-6` is still open (`base_defence` not yet in `-Suite all`), also run `tests/run_suites.ps1 -Suite base_defence` explicitly.
+Ordering note: on a clean checkout `game/export/windows/AgeEvolution.exe` does not exist yet, and `-Suite all` includes the `export` suite (`scripts/verify_export.ps1`), which exits 1 (`FAIL`) once the templates are present but no `.exe` has been built. So build first — run `scripts/export_windows.ps1` (or `scripts/package_windows_zip.ps1`, which also runs the fresh-folder verify of Step 3) before `-Suite all` — so every command in this quality gate exits 0 on a clean checkout. If `P1-6` is still open (`base_defence` not yet in `-Suite all`), also run `tests/run_suites.ps1 -Suite base_defence` explicitly.
 
 Run from the repo root, all must be green (`docs/stages/03_qa_and_export/CONTEXT.md`):
 
@@ -74,30 +74,30 @@ One command builds the export, stages exactly the three player files, writes the
 powershell -ExecutionPolicy Bypass -File scripts/package_windows_zip.ps1
 ```
 
-If Godot lives outside `tools/godot/`, add `-GodotPath` / `-TemplatesDir` as in step 1. Under the hood this runs `scripts/export_windows.ps1` (preset `Windows Desktop` in `game/export_presets.cfg`, output `game/export/windows/TheTwelfthAge.exe`, embedded PCK, x86_64) and then `scripts/verify_export.ps1` on the extracted copy.
+If Godot lives outside `tools/godot/`, add `-GodotPath` / `-TemplatesDir` as in step 1. Under the hood this runs `scripts/export_windows.ps1` (preset `Windows Desktop` in `game/export_presets.cfg`, output `game/export/windows/AgeEvolution.exe`, embedded PCK, x86_64) and then `scripts/verify_export.ps1` on the extracted copy.
 
 Verification:
 - Script prints a JSON line with `"suite": "package_windows_zip", "status": "PASS"` and `freshFolderStatus: PASS` (20 checks, `--selftest` plays a full match).
 - Artefacts exist:
-  - `game/export/release/TheTwelfthAge-OpenBeta-v0.1-win64.zip`
-  - `game/export/release/TheTwelfthAge-OpenBeta-v0.1-win64.zip.sha256`
-  - `game/export/release/TheTwelfthAge-OpenBeta-v0.1-win64.manifest.json`
-- Archive contains only `TheTwelfthAge-OpenBeta-v0.1/TheTwelfthAge.exe`, `.../README.txt`, `.../THIRD_PARTY_NOTICES.txt` (the script itself fails on any other entry).
+  - `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.zip`
+  - `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.zip.sha256`
+  - `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.manifest.json`
+- Archive contains only `AgeEvolution-OpenBeta-v0.1/AgeEvolution.exe`, `.../README.txt`, `.../THIRD_PARTY_NOTICES.txt` (the script itself fails on any other entry).
 
 ## Step 4 — Record the artefact hashes (owner: agent)
 
 ```powershell
-Get-Content game/export/release/TheTwelfthAge-OpenBeta-v0.1-win64.zip.sha256
-Get-Content game/export/release/TheTwelfthAge-OpenBeta-v0.1-win64.manifest.json
+Get-Content game/export/release/AgeEvolution-OpenBeta-v0.1-win64.zip.sha256
+Get-Content game/export/release/AgeEvolution-OpenBeta-v0.1-win64.manifest.json
 ```
 
 Verification: copy archive SHA256, archive byte size, and `gitCommit` from the manifest into the release notes (`CHANGELOG.md`, created if absent — per `docs/RELEASE_PROCESS.md` sections 2 and 3 step 7). Reproducibility check (optional, `RELEASE_BLOCKERS.md` precedent): rerun with `-SkipBuild` and confirm the identical SHA256.
 
 ## Step 5 — Fresh-folder smoke test on a real Windows desktop (owner: Jens)
 
-1. Copy `TheTwelfthAge-OpenBeta-v0.1-win64.zip` to the Windows desktop.
+1. Copy `AgeEvolution-OpenBeta-v0.1-win64.zip` to the Windows desktop.
 2. Extract the full archive into a **new, empty folder** (right-click → **Extract All…** → new folder). Do not run from the ZIP preview.
-3. Run `TheTwelfthAge.exe` from the extracted folder. If SmartScreen warns (no paid code-signing certificate): click **More info** → **Run anyway**.
+3. Run `AgeEvolution.exe` from the extracted folder. If SmartScreen warns (no paid code-signing certificate): click **More info** → **Run anyway**.
 4. Complete the full 15-minute playtest in `docs/qa/HUMAN_PLAYTEST_SCRIPT.md`, recording PASS/FAIL/BLOCKED per timed step.
 5. Confirm the ZIP SHA256 on the desktop copy matches step 4 (`Get-FileHash`).
 
@@ -121,7 +121,7 @@ Verification: each PNG exists in `reports/screenshots/`, shows the final pixel b
 
 ## Step 7 — Create the beta feedback form (owner: Jens)
 
-1. In Google Forms, create a new form titled `The Twelfth Age — Open Beta v0.1 Feedback`.
+1. In Google Forms, create a new form titled `Age Evolution — Open Beta v0.1 Feedback`.
 2. Add the ten questions from `docs/release/ITCH_BETA_KIT.md` ("Playtester survey"), keeping the labelled `1-5` endpoints as labelled scales — **except Question 2, do not copy it verbatim**: the kit is flagged for doc drift (`P1-4` / `T-012`) and its difficulty answers list the obsolete tier names `Recruit / Regular / Veteran / Elite / Legend`. Reconcile `P1-4` / `T-012` first, or align Question 2 with the five shipped tier names from `game/data/balance.json` and `docs/factory/BETA_DECISIONS.md` (`Initiate / Soldier / Veteran / Tactician / Grandmaster`) before publishing the form.
 3. Copy the form's share link. This closes `P1-8`.
 
@@ -139,10 +139,10 @@ Verification: dated policy check recorded in `CHANGELOG.md`; provenance files ma
 
 Click path in the itch.io creator dashboard for the project:
 
-1. **Edit game** → **Title**: `The Twelfth Age - Open Beta v0.1`.
+1. **Edit game** → **Title**: `Age Evolution - Open Beta v0.1`.
 2. **Classification**: `Game`; **Kind of project**: `Downloadable`.
 3. **Pricing**: `No payments (Free)` — 0 EUR, no paid tiers.
-4. **Uploads** → **Upload files**: select `game/export/release/TheTwelfthAge-OpenBeta-v0.1-win64.zip`; mark the file **Windows** (x64). Verify the displayed file name and size against the step 4 manifest.
+4. **Uploads** → **Upload files**: select `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.zip`; mark the file **Windows** (x64). Verify the displayed file name and size against the step 4 manifest.
 5. **Description**: paste the ready-to-paste copy from `docs/release/ITCH_IO_RELEASE_CHECKLIST.md` section 2 (short tagline, full description, install + SmartScreen note). Verify the controls table against the final merged build before pasting.
 6. Replace `[INSERT GOOGLE FORM URL]` with the step 7 form link under **Send Feedback**.
 7. **Screenshots**: upload the step 6 captures (cover `630x500`, menu, era 1/2/3 battles, special VFX, turrets, End screen).
@@ -153,8 +153,8 @@ Verification: page preview shows title, free pricing, one Windows ZIP with the c
 ## Step 10 — Private download test, then publish (owner: Jens)
 
 1. While still Draft/Restricted, download the ZIP from the itch.io page with a fresh browser session (incognito).
-2. Extract to a fresh folder, run `TheTwelfthAge.exe`, confirm the menu and one battle load (short smoke, not the full playtest).
-3. Compare the downloaded file hash with step 4: `Get-FileHash TheTwelfthAge-OpenBeta-v0.1-win64.zip -Algorithm SHA256`.
+2. Extract to a fresh folder, run `AgeEvolution.exe`, confirm the menu and one battle load (short smoke, not the full playtest).
+3. Compare the downloaded file hash with step 4: `Get-FileHash AgeEvolution-OpenBeta-v0.1-win64.zip -Algorithm SHA256`.
 4. Switch visibility to **Public** at the release moment (2026-12-13 18:00 CET).
 
 Verification: downloaded hash equals the manifest hash; page is public; store copy live with the feedback form link.
@@ -172,7 +172,7 @@ Verification: every recorded claim has a command, file, or dated evidence behind
 | --- | --- | --- |
 | 1 | `scripts/bootstrap.ps1` + `fetch_export_templates.ps1` | Manual download of Godot 4.7.2-stable + templates, `-GodotPath` / `-TemplatesDir` flags |
 | 2 | `gitleaks detect` | Run on any host with `gitleaks` installed; otherwise record `NOT VERIFIED` (P1-7) |
-| 3 | `package_windows_zip.ps1` (build + ZIP + fresh verify) | `export_windows.ps1` then `verify_export.ps1 -ExePath game/export/windows/TheTwelfthAge.exe`, stage the 3 files by hand into `TheTwelfthAge-OpenBeta-v0.1/` and zip |
+| 3 | `package_windows_zip.ps1` (build + ZIP + fresh verify) | `export_windows.ps1` then `verify_export.ps1 -ExePath game/export/windows/AgeEvolution.exe`, stage the 3 files by hand into `AgeEvolution-OpenBeta-v0.1/` and zip |
 | 5 | Fresh-folder extract + `HUMAN_PLAYTEST_SCRIPT.md` | Already manual by design — requires a human at a Windows desktop |
 | 7 | Google Forms | Any public form tool with the same 10 questions; link goes on the page |
 | 9–10 | itch.io dashboard | Browser-only; no API token or paid service needed |

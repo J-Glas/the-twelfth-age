@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Phase 06 prepare - stage the externally generated battlefield batch for the game.
 
-The batch was produced outside this project by the independent art studio working on
-The Twelfth Age and delivered as `age-evolution-art/manifests/batch01_battlefields_READY.json`,
+The batch was produced outside this project by the independent art studio working on Age
+Evolution and delivered as `age-evolution-art/manifests/batch01_battlefields_READY.json`,
 five illustrated 1280x720 backdrops and five transparent 1280x720 midground layers. The
 delivery cannot be regenerated here - its generator is a hosted service with a quota - so the
 originals are committed under `assets/source/phase06/` and this script is the only thing that
@@ -370,7 +370,7 @@ def main() -> int:
         "delivered_at": delivery.get("generated_at", ""),
         "style": delivery.get("style", ""),
         "provenance": {
-            "studio": "The Twelfth Age Independent Cloud Art Studio",
+            "studio": "Age Evolution Independent Cloud Art Studio",
             "generator": "Nano Banana (Google AI), as declared by the delivery manifest",
             "origin": "external_cloud",
             "regenerable_here": False,
