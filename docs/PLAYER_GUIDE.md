@@ -59,7 +59,7 @@ Everything important can also be clicked in the HUD.
 | Input | Action |
 | --- | --- |
 | Left-click a unit card | Pay for that unit and place it in the training queue |
-| `1`, `2`, `3` | Train the first three visible unit cards; later cards print their own shortcut |
+| `1`, `2`, `3` | Train the current era's three units, one card per key |
 | Left-click a filled queue slot | Cancel that order for a full refund |
 | `A` / `D` or Left / Right arrows | Pan the camera along the lane |
 | Mouse at the left or right window edge | Pan the camera |

@@ -13,12 +13,12 @@
     "mythic_sun_archer",
     "mythic_minotaur"
    ],
-    "turret": "olympus_ballista",
-    "turrets": [
-     "olympus_ballista",
-     "temple_talon",
-     "aegis_shrine"
-    ],
+   "turret": "olympus_ballista",
+   "turrets": [
+    "olympus_ballista",
+    "temple_talon",
+    "aegis_shrine"
+   ],
    "special": "wrath_of_the_sky",
    "blurb": "Gods on the ridge, bronze in the dust."
   },
@@ -34,12 +34,12 @@
     "arcane_alchemist",
     "arcane_automaton"
    ],
-    "turret": "sunfire_obelisk",
-    "turrets": [
-     "sunfire_obelisk",
-     "mana_spire",
-     "ward_bastion"
-    ],
+   "turret": "sunfire_obelisk",
+   "turrets": [
+    "sunfire_obelisk",
+    "mana_spire",
+    "ward_bastion"
+   ],
    "special": "solar_cataclysm",
    "blurb": "Alchemy on the walls, fire in the vaults."
   },
@@ -55,12 +55,12 @@
     "orbital_railgun",
     "orbital_colossus"
    ],
-    "turret": "ion_pod",
-    "turrets": [
-     "ion_pod",
-     "lance_array",
-     "nova_siege"
-    ],
+   "turret": "ion_pod",
+   "turrets": [
+    "ion_pod",
+    "lance_array",
+    "nova_siege"
+   ],
    "special": "orbital_strike",
    "blurb": "A ship in low orbit, and no sky left to argue with."
   }

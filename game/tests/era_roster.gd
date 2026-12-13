@@ -47,6 +47,18 @@ func _run_all() -> void:
 		for row in choices:
 			check(int((row as Dictionary).get("era_index", -1)) == era,
 				"issue170 era %d choice %s belongs to this era" % [era, String((row as Dictionary).get("id", ""))])
+		# Turret-default contract: turret_for_era resolves the id named by the
+		# era's `turret` field (one of the exactly-three `turrets`), never list
+		# position - Q/AI/default purchases all read through it.
+		var default_turret: Dictionary = data.turret_for_era(era)
+		check(String(default_turret.get("id", "")) == String(era_row.get("turret", ""))
+			and declared_turrets.has(String(era_row.get("turret", ""))) and declared_turrets.size() == 3,
+			"issue170 era %d default turret is the named `turret` among its 3 choices" % era,
+			str(default_turret.get("id", "")))
+		var locked_text := RosterCard.explain_reason("era locked").to_lower()
+		check(locked_text.contains("earlier") and locked_text.contains("later")
+			and locked_text.contains("current era"),
+			"issue170 era-locked copy covers earlier- and later-era units", locked_text)
 
 	var battle := _new_battle()
 	if battle == null or battle.hud == null:

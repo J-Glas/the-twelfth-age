@@ -1,5 +1,5 @@
 {
- "_about": "The prototype roster: three roles in each of three eras (docs/GAME_DESIGN_SPEC.md \u00a72). `faces` is the direction the delivered sheet looks (M1); `art` names the delivered sheet a unit borrows until era-specific art ships in M4 - a declared placeholder, so no unit renders as a blank or a polygon.",
+ "_about": "The prototype roster: three roles in each of three eras (docs/GAME_DESIGN_SPEC.md §2). `faces` is the direction the delivered sheet looks (M1); `art` names the delivered sheet a unit borrows until era-specific art ships in M4 - a declared placeholder, so no unit renders as a blank or a polygon.",
  "units": [
   {
    "id": "mythic_hoplite",

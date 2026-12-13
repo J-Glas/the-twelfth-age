@@ -234,8 +234,10 @@ def main() -> int:
            "hud.gd no longer trains through card-declared shortcuts")
     for key in shortcut_keys[:3]:
         expect(f"`{key}`" in guide, f"PLAYER_GUIDE does not document unit shortcut `{key}`")
-    expect("print their own shortcut" in guide,
-           "PLAYER_GUIDE does not explain that later cards print their own shortcuts")
+    expect("print their own shortcut" not in guide.lower(),
+           "PLAYER_GUIDE still claims later cards print their own shortcuts (issue #170)")
+    expect("current era's three units" in guide.lower(),
+           "PLAYER_GUIDE keys 1-3 must name the current era's three units")
 
     for source_token in ("KEY_D", "KEY_A", "ui_right", "ui_left"):
         expect(source_token in battle, f"battle.gd camera input is missing {source_token}")
@@ -357,6 +359,122 @@ def main() -> int:
             expect(("nearly equal shares draw" in text) if code == "en"
                    else ("fast gleiche anteile ergeben ein unentschieden" in text),
                    f"{code}:{key} must explain the near-equal draw rule")
+
+    # --- era roster replacement (issue #170): no stale cumulative-roster claims -------
+    known_issues = read(ROOT / "docs" / "KNOWN_ISSUES.md")
+    era_docs = {
+        "PLAYER_GUIDE.md": guide_lower,
+        "PLAYER_README.txt": collapse_ws(player_readme).lower(),
+        "KNOWN_ISSUES.md": collapse_ws(known_issues).lower(),
+    }
+    for name, content in era_docs.items():
+        for stale in (
+            "previous-era unit cards remain available",
+            "remain available after advancing",
+            "keeps previous-era units trainable",
+            "does not clear survivors",
+            "existing units are not cleared",
+            "cumulative roster",
+            "`1`-`9`",
+            "print their own shortcut",
+            "later cards print",
+            "does not clear units already on the field",
+        ):
+            expect(stale not in content,
+                   f"{name} still carries the pre-#170 era claim: {stale}")
+    for name in ("PLAYER_README.txt", "KNOWN_ISSUES.md"):
+        content = era_docs[name]
+        for required in (
+            "refunded in full",
+            "stay standing",
+            "three turret choices",
+        ):
+            expect(required in content,
+                   f"{name} does not describe the #170 era rule: {required}")
+        expect("replaces" in content and "roster" in content,
+               f"{name} does not say advancing replaces the roster")
+    expect("keys 1-3" in era_docs["PLAYER_README.txt"],
+           "PLAYER_README does not document keys 1-3 for the replacement roster")
+    expect("`1`-`3`" in era_docs["KNOWN_ISSUES.md"],
+           "KNOWN_ISSUES does not document keys 1-3 for the replacement roster")
+    # Guide strings: en/de must describe field units leaving for BOTH eras in recruit.
+    expect("leave" in en.get("ob.eras.more", "").lower()
+           and "refunded in full" in en.get("ob.eras.more", "").lower()
+           and "stay standing" in en.get("ob.eras.more", "").lower(),
+           "en ob.eras.more must say old field units leave, queued refund, turrets stay")
+    expect("keep their stats" not in en.get("ob.eras.more", "").lower(),
+           "en ob.eras.more still says field units keep their stats after advancing")
+    expect("verlassen das feld" in de.get("ob.eras.more", "").lower()
+           and "voll zurückerstattet" in de.get("ob.eras.more", "").lower()
+           and "bleiben stehen" in de.get("ob.eras.more", "").lower(),
+           "de ob.eras.more must say old field units leave, queued refund, turrets stay")
+    expect("behalten ihre werte" not in de.get("ob.eras.more", "").lower(),
+           "de ob.eras.more still says field units keep their stats after advancing")
+    recruit_en = en.get("ob.recruit.more", "").lower()
+    expect("earlier-era" in recruit_en and "later-era" in recruit_en
+           and "current era" in recruit_en,
+           "en ob.recruit.more must cover earlier- and later-era units")
+    recruit_de = de.get("ob.recruit.more", "").lower()
+    expect("früheren zeitalters" in recruit_de and "späteren zeitalters" in recruit_de
+           and "aktuellen zeitalters" in recruit_de,
+           "de ob.recruit.more must cover earlier- and later-era units")
+    # RosterCard refusal copy must be accurate for earlier-era units too.
+    roster_card = (ROOT / "game" / "scripts" / "roster_card.gd").read_text(encoding="utf-8")
+    locked_at = roster_card.find('"era locked":')
+    locked_line = roster_card[locked_at:locked_at + 260].lower() if locked_at >= 0 else ""
+    expect("earlier-era" in locked_line and "later-era" in locked_line
+           and "current era" in locked_line,
+           "RosterCard era-locked explanation must cover earlier- and later-era units")
+    expect("this unit unlocks in a later era" not in locked_line,
+           "RosterCard era-locked explanation still implies only later-era units are locked")
+
+    # --- turret-default contract: `turret` names the default of exactly 3 `turrets` --
+    structures_data = json.loads(
+        (ROOT / "game" / "data" / "structures.json").read_text(encoding="utf-8"))
+    structure_by_id = {row["id"]: row for row in structures_data.get("structures", [])}
+    for row in era_rows:
+        choices = row.get("turrets", [])
+        expect(isinstance(choices, list) and len(choices) == 3
+               and len(set(choices)) == 3,
+               f"era {row.get('id')} must declare exactly 3 distinct turret choices",
+               )
+        expect(row.get("turret") in choices,
+               f"era {row.get('id')} default turret must be one of its 3 choices")
+        default_row = structure_by_id.get(str(row.get("turret", "")), {})
+        expect(int(default_row.get("era_index", -1)) == int(row.get("index", -2)),
+               f"era {row.get('id')} default turret belongs to another era")
+        for choice in choices:
+            expect(int(structure_by_id.get(str(choice), {}).get("era_index", -1))
+                   == int(row.get("index", -2)),
+                   f"era {row.get('id')} choice {choice} belongs to another era")
+    game_data = (ROOT / "game" / "scripts" / "game_data.gd").read_text(encoding="utf-8")
+    default_fn = game_data[game_data.find("func turret_for_era"):]
+    default_fn = default_fn[:default_fn.find("\nfunc ")] if "\nfunc " in default_fn else default_fn
+    expect('row.get("turret"' in default_fn and "structures.get(default_id" in default_fn,
+           "GameData.turret_for_era must resolve the id named by the era `turret` field")
+    expect("choices[0]" not in default_fn,
+           "GameData.turret_for_era must not define the default as the first choice")
+    expect("expected exactly 3" in game_data
+           and "not one of its 3 turret choices" in game_data,
+           "GameData validation must require exactly 3 turrets including the default")
+    # The named generator must emit the same schema, not erase it on a run.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "rewrite_eras", ROOT / "pipelines" / "rewrite_eras.py")
+    generator = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(generator)
+    expect([row["id"] for row in generator.TURRETS]
+           == [row["id"] for row in structures_data.get("structures", [])],
+           "rewrite_eras TURRETS no longer matches structures.json (would erase #170)")
+    expect([row["id"] for row in generator.UNITS]
+           == [row["id"] for row in units.get("units", [])],
+           "rewrite_eras UNITS no longer matches units.json")
+    for row, gen_era in zip(era_rows, generator.ERAS, strict=True):
+        expect(gen_era.get("turrets") == row.get("turrets")
+               and gen_era.get("turret") == row.get("turret"),
+               f"rewrite_eras era {row.get('id')} turret schema diverged from ages.json")
+        expect(generator.era_row(gen_era).get("turrets") == row.get("turrets"),
+               f"rewrite_eras era_row({row.get('id')}) must emit the 3 turrets list")
 
     readme_expectations = {
         "Q": "mount a defensive turret",

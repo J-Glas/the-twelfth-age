@@ -191,7 +191,8 @@ static func explain_reason(reason: String) -> String:
 		"population full":
 			return "your army is at the population cap - wait for a slot or spend on a turret or reinforce"
 		"era locked":
-			return "this unit unlocks in a later era - advance with R once your experience is enough"
+			return "only the current era's units can be trained - earlier-era units are replaced on advance" \
+				+ " and later-era units unlock when you advance with R"
 		"not enough experience":
 			return "deal damage in a fight to earn experience, then press R"
 		"final era":

@@ -1218,8 +1218,9 @@ func upgrade_base(side: int) -> bool:
 
 func turret_row(side: int, turret_id: String = "") -> Dictionary:
 	## The turret a purchase would mount: the named choice when one is given (which must
-	## belong to the side's current era), else the era's default choice - the purchase
-	## every existing caller (HUD Q key, AI, golden scenario) has always made.
+	## belong to the side's current era), else the era's default - the row ages.json's
+	## `turret` field names among its three `turrets` (GameData.turret_for_era), the
+	## purchase every existing caller (HUD Q key, AI, golden scenario) has always made.
 	if turret_id != "":
 		var row: Dictionary = data.structures.get(turret_id, {})
 		if row.is_empty() or int(row.get("era_index", -1)) != era_index(side):

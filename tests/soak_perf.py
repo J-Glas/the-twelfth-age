@@ -439,6 +439,9 @@ class SimBattle:
                     self._apply_damage(side, target, dmg, 0.0, "neutral")
 
     def turret_row(self, side: int) -> dict:
+        # Default purchase: the row ages.json's `turret` field names (one of the
+        # era's exactly three `turrets`), mirroring GameData.turret_for_era -
+        # never the first entry of the `turrets` list.
         tid = str(self.era_row(side).get("turret", ""))
         return self.structures_by_id.get(tid, {})
 

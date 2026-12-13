@@ -1,6 +1,6 @@
 # Known Issues and Player FAQ — The Twelfth Age Open Beta v0.1
 
-Last reviewed: 2026-12-13 on `master` commit `6a4a7a7` (after PR #29).
+Last reviewed: 2026-12-14 on `master` commit `60c2f3e` (issue #170 era roster).
 
 Sources reviewed: the 14 open GitHub issues `#5`, `#7`, `#8`, `#9`, `#10`, `#15`,
 `#16`, `#17`, `#19`, `#20`, `#21`, `#24`, `#25`, and `#30`; the current game data and
@@ -24,6 +24,10 @@ in `docs/release/RELEASE_BLOCKERS.md`.
   a pixel 9-slice HUD. The project uses nearest-neighbour filtering and no mipmaps.
 - Era advancement is gated by experience, not gold. Gold pays for units, turrets,
   base reinforcement, and era specials.
+- Advancing replaces the roster with the new era's three units (keys `1`-`3`)
+  and offers that era's three turret choices. The advancing side's previous-era
+  field units leave and its queued old-era orders are refunded in full; turrets
+  already built stay standing.
 - Turrets mount in slots on the base tower and fight for their side.
 - Five AI difficulty tiers are available: Initiate, Soldier, Veteran, Tactician, and
   Grandmaster. New matches default to Veteran.
@@ -43,12 +47,12 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
 | Input | Action |
 | --- | --- |
 | Left-click a unit card | Train that unit |
-| Number on the card | Train that unit (`1`-`3` at first; cumulative roster can reach `1`-`9`) |
+| Number on the card | Train that unit (`1`-`3`, the current era's three cards) |
 | `A` / `D` or Left / Right Arrow | Pan the camera |
 | Mouse at the left/right screen edge | Pan the camera |
 | Drag the battlefield with a mouse button | Pan the camera |
 | Click or drag on the lane overview strip | Jump the camera along the lane |
-| `Q` | Buy a turret |
+| `Q` | Buy the current era's default turret (its three choices are on the bar) |
 | `E` | Sell a turret for a partial refund |
 | `Space` | Fire the era special |
 | `R` | Advance to the next era |
@@ -68,12 +72,6 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
   gate. Matches can feel like fast routs. Long-match rules such as double gold may
   never matter in normal play.
   Source: issue `#25`; `docs/decisions/2026-12-14-xp-only-era-advance-and-pacing.md`.
-
-- **Era advancement:** Advancing does not clear units already on the field or in the
-  queue. Older-era units also remain trainable because the recruitment roster is
-  cumulative. The game does not yet follow the intended current-era-only reset. The
-  HUD tooltip that says the advance clears previous-era units is wrong.
-  Source: issue `#21` item `S-3`; issue `#30`; `T-008`; `game/scripts/game_data.gd`.
 
 - **Sun Archer role (answered, not a stat line):** In the measured duel matrix the
   Mythic Dawn Sun Archer won 0 of 16 pairings, and stat-only fixes were measured
@@ -116,17 +114,15 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
 
 ### Interface, copy, and layout
 
-- **Control copy:** Several guide and practice strings still say `E` advances the
-  era. The current key is `R`; `E` sells a turret. The pause sheet itself says `1-3`
-  train even though the current cumulative roster can bind `1`-`9`. Players can be
-  taught the wrong keys; use the table above.
-  Source: issue `#21` item `S-5`; `game/data/guide/guide_strings.json`;
-  `docs/release/PLAYER_README.txt`.
+- **Control copy:** Older guide and practice strings once said `E` advances the
+  era and number keys beyond `3` train units. The current keys are `R` to advance,
+  `E` to sell a turret, and `1`-`3` for the current era's three cards. Use the
+  table above.
+  Source: issue `#21` item `S-5`; `game/data/guide/guide_strings.json`.
 
 - **Release copy:** `README.md` still describes five eras, twelve units, and the
   older provisional-art pipeline. `docs/release/ITCH_BETA_KIT.md` still describes
-  Stone/Classical/Medieval beta copy and an old survey. `docs/release/PLAYER_README.txt`
-  still describes `E` for era, `T` for turret, and `Space` for pause. Repository and
+  Stone/Classical/Medieval beta copy and an old survey. Repository and
   package copy outside this file is not fully reconciled with the current three-era
   pixel-art build.
   Source: issue `#9`; issue `#21` item `S-5`; `P1-4` in `docs/release/RELEASE_BLOCKERS.md`.
@@ -172,11 +168,12 @@ Fight to earn experience, then press `R` or click the era button when enough exp
 is available. Gold is not the era price. Reaching the experience threshold unlocks the
 advance; the current implementation does not subtract that XP.
 
-### Why did my old units stay after I advanced?
+### What happens to my old units when I advance?
 
-That is a known unfinished rule, not a player mistake. The current implementation keeps
-existing field and queue units and keeps older-era cards in the recruitment roster. The
-intended reset rule is still open in the beta task ledger.
+Your previous era's field units leave and any queued orders of that era are
+refunded in full. Turrets you have already built stay standing. After advancing
+you train only the new era's three units (keys `1`-`3`), with that era's three
+turret choices on the bar.
 
 ### How long should a match take?
 

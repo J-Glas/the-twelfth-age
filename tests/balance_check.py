@@ -53,10 +53,16 @@ def check_tables(eras: list, units: list, structures: list) -> None:
                       f"{key} appears in its unlock era", str(index))
             else:
                 # Three turret choices per era (issue #170): the row must be one of its
-                # era's choices (the default `turret` or a `turrets` entry), never
-                # another era's.
-                choices = era.get("turrets") or [era.get("turret")]
-                check(row.get("kind") == "turret" and key in choices,
+                # era's exactly-three `turrets`, never another era's. No fallback to
+                # the single `turret` field - that field names the default among the
+                # three, it is not a one-turret schema.
+                choices = era.get("turrets")
+                check(isinstance(choices, list) and len(choices) == 3
+                      and len(set(choices)) == 3,
+                      f"era {era.get('id')} declares exactly 3 distinct turret choices",
+                      str(choices))
+                check(row.get("kind") == "turret" and isinstance(choices, list)
+                      and key in choices,
                       f"{key} is a turret choice of its unlock era", str(index))
 
 
@@ -270,6 +276,27 @@ def main() -> int:
         check(len(era.get("units", [])) >= 1, f"era {era['id']} unlocks at least one unit")
         check(era.get("turret", "") in {row["id"] for row in structure_rows},
               f"era {era['id']} names a defined turret")
+        # Turret-default contract (issue #170): the era declares exactly three
+        # turret choices, the default named by `turret` is one of them, and
+        # every choice is a defined structure of this era. Readers that buy
+        # without choosing (Q/AI/Python mirrors) resolve that named default;
+        # list position is never the contract.
+        turret_choices = era.get("turrets")
+        check(isinstance(turret_choices, list) and len(turret_choices) == 3
+              and len(set(turret_choices)) == 3,
+              f"era {era['id']} declares exactly 3 distinct turret choices",
+              str(turret_choices))
+        if isinstance(turret_choices, list):
+            check(era.get("turret", "") in turret_choices,
+                  f"era {era['id']} default turret is one of its 3 choices",
+                  str(era.get("turret")))
+            by_turret_id = {row["id"]: row for row in structure_rows}
+            for choice_id in turret_choices:
+                choice_row = by_turret_id.get(choice_id)
+                check(choice_row is not None
+                      and int(choice_row.get("era_index", -1)) == int(era["index"]),
+                      f"era {era['id']} choice {choice_id} is a defined turret of this era",
+                      str(choice_row.get("era_index") if choice_row else None))
 
     # A cap below the dearest thing a bank must hold makes that body impossible to field, and
     # an AI that banks toward an unaffordable purchase stops buying. The advance is no longer
@@ -340,8 +367,12 @@ def main() -> int:
             check(wait <= budget_seconds,
                   f"era {era['id']} income reaches {unit_id} in time",
                   f"{wait:.1f}s of {budget_seconds:.0f}s")
-        turret = turret_by_id.get(era.get("turret", ""))
-        if turret is not None:
+        # Every offered turret choice must be reachable, not only the default:
+        # a choice the bank can never reach is a dead button on the bar.
+        for turret_id in era.get("turrets", [era.get("turret", "")]):
+            turret = turret_by_id.get(turret_id)
+            if turret is None:
+                continue
             cost = float(turret["cost"])
             check(cost <= cap,
                   f"{turret['id']} costs no more than the supply cap in era {era['id']}",

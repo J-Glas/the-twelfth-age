@@ -290,17 +290,33 @@ func _validate_eras() -> void:
 			errors.append("era %s has no turret" % label)
 		elif not structures.has(turret):
 			errors.append("era %s points at unknown structure %s" % [label, turret])
-		# The era's turret choices (issue #170): every id in `turrets` must be a defined
-		# structure of this era, so the selection a player is offered after advancing can
-		# never name another era's turret.
+		elif int((structures[turret] as Dictionary).get("era_index", -1)) != position:
+			errors.append("era %s default turret %s belongs to another era" % [label, turret])
+		# The era's turret choices (issue #170): exactly three distinct ids, every one a
+		# defined structure of this era, so the selection a player is offered after
+		# advancing can never name another era's turret. The default `turret_for_era`
+		# returns must be one of those three: the `turret` field names it, list position
+		# never does, so reordering `turrets` cannot silently change the Q/AI purchase.
 		var turret_choices = row.get("turrets", [])
-		if typeof(turret_choices) == TYPE_ARRAY:
+		if typeof(turret_choices) != TYPE_ARRAY:
+			errors.append("era %s turrets is not a list" % label)
+		else:
+			if turret_choices.size() != 3:
+				errors.append("era %s declares %d turret choices, expected exactly 3"
+					% [label, turret_choices.size()])
+			var seen_choices: Dictionary = {}
 			for choice_id in turret_choices:
 				var choice: String = String(choice_id)
+				if seen_choices.has(choice):
+					errors.append("era %s offers turret %s twice" % [label, choice])
+				seen_choices[choice] = true
 				if not structures.has(choice):
 					errors.append("era %s offers unknown turret %s" % [label, choice])
 				elif int((structures[choice] as Dictionary).get("era_index", -1)) != position:
 					errors.append("era %s offers turret %s from another era" % [label, choice])
+			if turret != "" and structures.has(turret) and not turret_choices.has(turret):
+				errors.append("era %s default turret %s is not one of its 3 turret choices"
+					% [label, turret])
 
 
 func _read_json(path: String, fatal: bool = true) -> Dictionary:
@@ -459,11 +475,23 @@ func turrets_for_era(era_index: int) -> Array:
 
 
 func turret_for_era(era_index: int) -> Dictionary:
-	## The era's default turret: the first of its choices, the balanced row the era's
-	## `turret` field names. Readers that buy without choosing (the AI, the golden
-	## scenario) keep buying exactly the turret they bought before issue #170.
-	var choices := turrets_for_era(era_index)
-	return choices[0] if not choices.is_empty() else {}
+	## The era's default turret: the row the era's `turret` field names, which
+	## `_validate_eras` requires to be one of exactly three declared `turrets`.
+	## List position is never the contract, so reordering `turrets` in ages.json
+	## cannot change the purchase. Readers that buy without choosing (Q, the AI,
+	## the golden scenario) all resolve through here and keep buying that row.
+	## An era whose named default is not among its declared choices is invalid
+	## data (already an error at load), so this returns {} instead of quietly
+	## buying whichever choice happens to sit first.
+	var row := era(era_index)
+	var default_id := String(row.get("turret", ""))
+	if default_id == "":
+		return {}
+	var declared = row.get("turrets", [])
+	if typeof(declared) == TYPE_ARRAY and not (declared as Array).is_empty() \
+			and not (declared as Array).has(default_id):
+		return {}
+	return structures.get(default_id, {})
 
 
 func palette_for_era(era_index: int) -> Dictionary:
