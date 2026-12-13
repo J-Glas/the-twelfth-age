@@ -44,6 +44,9 @@ var _supplies: float = -1.0
 ## Turrets to build on each side before the capture, so a frame can show the slots on the base
 ## tower and a mounted turret firing. 0 builds none.
 var _turrets: int = 0
+var _paused: bool = false
+var _end: String = ""
+var _settings: bool = false
 var _battle: Battle = null
 
 
@@ -67,6 +70,12 @@ func _initialize() -> void:
 			_supplies = float(arg.split("=")[1])
 		elif arg.begins_with("--turrets="):
 			_turrets = int(arg.split("=")[1])
+		elif arg.begins_with("--paused="):
+			_paused = int(arg.split("=")[1]) != 0
+		elif arg.begins_with("--end="):
+			_end = arg.split("=")[1]
+		elif arg.begins_with("--settings="):
+			_settings = int(arg.split("=")[1]) != 0
 
 
 func _process(_delta: float) -> bool:
@@ -91,7 +100,10 @@ func _process(_delta: float) -> bool:
 func _build() -> void:
 	if _target == "menu":
 		var scene: PackedScene = load("res://scenes/main_menu.tscn")
-		root.add_child(scene.instantiate())
+		var menu := scene.instantiate()
+		root.add_child(menu)
+		if _settings and menu.has_method("open_settings"):
+			menu.open_settings()
 		return
 	if _target == "credits":
 		var credits: PackedScene = load("res://scenes/credits.tscn")
@@ -251,6 +263,19 @@ func _build() -> void:
 		battle.set_camera_x(battle.camera_min()
 			+ (battle.camera_max() - battle.camera_min()) * clampf(_camera, 0.0, 1.0))
 		battle._apply_camera()
+	if _end != "":
+		var target_side := Battle.SIDE_ENEMY if _end == "victory" else Battle.SIDE_PLAYER
+		var target_base := battle.base_of(target_side)
+		if target_base != null:
+			battle.force_damage(target_base, target_base.max_health * 2.0,
+				Battle.SIDE_PLAYER if target_side == Battle.SIDE_ENEMY else Battle.SIDE_ENEMY)
+		if battle.hud != null:
+			battle.hud._refresh()
+	elif _paused:
+		if not battle.paused:
+			battle.toggle_pause()
+		if battle.hud != null:
+			battle.hud._refresh()
 	# Freeze the match for the grab. A capture is a still, and a node that keeps processing
 	# between the build and the grab pans the view from wherever the mouse happens to sit and
 	# advances the fight past the moment the frame exists to show.

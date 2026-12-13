@@ -27,6 +27,7 @@ signal era_advanced(side: int, era_index: int)
 ## An era special was fired. The HUD paints the cooldown from this rather than from a timer of
 ## its own, so the button cannot show a charge the simulation does not have.
 signal special_fired(side: int, special_id: String)
+signal special_telegraphed(side: int, special_id: String, positions: Array)
 
 const SIDE_PLAYER := 0
 const SIDE_ENEMY := 1
@@ -200,6 +201,11 @@ var shake_scale: float = 1.0
 var flash_enabled: bool = true
 var trail_enabled: bool = true
 var particle_scale: float = 1.0
+var fullscreen: bool = false
+var _dragging_camera: bool = false
+var _drag_last_x: float = 0.0
+var pending_specials: Array = []
+var _fading_trails: Array = []
 ## How hard the field is currently being kicked, in pixels, and the phase of the wobble.
 var _shake: float = 0.0
 var _shake_phase: float = 0.0
@@ -303,6 +309,10 @@ func setup(options: Dictionary = {}) -> void:
 	trail_enabled = bool(options.get("projectile_trails", _loaded_settings.get(
 		"trail_enabled", visuals.get("projectile_trails", true))))
 	particle_scale = float(options.get("particles", visuals.get("particle_scale", 1.0)))
+	fullscreen = bool(options.get("fullscreen", _loaded_settings.get("fullscreen", false)))
+	_dragging_camera = false
+	_clear_pending_specials()
+	_clear_fading_trails()
 	_footstep_at.clear()
 	_smoke_at.clear()
 	_shake = 0.0
@@ -357,6 +367,8 @@ func _clear_world() -> void:
 	bases.clear()
 	economy.clear()
 	_fx.clear()
+	_clear_pending_specials()
+	_clear_fading_trails()
 	_background = null
 	_props = null
 	hud = null
@@ -385,6 +397,7 @@ func _build_layers() -> void:
 	_audio.set_ambience_volume(float(_loaded_settings.get("ambience_volume",
 		_audio.ambience_volume)))
 	_audio.set_music_volume(float(_loaded_settings.get("music_volume", _audio.music_volume)))
+	_audio.set_muted(bool(_loaded_settings.get("muted", false)))
 	add_child(_audio)
 	# The bed is the era's own: the pack carries one per age, so the field starts in the right
 	# one instead of switching on the first advance.
@@ -826,19 +839,20 @@ func use_special(side: int) -> bool:
 	economy[side]["supplies"] = supplies(side) - float(row.get("cost", 0.0))
 	economy[side]["special_cooldown"] = float(row.get("cooldown", 0.0))
 	economy[side]["specials_fired"] = int(economy[side].get("specials_fired", 0)) + 1
-	_apply_special_strikes(side, row)
+	if side == SIDE_ENEMY:
+		_queue_special_telegraph(side, row)
+		return true
+	var positions := _compute_special_positions(side, row)
+	_resolve_special_strikes(side, row, positions)
 	_kick(2.2)
 	special_fired.emit(side, String(row.get("id", "")))
 	return true
 
 
-func _apply_special_strikes(side: int, row: Dictionary) -> void:
-	## The strikes are spread across the enemy half of the lane rather than stacked on one body:
-	## an ability that only ever hit the front unit would be a bigger arrow, not a special.
+func _compute_special_positions(side: int, row: Dictionary) -> Array:
 	var enemy := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
 	var strikes := maxi(1, int(row.get("strikes", 1)))
 	var radius := float(row.get("radius", 150.0))
-	var damage := float(row.get("damage", 0.0))
 	var low := float(_bounds.get("player_spawn_x" if enemy == SIDE_PLAYER else "enemy_spawn_x", 0.0))
 	var high := low
 	for f in entities:
@@ -846,9 +860,21 @@ func _apply_special_strikes(side: int, row: Dictionary) -> void:
 			low = minf(low, f.x)
 			high = maxf(high, f.x)
 	var span := maxf(high - low, radius)
+	var positions: Array = []
 	for index in range(strikes):
 		var share := 0.5 if strikes == 1 else float(index) / float(strikes - 1)
-		var at := low + span * (0.25 + share * 0.5)
+		positions.append(low + span * (0.25 + share * 0.5))
+	return positions
+
+
+func _resolve_special_strikes(side: int, row: Dictionary, positions: Array) -> void:
+	## The strikes are spread across the enemy half of the lane rather than stacked on one body:
+	## an ability that only ever hit the front unit would be a bigger arrow, not a special.
+	var enemy := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
+	var radius := float(row.get("radius", 150.0))
+	var damage := float(row.get("damage", 0.0))
+	for pos in positions:
+		var at := float(pos)
 		# A base is a target too, but it is never the only one: the strike lands on the lane.
 		for f in entities.duplicate():
 			if f.side != enemy or not f.alive:
@@ -860,6 +886,66 @@ func _apply_special_strikes(side: int, row: Dictionary) -> void:
 		_spawn_effect(FX_DEBRIS, at, _ground_y - 40.0, _dust_colour())
 		if _audio != null:
 			_audio.play(String(row.get("sound", "structure")), 0.0)
+
+
+func _queue_special_telegraph(side: int, row: Dictionary) -> void:
+	var positions := _compute_special_positions(side, row)
+	var markers := _spawn_special_telegraph_markers(positions, row)
+	if _audio != null:
+		_audio.play("denied", 0.0)
+	pending_specials.append({
+		"side": side,
+		"row": row,
+		"positions": positions,
+		"timer": 0.65,
+		"duration": 0.65,
+		"nodes": markers,
+	})
+	special_telegraphed.emit(side, String(row.get("id", "")), positions)
+
+
+func _spawn_special_telegraph_markers(positions: Array, row: Dictionary) -> Array:
+	var markers: Array = []
+	if not show_effects or _effect_layer == null or not is_instance_valid(_effect_layer):
+		return markers
+	var tint := Color.from_string(String(row.get("fx_colour", "")), Color(1.0, 0.55, 0.25))
+	for pos in positions:
+		var sprite: Sprite2D = _fx.make_pixel_sprite("target", tint, 4)
+		if sprite == null:
+			continue
+		sprite.name = "TelegraphMarker"
+		sprite.position = Vector2(float(pos), _ground_y - 24.0)
+		_effect_layer.add_child(sprite)
+		markers.append(sprite)
+	return markers
+
+
+func _tick_pending_specials(delta: float) -> void:
+	for entry in pending_specials.duplicate():
+		entry["timer"] = float(entry["timer"]) - delta
+		var remaining := float(entry["timer"])
+		var pulse := 0.85 if reduced_motion else (0.55 + 0.45 * absf(sin(remaining * 18.0)))
+		for node in (entry.get("nodes", []) as Array):
+			if node != null and is_instance_valid(node):
+				(node as Node2D).modulate.a = pulse
+		if remaining <= 0.0:
+			for node in (entry.get("nodes", []) as Array):
+				if node != null and is_instance_valid(node):
+					(node as Node).queue_free()
+			var row: Dictionary = entry["row"]
+			var side := int(entry["side"])
+			_resolve_special_strikes(side, row, entry["positions"])
+			_kick(2.2)
+			special_fired.emit(side, String(row.get("id", "")))
+			pending_specials.erase(entry)
+
+
+func _clear_pending_specials() -> void:
+	for entry in pending_specials:
+		for node in (entry.get("nodes", []) as Array):
+			if node != null and is_instance_valid(node):
+				(node as Node).queue_free()
+	pending_specials.clear()
 
 
 func _spawn_special_column(at: float, row: Dictionary) -> void:
@@ -1049,8 +1135,57 @@ func buy_turret(side: int) -> bool:
 	return true
 
 
+func _can_sell_turret(side: int) -> Dictionary:
+	if ended:
+		return {"ok": false, "reason": "match over"}
+	if paused:
+		return {"ok": false, "reason": "paused"}
+	if turrets_of(side).is_empty():
+		return {"ok": false, "reason": "no turret to sell"}
+	return {"ok": true, "reason": ""}
+
+
+func sell_turret(side: int) -> bool:
+	var check := _can_sell_turret(side)
+	if not bool(check["ok"]):
+		refused.emit(side, String(check["reason"]))
+		return false
+	var living := turrets_of(side)
+	var chosen: Fighter = living[living.size() - 1]
+	var chosen_era := int(data.structures.get(chosen.unit_id, {}).get("era_index", 0))
+	for t in living:
+		var era_idx := int(data.structures.get(t.unit_id, {}).get("era_index", 0))
+		if era_idx < chosen_era or (era_idx == chosen_era and t.slot > chosen.slot):
+			chosen = t
+			chosen_era = era_idx
+	var cost := float(data.structures.get(chosen.unit_id, {}).get("cost", 0.0))
+	var refund := roundf(cost * 0.5)
+	var cap := float(data.balance.get("economy", {}).get("supply_cap", 900))
+	economy[side]["supplies"] = minf(cap, supplies(side) + refund)
+	if side == SIDE_PLAYER and refund > 0.0:
+		_fx.spawn_reward_popup(chosen, refund, 0.0)
+	_remove(chosen)
+	if _audio != null:
+		_audio.play("collect", 0.02)
+	return true
+
+
 func toggle_pause() -> void:
+	if ended and not paused:
+		return
 	paused = not paused
+	_dragging_camera = false
+	for f in entities:
+		if f.anim != null and is_instance_valid(f.anim):
+			if paused:
+				if f.anim.is_playing():
+					f.anim.set_meta("paused_by_game", true)
+					f.anim.pause()
+			elif bool(f.anim.get_meta("paused_by_game", false)):
+				f.anim.set_meta("paused_by_game", false)
+				f.anim.play()
+	if _audio != null:
+		_audio.set_stream_paused(paused)
 
 
 func restart() -> void:
@@ -1068,6 +1203,8 @@ func save_preferences() -> bool:
 		"flash_enabled": flash_enabled,
 		"trail_enabled": trail_enabled,
 		"reduced_motion": reduced_motion,
+		"fullscreen": fullscreen,
+		"muted": _audio.is_muted(),
 		"master_volume": _audio.master_volume,
 		"sfx_volume": _audio.sfx_volume,
 		"ambience_volume": _audio.ambience_volume,
@@ -1104,6 +1241,8 @@ func step(delta: float) -> void:
 	_tick_ai(delta)
 	_tick_fighters(delta)
 	_tick_projectiles(delta)
+	_tick_pending_specials(delta)
+	_tick_fading_trails(delta)
 	_fx.tick_floating(delta)
 	_fx.tick(delta)
 	_tick_attrition(delta)
@@ -1145,6 +1284,8 @@ func _tick_attrition(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if paused:
+		return
 	_pan_from_input(delta)
 	step(delta * maxf(time_scale, 0.0))
 	_sync_views()
@@ -1152,6 +1293,27 @@ func _process(delta: float) -> void:
 	_refresh_structure_damage()
 	_tick_turret_frames(delta)
 	_tick_shake(delta)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if paused or ended:
+		_dragging_camera = false
+		return
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_RIGHT]:
+			_dragging_camera = mb.pressed
+			if mb.pressed:
+				_drag_last_x = mb.position.x
+	elif event is InputEventMouseMotion and _dragging_camera:
+		var mm := event as InputEventMouseMotion
+		var drag_mask := MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_MIDDLE | MOUSE_BUTTON_MASK_RIGHT
+		if (mm.button_mask & drag_mask) == 0:
+			_dragging_camera = false
+			return
+		var dx := mm.position.x - _drag_last_x
+		_drag_last_x = mm.position.x
+		pan_camera(-dx)
 
 
 func _tick_economy(delta: float) -> void:
@@ -1171,6 +1333,7 @@ func _tick_fighters(delta: float) -> void:
 	for f in entities.duplicate():
 		if f.kind == "base":
 			f.cooldown = max(0.0, f.cooldown - delta)
+			f.hurt_timer = max(0.0, f.hurt_timer - delta)
 			_base_retaliate(f)
 			continue
 		if not f.alive:
@@ -1356,8 +1519,19 @@ func _build_projectile_view(attacker: Fighter) -> Node2D:
 		var trail := Line2D.new()
 		trail.name = "Trail"
 		trail.top_level = true
+		trail.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		trail.width = maxf(width * 0.55, 2.0)
-		trail.default_color = Color(_team_colour(attacker.side).lightened(0.5), 0.55)
+		var base_colour := _team_colour(attacker.side).lightened(0.5)
+		trail.default_color = base_colour
+		var gradient := Gradient.new()
+		gradient.offsets = PackedFloat32Array([0.0, 1.0])
+		gradient.set_color(0, Color(base_colour.r, base_colour.g, base_colour.b, 0.0))
+		gradient.set_color(1, Color(base_colour.r, base_colour.g, base_colour.b, 0.65))
+		trail.gradient = gradient
+		var curve := Curve.new()
+		curve.add_point(Vector2(0.0, 0.15))
+		curve.add_point(Vector2(1.0, 1.0))
+		trail.width_curve = curve
 		trail.points = PackedVector2Array()
 		_projectile_layer.add_child(trail)
 		arrow.set_meta("trail", trail)
@@ -1390,16 +1564,37 @@ func _tick_projectiles(delta: float) -> void:
 			if trail != null and is_instance_valid(trail):
 				var points: PackedVector2Array = (trail as Line2D).points
 				points.append(Vector2(p["x"], float(p["y"])))
-				while points.size() > 6:
+				while points.size() > 10:
 					points.remove_at(0)
 				(trail as Line2D).points = points
 	for p in done:
 		if p["node"] != null:
 			var trail = p["node"].get_meta("trail", null)
 			if trail != null and is_instance_valid(trail):
-				(trail as Node).queue_free()
+				_fading_trails.append({"node": trail, "t": 0.0, "life": 0.12})
 			p["node"].queue_free()
 		projectiles.erase(p)
+
+
+func _tick_fading_trails(delta: float) -> void:
+	for entry in _fading_trails.duplicate():
+		entry["t"] = float(entry["t"]) + delta
+		var life := float(entry["life"])
+		var node := entry.get("node", null) as Line2D
+		if node != null and is_instance_valid(node):
+			node.modulate.a = clampf(1.0 - float(entry["t"]) / life, 0.0, 1.0)
+		if float(entry["t"]) >= life:
+			if node != null and is_instance_valid(node):
+				node.queue_free()
+			_fading_trails.erase(entry)
+
+
+func _clear_fading_trails() -> void:
+	for entry in _fading_trails:
+		var node = entry.get("node", null)
+		if node != null and is_instance_valid(node):
+			(node as Node).queue_free()
+	_fading_trails.clear()
 
 
 func _apply_damage(attacker_side: int, target: Fighter, amount: float,
@@ -1424,8 +1619,11 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 	else:
 		# A building taking a hit throws its own material: the same effect family, in the
 		# colour of the thing being hit (REQ-L04).
+		target.hurt_timer = 0.12
 		_spawn_structure_hit(target)
-		_kick(1.2 + min(dealt, 40.0) * 0.05)
+		var kick_strength: float = 2.0 + minf(dealt, 50.0) * 0.07 if target.kind == "base" \
+			else 1.2 + minf(dealt, 40.0) * 0.05
+		_kick(kick_strength)
 	if splash > 0.0:
 		for e in entities.duplicate():
 			# The blast clears the attacker's opponents around the impact point. It never
@@ -1468,9 +1666,11 @@ func _kill(target: Fighter, killer_side: int) -> void:
 		economy[killer_side]["supplies"] = min(cap, supplies(killer_side) + bounty)
 		var fraction := float(data.balance.get("economy", {}).get(
 			"kill_experience_fraction", 0.6))
-		economy[killer_side]["experience"] = experience(killer_side) \
-			+ float(target.bounty) * fraction
+		var kill_xp: float = float(target.bounty) * fraction
+		economy[killer_side]["experience"] = experience(killer_side) + kill_xp
 		economy[killer_side]["kills"] = int(economy[killer_side]["kills"]) + 1
+		if killer_side == SIDE_PLAYER:
+			_fx.spawn_reward_popup(target, bounty, kill_xp)
 		if bounty > 0.0 and _audio != null:
 			# The bounty lands in the bank on this frame, so the sound of supplies being
 			# collected is played where they are collected - quietly, on the UI trim the pack
@@ -1499,6 +1699,8 @@ func _end_match(winner_side: int) -> void:
 	# The clock stops here, so an effect still counting down would hang over a frozen field
 	# for the rest of the session. Nothing outlives the match it belongs to (REQ-I02).
 	_fx.clear()
+	_clear_pending_specials()
+	_clear_fading_trails()
 	if _audio != null:
 		_audio.play("victory" if result == "victory" else "defeat", 0.0)
 	match_ended.emit(result)
@@ -1522,6 +1724,9 @@ func _check_end() -> void:
 			result = "draw"
 		else:
 			result = "victory" if player_fraction > enemy_fraction else "defeat"
+		_fx.clear()
+		_clear_pending_specials()
+		_clear_fading_trails()
 		match_ended.emit(result)
 
 
@@ -2366,6 +2571,7 @@ func _add_structure_art(node: Node2D, kind: String, side: int, height: float,
 	var drawn_height := _art_frame_size(sprite).y * sprite.scale.y
 	sprite.flip_h = side == SIDE_ENEMY
 	sprite.set_meta("team_tint", _team_tint(side))
+	sprite.set_meta("base_modulate", _team_tint(side))
 	sprite.set_meta("fit", fit)
 	sprite.set_meta("damage", "sound")
 	sprite.set_meta("frame", 0)
@@ -2399,51 +2605,40 @@ func _refresh_structure_damage() -> void:
 			continue
 		var fraction: float = float(base.health) / max(1.0, float(base.max_health))
 		var state := _damage_state(fraction)
-		if String(node.get_meta("damage", "")) == state:
-			continue
-		node.set_meta("damage", state)
-		var overlay := node.get_node_or_null("Damage")
-		if overlay != null:
-			(overlay as Polygon2D).visible = state != "sound"
-		var body := node.get_node_or_null("Body")
-		if body != null:
-			(body as Polygon2D).color = _team_colour(base.side).darkened(0.38 if state == "sound" else 0.50)
+		if String(node.get_meta("damage", "")) != state:
+			node.set_meta("damage", state)
+			var overlay := node.get_node_or_null("Damage")
+			if overlay != null:
+				(overlay as Polygon2D).visible = state != "sound"
+			var body := node.get_node_or_null("Body")
+			if body != null:
+				(body as Polygon2D).color = _team_colour(base.side).darkened(
+					0.38 if state == "sound" else 0.50)
+			var art := node.get_node_or_null("Art") as Sprite2D
+			if art != null:
+				_apply_worn_art(art, "base", String(data.era(era_index(base.side)).get("id", "")),
+					base.side, state)
+				var soot := 0.0 if state == "sound" else (0.18 if state == "damaged" else 0.34)
+				var tint: Color = art.get_meta("team_tint", Color(1, 1, 1))
+				var base_tint := tint.darkened(soot)
+				art.set_meta("base_modulate", base_tint)
+				art.modulate = base_tint
+				art.rotation = 0.0 if state == "sound" else 0.02
 		if state != "sound":
-			# One slow puff every second and a bit per side, on the effect budget like
-			# everything else: a wreck that smokes is a wreck that reads.
 			var last_smoke: float = float(_smoke_at.get(base.side, -10.0))
 			if match_time - last_smoke > 0.85:
 				_smoke_at[base.side] = match_time
+				var fallback_h := float(_era_visual_for(base.side).get("base", {}).get(
+					"height", 210.0))
+				var drawn_h := float(node.get_meta("drawn_height", fallback_h))
 				_spawn_effect(FX_SMOKE, base.x + _fx.jitter(-24.0, 24.0),
-					_ground_y - float(_era_visual_for(base.side).get("base", {}).get("height", 210.0))
-					* 0.62, Color(0.30, 0.30, 0.34))
-		var art := node.get_node_or_null("Art") as Sprite2D
-		if art != null:
-			# The delivered worn take, when the studio shipped one for this era: a building that
-			# has lost two thirds of its health reads as worn from across the field instead of
-			# only being told so by a bar. The swap is between two canvases of identical size
-			# and footprint, so the sprite does not move (REQ-K02).
-			_apply_worn_art(art, "base", String(data.era(era_index(base.side)).get("id", "")),
-				base.side, state)
-			# Worn paint on top of it: soot and a slight list as the building is beaten down,
-			# always from the same declared state thresholds (REQ-K02).
-			var soot := 0.0 if state == "sound" else (0.18 if state == "damaged" else 0.34)
-			var tint: Color = art.get_meta("team_tint", Color(1, 1, 1))
-			art.modulate = tint.darkened(soot)
-			art.rotation = 0.0 if state == "sound" else 0.02
-	# A turret wears the same three states from the same declared thresholds. It stands on
-	# the base and fights for it, so a wounded one has to read as wounded from across the
-	# field instead of only as a shorter bar over its slot (REQ-K02).
+					_ground_y - drawn_h * 0.62, Color(0.30, 0.30, 0.34))
 	for side in SIDES:
 		for turret in turrets_of(side):
 			_refresh_turret_damage(turret)
 
 
 func _refresh_turret_damage(turret: Fighter) -> void:
-	## The wear of one mounted turret, drawn from its own health and the damage thresholds in
-	## `visuals.json`: the delivered worn take when the era's pack shipped one, soot on the
-	## paint when it did not, and a slow puff from the slot. Drawing only - a turret's health
-	## is still the number the rules read.
 	if turret == null:
 		return
 	var node: Node2D = turret.node
@@ -2451,18 +2646,18 @@ func _refresh_turret_damage(turret: Fighter) -> void:
 		return
 	var fraction: float = float(turret.health) / max(1.0, float(turret.max_health))
 	var state := _damage_state(fraction)
-	if String(node.get_meta("damage", "")) == state:
-		return
-	node.set_meta("damage", state)
-	var art := node.get_node_or_null("Art") as Sprite2D
-	if art == null:
-		return
-	_apply_worn_art(art, "turret", String(data.era(era_index(turret.side)).get("id", "")),
-		turret.side, state)
-	var soot := 0.0 if state == "sound" else (0.18 if state == "damaged" else 0.34)
-	var tint: Color = art.get_meta("team_tint", Color(1, 1, 1))
-	art.modulate = tint.darkened(soot)
-	art.rotation = 0.0 if state == "sound" else 0.03
+	if String(node.get_meta("damage", "")) != state:
+		node.set_meta("damage", state)
+		var art := node.get_node_or_null("Art") as Sprite2D
+		if art != null:
+			_apply_worn_art(art, "turret", String(data.era(era_index(turret.side)).get("id", "")),
+				turret.side, state)
+			var soot := 0.0 if state == "sound" else (0.18 if state == "damaged" else 0.34)
+			var tint: Color = art.get_meta("team_tint", Color(1, 1, 1))
+			var base_tint := tint.darkened(soot)
+			art.set_meta("base_modulate", base_tint)
+			art.modulate = base_tint
+			art.rotation = 0.0 if state == "sound" else 0.03
 	if state == "sound":
 		return
 	var key := "turret%d" % turret.uid
@@ -2543,12 +2738,6 @@ func _add_health_bar(node: Node2D, f: Fighter, y: float = -12.0,
 
 
 
-
-
-func fx_row(kind: String) -> Dictionary:
-	## The `balance.json` row for one effect kind. Delegated: the layer reads it, the field
-	## keeps the name because it is what the suites ask for.
-	return _fx.fx_row(kind)
 
 
 func fx_lifetime(kind: String) -> float:
@@ -2911,11 +3100,21 @@ func _sync_views() -> void:
 			else:
 				_play(f, "idle")
 			if f.anim != null and is_instance_valid(f.anim):
-				# Reduced motion turns the hit flash off as well as the shake: a bright strobe is
-				# exactly what the setting exists to remove (REQ-L04).
-				var flashing: bool = flash_enabled and not reduced_motion and f.hurt_timer > 0.0 and f.alive
-				f.anim.modulate = HIT_FLASH_COLOUR if flashing else Color.WHITE
+				if flash_enabled and not reduced_motion and f.hurt_timer > 0.0 and f.alive:
+					var weight := 1.0 if f.hurt_timer > 0.18 else clampf(f.hurt_timer / 0.18, 0.0, 1.0)
+					f.anim.modulate = Color.WHITE.lerp(HIT_FLASH_COLOUR, weight)
+				elif not f.alive:
+					var fade := 1.0 if f.death_timer <= 0.8 \
+						else clampf(1.0 - (f.death_timer - 0.8) / 0.6, 0.0, 1.0)
+					f.anim.modulate = Color(1.0, 1.0, 1.0, fade)
+					var shadow := f.node.get_node_or_null("ContactShadow") as Node2D
+					if shadow != null:
+						shadow.modulate.a = fade * 0.55
+				else:
+					f.anim.modulate = Color.WHITE
 			_apply_unit_motion(f)
+		elif f.kind == "turret":
+			_sync_structure_flash(f)
 		if f.health_fill != null and is_instance_valid(f.health_fill):
 			var ratio: float = clamp(f.health / max(f.max_health, 0.001), 0.0, 1.0)
 			var width: float = f.health_fill.get_meta("full_width", 74.0)
@@ -2923,13 +3122,17 @@ func _sync_views() -> void:
 				f.health_fill.set_meta("full_width", f.health_fill.size.x)
 				width = f.health_fill.size.x
 			f.health_fill.size.x = width * ratio
-			var hp_bar: Node = f.health_fill.get_parent()
-			if hp_bar != null and hp_bar.has_meta("hide_when_full") \
-					and bool(hp_bar.get_meta("hide_when_full")):
-				hp_bar.visible = ratio < 0.999
+			var hp_bar := f.health_fill.get_parent() as Node2D
+			if hp_bar != null:
+				if not f.alive:
+					hp_bar.visible = false
+				elif hp_bar.has_meta("hide_when_full") \
+						and bool(hp_bar.get_meta("hide_when_full")):
+					hp_bar.visible = ratio < 0.999
 	for side in SIDES:
 		var base: Fighter = bases.get(side, null)
 		if base != null and base.node != null and is_instance_valid(base.node):
+			_sync_structure_flash(base)
 			var label: Label = base.node.get_node_or_null("BaseLabel")
 			if label != null:
 				label.text = "BASE %d / %d" % [int(round(max(base.health, 0))),
@@ -2941,6 +3144,26 @@ func _sync_views() -> void:
 					base_width = base.health_fill.size.x
 				base.health_fill.size.x = base_width * clamp(
 					base.health / max(base.max_health, 0.001), 0.0, 1.0)
+
+
+func _sync_structure_flash(f: Fighter) -> void:
+	if f == null or f.node == null or not is_instance_valid(f.node):
+		return
+	var art := f.node.get_node_or_null("Art") as Sprite2D
+	if art != null:
+		var base_modulate: Color = art.get_meta("base_modulate", _team_tint(f.side))
+		if flash_enabled and not reduced_motion and f.hurt_timer > 0.0 and f.alive:
+			var weight := clampf(f.hurt_timer / 0.12, 0.0, 1.0)
+			art.modulate = base_modulate.lerp(HIT_FLASH_COLOUR, weight)
+		else:
+			art.modulate = base_modulate
+		return
+	var body := f.node.get_node_or_null("Body") as Polygon2D
+	if body != null:
+		if flash_enabled and not reduced_motion and f.hurt_timer > 0.0 and f.alive:
+			body.modulate = HIT_FLASH_COLOUR
+		else:
+			body.modulate = Color.WHITE
 
 
 # --- introspection ----------------------------------------------------------------------

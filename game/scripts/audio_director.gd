@@ -264,6 +264,8 @@ func set_era(era: String) -> void:
 	era_id = era
 	if _ambience != null and _ambience.playing:
 		start_ambience()
+	if _music != null and _music.playing:
+		start_music()
 
 
 func start_ambience() -> void:
@@ -384,6 +386,35 @@ func _loop_music() -> void:
 	if _music != null and _music.stream != null and music_volume > 0.0 \
 			and master_volume > 0.0:
 		_music.play()
+
+
+func set_muted(muted: bool) -> void:
+	enabled = not muted
+	if muted:
+		for player in _players:
+			player.stop()
+		stop_ambience()
+		stop_music()
+		return
+	if master_volume > 0.0:
+		if _ambience != null and not _ambience.playing:
+			start_ambience()
+		if _music != null and not _music.playing:
+			start_music()
+
+
+func is_muted() -> bool:
+	return not enabled
+
+
+func set_stream_paused(paused_state: bool) -> void:
+	for player in _players:
+		if player != null:
+			player.stream_paused = paused_state
+	if _ambience != null:
+		_ambience.stream_paused = paused_state
+	if _music != null:
+		_music.stream_paused = paused_state
 
 
 func enabled_factor() -> float:

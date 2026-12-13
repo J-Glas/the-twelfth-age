@@ -20,6 +20,15 @@ var _audio: AudioDirector
 var _settings_path: String = PREFS.FILE_PATH
 ## The line under the tier buttons that states the chosen tier in words.
 var _difficulty_note: Label
+var _settings_sheet: PanelContainer
+var _settings_backdrop: ColorRect
+var _master_slider: HSlider
+var _master_value: Label
+var _mute_button: Button
+var _fullscreen_button: Button
+var _fullscreen: bool = false
+var _muted: bool = false
+var _master_volume: float = 1.0
 
 const BLUE := Color(0.42, 0.64, 1.0)
 const ORANGE := Color(1.0, 0.66, 0.32)
@@ -41,7 +50,9 @@ func _ready() -> void:
 	if not GameData.shared().ok():
 		_refuse_start()
 		return
+	_load_preferences()
 	_build()
+	PREFS.apply_fullscreen(_fullscreen)
 
 
 func _build() -> void:
@@ -162,12 +173,22 @@ func _build() -> void:
 
 	var quit := Button.new()
 	quit.text = "Quit"
-	quit.custom_minimum_size = Vector2(120, 40)
+	quit.custom_minimum_size = Vector2(110, 40)
 	quit.pressed.connect(func() -> void:
 		_ui("click")
 		get_tree().quit())
 	_cue_on_hover(quit)
 	actions.add_child(quit)
+
+	var settings_btn := Button.new()
+	settings_btn.name = "SettingsButton"
+	settings_btn.text = "Settings"
+	settings_btn.custom_minimum_size = Vector2(140, 40)
+	settings_btn.pressed.connect(func() -> void:
+		_ui("click")
+		_toggle_settings())
+	_cue_on_hover(settings_btn)
+	actions.add_child(settings_btn)
 
 	# Player-experience lane: the field guide and the first-battle briefing are standalone
 	# scenes; these two buttons are their only hook into the menu.
@@ -189,7 +210,7 @@ func _build() -> void:
 
 	var credits := Button.new()
 	credits.text = "Credits & Licences"
-	credits.custom_minimum_size = Vector2(240, 40)
+	credits.custom_minimum_size = Vector2(220, 40)
 	credits.pressed.connect(func() -> void:
 		_ui("click")
 		_open_credits())
@@ -229,6 +250,7 @@ func _build() -> void:
 	note.add_theme_color_override("font_color", Color(0.55, 0.58, 0.66))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	footer_lines.add_child(note)
+	_settings_sheet = _build_settings_sheet()
 
 
 func _build_difficulty_row(parent: Control) -> void:
@@ -328,12 +350,158 @@ func _ui(cue: String) -> void:
 	if _audio == null:
 		_audio = AUDIO.new()
 		_audio.name = "MenuAudio"
-		var preferences: Dictionary = PREFS.read(_settings_path)
-		_audio.set_master_volume(float(preferences.get("master_volume", _audio.master_volume)))
-		_audio.set_sfx_volume(float(preferences.get(
-			"sfx_volume", _audio.sfx_volume)))
+		PREFS.apply_audio(_audio, PREFS.read(_settings_path))
 		add_child(_audio)
 	_audio.play(cue)
+
+
+func _load_preferences() -> void:
+	var preferences: Dictionary = PREFS.read(_settings_path)
+	_master_volume = float(preferences.get("master_volume", 1.0))
+	_muted = bool(preferences.get("muted", false))
+	_fullscreen = bool(preferences.get("fullscreen", false))
+
+
+func _save_preferences() -> bool:
+	var merged: Dictionary = PREFS.read(_settings_path)
+	merged["master_volume"] = _master_volume
+	merged["muted"] = _muted
+	merged["fullscreen"] = _fullscreen
+	return PREFS.write(merged, _settings_path)
+
+
+func _build_settings_sheet() -> PanelContainer:
+	_settings_backdrop = ColorRect.new()
+	_settings_backdrop.name = "SettingsBackdrop"
+	_settings_backdrop.color = Color(0.03, 0.03, 0.05, 0.78)
+	_settings_backdrop.anchor_right = 1.0
+	_settings_backdrop.anchor_bottom = 1.0
+	_settings_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	_settings_backdrop.visible = false
+	add_child(_settings_backdrop)
+
+	var panel := PanelContainer.new()
+	panel.name = "SettingsSheet"
+	panel.position = Vector2(360, 180)
+	panel.custom_minimum_size = Vector2(560, 0)
+	panel.visible = false
+	panel.visibility_changed.connect(func() -> void:
+		if _settings_backdrop != null:
+			_settings_backdrop.visible = panel.visible)
+	var column := VBoxContainer.new()
+	column.name = "Column"
+	column.add_theme_constant_override("separation", 10)
+	panel.add_child(column)
+
+	var heading := UI.outline(Label.new(), 30)
+	heading.text = "SETTINGS"
+	column.add_child(heading)
+
+	var volume_row := HBoxContainer.new()
+	volume_row.add_theme_constant_override("separation", 10)
+	column.add_child(volume_row)
+	var volume_label := Label.new()
+	volume_label.text = "Master volume"
+	volume_label.custom_minimum_size = Vector2(130, 0)
+	volume_row.add_child(volume_label)
+
+	_master_slider = HSlider.new()
+	_master_slider.name = "MasterSlider"
+	_master_slider.min_value = 0.0
+	_master_slider.max_value = 1.0
+	_master_slider.step = 0.05
+	_master_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_master_slider.value_changed.connect(func(val: float) -> void:
+		_master_volume = clampf(val, 0.0, 1.0)
+		if _audio != null:
+			_audio.set_master_volume(_master_volume)
+		_refresh_settings_ui())
+	_master_slider.drag_ended.connect(func(_changed: bool) -> void:
+		_save_preferences()
+		_ui("click"))
+	volume_row.add_child(_master_slider)
+
+	_master_value = Label.new()
+	_master_value.name = "MasterValue"
+	_master_value.custom_minimum_size = Vector2(48, 0)
+	_master_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	volume_row.add_child(_master_value)
+
+	var toggles := HBoxContainer.new()
+	toggles.add_theme_constant_override("separation", 12)
+	column.add_child(toggles)
+
+	_mute_button = Button.new()
+	_mute_button.name = "MuteButton"
+	_mute_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mute_button.pressed.connect(func() -> void:
+		_muted = not _muted
+		if _audio != null:
+			_audio.set_muted(_muted)
+		_refresh_settings_ui()
+		_save_preferences()
+		if not _muted:
+			_ui("click"))
+	_cue_on_hover(_mute_button)
+	toggles.add_child(_mute_button)
+
+	_fullscreen_button = Button.new()
+	_fullscreen_button.name = "FullscreenButton"
+	_fullscreen_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_fullscreen_button.pressed.connect(func() -> void:
+		_ui("click")
+		_toggle_fullscreen())
+	_cue_on_hover(_fullscreen_button)
+	toggles.add_child(_fullscreen_button)
+
+	var close := Button.new()
+	close.name = "CloseSettingsButton"
+	close.text = "Close"
+	close.custom_minimum_size = Vector2(140, 38)
+	close.pressed.connect(func() -> void:
+		_save_preferences()
+		_ui("back")
+		panel.visible = false)
+	_cue_on_hover(close)
+	column.add_child(close)
+
+	add_child(panel)
+	_refresh_settings_ui()
+	return panel
+
+
+func _refresh_settings_ui() -> void:
+	if _master_slider != null:
+		_master_slider.set_value_no_signal(_master_volume)
+	if _master_value != null:
+		_master_value.text = "%d%%" % int(round(_master_volume * 100.0))
+	if _mute_button != null:
+		_mute_button.text = "Mute: %s" % ("on" if _muted else "off")
+	if _fullscreen_button != null:
+		_fullscreen_button.text = "Fullscreen: %s" % ("on" if _fullscreen else "off")
+
+
+func open_settings() -> void:
+	if _settings_sheet == null:
+		return
+	_refresh_settings_ui()
+	_settings_sheet.visible = true
+
+
+func _toggle_settings() -> void:
+	if _settings_sheet == null:
+		return
+	if _settings_sheet.visible:
+		_settings_sheet.visible = false
+	else:
+		open_settings()
+
+
+func _toggle_fullscreen() -> void:
+	_fullscreen = not _fullscreen
+	PREFS.apply_fullscreen(_fullscreen)
+	_refresh_settings_ui()
+	_save_preferences()
 
 
 func _refuse_start() -> void:
@@ -362,5 +530,16 @@ func _open_credits() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ENTER:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var key := event as InputEventKey
+	if key.keycode == KEY_F11:
+		_toggle_fullscreen()
+		return
+	if key.keycode == KEY_ESCAPE and _settings_sheet != null and _settings_sheet.visible:
+		_save_preferences()
+		_ui("back")
+		_settings_sheet.visible = false
+		return
+	if key.keycode == KEY_ENTER and (_settings_sheet == null or not _settings_sheet.visible):
 		_start_match()

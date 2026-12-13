@@ -1,0 +1,308 @@
+extends RefCounted
+
+const BATTLE_SCENE := preload("res://scenes/battle.tscn")
+const MAIN_MENU_SCENE := preload("res://scenes/main_menu.tscn")
+const PREFS := preload("res://scripts/presentation_settings.gd")
+
+
+static func run(suite) -> void:
+	_test_main_menu_settings(suite)
+	_test_controls_and_drag(suite)
+	_test_combat_juice(suite)
+	_test_end_screen_stats(suite)
+
+
+static func _test_main_menu_settings(suite) -> void:
+	var path := "res://tests/_ux_menu_settings.json"
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var initial := {
+		"show_effects": false,
+		"shake_enabled": false,
+		"master_volume": 0.5,
+		"sfx_volume": 0.4,
+		"fullscreen": false,
+		"muted": false,
+	}
+	suite.check(PREFS.write(initial, path), "UX-MENU writes initial profile")
+	var menu := (MAIN_MENU_SCENE as PackedScene).instantiate()
+	menu._settings_path = path
+	suite.root.add_child(menu)
+
+	var settings_btn := menu.find_child("SettingsButton", true, false) as Button
+	var sheet := menu.find_child("SettingsSheet", true, false) as Control
+	suite.check(settings_btn != null and sheet != null and not sheet.visible,
+		"UX-MENU SettingsButton and hidden SettingsSheet exist")
+	if settings_btn != null and sheet != null:
+		settings_btn.pressed.emit()
+		suite.check(sheet.visible, "UX-MENU SettingsButton opens SettingsSheet")
+		var slider := menu.find_child("MasterSlider", true, false) as HSlider
+		var mute_btn := menu.find_child("MuteButton", true, false) as Button
+		var fs_btn := menu.find_child("FullscreenButton", true, false) as Button
+		suite.check(slider != null and mute_btn != null and fs_btn != null,
+			"UX-MENU SettingsSheet has MasterSlider, MuteButton and FullscreenButton")
+		if slider != null and mute_btn != null and fs_btn != null:
+			slider.value = 0.8
+			slider.drag_ended.emit(true)
+			mute_btn.pressed.emit()
+			fs_btn.pressed.emit()
+			var saved := PREFS.read(path)
+			suite.check(is_equal_approx(float(saved.get("master_volume", 0.0)), 0.8),
+				"UX-MENU MasterSlider saves master_volume", str(saved))
+			suite.check(bool(saved.get("muted", false)) == true,
+				"UX-MENU MuteButton saves muted state")
+			suite.check(bool(saved.get("fullscreen", false)) == true,
+				"UX-MENU FullscreenButton saves fullscreen state")
+			suite.check(saved.get("show_effects", true) == false,
+				"UX-MENU saving preserves existing battle presentation flags")
+	menu.free()
+
+	var reopened := (MAIN_MENU_SCENE as PackedScene).instantiate()
+	reopened._settings_path = path
+	suite.root.add_child(reopened)
+	reopened.open_settings()
+	var reopened_slider := reopened.find_child("MasterSlider", true, false) as HSlider
+	var reopened_mute := reopened.find_child("MuteButton", true, false) as Button
+	suite.check(reopened_slider != null and is_equal_approx(reopened_slider.value, 0.8),
+		"UX-MENU MasterSlider restores saved volume on startup")
+	suite.check(reopened_mute != null and reopened_mute.text == "Mute: on",
+		"UX-MENU MuteButton restores saved mute state on startup")
+	reopened.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+static func _test_controls_and_drag(suite) -> void:
+	var path := "res://tests/_ux_controls_prefs.json"
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var battle := (BATTLE_SCENE as PackedScene).instantiate() as Battle
+	battle.setup({"seed": 15, "no_hud": false, "player_ai": false, "enemy_ai": false,
+		"settings_path": path})
+	suite.root.add_child(battle)
+	battle.hud._refresh()
+
+	# Train with 1 / 2 / 3 keys.
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 10000.0
+	battle.economy[Battle.SIDE_PLAYER]["experience"] = 10000.0
+	var unit := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 400.0)
+	suite.check(unit.anim != null and unit.anim.is_playing(),
+		"UX-CTRL unit animation plays before pause")
+
+	# Esc pauses and freezes animation + audio stream.
+	battle.hud.handle_key_code(KEY_ESCAPE)
+	suite.check(battle.paused, "UX-CTRL Esc toggles pause on")
+	suite.check(unit.anim != null and not unit.anim.is_playing(),
+		"UX-CTRL Esc pause freezes unit animations")
+	battle.hud.handle_key_code(KEY_ESCAPE)
+	suite.check(not battle.paused, "UX-CTRL Esc toggles pause off")
+	suite.check(unit.anim != null and unit.anim.is_playing(),
+		"UX-CTRL Esc resume unfreezes unit animations")
+
+	# 1 / 2 / 3 unit shortcuts.
+	var queued_before := battle.queue_of(Battle.SIDE_PLAYER).size()
+	battle.hud.handle_key_code(KEY_1)
+	battle.hud.handle_key_code(KEY_2)
+	battle.hud.handle_key_code(KEY_3)
+	suite.check(battle.queue_of(Battle.SIDE_PLAYER).size() == queued_before + 3,
+		"UX-CTRL keys 1/2/3 queue the three units",
+		str(battle.queue_of(Battle.SIDE_PLAYER).size()))
+	battle.economy[Battle.SIDE_PLAYER]["queue"].clear()
+
+	# Q buys turret, E sells turret with refund.
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 1000.0
+	battle.hud.handle_key_code(KEY_Q)
+	suite.check(battle.turrets_of(Battle.SIDE_PLAYER).size() == 1,
+		"UX-CTRL Q buys a turret")
+	var supplies_before := battle.supplies(Battle.SIDE_PLAYER)
+	battle.hud.handle_key_code(KEY_E)
+	suite.check(battle.turrets_of(Battle.SIDE_PLAYER).is_empty(),
+		"UX-CTRL E sells a turret")
+	suite.check(battle.supplies(Battle.SIDE_PLAYER) > supplies_before,
+		"UX-CTRL E refunds gold for the sold turret")
+
+	# Space fires Era Special.
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 2300.0)
+	battle.hud.handle_key_code(KEY_SPACE)
+	suite.check(battle.special_ready(Battle.SIDE_PLAYER) < 0.05,
+		"UX-CTRL Space fires Era Special")
+
+	# R advances Era.
+	var era_before := battle.era_index(Battle.SIDE_PLAYER)
+	battle.hud.handle_key_code(KEY_R)
+	suite.check(battle.era_index(Battle.SIDE_PLAYER) == era_before + 1,
+		"UX-CTRL R advances Era")
+
+	# F11 toggles fullscreen flag and saves.
+	var fs_before := battle.fullscreen
+	battle.hud.handle_key_code(KEY_F11)
+	suite.check(battle.fullscreen != fs_before, "UX-CTRL F11 toggles fullscreen preference")
+
+	# Mouse drag camera pan.
+	battle.set_camera_x(battle.camera_min())
+	var cam_before := battle.camera_x
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.position = Vector2(500.0, 300.0)
+	battle._unhandled_input(down)
+	var drag := InputEventMouseMotion.new()
+	drag.position = Vector2(300.0, 300.0)
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	battle._unhandled_input(drag)
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = Vector2(300.0, 300.0)
+	battle._unhandled_input(up)
+	suite.check(battle.camera_x > cam_before, "UX-CTRL mouse drag pans camera right",
+		"%.1f -> %.1f" % [cam_before, battle.camera_x])
+
+	# Releasing mouse outside viewport (zero button_mask) stops camera drag.
+	battle._unhandled_input(down)
+	var cam_before_release := battle.camera_x
+	var lost_drag := InputEventMouseMotion.new()
+	lost_drag.position = Vector2(200.0, 300.0)
+	lost_drag.button_mask = 0
+	battle._unhandled_input(lost_drag)
+	suite.check(not battle._dragging_camera and is_equal_approx(battle.camera_x, cam_before_release),
+		"UX-CTRL zero button mask cancels camera drag without panning")
+
+	# Pause/unpause does not replay finished death animations or pause an ended match.
+	var dead_unit := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 900.0)
+	battle.force_damage(dead_unit, dead_unit.health, Battle.SIDE_PLAYER)
+	battle._sync_views()
+	dead_unit.anim.stop()
+	battle.toggle_pause()
+	battle.toggle_pause()
+	suite.check(not dead_unit.anim.is_playing(),
+		"UX-CTRL unpause does not restart stopped death animation")
+	battle.force_damage(battle.base_of(Battle.SIDE_ENEMY), 99999.0, Battle.SIDE_PLAYER)
+	battle.toggle_pause()
+	suite.check(not battle.paused, "UX-CTRL ended match cannot be paused")
+
+	battle.free()
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+static func _test_combat_juice(suite) -> void:
+	var battle := (BATTLE_SCENE as PackedScene).instantiate() as Battle
+	battle.setup({"seed": 21, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	suite.root.add_child(battle)
+
+	# 1. Crisp unit hit flash curve, death fade, and reward popup on kill.
+	var fighter := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 700.0)
+	battle.force_damage(fighter, 10.0, Battle.SIDE_PLAYER)
+	battle._sync_views()
+	suite.check(fighter.anim.modulate == Battle.HIT_FLASH_COLOUR,
+		"UX-JUICE unit shows full hit flash immediately")
+	battle.step(0.15)
+	battle._sync_views()
+	suite.check(fighter.anim.modulate.r > 1.0 and fighter.anim.modulate.r < Battle.HIT_FLASH_COLOUR.r,
+		"UX-JUICE unit hit flash fades back smoothly over tail")
+	battle.force_damage(fighter, fighter.health, Battle.SIDE_PLAYER)
+	var popups := 0
+	for entry in battle.floating:
+		if is_instance_valid(entry["node"]) and String((entry["node"] as Node).name) == "RewardPopup":
+			popups += 1
+	suite.check(popups == 1, "UX-JUICE player kill spawns gold/XP reward popup", str(popups))
+	battle.step(1.1)
+	battle._sync_views()
+	suite.check(fighter.anim.modulate.a < 1.0,
+		"UX-JUICE dead unit fades alpha during death animation", str(fighter.anim.modulate.a))
+	battle.step(0.5)
+	suite.check(not battle.entities.has(fighter),
+		"UX-JUICE dead unit is removed after death animation")
+
+	# 2. Base hit flash, shake, and continuous damage smoke.
+	var enemy_base := battle.base_of(Battle.SIDE_ENEMY)
+	battle.force_damage(enemy_base, enemy_base.max_health * 0.6, Battle.SIDE_PLAYER)
+	suite.check(enemy_base.hurt_timer > 0.0 and battle._shake > 0.0,
+		"UX-JUICE base hit sets hurt_timer and triggers camera shake")
+	battle._sync_views()
+	var base_art := enemy_base.node.get_node_or_null("Art") as Sprite2D
+	suite.check(base_art != null and base_art.modulate.r > 1.0,
+		"UX-JUICE base flashes on hit")
+	battle._refresh_structure_damage()
+	var smoke_first := _count_fx(battle, Battle.FX_SMOKE)
+	battle.match_time += 1.0
+	battle._refresh_structure_damage()
+	var smoke_second := _count_fx(battle, Battle.FX_SMOKE)
+	suite.check(smoke_second > smoke_first,
+		"UX-JUICE damaged base emits continuous smoke", "%d -> %d" % [smoke_first, smoke_second])
+
+	# 3. Turret hit flash.
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 1000.0
+	battle.buy_turret(Battle.SIDE_PLAYER)
+	var turret: Battle.Fighter = battle.turrets_of(Battle.SIDE_PLAYER)[0]
+	battle.force_damage(turret, 20.0, Battle.SIDE_ENEMY)
+	battle._sync_views()
+	var turret_art := turret.node.get_node_or_null("Art") as Sprite2D
+	suite.check(turret_art != null and turret_art.modulate.r > 1.0,
+		"UX-JUICE turret flashes on hit")
+
+	# 4. Tapered projectile trail and fading detachment.
+	var archer := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", 400.0)
+	var target := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 520.0)
+	archer.cooldown = 0.0
+	battle.step(0.02)
+	suite.check(battle.projectiles.size() == 1, "UX-JUICE ranged shot spawns projectile")
+	if battle.projectiles.size() == 1:
+		var proj_node: Node2D = battle.projectiles[0]["node"]
+		var trail := proj_node.get_node_or_null("Trail") as Line2D
+		if trail == null:
+			trail = proj_node.get_meta("trail", null) as Line2D
+		suite.check(trail != null and trail.gradient != null and trail.width_curve != null,
+			"UX-JUICE projectile trail has gradient and tapered width curve")
+		battle.step(1.0)
+		suite.check(battle._fading_trails.is_empty(),
+			"UX-JUICE detached projectile trail fades and frees cleanly")
+	if target.alive:
+		battle.force_damage(target, target.health, Battle.SIDE_PLAYER)
+
+	# 5. Enemy Era Special telegraph before impact.
+	var victim := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 300.0)
+	var hp_before := victim.health
+	battle.economy[Battle.SIDE_ENEMY]["supplies"] = 1000.0
+	battle.economy[Battle.SIDE_ENEMY]["special_cooldown"] = 0.0
+	var telegraphed := {"fired": false}
+	battle.special_telegraphed.connect(func(_s, _id, _pos) -> void: telegraphed["fired"] = true)
+	suite.check(battle.use_special(Battle.SIDE_ENEMY), "UX-JUICE enemy special activates")
+	suite.check(telegraphed["fired"] and battle.pending_specials.size() == 1,
+		"UX-JUICE enemy special queues telegraph instead of instant damage")
+	suite.check(is_equal_approx(victim.health, hp_before),
+		"UX-JUICE enemy special deals no damage during telegraph windup")
+	suite.check(battle.hud._era_cue.visible
+		and battle.hud._era_cue_label.text.contains("INCOMING ENEMY SPECIAL"),
+		"UX-JUICE HUD shows incoming enemy special warning")
+	battle.step(0.70)
+	suite.check(battle.pending_specials.is_empty(),
+		"UX-JUICE enemy special resolves after telegraph duration")
+	suite.check(victim.health < hp_before,
+		"UX-JUICE enemy special deals damage after telegraph resolves")
+	battle.free()
+
+
+static func _test_end_screen_stats(suite) -> void:
+	var battle := (BATTLE_SCENE as PackedScene).instantiate() as Battle
+	battle.setup({"seed": 33, "no_hud": false, "player_ai": false, "enemy_ai": false,
+		"difficulty": "veteran"})
+	suite.root.add_child(battle)
+	var victim := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 500.0)
+	battle.force_damage(victim, victim.health, Battle.SIDE_PLAYER)
+	battle.step(10.0)
+	battle.force_damage(battle.base_of(Battle.SIDE_ENEMY), 99999.0, Battle.SIDE_PLAYER)
+	var summary := String(battle.hud._end_summary.text)
+	suite.check(summary.contains("Match time 0:10"), "UX-END shows match time", summary)
+	suite.check(summary.contains("Era reached:"), "UX-END shows era reached", summary)
+	suite.check(summary.contains("Difficulty: Veteran"), "UX-END shows difficulty", summary)
+	suite.check(summary.contains("Units killed: 1"), "UX-END shows units killed", summary)
+	battle.free()
+
+
+static func _count_fx(battle: Battle, kind: String) -> int:
+	var count := 0
+	for entry in battle.effects:
+		if String(entry.get("kind", "")) == kind:
+			count += 1
+	return count

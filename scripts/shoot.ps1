@@ -34,11 +34,17 @@ param(
     [int]$Special = 0,
     [double]$Supplies = -1,
     [int]$Turrets = 0,
+    [int]$Paused = 0,
+    [string]$End = '',
+    [int]$Settings = 0,
     [switch]$Reimport
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $godot = Join-Path $root 'tools/godot/Godot_v4.7.2-stable_win64_console.exe'
+if (-not (Test-Path $godot) -and -not [string]::IsNullOrWhiteSpace($env:AGE_EVOLUTION_GODOT) -and (Test-Path $env:AGE_EVOLUTION_GODOT)) {
+    $godot = $env:AGE_EVOLUTION_GODOT
+}
 $dir = Join-Path $root 'reports/screenshots'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 $shot = Join-Path $dir $Out
@@ -72,7 +78,8 @@ $psi.Arguments = (@('--path', 'game', '--rendering-method', 'gl_compatibility',
         '--script', 'res://tests/capture.gd', '--',
         "--scene=$Scene", "--out=reports/screenshots/$Out", "--sim=$Sim",
         "--era=$Era", "--lineup=$Lineup", "--camera=$Camera", "--special=$Special",
-        "--supplies=$Supplies", "--turrets=$Turrets") -join ' ')
+        "--supplies=$Supplies", "--turrets=$Turrets", "--paused=$Paused",
+        "--end=$End", "--settings=$Settings") -join ' ')
 $psi.UseShellExecute = $false
 $psi.CreateNoWindow = $true
 $psi.RedirectStandardOutput = $true

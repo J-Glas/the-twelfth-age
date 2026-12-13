@@ -3,6 +3,7 @@ class_name BattleHud
 
 const UI := preload("res://scripts/ui_theme.gd")
 const Pixel := preload("res://scripts/pixel_chrome.gd")
+const PREFS := preload("res://scripts/presentation_settings.gd")
 
 ## The heads-up display. It reads the battle, never writes to it except through the
 ## battle's own public API, so the HUD cannot invent a rule the simulation does not have.
@@ -80,7 +81,10 @@ var _end_summary: Label
 var _era_cue: Control
 var _era_cue_label: Label
 var _era_cue_timer: float = 0.0
+var _era_cue_warning: bool = false
 var _notice_timer: float = 0.0
+var _gold_flash_timer: float = 0.0
+var _accent_flash_timer: float = 0.0
 ## The era plate the interface is currently wearing, as the key `UITheme` knows. Empty until
 ## the first theme is applied, which is what makes the first application unconditional.
 var _theme_era: String = ""
@@ -88,6 +92,10 @@ var _theme_era: String = ""
 ## panel, not a rule, so it offers the visual settings and nothing that changes the match.
 var _pause_sheet: Control
 var _pause_buttons: Dictionary = {}
+var _master_slider: HSlider
+var _era_button: Button
+var _turret_button: Button
+var _sell_turret_button: Button
 var _player_accent: ColorRect
 var _enemy_accent: ColorRect
 ## The CVD-safe team cue, inline in each base's health header: a blue square/shield for the
@@ -143,6 +151,8 @@ func _ready() -> void:
 	battle.match_ended.connect(_on_match_ended)
 	battle.refused.connect(_on_refused)
 	battle.era_advanced.connect(_on_era_advanced)
+	battle.special_telegraphed.connect(_on_special_telegraphed)
+	PREFS.apply_fullscreen(battle.fullscreen)
 
 
 func _build() -> void:
@@ -228,7 +238,7 @@ func _build() -> void:
 	# A fixed width with clipping text: the button names an ability the data file chose
 	# ("Solar Cataclysm" is the longest), and a name that widens the button widens the whole
 	# corner row into the Pause button. Clipping keeps the row's width a property of the HUD.
-	_special_button.custom_minimum_size = Vector2(150, 26)
+	_special_button.custom_minimum_size = Vector2(184, 26)
 	_special_button.clip_text = true
 	_special_button.focus_mode = Control.FOCUS_NONE
 	_special_button.pressed.connect(func() -> void: _use_special())
@@ -250,7 +260,7 @@ func _build() -> void:
 		+ "is the same at both; only how fast you watch it changes.")
 	_pause_button = _button(corner, "Pause", func() -> void: battle.toggle_pause())
 	_pause_button.tooltip_text = ("Stop the clock. Nothing moves and nothing is decided while " \
-		+ "the match is paused; the pause sheet opens with the settings.")
+		+ "the match is paused; the pause sheet opens with the settings. Key Esc.")
 	_root.add_child(corner)
 	corner.reset_size()
 	_corner = corner
@@ -384,25 +394,27 @@ func _bottom_bar() -> void:
 	actions.name = "Actions"
 	actions.add_theme_constant_override("separation", 4)
 	column.add_child(actions)
-	var advance_button := _button(actions, "Era", _advance_era, "icon_era")
-	advance_button.tooltip_text = ("Spend gold and experience to reach the next era. The "
-		+ "whole field is re-dressed for it, both sides see the new era, and your base's health "
-		+ "pool is raised with it. Key E.")
-	var turret_button := _button(actions, "Turret", _buy_turret, "icon_population")
-	turret_button.tooltip_text = ("Place a defensive turret in front of your base. It fires "
-		+ "on the nearest enemy in range and counts toward your population. Key T.")
-	var base_button := _button(actions, "Reinforce", _upgrade_base, "icon_reinforce")
+	_era_button = _button(actions, "Era [R]", _advance_era, "icon_era")
+	_era_button.tooltip_text = ("Spend experience and supplies to reach the next era. "
+		+ "Clears previous-era units and raises your base health pool. Key R.")
+	_turret_button = _button(actions, "Turret [Q]", _buy_turret, "icon_population")
+	_turret_button.tooltip_text = ("Mount a defensive turret on your base tower. "
+		+ "It fires on the nearest enemy in range. Key Q.")
+	_sell_turret_button = _button(actions, "Sell [E]", _sell_turret)
+	_sell_turret_button.tooltip_text = ("Sell your oldest mounted turret for 50% gold refund "
+		+ "and free its tower slot. Key E.")
+	var base_button := _button(actions, "Reinforce [B]", _upgrade_base, "icon_reinforce")
 	base_button.tooltip_text = ("Raise the base health pool. It raises the ceiling; it does "
 		+ "not repair the damage the base has already taken. Key B.")
-	var effects_button := _button(actions, "Effects", func() -> void: _toggle_effects())
+	var effects_button := _button(actions, "Effects [V]", func() -> void: _toggle_effects())
 	effects_button.tooltip_text = ("Turn the smoke, dust and sparks on or off. The fighting "
 		+ "and the damage numbers are unchanged either way. Key V.")
 	var restart_button := _button(actions, "Restart", func() -> void: battle.restart())
 	restart_button.tooltip_text = ("Start the same match again from the beginning, with a "
-		+ "fresh field on both sides. Key R.")
+		+ "fresh field on both sides.")
 	var menu_button := _button(actions, "Menu", func() -> void: _to_menu())
 	menu_button.tooltip_text = ("Leave this match and go back to the main menu. The match is "
-		+ "not saved. Key Esc.")
+		+ "not saved.")
 
 	var spacer := Control.new()
 	spacer.name = "ActionSpacer"
@@ -480,6 +492,14 @@ class Overview extends Control:
 		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 			var size_x: float = maxf(size.x, 1.0)
 			var fraction := clampf(click.position.x / size_x, 0.0, 1.0)
+			if pressed.is_valid():
+				pressed.call(fraction)
+			accept_event()
+			return
+		var motion := event as InputEventMouseMotion
+		if motion != null and (motion.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+			var size_x: float = maxf(size.x, 1.0)
+			var fraction := clampf(motion.position.x / size_x, 0.0, 1.0)
 			if pressed.is_valid():
 				pressed.call(fraction)
 			accept_event()
@@ -563,6 +583,11 @@ func _refresh_queue_slots() -> void:
 	if _queue_slots.is_empty():
 		return
 	var rows: Array = (battle.snapshot()["sides"]["player"].get("queue", []) as Array)
+	if _queue_caption != null:
+		var full := rows.size() >= _queue_slots.size()
+		_queue_caption.text = "QUEUE FULL" if full else "QUEUE %d/%d" % [
+			rows.size(), _queue_slots.size()]
+		_queue_caption.add_theme_color_override("font_color", ORANGE if full else DIM)
 	for index in range(_queue_slots.size()):
 		var slot: Button = _queue_slots[index]
 		var fill: ColorRect = slot.get_meta("fill")
@@ -604,15 +629,28 @@ func _refresh_special() -> void:
 		return
 	_special_button.visible = true
 	var ready := battle.special_ready(Battle.SIDE_PLAYER)
-	var name := String(row.get("name", "Special"))
-	_special_button.text = name if ready >= 1.0 else "%s  %d%%" % [name, int(ready * 100.0)]
-	_special_button.disabled = not bool(battle.can_use_special(Battle.SIDE_PLAYER)["ok"])
-	_special_button.tooltip_text = ("%s - %d gold, %.0f second cooldown. %s" % [
-		name, int(row.get("cost", 0)), float(row.get("cooldown", 0.0)),
+	var special_name := String(row.get("name", "Special"))
+	var check := battle.can_use_special(Battle.SIDE_PLAYER)
+	var is_ok := bool(check["ok"])
+	if is_ok:
+		_special_button.text = "[Space] %s" % special_name
+	elif ready >= 1.0:
+		_special_button.text = "[Space] %s (%dg)" % [special_name, int(row.get("cost", 0))]
+	else:
+		_special_button.text = "[Space] %s %d%%" % [special_name, int(ready * 100.0)]
+	_special_button.disabled = not is_ok
+	_special_button.tooltip_text = ("%s - %d gold, %.0f second cooldown. %s Key Space." % [
+		special_name, int(row.get("cost", 0)), float(row.get("cooldown", 0.0)),
 		String(row.get("blurb", ""))])
 	var fill: ColorRect = _special_button.get_meta("fill")
 	if fill != null:
 		fill.size = Vector2(maxf(0.0, (_special_button.size.x - 4.0) * ready), 22.0)
+		if is_ok:
+			var pulse := 0.45 if battle.reduced_motion \
+				else lerpf(0.35, 0.65, 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.006))
+			fill.color.a = pulse
+		else:
+			fill.color.a = 0.28
 
 
 func _cycle_speed() -> void:
@@ -634,34 +672,39 @@ func _build_pause_sheet() -> Control:
 	## controls it is describing is not a sheet.
 	var panel := PanelContainer.new()
 	panel.name = "PauseSheet"
-	panel.position = Vector2(376, 96)
-	panel.custom_minimum_size = Vector2(528, 0)
+	panel.position = Vector2(356, 114)
+	panel.custom_minimum_size = Vector2(568, 0)
 	panel.visible = false
 	var column := VBoxContainer.new()
 	column.name = "Column"
-	column.add_theme_constant_override("separation", 6)
+	column.add_theme_constant_override("separation", 5)
 	panel.add_child(column)
 
-	var title := UI.outline(Label.new(), 34)
+	var title := UI.outline(Label.new(), 30)
 	title.text = "PAUSED"
 	column.add_child(title)
-	var note := _label(column, "The clock is stopped. Nothing is spent while it is.", DIM, 13)
+	var note := _label(column, "The clock is stopped. Nothing is spent while it is.", DIM, 12)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# A wrapping label with no width wraps to one character per line: the panel then measures
 	# 1300 px tall and hangs off the screen. The width is the sheet's own.
-	note.custom_minimum_size = Vector2(496, 0)
+	note.custom_minimum_size = Vector2(536, 0)
 
 	var actions := HBoxContainer.new()
 	actions.name = "Actions"
 	actions.add_theme_constant_override("separation", 6)
 	column.add_child(actions)
-	_button(actions, "Resume (Space)", func() -> void:
+	_button(actions, "Resume (Esc)", func() -> void:
 		# Closing the sheet is the pack's "a menu is dismissed", and it is the one control that
 		# says so without a word (REQ-L06).
 		_ui_sound("back")
 		battle.toggle_pause())
-	_button(actions, "Restart (R)", func() -> void: battle.restart())
-	_button(actions, "Menu (Esc)", func() -> void: _to_menu())
+	_button(actions, "Restart", func() -> void: battle.restart())
+	_button(actions, "Main menu", func() -> void: _to_menu())
+
+	var keys_hint := _label(column,
+		"Keys: 1-3 Train | Q/E Turret | Space Special | R Era | A/D Pan | Esc Pause | F11 Full",
+		DIM, 11)
+	keys_hint.name = "KeysHint"
 
 	var rule := ColorRect.new()
 	rule.color = Color(0.24, 0.26, 0.34)
@@ -674,7 +717,7 @@ func _build_pause_sheet() -> Control:
 	toggles.name = "Toggles"
 	toggles.columns = 2
 	toggles.add_theme_constant_override("h_separation", 6)
-	toggles.add_theme_constant_override("v_separation", 6)
+	toggles.add_theme_constant_override("v_separation", 5)
 	column.add_child(toggles)
 	_pause_buttons["shake"] = _button(toggles, "", _toggle_shake)
 	_pause_buttons["flash"] = _button(toggles, "", _toggle_flash)
@@ -683,16 +726,38 @@ func _build_pause_sheet() -> Control:
 	_pause_buttons["motion"] = _button(toggles, "", _toggle_reduced_motion, "icon_reduced_motion")
 	_pause_buttons["motion"].tooltip_text = (
 		"Stops camera shake and animation blending. Unit movement remains visible.")
+	_pause_buttons["fullscreen"] = _button(toggles, "", _toggle_fullscreen)
 
 	var sounds := _label(column, "SOUND", DIM, 12)
 	sounds.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
+	var master_row := HBoxContainer.new()
+	master_row.name = "MasterRow"
+	master_row.add_theme_constant_override("separation", 6)
+	column.add_child(master_row)
+	_pause_buttons["master"] = _button(master_row, "", _cycle_master, "icon_audio_mute")
+	_master_slider = HSlider.new()
+	_master_slider.name = "MasterSlider"
+	_master_slider.min_value = 0.0
+	_master_slider.max_value = 1.0
+	_master_slider.step = 0.05
+	_master_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_master_slider.value_changed.connect(func(val: float) -> void:
+		var sound: AudioDirector = battle.audio()
+		if sound != null:
+			sound.set_master_volume(clampf(val, 0.0, 1.0))
+			_refresh_pause_buttons())
+	_master_slider.drag_ended.connect(func(_changed: bool) -> void:
+		_ui_sound("click")
+		_persist_preferences())
+	master_row.add_child(_master_slider)
+	_pause_buttons["mute"] = _button(master_row, "", _toggle_mute)
+
 	var volumes := GridContainer.new()
 	volumes.name = "Volumes"
-	volumes.columns = 2
+	volumes.columns = 3
 	volumes.add_theme_constant_override("h_separation", 6)
-	volumes.add_theme_constant_override("v_separation", 6)
+	volumes.add_theme_constant_override("v_separation", 5)
 	column.add_child(volumes)
-	_pause_buttons["master"] = _button(volumes, "", _cycle_master, "icon_audio_mute")
 	_pause_buttons["sfx"] = _button(volumes, "", _cycle_sfx)
 	_pause_buttons["ambience"] = _button(volumes, "", _cycle_ambience)
 	_pause_buttons["music"] = _button(volumes, "", _cycle_music)
@@ -716,14 +781,19 @@ func _refresh_pause_buttons() -> void:
 	_pause_buttons["effects"].text = "Dust and debris: %s" % ("on" if battle.show_effects else "off")
 	_pause_buttons["motion"].text = "Reduce motion: %s" % (
 		"on" if battle.reduced_motion else "off")
+	_pause_buttons["fullscreen"].text = "Fullscreen: %s" % (
+		"on" if battle.fullscreen else "off")
 	var sound: AudioDirector = battle.audio()
 	if sound != null:
 		_pause_buttons["master"].text = "Master volume: %d%%" % int(
 			round(sound.master_volume * 100.0))
-		_pause_buttons["sfx"].text = "Effects volume: %d%%" % int(round(sound.sfx_volume * 100.0))
-		_pause_buttons["ambience"].text = "Ambience volume: %d%%" % int(
+		if _master_slider != null:
+			_master_slider.set_value_no_signal(sound.master_volume)
+		_pause_buttons["mute"].text = "Mute: %s" % ("on" if sound.is_muted() else "off")
+		_pause_buttons["sfx"].text = "SFX: %d%%" % int(round(sound.sfx_volume * 100.0))
+		_pause_buttons["ambience"].text = "Ambience: %d%%" % int(
 			round(sound.ambience_volume * 100.0))
-		_pause_buttons["music"].text = "Music volume: %d%%" % int(round(sound.music_volume * 100.0))
+		_pause_buttons["music"].text = "Music: %d%%" % int(round(sound.music_volume * 100.0))
 
 
 func _toggle_shake() -> void:
@@ -817,6 +887,22 @@ func _toggle_trails() -> void:
 	_persist_preferences()
 
 
+func _toggle_fullscreen() -> void:
+	battle.fullscreen = not battle.fullscreen
+	PREFS.apply_fullscreen(battle.fullscreen)
+	_refresh_pause_buttons()
+	_persist_preferences()
+
+
+func _toggle_mute() -> void:
+	var sound: AudioDirector = battle.audio()
+	if sound == null:
+		return
+	sound.set_muted(not sound.is_muted())
+	_refresh_pause_buttons()
+	_persist_preferences()
+
+
 func _persist_preferences() -> void:
 	if not battle.save_preferences():
 		_notice.text = "Settings could not be saved. Your changes apply to this match."
@@ -847,8 +933,8 @@ func _build_end_panel() -> Control:
 	_end_summary = _label(box, "", DIM, 17)
 	_end_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_end_summary.custom_minimum_size = Vector2(560, 0)
-	_button(box, "Play again (R)", func() -> void: battle.restart())
-	_button(box, "Back to menu (Esc)", func() -> void: _to_menu())
+	_button(box, "Restart (Play again)", func() -> void: battle.restart())
+	_button(box, "Main menu", func() -> void: _to_menu())
 	_root.add_child(panel)
 	return panel
 
@@ -975,36 +1061,74 @@ func _process(delta: float) -> void:
 		return
 	if _notice_timer > 0.0:
 		_notice_timer -= delta
+	if _gold_flash_timer > 0.0:
+		_gold_flash_timer = maxf(0.0, _gold_flash_timer - delta)
+	if _accent_flash_timer > 0.0:
+		_accent_flash_timer = maxf(0.0, _accent_flash_timer - delta)
 	if _era_cue_timer > 0.0:
 		_era_cue_timer -= delta
 		if _era_cue_timer <= 0.0:
 			_era_cue.visible = false
+			_era_cue_warning = false
 	_refresh()
 	_handle_keys()
 
 
 func _handle_keys() -> void:
-	if Input.is_action_just_pressed("ui_cancel"):
-		_to_menu()
+	if _just_pressed("escape", KEY_ESCAPE):
+		handle_key_code(KEY_ESCAPE)
 		return
+	if _just_pressed("f11", KEY_F11):
+		handle_key_code(KEY_F11)
 	if _just_pressed("space", KEY_SPACE):
-		battle.toggle_pause()
+		handle_key_code(KEY_SPACE)
 	# The shortcuts are the ones the cards print, so the key a player reads on a card is the
 	# key that trains it (REQ-I03): both come from the same declaration in balance.json.
 	for card in _cards:
 		var code := RosterCard.keycode_for(card.shortcut)
 		if code >= 0 and _just_pressed("shortcut_%s" % card.shortcut, code):
-			_train(card.unit_id)
-	if _just_pressed("e", KEY_E):
+			handle_key_code(code)
+	for code in [KEY_R, KEY_Q, KEY_E, KEY_B, KEY_V]:
+		if _just_pressed("key_%d" % code, code):
+			handle_key_code(code)
+
+
+func handle_key_code(code: int) -> bool:
+	if battle == null:
+		return false
+	if code == KEY_ESCAPE:
+		if battle.ended:
+			_to_menu()
+		else:
+			battle.toggle_pause()
+			_ui_sound("click" if battle.paused else "back")
+		return true
+	if code == KEY_F11:
+		_toggle_fullscreen()
+		return true
+	if code == KEY_SPACE:
+		_use_special()
+		return true
+	if code == KEY_R:
 		_advance_era()
-	if _just_pressed("t", KEY_T):
+		return true
+	if code == KEY_Q:
 		_buy_turret()
-	if _just_pressed("b", KEY_B):
+		return true
+	if code == KEY_E:
+		_sell_turret()
+		return true
+	if code == KEY_B:
 		_upgrade_base()
-	if _just_pressed("r", KEY_R):
-		battle.restart()
-	if _just_pressed("v", KEY_V):
+		return true
+	if code == KEY_V:
 		_toggle_effects()
+		return true
+	for card in _cards:
+		if RosterCard.keycode_for(card.shortcut) == code:
+			_train(card.unit_id)
+			return true
+	return false
 
 
 var _key_state: Dictionary = {}
@@ -1031,7 +1155,7 @@ func roster_cards() -> Array:
 func _blocked_by_pause() -> bool:
 	if not battle.paused:
 		return false
-	_notice.text = "Paused — press Space to resume before spending."
+	_notice.text = "Paused — press Esc to resume before spending."
 	_notice_timer = 2.5
 	return true
 
@@ -1066,6 +1190,12 @@ func _buy_turret() -> void:
 	battle.buy_turret(Battle.SIDE_PLAYER)
 
 
+func _sell_turret() -> void:
+	if _blocked_by_pause():
+		return
+	battle.sell_turret(Battle.SIDE_PLAYER)
+
+
 func _upgrade_base() -> void:
 	if _blocked_by_pause():
 		return
@@ -1084,9 +1214,26 @@ func _refresh() -> void:
 		player["era_name"], int(player["supplies"]), xp, int(player["units"]),
 		battle.population_cap(), int(player["base_health"]),
 		int(player["base_max_health"])]
+	_player_info.add_theme_color_override("font_color",
+		BLUE.lerp(ORANGE, 0.85) if _gold_flash_timer > 0.0 else BLUE)
 	_enemy_info.text = "ENEMY  %s    GOLD -    ARMY %d/%d    BASE %d/%d" % [
 		enemy["era_name"], int(enemy["units"]), battle.population_cap(),
 		int(enemy["base_health"]), int(enemy["base_max_health"])]
+	var max_turrets := int(battle.data.balance.get("battlefield", {}).get(
+		"turret_max_slots", 3))
+	var current_turrets := int(player.get("turrets", 0))
+	if _turret_button != null:
+		if current_turrets >= max_turrets:
+			_turret_button.text = "Turrets Full"
+			_turret_button.disabled = true
+		else:
+			_turret_button.text = "Turret %d/%d [Q]" % [current_turrets, max_turrets]
+			_turret_button.disabled = false
+	if _sell_turret_button != null:
+		_sell_turret_button.disabled = current_turrets <= 0
+	if _player_accent != null:
+		_player_accent.custom_minimum_size = Vector2(
+			8.0 if _accent_flash_timer > 0.0 else 4.0, 0.0)
 	# The clock alone. The line used to carry "era advance needs 420 supplies" beside it, which
 	# is a rule the Advance button already states and a second thing to read over the field.
 	_timer.text = "%d:%02d" % [int(snap["time"]) / 60, int(snap["time"]) % 60]
@@ -1100,6 +1247,7 @@ func _refresh() -> void:
 		_pause_sheet.visible = snap["paused"] and not _end_panel.visible
 	if snap["paused"]:
 		_timer.text += "  PAUSED"
+	_place_corner()
 	# The plate first, then the bar: the cards are built into the era's frame, so a new era
 	# never shows a bar of cards in the previous era's colour for a frame.
 	if battle.era_index(Battle.SIDE_PLAYER) != _roster_era:
@@ -1204,7 +1352,14 @@ func _refresh_cards() -> void:
 
 
 func _on_refused(_side: int, reason: String) -> void:
-	_notice.text = "Refused: %s" % reason
+	if reason == "queue full":
+		_notice.text = (
+			"Refused: queue full (%d/%d) — click a queue slot to cancel and refund."
+			% [_queue_slots.size(), _queue_slots.size()])
+	else:
+		_notice.text = "Refused: %s" % reason
+	if reason == "not enough supplies":
+		_gold_flash_timer = 0.45
 	_notice_timer = 2.5
 	var sound: AudioDirector = battle.audio()
 	if sound != null:
@@ -1219,15 +1374,37 @@ func _on_era_advanced(side: int, era_index: int) -> void:
 	var era := battle.data.era(era_index)
 	if era.is_empty():
 		return
-	var reached := "YOU HAVE REACHED THE %s"
-	if side != Battle.SIDE_PLAYER:
-		reached = "THE ENEMY HAS REACHED THE %s"
-	_era_cue_label.text = reached % String(era.get("name", "next era")).to_upper()
+	var era_title := String(era.get("name", "next era")).to_upper()
+	var reached := "YOU HAVE REACHED THE %s" % era_title
+	if side == Battle.SIDE_PLAYER:
+		_accent_flash_timer = 0.6
+		var unlocked := String(battle.special_of(Battle.SIDE_PLAYER).get("name", ""))
+		if unlocked != "":
+			reached = "%s REACHED — %s UNLOCKED" % [era_title, unlocked.to_upper()]
+	else:
+		reached = "THE ENEMY HAS REACHED THE %s" % era_title
+	_era_cue_warning = false
+	_era_cue_label.text = reached
 	# The cue wears the plate of the era it announces, so the announcement is also the moment
 	# the interface changes.
+	_theme_era = ""
 	_apply_era_theme()
 	_era_cue.visible = true
 	_era_cue_timer = float(battle.data.presentation().get("era_banner_seconds", 2.0))
+
+
+func _on_special_telegraphed(side: int, special_id: String, _positions: Array) -> void:
+	if side != Battle.SIDE_ENEMY:
+		return
+	var row := battle.data.special(special_id)
+	var special_name := String(row.get("name", special_id)).to_upper()
+	_era_cue_warning = true
+	var warn_box := Pixel.band("", ORANGE)
+	if _era_cue != null and warn_box != null:
+		_era_cue.add_theme_stylebox_override("panel", warn_box)
+	_era_cue_label.text = "INCOMING ENEMY SPECIAL: %s" % special_name
+	_era_cue.visible = true
+	_era_cue_timer = 1.2
 
 
 func _on_match_ended(result: String) -> void:
@@ -1241,9 +1418,20 @@ func _on_match_ended(result: String) -> void:
 	var snap := battle.snapshot()
 	var player: Dictionary = snap["sides"]["player"]
 	var seconds := int(snap["time"])
-	_end_summary.text = "Era reached: %s (era %d of %d)\nUnits trained: %d\nMatch time %d:%02d" % [
+	var tier_name := String(battle.difficulty().get("name", battle.difficulty_id))
+	_end_summary.text = (
+		"Match time %d:%02d\n"
+		+ "Era reached: %s (era %d of %d)\n"
+		+ "Difficulty: %s\n"
+		+ "Units killed: %d\n"
+		+ "Units trained: %d"
+	) % [
+		seconds / 60, seconds % 60,
 		String(player["era_name"]), int(player["era"]) + 1, battle.data.era_count(),
-		int(player.get("trained", 0)), seconds / 60, seconds % 60]
+		tier_name,
+		int(player.get("kills", 0)),
+		int(player.get("trained", 0)),
+	]
 
 
 func _to_menu() -> void:
