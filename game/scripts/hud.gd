@@ -651,26 +651,31 @@ func on_queue_changed() -> void:
 	_refresh_queue_slots()
 
 
-func _refresh_queue_slots() -> void:
+func _refresh_queue_slots(rows = null) -> void:
 	if _queue_slots.is_empty():
 		return
-	var rows: Array = (battle.snapshot()["sides"]["player"].get("queue", []) as Array)
+	# `rows` is the queue the caller's snapshot already built: `_refresh` runs every frame and
+	# must not pay for a second `battle.snapshot()` (two side dictionaries and four unit-list
+	# arrays each call) just to paint the queue strip. Callers without a snapshot pass nothing.
+	if rows == null:
+		rows = (battle.snapshot()["sides"]["player"].get("queue", []) as Array)
+	var queue_rows: Array = rows
 	if _queue_caption != null:
-		var full := rows.size() >= _queue_slots.size()
+		var full := queue_rows.size() >= _queue_slots.size()
 		_queue_caption.text = "QUEUE FULL" if full else "QUEUE %d/%d" % [
-			rows.size(), _queue_slots.size()]
+			queue_rows.size(), _queue_slots.size()]
 		_queue_caption.add_theme_color_override("font_color", ORANGE if full else DIM)
 	for index in range(_queue_slots.size()):
 		var slot: Button = _queue_slots[index]
 		var fill: ColorRect = slot.get_meta("fill")
-		if index >= rows.size():
+		if index >= queue_rows.size():
 			slot.text = ""
 			slot.disabled = true
 			slot.tooltip_text = "An empty queue slot. Queued units are built here, one at a " \
 				+ "time, in the order you ordered them."
 			fill.size = Vector2(0, 4)
 			continue
-		var row: Dictionary = rows[index]
+		var row: Dictionary = queue_rows[index]
 		slot.set_meta("order_id", row["order_id"])
 		var unit := battle.data.unit(String(row.get("unit_id", "")))
 		slot.disabled = false
@@ -1431,7 +1436,8 @@ func _refresh() -> void:
 		_rebuild_roster()
 	_apply_era_theme()
 	_refresh_cards()
-	_refresh_queue_slots()
+	# The queue rows come from the snapshot `_refresh` already built above.
+	_refresh_queue_slots(player.get("queue", []))
 	_refresh_special()
 	_maybe_warn_attrition()
 	_show_focus_hint()

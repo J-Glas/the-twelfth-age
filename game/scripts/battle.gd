@@ -130,6 +130,17 @@ class Fighter extends RefCounted:
 	var transition_ghost: Sprite2D = null
 	var transition_elapsed: float = 0.0
 	var health_fill: ColorRect = null
+	## Cached child nodes of `node`, resolved once when the view is built: `_sync_views` and
+	## the frame tickers run per entity per frame, and a get_node_or_null per body per frame
+	## is the most expensive thing a 60 fps match with many units can do.
+	var shadow: Node2D = null
+	var hp_bar: Node2D = null
+	var hp_full_width: float = 0.0
+	var hp_hide_when_full: bool = false
+	var art_sprite: Sprite2D = null
+	var body_poly: Polygon2D = null
+	var damage_overlay: Polygon2D = null
+	var base_label: Label = null
 
 
 # --- state ----------------------------------------------------------------------------
@@ -1541,28 +1552,35 @@ func _gold_multiplier() -> float:
 
 func _tick_fighters(delta: float) -> void:
 	var finished: Array = []
-	# A turret that dies leaves `entities` inside this loop, so the loop runs over a
-	# snapshot: erasing from an array while iterating it skips the next fighter.
-	for f in entities.duplicate():
+	# A turret that dies leaves `entities` inside this loop, so the loop walks the live
+	# array by index and only advances when the element at the index is still the fighter
+	# just processed: a removal at or before the index shifts an unvisited fighter onto it,
+	# a removal after it does not. Every surviving fighter is therefore ticked exactly
+	# once, in order - the same visits a `duplicate()` snapshot gave, without copying the
+	# whole entity array every frame.
+	var i := 0
+	while i < entities.size():
+		var f: Fighter = entities[i]
 		if f.kind == "base":
 			f.cooldown = max(0.0, f.cooldown - delta)
 			f.hurt_timer = max(0.0, f.hurt_timer - delta)
 			_base_retaliate(f)
-			continue
-		if not f.alive:
+		elif not f.alive:
 			if f.kind == "unit":
 				f.death_timer += delta
 				if f.death_timer > 1.4:
 					finished.append(f)
-			continue
-		f.cooldown = max(0.0, f.cooldown - delta)
-		f.hurt_timer = max(0.0, f.hurt_timer - delta)
-		if f.movable:
-			_unit_think(f, delta)
 		else:
-			_turret_think(f)
-		if ended:
-			return
+			f.cooldown = max(0.0, f.cooldown - delta)
+			f.hurt_timer = max(0.0, f.hurt_timer - delta)
+			if f.movable:
+				_unit_think(f, delta)
+			else:
+				_turret_think(f)
+			if ended:
+				return
+		if i >= entities.size() or entities[i] == f:
+			i += 1
 	for f in finished:
 		_remove(f)
 
@@ -1821,11 +1839,12 @@ func _tick_projectiles(delta: float) -> void:
 			p["node"].position = Vector2(p["x"], float(p["y"]))
 			var trail = p["node"].get_meta("trail", null)
 			if trail != null and is_instance_valid(trail):
-				var points: PackedVector2Array = (trail as Line2D).points
-				points.append(Vector2(p["x"], float(p["y"])))
-				while points.size() > 10:
-					points.remove_at(0)
-				(trail as Line2D).points = points
+				# add_point/remove_point mutate the Line2D in place; reading `points` first
+				# would copy the whole PackedVector2Array once per projectile per frame.
+				var line := trail as Line2D
+				line.add_point(Vector2(p["x"], float(p["y"])))
+				while line.get_point_count() > 10:
+					line.remove_point(0)
 	for p in done:
 		if p["node"] != null:
 			var trail = p["node"].get_meta("trail", null)
@@ -2521,7 +2540,9 @@ func flip_for(side: int, unit_id: String = "") -> bool:
 func _build_unit_view(f: Fighter) -> void:
 	var node := Node2D.new()
 	node.name = "Unit%d" % f.uid
-	node.add_child(_contact_shadow(f))
+	var shadow := _contact_shadow(f)
+	node.add_child(shadow)
+	f.shadow = shadow
 	var anim := AnimatedSprite2D.new()
 	anim.name = "Anim"
 	anim.centered = false
@@ -2594,6 +2615,7 @@ func _build_turret_view(f: Fighter) -> void:
 	body.polygon = _silhouette(outline, width, height)
 	body.color = _team_colour(f.side).darkened(0.30)
 	node.add_child(body)
+	f.body_poly = body
 	if profile.has("detail"):
 		var detail := Polygon2D.new()
 		detail.name = "Detail"
@@ -2608,6 +2630,7 @@ func _build_turret_view(f: Fighter) -> void:
 	node.set_meta("era_visual", String(profile.get("name", "")))
 	node.set_meta("damage", "sound")
 	node.set_meta("art", _add_structure_art(node, "turret", f.side, height, width, fit))
+	f.art_sprite = node.get_node_or_null("Art") as Sprite2D
 	var drawn_height := _structure_drawn_height(node, height * fit)
 	_add_slot_seat(node, f.side)
 	var mount := _turret_mount(f.side, f.slot)
@@ -2638,6 +2661,7 @@ func _build_base_view(base: Fighter) -> void:
 	body.polygon = _silhouette(outline, width, height)
 	body.color = _team_colour(base.side).darkened(0.38)
 	node.add_child(body)
+	base.body_poly = body
 	if profile.has("detail"):
 		var detail := Polygon2D.new()
 		detail.name = "Detail"
@@ -2651,8 +2675,11 @@ func _build_base_view(base: Fighter) -> void:
 	# and therefore comes out shorter than the declared box whenever it is wider than it is
 	# tall, and an overlay under an opaque drawing is an overlay nobody sees.
 	var art_added := _add_structure_art(node, "base", base.side, height, width)
+	base.art_sprite = node.get_node_or_null("Art") as Sprite2D
 	var drawn_height := _structure_drawn_height(node, height)
-	node.add_child(_damage_overlay(width, drawn_height, base.side))
+	var overlay := _damage_overlay(width, drawn_height, base.side)
+	node.add_child(overlay)
+	base.damage_overlay = overlay
 	# No text over the building. The base's health is a bar in the HUD and a bar over the roof;
 	# a typed "BASE 1335 / 2100" floating in the sky beside it was a debug readout that made
 	# the field look like a developer panel (CREATIVE_DECISIONS.md, zero-slop rule).
@@ -2667,6 +2694,9 @@ func _build_base_view(base: Fighter) -> void:
 	node.z_index = _structure_z()
 	add_child(node)
 	base.node = node
+	# No view ever builds a BaseLabel (the typed readout was removed), but the lookup is
+	# cached anyway so the per-frame sync never walks the child list for it.
+	base.base_label = node.get_node_or_null("BaseLabel") as Label
 
 
 func _add_slot_seat(node: Node2D, side: int) -> void:
@@ -2878,15 +2908,13 @@ func _refresh_structure_damage() -> void:
 		var state := _damage_state(fraction)
 		if String(node.get_meta("damage", "")) != state:
 			node.set_meta("damage", state)
-			var overlay := node.get_node_or_null("Damage")
-			if overlay != null:
-				(overlay as Polygon2D).visible = state != "sound"
-			var body := node.get_node_or_null("Body")
-			if body != null:
-				(body as Polygon2D).color = _team_colour(base.side).darkened(
+			if base.damage_overlay != null and is_instance_valid(base.damage_overlay):
+				base.damage_overlay.visible = state != "sound"
+			if base.body_poly != null and is_instance_valid(base.body_poly):
+				base.body_poly.color = _team_colour(base.side).darkened(
 					0.38 if state == "sound" else 0.50)
-			var art := node.get_node_or_null("Art") as Sprite2D
-			if art != null:
+			var art: Sprite2D = base.art_sprite
+			if art != null and is_instance_valid(art):
 				_apply_worn_art(art, "base", String(data.era(era_index(base.side)).get("id", "")),
 					base.side, state)
 				var soot := 0.0 if state == "sound" else (0.18 if state == "scored" else 0.34)
@@ -2919,8 +2947,8 @@ func _refresh_turret_damage(turret: Fighter) -> void:
 	var state := _damage_state(fraction)
 	if String(node.get_meta("damage", "")) != state:
 		node.set_meta("damage", state)
-		var art := node.get_node_or_null("Art") as Sprite2D
-		if art != null:
+		var art := turret.art_sprite
+		if art != null and is_instance_valid(art):
 			_apply_worn_art(art, "turret", String(data.era(era_index(turret.side)).get("id", "")),
 				turret.side, state)
 			var soot := 0.0 if state == "sound" else (0.18 if state == "scored" else 0.34)
@@ -3004,6 +3032,13 @@ func _add_health_bar(node: Node2D, f: Fighter, y: float = -12.0,
 	# Above the body: the bar shares nothing with the ground ring's layer.
 	bar.z_index = 3
 	node.add_child(bar)
+	# The per-frame sync reads these from the fighter instead of walking meta lookups:
+	# `full_width` is the fill's width at build time, exactly what the old first-frame
+	# `set_meta` recorded, so the bar's geometry is unchanged.
+	fill.set_meta("full_width", width - 2.0)
+	f.hp_bar = bar
+	f.hp_full_width = width - 2.0
+	f.hp_hide_when_full = hide_when_full
 	return fill
 
 
@@ -3277,8 +3312,8 @@ func _tick_turret_frames(delta: float) -> void:
 		for turret in turrets_of(side):
 			if turret.node == null or not is_instance_valid(turret.node):
 				continue
-			var art := turret.node.get_node_or_null("Art") as Sprite2D
-			if art == null or art.hframes < 2:
+			var art: Sprite2D = turret.art_sprite
+			if art == null or not is_instance_valid(art) or art.hframes < 2:
 				continue
 			turret.turret_fire = maxf(0.0, turret.turret_fire - delta)
 			var frame := 0
@@ -3387,9 +3422,8 @@ func _sync_views() -> void:
 					var fade := 1.0 if f.death_timer <= 0.8 \
 						else clampf(1.0 - (f.death_timer - 0.8) / 0.6, 0.0, 1.0)
 					f.anim.modulate = Color(1.0, 1.0, 1.0, fade)
-					var shadow := f.node.get_node_or_null("ContactShadow") as Node2D
-					if shadow != null:
-						shadow.modulate.a = fade * 0.55
+					if f.shadow != null and is_instance_valid(f.shadow):
+						f.shadow.modulate.a = fade * 0.55
 				else:
 					f.anim.modulate = Color.WHITE
 			_apply_unit_motion(f)
@@ -3397,40 +3431,30 @@ func _sync_views() -> void:
 			_sync_structure_flash(f)
 		if f.health_fill != null and is_instance_valid(f.health_fill):
 			var ratio: float = clamp(f.health / max(f.max_health, 0.001), 0.0, 1.0)
-			var width: float = f.health_fill.get_meta("full_width", 74.0)
-			if not f.health_fill.has_meta("full_width"):
-				f.health_fill.set_meta("full_width", f.health_fill.size.x)
-				width = f.health_fill.size.x
-			f.health_fill.size.x = width * ratio
-			var hp_bar := f.health_fill.get_parent() as Node2D
-			if hp_bar != null:
+			f.health_fill.size.x = f.hp_full_width * ratio
+			if f.hp_bar != null and is_instance_valid(f.hp_bar):
 				if not f.alive:
-					hp_bar.visible = false
-				elif hp_bar.has_meta("hide_when_full") \
-						and bool(hp_bar.get_meta("hide_when_full")):
-					hp_bar.visible = ratio < 0.999
+					f.hp_bar.visible = false
+				elif f.hp_hide_when_full:
+					f.hp_bar.visible = ratio < 0.999
 	for side in SIDES:
 		var base: Fighter = bases.get(side, null)
 		if base != null and base.node != null and is_instance_valid(base.node):
 			_sync_structure_flash(base)
-			var label: Label = base.node.get_node_or_null("BaseLabel")
-			if label != null:
-				label.text = "BASE %d / %d" % [int(round(max(base.health, 0))),
+			if base.base_label != null and is_instance_valid(base.base_label):
+				base.base_label.text = "BASE %d / %d" % [int(round(max(base.health, 0))),
 					int(round(base.max_health))]
-			if base.health_fill != null:
-				var base_width: float = base.health_fill.get_meta("full_width", 138.0)
-				if not base.health_fill.has_meta("full_width"):
-					base.health_fill.set_meta("full_width", base.health_fill.size.x)
-					base_width = base.health_fill.size.x
-				base.health_fill.size.x = base_width * clamp(
+			if base.health_fill != null and is_instance_valid(base.health_fill):
+				base.health_fill.size.x = base.hp_full_width * clamp(
 					base.health / max(base.max_health, 0.001), 0.0, 1.0)
 
 
 func _sync_structure_flash(f: Fighter) -> void:
 	if f == null or f.node == null or not is_instance_valid(f.node):
 		return
-	var art := f.node.get_node_or_null("Art") as Sprite2D
-	if art != null:
+	# Cached at view build time: this runs per structure per frame.
+	var art := f.art_sprite
+	if art != null and is_instance_valid(art):
 		var base_modulate: Color = art.get_meta("base_modulate", _team_tint(f.side))
 		if flash_enabled and not reduced_motion and f.hurt_timer > 0.0 and f.alive:
 			var weight := clampf(f.hurt_timer / 0.12, 0.0, 1.0)
@@ -3438,8 +3462,8 @@ func _sync_structure_flash(f: Fighter) -> void:
 		else:
 			art.modulate = base_modulate
 		return
-	var body := f.node.get_node_or_null("Body") as Polygon2D
-	if body != null:
+	var body := f.body_poly
+	if body != null and is_instance_valid(body):
 		if flash_enabled and not reduced_motion and f.hurt_timer > 0.0 and f.alive:
 			body.modulate = HIT_FLASH_COLOUR
 		else:

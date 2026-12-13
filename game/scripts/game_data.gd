@@ -526,7 +526,12 @@ func animation_fps() -> float:
 
 
 func balance_number(section: String, key: String, fallback: float) -> float:
-	return float(balance.get(section, {}).get(key, fallback))
+	# A `.get(section, {})` default allocates a fresh Dictionary on every call, and this is
+	# on the per-frame path (unit depth via `_lane_z`, several times per unit per frame).
+	var rows: Dictionary = balance.get(section)
+	if rows == null:
+		return fallback
+	return float(rows.get(key, fallback))
 
 
 func difficulty_tiers() -> Array:

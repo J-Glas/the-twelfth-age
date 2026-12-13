@@ -20,6 +20,16 @@ locked owner rules: `docs/factory/BETA_DECISIONS.md`.
 
 Release-facing copy and notes live in `docs/release/ITCH_BETA_KIT.md`,
 `docs/KNOWN_ISSUES.md` and `CHANGELOG.md`.
+The art direction is owner-accepted (`reports/human_acceptance.json`), and the
+beta pixel package is integrated in `game/`. Asset review status, provenance and
+remaining provisional material are tracked in `reports/` rather than duplicated
+here.
+
+Reports: `reports/PHASE_01_REPORT.md`, `PHASE_02_REPORT.md`, `PHASE_02_1_REPORT.md`,
+`PHASE_03_REPORT.md`, `PHASE03_REVISION_REPORT.md`, `OVERNIGHT_REPORT.md`.
+
+Review surfaces: `reports/acceptance_phase03.html` (sign-off form),
+`reports/gallery.html` (everything, with the numbers).
 
 ## Layout
 
@@ -46,6 +56,12 @@ Three eras, nine units, turrets mounted on the base tower, base reinforcement,
 era specials, an enemy AI with five difficulty tiers, victory and defeat.
 All shipped art is original pixel art (AE Heavy Ink rules, `docs/ART_BIBLE.md`);
 artwork provenance is tracked in the art manifests under `game/assets/`.
+The open-beta slice contains three eras, nine units, turrets, base reinforcement,
+era specials, five difficulty tiers and an enemy AI. Player-facing install,
+controls, objective, known-issue and bug-report documentation lives in
+`docs/PLAYER_GUIDE.md`; the short itch.io announcement copy is in
+`docs/release/BETA_ANNOUNCEMENT.md`. Game art is synced from the pipeline by
+`scripts/sync_game_assets.py`.
 
 ## Autonomous development
 
@@ -58,6 +74,7 @@ artwork provenance is tracked in the art manifests under `game/assets/`.
 ```
 
 Verification: `powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite all`.
+The player-documentation drift check is `python3 tests/player_docs_check.py`.
 
 ## Headless release smoke
 
@@ -100,6 +117,8 @@ Stop/cleanup: `scripts/stop_all.sh`, `scripts/cleanup.sh`.
 
 | Document | What it answers |
 |---|---|
+| `docs/PLAYER_GUIDE.md` | player install/run steps, controls, objective, eras, known issues, bug reports |
+| `docs/release/BETA_ANNOUNCEMENT.md` | short itch.io open-beta announcement copy |
 | `docs/ART_BIBLE.md` | the visual law: direction, proportions, contour, palette, beard rule |
 | `docs/ASSET_PIPELINE.md` | how an asset is produced, stage by stage |
 | `docs/ARCHITECTURE.md` | game architecture and planned systems |
