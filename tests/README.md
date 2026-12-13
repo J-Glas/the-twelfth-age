@@ -57,6 +57,17 @@ starts without crash, reaches a configurable minimum duration (`--min-duration S
 and ends cleanly on a base-fall result; the per-match durations and the log summary are
 printed as evidence and the harness exits non-zero on failure.
 
+`smoke_boot.py` (with stdlib tests in `test_smoke_boot.py`) is the headless boot-and-play
+smoke runner for issue #10 and cleanly supersedes PR #143:
+`python3 tests/smoke_boot.py` boots the shipped `main_menu.tscn` entry point with `--smoke`,
+starts a default-tier match, exercises camera pan, train, queue cancel, turret buy/sell,
+pause/resume, era special, base upgrade, era-advance check/advance and restart, then writes
+`smoke_boot.log` plus `report.json` under `reports/_smoke_boot/<UTC timestamp>/` (git-ignored).
+Use `--mode live --godot PATH` to require an engine, `--replay FILE` to validate a captured
+log, or `--mode static` for the boot/CLI/command/data checks without Godot. Auto mode records
+`engine_boot_status: "NOT VERIFIED"` when no engine is present; it never reports a live boot
+as PASS. Run its tests with `python3 -m unittest tests/test_smoke_boot.py`.
+
 `test_ai_match_smoke.py` is the AI-vs-AI half of the issue #10 smoke gate:
 `python -m pytest tests/test_ai_match_smoke.py` (or `python tests/test_ai_match_smoke.py`)
 runs `game/tests/ai_match_smoke.gd` headless with both sides AI-driven at the fixed seed 12345
