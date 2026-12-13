@@ -37,7 +37,7 @@
    "id": "orbital",
    "index": 2,
    "name": "Orbital Sci-Fi",
-   "advance_experience": 320,
+   "advance_experience": 98,
    "base_health": 11600,
    "supply_per_second": 9.0,
    "units": [
