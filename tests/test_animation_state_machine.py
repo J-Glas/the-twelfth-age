@@ -4,7 +4,7 @@ Drives a faithful Python model of the animation wiring in `game/scripts/battle.g
 (`_unit_think`, `_fire`, `_apply_damage`, `_kill`, `_play`, `_sync_views`,
 `_tick_turret_frames`) against the real data in `game/data/*.json` and
 `game/assets/units/units_manifest.json`, and asserts the expected states and
-transitions for one representative unit per era plus the per-era turret frame
+transitions for all nine units plus the per-era turret frame
 machine. Stdlib only, like the other tests/ gates; runs under pytest
 (`python -m pytest tests/ -k animation`) or directly (`python3 tests/test_animation_state_machine.py`).
 
@@ -46,6 +46,7 @@ def load_data(name: str):
 
 UNITS = {row["id"]: row for row in load_data("units")["units"]}
 ERAS = load_data("ages")["eras"]
+ROSTER = [(era["index"], unit) for era in ERAS for unit in era["units"]]
 BALANCE = load_data("balance")
 STRUCTURES = load_data("structures")["structures"]
 MANIFEST = json.loads((UNITS_DIR / "units_manifest.json").read_text(encoding="utf-8"))
@@ -298,9 +299,9 @@ class AnimationDataWiringTest(unittest.TestCase):
             for unit_id in era["units"]:
                 self.assertEqual(UNITS[unit_id]["era_index"], era["index"])
 
-    def test_representative_units_declare_every_cycle_with_frames_on_disk(self):
+    def test_all_units_declare_every_cycle_with_frames_on_disk(self):
         self.assertGreater(float(MANIFEST["frames_per_second"]), 0.0)
-        for era_index, unit_id in REPRESENTATIVE.items():
+        for era_index, unit_id in ROSTER:
             with self.subTest(era=era_index, unit=unit_id):
                 art = str(UNITS[unit_id].get("art", "") or unit_id)
                 cycles = MANIFEST["units"][art]["cycles"]
@@ -323,7 +324,7 @@ class AnimationDataWiringTest(unittest.TestCase):
         cycle_speed = function_body(BATTLE_SCRIPT, "_cycle_speed")
         self.assertIn('if cycle == "attack":', cycle_speed)
         self.assertIn("return float(frame_count) / interval", cycle_speed)
-        for unit_id in REPRESENTATIVE.values():
+        for unit_id in UNITS:
             model = frames_model(unit_id, 0)
             attack = model["attack"]
             self.assertAlmostEqual(attack["frames"] / attack["speed"],
@@ -366,7 +367,7 @@ class UnitStateMachineTest(unittest.TestCase):
         return left, right
 
     def test_spawn_walks(self):
-        for era_index, unit_id in REPRESENTATIVE.items():
+        for era_index, unit_id in ROSTER:
             with self.subTest(era=era_index, unit=unit_id):
                 left, right = self._duel(unit_id)
                 step(left, 0.01, [right])
@@ -379,11 +380,13 @@ class UnitStateMachineTest(unittest.TestCase):
                 self.assertGreater(left.x, 900.0)  # it advanced down the lane
 
     def test_attack_fires_in_range_and_loops_back_to_idle(self):
-        for era_index, unit_id in REPRESENTATIVE.items():
+        for era_index, unit_id in ROSTER:
             with self.subTest(era=era_index, unit=unit_id):
                 left, right = self._duel(unit_id)
                 right.health = right.max_health = 1e9  # survive the exchange
-                right.x = left.x + left.radius + right.radius  # in melee range
+                right.x = left.x + left.radius + right.radius
+                if left.kite_radius > 0:
+                    right.x += left.kite_radius + 1.0  # Hold outside retreat range.
                 left.cooldown = 0.0
                 step(left, 0.01, [right])
                 self.assertEqual(left.state, "attack")
@@ -404,7 +407,7 @@ class UnitStateMachineTest(unittest.TestCase):
                 self.assertTrue(left.anim.playing)  # idle loops
 
     def test_hit_plays_on_damage_then_recovers(self):
-        for era_index, unit_id in REPRESENTATIVE.items():
+        for era_index, unit_id in ROSTER:
             with self.subTest(era=era_index, unit=unit_id):
                 left, right = self._duel(unit_id)
                 left.cooldown = left.attack_interval  # hold so no attack interrupts the hit
@@ -419,7 +422,7 @@ class UnitStateMachineTest(unittest.TestCase):
                 self.assertIn(left.anim.animation, ("idle", "walk"))
 
     def test_death_plays_once_and_stays(self):
-        for era_index, unit_id in REPRESENTATIVE.items():
+        for era_index, unit_id in ROSTER:
             with self.subTest(era=era_index, unit=unit_id):
                 left, right = self._duel(unit_id)
                 _apply_damage(left, left.max_health * 2.0)
