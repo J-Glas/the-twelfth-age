@@ -242,11 +242,8 @@ func spawn(kind: String, x: float, y: float, colour: Color, guaranteed := false,
 	## Draw one short-lived effect, or nothing at all when the field has already spent what it
 	## may spend this second. Refusing is free: it touches no state the simulation reads.
 	##
-	## `guaranteed` is for the one effect that must never be dropped: an era special fires a
-	## handful of times a match, and a column that a crowded lane's footsteps crowded out would
-	## make the ability's own mark the least reliable thing on the field. It still counts
-	## against `max_live`, so the ceiling on what is drawn at once holds; it does not spend the
-	## per-second budget, which is what ambient contact effects compete for.
+	## Era advances and specials use `guaranteed` so footsteps and hits cannot spend
+	## their spawn budget. Both still respect the live effect cap and display settings.
 	##
 	## `variant` is the ability's declared `kind` from `specials.json` - a fact about the
 	## ability, not about drawing - and only the era special passes one, because only it has a

@@ -123,6 +123,7 @@ class Fighter extends RefCounted:
 	var turret_fire: float = 0.0
 	var node: Node2D = null
 	var anim: AnimatedSprite2D = null
+	var anim_anchor := Vector2.ZERO
 	var transition_ghost: Sprite2D = null
 	var transition_elapsed: float = 0.0
 	var health_fill: ColorRect = null
@@ -1403,11 +1404,12 @@ func _process(delta: float) -> void:
 	if paused:
 		return
 	_pan_from_input(delta)
-	step(delta * maxf(time_scale, 0.0))
+	var match_delta := delta * maxf(time_scale, 0.0)
+	step(match_delta)
 	_sync_views()
-	_tick_animation_blends(delta)
+	_tick_animation_blends(match_delta)
 	_refresh_structure_damage()
-	_tick_turret_frames(delta)
+	_tick_turret_frames(match_delta)
 	_tick_shake(delta)
 
 
@@ -2663,6 +2665,7 @@ func _build_unit_view(f: Fighter) -> void:
 	anim.scale = Vector2(factor, factor)
 	anim.flip_h = flip_for(f.side, f.unit_id)
 	anim.position = Vector2(-cell.x * factor * 0.5, _unit_height - float(geometry["ground"]) * factor)
+	f.anim_anchor = anim.position
 	node.add_child(anim)
 	# A slim bar above the head, not over the body, and hidden until the unit is wounded.
 	f.health_fill = _add_health_bar(node, f, -16.0, 46.0, true)
@@ -3313,8 +3316,8 @@ func _spawn_era_change(side: int) -> void:
 	## lane say that the ground itself has moved under the battle.
 	var x: float = float(_bounds.get("player_base_x" if side == SIDE_PLAYER else "enemy_base_x", 92))
 	for i in range(3):
-		_spawn_effect(FX_DUST, x + (92.0 if side == SIDE_PLAYER else -92.0) * float(i + 1),
-			_ground_y - 6.0, _dust_colour())
+		_fx.spawn(FX_DUST, x + (92.0 if side == SIDE_PLAYER else -92.0) * float(i + 1),
+			_ground_y - 6.0, _dust_colour(), true)
 
 
 func _spawn_impact_dust(attacker: Fighter, target: Fighter) -> void:
@@ -3424,7 +3427,7 @@ func _tick_turret_frames(delta: float) -> void:
 	## Which of a turret sheet's four frames is drawn: idle while nothing is in range, aim while
 	## a target is held, fire on the frame of the shot and recoil while the weapon comes back.
 	##
-	## It reads the wall clock and the cooldown the rules already keep, so nothing here can move
+	## It reads match time and the cooldown the rules already keep, so nothing here can move
 	## a shot or a hit: `_fire` decides what happens, this decides what it looks like. A turret
 	## drawn from a still keeps frame 0 and costs one comparison a frame.
 	for side in SIDES:
@@ -3474,7 +3477,7 @@ const MOTION_KNOCKBACK_PX := 4.0
 func _apply_unit_motion(f: Fighter) -> void:
 	if f.anim == null or not is_instance_valid(f.anim):
 		return
-	var anchor := Vector2(-_unit_height * 0.5, 0.0)
+	var anchor := f.anim_anchor
 	# Reduced motion pins every term to zero: the sprite stays exactly where it was placed,
 	# and the unit still moves along the lane because that is simulation, not presentation.
 	if reduced_motion:
@@ -3490,7 +3493,7 @@ func _apply_unit_motion(f: Fighter) -> void:
 		f.anim.position = anchor + Vector2(-6.0 * facing, 2.0)
 		f.anim.rotation = 0.0
 		return
-	if f.state == "advance":
+	if f.anim.animation == "walk":
 		var stride := sin(match_time * TAU * MOTION_WALK_HZ + phase)
 		bob = -absf(stride) * MOTION_BOB_PX
 		lean = -MOTION_LEAN_RAD * facing

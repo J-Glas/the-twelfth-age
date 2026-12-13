@@ -1118,6 +1118,7 @@ func _test_presentation_settings() -> void:
 		and is_equal_approx(battle.audio().sfx_volume, 0.35),
 		"restart restores the persisted preferences")
 	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 400.0)
+	var spawn_position := fighter.anim.position
 	battle._play(fighter, "attack")
 	check(fighter.transition_ghost != null,
 		"an animation transition exists before reduced motion is enabled")
@@ -1136,7 +1137,7 @@ func _test_presentation_settings() -> void:
 	check(fighter.transition_ghost == null,
 		"reduced motion starts the next animation without a crossfade")
 	battle._sync_views()
-	check(fighter.anim.position == Vector2(-battle._unit_height * 0.5, 0.0)
+	check(fighter.anim.position == spawn_position
 		and is_zero_approx(fighter.anim.rotation),
 		"reduced motion pins the sprite's bob and lean to zero (presentation only)",
 		"%s rot %.3f" % [str(fighter.anim.position), fighter.anim.rotation])
