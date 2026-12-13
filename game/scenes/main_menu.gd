@@ -235,8 +235,8 @@ func _build() -> void:
 	footer.add_child(footer_lines)
 	var legend := Label.new()
 	legend.name = "Legend"
-	legend.text = ("Team identity: blue from the left, orange from the right, each with a "
-		+ "ground ring, a badge and a banner — never colour alone.")
+	legend.text = ("Team identity: blue from the left with round unit badges, orange from "
+		+ "the right with diamond badges and labelled HUD markers — never colour alone.")
 	legend.add_theme_font_size_override("font_size", 12)
 	legend.add_theme_color_override("font_color", DIM)
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

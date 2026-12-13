@@ -2298,7 +2298,58 @@ func _placeholder_texture(side: int) -> Texture2D:
 	image.fill_rect(Rect2i(4, 8, 48, 2), outline)
 	image.fill_rect(Rect2i(4, 8, 2, 86), outline)
 	image.fill_rect(Rect2i(50, 8, 2, 86), outline)
+	_paint_team_badge(image, side, Vector2i(28, 52), 7)
 	return ImageTexture.create_from_image(image)
+
+
+func _paint_team_badge(image: Image, side: int, centre: Vector2i, radius: int) -> void:
+	var outline := Color(0.05, 0.05, 0.07)
+	var fill := Color(0.96, 0.97, 1.0)
+	for y in range(centre.y - radius, centre.y + radius + 1):
+		for x in range(centre.x - radius, centre.x + radius + 1):
+			var offset := Vector2i(x - centre.x, y - centre.y)
+			var inside := false
+			var edge := false
+			if side == SIDE_PLAYER:
+				var distance_squared := offset.length_squared()
+				inside = distance_squared <= radius * radius
+				edge = distance_squared > (radius - 1) * (radius - 1)
+			else:
+				var manhattan_distance := absi(offset.x) + absi(offset.y)
+				inside = manhattan_distance <= radius
+				edge = manhattan_distance > radius - 1
+			if inside:
+				image.set_pixel(x, y, outline if edge else fill)
+
+
+func _add_fallback_team_badge(node: Node2D, side: int, height: float, width: float) -> void:
+	var radius := minf(width, height) * 0.12
+	var centre := Vector2(0.0, -height * 0.55)
+	var points := PackedVector2Array()
+	if side == SIDE_PLAYER:
+		for index in range(16):
+			var angle := TAU * float(index) / 16.0
+			points.append(centre + Vector2(cos(angle), sin(angle)) * radius)
+	else:
+		points = PackedVector2Array([
+			centre + Vector2(0.0, -radius),
+			centre + Vector2(radius, 0.0),
+			centre + Vector2(0.0, radius),
+			centre + Vector2(-radius, 0.0),
+		])
+	var outline_points := PackedVector2Array()
+	for point in points:
+		outline_points.append(centre + (point - centre) * 1.25)
+	var outline := Polygon2D.new()
+	outline.name = "TeamBadgeOutline"
+	outline.polygon = outline_points
+	outline.color = Color(0.05, 0.05, 0.07)
+	node.add_child(outline)
+	var badge := Polygon2D.new()
+	badge.name = "TeamBadge"
+	badge.polygon = points
+	badge.color = _team_colour(side).lightened(0.35)
+	node.add_child(badge)
 
 
 func _sheet_for(unit_id: String) -> String:
@@ -2523,7 +2574,10 @@ func _build_turret_view(f: Fighter) -> void:
 	# The era is exposed on the node so a test can read which shape was drawn without a pixel.
 	node.set_meta("era_visual", String(profile.get("name", "")))
 	node.set_meta("damage", "sound")
-	node.set_meta("art", _add_structure_art(node, "turret", f.side, height, width, fit))
+	var art_added := _add_structure_art(node, "turret", f.side, height, width, fit)
+	if not art_added:
+		_add_fallback_team_badge(node, f.side, height * fit, width * fit)
+	node.set_meta("art", art_added)
 	var drawn_height := _structure_drawn_height(node, height * fit)
 	_add_slot_seat(node, f.side)
 	var mount := _turret_mount(f.side, f.slot)
@@ -2567,6 +2621,8 @@ func _build_base_view(base: Fighter) -> void:
 	# and therefore comes out shorter than the declared box whenever it is wider than it is
 	# tall, and an overlay under an opaque drawing is an overlay nobody sees.
 	var art_added := _add_structure_art(node, "base", base.side, height, width)
+	if not art_added:
+		_add_fallback_team_badge(node, base.side, height, width)
 	var drawn_height := _structure_drawn_height(node, height)
 	node.add_child(_damage_overlay(width, drawn_height, base.side))
 	# No text over the building. The base's health is a bar in the HUD and a bar over the roof;
