@@ -42,30 +42,6 @@ python scripts/package_release.py `
   --output-dir game/export/release
 ```
 
-Version-stamped Open Beta bundle with `CHANGELOG.md` and player docs from `docs/`
-(`docs/PLAYER_GUIDE.md`, `docs/KNOWN_ISSUES.md`):
-
-```bash
-python3 scripts/package_release.py \
-  --date-stamp 20261213 \
-  --include-beta-docs \
-  --output-dir game/export/release
-```
-
-Linux dry-run without a built Windows `.exe` (stages a deterministic placeholder executable and
-stamps `dry_run=true` so the output cannot be mistaken for a shippable release):
-
-```bash
-python3 scripts/package_release.py \
-  --dry-run \
-  --date-stamp 20261213 \
-  --include-beta-docs \
-  --output-dir game/export/release
-```
-
-See `docs/release-checklist.md` for the full Linux-verifiable vs. Windows-only and itch.io-only
-release checklist.
-
 `scripts/package_windows_zip.ps1` remains unchanged as the historical issue `#4` Windows
 build/fresh-verification workflow. Do not mix the two packaging outputs in one release; new
 release packages use the Python command documented here. Consolidating the old PowerShell wrapper
@@ -150,10 +126,29 @@ export templates. They are intentionally documented rather than performed on a L
    `AgeEvolution-OpenBeta-v0.1-win64.manifest.json`.
 5. Complete the manual playtest in `docs/qa/HUMAN_PLAYTEST_SCRIPT.md` before publication.
 
-## itch.io upload boundary
+## Manual Butler upload and verification on Windows only
 
-Do not upload from this repository automation. Jens manually uploads
-`AgeEvolution-OpenBeta-v0.1-win64.zip` in the itch.io dashboard and marks it as Windows.
-Butler remains out of scope. If a later owner-approved process uses butler, the generated
-`*.itch.md` notes explain that the versioned build directory—not the repository root—is the
-push source for the `windows` channel.
+Use the default one-step build above. After Windows verification and release approval,
+run this from the repository root in Windows PowerShell with Butler on PATH. Enter the
+actual itch.io account and project slug when prompted. On Windows CI, supply
+`ITCH_PROJECT` as `owner/project` and use the runner's existing Butler authentication.
+For a first local upload, run `butler login` separately.
+
+```powershell
+if (!$env:ITCH_PROJECT) { $env:ITCH_PROJECT = Read-Host 'itch.io owner/project' }
+if ($env:ITCH_PROJECT -notmatch '^[a-z0-9_-]+/[a-z0-9_-]+$') { throw 'Invalid itch.io project' }
+$dir = 'game/export/itch'
+$m = Get-Content "$dir/AgeEvolution-OpenBeta-v0.1-win64.manifest.json" -Raw | ConvertFrom-Json
+$zip = Join-Path $dir $m.archiveName
+if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $m.archiveSha256) { throw 'ZIP hash mismatch' }
+$target = "$($env:ITCH_PROJECT):$($m.channel)"
+butler push $zip $target --userversion $m.versionNote
+if ($LASTEXITCODE -ne 0) { throw 'Butler upload failed' }
+butler status $env:ITCH_PROJECT
+```
+
+Confirm the channel and version in the status output after processing. Check that the
+dashboard lists Windows and launch the installed build through the itch app. The
+manifest targets Windows x64 and uses the public release label as the version note.
+The generated notes give the same push command for use from the output directory.
+See the [Butler push manual](https://itch.io/docs/butler/pushing.html).
