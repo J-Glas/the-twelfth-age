@@ -15,6 +15,7 @@ def body(script, name):
 class PlaytestChecks(unittest.TestCase):
     def test_queue_identity_and_repeat(self):
         self.assertIn('slot.button_down.connect', body("hud", "_build_queue_slot"))
+        self.assertIn("_next_order_id = 1", body("battle", "setup"))
         cancel = body("hud", "_cancel_queued")
         self.assertLess(cancel.index("now <"), cancel.index("battle.cancel_queued"))
         self.assertIn("index, order_id)", cancel)
@@ -27,8 +28,21 @@ class PlaytestChecks(unittest.TestCase):
                                   r"_era_unlock_ms = now \+ REPEAT_GUARD_MS")
 
     def test_terminal_combat(self):
-        for phase in ("fighters", "projectiles"):
+        for phase in ("ai", "fighters", "projectiles", "pending_specials"):
             self.assertIn(f"_tick_{phase}(delta)\n\tif ended:\n\t\treturn", body("battle", "step"))
+        self.assertIn(
+            "_apply_damage(side, f, damage)\n\t\t\tif ended:\n\t\t\t\treturn",
+            body("battle", "_resolve_special_strikes"),
+        )
+        self.assertIn(
+            "_resolve_special_strikes(side, row, positions)\n\tif ended:\n\t\treturn true",
+            body("battle", "use_special"),
+        )
+        self.assertIn(
+            '_resolve_special_strikes(side, row, entry["positions"])\n'
+            "\t\t\tif ended:\n\t\t\t\treturn",
+            body("battle", "_tick_pending_specials"),
+        )
         self.assertRegex(body("battle", "_tick_fighters"), r"_turret_think\(f\)\s+if ended:\s+return")
         self.assertRegex(body("battle", "_tick_projectiles"), r"done.append\(p\)\s+if ended:\s+break")
         self.assertRegex(body("battle", "_apply_damage"), r"_kill\(e, attacker_side\)\s+if ended:\s+return")

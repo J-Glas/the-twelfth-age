@@ -324,6 +324,7 @@ func setup(options: Dictionary = {}) -> void:
 	ended = false
 	result = ""
 	_next_uid = 1
+	_next_order_id = 1
 	projectiles.clear()
 	_fx.clear()
 	_ai_timer = {SIDE_PLAYER: 0.0, SIDE_ENEMY: 0.0}
@@ -848,6 +849,8 @@ func use_special(side: int) -> bool:
 		return true
 	var positions := _compute_special_positions(side, row)
 	_resolve_special_strikes(side, row, positions)
+	if ended:
+		return true
 	_kick(2.2)
 	special_fired.emit(side, String(row.get("id", "")))
 	return true
@@ -886,6 +889,8 @@ func _resolve_special_strikes(side: int, row: Dictionary, positions: Array) -> v
 			if absf(f.x - at) > radius:
 				continue
 			_apply_damage(side, f, damage)
+			if ended:
+				return
 		_spawn_special_column(at, row)
 		_spawn_effect(FX_DEBRIS, at, _ground_y - 40.0, _dust_colour())
 		if _audio != null:
@@ -939,6 +944,8 @@ func _tick_pending_specials(delta: float) -> void:
 			var row: Dictionary = entry["row"]
 			var side := int(entry["side"])
 			_resolve_special_strikes(side, row, entry["positions"])
+			if ended:
+				return
 			_kick(2.2)
 			special_fired.emit(side, String(row.get("id", "")))
 			pending_specials.erase(entry)
@@ -1242,6 +1249,8 @@ func step(delta: float) -> void:
 	_tick_economy(delta)
 	_tick_queue(delta)
 	_tick_ai(delta)
+	if ended:
+		return
 	_tick_fighters(delta)
 	if ended:
 		return
@@ -1249,6 +1258,8 @@ func step(delta: float) -> void:
 	if ended:
 		return
 	_tick_pending_specials(delta)
+	if ended:
+		return
 	_tick_fading_trails(delta)
 	_fx.tick_floating(delta)
 	_fx.tick(delta)

@@ -1383,6 +1383,30 @@ func _test_playtest_regressions() -> void:
 		"QA-05 the second projectile cannot damage a base after victory")
 	battle.free()
 
+	battle = BATTLE_SCENE.instantiate() as Battle
+	battle.setup({"seed": 31, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	home = battle.bases[side]
+	home.health = 1.0
+	# Both units follow the base in strike order and would be pushed apart by _separate.
+	var first := battle.spawn_unit_at(side, unit_id, home.x)
+	var second := battle.spawn_unit_at(side, unit_id, home.x)
+	var fired: Array = []
+	battle.special_fired.connect(func(_side: int, id: String): fired.append(id))
+	for index in range(2):
+		battle.pending_specials.append({
+			"side": Battle.SIDE_ENEMY, "row": battle.special_of(Battle.SIDE_ENEMY),
+			"positions": [home.x, home.x], "timer": 0.0, "nodes": [],
+		})
+	battle.step(0.01)
+	check(battle.ended and battle.result == "defeat", "QA-05 pending special destroys the base")
+	check(first.health == first.max_health and second.health == second.max_health,
+		"QA-05 lethal special skips remaining targets")
+	check(battle.effects.is_empty() and fired.is_empty() and battle.pending_specials.is_empty(),
+		"QA-05 defeat clears pending specials without further effects or signals")
+	check(is_equal_approx(first.x, second.x), "QA-05 defeat skips unit separation")
+	battle.free()
+
 
 func _test_training_queue() -> void:
 	# The training queue is a rule, not a widget (spec §3): five slots, one build at a time in
