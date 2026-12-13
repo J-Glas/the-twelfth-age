@@ -183,8 +183,6 @@ settings do not change combat outcomes.
   is still refunded.
 - Era specials can currently damage bases. The beta design target is for them
   to be devastating to units only.
-- Default-tier matches currently measure shorter than the target pace for the
-  beta.
 - Art, animation, audio, balance, and interface details are still under active
   beta revision.
 - There is no multiplayer, campaign, endless mode, fourth era, achievement
