@@ -15,7 +15,7 @@ SCRIPT = ROOT / "scripts" / "package_release.py"
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 EXPECTED_BETA_FILES = {
     ".itch.toml",
-    "TheTwelfthAge.exe",
+    "AgeEvolution.exe",
     "CHANGELOG.md",
     "README.txt",
     "THIRD_PARTY_NOTICES.txt",
@@ -38,9 +38,9 @@ def run_packager(*extra_args: str) -> subprocess.CompletedProcess[str]:
 
 class PackageReleaseExtensionTests(unittest.TestCase):
     def test_linux_dry_run_date_stamped_beta_bundle_is_reproducible(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="the_twelfth_age_dry_run_") as tmp:
+        with tempfile.TemporaryDirectory(prefix="age_evolution_dry_run_") as tmp:
             work = Path(tmp)
-            missing_exe = work / "absent" / "TheTwelfthAge.exe"
+            missing_exe = work / "absent" / "AgeEvolution.exe"
             out1 = work / "run1"
             out2 = work / "run2"
 
@@ -63,7 +63,7 @@ class PackageReleaseExtensionTests(unittest.TestCase):
             self.assertEqual(payload["executableSource"], "dry-run-placeholder")
             self.assertEqual(payload["files"], len(EXPECTED_BETA_FILES))
 
-            build_name = "the-twelfth-age-beta-20261213"
+            build_name = "age-evolution-beta-20261213"
             zip1 = out1 / f"{build_name}.zip"
             zip2 = out2 / f"{build_name}.zip"
             self.assertTrue(zip1.is_file())
@@ -98,15 +98,15 @@ class PackageReleaseExtensionTests(unittest.TestCase):
             self.assertIn("docs/release-checklist.md", notes)
 
     def test_custom_build_name_and_explicit_docs_without_dry_run(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="the_twelfth_age_custom_") as tmp:
+        with tempfile.TemporaryDirectory(prefix="age_evolution_custom_") as tmp:
             work = Path(tmp)
-            exe = work / "TheTwelfthAge.exe"
+            exe = work / "AgeEvolution.exe"
             exe.write_bytes(b"real-like fixture payload\n")
             out = work / "out"
 
             result = run_packager(
                 "--executable", str(exe),
-                "--build-name", "the-twelfth-age-beta-v0.1",
+                "--build-name", "age-evolution-beta-v0.1",
                 "--changelog", str(ROOT / "CHANGELOG.md"),
                 "--player-doc", str(ROOT / "docs" / "PLAYER_GUIDE.md"),
                 "--git-commit", COMMIT,
@@ -116,14 +116,14 @@ class PackageReleaseExtensionTests(unittest.TestCase):
 
             payload = json.loads(result.stdout.strip().splitlines()[-1])
             self.assertNotIn("dryRun", payload)
-            archive_path = out / "the-twelfth-age-beta-v0.1.zip"
+            archive_path = out / "age-evolution-beta-v0.1.zip"
             self.assertTrue(archive_path.is_file())
             with zipfile.ZipFile(archive_path) as archive:
                 self.assertEqual(
                     set(archive.namelist()),
                     {
                         ".itch.toml",
-                        "TheTwelfthAge.exe",
+                        "AgeEvolution.exe",
                         "CHANGELOG.md",
                         "README.txt",
                         "THIRD_PARTY_NOTICES.txt",
@@ -134,12 +134,12 @@ class PackageReleaseExtensionTests(unittest.TestCase):
                 self.assertNotIn("dry_run=true", archive.read("VERSION.txt").decode("utf-8"))
 
             manifest = json.loads(
-                (out / "the-twelfth-age-beta-v0.1.manifest.json").read_text(encoding="utf-8")
+                (out / "age-evolution-beta-v0.1.manifest.json").read_text(encoding="utf-8")
             )
             self.assertNotIn("dryRun", manifest)
 
     def test_invalid_date_stamp_rejected(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="the_twelfth_age_bad_date_") as tmp:
+        with tempfile.TemporaryDirectory(prefix="age_evolution_bad_date_") as tmp:
             result = run_packager(
                 "--dry-run",
                 "--date-stamp", "2026-12-13",
@@ -149,7 +149,7 @@ class PackageReleaseExtensionTests(unittest.TestCase):
             self.assertIn("YYYYMMDD", result.stderr)
 
     def test_duplicate_player_doc_filename_rejected(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="the_twelfth_age_dup_doc_") as tmp:
+        with tempfile.TemporaryDirectory(prefix="age_evolution_dup_doc_") as tmp:
             work = Path(tmp)
             doc_a = work / "a" / "GUIDE.md"
             doc_b = work / "b" / "GUIDE.md"
@@ -168,7 +168,7 @@ class PackageReleaseExtensionTests(unittest.TestCase):
             self.assertIn("duplicate player doc filename", result.stderr)
 
     def test_missing_executable_still_fails_without_dry_run(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="the_twelfth_age_missing_exe_") as tmp:
+        with tempfile.TemporaryDirectory(prefix="age_evolution_missing_exe_") as tmp:
             work = Path(tmp)
             result = run_packager(
                 "--executable", str(work / "missing.exe"),

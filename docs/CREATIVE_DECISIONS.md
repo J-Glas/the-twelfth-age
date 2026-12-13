@@ -1,11 +1,11 @@
-# The Twelfth Age — Creative Decisions (Locked Owner Spec)
+# Age Evolution — Creative Decisions (Locked Owner Spec)
 
 **Status:** APPROVED (85%+ Creative Scope Locked)
 **Owner:** Jens Glasbrenner
 **Primary Executor:** Mistral Vibe (sole writer on `age-evolution`)
 
 ## 1. Core Identity & Setting
-- **Working Title / Spirit:** The Twelfth Age — Spiritual successor to *Age of War 1* (original IP, no borrowed trademarks).
+- **Working Title / Spirit:** Age Evolution — Spiritual successor to *Age of War 1* (original IP, no borrowed trademarks).
 - **Theme Arc:** **Mythology → Sci-Fi** (ancient divine/mythic warfare evolving into high-tech orbital/cybernetic warfare).
 - **Prototype Scope:** **3 complete, deeply polished eras** first (Era 1: Mythic Dawn, Era 2: Arcane Bronze / Classical Myth, Era 3: Orbital Sci-Fi), expandable to 5 eras after prototype sign-off.
 - **Game Mode (Prototype):** Skirmish vs. AI with **5 difficulty tiers** (Tiers 4–5 require deliberate counter-picking, turret timing, and era-special usage), victory/defeat flow, instant restart.

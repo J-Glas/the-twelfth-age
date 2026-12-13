@@ -1,4 +1,4 @@
-# RELEASE_PROCESS - The Twelfth Age
+# RELEASE_PROCESS - Age Evolution
 
 What a release is, what it may contain, and what must never reach a player build.
 Nothing in this document has been executed as a release yet: the project has no
@@ -57,7 +57,7 @@ The export preset must therefore point at the `game/` project only and use an
   Sprite Forge MIT, Python libs BSD/HPND/Apache-2.0) and AI model weights
   (Apache-2.0 / MIT only). Godot's MIT notice and the licence texts of any
   redistributed third-party code belong in the package.
-- The Twelfth Age itself is proprietary. No open-source licence is applied to it.
+- Age Evolution itself is proprietary. No open-source licence is applied to it.
 - **Generated assets:** all artwork is original output of locally run Apache-2.0 and
   MIT models plus human curation. Storefronts may require disclosure of
   AI-generated content; that is a store-policy obligation, not a licence

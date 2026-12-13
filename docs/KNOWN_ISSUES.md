@@ -1,4 +1,4 @@
-# Known Issues and Player FAQ — The Twelfth Age Open Beta v0.1
+# Known Issues and Player FAQ — Age Evolution Open Beta v0.1
 
 Last reviewed: 2026-12-13 on `master` commit `6a4a7a7` (after PR #29).
 
@@ -80,7 +80,7 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
   and rejected because they broke higher-difficulty checks. The role is now a
   counter, not a bigger stat line: the Sun Archer declares `preferred_target: cloth`
   (`game/data/units.json`), so `_acquire_target` in `game/scripts/battle.gd` makes
-  it hunt unarmoured bodies from behind the melee front, while its pierce damage is
+  it hunt unarmoured bodies from behind the melee front, while its fire damage is
   wasted on plate and shields. It stays fragile in isolation - cloth armour means
   anything that reaches it deletes it - so it remains second-line support, never the
   front line. Its stat line is unchanged. As a movement trait it also declares
@@ -202,7 +202,7 @@ menu abandons that match.
 ### Windows SmartScreen warned me. Is that expected?
 
 It can happen with this unsigned beta build. Only use **More info** -> **Run anyway** for
-the official `TheTwelfthAge.exe` downloaded or received through the beta channel. Do not
+the official `AgeEvolution.exe` downloaded or received through the beta channel. Do not
 use that step for a file from an unknown source.
 
 ## How to report a bug

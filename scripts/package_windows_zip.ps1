@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-    Build and package the reproducible Windows release ZIP for The Twelfth Age.
+    Build and package the reproducible Windows release ZIP for Age Evolution.
 
 .DESCRIPTION
-    Builds TheTwelfthAge.exe (unless -SkipBuild is set), stages only the three approved player
+    Builds AgeEvolution.exe (unless -SkipBuild is set), stages only the three approved player
     files, writes a deterministic ZIP archive, emits SHA256 and manifest files, and verifies
     the extracted build from a fresh temporary folder.
 
@@ -20,7 +20,7 @@
     Optional directory containing Godot Windows export templates.
 
 .PARAMETER SkipBuild
-    Package the existing game/export/windows/TheTwelfthAge.exe without rebuilding.
+    Package the existing game/export/windows/AgeEvolution.exe without rebuilding.
 
 .PARAMETER SkipFreshTest
     Skip extracting the ZIP into a fresh folder and running verify_export.ps1.
@@ -42,8 +42,8 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Push-Location $root
 
-$stagingRoot = Join-Path $env:TEMP ('the_twelfth_age_stage_' + [guid]::NewGuid().ToString('N'))
-$freshRoot = Join-Path $env:TEMP ('the_twelfth_age_fresh_' + [guid]::NewGuid().ToString('N'))
+$stagingRoot = Join-Path $env:TEMP ('age_evolution_stage_' + [guid]::NewGuid().ToString('N'))
+$freshRoot = Join-Path $env:TEMP ('age_evolution_fresh_' + [guid]::NewGuid().ToString('N'))
 
 function Invoke-HiddenProcess {
     param([string]$FileName, [string[]]$Arguments)
@@ -118,7 +118,7 @@ try {
         }
     }
 
-    $exeSource = Join-Path $root 'game/export/windows/TheTwelfthAge.exe'
+    $exeSource = Join-Path $root 'game/export/windows/AgeEvolution.exe'
     $noticeSource = Join-Path $root 'game/THIRD_PARTY_NOTICES.txt'
     $readmeSource = Join-Path $root 'docs/release/PLAYER_README.txt'
 
@@ -136,7 +136,7 @@ try {
         'unknown'
     }
 
-    $folderName = "TheTwelfthAge-$ReleaseLabel"
+    $folderName = "AgeEvolution-$ReleaseLabel"
     $archiveName = "$folderName-win64.zip"
     $archivePath = Join-Path $OutputDir $archiveName
     $shaPath = "$archivePath.sha256"
@@ -147,7 +147,7 @@ try {
     New-Item -ItemType Directory -Path $stageFolder -Force | Out-Null
 
     $stagedSpecs = @(
-        @{ Source = $exeSource;    Rel = "$folderName/TheTwelfthAge.exe" },
+        @{ Source = $exeSource;    Rel = "$folderName/AgeEvolution.exe" },
         @{ Source = $noticeSource; Rel = "$folderName/THIRD_PARTY_NOTICES.txt" },
         @{ Source = $readmeSource; Rel = "$folderName/README.txt" }
     )
@@ -245,7 +245,7 @@ try {
             }
         }
 
-        $freshExe = Join-Path $freshRoot ($folderName + '\TheTwelfthAge.exe')
+        $freshExe = Join-Path $freshRoot ($folderName + '\AgeEvolution.exe')
         $verifyScript = Join-Path $root 'scripts/verify_export.ps1'
         $verifyArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $verifyScript, '-ExePath', $freshExe)
         if (-not [string]::IsNullOrWhiteSpace($GodotPath)) {

@@ -1,6 +1,6 @@
 # Windows-only verification — manual QA, non-blocking for the night run
 
-Release target: Windows x64 `.zip` on itch.io (`The Twelfth Age - Open Beta v0.1`, see
+Release target: Windows x64 `.zip` on itch.io (`Age Evolution - Open Beta v0.1`, see
 `docs/RELEASE_CHECKLIST.md`). The night run executes on Linux CI, where the Windows-only
 checks below **cannot run** (they need a Windows desktop, the Windows Godot console binary
 and export templates under `tools/godot/`, and a human at the keyboard). None of them blocks
@@ -38,7 +38,7 @@ powershell -ExecutionPolicy Bypass -File scripts/package_windows_zip.ps1
 ```
 
 `package_windows_zip.ps1` runs `scripts/export_windows.ps1` (preset `Windows Desktop`,
-output `game/export/windows/TheTwelfthAge.exe`) and then `scripts/verify_export.ps1`
+output `game/export/windows/AgeEvolution.exe`) and then `scripts/verify_export.ps1`
 (`--selftest` plays a full match inside the shipped binary). If Godot lives outside
 `tools/godot/`, pass `-GodotPath` / `-TemplatesDir` (see `docs/RELEASE_CHECKLIST.md` step 1
 for the manual-download fallback, blocker `P1-5`).
@@ -46,8 +46,8 @@ for the manual-download fallback, blocker `P1-5`).
 Expected evidence:
 
 - JSON line `"suite": "package_windows_zip", "status": "PASS"` with `freshFolderStatus: PASS`.
-- Artefacts `game/export/release/TheTwelfthAge-OpenBeta-v0.1-win64.zip`,
-  `.zip.sha256`, `.manifest.json`; the ZIP contains exactly `TheTwelfthAge.exe`, `README.txt`,
+- Artefacts `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.zip`,
+  `.zip.sha256`, `.manifest.json`; the ZIP contains exactly `AgeEvolution.exe`, `README.txt`,
   `THIRD_PARTY_NOTICES.txt`.
 
 ## W2 — itch.io butler push dry-run (non-blocking manual QA)
@@ -57,20 +57,20 @@ installed and an itch.io API key configured for the owner account on the Windows
 0 EUR, no paid service):
 
 ```powershell
-butler push --dry-run game/export/release/TheTwelfthAge-OpenBeta-v0.1-win64.zip <itch-user>/the-twelfth-age:windows
+butler push --dry-run game/export/release/AgeEvolution-OpenBeta-v0.1-win64.zip <itch-user>/age-evolution:windows
 ```
 
 `--dry-run` lists the files butler would upload and creates no version on itch.io. Verify the
 dry-run lists exactly the ZIP (file name and byte size match
-`game/export/release/TheTwelfthAge-OpenBeta-v0.1-win64.zip.sha256` and `.manifest.json`), and
+`game/export/release/AgeEvolution-OpenBeta-v0.1-win64.zip.sha256` and `.manifest.json`), and
 that the target channel is `windows`. The real `butler push` (no `--dry-run`) is an owner-only
 step at the release moment (`docs/RELEASE_CHECKLIST.md` steps 9–10); this dry-run never
 publishes anything.
 
 ## W3 — In-game visual pass on a real Windows desktop (non-blocking manual QA, owner: Jens)
 
-1. Copy `TheTwelfthAge-OpenBeta-v0.1-win64.zip` to the Windows desktop, extract into a **new,
-   empty folder**, run `TheTwelfthAge.exe` (SmartScreen: **More info** → **Run anyway**).
+1. Copy `AgeEvolution-OpenBeta-v0.1-win64.zip` to the Windows desktop, extract into a **new,
+   empty folder**, run `AgeEvolution.exe` (SmartScreen: **More info** → **Run anyway**).
 2. Complete the full 15-minute playtest in `docs/qa/HUMAN_PLAYTEST_SCRIPT.md`, recording
    `PASS` / `FAIL` / `BLOCKED` per timed step — menu, difficulty select, battle load, queue
    and gold, turrets, pause, era special, advance era, window resize, end screen, restart,
@@ -87,7 +87,7 @@ publishes anything.
    `powershell -ExecutionPolicy Bypass -File scripts/verify_export.ps1 -Interactive`
    (the only windowed pass; background runs are headless by policy, `AGENTS.md`).
 5. Confirm the desktop copy hash matches the manifest:
-   `Get-FileHash TheTwelfthAge-OpenBeta-v0.1-win64.zip -Algorithm SHA256`.
+   `Get-FileHash AgeEvolution-OpenBeta-v0.1-win64.zip -Algorithm SHA256`.
 
 A headless CI pass is never evidence that windowed rendering looks right
 (`docs/stages/03_qa_and_export/CONTEXT.md`), which is why this step exists and is manual.
@@ -152,16 +152,7 @@ The **real windowed captures are Windows-only** and belong to this runbook:
 ```powershell
 python tests/release_smoke.py -Interactive       # start / mid-match era 1 / end frames -> reports/_release_smoke/<UTC timestamp>/
 python tests/release_screenshots.py -Interactive # menu, mythic_dawn, arcane_empire, orbital, victory -> reports/_release_screenshots/
-python tests/era_animation_screenshots.py -Interactive # 3 animation frames per era -> artifacts/screenshots/
 ```
-
-`era_animation_screenshots.py` is the capture automation for the pixel-art animation audit:
-one burst of 3 frames per working era (stone/era 0, era 1, era 2) of a walking unit, written
-to `artifacts/screenshots/era<N>_<name>_frame<i>.png`; `--check` validates the PNGs and that
-the frames differ (motion evident). It needs a windowed Godot (headless has no rasteriser):
-on display-less Linux it wraps itself in `xvfb-run -a`, on Windows it uses the pinned console
-exe directly. `artifacts/` is git-ignored — attach or mention the paths in the PR, never
-commit the PNGs.
 
 Attach the evidence as follows: `reports/_*` is git-ignored (`.gitignore`), so **never
 commit the PNGs** — attach the windowed captures from `reports/_release_smoke/` and

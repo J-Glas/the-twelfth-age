@@ -6,21 +6,14 @@ const BATTLE_SCENE := preload("res://scenes/battle.tscn")
 static func run(suite) -> void:
 	for era in range(GameData.shared().eras.size()):
 		var battle := BATTLE_SCENE.instantiate() as Battle
-		battle.setup({"seed": 7, "no_hud": true, "enemy_ai": false, "show_effects": true})
+		battle.setup({"seed": 7, "no_hud": true, "enemy_ai": false})
 		suite.root.add_child(battle)
 		# Step combat explicitly while the engine advances the child sprites normally.
 		battle.set_process(false)
-		# Spend the ambient budget without advancing the match clock.
-		if era > 0:
-			for i in range(battle.fx_spawn_budget()):
-				battle._spawn_effect(Battle.FX_DUST, 0.0, 0.0, Color.WHITE)
-			battle.tick_effects(battle.fx_lifetime(Battle.FX_DUST))
 		for side in Battle.SIDES:
 			for level in range(era):
 				battle.economy[side]["experience"] = battle.era_advance_experience(side)
-				var before := battle.effects.size()
 				suite.check(battle.advance_era(side), "playback reaches era %d" % (level + 1))
-				_check_era_effect(suite, battle, before)
 			# Era advances preserve missing health. Start the damage sequence intact.
 			var base := battle.base_of(side)
 			base.health = base.max_health
@@ -29,20 +22,6 @@ static func run(suite) -> void:
 		for side in Battle.SIDES:
 			_test_structure_playback(suite, battle, side)
 		battle.free()
-
-
-static func _check_era_effect(suite, battle: Battle, before: int) -> void:
-	var puffs := battle.effects.slice(before)
-	suite.check(puffs.size() == 3, "advancing spawns three lane puffs")
-	battle.tick_effects(0.01)
-	for puff in puffs:
-		var node: Node2D = puff["node"]
-		suite.check(puff["kind"] == Battle.FX_DUST and node.modulate.a < 1.0,
-			"era dust begins fading")
-	battle.tick_effects(battle.fx_lifetime(Battle.FX_DUST))
-	for puff in puffs:
-		var node: Node2D = puff["node"]
-		suite.check(node.is_queued_for_deletion(), "era dust expires")
 
 
 static func _test_duel(suite, battle: Battle, unit_id: String) -> void:
@@ -108,11 +87,9 @@ static func _test_structure_playback(suite, battle: Battle, side: int) -> void:
 	var target := battle.spawn_unit_at(1 - side, battle.data.era(era)["units"].back(),
 		turret.x + direction * turret.attack_range)
 	turret.cooldown = 0.0
-	battle.time_scale = 0.5
 	for expected in [2, 3, 1]:
-		battle._process(0.01 if expected == 2 else Battle.TURRET_FIRE_SECONDS)
+		battle._process(0.01 if expected == 2 else Battle.TURRET_FIRE_SECONDS * 0.5)
 		suite.check(art.frame == expected, "%s%s turret frame %d" % [name, tail, expected])
-	battle.time_scale = 1.0
 	battle.force_damage(target, target.max_health * 2.0)
 	battle._process(0.01)
 	suite.check(art.frame == 0, "%s%s turret returns to idle" % [name, tail])

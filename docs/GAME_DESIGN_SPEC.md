@@ -1,4 +1,4 @@
-# The Twelfth Age — Prototype Game Design & Technical Spec (v1.0)
+# Age Evolution — Prototype Game Design & Technical Spec (v1.0)
 
 ## 1. Architecture & Consolidation Rules
 - **Repository:** `C:\Users\jensg\agentic-coding\age-evolution` (`master`).

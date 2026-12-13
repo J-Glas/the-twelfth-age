@@ -1,4 +1,4 @@
-# ART_BIBLE - The Twelfth Age
+# ART_BIBLE - Age Evolution
 
 Source of truth for every visual decision. Phase 01 art failed review; this
 revision replaces the vague "early-2000s cartoon" instruction with measurable

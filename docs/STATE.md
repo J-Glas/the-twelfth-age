@@ -1,4 +1,4 @@
-# STATE — The Twelfth Age (Open Beta v0.1)
+# STATE — Age Evolution (Open Beta v0.1)
 
 Persistent session state. Update this file, `docs/TASKS.md` and
 `docs/factory/BETA_DECISIONS.md` in the commit of the task that changes them.
@@ -9,7 +9,7 @@ Never record a status other than `DONE`, `TODO`, `BLOCKED`, `PASS`, `FAIL`, `NOT
 | Field | Value |
 | --- | --- |
 | Phase | Stage 01/02 — visual parity and gameplay alignment for Open Beta v0.1; the pixel package is in the game (`T-013`), a new match starts on the owner's Tier 3 (`T-014`) and the era ladder is climbed with experience only (issue #25) |
-| Target release | Windows `.zip`, itch.io `The Twelfth Age - Open Beta v0.1` |
+| Target release | Windows `.zip`, itch.io `Age Evolution - Open Beta v0.1` |
 | Feature freeze | Sunday 18:00 CET |
 | Open `P0` tasks | `T-002`, `T-006` .. `T-009` |
 | Next task | `T-006` (mount turrets onto stacked slots on base towers with distinct era bases and damage states; `T-002` waits for owner CC0 packs in `assets/packs/`). `T-008` keeps its remaining half: era-clear on advance, role counters, era power jumps, specials hitting units only, and the 10-15 min pace its measurement does not reach |

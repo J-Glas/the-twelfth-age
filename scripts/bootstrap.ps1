@@ -1,4 +1,4 @@
-# The Twelfth Age - project-local bootstrap (Windows, PowerShell 7 or 5.1)
+# Age Evolution - project-local bootstrap (Windows, PowerShell 7 or 5.1)
 #
 # Rebuilds the toolchain that docs/DEPENDENCIES.md pins, entirely inside this
 # project directory: no admin rights, no PATH or registry changes, no global

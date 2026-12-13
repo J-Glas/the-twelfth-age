@@ -1,14 +1,14 @@
-The Twelfth Age - Open Beta v0.1 (Windows x64)
+Age Evolution - Open Beta v0.1 (Windows x64)
 ==============================================
 
-The Twelfth Age is an offline single-player 2D lane-war game.
+Age Evolution is an offline single-player 2D lane-war game.
 You command the blue base on the left; the orange enemy holds the right.
 Train units, mount turrets, advance through three eras, and destroy the enemy base.
 
 Install and Run
 ---------------
 1. Extract the full ZIP archive into a new folder on your PC.
-2. Open the extracted folder and run TheTwelfthAge.exe.
+2. Open the extracted folder and run AgeEvolution.exe.
 3. Do not run the game from inside the ZIP preview window.
 
 There is no installer and no network connection is needed.
@@ -64,9 +64,6 @@ design target.
 
 Known Beta Issues and Limits
 ----------------------------
-The full, current known-issues list for this build lives on the itch.io page
-(known issues section of "Age Evolution - Open Beta v0.1"). The summary below
-matches it.
 - Advancing eras currently keeps previous-era units trainable and does not clear
   survivors; this is a known difference from the beta design target.
 - The reinforce tooltip says it does not repair, but reinforcing currently

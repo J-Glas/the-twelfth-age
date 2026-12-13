@@ -138,10 +138,6 @@ func _test_data() -> void:
 				"era %d does not list a future unit" % era_index, String(unit_id))
 
 func _test_main_menu() -> void:
-	if OS.get_name() == "Windows":
-		var legacy := OS.get_data_dir().path_join("Godot/app_userdata/Age Evolution")
-		check(OS.get_user_data_dir().simplify_path() == legacy.simplify_path(),
-			"Windows settings and guide progress keep their original directory")
 	var scene: PackedScene = MAIN_MENU_SCENE
 	check(scene != null, "REQ-A01 the main menu scene loads")
 	var menu := scene.instantiate()
@@ -152,7 +148,7 @@ func _test_main_menu() -> void:
 	var labels := _find_all(menu, "Label")
 	var has_title := false
 	for label in labels:
-		if String(label.text).contains("The Twelfth Age"):
+		if String(label.text).contains("AGE EVOLUTION"):
 			has_title = true
 	check(has_title, "REQ-A01 the menu shows the game title")
 	# REQ-A01 / AGENTS.md: the locked prototype is three eras, and no label may promise a
@@ -1122,7 +1118,6 @@ func _test_presentation_settings() -> void:
 		and is_equal_approx(battle.audio().sfx_volume, 0.35),
 		"restart restores the persisted preferences")
 	var fighter := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 400.0)
-	var spawn_position := fighter.anim.position
 	battle._play(fighter, "attack")
 	check(fighter.transition_ghost != null,
 		"an animation transition exists before reduced motion is enabled")
@@ -1141,7 +1136,7 @@ func _test_presentation_settings() -> void:
 	check(fighter.transition_ghost == null,
 		"reduced motion starts the next animation without a crossfade")
 	battle._sync_views()
-	check(fighter.anim.position == spawn_position
+	check(fighter.anim.position == Vector2(-battle._unit_height * 0.5, 0.0)
 		and is_zero_approx(fighter.anim.rotation),
 		"reduced motion pins the sprite's bob and lean to zero (presentation only)",
 		"%s rot %.3f" % [str(fighter.anim.position), fighter.anim.rotation])

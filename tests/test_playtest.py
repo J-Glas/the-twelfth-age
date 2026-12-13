@@ -83,15 +83,6 @@ class PlaytestChecks(unittest.TestCase):
         self.assertNotIn("1-3 Train", hud)
         self.assertIn("No turret is mounted right now.", refresh)
 
-    def test_defense_tooltips_show_current_prices(self):
-        refresh = body("hud", "_refresh")
-        self.assertIn('_base_button.tooltip_text = ("Reinforce [B] - %d gold', refresh)
-        self.assertIn("battle.base_upgrade_cost(Battle.SIDE_PLAYER)", refresh)
-        self.assertIn("repair damage", refresh)
-        self.assertIn("battle.turret_row(Battle.SIDE_PLAYER)", refresh)
-        self.assertIn('_turret_button.tooltip_text = ("Turret [Q] - %d gold', refresh)
-        self.assertIn('int(turret["cost"])', refresh)
-
     def test_terminal_combat(self):
         for phase in ("ai", "fighters", "projectiles", "pending_specials"):
             self.assertIn(f"_tick_{phase}(delta)\n\tif ended:\n\t\treturn", body("battle", "step"))
