@@ -42,13 +42,20 @@ VARIANTS: dict[str, dict[str, Any]] = {
     "unit_health_+20pct": {"unit_health_scale": 1.20},
     "base_health_+50pct": {"base_health_scale": 1.50},
     "income_-25pct": {"supply_scale": 0.75},
-    "orbital_xp_90": {"era_stats": {"2": {"advance_experience": 90}}},
+    "split_xp_45_90": {"era_stats": {
+        "1": {"advance_experience": 45},
+        "2": {"advance_experience": 90},
+    }},
+    "split_xp_60_90": {"era_stats": {
+        "1": {"advance_experience": 60},
+        "2": {"advance_experience": 90},
+    }},
 }
 
 UNIT_VARIANTS: dict[str, dict[str, Any]] = {
     "mythic_sun_archer": {"damage": 12.0},
     "arcane_alchemist": {"damage": 24.0},
-    "orbital_railgun": {"attack_interval": 1.90},
+    "orbital_railgun": {"attack_interval": 2.00},
 }
 
 
@@ -164,7 +171,8 @@ class BalanceSimulation:
         self.pending_specials: list[PendingSpecial] = []
         self.ai_timers = {0: 0.0, 1: 0.0}
         self.player_timer = 0.0
-        self.era_one_at = {0: -1.0, 1: -1.0}
+        self.era_one_at = {side: 0.0 if starting_era >= 1 else -1.0 for side in (0, 1)}
+        self.era_two_at = {side: 0.0 if starting_era >= 2 else -1.0 for side in (0, 1)}
         self.next_uid = 1
         self._setup()
 
@@ -808,6 +816,8 @@ class BalanceSimulation:
         state.era_index += 1
         if state.era_index == 1 and self.era_one_at[side] < 0.0:
             self.era_one_at[side] = self.time
+        if state.era_index == 2 and self.era_two_at[side] < 0.0:
+            self.era_two_at[side] = self.time
         base = self.bases[side]
         new_max = float(self.data["ages"]["eras"][state.era_index]["base_health"])
         heal_fraction = float(self.data["balance"]["base"]["era_advance_heal_fraction"])
@@ -1012,6 +1022,8 @@ class BalanceSimulation:
             "end_reason": self.end_reason,
             "player_era_one_seconds": round(self.era_one_at[0], 2),
             "enemy_era_one_seconds": round(self.era_one_at[1], 2),
+            "player_era_two_seconds": round(self.era_two_at[0], 2),
+            "enemy_era_two_seconds": round(self.era_two_at[1], 2),
             "sides": sides,
         }
 
@@ -1039,10 +1051,36 @@ def percentile(values: list[float], fraction: float) -> float:
     return ordered[index]
 
 
+def _timing_summary(values: list[float]) -> dict[str, Any]:
+    return {
+        "matches": len(values),
+        "min": round(min(values), 2) if values else None,
+        "median": round(statistics.median(values), 2) if values else None,
+        "max": round(max(values), 2) if values else None,
+    }
+
+
 def summarize_matches(rows: list[dict[str, Any]]) -> dict[str, Any]:
     durations = [float(row["seconds"]) for row in rows]
     wins = Counter(row["result"] for row in rows)
     target_count = sum(TARGET_SECONDS[0] <= value <= TARGET_SECONDS[1] for value in durations)
+    era_timings = {}
+    for side in ("player", "enemy"):
+        era_one = []
+        era_two = []
+        era_one_dwell = []
+        for row in rows:
+            one_at = float(row.get(f"{side}_era_one_seconds", -1.0))
+            two_at = float(row.get(f"{side}_era_two_seconds", -1.0))
+            if one_at >= 0.0:
+                era_one.append(one_at)
+                dwell_end = two_at if two_at >= 0.0 else float(row["seconds"])
+                era_one_dwell.append(dwell_end - one_at)
+            if two_at >= 0.0:
+                era_two.append(two_at)
+        era_timings[f"{side}_era_1_arrival_seconds"] = _timing_summary(era_one)
+        era_timings[f"{side}_era_1_dwell_seconds"] = _timing_summary(era_one_dwell)
+        era_timings[f"{side}_era_2_arrival_seconds"] = _timing_summary(era_two)
     return {
         "matches": len(rows),
         "player_wins": wins["victory"],
@@ -1066,6 +1104,7 @@ def summarize_matches(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "enemy_era_2_reached": sum(row["sides"]["enemy"]["era"] >= 2 for row in rows),
         "total_player_losses": sum(row["sides"]["player"]["lost"] for row in rows),
         "total_enemy_losses": sum(row["sides"]["enemy"]["lost"] for row in rows),
+        **era_timings,
     }
 
 
@@ -1307,6 +1346,9 @@ def build_report(data: dict[str, Any], *, draft_seeds: int = 6,
             "variant_seeds": list(DEFAULT_SEEDS[:min(default_seeds, 6)]),
             "duel_seeds": list(DUEL_SEEDS),
             "target_seconds": list(TARGET_SECONDS),
+            "era_advance_experience": [
+                int(era["advance_experience"]) for era in data["ages"]["eras"]
+            ],
             "input_sha256": input_hashes(),
         },
         "default_dearest": default,
@@ -1319,8 +1361,72 @@ def build_report(data: dict[str, Any], *, draft_seeds: int = 6,
     }
 
 
+def validate_era_ladder(eras: list[dict[str, Any]]) -> list[str]:
+    if len(eras) != 3:
+        return ["era ladder must contain three eras"]
+    try:
+        thresholds = [float(era["advance_experience"]) for era in eras]
+    except (KeyError, TypeError, ValueError):
+        return ["era ladder thresholds must be numeric"]
+    if not all(math.isfinite(value) for value in thresholds):
+        return ["era ladder thresholds must be finite"]
+    if not thresholds[0] < thresholds[1] < thresholds[2] or thresholds[1] <= 0.0:
+        return ["era ladder must satisfy era[0] < era[1] < era[2] with era[1] > 0"]
+    return []
+
+
+def validate_era_timings(rows: list[dict[str, Any]], scenario: str) -> list[str]:
+    errors = []
+    for row in rows:
+        for side in ("player", "enemy"):
+            one_key = f"{side}_era_one_seconds"
+            two_key = f"{side}_era_two_seconds"
+            if one_key not in row or two_key not in row:
+                errors.append(f"{scenario} seed {row.get('seed')} is missing {side} era timings")
+                continue
+            one_at = float(row[one_key])
+            two_at = float(row[two_key])
+            era = int(row["sides"][side]["era"])
+            if era >= 1 and one_at < 0.0:
+                errors.append(f"{scenario} seed {row.get('seed')} reached {side} era 1 without a time")
+            if era < 1 and one_at >= 0.0:
+                errors.append(f"{scenario} seed {row.get('seed')} recorded an unreached {side} era 1")
+            if era >= 2 and two_at < 0.0:
+                errors.append(f"{scenario} seed {row.get('seed')} reached {side} era 2 without a time")
+            if era < 2 and two_at >= 0.0:
+                errors.append(f"{scenario} seed {row.get('seed')} recorded an unreached {side} era 2")
+            if two_at >= 0.0 and (one_at < 0.0 or two_at < one_at or two_at > float(row["seconds"])):
+                errors.append(f"{scenario} seed {row.get('seed')} has incoherent {side} era timings")
+    return errors
+
+
 def validate_report(report: dict[str, Any]) -> list[str]:
     errors = []
+    thresholds = report["metadata"]["era_advance_experience"]
+    errors.extend(f"canonical ladder: {error}" for error in validate_era_ladder(
+        [{"advance_experience": value} for value in thresholds]
+    ))
+    for name, scenario in report["variants"].items():
+        variant_thresholds = list(thresholds)
+        for era_index, changes in scenario["overrides"].get("era_stats", {}).items():
+            if "advance_experience" in changes:
+                variant_thresholds[int(era_index)] = changes["advance_experience"]
+        errors.extend(f"variant {name}: {error}" for error in validate_era_ladder(
+            [{"advance_experience": value} for value in variant_thresholds]
+        ))
+    for name in ("default_dearest", "veteran_ai_mirror"):
+        errors.extend(validate_era_timings(report[name]["rows"], name))
+    for name, scenario in report["era_mixed"].items():
+        errors.extend(validate_era_timings(scenario["rows"], f"era_mixed {name}"))
+    for name, scenario in report["era_unit_drafts"].items():
+        errors.extend(validate_era_timings(scenario["rows"], f"unit draft {name}"))
+    for group in ("variants", "unit_variants"):
+        for name, scenario in report[group].items():
+            summary = scenario["summary"]
+            for side in ("player", "enemy"):
+                arrival = summary[f"{side}_era_2_arrival_seconds"]
+                if arrival["matches"] != summary[f"{side}_era_2_reached"]:
+                    errors.append(f"{group} {name} did not record every {side} era 2 arrival")
     duels = report["duels"]
     if duels["pairings"] != 81 or duels["runs"] != 243:
         errors.append("duel matrix must contain 81 pairings and 243 runs")

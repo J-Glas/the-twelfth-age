@@ -12,7 +12,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 615.77,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 671.25,
+        "player_era_two_seconds": -1.0,
         "result": "victory",
         "seconds": 856.08,
         "seed": 1000,
@@ -104,7 +106,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 603.77,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 689.25,
+        "player_era_two_seconds": -1.0,
         "result": "victory",
         "seconds": 856.08,
         "seed": 1001,
@@ -195,7 +199,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 618.02,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 676.5,
+        "player_era_two_seconds": -1.0,
         "result": "victory",
         "seconds": 856.08,
         "seed": 1002,
@@ -290,7 +296,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 609.02,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 665.25,
+        "player_era_two_seconds": -1.0,
         "result": "defeat",
         "seconds": 847.18,
         "seed": 1003,
@@ -383,7 +391,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 618.02,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 695.25,
+        "player_era_two_seconds": -1.0,
         "result": "defeat",
         "seconds": 842.98,
         "seed": 1004,
@@ -476,7 +486,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 621.77,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 681.75,
+        "player_era_two_seconds": -1.0,
         "result": "victory",
         "seconds": 856.08,
         "seed": 1005,
@@ -572,7 +584,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 608.27,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 669.75,
+        "player_era_two_seconds": -1.0,
         "result": "defeat",
         "seconds": 845.85,
         "seed": 1006,
@@ -660,7 +674,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 597.02,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 672.75,
+        "player_era_two_seconds": -1.0,
         "result": "victory",
         "seconds": 856.08,
         "seed": 1007,
@@ -750,7 +766,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 589.52,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 611.25,
+        "player_era_two_seconds": -1.0,
         "result": "victory",
         "seconds": 856.08,
         "seed": 1008,
@@ -848,7 +866,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 590.27,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 709.5,
+        "player_era_two_seconds": -1.0,
         "result": "defeat",
         "seconds": 842.02,
         "seed": 1009,
@@ -940,7 +960,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 610.52,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 663.75,
+        "player_era_two_seconds": -1.0,
         "result": "defeat",
         "seconds": 841.77,
         "seed": 1010,
@@ -1032,7 +1054,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 606.77,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 724.5,
+        "player_era_two_seconds": -1.0,
         "result": "defeat",
         "seconds": 841.65,
         "seed": 1011,
@@ -1126,13 +1150,49 @@
       "attrition_decided": 12,
       "base_destroyed": 0,
       "draws": 0,
+      "enemy_era_1_arrival_seconds": {
+        "matches": 12,
+        "max": 621.77,
+        "median": 608.64,
+        "min": 589.52
+      },
+      "enemy_era_1_dwell_seconds": {
+        "matches": 12,
+        "max": 266.56,
+        "median": 238.11,
+        "min": 224.96
+      },
       "enemy_era_1_reached": 12,
+      "enemy_era_2_arrival_seconds": {
+        "matches": 0,
+        "max": null,
+        "median": null,
+        "min": null
+      },
       "enemy_era_2_reached": 0,
       "enemy_wins": 6,
       "in_600_900_rate": 1.0,
       "in_600_900_seconds": 12,
       "matches": 12,
+      "player_era_1_arrival_seconds": {
+        "matches": 12,
+        "max": 724.5,
+        "median": 674.62,
+        "min": 611.25
+      },
+      "player_era_1_dwell_seconds": {
+        "matches": 12,
+        "max": 244.83,
+        "median": 177.06,
+        "min": 117.15
+      },
       "player_era_1_reached": 12,
+      "player_era_2_arrival_seconds": {
+        "matches": 0,
+        "max": null,
+        "median": null,
+        "min": null
+      },
       "player_era_2_reached": 0,
       "player_win_rate": 0.5,
       "player_wins": 6,
@@ -3593,8 +3653,10 @@
       "rows": [
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 862.08,
           "seed": 2000,
@@ -3695,8 +3757,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 846.2,
           "seed": 2001,
@@ -3797,8 +3861,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 867.48,
           "seed": 2002,
@@ -3899,8 +3965,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 862.15,
           "seed": 2003,
@@ -4002,8 +4070,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 889.75,
           "seed": 2004,
@@ -4104,8 +4174,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 890.37,
           "seed": 2005,
@@ -4209,13 +4281,49 @@
         "attrition_decided": 6,
         "base_destroyed": 0,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 890.37,
+          "median": 864.82,
+          "min": 846.2
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_2_reached": 0,
         "enemy_wins": 6,
         "in_600_900_rate": 1.0,
         "in_600_900_seconds": 6,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 890.37,
+          "median": 864.82,
+          "min": 846.2
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_2_reached": 0,
         "player_win_rate": 0.0,
         "player_wins": 0,
@@ -4236,7 +4344,9 @@
         {
           "end_reason": "base_destroyed",
           "enemy_era_one_seconds": 586.52,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": 683.25,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 848.9,
           "seed": 2000,
@@ -4331,7 +4441,9 @@
         {
           "end_reason": "attrition",
           "enemy_era_one_seconds": 611.27,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": 702.0,
+          "player_era_two_seconds": -1.0,
           "result": "victory",
           "seconds": 856.08,
           "seed": 2001,
@@ -4427,7 +4539,9 @@
         {
           "end_reason": "attrition",
           "enemy_era_one_seconds": 611.27,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": 717.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 855.88,
           "seed": 2002,
@@ -4518,7 +4632,9 @@
         {
           "end_reason": "attrition",
           "enemy_era_one_seconds": 627.02,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": 663.75,
+          "player_era_two_seconds": -1.0,
           "result": "victory",
           "seconds": 856.08,
           "seed": 2003,
@@ -4614,7 +4730,9 @@
         {
           "end_reason": "attrition",
           "enemy_era_one_seconds": 600.02,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": 728.25,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 846.47,
           "seed": 2004,
@@ -4706,7 +4824,9 @@
         {
           "end_reason": "attrition",
           "enemy_era_one_seconds": 614.27,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": 783.0,
+          "player_era_two_seconds": -1.0,
           "result": "victory",
           "seconds": 856.08,
           "seed": 2005,
@@ -4795,13 +4915,49 @@
         "attrition_decided": 5,
         "base_destroyed": 1,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 627.02,
+          "median": 611.27,
+          "min": 586.52
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 262.38,
+          "median": 244.71,
+          "min": 229.06
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_2_reached": 0,
         "enemy_wins": 3,
         "in_600_900_rate": 1.0,
         "in_600_900_seconds": 6,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 783.0,
+          "median": 709.5,
+          "min": 663.75
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 192.33,
+          "median": 146.48,
+          "min": 73.08
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_2_reached": 0,
         "player_win_rate": 0.5,
         "player_wins": 3,
@@ -4821,8 +4977,10 @@
       "rows": [
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 794.98,
           "seed": 2000,
@@ -4949,8 +5107,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 697.03,
           "seed": 2001,
@@ -5076,8 +5236,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 796.12,
           "seed": 2002,
@@ -5204,8 +5366,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 741.03,
           "seed": 2003,
@@ -5332,8 +5496,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 720.05,
           "seed": 2004,
@@ -5458,8 +5624,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 735.85,
           "seed": 2005,
@@ -5589,13 +5757,49 @@
         "attrition_decided": 4,
         "base_destroyed": 2,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "enemy_era_2_reached": 6,
         "enemy_wins": 6,
         "in_600_900_rate": 1.0,
         "in_600_900_seconds": 6,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "player_era_2_reached": 6,
         "player_win_rate": 0.0,
         "player_wins": 0,
@@ -5618,8 +5822,10 @@
       "rows": [
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 321.33,
           "seed": 2000,
@@ -5694,8 +5900,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 388.32,
           "seed": 2001,
@@ -5770,8 +5978,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 380.62,
           "seed": 2002,
@@ -5853,8 +6063,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 361.57,
           "seed": 2003,
@@ -5929,8 +6141,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 369.45,
           "seed": 2004,
@@ -6005,8 +6219,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 454.42,
           "seed": 2005,
@@ -6084,13 +6300,49 @@
         "attrition_decided": 0,
         "base_destroyed": 6,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 454.42,
+          "median": 375.03,
+          "min": 321.33
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_2_reached": 0,
         "enemy_wins": 6,
         "in_600_900_rate": 0.0,
         "in_600_900_seconds": 0,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 454.42,
+          "median": 375.03,
+          "min": 321.33
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_2_reached": 0,
         "player_win_rate": 0.0,
         "player_wins": 0,
@@ -6111,8 +6363,10 @@
       "rows": [
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 915.58,
           "seed": 2000,
@@ -6191,8 +6445,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 873.1,
           "seed": 2001,
@@ -6271,8 +6527,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 829.03,
           "seed": 2002,
@@ -6351,8 +6609,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 920.02,
           "seed": 2003,
@@ -6431,8 +6691,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 920.02,
           "seed": 2004,
@@ -6511,8 +6773,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 920.02,
           "seed": 2005,
@@ -6594,13 +6858,49 @@
         "attrition_decided": 4,
         "base_destroyed": 2,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 920.02,
+          "median": 917.8,
+          "min": 829.03
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_2_reached": 0,
         "enemy_wins": 6,
         "in_600_900_rate": 0.3333,
         "in_600_900_seconds": 2,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 920.02,
+          "median": 917.8,
+          "min": 829.03
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_2_reached": 0,
         "player_win_rate": 0.0,
         "player_wins": 0,
@@ -6621,8 +6921,10 @@
       "rows": [
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 814.07,
           "seed": 2000,
@@ -6701,8 +7003,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 745.48,
           "seed": 2001,
@@ -6778,8 +7082,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 863.9,
           "seed": 2002,
@@ -6854,8 +7160,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 881.98,
           "seed": 2003,
@@ -6934,8 +7242,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 897.32,
           "seed": 2004,
@@ -7010,8 +7320,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": -1.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 791.38,
           "seed": 2005,
@@ -7089,13 +7401,49 @@
         "attrition_decided": 3,
         "base_destroyed": 3,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 897.32,
+          "median": 838.99,
+          "min": 745.48
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_2_reached": 0,
         "enemy_wins": 6,
         "in_600_900_rate": 1.0,
         "in_600_900_seconds": 6,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 897.32,
+          "median": 838.99,
+          "min": 745.48
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_2_reached": 0,
         "player_win_rate": 0.0,
         "player_wins": 0,
@@ -7117,7 +7465,9 @@
         {
           "end_reason": "base_destroyed",
           "enemy_era_one_seconds": -1.0,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": 513.0,
+          "player_era_two_seconds": -1.0,
           "result": "victory",
           "seconds": 817.5,
           "seed": 2000,
@@ -7189,7 +7539,9 @@
         {
           "end_reason": "attrition",
           "enemy_era_one_seconds": -1.0,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": 502.5,
+          "player_era_two_seconds": -1.0,
           "result": "victory",
           "seconds": 833.83,
           "seed": 2001,
@@ -7261,7 +7613,9 @@
         {
           "end_reason": "attrition",
           "enemy_era_one_seconds": -1.0,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": 489.0,
+          "player_era_two_seconds": -1.0,
           "result": "victory",
           "seconds": 833.0,
           "seed": 2002,
@@ -7333,7 +7687,9 @@
         {
           "end_reason": "attrition",
           "enemy_era_one_seconds": -1.0,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": 514.5,
+          "player_era_two_seconds": -1.0,
           "result": "victory",
           "seconds": 852.27,
           "seed": 2003,
@@ -7405,7 +7761,9 @@
         {
           "end_reason": "attrition",
           "enemy_era_one_seconds": -1.0,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": 482.25,
+          "player_era_two_seconds": -1.0,
           "result": "victory",
           "seconds": 833.3,
           "seed": 2004,
@@ -7477,7 +7835,9 @@
         {
           "end_reason": "attrition",
           "enemy_era_one_seconds": -1.0,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": 506.25,
+          "player_era_two_seconds": -1.0,
           "result": "victory",
           "seconds": 830.67,
           "seed": 2005,
@@ -7551,13 +7911,49 @@
         "attrition_decided": 5,
         "base_destroyed": 1,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_1_reached": 0,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_2_reached": 0,
         "enemy_wins": 0,
         "in_600_900_rate": 1.0,
         "in_600_900_seconds": 6,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 514.5,
+          "median": 504.38,
+          "min": 482.25
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 351.05,
+          "median": 334.55,
+          "min": 304.5
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_2_reached": 0,
         "player_win_rate": 1.0,
         "player_wins": 6,
@@ -7579,7 +7975,9 @@
         {
           "end_reason": "base_destroyed",
           "enemy_era_one_seconds": -1.0,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": -1.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 531.65,
           "seed": 2000,
@@ -7651,7 +8049,9 @@
         {
           "end_reason": "base_destroyed",
           "enemy_era_one_seconds": -1.0,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": -1.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 434.9,
           "seed": 2001,
@@ -7723,7 +8123,9 @@
         {
           "end_reason": "attrition",
           "enemy_era_one_seconds": 642.02,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": -1.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 742.37,
           "seed": 2002,
@@ -7803,7 +8205,9 @@
         {
           "end_reason": "attrition",
           "enemy_era_one_seconds": 634.52,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": -1.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 730.5,
           "seed": 2003,
@@ -7883,7 +8287,9 @@
         {
           "end_reason": "attrition",
           "enemy_era_one_seconds": 642.02,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": -1.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 749.53,
           "seed": 2004,
@@ -7962,7 +8368,9 @@
         {
           "end_reason": "attrition",
           "enemy_era_one_seconds": 681.77,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": -1.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 786.73,
           "seed": 2005,
@@ -8044,13 +8452,49 @@
         "attrition_decided": 4,
         "base_destroyed": 2,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 4,
+          "max": 681.77,
+          "median": 642.02,
+          "min": 634.52
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 4,
+          "max": 107.51,
+          "median": 102.66,
+          "min": 95.98
+        },
         "enemy_era_1_reached": 4,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_2_reached": 0,
         "enemy_wins": 6,
         "in_600_900_rate": 0.6667,
         "in_600_900_seconds": 4,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_1_reached": 0,
+        "player_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_2_reached": 0,
         "player_win_rate": 0.0,
         "player_wins": 0,
@@ -8072,7 +8516,9 @@
         {
           "end_reason": "base_destroyed",
           "enemy_era_one_seconds": -1.0,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": -1.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 275.15,
           "seed": 2000,
@@ -8144,7 +8590,9 @@
         {
           "end_reason": "base_destroyed",
           "enemy_era_one_seconds": -1.0,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": -1.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 280.98,
           "seed": 2001,
@@ -8216,7 +8664,9 @@
         {
           "end_reason": "base_destroyed",
           "enemy_era_one_seconds": -1.0,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": -1.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 267.23,
           "seed": 2002,
@@ -8288,7 +8738,9 @@
         {
           "end_reason": "base_destroyed",
           "enemy_era_one_seconds": -1.0,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": -1.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 211.78,
           "seed": 2003,
@@ -8360,7 +8812,9 @@
         {
           "end_reason": "base_destroyed",
           "enemy_era_one_seconds": -1.0,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": -1.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 391.4,
           "seed": 2004,
@@ -8432,7 +8886,9 @@
         {
           "end_reason": "base_destroyed",
           "enemy_era_one_seconds": -1.0,
+          "enemy_era_two_seconds": -1.0,
           "player_era_one_seconds": -1.0,
+          "player_era_two_seconds": -1.0,
           "result": "defeat",
           "seconds": 298.4,
           "seed": 2005,
@@ -8506,13 +8962,49 @@
         "attrition_decided": 0,
         "base_destroyed": 6,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_1_reached": 0,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_2_reached": 0,
         "enemy_wins": 6,
         "in_600_900_rate": 0.0,
         "in_600_900_seconds": 0,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_1_reached": 0,
+        "player_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_2_reached": 0,
         "player_win_rate": 0.0,
         "player_wins": 0,
@@ -8533,8 +9025,10 @@
       "rows": [
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 908.1,
           "seed": 2000,
@@ -8613,8 +9107,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 889.55,
           "seed": 2001,
@@ -8693,8 +9189,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "victory",
           "seconds": 904.12,
           "seed": 2002,
@@ -8773,8 +9271,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 874.57,
           "seed": 2003,
@@ -8853,8 +9353,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "victory",
           "seconds": 909.98,
           "seed": 2004,
@@ -8933,8 +9435,10 @@
         },
         {
           "end_reason": "attrition",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 911.82,
           "seed": 2005,
@@ -9016,13 +9520,49 @@
         "attrition_decided": 6,
         "base_destroyed": 0,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "enemy_era_2_reached": 6,
         "enemy_wins": 4,
         "in_600_900_rate": 0.3333,
         "in_600_900_seconds": 2,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "player_era_2_reached": 6,
         "player_win_rate": 0.3333,
         "player_wins": 2,
@@ -9043,8 +9583,10 @@
       "rows": [
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 451.98,
           "seed": 2000,
@@ -9129,8 +9671,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 498.93,
           "seed": 2001,
@@ -9215,8 +9759,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 528.23,
           "seed": 2002,
@@ -9301,8 +9847,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 687.95,
           "seed": 2003,
@@ -9393,8 +9941,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 453.03,
           "seed": 2004,
@@ -9479,8 +10029,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 457.87,
           "seed": 2005,
@@ -9568,13 +10120,49 @@
         "attrition_decided": 0,
         "base_destroyed": 6,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "enemy_era_2_reached": 6,
         "enemy_wins": 6,
         "in_600_900_rate": 0.1667,
         "in_600_900_seconds": 1,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "player_era_2_reached": 6,
         "player_win_rate": 0.0,
         "player_wins": 0,
@@ -9595,8 +10183,10 @@
       "rows": [
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 377.12,
           "seed": 2000,
@@ -9678,8 +10268,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 413.87,
           "seed": 2001,
@@ -9762,8 +10354,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 458.2,
           "seed": 2002,
@@ -9848,8 +10442,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 373.12,
           "seed": 2003,
@@ -9937,8 +10533,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 458.2,
           "seed": 2004,
@@ -10022,8 +10620,10 @@
         },
         {
           "end_reason": "base_destroyed",
-          "enemy_era_one_seconds": -1.0,
-          "player_era_one_seconds": -1.0,
+          "enemy_era_one_seconds": 0.0,
+          "enemy_era_two_seconds": 0.0,
+          "player_era_one_seconds": 0.0,
+          "player_era_two_seconds": 0.0,
           "result": "defeat",
           "seconds": 380.35,
           "seed": 2005,
@@ -10111,13 +10711,49 @@
         "attrition_decided": 0,
         "base_destroyed": 6,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "enemy_era_2_reached": 6,
         "enemy_wins": 6,
         "in_600_900_rate": 0.0,
         "in_600_900_seconds": 0,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "player_era_2_reached": 6,
         "player_win_rate": 0.0,
         "player_wins": 0,
@@ -10162,6 +10798,11 @@
       1001,
       1002
     ],
+    "era_advance_experience": [
+      0,
+      90,
+      320
+    ],
     "fixed_timestep_seconds": 0.016666666666666666,
     "generated_by": "scripts/balance_sim.py",
     "input_sha256": {
@@ -10195,13 +10836,49 @@
         "attrition_decided": 0,
         "base_destroyed": 6,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 565.78,
+          "median": 505.06,
+          "min": 442.45
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_2_reached": 0,
         "enemy_wins": 6,
         "in_600_900_rate": 0.0,
         "in_600_900_seconds": 0,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 565.78,
+          "median": 505.06,
+          "min": 442.45
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_2_reached": 0,
         "player_win_rate": 0.0,
         "player_wins": 0,
@@ -10224,13 +10901,49 @@
         "attrition_decided": 0,
         "base_destroyed": 6,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_1_reached": 0,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_2_reached": 0,
         "enemy_wins": 6,
         "in_600_900_rate": 0.0,
         "in_600_900_seconds": 0,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_1_reached": 0,
+        "player_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_2_reached": 0,
         "player_win_rate": 0.0,
         "player_wins": 0,
@@ -10247,31 +10960,67 @@
     },
     "orbital_railgun": {
       "changes": {
-        "attack_interval": 1.9
+        "attack_interval": 2.0
       },
       "summary": {
-        "attrition_decided": 4,
-        "base_destroyed": 2,
+        "attrition_decided": 3,
+        "base_destroyed": 3,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "enemy_era_2_reached": 6,
-        "enemy_wins": 0,
-        "in_600_900_rate": 1.0,
-        "in_600_900_seconds": 6,
+        "enemy_wins": 3,
+        "in_600_900_rate": 0.5,
+        "in_600_900_seconds": 3,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 6,
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
         "player_era_2_reached": 6,
-        "player_win_rate": 1.0,
-        "player_wins": 6,
-        "seconds_max": 828.82,
-        "seconds_mean": 794.78,
-        "seconds_median": 804.24,
-        "seconds_min": 737.48,
-        "seconds_p25": 804.23,
-        "seconds_p75": 820.55,
+        "player_win_rate": 0.5,
+        "player_wins": 3,
+        "seconds_max": 812.85,
+        "seconds_mean": 592.24,
+        "seconds_median": 604.6,
+        "seconds_min": 362.85,
+        "seconds_p25": 416.75,
+        "seconds_p75": 805.53,
         "time_limit_decided": 0,
-        "total_enemy_losses": 551,
-        "total_player_losses": 356
+        "total_enemy_losses": 392,
+        "total_player_losses": 277
       }
     }
   },
@@ -10288,13 +11037,49 @@
         "attrition_decided": 6,
         "base_destroyed": 0,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 621.77,
+          "median": 616.89,
+          "min": 603.77
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 254.56,
+          "median": 241.44,
+          "min": 231.6
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_2_reached": 0,
         "enemy_wins": 2,
         "in_600_900_rate": 1.0,
         "in_600_900_seconds": 6,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 695.25,
+          "median": 679.12,
+          "min": 665.25
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 187.15,
+          "median": 179.21,
+          "min": 154.37
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_2_reached": 0,
         "player_win_rate": 0.6667,
         "player_wins": 4,
@@ -10315,13 +11100,49 @@
         "attrition_decided": 6,
         "base_destroyed": 0,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 621.77,
+          "median": 616.89,
+          "min": 603.77
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 252.31,
+          "median": 238.11,
+          "min": 224.96
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_2_reached": 0,
         "enemy_wins": 2,
         "in_600_900_rate": 1.0,
         "in_600_900_seconds": 6,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 695.25,
+          "median": 679.12,
+          "min": 665.25
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 184.83,
+          "median": 176.96,
+          "min": 147.73
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_2_reached": 0,
         "player_win_rate": 0.6667,
         "player_wins": 4,
@@ -10344,13 +11165,49 @@
         "attrition_decided": 6,
         "base_destroyed": 0,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 648.77,
+          "median": 630.77,
+          "min": 609.02
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 247.06,
+          "median": 225.31,
+          "min": 207.31
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_2_reached": 0,
         "enemy_wins": 0,
         "in_600_900_rate": 1.0,
         "in_600_900_seconds": 6,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 627.75,
+          "median": 606.0,
+          "min": 594.0
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 262.08,
+          "median": 250.08,
+          "min": 228.33
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_2_reached": 0,
         "player_win_rate": 1.0,
         "player_wins": 6,
@@ -10365,37 +11222,148 @@
         "total_player_losses": 1567
       }
     },
-    "orbital_xp_90": {
+    "split_xp_45_90": {
       "overrides": {
         "era_stats": {
+          "1": {
+            "advance_experience": 45
+          },
           "2": {
             "advance_experience": 90
           }
         }
       },
       "summary": {
-        "attrition_decided": 6,
-        "base_destroyed": 0,
+        "attrition_decided": 4,
+        "base_destroyed": 2,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 325.52,
+          "median": 321.02,
+          "min": 314.27
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 259.5,
+          "median": 254.62,
+          "min": 245.25
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 6,
+          "max": 580.52,
+          "median": 577.14,
+          "min": 559.52
+        },
         "enemy_era_2_reached": 6,
-        "enemy_wins": 1,
+        "enemy_wins": 6,
         "in_600_900_rate": 1.0,
         "in_600_900_seconds": 6,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 346.5,
+          "median": 328.88,
+          "min": 315.75
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 394.5,
+          "median": 369.75,
+          "min": 351.0
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 6,
+          "max": 726.75,
+          "median": 698.62,
+          "min": 674.25
+        },
         "player_era_2_reached": 6,
-        "player_win_rate": 0.8333,
-        "player_wins": 5,
-        "seconds_max": 818.55,
-        "seconds_mean": 818.4,
-        "seconds_median": 818.55,
-        "seconds_min": 817.68,
-        "seconds_p25": 818.55,
-        "seconds_p75": 818.55,
+        "player_win_rate": 0.0,
+        "player_wins": 0,
+        "seconds_max": 816.47,
+        "seconds_mean": 804.46,
+        "seconds_median": 805.17,
+        "seconds_min": 792.65,
+        "seconds_p25": 804.07,
+        "seconds_p75": 807.77,
         "time_limit_decided": 0,
-        "total_enemy_losses": 1110,
-        "total_player_losses": 1646
+        "total_enemy_losses": 948,
+        "total_player_losses": 1739
+      }
+    },
+    "split_xp_60_90": {
+      "overrides": {
+        "era_stats": {
+          "1": {
+            "advance_experience": 60
+          },
+          "2": {
+            "advance_experience": 90
+          }
+        }
+      },
+      "summary": {
+        "attrition_decided": 4,
+        "base_destroyed": 2,
+        "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 425.27,
+          "median": 414.77,
+          "min": 408.77
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 198.75,
+          "median": 181.12,
+          "min": 158.25
+        },
+        "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 6,
+          "max": 612.02,
+          "median": 599.27,
+          "min": 575.27
+        },
+        "enemy_era_2_reached": 6,
+        "enemy_wins": 5,
+        "in_600_900_rate": 1.0,
+        "in_600_900_seconds": 6,
+        "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 477.0,
+          "median": 448.12,
+          "min": 428.25
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 264.75,
+          "median": 257.62,
+          "min": 220.5
+        },
+        "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 6,
+          "max": 713.25,
+          "median": 707.25,
+          "min": 665.25
+        },
+        "player_era_2_reached": 6,
+        "player_win_rate": 0.1667,
+        "player_wins": 1,
+        "seconds_max": 818.55,
+        "seconds_mean": 814.26,
+        "seconds_median": 814.31,
+        "seconds_min": 811.05,
+        "seconds_p25": 813.47,
+        "seconds_p75": 815.18,
+        "time_limit_decided": 0,
+        "total_enemy_losses": 993,
+        "total_player_losses": 1724
       }
     },
     "unit_damage_-15pct": {
@@ -10406,13 +11374,49 @@
         "attrition_decided": 5,
         "base_destroyed": 1,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 620.27,
+          "median": 608.64,
+          "min": 600.77
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 250.81,
+          "median": 245.23,
+          "min": 235.81
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_2_reached": 0,
         "enemy_wins": 2,
         "in_600_900_rate": 1.0,
         "in_600_900_seconds": 6,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 806.25,
+          "median": 777.0,
+          "min": 708.0
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 148.08,
+          "median": 78.12,
+          "min": 49.83
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_2_reached": 0,
         "player_win_rate": 0.6667,
         "player_wins": 4,
@@ -10435,13 +11439,49 @@
         "attrition_decided": 5,
         "base_destroyed": 1,
         "draws": 0,
+        "enemy_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 537.77,
+          "median": 525.77,
+          "min": 518.27
+        },
+        "enemy_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 337.15,
+          "median": 313.27,
+          "min": 305.15
+        },
         "enemy_era_1_reached": 6,
+        "enemy_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "enemy_era_2_reached": 0,
         "enemy_wins": 6,
         "in_600_900_rate": 1.0,
         "in_600_900_seconds": 6,
         "matches": 6,
+        "player_era_1_arrival_seconds": {
+          "matches": 6,
+          "max": 669.0,
+          "median": 638.62,
+          "min": 606.75
+        },
+        "player_era_1_dwell_seconds": {
+          "matches": 6,
+          "max": 248.67,
+          "median": 210.42,
+          "min": 164.0
+        },
         "player_era_1_reached": 6,
+        "player_era_2_arrival_seconds": {
+          "matches": 0,
+          "max": null,
+          "median": null,
+          "min": null
+        },
         "player_era_2_reached": 0,
         "player_win_rate": 0.0,
         "player_wins": 0,
@@ -10470,7 +11510,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 578.27,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 693.02,
+        "player_era_two_seconds": -1.0,
         "result": "defeat",
         "seconds": 855.72,
         "seed": 1000,
@@ -10562,7 +11604,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 606.77,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 615.77,
+        "player_era_two_seconds": -1.0,
         "result": "defeat",
         "seconds": 862.87,
         "seed": 1001,
@@ -10666,7 +11710,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 615.77,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 606.77,
+        "player_era_two_seconds": -1.0,
         "result": "defeat",
         "seconds": 862.87,
         "seed": 1002,
@@ -10768,7 +11814,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 719.27,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 562.52,
+        "player_era_two_seconds": -1.0,
         "result": "victory",
         "seconds": 833.75,
         "seed": 1003,
@@ -10860,7 +11908,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 558.02,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 622.52,
+        "player_era_two_seconds": -1.0,
         "result": "defeat",
         "seconds": 845.03,
         "seed": 1004,
@@ -10959,7 +12009,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 588.02,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 581.27,
+        "player_era_two_seconds": -1.0,
         "result": "defeat",
         "seconds": 862.87,
         "seed": 1005,
@@ -11059,7 +12111,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 756.77,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 549.77,
+        "player_era_two_seconds": -1.0,
         "result": "victory",
         "seconds": 858.02,
         "seed": 1006,
@@ -11147,7 +12201,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 784.52,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 553.52,
+        "player_era_two_seconds": -1.0,
         "result": "victory",
         "seconds": 854.88,
         "seed": 1007,
@@ -11239,7 +12295,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 534.77,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 745.52,
+        "player_era_two_seconds": -1.0,
         "result": "defeat",
         "seconds": 848.3,
         "seed": 1008,
@@ -11331,7 +12389,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 550.52,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 780.77,
+        "player_era_two_seconds": -1.0,
         "result": "defeat",
         "seconds": 833.67,
         "seed": 1009,
@@ -11419,7 +12479,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 593.27,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 603.77,
+        "player_era_two_seconds": -1.0,
         "result": "defeat",
         "seconds": 859.3,
         "seed": 1010,
@@ -11516,7 +12578,9 @@
       {
         "end_reason": "attrition",
         "enemy_era_one_seconds": 765.02,
+        "enemy_era_two_seconds": -1.0,
         "player_era_one_seconds": 550.52,
+        "player_era_two_seconds": -1.0,
         "result": "victory",
         "seconds": 831.98,
         "seed": 1011,
@@ -11610,13 +12674,49 @@
       "attrition_decided": 12,
       "base_destroyed": 0,
       "draws": 0,
+      "enemy_era_1_arrival_seconds": {
+        "matches": 12,
+        "max": 784.52,
+        "median": 600.02,
+        "min": 534.77
+      },
+      "enemy_era_1_dwell_seconds": {
+        "matches": 12,
+        "max": 313.53,
+        "median": 261.06,
+        "min": 66.96
+      },
       "enemy_era_1_reached": 12,
+      "enemy_era_2_arrival_seconds": {
+        "matches": 0,
+        "max": null,
+        "median": null,
+        "min": null
+      },
       "enemy_era_2_reached": 0,
       "enemy_wins": 8,
       "in_600_900_rate": 1.0,
       "in_600_900_seconds": 12,
       "matches": 12,
+      "player_era_1_arrival_seconds": {
+        "matches": 12,
+        "max": 780.77,
+        "median": 605.27,
+        "min": 549.77
+      },
+      "player_era_1_dwell_seconds": {
+        "matches": 12,
+        "max": 308.25,
+        "median": 255.81,
+        "min": 52.9
+      },
       "player_era_1_reached": 12,
+      "player_era_2_arrival_seconds": {
+        "matches": 0,
+        "max": null,
+        "median": null,
+        "min": null
+      },
       "player_era_2_reached": 0,
       "player_win_rate": 0.3333,
       "player_wins": 4,

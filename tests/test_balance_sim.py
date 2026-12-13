@@ -76,7 +76,7 @@ class BalanceSimulationTest(unittest.TestCase):
             7,
             overrides={
                 "unit_stats": {"mythic_hoplite": {"cost": 40}},
-                "era_stats": {"2": {"advance_experience": 90}},
+                "era_stats": {"2": {"advance_experience": 110}},
             },
         )
         self.assertEqual(self.data, before)
@@ -84,15 +84,77 @@ class BalanceSimulationTest(unittest.TestCase):
     def test_duration_summary_uses_measured_rows(self) -> None:
         rows = [
             {"seconds": 100.0, "result": "victory", "end_reason": "base_destroyed",
+             "player_era_one_seconds": -1.0, "enemy_era_one_seconds": -1.0,
+             "player_era_two_seconds": -1.0, "enemy_era_two_seconds": -1.0,
              "sides": {"player": {"era": 0, "lost": 1}, "enemy": {"era": 0, "lost": 2}}},
             {"seconds": 300.0, "result": "defeat", "end_reason": "attrition",
-             "sides": {"player": {"era": 1, "lost": 2}, "enemy": {"era": 1, "lost": 1}}},
+             "player_era_one_seconds": 60.0, "enemy_era_one_seconds": 90.0,
+             "player_era_two_seconds": 180.0, "enemy_era_two_seconds": -1.0,
+             "sides": {"player": {"era": 2, "lost": 2}, "enemy": {"era": 1, "lost": 1}}},
         ]
         summary = self.balance_sim.summarize_matches(rows)
         self.assertEqual(summary["seconds_median"], 200.0)
         self.assertEqual(summary["player_win_rate"], 0.5)
         self.assertEqual(summary["attrition_decided"], 1)
         self.assertEqual(summary["total_player_losses"], 3)
+        self.assertEqual(summary["player_era_2_arrival_seconds"],
+                         {"matches": 1, "min": 180.0, "median": 180.0, "max": 180.0})
+        self.assertEqual(summary["player_era_1_dwell_seconds"]["median"], 120.0)
+        self.assertEqual(summary["enemy_era_1_dwell_seconds"]["median"], 210.0)
+
+    def test_era_two_arrival_is_recorded_and_reported(self) -> None:
+        match = self.balance_sim.BalanceSimulation(
+            self.data, 7, player_ai=False, enemy_ai=False,
+        )
+        match.time = 12.0
+        match.sides[0].experience = 90.0
+        self.assertTrue(match._advance_era(0))
+        match.time = 30.0
+        match.sides[0].experience = 320.0
+        self.assertTrue(match._advance_era(0))
+        snapshot = match.snapshot()
+        self.assertEqual(snapshot["player_era_one_seconds"], 12.0)
+        self.assertEqual(snapshot["player_era_two_seconds"], 30.0)
+        self.assertEqual(snapshot["enemy_era_two_seconds"], -1.0)
+        self.assertEqual(self.balance_sim.validate_era_timings([snapshot], "fixture"), [])
+
+    def test_era_locked_match_records_starting_era_arrivals(self) -> None:
+        match = self.balance_sim.BalanceSimulation(
+            self.data, 7, starting_era=2, player_ai=False, enemy_ai=False,
+        )
+        snapshot = match.snapshot()
+        self.assertEqual(snapshot["player_era_one_seconds"], 0.0)
+        self.assertEqual(snapshot["player_era_two_seconds"], 0.0)
+        self.assertEqual(snapshot["enemy_era_two_seconds"], 0.0)
+        self.assertEqual(self.balance_sim.validate_era_timings([snapshot], "fixture"), [])
+
+    def test_variant_era_ladders_are_strictly_increasing(self) -> None:
+        for name, overrides in self.balance_sim.VARIANTS.items():
+            with self.subTest(variant=name):
+                eras = copy.deepcopy(self.data["ages"]["eras"])
+                for era_index, changes in overrides.get("era_stats", {}).items():
+                    eras[int(era_index)].update(changes)
+                self.assertEqual(self.balance_sim.validate_era_ladder(eras), [])
+        invalid = copy.deepcopy(self.data["ages"]["eras"])
+        invalid[2]["advance_experience"] = 90
+        self.assertTrue(self.balance_sim.validate_era_ladder(invalid))
+        invalid[1]["advance_experience"] = 0
+        invalid[2]["advance_experience"] = 320
+        self.assertTrue(self.balance_sim.validate_era_ladder(invalid))
+
+    def test_era_timing_validation_rejects_a_missing_era_two_arrival(self) -> None:
+        row = {
+            "seed": 1,
+            "seconds": 300.0,
+            "player_era_one_seconds": 60.0,
+            "enemy_era_one_seconds": 90.0,
+            "player_era_two_seconds": -1.0,
+            "enemy_era_two_seconds": 180.0,
+            "sides": {"player": {"era": 2}, "enemy": {"era": 2}},
+        }
+        errors = self.balance_sim.validate_era_timings([row], "fixture")
+        self.assertEqual(len(errors), 1)
+        self.assertIn("player era 2 without a time", errors[0])
 
 
 if __name__ == "__main__":

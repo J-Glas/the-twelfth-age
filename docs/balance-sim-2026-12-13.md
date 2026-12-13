@@ -8,9 +8,11 @@
 | Is the default match decided by attrition rather than the clock? | 12/12 ended through base attrition; 0/12 on the 1080 s clock | PASS |
 | Is the default matchup even? | Scripted player won 6/12 (50.0%) against Veteran | PASS for a first-pass beta reading |
 | Do all three eras appear in a default match? | Both sides reached Arcane in 12/12; neither side reached Orbital in 0/12 | FAIL |
+| Can a strictly increasing split ladder reach all three eras? | 45/90 and 60/90 both reached Orbital on 6/6 players and 6/6 enemies, with all matches in 600–900 s | PASS as a variant |
+| Does the Railgun intermediate avoid the 1.90 spam overshoot? | 2.00 s produced 3/6 Veteran wins; Tactician and Grandmaster each won 12/12 | PASS as a variant |
 | Are direct unit matchups stable? | 81/81 ordered pairings resolved; 0 unstable, 0 unresolved, 0 lane-swap contradictions across 243 runs | PASS |
 
-The pacing target is met by the current data in this simulation, but the era ladder is not: Orbital is effectively unreachable in a normal default match. The largest unit-risk signal is the Temple Guard's 6/6 record in era-locked spam drafts despite its 1/8 direct-duel record.
+The pacing target is met by the current data in this simulation, but the era ladder is not: Orbital is effectively unreachable in a normal default match. The former `orbital_xp_90` variant was invalid because experience is cumulative: leaving Arcane at 90 while setting Orbital to 90 let a side climb both gates on the same decision. It is replaced by strictly increasing 45/90 and 60/90 split ladders. The largest unit-risk signal remains the Temple Guard's 6/6 record in era-locked spam drafts despite its 1/8 direct-duel record; Railgun 1.90 and 1.95 also overshoot, while 2.00 is the measured intermediate.
 
 No `game/data/*.json` values were changed. All tuning below is a proposal for the owner.
 
@@ -22,9 +24,9 @@ From the repository root:
 python3 scripts/balance_sim.py
 ```
 
-The command writes `reports/balance_sim_2026-12-13.json` and exits non-zero if the generated matrix is incomplete, unstable, unresolved, lane-asymmetric, or internally incoherent. The measured run took 9 m 34.7 s on the two-vCPU Linux worker and reported `validation: PASS`.
+The command writes `reports/balance_sim_2026-12-13.json` and exits non-zero if the generated matrix is incomplete, unstable, unresolved, lane-asymmetric, internally incoherent, has a non-increasing era ladder, or reached Era 2 without recording its arrival. The regenerated run reported `validation: PASS`.
 
-The simulator is a deterministic Python port of the simulation rules in `game/scripts/battle.gd`: 60 Hz steps, cumulative unlocked rosters, queue/build time, population cap, income and bounties, XP thresholds, base retaliation, armour multipliers, projectiles, splash, kiting, turrets, specials, AI policy, attrition, and the time limit. It reads the canonical JSON files directly and records their SHA-256 hashes in the artifact.
+The simulator is a deterministic Python port of the simulation rules in `game/scripts/battle.gd`: 60 Hz steps, cumulative unlocked rosters, queue/build time, population cap, income and bounties, XP thresholds, base retaliation, armour multipliers, projectiles, splash, kiting, turrets, specials, AI policy, attrition, and the time limit. It reads the canonical JSON files directly, records their SHA-256 hashes in the artifact, and timestamps each side's first Arcane and Orbital arrival. A match that starts in a later era records that arrival at 0 s.
 
 ### Measured inputs
 
@@ -72,12 +74,14 @@ The mirror's 4/12 player-side win rate is a lane/order asymmetry signal, not evi
 
 ## Era coverage
 
-| Side | Reached Arcane | Reached Orbital | First Arcane time | Final XP range |
-| --- | ---: | ---: | ---: | ---: |
-| Scripted player | 12/12 | 0/12 | 611.25–724.50 s, mean 677.56 s | 104.97–122.17 |
-| Veteran enemy | 12/12 | 0/12 | 589.52–621.77 s, mean 607.40 s | 130.81–138.98 |
+| Side | Reached Arcane | Reached Orbital | First Arcane time | Era 1 dwell to match end | Final XP range |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Scripted player | 12/12 | 0/12 | 611.25–724.50 s, median 674.62 s | 117.15–244.83 s, median 177.06 s | 104.97–122.17 |
+| Veteran enemy | 12/12 | 0/12 | 589.52–621.77 s, median 608.64 s | 224.96–266.56 s, median 238.11 s | 130.81–138.98 |
 
 Orbital's current `advance_experience` is 320. Every sampled side finished below 139 XP, so the gate is more than 2.3 times the highest observed total rather than a late-match stretch goal.
+
+`*_era_1_dwell_seconds` measures Arcane arrival to Orbital arrival, or to match end when Orbital is never reached. `*_era_2_arrival_seconds` contains only actual Orbital arrivals; `matches: 0` with null min/median/max means never reached. The artifact's per-match `player_era_two_seconds` and `enemy_era_two_seconds` use −1 for the same purpose.
 
 ## Era-locked mixed matches
 
@@ -151,9 +155,21 @@ Variants are temporary in-memory overrides. They do not alter the canonical data
 | Unit health +20% | 0/6 | 849.05 | 845.64 | 6/6 | 0/6 | 0/6 |
 | Base health +50% | 4/6 | 858.33 | 855.89 | 6/6 | 0/6 | 0/6 |
 | Income −25% | 6/6 | 856.08 | 856.08 | 6/6 | 0/6 | 0/6 |
-| Orbital XP 90 | 5/6 | 818.55 | 818.40 | 6/6 | 6/6 | 6/6 |
+| Split XP 45 / 90 | 0/6 | 805.17 | 804.46 | 6/6 | 6/6 | 6/6 |
+| Split XP 60 / 90 | 1/6 | 814.31 | 814.26 | 6/6 | 6/6 | 6/6 |
 
-Global damage, health, base-health, and income changes did not move the median out of the target band. They are rejected as pacing instruments for this beta. Lowering Orbital XP is the only tested global change that alters era coverage while preserving the pacing band.
+Global damage, health, base-health, and income changes did not move the median out of the target band. They are rejected as pacing instruments for this beta. The split ladders are the only tested global changes that produce full era coverage while preserving the pacing band, but neither is ready to ship unchanged: Veteran won 6/6 and 5/6 respectively.
+
+| Ladder | Side | Arcane arrival median (range) | Era 1 dwell median (range) | Orbital arrival median (range) | Approx. Orbital time at median |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 45 / 90 | Player | 328.88 s (315.75–346.50) | 369.75 s (351.00–394.50) | 698.62 s (674.25–726.75) | 106.55 s |
+| 45 / 90 | Enemy | 321.02 s (314.27–325.52) | 254.62 s (245.25–259.50) | 577.14 s (559.52–580.52) | 228.03 s |
+| 60 / 90 | Player | 448.12 s (428.25–477.00) | 257.62 s (220.50–264.75) | 707.25 s (665.25–713.25) | 107.06 s |
+| 60 / 90 | Enemy | 414.77 s (408.77–425.27) | 181.12 s (158.25–198.75) | 599.27 s (575.27–612.02) | 215.04 s |
+
+Approximate Orbital time is median match duration minus median Orbital arrival, not a median of per-match dwell. Both ladders give every sampled side more than 1.8 minutes in Orbital and a median Arcane dwell above three minutes; neither reproduces the invalid equal-threshold 0.75–1.50 s double advance.
+
+`tests/test_pacing.py` still passes on the unchanged canonical 0/90/320 data: Arcane at 716 s, base down at 810 s. Applying the split ladders in memory moves its Arcane arrival to 388 s (45/90) and 508 s (60/90), with finishes at 812 s and 800 s. Both would fail that test's current `600 <= first` assertion even though the full simulator remains inside 600–900 s. The test was not weakened: if the owner adopts a split ladder, its Era 1 timing assertion must be explicitly revised and paired with an Era 2 arrival/dwell assertion.
 
 ### Unit variants
 
@@ -161,12 +177,26 @@ Global damage, health, base-health, and income changes did not move the median o
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Sun Archer damage 11 → 12 | 0/6 | 0/6 | 278.06 | 382.02 | 0/6 |
 | Arcane Alchemist damage 21 → 24 | 0/6 | 0/6 | 375.03 | 505.06 | 0/6 |
-| Railgun attack interval 2.05 → 1.90 | 0/6 | 6/6 | 397.11 | 804.24 | 6/6 |
+| Railgun attack interval 2.05 → 2.00 | 0/6 | 3/6 | 397.11 | 604.60 | 3/6 |
+
+### Railgun spam overshoot and duel-gate impact
+
+The 1.90 and 1.95 intervals were measured as rejection evidence, not retained as the committed variant:
+
+| Railgun interval | Veteran wins | Median s | Tactician wins | Grandmaster wins | Cheaper-beats-dearer pairs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1.90 | 6/6 | 804.24 | 0/12 | 0/12 | 10 |
+| 1.95 | 5/6 | 812.00 | 0/12 | 0/12 | 10 |
+| 2.00 | 3/6 | 604.60 | 0/12 | 0/12 | 11 |
+
+Veteran rows use draft seeds 2000–2005. Tactician/Grandmaster rows are separate in-memory checks over seeds 2000–2011 with the same spam policy; all 24 high-tier matches per interval were losses, so tiers 4–5 still punish Railgun spam as `docs/factory/BETA_DECISIONS.md` requires.
+
+The duel gate explains why 1.90 is not a free buff. At both 1.90 and 1.95 the cheaper War Automaton (120) stops beating the dearer Railgun (136), reducing REQ-G04's cheaper-beats-dearer count from 11 to 10. The count remains above the required four and still spans all three eras, but the margin is eroded. The Python port found no REQ-G03 dual-class dominance or cheap-sweep violations at 2.05, 1.90, or 1.95; Railgun's cost-normalized melee/ranged scores stayed 0.196/0.404. At 2.00 all 81 ordered duel outcomes are identical to baseline, preserving both the 11 counter pairs and the REQ-G03 readings. The residual risk is policy-specific: 3/6 is still a strong Veteran spam result, and the Python AI is not an engine replay.
 
 ## Concrete proposals for owner review
 
-1. **Orbital `advance_experience`: 320 → 90.** Baseline reached Orbital on 0/24 sampled sides; final XP never exceeded 138.98. The measured variant reached Orbital on 6/6 players and 6/6 enemies, kept all six matches inside 600–900 s, and produced an 818.55 s median. Risk: the proxy player won 5/6 variant matches, so re-check Veteran difficulty and Orbital unit strength before shipping.
-2. **Railgun `attack_interval`: 2.05 → 1.90.** This is a 7.9% attack-frequency increase. It moved the unit from 0/6 draft wins and a 397.11 s median to 6/6 wins and an 804.24 s median. It directly addresses the weakest Orbital draft result without changing cost or health.
+1. **Replace the invalid Orbital-only 90 XP proposal with a split ladder; do not ship either split unchanged yet.** Baseline reached Orbital on 0/24 sampled sides and final XP never exceeded 138.98. Setting Orbital to 90 while Arcane stays 90 is a cumulative-XP bug, not a pacing fix. The valid 45/90 and 60/90 variants reached Orbital on every sampled side, kept all six matches inside 600–900 s, and preserved multi-minute Arcane and Orbital windows. Veteran won 6/6 and 5/6, so owner review must include difficulty and the `test_pacing.py` Era 1 assertion before adoption.
+2. **Railgun `attack_interval`: 2.05 → 2.00, not 1.90.** This is a 2.4% attack-frequency increase. It moved the unit from 0/6 draft wins and a 397.11 s median to 3/6 wins and a 604.60 s median without changing cost, health, or any direct-duel outcome. The 1.90 and 1.95 proposals overshoot to 6/6 and 5/6 Veteran wins and each remove one cheaper-beats-dearer pair by flipping War Automaton. Tactician and Grandmaster still punish all three intervals, but that does not make the Veteran overshoot safe.
 3. **Arcane Alchemist `damage`: 21 → 24.** The measured variant raised the draft median from 375.03 s to 505.06 s (+34.7%) but did not flip a win. Treat this as a partial anti-weakness buffer, not a complete fix; test cost or splash separately before approval.
 4. **Sun Archer `damage`: 11 → 12.** The measured variant raised the draft median from 278.06 s to 382.02 s (+37.4%) but remained 0/6. This buys time for the kiting/support identity; keep its bronze resistance and cloth preference intact.
 5. **Do not ship a global pacing change.** The current default distribution already satisfies 10–15 minutes, and the four measured global levers did not improve it. Spend the remaining tuning budget on era reachability and the unit outliers above.
@@ -177,15 +207,12 @@ Global damage, health, base-health, and income changes did not move the median o
 Passed on this checkout:
 
 - `python3 scripts/balance_sim.py` — `validation: PASS`.
-- `python3 tests/test_balance_sim.py` — 6 tests passed.
+- `python3 tests/test_balance_sim.py` — 10 tests passed.
 - `python3 tests/test_pacing.py` — 1 test passed.
 - `python3 tests/balance_check.py` — 295 checks passed.
-- `python3 tests/controller_check.py` — 44 checks passed.
-- `python3 tests/test_smoke_evidence.py` — 33 checks passed using the committed replay; live engine step skipped because Godot is absent.
-- `python3 tests/test_itch_bundle.py` — 26 checks passed.
+- `PYTHONDONTWRITEBYTECODE=1 python3 tests/controller_check.py` — 44 checks passed. The first attempt hit `ENOSPC`; removing generated bytecode and disabling new bytecode allowed the unchanged suite to complete.
 - `python3 scripts/generate_third_party_notices.py --check` — passed.
-- `python3 -m py_compile scripts/balance_sim.py tests/test_balance_sim.py` — passed.
 
-`python3 -m unittest discover -s tests -p 'test_*.py'` ran 15 tests: 14 passed and one unchanged source-check test errored at `tests/test_playtest.py:23` because the expected `["supplies"]` substring is not present in the current `battle.gd` `cancel_queued` body. This task does not touch either file and does not weaken or skip that test.
+The split-ladder pacing readings and Railgun high-tier/duel comparisons above are separate in-memory simulator checks; only the configured global and unit variants are embedded in the regenerated artifact.
 
 Not run because the binaries are absent on this Linux worker: the Godot headless suites, `gdlint`, `ruff`, `jscpd`, `gitleaks`, and the Windows `run_suites.ps1 -Suite all` wrapper. No Godot executable was found at the pinned path or on `PATH`. Therefore this report is simulator evidence, not an engine replay; the Python RNG also does not reproduce Godot's exact hesitation stream. The committed duel matrix was not reused because its `units_sha256` does not match the current `units.json`.
