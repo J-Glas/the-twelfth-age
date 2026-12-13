@@ -51,7 +51,7 @@ one, not to win through hidden tricks.
 - Three eras — Mythic Dawn, Arcane Empire, Orbital Sci-Fi — with nine units, turrets, base reinforcement, and era specials
 - Era advance is XP-only: fighting earns experience, and `R` climbs when the threshold is met — gold is never spent on eras
 - Five AI difficulty tiers, from Initiate to Grandmaster; matches default to Veteran
-- Victory by base destruction, with symmetric attrition bringing stalemates to an end
+- Victory by base destruction; attrition pressures stalemates, reinforcement can delay it, and the hard limit compares health shares
 - Original heavy-ink pixel art and a pixel HUD, with presentation settings for volume, fullscreen, effects, and reduced motion
 
 #### How to run the beta (Windows)
@@ -74,9 +74,10 @@ Linux, or mobile build in this beta.
 
 Destroy the enemy base before yours falls. Units walk and fight on their own; you
 decide what to train, when to defend, when to use the era special, and when to
-advance the era. In a very long stalemate both bases suffer symmetric attrition, and
-that attrition is tuned to destroy one base before the hard time limit, so beta
-matches are decided by a destroyed base rather than the clock.
+advance the era. In a very long stalemate both bases suffer symmetric attrition.
+That pressure pushes stalled matches toward base destruction, but reinforcement
+can delay it. If both bases are still standing at the hard time limit, the side
+with the larger share of its health wins; nearly equal shares draw.
 
 #### Controls
 
@@ -110,8 +111,8 @@ dealing damage and killing enemy units. Era advancement is an experience thresho
 check, not a purchase: when your total reaches the next threshold, press `R`. **The
 experience total is not deducted, and GOLD is not spent on era advancement** — save
 gold for units, turrets, base reinforcement, and era specials. Advancing unlocks the
-new era's units, turret, and special, raises your base health pool and restores part
-of the missing health, and increases your supply trickle.
+new era's units, turret, and special, raises your base health pool without repairing
+damage already taken, and increases your supply trickle.
 
 #### Known beta issues and limits
 

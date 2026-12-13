@@ -47,8 +47,10 @@ guide** opens the unit and era reference.
 A match ends immediately when either base is destroyed. You win if the enemy
 base falls and lose if yours falls. In a long stalemate, symmetric attrition
 starts on both bases, with a late increase to both economies if the fight lasts
-that long. Attrition is tuned so that one base falls before the hard time
-limit, so beta matches are decided by a destroyed base rather than the clock.
+that long. Attrition pressures stalled matches toward base destruction, but
+reinforcement can delay it. If both bases are still standing at the hard time
+limit, the side with the larger share of its health wins; nearly equal shares
+draw.
 
 ## Controls
 
@@ -145,7 +147,7 @@ and the GOLD supply resource is not spent on era advancement.**
 Advancing an era:
 
 - unlocks that era's units, turret, and special;
-- raises your base health pool and restores part of the missing health;
+- raises your base health pool without repairing damage already taken;
 - increases your supply trickle;
 - re-dresses your base, turrets, battlefield, and HUD for the new era.
 

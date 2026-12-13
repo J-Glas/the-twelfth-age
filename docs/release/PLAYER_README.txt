@@ -22,8 +22,10 @@ Goal of a Match
 ---------------
 Destroy the enemy base before yours falls. Units walk and fight on their own.
 You decide what to train, when to defend, when to use the era special, and when
-to advance the era. In a very long stalemate both bases suffer attrition, and
-that attrition is tuned to destroy one base before the hard time limit.
+to advance the era. In a very long stalemate both bases suffer attrition. That
+pressure pushes stalled matches toward base destruction, but reinforcement can
+delay it. If both bases are still standing at the hard time limit, the side with
+the larger share of its health wins; nearly equal shares draw.
 
 Current Controls
 ----------------
@@ -55,8 +57,8 @@ GOLD in the HUD. You earn it by dealing damage and killing enemy units. Era
 advancement is an experience threshold check, not a purchase:
 when your total reaches the next threshold, the experience is not deducted and
 the GOLD resource is not spent. Advancing unlocks new units, a new turret, and
-a new special; raises your base health pool and restores part of the missing
-health; and increases your supply income.
+a new special; raises your base health pool without repairing damage already
+taken; and increases your supply income.
 
 In the current beta, previous-era unit cards remain available after advancing
 and existing units are not cleared. This is a known difference from the beta
