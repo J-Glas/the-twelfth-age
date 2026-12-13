@@ -106,8 +106,9 @@ the tooltip saying otherwise.
   before you commit supplies.
 - **The Sun Archer is a hunter, not a soldier.** Mythic Dawn's Sun Archer is the
   roster's unarmoured-body specialist: it deliberately targets cloth-armoured
-  enemies from behind your melee front, and its arrows are wasted on plate and
-  shields. It is fragile — anything that reaches it deletes it — so keep it
+  enemies from behind your melee front. It picks wounded cloth targets before
+  healthy ones, choosing the nearest within each group. Plate and shields
+  waste its arrows. It is fragile — anything that reaches it deletes it — so keep it
   behind the front line. When an enemy closes in, it backs away while still
   firing, so only the fastest melee can actually catch it. Use it to pick off
   enemy light and ranged units, never as the front line.

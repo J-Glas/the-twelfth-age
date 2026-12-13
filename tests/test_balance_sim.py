@@ -39,6 +39,26 @@ class BalanceSimulationTest(unittest.TestCase):
         self.assertEqual(report["summary"]["unstable"], 0)
         self.assertEqual(report["lane_swap_contradictions"], [])
 
+    def test_archer_finishes_wounded_cloth_in_reach(self) -> None:
+        match = self.balance_sim.BalanceSimulation(self.data, 7)
+        mid = self.data["balance"]["battlefield"]["width"] / 2
+        archer = match.spawn_unit_at(0, "mythic_sun_archer", mid)
+        guard = match.spawn_unit_at(1, "mythic_hoplite", mid + archer.radius)
+        front = match.spawn_unit_at(1, "mythic_sun_archer", mid + archer.attack_range / 2)
+        rear = match.spawn_unit_at(1, "mythic_sun_archer", mid + archer.attack_range)
+        guard.health /= 2
+        self.assertIs(match._acquire_target(archer), front)
+        rear.health /= 2
+        self.assertIs(match._acquire_target(archer), rear)
+        for unit in ("arcane_alchemist", "orbital_railgun"):
+            shooter = match.spawn_unit_at(0, unit, mid)
+            self.assertIs(match._acquire_target(shooter), guard)
+        front.health -= 1
+        self.assertIs(match._acquire_target(archer), front)
+        front.health = front.max_health
+        rear.x += archer.radius + rear.radius + 1
+        self.assertIs(match._acquire_target(archer), front)
+
     def test_same_seed_reproduces_the_same_state(self) -> None:
         options = {
             "player_policy": "dearest",

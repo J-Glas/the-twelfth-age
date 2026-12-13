@@ -227,6 +227,7 @@ func _run_all() -> void:
 		"%d of %d" % [reproduced, replays.size()])
 
 	_check_protected_archer()
+	_check_archer_priority()
 
 	var summary: Dictionary = matrix["summary"]
 	print(JSON.stringify({
@@ -247,6 +248,22 @@ func _run_all() -> void:
 		"summary": summary,
 	}))
 	quit(0 if failures.is_empty() else 1)
+
+
+func _check_archer_priority() -> void:
+	var battle := _new_battle(int(SEEDS[0]))
+	var mid := float(battle.data.balance["battlefield"]["width"]) * 0.5
+	var archer := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", mid)
+	var guard := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", mid + archer.radius)
+	var front := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_sun_archer", mid + archer.attack_range * 0.5)
+	var rear := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_sun_archer", mid + archer.attack_range)
+	guard.health *= 0.5
+	check(battle._acquire_target(archer) == front, "Nearest cloth outranks wounded bronze")
+	rear.health *= 0.5
+	check(battle._acquire_target(archer) == rear, "Wounded cloth outranks nearer healthy cloth")
+	rear.x += archer.radius + rear.radius + 1.0
+	check(battle._acquire_target(archer) == front, "Wounded prey must still be in reach")
+	battle.free()
 
 
 func _check_protected_archer() -> void:

@@ -1783,6 +1783,9 @@ func _acquire_target(self_ref: Fighter):
 		var score: float = gap
 		if self_ref.preferred_target != "" and e.armor_class == self_ref.preferred_target:
 			score -= preference_bonus
+			# Finish wounded prey first. Distance breaks ties within each group.
+			if e.health < e.max_health:
+				score -= preference_bonus
 		if score < best_gap:
 			best = e
 			best_gap = score

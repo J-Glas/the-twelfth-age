@@ -50,9 +50,9 @@ def launch(command, timeout):
     return result
 
 
-def run_smoke(path=REPORT, *, script="early_game_smoke.gd", events=EVENTS):
+def run_smoke(path=REPORT):
     base = [engine(), "--headless", "--path", "game"]
-    command = [*base, "--script", f"res://tests/{script}"]
+    command = [*base, "--script", "res://tests/early_game_smoke.gd"]
     report = {"status": "FAIL", "command": command, "events": [], "exit_code": None}
     try:
         report["commit"] = subprocess.check_output(
@@ -69,7 +69,7 @@ def run_smoke(path=REPORT, *, script="early_game_smoke.gd", events=EVENTS):
                 line.removeprefix("OPENING ") for line in report["stdout"].splitlines()
                 if line.startswith("OPENING ")
             ]
-            missing = sorted(set(events) - set(report["events"]))
+            missing = sorted(set(EVENTS) - set(report["events"]))
             if missing:
                 report.setdefault("error", "Missing events: " + ", ".join(missing))
             if "error" not in report:
