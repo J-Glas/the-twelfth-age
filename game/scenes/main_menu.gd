@@ -274,8 +274,8 @@ func _build() -> void:
 
 func _build_difficulty_row(parent: Control) -> void:
 	## The five tiers of docs/GAME_DESIGN_SPEC.md §3, as five named buttons - not a slider and
-	## not a number, because "Tactician (Hard)" tells a player what they are choosing and "3"
-	## does not. The chosen tier is held in `Battle.selected_difficulty`, which the battlefield
+	## not a number, because "Nightmare" tells a player what they are choosing and "4" does
+	## not. The chosen tier is held in `Battle.selected_difficulty`, which the battlefield
 	## reads as its default; the choice is echoed underneath so the menu states it in words as
 	## well as in the pressed button (REQ-L05).
 	var data := GameData.shared()
@@ -296,10 +296,9 @@ func _build_difficulty_row(parent: Control) -> void:
 	var buttons: Array = []
 	for tier in tiers:
 		var id := String(tier.get("id", ""))
-		var hint := String(tier.get("hint", ""))
 		var label := String(tier.get("name", ""))
 		var button := Button.new()
-		button.text = label if hint == "" else "%s (%s)" % [label, hint]
+		button.text = label
 		button.name = "Difficulty_%s" % id
 		button.custom_minimum_size = Vector2(0, 34)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL

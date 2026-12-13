@@ -19,11 +19,11 @@
 - **Economy:** Passive income + kill bounty (Gold + XP). Era advance requires an XP threshold and no Gold (owner decision in `docs/factory/BETA_DECISIONS.md`: "XP only for Era Advance; Gold only for units and turrets"); advancing upgrades base visuals, raises the base HP pool, and unlocks next-era units/turrets/special.
 - **Training Queue:** Up to 5 queued units; clicking a queued icon cancels and refunds 100% Gold.
 - **Difficulty Ladder (5 Tiers):**
-  1. **Initiate:** Passive AI, slow economy, forgiving timings.
-  2. **Soldier:** Balanced unit mix, occasional turret.
-  3. **Veteran:** Builds counters, uses turrets and era specials.
-  4. **Tactician (Hard):** Optimizes Gold/XP curve, saves for counter-waves, times era advances and specials to punish overextension.
-  5. **Grandmaster (Unforgiving):** Full economy/counter/special mastery; requires deliberate counter-composition, queue timing, and defensive turret/special play to beat.
+  1. **Easy:** Passive AI, slow economy, forgiving timings.
+  2. **Normal:** Balanced unit mix, occasional turret.
+  3. **Harder:** Builds counters, uses turrets and era specials.
+  4. **Nightmare:** Optimizes Gold/XP curve, saves for counter-waves, times era advances and specials to punish overextension.
+  5. **Impossible:** Full economy/counter/special mastery; requires deliberate counter-composition, queue timing, and defensive turret/special play to beat.
 
 ## 4. Minimalist AoW1-Style HUD Layout
 - **Top Left:** Gold & XP counters + Era progress bar.

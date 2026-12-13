@@ -25,8 +25,8 @@ in `docs/release/RELEASE_BLOCKERS.md`.
 - Era advancement is gated by experience, not gold. Gold pays for units, turrets,
   base reinforcement, and era specials.
 - Turrets mount in slots on the base tower and fight for their side.
-- Five AI difficulty tiers are available: Initiate, Soldier, Veteran, Tactician, and
-  Grandmaster. New matches default to Veteran.
+- Five AI difficulty tiers are available: Easy, Normal, Harder, Nightmare, and
+  Impossible. New matches default to Harder.
 - Mouse-first play is supported, with keyboard shortcuts for every major battle action.
 - Settings for volume, mute, fullscreen, hit effects, screen shake, shot trails, and
   reduced motion are stored locally. No match state or telemetry is stored in that file.
@@ -180,7 +180,7 @@ intended reset rule is still open in the beta task ledger.
 
 ### How long should a match take?
 
-The design target is 10-15 minutes on the default Veteran tier. Current automated
+The design target is 10-15 minutes on the default Harder tier. Current automated
 matches are much shorter, about 4.6-5.2 minutes in the latest measurement, so pacing is
 one of the roughest parts of the beta.
 

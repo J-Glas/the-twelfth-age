@@ -17,8 +17,8 @@ extends "res://tests/test_harness.gd"
 ##      different match on a different tier, and the same seed and tier produce the same
 ##      match twice. That is what makes "the AI is harder" a checkable statement instead of an
 ##      opinion, and it is also the guard against a difficulty that quietly multiplies health.
-##   3. The ladder is a progression a player can feel: a basic opponent beats Initiate and
-##      does not beat Grandmaster, a single-unit spammer loses to Grandmaster, and the damage
+##   3. The ladder is a progression a player can feel: a basic opponent beats Easy and
+##      does not beat Impossible, a single-unit spammer loses to Impossible, and the damage
 ##      a passive player takes grows from tier to tier.
 ##   4. The tier a match starts on is the owner's default, and that tier is a game a person
 ##      would play: it ends on a base falling rather than on the clock, and it lasts long
@@ -58,7 +58,11 @@ const FUN_MINIMUM_LOSSES := 10
 ## The five names the spec gives, in the order the spec gives them. Read from the file by
 ## `_spec_tier_names()`; this constant is only the shape of what is expected there, used when
 ## the file is not reachable (an exported build has no docs/ beside it).
-const EXPECTED_TIERS := ["Initiate", "Soldier", "Veteran", "Tactician", "Grandmaster"]
+const EXPECTED_TIERS := ["Easy", "Normal", "Harder", "Nightmare", "Impossible"]
+
+## The internal ids predate the display rename and stay stable so saved or scripted tier
+## choices keep working. They are not player-facing names.
+const EXPECTED_TIER_IDS := ["initiate", "soldier", "veteran", "tactician", "grandmaster"]
 
 ## One simulated step. The matches below are deterministic and headless; 1/60th of a second is
 ## the step the game itself runs at, so a scripted player and the AI see the same clock.
@@ -118,7 +122,7 @@ func _spec_tier_names() -> Array:
 			continue
 		if line.begins_with("## ") or line.begins_with("## 4"):
 			break
-		# "  1. **Initiate:** passive AI, ..."
+		# "  1. **Easy:** passive AI, ..."
 		var start := line.find("**")
 		if start < 0:
 			continue
@@ -126,21 +130,16 @@ func _spec_tier_names() -> Array:
 		if end < 0:
 			continue
 		var name := line.substr(start + 2, end - start - 2).strip_edges()
-		# "**Initiate:**" - the colon belongs to the sentence, not to the name.
+		# "**Easy:**" - the colon belongs to the sentence, not to the name.
 		name = name.trim_suffix(":")
-		# The spec writes one tier as "Tactician (Hard)"; the data keeps the name and the hint
-		# apart, so the parenthesised hint is dropped here.
-		var bracket := name.find(" (")
-		if bracket > 0:
-			name = name.substr(0, bracket)
 		names.append(name)
 	return names
 
 
 func _locked_default_tier() -> Dictionary:
 	## The default tier the owner locked, read out of docs/factory/BETA_DECISIONS.md.
-	## The line there is: "- **Difficulty**: 5 tiers (`Initiate` to `Grandmaster`), default
-	## Tier 3 (`Veteran`)." The number and the name in brackets are both taken from the file,
+	## The line there is: "- **Difficulty**: 5 tiers (`Easy` to `Impossible`), default
+	## Tier 3 (`Harder`)." The number and the name in brackets are both taken from the file,
 	## so a decision that moves the default is a red suite until the data follows it.
 	var path := ProjectSettings.globalize_path("res://").path_join(DECISIONS_PATH)
 	if not FileAccess.file_exists(path):
@@ -162,7 +161,7 @@ func _locked_default_tier() -> Dictionary:
 		if number == "" or open < 0 or close < open:
 			return {}
 		var locked_name := rest.substr(open + 1, close - open - 1).strip_edges()
-		# The decision file marks names as code ("(`Veteran`)"); the quotes are markup.
+		# The decision file marks names as code ("(`Harder`)"); the quotes are markup.
 		return {"number": int(number), "name": locked_name.replace("`", "")}
 	return {}
 
@@ -181,26 +180,29 @@ func _test_ladder_is_the_specs() -> void:
 			", ".join(PackedStringArray(spec_names)))
 
 	var names: Array = []
+	var tier_ids: Array = []
 	var ids := {}
-	var hinted := 0
 	for tier in tiers:
 		var name := String(tier.get("name", ""))
 		var id := String(tier.get("id", ""))
 		names.append(name)
+		tier_ids.append(id)
 		check(id != "" and not ids.has(id), "REQ-G04 every tier has its own id", id)
 		ids[id] = true
 		check(String(tier.get("blurb", "")) != "", "REQ-G04 %s says what it is" % name)
-		if String(tier.get("hint", "")) != "":
-			hinted += 1
+		check(not tier.has("hint"), "REQ-G04 %s carries no parenthesised hint" % name,
+			str(tier.get("hint", "")))
 	check(names == EXPECTED_TIERS, "REQ-G04 the data names the tiers in the spec's order",
 		", ".join(PackedStringArray(names)))
-	check(hinted == 1, "REQ-G04 exactly one tier carries a parenthesised hint", str(hinted))
+	check(tier_ids == EXPECTED_TIER_IDS,
+		"REQ-G04 the internal tier ids survive the display rename",
+		", ".join(PackedStringArray(tier_ids)))
 	check(not _data.difficulty_tier(_data.difficulty_default()).is_empty(),
 		"REQ-G04 the declared default tier exists",
 		_data.difficulty_default())
 
 	# The default is an owner decision and not a programmer's guess
-	# (docs/factory/BETA_DECISIONS.md: "default Tier 3 (Veteran)"). The decision file is read
+	# (docs/factory/BETA_DECISIONS.md: "default Tier 3 (Harder)"). The decision file is read
 	# and the data is compared with it, so a default that drifts back to the middle rung of a
 	# list is caught here instead of on the owner's first launch.
 	var locked := _locked_default_tier()
@@ -247,7 +249,7 @@ func _test_ladder_is_the_specs() -> void:
 
 	# Tiers four and five are the ones the brief calls "genuine": they must read the player's
 	# composition, defend with a turret and spend their era special. A tier that only waits
-	# longer is not a tactician.
+	# longer is not a hard opponent.
 	var tactical: Array = []
 	for index in range(tiers.size()):
 		var tier: Dictionary = tiers[index]
@@ -258,12 +260,12 @@ func _test_ladder_is_the_specs() -> void:
 			if ok:
 				tactical.append(String(tier.get("name", "")))
 	check(tactical.size() == 2,
-		"REQ-G04 Tactician and Grandmaster read the player, defend and spend their special",
+		"REQ-G04 Nightmare and Impossible read the player, defend and spend their special",
 		", ".join(PackedStringArray(tactical)))
 	check(tiers.size() == 5 and not bool(tiers[0].get("counter_aware", true)),
-		"REQ-G04 Initiate does not counter, so the bottom of the ladder is a real floor")
+		"REQ-G04 Easy does not counter, so the bottom of the ladder is a real floor")
 	check(tiers.size() == 5 and float(tiers[4].get("hesitation_chance", 1.0)) == 0.0,
-		"REQ-G04 Grandmaster leaves nothing to chance")
+		"REQ-G04 Impossible leaves nothing to chance")
 
 
 # --- 2. a tier is a decision -------------------------------------------------------------
@@ -473,7 +475,7 @@ func _test_progression() -> void:
 		if String(match["result"]) == "victory":
 			initiate_wins += 1
 	check(initiate_wins == seeds.size(),
-		"REQ-G04 Initiate is beatable by basic play",
+		"REQ-G04 Easy is beatable by basic play",
 		"%d of %d" % [initiate_wins, seeds.size()])
 
 	var grandmaster_wins := 0
@@ -481,7 +483,7 @@ func _test_progression() -> void:
 		if String(match["result"]) == "victory":
 			grandmaster_wins += 1
 	check(grandmaster_wins == 0,
-		"REQ-G04 Grandmaster is not beaten by the same basic play",
+		"REQ-G04 Impossible is not beaten by the same basic play",
 		"%d of %d" % [grandmaster_wins, seeds.size()])
 
 	var spam_wins := 0
@@ -489,7 +491,7 @@ func _test_progression() -> void:
 		if String(match["result"]) == "victory":
 			spam_wins += 1
 	check(spam_wins == 0,
-		"REQ-G04 one-role spam does not beat Grandmaster",
+		"REQ-G04 one-role spam does not beat Impossible",
 		"%d of %d" % [spam_wins, seeds.size()])
 
 	var tactician_spam_wins := 0
@@ -497,13 +499,13 @@ func _test_progression() -> void:
 		if String(match["result"]) == "victory":
 			tactician_spam_wins += 1
 	check(tactician_spam_wins == 0,
-		"REQ-G04 one-role spam does not beat Tactician either",
+		"REQ-G04 one-role spam does not beat Nightmare either",
 		"%d of %d" % [tactician_spam_wins, seeds.size()])
 
 	# The same script ends in a different place on the two ends of the ladder. The measure is
 	# the two bases, because a body count is not comparable between a grind the player wins slowly
-	# and a rout the player loses quickly: measured on losses alone, Initiate looked harder than
-	# Grandmaster simply because the winning match lasted longer.
+	# and a rout the player loses quickly: measured on losses alone, Easy looked harder than
+	# Impossible simply because the winning match lasted longer.
 	var initiate_player_base := 0.0
 	var grandmaster_player_base := 0.0
 	var initiate_enemy_base := 0.0
@@ -515,13 +517,13 @@ func _test_progression() -> void:
 		grandmaster_player_base += float(match["player_base"])
 		grandmaster_enemy_base += float(match["enemy_base"])
 	check(initiate_player_base > grandmaster_player_base,
-		"REQ-G04 the same play keeps its own base healthier on Initiate than on Grandmaster",
+		"REQ-G04 the same play keeps its own base healthier on Easy than on Impossible",
 		"%.0f vs %.0f" % [initiate_player_base, grandmaster_player_base])
 	check(grandmaster_enemy_base > initiate_enemy_base,
-		"REQ-G04 the same play leaves the AI's base standing on Grandmaster and not on Initiate",
+		"REQ-G04 the same play leaves the AI's base standing on Impossible and not on Easy",
 		"%.0f vs %.0f" % [grandmaster_enemy_base, initiate_enemy_base])
 
-	# The specials are actually fired by the tiers that declare one and never by Initiate.
+	# The specials are actually fired by the tiers that declare one and never by Easy.
 	var initiate_specials := 0
 	for match in initiate:
 		initiate_specials += int(match["enemy_specials"])
@@ -529,9 +531,9 @@ func _test_progression() -> void:
 	for match in grandmaster:
 		grandmaster_specials += int(match["enemy_specials"])
 	check(initiate_specials == 0,
-		"REQ-G04 Initiate never fires an era special", str(initiate_specials))
+		"REQ-G04 Easy never fires an era special", str(initiate_specials))
 	check(grandmaster_specials > 0,
-		"REQ-G04 Grandmaster fires the era special it is given", str(grandmaster_specials))
+		"REQ-G04 Impossible fires the era special it is given", str(grandmaster_specials))
 
 	# The spammer's own report: it must be a real match, not a script that never resolved. A
 	# suite that "wins" because the loop exited early would be the cheapest way to fake this.

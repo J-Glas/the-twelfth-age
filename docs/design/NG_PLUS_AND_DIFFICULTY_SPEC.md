@@ -17,7 +17,7 @@ a simulation-based test strategy, and a small-PR implementation plan.
   should be scheduled before that release ships.
 - **Owner-locked rules.** The rules this spec must respect or openly challenge live in
   [`docs/factory/BETA_DECISIONS.md`](../factory/BETA_DECISIONS.md). Where this spec would
-  change a locked rule, it is called out under "Open owner decisions" below and left for the
+  change a locked rule, it is called out under "Owner decisions" below and left for the
   owner to decide; it is not assumed.
 - **Canonical numbers are not restated here as authority.** The design targets in the tables
   below are *targets for a future data edit*, not a second source of truth. The authoritative
@@ -25,59 +25,26 @@ a simulation-based test strategy, and a small-PR implementation plan.
   (AGENTS.md: numbers are never duplicated in Markdown as authority). Each target points back
   to the file that would own it.
 
-## Open owner decisions
+## Owner decisions
 
-Each item below is a choice the owner must make before implementation. They are listed first
-because several of them gate the rest of the spec.
+D1 and D2 are resolved by issue #167 and recorded here so the NG+ design does not reopen
+them. The remaining items are choices the owner must make before NG+ implementation. They
+are listed first because several of them gate the rest of the spec.
 
-- **OWNER DECISION (D1): Grade naming collides with the locked ladder.**
-  Issue #70 asks for grades **Easy / Normal / Harder (Standard) / Nightmare / Impossible**.
-  [`docs/factory/BETA_DECISIONS.md`](../factory/BETA_DECISIONS.md) locks the ladder as
-  `5 tiers (Initiate to Grandmaster), default Tier 3 (Veteran)`, and
-  [`game/tests/difficulty.gd`](../../game/tests/difficulty.gd) reads those five names out of
-  [`docs/GAME_DESIGN_SPEC.md`](../GAME_DESIGN_SPEC.md) section 3 and asserts them literally
-  (`EXPECTED_TIERS = ["Initiate", "Soldier", "Veteran", "Tactician", "Grandmaster"]`), so a
-  rename in one file and not the others turns the suite red. Options:
-  - **(a) Rename the five tiers** to Easy / Normal / Harder / Nightmare / Impossible.
-    Blast radius: edit `game/data/balance.json` tier `name` fields, the ladder list in
-    `docs/GAME_DESIGN_SPEC.md` section 3, the locked line in `docs/factory/BETA_DECISIONS.md`,
-    and `EXPECTED_TIERS` in `game/tests/difficulty.gd`. The internal `id` strings
-    (`initiate`..`grandmaster`) can stay so the golden match and the combat matrix do not
-    move, but every surface a player reads changes. **Note the spec-parser coupling:**
-    `game/tests/difficulty.gd` does not treat `EXPECTED_TIERS` as the source of truth. Its
-    `_spec_tier_names()` reads the five names out of `docs/GAME_DESIGN_SPEC.md` by walking the
-    lines after the **"Difficulty Ladder"** heading and extracting the first bold span on each
-    entry (`**Name:**`), dropping a trailing colon and a trailing ` (Hint)` suffix, then
-    comparing that list to `EXPECTED_TIERS`. So the rename must preserve that exact Markdown
-    shape: one bold name per ladder entry under that heading, with the single hinted tier
-    written as `**Name (Hint):**`. If the doc is reworded so a name is no longer the first bold
-    span under that heading, the parser yields the wrong names and the suite goes red even when
-    `EXPECTED_TIERS` and `balance.json` already agree. This is the cleanest match to the issue
-    and the heaviest edit.
-  - **(b) Keep the internal ids, add a display-name layer.** Data keeps
-    `initiate`..`grandmaster`; a new display-name table (in `balance.json` difficulty or a HUD
-    string table) maps each id to Easy..Impossible. Blast radius: the suite keeps asserting the
-    internal names; the HUD and menu read the display layer. Lowest risk to the tests, but it
-    introduces a second name per tier that a reader must reconcile.
-  - **(c) Keep Initiate..Grandmaster and treat Easy..Impossible as marketing synonyms.** No
-    code or data change; the itch.io page and store copy use the five issue names while the game
-    keeps the locked ladder. Blast radius: zero in-repo, but the game does not say what the
-    issue asks for, so this only satisfies #70 on paper.
-  - **Recommendation: (a), renaming all five surfaces in one atomic PR (PR1 below).** The issue
-    is explicit that the grades are the player-facing contract, Age of War 1 uses exactly these
-    names, and option (b)'s dual naming is a long-lived source of confusion. (a) keeps the
-    design honest at the cost of one coordinated edit across four files, which the difficulty
-    suite will catch if any surface is missed.
+- **OWNER DECISION (D1, resolved by issue #167): the five grades are renamed in place.**
+  The player-facing ladder is **Easy / Normal / Harder / Nightmare / Impossible**. It maps
+  one-to-one onto the existing internal tier ids `initiate` / `soldier` / `veteran` /
+  `tactician` / `grandmaster`; those ids stay stable so saved settings, scripts and the
+  deterministic match data do not move. The rename touches the display names in
+  `game/data/balance.json`, the ladder in `docs/GAME_DESIGN_SPEC.md` section 3, the locked
+  line in `docs/factory/BETA_DECISIONS.md`, and the assertions in
+  `game/tests/difficulty.gd`. No AI or balance value changes as part of that rename.
 
-- **OWNER DECISION (D2): Default grade.**
-  The issue names **Harder** as the Standard/default grade.
-  `docs/factory/BETA_DECISIONS.md` locks the default at **Tier 3 (Veteran)**. These are
-  compatible: Veteran is already the third rung. If the mapping keeps the third rung as the
-  default (Harder == rung 3 == today's Veteran), the locked default does not move and
-  `difficulty.gd`'s "the data starts on the locked Tier 3" check keeps passing. **Recommended:
-  map Harder to rung 3 and leave the default on the third rung**, so D1 is a rename and not a
-  default change. If the owner wants a different default, the locked line in
-  `BETA_DECISIONS.md` must change in the same PR.
+- **OWNER DECISION (D2, resolved by issue #167): Harder is the default grade.**
+  Harder is rung 3 and maps to the stable internal id `veteran`. The locked default therefore
+  stays on Tier 3; only its player-facing name changes. `difficulty.gd` continues to read the
+  locked tier out of `docs/factory/BETA_DECISIONS.md` and compare it with
+  `game/data/balance.json`.
 
 - **OWNER DECISION (D3): confirm the NG+ unlock file is consistent with the already-locked
   local-settings persistence.**
@@ -105,7 +72,7 @@ because several of them gate the rest of the spec.
 
 - **OWNER DECISION (D5): Is Impossible a sixth rung, or the hardest existing rung renamed?**
   The issue asks for exactly five grades and does not ask for a sixth. The cleanest reading is
-  **Impossible == the hardest existing rung (today's Grandmaster) renamed**, keeping the ladder
+  **Impossible == the hardest existing rung (`grandmaster`) renamed**, keeping the ladder
   at five rungs and satisfying `difficulty.gd`'s "exactly five tiers" assertion. A separate,
   harder-than-Impossible profile is still needed for NG+; this spec puts that harder profile
   behind the NG+ unlock rather than as a sixth selectable grade (see "New Game Plus"). **The
@@ -120,8 +87,9 @@ decisions**, never a health or damage multiplier on its units. This is the desig
 already holds (`game/data/balance.json` difficulty `_about`: "a harder AI that simply hits
 harder is a slider and not an opponent"), and this spec keeps it.
 
-The grades map one-to-one onto the five existing tiers so that implementation is a **data edit
-of names plus any retuning**, not a new system:
+The grades map one-to-one onto the five existing tiers so that the rename is a **data edit
+of names only**, not a new system. Any retuning toward the targets below is separate NG+
+scope and is not part of issue #167:
 
 | Grade | Default | Maps to existing tier id | Role |
 | --- | --- | --- | --- |
@@ -134,9 +102,9 @@ of names plus any retuning**, not a new system:
 ### Measurable per-grade targets
 
 The targets below are expressed only in the knobs that already exist in
-`game/data/balance.json` under `difficulty.tiers[]`, so adopting them is a rename plus the
-values already in that file. **The canonical values live in `game/data/balance.json`; this
-table is a design target and a reading of today's data, not a second source of truth**
+`game/data/balance.json` under `difficulty.tiers[]`; adopting any target that differs from
+current data is a future balance edit, not part of the rename. **The canonical values live in
+`game/data/balance.json`; this table is a design target, not a second source of truth**
 (AGENTS.md). The columns are the three axes the issue asks for:
 
 - **AI income** is `income_scale`, the single economy knob, and it moves the **AI side only**
@@ -166,7 +134,7 @@ invariant [`game/tests/difficulty.gd`](../../game/tests/difficulty.gd) enforces 
 `row["turrets"] < previous`, `row["army"] > previous` each fail the suite). Any retuning the
 owner adopts must keep every column monotone in these directions. The two hardest grades must
 also keep `counter_aware = true`, `special_policy != never`, and `max_turrets >= 2`, which the
-suite checks as "Tactician and Grandmaster read the player, defend and spend their special".
+suite checks as "Nightmare and Impossible read the player, defend and spend their special".
 
 ### Impossible must be hard to the end
 

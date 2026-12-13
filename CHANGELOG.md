@@ -11,7 +11,7 @@ Canonical balance and tuning numbers live only in `game/data/*.json` and are not
 - Offline single-player 2D lane-war game built on Godot `4.7.2-stable` (Compatibility renderer) for Windows x64 (`.zip` distribution on itch.io, free / 0 EUR).
 - Locked Open Beta roster: three eras (`Mythic Dawn`, `Arcane Empire`, `Orbital Sci-Fi`) across three roles (`Melee`, `Ranged`, `Heavy`) for nine playable units total, plus era turrets and era specials.
 - Pixel-art visual pass (`NEAREST` filtering, mipmaps off): unit sprite sheets, era backdrops, tower-mounted turrets, base damage states, pixel era-special VFX, and 9-slice pixel HUD.
-- Experience-only era advancement (`R`), gold economy for units/turrets/reinforcement/specials, five AI difficulty tiers defaulting to `Veteran`, mouse-first controls with keyboard shortcuts, local presentation settings, and end-of-match summary stats.
+- Experience-only era advancement (`R`), gold economy for units/turrets/reinforcement/specials, five AI difficulty tiers defaulting to `Harder`, mouse-first controls with keyboard shortcuts, local presentation settings, and end-of-match summary stats.
 - Player documentation (`docs/PLAYER_GUIDE.md`, `docs/KNOWN_ISSUES.md`, `docs/release/PLAYER_README.txt`) and third-party notices (`game/THIRD_PARTY_NOTICES.txt`).
 - Reproducible release packaging (`scripts/package_release.py`) producing a version-stamped distributable folder, deterministic ZIP archive, `.sha256` checksum, JSON manifest, `.itch.toml`, channel notes, and file inclusion/exclusion log, with Linux `--dry-run` support and `docs/release-checklist.md`.
 
