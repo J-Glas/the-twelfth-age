@@ -25,25 +25,14 @@ least one hard check failed.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
+
+from checklib import check, failures, finish, load
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "game" / "data"
 
-failures: list[str] = []
 xfails: list[str] = []
-checks = 0
-
-
-def check(condition: bool, label: str, detail: str = "") -> None:
-    global checks
-    checks += 1
-    if condition:
-        print(f"ok    {label}")
-    else:
-        failures.append(label if not detail else f"{label} ({detail})")
-        print(f"FAIL  {label}  {detail}")
 
 
 def xfail(label: str, note: str) -> None:
@@ -52,27 +41,12 @@ def xfail(label: str, note: str) -> None:
     print(f"xfail {label}  {note}")
 
 
-def load(name: str) -> dict:
-    path = DATA / name
-    if not path.is_file():
-        failures.append(f"missing data file {name}")
-        return {}
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:  # pragma: no cover - only on a broken edit
-        failures.append(f"{name} is not valid JSON: {exc}")
-        return {}
-
-
 def main() -> int:
     ages = load("ages.json")
     units = load("units.json")
     balance = load("balance.json")
     if failures:
-        print(json.dumps({"suite": "era_role_schema", "checks": checks,
-                          "failures": len(failures), "failed": failures,
-                          "xfail": xfails, "status": "FAIL"}))
-        return 1
+        return finish("era_role_schema", status="FAIL", extra={"xfail": xfails})
 
     combat = balance.get("combat", {})
     attack_types = combat.get("attack_types", [])
@@ -150,15 +124,7 @@ def main() -> int:
                   f"{row.get('id')} beats its declared preferred target",
                   f"multiplier {vs_preferred}")
 
-    print(json.dumps({
-        "suite": "era_role_schema",
-        "checks": checks,
-        "failures": len(failures),
-        "failed": failures,
-        "xfail": xfails,
-        "status": "PASS" if not failures else "FAIL",
-    }))
-    return 0 if not failures else 1
+    return finish("era_role_schema", extra={"xfail": xfails})
 
 
 if __name__ == "__main__":

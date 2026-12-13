@@ -16,44 +16,7 @@ Exit code 0 means every check passed; 1 means at least one failed.
 
 from __future__ import annotations
 
-import json
-import re
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "game" / "data"
-SCRIPTS = ROOT / "game" / "scripts"
-
-failures: list[str] = []
-checks = 0
-
-
-def check(condition: bool, label: str, detail: str = "") -> None:
-    global checks
-    checks += 1
-    if condition:
-        print(f"ok    {label}")
-    else:
-        failures.append(label if not detail else f"{label} ({detail})")
-        print(f"FAIL  {label}  {detail}")
-
-
-def load(name: str) -> dict:
-    path = DATA / name
-    if not path.is_file():
-        failures.append(f"missing data file {name}")
-        return {}
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:  # pragma: no cover - only on a broken edit
-        failures.append(f"{name} is not valid JSON: {exc}")
-        return {}
-
-
-def function_body(script: str, name: str) -> str:
-    """The text of one GDScript function, from its `func` line to the next one."""
-    match = re.search(rf"^func {re.escape(name)}\b.*?(?=^func |\Z)", script, re.M | re.S)
-    return match.group(0) if match else ""
+from checklib import SCRIPTS, check, finish, function_body, load
 
 
 def main() -> int:
@@ -70,9 +33,7 @@ def main() -> int:
     archer = by_id.get("mythic_sun_archer", {})
     check(bool(archer), "the Sun Archer row exists")
     if not archer:
-        print(json.dumps({"suite": "sun_archer_role", "checks": checks,
-                          "failures": len(failures), "failed": failures, "status": "FAIL"}))
-        return 1
+        return finish("sun_archer_role", status="FAIL")
     check(archer.get("role") == "ranged" and int(archer.get("era_index", -1)) == 0,
           "the Sun Archer is the era 0 ranged unit",
           f"{archer.get('role')} era {archer.get('era_index')}")
@@ -151,14 +112,7 @@ def main() -> int:
     check("kite_radius" in spawn,
           "_spawn_unit copies kite_radius from the unit row")
 
-    print(json.dumps({
-        "suite": "sun_archer_role",
-        "checks": checks,
-        "failures": len(failures),
-        "failed": failures,
-        "status": "PASS" if not failures else "FAIL",
-    }))
-    return 0 if not failures else 1
+    return finish("sun_archer_role")
 
 
 if __name__ == "__main__":

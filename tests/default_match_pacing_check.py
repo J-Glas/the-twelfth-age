@@ -37,31 +37,19 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
+from checklib import check, failures, finish, run_godot
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "game" / "data"
 HARNESS = ROOT / "game" / "tests" / "match_duration.gd"
-PINNED = ROOT / "tools" / "godot" / "Godot_v4.7.2-stable_win64_console.exe"
 # The seed tests/pacing_check.py and tests/duration_check.py measure as the headline row.
 HEADLINE_SEED = 37
 
-failures: list[str] = []
 notes: list[str] = []
-checks = 0
-
-
-def check(condition: bool, label: str, detail: str = "") -> None:
-    global checks
-    checks += 1
-    if condition:
-        print(f"ok    {label}")
-    else:
-        failures.append(label if not detail else f"{label} ({detail})")
-        print(f"FAIL  {label}  {detail}")
 
 
 def load_balance() -> dict:
@@ -78,18 +66,7 @@ def pacing_window(balance: dict) -> tuple[float, float, float]:
 
 
 def simulate() -> str:
-    engine = PINNED if PINNED.is_file() else shutil.which("godot") or shutil.which("godot4")
-    if not engine:
-        raise FileNotFoundError(f"Godot missing at {PINNED} and on PATH (godot, godot4)")
-    for args in (["--import"], ["--script", "res://tests/match_duration.gd"]):
-        run = subprocess.run(
-            [engine, "--headless", "--path", "game", *args],
-            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=600,
-        )
-        if run.returncode or "SCRIPT ERROR:" in run.stderr:
-            raise RuntimeError(f"{args[0]} failed\n{run.stdout}\n{run.stderr}")
-    return run.stdout
+    return run_godot(["--script", "res://tests/match_duration.gd"])
 
 
 def check_report(output: str, low: float, high: float, limit: float) -> dict:
@@ -153,11 +130,8 @@ def main() -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 
-    print(json.dumps({
-        "suite": "default_match_pacing",
-        "checks": checks,
-        "failures": len(failures),
-        "failed": failures,
+    status = "SKIP" if skipped and not failures else ("PASS" if not failures else "FAIL")
+    return finish("default_match_pacing", status=status, extra={
         "pace_window_seconds": [low, high],
         "time_limit_seconds": limit,
         "window_source": "game/data/balance.json match.attrition/double_gold.starts_after_seconds",
@@ -165,9 +139,7 @@ def main() -> int:
         "tier": block.get("tier", ""),
         "depends_on": ["issue #25 pacing (ages.json gather rates land the match inside the window)"],
         "notes": notes,
-        "status": "SKIP" if skipped and not failures else ("PASS" if not failures else "FAIL"),
-    }))
-    return 0 if not failures else 1
+    })
 
 
 if __name__ == "__main__":

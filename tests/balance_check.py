@@ -11,38 +11,9 @@ Exit code 0 means every check passed; 1 means at least one failed.
 
 from __future__ import annotations
 
-import json
 import re
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "game" / "data"
-SCRIPTS = ROOT / "game" / "scripts"
-
-failures: list[str] = []
-checks = 0
-
-
-def check(condition: bool, label: str, detail: str = "") -> None:
-    global checks
-    checks += 1
-    if condition:
-        print(f"ok    {label}")
-    else:
-        failures.append(label if not detail else f"{label} ({detail})")
-        print(f"FAIL  {label}  {detail}")
-
-
-def load(name: str) -> dict:
-    path = DATA / name
-    if not path.is_file():
-        failures.append(f"missing data file {name}")
-        return {}
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:  # pragma: no cover - only on a broken edit
-        failures.append(f"{name} is not valid JSON: {exc}")
-        return {}
+from checklib import SCRIPTS, check, finish, load
 
 
 def main() -> int:
@@ -363,14 +334,7 @@ def main() -> int:
         hits = re.findall(rf"\b{field}\s*=\s*[0-9]", script_text)
         check(not hits, f"no script hard-codes a {field} value", str(hits))
 
-    print(json.dumps({
-        "suite": "balance",
-        "checks": checks,
-        "failures": len(failures),
-        "failed": failures,
-        "status": "PASS" if not failures else "FAIL",
-    }))
-    return 0 if not failures else 1
+    return finish("balance")
 
 
 if __name__ == "__main__":

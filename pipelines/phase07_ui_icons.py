@@ -30,6 +30,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from png_compare import same_png_pixels
+
 ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "assets" / "phase07"
 BALANCE = ROOT / "game" / "data" / "balance.json"
@@ -157,17 +159,6 @@ def _png_bytes(image: Image.Image) -> bytes:
     return buffer.getvalue()
 
 
-def _same_png_pixels(path: Path, payload: bytes) -> bool:
-    if not path.is_file():
-        return False
-    try:
-        with Image.open(path) as actual, Image.open(io.BytesIO(payload)) as expected:
-            return (actual.size == expected.size
-                    and actual.convert("RGBA").tobytes() == expected.convert("RGBA").tobytes())
-    except (OSError, ValueError):
-        return False
-
-
 def expected_assets() -> dict[str, bytes]:
     """Every staged file, keyed by its path inside `assets/phase07/`."""
     files: dict[str, bytes] = {"ui/icon.png": _png_bytes(_app_icon(ICON_PX))}
@@ -196,7 +187,7 @@ def check() -> int:
         target = STAGE / relative
         if not target.is_file():
             stale.append(f"missing: {relative}")
-        elif not _same_png_pixels(target, payload):
+        elif not same_png_pixels(target, payload):
             stale.append(f"differs: {relative}")
     for line in stale:
         print(line)

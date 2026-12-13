@@ -17,6 +17,8 @@ import struct
 import zlib
 from pathlib import Path
 
+from checklib import check, finish
+
 ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "game"
 DATA = GAME / "data"
@@ -35,18 +37,6 @@ BASE_TAKES = (
 )
 TURRET_FRAME_COUNT = 4
 
-failures: list[str] = []
-checks = 0
-
-
-def check(condition: bool, label: str, detail: str = "") -> None:
-    global checks
-    checks += 1
-    if condition:
-        print(f"ok    {label}")
-    else:
-        failures.append(label if not detail else f"{label} ({detail})")
-        print(f"FAIL  {label}  {detail}")
 
 
 def decode_png(path: Path) -> tuple[int, int, int, int, bytes]:
@@ -286,18 +276,7 @@ def main() -> int:
     audit_units()
     audit_structures()
     audit_wiring()
-    print(
-        json.dumps(
-            {
-                "suite": "animation_audit",
-                "checks": checks,
-                "failures": len(failures),
-                "failed": failures,
-                "status": "PASS" if not failures else "FAIL",
-            }
-        )
-    )
-    return 0 if not failures else 1
+    return finish("animation_audit")
 
 
 if __name__ == "__main__":
