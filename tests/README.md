@@ -13,6 +13,12 @@ python tests/controller_check.py
 `run_suites.ps1` wraps the same checks (plus the headless Godot suites) for a Windows host:
 `powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite all`.
 
+`release_smoke.py` is the issue #10 release-evidence run: `python tests/release_smoke.py`
+plays the default match headless and fails on any crash or error-log entry; with
+`-Interactive` on a Windows desktop it also captures the start / mid-match era 1 / end
+frames as timestamped PNGs under `reports/_release_smoke/<UTC timestamp>/` (git-ignored).
+In a headless run the screenshots are reported PENDING, never taken.
+
 **Windows-only verification is manual QA and never blocks CI.** The steps that need a
 Windows desktop — local Windows build (`scripts/package_windows_zip.ps1`), itch.io butler
 push dry-run, in-game visual playtest, gamepad/keyboard input pass — are listed in
