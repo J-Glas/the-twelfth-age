@@ -254,6 +254,7 @@
   ],
   "default_attack_type": "neutral",
   "default_armor_class": "neutral",
+  "target_preference_bonus": 1000.0,
   "multipliers": {
    "neutral": {
     "neutral": 1.0,
