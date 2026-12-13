@@ -149,6 +149,7 @@ Evidence of the rebased run: `run_suites.ps1 -Suite all` PASS - `balance` 284, `
 `acceptance` 45, `difficulty` 54, `export` 20 (the exported build played 441.9 s and reached era
 1/1); `base_defence` 11 PASS; `controller_check.py` 44 PASS; `ruff`, `gdlint game`,
 `Godot --headless --path game --check-only`, `scripts/generate_third_party_notices.py --check`
-clean; `jscpd --min-lines 8 --min-tokens 60` reports 19 clones (0.55 % of 40876 lines), unchanged
-in kind from the 17 recorded before and no new clone in the touched files. `gitleaks` is not
+clean; `jscpd --min-lines 8 --min-tokens 60` reports 19 clones over 223 duplicated lines (0.55 % of
+40876), and `master` at `de716dc` measured the same run reports 19 clones over the same 223 lines
+(0.55 % of 40729), so the change adds no duplication. `gitleaks` is not
 installed on this host and was not run; that gate stays `NOT VERIFIED` for this branch.
