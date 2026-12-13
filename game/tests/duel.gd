@@ -227,6 +227,7 @@ func _run_all() -> void:
 		"%d of %d" % [reproduced, replays.size()])
 
 	_check_protected_archer()
+	_check_archer_finisher()
 
 	var summary: Dictionary = matrix["summary"]
 	print(JSON.stringify({
@@ -264,6 +265,25 @@ func _check_protected_archer() -> void:
 		"A protected Sun Archer leaves less Minotaur health after four seconds",
 		"mixed %.1f HP (%.0f gold), %d Guards %.1f HP (%.0f gold)"
 			% [mixed_hp, mixed_cost, guard_count, guards_hp, guard_count * guard_cost])
+
+
+func _check_archer_finisher() -> void:
+	var battle := _new_battle(int(SEEDS[0]))
+	var mid := float(battle.data.balance["battlefield"]["width"]) * 0.5
+	var id := "mythic_sun_archer"
+	var shooter := battle.spawn_unit_at(Battle.SIDE_PLAYER, id, mid)
+	var front := battle.spawn_unit_at(Battle.SIDE_ENEMY, id, mid + shooter.attack_range * 0.6)
+	var rear := battle.spawn_unit_at(Battle.SIDE_ENEMY, id, mid + shooter.attack_range)
+	var hit := shooter.damage * battle.data.attack_multiplier(shooter.attack_type, rear.armor_class)
+	rear.health = hit + 1.0
+	check(battle._acquire_target(shooter) == front, "Nearest cloth wins above lethal damage")
+	rear.health = hit
+	shooter.cooldown = 0.0
+	battle._unit_think(shooter, DT)
+	battle._tick_projectiles(shooter.attack_interval)
+	check(not rear.alive and front.health == front.max_health,
+		"Sun Archer finishes distant cloth at lethal damage and spares the closer target")
+	battle.free()
 
 
 func _minotaur_health(line: Array) -> float:

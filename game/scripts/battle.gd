@@ -95,6 +95,7 @@ class Fighter extends RefCounted:
 	## (`preferred_target` in units.json). `_acquire_target` reads it, so a counter
 	## preference is a data edit and not a branch per unit. "" means no preference.
 	var preferred_target: String = ""
+	var finish_preferred_targets: bool = false
 	## The movement trait behind a skirmisher row: when a unit's data row declares
 	## `kite_radius` in units.json, the nearest enemy inside that radius is retreated
 	## from at move_speed instead of being traded with. 0 (the default) means no kiting,
@@ -1783,6 +1784,12 @@ func _acquire_target(self_ref: Fighter):
 		if e.kind != "base" and self_ref.preferred_target != "" \
 				and e.armor_class == self_ref.preferred_target:
 			weight -= preference_bonus
+			# Keep distance as the tiebreaker among lethal shots.
+			if self_ref.finish_preferred_targets and e.kind == "unit":
+				var hit := self_ref.damage * data.attack_multiplier(
+					self_ref.attack_type, e.armor_class)
+				if e.health <= hit:
+					weight -= preference_bonus
 		var score: float = gap + weight
 		if score < best_gap:
 			best = e
@@ -2175,6 +2182,7 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.attack_type = String(row.get("attack_type", ""))
 	f.armor_class = String(row.get("armor_class", ""))
 	f.preferred_target = String(row.get("preferred_target", ""))
+	f.finish_preferred_targets = bool(row.get("finish_preferred_targets", false))
 	f.kite_radius = float(row.get("kite_radius", 0.0))
 	f.base_followup_multiplier = float(row.get("base_followup_multiplier", 1.0))
 	f.bounty = float(row.get("bounty", 0))
