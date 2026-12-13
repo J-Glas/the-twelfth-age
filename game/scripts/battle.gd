@@ -133,6 +133,7 @@ var entities: Array = []
 var bases: Dictionary = {}
 var economy: Dictionary = {}
 var projectiles: Array = []
+var _next_order_id := 1
 ## The contact effects and the floating damage numbers, in their own module (REQ-I02): the
 ## battlefield decides *when* a thing happened, the layer decides how it is drawn and how long
 ## it lives. These three names stay here because the HUD, the audio director and three suites
@@ -720,11 +721,13 @@ func train_unit(side: int, unit_id: String) -> bool:
 	economy[side]["supplies"] = supplies(side) - float(row["cost"])
 	var queue: Array = economy[side]["queue"]
 	queue.append({
+		"order_id": _next_order_id,
 		"unit_id": unit_id,
 		"cost": float(row["cost"]),
 		"elapsed": 0.0,
 		"build_seconds": build_seconds(unit_id),
 	})
+	_next_order_id += 1
 	# The queue changed, so the HUD's slots are stale from this instant, not from the next
 	# frame: a card that still reads "ready" after five units are queued is a lie.
 	_notify_queue_changed()
@@ -775,7 +778,7 @@ func queue_progress(side: int, index: int = 0) -> float:
 	return clampf(float(entry.get("elapsed", 0.0)) / total, 0.0, 1.0)
 
 
-func cancel_queued(side: int, index: int) -> bool:
+func cancel_queued(side: int, index: int, expected_id: int = -1) -> bool:
 	## Take a unit back out of the queue and refund every coin it cost. Cancelling is not a
 	## penalty action: the spec asks for a full refund, so the player can change their mind
 	## about a heavy unit without being taxed for thinking.
@@ -787,6 +790,8 @@ func cancel_queued(side: int, index: int) -> bool:
 		refused.emit(side, "empty slot")
 		return false
 	var entry: Dictionary = queue[index]
+	if expected_id >= 0 and entry.get("order_id") != expected_id:
+		return false
 	economy[side]["supplies"] = supplies(side) + float(entry.get("cost", 0.0))
 	queue.remove_at(index)
 	_notify_queue_changed()
@@ -843,6 +848,8 @@ func use_special(side: int) -> bool:
 		return true
 	var positions := _compute_special_positions(side, row)
 	_resolve_special_strikes(side, row, positions)
+	if ended:
+		return true
 	_kick(2.2)
 	special_fired.emit(side, String(row.get("id", "")))
 	return true
@@ -881,6 +888,8 @@ func _resolve_special_strikes(side: int, row: Dictionary, positions: Array) -> v
 			if absf(f.x - at) > radius:
 				continue
 			_apply_damage(side, f, damage)
+			if ended:
+				return
 		_spawn_special_column(at, row)
 		_spawn_effect(FX_DEBRIS, at, _ground_y - 40.0, _dust_colour())
 		if _audio != null:
@@ -934,6 +943,8 @@ func _tick_pending_specials(delta: float) -> void:
 			var row: Dictionary = entry["row"]
 			var side := int(entry["side"])
 			_resolve_special_strikes(side, row, entry["positions"])
+			if ended:
+				return
 			_kick(2.2)
 			special_fired.emit(side, String(row.get("id", "")))
 			pending_specials.erase(entry)
@@ -1237,9 +1248,17 @@ func step(delta: float) -> void:
 	_tick_economy(delta)
 	_tick_queue(delta)
 	_tick_ai(delta)
+	if ended:
+		return
 	_tick_fighters(delta)
+	if ended:
+		return
 	_tick_projectiles(delta)
+	if ended:
+		return
 	_tick_pending_specials(delta)
+	if ended:
+		return
 	_tick_fading_trails(delta)
 	_fx.tick_floating(delta)
 	_fx.tick(delta)
@@ -1362,6 +1381,8 @@ func _tick_fighters(delta: float) -> void:
 			_unit_think(f, delta)
 		else:
 			_turret_think(f)
+		if ended:
+			return
 	for f in finished:
 		_remove(f)
 
@@ -1449,6 +1470,8 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 		_spawn_muzzle_flash(attacker)
 	else:
 		_apply_damage(attacker.side, target, attacker.damage, 0.0, attacker.attack_type)
+		if ended:
+			return
 		_spawn_impact_dust(attacker, target)
 	if attacker.anim != null and attacker.kind == "unit":
 		_play(attacker, "attack", true)
@@ -1571,6 +1594,8 @@ func _tick_projectiles(delta: float) -> void:
 			_apply_damage(int(p["side"]), target, float(p["damage"]),
 				float(p["splash"]), String(p["attack_type"]))
 			done.append(p)
+			if ended:
+				break
 			continue
 		if p["node"] != null:
 			p["node"].position = Vector2(p["x"], float(p["y"]))
@@ -1585,7 +1610,10 @@ func _tick_projectiles(delta: float) -> void:
 		if p["node"] != null:
 			var trail = p["node"].get_meta("trail", null)
 			if trail != null and is_instance_valid(trail):
-				_fading_trails.append({"node": trail, "t": 0.0, "life": 0.12})
+				if ended:
+					trail.queue_free()
+				else:
+					_fading_trails.append({"node": trail, "t": 0.0, "life": 0.12})
 			p["node"].queue_free()
 		projectiles.erase(p)
 
@@ -1659,6 +1687,8 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 						+ secondary_dealt * xp_per_point
 				if e.health <= 0.0:
 					_kill(e, attacker_side)
+					if ended:
+						return
 	if target.health <= 0.0:
 		_kill(target, attacker_side)
 
@@ -1863,6 +1893,8 @@ func _tick_ai(delta: float) -> void:
 			continue
 		_ai_timer[side] = interval
 		_ai_decide(side)
+		if ended:
+			return
 
 
 func _resolve_difficulty(requested: String) -> void:
@@ -3215,6 +3247,7 @@ func _queue_rows(side: int) -> Array:
 	for index in range(queue.size()):
 		var entry: Dictionary = queue[index]
 		rows.append({
+			"order_id": entry.get("order_id", -1),
 			"unit_id": String(entry.get("unit_id", "")),
 			"progress": round(queue_progress(side, index) * 1000.0) / 1000.0,
 			"cost": float(entry.get("cost", 0.0)),

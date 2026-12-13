@@ -561,13 +561,20 @@ func _build_queue_slot(index: int) -> Button:
 	fill.size = Vector2(0, 4)
 	slot.add_child(fill)
 	slot.set_meta("fill", fill)
-	slot.pressed.connect(func() -> void: _cancel_queued(index))
+	# Capture the displayed order on mouse down. Training can finish before release.
+	slot.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			slot.set_meta("pressed_order", -1 if event.double_click else slot.get_meta("order_id", -1))
+	)
+	slot.pressed.connect(func() -> void: _cancel_queued(slot, index))
 	_queue_row.add_child(slot)
 	return slot
 
 
-func _cancel_queued(index: int) -> void:
-	if battle.cancel_queued(Battle.SIDE_PLAYER, index):
+func _cancel_queued(slot: Button, index: int) -> void:
+	var order_id := int(slot.get_meta("pressed_order", -1))
+	slot.set_meta("pressed_order", -1)
+	if order_id >= 0 and battle.cancel_queued(Battle.SIDE_PLAYER, index, order_id):
 		_ui_sound("click")
 		_refresh_queue_slots()
 
@@ -600,6 +607,7 @@ func _refresh_queue_slots() -> void:
 			fill.size = Vector2(0, 4)
 			continue
 		var row: Dictionary = rows[index]
+		slot.set_meta("order_id", row["order_id"])
 		var unit := battle.data.unit(String(row.get("unit_id", "")))
 		slot.disabled = false
 		slot.text = "%d" % (index + 1) if String(unit.get("name", "")) == "" \
@@ -1180,7 +1188,7 @@ func _toggle_effects() -> void:
 
 
 func _advance_era() -> void:
-	if _blocked_by_pause():
+	if _blocked_by_pause() or _accent_flash_timer > 0.0:
 		return
 	battle.advance_era(Battle.SIDE_PLAYER)
 
