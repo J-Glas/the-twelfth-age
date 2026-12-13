@@ -23,6 +23,13 @@ python tests/controller_check.py
 `run_suites.ps1` wraps the same checks (plus the headless Godot suites) for a Windows host:
 `powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite all`.
 
+The consolidated coverage from PRs #88 and #122 runs under `-Suite all`. Select
+`era_advance`, `combat_rules`, `economy_rules`, `turrets`, or `specials` for one headless
+Godot scenario suite. Select `era_advance_xp` for cumulative XP thresholds, resource
+balances, unlocks, HUD updates, and the headless acceptance check. Run the latter
+directly with `python3 tests/test_era_advance_xp.py --suite`. Missing Godot leaves
+the live check blocked and returns exit code 3 if the Python checks pass.
+
 `scripts/balance_sim.py` is the deterministic headless balance measurement added for the
 2026-12-13 beta report. Run `python3 scripts/balance_sim.py` from the repository root; it writes
 `reports/balance_sim_2026-12-13.json` and validates the duel matrix and match summaries. Its focused
