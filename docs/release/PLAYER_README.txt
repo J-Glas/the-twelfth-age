@@ -65,13 +65,10 @@ design target.
 Known Beta Issues and Limits
 ----------------------------
 - The in-game "How to play" control chart is stale. Use the controls above.
-- The era button tooltip says previous-era units are cleared, but they are not.
+- Advancing eras currently keeps previous-era units trainable and does not clear
+  survivors; this is a known difference from the beta design target.
 - The reinforce tooltip says it does not repair, but reinforcing currently
   restores some health as well as raising the health ceiling.
-- Because era experience is not deducted, a second quick era press can chain
-  into the next era when the total already passes both thresholds.
-- A very fast second click on a queue slot can cancel the order that shifted
-  into that slot; cancelled orders are still refunded.
 - Era specials can currently damage bases; the design target is units only.
 - Default-tier matches currently measure shorter than the target beta pace.
 - Art, animation, audio, balance, and interface details remain in beta revision.
@@ -82,7 +79,8 @@ Reporting Bugs
 --------------
 Use the official feedback or bug-report link on the itch.io page when it is
 present; otherwise use the page comments or the private testing channel through
-which you received the build. Please include "Open Beta v0.1", your Windows
+which you received the build.
+Please include "Open Beta v0.1", your Windows
 version, the difficulty tier, what you expected, what happened, and steps to
 reproduce it. A screenshot or short video helps. Never include passwords,
 account tokens, or other private information.
