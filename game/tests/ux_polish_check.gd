@@ -107,6 +107,16 @@ static func _test_main_menu_settings(suite) -> void:
 	if settings_btn != null and sheet != null:
 		settings_btn.pressed.emit()
 		suite.check(sheet.visible, "UX-MENU SettingsButton opens SettingsSheet")
+		var music := menu.find_child("MusicSlider", true, false) as HSlider
+		var director := menu.get_node("MenuAudio") as AudioDirector
+		suite.check(music != null and director._music.playing
+			and director._music.stream == load("res://score/menu.wav"),
+			"UX-MENU the settings control the menu theme")
+		if music != null:
+			music.value = 0.65
+			suite.check(is_equal_approx(director.music_volume, 0.65)
+				and is_equal_approx(float(PREFS.read(path).get("music_volume", 0)), 0.65),
+				"UX-MENU music changes immediately and persists")
 		var slider := menu.find_child("MasterSlider", true, false) as HSlider
 		var mute_btn := menu.find_child("MuteButton", true, false) as Button
 		var fs_btn := menu.find_child("FullscreenButton", true, false) as Button
