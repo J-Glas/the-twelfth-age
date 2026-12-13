@@ -460,6 +460,32 @@ def main() -> int:
                   "every interface plate is the generator's own pixels, staged and packaged",
                   ", ".join(stale[:4]) or f"{len(plates)} plate(s) match")
 
+        portraits = _portraits_module()
+        if portraits is None:
+            check(False, "the unit portrait generator is importable",
+                  "pipelines/phase12_unit_portraits.py is missing")
+        else:
+            try:
+                faces = portraits.expected_assets()
+            except SystemExit as exc:
+                check(False, "the generator can derive every portrait from the shipped units",
+                      str(exc))
+                faces = {}
+            check(len(faces) == 9,
+                  "the portrait set is exactly the locked 3 eras x 3 roles",
+                  f"{len(faces)} portrait(s)")
+            stale_faces = []
+            for relative, payload in sorted(faces.items()):
+                staged = ROOT / "assets" / "phase12" / relative
+                synced = GAME / "assets" / relative
+                if not staged.is_file() or not _same_png_pixels(staged, payload):
+                    stale_faces.append(f"staged {relative}")
+                elif not synced.is_file() or not _same_png_pixels(synced, payload):
+                    stale_faces.append(f"packaged {relative}")
+            check(not stale_faces,
+                  "every unit portrait is the generator's own pixels, staged and packaged",
+                  ", ".join(stale_faces[:4]) or f"{len(faces)} portrait(s) match")
+
         named = sorted(set(re.findall(r'"(icon_[a-z]+)"', HUD.read_text(encoding="utf-8"))))
         unrouted = [name for name in named
                     if not (GAME / "assets" / "ui" / "icons" / f"{name}.png").is_file()]
@@ -488,6 +514,18 @@ def _chrome_module():
     if not path.is_file():
         return None
     spec = importlib.util.spec_from_file_location("phase10_hud_pixel", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _portraits_module():
+    """Load the portrait generator so its expected bytes drive the check."""
+    path = ROOT / "pipelines" / "phase12_unit_portraits.py"
+    if not path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location("phase12_unit_portraits", path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)

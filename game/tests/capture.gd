@@ -190,11 +190,15 @@ func _build() -> void:
 				float(battle._bounds.get("player_spawn_x", 150.0)) + index * poster_gap)
 		print("poster: %s" % str(poster))
 	elif _lineup > 0:
-		var roster: Array = battle.data.roster(battle.era_index(Battle.SIDE_PLAYER))
+		var roster: Array = []
+		var current_era := battle.era_index(Battle.SIDE_PLAYER)
+		for unit_id in battle.data.roster(current_era):
+			if int(battle.data.unit(unit_id).get("era_index", -1)) == current_era:
+				roster.append(unit_id)
 		var chosen: Array = []
 		for role in ["melee", "ranged", "siege"]:
 			for unit_id in roster:
-				if battle.data.unit_role(unit_id) == role and not chosen.has(unit_id):
+				if String(battle.data.unit(unit_id).get("role", "")) == role and not chosen.has(unit_id):
 					chosen.append(unit_id)
 					break
 		chosen = chosen.slice(0, _lineup)
