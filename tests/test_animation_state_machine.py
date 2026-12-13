@@ -49,6 +49,8 @@ ERAS = load_data("ages")["eras"]
 BALANCE = load_data("balance")
 STRUCTURES = load_data("structures")["structures"]
 MANIFEST = json.loads((UNITS_DIR / "units_manifest.json").read_text(encoding="utf-8"))
+# Every unit of every working era, as (era index, unit id): the audit covers all nine, not a sample.
+ALL_UNITS = [(era["index"], unit_id) for era in ERAS for unit_id in era["units"]]
 
 
 def function_body(script: str, name: str) -> str:
@@ -303,7 +305,7 @@ class AnimationDataWiringTest(unittest.TestCase):
 
     def test_representative_units_declare_every_cycle_with_frames_on_disk(self):
         self.assertGreater(float(MANIFEST["frames_per_second"]), 0.0)
-        for era_index, unit_id in REPRESENTATIVE.items():
+        for era_index, unit_id in ALL_UNITS:
             with self.subTest(era=era_index, unit=unit_id):
                 art = str(UNITS[unit_id].get("art", "") or unit_id)
                 cycles = MANIFEST["units"][art]["cycles"]
@@ -326,7 +328,7 @@ class AnimationDataWiringTest(unittest.TestCase):
         cycle_speed = function_body(BATTLE_SCRIPT, "_cycle_speed")
         self.assertIn('if cycle == "attack":', cycle_speed)
         self.assertIn("return float(frame_count) / interval", cycle_speed)
-        for unit_id in REPRESENTATIVE.values():
+        for _era_index, unit_id in ALL_UNITS:
             model = frames_model(unit_id, 0)
             attack = model["attack"]
             self.assertAlmostEqual(attack["frames"] / attack["speed"],
@@ -392,7 +394,7 @@ class UnitStateMachineTest(unittest.TestCase):
         self.assertIn('e.kind != "unit"', function_body(BATTLE_SCRIPT, "_kite_threat"))
 
     def test_spawn_walks(self):
-        for era_index, unit_id in REPRESENTATIVE.items():
+        for era_index, unit_id in ALL_UNITS:
             with self.subTest(era=era_index, unit=unit_id):
                 left, right = self._duel(unit_id)
                 step(left, 0.01, [right])
@@ -405,7 +407,7 @@ class UnitStateMachineTest(unittest.TestCase):
                 self.assertGreater(left.x, 900.0)  # it advanced down the lane
 
     def test_attack_fires_in_range_and_loops_back_to_idle(self):
-        for era_index, unit_id in REPRESENTATIVE.items():
+        for era_index, unit_id in ALL_UNITS:
             with self.subTest(era=era_index, unit=unit_id):
                 left, right = self._duel(unit_id)
                 right.health = right.max_health = 1e9  # survive the exchange
@@ -430,7 +432,7 @@ class UnitStateMachineTest(unittest.TestCase):
                 self.assertTrue(left.anim.playing)  # idle loops
 
     def test_hit_plays_on_damage_then_recovers(self):
-        for era_index, unit_id in REPRESENTATIVE.items():
+        for era_index, unit_id in ALL_UNITS:
             with self.subTest(era=era_index, unit=unit_id):
                 left, right = self._duel(unit_id)
                 left.cooldown = left.attack_interval  # hold so no attack interrupts the hit
@@ -445,7 +447,7 @@ class UnitStateMachineTest(unittest.TestCase):
                 self.assertIn(left.anim.animation, ("idle", "walk"))
 
     def test_death_plays_once_and_stays(self):
-        for era_index, unit_id in REPRESENTATIVE.items():
+        for era_index, unit_id in ALL_UNITS:
             with self.subTest(era=era_index, unit=unit_id):
                 left, right = self._duel(unit_id)
                 _apply_damage(left, left.max_health * 2.0)
@@ -458,6 +460,68 @@ class UnitStateMachineTest(unittest.TestCase):
                     step(left, 0.02, [right])
                 self.assertEqual(left.anim.animation, "death")  # settled, not restarted
                 self.assertFalse(left.anim.playing)
+
+
+class FullLifecycleSequenceTest(unittest.TestCase):
+    """A scripted frame-sequence check: every unit of every era, on both teams, plays all of
+    its declared states in order - walk, hit, idle, attack, death - and each one actually
+    advances through its frames rather than sitting on frame 0."""
+
+    @staticmethod
+    def _observe(f: Fighter, enemies: list[Fighter], seconds: float, seen: dict) -> None:
+        elapsed = 0.0
+        while elapsed < seconds:
+            step(f, 0.02, enemies)
+            seen.setdefault(f.anim.animation, set()).add(f.anim.frame)
+            elapsed += 0.02
+
+    def test_every_unit_plays_every_declared_state(self):
+        for era_index, unit_id in ALL_UNITS:
+            for side in (0, 1):
+                with self.subTest(era=era_index, unit=unit_id, side=side):
+                    model = frames_model(unit_id, side)
+                    seen: dict[str, set[int]] = {}
+                    enemy = Fighter(unit_id, 1 - side, 5000.0)  # out of range: nothing to fight
+                    enemy.health = enemy.max_health = 1e9
+                    f = Fighter(unit_id, side, 900.0 if side == 0 else 1600.0)
+                    # Walk: down the lane towards an enemy that is out of range.
+                    self._observe(f, [enemy], 1.2, seen)
+                    # Hit: a blow while the weapon is cooling down.
+                    f.cooldown = 999.0
+                    _apply_damage(f, 1.0)
+                    self._observe(f, [enemy], 0.6, seen)
+                    # Idle: in range of nothing and holding (cooling down beside a target).
+                    enemy.x = f.x + (f.radius + enemy.radius + 5.0) * (1 if side == 0 else -1)
+                    f.kite_radius = 0.0  # judge the idle pose, not the archer's retreat
+                    self._observe(f, [enemy], 1.5, seen)
+                    # Attack: a ready weapon in range swings through the whole cycle.
+                    f.cooldown = 0.0
+                    f.attack_range = max(f.attack_range, 12.0)
+                    self._observe(f, [enemy], f.attack_interval * 0.99, seen)
+                    # Death: the last blow plays the death cycle to its final frame.
+                    _apply_damage(f, f.max_health * 2.0)
+                    self._observe(f, [enemy], 1.2, seen)
+                    for cycle in CYCLES:
+                        self.assertIn(cycle, seen, f"{unit_id}/{side}: {cycle} never played")
+                        self.assertGreater(len(seen[cycle]), 1,
+                                           f"{unit_id}/{side}: {cycle} stuck on one frame")
+                    self.assertEqual(seen["attack"], set(range(model["attack"]["frames"])))
+                    self.assertEqual(seen["walk"], set(range(model["walk"]["frames"])))
+                    self.assertEqual(seen["death"], set(range(model["death"]["frames"])))
+                    self.assertEqual(f.anim.animation, "death")
+                    self.assertEqual(f.anim.frame, model["death"]["frames"] - 1)
+                    self.assertFalse(f.anim.playing)
+
+    def test_cycle_speeds_are_positive_and_one_shots_finish_before_removal(self):
+        # A corpse is removed after 1.4 s (`_tick_fighters`); the death cycle must be over by then.
+        for _era_index, unit_id in ALL_UNITS:
+            with self.subTest(unit=unit_id):
+                model = frames_model(unit_id, 0)
+                for cycle, row in model.items():
+                    self.assertGreater(row["speed"], 0.0, cycle)
+                    self.assertGreater(row["frames"], 1, cycle)
+                self.assertLess(model["death"]["frames"] / model["death"]["speed"], 1.4)
+                self.assertIn("death_timer > 1.4", BATTLE_SCRIPT)
 
 
 class TurretFrameMachineTest(unittest.TestCase):
