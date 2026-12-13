@@ -1,4 +1,4 @@
-# itch.io Release Checklist — Age Evolution Open Beta v0.1
+# itch.io Release Checklist — The Twelfth Age Open Beta v0.1
 
 This document prepares the Windows Open Beta v0.1 release on itch.io.
 The agent does not upload files to itch.io.
@@ -8,13 +8,13 @@ Jens completes the upload after all P0 blockers close.
 
 | Field | Value | Notes |
 | --- | --- | --- |
-| Release Title | `Age Evolution - Open Beta v0.1` | Locked beta name in `docs/factory/BETA_DECISIONS.md` |
+| Release Title | `The Twelfth Age - Open Beta v0.1` | Locked beta name in `docs/factory/BETA_DECISIONS.md` |
 | Version Label | `v0.1` (Open Beta) | Binary stamps `0.3.0` (`project.godot` + `export_presets.cfg`); align before upload |
 | Platform | Windows x64 (`.zip`) | No macOS, Linux, Web, or Steam build in beta scope |
 | Price | Free (`0 EUR`) | No paid tiers or microtransactions |
 | Engine | Godot `4.7.2-stable` | Compatibility renderer (`gl_compatibility`) |
-| Archive File | `AgeEvolution-OpenBeta-v0.1-win64.zip` | Built by `python scripts/package_release.py` after `scripts/export_windows.ps1` |
-| Archive Contents | `.itch.toml`, `AgeEvolution.exe`, `README.txt`, `THIRD_PARTY_NOTICES.txt`, `VERSION.txt` | Only these 5 player files at the ZIP root; `.itch.toml` stays at the top level for itch.io |
+| Archive File | `TheTwelfthAge-OpenBeta-v0.1-win64.zip` | Built by `python scripts/package_release.py` after `scripts/export_windows.ps1` |
+| Archive Contents | `.itch.toml`, `TheTwelfthAge.exe`, `README.txt`, `THIRD_PARTY_NOTICES.txt`, `VERSION.txt` | Only these 5 player files at the ZIP root; `.itch.toml` stays at the top level for itch.io |
 
 ## 2. Ready-to-Paste Store Page Copy
 
@@ -24,7 +24,7 @@ Command three eras of war in one lane. Build your army, mount turrets, advance y
 
 ### Full Description
 
-**Age Evolution** is an offline single-player 2D lane-war game.
+**The Twelfth Age** is an offline single-player 2D lane-war game.
 Two bases face each other across one battlefield.
 Supplies trickle in over time.
 Train soldiers, defend your tower with turrets, unlock stronger eras, and destroy the enemy base before yours falls.
@@ -68,9 +68,9 @@ Play two or three matches and share your notes here: `[INSERT GOOGLE FORM URL]`
 
 ### Install and SmartScreen Note for Players
 
-1. Download `AgeEvolution-OpenBeta-v0.1-win64.zip`.
+1. Download `TheTwelfthAge-OpenBeta-v0.1-win64.zip`.
 2. Extract the full archive into a new folder.
-3. Run `AgeEvolution.exe`.
+3. Run `TheTwelfthAge.exe`.
 4. This beta build does not carry a paid Windows code-signing certificate. If Windows Defender SmartScreen shows a warning, click **More info**, then click **Run anyway**.
 5. Read `THIRD_PARTY_NOTICES.txt` in the game folder or open **Credits & Licences** in the main menu.
 
@@ -113,14 +113,14 @@ powershell -ExecutionPolicy Bypass -File scripts/shoot.ps1 -Scene battle -Era 0 
    ```
 
    If Godot lives outside `tools/godot/`, pass `-GodotPath <path-to-Godot_v4.7.2-stable_win64_console.exe>` to `export_windows.ps1`. See `docs/release/PACKAGING.md` for exact outputs and Windows-only verification steps.
-4. Read `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.zip.sha256`, `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.manifest.json`, and `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.itch.md`.
-5. Extract `AgeEvolution-OpenBeta-v0.1-win64.zip` into a fresh desktop folder, run `scripts/verify_export.ps1 -ExePath <extracted-exe>`, and complete the 15-minute playtest in `docs/qa/HUMAN_PLAYTEST_SCRIPT.md`.
+4. Read `game/export/release/TheTwelfthAge-OpenBeta-v0.1-win64.zip.sha256`, `game/export/release/TheTwelfthAge-OpenBeta-v0.1-win64.manifest.json`, and `game/export/release/TheTwelfthAge-OpenBeta-v0.1-win64.itch.md`.
+5. Extract `TheTwelfthAge-OpenBeta-v0.1-win64.zip` into a fresh desktop folder, run `scripts/verify_export.ps1 -ExePath <extracted-exe>`, and complete the 15-minute playtest in `docs/qa/HUMAN_PLAYTEST_SCRIPT.md`.
 6. Check the current itch.io policy for AI-assisted or locally generated asset disclosure (`docs/RELEASE_PROCESS.md` section 4) and record the check date.
 7. Open the itch.io project dashboard:
-   - Set **Title** to `Age Evolution - Open Beta v0.1`.
+   - Set **Title** to `The Twelfth Age - Open Beta v0.1`.
    - Set **Classification** to `Game` and **Kind of project** to `Downloadable`.
    - Set **Pricing** to `No payments (Free)`.
-   - Upload `AgeEvolution-OpenBeta-v0.1-win64.zip` and mark the file as **Windows**.
+   - Upload `TheTwelfthAge-OpenBeta-v0.1-win64.zip` and mark the file as **Windows**.
    - Paste the store copy, upload final screenshots after `#3`, and insert the external Google Form URL.
    - Set visibility to **Restricted** or **Draft** first, test one fresh download from itch.io, then switch to **Public**.
 
@@ -134,7 +134,7 @@ python scripts/build_itch_bundle.py
 ```
 
 This runs the headless release export and stops on failure. The player ZIP is
-`game/export/itch/AgeEvolution-OpenBeta-v0.1-win64.zip`. Its root contains the embedded-PCK
+`game/export/itch/TheTwelfthAge-OpenBeta-v0.1-win64.zip`. Its root contains the embedded-PCK
 executable and itch play action. Check the adjacent checksum, file log and channel notes
 before following [fresh extraction and launch verification](PACKAGING.md#windows-only-verification-after-packaging).
 Upload is manual. The legacy Python `build_bundle` source snapshot is unsuitable for distribution.

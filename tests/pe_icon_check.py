@@ -13,7 +13,7 @@ Prints one JSON object and exits 0. The exit code is the verdict:
 The resource walk is the documented one: DOS header -> PE header -> optional header ->
 data directory 2 -> resource tree -> RT_GROUP_ICON (14) / RT_ICON (3).
 
-    python tests/pe_icon_check.py game/export/windows/AgeEvolution.exe --min-size 256
+    python tests/pe_icon_check.py game/export/windows/TheTwelfthAge.exe --min-size 256
 """
 
 from __future__ import annotations

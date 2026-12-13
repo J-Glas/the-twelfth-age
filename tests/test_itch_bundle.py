@@ -53,7 +53,7 @@ def main() -> int:
 
     # 2. Dev/test files are excluded, player files are not.
     expect(build.is_excluded(Path("tests/scene_smoke.gd")), "tests/ is excluded")
-    expect(build.is_excluded(Path("export/windows/AgeEvolution.exe")), "export/ is excluded")
+    expect(build.is_excluded(Path("export/windows/TheTwelfthAge.exe")), "export/ is excluded")
     expect(build.is_excluded(Path(".godot/imported/x")), ".godot/ is excluded")
     expect(build.is_excluded(Path("scripts/__pycache__/x.pyc")), "__pycache__ is excluded")
     expect(not build.is_excluded(Path("project.godot")), "project.godot ships")
@@ -70,13 +70,13 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         out1 = Path(tmp) / "one"
         result = build.build_bundle(ROOT, out1)
-        top = f"AgeEvolution-v{version}"
+        top = f"TheTwelfthAge-v{version}"
         bundle_dir = out1 / top
         zip_path = out1 / f"{top}.zip"
 
         expect(result["version"] == version, "build result carries the project.godot version")
         expect((bundle_dir / "VERSION.txt").read_text(encoding="utf-8").strip()
-               == f"Age Evolution v{version}", "VERSION.txt stamps the bundle")
+               == f"The Twelfth Age v{version}", "VERSION.txt stamps the bundle")
         expect(zip_path.is_file(), "the ZIP exists")
 
         manifest = json.loads((out1 / f"{top}.manifest.json").read_text(encoding="utf-8"))
@@ -120,7 +120,7 @@ def main() -> int:
 
         export = Path(tmp) / "windows"
         export.mkdir()
-        exe = export / "AgeEvolution.exe"
+        exe = export / "TheTwelfthAge.exe"
         exe.write_bytes(b"fixture")
         (export / "debug.pdb").touch()
         (export / "tests").mkdir()
@@ -132,9 +132,9 @@ def main() -> int:
         log = Path(result["fileLog"]).read_text(encoding="utf-8").splitlines()
         expect("EXCLUDE debug.pdb" in log and "EXCLUDE tests/" in log, "excluded export files logged")
         with zipfile.ZipFile(result["archive"]) as archive:
-            expect(archive.read("AgeEvolution.exe") == exe.read_bytes(), "Windows entry point")
-            expect(b'path = "AgeEvolution.exe"' in archive.read(".itch.toml"), "itch play action")
-            expect(set(archive.namelist()) == {"AgeEvolution.exe", ".itch.toml", "README.txt",
+            expect(archive.read("TheTwelfthAge.exe") == exe.read_bytes(), "Windows entry point")
+            expect(b'path = "TheTwelfthAge.exe"' in archive.read(".itch.toml"), "itch play action")
+            expect(set(archive.namelist()) == {"TheTwelfthAge.exe", ".itch.toml", "README.txt",
                                                "VERSION.txt", "THIRD_PARTY_NOTICES.txt"}, "player files only")
             expect(all(f"INCLUDE {name}" in log for name in archive.namelist()), "all entries logged")
         repeat = json.loads(subprocess.check_output(command, creationflags=flags))

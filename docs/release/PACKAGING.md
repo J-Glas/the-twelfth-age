@@ -1,4 +1,4 @@
-# Release Packaging — Age Evolution Open Beta v0.1
+# Release Packaging — The Twelfth Age Open Beta v0.1
 
 This document is the packaging runbook for the Windows itch.io bundle. It does not upload
 anything to itch.io and it does not invoke butler.
@@ -31,13 +31,13 @@ python scripts/package_release.py
 
 If the `python` launcher is not on `PATH`, use the project virtual environment's Python or
 `py -3` on Windows. On Linux and macOS the equivalent command is `python3 scripts/package_release.py`,
-but packaging the real release still requires the already exported `game/export/windows/AgeEvolution.exe`.
+but packaging the real release still requires the already exported `game/export/windows/TheTwelfthAge.exe`.
 
 Useful explicit form:
 
 ```powershell
 python scripts/package_release.py `
-  --executable game/export/windows/AgeEvolution.exe `
+  --executable game/export/windows/TheTwelfthAge.exe `
   --release-label OpenBeta-v0.1 `
   --output-dir game/export/release
 ```
@@ -75,7 +75,7 @@ is outside this packaging task.
 
 | Input | Purpose |
 | --- | --- |
-| `game/export/windows/AgeEvolution.exe` | Self-contained Windows game executable with the PCK embedded |
+| `game/export/windows/TheTwelfthAge.exe` | Self-contained Windows game executable with the PCK embedded |
 | `docs/release/PLAYER_README.txt` | Copied into the bundle as `README.txt` |
 | `game/THIRD_PARTY_NOTICES.txt` | Copied into the bundle unchanged |
 | `game/project.godot` | Supplies the product version written into `VERSION.txt` |
@@ -87,23 +87,23 @@ is outside this packaging task.
 The command writes everything under `game/export/release/`:
 
 ```text
-AgeEvolution-OpenBeta-v0.1-win64/
+TheTwelfthAge-OpenBeta-v0.1-win64/
   .itch.toml
-  AgeEvolution.exe
+  TheTwelfthAge.exe
   README.txt
   THIRD_PARTY_NOTICES.txt
   VERSION.txt
-AgeEvolution-OpenBeta-v0.1-win64.zip
-AgeEvolution-OpenBeta-v0.1-win64.zip.sha256
-AgeEvolution-OpenBeta-v0.1-win64.manifest.json
-AgeEvolution-OpenBeta-v0.1-win64.itch.md
-AgeEvolution-OpenBeta-v0.1-win64.files.log
+TheTwelfthAge-OpenBeta-v0.1-win64.zip
+TheTwelfthAge-OpenBeta-v0.1-win64.zip.sha256
+TheTwelfthAge-OpenBeta-v0.1-win64.manifest.json
+TheTwelfthAge-OpenBeta-v0.1-win64.itch.md
+TheTwelfthAge-OpenBeta-v0.1-win64.files.log
 ```
 
 The ZIP contains exactly the five player files listed above at the archive root, so `.itch.toml`
 remains a top-level itch.io manifest after installation. The executable embeds the game data, so
 no source, `tests/`, `tools/`, reports, scratch files, or asset-generation files are copied.
-`.itch.toml` marks `AgeEvolution.exe` as the itch.io `play` action. The generated `.itch.md` file
+`.itch.toml` marks `TheTwelfthAge.exe` as the itch.io `play` action. The generated `.itch.md` file
 is packaging metadata for the uploader, not a player file.
 
 The file log lists included ZIP paths and excluded siblings of the input executable.
@@ -136,24 +136,24 @@ empty `"failed"` array. The check count may grow when the structural contract gr
 These steps require Windows, the exported PE executable, PowerShell, Godot, and the Windows
 export templates. They are intentionally documented rather than performed on a Linux worker:
 
-1. Extract `AgeEvolution-OpenBeta-v0.1-win64.zip` into a fresh empty folder.
+1. Extract `TheTwelfthAge-OpenBeta-v0.1-win64.zip` into a fresh empty folder.
 2. Run the export verifier against the extracted executable:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts/verify_export.ps1 `
-     -ExePath "<fresh-folder>\AgeEvolution.exe"
+     -ExePath "<fresh-folder>\TheTwelfthAge.exe"
    ```
 
 3. For renderer evidence, repeat with `-Interactive`; a headless run is not evidence that
    windowed rendering works.
 4. Compare the fresh-folder files and hashes with
-   `AgeEvolution-OpenBeta-v0.1-win64.manifest.json`.
+   `TheTwelfthAge-OpenBeta-v0.1-win64.manifest.json`.
 5. Complete the manual playtest in `docs/qa/HUMAN_PLAYTEST_SCRIPT.md` before publication.
 
 ## itch.io upload boundary
 
 Do not upload from this repository automation. Jens manually uploads
-`AgeEvolution-OpenBeta-v0.1-win64.zip` in the itch.io dashboard and marks it as Windows.
+`TheTwelfthAge-OpenBeta-v0.1-win64.zip` in the itch.io dashboard and marks it as Windows.
 Butler remains out of scope. If a later owner-approved process uses butler, the generated
 `*.itch.md` notes explain that the versioned build directory—not the repository root—is the
 push source for the `windows` channel.

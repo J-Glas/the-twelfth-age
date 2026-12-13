@@ -2,7 +2,7 @@
  "schema": 1,
  "pack": "age-evolution-original-audio",
  "version": "1.0.0",
- "title": "Age Evolution - Original Audio Pack",
+ "title": "The Twelfth Age - Original Audio Pack",
  "about": "Original procedural audio for the five-era prototype. Every sample is synthesised from parameters in aeaudio/catalogue.py by a CPU-only, standard-library Python pipeline. No recordings, no third-party samples, no model weights, no network, no GPU.",
  "deterministic": true,
  "determinism": "seed = splitmix64(fnv1a(pack id, sound id, pipeline version)); float DSP only; no clock, no OS randomness",

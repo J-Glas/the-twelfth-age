@@ -25,6 +25,6 @@ Where any detail is unspecified, match **Age of War 1**.
 ## Release Scope & Canonical Pointers
 - **Settings**: Master volume slider, Mute toggle, Fullscreen toggle, saved locally.
 - **End Screen**: Time played, Era reached, Difficulty, Units killed + `Restart` and `Main Menu`.
-- **Distribution**: Windows `.zip` on itch.io (`Age Evolution - Open Beta v0.1`). No in-game survey (Google Form link on itch.io page).
+- **Distribution**: Windows `.zip` on itch.io (`The Twelfth Age - Open Beta v0.1`). No in-game survey (Google Form link on itch.io page).
 - **Hard Cuts**: No Endless Mode, no 4th era, no mid-match save/load, no achievements, no Steam build, no extra languages.
 - **Canonical Data**: `game/data/balance.json`, `game/data/units.json`, `game/data/ages.json`, `game/data/specials.json`, `game/data/structures.json`, `assets/packs/LICENSES.json`.

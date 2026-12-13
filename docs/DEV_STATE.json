@@ -2,7 +2,7 @@
  "schema": 1,
  "_about": "Persistent development state. A fresh agent or session reads this file first: it states where the project is, what is verified, and what to do next. Written by the controller and by hand at milestone boundaries. Never edited to make a status look better than the evidence.",
  "updated": "2026-12-13T02:45:00Z",
- "project": "Age Evolution",
+ "project": "The Twelfth Age",
  "phase": "alpha01",
  "currentMilestone": "M4c",
  "currentTask": "units: the rosters still wear the delivered sheets, so the eras are art-coherent everywhere except the soldiers (OA-5)",

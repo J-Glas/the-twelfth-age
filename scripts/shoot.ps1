@@ -42,8 +42,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $godot = Join-Path $root 'tools/godot/Godot_v4.7.2-stable_win64_console.exe'
-if (-not (Test-Path $godot) -and -not [string]::IsNullOrWhiteSpace($env:AGE_EVOLUTION_GODOT) -and (Test-Path $env:AGE_EVOLUTION_GODOT)) {
-    $godot = $env:AGE_EVOLUTION_GODOT
+if (-not (Test-Path $godot) -and -not [string]::IsNullOrWhiteSpace($env:THE_TWELFTH_AGE_GODOT) -and (Test-Path $env:THE_TWELFTH_AGE_GODOT)) {
+    $godot = $env:THE_TWELFTH_AGE_GODOT
 }
 $dir = Join-Path $root 'reports/screenshots'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null

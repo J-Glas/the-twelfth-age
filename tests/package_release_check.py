@@ -26,10 +26,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "package_release.py"
 FIXED_ZIP_TIME = (1980, 1, 1, 0, 0, 0)
-BUILD_NAME = "AgeEvolution-OpenBeta-v0.1-win64"
+BUILD_NAME = "TheTwelfthAge-OpenBeta-v0.1-win64"
 EXPECTED_PLAYER_FILES = {
     ".itch.toml",
-    "AgeEvolution.exe",
+    "TheTwelfthAge.exe",
     "README.txt",
     "THIRD_PARTY_NOTICES.txt",
     "VERSION.txt",
@@ -94,7 +94,7 @@ def main() -> int:
         if not condition:
             failed.append(name)
 
-    with tempfile.TemporaryDirectory(prefix="age_evolution_package_check_") as temporary:
+    with tempfile.TemporaryDirectory(prefix="the_twelfth_age_package_check_") as temporary:
         work = Path(temporary)
         fixture_exe = work / "FixtureExecutable.exe"
         fixture_exe.write_bytes(b"fixture executable payload\n")
@@ -183,11 +183,11 @@ def main() -> int:
         expect("itch_channel=windows" in version_text, "VERSION.txt carries the itch channel")
 
         itch_text = (build_dir / ".itch.toml").read_text(encoding="utf-8")
-        expect("[[actions]]" in itch_text and 'path = "AgeEvolution.exe"' in itch_text,
-               ".itch.toml names AgeEvolution.exe as the play action")
+        expect("[[actions]]" in itch_text and 'path = "TheTwelfthAge.exe"' in itch_text,
+               ".itch.toml names TheTwelfthAge.exe as the play action")
         itch_toml = tomllib.loads(itch_text)
         expect(itch_toml.get("actions", [{}])[0].get("name") == "play"
-               and itch_toml.get("actions", [{}])[0].get("path") == "AgeEvolution.exe",
+               and itch_toml.get("actions", [{}])[0].get("path") == "TheTwelfthAge.exe",
                ".itch.toml is valid TOML with the expected play action")
         notes_text = notes_file.read_text(encoding="utf-8")
         expect("`windows`" in notes_text and "butler push" in notes_text and "not run" in notes_text,

@@ -1,4 +1,4 @@
-# LICENSES — Age Evolution
+# LICENSES — The Twelfth Age
 
 Every dependency and model weight is free for commercial use. Verified against
 upstream license files / HuggingFace metadata on 2026-12-08.
@@ -37,7 +37,7 @@ that is a store-policy matter, not a license restriction.
 
 | Category | Examples | Status |
 |---|---|---|
-| **Age Evolution source code and design** | `game/`, `pipelines/`, `scripts/`, `tests/`, `units/`, `docs/` | proprietary, all rights reserved by the project owner. **No open-source licence is applied.** |
+| **The Twelfth Age source code and design** | `game/`, `pipelines/`, `scripts/`, `tests/`, `units/`, `docs/` | proprietary, all rights reserved by the project owner. **No open-source licence is applied.** |
 | **Third-party code** | Godot (MIT), ComfyUI (GPL-3.0), Sprite Forge (MIT), Python libraries (PSF/BSD/HPND/Apache-2.0) | used as tools, not redistributed with the game; see the table above and `docs/DEPENDENCIES.md` |
 | **AI model weights** | FLUX.2 Klein 4B, Qwen3 4B encoder, FLUX.2 VAE, pixel-art LoRA, BiRefNet | Apache-2.0 / MIT per the pinned catalogue; never committed or redistributed. `docs/MODEL_MANIFEST.md` records each file |
 | **Generated game assets** | every file in `assets/phase02`, `assets/phase03`, `assets/phase04`, `assets/approved` | original output of the models above plus human curation. Treated as project property |
@@ -58,7 +58,7 @@ Two honest limits on this document:
 
 The reasoning above separates tools from distributed code. Godot is the one component on
 the wrong side of that line: the engine binary **is** distributed inside
-`game/export/windows/AgeEvolution.exe`, so its MIT notice must accompany the copy.
+`game/export/windows/TheTwelfthAge.exe`, so its MIT notice must accompany the copy.
 
 Decision, recorded here as the wording record:
 
@@ -68,7 +68,7 @@ Decision, recorded here as the wording record:
 | Packaging | `game/export_presets.cfg` → `include_filter="THIRD_PARTY_NOTICES.txt"` (a `.txt` is not a resource, so `export_filter="all_resources"` alone would not carry it) |
 | In-game surface | `game/scenes/credits.tscn`, reachable from the main menu ("Credits & Licences"). It **reads the packaged file** with `FileAccess`; the text is not copied into GDScript, so the screen cannot drift from the file the release ships |
 | Engine notice | Reproduced verbatim from `Engine.get_license_text()` in a build of the same engine version (4.7.2-stable, build `ed1daf0bf`), not retyped from memory |
-| Project line | `Age Evolution / Copyright (c) 2026 Jens Glasbrenner. All rights reserved.` — the same identity the repository's own commits carry. The project still offers no open-source licence for its own code, design, data or art |
+| Project line | `The Twelfth Age / Copyright (c) 2026 Jens Glasbrenner. All rights reserved.` — the same identity the repository's own commits carry. The project still offers no open-source licence for its own code, design, data or art |
 | Not repeated | The copyright notices for the third-party libraries compiled into Godot (102 components, `Engine.get_copyright_info()`). They belong to the engine distribution and are listed in Godot's own `COPYRIGHT.txt`; the notice points there instead of guessing at a partial list |
 | Verification | The `export` suite reports two independent facts: `scripts/verify_export.ps1` finds `THIRD_PARTY_NOTICES.txt` in the packaged file list inside the executable, and `game/scripts/selftest.gd` — running inside the shipped build — opens the file from `res://` and asserts the engine copyright, the MIT grant and the project line are in it |
 

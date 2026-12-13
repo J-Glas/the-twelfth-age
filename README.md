@@ -1,4 +1,4 @@
-# Age Evolution
+# The Twelfth Age
 
 An original spiritual successor to classic early-2000s browser-based 2D strategy
 games, built with Godot 4. Fully offline, single-player, data-driven, with locally
@@ -8,6 +8,20 @@ Private repository: `https://github.com/J-Glas/age-evolution` (private, owner
 `J-Glas`). Nothing in this project is published, released or licensed for reuse;
 see `docs/LICENSES.md` for the ownership split between this project and its
 third-party dependencies.
+
+## Upgrade compatibility
+
+The Twelfth Age keeps the original Windows Godot user directory for
+`presentation_settings.json` and `guide_mastery.json`. Both files load in place
+without conversion. Keep the custom directory in `game/project.godot` when
+changing the display name. Build hosts using environment overrides should set
+`THE_TWELFTH_AGE_GODOT` and `THE_TWELFTH_AGE_EXPORT_TEMPLATES`.
+
+Historical reports, archived plans, screenshots and verified build records
+retain the names used when they were produced. Repository identifiers and
+existing backup locations also stay unchanged. A future repository rename
+would require updating Git remotes, AgentOps registration and queue routing,
+checkout paths, hooks, backup and recovery commands, and repository links.
 
 ## Status
 
@@ -134,4 +148,4 @@ Stop/cleanup: `scripts/stop_all.sh`, `scripts/cleanup.sh`.
   installs, no PATH or registry changes, localhost only, no paid APIs.
 - Docs are the source of truth; a change updates them in the same commit.
 - Conventional Commits, atomic commits at milestones. Never `git add .`.
-- No open-source licence is applied to Age Evolution itself.
+- No open-source licence is applied to The Twelfth Age itself.
