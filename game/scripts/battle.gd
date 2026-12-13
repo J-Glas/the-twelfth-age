@@ -187,6 +187,22 @@ var result: String = ""
 var _match_started_at: float = 0.0
 var _match_ended_at: float = -1.0
 var _era_one_at: Dictionary = {}
+## The log tag of the run-log lines and the sim-time spacing of the periodic `resources`
+## samples. Declared here, beside the pacing timestamps, because both are measurement only.
+const RUN_LOG_TAG := "RUNLOG"
+const RUN_LOG_SAMPLE_SECONDS := 30.0
+## Run-log instrumentation (issue #25, measurement only): a match started with
+## {"run_log": true} in setup() or with --run-log on the command line prints one
+## `RUNLOG {json}` line per event - match start/end, every unit spawn, every era advance
+## attempt and success, and a resource sample every RUN_LOG_SAMPLE_SECONDS of sim time -
+## and keeps the same events in `run_log_events` so an in-process harness can assert on
+## them. It changes no rule and draws no RNG; with the log off it costs one boolean check
+## per event and nothing is printed.
+var _run_log_enabled: bool = false
+var _run_log_seed: int = 0
+var _run_log_seq: int = 0
+var _run_log_next_sample: float = RUN_LOG_SAMPLE_SECONDS
+var run_log_events: Array = []
 ## Set when the data a match needs could not be read. The battlefield then stays empty and
 ## the clock stays at zero: a match on a broken data set is not a match (REQ-H05).
 var data_failed: bool = false
@@ -375,6 +391,11 @@ func setup(options: Dictionary = {}) -> void:
 	_match_started_at = 0.0
 	_match_ended_at = -1.0
 	_era_one_at = {}
+	_run_log_enabled = bool(options.get("run_log", false)) or _perf_flag("--run-log")
+	_run_log_seed = int(options.get("seed", 1))
+	_run_log_seq = 0
+	_run_log_next_sample = RUN_LOG_SAMPLE_SECONDS
+	run_log_events.clear()
 	_next_uid = 1
 	_next_order_id = 1
 	projectiles.clear()
@@ -394,6 +415,12 @@ func setup(options: Dictionary = {}) -> void:
 	if options.get("no_hud", false) and hud != null:
 		hud.queue_free()
 		hud = null
+	if _run_log_enabled:
+		_run_log_event("match_start", {
+			"seed": _run_log_seed,
+			"difficulty": difficulty_id,
+			"starting_era": era_index(SIDE_PLAYER),
+		})
 
 
 func _refuse_start() -> void:
@@ -1062,7 +1089,13 @@ func can_advance_era(side: int) -> Dictionary:
 
 func advance_era(side: int) -> bool:
 	var check := can_advance_era(side)
+	var required := era_advance_experience(side)
 	if not bool(check["ok"]):
+		_run_log_event("era_advance", {
+			"side": _run_log_side_name(side), "ok": false,
+			"reason": String(check["reason"]), "era": era_index(side),
+			"experience": snappedf(experience(side), 0.01), "required": snappedf(required, 0.01),
+		})
 		refused.emit(side, String(check["reason"]))
 		return false
 	economy[side]["era_index"] = era_index(side) + 1
@@ -1090,6 +1123,11 @@ func advance_era(side: int) -> bool:
 	_spawn_era_change(side)
 	_kick(3.0)
 	era_advanced.emit(side, era_index(side))
+	_run_log_event("era_advance", {
+		"side": _run_log_side_name(side), "ok": true,
+		"reason": "", "era": era_index(side),
+		"experience": snappedf(experience(side), 0.01), "required": snappedf(required, 0.01),
+	})
 	return true
 
 
@@ -1305,6 +1343,7 @@ func step(delta: float) -> void:
 	if ended or paused:
 		return
 	match_time += delta
+	_tick_run_log()
 	_tick_economy(delta)
 	_tick_queue(delta)
 	_tick_ai(delta)
@@ -1472,6 +1511,65 @@ func _emit_soak_end() -> void:
 		"ended": ended,
 		"samples": _soak_samples,
 	}))
+
+
+# --- run log ----------------------------------------------------------------------------
+## One parseable line per event, the same convention as the SOAK lines above: single-line JSON
+## after the RUNLOG tag, timestamped on the simulation's own clock (`t`), so
+## tests/run_log_check.py can fold the timeline without understanding GDScript. The events are
+## also appended to `run_log_events`, so game/tests/run_log.gd can assert on them in-process.
+
+
+func _run_log_event(event: String, fields: Dictionary = {}) -> void:
+	if not _run_log_enabled:
+		return
+	_run_log_seq += 1
+	var row: Dictionary = {"seq": _run_log_seq, "t": snappedf(match_time, 0.01), "event": event}
+	for key in fields:
+		row[key] = fields[key]
+	run_log_events.append(row)
+	print(RUN_LOG_TAG + " " + JSON.stringify(row))
+
+
+func _run_log_side_name(side: int) -> String:
+	return "player" if side == SIDE_PLAYER else "enemy"
+
+
+func _run_log_resources() -> Dictionary:
+	## The key resource totals per side - the supplies bank and the experience that buys the
+	## ladder, beside the era they sit in and the bodies the bank has produced.
+	var sides := {}
+	for side in SIDES:
+		sides[_run_log_side_name(side)] = {
+			"era": era_index(side),
+			"supplies": snappedf(supplies(side), 0.01),
+			"experience": snappedf(experience(side), 0.01),
+			"units": units_of(side).size(),
+			"trained": int(economy[side].get("units_trained", 0)),
+			"kills": int(economy[side].get("kills", 0)),
+			"lost": int(economy[side].get("units_lost", 0)),
+		}
+	return sides
+
+
+func _tick_run_log() -> void:
+	## A `resources` sample every RUN_LOG_SAMPLE_SECONDS of sim time, so the timeline shows
+	## where the economy actually went instead of only where the match ended.
+	if not _run_log_enabled:
+		return
+	if match_time >= _run_log_next_sample:
+		_run_log_next_sample += RUN_LOG_SAMPLE_SECONDS
+		_run_log_event("resources", {"sides": _run_log_resources()})
+
+
+func _run_log_match_end(cause: String) -> void:
+	## The terminator: a final resource sample and the match_end event, so a log without a
+	## match_end line is a match that ended abnormally - the same crash signal the soak log
+	## carries with SOAK-END.
+	if not _run_log_enabled:
+		return
+	_run_log_event("resources", {"sides": _run_log_resources()})
+	_run_log_event("match_end", {"result": result, "cause": cause})
 
 
 func _update_fps_label() -> void:
@@ -1992,6 +2090,7 @@ func _end_match(winner_side: int) -> void:
 	if _audio != null:
 		_audio.play("victory" if result == "victory" else "defeat", 0.0)
 	match_ended.emit(result)
+	_run_log_match_end("base_fell")
 
 
 func _check_end() -> void:
@@ -2018,6 +2117,7 @@ func _check_end() -> void:
 		_clear_pending_specials()
 		_clear_fading_trails()
 		match_ended.emit(result)
+		_run_log_match_end("time_limit")
 
 
 func _separate() -> void:
@@ -2071,6 +2171,9 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.state = "advance"
 	entities.append(f)
 	_build_unit_view(f)
+	_run_log_event("unit_spawn", {
+		"side": _run_log_side_name(side), "unit_id": unit_id, "uid": f.uid,
+	})
 
 
 func spawn_unit_at(side: int, unit_id: String, x: float) -> Fighter:

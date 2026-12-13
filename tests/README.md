@@ -38,3 +38,17 @@ Windows desktop — local Windows build (`scripts/package_windows_zip.ps1`), itc
 push dry-run, in-game visual playtest, gamepad/keyboard input pass — are listed in
 `docs/windows-verification.md` and are each marked non-blocking manual QA. If such an item is
 unrun or red at release time, record `BLOCKED` / `NOT VERIFIED`, never `PASS`.
+
+`run_log_check.py` is the issue #25 instrumentation evidence: `python tests/run_log_check.py`
+plays one default match headless through `game/tests/run_log.gd` with the battle's opt-in run
+log on (`{"run_log": true}` in `setup()`, or `--run-log` on the command line), which prints one
+`RUNLOG {json}` line per event — match start/end, every unit spawn, every era advance
+attempt/success, and a `resources` sample every 30 s of sim time. The check folds those lines
+into a run log under `reports/_run_log/<UTC timestamp>/run_log.jsonl` (git-ignored) and prints
+the duration breakdown: time to the first era-advance attempt/success, match duration, event
+counts and the resource samples. With a Godot binary on the host it runs live (or `--replay FILE`
+a saved run_log stdout); without one the live capture is reported SKIP — the engine run is the
+documented Windows step, never a CI blocker — and the recorded totals from
+`tests/fixtures/smoke_default_match_replay.json` are summarized instead. It asserts the log's
+shape (one match_start first, one match_end last, monotonic timestamps, agreement with the
+battle's own era-1 timestamp), never a pacing band.
