@@ -163,6 +163,14 @@ var time_scale: float = 1.0
 var paused: bool = false
 var ended: bool = false
 var result: String = ""
+## Match-pacing instrumentation (measurement only; it changes no rule and draws no RNG). The
+## sim-clock reading of the three moments a pacing measurement needs: when the match started,
+## when each side first reached era 1, and when the match ended. Recorded by setup(),
+## advance_era() and the end paths, read through snapshot()["durations"]. They are
+## deliberately absent from state_lines(), so the deterministic fingerprint does not see them.
+var _match_started_at: float = 0.0
+var _match_ended_at: float = -1.0
+var _era_one_at: Dictionary = {}
 ## Set when the data a match needs could not be read. The battlefield then stays empty and
 ## the clock stays at zero: a match on a broken data set is not a match (REQ-H05).
 var data_failed: bool = false
@@ -239,6 +247,26 @@ var _bounds: Dictionary = {}
 ## and probed with `has_method()` before every call, which meant renaming the callback
 ## silently stopped the training queue from refreshing and nothing anywhere said so.
 var hud: BattleHud = null
+
+## --- performance counter and soak logging ----------------------------------------------
+## The in-game FPS/frame-time counter and the structured log lines a soak run parses
+## (docs/qa/SOAK_TEST.md). Both are off unless asked for on the command line: `--fps-counter`
+## shows the on-screen readout, `--soak` prints one `SOAK {json}` line per SOAK_SAMPLE_SECONDS
+## of wall time and one `SOAK-END {json}` line per finished match, so a full-match soak log
+## carries avg/min FPS, frame-time spikes, memory growth and the crash signal (a missing
+## SOAK-END) that tests/soak_check.py judges.
+const SOAK_SAMPLE_SECONDS := 5.0
+## How many recent frames the frame-time percentiles are computed over (4 s at 60 FPS).
+const FRAME_WINDOW := 240
+
+var _frame_ms: Array = []
+var _wall_s: float = 0.0
+var _soak_wall_s: float = 0.0
+var _soak_samples: int = 0
+var _soak_end_reported: bool = false
+var _counter_wall_s: float = 0.0
+var _fps_layer: CanvasLayer = null
+var _fps_label: Label = null
 
 
 func _ready() -> void:
@@ -326,7 +354,11 @@ func setup(options: Dictionary = {}) -> void:
 	match_time = 0.0
 	paused = false
 	ended = false
+	_soak_end_reported = false
 	result = ""
+	_match_started_at = 0.0
+	_match_ended_at = -1.0
+	_era_one_at = {}
 	_next_uid = 1
 	_next_order_id = 1
 	projectiles.clear()
@@ -1018,6 +1050,9 @@ func advance_era(side: int) -> bool:
 		refused.emit(side, String(check["reason"]))
 		return false
 	economy[side]["era_index"] = era_index(side) + 1
+	# Pacing instrumentation: the first time a side climbs to era 1, on the sim clock.
+	if era_index(side) == 1 and not _era_one_at.has(side):
+		_era_one_at[side] = match_time
 	var era := data.era(era_index(side))
 	var base: Fighter = bases[side]
 	var new_max := float(era.get("base_health", base.max_health))
@@ -1310,6 +1345,7 @@ func _tick_attrition(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_track_performance(delta)
 	if paused:
 		return
 	_pan_from_input(delta)
@@ -1319,6 +1355,136 @@ func _process(delta: float) -> void:
 	_refresh_structure_damage()
 	_tick_turret_frames(delta)
 	_tick_shake(delta)
+
+
+func _exit_tree() -> void:
+	# A normal quit mid-match still terminates the soak log properly; a crash cannot, and
+	# that difference is exactly the crash signal the log parser reads.
+	if _perf_flag("--soak") and not _soak_end_reported and _soak_samples > 0:
+		_soak_end_reported = true
+		_emit_soak_end()
+
+
+static func _perf_flag(flag: String) -> bool:
+	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+		if arg == flag:
+			return true
+	return false
+
+
+func _track_performance(delta: float) -> void:
+	## Frame-time bookkeeping for the on-screen counter and the soak log. Runs before the
+	## pause check: a paused match still renders, and its frame time is still real.
+	_wall_s += delta
+	_frame_ms.append(delta * 1000.0)
+	if _frame_ms.size() > FRAME_WINDOW:
+		_frame_ms.pop_front()
+	if _perf_flag("--fps-counter"):
+		_counter_wall_s += delta
+		if _counter_wall_s >= 0.25:
+			_counter_wall_s = 0.0
+			_update_fps_label()
+	if not _perf_flag("--soak"):
+		return
+	_soak_wall_s += delta
+	if _soak_wall_s >= SOAK_SAMPLE_SECONDS:
+		_soak_wall_s = 0.0
+		_emit_soak_sample()
+	if ended and not _soak_end_reported:
+		_soak_end_reported = true
+		_emit_soak_end()
+
+
+func _frame_stats() -> Dictionary:
+	## FPS and frame-time percentiles over the last FRAME_WINDOW frames. The window is short
+	## on purpose: a soak cares about the recent past, not about a whole-match average.
+	if _frame_ms.is_empty():
+		return {"fps": 0.0, "frame_ms_avg": 0.0, "frame_ms_p95": 0.0, "frame_ms_max": 0.0}
+	var total := 0.0
+	var worst := 0.0
+	for ms in _frame_ms:
+		total += ms
+		worst = maxf(worst, ms)
+	var sorted := _frame_ms.duplicate()
+	sorted.sort()
+	var avg := total / _frame_ms.size()
+	return {
+		"fps": roundf(1000.0 / avg * 10.0) / 10.0 if avg > 0.0 else 0.0,
+		"frame_ms_avg": roundf(avg * 100.0) / 100.0,
+		"frame_ms_p95": roundf(_percentile(sorted, 0.95) * 100.0) / 100.0,
+		"frame_ms_max": roundf(worst * 100.0) / 100.0,
+	}
+
+
+static func _percentile(sorted_values: Array, p: float) -> float:
+	if sorted_values.is_empty():
+		return 0.0
+	var idx := clampi(int(ceil(p * (sorted_values.size() - 1))), 0, sorted_values.size() - 1)
+	return float(sorted_values[idx])
+
+
+func _emit_soak_sample() -> void:
+	## One parseable line per soak window. Every number the beta soak gates judge
+	## (tests/soak_check.py) is in this line: FPS, frame-time avg/p95/max, and the memory
+	## monitors the engine exposes. Single-line JSON after the SOAK tag so a log parser
+	## never has to understand GDScript.
+	_soak_samples += 1
+	var stats := _frame_stats()
+	print("SOAK " + JSON.stringify({
+		"sample": _soak_samples,
+		"wall_s": roundf(_wall_s * 10.0) / 10.0,
+		"match_s": roundf(match_time * 10.0) / 10.0,
+		"fps": stats["fps"],
+		"frame_ms_avg": stats["frame_ms_avg"],
+		"frame_ms_p95": stats["frame_ms_p95"],
+		"frame_ms_max": stats["frame_ms_max"],
+		"mem_static_mb": roundf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0 * 10.0) / 10.0,
+		"mem_static_max_mb": roundf(Performance.get_monitor(Performance.MEMORY_STATIC_MAX) / 1048576.0 * 10.0) / 10.0,
+		"objects": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+		"resources": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
+	}))
+
+
+func _emit_soak_end() -> void:
+	## The soak log's terminator: one line per finished match. A soak log without this line
+	## ended abnormally (crash or kill), which tests/soak_check.py counts as a crash.
+	print("SOAK-END " + JSON.stringify({
+		"wall_s": roundf(_wall_s * 10.0) / 10.0,
+		"match_s": roundf(match_time * 10.0) / 10.0,
+		"result": result,
+		"ended": ended,
+		"samples": _soak_samples,
+	}))
+
+
+func _update_fps_label() -> void:
+	## The on-screen counter (`--fps-counter`): a small readout pinned to the top-right of the
+	## window on its own CanvasLayer, so it draws above the HUD and never intercepts input.
+	## Created lazily, so a normal run carries no extra node.
+	if _fps_label == null or not is_instance_valid(_fps_label):
+		_fps_layer = CanvasLayer.new()
+		_fps_layer.name = "FpsCounter"
+		_fps_layer.layer = 100
+		add_child(_fps_layer)
+		_fps_label = Label.new()
+		_fps_label.name = "FpsLabel"
+		_fps_label.anchor_left = 1.0
+		_fps_label.anchor_right = 1.0
+		_fps_label.offset_left = -240.0
+		_fps_label.offset_right = -8.0
+		_fps_label.offset_top = 8.0
+		_fps_label.offset_bottom = 28.0
+		_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_fps_label.add_theme_font_size_override("font_size", 14)
+		_fps_label.add_theme_color_override("font_color", Color(0.92, 0.93, 0.96))
+		_fps_label.add_theme_color_override("font_outline_color", Color(0.05, 0.055, 0.075))
+		_fps_label.add_theme_constant_override("outline_size", 4)
+		_fps_layer.add_child(_fps_label)
+	var stats := _frame_stats()
+	_fps_label.text = "FPS %s  |  frame %s / p95 %s / max %s ms" % [
+		str(stats["fps"]), str(stats["frame_ms_avg"]),
+		str(stats["frame_ms_p95"]), str(stats["frame_ms_max"])]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1762,6 +1928,8 @@ func _end_match(winner_side: int) -> void:
 		return
 	ended = true
 	result = "victory" if winner_side == SIDE_PLAYER else "defeat"
+	if _match_ended_at < 0.0:
+		_match_ended_at = match_time
 	# The clock stops here, so an effect still counting down would hang over a frozen field
 	# for the rest of the session. Nothing outlives the match it belongs to (REQ-I02).
 	_fx.clear()
@@ -1784,6 +1952,8 @@ func _check_end() -> void:
 	if match_time >= limit:
 		# Time limit: the side with the healthier base wins; equal fractions are a draw.
 		ended = true
+		if _match_ended_at < 0.0:
+			_match_ended_at = match_time
 		var player_fraction: float = bases[SIDE_PLAYER].health / bases[SIDE_PLAYER].max_health
 		var enemy_fraction: float = bases[SIDE_ENEMY].health / bases[SIDE_ENEMY].max_health
 		if abs(player_fraction - enemy_fraction) < 0.02:
@@ -3270,6 +3440,37 @@ func snapshot() -> Dictionary:
 		"sides": sides,
 		"entities": entities.size(),
 		"projectiles": projectiles.size(),
+		"durations": _duration_report(),
+	}
+
+
+func _duration_report() -> Dictionary:
+	## The pacing measurement of the match on the simulation's own clock: the three recorded
+	## timestamps (start, first era-1 reach per side and overall, end) and the two durations
+	## derived from them, era-1 time and total time. -1.0 marks "never happened": a match
+	## still running has no end, a side that never climbed has no era-1 time.
+	var by_side := {}
+	var first := -1.0
+	for side in SIDES:
+		var at := float(_era_one_at.get(side, -1.0))
+		by_side["player" if side == SIDE_PLAYER else "enemy"] = snappedf(at, 0.01)
+		if at >= 0.0 and (first < 0.0 or at < first):
+			first = at
+	var era_one_seconds := -1.0
+	if first >= 0.0:
+		era_one_seconds = snappedf(first - _match_started_at, 0.01)
+	var total_seconds := -1.0
+	if _match_ended_at >= 0.0:
+		total_seconds = snappedf(_match_ended_at - _match_started_at, 0.01)
+	return {
+		"started_at_seconds": snappedf(_match_started_at, 0.01),
+		"era_one_at_seconds": snappedf(first, 0.01),
+		"era_one_by_side": by_side,
+		"ended_at_seconds": snappedf(_match_ended_at, 0.01),
+		"era_one_seconds": era_one_seconds,
+		"total_seconds": total_seconds,
+		"ended": ended,
+		"result": result,
 	}
 
 
@@ -3340,3 +3541,4 @@ func state_fingerprint() -> String:
 	## same seed and the same sequence of calls; a change to the rules that alters the match
 	## changes it.
 	return "\n".join(state_lines()).sha256_text()
+# gdlint: ignore=max-file-lines
