@@ -95,6 +95,7 @@ func _run_all() -> void:
 	_test_presentation_settings()
 	_test_recruitment()
 	_test_training_queue()
+	_test_playtest_regressions()
 	_test_era_specials()
 	_test_era_turrets()
 	_test_end_overlay()
@@ -1336,6 +1337,50 @@ func _test_era_turrets() -> void:
 		var turret = battle.turrets_of(Battle.SIDE_PLAYER)[0]
 		check(turret.attack_type == String(turret_row.get("attack_type", "")),
 			"REQ-A03 the turret on the field fights as its row says", turret.attack_type)
+	battle.free()
+
+
+func _test_playtest_regressions() -> void:
+	var battle := BATTLE_SCENE.instantiate() as Battle
+	battle.setup({"seed": 31, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var side := Battle.SIDE_PLAYER
+	var unit_id := String(battle.data.roster(0)[0])
+	battle.economy[side]["supplies"] = 100000.0
+	for index in range(3):
+		battle.train_unit(side, unit_id)
+	var slot: Button = battle.hud._queue_slots[0]
+	slot.button_down.emit()
+	battle.step(battle.build_seconds(unit_id))
+	slot.pressed.emit()
+	check(battle.queue_of(side).size() == 2, "QA-01 release cannot cancel a shifted order")
+	for click in range(2):
+		slot.button_down.emit()
+		slot.pressed.emit()
+	check(battle.queue_of(side).size() == 1, "QA-01 double click cancels one order")
+
+	var unit = battle.units_of(side)[0]
+	battle._spawn_footfall(unit)
+	check(battle._footstep_at.has(unit.uid), "QA-07 marching records the unit")
+	battle._remove(unit)
+	check(not battle._footstep_at.has(unit.uid), "QA-07 removal releases the footstep timer")
+
+	battle.economy[side]["experience"] = 100000.0
+	battle.hud._advance_era()
+	battle.hud._advance_era()
+	check(battle.era_index(side) == 1, "QA-02 rapid inputs advance one era")
+
+	var home = battle.bases[side]
+	var health := float(home.health)
+	for target in [battle.bases[Battle.SIDE_ENEMY], home]:
+		battle.projectiles.append({
+			"side": side if target != home else Battle.SIDE_ENEMY,
+			"target": target, "x": target.x, "speed": 1.0, "damage": target.max_health * 10,
+			"splash": 0.0, "attack_type": "", "node": null,
+		})
+	battle.step(0.01)
+	check(battle.result == "victory" and home.health == health,
+		"QA-05 the second projectile cannot damage a base after victory")
 	battle.free()
 
 
