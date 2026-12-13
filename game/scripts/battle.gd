@@ -92,6 +92,12 @@ class Fighter extends RefCounted:
 	## this gap, the unit falls back from it instead of advancing or holding, and still fires
 	## at whatever is in range. 0 means "never kite", the behaviour of every other unit.
 	var kite_range: float = 0.0
+	## How far (px) a kiting unit may fall back in total before it has to stand and fight:
+	## an unbounded retreat drags a chasing opponent into the own base's retaliation
+	## envelope. 0 means "no limit". Loaded from the unit row like kite_range.
+	var retreat_limit: float = 0.0
+	## Pixels retreated so far against `retreat_limit`. Counted on the retreat branch only.
+	var retreat_used: float = 0.0
 	var projectile: bool = false
 	var projectile_speed: float = 0.0
 	var splash_radius: float = 0.0
@@ -1359,12 +1365,21 @@ func _tick_fighters(delta: float) -> void:
 func _unit_think(f: Fighter, delta: float) -> void:
 	var target = _acquire_target(f)
 	f.target = target
-	var threat = _nearest_threat(f)
+	# Only a kiting unit pays for the field-wide threat scan; everyone else never reads it.
+	var threat: Array = [null, INF]
+	if f.kite_range > 0.0:
+		threat = _nearest_threat(f)
 	if f.kite_range > 0.0 and threat[0] != null and threat[1] < f.kite_range:
-		# A kiting archer falls back from anything inside its comfort zone and still loose
+		# A kiting archer falls back from anything inside its comfort zone and still fires
 		# at whatever is in reach: the shot, not the stance, is the weapon (issue #24).
 		f.state = "retreat"
-		_move(f, delta, _away_from(f, threat[0].x))
+		if f.retreat_limit <= 0.0 or f.retreat_used < f.retreat_limit:
+			var before := f.x
+			_move(f, delta, _away_from(f))
+			f.retreat_used += absf(f.x - before)
+		else:
+			# The retreat budget is spent: cornered, so stand and let the shots answer.
+			f.state = "hold"
 		_spawn_footfall(f)
 	elif target == null:
 		f.state = "advance"
@@ -1407,26 +1422,34 @@ func _move(f: Fighter, delta: float, direction: float = 0.0) -> void:
 	if direction == 0.0:
 		direction = 1.0 if f.side == SIDE_PLAYER else -1.0
 	f.x += direction * f.move_speed * delta
+	# A unit never moves behind its own spawn line (issue #24): a retreat that carried on
+	# past it would drag the fight into the own base's retaliation envelope, so the bound
+	# on the unit's own side of the lane is the spawn x, not the field edge.
+	var width := float(_bounds.get("width", 1280))
 	var low := 50.0
-	var high := float(_bounds.get("width", 1280)) - 50.0
+	var high := width - 50.0
+	if f.side == SIDE_PLAYER:
+		low = float(_bounds.get("player_spawn_x", 50.0))
+	else:
+		high = float(_bounds.get("enemy_spawn_x", width - 50.0))
 	f.x = clamp(f.x, low, high)
 
 
-func _away_from(f: Fighter, other_x: float) -> float:
-	## The horizontal direction that increases the distance to `other_x`; straight toward
-	## the enemy base when the two stand on the same spot.
-	if is_equal_approx(f.x, other_x):
-		return 1.0 if f.side == SIDE_PLAYER else -1.0
-	return -1.0 if other_x > f.x else 1.0
+func _away_from(f: Fighter) -> float:
+	## The retreat direction: always toward the unit's own base. In the single lane the
+	## nearest threat stands on the enemy side of a kiting archer, and even an exact tie
+	## must not send it forward toward the enemy base (issue #24).
+	return -1.0 if f.side == SIDE_PLAYER else 1.0
 
 
 func _nearest_threat(self_ref: Fighter) -> Array:
-	## The closest enemy body and its gap, with no range limit: a kiting archer reads the
-	## whole field, not just what it can hit. Returns [fighter-or-null, gap].
+	## The closest enemy unit and its gap, with no range limit: a kiting archer reads the
+	## whole field, not just what it can hit. Immobile structures do not trigger kiting.
+	## Returns [fighter-or-null, gap].
 	var best = null
 	var best_gap := INF
 	for e in entities:
-		if not e.alive or e.side == self_ref.side:
+		if not e.alive or e.side == self_ref.side or e.kind != "unit":
 			continue
 		var gap: float = abs(e.x - self_ref.x) - (e.radius + self_ref.radius)
 		if gap < best_gap:
@@ -1806,6 +1829,7 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.attack_interval = float(row.get("attack_interval", 1.2))
 	f.move_speed = float(row.get("move_speed", 50))
 	f.kite_range = float(row.get("kite_range", 0))
+	f.retreat_limit = float(row.get("retreat_limit", 0))
 	f.projectile = bool(row.get("projectile", false))
 	f.projectile_speed = float(row.get("projectile_speed", 400))
 	f.splash_radius = float(row.get("splash_radius", 0))

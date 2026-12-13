@@ -38,6 +38,7 @@
    "attack_interval": 1.55,
    "move_speed": 54,
    "kite_range": 70,
+   "retreat_limit": 800,
    "projectile": true,
    "projectile_speed": 420,
    "splash_radius": 0,
