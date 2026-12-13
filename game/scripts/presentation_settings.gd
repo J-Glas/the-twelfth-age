@@ -37,21 +37,34 @@ static func apply_audio(audio: AudioDirector, prefs: Dictionary) -> void:
 
 
 static func read(path: String = FILE_PATH) -> Dictionary:
+	# A simply-missing file is the normal first-run path, not an error: start with the
+	# current defaults and stay silent. Every other failure below recovers to defaults too
+	# but is a corrupt/unreadable/outdated profile, so it logs a non-fatal warning
+	# ("Defaults + Log") without aborting. push_warning is used (not print, not push_error)
+	# to match the project's non-fatal convention and keep startup running.
 	if not FileAccess.file_exists(path):
 		return {}
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null or file.get_length() > 4096:
+		push_warning("PresentationSettings: cannot read %s (open failed or file exceeds 4096 bytes); using defaults" % path)
 		return {}
 	var parser := JSON.new()
 	var status := parser.parse(file.get_as_text())
 	file.close()
 	if status != OK:
+		push_warning("PresentationSettings: invalid JSON in %s (line %d); using defaults" % [path, parser.get_error_line()])
 		return {}
 	var parsed: Variant = parser.data
-	if typeof(parsed) != TYPE_DICTIONARY or parsed.get("schema", null) != VERSION:
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_warning("PresentationSettings: %s is not a JSON object; using defaults" % path)
+		return {}
+	if parsed.get("schema", null) != VERSION:
+		push_warning("PresentationSettings: unsupported settings schema in %s (found %s, expected %d); using defaults"
+			% [path, str(parsed.get("schema", null)), VERSION])
 		return {}
 	var raw: Variant = parsed.get("presentation", {})
 	if typeof(raw) != TYPE_DICTIONARY:
+		push_warning("PresentationSettings: 'presentation' payload in %s is not a JSON object; using defaults" % path)
 		return {}
 	var values := {}
 	for key in FLAGS:
@@ -79,6 +92,10 @@ static func write(values: Dictionary, path: String = FILE_PATH) -> bool:
 				safe[key] = volume
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
+		# Write error (unwritable path, missing directory, permissions). Recover by
+		# reporting failure to the caller and logging a non-fatal warning instead of crashing.
+		push_warning("PresentationSettings: cannot write %s (error %d); settings not saved"
+			% [path, FileAccess.get_open_error()])
 		return false
 	file.store_string(JSON.stringify({"schema": VERSION, "presentation": safe}))
 	file.flush()

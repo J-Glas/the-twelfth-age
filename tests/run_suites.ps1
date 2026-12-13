@@ -22,7 +22,8 @@ param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'package', 'duel', 'perf',
                   'soak', 'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
                   'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty', 'era_feedback', 'sun_archer_role', 'class_names')]
+                  'difficulty', 'era_feedback', 'sun_archer_role', 'class_names',
+                  'settings_robustness')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -119,7 +120,7 @@ try {
     $suites = if ($Suite -eq 'all') {
         @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'guide_playtest',
           'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package', 'export', 'soak',
-          'class_names')
+          'class_names', 'settings_robustness')
     } else {
         @($Suite)
     }
@@ -144,6 +145,21 @@ try {
                 if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
                 else {
                     $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/match_sim.gd', '--', '--seed=12345')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'settings_robustness' {
+                # Issue #78: a corrupt, truncated, outdated or unwritable settings profile must
+                # fall back to defaults instead of crashing. Pure PresentationSettings exercise,
+                # headless, no scene build.
+                $harness = Join-Path $root 'game/tests/settings_robustness.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"settings_robustness","status":"BLOCKED","checks":1,"detail":"game/tests/settings_robustness.gd does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/settings_robustness.gd')
                     $output = $r.Output; $code = $r.Code
                 }
             }
