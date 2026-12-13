@@ -23,7 +23,7 @@ param(
                   'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
                   'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
                   'difficulty', 'sun_archer_role', 'era_advance', 'combat_rules',
-                  'economy_rules', 'turrets')]
+                  'economy_rules', 'turrets', 'specials')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -120,7 +120,7 @@ try {
     $suites = if ($Suite -eq 'all') {
         @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'guide_playtest',
           'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'export', 'era_advance',
-          'combat_rules', 'economy_rules', 'turrets')
+          'combat_rules', 'economy_rules', 'turrets', 'specials')
     } else {
         @($Suite)
     }
@@ -281,6 +281,19 @@ try {
                 }
                 else {
                     $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/turrets.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'specials' {
+                # The era special: strike spread, radius, telegraph delay, credits, refusals.
+                $harness = Join-Path $root 'game/tests/specials.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"specials","status":"BLOCKED","checks":1,"detail":"game/tests/specials.gd does not exist"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/specials.gd')
                     $output = $r.Output; $code = $r.Code
                 }
             }
