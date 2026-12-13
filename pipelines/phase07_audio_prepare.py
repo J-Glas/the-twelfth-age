@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Phase 07 prepare - validate the rebuilt audio pack and derive the game's cue table.
 
-The rebuilt `age-evolution-original-audio` pack is staged under `assets/phase07/audio/` by
+The rebuilt `the-twelfth-age-original-audio` pack is staged under `assets/phase07/audio/` by
 `pipelines/regenerate_audio.py`, with `SOUND_MANIFEST.json` as the authority. This script
 validates that manifest and writes two things:
 
@@ -238,7 +238,7 @@ def licence_block(pack: dict, rows: dict[str, dict]) -> str:
     lines = [
         LICENCE_BEGIN,
         "",
-        "### The rebuilt Phase 07 pack: `age-evolution-original-audio` 2.0.0",
+        "### The rebuilt Phase 07 pack: `the-twelfth-age-original-audio` 2.0.0",
 
         "Every take is regenerated in this repository by `pipelines/regenerate_audio.py` from",
         "seeded oscillators, envelopes and filtered noise. No recording, sample library, soundfont,",
@@ -326,7 +326,7 @@ def main() -> int:
                    "rebuild. Pending owner listening approval before merge.",
         "status": "PENDING_OWNER_APPROVAL",
         "provenance": {
-            "studio": "Age Evolution issue #169 rebuild",
+            "studio": "The Twelfth Age issue #169 rebuild",
             "origin": "mixed",
             "file_origins": {
                 "audio/": "local_generation",

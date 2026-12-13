@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild every Age Evolution music and effect asset from seeded arithmetic.
+"""Rebuild all The Twelfth Age music and effect assets from seeded arithmetic.
 
 The generator uses only Python's standard library. It writes the score masters, the
 complete Phase 07 take catalogue, the Phase 05 fallback cues and a listening pack for
@@ -762,7 +762,7 @@ def build_sfx_sheet(manifest: dict, assets: dict[str, bytes]) -> tuple[bytes, li
 
 
 def review_readme() -> bytes:
-    text = """Age Evolution audio listening pack - issue #169
+    text = """The Twelfth Age audio listening pack - issue #169
 
 STATUS: PENDING OWNER APPROVAL. Do not merge before the owner listens and approves.
 
@@ -817,7 +817,7 @@ def build_assets() -> tuple[dict[str, bytes], dict, dict]:
         assets[f"assets/phase05/audio/{name}.wav"] = assets["assets/phase07/audio/" + source]
 
     manifest["version"] = "2.0.0"
-    manifest["title"] = "Age Evolution - Rebuilt Original Audio"
+    manifest["title"] = "The Twelfth Age - Rebuilt Original Audio"
     manifest["about"] = (
         "Original deterministic audio rebuilt in this repository by "
         "pipelines/regenerate_audio.py from seeded oscillators, envelopes and filtered noise. "

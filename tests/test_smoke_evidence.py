@@ -409,7 +409,7 @@ def capture_frames(evidence: Path, runner: SmokeRunner, ages: dict, match: dict,
     mode_line = ("MODE: LIVE HEADLESS MATCH - FRAME RENDERED FROM THE MATCH REPORT"
                  if mode == "live" else
                  "MODE: SCRIPTED EVIDENCE FRAME (HEADLESS RUN HAS NO RASTERISER)")
-    common = [("AGE EVOLUTION - OPEN BETA V0.1 - SMOKE EVIDENCE", TEXT),
+    common = [("THE TWELFTH AGE - OPEN BETA V0.1 - SMOKE EVIDENCE", TEXT),
               (mode_line, DIM),
               (f"SEED {seed} - DEFAULT TIER - XP-ONLY ERA ADVANCE (PR #29)", DIM)]
     frames = {

@@ -2727,7 +2727,7 @@
     "note": "Generated outside this project on a hosted service, unlike the locally generated art staged by phase05. Recorded rather than approved: the project's art claim and the licence of this generator are an owner decision, not a pipeline decision.",
     "origin": "external_cloud",
     "regenerable_here": false,
-    "studio": "Age Evolution Independent Cloud Art Studio"
+    "studio": "The Twelfth Age Independent Cloud Art Studio"
    }
   },
   "phase07": {
@@ -2746,7 +2746,7 @@
     "note": "Generated in this repository with seeded Python standard-library arithmetic. No third-party audio input is present.",
     "origin": "mixed",
     "regenerable_here": true,
-    "studio": "Age Evolution issue #169 rebuild"
+    "studio": "The Twelfth Age issue #169 rebuild"
    }
   },
   "phase08": {

@@ -1,4 +1,4 @@
-# Known Issues and Player FAQ — Age Evolution Open Beta v0.1
+# Known Issues and Player FAQ — The Twelfth Age Open Beta v0.1
 
 Last reviewed: 2026-12-13 on `master` commit `6a4a7a7` (after PR #29).
 
@@ -193,7 +193,7 @@ menu abandons that match.
 ### Windows SmartScreen warned me. Is that expected?
 
 It can happen with this unsigned beta build. Only use **More info** -> **Run anyway** for
-the official `AgeEvolution.exe` downloaded or received through the beta channel. Do not
+the official `TheTwelfthAge.exe` downloaded or received through the beta channel. Do not
 use that step for a file from an unknown source.
 
 ## How to report a bug
@@ -201,7 +201,7 @@ use that step for a file from an unknown source.
 Use the official feedback channel shown on the beta's itch.io page once the release owner
 adds it. If you received the build through a private test channel and no public form is
 linked yet, report through that same channel. Testers with access to the private
-`J-Glas/age-evolution` repository may open a GitHub issue instead.
+project repository may open a GitHub issue instead.
 
 A useful report contains:
 

@@ -1,10 +1,10 @@
 # itch.io Beta Announcement Blurb
 
-Copy/paste candidate for the `Age Evolution - Open Beta v0.1` page.
+Copy/paste candidate for the `The Twelfth Age - Open Beta v0.1` page.
 
 ---
 
-**Command one lane through three ages of war.** Age Evolution is a free,
+**Command one lane through three ages of war.** The Twelfth Age is a free,
 offline single-player 2D lane-war beta for Windows. Train Melee, Ranged, and
 Heavy units, mount turrets on your base, fire era specials, and destroy the
 orange enemy base before your blue one falls.
@@ -19,7 +19,7 @@ The beta is short, focused, and still being tuned. Expect provisional balance,
 art, audio, and interface details. There is no multiplayer, campaign, endless
 mode, mid-match save, or fourth era in this build.
 
-**Download, extract the ZIP completely, and run `AgeEvolution.exe`.** If
+**Download, extract the ZIP completely, and run `TheTwelfthAge.exe`.** If
 Windows SmartScreen warns about the unsigned beta executable, choose **More
 info** and then **Run anyway** when you trust the download source.
 

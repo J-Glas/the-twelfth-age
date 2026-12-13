@@ -45,7 +45,7 @@ def test_version_is_sourced_from_project_godot() -> None:
 def test_dev_and_cache_files_are_excluded() -> None:
     build = load_build_module()
     assert build.is_excluded(Path("tests/scene_smoke.gd"))
-    assert build.is_excluded(Path("export/windows/AgeEvolution.exe"))
+    assert build.is_excluded(Path("export/windows/TheTwelfthAge.exe"))
     assert build.is_excluded(Path(".godot/imported/x"))
     assert build.is_excluded(Path("scripts/__pycache__/x.pyc"))
     assert build.is_excluded(Path("assets/.DS_Store"))
@@ -66,7 +66,7 @@ def test_dev_and_cache_files_are_excluded() -> None:
 def test_build_is_deterministic_and_manifest_is_valid(tmp_path: Path) -> None:
     build = load_build_module()
     version = godot_version()
-    top = f"AgeEvolution-v{version}"
+    top = f"TheTwelfthAge-v{version}"
 
     first = build.build_release(ROOT, tmp_path / "one")
     second = build.build_release(ROOT, tmp_path / "two")

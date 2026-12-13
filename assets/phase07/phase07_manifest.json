@@ -2,7 +2,7 @@
  "_about": "Staged phase 07 audio, validated from the deterministic in-repository rebuild. Pending owner listening approval before merge.",
  "status": "PENDING_OWNER_APPROVAL",
  "provenance": {
-  "studio": "Age Evolution issue #169 rebuild",
+  "studio": "The Twelfth Age issue #169 rebuild",
   "origin": "mixed",
   "file_origins": {
    "audio/": "local_generation",

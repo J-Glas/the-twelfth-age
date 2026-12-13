@@ -46,8 +46,8 @@ try {
     if (-not [string]::IsNullOrWhiteSpace($GodotPath)) {
         $godot = $GodotPath
     }
-    elseif (-not [string]::IsNullOrWhiteSpace($env:AGE_EVOLUTION_GODOT) -and (Test-Path $env:AGE_EVOLUTION_GODOT)) {
-        $godot = $env:AGE_EVOLUTION_GODOT
+    elseif (-not [string]::IsNullOrWhiteSpace($env:THE_TWELFTH_AGE_GODOT) -and (Test-Path $env:THE_TWELFTH_AGE_GODOT)) {
+        $godot = $env:THE_TWELFTH_AGE_GODOT
     }
     elseif (-not (Test-Path $localGodot)) {
         $cmd = Get-Command 'Godot_v4.7.2-stable_win64_console.exe' -ErrorAction SilentlyContinue
@@ -95,8 +95,8 @@ try {
     if (-not [string]::IsNullOrWhiteSpace($TemplatesDir)) {
         $candidates += (Join-Path $TemplatesDir $templateName)
     }
-    if (-not [string]::IsNullOrWhiteSpace($env:AGE_EVOLUTION_EXPORT_TEMPLATES)) {
-        $candidates += (Join-Path $env:AGE_EVOLUTION_EXPORT_TEMPLATES $templateName)
+    if (-not [string]::IsNullOrWhiteSpace($env:THE_TWELFTH_AGE_EXPORT_TEMPLATES)) {
+        $candidates += (Join-Path $env:THE_TWELFTH_AGE_EXPORT_TEMPLATES $templateName)
     }
     $candidates += (Join-Path $root "tools/godot/export_templates/$version/$templateName")
     $godotDir = Split-Path -Parent $godot
@@ -124,7 +124,7 @@ try {
 
     $outDir = Join-Path $root 'game/export/windows'
     if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }
-    $outFile = Join-Path $outDir 'AgeEvolution.exe'
+    $outFile = Join-Path $outDir 'TheTwelfthAge.exe'
     if (Test-Path $outFile) { Remove-Item $outFile -Force }
 
     # Write UTF-8 without a BOM: PowerShell 5.1's Set-Content -Encoding UTF8 prepends one,
