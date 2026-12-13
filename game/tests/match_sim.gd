@@ -45,6 +45,7 @@ func _run_all() -> void:
 	_test_movement()
 	_test_melee_combat()
 	_test_ranged_combat()
+	_test_preferred_target()
 	_test_death_and_removal()
 	_test_pause()
 	_test_era_advancement()
@@ -195,6 +196,57 @@ func _test_ranged_combat() -> void:
 	check(abs(target.x - archer.x) > 60.0, "REQ-A06 the ranged unit never closed to contact",
 		"gap %f -> %f" % [start_gap, abs(target.x - archer.x)])
 	battle.free()
+
+
+func _test_preferred_target() -> void:
+	## The Sun Archer declares `preferred_target: cloth` (issue #24): among everything in
+	## reach it shoots the countered body first, and a preferred body out of reach does not
+	## stop it from shooting what is in reach. Both gaps below are edge gaps
+	## (|dx| - both radii), so 80.0 + n is a gap of n; the archer's reach is 158.
+	var battle := new_battle()
+	var archer := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", 400.0)
+	# Closest body in reach, but bronze: not the armour class the archer prefers.
+	var hoplite := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite",
+		400.0 + 80.0 + 40.0)
+	# Farther, still in reach, and cloth: the countered body the preference hunts.
+	var cloth := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_sun_archer",
+		400.0 + 80.0 + 140.0)
+	var hoplite_hp := hoplite.health
+	var cloth_hp := cloth.health
+	run(battle, 0.1)
+	check(archer.target == cloth,
+		"preferred_target the archer picks the cloth body over the closer bronze one",
+		"target %s" % str(archer.target))
+	# One arrow (speed 420) crosses the 220 px to the cloth body in about 0.5 s.
+	run(battle, 0.8)
+	check(cloth.health < cloth_hp, "preferred_target the cloth body is damaged first",
+		"%f -> %f" % [cloth_hp, cloth.health])
+	check(hoplite.health == hoplite_hp,
+		"preferred_target the closer bronze body is not shot while cloth is in reach",
+		"%f -> %f" % [hoplite_hp, hoplite.health])
+	battle.free()
+
+	# A preferred body out of reach changes nothing: the archer shoots what is in reach.
+	var second := new_battle()
+	var archer2 := second.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", 400.0)
+	var hoplite2 := second.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite",
+		400.0 + 80.0 + 40.0)
+	var far_cloth := second.spawn_unit_at(Battle.SIDE_ENEMY, "arcane_alchemist",
+		400.0 + 80.0 + 400.0)
+	var hoplite2_hp := hoplite2.health
+	var far_cloth_hp := far_cloth.health
+	run(second, 0.1)
+	check(archer2.target == hoplite2,
+		"preferred_target an out-of-range cloth body does not outrank an in-range bronze one",
+		"target %s" % str(archer2.target))
+	run(second, 1.2)
+	check(hoplite2.health < hoplite2_hp,
+		"preferred_target the archer still shoots the in-range non-cloth body",
+		"%f -> %f" % [hoplite2_hp, hoplite2.health])
+	check(far_cloth.health == far_cloth_hp,
+		"preferred_target the out-of-range cloth body is not shot",
+		"%f -> %f" % [far_cloth_hp, far_cloth.health])
+	second.free()
 
 
 func _test_death_and_removal() -> void:

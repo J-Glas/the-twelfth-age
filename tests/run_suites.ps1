@@ -22,7 +22,7 @@ param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'duel', 'perf',
                   'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
                   'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty')]
+                  'difficulty', 'sun_archer_role')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -117,8 +117,8 @@ try {
     }
 
     $suites = if ($Suite -eq 'all') {
-        @('balance', 'assets', 'smoke', 'sim', 'guide', 'guide_playtest', 'duel', 'perf',
-          'probe', 'acceptance', 'difficulty', 'export')
+        @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'guide_playtest',
+          'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'export')
     } else {
         @($Suite)
     }
@@ -177,6 +177,19 @@ try {
             'balance' {
                 $r = Invoke-Native $python @('tests/balance_check.py')
                 $output = $r.Output; $code = $r.Code
+            }
+            'sun_archer_role' {
+                # Issue #24: the Sun Archer's lane role - a declared preferred target that
+                # is a real counter in the combat matrix and is read by the targeting rule.
+                $harness = Join-Path $root 'tests/sun_archer_role_check.py'
+                if (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"sun_archer_role","status":"BLOCKED","checks":1,"detail":"tests/sun_archer_role_check.py does not exist"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $python @('tests/sun_archer_role_check.py')
+                    $output = $r.Output; $code = $r.Code
+                }
             }
             'assets' {
                 $r = Invoke-Native $python @('tests/asset_integrity.py')
