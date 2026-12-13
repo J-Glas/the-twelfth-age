@@ -293,7 +293,7 @@
     "cloth": 1.35,
     "hide": 1.2,
     "bronze": 0.95,
-    "plate": 1.0,
+    "plate": 0.9,
     "shielded": 0.9
    },
    "energy": {
