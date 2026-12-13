@@ -33,11 +33,39 @@ static func output_path() -> String:
 	return ""
 
 
+## How long the self-test waits for a match to end, in simulated seconds.
+##
+## The limit must never be shorter than the match the rules themselves allow. A match ends
+## either when a base falls or when `balance.match.time_limit_seconds` is reached. The
+## pacing work in issue #25 moved that ceiling from 600 s to 1080 s (18 min) and the
+## measured default match now runs 856 s (PR #120). The self-test still waited 600 s, so
+## it stopped a live match and reported "the match did not end" - a false alarm on a
+## build that was perfectly healthy. The self-test is not allowed to answer a question
+## the game data can answer, so the limit is read from the data.
+##
+## The margin covers the part of the match that the time limit does not decide: a base
+## that falls after the ceiling, plus the frames it takes to notice. It is a small
+## fraction of the ceiling, so it cannot turn a hung match into a long wait.
+const SELF_TEST_TIME_MARGIN := 0.25
+
+
 static func seconds_limit() -> float:
 	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
 		if arg.begins_with("--seconds="):
 			return float(arg.split("=")[1])
-	return 600.0
+	return default_seconds_limit()
+
+
+## The ceiling the game's own rules impose, plus the margin. Read from the balance data
+## that is packed into the build, so an exported artefact answers with the rules it
+## actually ships. A data file that cannot be read leaves the fallback in place.
+static func default_seconds_limit() -> float:
+	var ceiling := 1080.0
+	var data := GameData.shared()
+	if data != null and data.ok():
+		var match_rules: Dictionary = data.balance.get("match", {})
+		ceiling = float(match_rules.get("time_limit_seconds", ceiling))
+	return ceiling * (1.0 + SELF_TEST_TIME_MARGIN)
 
 
 ## The release metadata a shipped build must carry (REQ-H08). The values are read out of the
