@@ -20,14 +20,36 @@ extends "res://tests/test_harness.gd"
 ##   3. The ladder is a progression a player can feel: a basic opponent beats Initiate and
 ##      does not beat Grandmaster, a single-unit spammer loses to Grandmaster, and the damage
 ##      a passive player takes grows from tier to tier.
+##   4. The tier a match starts on is the owner's default, and that tier is a game a person
+##      would play: it ends on a base falling rather than on the clock, and it lasts long
+##      enough that its decisions had time to matter.
 ##
 ## Claim 3 runs whole matches to their end, with the player driven by a script through the
 ## same public calls a human uses (train_unit / advance_era / use_special). The script is
 ## deliberately naive: it is the floor of human play, not an optimal agent. If the ladder
 ## cannot tell a naive player from a spammer, it is not a ladder.
+##
+## Claim 4 is the Spass-Check of issue #18. It is deliberately a measurement and not an
+## opinion: the same script plays the default tier on three seeds, and the match has to
+## resolve, has to resolve on a destroyed base, and has to give the player time to act.
 
 const BATTLE_SCENE := preload("res://scenes/battle.tscn")
 const SPEC_PATH := "../docs/GAME_DESIGN_SPEC.md"
+
+## The owner's locked rules. The default tier is one of them, so it is read from there instead
+## of being asserted from memory: the decision file and the data may not disagree.
+const DECISIONS_PATH := "../docs/factory/BETA_DECISIONS.md"
+
+## How long a match on the default tier must last before it ends, in simulated seconds. It is a
+## floor against a rout, not a pacing target: the match pace is 10-15 minutes
+## (docs/factory/BETA_DECISIONS.md), and a match that ends inside two minutes never reached the
+## second era, so the player never made a decision the ladder exists to offer.
+const FUN_MINIMUM_SECONDS := 120.0
+
+## How many units each side must lose before a match on the default tier can be called a game.
+## The floor is a check against a silent lane: an AI that walks past the other side and kills a
+## base without a fight would pass every other check in this file.
+const FUN_MINIMUM_LOSSES := 10
 
 ## The five names the spec gives, in the order the spec gives them. Read from the file by
 ## `_spec_tier_names()`; this constant is only the shape of what is expected there, used when
@@ -57,6 +79,7 @@ func _run() -> void:
 	_test_ladder_is_the_specs()
 	_test_tiers_are_decisions()
 	_test_progression()
+	_test_default_tier_is_fun()
 	_report()
 
 
@@ -105,6 +128,36 @@ func _spec_tier_names() -> Array:
 	return names
 
 
+func _locked_default_tier() -> Dictionary:
+	## The default tier the owner locked, read out of docs/factory/BETA_DECISIONS.md.
+	## The line there is: "- **Difficulty**: 5 tiers (`Initiate` to `Grandmaster`), default
+	## Tier 3 (`Veteran`)." The number and the name in brackets are both taken from the file,
+	## so a decision that moves the default is a red suite until the data follows it.
+	var path := ProjectSettings.globalize_path("res://").path_join(DECISIONS_PATH)
+	if not FileAccess.file_exists(path):
+		return {}
+	var text := FileAccess.get_file_as_string(path)
+	for line in text.split("\n"):
+		var marker := line.find("default Tier ")
+		if marker < 0:
+			continue
+		var rest := line.substr(marker + "default Tier ".length()).strip_edges()
+		var number := ""
+		for index in range(rest.length()):
+			var character := rest.substr(index, 1)
+			if not character.is_valid_int():
+				break
+			number += character
+		var open := rest.find("(")
+		var close := rest.find(")")
+		if number == "" or open < 0 or close < open:
+			return {}
+		var locked_name := rest.substr(open + 1, close - open - 1).strip_edges()
+		# The decision file marks names as code ("(`Veteran`)"); the quotes are markup.
+		return {"number": int(number), "name": locked_name.replace("`", "")}
+	return {}
+
+
 func _test_ladder_is_the_specs() -> void:
 	var tiers: Array = _data.difficulty_tiers()
 	check(tiers.size() == 5, "REQ-G04 the ladder has five tiers", str(tiers.size()))
@@ -136,6 +189,26 @@ func _test_ladder_is_the_specs() -> void:
 	check(not _data.difficulty_tier(_data.difficulty_default()).is_empty(),
 		"REQ-G04 the declared default tier exists",
 		_data.difficulty_default())
+
+	# The default is an owner decision and not a programmer's guess
+	# (docs/factory/BETA_DECISIONS.md: "default Tier 3 (Veteran)"). The decision file is read
+	# and the data is compared with it, so a default that drifts back to the middle rung of a
+	# list is caught here instead of on the owner's first launch.
+	var locked := _locked_default_tier()
+	check(not locked.is_empty(),
+		"REQ-G04 docs/factory/BETA_DECISIONS.md states the locked default tier",
+		str(locked))
+	if not locked.is_empty():
+		var rung := int(locked.get("number", 0)) - 1
+		var locked_id := ""
+		if rung >= 0 and rung < tiers.size():
+			locked_id = String(tiers[rung].get("id", ""))
+			check(String(tiers[rung].get("name", "")) == String(locked.get("name", "")),
+				"REQ-G04 the locked tier number and the locked tier name agree",
+				"%s vs %s" % [tiers[rung].get("name", ""), locked.get("name", "")])
+		check(_data.difficulty_default() == locked_id,
+			"REQ-G04 a new match starts on the locked Tier %d" % int(locked.get("number", 0)),
+			"data says %s, the decision says %s" % [_data.difficulty_default(), locked_id])
 
 	# The numbers move one way and only one way. A ladder whose fifth rung is gentler than its
 	# first is a list, not a ladder.
@@ -287,6 +360,7 @@ func _play_match(tier_id: String, seed_value: int, policy: String) -> Dictionary
 		"tier": tier_id,
 		"result": battle.result,
 		"ended": battle.ended,
+		"seconds": snappedf(float(steps) * DT, 0.01),
 		"player_base": battle.base_of(Battle.SIDE_PLAYER).health,
 		"enemy_base": battle.base_of(Battle.SIDE_ENEMY).health,
 		"player_lost": int(battle.economy[Battle.SIDE_PLAYER].get("units_lost", 0)),
@@ -409,3 +483,49 @@ func _test_progression() -> void:
 	check(played == spam.size(),
 		"REQ-G04 every scripted match reaches its own ending",
 		"%d of %d" % [played, spam.size()])
+
+
+# --- 4. the default tier is a game worth playing -------------------------------------------
+
+func _test_default_tier_is_fun() -> void:
+	## The Spass-Check of issue #18: the tier a new match starts on has to behave like a game.
+	## The same naive script plays it on three seeds, and three properties are measured - the
+	## match resolves, it resolves because a base fell, and it lasts long enough that the
+	## player had a decision to make. A match that ends on the time limit is a comparison of two
+	## health bars, and a match that ends in ninety seconds is a rout: neither is the ten to
+	## fifteen minute match the brief asks for.
+	var tier_id := _data.difficulty_default()
+	var matches: Array = []
+	for seed_value in [11, 23, 37]:
+		matches.append(_play_match(tier_id, int(seed_value), "basic"))
+
+	var decided := 0
+	var decided_on_a_base := 0
+	var shortest := -1.0
+	var longest := 0.0
+	var quiet := 0
+	for row in matches:
+		var seconds := float(row["seconds"])
+		shortest = seconds if shortest < 0.0 else minf(shortest, seconds)
+		longest = maxf(longest, seconds)
+		if mini(int(row["player_lost"]), int(row["enemy_lost"])) < FUN_MINIMUM_LOSSES:
+			quiet += 1
+		if not bool(row["ended"]):
+			continue
+		decided += 1
+		if float(row["player_base"]) <= 0.0 or float(row["enemy_base"]) <= 0.0:
+			decided_on_a_base += 1
+
+	check(decided == matches.size(),
+		"REQ-G04 a match on the default tier reaches its own ending",
+		"%d of %d, %.1f-%.1f s" % [decided, matches.size(), shortest, longest])
+	check(decided_on_a_base == matches.size(),
+		"REQ-G04 the default tier is decided by a base falling, not by the clock",
+		"%d of %d" % [decided_on_a_base, matches.size()])
+	check(shortest >= FUN_MINIMUM_SECONDS,
+		"REQ-G04 the default tier gives the player time to act before it ends",
+		"%.1f s, floor %.0f s" % [shortest, FUN_MINIMUM_SECONDS])
+	check(quiet == 0,
+		"REQ-G04 both sides fight on the default tier instead of walking past each other",
+		"%d of %d matches under %d losses a side"
+			% [quiet, matches.size(), FUN_MINIMUM_LOSSES])
