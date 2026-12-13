@@ -27,6 +27,20 @@ class PlaytestChecks(unittest.TestCase):
         self.assertRegex(advance, r"now >= _era_unlock_ms and battle.advance_era.*:\s+"
                                   r"_era_unlock_ms = now \+ REPEAT_GUARD_MS")
 
+    def test_era_button_shows_advance_state(self):
+        # Issue #17 era-advance HUD slice: the advance control carries its own
+        # enabled/disabled state and the XP progress, read from the battle's XP-only
+        # advance interface (PR #29), never re-decided in the HUD.
+        refresh = body("hud", "_refresh_era_button")
+        self.assertIn("battle.era_advance_experience(Battle.SIDE_PLAYER)", refresh)
+        self.assertIn("battle.can_advance_era(Battle.SIDE_PLAYER)", refresh)
+        self.assertIn('_era_button.disabled = not bool(check["ok"])', refresh)
+        self.assertIn('"Era MAX"', refresh)
+        self.assertIn('"Advance [R] READY"', refresh)
+        self.assertIn('"Era [R] %d/%d XP"', refresh)
+        info = body("hud", "_refresh")
+        self.assertIn('"XP %d/%s"', info)
+
     def test_terminal_combat(self):
         for phase in ("ai", "fighters", "projectiles", "pending_specials"):
             self.assertIn(f"_tick_{phase}(delta)\n\tif ended:\n\t\treturn", body("battle", "step"))

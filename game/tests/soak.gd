@@ -5,6 +5,9 @@ extends "res://tests/test_harness.gd"
 ## Run:
 ##   tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game \
 ##       --script res://tests/soak.gd -- --seed=11 --duration=900
+## The master-side soak-log invocation (docs/qa/SOAK_TEST.md) works too; `--seconds=` is
+## accepted as an alias of `--duration=` and `--soak` is read by battle.gd itself:
+##   godot --headless --path game --script res://tests/soak.gd -- --soak --seconds=900 --seed=20261209
 ##
 ## Measure consecutive SceneTree callbacks while Battle and its HUD process normally.
 
@@ -83,10 +86,17 @@ func _parse_args() -> void:
 			_seed_base = int(arg.split("=")[1])
 		elif arg.begins_with("--duration="):
 			_target_seconds = maxf(10.0, float(arg.split("=")[1]))
+		elif arg.begins_with("--seconds="):
+			# Alias used by the master-side soak log invocation (docs/qa/SOAK_TEST.md).
+			_target_seconds = maxf(10.0, float(arg.split("=")[1]))
 		elif arg.begins_with("--difficulty="):
 			_requested_tier = arg.split("=")[1]
 		elif arg == "--single-match":
 			_single_match = true
+		elif arg == "--soak":
+			# Consumed by game/scripts/battle.gd itself (_perf_flag): it prints the
+			# SOAK {...} / SOAK-END {...} lines that scripts/soak_test.py parses.
+			pass
 
 
 func _init_soak() -> void:
@@ -332,6 +342,8 @@ func _finish() -> void:
 		"measurement": "headless SceneTree frame intervals",
 		"rendered_fps": "NOT VERIFIED",
 		"session_wall_seconds": _wall_seconds(),
+		"wall_s": roundf(_wall_seconds() * 10.0) / 10.0,
+		"result": String(_match_rows[-1].get("result", "") if not _match_rows.is_empty() else ""),
 		"difficulty": _tier_id,
 		"seed": _seed_base,
 		"target_seconds": _target_seconds,

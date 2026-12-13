@@ -6,7 +6,7 @@ Read this file when you run a suite, capture a screenshot or build the Windows `
 
 | Task | Surface | Primary files |
 | --- | --- | --- |
-| `T-012` | Update the itch.io kit, build `Age Evolution - Open Beta v0.1`, run the full suite and the interactive visual QA | `docs/release/ITCH_BETA_KIT.md`, `scripts/export_windows.ps1`, `tests/run_suites.ps1` |
+| `T-012` | Update the itch.io kit, build `Age Evolution - Open Beta v0.1`, run the full suite and the interactive visual QA | `docs/release/ITCH_BETA_KIT.md`, `docs/release/PACKAGING.md`, `scripts/export_windows.ps1`, `scripts/package_release.py`, `tests/run_suites.ps1` |
 
 ## Gates
 
@@ -62,3 +62,12 @@ active walk cycles and holds their middle frames. Victory uses the enemy-base vi
 Repeat on the same desktop and compare hashes with
 `Get-FileHash reports/_release_screenshots/*.png` before and after the repeat.
 Record the commit, commands, artifact names and visual verification status in the PR.
+
+## Soak test (measurement side)
+
+`docs/qa/SOAK_TEST.md` owns the 15-minute soak measurement: the in-game FPS/frame-time
+counter (`--fps-counter`), the structured `SOAK` log lines (`--soak`), the headless Linux CI
+command that produces a soak log, and the beta thresholds. The Python gate is
+`tests/soak_check.py` (suite `soak` in `tests/run_suites.ps1`), which parses the recorded
+log `tests/fixtures/soak_default_match.log` with `scripts/soak_test.py`. Windowed Windows soak
+steps are documented there as manual and non-blocking.
