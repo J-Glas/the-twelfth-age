@@ -129,9 +129,14 @@ def main() -> int:
                    "--output-dir", str(Path(tmp) / "player")]
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         result = json.loads(subprocess.check_output(command, creationflags=flags))
+        expect(Path(result["archive"]).name == f"AgeEvolution-OpenBeta-v{version}-win64.zip",
+               "player archive name uses the project version")
         log = Path(result["fileLog"]).read_text(encoding="utf-8").splitlines()
         expect("EXCLUDE debug.pdb" in log and "EXCLUDE tests/" in log, "excluded export files logged")
         with zipfile.ZipFile(result["archive"]) as archive:
+            stamp = archive.read("VERSION.txt").decode("utf-8").splitlines()
+            expect(f"release_label=OpenBeta-v{version}" in stamp and f"product_version={version}" in stamp,
+                   "player release label and product version match the archive")
             expect(archive.read("AgeEvolution.exe") == exe.read_bytes(), "Windows entry point")
             expect(b'path = "AgeEvolution.exe"' in archive.read(".itch.toml"), "itch play action")
             expect(set(archive.namelist()) == {"AgeEvolution.exe", ".itch.toml", "README.txt",

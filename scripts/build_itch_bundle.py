@@ -181,6 +181,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--executable", type=Path, help="reuse a self-contained Windows export")
     args = parser.parse_args(argv)
     options = ["--output-dir", str(args.output_dir), "--channel", args.channel]
+    try:
+        version = read_version()
+    except (OSError, ValueError) as exc:
+        print(f"Cannot determine build version: {exc}", file=sys.stderr)
+        return 1
+    options.extend(["--release-label", f"OpenBeta-v{version}"])
     if args.executable:
         options.extend(["--executable", str(args.executable)])
     else:
