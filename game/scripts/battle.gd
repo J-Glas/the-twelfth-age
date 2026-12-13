@@ -3013,7 +3013,7 @@ func _refresh_structure_damage() -> void:
 	## A base below its damage threshold also starts to smoke: the health bar says how much is
 	## left, and the roof says the same thing from across the field.
 	for side in bases:
-		var base = bases[side]
+		var base: Fighter = bases[side]
 		var node: Node2D = base.node
 		if node == null or not is_instance_valid(node):
 			continue
@@ -3429,7 +3429,7 @@ func _tick_turret_frames(delta: float) -> void:
 	## a shot or a hit: `_fire` decides what happens, this decides what it looks like. A turret
 	## drawn from a still keeps frame 0 and costs one comparison a frame.
 	for side in SIDES:
-		for turret in turrets_of(side):
+		for turret: Fighter in turrets_of(side):
 			if turret.node == null or not is_instance_valid(turret.node):
 				continue
 			var art := turret.art_sprite
