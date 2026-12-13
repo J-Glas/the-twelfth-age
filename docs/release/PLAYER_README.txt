@@ -69,7 +69,6 @@ Known Beta Issues and Limits
 - The reinforce tooltip says it does not repair, but reinforcing currently
   restores some health as well as raising the health ceiling.
 - Era specials can currently damage bases; the design target is units only.
-- Default-tier matches currently measure shorter than the target beta pace.
 - Art, animation, audio, balance, and interface details remain in beta revision.
 - No multiplayer, campaign, endless mode, fourth era, achievements, mid-match
   save/load, or Steam build are included.
