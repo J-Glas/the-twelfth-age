@@ -1,6 +1,6 @@
 # itch.io Beta Kit — Age Evolution
 
-Date: 2026-12-11. Scope: copy and survey material for the free public beta.
+Date: 2026-12-13. Scope: copy and survey material for the free public beta.
 
 ---
 
@@ -14,13 +14,13 @@ Date: 2026-12-11. Scope: copy and survey material for the free public beta.
 
 **Age Evolution** is an original side-view lane-war game inspired by the spirit of classic browser strategy games. Two bases face each other across one battlefield. Supplies trickle in, you choose which units to train, and your soldiers march, fight, and die on their own. Victory belongs to the side that reads the lane, times its era advance, and turns a small push into a decisive rout.
 
-This free beta is focused on the first three eras of the prototype:
+This free beta covers all three eras of the prototype build:
 
-| Era | What changes on the battlefield |
-|---|---|
-| **Stone Age** | Cheap, fragile fighters and hunters. Learn the economy, swarm the lane, and feel the first clash of mass versus range. |
-| **Classical Age** | Disciplined spears and longer reach reward timing and formation pressure. A small advantage can become a controlled push. |
-| **Medieval Age** | Armour, archers, crossbows, and heavier melee units broaden the roster. Surviving long enough to field the right counter matters. |
+| Era | Units (Melee / Ranged / Heavy) | What changes on the battlefield |
+|---|---|---|
+| **Mythic Dawn** | Temple Guard / Sun Archer / Minotaur | Cheap bronze and a shield wall. Learn the economy, swarm the lane, and feel the first clash of mass versus range. Turret: Olympus Ballista. |
+| **Arcane Empire** | Aegis Paladin / Arcane Alchemist / War Automaton | Plate armour, area-blast alchemy, and a siege engine broaden the roster. Timing and target choice matter more than raw numbers. Turret: Sunfire Obelisk. |
+| **Orbital Sci-Fi** | Plasma Blade Trooper / Railgun Marksman / Cyber-Colossus | Fast closers, extreme reach, and a walking fortress. Surviving long enough to field the right counter decides the lane. Turret: Ion Defense Pod. |
 
 The enemy uses the same economy, unit costs, and era rules as the player. It is meant to threaten a passive player and lose to an active one — not to win through hidden tricks.
 
@@ -36,14 +36,20 @@ The enemy uses the same economy, unit costs, and era rules as the player. It is 
 
 | Input | Action |
 |---|---|
-| Left click a unit button | Train that unit |
-| `1`-`6` | Train the unit in that button slot |
-| `E` | Advance era |
-| `T` | Buy a turret |
-| `Space` | Pause / resume |
-| `V` | Damage numbers on / off |
-| `R` | Restart the match |
-| `Esc` | Back to the main menu |
+| Left click a unit card | Train that unit |
+| The number printed on a card | Train that unit (`1`-`3` in the first era; the roster is cumulative, so later eras can reach `1`-`9`) |
+| `A` / `D`, Left / Right Arrow, mouse at the screen edge, or drag | Pan the camera |
+| Click or drag the lane overview strip | Jump the camera along the lane |
+| `Q` | Buy a turret (mounts on the base tower) |
+| `E` | Sell the oldest mounted turret for a partial refund |
+| `Space` | Fire the era special |
+| `R` | Advance to the next era (experience threshold, not gold) |
+| `B` | Reinforce the base (raises its health pool) |
+| `V` | Effects on / off (hit effects and damage numbers) |
+| Click `1x` / `2x` | Normal or double playback speed |
+| `Esc` or Pause button | Pause / resume; after a match ends, `Esc` opens the main menu |
+| `F11` | Toggle fullscreen |
+| Restart button | Restart the match |
 
 ### Known beta scope
 
@@ -52,7 +58,7 @@ This is a beta slice, not the finished game.
 Included:
 
 - single-player battle against the AI;
-- the first-three-era playtest focus described above;
+- the full three-era beta slice described above;
 - core economy, unit production, era advancement, turrets, victory, and defeat;
 - beta balancing, UI, art, animation, and audio passes.
 
@@ -82,7 +88,7 @@ Use these ten questions verbatim in the beta feedback form. Questions marked `1-
    Optional detail: approximate minutes played.
 
 2. **Which difficulty tier did you spend the most time on?**  
-   `1 - Recruit` / `2 - Regular` / `3 - Veteran` / `4 - Elite` / `5 - Legend` / `I did not use or notice difficulty tiers`
+   `1 - Initiate` / `2 - Soldier` / `3 - Veteran` / `4 - Tactician` / `5 - Grandmaster` / `I did not use or notice difficulty tiers`
 
 3. **How did combat feel moment to moment?**  
    `1 - weightless or confusing` to `5 - punchy, readable, and satisfying`  

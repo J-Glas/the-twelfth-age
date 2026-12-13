@@ -24,18 +24,20 @@ If Windows Defender SmartScreen shows a warning, click "More info" and then clic
 
 Current Shipped Controls (Open Beta Build)
 ------------------------------------------
-- Left-click a unit card or press its number key: Train that unit
-- A / D, Left / Right Arrow, or mouse at screen edge: Pan camera
-- Overview bar click: Jump camera along the lane
-- E: Advance to the next era
-- T: Buy a turret
-- B: Upgrade base
-- Space: Pause or resume match
-- V: Toggle damage numbers
-- R: Restart match
-- Esc: Return to main menu
-
-Note: Planned beta updates will align controls to Space (Era Special), R (Era Advance), Q/E (Turret actions), 1/2/3 (Units), and Esc (Pause).
+- Left-click a unit card or press the number printed on it: Train that unit
+  (keys 1-3 in the first era; the roster is cumulative, so later eras can reach 1-9)
+- A / D, Left / Right Arrow, mouse at screen edge, or drag: Pan camera
+- Overview strip click or drag: Jump camera along the lane
+- Q: Buy a turret (mounts on the base tower)
+- E: Sell the oldest mounted turret for a partial refund
+- Space: Fire the era special
+- R: Advance to the next era (experience threshold, not gold)
+- B: Reinforce the base (raises its health pool)
+- V: Toggle hit effects and damage numbers
+- 1x / 2x buttons: Normal or double playback speed
+- Esc or Pause button: Pause / resume; after a match ends, Esc returns to the main menu
+- F11: Toggle fullscreen
+- Restart button: Restart the match
 
 Known Beta Scope and Limits
 ---------------------------

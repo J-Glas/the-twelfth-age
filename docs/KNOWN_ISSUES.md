@@ -112,15 +112,13 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
   era. The current key is `R`; `E` sells a turret. The pause sheet itself says `1-3`
   train even though the current cumulative roster can bind `1`-`9`. Players can be
   taught the wrong keys; use the table above.
-  Source: issue `#21` item `S-5`; `game/data/guide/guide_strings.json`;
-  `docs/release/PLAYER_README.txt`.
+  Source: issue `#21` item `S-5`; `game/data/guide/guide_strings.json`.
 
-- **Release copy:** `README.md` still describes five eras, twelve units, and the
-  older provisional-art pipeline. `docs/release/ITCH_BETA_KIT.md` still describes
-  Stone/Classical/Medieval beta copy and an old survey. `docs/release/PLAYER_README.txt`
-  still describes `E` for era, `T` for turret, and `Space` for pause. Repository and
-  package copy outside this file is not fully reconciled with the current three-era
-  pixel-art build.
+- **Release copy:** `README.md`, `docs/release/ITCH_BETA_KIT.md`,
+  `docs/release/PLAYER_README.txt` and `CHANGELOG.md` were reconciled with the current
+  three-era pixel-art build on 2026-12-13 (branch `vibe/open-beta-docs-release-prep`).
+  In-game guide and practice strings are the remaining copy surface that can still
+  teach wrong keys; see the control-copy item above.
   Source: issue `#9`; issue `#21` item `S-5`; `P1-4` in `docs/release/RELEASE_BLOCKERS.md`.
 
 - **Mechanic copy:** The era button says advancing clears previous-era units, but it
