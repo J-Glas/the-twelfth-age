@@ -36,3 +36,29 @@ Every code commit passes all of these, and you read the output of each:
   `PASS`.
 - Record the commit hash and the command with every piece of evidence.
 - Never weaken or skip a test to reach a green result.
+
+## Release screenshots (issue #10)
+
+From the repository root in an interactive Windows PowerShell desktop session, with
+Python 3 and the pinned Godot console executable under `tools/godot/`, run
+
+```powershell
+git rev-parse HEAD
+python tests/release_screenshots.py -Interactive
+python tests/release_screenshots.py --check
+```
+
+The first Python command replaces the five captures, imports headlessly, then opens
+a game window for each render. Use `--godot PATH` to select another installation of
+the pinned engine. The second command checks existing files without starting Godot.
+It fails on missing, undersized, corrupt or incorrectly sized PNGs.
+
+Inspect the ignored `reports/_release_screenshots/` directory. Expect `menu.png`,
+`mythic_dawn.png`, `arcane_empire.png`, `orbital.png` and `victory.png` at 1280×720.
+Check the menu and victory overlay for clipping. Each centered gameplay view should
+show both teams walking toward each other in that era's pixel art. The harness uses
+seed 4, a fixed timestep and reduced motion to suppress HUD pulsing. It checks the
+active walk cycles and holds their middle frames. Victory uses the enemy-base view.
+Repeat on the same desktop and compare hashes with
+`Get-FileHash reports/_release_screenshots/*.png` before and after the repeat.
+Record the commit, commands, artifact names and visual verification status in the PR.
