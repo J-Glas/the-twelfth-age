@@ -252,7 +252,7 @@ def main() -> int:
     expect("docs/PLAYER_GUIDE.md" in readme, "README does not link to PLAYER_GUIDE")
     expect("docs/release/BETA_ANNOUNCEMENT.md" in readme,
            "README does not link to BETA_ANNOUNCEMENT")
-    expect("AgeEvolution.exe" in announcement,
+    expect("TheTwelfthAge.exe" in announcement,
            "BETA_ANNOUNCEMENT does not name the Windows executable")
 
     player_docs = {

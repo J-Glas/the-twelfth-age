@@ -1,7 +1,7 @@
-# AGENTS.md — Age Evolution (Open Beta v0.1)
+# AGENTS.md — The Twelfth Age (Open Beta v0.1)
 
 Offline 2D single-player lane-war game in Godot 4.7.2-stable (Compatibility renderer).
-Target release: Windows `.zip` on itch.io (`Age Evolution - Open Beta v0.1`). Feature freeze: Sunday 18:00 CET.
+Target release: Windows `.zip` on itch.io (`The Twelfth Age - Open Beta v0.1`). Feature freeze: Sunday 18:00 CET.
 Locked scope: 3 eras (`mythic_dawn`, `arcane_empire`, `orbital`) x 3 roles (`Melee`, `Ranged`, `Heavy`) = 9 units.
 
 ## ICM Routing Table

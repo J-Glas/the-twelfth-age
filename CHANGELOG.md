@@ -1,10 +1,10 @@
 # Changelog
 
-All notable changes to **Age Evolution** are documented in this file.
+All notable changes to **The Twelfth Age** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Canonical balance and tuning numbers live only in `game/data/*.json` and are not duplicated here.
 
-## [0.1.0-beta] - 2026-12-13 (Age Evolution - Open Beta v0.1)
+## [0.1.0-beta] - 2026-12-13 (The Twelfth Age - Open Beta v0.1)
 
 ### Added
 
@@ -19,7 +19,7 @@ Canonical balance and tuning numbers live only in `game/data/*.json` and are not
 
 - Binary version metadata in `game/project.godot` and `game/export_presets.cfg` currently stamps `0.3.0` while the store label is `Open Beta v0.1` (`P1-1` in `docs/release/RELEASE_BLOCKERS.md`).
 - Open beta scope excludes Endless Mode, a fourth era, mid-match save/load, achievements, multiplayer, Steam builds, and non-Windows platforms.
-- Windows release build (`AgeEvolution.exe`), fresh-folder verification (`scripts/verify_export.ps1`), 15-minute desktop playtest (`docs/qa/HUMAN_PLAYTEST_SCRIPT.md`), release screenshots, itch.io AI-asset disclosure policy check, and itch.io/butler upload are **NOT VERIFIED** until executed on the Windows release host (see `docs/release-checklist.md`).
+- Windows release build (`TheTwelfthAge.exe`), fresh-folder verification (`scripts/verify_export.ps1`), 15-minute desktop playtest (`docs/qa/HUMAN_PLAYTEST_SCRIPT.md`), release screenshots, itch.io AI-asset disclosure policy check, and itch.io/butler upload are **NOT VERIFIED** until executed on the Windows release host (see `docs/release-checklist.md`).
 
 ### Release Record (Populate on Windows Release Host)
 

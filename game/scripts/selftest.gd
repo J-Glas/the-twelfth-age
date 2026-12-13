@@ -115,8 +115,8 @@ static func metadata() -> Dictionary:
 static func _metadata_failures() -> PackedStringArray:
 	var failures: PackedStringArray = []
 	var meta := metadata()
-	if String(meta["name"]).is_empty():
-		failures.append("the build carries no product name (application/config/name)")
+	if String(meta["name"]) != "The Twelfth Age":
+		failures.append("the build carries an unexpected product name (application/config/name)")
 	var version := String(meta["version"])
 	var parts := version.split(".")
 	var semver := parts.size() >= 2
@@ -129,7 +129,7 @@ static func _metadata_failures() -> PackedStringArray:
 	var copyright := String(meta["copyright"])
 	if not copyright.contains("All rights reserved"):
 		failures.append("the build carries no copyright line that reserves the rights: '%s'" % copyright)
-	if not copyright.contains("Age Evolution") and not copyright.contains("Glasbrenner"):
+	if not copyright.contains("The Twelfth Age") or not copyright.contains("Glasbrenner"):
 		failures.append("the copyright line names no holder: '%s'" % copyright)
 	return failures
 
@@ -153,7 +153,7 @@ static func _notice_failures() -> PackedStringArray:
 		failures.append("the notice does not carry the Godot copyright line")
 	if not text.contains("Permission is hereby granted, free of charge"):
 		failures.append("the notice does not carry the MIT permission grant")
-	if not text.contains("Age Evolution") or not text.contains("All rights reserved"):
+	if not text.contains("The Twelfth Age") or not text.contains("All rights reserved"):
 		failures.append("the notice does not carry the project's own copyright line")
 	if load("res://scenes/credits.tscn") == null:
 		failures.append("the credits scene does not load")

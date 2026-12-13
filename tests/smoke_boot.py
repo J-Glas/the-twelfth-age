@@ -377,7 +377,7 @@ def write_artifacts(
     log_path = out_dir / "smoke_boot.log"
     report_path = out_dir / "report.json"
     sections = [
-        "=== Age Evolution - Headless Boot & Play Smoke Test (issue #10) ===",
+        "=== The Twelfth Age - Headless Boot & Play Smoke Test (issue #10) ===",
         f"timestamp_utc:      {report['timestamp_utc']}",
         f"platform:           {report['platform']}",
         f"mode:               {report['mode']}",
