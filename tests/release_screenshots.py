@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "reports" / "_release_screenshots"
 GODOT = ROOT / "tools/godot/Godot_v4.7.2-stable_win64_console.exe"
+MATCH_SHOTS = ("match_start", "first_advance", "late_match")
 SHOTS = {
     "menu": ["--scene=menu"],
     "mythic_dawn": ["--era=0", "--camera=0.5"],
@@ -55,22 +56,36 @@ def main():
     mode.add_argument("-Interactive", action="store_true", dest="capture")
     mode.add_argument("--check", action="store_true")
     parser.add_argument("--godot", default=str(GODOT))
+    parser.add_argument("--match", action="store_true", help="use continuous default-match evidence")
     args = parser.parse_args()
+    names = MATCH_SHOTS if args.match else SHOTS
+    paths = [OUTPUT / f"{name}.png" for name in names]
     if args.capture:
         OUTPUT.mkdir(parents=True, exist_ok=True)
-        for name in SHOTS:
-            (OUTPUT / f"{name}.png").unlink(missing_ok=True)
+        for path in paths:
+            path.unlink(missing_ok=True)
         run_godot(args.godot, "--headless", "--import")
-    for name, options in SHOTS.items():
-        path = OUTPUT / f"{name}.png"
-        if args.capture:
+        if args.match:
+            run_godot(
+                args.godot, "--fixed-fps", "60", "--resolution", "1280x720",
+                "--script", "res://tests/match_capture.gd", "--",
+                *(path.as_posix() for path in paths),
+            )
+    seen = set()
+    for path in paths:
+        if args.capture and not args.match:
             run_godot(
                 args.godot, "--fixed-fps", "60", "--resolution", "1280x720",
                 "--script", "res://tests/capture.gd", "--", "--release", "--sim=0.25",
-                f"--out={path.relative_to(ROOT).as_posix()}", *options,
+                f"--out={path.relative_to(ROOT).as_posix()}", *SHOTS[path.stem],
             )
         check_png(path)
-        print(f"PASS {path.relative_to(ROOT)}")
+        if args.match:
+            data = path.read_bytes()
+            if data in seen:
+                raise ValueError(f"Duplicate match frame in {path}")
+            seen.add(data)
+        print(f"PASS {path.relative_to(ROOT)} ({path.stat().st_size} bytes, 1280x720)")
 
 
 if __name__ == "__main__":

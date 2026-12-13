@@ -93,8 +93,9 @@ func _run_all() -> void:
 	check(unresolved.is_empty(), "REQ-G02 every duel resolves inside the window",
 		"%d of %d runs: %s" % [timeouts, runs, ", ".join(unresolved.slice(0, 5))])
 
-	# Both bases are out of reach for a duel fought in the middle of the lane. If one takes
-	# damage, the harness is measuring a unit plus its base, and the matrix is wrong.
+	# The duel is set up with both bases outside the lane (see _new_battle), so a fight in
+	# the middle of the lane cannot reach them. If one still takes damage, the harness is
+	# measuring a unit plus its base and the matrix is wrong.
 	check(base_damaged == 0, "REQ-G02 the duels are unit against unit, not base against base",
 		"%d runs with base damage" % base_damaged)
 
@@ -227,6 +228,7 @@ func _run_all() -> void:
 		"%d of %d" % [reproduced, replays.size()])
 
 	_check_protected_archer()
+	_check_archer_priority()
 
 	var summary: Dictionary = matrix["summary"]
 	print(JSON.stringify({
@@ -247,6 +249,22 @@ func _run_all() -> void:
 		"summary": summary,
 	}))
 	quit(0 if failures.is_empty() else 1)
+
+
+func _check_archer_priority() -> void:
+	var battle := _new_battle(int(SEEDS[0]))
+	var mid := float(battle.data.balance["battlefield"]["width"]) * 0.5
+	var archer := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", mid)
+	var guard := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", mid + archer.radius)
+	var front := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_sun_archer", mid + archer.attack_range * 0.5)
+	var rear := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_sun_archer", mid + archer.attack_range)
+	guard.health *= 0.5
+	check(battle._acquire_target(archer) == front, "Nearest cloth outranks wounded bronze")
+	rear.health *= 0.5
+	check(battle._acquire_target(archer) == rear, "Wounded cloth outranks nearer healthy cloth")
+	rear.x += archer.radius + rear.radius + 1.0
+	check(battle._acquire_target(archer) == front, "Wounded prey must still be in reach")
+	battle.free()
 
 
 func _check_protected_archer() -> void:
@@ -391,6 +409,13 @@ func _new_battle(seed_value: int) -> Battle:
 	var battle := scene.instantiate() as Battle
 	# setup() before add_child: _ready() then sees a built world and does not rebuild it.
 	battle.setup({"seed": seed_value, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	# The duel measures unit against unit, so both bases are pushed far outside the lane:
+	# with a kiting archer the fight legitimately drags to the far wall, and an armed,
+	# targetable base there would join it (retaliate at the pursuer, take its fire). Out of
+	# the lane no unit's attack_range reaches a base and the base's own retaliation finds
+	# nothing, so the base-damage check below stays a real guard against any other path.
+	battle.base_of(Battle.SIDE_PLAYER).x = -10000.0
+	battle.base_of(Battle.SIDE_ENEMY).x = 100000.0
 	root.add_child(battle)
 	return battle
 

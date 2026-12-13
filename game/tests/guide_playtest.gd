@@ -858,6 +858,19 @@ func _test_post_battle_analysis() -> void:
 	check(overlay.find_child("MeasuredCard", true, false) != null, "overlay renders MeasuredCard")
 	check(overlay.find_child("InferredCard", true, false) != null, "overlay renders InferredCard")
 	check(overlay.find_child("LimitsCard", true, false) != null, "overlay renders LimitsCard")
+	var insight_count := 0
+	var marked_count := 0
+	for row in _find_all(overlay, "HBoxContainer"):
+		if not String(row.name).begins_with("Insight_"):
+			continue
+		insight_count += 1
+		var mark := row.get_node_or_null("SeverityMark") as Label
+		if mark != null and mark.is_visible_in_tree() \
+				and String(mark.text) in ["✓ Good", "! Warning", "i Info"]:
+			marked_count += 1
+	check(insight_count > 0 and marked_count == insight_count,
+		"post-battle insight severity has a symbol as well as a colour",
+		"%d of %d marked" % [marked_count, insight_count])
 	var lang_btn: Button = overlay.find_child("Language", true, false)
 	lang_btn.pressed.emit()
 	await process_frame

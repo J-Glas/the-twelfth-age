@@ -65,6 +65,9 @@ var _slot_painted: bool = false
 
 var _blurb: String = ""
 var _name: String = ""
+## True while the pointer or the keyboard is asking about this card, so the face carries the
+## era accent's focus ring and the status line's description has a visibly marked card.
+var _active: bool = false
 
 
 func setup(row: Dictionary, shortcut_text: String, role_key: String, glyph: String,
@@ -209,6 +212,29 @@ func is_available() -> bool:
 	return reason == ""
 
 
+func set_active(active: bool) -> void:
+	## The card the player is asking about - under the pointer or holding keyboard focus -
+	## gets the era accent's focus ring on its face, so the status line's description points at
+	## a visibly marked card instead of at a row of identical prices (issue #17). The ring
+	## is hollow, so the portrait stays visible under it.
+	if _active == active:
+		return
+	_active = active
+	_paint_slot()
+
+
+func _paint_slot() -> void:
+	## The face's frame: the era's slot plate normally, the accent focus ring while the card
+	## is the one being asked about. One painter, so an era change repainting the frame cannot
+	## silently drop the highlight.
+	if _slot == null:
+		return
+	var accent: Color = UI.palette(_era).get("accent", Color.WHITE)
+	var box := Pixel.focus_ring(accent) if _active else Pixel.slot(_era)
+	if box != null:
+		_slot.add_theme_stylebox_override("panel", box)
+
+
 func set_era(era: String) -> void:
 	## The frames are the era's plate (REQ-L05): a blocked stone frame in the mythic dawn, an
 	## iron one with a gold rim in the arcane empire, a slate one with a cyan edge in the orbital
@@ -219,9 +245,7 @@ func set_era(era: String) -> void:
 	_slot_painted = true
 	if _slot == null:
 		return
-	var frame := Pixel.slot(era)
-	if frame != null:
-		_slot.add_theme_stylebox_override("panel", frame)
+	_paint_slot()
 	_paint_button()
 
 

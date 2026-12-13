@@ -3,6 +3,29 @@
 Every dependency and model weight is free for commercial use. Verified against
 upstream license files / HuggingFace metadata on 2026-12-08.
 
+## First Fire — original score for issue #132
+
+Project's own work, all rights reserved for Age Evolution, including commercial distribution
+with the game. The score and instruments were composed and programmed for this project
+in [first_fire.py](../pipelines/first_fire.py). Run `python3 pipelines/first_fire.py` to
+render the listening masters. All voices use mathematical oscillators and seeded noise.
+No recordings, samples, external melodies, soundfonts or third-party music were used.
+Age of War informed the rhythmic mood and Blade Runner the spacious synth texture.
+
+### Listening guide for owner review
+
+The opening phrase leaps up a fifth, reaches a minor seventh and falls back in two steps.
+Listen for that contour through each change of register and across the loop boundary.
+
+| Master | Arrangement |
+| --- | --- |
+| [menu.wav](../game/score/menu.wav) | Slow plucked call over sustained open fifths, without drums |
+| [dawn.wav](../game/score/dawn.wav) | Mythic Dawn brings in breathy reed, pitched skin drums and a shifting shaker accent |
+| [empire.wav](../game/score/empire.wav) | Arcane Empire drops the call an octave, quickens the beat and adds low horn pulses and a second deep drum |
+| [orbit.wav](../game/score/orbit.wav) | Orbital accelerates again with a heavier bass, detuned pads, alternating stereo arpeggios, longer reflections and a flat second above the tonic |
+| [victory.wav](../game/score/victory.wav) | The call rises to the octave over a major chord |
+| [defeat.wav](../game/score/defeat.wav) | The same call slows and drops an octave into minor |
+
 ## Code & tools
 | Component | License | Commercial use of outputs |
 |---|---|---|

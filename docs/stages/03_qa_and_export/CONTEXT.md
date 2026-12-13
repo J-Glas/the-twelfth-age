@@ -63,6 +63,30 @@ Repeat on the same desktop and compare hashes with
 `Get-FileHash reports/_release_screenshots/*.png` before and after the repeat.
 Record the commit, commands, artifact names and visual verification status in the PR.
 
+### Continuous default match for itch.io
+
+On the same Windows desktop, run the following from the repository root.
+
+```powershell
+git rev-parse HEAD
+python tests/release_screenshots.py -Interactive --match
+python tests/release_screenshots.py --check --match
+```
+
+The interactive command replaces only these files in `reports/_release_screenshots/`.
+
+| File | Moment |
+| --- | --- |
+| `match_start.png` | Opening view of the player base in era 0 |
+| `first_advance.png` | Lane center on the tick the player enters era 1 |
+| `late_match.png` | Threatened base at or below half health after the player reaches era 1 |
+
+One default-tier battle uses the pacing suite's scripted player, seed 37 and effects
+disabled. Keep the game window untouched. Both commands check for distinct, intact
+1280×720 PNGs of at least 16 KiB each. Inspect the HUD and lane before packaging.
+Godot's headless display has no rasterizer. Only import and validation can run
+without a desktop. Record the printed simulation times and visual review in the PR.
+
 ## Soak test (measurement side)
 
 `docs/qa/SOAK_TEST.md` owns the 15-minute soak measurement: the in-game FPS/frame-time

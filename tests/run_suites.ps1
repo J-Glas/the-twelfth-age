@@ -22,7 +22,7 @@ param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'package', 'duel', 'perf',
                   'soak', 'soak_live', 'probe', 'probe_pause', 'probe_turret', 'probe_xp',
                   'acceptance', 'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty', 'era_feedback', 'sun_archer_role')]
+                  'difficulty', 'era_feedback', 'sun_archer_role', 'class_names')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -118,7 +118,8 @@ try {
 
     $suites = if ($Suite -eq 'all') {
         @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'guide_playtest',
-          'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package', 'export', 'soak')
+          'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package', 'export', 'soak',
+          'class_names')
     } else {
         @($Suite)
     }
@@ -317,6 +318,22 @@ try {
                 }
                 else {
                     $r = Invoke-Native $python @('tests/controller_check.py')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'class_names' {
+                # A GDScript class-name collision stops the project from parsing, and a
+                # parse error is invisible to every other gate: the build scripts and the
+                # art gates still pass, and only a player sees a game that will not start.
+                # This gate reads the sources and flags an inner class that hides a global
+                # one. It needs no engine, so it runs on any machine in under a second.
+                $harness = Join-Path $root 'tests/class_name_collision_check.py'
+                if (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"class_names","status":"BLOCKED","checks":1,"detail":"tests/class_name_collision_check.py does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $python @('tests/class_name_collision_check.py')
                     $output = $r.Output; $code = $r.Code
                 }
             }

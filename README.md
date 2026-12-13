@@ -114,6 +114,8 @@ Stop/cleanup: `scripts/stop_all.sh`, `scripts/cleanup.sh`.
 |---|---|
 | `docs/PLAYER_GUIDE.md` | player install/run steps, controls, objective, eras, known issues, bug reports |
 | `docs/release/BETA_ANNOUNCEMENT.md` | short itch.io open-beta announcement copy |
+| `docs/release/ITCH_BETA_KIT.md` | full itch.io store-page copy: title, blurb, feature bullets, controls, feedback |
+| `docs/release/PLAYER_README.txt` | player readme shipped inside the Windows ZIP as README.txt |
 | `docs/ART_BIBLE.md` | the visual law: direction, proportions, contour, palette, beard rule |
 | `docs/ASSET_PIPELINE.md` | how an asset is produced, stage by stage |
 | `docs/ARCHITECTURE.md` | game architecture and planned systems |

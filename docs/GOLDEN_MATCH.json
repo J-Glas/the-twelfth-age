@@ -12,11 +12,24 @@
  "steps_folded": 3600,
  "step_seconds": 0.0166666666666667,
  "simulated_seconds": 60.0,
- "fingerprint": "95482c7030ffbb0d8385bad8ab8bfdcf6f4b2a9dbfc5925437d3c70dc371e2c8",
- "final_state_fingerprint": "b59b7111c7dbf829467a0bee5b2b10aa4911e988dae1cb1df5b2e366abd799fa",
+ "fingerprint": "190c841d8daef25277c66e3823d616fcb7ada31c8c1726cfef82e83cae4f98cf",
+ "final_state_fingerprint": "08ac83ad58719cbfe1390a69ef4a8b9bb6bf2bec8082702f43fd5358163581ab",
  "engine": "4.7.2.stable.official.ed1daf0bf",
  "recorded_with": "tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game --script res://tests/match_fingerprint.gd",
  "recorded_outcome": {
+  "durations": {
+   "ended": false,
+   "ended_at_seconds": -1.0,
+   "era_one_at_seconds": 54.0,
+   "era_one_by_side": {
+    "enemy": 54.0,
+    "player": -1.0
+   },
+   "era_one_seconds": 54.0,
+   "result": "",
+   "started_at_seconds": 0.0,
+   "total_seconds": -1.0
+  },
   "ended": false,
   "entities": 5,
   "paused": false,
@@ -28,27 +41,27 @@
     "base_max_health": 2100,
     "era": 1,
     "era_name": "Arcane Empire",
-    "experience": 212.6,
+    "experience": 217.5,
     "kills": 3,
-    "lost": 4,
+    "lost": 3,
     "queue": [],
     "special": "solar_cataclysm",
     "special_cost": 180.0,
     "special_name": "Solar Cataclysm",
     "special_ready": 1.0,
     "specials_fired": 0,
-    "supplies": 334.0,
+    "supplies": 164.5,
     "trained": 4,
     "turrets": 1,
-    "units": 0
+    "units": 1
    },
    "player": {
     "base_health": 1725,
     "base_max_health": 1725,
     "era": 0,
     "era_name": "Mythic Dawn",
-    "experience": 206.4,
-    "kills": 4,
+    "experience": 169.0,
+    "kills": 3,
     "lost": 3,
     "queue": [],
     "special": "wrath_of_the_sky",
@@ -56,9 +69,9 @@
     "special_name": "Wrath of the Sky",
     "special_ready": 1.0,
     "specials_fired": 0,
-    "supplies": 260.0,
+    "supplies": 160.0,
     "trained": 4,
-    "turrets": 1,
+    "turrets": 0,
     "units": 1
    }
   },
@@ -159,5 +172,5 @@
   }
  ],
  "verify_with": "powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite sim",
- "_reason": "Re-recorded for issue #25: an era advance is paid with experience and no gold (docs/factory/BETA_DECISIONS.md, \"XP only for Era Advance; Gold only for units and turrets\"), so the enemy side keeps the 220 supplies its step to the Arcane Empire used to cost - 114 becomes 334 - and the trajectory digest moves with the bank it folds in. The closing state is otherwise unchanged: the same units, the same kills, the same base health, the same era. The scenario file is unmodified and determinism was not touched: two runs in one process and a run in a second process still agree."
+ "_reason": "Re-recorded after the intentional balance changes that landed after the issue #25 recording (2f4741e) and moved the fixed-seed trajectory: ec937db halved ages.json supply_per_second (5.5/7.0/9.0 -> 2.75/3.5/4.5) for the 10-15 min pacing, and the issue #24 Sun Archer role change added preferred_target/kite_radius targeting and moved the slash-vs-plate multiplier 1.0 -> 0.9. The scenario file is unmodified (scenario_sha256 unchanged) and determinism is intact: two runs in separate processes agree on fingerprint and closing state. Gate unchanged: the sim suite still fails on any future drift."
 }

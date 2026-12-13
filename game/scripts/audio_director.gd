@@ -74,9 +74,12 @@ const POOL := 10
 var sfx_volume: float = 0.7
 var ambience_volume: float = 0.35
 var master_volume: float = 1.0
-## Music ships off. The pack's themes are their own listening test, and starting a match with
-## an unheard track over it is not a decision this file gets to make.
-var music_volume: float = 0.0
+var music_volume: float = 0.3
+var _score: Dictionary = {}
+var _mode := ""
+var _outgoing: AudioStreamPlayer
+var _blend := 1.0
+var _paused := false
 var enabled: bool = true
 ## Which era's takes a cue resolves to. Set by the battlefield when the era changes.
 var era_id: String = "stone"
@@ -117,7 +120,15 @@ func _ready() -> void:
 	_music = AudioStreamPlayer.new()
 	_music.name = "Music"
 	add_child(_music)
-	_music.finished.connect(_loop_music)
+	_outgoing = AudioStreamPlayer.new()
+	_outgoing.name = "OutgoingMusic"
+	add_child(_outgoing)
+	var score: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/music.json"))
+	if score is Dictionary:
+		_score = score
+	# Battle.setup can request a track before this node enters the tree.
+	if _mode != "":
+		start_music()
 
 
 func _load_table() -> void:
@@ -238,6 +249,8 @@ func resolve(cue: String, era: String) -> String:
 	## The file a cue resolves to for an era - the same decision `play` makes, without a
 	## player, so a suite can hold every cue to every age instead of trusting the table's
 	## shape. Empty means the cue is not in the table at all.
+	if cue == "music":
+		return score_path(era)
 	if not _cues.has(cue):
 		return ""
 	return String(_pick(_cues[cue], era).get("file", ""))
@@ -264,12 +277,12 @@ func set_era(era: String) -> void:
 	era_id = era
 	if _ambience != null and _ambience.playing:
 		start_ambience()
-	if _music != null and _music.playing:
+	if _mode == "battle":
 		start_music()
 
 
 func start_ambience() -> void:
-	if _ambience == null or master_volume <= 0.0 or ambience_volume <= 0.0 or not enabled:
+	if _mode == "menu" or _ambience == null or master_volume <= 0.0 or ambience_volume <= 0.0 or not enabled:
 		return
 	var stream := _cue_stream("ambience", era_id)
 	if stream == null:
@@ -282,15 +295,60 @@ func start_ambience() -> void:
 	_ambience.play()
 
 
-func start_music() -> void:
-	if _music == null or master_volume <= 0.0 or music_volume <= 0.0 or not enabled:
+func score_path(era: String) -> String:
+	var tracks: Dictionary = _score.get("eras", {})
+	var slots: Array = _score.get("progression", [])
+	var index := era_order().find(era)
+	var fallback := String(slots[index]) if index >= 0 and index < slots.size() else ""
+	return "res://score/%s.wav" % tracks.get(era, fallback)
+
+
+func start_music(mode: String = "") -> void:
+	if mode != "":
+		_mode = mode
+	if _music == null or _mode == "" or master_volume <= 0.0 or music_volume <= 0.0 or not enabled:
 		return
-	var stream := _cue_stream("music", era_id)
-	if stream == null:
+	var bed := _mode == "battle" or _mode == "menu"
+	var path := score_path(era_id) if _mode == "battle" else "res://score/%s.wav" % _score.get(_mode, "")
+	var track := _stream(path)
+	if track == null:
 		return
-	_music.stream = _loop(stream)
-	_music.volume_db = linear_to_db(maxf(music_volume * master_volume, 0.001))
+	if _music.playing and _music.stream == track:
+		return
+	if _music.playing:
+		_outgoing.stop()
+		var spare := _outgoing
+		_outgoing = _music
+		_music = spare
+		_blend = 0.0
+	_music.stream = _loop(track) if bed else track
+	_mix_music()
 	_music.play()
+	_music.stream_paused = _paused
+
+
+func finish_music(result: String) -> void:
+	# A muted or completed one-shot must never restart on a settings change.
+	if result == "draw":
+		stop_music()
+	else:
+		start_music(result)
+	_mode = ""
+
+
+func _process(delta: float) -> void:
+	if _blend >= 1.0 or _paused:
+		return
+	_blend = minf(1.0, _blend + delta / (0.12 if _mode == "" else 1.5))
+	_mix_music()
+	if _blend >= 1.0:
+		_outgoing.stop()
+
+
+func _mix_music() -> void:
+	var gain := music_volume * master_volume
+	_music.volume_db = linear_to_db(maxf(0.00001, gain * sqrt(_blend)))
+	_outgoing.volume_db = linear_to_db(maxf(0.00001, gain * sqrt(1.0 - _blend)))
 
 
 func stop_ambience() -> void:
@@ -301,6 +359,8 @@ func stop_ambience() -> void:
 func stop_music() -> void:
 	if _music != null:
 		_music.stop()
+		_outgoing.stop()
+		_blend = 1.0
 
 
 func set_sfx_volume(value: float) -> void:
@@ -328,7 +388,7 @@ func set_master_volume(value: float) -> void:
 			start_ambience()
 	if _music != null:
 		if _music.playing:
-			_music.volume_db = linear_to_db(maxf(music_volume * master_volume, 0.001))
+			_mix_music()
 		else:
 			start_music()
 
@@ -351,7 +411,7 @@ func set_music_volume(value: float) -> void:
 		stop_music()
 		return
 	if _music != null and _music.playing:
-		_music.volume_db = linear_to_db(maxf(music_volume * master_volume, 0.001))
+		_mix_music()
 	else:
 		start_music()
 
@@ -372,7 +432,7 @@ func _loop(stream: AudioStream) -> AudioStream:
 	if stream is AudioStreamWAV:
 		var wav: AudioStreamWAV = stream
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		wav.loop_end = int(wav.get_length() * float(wav.mix_rate))
+		wav.loop_end = roundi(wav.get_length() * float(wav.mix_rate))
 	return stream
 
 
@@ -380,12 +440,6 @@ func _loop_ambience() -> void:
 	if _ambience != null and _ambience.stream != null and ambience_volume > 0.0 \
 			and master_volume > 0.0:
 		_ambience.play()
-
-
-func _loop_music() -> void:
-	if _music != null and _music.stream != null and music_volume > 0.0 \
-			and master_volume > 0.0:
-		_music.play()
 
 
 func set_muted(muted: bool) -> void:
@@ -408,6 +462,7 @@ func is_muted() -> bool:
 
 
 func set_stream_paused(paused_state: bool) -> void:
+	_paused = paused_state
 	for player in _players:
 		if player != null:
 			player.stream_paused = paused_state
@@ -415,6 +470,7 @@ func set_stream_paused(paused_state: bool) -> void:
 		_ambience.stream_paused = paused_state
 	if _music != null:
 		_music.stream_paused = paused_state
+		_outgoing.stream_paused = paused_state
 
 
 func enabled_factor() -> float:
