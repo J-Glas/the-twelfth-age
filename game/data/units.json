@@ -41,7 +41,7 @@
    "projectile_speed": 420,
    "splash_radius": 0,
    "bounty": 13,
-   "blurb": "Keep behind Temple Guards. Fire arrows punish Minotaurs and cloth, but bronze resists them."
+   "blurb": "Fires over the front line at unarmoured bodies; plate and shields waste its arrows. Fragile the moment anything reaches it."
   },
   {
    "id": "mythic_minotaur",
