@@ -107,14 +107,10 @@ damage already taken, and increases your supply trickle.
 #### Known beta issues and limits
 
 - The in-game **How to play** control chart is stale; use the table above.
-- The era button tooltip says previous-era units are cleared, but the current beta
-  keeps them trainable and does not remove survivors.
+- Advancing eras currently keeps previous-era units trainable and does not clear
+  survivors; this is a known difference from the beta design target.
 - The reinforce button tooltip says it does not repair the base, but the purchase
   currently restores some health as well as raising the ceiling.
-- Because era experience is a non-deducted threshold, a second quick era press can
-  chain into the next era when the total already passes both thresholds.
-- A very fast second click on a queue slot can cancel the order that shifted into
-  that slot; cancelled orders are still refunded.
 - Era specials can currently damage bases; the beta design target is for them to be
   devastating to units only.
 - Default-tier matches currently measure shorter than the target beta pace.
@@ -163,4 +159,6 @@ copy.
 - `[itch.io placeholder: comments section enabled on the itch.io page]`
 - `[INSERT GOOGLE FORM URL — not confirmed yet; do not invent one]`
 - `[itch.io placeholder: attach or link the full player guide — docs/PLAYER_GUIDE.md,
-  shipped in the ZIP as docs/release/PLAYER_README.txt]`
+  the in-repo guide, linked or attached on the itch.io page itself. Separately,
+  docs/release/PLAYER_README.txt ships inside the Windows ZIP at the archive root as
+  README.txt, not as docs/release/PLAYER_README.txt]`
