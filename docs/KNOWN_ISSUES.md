@@ -75,12 +75,17 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
   HUD tooltip that says the advance clears previous-era units is wrong.
   Source: issue `#21` item `S-3`; issue `#30`; `T-008`; `game/scripts/game_data.gd`.
 
-- **Sun Archer balance:** In the measured duel matrix the Mythic Dawn Sun Archer won
-  0 of 16 pairings. Stat-only fixes were measured and rejected because they broke
-  higher-difficulty checks. The unit is weak in isolation; treat it as fragile
-  second-line support behind melee units until its role is redesigned or explicitly
-  documented.
-  Source: issue `#24`; `docs/decisions/2026-12-13-default-tier-and-fun-check.md`.
+- **Sun Archer role (answered, not a stat line):** In the measured duel matrix the
+  Mythic Dawn Sun Archer won 0 of 16 pairings, and stat-only fixes were measured
+  and rejected because they broke higher-difficulty checks. The role is now a
+  counter, not a bigger stat line: the Sun Archer declares `preferred_target: cloth`
+  (`game/data/units.json`), so `_acquire_target` in `game/scripts/battle.gd` makes
+  it hunt unarmoured bodies from behind the melee front, while its pierce damage is
+  wasted on plate and shields. It stays fragile in isolation - cloth armour means
+  anything that reaches it deletes it - so it remains second-line support, never the
+  front line. Its stat line is unchanged.
+  Source: issue `#24`; `docs/decisions/2026-12-13-default-tier-and-fun-check.md`;
+  `docs/decisions/2026-12-13-sun-archer-lane-role.md`; `tests/sun_archer_role_check.py`.
 
 - **Era specials:** The implementation treats a base inside the strike radius as a
   valid target. The beta rule says specials should be devastating to units only and
