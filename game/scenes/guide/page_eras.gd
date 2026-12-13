@@ -37,7 +37,7 @@ func build(guide) -> void:
 		b.custom_minimum_size = Vector2(0, 56)
 		b.add_theme_font_size_override("font_size", 15)
 		var cost := GuideText.t("era.start") if i == 0 else GuideText.t("era.advance",
-			{"cost": e["advance_cost"], "xp": e["advance_experience"]})
+			{"xp": e["advance_experience"]})
 		b.text = "%d   %s\n      %s" % [i + 1, GuideText.era_name(e), cost]
 		b.pressed.connect(func() -> void: show_era(i))
 		_ladder.add_child(b)
@@ -126,18 +126,18 @@ func show_era(index: int) -> void:
 	if index == 0:
 		progress.add_child(GuideUI.body(GuideText.t("era.progress.first"), 14))
 	else:
-		progress.add_child(GuideUI.body(GuideText.t("era.progress.afford",
-			{"income": e["previous_income"], "s": e["seconds_to_afford"]}), 14))
+		progress.add_child(GuideUI.body(GuideText.t("era.progress.xp",
+			{"xp": e["advance_experience"]}), 14))
 		if float(e["income_gain"]) > 0.0:
-			progress.add_child(GuideUI.body(GuideText.t("era.progress.payback",
-				{"gain": e["income_gain"], "s": e["payback_seconds"]}), 14))
+			progress.add_child(GuideUI.body(GuideText.t("era.progress.income",
+				{"gain": e["income_gain"]}), 14))
 		progress.add_child(GuideUI.body(GuideText.t("era.progress.base",
 			{"gain": e["base_health_gain"], "health": e["base_health"],
 			"heal": GuideText.pct(float(g.facts.get("era_heal_pct", 0.0)) / 100.0)}), 14))
 	if index + 1 < g.catalog.era_count():
 		var next: Dictionary = g.catalog.era(index + 1)
 		progress.add_child(GuideUI.body(GuideText.t("era.progress.next",
-			{"name": GuideText.era_name(next), "cost": next["advance_cost"],
+			{"name": GuideText.era_name(next),
 				"xp": next["advance_experience"]}), 14, GuideUI.BLUE))
 	else:
 		progress.add_child(GuideUI.body(GuideText.t("era.progress.final"), 14, GuideUI.DIM))

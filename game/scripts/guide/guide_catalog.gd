@@ -334,7 +334,6 @@ func era(index: int) -> Dictionary:
 		"id": String(row.get("id", "")),
 		"name": data.era_name(index),
 		"blurb": String(row.get("blurb", "")),
-		"advance_cost": float(row.get("advance_cost", 0)),
 		"advance_experience": float(row.get("advance_experience", 0)),
 		"base_health": float(row.get("base_health", 0)),
 		"supply_per_second": float(row.get("supply_per_second", 0)),
@@ -350,12 +349,14 @@ func era(index: int) -> Dictionary:
 		if int(u["era_index"]) <= index:
 			e["trainable"].append(id)
 	if index > 0:
+		## The step costs experience and nothing else (docs/factory/BETA_DECISIONS.md), so there
+		## is no gold price to save for and none to earn back: the guide states the step's XP
+		## gate and what the new era adds, and it does not invent a payback time for a purchase
+		## that spends no supplies.
 		var prev := data.era(index - 1)
 		var prev_rate := float(prev.get("supply_per_second", 0))
 		e["previous_income"] = prev_rate
-		e["seconds_to_afford"] = e["advance_cost"] / prev_rate if prev_rate > 0.0 else 0.0
 		e["income_gain"] = e["supply_per_second"] - prev_rate
-		e["payback_seconds"] = e["advance_cost"] / e["income_gain"] if e["income_gain"] > 0.0 else 0.0
 		e["base_health_gain"] = e["base_health"] - float(prev.get("base_health", 0))
 	return e
 
@@ -507,9 +508,7 @@ func facts() -> Dictionary:
 	if era_count() > 1:
 		var second := era(1)
 		f["second_era"] = second["name"]
-		f["second_cost"] = second["advance_cost"]
 		f["second_xp"] = second["advance_experience"]
-		f["second_seconds"] = second.get("seconds_to_afford", 0.0)
 	var t0 := era(0).get("turret", {}) as Dictionary
 	if not t0.is_empty():
 		f["first_turret"] = t0["name"]

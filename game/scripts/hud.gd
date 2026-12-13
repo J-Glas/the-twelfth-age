@@ -395,8 +395,9 @@ func _bottom_bar() -> void:
 	actions.add_theme_constant_override("separation", 4)
 	column.add_child(actions)
 	_era_button = _button(actions, "Era [R]", _advance_era, "icon_era")
-	_era_button.tooltip_text = ("Spend experience and supplies to reach the next era. "
-		+ "Clears previous-era units and raises your base health pool. Key R.")
+	_era_button.tooltip_text = ("Spend experience to reach the next era. Experience comes "
+		+ "from fighting, so the bank is not touched. Clears previous-era units and raises "
+		+ "your base health pool. Key R.")
 	_turret_button = _button(actions, "Turret [Q]", _buy_turret, "icon_population")
 	_turret_button.tooltip_text = ("Mount a defensive turret on your base tower. "
 		+ "It fires on the nearest enemy in range. Key Q.")

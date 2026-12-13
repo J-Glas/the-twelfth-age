@@ -153,13 +153,20 @@ def main() -> int:
     # --- eras --------------------------------------------------------------------------
     indices = [int(era.get("index", -1)) for era in eras]
     check(indices == list(range(len(eras))), "era indices are 0..n-1 in order", str(indices))
-    previous_cost = -1.0
+    previous_experience = -1.0
     previous_health = -1.0
     previous_rate = -1.0
     for era in eras:
-        cost = float(era.get("advance_cost", 0))
-        check(cost >= previous_cost, f"era {era['id']} does not get cheaper", str(cost))
-        previous_cost = cost
+        # The advance is bought with experience and nothing else
+        # (docs/factory/BETA_DECISIONS.md: "XP only for Era Advance; Gold only for units and
+        # turrets"), so the table may not price it in gold and the XP gate may not fall.
+        check("advance_cost" not in era,
+              f"era {era['id']} charges no gold for the advance",
+              str(era.get("advance_cost")))
+        experience = float(era.get("advance_experience", 0))
+        check(experience >= previous_experience,
+              f"era {era['id']} does not get cheaper in experience", str(experience))
+        previous_experience = experience
         health = float(era.get("base_health", 0))
         check(health > previous_health, f"era {era['id']} raises base health", str(health))
         previous_health = health
@@ -170,13 +177,14 @@ def main() -> int:
         check(era.get("turret", "") in {row["id"] for row in structure_rows},
               f"era {era['id']} names a defined turret")
 
-    # A cap below the most expensive era makes that era unreachable, and an AI that banks
-    # toward an unaffordable era stops buying units entirely. This is exactly the failure
-    # the first autonomous run hit, so it is a check now.
+    # A cap below the dearest thing a bank must hold makes that body impossible to field, and
+    # an AI that banks toward an unaffordable purchase stops buying. The advance is no longer
+    # part of this: it costs experience, so what the cap has to clear is the dearest unit or
+    # turret on the roster, not an era price.
     cap = float(balance.get("economy", {}).get("supply_cap", 0))
-    dearest = max(float(era.get("advance_cost", 0)) for era in eras)
+    dearest = max(float(row.get("cost", 0)) for row in list(unit_rows) + list(structure_rows))
     check(cap > dearest * 1.15,
-          "the supply cap leaves room above the most expensive era", f"{cap} vs {dearest}")
+          "the supply cap leaves room above the dearest body on the field", f"{cap} vs {dearest}")
 
     # --- unit / era consistency --------------------------------------------------------
     for era in eras:
