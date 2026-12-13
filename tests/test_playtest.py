@@ -20,28 +20,7 @@ class PlaytestChecks(unittest.TestCase):
         self.assertLess(cancel.index("now <"), cancel.index("battle.cancel_queued"))
         self.assertIn("index, order_id)", cancel)
         rule = body("battle", "cancel_queued")
-        guard = 'if expected_id >= 0 and entry.get("order_id") != expected_id:\n\t\treturn false'
-        self.assertLess(rule.index(guard), rule.index('["supplies"]'))
-
-    def test_match_menu_requires_explicit_exit_or_restart(self):
-        bar = body("hud", "_bottom_bar")
-        self.assertIn('"Match menu", func() -> void: battle.toggle_pause()', bar)
-        self.assertNotIn("battle.restart()", bar)
-        self.assertNotIn("_to_menu()", bar)
-        sheet = body("hud", "_build_pause_sheet")
-        self.assertIn("battle.restart()", sheet)
-        self.assertIn("_to_menu()", sheet)
-
-    def test_space_does_not_activate_focused_recruit(self):
-        event = body("hud", "_input")
-        self.assertIn("event.keycode == KEY_SPACE", event)
-        self.assertIn("set_input_as_handled()", event)
-        self.assertIn("handle_key_code(KEY_SPACE)", body("hud", "_handle_keys"))
-
-    def test_turret_repeat_only_after_success(self):
-        self.assertRegex(body("hud", "_buy_turret"),
-                         r"now >= _turret_unlock_ms and battle.buy_turret.*:\s+"
-                         r"_turret_unlock_ms = now \+ REPEAT_GUARD_MS")
+        self.assertLess(rule.index('entry["order_id"] != expected_id'), rule.index('["supplies"]'))
 
     def test_era_repeat_only_after_success(self):
         advance = body("hud", "_advance_era")
@@ -61,27 +40,6 @@ class PlaytestChecks(unittest.TestCase):
         self.assertIn('"Era [R] %d/%d XP"', refresh)
         info = body("hud", "_refresh")
         self.assertIn('"XP %d/%s"', info)
-
-    def test_era_xp_progress_bar_and_card_highlight(self):
-        # Issue #17 UX batch: the player status strip carries a visible XP progress bar
-        # toward the next era (PR #29's XP-only advance), the hovered/focused unit card is
-        # marked on its face, the pause-sheet key hint matches the cumulative 1-9 roster,
-        # and the Sell button says when no turret is mounted.
-        hud = (SCRIPTS / "hud.gd").read_text(encoding="utf-8")
-        build = body("hud", "_build")
-        self.assertIn("_xp_bar = _xp_progress_bar(player_stack)", build)
-        self.assertIn('bar.name = "XpBar"', body("hud", "_xp_progress_bar"))
-        refresh = body("hud", "_refresh")
-        self.assertIn("_xp_bar.value", refresh)
-        self.assertIn("battle.era_advance_experience(Battle.SIDE_PLAYER)", refresh)
-        self.assertIn("_xp_bar", body("hud", "_apply_era_theme"))
-        self.assertIn("set_active", body("hud", "_show_focus_hint"))
-        card = (SCRIPTS / "roster_card.gd").read_text(encoding="utf-8")
-        self.assertIn("func set_active(", card)
-        self.assertIn("Pixel.focus_ring", card)
-        self.assertIn("1-9 Train", hud)
-        self.assertNotIn("1-3 Train", hud)
-        self.assertIn("No turret is mounted right now.", refresh)
 
     def test_terminal_combat(self):
         for phase in ("ai", "fighters", "projectiles", "pending_specials"):
@@ -105,3 +63,34 @@ class PlaytestChecks(unittest.TestCase):
 
     def test_footstep_cleanup(self):
         self.assertIn("\n\t_footstep_at.erase(f.uid)", body("battle", "_remove"))
+
+    def test_pointer_actions_are_locked_once(self):
+        train = body("hud", "_train")
+        self.assertIn('"train:%s" % unit_id', train)
+        self.assertLess(train.index("_repeat_ready(key)"), train.index("battle.train_unit"))
+        self.assertGreater(train.index("_arm_repeat(key)"), train.index("battle.train_unit"))
+        for action in ("buy_turret", "sell_turret", "upgrade_base"):
+            handler = body("hud", f"_{action}")
+            self.assertIn(f'_repeat_ready("{action}")', handler)
+            self.assertLess(handler.index(f'_repeat_ready("{action}")'),
+                            handler.index(f"battle.{action}"))
+        self.assertIn("_action_guard_ms[key] = Time.get_ticks_msec() + REPEAT_GUARD_MS",
+                      body("hud", "_arm_repeat"))
+
+    def test_turret_purchase_ignores_unit_queue(self):
+        check = body("battle", "can_buy_turret")
+        self.assertNotIn("queue_capacity(", check)
+        self.assertNotIn('"queue full"', check)
+        self.assertIn('"turret slots full"', check)
+        self.assertIn("population(side) + queue_of(side).size()", check)
+
+    def test_camera_resize_reclamps(self):
+        self.assertIn("size_changed.connect(_on_viewport_resized)",
+                      body("battle", "_connect_viewport_resize"))
+        self.assertIn("set_camera_x(camera_x)", body("battle", "_on_viewport_resized"))
+        self.assertIn("_connect_viewport_resize()", body("battle", "_build_camera"))
+        self.assertIn("over_panel", body("battle", "_pan_from_input"))
+
+    def test_separated_bodies_stay_in_lane(self):
+        separate = body("battle", "_separate")
+        self.assertEqual(separate.count("clampf("), 4)

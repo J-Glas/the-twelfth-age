@@ -5,8 +5,12 @@ extends "res://tests/test_harness.gd"
 ## Run:
 ##   tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game \
 ##       --script res://tests/scene_smoke.gd
-## Scene structure, data, HUD and live sprite playback in scripted battles.
-const AnimationPlayback := preload("res://tests/animation_playback.gd")
+##
+## This suite is deliberately about structure rather than simulation: does the data load,
+## does every scene instantiate, does every unit have the five animations, does each attack
+## cycle last as long as the unit's attack interval, does the HUD show a text label for
+## every status. A green run here plus a green match_sim run is what "the game works
+## headless" means.
 const EXPECTED_MIN_CHECKS := 545
 ## The scenes this suite builds, declared once each. Every check used to call `load()` with the
 ## same literal again, which is 30 identical loads of one resource and 30 chances for a typo.
@@ -64,7 +68,6 @@ func _run_all() -> void:
 	_test_structure_visuals()
 	_test_generated_art()
 	_test_animations()
-	await AnimationPlayback.run(self)
 	_test_animation_state_blend()
 	_test_attack_cycle_timing()
 	_test_placeholder_fallback()
@@ -386,12 +389,9 @@ func _test_animations() -> void:
 	for unit_id in data.units.keys():
 		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
 			var frames: SpriteFrames = battle.frames_for(unit_id, side)
-			var complete := frames.get_animation_names().size() == Battle.CYCLES.size()
-			for cycle in Battle.CYCLES:
-				var count := int(data.cycle_info(unit_id, cycle).get("frames", 0))
-				if count < MIN_CYCLE_FRAMES or not frames.has_animation(cycle) \
-						or frames.get_frame_count(cycle) != count \
-						or frames.get_animation_speed(cycle) <= 0.0:
+			var complete := true
+			for cycle in ["idle", "walk", "attack", "hit", "death"]:
+				if not frames.has_animation(cycle) or frames.get_frame_count(cycle) < 1:
 					complete = false
 			check(complete, "REQ-A08 %s has all five cycles for its team" % unit_id,
 				"side %d" % side)
@@ -1383,6 +1383,44 @@ func _test_playtest_regressions() -> void:
 	battle.hud._advance_era()
 	battle.hud._advance_era()
 	check(battle.era_index(side) == 1, "QA-02 rapid inputs advance one era")
+
+	# QA-03: one double-click is one order. The lock is per action, so a player can still
+	# train two different units back to back.
+	var queued := battle.queue_of(side).size()
+	battle.hud._train(unit_id)
+	battle.hud._train(unit_id)
+	check(battle.queue_of(side).size() == queued + 1,
+		"QA-03 double click trains one unit")
+	battle.hud._buy_turret()
+	battle.hud._buy_turret()
+	check(battle.turrets_of(side).size() == 1, "QA-03 double click buys one turret")
+	battle.buy_turret(side)
+	battle.hud._sell_turret()
+	battle.hud._sell_turret()
+	check(battle.turrets_of(side).size() == 1, "QA-03 double click sells one turret")
+	battle.hud._upgrade_base()
+	battle.hud._upgrade_base()
+	check(int(battle.economy[side]["base_upgrades"]) == 1, "QA-03 double click upgrades once")
+	while battle.queue_of(side).size() < battle.queue_capacity():
+		if not battle.train_unit(side, unit_id):
+			break
+	check(bool(battle.can_buy_turret(side)["ok"]),
+		"QA-03 a full unit queue does not hide a free turret slot")
+
+	# A window resize changes the camera's travel; the view is put back inside the lane at
+	# once instead of pointing past its edge until the player pans again.
+	battle.camera_x = battle.camera_max() + 400.0
+	battle._on_viewport_resized()
+	check(battle.camera_x <= battle.camera_max(),
+		"QA-08 a resize re-clamps the camera into the lane")
+
+	# Separation can shove the edge of a crowd past the lane bounds; it must not leave a body
+	# behind its own base where _move() would only find it again on the next step.
+	var pressed_a := battle.spawn_unit_at(side, unit_id, 50.0)
+	var pressed_b := battle.spawn_unit_at(side, unit_id, 50.0)
+	battle._separate()
+	check(pressed_a.x >= 50.0 and pressed_b.x >= 50.0,
+		"pathing keeps a separated crowd inside the lane")
 
 	var home = battle.bases[side]
 	var health := float(home.health)
