@@ -133,8 +133,8 @@ installed under `tools/godot/`, run
 python scripts/build_itch_bundle.py
 ```
 
-This runs the headless release export and stops on failure. The player ZIP is
-`game/export/itch/AgeEvolution-OpenBeta-v0.1-win64.zip`. Its root contains the embedded-PCK
+This runs the headless release export and stops on failure. The player ZIP uses `game/project.godot` config/version in
+`game/export/itch/AgeEvolution-OpenBeta-v<version>-win64.zip`. Its root contains the embedded-PCK
 executable and itch play action. Check the adjacent checksum, file log and channel notes
 before following [fresh extraction and launch verification](PACKAGING.md#windows-only-verification-after-packaging).
 Upload is manual. The legacy Python `build_bundle` source snapshot is unsuitable for distribution.

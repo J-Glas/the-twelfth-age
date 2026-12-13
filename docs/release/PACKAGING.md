@@ -12,12 +12,13 @@ matching Windows export templates as described in `scripts/export_windows.ps1`, 
 python scripts/build_itch_bundle.py
 ```
 
-This writes the outputs below under `game/export/itch/`. Use `--output-dir DIR` to relocate
+This writes `game/export/itch/AgeEvolution-OpenBeta-v<version>-win64.zip` and matching
+sidecars using `config/version` from `game/project.godot`. See the [packaging checklist](../../RELEASE_PACKAGING.md). Use `--output-dir DIR` to relocate
 them or `--channel windows-beta` to change the default Butler channel from `windows`.
 On any platform, `--executable PATH` reuses a self-contained release export and bypasses
 PowerShell. Verify the executable belongs to the checkout before using this option.
 
-For the equivalent two-step workflow with outputs under `game/export/release/`, first run
+For the two-step workflow using the public beta label with outputs under `game/export/release/`, first run
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/export_windows.ps1
@@ -42,30 +43,6 @@ python scripts/package_release.py `
   --output-dir game/export/release
 ```
 
-Version-stamped Open Beta bundle with `CHANGELOG.md` and player docs from `docs/`
-(`docs/PLAYER_GUIDE.md`, `docs/KNOWN_ISSUES.md`):
-
-```bash
-python3 scripts/package_release.py \
-  --date-stamp 20261213 \
-  --include-beta-docs \
-  --output-dir game/export/release
-```
-
-Linux dry-run without a built Windows `.exe` (stages a deterministic placeholder executable and
-stamps `dry_run=true` so the output cannot be mistaken for a shippable release):
-
-```bash
-python3 scripts/package_release.py \
-  --dry-run \
-  --date-stamp 20261213 \
-  --include-beta-docs \
-  --output-dir game/export/release
-```
-
-See `docs/release-checklist.md` for the full Linux-verifiable vs. Windows-only and itch.io-only
-release checklist.
-
 `scripts/package_windows_zip.ps1` remains unchanged as the historical issue `#4` Windows
 build/fresh-verification workflow. Do not mix the two packaging outputs in one release; new
 release packages use the Python command documented here. Consolidating the old PowerShell wrapper
@@ -84,7 +61,7 @@ is outside this packaging task.
 
 ## Outputs
 
-The command writes everything under `game/export/release/`:
+The two-step command writes everything under `game/export/release/`:
 
 ```text
 AgeEvolution-OpenBeta-v0.1-win64/
@@ -136,7 +113,7 @@ empty `"failed"` array. The check count may grow when the structural contract gr
 These steps require Windows, the exported PE executable, PowerShell, Godot, and the Windows
 export templates. They are intentionally documented rather than performed on a Linux worker:
 
-1. Extract `AgeEvolution-OpenBeta-v0.1-win64.zip` into a fresh empty folder.
+1. Extract the generated player ZIP into a fresh empty folder.
 2. Run the export verifier against the extracted executable:
 
    ```powershell
@@ -146,14 +123,12 @@ export templates. They are intentionally documented rather than performed on a L
 
 3. For renderer evidence, repeat with `-Interactive`; a headless run is not evidence that
    windowed rendering works.
-4. Compare the fresh-folder files and hashes with
-   `AgeEvolution-OpenBeta-v0.1-win64.manifest.json`.
+4. Compare the fresh-folder files and hashes with the matching `*.manifest.json`.
 5. Complete the manual playtest in `docs/qa/HUMAN_PLAYTEST_SCRIPT.md` before publication.
 
 ## itch.io upload boundary
 
-Do not upload from this repository automation. Jens manually uploads
-`AgeEvolution-OpenBeta-v0.1-win64.zip` in the itch.io dashboard and marks it as Windows.
+Do not upload from this repository automation. Jens manually uploads the selected player ZIP in the itch.io dashboard and marks it as Windows.
 Butler remains out of scope. If a later owner-approved process uses butler, the generated
 `*.itch.md` notes explain that the versioned build directory—not the repository root—is the
 push source for the `windows` channel.

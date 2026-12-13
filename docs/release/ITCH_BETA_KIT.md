@@ -45,15 +45,6 @@ Grandmaster — and new matches default to Veteran. The enemy plays by the same 
 and era rules as you: it is meant to threaten a passive player and lose to an active
 one, not to win through hidden tricks.
 
-#### Feature bullets (for the store page's bullet list)
-
-- Free, offline, single-player 2D lane-war for Windows x64 — no installer, no account, no network connection
-- Three eras — Mythic Dawn, Arcane Empire, Orbital Sci-Fi — with nine units, turrets, base reinforcement, and era specials
-- Era advance is XP-only: fighting earns experience, and `R` climbs when the threshold is met — gold is never spent on eras
-- Five AI difficulty tiers, from Initiate to Grandmaster; matches default to Veteran
-- Victory by base destruction, with symmetric attrition bringing stalemates to an end
-- Original heavy-ink pixel art and a pixel HUD, with presentation settings for volume, fullscreen, effects, and reduced motion
-
 #### How to run the beta (Windows)
 
 1. Download the Windows `.zip` from the download button on this page:
@@ -115,6 +106,7 @@ damage already taken, and increases your supply trickle.
 
 #### Known beta issues and limits
 
+- The in-game **How to play** control chart is stale; use the table above.
 - Advancing eras currently keeps previous-era units trainable and does not clear
   survivors; this is a known difference from the beta design target.
 - The reinforce button tooltip says it does not repair the base, but the purchase
