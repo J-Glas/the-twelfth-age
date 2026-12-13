@@ -4,7 +4,7 @@ Release moment: **2026-12-13 18:00 CET** (feature freeze Sunday 18:00 CET, `AGEN
 Target: free Windows x64 `.zip` on itch.io, page title `Age Evolution - Open Beta v0.1`.
 Sources: `docs/factory/BETA_DECISIONS.md` (locked scope and distribution), `game/export_presets.cfg` (Windows Desktop preset), `docs/release/ITCH_IO_RELEASE_CHECKLIST.md` (store copy and upload steps), `docs/release/RELEASE_BLOCKERS.md` (open P0/P1 items), `docs/RELEASE_PROCESS.md` (licensing/disclosure), `scripts/package_windows_zip.ps1` / `scripts/export_windows.ps1` / `scripts/verify_export.ps1` (build, package, fresh-folder verify), `docs/qa/HUMAN_PLAYTEST_SCRIPT.md` (manual smoke test), `docs/release/ITCH_BETA_KIT.md` (feedback form questions).
 
-Owner legend: **agent** = run by the agent on a host with the repo tooling; **Jens** = owner-only step (Windows desktop, itch.io account, Google account). The agent never uploads to itch.io and never publishes; Jens completes steps 9–12 after all P0 blockers close.
+Owner legend: **agent** = run by the agent on a host with the repo tooling; **Jens** = owner-only step (Windows desktop, itch.io account, Google account). The agent never uploads to itch.io and never publishes. The owner-only steps are **5, 7, 8, 9, and 10** — the itch.io upload and publish happen in Steps 9–10 — after all P0 blockers close. Step 11 is owned by the agent; there is no Step 12.
 
 ## Step 0 — Preconditions on master (owner: agent, verify: Jens)
 
@@ -17,13 +17,13 @@ Owner legend: **agent** = run by the agent on a host with the repo tooling; **Je
 2. All P0 items in `docs/release/RELEASE_BLOCKERS.md` (`P0-1` … `P0-7`) are closed/merged on `master`. Do not start the release with an open P0.
 3. Open P1 items are either resolved or explicitly documented as known limits in the store page copy (notably `P1-1` version label vs. binary stamp `0.3.0`, `P1-8` feedback form URL).
 
-Verification: `git status` clean, blocker table shows no open P0, commit hash recorded for the release notes.
+Verification: `git status` clean, blocker table shows no open P0, commit hash recorded for the release notes (`CHANGELOG.md`, created if absent per `docs/RELEASE_PROCESS.md` section 2).
 
 ## Step 1 — Tooling on the build host (owner: agent or Jens on the Windows host)
 
-1. Run the bootstrap (installs Godot 4.7.2-stable console binary and Windows export templates into `tools/godot/`):
+1. Run the bootstrap with `-Step godot` (without it, `bootstrap.ps1` defaults to `-Step status` and installs nothing). `bootstrap.ps1 -Step godot` installs the Godot 4.7.2-stable console binary into `tools/godot/`; `fetch_export_templates.ps1` then installs the matching Windows export templates into `tools/godot/export_templates/4.7.2/`:
    ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1
+   powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1 -Step godot
    powershell -ExecutionPolicy Bypass -File scripts/fetch_export_templates.ps1
    ```
 2. Confirm the binary:
@@ -31,14 +31,16 @@ Verification: `git status` clean, blocker table shows no open P0, commit hash re
    powershell -ExecutionPolicy Bypass -Command "& 'tools/godot/Godot_v4.7.2-stable_win64_console.exe' --version"
    ```
 
-Manual alternative if bootstrap cannot run (e.g. no network or fail-open download concern `P1-5`): download `Godot_v4.7.2-stable_win64_console.exe` and the matching `4.7.2-stable` Windows export templates from godotengine.org manually, place them under `tools/godot/` and `tools/godot/export_templates/4.7.2-stable/`, and pass explicit paths in step 3:
+Manual alternative if bootstrap cannot run (e.g. no network or fail-open download concern `P1-5`): download `Godot_v4.7.2-stable_win64_console.exe` and the matching `4.7.2-stable` Windows export templates from godotengine.org manually, and place them under `tools/godot/` and `tools/godot/export_templates/4.7.2/` (the 3-part version folder that `scripts/export_windows.ps1`, `scripts/verify_export.ps1`, and `scripts/fetch_export_templates.ps1` all resolve as `tools/godot/export_templates/$version/` with `$version = 4.7.2`). The `-GodotPath` / `-TemplatesDir` flags of the export and verify scripts are only needed when the binaries or templates are stored outside those default locations:
 ```powershell
 -GodotPath "C:\path\to\Godot_v4.7.2-stable_win64_console.exe" -TemplatesDir "C:\path\to\templates"
 ```
 
-Verification: `--version` prints `4.7.2.stable`; `export_windows.ps1` exits 0 (it exits 3 `BLOCKED` with the exact command to run if templates are missing — never download templates from anywhere else).
+Verification: `--version` output starts with `4.7.2.stable`, and `tools/godot/export_templates/4.7.2/windows_release_x86_64.exe` exists. (Step 1 does not run `export_windows.ps1`; that exit-0 check belongs to Step 3, and `export_windows.ps1` exits 3 `BLOCKED` with the exact command to run if templates are missing — never download templates from anywhere else.)
 
 ## Step 2 — Full quality gates on the release commit (owner: agent)
+
+Ordering note: on a clean checkout `game/export/windows/AgeEvolution.exe` does not exist yet, and `-Suite all` includes the `export` suite (`scripts/verify_export.ps1`), which exits 1 (`FAIL`) once the templates are present but no `.exe` has been built. So build first — run `scripts/export_windows.ps1` (or `scripts/package_windows_zip.ps1`, which also runs the fresh-folder verify of Step 3) before `-Suite all` — so every command in this quality gate exits 0 on a clean checkout. If `P1-6` is still open (`base_defence` not yet in `-Suite all`), also run `tests/run_suites.ps1 -Suite base_defence` explicitly.
 
 Run from the repo root, all must be green (`docs/stages/03_qa_and_export/CONTEXT.md`):
 
@@ -60,7 +62,7 @@ Secret scan:
 ```powershell
 gitleaks detect --source .
 ```
-Manual alternative for `gitleaks` (`P1-7`): the binary is not installed on every host — run it on any host where it is installed, or install it once at 0 EUR; record the host and date. Do not skip: mark `NOT VERIFIED` in the release notes if it truly cannot run.
+Manual alternative for `gitleaks` (`P1-7`): the binary is not installed on every host — run it on any host where it is installed, or install it once at 0 EUR; record the host and date. Do not skip: mark `NOT VERIFIED` in the release notes (`CHANGELOG.md`) if it truly cannot run.
 
 Verification: every command exits 0 / prints `status: PASS`. Record each command, exit code, and commit hash as evidence.
 
@@ -89,7 +91,7 @@ Get-Content game/export/release/AgeEvolution-OpenBeta-v0.1-win64.zip.sha256
 Get-Content game/export/release/AgeEvolution-OpenBeta-v0.1-win64.manifest.json
 ```
 
-Verification: copy archive SHA256, archive byte size, and `gitCommit` from the manifest into the release notes (per `docs/RELEASE_PROCESS.md` section 3 step 7). Reproducibility check (optional, `RELEASE_BLOCKERS.md` precedent): rerun with `-SkipBuild` and confirm the identical SHA256.
+Verification: copy archive SHA256, archive byte size, and `gitCommit` from the manifest into the release notes (`CHANGELOG.md`, created if absent — per `docs/RELEASE_PROCESS.md` sections 2 and 3 step 7). Reproducibility check (optional, `RELEASE_BLOCKERS.md` precedent): rerun with `-SkipBuild` and confirm the identical SHA256.
 
 ## Step 5 — Fresh-folder smoke test on a real Windows desktop (owner: Jens)
 
@@ -110,27 +112,28 @@ powershell -ExecutionPolicy Bypass -File scripts/shoot.ps1 -Scene battle -Era 1 
 powershell -ExecutionPolicy Bypass -File scripts/shoot.ps1 -Scene battle -Era 2 -Sim 45 -Out itch_era2.png
 powershell -ExecutionPolicy Bypass -File scripts/shoot.ps1 -Scene battle -Era 0 -Special 1 -Out itch_special.png
 powershell -ExecutionPolicy Bypass -File scripts/shoot.ps1 -Scene battle -Era 0 -Turrets 2 -Out itch_turrets.png
+powershell -ExecutionPolicy Bypass -File scripts/shoot.ps1 -Scene battle -End victory -Out itch_end.png
 ```
 
-Screenshots are taken only in an explicit `-Interactive` pass; in background mode they are pending, never taken. Crop the cover image to `630x500` px. Do not publish placeholder screenshots (`docs/release/ITCH_IO_RELEASE_CHECKLIST.md` section 3).
+The last command captures the End screen slot from `docs/release/ITCH_IO_RELEASE_CHECKLIST.md` section 3 (victory/defeat summary panel, currently `NOT VERIFIED` — depends on `T-011`). `shoot.ps1` has no `-Interactive` flag: it renders off-screen (`--position -4000,-4000 --windowed` with `CreateNoWindow`) and writes every capture into `reports/screenshots/`. The `-Interactive` switch exists only on `scripts/verify_export.ps1` and `scripts/package_windows_zip.ps1` for windowed Compatibility-render checks; visual/windowed capture runs only when explicitly requested, never silently in background passes. Crop the cover image to `630x500` px. Do not publish placeholder screenshots (`docs/release/ITCH_IO_RELEASE_CHECKLIST.md` section 3).
 
-Verification: each PNG exists, shows the final pixel build, and matches its slot in the store-art table.
+Verification: each PNG exists in `reports/screenshots/`, shows the final pixel build, and matches its slot in the store-art table (cover, menu, era 1/2/3 battles, special VFX, turrets, End screen).
 
 ## Step 7 — Create the beta feedback form (owner: Jens)
 
 1. In Google Forms, create a new form titled `Age Evolution — Open Beta v0.1 Feedback`.
-2. Add the ten questions **verbatim** from `docs/release/ITCH_BETA_KIT.md` ("Playtester survey"), keeping the labelled `1-5` endpoints as labelled scales.
+2. Add the ten questions from `docs/release/ITCH_BETA_KIT.md` ("Playtester survey"), keeping the labelled `1-5` endpoints as labelled scales — **except Question 2, do not copy it verbatim**: the kit is flagged for doc drift (`P1-4` / `T-012`) and its difficulty answers list the obsolete tier names `Recruit / Regular / Veteran / Elite / Legend`. Reconcile `P1-4` / `T-012` first, or align Question 2 with the five shipped tier names from `game/data/balance.json` and `docs/factory/BETA_DECISIONS.md` (`Initiate / Soldier / Veteran / Tactician / Grandmaster`) before publishing the form.
 3. Copy the form's share link. This closes `P1-8`.
 
-Verification: every question matches the kit text; the link opens publicly without sign-in.
+Verification: every question matches the reconciled kit text (Question 2 names the five shipped tiers); the link opens publicly without sign-in.
 
 ## Step 8 — Store-policy disclosure check (owner: Jens, before upload)
 
 1. Open the current itch.io policy on AI-assisted / locally generated content.
-2. Record the check date in the release notes (`docs/RELEASE_PROCESS.md` section 4: store-policy obligation, check current wording, do not assume last year's).
-3. All artwork is original output of locally run Apache-2.0/MIT models plus human curation; Godot MIT notice ships as `THIRD_PARTY_NOTICES.txt` inside the ZIP.
+2. Record the check date in the release notes (`CHANGELOG.md`, created if absent — `docs/RELEASE_PROCESS.md` section 2; store-policy obligation per `docs/RELEASE_PROCESS.md` section 4: check current wording, do not assume last year's).
+3. Verify the asset provenance before upload: `game/THIRD_PARTY_NOTICES.txt` and `assets/packs/LICENSES.json` must accurately reflect all shipped art under the 2026-12-12 pixel-art direction (`AGENTS.md`, `T-013`) — deterministic pixel scripts (Sprite Forge MIT), the CC0 and Apache-2.0 assets listed in `assets/packs/LICENSES.json`, and the Godot MIT notice shipping as `THIRD_PARTY_NOTICES.txt` inside the ZIP.
 
-Verification: dated policy check recorded; disclosure decision (if any) documented.
+Verification: dated policy check recorded in `CHANGELOG.md`; provenance files match the shipped art; disclosure decision (if any) documented.
 
 ## Step 9 — Configure the itch.io project page (owner: Jens)
 
@@ -142,7 +145,7 @@ Click path in the itch.io creator dashboard for the project:
 4. **Uploads** → **Upload files**: select `game/export/release/AgeEvolution-OpenBeta-v0.1-win64.zip`; mark the file **Windows** (x64). Verify the displayed file name and size against the step 4 manifest.
 5. **Description**: paste the ready-to-paste copy from `docs/release/ITCH_IO_RELEASE_CHECKLIST.md` section 2 (short tagline, full description, install + SmartScreen note). Verify the controls table against the final merged build before pasting.
 6. Replace `[INSERT GOOGLE FORM URL]` with the step 7 form link under **Send Feedback**.
-7. **Screenshots**: upload the step 6 captures (cover `630x500`, menu, era 1/2/3 battles, special VFX, turrets).
+7. **Screenshots**: upload the step 6 captures (cover `630x500`, menu, era 1/2/3 battles, special VFX, turrets, End screen).
 8. **Visibility**: set **Draft** (or **Restricted** with a test key), save.
 
 Verification: page preview shows title, free pricing, one Windows ZIP with the correct SHA256/size, description, form link, and screenshots.
@@ -158,7 +161,7 @@ Verification: downloaded hash equals the manifest hash; page is public; store co
 
 ## Step 11 — Post-release record (owner: agent)
 
-1. Append the release entry to the release notes: commit hash, Godot `4.7.2-stable`, archive name, byte size, SHA256, fresh-folder verdict, playtest result, policy-check date, itch.io page URL.
+1. Append the release entry to the release notes (`CHANGELOG.md`, created if absent per `docs/RELEASE_PROCESS.md` section 2): commit hash, Godot `4.7.2-stable`, archive name, byte size, SHA256, fresh-folder verdict, playtest result, policy-check date, itch.io page URL.
 2. Update `docs/release/RELEASE_BLOCKERS.md` and `docs/STATE.md` statuses to their final values (`DONE` / `NOT VERIFIED` only — never mark unrun work as passed).
 
 Verification: every recorded claim has a command, file, or dated evidence behind it.
