@@ -43,7 +43,16 @@ because several of them gate the rest of the spec.
     `docs/GAME_DESIGN_SPEC.md` section 3, the locked line in `docs/factory/BETA_DECISIONS.md`,
     and `EXPECTED_TIERS` in `game/tests/difficulty.gd`. The internal `id` strings
     (`initiate`..`grandmaster`) can stay so the golden match and the combat matrix do not
-    move, but every surface a player reads changes. This is the cleanest match to the issue
+    move, but every surface a player reads changes. **Note the spec-parser coupling:**
+    `game/tests/difficulty.gd` does not treat `EXPECTED_TIERS` as the source of truth. Its
+    `_spec_tier_names()` reads the five names out of `docs/GAME_DESIGN_SPEC.md` by walking the
+    lines after the **"Difficulty Ladder"** heading and extracting the first bold span on each
+    entry (`**Name:**`), dropping a trailing colon and a trailing ` (Hint)` suffix, then
+    comparing that list to `EXPECTED_TIERS`. So the rename must preserve that exact Markdown
+    shape: one bold name per ladder entry under that heading, with the single hinted tier
+    written as `**Name (Hint):**`. If the doc is reworded so a name is no longer the first bold
+    span under that heading, the parser yields the wrong names and the suite goes red even when
+    `EXPECTED_TIERS` and `balance.json` already agree. This is the cleanest match to the issue
     and the heaviest edit.
   - **(b) Keep the internal ids, add a display-name layer.** Data keeps
     `initiate`..`grandmaster`; a new display-name table (in `balance.json` difficulty or a HUD
@@ -70,15 +79,21 @@ because several of them gate the rest of the spec.
   default change. If the owner wants a different default, the locked line in
   `BETA_DECISIONS.md` must change in the same PR.
 
-- **OWNER DECISION (D3): NG+ persistence versus the Hard Cuts list.**
-  NG+ needs a small persistent unlock file (a boolean plus the grade it was earned on). The
-  `Hard Cuts` list in `docs/factory/BETA_DECISIONS.md` forbids **mid-match save/load** and
-  **achievements**, and `docs/ROADMAP.md` places persistence in Phase 07 ("later"). A meta
-  unlock file is neither mid-match save/load nor an achievement, but it is **new scope** that
-  no code in `game/` has today (see "Persistence"). **Recommended: the owner signs off a single
-  menu-level unlock file as an explicit, narrow exception to the Hard Cuts list before PR2 is
-  written.** If sign-off is withheld, NG+ cannot persist and the feature stops at the grade
-  rename.
+- **OWNER DECISION (D3): confirm the NG+ unlock file is consistent with the already-locked
+  local-settings persistence.**
+  NG+ needs a small persistent unlock file (a boolean plus the grade it was earned on). This is
+  **not net-new persistence**: `game/` already ships two local `user://` JSON stores
+  (`presentation_settings.json`, `guide_mastery.json`, see "Persistence"), and local settings
+  persistence is itself an owner-locked decision
+  ([`docs/factory/BETA_DECISIONS.md`](../factory/BETA_DECISIONS.md) line 26: "Settings ...
+  saved locally"). The `Hard Cuts` list in the same file forbids **mid-match save/load** and
+  **achievements**; a menu-level unlock flag written at a result screen and read at a menu is
+  neither. So this is not a collision needing a Hard Cuts exception. **Recommended: the owner
+  simply confirms that one more menu-level unlock file is consistent with the local persistence
+  that already ships, before PR2 is written.** The only thing to watch is that the file stays
+  menu/meta state and never enters the deterministic match simulation (see "Persistence" and
+  REQ-NG09). `docs/ROADMAP.md` places broader persistence in Phase 07 ("later"), but that is
+  about save systems, not this single flag.
 
 - **OWNER DECISION (D4): The three new units are CANDIDATE only.**
   Ascended Champion, Void Reaper, and Eternal Colossus are **CANDIDATE** assets and data. No
@@ -200,10 +215,25 @@ Each unit maps to one role in the existing vocabulary (`melee` / `ranged` / `sie
 top era, and are proposed to be **stronger than** the current top-era units
 (`orbital_blade` / `orbital_railgun` / `orbital_colossus`).
 
-**These stat lines are proposals the balance pass will measure, not final numbers, and the
-art is CANDIDATE only** (no asset is approved until `reports/human_acceptance*.json` records
-ACCEPTED - see D4). The authoritative numbers, once adopted, live in `game/data/units.json`;
-the lines below are design targets.
+**These stat lines are proposals the balance pass will measure, not final numbers.** The
+authoritative numbers, once adopted, live in `game/data/units.json`; the lines below are design
+targets.
+
+**Two separate things are CANDIDATE here. Keep them distinct so the `art` field is not a contradiction.**
+
+1. **The unit DATA is a proposal.** The stat lines below are a design proposal the balance pass
+   will tune; nothing is final until the owner adopts them into `game/data/units.json`.
+2. **The NG+ ART is a CANDIDATE deliverable that has not been produced yet.** No era-specific
+   NG+ art exists, and no asset may be labelled approved until `reports/human_acceptance*.json`
+   records it as ACCEPTED (see D4). That art is a later, separate deliverable (PR4's follow-up).
+3. **The `art` field in the lines below is a declared placeholder, not the NG+ art.** Each unit
+   borrows an existing, already-delivered orbital sheet (`orbital_melee` / `orbital_ranged` /
+   `orbital_siege`) purely so the unit renders rather than drawing a blank. This is exactly the
+   mechanism the shipped roster already uses: [`game/data/units.json`](../../game/data/units.json)
+   `_about` states that `art` "names the delivered sheet a unit borrows until era-specific art
+   ships - a declared placeholder, so no unit renders as a blank or a polygon." Borrowing an
+   existing sheet is the convention, not an approval of that sheet as the NG+ look. When the NG+
+   art is produced and accepted, `art` repoints to the new sheet.
 
 ```jsonc
 // PROPOSED, CANDIDATE. To be added to game/data/units.json after owner sign-off and balance pass.
@@ -213,7 +243,7 @@ the lines below are design targets.
   "era_index": 2,
   "role": "melee",
   "faces": "right",
-  "art": "orbital_melee",          // CANDIDATE placeholder until NG+ art ships
+  "art": "orbital_melee",          // borrows the existing orbital_melee sheet so the unit renders; NG+ art is a separate CANDIDATE not yet produced
   "cost": 140,
   "health": 320,                   // > orbital_blade 244
   "damage": 40,                    // > orbital_blade 31
@@ -234,7 +264,7 @@ the lines below are design targets.
   "era_index": 2,
   "role": "ranged",
   "faces": "right",
-  "art": "orbital_ranged",         // CANDIDATE placeholder until NG+ art ships
+  "art": "orbital_ranged",         // borrows the existing orbital_ranged sheet so the unit renders; NG+ art is a separate CANDIDATE not yet produced
   "cost": 172,
   "health": 190,                   // > orbital_railgun 148
   "damage": 46,                    // > orbital_railgun 37
@@ -256,7 +286,7 @@ the lines below are design targets.
   "era_index": 2,
   "role": "siege",
   "faces": "right",
-  "art": "orbital_siege",          // CANDIDATE placeholder until NG+ art ships
+  "art": "orbital_siege",          // borrows the existing orbital_siege sheet so the unit renders; NG+ art is a separate CANDIDATE not yet produced
   "cost": 250,
   "health": 560,                   // > orbital_colossus 430
   "damage": 60,                    // > orbital_colossus 48
@@ -313,15 +343,35 @@ given seed replays identically, exactly like the five base grades.
 
 ## Persistence
 
-**Finding (verified):** no persistence layer exists in `game/` today. A search for `user://`,
-`ConfigFile`, and `FileAccess` across `game/**/*.gd` returns nothing. NG+ persistent unlock
-storage is therefore net-new design, and it collides with the Hard Cuts list (D3).
+**Finding (verified): `game/` already ships two local `user://` JSON persistence stores, and
+NG+ should follow that precedent rather than invent a new pattern.** Both use `user://` plus
+`FileAccess` plus JSON (not `ConfigFile`; there is no `ConfigFile` usage anywhere in `game/`):
 
-**Proposed minimal design.**
+- [`game/scripts/presentation_settings.gd`](../../game/scripts/presentation_settings.gd):
+  `const FILE_PATH := "user://presentation_settings.json"`. A menu-level store for local
+  presentation preferences. It is versioned (`"schema": VERSION`), size-capped (rejects a file
+  over 4096 bytes), and falls back to the current defaults on an unreadable or outdated file.
+- [`game/scripts/guide/guide_mastery.gd`](../../game/scripts/guide/guide_mastery.gd):
+  `const DEFAULT_PATH := "user://guide_mastery.json"`. A progression store that persists
+  educational progress between runs. It carries a `persistence_enabled` flag and an overridable
+  `storage_path` so tests never touch the real `user://` file, plus schema versioning, a
+  v1->v2 migration, corruption recovery, and a clean reset.
 
-- A single small file under Godot's `user://`, for example `user://progress.cfg`
-  (a `ConfigFile`) or `user://progress.json`. One is enough; a `ConfigFile` matches Godot's
-  settings idiom and is the recommendation.
+`FileAccess` is also used for read-only data loading in several scripts (`audio_director.gd`,
+`battlefield_props.gd`, `game_data.gd`, `selftest.gd`, `guide_text.gd`). So NG+ persistence is
+**not** net-new infrastructure. The minimal unlock store is a small extension of an existing,
+already-shipping local-store pattern.
+
+**Proposed minimal design (follow the existing JSON-via-`FileAccess` precedent).**
+
+- A single small JSON file under Godot's `user://`, for example `user://progress.json`, written
+  and read with `FileAccess` and `JSON`, exactly like the two stores above. `ConfigFile` is not
+  used; the repo's precedent is a versioned JSON file, so NG+ follows that precedent rather than
+  introducing a second persistence idiom.
+- Model it on [`game/scripts/guide/guide_mastery.gd`](../../game/scripts/guide/guide_mastery.gd),
+  the closest precedent: a schema version, safe defaults on a missing or unreadable file, a
+  `persistence_enabled` flag, and an overridable `storage_path` so the unit test writes to a
+  temporary path and never the real `user://` file.
 - Contents: a boolean `ng_plus_unlocked` and the grade id it was earned on
   (`unlocked_on = "grandmaster"`, or the renamed id after D1). Nothing else. No match state, no
   scores, no per-match history.
@@ -338,8 +388,8 @@ scope for that match.
 
 **This is not mid-match save/load.** The Hard Cuts list forbids saving and reloading a match in
 progress. This store holds one unlock flag written at a result screen and read at a menu; there
-is no match to resume. The collision with Hard Cuts is real and must carry the owner's explicit
-exception (D3) before PR2 is written.
+is no match to resume. It is the same category as the already-shipping local settings store, so
+it does not expand the Hard Cuts scope; see D3 for the (now lighter) owner confirmation.
 
 ## Acceptance criteria
 
@@ -417,15 +467,20 @@ gates it.
 
 - **PR1 - five-grade names and data, plus the difficulty-suite update.**
   Scope: resolve D1/D2, rename the five tiers across `balance.json`, `GAME_DESIGN_SPEC.md`
-  section 3, `BETA_DECISIONS.md`, and `EXPECTED_TIERS` in `difficulty.gd`; keep the default on
-  rung 3. Non-goals: NG+, persistence, new units. Gate: the `difficulty` suite passes with the
-  new names and the monotonicity and default-tier checks green; `pacing_check.py` still parses.
+  section 3 (keeping the `**Name:**` bold-span shape under the "Difficulty Ladder" heading the
+  suite parses, with the one hinted tier as `**Name (Hint):**`), `BETA_DECISIONS.md`, and
+  `EXPECTED_TIERS` in `difficulty.gd`; keep the default on rung 3. Non-goals: NG+, persistence,
+  new units. Gate: the `difficulty` suite passes with the new names and the monotonicity and
+  default-tier checks green; `pacing_check.py` still parses.
 
 - **PR2 - persistence layer (unlock store) with its own test.**
-  Scope: a `ConfigFile`-based `user://progress.cfg` with `ng_plus_unlocked` and `unlocked_on`,
-  read at menu load, plus a unit test (write in one process, read in a second). Non-goals:
-  wiring it to a victory yet; any sim dependency. Gate: persistence test across two processes;
-  `sim` golden match unchanged (REQ-NG09). Requires D3 sign-off.
+  Scope: a JSON `user://progress.json` store written and read with `FileAccess` plus `JSON`
+  (the existing `presentation_settings.gd` / `guide_mastery.gd` precedent, not `ConfigFile`),
+  holding `ng_plus_unlocked` and `unlocked_on`, read at menu load, with a `persistence_enabled`
+  flag and an overridable `storage_path` so the test writes to a temporary path. Plus a unit
+  test (write in one process, read in a second). Non-goals: wiring it to a victory yet; any sim
+  dependency. Gate: persistence test across two processes; `sim` golden match unchanged
+  (REQ-NG09). Requires D3 confirmation.
 
 - **PR3 - NG+ unlock trigger on an Impossible victory, wired to the store.**
   Scope: on a reported Impossible victory, write the unlock once at the result step. Non-goals:
@@ -434,8 +489,10 @@ gates it.
 
 - **PR4 - the three CANDIDATE unit data and asset stubs.**
   Scope: add Ascended Champion, Void Reaper, Eternal Colossus to `game/data/units.json` as
-  CANDIDATE, with placeholder `art` aliases; record them CANDIDATE in the asset ledger. Non-goals:
-  final art (generated separately, stays CANDIDATE); NG+ AI. Gate: `balance` and `duel` suites
+  CANDIDATE data, each `art` borrowing an existing orbital sheet exactly as the current roster
+  borrows delivered sheets (`units.json` `_about`), so the unit renders. Non-goals: NG+ art,
+  which is a separate deliverable produced and accepted later and stays CANDIDATE until
+  `reports/human_acceptance*.json` records ACCEPTED; NG+ AI. Gate: `balance` and `duel` suites
   pass with the new units; the ledger shows CANDIDATE, nothing claims ACCEPTED (REQ-NG08).
 
 - **PR5 - NG+ harder-AI profile and per-grade win-rate sims.**
@@ -460,8 +517,15 @@ Canonical data and the documents this spec is grounded in (relative repo paths):
   CANDIDATE units follow, and the top-era units they must exceed.
 - [`game/data/ages.json`](../../game/data/ages.json) - the three eras.
 - [`game/data/specials.json`](../../game/data/specials.json) - the per-era era specials.
+- [`game/scripts/presentation_settings.gd`](../../game/scripts/presentation_settings.gd) - an
+  existing menu-level `user://` JSON store (versioned, size-capped, safe defaults) the unlock
+  store follows.
+- [`game/scripts/guide/guide_mastery.gd`](../../game/scripts/guide/guide_mastery.gd) - the
+  closest persistence precedent (schema version, `persistence_enabled`, overridable
+  `storage_path` for tests) the unlock store is modelled on.
 - [`game/tests/difficulty.gd`](../../game/tests/difficulty.gd) - the ladder suite the test
-  strategy mirrors (five names, monotonicity, determinism, naive-versus-spam win rates).
+  strategy mirrors (five names, monotonicity, determinism, naive-versus-spam win rates), and
+  whose `_spec_tier_names()` parses the tier names out of `GAME_DESIGN_SPEC.md`.
 - [`tests/pacing_check.py`](../../tests/pacing_check.py) - the Python wrapper that parses the
   difficulty suite's JSON line.
 - [`docs/factory/BETA_DECISIONS.md`](../factory/BETA_DECISIONS.md) - the owner-locked ladder
