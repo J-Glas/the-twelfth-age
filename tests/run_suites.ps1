@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Run the deterministic verification suites for Age Evolution.
 
@@ -20,9 +20,9 @@
 #>
 param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'package', 'duel', 'perf',
-                  'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
+                  'soak', 'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
                   'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty', 'sun_archer_role')]
+                  'difficulty', 'era_feedback', 'sun_archer_role')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -118,7 +118,7 @@ try {
 
     $suites = if ($Suite -eq 'all') {
         @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'guide_playtest',
-          'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package', 'export')
+          'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package', 'export', 'soak')
     } else {
         @($Suite)
     }
@@ -192,8 +192,16 @@ try {
                 }
             }
             'assets' {
-                $r = Invoke-Native $python @('tests/asset_integrity.py')
-                $output = $r.Output; $code = $r.Code
+                # The art-integration checks, including the animation audits: the pixel
+                # audit (tests/animation_audit_check.py) and the animation data check
+                # (tests/animation_data_check.py) must run with the assets suite, so a
+                # frozen or unwired cycle is a red suite and not a silent one.
+                $output = @(); $code = 0
+                foreach ($check in @('tests/asset_integrity.py', 'tests/animation_audit_check.py', 'tests/animation_data_check.py')) {
+                    $r = Invoke-Native $python @($check)
+                    $output += $r.Output
+                    if ($r.Code -ne 0) { $code = $r.Code }
+                }
             }
             'duel' {
                 $harness = Join-Path $root 'game/tests/duel.gd'
@@ -244,6 +252,17 @@ try {
                     $output = $r.Output; $code = $r.Code
                 }
             }
+            'soak' {
+                $harness = Join-Path $root 'tests/soak_perf.py'
+                if (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"soak","status":"BLOCKED","checks":1,"detail":"tests/soak_perf.py does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $python @('tests/soak_perf.py', '--mode', 'godot')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
             'probe' {
                 $r = Invoke-Probe
                 $output = $r.Output; $code = $r.Code
@@ -274,6 +293,19 @@ try {
                 }
                 else {
                     $r = Invoke-Native $python @('tests/controller_check.py')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'era_feedback' {
+                # Task-41 / REQ-I04: the era-advance banner, sound cue and event-log entry,
+                # checked statically against the real GDScript and JSON (no Godot needed).
+                $harness = Join-Path $root 'tests/era_feedback_check.py'
+                if (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"era_feedback","status":"BLOCKED","checks":1,"detail":"tests/era_feedback_check.py does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $python @('tests/era_feedback_check.py')
                     $output = $r.Output; $code = $r.Code
                 }
             }
@@ -322,6 +354,12 @@ try {
                     $output = $r.Output; $code = $r.Code
                 }
             }
+            'soak' {
+                # Measurement side of the 15-minute soak (docs/qa/SOAK_TEST.md): parses the
+                # recorded soak log and asserts the documented beta thresholds. Pure Python, no Godot.
+                $r = Invoke-Native $python @('tests/soak_check.py')
+                $output = $r.Output; $code = $r.Code
+            }
             'export' {
                 $script = Join-Path $root 'scripts/verify_export.ps1'
                 if (Test-Path $script) {
@@ -366,7 +404,8 @@ try {
     $payload = [pscustomobject]@{
         generatedAt = (Get-Date).ToString('o')
         suites      = $results
-        status      = if (@($results | Where-Object { $_.status -eq 'FAIL' }).Count -eq 0) {
+        status      = if ($Suite -eq 'soak' -and $results[0].status -eq 'BLOCKED') { 'BLOCKED' }
+        elseif (@($results | Where-Object { $_.status -eq 'FAIL' }).Count -eq 0) {
             if (@($results | Where-Object { $_.status -eq 'BLOCKED' }).Count -gt 0) { 'PASS_WITH_BLOCKED' } else { 'PASS' }
         } else { 'FAIL' }
     }
@@ -376,7 +415,7 @@ try {
     $overallColour = switch ($payload.status) { 'PASS' { 'Green' } 'PASS_WITH_BLOCKED' { 'Yellow' } default { 'Red' } }
     Write-Host ("OVERALL: {0}" -f $payload.status) -ForegroundColor $overallColour
     if ($payload.status -eq 'FAIL') { exit 1 }
-    if ($payload.status -eq 'PASS_WITH_BLOCKED') { exit 3 }
+    if ($payload.status -in @('BLOCKED', 'PASS_WITH_BLOCKED')) { exit 3 }
     exit 0
 }
 finally {

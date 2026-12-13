@@ -123,3 +123,26 @@ powershell -ExecutionPolicy Bypass -File scripts/shoot.ps1 -Scene battle -Era 0 
    - Upload `AgeEvolution-OpenBeta-v0.1-win64.zip` and mark the file as **Windows**.
    - Paste the store copy, upload final screenshots after `#3`, and insert the external Google Form URL.
    - Set visibility to **Restricted** or **Draft** first, test one fresh download from itch.io, then switch to **Public**.
+
+### 4b. itch.io bundle build script and butler push (issue #9)
+
+`scripts/build_itch_bundle.py` assembles the game into a clean export folder, stamps the
+version from the single source `game/project.godot` (`config/version`), and writes a
+deterministic ZIP plus `.sha256` and `.manifest.json` under `game/export/itch/`:
+
+```powershell
+python scripts/build_itch_bundle.py                  # build bundle + ZIP + sidecars into game/export/itch/
+python scripts/build_itch_bundle.py --output-dir release   # same build, written to another folder
+python tests/test_itch_bundle.py                     # verify the bundle (version stamp, layout, idempotency)
+```
+
+The ZIP uses the single-top-folder layout butler expects (`AgeEvolution-v<version>/`).
+The push itself is Windows-only and manual; the exact command (printed by the script,
+never executed by it) is:
+
+```powershell
+butler push "game\export\itch\AgeEvolution-v0.3.0.zip" <itch-user>/age-evolution:beta
+```
+
+Replace `<itch-user>` and the `beta` channel as needed; the version in the file name
+always comes from `game/project.godot`.
