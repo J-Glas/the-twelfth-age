@@ -30,6 +30,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from checklib import check, finish
+
 ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "game"
 UNITS = GAME / "assets" / "units"
@@ -62,18 +64,6 @@ COMPARISON = re.compile(r"(<=|>=|<|>)\s*([0-9]+(?:\.[0-9]+)?)")
 BAND = re.compile(r"([0-9]+(?:\.[0-9]+)?)\s*-\s*([0-9]+(?:\.[0-9]+)?)")
 DECISION = re.compile(r"\bD([0-9]{1,3})\b")
 
-failures: list[str] = []
-checks = 0
-
-
-def check(condition: bool, label: str, detail: str = "") -> None:
-    global checks
-    checks += 1
-    if condition:
-        print(f"ok    {label}")
-    else:
-        failures.append(label if not detail else f"{label} ({detail})")
-        print(f"FAIL  {label}  {detail}")
 
 
 def _section(text: str, heading: str) -> str:
@@ -534,14 +524,7 @@ def _same_png_pixels(path: Path, payload: bytes) -> bool:
 
 
 def _report() -> int:
-    print(json.dumps({
-        "suite": "assets",
-        "checks": checks,
-        "failures": len(failures),
-        "failed": failures,
-        "status": "PASS" if not failures else "FAIL",
-    }))
-    return 0 if not failures else 1
+    return finish("assets")
 
 
 if __name__ == "__main__":
