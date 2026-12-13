@@ -63,6 +63,14 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
 
 ### Gameplay and balance
 
+- **Match pace:** The current shipped rules are **pacing-unverified**. The 10-15
+  minute default Veteran pace remains the design target, not a verified result. Keep
+  this caveat unless and until a fresh authoritative headless Godot measurement on the
+  exact merge base passes; PR #120's historical `3617d45` result is not evidence for
+  current master.
+  Source: issue `#25`;
+  `docs/decisions/2026-12-13-default-match-pacing-measurement.md`.
+
 - **Era advancement:** Advancing does not clear units already on the field or in the
   queue. Older-era units also remain trainable because the recruitment roster is
   cumulative. The game does not yet follow the intended current-era-only reset. The
@@ -183,9 +191,10 @@ intended reset rule is still open in the beta task ledger.
 
 ### How long should a match take?
 
-The design target is 10-15 minutes on the default Veteran tier. Match length can
-vary with decisions and difficulty; the release-host playtest records whether the
-shipped build meets that target.
+The design target is 10-15 minutes on the default Veteran tier, but the current
+shipped rules are **pacing-unverified**. PR #120's historical result is not evidence
+for current master; keep this caveat unless and until a fresh authoritative headless
+Godot measurement on the exact merge base passes.
 
 ### Does the game save my progress?
 

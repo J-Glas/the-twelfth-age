@@ -68,7 +68,8 @@ Play two or three matches and share your notes here: `[INSERT GOOGLE FORM URL]`
 | `R` | Advance to the next era when you have enough experience |
 | `Space` | Fire the era special when it is charged and affordable |
 | `V` | Toggle combat effects and damage numbers |
-| `Esc` or Pause button | Pause or resume; after the match, return to the main menu |
+| `Esc` | Pause or resume during a match; after the match, return to the main menu |
+| Pause button | Pause or resume during a match |
 | `F11` | Toggle fullscreen |
 | Restart button | Restart the match |
 | `Enter` | Start a match from the main menu |

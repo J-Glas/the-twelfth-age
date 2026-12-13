@@ -123,6 +123,10 @@ damage already taken, and increases your supply trickle.
   currently restores some health as well as raising the ceiling.
 - Era specials can currently damage bases; the beta design target is for them to be
   devastating to units only.
+- Default-match pacing is **pacing-unverified** for the current shipped rules. The
+  10-15 minute Veteran pace is a target, not a verified result; keep this caveat unless
+  and until a fresh authoritative headless Godot measurement on the exact merge base
+  passes. PR #120's historical result is not evidence for current master.
 - Art, animation, audio, balance, and interface details are still under active beta
   revision.
 - No multiplayer, campaign, endless mode, fourth era, achievement system, mid-match
