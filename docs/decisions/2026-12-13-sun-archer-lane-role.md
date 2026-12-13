@@ -2,7 +2,7 @@
 
 ## The role in one sentence
 
-The Sun Archer is Mythic Dawn's unarmoured-body hunter: a fragile pierce shooter that
+The Sun Archer is Mythic Dawn's unarmoured-body hunter: a fragile fire shooter that
 stands behind the melee front, prefers to shoot cloth-armoured bodies over anything else
 in reach, and is deliberately wasted on plate and shields.
 
@@ -18,8 +18,8 @@ in `game/data/units.json` changed in this decision.
 
 ## The counter relationship
 
-The Sun Archer's `attack_type` is `pierce` and its own `armor_class` is `cloth`
-(`game/data/units.json`, row `mythic_sun_archer`). What pierce does to each armour class
+The Sun Archer's `attack_type` is `fire` and its own `armor_class` is `cloth`
+(`game/data/units.json`, row `mythic_sun_archer`). What fire does to each armour class
 is declared in `game/data/balance.json` under `combat.multipliers`: it beats `cloth` and
 is wasted on `plate` and `shielded`. That matrix is the whole counter — the multipliers
 were already there, the missing piece was that nothing in the rules *used* them as a

@@ -32,7 +32,7 @@
    "cost": 34,
    "health": 68,
    "damage": 11,
-   "attack_type": "pierce",
+   "attack_type": "fire",
    "armor_class": "cloth",
    "preferred_target": "cloth",
    "attack_range": 158,
