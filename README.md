@@ -83,7 +83,7 @@ controls, objective, known-issue and bug-report documentation lives in
 ```
 
 Verification: `powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite all`.
-The player-documentation drift check is `python3 tests/player_docs_check.py`.
+The player, release and QA documentation drift check is `python3 tests/player_docs_check.py`.
 
 ## Headless release smoke
 

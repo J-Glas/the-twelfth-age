@@ -6,7 +6,10 @@ handling in ``game/scripts/hud.gd``, while camera panning is explicit in
 ``game/scripts/battle.gd``. This checker reads those implementations instead of trusting a
 secondhand control list. It also checks the documented era and unit names against the canonical
 JSON data and rejects copied tuning numbers: player docs may explain rules, but balance values
-must continue to live only in ``game/data``.
+must continue to live only in ``game/data``. It also guards active release and QA documentation
+against silently retaining the pre-rename executable or release title. Verified build evidence
+inside ``docs/release/RELEASE_BLOCKERS.md`` section 2 is deliberately excluded because
+``README.md`` preserves historical build records under the names they had when produced.
 
 Usage:
     python3 tests/player_docs_check.py
@@ -26,6 +29,51 @@ GUIDE_PATH = ROOT / "docs" / "PLAYER_GUIDE.md"
 README_PATH = ROOT / "README.md"
 PLAYER_README_PATH = ROOT / "docs" / "release" / "PLAYER_README.txt"
 ANNOUNCEMENT_PATH = ROOT / "docs" / "release" / "BETA_ANNOUNCEMENT.md"
+
+STALE_RELEASE_IDENTITY_TOKENS = (
+    "AgeEvolution.exe",
+    "AgeEvolution-OpenBeta",
+    "age-evolution-beta-",
+    "age-evolution:windows",
+    "Age Evolution - Open Beta v0.1",
+    "Age Evolution Open Beta v0.1",
+    "Age Evolution — Open Beta v0.1",
+    "Age Evolution – Open Beta v0.1",
+)
+RELEASE_BLOCKERS_RELATIVE = "docs/release/RELEASE_BLOCKERS.md"
+RELEASE_IDENTITY_EXPECTATIONS = {
+    "docs/RELEASE_CHECKLIST.md": (
+        "The Twelfth Age - Open Beta v0.1",
+        "TheTwelfthAge.exe",
+        "TheTwelfthAge-OpenBeta-v0.1-win64.zip",
+    ),
+    "docs/release-checklist.md": (
+        "The Twelfth Age - Open Beta v0.1",
+        "TheTwelfthAge.exe",
+        "TheTwelfthAge-OpenBeta-v0.1-win64.zip",
+    ),
+    "docs/windows-verification.md": (
+        "The Twelfth Age - Open Beta v0.1",
+        "TheTwelfthAge.exe",
+        "TheTwelfthAge-OpenBeta-v0.1-win64.zip",
+    ),
+    "docs/STATE.md": ("The Twelfth Age - Open Beta v0.1",),
+    "docs/TASKS.md": ("The Twelfth Age - Open Beta v0.1",),
+    "docs/qa/HUMAN_PLAYTEST_SCRIPT.md": ("TheTwelfthAge.exe",),
+    "docs/qa/SOAK_TEST.md": ("TheTwelfthAge.exe",),
+    "docs/stages/03_qa_and_export/CONTEXT.md": ("The Twelfth Age - Open Beta v0.1",),
+    "docs/RELEASE_PROCESS.md": ("The Twelfth Age",),
+    "docs/release/ITCH_IO_RELEASE_CHECKLIST.md": (
+        "The Twelfth Age - Open Beta v0.1",
+        "TheTwelfthAge.exe",
+        "TheTwelfthAge-OpenBeta-v0.1-win64.zip",
+    ),
+    "docs/release/PACKAGING.md": (
+        "The Twelfth Age",
+        "TheTwelfthAge.exe",
+        "TheTwelfthAge-OpenBeta-v0.1-win64.zip",
+    ),
+}
 
 CHECKS = 0
 FAILED: list[str] = []
@@ -59,6 +107,40 @@ def number_pattern(value: float) -> str:
 
 def collapse_ws(text: str) -> str:
     return re.sub(r"\s+", " ", text)
+
+
+def release_identity_scan_text(relative: str, text: str) -> tuple[str, bool]:
+    """Remove only the explicitly labelled historical build-evidence section."""
+    if relative != RELEASE_BLOCKERS_RELATIVE:
+        return text, True
+    match = re.search(
+        r"^## 2\. Verification Results \(Executed in This Branch\)\n.*?(?=^## 3\.)",
+        text,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    if match is None:
+        return text, False
+    return text[:match.start()] + text[match.end():], True
+
+
+def active_release_qa_doc_paths() -> list[Path]:
+    explicit = [
+        ROOT / "docs" / "RELEASE_CHECKLIST.md",
+        ROOT / "docs" / "release-checklist.md",
+        ROOT / "docs" / "windows-verification.md",
+        ROOT / "docs" / "RELEASE_PROCESS.md",
+        ROOT / "docs" / "STATE.md",
+        ROOT / "docs" / "TASKS.md",
+        ROOT / "docs" / "PLAYER_GUIDE.md",
+        ROOT / "docs" / "KNOWN_ISSUES.md",
+        ROOT / "docs" / "release-readiness-18-00.md",
+        ROOT / "docs" / "beta-triage.md",
+        ROOT / "docs" / "stages" / "03_qa_and_export" / "CONTEXT.md",
+    ]
+    discovered = sorted((ROOT / "docs" / "release").glob("*.md"))
+    discovered += sorted((ROOT / "docs" / "release").glob("*.txt"))
+    discovered += sorted((ROOT / "docs" / "qa").glob("*.md"))
+    return list(dict.fromkeys(explicit + discovered))
 
 
 def canonical_tuning_numbers() -> list[float]:
@@ -254,6 +336,27 @@ def main() -> int:
            "README does not link to BETA_ANNOUNCEMENT")
     expect("TheTwelfthAge.exe" in announcement,
            "BETA_ANNOUNCEMENT does not name the Windows executable")
+
+    active_contents: dict[str, str] = {}
+    for path in active_release_qa_doc_paths():
+        relative = path.relative_to(ROOT).as_posix()
+        content = read(path)
+        active_contents[relative] = content
+        scan_content, historical_evidence_marked = release_identity_scan_text(relative, content)
+        if relative == RELEASE_BLOCKERS_RELATIVE:
+            expect(historical_evidence_marked,
+                   "RELEASE_BLOCKERS no longer marks its preserved verified-build evidence section")
+        for token in STALE_RELEASE_IDENTITY_TOKENS:
+            expect(token not in scan_content,
+                   f"{relative} retains stale release identity token: {token}")
+    for relative, tokens in RELEASE_IDENTITY_EXPECTATIONS.items():
+        content = active_contents.get(relative, "")
+        for token in tokens:
+            expect(token in content, f"{relative} does not carry current release identity: {token}")
+
+    dev_state = json.loads((ROOT / "docs" / "DEV_STATE.json").read_text(encoding="utf-8"))
+    expect(dev_state.get("project") == "The Twelfth Age",
+           "DEV_STATE project identity is not The Twelfth Age")
 
     player_docs = {
         "PLAYER_GUIDE.md": guide,
