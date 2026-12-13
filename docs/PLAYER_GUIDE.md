@@ -172,6 +172,11 @@ settings do not change combat outcomes.
 
 ## Known beta issues and limits
 
+The canonical, most up-to-date player-facing list is `docs/KNOWN_ISSUES.md` in the
+repository; on the published store page it appears as
+`[itch.io placeholder: known-issues list on the "Age Evolution - Open Beta v0.1" itch.io page]`.
+The summary below matches it.
+
 - The era button tooltip says previous-era units are cleared, but the current
   beta keeps them trainable and does not remove survivors.
 - The reinforce button tooltip says it does not repair the base, but the
@@ -217,3 +222,4 @@ page replaces or removes them; this document is the source copy.
 - `[itch.io placeholder: feedback form URL — see Reporting bugs above]`
 - `[itch.io placeholder: page comments enabled for bug reports]`
 - `[itch.io placeholder: full player guide attached or linked — this file]`
+- `[itch.io placeholder: known-issues list on the "Age Evolution - Open Beta v0.1" itch.io page — copy from docs/KNOWN_ISSUES.md]`

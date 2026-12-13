@@ -64,6 +64,9 @@ design target.
 
 Known Beta Issues and Limits
 ----------------------------
+The full, current known-issues list for this build lives on the itch.io page
+(known issues section of "Age Evolution - Open Beta v0.1"). The summary below
+matches it.
 - Advancing eras currently keeps previous-era units trainable and does not clear
   survivors; this is a known difference from the beta design target.
 - The reinforce tooltip says it does not repair, but reinforcing currently
