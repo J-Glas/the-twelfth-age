@@ -22,7 +22,7 @@ param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'duel', 'perf',
                   'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
                   'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty')]
+                  'difficulty', 'sun_archer_role', 'soak')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -117,8 +117,8 @@ try {
     }
 
     $suites = if ($Suite -eq 'all') {
-        @('balance', 'assets', 'smoke', 'sim', 'guide', 'guide_playtest', 'duel', 'perf',
-          'probe', 'acceptance', 'difficulty', 'export')
+        @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'guide_playtest',
+          'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'export', 'soak')
     } else {
         @($Suite)
     }
@@ -178,9 +178,30 @@ try {
                 $r = Invoke-Native $python @('tests/balance_check.py')
                 $output = $r.Output; $code = $r.Code
             }
+            'sun_archer_role' {
+                # Issue #24: the Sun Archer's lane role - a declared preferred target that
+                # is a real counter in the combat matrix and is read by the targeting rule.
+                $harness = Join-Path $root 'tests/sun_archer_role_check.py'
+                if (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"sun_archer_role","status":"BLOCKED","checks":1,"detail":"tests/sun_archer_role_check.py does not exist"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $python @('tests/sun_archer_role_check.py')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
             'assets' {
-                $r = Invoke-Native $python @('tests/asset_integrity.py')
-                $output = $r.Output; $code = $r.Code
+                # The art-integration checks, including the animation audits: the pixel
+                # audit (tests/animation_audit_check.py) and the animation data check
+                # (tests/animation_data_check.py) must run with the assets suite, so a
+                # frozen or unwired cycle is a red suite and not a silent one.
+                $output = @(); $code = 0
+                foreach ($check in @('tests/asset_integrity.py', 'tests/animation_audit_check.py', 'tests/animation_data_check.py')) {
+                    $r = Invoke-Native $python @($check)
+                    $output += $r.Output
+                    if ($r.Code -ne 0) { $code = $r.Code }
+                }
             }
             'duel' {
                 $harness = Join-Path $root 'game/tests/duel.gd'
@@ -295,6 +316,12 @@ try {
                     $output += (@{ suite = 'artq'; status = $status; checks = $checks; failed = $failed; detail = $detail } | ConvertTo-Json -Compress)
                     $code = if ($failed.Count -gt 0) { 1 } else { 0 }
                 }
+            }
+            'soak' {
+                # Measurement side of the 15-minute soak (docs/qa/SOAK_TEST.md): parses the
+                # recorded soak log and asserts the documented beta thresholds. Pure Python, no Godot.
+                $r = Invoke-Native $python @('tests/soak_check.py')
+                $output = $r.Output; $code = $r.Code
             }
             'export' {
                 $script = Join-Path $root 'scripts/verify_export.ps1'

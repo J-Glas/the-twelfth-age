@@ -24,7 +24,7 @@ const CONTENT := "res://data/guide/guide_content.json"
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 const GUIDE_SCENE := "res://scenes/guide/field_guide.tscn"
 const PRACTICE_SCENE := "res://scenes/guide/practice.tscn"
-const KEYS := ["E", "T", "B", "Space", "V", "R", "Esc"]
+const KEYS := ["Q", "E", "R", "Space", "B", "V", "Esc"]
 
 ## Where Skip and "Back to main menu" lead when the briefing is its own scene.
 static var return_scene: String = MENU_SCENE
@@ -612,8 +612,8 @@ func _controls(box: VBoxContainer) -> void:
 	grid.add_child(GuideUI.chip("%s … %s" % [facts.get("first_key", "?"), facts.get("last_key", "?")], GuideUI.INK))
 	grid.add_child(GuideUI.label(GuideText.t("ctl.train", facts), 15))
 	var actions := {
-		"E": "ctl.e", "T": "ctl.t", "B": "ctl.b", "Space": "ctl.space",
-		"V": "ctl.v", "R": "ctl.r", "Esc": "ctl.esc",
+		"Q": "ctl.q", "E": "ctl.e", "R": "ctl.r", "Space": "ctl.space",
+		"B": "ctl.b", "V": "ctl.v", "Esc": "ctl.esc",
 	}
 	for key in KEYS:
 		grid.add_child(GuideUI.chip(String(key), GuideUI.INK))

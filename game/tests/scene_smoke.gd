@@ -58,10 +58,7 @@ const MAX_SIDE_IMBALANCE := 0.02
 ## Below this share of the box width the delivery is a sliver rather than a narrow building.
 const MIN_VISIBLE_WIDTH_SHARE := 0.30
 
-
-
 var _started := false
-
 
 func _process(_delta: float) -> bool:
 	# The suites run on the first frame rather than in _initialize(): nodes added during
@@ -72,7 +69,6 @@ func _process(_delta: float) -> bool:
 		_started = true
 		_run_all()
 	return false
-
 
 func _run_all() -> void:
 	_test_data()
@@ -95,6 +91,7 @@ func _run_all() -> void:
 	_test_presentation_settings()
 	_test_recruitment()
 	_test_training_queue()
+	_test_playtest_regressions()
 	_test_era_specials()
 	_test_era_turrets()
 	_test_end_overlay()
@@ -119,9 +116,6 @@ func _run_all() -> void:
 	}
 	print(JSON.stringify(summary))
 	quit(0 if failures.is_empty() else 1)
-
-
-
 
 func _test_data() -> void:
 	var data := GameData.shared()
@@ -153,7 +147,6 @@ func _test_data() -> void:
 			var row := data.unit(unit_id)
 			check(int(row.get("era_index", 99)) <= era_index,
 				"era %d does not list a future unit" % era_index, String(unit_id))
-
 
 func _test_main_menu() -> void:
 	var scene: PackedScene = MAIN_MENU_SCENE
@@ -253,7 +246,6 @@ func _test_main_menu() -> void:
 				"REQ-L06 the credits screen's back cue resolves to a file")
 		credits.free()
 
-
 func _test_battle_layout() -> void:
 	var scene: PackedScene = BATTLE_SCENE
 	check(scene != null, "REQ-A02 the battle scene loads")
@@ -274,7 +266,6 @@ func _test_battle_layout() -> void:
 	battle.toggle_pause()
 	check(battle.snapshot()["paused"] == true, "REQ-A12 pausing is reflected in the state")
 	battle.free()
-
 
 func _test_battlefield_palette() -> void:
 	# REQ-I01: the battlefield has to read as a place, and the way it does so is data. Two
@@ -396,7 +387,6 @@ func _test_battlefield_palette() -> void:
 		str(backdrop.ground_y))
 	battle.free()
 
-
 func _test_animations() -> void:
 	var data := GameData.shared()
 	var scene: PackedScene = BATTLE_SCENE
@@ -416,7 +406,6 @@ func _test_animations() -> void:
 		var damage: int = int(data.unit(unit_id).get("damage", 0))
 		check(damage > 0, "REQ-D01 %s has a damage value" % unit_id)
 	battle.free()
-
 
 func _test_animation_state_blend() -> void:
 	var scene: PackedScene = BATTLE_SCENE
@@ -452,7 +441,6 @@ func _test_animation_state_blend() -> void:
 		and second_ghost.is_queued_for_deletion(),
 		"REQ-A08 a finished state blend frees its snapshot and restores opacity")
 	battle.free()
-
 
 func _test_attack_cycle_timing() -> void:
 	# REQ-G05: the swing a player sees has to last as long as the cooldown it belongs to.
@@ -495,7 +483,6 @@ func _test_attack_cycle_timing() -> void:
 				"%d built vs %d declared" % [built, cycle_frames])
 	battle.free()
 
-
 func _test_placeholder_fallback() -> void:
 	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
@@ -509,7 +496,6 @@ func _test_placeholder_fallback() -> void:
 			all_present = false
 	check(all_present, "REQ-C03 missing art falls back to a placeholder, not a crash")
 	battle.free()
-
 
 func _test_combat_feedback() -> void:
 	# REQ-D02: a hit must be visible. Three things are asserted, in the order a player
@@ -586,7 +572,6 @@ func _test_combat_feedback() -> void:
 		"REQ-D02 a base still shows its health as a bar over the roof")
 	battle.free()
 
-
 func _test_damage_number_border() -> void:
 	# REQ-D02 at the screen's edge: the number is placed at the unit, so a unit at the right
 	# edge of the view used to push its number past it - measured at x 1240 in
@@ -627,7 +612,6 @@ func _test_damage_number_border() -> void:
 	battle.step(1.0)
 	check(battle.floating.is_empty(), "REQ-D02 the edge numbers expire and free themselves")
 	battle.free()
-
 
 func _test_attack_types() -> void:
 	# REQ-H07: a counter is expressible as data, and expressing it changed nothing yet. The
@@ -1339,6 +1323,74 @@ func _test_era_turrets() -> void:
 	battle.free()
 
 
+func _test_playtest_regressions() -> void:
+	var battle := BATTLE_SCENE.instantiate() as Battle
+	battle.setup({"seed": 31, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var side := Battle.SIDE_PLAYER
+	var unit_id := String(battle.data.roster(0)[0])
+	battle.economy[side]["supplies"] = 100000.0
+	for index in range(3):
+		battle.train_unit(side, unit_id)
+	var slot: Button = battle.hud._queue_slots[0]
+	slot.button_down.emit()
+	battle.step(battle.build_seconds(unit_id))
+	slot.pressed.emit()
+	check(battle.queue_of(side).size() == 2, "QA-01 release cannot cancel a shifted order")
+	for click in range(2):
+		slot.button_down.emit()
+		slot.pressed.emit()
+	check(battle.queue_of(side).size() == 1, "QA-01 double click cancels one order")
+
+	var unit = battle.units_of(side)[0]
+	battle._spawn_footfall(unit)
+	check(battle._footstep_at.has(unit.uid), "QA-07 marching records the unit")
+	battle._remove(unit)
+	check(not battle._footstep_at.has(unit.uid), "QA-07 removal releases the footstep timer")
+
+	battle.economy[side]["experience"] = 100000.0
+	battle.hud._advance_era()
+	battle.hud._advance_era()
+	check(battle.era_index(side) == 1, "QA-02 rapid inputs advance one era")
+
+	var home = battle.bases[side]
+	var health := float(home.health)
+	for target in [battle.bases[Battle.SIDE_ENEMY], home]:
+		battle.projectiles.append({
+			"side": side if target != home else Battle.SIDE_ENEMY,
+			"target": target, "x": target.x, "speed": 1.0, "damage": target.max_health * 10,
+			"splash": 0.0, "attack_type": "", "node": null,
+		})
+	battle.step(0.01)
+	check(battle.result == "victory" and home.health == health,
+		"QA-05 the second projectile cannot damage a base after victory")
+	battle.free()
+
+	battle = BATTLE_SCENE.instantiate() as Battle
+	battle.setup({"seed": 31, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	home = battle.bases[side]
+	home.health = 1.0
+	# Both units follow the base in strike order and would be pushed apart by _separate.
+	var first := battle.spawn_unit_at(side, unit_id, home.x)
+	var second := battle.spawn_unit_at(side, unit_id, home.x)
+	var fired: Array = []
+	battle.special_fired.connect(func(_side: int, id: String): fired.append(id))
+	for index in range(2):
+		battle.pending_specials.append({
+			"side": Battle.SIDE_ENEMY, "row": battle.special_of(Battle.SIDE_ENEMY),
+			"positions": [home.x, home.x], "timer": 0.0, "nodes": [],
+		})
+	battle.step(0.01)
+	check(battle.ended and battle.result == "defeat", "QA-05 pending special destroys the base")
+	check(first.health == first.max_health and second.health == second.max_health,
+		"QA-05 lethal special skips remaining targets")
+	check(battle.effects.is_empty() and fired.is_empty() and battle.pending_specials.is_empty(),
+		"QA-05 defeat clears pending specials without further effects or signals")
+	check(is_equal_approx(first.x, second.x), "QA-05 defeat skips unit separation")
+	battle.free()
+
+
 func _test_training_queue() -> void:
 	# The training queue is a rule, not a widget (spec §3): five slots, one build at a time in
 	# the order they were ordered, a full refund when a slot is cancelled, and a queued body
@@ -1805,13 +1857,20 @@ func _test_era_cue() -> void:
 	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
-	battle.setup({"seed": 7, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	var hint_path := "res://tests/_ux_era_cue_prefs.json"
+	if FileAccess.file_exists(hint_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(hint_path))
+	battle.setup({"seed": 7, "no_hud": false, "player_ai": false, "enemy_ai": false,
+		"settings_path": hint_path})
 	root.add_child(battle)
 	check(battle.hud != null and battle.hud._era_cue != null,
 		"REQ-I04 the HUD carries an era cue")
 	if battle.hud == null or battle.hud._era_cue == null:
 		battle.free()
 		return
+	# The first-run hint (issue #17) shares this band on a fresh profile; clear it so this
+	# check measures only the era announcement.
+	battle.hud._dismiss_first_run_hint()
 	var cue: Control = battle.hud._era_cue
 	var seconds := float(battle.data.presentation().get("era_banner_seconds", 0.0))
 	check(seconds > 0.0, "REQ-I04 how long the cue stays is declared in the balance data",
@@ -1850,6 +1909,8 @@ func _test_era_cue() -> void:
 	check(cue.visible, "REQ-I04 the cue is still up half way through its time")
 	battle.hud._process(seconds * 0.5 + 0.05)
 	check(not cue.visible, "REQ-I04 the cue takes itself away without being dismissed")
+	if FileAccess.file_exists(hint_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(hint_path))
 	battle.free()
 
 

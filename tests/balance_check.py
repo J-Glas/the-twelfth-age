@@ -11,38 +11,9 @@ Exit code 0 means every check passed; 1 means at least one failed.
 
 from __future__ import annotations
 
-import json
 import re
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "game" / "data"
-SCRIPTS = ROOT / "game" / "scripts"
-
-failures: list[str] = []
-checks = 0
-
-
-def check(condition: bool, label: str, detail: str = "") -> None:
-    global checks
-    checks += 1
-    if condition:
-        print(f"ok    {label}")
-    else:
-        failures.append(label if not detail else f"{label} ({detail})")
-        print(f"FAIL  {label}  {detail}")
-
-
-def load(name: str) -> dict:
-    path = DATA / name
-    if not path.is_file():
-        failures.append(f"missing data file {name}")
-        return {}
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:  # pragma: no cover - only on a broken edit
-        failures.append(f"{name} is not valid JSON: {exc}")
-        return {}
+from checklib import SCRIPTS, check, finish, load
 
 
 def main() -> int:
@@ -131,6 +102,28 @@ def main() -> int:
           "the neutral pair multiplies by exactly 1, the baseline the game ships with",
           str(neutral.get("neutral") if isinstance(neutral, dict) else neutral))
 
+    # Issue #24: protected fire support against the Mythic heavy.
+    archer = by_id.get("mythic_sun_archer", {})
+    guard = by_id.get("mythic_hoplite", {})
+    heavy = by_id.get("mythic_minotaur", {})
+    check((archer.get("role"), archer.get("attack_type"), archer.get("armor_class"))
+          == ("ranged", "fire", "cloth"), "Sun Archer is cloth-armoured fire support")
+    fire = multipliers.get(archer.get("attack_type"), {})
+    check(heavy.get("armor_class") == "hide" and guard.get("armor_class") == "bronze"
+          and fire.get("hide", 0) > 1 and fire.get("cloth", 0) > 1
+          and fire.get("bronze", 1) < 1 and fire.get("neutral") == 1,
+          "Sun Archer counters Minotaurs and cloth but bronze resists its arrows")
+    check(multipliers.get(guard.get("attack_type"), {}).get("cloth", 0) > 1,
+          "Temple Guard punishes an exposed Sun Archer")
+    check(archer.get("projectile") is True and archer.get("projectile_speed", 0) > 0
+          and archer.get("splash_radius") == 0 and archer.get("damage", 0) > 0
+          and archer.get("attack_interval", 0) > 0,
+          "Sun Archer fires damaging single-target projectiles")
+    check(all(archer.get("attack_range", 0) > front.get("attack_range", float("inf"))
+              and 0 < archer.get("health", 0) < front.get("health", 0)
+              for front in (guard, heavy)),
+          "Sun Archer outranges both Mythic frontliners but has less health")
+
     used_attacks: set[str] = {str(combat.get("default_attack_type", ""))}
     used_classes: set[str] = {str(combat.get("default_armor_class", ""))}
     for rows in (unit_rows, structure_rows):
@@ -149,6 +142,23 @@ def main() -> int:
     check(set(armor_classes) <= used_classes,
           "every declared armour class is carried by a row that wears it",
           str(sorted(set(armor_classes) - used_classes)))
+
+    # --- optional preferred_target and the preference bonus (issue #24) -----------------
+    # A row's optional preferred_target must be empty or a declared armour class, and the
+    # bonus the targeting rule subtracts for it must be a positive number. A typo in either
+    # would read as "no preference" and turn the declared counter into a silent no-op, which
+    # is exactly what this file exists to name (same failure mode as an undeclared type).
+    bonus = combat.get("target_preference_bonus")
+    check(isinstance(bonus, (int, float)) and float(bonus) > 0.0,
+          "combat declares a positive target_preference_bonus", str(bonus))
+    for rows in (unit_rows, structure_rows):
+        for row in rows:
+            if "preferred_target" not in row:
+                continue
+            preferred = row.get("preferred_target")
+            check(preferred == "" or preferred in armor_classes,
+                  f"{row['id']} preferred_target is empty or a declared armour class",
+                  str(preferred))
 
     # --- eras --------------------------------------------------------------------------
     indices = [int(era.get("index", -1)) for era in eras]
@@ -324,14 +334,7 @@ def main() -> int:
         hits = re.findall(rf"\b{field}\s*=\s*[0-9]", script_text)
         check(not hits, f"no script hard-codes a {field} value", str(hits))
 
-    print(json.dumps({
-        "suite": "balance",
-        "checks": checks,
-        "failures": len(failures),
-        "failed": failures,
-        "status": "PASS" if not failures else "FAIL",
-    }))
-    return 0 if not failures else 1
+    return finish("balance")
 
 
 if __name__ == "__main__":

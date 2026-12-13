@@ -30,6 +30,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from png_compare import same_png_pixels
+
 ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "assets" / "phase07"
 BALANCE = ROOT / "game" / "data" / "balance.json"
@@ -185,7 +187,7 @@ def check() -> int:
         target = STAGE / relative
         if not target.is_file():
             stale.append(f"missing: {relative}")
-        elif target.read_bytes() != payload:
+        elif not same_png_pixels(target, payload):
             stale.append(f"differs: {relative}")
     for line in stale:
         print(line)
