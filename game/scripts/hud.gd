@@ -44,6 +44,7 @@ const ROSTER_CARD_WIDTH_MAX := 150.0
 ## declares. The 68 px box it replaces stood in the upper lane and carried the era's blurb; a
 ## match read under a text box is not a match (spec §4, REQ-I04). The top row of the interface
 ## starts below it so the cue can never overlap the strip that carries the numbers.
+const REPEAT_GUARD_MS := 400
 const ERA_CUE_HEIGHT := 20.0
 const TOP_EDGE_Y := 26.0
 
@@ -141,6 +142,7 @@ var _special_button: Button
 ## their contents change as orders are placed, built and cancelled.
 var _queue_row: HBoxContainer
 var _queue_slots: Array = []
+var _era_unlock_ms := 0
 var _queue_caption: Label
 ## The lane overview: where the view is in a field wider than the window.
 var _overview: Overview
@@ -561,13 +563,28 @@ func _build_queue_slot(index: int) -> Button:
 	fill.size = Vector2(0, 4)
 	slot.add_child(fill)
 	slot.set_meta("fill", fill)
+	# Bind the order on press in case training completes before release.
+	slot.button_down.connect(func() -> void:
+		var orders: Array = battle.queue_of(Battle.SIDE_PLAYER)
+		if index < orders.size():
+			slot.set_meta("pressed_order", orders[index]["order_id"])
+	)
 	slot.pressed.connect(func() -> void: _cancel_queued(index))
 	_queue_row.add_child(slot)
 	return slot
 
 
 func _cancel_queued(index: int) -> void:
-	if battle.cancel_queued(Battle.SIDE_PLAYER, index):
+	var slot: Button = _queue_slots[index]
+	var now := Time.get_ticks_msec()
+	if not slot.has_meta("pressed_order"):
+		return
+	var order_id := int(slot.get_meta("pressed_order"))
+	slot.remove_meta("pressed_order")
+	if now < int(slot.get_meta("unlock_ms", 0)):
+		return
+	if battle.cancel_queued(Battle.SIDE_PLAYER, index, order_id):
+		slot.set_meta("unlock_ms", now + REPEAT_GUARD_MS)
 		_ui_sound("click")
 		_refresh_queue_slots()
 
@@ -1182,7 +1199,9 @@ func _toggle_effects() -> void:
 func _advance_era() -> void:
 	if _blocked_by_pause():
 		return
-	battle.advance_era(Battle.SIDE_PLAYER)
+	var now := Time.get_ticks_msec()
+	if now >= _era_unlock_ms and battle.advance_era(Battle.SIDE_PLAYER):
+		_era_unlock_ms = now + REPEAT_GUARD_MS
 
 
 func _buy_turret() -> void:
