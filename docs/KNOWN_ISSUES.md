@@ -201,7 +201,7 @@ use that step for a file from an unknown source.
 Use the official feedback channel shown on the beta's itch.io page once the release owner
 adds it. If you received the build through a private test channel and no public form is
 linked yet, report through that same channel. Testers with access to the private
-private project repository may open a GitHub issue instead.
+project repository may open a GitHub issue instead.
 
 A useful report contains:
 
