@@ -26,6 +26,12 @@ Run (from the repository root):
     python -m pytest tests/test_match_smoke.py        # pytest entry point
     python tests/test_match_smoke.py                  # standalone, same checks
     python tests/test_match_smoke.py --min-duration 120 --replay FILE
+    python tests/test_match_smoke.py --mode replay --replay FILE   # force the replay
+
+--mode {auto,live,replay} selects the evidence source explicitly (default auto:
+live when a Godot binary is found, replay otherwise). Passing --replay FILE
+implies --mode replay, so the negative tests exercise the replay on every host,
+with or without a Godot binary.
 
 Exit code 0: all four smoke properties hold.
 Exit code 1: at least one smoke check failed (non-zero, CI-blocking).
@@ -179,10 +185,22 @@ def replay_match(path: Path, runner: SmokeRunner) -> tuple[list[dict], dict]:
     return matches, summary
 
 
-def run_smoke(min_duration: float, replay: Path | None, godot: str | None) -> dict:
-    """One full smoke run. Returns the report dict (status PASS/FAIL)."""
+def run_smoke(min_duration: float, replay: Path | None, godot: str | None,
+              mode: str = "auto") -> dict:
+    """One full smoke run. Returns the report dict (status PASS/FAIL).
+
+    mode: "auto" plays live when a Godot binary is found and replays otherwise;
+    "live" forces the engine run (fails if no binary is found); "replay" forces
+    the recorded replay even when a binary is available.
+    """
+    if mode not in ("auto", "live", "replay"):
+        raise ValueError(f"unknown mode {mode!r} (expected auto, live or replay)")
+    requested_mode = mode
     runner = SmokeRunner(min_duration)
-    engine = find_engine(godot)
+    engine = None if mode == "replay" else find_engine(godot)
+    if mode == "live" and engine is None:
+        raise ValueError("mode 'live' requested but no Godot binary found (pinned "
+                         "tools/godot console exe, GODOT env var or godot/godot4 on PATH)")
     if engine is not None:
         mode = "live"
         rows, log_summary = live_match(engine, runner)
@@ -200,9 +218,12 @@ def run_smoke(min_duration: float, replay: Path | None, godot: str | None) -> di
                          f"started_at_seconds={m['started_at']}")
     else:
         mode = "replay"
-        print("skip  live engine run  no Godot binary found (pinned tools/godot console exe, "
-              "GODOT env var or godot/godot4 on PATH); the recorded replay is used, same "
-              "convention as tests/default_match_pacing_check.py --replay")
+        if requested_mode == "replay":
+            print("skip  live engine run  replay mode forced (--mode replay or --replay FILE)")
+        else:
+            print("skip  live engine run  no Godot binary found (pinned tools/godot console exe, "
+                  "GODOT env var or godot/godot4 on PATH); the recorded replay is used, same "
+                  "convention as tests/default_match_pacing_check.py --replay")
         matches_raw, log_summary = replay_match(replay or DEFAULT_REPLAY, runner)
         matches = [
             {"label": f"replay seed {m.get('seed')}", "result": m.get("result"),
@@ -252,8 +273,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--godot", default=None,
                         help="Godot executable; default is the pinned tools/godot console "
                              "exe, the GODOT env var, or godot/godot4 on PATH")
+    parser.add_argument("--mode", choices=("auto", "live", "replay"), default="auto",
+                        help="run mode: auto plays live when a Godot binary is found and "
+                             "replays otherwise (default); live forces the engine run; "
+                             "replay forces the recorded replay even when a binary is "
+                             "available (passing --replay FILE implies replay)")
     args = parser.parse_args(argv)
-    report = run_smoke(args.min_duration, args.replay, args.godot)
+    mode = args.mode
+    if mode == "auto" and args.replay is not None:
+        mode = "replay"
+    report = run_smoke(args.min_duration, args.replay, args.godot, mode)
     return 0 if report["status"] == "PASS" else 1
 
 
@@ -278,7 +307,7 @@ def test_match_smoke_fails_below_minimum_duration(tmp_path) -> None:
         "matches": [{"seed": 99, "result": "victory", "total_seconds": 5.0,
                      "ended": True}],
     }), encoding="utf-8")
-    exit_code = main(["--replay", str(broken), "--min-duration", "60"])
+    exit_code = main(["--mode", "replay", "--replay", str(broken), "--min-duration", "60"])
     assert exit_code == 1, "the harness must exit non-zero when a smoke check fails"
 
 
@@ -292,7 +321,7 @@ def test_match_smoke_fails_on_error_log_entry(tmp_path) -> None:
         "matches": [{"seed": 99, "result": "victory", "total_seconds": 300.0,
                      "ended": True}],
     }), encoding="utf-8")
-    exit_code = main(["--replay", str(broken), "--min-duration", "60"])
+    exit_code = main(["--mode", "replay", "--replay", str(broken), "--min-duration", "60"])
     assert exit_code == 1, "an ERROR log entry must fail the smoke run"
 
 
