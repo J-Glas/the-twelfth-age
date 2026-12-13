@@ -1,34 +1,38 @@
 # itch.io Beta Kit — Age Evolution
 
-Date: 2026-12-13. Scope: copy for the free public open-beta store page. This file is
-the source copy for the itch.io page; every URL and form link is a clearly marked
-placeholder until the release owner publishes the real page. Controls, eras, and the
-era-advance rule below match the current build (`game/scripts/hud.gd`,
-`game/scripts/battle.gd`, `game/data/*.json`, after PR #29). The full player guide
-lives in `docs/PLAYER_GUIDE.md`; the in-package player readme is
-`docs/release/PLAYER_README.txt`; the short announcement blurb is
-`docs/release/BETA_ANNOUNCEMENT.md`.
+Use the fields below with the [upload rehearsal](ITCH_IO_RELEASE_CHECKLIST.md).
+The [player guide](../PLAYER_GUIDE.md) covers controls and installation in detail.
 
----
+| Dashboard field | Value |
+| --- | --- |
+| Classification / kind | Game / Downloadable |
+| Genre | Strategy |
+| Tags | 2D, Pixel Art, Singleplayer, Real time strategy, Fantasy, Sci-fi |
+| Platform / price | Windows x64 / No payments |
+| Community | Comments |
+| Cover | Crop a copy of `reports/_release_screenshots/menu.png` to 630×500 with the title centered. Review at thumbnail size. |
+| Gallery | From `reports/_release_screenshots/`, use `mythic_dawn.png`, `arcane_empire.png`, `orbital.png`, then `victory.png` in order. |
 
 ## itch.io store page copy
 
 ### Page title
 
-`[itch.io placeholder: page title — "Age Evolution - Open Beta v0.1"]`
+`Age Evolution - Open Beta v0.1`
 
 ### Short hook (store listing blurb)
 
-**Command one lane through three ages of war. Train, advance on XP, and break the
-enemy base before yours falls.**
+Hold the line from Mythic Dawn to the Orbital age. Train troops, earn XP and break the enemy base in this offline strategy game.
 
 ### Full page draft
 
-**Age Evolution** is a free, offline, single-player 2D lane-war game for Windows x64.
-Two bases face each other across one battlefield: your blue base on the left, the
-orange enemy on the right. Supplies trickle in, you choose which units to train, and
-your soldiers march, fight, and die on their own. Victory belongs to the side that
-reads the lane, times its era advance, and turns one push into a decisive rout.
+**Age Evolution** is a free, single-player strategy game for Windows x64. Your blue
+base sits at the left end of a single lane. The orange army is already marching.
+Spend your supplies on a guard to protect your archers, or save up for a Minotaur
+to lead the next push. Your troops fight on their own. You decide when to send
+reinforcements and when to invest in your defenses.
+
+**Open Beta v0.1** is a work in progress. Expect bugs and changes to balance,
+art and match pacing. Battles are offline against the AI, with no mid-match saves.
 
 This open beta contains the full first ladder — **Mythic Dawn**, **Arcane Empire**,
 and **Orbital Sci-Fi**. Each era adds a Melee, a Ranged, and a Heavy unit, plus its
@@ -56,8 +60,7 @@ one, not to win through hidden tricks.
 
 #### How to run the beta (Windows)
 
-1. Download the Windows `.zip` from the download button on this page:
-   `[itch.io placeholder: download link to the Windows .zip]`.
+1. Download the Windows ZIP from this page.
 2. Extract the whole archive into a new folder. Do not run the game from the ZIP
    preview window.
 3. Open the extracted folder and run `AgeEvolution.exe`.
@@ -133,11 +136,7 @@ Play two or three battles, then tell us what you think. The most useful feedback
 specific: which unit felt useless, which fight felt unreadable, which tier felt
 unfair, and whether you wanted one more match after the first result.
 
-- Official feedback form: `[INSERT GOOGLE FORM URL — not confirmed yet; do not
-  invent one]`
-- Otherwise use the comments on this page:
-  `[itch.io placeholder: comments section enabled on the itch.io page]`, or the
-  private testing channel through which you received the build.
+Leave feedback in the comments on this page.
 
 Please include `Open Beta v0.1`, your Windows version, the difficulty tier, what you
 expected, what happened instead, and whether it repeats; a screenshot or short video
@@ -154,19 +153,3 @@ presentation settings (volume, fullscreen, effects, reduced motion).
 Not included yet: multiplayer, campaign or story structure, endless or challenge
 modes, meta progression or mid-match save/load, a fourth era, achievements, a Steam
 build, and non-Windows builds.
-
----
-
-## itch.io page placeholders (for the release owner)
-
-The published page replaces or removes every marker below; this file is the source
-copy.
-
-- `[itch.io placeholder: page title — "Age Evolution - Open Beta v0.1"]`
-- `[itch.io placeholder: download link to the Windows .zip]`
-- `[itch.io placeholder: comments section enabled on the itch.io page]`
-- `[INSERT GOOGLE FORM URL — not confirmed yet; do not invent one]`
-- `[itch.io placeholder: attach or link the full player guide — docs/PLAYER_GUIDE.md,
-  the in-repo guide, linked or attached on the itch.io page itself. Separately,
-  docs/release/PLAYER_README.txt ships inside the Windows ZIP at the archive root as
-  README.txt, not as docs/release/PLAYER_README.txt]`
