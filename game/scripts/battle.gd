@@ -753,12 +753,10 @@ func complete_builds(side: int) -> int:
 			break
 	return built
 
-
 func queue_of(side: int) -> Array:
 	## The queue as data, in build order. A copy: the caller cannot edit the match's state by
 	## editing what it was handed.
 	return (economy.get(side, {}).get("queue", []) as Array).duplicate(true)
-
 
 func queue_progress(side: int, index: int = 0) -> float:
 	## 0..1 of the entry at `index`, and 0 for anything that is not there.
@@ -768,7 +766,6 @@ func queue_progress(side: int, index: int = 0) -> float:
 	var entry: Dictionary = queue[index]
 	var total := maxf(0.001, float(entry.get("build_seconds", 0.001)))
 	return clampf(float(entry.get("elapsed", 0.0)) / total, 0.0, 1.0)
-
 
 func cancel_queued(side: int, index: int, expected_id: int = -1) -> bool:
 	## Take a unit back out of the queue and refund every coin it cost. Cancelling is not a
@@ -782,7 +779,7 @@ func cancel_queued(side: int, index: int, expected_id: int = -1) -> bool:
 		refused.emit(side, "empty slot")
 		return false
 	var entry: Dictionary = queue[index]
-	if expected_id != -1 and entry["order_id"] != expected_id:
+	if expected_id >= 0 and entry.get("order_id") != expected_id:
 		return false
 	economy[side]["supplies"] = supplies(side) + float(entry.get("cost", 0.0))
 	queue.remove_at(index)
@@ -2042,6 +2039,8 @@ func _tick_ai(delta: float) -> void:
 			continue
 		_ai_timer[side] = interval
 		_ai_decide(side)
+		if ended:
+			return
 
 
 func _resolve_difficulty(requested: String) -> void:
@@ -3438,6 +3437,7 @@ func _queue_rows(side: int) -> Array:
 	for index in range(queue.size()):
 		var entry: Dictionary = queue[index]
 		rows.append({
+			"order_id": entry.get("order_id", -1),
 			"unit_id": String(entry.get("unit_id", "")),
 			"progress": round(queue_progress(side, index) * 1000.0) / 1000.0,
 			"cost": float(entry.get("cost", 0.0)),

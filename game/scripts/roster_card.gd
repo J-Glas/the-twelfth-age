@@ -166,13 +166,43 @@ func set_reason(reason_text: String, ready_text: String) -> void:
 
 func _tooltip(reason_text: String) -> String:
 	## Everything the card face no longer prints. The price and the name in words, the role,
-	## and - when the purchase is refused - the battle's own reason.
+	## and - when the purchase is refused - the battle's own reason, with the plain words for
+	## what the reason means and what to do about it (issue #17).
 	var text := "%s  —  %s gold  ·  %s" % [_name, cost, role_label]
 	if _blurb != "":
 		text += "\n" + _blurb
 	if reason_text != "":
-		text += "\nUnavailable: %s" % reason_text
+		text += "\nUnavailable: %s — %s" % [reason_text, explain_reason(reason_text)]
 	return text
+
+
+static func explain_reason(reason: String) -> String:
+	## The battle's refusal reasons are rule keys ("population full"); a first-time player
+	## needs the sentence. The key stays in the message beside the explanation, so the
+	## battle's own wording is never contradicted, only unpacked (issue #17).
+	match reason:
+		"not enough supplies":
+			return "wait for income or a kill bounty, or buy something cheaper"
+		"queue full":
+			return "the five training slots are full - click a queue slot to cancel and refund"
+		"population full":
+			return "your army is at the population cap - wait for a slot or spend on a turret or reinforce"
+		"era locked":
+			return "this unit unlocks in a later era - advance with R once your experience is enough"
+		"not enough experience":
+			return "deal damage in a fight to earn experience, then press R"
+		"final era":
+			return "there is no further era to advance to"
+		"recharging":
+			return "the special is still cooling down"
+		"no special in this era":
+			return "this era has no era special"
+		"match over":
+			return "the match has ended - restart or return to the menu"
+		"paused":
+			return "resume with Esc before spending"
+		_:
+			return "not available right now"
 
 
 func is_available() -> bool:

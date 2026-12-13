@@ -20,8 +20,12 @@ itself is Windows-only and is NOT run here; the exact command is printed at the 
 
     butler push "game\\export\\itch\\AgeEvolution-v<version>.zip" <itch-user>/age-evolution:<channel>
 
-Usage:
-    python scripts/build_itch_bundle.py [--output-dir DIR] [--channel CHANNEL] [--itch-user USER]
+Usage (3 lines):
+    python scripts/build_itch_bundle.py                  # build bundle + ZIP + sidecars into game/export/itch/
+    python scripts/build_itch_bundle.py --output-dir release   # same build, written to another folder
+    python tests/test_itch_bundle.py                     # verify the bundle (version stamp, layout, idempotency)
+
+Full options: --output-dir DIR, --channel CHANNEL, --itch-user USER (printed butler push command only).
 """
 
 from __future__ import annotations
