@@ -329,7 +329,10 @@ func start_music(mode: String = "") -> void:
 
 func finish_music(result: String) -> void:
 	# A muted or completed one-shot must never restart on a settings change.
-	start_music(result)
+	if result == "draw":
+		stop_music()
+	else:
+		start_music(result)
 	_mode = ""
 
 

@@ -84,6 +84,7 @@ func _run_all() -> void:
 	_test_era_specials()
 	_test_era_turrets()
 	_test_end_overlay()
+	_test_timed_music()
 	_test_era_cue()
 	_test_era_themes()
 	_test_pixel_hud_chrome()
@@ -1754,6 +1755,48 @@ func _test_unavailable_reasons(battle: Battle) -> void:
 	check(not full_reasons.is_empty(),
 		"REQ-I03 a full population is stated on the card, not only greyed in",
 		String(battle.hud.roster_cards()[0].info_label.text))
+
+func _test_timed_music() -> void:
+	for expected in ["victory", "defeat", "draw"]:
+		var battle := BATTLE_SCENE.instantiate() as Battle
+		battle.setup({"seed": 3, "no_hud": true})
+		root.add_child(battle)
+		var sound := battle.audio()
+		sound.set_muted(false)
+		sound.set_master_volume(1.0)
+		sound.set_music_volume(0.5)
+		sound.set_era(AudioDirector.era_order().back())
+		check(sound._music.playing and sound._outgoing.playing,
+			"REQ-L06 timed %s starts during a score crossfade" % expected)
+		if expected == "victory":
+			battle.base_of(Battle.SIDE_ENEMY).health *= 0.5
+		elif expected == "defeat":
+			battle.base_of(Battle.SIDE_PLAYER).health *= 0.5
+		var results := []
+		battle.match_ended.connect(func(outcome: String) -> void:
+			results.append(outcome)
+			check(sound._mode == "", "REQ-L06 timed %s clears playback mode" % outcome)
+			if outcome == "draw":
+				check(not sound._music.playing and not sound._outgoing.playing,
+					"REQ-L06 a draw stops both voices before match_ended")
+			else:
+				var track := sound._music.stream as AudioStreamWAV
+				check(sound._music.playing and track == load("res://score/%s.wav" % outcome)
+					and track.loop_mode == AudioStreamWAV.LOOP_DISABLED,
+					"REQ-L06 timed %s plays once before match_ended" % outcome)
+		)
+		battle.match_time = float(battle.data.balance["match"]["time_limit_seconds"])
+		battle._check_end()
+		sound._process(2.0)
+		if expected != "draw":
+			sound._music.stop()
+		battle._check_end()
+		sound.set_music_volume(0.7)
+		check(results == [expected], "REQ-L06 timed %s emits once" % expected)
+		check(not sound._music.playing and not sound._outgoing.playing,
+			"REQ-L06 changing volume after %s keeps the score silent" % expected)
+		battle.free()
+
 
 func _test_end_overlay() -> void:
 	# REQ-A10, REQ-D03: a verdict the player never sees is not a verdict. The battle already

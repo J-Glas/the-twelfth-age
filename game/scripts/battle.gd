@@ -2093,10 +2093,14 @@ func _kill(target: Fighter, killer_side: int) -> void:
 
 
 func _end_match(winner_side: int) -> void:
+	_finalize_match("victory" if winner_side == SIDE_PLAYER else "defeat", "base_fell")
+
+
+func _finalize_match(outcome: String, cause: String) -> void:
 	if ended:
 		return
 	ended = true
-	result = "victory" if winner_side == SIDE_PLAYER else "defeat"
+	result = outcome
 	if _match_ended_at < 0.0:
 		_match_ended_at = match_time
 	# The clock stops here, so an effect still counting down would hang over a frozen field
@@ -2106,7 +2110,7 @@ func _end_match(winner_side: int) -> void:
 	_clear_fading_trails()
 	if _audio != null:
 		_audio.finish_music(result)
-	_run_log_match_end("base_fell")
+	_run_log_match_end(cause)
 	match_ended.emit(result)
 
 
@@ -2121,20 +2125,12 @@ func _check_end() -> void:
 	var limit := float(data.balance.get("match", {}).get("time_limit_seconds", 600))
 	if match_time >= limit:
 		# Time limit: the side with the healthier base wins; equal fractions are a draw.
-		ended = true
-		if _match_ended_at < 0.0:
-			_match_ended_at = match_time
 		var player_fraction: float = bases[SIDE_PLAYER].health / bases[SIDE_PLAYER].max_health
 		var enemy_fraction: float = bases[SIDE_ENEMY].health / bases[SIDE_ENEMY].max_health
-		if abs(player_fraction - enemy_fraction) < 0.02:
-			result = "draw"
-		else:
-			result = "victory" if player_fraction > enemy_fraction else "defeat"
-		_fx.clear()
-		_clear_pending_specials()
-		_clear_fading_trails()
-		_run_log_match_end("time_limit")
-		match_ended.emit(result)
+		var outcome := "draw"
+		if abs(player_fraction - enemy_fraction) >= 0.02:
+			outcome = "victory" if player_fraction > enemy_fraction else "defeat"
+		_finalize_match(outcome, "time_limit")
 
 
 func _separate() -> void:
