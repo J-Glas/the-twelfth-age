@@ -20,7 +20,28 @@ class PlaytestChecks(unittest.TestCase):
         self.assertLess(cancel.index("now <"), cancel.index("battle.cancel_queued"))
         self.assertIn("index, order_id)", cancel)
         rule = body("battle", "cancel_queued")
-        self.assertLess(rule.index('entry["order_id"] != expected_id'), rule.index('["supplies"]'))
+        guard = 'if expected_id >= 0 and entry.get("order_id") != expected_id:\n\t\treturn false'
+        self.assertLess(rule.index(guard), rule.index('["supplies"]'))
+
+    def test_match_menu_requires_explicit_exit_or_restart(self):
+        bar = body("hud", "_bottom_bar")
+        self.assertIn('"Match menu", func() -> void: battle.toggle_pause()', bar)
+        self.assertNotIn("battle.restart()", bar)
+        self.assertNotIn("_to_menu()", bar)
+        sheet = body("hud", "_build_pause_sheet")
+        self.assertIn("battle.restart()", sheet)
+        self.assertIn("_to_menu()", sheet)
+
+    def test_space_does_not_activate_focused_recruit(self):
+        event = body("hud", "_input")
+        self.assertIn("event.keycode == KEY_SPACE", event)
+        self.assertIn("set_input_as_handled()", event)
+        self.assertIn("handle_key_code(KEY_SPACE)", body("hud", "_handle_keys"))
+
+    def test_turret_repeat_only_after_success(self):
+        self.assertRegex(body("hud", "_buy_turret"),
+                         r"now >= _turret_unlock_ms and battle.buy_turret.*:\s+"
+                         r"_turret_unlock_ms = now \+ REPEAT_GUARD_MS")
 
     def test_era_repeat_only_after_success(self):
         advance = body("hud", "_advance_era")
