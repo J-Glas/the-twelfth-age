@@ -409,6 +409,7 @@ def pack_gate() -> int:
         print(f"cannot load the pack gate at {PACK_GATE}", file=sys.stderr)
         return 1
     gate = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = gate
     spec.loader.exec_module(gate)
     report = gate.validate(PACKS)
     for message in report.warnings:
