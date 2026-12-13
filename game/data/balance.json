@@ -6,8 +6,8 @@
   "build_seconds_per_cost": 0.09,
   "supply_cap": 1800,
   "kill_bounty_multiplier": 1.0,
-  "damage_experience_per_point": 0.5,
-  "kill_experience_fraction": 0.6
+  "damage_experience_per_point": 0.004,
+  "kill_experience_fraction": 0.004
  },
  "match": {
   "population_cap": 12,
