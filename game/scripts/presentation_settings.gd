@@ -40,18 +40,30 @@ static func read(path: String = FILE_PATH) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null or file.get_length() > 4096:
+	if file == null:
+		push_warning("PresentationSettings: cannot open profile for reading. Using defaults.")
+		return {}
+	if file.get_length() > 4096:
+		file.close()
+		push_warning("PresentationSettings: profile exceeds size limit. Using defaults.")
 		return {}
 	var parser := JSON.new()
 	var status := parser.parse(file.get_as_text())
 	file.close()
 	if status != OK:
+		push_warning("PresentationSettings: invalid JSON. Using defaults.")
 		return {}
 	var parsed: Variant = parser.data
-	if typeof(parsed) != TYPE_DICTIONARY or parsed.get("schema", null) != VERSION:
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_warning("PresentationSettings: expected a JSON object. Using defaults.")
 		return {}
-	var raw: Variant = parsed.get("presentation", {})
+	var schema: Variant = parsed.get("schema")
+	if not (typeof(schema) in [TYPE_FLOAT, TYPE_INT]) or schema != VERSION:
+		push_warning("PresentationSettings: missing or unsupported schema. Using defaults.")
+		return {}
+	var raw: Variant = parsed.get("presentation")
 	if typeof(raw) != TYPE_DICTIONARY:
+		push_warning("PresentationSettings: invalid presentation object. Using defaults.")
 		return {}
 	var values := {}
 	for key in FLAGS:
@@ -79,8 +91,13 @@ static func write(values: Dictionary, path: String = FILE_PATH) -> bool:
 				safe[key] = volume
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
+		push_warning("PresentationSettings: cannot open profile for writing. Settings were not saved.")
 		return false
-	file.store_string(JSON.stringify({"schema": VERSION, "presentation": safe}))
+	var stored := file.store_string(JSON.stringify({"schema": VERSION, "presentation": safe}))
 	file.flush()
+	var error := file.get_error()
 	file.close()
+	if not stored or error != OK:
+		push_warning("PresentationSettings: failed to save profile.")
+		return false
 	return true
