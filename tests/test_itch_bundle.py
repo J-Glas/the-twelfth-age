@@ -10,12 +10,14 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import io
 import json
 import re
 import subprocess
 import sys
 import tempfile
 import zipfile
+from contextlib import redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -125,7 +127,8 @@ def main() -> int:
         (export / "tests" / "test.gd").touch()
         command = [sys.executable, str(BUILD_SCRIPT), "--executable", str(exe),
                    "--output-dir", str(Path(tmp) / "player")]
-        result = json.loads(subprocess.check_output(command))
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        result = json.loads(subprocess.check_output(command, creationflags=flags))
         log = Path(result["fileLog"]).read_text(encoding="utf-8").splitlines()
         expect("EXCLUDE debug.pdb" in log and "EXCLUDE tests/" in log, "excluded export files logged")
         with zipfile.ZipFile(result["archive"]) as archive:
@@ -134,8 +137,31 @@ def main() -> int:
             expect(set(archive.namelist()) == {"AgeEvolution.exe", ".itch.toml", "README.txt",
                                                "VERSION.txt", "THIRD_PARTY_NOTICES.txt"}, "player files only")
             expect(all(f"INCLUDE {name}" in log for name in archive.namelist()), "all entries logged")
-        repeat = json.loads(subprocess.check_output(command))
+        repeat = json.loads(subprocess.check_output(command, creationflags=flags))
         expect(repeat["sha256"] == result["sha256"], "repeated player ZIP hash")
+
+        with redirect_stdout(io.StringIO()) as stdout:
+            status = build.main(command[2:])
+        expect(status == 0 and json.loads(stdout.getvalue())["sha256"] == result["sha256"],
+               "imported main produces the same player ZIP")
+
+        (export / "player.txt").write_text("README", encoding="utf-8")
+        (export / "licenses.txt").write_text("Notices", encoding="utf-8")
+        for output in ("release", "."):
+            # Keep each export independent so previous outputs are never unrelated siblings.
+            package = [sys.executable, str(BUILD_SCRIPT.with_name("package_release.py")),
+                       "--executable", str(exe.resolve()), "--readme", "player.txt",
+                       "--notices", "licenses.txt", "--output-dir", output]
+            logs = []
+            for _ in range(2):
+                run = json.loads(subprocess.check_output(package, cwd=export, creationflags=flags))
+                logs.append((export / run["fileLog"]).read_bytes())
+            excluded = [line for line in logs[0].splitlines() if line.startswith(b"EXCLUDE ")]
+            expect(excluded == [b"EXCLUDE debug.pdb", b"EXCLUDE tests/"],
+                   f"only unrelated siblings excluded for {output}")
+            expect(logs[0] == logs[1], f"stable file log for {output}")
+            if output == "release":
+                (export / output).rename(Path(tmp) / "nested-release")
 
     print(json.dumps({
         "suite": "itch_bundle",

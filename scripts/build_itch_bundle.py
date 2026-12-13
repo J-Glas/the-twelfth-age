@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import re
 import shutil
@@ -168,7 +169,11 @@ def build_bundle(root: Path = ROOT, output_dir: Path | None = None) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    from package_release import main as package_main
+    spec = importlib.util.spec_from_file_location(
+        "package_release", Path(__file__).with_name("package_release.py")
+    )
+    package_release = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(package_release)
 
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
@@ -192,7 +197,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         if export.returncode:
             return export.returncode
-    return package_main(options)
+    return package_release.main(options)
 
 
 if __name__ == "__main__":

@@ -301,8 +301,15 @@ def package_release(args: argparse.Namespace) -> dict[str, object]:
     log_path = output_dir / f"{build_name}.files.log"
     decisions = [f"INCLUDE {entry['path']}" for entry in entries]
     # The executable is the only input selected from the export directory.
+    skip_paths = {
+        path.resolve()
+        for path in (
+            executable, readme, notices, output_dir, archive_path, output_dir / sha_name,
+            manifest_path, notes_path, build_dir, log_path,
+        )
+    }
     for sibling in sorted(executable.parent.iterdir(), key=lambda path: path.name):
-        if sibling not in (executable, readme, notices, output_dir):
+        if sibling.resolve() not in skip_paths:
             suffix = "/" if sibling.is_dir() else ""
             decisions.append(f"EXCLUDE {sibling.name}{suffix}")
     atomic_write_text(log_path, "\n".join(decisions) + "\n")
