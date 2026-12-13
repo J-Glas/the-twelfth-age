@@ -20,6 +20,10 @@ static func _is_badge_fill(pixel: Color) -> bool:
 	return pixel.a > 0.99 and pixel.r > 0.9 and pixel.g > 0.9 and pixel.b > 0.9
 
 
+static func _pixel(image: Image, point: Vector2i) -> Color:
+	return image.get_pixel(point.x, point.y)
+
+
 static func _test_color_accessibility(suite) -> void:
 	var menu := (MAIN_MENU_SCENE as PackedScene).instantiate()
 	suite.root.add_child(menu)
@@ -43,17 +47,17 @@ static func _test_color_accessibility(suite) -> void:
 	TeamBadge.paint(enemy_image, Battle.SIDE_ENEMY, centre, 7)
 	var diagonal := centre + Vector2i(4, 3)
 	var axis := centre + Vector2i(5, 0)
-	suite.check(_is_badge_fill(player_image.get_pixel(diagonal))
-		and not _is_badge_fill(enemy_image.get_pixel(diagonal))
-		and _is_badge_fill(player_image.get_pixel(axis))
-		and _is_badge_fill(enemy_image.get_pixel(axis)),
+	suite.check(_is_badge_fill(_pixel(player_image, diagonal))
+		and not _is_badge_fill(_pixel(enemy_image, diagonal))
+		and _is_badge_fill(_pixel(player_image, axis))
+		and _is_badge_fill(_pixel(enemy_image, axis)),
 		"A11Y-COLOUR fallback units use round and diamond badges, not colour alone")
 	var player_placeholder := battle._placeholder_texture(Battle.SIDE_PLAYER).get_image()
 	var enemy_placeholder := battle._placeholder_texture(Battle.SIDE_ENEMY).get_image()
-	suite.check(player_placeholder.get_pixel(diagonal) == player_image.get_pixel(diagonal)
-		and enemy_placeholder.get_pixel(diagonal) == enemy_image.get_pixel(diagonal)
-		and player_placeholder.get_pixel(axis) == player_image.get_pixel(axis)
-		and enemy_placeholder.get_pixel(axis) == enemy_image.get_pixel(axis),
+	suite.check(_pixel(player_placeholder, diagonal) == _pixel(player_image, diagonal)
+		and _pixel(enemy_placeholder, diagonal) == _pixel(enemy_image, diagonal)
+		and _pixel(player_placeholder, axis) == _pixel(player_image, axis)
+		and _pixel(enemy_placeholder, axis) == _pixel(enemy_image, axis),
 		"A11Y-COLOUR battle placeholders use the shared team badge helper")
 
 	var player_host := Node2D.new()
@@ -430,6 +434,19 @@ static func _test_card_hover_feedback(suite) -> void:
 	suite.root.add_child(battle)
 	battle.hud._refresh()
 	var card: RosterCard = battle.hud.roster_cards()[0]
+	var face := card.get_node_or_null("Line/PortraitSlot/Face") as TextureRect
+	var first_portrait := "res://assets/ui/portraits/%s.png" % card.unit_id
+	suite.check(face != null and face.texture != null and face.texture.resource_path == first_portrait,
+		"issue #168 the first card shows the generated portrait of the unit it trains",
+		"none" if face == null or face.texture == null else face.texture.resource_path)
+	var missing := RosterCard.new()
+	missing.setup({"id": "no_such_unit", "cost": 1}, "1", "melee", "M", "Melee")
+	var fallback := missing.get_node_or_null("Line/PortraitSlot/Face") as TextureRect
+	suite.check(fallback != null and fallback.texture != null
+		and fallback.texture.resource_path == "res://assets/ui/icons/icon_melee.png",
+		"issue #168 a missing portrait falls back to the generated role mark, never old unit art",
+		"none" if fallback == null or fallback.texture == null else fallback.texture.resource_path)
+	missing.free()
 	card.button.mouse_entered.emit()
 	var notice := String(battle.hud._notice.text)
 	suite.check(notice.contains(card.role_id) and notice.contains(String(card.button.text)),
@@ -525,6 +542,16 @@ static func _test_hud_tooltips_and_era_copy(suite) -> void:
 		and battle.hud._era_button.text.contains("MAX"),
 		"UX-HUD era button is disabled and marked MAX at the final era",
 		battle.hud._era_button.text)
+	var portrait_mismatches: Array = []
+	for roster_card in battle.hud.roster_cards():
+		var portrait := roster_card.get_node_or_null("Line/PortraitSlot/Face") as TextureRect
+		var wanted := "res://assets/ui/portraits/%s.png" % roster_card.unit_id
+		if portrait == null or portrait.texture == null or portrait.texture.resource_path != wanted:
+			portrait_mismatches.append("%s=%s" % [roster_card.unit_id,
+				"none" if portrait == null or portrait.texture == null else portrait.texture.resource_path])
+	suite.check(portrait_mismatches.is_empty(),
+		"issue #168 every recruitment card icon is the generated portrait of the unit it trains",
+		"; ".join(portrait_mismatches))
 	battle.free()
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

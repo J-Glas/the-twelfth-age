@@ -2508,66 +2508,66 @@
    "status": "PROVISIONAL"
   },
   "ui/portraits/arcane_alchemist.png": {
-   "bytes": 574,
+   "bytes": 562,
    "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "f75a02607d24b12bf5676de3149462cafaeb9e3988fa79316629c98661d56ee6",
+   "phase": "phase12",
+   "sha256": "c25ba2356c5d48a58c8ca6cffa7e07ddd3fcd81cb5c4b6a07fb9f411e33c91e0",
    "status": "PROVISIONAL"
   },
   "ui/portraits/arcane_automaton.png": {
-   "bytes": 3362,
+   "bytes": 535,
    "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "f1f5ce129fbe451877dd916a93d7dd31d780422e4ace11aa2919c0da6bfce4b4",
+   "phase": "phase12",
+   "sha256": "9eafb0484bf252c7034407d8b06e0eaebcd9a4bf66d1eaef2d19572f19e510fd",
    "status": "PROVISIONAL"
   },
   "ui/portraits/arcane_paladin.png": {
-   "bytes": 574,
+   "bytes": 557,
    "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "f75a02607d24b12bf5676de3149462cafaeb9e3988fa79316629c98661d56ee6",
+   "phase": "phase12",
+   "sha256": "4c1b752953c087968d5b3e065d9f850ff17b119f1558012532b664a1102f4885",
    "status": "PROVISIONAL"
   },
   "ui/portraits/mythic_hoplite.png": {
-   "bytes": 575,
+   "bytes": 555,
    "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "92f527f39177f73d05646aa63886eafc6d95e7d78c120d6f7b740354b81c39b9",
+   "phase": "phase12",
+   "sha256": "5a41e537f35e5cbf78b7e3878d42ea98d0cbbff44a5a96b5f5242c7fdfff40f0",
    "status": "PROVISIONAL"
   },
   "ui/portraits/mythic_minotaur.png": {
-   "bytes": 3362,
+   "bytes": 519,
    "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "a3b71128fdcbb7f2c367c955eb4a1229d11332d62a552c9f71ae2027cee3fe33",
+   "phase": "phase12",
+   "sha256": "ce653b8272aed740885fcf99dc7c054e07304ebc13cbde842157045544d04269",
    "status": "PROVISIONAL"
   },
   "ui/portraits/mythic_sun_archer.png": {
-   "bytes": 575,
+   "bytes": 596,
    "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "92f527f39177f73d05646aa63886eafc6d95e7d78c120d6f7b740354b81c39b9",
+   "phase": "phase12",
+   "sha256": "7825158ea6e23e271b248978808d93c200e220eeda63c9000f1f6831ab673a94",
    "status": "PROVISIONAL"
   },
   "ui/portraits/orbital_blade.png": {
-   "bytes": 574,
+   "bytes": 526,
    "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "24712b259a20de36d347f154ac31cb4e8fa3feee04bb09e19fc2a8dc693f1849",
+   "phase": "phase12",
+   "sha256": "39654be3d5ba89b7b8e5383c80b500db9a04f44c5fb41e2839ffc036fd67b981",
    "status": "PROVISIONAL"
   },
   "ui/portraits/orbital_colossus.png": {
-   "bytes": 3344,
+   "bytes": 531,
    "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "49837d9d0bc866434ebe118e255281887783a8088ab857d1a3a3f5bad0c213ad",
+   "phase": "phase12",
+   "sha256": "7901a02656608510b692d79469806869d7718bb44a8b4ed04383e362ee3c9661",
    "status": "PROVISIONAL"
   },
   "ui/portraits/orbital_railgun.png": {
-   "bytes": 574,
+   "bytes": 434,
    "origin": "local_generation",
-   "phase": "phase05",
-   "sha256": "24712b259a20de36d347f154ac31cb4e8fa3feee04bb09e19fc2a8dc693f1849",
+   "phase": "phase12",
+   "sha256": "cb33252f32911c682f65912b50efa8ac67e124b0c22fdeb46de94f817b0ffde7",
    "status": "PROVISIONAL"
   },
   "vfx/fx_debris_burst.png": {
@@ -2818,6 +2818,14 @@
     "package_hash_mismatch": [],
     "reproducible_here": false,
     "revision": "d72fcc6dd7e222bc24ea0498a9772cbb1bbdf1b1"
+   }
+  },
+  "phase12": {
+   "prepared_from": "assets/phase12/phase12_manifest.json",
+   "provenance": {
+    "generator": "pipelines/phase12_unit_portraits.py",
+    "note": "Cropped and integer-scaled by Pillow from the packaged blue idle frames.",
+    "origin": "local_generation"
    }
   }
  }

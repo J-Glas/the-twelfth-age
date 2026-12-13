@@ -67,6 +67,7 @@ PHASE10 = ROOT / "assets" / "phase10"
 # package by pipelines/phase11_pixel_assets.py. It wins over the delivered structures by
 # phase order, exactly like every phase before it.
 PHASE11 = ROOT / "assets" / "phase11"
+PHASE12 = ROOT / "assets" / "phase12"
 ART_TARGET = ROOT / "game" / "assets"
 ART_MANIFEST = ART_TARGET / "art_manifest.json"
 # Outside art (Hybrid Option C): ComfyUI plates and structures, and curated CC0 unit sheets.
@@ -85,7 +86,8 @@ GAME_DIR = ROOT / "game"
 ## from a directory listing.
 PHASES = ((PHASE05, "phase05"), (PHASE06, "phase06"), (PHASE07, "phase07"),
           (PHASE08, "phase08"))
-POST_PACK_PHASES = ((PHASE09, "phase09"), (PHASE10, "phase10"), (PHASE11, "phase11"))
+POST_PACK_PHASES = ((PHASE09, "phase09"), (PHASE10, "phase10"), (PHASE11, "phase11"),
+                    (PHASE12, "phase12"))
 
 CYCLES = ("idle", "walk", "attack", "hit", "death")
 TEAMS = ("blue", "orange")
