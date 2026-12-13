@@ -42,6 +42,16 @@ starts without crash, reaches a configurable minimum duration (`--min-duration S
 and ends cleanly on a base-fall result; the per-match durations and the log summary are
 printed as evidence and the harness exits non-zero on failure.
 
+`test_era_advance_xp.py` is the Python regression suite for XP-only era advance (PR #29 /
+issue #25): `python3 -m unittest tests/test_era_advance_xp.py` (or `pytest
+tests/test_era_advance_xp.py`) locks in that era advance is gated on experience alone (no
+gold/supplies or other resource gate), follows PR #29's cumulative-threshold XP contract
+(strictly increasing `advance_experience` thresholds, no supply spend, experience not
+deducted), and updates both simulation state and HUD presentation for the new era across
+`game/data/`, `game/scripts/battle.gd`, `game/scripts/hud.gd`, and `soak_perf.SimBattle`.
+Its final test runs `game/tests/opencode_acceptance.gd` headless when a Godot binary is
+present and is skipped cleanly on hosts without Godot (Windows/engine-host step, non-blocking).
+
 **Windows-only verification is manual QA and never blocks CI.** The steps that need a
 Windows desktop — local Windows build (`scripts/package_windows_zip.ps1`), itch.io butler
 push dry-run, in-game visual playtest, gamepad/keyboard input pass — are listed in
