@@ -6,11 +6,11 @@
   "build_seconds_per_cost": 0.09,
   "supply_cap": 1800,
   "kill_bounty_multiplier": 1.0,
-  "damage_experience_per_point": 0.0045,
-  "kill_experience_fraction": 0.0045
+  "damage_experience_per_point": 0.0036,
+  "kill_experience_fraction": 0.0036
  },
  "match": {
-  "_about": "Match pacing and endgame rules. Target (docs/factory/BETA_DECISIONS.md, issue #25): default-difficulty (Veteran) matches reach Era 1 partway through and resolve on a destroyed base in the 10-15 minute (600-900 s) band. All pacing knobs for this target are centralized in balance.json: time_limit_seconds (1080 s = 18 min hard ceiling), attrition.starts_after_seconds (720 s = 12 min onset), attrition.base_decay_fraction_per_second (0.005), and the default tier's difficulty.tiers[veteran].income_scale (1.18). Early-game economy and unit stats are unchanged so docs/GOLDEN_MATCH.json and the duel matrix remain exact.",
+  "_about": "Match pacing and endgame rules. Target (docs/factory/BETA_DECISIONS.md, issue #25): default-difficulty (Veteran) matches reach Era 1 partway through and resolve on a destroyed base in the 10-15 minute (600-900 s) band. All pacing knobs for this target are centralized in balance.json: time_limit_seconds (1080 s = 18 min hard ceiling), attrition.starts_after_seconds (720 s = 12 min onset), attrition.base_decay_fraction_per_second (0.006), and the default tier's difficulty.tiers[veteran].income_scale (1.18). Early-game economy and unit stats are unchanged so docs/GOLDEN_MATCH.json and the duel matrix remain exact.",
   "population_cap": 12,
   "time_limit_seconds": 1080,
   "fixed_timestep_hz": 60,
@@ -26,7 +26,7 @@
   "attrition": {
    "_about": "A long match is decided by play, not by the clock (REQ-H07, D72). From `starts_after_seconds` both bases take the same siege damage of `base_decay_fraction_per_second` of their pool per second, so the side whose base the fighting has already ruined falls first and the match ends on a destroyed base instead of on a health comparison at the limit. It is symmetric: it decides nothing by itself and only carries damage that play already dealt to the end the rules already have. `starts_after_seconds` is set at 720 s (12 min) inside the 10-15 minute target band (issue #25), so mid-game Era 1 and Era 2 fights play out naturally before endgame decay closes a stalemate well before the 1080 s limit. A rate of 0 turns the phase off.",
    "starts_after_seconds": 720,
-   "base_decay_fraction_per_second": 0.005
+   "base_decay_fraction_per_second": 0.006
   }
  },
  "battlefield": {
