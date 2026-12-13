@@ -82,7 +82,10 @@ Reporting Bugs
 --------------
 Use the official feedback or bug-report link on the itch.io page when it is
 present; otherwise use the page comments or the private testing channel through
-which you received the build. Please include "Open Beta v0.1", your Windows
+which you received the build.
+[itch.io placeholder: page URL and feedback form URL - not confirmed yet; do not
+invent one]
+Please include "Open Beta v0.1", your Windows
 version, the difficulty tier, what you expected, what happened, and steps to
 reproduce it. A screenshot or short video helps. Never include passwords,
 account tokens, or other private information.
