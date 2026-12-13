@@ -22,7 +22,7 @@ param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'duel', 'perf',
                   'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
                   'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty', 'sun_archer_role', 'soak')]
+                  'difficulty', 'sun_archer_role', 'soak', 'i18n')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -117,8 +117,9 @@ try {
     }
 
     $suites = if ($Suite -eq 'all') {
-        @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'guide_playtest',
-          'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'export', 'soak')
+        @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'i18n',
+          'guide_playtest', 'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'export',
+          'soak')
     } else {
         @($Suite)
     }
@@ -176,6 +177,12 @@ try {
             }
             'balance' {
                 $r = Invoke-Native $python @('tests/balance_check.py')
+                $output = $r.Output; $code = $r.Code
+            }
+            'i18n' {
+                # Issue #77: DE/EN localization parity (same keys, same {placeholders}, no
+                # empty strings, no duplicate keys). Pure Python, no Godot.
+                $r = Invoke-Native $python @('tests/i18n_check.py')
                 $output = $r.Output; $code = $r.Code
             }
             'sun_archer_role' {
