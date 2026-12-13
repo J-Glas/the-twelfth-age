@@ -1,0 +1,68 @@
+"""Run python tests/pacing_check.py or replay a difficulty JSON line with --replay FILE.
+
+Seed 37 uses the difficulty suite's basic player on the game's default tier.
+The December pacing decision measured 309.65 s to match end on this seed.
+After tuning, change BAND to ("seconds", 600, 900) for issue #25.
+"""
+
+import argparse
+import json
+import math
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PINNED = ROOT / "tools/godot/Godot_v4.7.2-stable_win64_console.exe"
+SEED = 37
+BAND = ("seconds", 300, 320)
+
+
+def simulate() -> str:
+    engine = PINNED if PINNED.is_file() else shutil.which("godot") or shutil.which("godot4")
+    if not engine:
+        raise FileNotFoundError(f"Godot missing at {PINNED} and on PATH (godot, godot4)")
+    for args in (["--import"], ["--script", "res://tests/difficulty.gd"]):
+        run = subprocess.run(
+            [engine, "--headless", "--path", "game", *args],
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=600,
+        )
+        if run.returncode or "SCRIPT ERROR:" in run.stderr:
+            raise RuntimeError(f"{args[0]} failed\n{run.stdout}\n{run.stderr}")
+    return run.stdout
+
+
+def check(output: str) -> int:
+    line = next((s for s in reversed(output.splitlines()) if s.lstrip().startswith("{")), "")
+    report = json.loads(line)
+    if report["suite"] != "difficulty" or report["status"] != "PASS":
+        raise ValueError("expected a passing difficulty report")
+    tier = report["default_tier"]
+    row, = (r for r in tier["rows"] if r["seed"] == SEED)
+    era = row["era_one_seconds"]
+    total = row["seconds"]
+    print(f"tier={tier['tier']} seed={SEED} time_to_era_1={era:.2f}s ({era/60:.2f} min) "
+          f"match_duration={total:.2f}s ({total/60:.2f} min)")
+    if not 0 < era <= total or not math.isfinite(total) or row["decided_by_the_time_limit"]:
+        raise ValueError("expected player era 1 and a finite match decided by a base falling")
+    metric, low, high = BAND
+    passed = low <= row[metric] <= high
+    print(f"{'PASS' if passed else 'FAIL'} {metric} expected in [{low}, {high}] seconds")
+    return 0 if passed else 1
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--replay", type=Path, help="saved difficulty suite stdout")
+    args = parser.parse_args()
+    try:
+        return check(args.replay.read_text(encoding="utf-8-sig") if args.replay else simulate())
+    except (OSError, RuntimeError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
