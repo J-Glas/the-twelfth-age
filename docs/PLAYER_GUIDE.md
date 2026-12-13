@@ -222,3 +222,4 @@ page replaces or removes them; this document is the source copy.
 - `[itch.io placeholder: feedback form URL — see Reporting bugs above]`
 - `[itch.io placeholder: page comments enabled for bug reports]`
 - `[itch.io placeholder: full player guide attached or linked — this file]`
+- `[itch.io placeholder: known-issues list on the "Age Evolution - Open Beta v0.1" itch.io page — copy from docs/KNOWN_ISSUES.md]`
