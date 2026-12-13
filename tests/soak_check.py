@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Beta-threshold check for a recorded soak log (docs/qa/SOAK_TEST.md).
 
-Parses the committed soak log `tests/fixtures/soak_default_match.log` with the same parser and
+Parses the committed soak log `tests/fixtures/soak_default_match.txt` with the same parser and
 THRESHOLDS that `scripts/soak_test.py` uses on a live run, and asserts every beta gate: avg and
 worst-sample FPS, frame-time spikes, memory growth, crash count, and that the log covers a full
 default-match soak window with at least one finished match. Two negative checks prove the gate
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import soak_test  # noqa: E402
 
-FIXTURE = ROOT / "tests" / "fixtures" / "soak_default_match.log"
+FIXTURE = ROOT / "tests" / "fixtures" / "soak_default_match.txt"
 
 CHECKS = 0
 FAILURES: list[str] = []
