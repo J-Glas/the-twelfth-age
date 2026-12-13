@@ -62,3 +62,12 @@ active walk cycles and holds their middle frames. Victory uses the enemy-base vi
 Repeat on the same desktop and compare hashes with
 `Get-FileHash reports/_release_screenshots/*.png` before and after the repeat.
 Record the commit, commands, artifact names and visual verification status in the PR.
+
+## Soak test (measurement side)
+
+`docs/qa/SOAK_TEST.md` owns the 15-minute soak measurement: the in-game FPS/frame-time
+counter (`--fps-counter`), the structured `SOAK` log lines (`--soak`), the headless Linux CI
+command that produces a soak log, and the beta thresholds. The Python gate is
+`tests/soak_check.py` (suite `soak` in `tests/run_suites.ps1`), which parses the recorded
+log `tests/fixtures/soak_default_match.log` with `scripts/soak_test.py`. Windowed Windows soak
+steps are documented there as manual and non-blocking.
