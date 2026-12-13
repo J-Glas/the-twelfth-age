@@ -492,6 +492,11 @@ func facts() -> Dictionary:
 		"shortcut_count": (data.recruitment().get("shortcut_keys", []) as Array).size(),
 		"siege_splash": float(data.recruitment().get("siege_splash_radius", 0)),
 	}
+	var tier_names: Array = []
+	for tier in data.difficulty_tiers():
+		tier_names.append(String(tier.get("name", "")))
+	f["difficulty_tiers"] = ", ".join(PackedStringArray(tier_names))
+	f["difficulty_default"] = String(data.difficulty_tier(data.difficulty_default()).get("name", ""))
 	var keys: Array = data.recruitment().get("shortcut_keys", [])
 	f["first_key"] = String(keys[0]) if not keys.is_empty() else "?"
 	f["last_key"] = String(keys[keys.size() - 1]) if not keys.is_empty() else "?"

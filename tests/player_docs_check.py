@@ -32,6 +32,10 @@ GUIDE_STRINGS_PATH = ROOT / "game" / "data" / "guide" / "guide_strings.json"
 CHECKS = 0
 FAILED: list[str] = []
 
+CURRENT_DIFFICULTY_NAMES = ["Easy", "Normal", "Harder", "Nightmare", "Impossible"]
+CURRENT_DIFFICULTY_IDS = ["initiate", "soldier", "veteran", "tactician", "grandmaster"]
+RETIRED_DIFFICULTY_NAMES = ["Initiate", "Soldier", "Veteran", "Tactician", "Grandmaster"]
+
 
 def expect(condition: object, message: str) -> None:
     global CHECKS
@@ -237,6 +241,45 @@ def main() -> int:
                f"{name} still claims era advance restores missing health")
         expect("attrition is tuned to destroy one base before the hard time limit" not in content,
                f"{name} still claims attrition makes the time limit unreachable")
+
+    tiers = balance.get("difficulty", {}).get("tiers", [])
+    expect([str(tier.get("name", "")) for tier in tiers] == CURRENT_DIFFICULTY_NAMES,
+           "balance.json no longer names the renamed difficulty tiers in order")
+    expect([str(tier.get("id", "")) for tier in tiers] == CURRENT_DIFFICULTY_IDS,
+           "the internal difficulty ids changed; saved or scripted tier choices would break")
+    expect(balance.get("difficulty", {}).get("default") == "veteran"
+           and len(tiers) >= 3 and tiers[2].get("name") == "Harder",
+           "the default tier is not the stable third internal tier displayed as Harder")
+    expect(all("hint" not in tier for tier in tiers),
+           "a difficulty tier still carries a parenthesised hint")
+
+    difficulty_series = "Easy, Normal, Harder, Nightmare, and Impossible"
+    expect(difficulty_series in guide_flat,
+           "PLAYER_GUIDE does not enumerate the renamed difficulty tiers")
+    expect("Harder is the default" in guide_flat,
+           "PLAYER_GUIDE does not name Harder as the default difficulty")
+    itch_flat = collapse_ws(itch_beta_kit)
+    expect(difficulty_series in itch_flat,
+           "ITCH_BETA_KIT does not enumerate the renamed difficulty tiers")
+    expect("new matches default to Harder" in itch_flat,
+           "ITCH_BETA_KIT does not name Harder as the default difficulty")
+
+    player_facing_text = {
+        "PLAYER_GUIDE.md": guide,
+        "PLAYER_README.txt": player_readme,
+        "ITCH_BETA_KIT.md": itch_beta_kit,
+        "BETA_ANNOUNCEMENT.md": announcement,
+    }
+    for retired in RETIRED_DIFFICULTY_NAMES:
+        pattern = rf"(?<![A-Za-z]){re.escape(retired)}(?![A-Za-z])"
+        for name, content in player_facing_text.items():
+            expect(re.search(pattern, content) is None,
+                   f"{name} still uses retired difficulty name {retired}")
+    localized_text = json.dumps(guide_strings.get("strings", {}), ensure_ascii=False)
+    for retired in RETIRED_DIFFICULTY_NAMES:
+        pattern = rf"(?<![A-Za-z]){re.escape(retired)}(?![A-Za-z])"
+        expect(re.search(pattern, localized_text) is None,
+               f"guide localization still uses retired difficulty name {retired}")
 
     strings = guide_strings.get("strings", {})
     en = strings.get("en", {})

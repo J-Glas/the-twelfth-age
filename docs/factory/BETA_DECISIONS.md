@@ -20,7 +20,7 @@ Where any detail is unspecified, match **Age of War 1**.
 - **Anti-Stalemate**: Automatically double gold production past 15 minutes (900 s).
 - **Combat Juice**: Hit flash, floating gold/XP popups, base hit shake, death animation, projectile trails, enemy Era Special telegraph.
 - **Controls**: 100% mouse-playable (edge-pan/drag + clicks) plus `A/D`/Arrows camera pan, `1/2/3` units, `Q/E` turret actions, `Space` Era Special, `R` Era Advance, `Esc` Pause.
-- **Difficulty**: 5 tiers (`Initiate` to `Grandmaster`), default Tier 3 (`Veteran`). Tiers 4–5 punish single-unit spam.
+- **Difficulty**: 5 tiers (`Easy` to `Impossible`), default Tier 3 (`Harder`). Tiers 4–5 punish single-unit spam.
 
 ## Release Scope & Canonical Pointers
 - **Settings**: Master volume slider, Mute toggle, Fullscreen toggle, saved locally.

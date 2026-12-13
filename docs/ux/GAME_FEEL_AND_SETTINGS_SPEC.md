@@ -227,4 +227,4 @@ Tasks are ordered by player impact against implementation cost, with Quick Wins 
   4. Render pulsing warning columns (`ColorRect` or `Polygon2D` ground target zones) on `_effect_layer` at each `at` position during the `0.65` s wind-up, plus play a warning sound cue.
   5. In `hud.gd`, show a 1-line alert on `_era_cue` (`"INCOMING ENEMY SPECIAL: %s"`) when `side == SIDE_ENEMY`.
   6. When `timer <= 0.0` inside `step(delta)`, execute the damage loop and spawn `_spawn_special_column()`.
-- **Verification:** Let Veteran+ AI fire an Era Special. Confirm `0.65` s warning markers appear on the lane and HUD before damage applies.
+- **Verification:** Let Harder+ AI fire an Era Special. Confirm `0.65` s warning markers appear on the lane and HUD before damage applies.

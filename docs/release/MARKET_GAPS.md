@@ -70,7 +70,7 @@ This is the recommended low-cost replay mode because it reuses the existing lane
 
 ## Player-facing rules
 
-1. The player chooses a difficulty tier from **1 (Recruit) to 5 (Legend)** before starting.
+1. The player chooses a difficulty tier from **1 (Easy) to 5 (Impossible)** before starting.
 2. A run begins like a normal battle: era 1, standard player base, normal supply trickle.
 3. When the enemy base reaches zero health, the player scores one **Front**. The enemy line is re-formed at the next pressure step while the player's base damage, era, supplies, experience, living units, and turrets carry forward.
 4. Each new Front raises pressure through visible scenario parameters: enemy starting era, opening supplies, production discipline, and army composition. The AI still uses the same purchase and era rules as the player; there are no hidden free units or secret cooldown reductions.
@@ -82,11 +82,11 @@ This is the recommended low-cost replay mode because it reuses the existing lane
 
 | Tier | Name | Intended player | Baseline pressure |
 |---:|---|---|---|
-| 1 | Recruit | First-time or younger player | Enemy starts one pressure step below standard and advances more cautiously. |
-| 2 | Regular | Casual player | Slightly slower opening, standard mid-run pressure. |
-| 3 | Veteran | Intended default | Current tuned AI behaviour and standard opening. |
-| 4 | Elite | Returning player | Faster opening pressure and earlier era escalation. |
-| 5 | Legend | Score chaser | Maximum opening pressure; mistakes are punished quickly. |
+| 1 | Easy | First-time or younger player | Enemy starts one pressure step below standard and advances more cautiously. |
+| 2 | Normal | Casual player | Slightly slower opening, standard mid-run pressure. |
+| 3 | Harder | Intended default | Current tuned AI behaviour and standard opening. |
+| 4 | Nightmare | Returning player | Faster opening pressure and earlier era escalation. |
+| 5 | Impossible | Score chaser | Maximum opening pressure; mistakes are punished quickly. |
 
 Tier effects must be displayed on the mode-select screen in plain language. The test goal is a smooth perceived step between adjacent tiers, not five unrelated games.
 

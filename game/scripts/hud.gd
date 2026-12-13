@@ -1179,9 +1179,8 @@ func _apply_era_theme() -> void:
 	_place_corner()
 	if _difficulty_badge != null:
 		var tier := battle.difficulty()
-		var hint := String(tier.get("hint", ""))
 		var name := String(tier.get("name", ""))
-		_difficulty_badge.text = name if hint == "" else "%s (%s)" % [name, hint]
+		_difficulty_badge.text = name
 		_difficulty_badge.tooltip_text = ("The difficulty this match runs at: %s. %s"
 			% [name, String(tier.get("blurb", ""))])
 	if _notice != null:

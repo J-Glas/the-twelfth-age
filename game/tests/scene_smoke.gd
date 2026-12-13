@@ -3217,7 +3217,7 @@ func _test_backdrop_layers() -> void:
 			var seen := {}
 			sound._rng.seed = 20261213
 			for era in eras:
-				for _ in range(512):
+				for _attempt in range(512):
 					var file := sound.resolve(String(cue), String(era))
 					if expected.has(file):
 						seen[file] = true

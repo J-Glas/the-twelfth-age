@@ -7,6 +7,7 @@ const PREFS := preload("res://scripts/presentation_settings.gd")
 
 static func run(suite) -> void:
 	_test_color_accessibility(suite)
+	_test_difficulty_ladder(suite)
 	_test_main_menu_settings(suite)
 	_test_controls_and_drag(suite)
 	_test_combat_juice(suite)
@@ -85,6 +86,31 @@ static func _test_color_accessibility(suite) -> void:
 	suite.check(fill != null and fill.color == health_colour,
 		"A11Y-COLOUR damage changes bar length, not the team colour")
 	battle.free()
+
+
+static func _test_difficulty_ladder(suite) -> void:
+	Battle.selected_difficulty = ""
+	var menu := (MAIN_MENU_SCENE as PackedScene).instantiate()
+	suite.root.add_child(menu)
+	var texts: Array = []
+	var pressed := ""
+	for node in menu.find_children("Difficulty_*", "Button", true, false):
+		var button := node as Button
+		texts.append(String(button.text))
+		if button.button_pressed:
+			pressed = String(button.name).trim_prefix("Difficulty_")
+	suite.check(texts == ["Easy", "Normal", "Harder", "Nightmare", "Impossible"],
+		"REQ-G04 the menu offers the five renamed difficulty tiers in order",
+		", ".join(PackedStringArray(texts)))
+	suite.check(pressed == GameData.shared().difficulty_default(),
+		"REQ-G04 the menu preselects the default tier", pressed)
+	var note := menu.find_child("DifficultyNote", true, false) as Label
+	suite.check(note != null, "REQ-G04 the menu states the selected difficulty in words")
+	if note != null:
+		suite.check(String(note.text).begins_with("Harder: "),
+			"REQ-G04 the difficulty description names Harder as the default",
+			String(note.text))
+	menu.free()
 
 
 static func _test_main_menu_settings(suite) -> void:
@@ -380,7 +406,7 @@ static func _test_end_screen_stats(suite) -> void:
 	var summary := String(battle.hud._end_summary.text)
 	suite.check(summary.contains("Match time 0:10"), "UX-END shows match time", summary)
 	suite.check(summary.contains("Era reached:"), "UX-END shows era reached", summary)
-	suite.check(summary.contains("Difficulty: Veteran"), "UX-END shows difficulty", summary)
+	suite.check(summary.contains("Difficulty: Harder"), "UX-END shows difficulty", summary)
 	suite.check(summary.contains("Units killed: 1"), "UX-END shows units killed", summary)
 	battle.free()
 
