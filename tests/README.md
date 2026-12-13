@@ -40,6 +40,20 @@ not rendered screenshots; the real windowed captures stay the Windows-only manua
 (`release_smoke.py -Interactive` / `release_screenshots.py -Interactive`, verify visually
 on the Windows desktop and record hashes in the PR).
 
+`era_animation_screenshots.py` is the per-era animation capture automation (issue #10 visual
+evidence for the pixel-art animation audit): `python tests/era_animation_screenshots.py
+-Interactive` drives `game/tests/capture.gd` with `--burst=3` once per working era
+(era 0 `mythic_dawn`, era 1 `arcane_empire`, era 2 `orbital`) and writes three frames per era
+to `artifacts/screenshots/era<N>_<name>_frame<i>.png` (git-ignored), printing each path as a
+`PASS` line. `--check` re-validates existing artifacts without a Godot binary: each frame must
+be a valid 1280x720 PNG and the frames of an era must be pairwise distinct, i.e. motion is
+evident. A capture needs a rasteriser, so Godot's `--headless` driver cannot produce one; on a
+display-less Linux host the driver wraps the run in `xvfb-run -a` automatically (virtual
+framebuffer), and on Windows the pinned console exe renders windowed directly — that windowed
+capture stays the manual step in `docs/windows-verification.md` (W6), verify visually and
+mention the `artifacts/screenshots/` paths in the PR. `pytest tests/ -k
+era_animation_screenshots` exercises the driver with a mocked Godot, no display needed.
+
 `test_match_smoke.py` is the self-contained pass/fail smoke gate (issue #10):
 `python -m pytest tests/test_match_smoke.py` (or `python tests/test_match_smoke.py`) plays the
 default match headless when a Godot binary is on the host and otherwise asserts the

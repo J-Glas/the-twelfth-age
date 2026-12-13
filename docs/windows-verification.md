@@ -152,7 +152,16 @@ The **real windowed captures are Windows-only** and belong to this runbook:
 ```powershell
 python tests/release_smoke.py -Interactive       # start / mid-match era 1 / end frames -> reports/_release_smoke/<UTC timestamp>/
 python tests/release_screenshots.py -Interactive # menu, mythic_dawn, arcane_empire, orbital, victory -> reports/_release_screenshots/
+python tests/era_animation_screenshots.py -Interactive # 3 animation frames per era -> artifacts/screenshots/
 ```
+
+`era_animation_screenshots.py` is the capture automation for the pixel-art animation audit:
+one burst of 3 frames per working era (stone/era 0, era 1, era 2) of a walking unit, written
+to `artifacts/screenshots/era<N>_<name>_frame<i>.png`; `--check` validates the PNGs and that
+the frames differ (motion evident). It needs a windowed Godot (headless has no rasteriser):
+on display-less Linux it wraps itself in `xvfb-run -a`, on Windows it uses the pinned console
+exe directly. `artifacts/` is git-ignored — attach or mention the paths in the PR, never
+commit the PNGs.
 
 Attach the evidence as follows: `reports/_*` is git-ignored (`.gitignore`), so **never
 commit the PNGs** — attach the windowed captures from `reports/_release_smoke/` and
