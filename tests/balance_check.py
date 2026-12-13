@@ -11,38 +11,9 @@ Exit code 0 means every check passed; 1 means at least one failed.
 
 from __future__ import annotations
 
-import json
 import re
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "game" / "data"
-SCRIPTS = ROOT / "game" / "scripts"
-
-failures: list[str] = []
-checks = 0
-
-
-def check(condition: bool, label: str, detail: str = "") -> None:
-    global checks
-    checks += 1
-    if condition:
-        print(f"ok    {label}")
-    else:
-        failures.append(label if not detail else f"{label} ({detail})")
-        print(f"FAIL  {label}  {detail}")
-
-
-def load(name: str) -> dict:
-    path = DATA / name
-    if not path.is_file():
-        failures.append(f"missing data file {name}")
-        return {}
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:  # pragma: no cover - only on a broken edit
-        failures.append(f"{name} is not valid JSON: {exc}")
-        return {}
+from checklib import SCRIPTS, check, finish, load
 
 
 def main() -> int:
@@ -131,6 +102,28 @@ def main() -> int:
           "the neutral pair multiplies by exactly 1, the baseline the game ships with",
           str(neutral.get("neutral") if isinstance(neutral, dict) else neutral))
 
+    # Issue #24: protected fire support against the Mythic heavy.
+    archer = by_id.get("mythic_sun_archer", {})
+    guard = by_id.get("mythic_hoplite", {})
+    heavy = by_id.get("mythic_minotaur", {})
+    check((archer.get("role"), archer.get("attack_type"), archer.get("armor_class"))
+          == ("ranged", "fire", "cloth"), "Sun Archer is cloth-armoured fire support")
+    fire = multipliers.get(archer.get("attack_type"), {})
+    check(heavy.get("armor_class") == "hide" and guard.get("armor_class") == "bronze"
+          and fire.get("hide", 0) > 1 and fire.get("cloth", 0) > 1
+          and fire.get("bronze", 1) < 1 and fire.get("neutral") == 1,
+          "Sun Archer counters Minotaurs and cloth but bronze resists its arrows")
+    check(multipliers.get(guard.get("attack_type"), {}).get("cloth", 0) > 1,
+          "Temple Guard punishes an exposed Sun Archer")
+    check(archer.get("projectile") is True and archer.get("projectile_speed", 0) > 0
+          and archer.get("splash_radius") == 0 and archer.get("damage", 0) > 0
+          and archer.get("attack_interval", 0) > 0,
+          "Sun Archer fires damaging single-target projectiles")
+    check(all(archer.get("attack_range", 0) > front.get("attack_range", float("inf"))
+              and 0 < archer.get("health", 0) < front.get("health", 0)
+              for front in (guard, heavy)),
+          "Sun Archer outranges both Mythic frontliners but has less health")
+
     used_attacks: set[str] = {str(combat.get("default_attack_type", ""))}
     used_classes: set[str] = {str(combat.get("default_armor_class", ""))}
     for rows in (unit_rows, structure_rows):
@@ -218,6 +211,29 @@ def main() -> int:
         check(row["id"] in unlocked_ever,
               f"{row['id']} is reachable through some era roster")
 
+    # --- match pacing (docs/factory/BETA_DECISIONS.md, issue #25) ----------------------
+    # Default-tier matches target the 10-15 minute (600-900 s) band and resolve on a
+    # destroyed base rather than on the clock. The hard time limit must sit above the
+    # 15-minute pacing ceiling and symmetric attrition must begin inside the 10-15 minute
+    # window so mid-game Era 1 fights play out naturally before late decay closes a stall.
+    match_cfg = balance.get("match", {})
+    attrition_cfg = match_cfg.get("attrition", {})
+    match_seconds = float(match_cfg.get("time_limit_seconds", 0))
+    attrition_start = float(attrition_cfg.get("starts_after_seconds", 0))
+    attrition_rate = float(attrition_cfg.get("base_decay_fraction_per_second", 0))
+    check(match_seconds > 900.0,
+          "match time_limit_seconds exceeds the 15-minute (900 s) pacing ceiling",
+          f"{match_seconds:.0f}s")
+    check(600.0 <= attrition_start <= 900.0,
+          "match attrition starts inside the 10-15 minute (600-900 s) pacing band",
+          f"{attrition_start:.0f}s")
+    check(attrition_start < match_seconds,
+          "match attrition starts before the hard time limit",
+          f"{attrition_start:.0f}s vs {match_seconds:.0f}s")
+    check(attrition_rate > 0.0,
+          "match attrition rate is positive so late stalemates end on a destroyed base",
+          str(attrition_rate))
+
     # --- roster affordability (REQ-B09, REQ-D01) ---------------------------------------
     # T-D08: a roster entry a player cannot pay for is dead content. It happens two ways,
     # and both are objectively checkable: a cost above the supply cap, which no bank can
@@ -225,7 +241,6 @@ def main() -> int:
     # The wait is expressed as a share of the match length rather than as an absolute
     # second count, so retuning the match keeps this check meaningful instead of pinning a
     # number that has to be edited whenever the time limit moves.
-    match_seconds = float(balance.get("match", {}).get("time_limit_seconds", 0))
     budget_seconds = match_seconds * 0.25
     turret_by_id = {row["id"]: row for row in structure_rows}
     for era in eras:
@@ -341,14 +356,7 @@ def main() -> int:
         hits = re.findall(rf"\b{field}\s*=\s*[0-9]", script_text)
         check(not hits, f"no script hard-codes a {field} value", str(hits))
 
-    print(json.dumps({
-        "suite": "balance",
-        "checks": checks,
-        "failures": len(failures),
-        "failed": failures,
-        "status": "PASS" if not failures else "FAIL",
-    }))
-    return 0 if not failures else 1
+    return finish("balance")
 
 
 if __name__ == "__main__":
