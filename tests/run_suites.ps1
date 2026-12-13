@@ -20,8 +20,8 @@
 #>
 param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'package', 'duel', 'perf',
-                  'soak', 'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
-                  'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
+                  'soak', 'soak_live', 'probe', 'probe_pause', 'probe_turret', 'probe_xp',
+                  'acceptance', 'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
                   'difficulty', 'era_feedback', 'sun_archer_role', 'class_names')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
@@ -123,7 +123,6 @@ try {
     } else {
         @($Suite)
     }
-
     $results = @()
     foreach ($name in $suites) {
         Write-Host ""
@@ -254,9 +253,34 @@ try {
                 }
             }
             'soak' {
+                # The committed gate for the 15-minute soak (docs/qa/SOAK_TEST.md): it parses
+                # the recorded soak log and asserts the documented beta thresholds. Pure Python,
+                # no Godot, so it runs on any machine in a second.
+                #
+                # The live 15-minute soak is a separate, opt-in suite (`soak_live`): a 900 s
+                # wall-clock run does not belong in the fast `all` sweep, and the two gates
+                # have different jobs - one judges a recorded measurement, the other produces
+                # a fresh one. PowerShell's `switch` runs every matching branch, so a single
+                # 'soak' case could not host both without the second silently replacing the
+                # first result. They are separate cases for that reason.
+                $harness = Join-Path $root 'tests/soak_check.py'
+                if (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"soak","status":"BLOCKED","checks":1,"detail":"tests/soak_check.py does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $python @('tests/soak_check.py')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'soak_live' {
+                # The live soak produces a fresh 15-minute measurement: it runs full default
+                # matches through the real frame loop and asserts the performance floors. It
+                # is opt-in because it costs 900 s of wall clock; the recorded-fixture gate
+                # above is what the fast sweep judges.
                 $harness = Join-Path $root 'tests/soak_perf.py'
                 if (-not (Test-Path $harness)) {
-                    $output = @('{"suite":"soak","status":"BLOCKED","checks":1,"detail":"tests/soak_perf.py does not exist yet"}')
+                    $output = @('{"suite":"soak_live","status":"BLOCKED","checks":1,"detail":"tests/soak_perf.py does not exist yet"}')
                     $code = 3
                 }
                 else {
@@ -370,12 +394,6 @@ try {
                     $r = Invoke-Native $python @('tests/package_release_check.py')
                     $output = $r.Output; $code = $r.Code
                 }
-            }
-            'soak' {
-                # Measurement side of the 15-minute soak (docs/qa/SOAK_TEST.md): parses the
-                # recorded soak log and asserts the documented beta thresholds. Pure Python, no Godot.
-                $r = Invoke-Native $python @('tests/soak_check.py')
-                $output = $r.Output; $code = $r.Code
             }
             'export' {
                 $script = Join-Path $root 'scripts/verify_export.ps1'
