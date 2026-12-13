@@ -44,6 +44,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from png_compare import same_png_pixels
+
 ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "assets" / "phase10"
 CHROME = "ui/chrome"
@@ -367,11 +369,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.check:
             if not target.is_file():
                 problems.append(f"missing: {target.relative_to(ROOT).as_posix()}")
-            elif target.read_bytes() != payload:
+            elif not same_png_pixels(target, payload):
                 problems.append(f"stale: {target.relative_to(ROOT).as_posix()}")
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
-        if not target.is_file() or target.read_bytes() != payload:
+        if not target.is_file() or not same_png_pixels(target, payload):
             target.write_bytes(payload)
             print(f"wrote {target.relative_to(ROOT).as_posix()}")
 
