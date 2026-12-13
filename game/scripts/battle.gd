@@ -1848,6 +1848,8 @@ func _remove(f: Fighter) -> void:
 	if f.node != null:
 		f.node.queue_free()
 		f.node = null
+	_footstep_at.erase(f.uid)
+	_smoke_at.erase("turret%d" % f.uid)
 	entities.erase(f)
 
 
@@ -2629,7 +2631,7 @@ func _refresh_structure_damage() -> void:
 				art.set_meta("base_modulate", base_tint)
 				art.modulate = base_tint
 				art.rotation = 0.0 if state == "sound" else 0.02
-		if state != "sound":
+		if not ended and state != "sound":
 			var last_smoke: float = float(_smoke_at.get(base.side, -10.0))
 			if match_time - last_smoke > 0.85:
 				_smoke_at[base.side] = match_time
@@ -2663,7 +2665,7 @@ func _refresh_turret_damage(turret: Fighter) -> void:
 			art.set_meta("base_modulate", base_tint)
 			art.modulate = base_tint
 			art.rotation = 0.0 if state == "sound" else 0.03
-	if state == "sound":
+	if ended or state == "sound":
 		return
 	var key := "turret%d" % turret.uid
 	var last_smoke: float = float(_smoke_at.get(key, -10.0))

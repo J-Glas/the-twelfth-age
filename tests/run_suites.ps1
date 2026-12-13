@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Run the deterministic verification suites for Age Evolution.
 
@@ -20,7 +20,7 @@
 #>
 param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'duel', 'perf',
-                  'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
+                  'soak', 'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
                   'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
                   'difficulty')]
     [string]$Suite = 'all',
@@ -228,6 +228,17 @@ try {
                 }
                 else {
                     $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/perf.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'soak' {
+                $harness = Join-Path $root 'tests/soak_perf.py'
+                if (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"soak","status":"BLOCKED","checks":1,"detail":"tests/soak_perf.py does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $python @('tests/soak_perf.py')
                     $output = $r.Output; $code = $r.Code
                 }
             }
