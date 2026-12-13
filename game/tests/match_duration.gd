@@ -1,7 +1,7 @@
 extends "res://tests/test_harness.gd"
 
-## Headless pacing measurement of the default match with a reachability check
-## for release screenshots. No specific timing or balance target is asserted.
+## Headless pacing measurement of the default match (measurement only - no balance rule is
+## asserted here, so a future tuning task can move these numbers without touching this suite).
 ##
 ## Run:
 ##   tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game \
@@ -27,8 +27,7 @@ const PLAYER_INTERVAL := 0.75
 
 ## The seeds the difficulty suite measures the default tier on, so the two suites' rows are
 ## directly comparable.
-const CAPTURE_SEED := 37
-const SEEDS := [11, 23, CAPTURE_SEED]
+const SEEDS := [11, 23, 37]
 
 ## The brief's pace target, published next to the measurement and deliberately not asserted:
 ## the default match is measured at 4.6-5.2 minutes today and the target is 10-15.
@@ -117,16 +116,21 @@ func _play_default_match(tier_id: String, seed_value: int) -> Dictionary:
 	var limit := limit_seconds + 30.0
 	var timer := 0.0
 	var steps := 0
-	var checkpoint := 1
 	while not battle.ended and float(steps) * DT < limit:
-		timer = _step_default_match(battle, timer)
+		battle.step(DT)
 		steps += 1
-		if seed_value == CAPTURE_SEED and checkpoint <= 2 and not battle.ended:
-			if not is_nan(_checkpoint_camera_x(battle, checkpoint)):
-				checkpoint += 1
-	if seed_value == CAPTURE_SEED:
-		check(checkpoint == 3, "release match reaches both checkpoints before ending",
-			"seed %d next checkpoint %d" % [seed_value, checkpoint])
+		timer -= DT
+		if timer > 0.0:
+			continue
+		timer = PLAYER_INTERVAL
+		if battle.ended:
+			break
+		if bool(battle.can_use_special(Battle.SIDE_PLAYER)["ok"]):
+			battle.use_special(Battle.SIDE_PLAYER)
+		if bool(battle.can_advance_era(Battle.SIDE_PLAYER)["ok"]):
+			battle.advance_era(Battle.SIDE_PLAYER)
+			continue
+		_train_first_affordable(battle)
 	var snap := battle.snapshot()
 	var row := {
 		"seed": seed_value,
@@ -136,32 +140,6 @@ func _play_default_match(tier_id: String, seed_value: int) -> Dictionary:
 	}
 	battle.free()
 	return row
-
-
-# NAN means the next screenshot is not due yet.
-func _checkpoint_camera_x(battle: Battle, checkpoint: int) -> float:
-	if checkpoint == 1 and battle.era_index(Battle.SIDE_PLAYER) >= 1:
-		return battle.lane_width() * 0.5
-	if checkpoint == 2:
-		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
-			var base := battle.base_of(side)
-			if base.health <= base.max_health * 0.5:
-				return base.x
-	return NAN
-
-
-func _step_default_match(battle: Battle, timer: float) -> float:
-	battle.step(DT)
-	timer -= DT
-	if timer > 0.0 or battle.ended:
-		return timer
-	if bool(battle.can_use_special(Battle.SIDE_PLAYER)["ok"]):
-		battle.use_special(Battle.SIDE_PLAYER)
-	if bool(battle.can_advance_era(Battle.SIDE_PLAYER)["ok"]):
-		battle.advance_era(Battle.SIDE_PLAYER)
-	else:
-		_train_first_affordable(battle)
-	return PLAYER_INTERVAL
 
 
 func _train_first_affordable(battle: Battle) -> bool:

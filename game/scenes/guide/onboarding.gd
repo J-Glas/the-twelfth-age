@@ -24,8 +24,6 @@ const CONTENT := "res://data/guide/guide_content.json"
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 const GUIDE_SCENE := "res://scenes/guide/field_guide.tscn"
 const PRACTICE_SCENE := "res://scenes/guide/practice.tscn"
-# Battle controls only: R advances the era during a match (restart lives on the
-# result screen's button), so the chart must not list R twice with two meanings.
 const KEYS := ["R", "Q", "E", "B", "Space", "V", "Esc"]
 const ACTIONS := [
 	"ctl.advance", "ctl.q", "ctl.e", "ctl.b", "ctl.space", "ctl.v", "ctl.esc",

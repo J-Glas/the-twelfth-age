@@ -82,8 +82,7 @@ class PacingTest(unittest.TestCase):
         first, end = simulate()
         print(f"Scripted waves: era 1 at {first}s, base fell at {end}s")
         self.assertIsNotNone(first)
-        self.assertTrue(0 < first < end)
-        self.assertTrue(600 <= end <= 900)
+        self.assertTrue(600 <= first < end <= 900)
 
 
 if __name__ == "__main__":

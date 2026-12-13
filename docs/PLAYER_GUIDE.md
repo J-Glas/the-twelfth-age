@@ -7,8 +7,7 @@ advance, and turn one push into the destruction of the enemy base.
 
 ## Install and run the open beta
 
-1. Download the Windows `.zip` from the itch.io page
-   `[itch.io placeholder: download button on the "Age Evolution - Open Beta v0.1" page]`.
+1. Download the Windows `.zip` from the itch.io page.
 2. Extract the whole archive into a new folder. Do not run the game from the
    ZIP preview window.
 3. Open the extracted folder and start `AgeEvolution.exe`.
@@ -22,20 +21,6 @@ A correct first launch opens the main menu without asking for a network
 connection or an account. Pressing `Enter` there starts a battle on the
 selected difficulty. If the executable does not reach that menu, use the
 reporting steps below.
-
-## System requirements
-
-- **OS:** Windows 10 or Windows 11 (x64). The open beta ships only as a
-  Windows `.zip`; there is no macOS, Linux, or mobile build in this beta.
-- **Display:** designed for a 1280x720 window or larger. Fullscreen (`F11`)
-  works at any desktop resolution; very small or unusually shaped windows can
-  crowd the HUD (see known issues below).
-- **Graphics:** the game uses Godot's lightweight Compatibility renderer, so a
-  dedicated graphics card is not required; integrated graphics are enough.
-- **Storage:** a small download of static files only; the exact package size is
-  shown next to the download button on the itch.io page.
-- **Network and accounts:** none. There is no installer, launcher, or account,
-  and the game never asks for a network connection.
 
 ## Starting a match
 
@@ -94,37 +79,6 @@ Bases also retaliate against enemies that come close. Reinforcing a base raises
 its health ceiling; in the current beta it also restores some health, despite
 the tooltip saying otherwise.
 
-## Basic strategy
-
-- **Spend as you earn.** Supplies trickle in and hoarding them buys nothing.
-  Keep the training queue busy; an empty queue is wasted income.
-- **Build a front line first.** Melee units hold the lane, Ranged units fire
-  over them from behind, and Heavy units are your slow push tools. A
-  ranged-only army collapses the moment something reaches it.
-- **Match damage to armour.** Attack types counter armour classes: fire burns
-  cloth and is wasted on plate and shields. Look at what the enemy fields
-  before you commit supplies.
-- **The Sun Archer is a hunter, not a soldier.** Mythic Dawn's Sun Archer is the
-  roster's unarmoured-body specialist: it deliberately targets cloth-armoured
-  enemies from behind your melee front, and its arrows are wasted on plate and
-  shields. It is fragile — anything that reaches it deletes it — so keep it
-  behind the front line. When an enemy closes in, it backs away while still
-  firing, so only the fastest melee can actually catch it. Use it to pick off
-  enemy light and ranged units, never as the front line.
-- **Defend a pushed-in base.** Mount a turret (`Q`) and reinforce (`B`) when
-  the enemy reaches your tower; your base also shoots back on its own.
-- **Advance on XP, not on gold.** Era advance is experience-only and the
-  experience is not deducted, so press `R` as soon as the threshold is met —
-  waiting buys nothing. Beware the double-press chaining listed in the known
-  issues.
-- **Save the era special for a clump.** Specials cost supplies and recharge
-  after use; they are strongest against a grouped enemy push, not a single
-  unit.
-- **Watch the whole lane.** Use the overview strip to jump between your base
-  and the fighting, so a counter-push does not surprise you.
-- **Pick a tier that teaches.** Veteran is the default; drop to Initiate or
-  Soldier for a gentler first match, then climb.
-
 ## Eras and era advance
 
 The beta ladder has three eras. Each era adds a Melee, a Ranged, and a Heavy
@@ -172,6 +126,9 @@ settings do not change combat outcomes.
 
 ## Known beta issues and limits
 
+- The in-game **How to play** control chart is stale. Use the table above: in a
+  battle, `Q` buys a turret, `E` sells one, `Space` fires the special, `R`
+  advances the era, and `Esc` pauses.
 - The era button tooltip says previous-era units are cleared, but the current
   beta keeps them trainable and does not remove survivors.
 - The reinforce button tooltip says it does not repair the base, but the
@@ -193,9 +150,7 @@ settings do not change combat outcomes.
 ## Reporting bugs
 
 Use the official feedback or bug-report link on the itch.io page when it is
-present `[itch.io placeholder: feedback form URL — not confirmed yet; do not
-invent one]`; otherwise use the page comments `[itch.io placeholder: comments
-section enabled on the itch.io page]` or the private testing channel through
+present; otherwise use the page comments or the private testing channel through
 which you received the build. Include:
 
 - `Open Beta v0.1` and your Windows version;
@@ -205,15 +160,3 @@ which you received the build. Include:
 
 Please do not include passwords, account tokens, or other private information
 in a bug report.
-
-## itch.io page placeholders
-
-Markers for the release owner when assembling the itch.io page. The published
-page replaces or removes them; this document is the source copy.
-
-- `[itch.io placeholder: page title — "Age Evolution - Open Beta v0.1"]`
-- `[itch.io placeholder: download link to the Windows .zip]`
-- `[itch.io placeholder: short announcement blurb — copy in docs/release/BETA_ANNOUNCEMENT.md]`
-- `[itch.io placeholder: feedback form URL — see Reporting bugs above]`
-- `[itch.io placeholder: page comments enabled for bug reports]`
-- `[itch.io placeholder: full player guide attached or linked — this file]`
