@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "pack": "the-twelfth-age-original-audio",
+ "pack": "age-evolution-original-audio",
  "version": "1.0.0",
  "title": "The Twelfth Age - Original Audio Pack",
  "about": "Original procedural audio for the five-era prototype. Every sample is synthesised from parameters in aeaudio/catalogue.py by a CPU-only, standard-library Python pipeline. No recordings, no third-party samples, no model weights, no network, no GPU.",

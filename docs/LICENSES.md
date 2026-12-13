@@ -112,7 +112,7 @@ Re-running the script regenerates the same files byte for byte: the noise source
 
 <!-- BEGIN phase07-audio-licences: generated, do not edit by hand -->
 
-### The Phase 07 pack: `the-twelfth-age-original-audio` 1.0.0
+### The Phase 07 pack: `age-evolution-original-audio` 1.0.0
 
 A second body of audio arrived after the Phase 05 cues: 190 takes, 25 events, five eras,
 516 s. Its own `SOUND_MANIFEST.json` ships beside it in `assets/phase07/audio/` and is
