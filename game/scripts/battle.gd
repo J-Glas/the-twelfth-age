@@ -88,6 +88,10 @@ class Fighter extends RefCounted:
 	var attack_range: float = 0.0
 	var attack_interval: float = 1.0
 	var move_speed: float = 0.0
+	## A kiting archer's comfort zone (issue #24): while the nearest enemy is closer than
+	## this gap, the unit falls back from it instead of advancing or holding, and still fires
+	## at whatever is in range. 0 means "never kite", the behaviour of every other unit.
+	var kite_range: float = 0.0
 	var projectile: bool = false
 	var projectile_speed: float = 0.0
 	var splash_radius: float = 0.0
@@ -1355,16 +1359,22 @@ func _tick_fighters(delta: float) -> void:
 func _unit_think(f: Fighter, delta: float) -> void:
 	var target = _acquire_target(f)
 	f.target = target
-	if target == null:
+	var threat = _nearest_threat(f)
+	if f.kite_range > 0.0 and threat[0] != null and threat[1] < f.kite_range:
+		# A kiting archer falls back from anything inside its comfort zone and still loose
+		# at whatever is in reach: the shot, not the stance, is the weapon (issue #24).
+		f.state = "retreat"
+		_move(f, delta, _away_from(f, threat[0].x))
+		_spawn_footfall(f)
+	elif target == null:
 		f.state = "advance"
 		_move(f, delta)
 		_spawn_footfall(f)
-		return
-	if f.cooldown <= 0.0:
+	elif f.cooldown > 0.0:
+		f.state = "hold"
+	if target != null and f.cooldown <= 0.0:
 		f.state = "attack"
 		_fire(f, target)
-	else:
-		f.state = "hold"
 
 
 func _turret_think(f: Fighter) -> void:
@@ -1391,12 +1401,38 @@ func _base_retaliate(base: Fighter) -> void:
 		_apply_damage(base.side, best, base.damage, 0.0, base.attack_type)
 
 
-func _move(f: Fighter, delta: float) -> void:
-	var direction := 1.0 if f.side == SIDE_PLAYER else -1.0
+func _move(f: Fighter, delta: float, direction: float = 0.0) -> void:
+	# The default direction is toward the enemy base; a kiting archer passes an explicit
+	# direction away from its threat instead.
+	if direction == 0.0:
+		direction = 1.0 if f.side == SIDE_PLAYER else -1.0
 	f.x += direction * f.move_speed * delta
 	var low := 50.0
 	var high := float(_bounds.get("width", 1280)) - 50.0
 	f.x = clamp(f.x, low, high)
+
+
+func _away_from(f: Fighter, other_x: float) -> float:
+	## The horizontal direction that increases the distance to `other_x`; straight toward
+	## the enemy base when the two stand on the same spot.
+	if is_equal_approx(f.x, other_x):
+		return 1.0 if f.side == SIDE_PLAYER else -1.0
+	return -1.0 if other_x > f.x else 1.0
+
+
+func _nearest_threat(self_ref: Fighter) -> Array:
+	## The closest enemy body and its gap, with no range limit: a kiting archer reads the
+	## whole field, not just what it can hit. Returns [fighter-or-null, gap].
+	var best = null
+	var best_gap := INF
+	for e in entities:
+		if not e.alive or e.side == self_ref.side:
+			continue
+		var gap: float = abs(e.x - self_ref.x) - (e.radius + self_ref.radius)
+		if gap < best_gap:
+			best = e
+			best_gap = gap
+	return [best, best_gap]
 
 
 func _acquire_target(self_ref: Fighter):
@@ -1769,6 +1805,7 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.attack_range = float(row.get("attack_range", 6))
 	f.attack_interval = float(row.get("attack_interval", 1.2))
 	f.move_speed = float(row.get("move_speed", 50))
+	f.kite_range = float(row.get("kite_range", 0))
 	f.projectile = bool(row.get("projectile", false))
 	f.projectile_speed = float(row.get("projectile_speed", 400))
 	f.splash_radius = float(row.get("splash_radius", 0))
@@ -3062,7 +3099,7 @@ func _apply_unit_motion(f: Fighter) -> void:
 		f.anim.position = anchor + Vector2(-6.0 * facing, 2.0)
 		f.anim.rotation = 0.0
 		return
-	if f.state == "advance":
+	if f.state == "advance" or f.state == "retreat":
 		var stride := sin(match_time * TAU * MOTION_WALK_HZ + phase)
 		bob = -absf(stride) * MOTION_BOB_PX
 		lean = -MOTION_LEAN_RAD * facing
@@ -3093,7 +3130,7 @@ func _sync_views() -> void:
 				_play(f, "death")
 			elif f.hurt_timer > 0.0:
 				_play(f, "hit", true)
-			elif f.state == "advance":
+			elif f.state == "advance" or f.state == "retreat":
 				_play(f, "walk")
 			elif f.state == "attack":
 				pass
