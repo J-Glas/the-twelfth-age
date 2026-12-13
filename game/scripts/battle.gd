@@ -864,7 +864,7 @@ func cancel_queued(side: int, index: int, expected_id: int = -1) -> bool:
 		refused.emit(side, "empty slot")
 		return false
 	var entry: Dictionary = queue[index]
-	if expected_id >= 0 and entry.get("order_id") != expected_id:
+	if expected_id >= 0 and entry["order_id"] != expected_id:
 		return false
 	economy[side]["supplies"] = supplies(side) + float(entry.get("cost", 0.0))
 	queue.remove_at(index)
