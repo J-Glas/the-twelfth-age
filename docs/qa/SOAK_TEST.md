@@ -44,14 +44,23 @@ python3 scripts/soak_test.py --run --godot /path/to/godot --seconds 900 --strict
 # judge any recorded log against the beta thresholds
 python3 scripts/soak_test.py --log reports/_soak/soak.log --strict
 python3 tests/soak_check.py        # the committed gate, runs on the recorded fixture
+
+# the two suite entry points
+powershell -File tests/run_suites.ps1 -Suite soak        # the committed gate (fast, no Godot)
+powershell -File tests/run_suites.ps1 -Suite soak_live   # a fresh live 900 s soak (opt-in)
 ```
 
 `reports/_soak/` is git-ignored run output. The committed gate
-`tests/soak_check.py` parses the recorded log `tests/fixtures/soak_default_match.log`
+`tests/soak_check.py` parses the recorded log `tests/fixtures/soak_default_match.txt`
 (a 900 s window in the exact recorded format above: 180 samples, three complete default
 matches, exit code 0) so the check runs on any machine without a Godot binary. When CI has
 produced a fresh log, point `scripts/soak_test.py --log` at it; the fixture is the
 format reference, not a substitute for a fresh measurement.
+
+The two suite entry points are separate on purpose. `soak` judges a recorded
+measurement and runs in about a second, so it belongs in the fast `all` sweep.
+`soak_live` produces a fresh measurement and costs 900 s of wall clock, so it is
+opt-in and is not part of `all`.
 
 Headless numbers are a floor, not the player-facing figure: headless runs without vsync and
 without a real GPU present. The authoritative FPS numbers for the beta come from the
