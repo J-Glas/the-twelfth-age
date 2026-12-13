@@ -162,6 +162,8 @@ def main() -> int:
         expect(manifest.get("gitCommit") == "0123456789abcdef0123456789abcdef01234567",
                "manifest records the supplied commit")
         expect(manifest.get("channel") == "windows", "manifest records the itch.io Windows channel")
+        expect(manifest.get("platforms") == ["windows-x86_64"], "manifest targets Windows x64")
+        expect(manifest.get("versionNote") == manifest["releaseLabel"], "itch version matches release")
         expect(manifest.get("archiveSha256") == archive_hash, "manifest records the archive SHA256")
         expect(manifest.get("archiveBytes") == archive.stat().st_size, "manifest records the archive size")
         expect(manifest.get("itchManifest") == ".itch.toml", "manifest names the itch manifest")
@@ -190,6 +192,8 @@ def main() -> int:
                and itch_toml.get("actions", [{}])[0].get("path") == "AgeEvolution.exe",
                ".itch.toml is valid TOML with the expected play action")
         notes_text = notes_file.read_text(encoding="utf-8")
+        expect(f'butler push "{archive.name}" "$($env:ITCH_PROJECT):windows" --userversion "OpenBeta-v0.1"'
+               in notes_text, "Windows upload command uses the versioned ZIP and release label")
         expect("`windows`" in notes_text and "butler push" in notes_text and "not run" in notes_text,
                "channel notes document the Windows channel without performing upload")
 

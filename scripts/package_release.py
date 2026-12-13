@@ -210,9 +210,11 @@ def write_deterministic_zip(archive_path: Path, build_dir: Path, entries: list[d
             temporary.unlink()
 
 
-def write_channel_notes(path: Path, build_name: str, archive_name: str, channel: str) -> None:
+def write_channel_notes(path: Path, build_name: str, archive_name: str, channel: str, release_label: str) -> None:
     notes = f"""# itch.io channel notes — {build_name}
 
+- Platform: Windows x86_64
+- Version note: `{release_label}`
 - Channel: `{channel}`
 - Upload artifact: `{archive_name}`
 - Player executable inside the ZIP: `AgeEvolution.exe`
@@ -220,12 +222,12 @@ def write_channel_notes(path: Path, build_name: str, archive_name: str, channel:
 
 Manual upload: upload the ZIP in the itch.io dashboard and mark it as Windows.
 
-Butler is intentionally not run by the packaging script. If Jens chooses a butler upload later,
-push the generated build directory rather than the repository root. From the directory containing
-that build directory, the command shape is:
+Butler is not run by the packaging script. For an approved Windows upload, set
+`$env:ITCH_PROJECT` to the itch.io owner/project slug and run from this directory
+in PowerShell after verification.
 
-```sh
-butler push {build_name} <itch-user>/<project>:{channel}
+```powershell
+butler push "{archive_name}" "$($env:ITCH_PROJECT):{channel}" --userversion "{release_label}"
 ```
 
 Windows-only verification after extraction is documented in docs/release/PACKAGING.md.
@@ -295,7 +297,7 @@ def package_release(args: argparse.Namespace) -> dict[str, object]:
 
         manifest_path = output_dir / f"{build_name}.manifest.json"
         notes_path = output_dir / f"{build_name}.itch.md"
-        write_channel_notes(notes_path, build_name, archive_name, args.channel)
+        write_channel_notes(notes_path, build_name, archive_name, args.channel, release_label)
         build_dir = replace_build_directory(staging_root / build_name, output_dir, build_name)
 
     log_path = output_dir / f"{build_name}.files.log"
@@ -323,6 +325,8 @@ def package_release(args: argparse.Namespace) -> dict[str, object]:
         "files": entries,
         "gitCommit": commit,
         "itchManifest": ".itch.toml",
+        "platforms": ["windows-x86_64"],
+        "versionNote": release_label,
         "productVersion": version,
         "releaseLabel": release_label,
         "schema": 1,
