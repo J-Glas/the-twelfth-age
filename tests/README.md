@@ -1,5 +1,12 @@
 # tests/ — what runs where
 
+`test_animation_state_machine.py` is the headless animation gate for the three working eras:
+`pytest tests/ -k animation` (or `python tests/test_animation_state_machine.py`) drives a
+stdlib-only model of `battle.gd`'s animation state machine against the real data and manifest
+and asserts the states/transitions for one representative unit per era plus the per-era turret
+frame machine. The Windows-only manual visual checklist (watch each unit in the real build) is
+non-blocking manual QA per `docs/windows-verification.md`, never a CI blocker.
+
 The Python checks in this directory are the automated, platform-independent gates. They must
 stay green on **Linux CI** (the night run), e.g.:
 
