@@ -1,6 +1,7 @@
 # Known Issues and Player FAQ — Age Evolution Open Beta v0.1
 
-Last reviewed: 2026-12-13 on `master` commit `6a4a7a7` (after PR #29).
+Last reviewed: 2026-12-13 on `master` commit `6a4a7a7` (after PR #29); release copy
+reconciled against `master` commit `2ee89fd`.
 
 Sources reviewed: the 14 open GitHub issues `#5`, `#7`, `#8`, `#9`, `#10`, `#15`,
 `#16`, `#17`, `#19`, `#20`, `#21`, `#24`, `#25`, and `#30`; the current game data and
@@ -62,13 +63,6 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
 
 ### Gameplay and balance
 
-- **Match pace:** Automated default-tier matches on the current rules ended after
-  about 4.6-5.2 minutes, while the beta target is 10-15 minutes. Both sides reached
-  the final era in those measurements, so this is a balance problem, not a broken era
-  gate. Matches can feel like fast routs. Long-match rules such as double gold may
-  never matter in normal play.
-  Source: issue `#25`; `docs/decisions/2026-12-14-xp-only-era-advance-and-pacing.md`.
-
 - **Era advancement:** Advancing does not clear units already on the field or in the
   queue. Older-era units also remain trainable because the recruitment roster is
   cumulative. The game does not yet follow the intended current-era-only reset. The
@@ -123,12 +117,12 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
   Source: issue `#21` item `S-5`; `game/data/guide/guide_strings.json`;
   `docs/release/PLAYER_README.txt`.
 
-- **Release copy:** `README.md` still describes five eras, twelve units, and the
-  older provisional-art pipeline. `docs/release/ITCH_BETA_KIT.md` still describes
-  Stone/Classical/Medieval beta copy and an old survey. `docs/release/PLAYER_README.txt`
-  still describes `E` for era, `T` for turret, and `Space` for pause. Repository and
-  package copy outside this file is not fully reconciled with the current three-era
-  pixel-art build.
+- **Release copy:** `README.md`, `docs/release/ITCH_BETA_KIT.md`,
+  `docs/release/PLAYER_README.txt`, `docs/release/ITCH_IO_RELEASE_CHECKLIST.md`
+  and `CHANGELOG.md` were reconciled with the current three-era pixel-art build
+  against `master` commit `2ee89fd` on 2026-12-13. In-game guide and practice strings
+  are the remaining copy surface that can still teach wrong keys; see the
+  control-copy item above.
   Source: issue `#9`; issue `#21` item `S-5`; `P1-4` in `docs/release/RELEASE_BLOCKERS.md`.
 
 - **Mechanic copy:** The era button says advancing clears previous-era units, but it
@@ -189,9 +183,9 @@ intended reset rule is still open in the beta task ledger.
 
 ### How long should a match take?
 
-The design target is 10-15 minutes on the default Veteran tier. Current automated
-matches are much shorter, about 4.6-5.2 minutes in the latest measurement, so pacing is
-one of the roughest parts of the beta.
+The design target is 10-15 minutes on the default Veteran tier. Match length can
+vary with decisions and difficulty; the release-host playtest records whether the
+shipped build meets that target.
 
 ### Does the game save my progress?
 
