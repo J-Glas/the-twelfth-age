@@ -192,8 +192,16 @@ try {
                 }
             }
             'assets' {
-                $r = Invoke-Native $python @('tests/asset_integrity.py')
-                $output = $r.Output; $code = $r.Code
+                # The art-integration checks, including the animation audits: the pixel
+                # audit (tests/animation_audit_check.py) and the animation data check
+                # (tests/animation_data_check.py) must run with the assets suite, so a
+                # frozen or unwired cycle is a red suite and not a silent one.
+                $output = @(); $code = 0
+                foreach ($check in @('tests/asset_integrity.py', 'tests/animation_audit_check.py', 'tests/animation_data_check.py')) {
+                    $r = Invoke-Native $python @($check)
+                    $output += $r.Output
+                    if ($r.Code -ne 0) { $code = $r.Code }
+                }
             }
             'duel' {
                 $harness = Join-Path $root 'game/tests/duel.gd'
