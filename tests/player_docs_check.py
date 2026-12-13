@@ -25,7 +25,9 @@ ROOT = Path(__file__).resolve().parents[1]
 GUIDE_PATH = ROOT / "docs" / "PLAYER_GUIDE.md"
 README_PATH = ROOT / "README.md"
 PLAYER_README_PATH = ROOT / "docs" / "release" / "PLAYER_README.txt"
+ITCH_BETA_KIT_PATH = ROOT / "docs" / "release" / "ITCH_BETA_KIT.md"
 ANNOUNCEMENT_PATH = ROOT / "docs" / "release" / "BETA_ANNOUNCEMENT.md"
+GUIDE_STRINGS_PATH = ROOT / "game" / "data" / "guide" / "guide_strings.json"
 
 CHECKS = 0
 FAILED: list[str] = []
@@ -110,7 +112,9 @@ def main() -> int:
     guide = read(GUIDE_PATH)
     readme = read(README_PATH)
     player_readme = read(PLAYER_README_PATH)
+    itch_beta_kit = read(ITCH_BETA_KIT_PATH)
     announcement = read(ANNOUNCEMENT_PATH)
+    guide_strings = json.loads(read(GUIDE_STRINGS_PATH))
     hud = (ROOT / "game" / "scripts" / "hud.gd").read_text(encoding="utf-8")
     battle = (ROOT / "game" / "scripts" / "battle.gd").read_text(encoding="utf-8")
     balance = json.loads((ROOT / "game" / "data" / "balance.json").read_text(encoding="utf-8"))
@@ -175,9 +179,8 @@ def main() -> int:
     decay_start = float(attrition.get("starts_after_seconds", 0.0))
     time_limit = float(match_cfg.get("time_limit_seconds", 0.0))
     expect(decay_rate > 0.0, "long-match attrition is disabled; update the documented end rule")
-    if decay_rate > 0.0:
-        expect(decay_start + 1.0 / decay_rate < time_limit,
-               "a full-health base now survives to the time limit; update the documented end rule")
+    expect(decay_start < time_limit,
+           "attrition no longer starts before the hard time limit; update the documented end rule")
     double_gold = match_cfg.get("double_gold", {})
     expect(float(double_gold.get("multiplier", 1.0)) > 1.0
            and float(double_gold.get("starts_after_seconds", time_limit)) < time_limit,
@@ -207,11 +210,71 @@ def main() -> int:
         "experience total is not deducted",
         "supply resource is not spent on era advancement",
         "destroyed",
-        "rather than the clock",
+        "hard time limit",
+        "larger share of its health",
+        "nearly equal shares draw",
         "windows smartscreen",
         "feedback or bug-report link",
     ):
         expect(phrase in guide_lower, f"PLAYER_GUIDE is missing required guidance: {phrase}")
+
+    mechanic_docs = {
+        "PLAYER_GUIDE.md": guide_lower,
+        "PLAYER_README.txt": collapse_ws(player_readme).lower(),
+        "ITCH_BETA_KIT.md": collapse_ws(itch_beta_kit).lower(),
+    }
+    for name, content in mechanic_docs.items():
+        for phrase in (
+            "without repairing damage already taken",
+            "base destruction",
+            "reinforcement can delay",
+            "hard time limit",
+            "larger share of its health",
+            "nearly equal shares draw",
+        ):
+            expect(phrase in content, f"{name} is missing corrected mechanic guidance: {phrase}")
+        expect("restores part of the missing health" not in content,
+               f"{name} still claims era advance restores missing health")
+        expect("attrition is tuned to destroy one base before the hard time limit" not in content,
+               f"{name} still claims attrition makes the time limit unreachable")
+
+    strings = guide_strings.get("strings", {})
+    en = strings.get("en", {})
+    de = strings.get("de", {})
+    expect(en.get("advance.cost", "").startswith("Requirement:"),
+           "English advance.cost must describe an experience requirement")
+    expect(de.get("advance.cost", "").startswith("Anforderung:"),
+           "German advance.cost must describe an experience requirement")
+    expect("free" not in en.get("era.progress.first", "").lower(),
+           "English era.progress.first must not frame the starting era as free")
+    expect("kostenlos" not in de.get("era.progress.first", "").lower(),
+           "German era.progress.first must not frame the starting era as free")
+    expect("requires" in en.get("era.progress.next", "").lower(),
+           "English era.progress.next must describe a requirement")
+    expect("benötigt" in de.get("era.progress.next", "").lower(),
+           "German era.progress.next must describe a requirement")
+    expect("only currency" not in en.get("glossary.supplies.body", "").lower()
+           and "paid with experience" not in en.get("glossary.supplies.body", "").lower(),
+           "English supplies glossary must not call supplies the only currency or price an advance")
+    expect("einzige währung" not in de.get("glossary.supplies.body", "").lower()
+           and "mit erfahrung bezahlt" not in de.get("glossary.supplies.body", "").lower(),
+           "German supplies glossary must not call supplies the only currency or price an advance")
+    expect("non-deducted threshold" in en.get("glossary.experience.body", "").lower()
+           and "only price" not in en.get("glossary.experience.body", "").lower(),
+           "English experience glossary must describe a non-deducted requirement")
+    expect("nicht abgezogen" in de.get("glossary.experience.body", "").lower()
+           and "einzige preis" not in de.get("glossary.experience.body", "").lower(),
+           "German experience glossary must describe a non-deducted requirement")
+    for code, table in (("en", en), ("de", de)):
+        for key in ("era.progress.base", "lesson.mistakes.body", "glossary.era_advance.body", "ob.eras.more"):
+            expect("{era_heal_pct}" not in table.get(key, ""),
+                   f"{code}:{key} still claims era advance restores missing health")
+        for key in ("lesson.mistakes.body", "glossary.time_limit.body", "ob.victory.more"):
+            text = table.get(key, "").lower()
+            expect("limit" in text, f"{code}:{key} must retain the hard-limit resolution")
+            expect(("nearly equal shares draw" in text) if code == "en"
+                   else ("fast gleiche anteile ergeben ein unentschieden" in text),
+                   f"{code}:{key} must explain the near-equal draw rule")
 
     readme_expectations = {
         "Q": "mount a defensive turret",
@@ -258,6 +321,7 @@ def main() -> int:
     player_docs = {
         "PLAYER_GUIDE.md": guide,
         "PLAYER_README.txt": player_readme,
+        "ITCH_BETA_KIT.md": itch_beta_kit,
         "BETA_ANNOUNCEMENT.md": announcement,
     }
     for value in canonical_tuning_numbers():

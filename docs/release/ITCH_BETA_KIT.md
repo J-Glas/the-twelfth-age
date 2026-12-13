@@ -51,7 +51,7 @@ one, not to win through hidden tricks.
 - Three eras — Mythic Dawn, Arcane Empire, Orbital Sci-Fi — with nine units, turrets, base reinforcement, and era specials
 - Era advance is XP-only: fighting earns experience, and `R` climbs when the threshold is met — gold is never spent on eras
 - Five AI difficulty tiers, from Initiate to Grandmaster; matches default to Veteran
-- Victory by base destruction, with symmetric attrition bringing stalemates to an end
+- Victory by base destruction; attrition pressures stalemates, reinforcement can delay it, and the hard limit compares health shares
 - Original heavy-ink pixel art and a pixel HUD, with presentation settings for volume, fullscreen, effects, and reduced motion
 
 #### How to run the beta (Windows)
@@ -74,9 +74,10 @@ Linux, or mobile build in this beta.
 
 Destroy the enemy base before yours falls. Units walk and fight on their own; you
 decide what to train, when to defend, when to use the era special, and when to
-advance the era. In a very long stalemate both bases suffer symmetric attrition, and
-that attrition is tuned to destroy one base before the hard time limit, so beta
-matches are decided by a destroyed base rather than the clock.
+advance the era. In a very long stalemate both bases suffer symmetric attrition.
+That pressure pushes stalled matches toward base destruction, but reinforcement
+can delay it. If both bases are still standing at the hard time limit, the side
+with the larger share of its health wins; nearly equal shares draw.
 
 #### Controls
 
@@ -117,11 +118,8 @@ damage already taken, and increases your supply trickle.
 
 - Advancing eras currently keeps previous-era units trainable and does not clear
   survivors; this is a known difference from the beta design target.
-- The reinforce button tooltip says it does not repair the base, but the purchase
-  currently restores some health as well as raising the ceiling.
 - Era specials can currently damage bases; the beta design target is for them to be
   devastating to units only.
-- Default-tier matches currently measure shorter than the target beta pace.
 - Art, animation, audio, balance, and interface details are still under active beta
   revision.
 - No multiplayer, campaign, endless mode, fourth era, achievement system, mid-match

@@ -131,15 +131,6 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
   pixel-art build.
   Source: issue `#9`; issue `#21` item `S-5`; `P1-4` in `docs/release/RELEASE_BLOCKERS.md`.
 
-- **Mechanic copy:** The era button says advancing clears previous-era units, but it
-  does not. The reinforce button says reinforcement does not repair damage, but the
-  implementation does restore some current health. Several strings call experience a
-  cost or something to spend, while the implementation treats it as a non-deducted
-  threshold. Guide text also describes a time-limit winner even though the current
-  attrition rules make that time-limit ending unreachable. Some tooltips and guide
-  lessons cannot be trusted literally yet.
-  Source: issue `#30`; `game/scripts/battle.gd`; `game/scripts/hud.gd`.
-
 - **Window layout:** The battle HUD is designed around a 1280x720 view and several
   sheets still use fixed positions. Very small, narrow, or unusual window sizes can
   crowd controls or move panels away from their intended positions. This has not been

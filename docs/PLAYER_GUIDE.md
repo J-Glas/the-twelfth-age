@@ -47,8 +47,10 @@ guide** opens the unit and era reference.
 A match ends immediately when either base is destroyed. You win if the enemy
 base falls and lose if yours falls. In a long stalemate, symmetric attrition
 starts on both bases, with a late increase to both economies if the fight lasts
-that long. Attrition is tuned so that one base falls before the hard time
-limit, so beta matches are decided by a destroyed base rather than the clock.
+that long. Attrition pressures stalled matches toward base destruction, but
+reinforcement can delay it. If both bases are still standing at the hard time
+limit, the side with the larger share of its health wins; nearly equal shares
+draw.
 
 ## Controls
 
@@ -91,8 +93,7 @@ Each unit belongs to one of three roles:
 
 Turrets mount in stacked slots on your base tower and fire at enemies in range.
 Bases also retaliate against enemies that come close. Reinforcing a base raises
-its health ceiling; in the current beta it also restores some health, despite
-the tooltip saying otherwise.
+its health ceiling and restores some of its current health.
 
 ## Basic strategy
 
@@ -173,10 +174,6 @@ settings do not change combat outcomes.
 
 ## Known beta issues and limits
 
-- The era button tooltip says previous-era units are cleared, but the current
-  beta keeps them trainable and does not remove survivors.
-- The reinforce button tooltip says it does not repair the base, but the
-  purchase currently restores some health as well as raising the ceiling.
 - Because era experience is a non-deducted threshold, a second quick era press
   can chain into the next era when the total already passes both thresholds.
 - Queue cancellation uses the visible slot position. A very fast second click
