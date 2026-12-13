@@ -298,6 +298,15 @@ def package_release(args: argparse.Namespace) -> dict[str, object]:
         write_channel_notes(notes_path, build_name, archive_name, args.channel)
         build_dir = replace_build_directory(staging_root / build_name, output_dir, build_name)
 
+    log_path = output_dir / f"{build_name}.files.log"
+    decisions = [f"INCLUDE {entry['path']}" for entry in entries]
+    # The executable is the only input selected from the export directory.
+    for sibling in sorted(executable.parent.iterdir(), key=lambda path: path.name):
+        if sibling not in (executable, readme, notices, output_dir):
+            suffix = "/" if sibling.is_dir() else ""
+            decisions.append(f"EXCLUDE {sibling.name}{suffix}")
+    atomic_write_text(log_path, "\n".join(decisions) + "\n")
+
     manifest = {
         "archiveBytes": archive_bytes,
         "archiveName": archive_name,
@@ -319,6 +328,7 @@ def package_release(args: argparse.Namespace) -> dict[str, object]:
         "buildDirectory": str(build_dir),
         "channelNotes": str(notes_path),
         "files": len(entries),
+        "fileLog": str(log_path),
         "manifest": str(manifest_path),
         "sha256": archive_sha256,
         "sha256File": str(output_dir / sha_name),

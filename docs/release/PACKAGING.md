@@ -5,7 +5,19 @@ anything to itch.io and it does not invoke butler.
 
 ## Canonical packaging command
 
-Build the self-contained Windows executable first on the Windows release machine:
+For a single Windows build from a clean checkout, install the pinned Godot console and
+matching Windows export templates as described in `scripts/export_windows.ps1`, then run
+
+```powershell
+python scripts/build_itch_bundle.py
+```
+
+This writes the outputs below under `game/export/itch/`. Use `--output-dir DIR` to relocate
+them or `--channel windows-beta` to change the default Butler channel from `windows`.
+On any platform, `--executable PATH` reuses a self-contained release export and bypasses
+PowerShell. Verify the executable belongs to the checkout before using this option.
+
+For the equivalent two-step workflow with outputs under `game/export/release/`, first run
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/export_windows.ps1
@@ -61,6 +73,7 @@ AgeEvolution-OpenBeta-v0.1-win64.zip
 AgeEvolution-OpenBeta-v0.1-win64.zip.sha256
 AgeEvolution-OpenBeta-v0.1-win64.manifest.json
 AgeEvolution-OpenBeta-v0.1-win64.itch.md
+AgeEvolution-OpenBeta-v0.1-win64.files.log
 ```
 
 The ZIP contains exactly the five player files listed above at the archive root, so `.itch.toml`
@@ -68,6 +81,10 @@ remains a top-level itch.io manifest after installation. The executable embeds t
 no source, `tests/`, `tools/`, reports, scratch files, or asset-generation files are copied.
 `.itch.toml` marks `AgeEvolution.exe` as the itch.io `play` action. The generated `.itch.md` file
 is packaging metadata for the uploader, not a player file.
+
+The file log lists included ZIP paths and excluded siblings of the input executable.
+A trailing slash covers an entire excluded directory. The log describes packaging decisions
+and does not inspect the embedded PCK. Godot applies the preset exclusions during export.
 
 The ZIP writer sorts entries and uses a fixed timestamp. No wall-clock time is written into the
 bundle, so repeating the command at the same commit with unchanged inputs produces the same
@@ -79,6 +96,7 @@ Run the platform-independent packaging regression check:
 
 ```sh
 python3 tests/package_release_check.py
+python3 tests/test_itch_bundle.py
 ```
 
 On Windows, use `python` instead of `python3` if needed. The same check is registered as

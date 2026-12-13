@@ -12,6 +12,7 @@ import hashlib
 import importlib.util
 import json
 import re
+import subprocess
 import sys
 import tempfile
 import zipfile
@@ -114,6 +115,27 @@ def main() -> int:
         build.build_bundle(ROOT, out2)
         expect((out2 / f"{top}.zip").read_bytes() == zip_path.read_bytes(),
                "two runs produce a byte-identical ZIP")
+
+        export = Path(tmp) / "windows"
+        export.mkdir()
+        exe = export / "AgeEvolution.exe"
+        exe.write_bytes(b"fixture")
+        (export / "debug.pdb").touch()
+        (export / "tests").mkdir()
+        (export / "tests" / "test.gd").touch()
+        command = [sys.executable, str(BUILD_SCRIPT), "--executable", str(exe),
+                   "--output-dir", str(Path(tmp) / "player")]
+        result = json.loads(subprocess.check_output(command))
+        log = Path(result["fileLog"]).read_text(encoding="utf-8").splitlines()
+        expect("EXCLUDE debug.pdb" in log and "EXCLUDE tests/" in log, "excluded export files logged")
+        with zipfile.ZipFile(result["archive"]) as archive:
+            expect(archive.read("AgeEvolution.exe") == exe.read_bytes(), "Windows entry point")
+            expect(b'path = "AgeEvolution.exe"' in archive.read(".itch.toml"), "itch play action")
+            expect(set(archive.namelist()) == {"AgeEvolution.exe", ".itch.toml", "README.txt",
+                                               "VERSION.txt", "THIRD_PARTY_NOTICES.txt"}, "player files only")
+            expect(all(f"INCLUDE {name}" in log for name in archive.namelist()), "all entries logged")
+        repeat = json.loads(subprocess.check_output(command))
+        expect(repeat["sha256"] == result["sha256"], "repeated player ZIP hash")
 
     print(json.dumps({
         "suite": "itch_bundle",
