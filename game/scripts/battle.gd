@@ -35,14 +35,8 @@ const SIDES := [SIDE_PLAYER, SIDE_ENEMY]
 
 const CYCLES := ["idle", "walk", "attack", "hit", "death"]
 
-const TEAM_COLOURS := {
-	SIDE_PLAYER: Color(0.16, 0.42, 0.86),
-	SIDE_ENEMY: Color(0.91, 0.47, 0.13),
-}
-const TEAM_NAMES := {
-	SIDE_PLAYER: "blue",
-	SIDE_ENEMY: "orange",
-}
+const TEAM_COLOURS := TeamBadge.TEAM_COLOURS
+const TEAM_NAMES := TeamBadge.TEAM_NAMES
 
 ## The effect stream starts from the match seed so that a replay of the same match looks the
 ## same, but is offset so it is a second stream rather than the first one restarted: effects
@@ -1861,7 +1855,7 @@ func _build_projectile_view(attacker: Fighter) -> Node2D:
 		var poly := Polygon2D.new()
 		poly.name = "Projectile.%s" % style
 		poly.polygon = _silhouette(points, length, width)
-		poly.color = _team_colour(attacker.side).lightened(0.45)
+		poly.color = TeamBadge.team_colour(attacker.side).lightened(0.45)
 		arrow = poly
 	# Mirror the shot by facing, but keep the scale that was fitted above: replacing it would
 	# draw a 2x delivery at 2x on the field, which is the opposite of the declared size the
@@ -1878,13 +1872,13 @@ func _build_projectile_view(attacker: Fighter) -> Node2D:
 			var glow_sprite := Sprite2D.new()
 			glow_sprite.texture = shot
 			glow_sprite.scale = Vector2(1.0 + glow, 1.0 + glow)
-			glow_sprite.modulate = Color(_team_colour(attacker.side).lightened(0.75), 0.45)
+			glow_sprite.modulate = Color(TeamBadge.team_colour(attacker.side).lightened(0.75), 0.45)
 			halo = glow_sprite
 		else:
 			var glow_poly := Polygon2D.new()
 			glow_poly.polygon = _silhouette(points, length, width)
 			glow_poly.scale = Vector2(1.0 + glow, 1.0 + glow)
-			glow_poly.color = _team_colour(attacker.side).lightened(0.75)
+			glow_poly.color = TeamBadge.team_colour(attacker.side).lightened(0.75)
 			glow_poly.modulate.a = 0.45
 			halo = glow_poly
 		halo.name = "Glow"
@@ -1897,7 +1891,7 @@ func _build_projectile_view(attacker: Fighter) -> Node2D:
 		trail.top_level = true
 		trail.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		trail.width = maxf(width * 0.55, 2.0)
-		var base_colour := _team_colour(attacker.side).lightened(0.5)
+		var base_colour := TeamBadge.team_colour(attacker.side).lightened(0.5)
 		trail.default_color = base_colour
 		var gradient := Gradient.new()
 		gradient.offsets = PackedFloat32Array([0.0, 1.0])
@@ -2490,16 +2484,8 @@ func _ai_decide(side: int) -> void:
 
 # --- views -----------------------------------------------------------------------------
 
-func _team_name(side: int) -> String:
-	return TEAM_NAMES.get(side, "blue")
-
-
-func _team_colour(side: int) -> Color:
-	return TEAM_COLOURS.get(side, Color.WHITE)
-
-
 func _placeholder_texture(side: int) -> Texture2D:
-	var colour := _team_colour(side)
+	var colour := TeamBadge.team_colour(side)
 	var image := Image.create(56, 96, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0, 0, 0, 0))
 	image.fill_rect(Rect2i(6, 10, 44, 84), colour.darkened(0.15))
@@ -2508,6 +2494,7 @@ func _placeholder_texture(side: int) -> Texture2D:
 	image.fill_rect(Rect2i(4, 8, 48, 2), outline)
 	image.fill_rect(Rect2i(4, 8, 2, 86), outline)
 	image.fill_rect(Rect2i(50, 8, 2, 86), outline)
+	TeamBadge.paint(image, side, Vector2i(28, 52), 7)
 	return ImageTexture.create_from_image(image)
 
 
@@ -2556,7 +2543,7 @@ func frames_for(unit_id: String, side: int) -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	if frames.has_animation("default"):
 		frames.remove_animation("default")
-	var team := _team_name(side)
+	var team := TeamBadge.team_name(side)
 	var base_fps := data.animation_fps()
 	for cycle in CYCLES:
 		frames.add_animation(cycle)
@@ -2720,14 +2707,14 @@ func _build_turret_view(f: Fighter) -> void:
 	var body := Polygon2D.new()
 	body.name = "Body"
 	body.polygon = _silhouette(outline, width, height)
-	body.color = _team_colour(f.side).darkened(0.30)
+	body.color = TeamBadge.team_colour(f.side).darkened(0.30)
 	node.add_child(body)
 	f.body_poly = body
 	if profile.has("detail"):
 		var detail := Polygon2D.new()
 		detail.name = "Detail"
 		detail.polygon = _silhouette(profile["detail"], width, height)
-		detail.color = _team_colour(f.side)
+		detail.color = TeamBadge.team_colour(f.side)
 		node.add_child(detail)
 	# A mounted turret is drawn smaller than a free-standing one: it has to fit the slot on
 	# the tower it stands in, and three of them stack up that tower. The share is data, so a
@@ -2736,7 +2723,10 @@ func _build_turret_view(f: Fighter) -> void:
 	# The era is exposed on the node so a test can read which shape was drawn without a pixel.
 	node.set_meta("era_visual", String(profile.get("name", "")))
 	node.set_meta("damage", "sound")
-	node.set_meta("art", _add_structure_art(node, "turret", f.side, height, width, fit))
+	var art_added := _add_structure_art(node, "turret", f.side, height, width, fit)
+	if not art_added:
+		TeamBadge.add_fallback(node, f.side, height * fit, width * fit)
+	node.set_meta("art", art_added)
 	f.art_sprite = node.get_node_or_null("Art") as Sprite2D
 	var drawn_height := _structure_drawn_height(node, height * fit)
 	_add_slot_seat(node, f.side)
@@ -2766,14 +2756,14 @@ func _build_base_view(base: Fighter) -> void:
 	var body := Polygon2D.new()
 	body.name = "Body"
 	body.polygon = _silhouette(outline, width, height)
-	body.color = _team_colour(base.side).darkened(0.38)
+	body.color = TeamBadge.team_colour(base.side).darkened(0.38)
 	node.add_child(body)
 	base.body_poly = body
 	if profile.has("detail"):
 		var detail := Polygon2D.new()
 		detail.name = "Detail"
 		detail.polygon = _silhouette(profile["detail"], width, height)
-		detail.color = _team_colour(base.side).darkened(0.10)
+		detail.color = TeamBadge.team_colour(base.side).darkened(0.10)
 		node.add_child(detail)
 	# The damage overlay: two scored lines that appear as the structure is worn down, so the
 	# health bar is no longer the only place that says how bad it is (REQ-K02). It is built
@@ -2782,6 +2772,8 @@ func _build_base_view(base: Fighter) -> void:
 	# and therefore comes out shorter than the declared box whenever it is wider than it is
 	# tall, and an overlay under an opaque drawing is an overlay nobody sees.
 	var art_added := _add_structure_art(node, "base", base.side, height, width)
+	if not art_added:
+		TeamBadge.add_fallback(node, base.side, height, width)
 	base.art_sprite = node.get_node_or_null("Art") as Sprite2D
 	var drawn_height := _structure_drawn_height(node, height)
 	var overlay := _damage_overlay(width, drawn_height, base.side)
@@ -2820,7 +2812,7 @@ func _add_slot_seat(node: Node2D, side: int) -> void:
 	var box := _art_frame_size(art) * art.scale
 	var seat := Polygon2D.new()
 	seat.name = "Seat"
-	var colour := _team_colour(side)
+	var colour := TeamBadge.team_colour(side)
 	seat.polygon = PackedVector2Array([
 		Vector2(-box.x * 0.60, -box.y * 0.98),
 		Vector2(box.x * 0.60, -box.y * 0.98),
@@ -2869,7 +2861,7 @@ func _damage_overlay(width: float, height: float, side: int) -> Polygon2D:
 	for scar in scars:
 		points.append_array(_silhouette(scar, width, height))
 	damage.polygon = points
-	damage.color = _team_colour(side).darkened(0.62)
+	damage.color = TeamBadge.team_colour(side).darkened(0.62)
 	damage.visible = false
 	return damage
 
@@ -2882,12 +2874,12 @@ func _structure_art(kind: String, era: String, state: String, side: int) -> Dict
 	## that does not react to the fight. A delivery without a sheet keeps the still it always
 	## had. A base has no animation at all.
 	if kind == "turret":
-		var sheet: Texture2D = ArtLibrary.turret_sheet(era, _team_name(side))
+		var sheet: Texture2D = ArtLibrary.turret_sheet(era, TeamBadge.team_name(side))
 		if sheet != null:
 			return {"texture": sheet, "frames": ArtLibrary.TURRET_FRAMES.size()}
 	# A still has one frame. Its worn takes are fewer than a base's, and the lookup falls back
 	# from the state the rules declare to the richest take the file actually ships.
-	return {"texture": ArtLibrary.structure_take(kind, era, state, _team_name(side)), "frames": 1}
+	return {"texture": ArtLibrary.structure_take(kind, era, state, TeamBadge.team_name(side)), "frames": 1}
 
 
 func _art_frame_size(sprite: Sprite2D) -> Vector2:
@@ -2999,7 +2991,7 @@ func _add_structure_art(node: Node2D, kind: String, side: int, height: float,
 func _team_tint(side: int) -> Color:
 	## A restrained accent: the plate keeps its own palette, and the side is still unmistakable
 	## because the tint sits under a badge with a shape of its own, not on colour alone.
-	return Color(1.0, 1.0, 1.0).lerp(_team_colour(side), 0.16)
+	return Color(1.0, 1.0, 1.0).lerp(TeamBadge.team_colour(side), 0.16)
 
 
 func _refresh_structure_damage() -> void:
@@ -3015,10 +3007,17 @@ func _refresh_structure_damage() -> void:
 		var state := _damage_state(fraction)
 		if String(node.get_meta("damage", "")) != state:
 			node.set_meta("damage", state)
+			var overlay := node.get_node_or_null("Damage")
+			if overlay != null:
+				(overlay as Polygon2D).visible = state != "sound"
 			if base.damage_overlay != null and is_instance_valid(base.damage_overlay):
 				base.damage_overlay.visible = state != "sound"
+			var body := node.get_node_or_null("Body")
+			if body != null:
+				(body as Polygon2D).color = TeamBadge.team_colour(base.side).darkened(
+					0.38 if state == "sound" else 0.50)
 			if base.body_poly != null and is_instance_valid(base.body_poly):
-				base.body_poly.color = _team_colour(base.side).darkened(
+				base.body_poly.color = TeamBadge.team_colour(base.side).darkened(
 					0.38 if state == "sound" else 0.50)
 			var art := base.art_sprite
 			if art != null and is_instance_valid(art):
@@ -3132,7 +3131,7 @@ func _add_health_bar(node: Node2D, f: Fighter, y: float = -12.0,
 	bar.add_child(margin)
 	var fill := ColorRect.new()
 	fill.name = "HpFill"
-	fill.color = _team_colour(f.side).lightened(0.15)
+	fill.color = TeamBadge.team_colour(f.side).lightened(0.15)
 	fill.position = Vector2(-width * 0.5 + 1.0, 1.0)
 	fill.size = Vector2(width - 2.0, thickness - 2.0)
 	bar.add_child(fill)
@@ -3279,7 +3278,7 @@ func _spawn_structure_hit(target: Fighter) -> void:
 	## your own base is legible at a glance.
 	var height: float = _unit_height * (0.9 if target.kind == "base" else 0.55)
 	_spawn_effect(FX_STRUCTURE, target.x, _ground_y - height,
-		_team_colour(target.side).lightened(0.25))
+		TeamBadge.team_colour(target.side).lightened(0.25))
 
 
 func _spawn_recruit(side: int) -> void:
@@ -3289,7 +3288,7 @@ func _spawn_recruit(side: int) -> void:
 	## cost and a count.
 	var x: float = float(_bounds.get("player_spawn_x" if side == SIDE_PLAYER else "enemy_spawn_x", 150))
 	_spawn_effect(FX_RECRUIT, x, _ground_y - _unit_height * 0.5,
-		_team_colour(side).lightened(0.35))
+		TeamBadge.team_colour(side).lightened(0.35))
 
 
 func _spawn_era_change(side: int) -> void:
@@ -3323,7 +3322,7 @@ func _spawn_death_debris(target: Fighter) -> void:
 	if _audio != null:
 		_audio.play("death", 0.03)
 	_spawn_effect(FX_DEBRIS, target.x, _ground_y - _unit_height * 0.35,
-		_team_colour(target.side).darkened(0.15))
+		TeamBadge.team_colour(target.side).darkened(0.15))
 
 
 func _shot_cue(attacker: Fighter) -> String:
@@ -3358,7 +3357,7 @@ func _era_id() -> String:
 func _spawn_muzzle_flash(attacker: Fighter) -> void:
 	var direction: float = 1.0 if attacker.side == SIDE_PLAYER else -1.0
 	_spawn_effect(FX_MUZZLE, attacker.x + direction * attacker.radius * 0.9,
-		_shot_height(attacker), _team_colour(attacker.side).lightened(0.55))
+		_shot_height(attacker), TeamBadge.team_colour(attacker.side).lightened(0.55))
 	if _audio != null:
 		_audio.play(_shot_cue(attacker))
 
