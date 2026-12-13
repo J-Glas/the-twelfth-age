@@ -52,7 +52,7 @@ const TOP_EDGE_Y := 26.0
 ## controls a new player needs first. It is shown once on a fresh profile and then remembered,
 ## so it reuses the existing one-line band instead of adding a screen or a box over the lane.
 const FIRST_RUN_HINT_SECONDS := 12.0
-const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-3 train  ·  Q turret  ·  "
+const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-9 train  ·  Q turret  ·  "
 	+ "Space special  ·  R era  ·  A/D pan  ·  Esc pause")
 const HINT_SEEN_KEY := "battle_hint_seen"
 
@@ -445,8 +445,8 @@ func _bottom_bar() -> void:
 	_sell_turret_button.tooltip_text = ("Sell your oldest mounted turret for 50% gold refund "
 		+ "and free its tower slot. Key E.")
 	var base_button := _button(actions, "Reinforce [B]", _upgrade_base, "icon_reinforce")
-	base_button.tooltip_text = ("Raise the base health pool. It raises the ceiling; it does "
-		+ "not repair the damage the base has already taken. Key B.")
+	base_button.tooltip_text = ("Raise the base health pool. It raises the ceiling and "
+		+ "restores some of the health the base has already lost. Key B.")
 	var effects_button := _button(actions, "Effects [V]", func() -> void: _toggle_effects())
 	effects_button.tooltip_text = ("Turn the smoke, dust and sparks on or off. The fighting "
 		+ "and the damage numbers are unchanged either way. Key V.")
@@ -762,7 +762,7 @@ func _build_pause_sheet() -> Control:
 	_button(actions, "Main menu", func() -> void: _to_menu())
 
 	var keys_hint := _label(column,
-		"Keys: 1-3 Train | Q/E Turret | Space Special | R Era | A/D Pan | Esc Pause | F11 Full",
+		"Keys: 1-9 Train | Q/E Turret | Space Special | R Era | A/D Pan | Esc Pause | F11 Full",
 		DIM, 11)
 	keys_hint.name = "KeysHint"
 
