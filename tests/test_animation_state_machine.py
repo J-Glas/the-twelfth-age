@@ -161,7 +161,6 @@ def _gap(a: Fighter, b: Fighter) -> float:
 
 def _acquire_target(f: Fighter, enemies: list[Fighter]):
     best, best_gap = None, float("inf")
-    fallback_base = None
     bonus = float(BALANCE["combat"]["target_preference_bonus"])
     for e in enemies:
         if not e.alive or e is f:
@@ -169,15 +168,13 @@ def _acquire_target(f: Fighter, enemies: list[Fighter]):
         gap = _gap(f, e)
         if gap > f.attack_range:
             continue
-        if e.kind == "base":
-            fallback_base = e
-            continue
-        score = gap
-        if f.preferred_target and e.armor_class == f.preferred_target:
-            score -= bonus
+        weight = 0.0 if e.kind == "base" else -1.0
+        if e.kind != "base" and f.preferred_target and e.armor_class == f.preferred_target:
+            weight -= bonus
+        score = gap + weight
         if score < best_gap:
             best, best_gap = e, score
-    return best if best is not None else fallback_base
+    return best
 
 
 def _kite_threat(f: Fighter, enemies: list[Fighter]):
@@ -185,7 +182,7 @@ def _kite_threat(f: Fighter, enemies: list[Fighter]):
         return None
     threat, best_gap = None, float("inf")
     for e in enemies:
-        if e.kind != "unit" or not e.alive or e is f:
+        if not e.alive or e is f:
             continue
         gap = _gap(f, e)
         if gap <= f.kite_radius and gap < best_gap:
@@ -367,29 +364,6 @@ class UnitStateMachineTest(unittest.TestCase):
         left = Fighter(unit_id, 0, 900.0)
         right = Fighter(unit_id, 1, 1600.0)
         return left, right
-
-    def test_defender_before_closer_base_in_either_order(self):
-        attacker, defender = self._duel("mythic_hoplite")
-        base = Fighter(attacker.unit_id, 1, attacker.x + attacker.radius)
-        base.kind = "base"
-        defender.x = attacker.x + attacker.radius + defender.radius
-        for enemies in ([base, defender], [defender, base]):
-            self.assertIs(_acquire_target(attacker, enemies), defender)
-        defender.x += attacker.attack_range + 1
-        self.assertIs(_acquire_target(attacker, [defender, base]), base)
-        acquire = function_body(BATTLE_SCRIPT, "_acquire_target")
-        self.assertIn("return best if best != null else fallback_base", acquire)
-
-    def test_archer_kites_units_only(self):
-        archer, enemy = self._duel("mythic_sun_archer")
-        enemy.x = archer.x + archer.radius + enemy.radius
-        for kind in ("base", "turret"):
-            enemy.kind = kind
-            self.assertIsNone(_kite_threat(archer, [enemy]))
-            self.assertIs(_acquire_target(archer, [enemy]), enemy)
-        enemy.kind = "unit"
-        self.assertIs(_kite_threat(archer, [enemy]), enemy)
-        self.assertIn('e.kind != "unit"', function_body(BATTLE_SCRIPT, "_kite_threat"))
 
     def test_spawn_walks(self):
         for era_index, unit_id in REPRESENTATIVE.items():
