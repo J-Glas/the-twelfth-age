@@ -100,6 +100,8 @@ class Fighter extends RefCounted:
 	## from at move_speed instead of being traded with. 0 (the default) means no kiting,
 	## so every body without the field moves exactly as before.
 	var kite_radius: float = 0.0
+	var base_followup_multiplier: float = 1.0
+	var charging_base_shot := false
 	var bounty: float = 0.0
 	var alive: bool = true
 	var cooldown: float = 0.0
@@ -1682,6 +1684,8 @@ func _tick_fighters(delta: float) -> void:
 
 func _unit_think(f: Fighter, delta: float) -> void:
 	var target = _acquire_target(f)
+	if target != f.target:
+		f.charging_base_shot = false
 	f.target = target
 	# A body with a kite radius answers a closing enemy with distance, not a stand:
 	# it backs away while its weapon cools and still fires when the shot is ready.
@@ -1788,14 +1792,20 @@ func _acquire_target(self_ref: Fighter):
 
 func _fire(attacker: Fighter, target: Fighter) -> void:
 	attacker.cooldown = attacker.attack_interval
+	var charged := attacker.charging_base_shot and target.kind == "base"
 	if attacker.projectile:
+		# Draw the follow-up during a normal reload. Releasing it consumes the charge.
+		attacker.charging_base_shot = (
+			attacker.base_followup_multiplier > 1.0 and target.kind == "base" and not charged
+		)
+		var multiplier := attacker.base_followup_multiplier if charged else 1.0
 		projectiles.append({
 			"side": attacker.side,
 			"x": attacker.x,
 			"y": _shot_height(attacker),
 			"target": target,
 			"speed": attacker.projectile_speed,
-			"damage": attacker.damage,
+			"damage": attacker.damage * multiplier,
 			"attack_type": attacker.attack_type,
 			"splash": attacker.splash_radius,
 			"node": _build_projectile_view(attacker),
@@ -1808,6 +1818,9 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 		_spawn_impact_dust(attacker, target)
 	if attacker.anim != null and attacker.kind == "unit":
 		_play(attacker, "attack", true)
+		if charged:
+			# Skip the draw frames on release.
+			attacker.anim.frame = floori(attacker.anim.sprite_frames.get_frame_count("attack") * 0.5)
 	if attacker.kind == "turret":
 		attacker.turret_fire = TURRET_FIRE_SECONDS
 
@@ -2163,6 +2176,7 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.armor_class = String(row.get("armor_class", ""))
 	f.preferred_target = String(row.get("preferred_target", ""))
 	f.kite_radius = float(row.get("kite_radius", 0.0))
+	f.base_followup_multiplier = float(row.get("base_followup_multiplier", 1.0))
 	f.bounty = float(row.get("bounty", 0))
 	f.movable = true
 	f.state = "advance"
@@ -3506,6 +3520,10 @@ func _sync_views() -> void:
 			_assign_unit_depth(f)
 			if not f.alive:
 				_play(f, "death")
+			elif f.charging_base_shot and f.cooldown <= f.attack_interval * 0.5 and f.anim != null:
+				_play(f, "attack")
+				var release := floori(f.anim.sprite_frames.get_frame_count("attack") * 0.5)
+				f.anim.frame = maxi(0, release - 1)
 			elif f.state == "attack":
 				_play(f, "attack")
 			# A kiting Sun Archer moves while still firing at its target.

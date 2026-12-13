@@ -39,11 +39,12 @@
    "attack_interval": 1.55,
    "move_speed": 54,
    "kite_radius": 70,
+   "base_followup_multiplier": 1.5,
    "projectile": true,
    "projectile_speed": 420,
    "splash_radius": 0,
    "bounty": 13,
-   "blurb": "Fires over the front line at unarmoured bodies; plate and shields waste its arrows. Backs away from anything that closes in, so only the fastest melee reaches it."
+   "blurb": "Fires over the front line at unarmoured bodies; plate and shields waste its arrows. Backs away from threats. Every second uninterrupted shot at a base deals bonus damage."
   },
   {
    "id": "mythic_minotaur",
