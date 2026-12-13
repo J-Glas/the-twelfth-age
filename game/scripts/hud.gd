@@ -660,15 +660,19 @@ func _refresh_queue_slots() -> void:
 		slot.text = "%d" % (index + 1) if String(unit.get("name", "")) == "" \
 			else String(unit.get("name", "")).substr(0, 1)
 		var progress := float(row.get("progress", 0.0))
-		slot.tooltip_text = ("%s - %d%% built. Click to cancel and refund %d gold."
-			% [String(unit.get("name", row.get("unit_id", ""))), int(round(progress * 100.0)),
-				int(round(float(row.get("cost", 0.0))))])
+		var role := battle.data.role_label(battle.data.unit_role(String(row.get("unit_id", ""))))
+		slot.tooltip_text = ("%s (%s) - %d%% built. Click to cancel and refund %d gold."
+			% [String(unit.get("name", row.get("unit_id", ""))), role,
+				int(round(progress * 100.0)), int(round(float(row.get("cost", 0.0))))])
 		fill.size = Vector2(maxf(0.0, 26.0 * progress), 4)
 		fill.color = BLUE.lerp(INK, 0.35)
 
 
 func _use_special() -> void:
 	if battle.use_special(Battle.SIDE_PLAYER):
+		var row := battle.special_of(Battle.SIDE_PLAYER)
+		_notice.text = "Fired: %s" % String(row.get("name", "era special"))
+		_notice_timer = 2.0
 		_ui_sound("era")
 		_refresh()
 
@@ -1053,6 +1057,7 @@ func _dismiss_first_run_hint() -> void:
 		return
 	_first_run_hint_active = false
 	_era_cue.visible = false
+	_era_cue.modulate.a = 1.0
 	_era_cue_timer = 0.0
 	_mark_first_run_hint_seen()
 
@@ -1164,8 +1169,15 @@ func _process(delta: float) -> void:
 		_era_cue_timer -= delta
 		if _era_cue_timer <= 0.0:
 			_era_cue.visible = false
+			_era_cue.modulate.a = 1.0
 			_era_cue_warning = false
 			_dismiss_first_run_hint()
+	# The announcement is the one moment the interface moves unasked: a slow pulse while the
+	# band is up, stilled under reduced motion like every other pulse in the HUD (issue #17).
+	if _era_cue != null and _era_cue.visible:
+		var pulse := 1.0 if battle.reduced_motion \
+			else lerpf(0.82, 1.0, 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.008))
+		_era_cue.modulate.a = pulse
 	_refresh()
 	_handle_keys()
 
@@ -1260,7 +1272,14 @@ func _blocked_by_pause() -> bool:
 func _train(unit_id: String) -> void:
 	if _blocked_by_pause():
 		return
-	battle.train_unit(Battle.SIDE_PLAYER, unit_id)
+	# A queued order answers at once (issue #17): the recruit sound only plays when the body
+	# arrives at the field, so a click that spends gold without any reply reads as ignored.
+	if battle.train_unit(Battle.SIDE_PLAYER, unit_id):
+		var row := battle.data.unit(unit_id)
+		var role := battle.data.role_label(battle.data.unit_role(unit_id))
+		_notice.text = "Queued: %s (%s)" % [String(row.get("name", unit_id)), role]
+		_notice_timer = 2.0
+		_ui_sound("confirm")
 
 
 ## A display setting, and only a display setting: the simulation draws nothing from the
@@ -1482,7 +1501,9 @@ func _show_focus_hint() -> void:
 	var card := _active_card()
 	if not battle.paused and not _end_panel.visible and is_instance_valid(card):
 		var detail := card.button.tooltip_text.replace("\n", "  ")
-		hint = "%s  |  %s  |  %s" % [card.button.text, card.role_id, detail]
+		# The role reads as the word a player knows (Melee, Ranged, Heavy - the spec's
+		# vocabulary, issue #24), with the data key beside it; the card tooltip names both too.
+		hint = "%s  |  %s (%s)  |  %s" % [card.button.text, card.role_label, card.role_id, detail]
 	if _notice.text != hint:
 		_notice.text = hint
 
