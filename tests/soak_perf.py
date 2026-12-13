@@ -1,17 +1,8 @@
 #!/usr/bin/env python3
 """Headless soak and performance check for 10-15 minute default-tier sessions.
 
-Runs a full-length default-difficulty match session (default 900 simulated seconds
-= 15 minutes at 60 Hz, matching the upper end of the 10-15 minute pacing target)
-and records frame-time/FPS statistics, memory/entity leak signals, and any errors
-observed against prototype thresholds.
-
-Execution modes (--mode):
-  auto  (default) Uses headless Godot (`game/tests/soak.gd`) when a Godot binary is
-        available, otherwise runs a faithful data-driven Python simulation reading
-        `game/data/*.json` directly plus static GDScript leak checks.
-  godot Requires a Godot binary and runs `game/tests/soak.gd` headless.
-  sim   Runs the data-driven Python simulation + static GDScript leak checks.
+Both auto and godot require Godot and measure headless SceneTree intervals.
+Explicit --mode sim runs a separate accelerated Python tick diagnostic.
 
 Manual Windows-only perf step (non-blocking):
   Headless checks measure simulation and scene-tree stability but not windowed GPU
@@ -55,9 +46,9 @@ SIDE_ENEMY = 1
 SIDES = (SIDE_PLAYER, SIDE_ENEMY)
 
 # Prototype performance & stability thresholds.
-AVG_FPS_MIN = 60.0
-MIN_FPS_1S_FLOOR = 30.0
-P95_FRAME_MS_MAX = 16.67
+AVG_TPS_MIN = 60.0
+BATCH_TPS_MIN = 30.0
+P95_TICK_MS_MAX = 16.67
 DRIFT_RATIO_MAX = 2.5
 TRACEMALLOC_GROWTH_KB_MAX = 4096.0
 PLAYER_ACTION_INTERVAL = 0.75
@@ -93,7 +84,7 @@ def find_godot(explicit: str | None) -> str | None:
     """Locate a Godot headless binary if installed in this environment."""
     candidates: list[str] = []
     if explicit:
-        candidates.append(explicit)
+        return shutil.which(explicit)
     env_bin = os.environ.get("GODOT_BIN")
     if env_bin:
         candidates.append(env_bin)
@@ -105,7 +96,7 @@ def find_godot(explicit: str | None) -> str | None:
         if found:
             candidates.append(found)
     for item in candidates:
-        if os.path.isfile(item):
+        if os.path.isfile(item) and os.access(item, os.X_OK):
             return item
     return None
 
@@ -1059,21 +1050,21 @@ def check_gdscript_leak_hygiene() -> list[tuple[bool, str, str]]:
 # --- statistics helpers -----------------------------------------------------------------
 
 
-def compute_frame_stats(timings_ms: list[float], window_fps: list[float]) -> dict:
+def compute_tick_stats(timings_ms: list[float], batch_rates: list[float]) -> dict:
     count = len(timings_ms)
     if count == 0:
         return {
-            "avg_frame_ms": 0.0,
-            "p95_frame_ms": 0.0,
-            "p99_frame_ms": 0.0,
-            "max_frame_ms": 0.0,
-            "avg_fps": 0.0,
-            "min_fps_1s": 0.0,
-            "p99_fps": 0.0,
-            "worst_frame_fps": 0.0,
-            "early_avg_frame_ms": 0.0,
-            "late_avg_frame_ms": 0.0,
-            "frame_time_drift_ratio": 1.0,
+            "avg_tick_ms": 0.0,
+            "p95_tick_ms": 0.0,
+            "p99_tick_ms": 0.0,
+            "max_tick_ms": 0.0,
+            "avg_ticks_per_second": 0.0,
+            "min_batch_ticks_per_second": 0.0,
+            "p99_ticks_per_second": 0.0,
+            "worst_ticks_per_second": 0.0,
+            "early_avg_tick_ms": 0.0,
+            "late_avg_tick_ms": 0.0,
+            "tick_time_drift_ratio": 1.0,
         }
     total = sum(timings_ms)
     avg_ms = total / count
@@ -1088,19 +1079,19 @@ def compute_frame_stats(timings_ms: list[float], window_fps: list[float]) -> dic
     p95 = ordered[min(round(0.95 * (count - 1)), count - 1)]
     p99 = ordered[min(round(0.99 * (count - 1)), count - 1)]
     worst = ordered[-1]
-    min_1s = min(window_fps) if window_fps else (1000.0 / max(avg_ms, 0.0001))
+    min_batch = min(batch_rates) if batch_rates else (1000.0 / max(avg_ms, 0.0001))
     return {
-        "avg_frame_ms": round(avg_ms, 4),
-        "p95_frame_ms": round(p95, 4),
-        "p99_frame_ms": round(p99, 4),
-        "max_frame_ms": round(worst, 4),
-        "avg_fps": round(1000.0 / max(avg_ms, 0.0001), 1),
-        "min_fps_1s": round(min_1s, 1),
-        "p99_fps": round(1000.0 / max(p99, 0.0001), 1),
-        "worst_frame_fps": round(1000.0 / max(worst, 0.0001), 1),
-        "early_avg_frame_ms": round(early_ms, 4),
-        "late_avg_frame_ms": round(late_ms, 4),
-        "frame_time_drift_ratio": round(drift, 2),
+        "avg_tick_ms": round(avg_ms, 4),
+        "p95_tick_ms": round(p95, 4),
+        "p99_tick_ms": round(p99, 4),
+        "max_tick_ms": round(worst, 4),
+        "avg_ticks_per_second": round(1000.0 / max(avg_ms, 0.0001), 1),
+        "min_batch_ticks_per_second": round(min_batch, 1),
+        "p99_ticks_per_second": round(1000.0 / max(p99, 0.0001), 1),
+        "worst_ticks_per_second": round(1000.0 / max(worst, 0.0001), 1),
+        "early_avg_tick_ms": round(early_ms, 4),
+        "late_avg_tick_ms": round(late_ms, 4),
+        "tick_time_drift_ratio": round(drift, 2),
     }
 
 
@@ -1138,6 +1129,8 @@ def run_godot_soak(
 
     flags = 0x08000000 if os.name == "nt" else 0
     wall_start = time.perf_counter()
+    # Even short sessions must allow one full match, plus startup and teardown.
+    limit = load_game_data()["balance"]["match"]["time_limit_seconds"]
     proc = subprocess.run(
         cmd,
         cwd=str(ROOT),
@@ -1145,7 +1138,7 @@ def run_godot_soak(
         text=True,
         errors="replace",
         creationflags=flags,
-        timeout=max(180, int(duration * 0.5)),
+        timeout=max(duration, float(limit) + 5.0) + 120.0,
     )
     wall_s = round(time.perf_counter() - wall_start, 2)
 
@@ -1167,6 +1160,19 @@ def run_godot_soak(
     failed = list(parsed.get("failed", []))
     if not parsed:
         failed.append(f"soak.gd emitted no JSON summary (exit={proc.returncode})")
+    elif parsed.get("status") != "PASS" and not failed:
+        failed.append("Godot did not report PASS")
+    rows = parsed.get("matches", [])
+    completed = [
+        row for row in rows
+        if isinstance(row, dict) and row.get("ended") is True
+        and row.get("result") in ("victory", "defeat", "draw")
+    ] if isinstance(rows, list) else []
+    if not completed or completed != rows or len(completed) != parsed.get("matches_completed"):
+        failed.append("Expected completed matches with valid results")
+    parsed["matches"] = completed
+    parsed["matches_completed"] = len(completed)
+    parsed["rendered_fps"] = "NOT VERIFIED"
     if proc.returncode != 0 and not failed:
         failed.append(f"Godot exited with code {proc.returncode}")
     checks += 1
@@ -1200,11 +1206,12 @@ def run_sim_soak(
 
     battle = SimBattle(tables=tables, seed=seed, difficulty_override=difficulty)
     timings_ms: list[float] = []
-    window_fps: list[float] = []
+    batch_rates: list[float] = []
     window_ms = 0.0
-    window_frames = 0
+    window_ticks = 0
     simulated_seconds = 0.0
-    total_frames = 0
+    total_ticks = 0
+    match_start = 0.0
     match_index = 0
     player_timer = 0.0
     matches: list[dict] = []
@@ -1236,17 +1243,17 @@ def run_sim_soak(
 
             timings_ms.append(elapsed_ms)
             window_ms += elapsed_ms
-            window_frames += 1
-            if window_frames >= hz:
-                window_fps.append((window_frames * 1000.0) / max(window_ms, 0.001))
+            window_ticks += 1
+            if window_ticks >= hz:
+                batch_rates.append((window_ticks * 1000.0) / max(window_ms, 0.001))
                 window_ms = 0.0
-                window_frames = 0
+                window_ticks = 0
 
             simulated_seconds += dt
-            total_frames += 1
+            total_ticks += 1
 
             # Sample heap after 10 simulated seconds of warm-up.
-            if mem_early_kb is None and total_frames >= hz * 10:
+            if mem_early_kb is None and total_ticks >= hz * 10:
                 gc.collect()
                 cur_b, _ = tracemalloc.get_traced_memory()
                 mem_early_kb = cur_b / 1024.0
@@ -1263,7 +1270,15 @@ def run_sim_soak(
                 player_timer = PLAYER_ACTION_INTERVAL
                 battle.drive_basic_player()
 
-            if battle.ended or battle.match_time >= limit_seconds + 5.0:
+            if not battle.ended and max(
+                battle.match_time, simulated_seconds - match_start
+            ) >= limit_seconds + 5.0:
+                sim_errors.append("match exceeded grace period without ending")
+                break
+            if battle.ended:
+                if battle.result not in ("victory", "defeat", "draw"):
+                    sim_errors.append(f"invalid match result: {battle.result!r}")
+                    break
                 fx_before = len(battle.effects) + len(battle.floating)
                 for _ in range(5):
                     battle.step(dt)
@@ -1294,6 +1309,7 @@ def run_sim_soak(
                 if single_match or simulated_seconds >= duration:
                     break
                 match_index += 1
+                match_start = simulated_seconds
                 battle.reset(seed + match_index)
                 player_timer = 0.0
     except (KeyError, ValueError, ZeroDivisionError, IndexError, TypeError) as exc:
@@ -1307,9 +1323,9 @@ def run_sim_soak(
     end_entities = len(battle.entities)
 
     # Clear simulation references before measuring retained heap growth.
-    stats = compute_frame_stats(timings_ms, window_fps)
+    stats = compute_tick_stats(timings_ms, batch_rates)
     timings_ms.clear()
-    window_fps.clear()
+    batch_rates.clear()
     gc.collect()
     cur_end_b, peak_b = tracemalloc.get_traced_memory()
     tracemalloc.stop()
@@ -1343,24 +1359,24 @@ def run_sim_soak(
             f"{simulated_seconds:.1f} / {duration:.1f} s",
         )
     check(
-        stats["avg_fps"] >= AVG_FPS_MIN,
-        "soak average FPS meets 60 FPS prototype floor",
-        f"{stats['avg_fps']} FPS (avg {stats['avg_frame_ms']} ms)",
+        stats["avg_ticks_per_second"] >= AVG_TPS_MIN,
+        "soak average ticks/s meets 60 ticks/s prototype floor",
+        f"{stats['avg_ticks_per_second']} ticks/s (avg {stats['avg_tick_ms']} ms)",
     )
     check(
-        stats["min_fps_1s"] >= MIN_FPS_1S_FLOOR,
-        "soak 1s-window minimum FPS meets 30 FPS prototype floor",
-        f"{stats['min_fps_1s']} FPS",
+        stats["min_batch_ticks_per_second"] >= BATCH_TPS_MIN,
+        "soak tick batch minimum ticks/s meets 30 ticks/s prototype floor",
+        f"{stats['min_batch_ticks_per_second']} ticks/s",
     )
     check(
-        stats["p95_frame_ms"] <= P95_FRAME_MS_MAX,
-        "soak p95 frame time stays within 60 Hz frame budget",
-        f"{stats['p95_frame_ms']} ms <= {P95_FRAME_MS_MAX} ms",
+        stats["p95_tick_ms"] <= P95_TICK_MS_MAX,
+        "soak p95 tick time stays within 60 Hz tick budget",
+        f"{stats['p95_tick_ms']} ms <= {P95_TICK_MS_MAX} ms",
     )
     check(
-        stats["frame_time_drift_ratio"] <= DRIFT_RATIO_MAX,
-        "soak frame time shows no severe late-match drift",
-        f"x{stats['frame_time_drift_ratio']} <= x{DRIFT_RATIO_MAX}",
+        stats["tick_time_drift_ratio"] <= DRIFT_RATIO_MAX,
+        "soak tick time shows no severe late-match drift",
+        f"x{stats['tick_time_drift_ratio']} <= x{DRIFT_RATIO_MAX}",
     )
     check(
         mem_growth_kb <= TRACEMALLOC_GROWTH_KB_MAX,
@@ -1398,21 +1414,19 @@ def run_sim_soak(
         check(ok, label, "" if ok else detail)
 
     return {
-        "suite": "soak",
+        "suite": "soak_sim",
         "mode": "sim",
-        "note": (
-            "Executed via data-driven Python simulation because no Godot binary was found "
-            "in this environment; run with Godot installed for native SceneTree/ObjectDB metrics."
-        ),
+        "measurement": "accelerated Python ticks",
+        "rendered_fps": "NOT VERIFIED",
         "difficulty": battle.difficulty_id,
         "seed": seed,
         "target_seconds": duration,
         "simulated_seconds": round(simulated_seconds, 2),
-        "total_frames": total_frames,
+        "total_ticks": total_ticks,
         "wall_seconds": wall_s,
         "matches_completed": len(matches),
         "matches": matches,
-        "perf": stats,
+        "tick_throughput": stats,
         "leaks": {
             "tracemalloc_early_kb": round(mem_early_kb, 2),
             "tracemalloc_late_kb": round(mem_late_kb, 2),
@@ -1434,10 +1448,10 @@ def run_sim_soak(
             "gdscript_static_leak_checks_passed": all(r[0] for r in static_hygiene),
         },
         "thresholds": {
-            "avg_fps_min": AVG_FPS_MIN,
-            "min_fps_1s_floor": MIN_FPS_1S_FLOOR,
-            "p95_frame_ms_max": P95_FRAME_MS_MAX,
-            "frame_time_drift_ratio_max": DRIFT_RATIO_MAX,
+            "avg_ticks_per_second_min": AVG_TPS_MIN,
+            "min_batch_ticks_per_second_floor": BATCH_TPS_MIN,
+            "p95_tick_ms_max": P95_TICK_MS_MAX,
+            "tick_time_drift_ratio_max": DRIFT_RATIO_MAX,
             "tracemalloc_growth_kb_max": TRACEMALLOC_GROWTH_KB_MAX,
         },
         "errors": sim_errors,
@@ -1453,22 +1467,17 @@ def run_sim_soak(
 def print_summary(payload: dict) -> None:
     perf = payload.get("perf", {})
     leaks = payload.get("leaks", {})
-    print("")
-    print("=== soak summary ===")
+    print(f"{payload['suite']} {payload['status']} | rendered FPS: NOT VERIFIED")
+    if not leaks:
+        return
     print(
-        f"mode={payload.get('mode')}  difficulty={payload.get('difficulty')}  "
-        f"simulated={payload.get('simulated_seconds')}s  frames={payload.get('total_frames')}  "
-        f"matches={payload.get('matches_completed')}  wall={payload.get('wall_seconds')}s"
+        f"difficulty={payload.get('difficulty')} simulated={payload.get('simulated_seconds')}s "
+        f"matches={payload.get('matches_completed')} wall={payload.get('wall_seconds')}s"
     )
-    print(
-        f"FPS: avg={perf.get('avg_fps')}  min_1s={perf.get('min_fps_1s')}  "
-        f"p99={perf.get('p99_fps')}  worst_frame={perf.get('worst_frame_fps')}"
-    )
-    print(
-        f"Frame ms: avg={perf.get('avg_frame_ms')}  p95={perf.get('p95_frame_ms')}  "
-        f"p99={perf.get('p99_frame_ms')}  max={perf.get('max_frame_ms')}  "
-        f"drift=x{perf.get('frame_time_drift_ratio')}"
-    )
+    if payload["mode"] == "godot":
+        print(f"Headless SceneTree frames: {perf}")
+    else:
+        print(f"Accelerated Python tick throughput: {payload['tick_throughput']}")
     print(
         f"Peaks: entities={leaks.get('peak_entities')}  "
         f"projectiles={leaks.get('peak_projectiles')}  "
@@ -1508,7 +1517,7 @@ def main() -> int:
         "--duration",
         type=float,
         default=900.0,
-        help="Target simulated session length in seconds (default: 900 = 15 min).",
+        help="Session seconds (wall clock for Godot, simulated for sim, default 900).",
     )
     parser.add_argument("--seed", type=int, default=11, help="Base RNG seed (default: 11).")
     parser.add_argument(
@@ -1523,37 +1532,38 @@ def main() -> int:
     )
     parser.add_argument(
         "--report",
-        default=str(DEFAULT_REPORT),
+        default=None,
         help="Path to write JSON report (empty string disables writing).",
     )
     args = parser.parse_args()
 
-    godot_bin = find_godot(args.godot)
-    use_godot = args.mode == "godot" or (args.mode == "auto" and godot_bin is not None)
-
-    if use_godot:
-        if not godot_bin:
-            payload = {
-                "suite": "soak",
-                "mode": "godot",
-                "status": "BLOCKED",
-                "checks": 1,
-                "failures": 0,
-                "failed": [],
-                "errors": ["Godot binary not found; pass --godot or use --mode sim"],
-                "manual_windows_step": WINDOWS_MANUAL_NOTE,
-            }
-            print(json.dumps(payload))
-            return 3
-        payload = run_godot_soak(
-            godot_bin, args.duration, args.seed, args.difficulty, args.single_match
-        )
-    else:
+    if args.mode == "sim":
+        if args.report is None:
+            args.report = str(DEFAULT_REPORT.with_name("_soak_sim.json"))
         tables = load_game_data()
         payload = run_sim_soak(
             tables, args.duration, args.seed, args.difficulty, args.single_match
         )
 
+    else:
+        if args.report is None:
+            args.report = str(DEFAULT_REPORT)
+        godot_bin = find_godot(args.godot)
+        try:
+            if not godot_bin:
+                raise FileNotFoundError("Godot binary not found. Pass --godot.")
+            payload = run_godot_soak(
+                godot_bin, args.duration, args.seed, args.difficulty, args.single_match
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            timed_out = isinstance(exc, subprocess.TimeoutExpired)
+            payload = {
+                "suite": "soak", "mode": "godot",
+                "status": "FAIL" if timed_out else "BLOCKED",
+                "checks": 1, "failures": int(timed_out),
+                "failed": [str(exc)] if timed_out else [], "errors": [str(exc)],
+            }
+    payload["rendered_fps"] = "NOT VERIFIED"
     print_summary(payload)
     if args.report:
         report_path = Path(args.report)
@@ -1562,6 +1572,8 @@ def main() -> int:
 
     # Emit one compact JSON line for run_suites.ps1 and CI parsers.
     print(json.dumps(payload))
+    if payload["status"] == "BLOCKED":
+        return 3
     return 0 if payload.get("status") == "PASS" else 1
 
 

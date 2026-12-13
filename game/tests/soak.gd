@@ -6,12 +6,10 @@ extends "res://tests/test_harness.gd"
 ##   tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game \
 ##       --script res://tests/soak.gd -- --seed=11 --duration=900
 ##
-## Drives real Battle scenes at the declared default difficulty and fixed timestep,
-## advancing 60 simulated ticks per SceneTree frame so Godot flushes queue_free()
-## between simulated seconds just as a live session does.
+## Measure consecutive SceneTree callbacks while Battle and its HUD process normally.
 
 const BATTLE_SCENE := preload("res://scenes/battle.tscn")
-const STEPS_PER_FRAME := 60
+const MATCH_GRACE := 5.0
 const PLAYER_INTERVAL := 0.75
 
 # Prototype acceptance thresholds (aligned with 60 FPS target and prototype headroom).
@@ -28,7 +26,13 @@ var _requested_tier: String = ""
 
 var _phase: String = "init"
 var _flush_frames: int = 0
-var _dt: float = 1.0 / 60.0
+var _start_us := 0
+var _previous_us := 0
+var _window_end_us := 0
+var _match_start_us := 0
+var _previous_match_time := 0.0
+var _post_frames := 0
+var _fx_before := 0
 var _battle: Battle = null
 var _match_index: int = 0
 var _player_timer: float = 0.0
@@ -36,7 +40,6 @@ var _simulated_seconds: float = 0.0
 var _total_frames: int = 0
 
 var _timings_ms := PackedFloat64Array()
-var _window_ms: float = 0.0
 var _window_frames: int = 0
 var _window_fps := PackedFloat64Array()
 
@@ -64,7 +67,7 @@ func _process(_delta: float) -> bool:
 		_init_soak()
 		return false
 	if _phase == "run":
-		_run_batch()
+		_run_frame(Time.get_ticks_usec())
 		return false
 	if _phase == "flush":
 		_flush_frames += 1
@@ -88,13 +91,12 @@ func _parse_args() -> void:
 
 func _init_soak() -> void:
 	_parse_args()
+	_check_frame_sampling()
 	var data := GameData.shared()
 	check(data.ok(), "soak game data loads cleanly", str(data.errors))
 	if not data.ok():
 		_emit_and_quit({})
 		return
-	var hz := float(data.balance.get("match", {}).get("fixed_timestep_hz", 60))
-	_dt = 1.0 / maxf(hz, 1.0)
 	_orphan_start = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	_nodes_start = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 	_mem_start_bytes = float(Performance.get_monitor(Performance.MEMORY_STATIC))
@@ -102,15 +104,20 @@ func _init_soak() -> void:
 	_battle = BATTLE_SCENE.instantiate() as Battle
 	_configure_match(_seed_base)
 	root.add_child(_battle)
-	_battle.set_process(false)
+	check(_battle.is_processing() and is_instance_valid(_battle.hud),
+		"battle processes normally with HUD enabled")
 	_tier_id = _battle.difficulty_id
+	_start_us = Time.get_ticks_usec()
+	_previous_us = _start_us
+	_match_start_us = _start_us
+	_window_end_us = _start_us + 1000000
 	_phase = "run"
 
 
 func _configure_match(seed_value: int) -> void:
 	var opts := {
 		"seed": seed_value,
-		"no_hud": true,
+		"no_hud": false,
 		"player_ai": false,
 		"enemy_ai": true,
 		"show_effects": true,
@@ -118,55 +125,89 @@ func _configure_match(seed_value: int) -> void:
 	if _requested_tier != "":
 		opts["difficulty"] = _requested_tier
 	_battle.setup(opts)
-	_battle.set_process(false)
 	_player_timer = 0.0
 
 
-func _run_batch() -> void:
+func _check_frame_sampling() -> void:
+	# Inject a stall spanning a complete second before starting the live clock.
+	_window_end_us = 1000000
+	for i in range(1, 101):
+		_sample_frame(i * 10000)
+	_sample_frame(2100000)
+	var stats := _compute_stats()
+	check(is_equal_approx(float(stats["max_frame_ms"]), 1100.0),
+		"delayed frame includes the full callback interval")
+	check(_window_fps == PackedFloat64Array([100, 0]) and stats["min_fps_1s"] == 0.0,
+		"wall-clock windows include seconds with no frames")
+	_timings_ms.clear()
+	_window_fps.clear()
+	_window_frames = 0
+	_total_frames = 0
+
+
+func _sample_frame(now_us: int) -> void:
+	_timings_ms.append(float(now_us - _previous_us) / 1000.0)
+	_previous_us = now_us
+	_total_frames += 1
+	# Count completions in (start, end], including empty seconds during stalls.
+	while now_us > _window_end_us:
+		_window_fps.append(_window_frames)
+		_window_frames = 0
+		_window_end_us += 1000000
+	_window_frames += 1
+	if now_us == _window_end_us:
+		_window_fps.append(_window_frames)
+		_window_frames = 0
+		_window_end_us += 1000000
+
+
+func _wall_seconds() -> float:
+	return float(_previous_us - _start_us) / 1000000.0
+
+
+func _run_frame(now_us: int) -> void:
+	_sample_frame(now_us)
+	_sample_peaks()
 	var limit_seconds := float(_battle.data.balance.get("match", {}).get(
 		"time_limit_seconds", 1200.0))
-	for _i in range(STEPS_PER_FRAME):
-		if _simulated_seconds >= _target_seconds and _match_rows.size() >= 1:
-			break
-		if _single_match and _match_rows.size() >= 1:
-			break
-		var started := Time.get_ticks_usec()
-		_battle.step(_dt)
-		_battle._sync_views()
-		_battle._tick_animation_blends(_dt)
-		_battle._refresh_structure_damage()
-		_battle._tick_turret_frames(_dt)
-		_battle._tick_shake(_dt)
-		var elapsed_ms := float(Time.get_ticks_usec() - started) / 1000.0
-
-		_timings_ms.append(elapsed_ms)
-		_window_ms += elapsed_ms
-		_window_frames += 1
-		if _window_frames >= STEPS_PER_FRAME:
-			var w_fps := (float(_window_frames) * 1000.0) / maxf(_window_ms, 0.001)
-			_window_fps.append(w_fps)
-			_window_ms = 0.0
-			_window_frames = 0
-
-		_simulated_seconds += _dt
-		_total_frames += 1
-		_sample_peaks()
-
-		_player_timer -= _dt
-		if _player_timer <= 0.0 and not _battle.ended:
+	var elapsed := _battle.match_time - _previous_match_time
+	_previous_match_time = _battle.match_time
+	_simulated_seconds += elapsed
+	var reached_target := _wall_seconds() >= _target_seconds
+	if _battle.ended:
+		if _battle.result not in ["victory", "defeat", "draw"]:
+			check(false, "invalid match result", _battle.result)
+		elif _post_frames == 0:
+			_record_match(limit_seconds)
+			_fx_before = _battle.effects.size() + _battle.floating.size()
+			_post_frames = 5
+			return
+		else:
+			_post_frames -= 1
+			if _post_frames > 0:
+				return
+			var fx_after := _battle.effects.size() + _battle.floating.size()
+			_post_end_fx_leaks += maxi(0, fx_after - _fx_before)
+			if not _single_match and not reached_target:
+				_match_index += 1
+				_configure_match(_seed_base + _match_index)
+				_previous_match_time = 0.0
+				_match_start_us = now_us
+				return
+	elif maxf(_battle.match_time, (now_us - _match_start_us) / 1000000.0) >= (
+			limit_seconds + MATCH_GRACE):
+		check(false, "match exceeded grace period without ending", str(_battle.match_time))
+	elif not reached_target or _match_rows.is_empty():
+		_player_timer -= elapsed
+		if _player_timer <= 0.0:
 			_player_timer = PLAYER_INTERVAL
 			_drive_player()
+		return
+	_teardown()
 
-		if _battle.ended or _battle.match_time >= limit_seconds + 5.0:
-			_record_match(limit_seconds)
-			if _single_match or _simulated_seconds >= _target_seconds:
-				break
-			_match_index += 1
-			_configure_match(_seed_base + _match_index)
 
-	var done_target := _simulated_seconds >= _target_seconds and _match_rows.size() >= 1
-	var done_single := _single_match and _match_rows.size() >= 1
-	if done_target or done_single:
+func _teardown() -> void:
+	if _battle != null:
 		_end_effects = _battle.effects.size()
 		_end_floating = _battle.floating.size()
 		_end_footsteps = _battle._footstep_at.size()
@@ -207,13 +248,6 @@ func _drive_player() -> void:
 
 
 func _record_match(limit_seconds: float) -> void:
-	var fx_before := _battle.effects.size() + _battle.floating.size()
-	for _k in range(5):
-		_battle.step(_dt)
-		_battle._refresh_structure_damage()
-	var fx_after := _battle.effects.size() + _battle.floating.size()
-	if fx_after > fx_before:
-		_post_end_fx_leaks += fx_after - fx_before
 	var p_base := _battle.base_of(Battle.SIDE_PLAYER)
 	var e_base := _battle.base_of(Battle.SIDE_ENEMY)
 	var p_hp := float(p_base.health) if p_base != null else 0.0
@@ -258,12 +292,12 @@ func _finish() -> void:
 	check(_match_rows.size() >= 1, "soak completed at least one full default match",
 		str(_match_rows.size()))
 	if not _single_match:
-		check(_simulated_seconds >= _target_seconds,
+		check(_wall_seconds() >= _target_seconds,
 			"soak reached target session duration",
-			"%.1f / %.1f s" % [_simulated_seconds, _target_seconds])
-	check(avg_fps >= AVG_FPS_MIN, "soak average FPS meets 60 FPS prototype floor",
+			"%.1f / %.1f s" % [_wall_seconds(), _target_seconds])
+	check(avg_fps >= AVG_FPS_MIN, "headless SceneTree average FPS meets 60 FPS prototype floor",
 		"%.1f FPS (avg %.3f ms)" % [avg_fps, float(stats["avg_frame_ms"])])
-	check(min_fps_1s >= MIN_FPS_1S_FLOOR, "soak 1s-window minimum FPS meets 30 FPS floor",
+	check(min_fps_1s >= MIN_FPS_1S_FLOOR, "headless SceneTree 1s-window minimum FPS meets 30 FPS floor",
 		"%.1f FPS" % min_fps_1s)
 	check(p95_ms <= P95_FRAME_MS_MAX, "soak p95 frame time stays within 60 Hz budget",
 		"%.3f ms <= %.2f ms" % [p95_ms, P95_FRAME_MS_MAX])
@@ -295,6 +329,9 @@ func _finish() -> void:
 
 	var payload := {
 		"mode": "godot",
+		"measurement": "headless SceneTree frame intervals",
+		"rendered_fps": "NOT VERIFIED",
+		"session_wall_seconds": _wall_seconds(),
 		"difficulty": _tier_id,
 		"seed": _seed_base,
 		"target_seconds": _target_seconds,
