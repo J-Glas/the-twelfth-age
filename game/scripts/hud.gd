@@ -87,8 +87,10 @@ var _notice_timer: float = 0.0
 var _gold_flash_timer: float = 0.0
 var _accent_flash_timer: float = 0.0
 ## The event log (REQ-I04): the last few announcements the match made, one line each,
-## newest on top, bottom-left above the bottom bar so the field is never covered. The cap
-## keeps a long match from scrolling the log over the lane.
+## newest on top, in the upper HUD margin below the lane overview so the field is never
+## covered. The cap keeps the log inside that margin: four 13 px lines with 1 px
+## separations take 55 px from y=50, so the last line ends by y=105, above the open
+## lane's 110 px mark (REQ-L01, REQ-L05).
 const EVENT_LOG_LINES := 4
 var _event_log: VBoxContainer
 var _event_entries: Array = []
@@ -980,15 +982,18 @@ func _build_era_cue() -> Control:
 
 
 func _build_event_log() -> VBoxContainer:
-	## The running log of the match's own announcements: a few lines at the bottom-left, just
-	## above the bottom bar, so it sits on the HUD's edge and never over the lane (spec §4).
+	## The running log of the match's own announcements: a few lines in the upper HUD
+	## margin, below the lane overview, so it sits on the HUD's edge and never over the
+	## lane or the fighting band (REQ-L01, REQ-L05, spec §4). Anchored to the top edge
+	## rather than to the bottom panel: the bottom panel's top edge is 592 and the ground
+	## line is 580, so anything measured up from it lands in the open lane. From y=50
+	## the four capped lines end by y=105, above the lane's 110 px mark.
 	## It ignores the mouse; there is nothing to click, it only records.
 	var box := VBoxContainer.new()
 	box.name = "EventLog"
 	box.add_theme_constant_override("separation", 1)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var panel_box := battle.hud_panel_box()
-	box.position = Vector2(10, panel_box.x - EVENT_LOG_LINES * 13.0 - 6.0)
+	box.position = Vector2(OVERVIEW_LEFT, TOP_EDGE_Y + 24.0)
 	_root.add_child(box)
 	return box
 
@@ -1001,9 +1006,13 @@ func _log_event(text: String) -> void:
 	var stamped := "%d:%02d  %s" % [int(battle.match_time) / 60, int(battle.match_time) % 60, text]
 	var line := _label(_event_log, stamped, DIM, 10)
 	line.name = "EventLine"
+	# Newest on top in the container's visual order too, so what is drawn matches
+	# _event_entries and the docstring.
+	_event_log.move_child(line, 0)
 	_event_entries.push_front(line)
 	while _event_entries.size() > EVENT_LOG_LINES:
 		var old: Control = _event_entries.pop_back()
+		_event_log.remove_child(old)
 		old.queue_free()
 
 
@@ -1428,9 +1437,10 @@ func _on_era_advanced(side: int, era_index: int) -> void:
 	_apply_era_theme()
 	_era_cue.visible = true
 	_era_cue_timer = float(battle.data.presentation().get("era_banner_seconds", 2.0))
-	# The same moment in the other two channels: the era cue of the sound pack, and one line in
-	# the event log, so a player who looked away from the banner still has the era on record.
-	_ui_sound("era")
+	# The same moment in the event log, so a player who looked away from the banner still
+	# has the era on record. The sound cue is not played here: the battle's _spawn_era_change()
+	# already plays the "era" cue - a second call this close would be swallowed by the cue's
+	# 500 ms cooldown and would double-trigger the legacy fallback.
 	var log_line := "Era reached: %s" % String(era.get("name", era_title))
 	if side != Battle.SIDE_PLAYER:
 		log_line = "Enemy era reached: %s" % String(era.get("name", era_title))

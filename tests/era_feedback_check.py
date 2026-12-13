@@ -11,11 +11,14 @@ the GDScript sources and the JSON data and asserts the UI/event code path is wir
   * battle.gd declares `era_advanced` and emits it from `advance_era` only after the
     era index actually moved (the signal means "reached", not "affordable")
   * hud.gd connects the signal to `_on_era_advanced`
-  * `_on_era_advanced` shows the banner (`_era_cue.visible = true`, label text set),
-    plays the "era" sound cue, and appends a stamped line to the event log - for both
-    sides, player and enemy
-  * the event log exists (`EventLog` container, capped at EVENT_LOG_LINES) and the
-    banner takes itself away when its timer expires
+  * `_on_era_advanced` shows the banner (`_era_cue.visible = true`, label text set)
+    and appends a stamped line to the event log - for both sides, player and enemy
+  * the "era" sound cue is played by the battle itself, exactly once:
+    `advance_era()` calls `_spawn_era_change()`, and `_spawn_era_change()` calls
+    `_audio.play("era")`; the HUD handler must not duplicate that call
+  * the event log exists (`EventLog` container, capped at EVENT_LOG_LINES, newest line
+    moved to the top with `move_child(line, 0)`), sits in the upper HUD margin
+    outside the open lane, and the banner takes itself away when its timer expires
   * the "era" cue resolves to real files: era-scoped variants in
     game/data/audio_cues.json exist on disk, and the legacy fallback
     game/assets/audio/era_advance.wav exists
@@ -34,7 +37,6 @@ from __future__ import annotations
 
 import json
 import re
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -120,9 +122,14 @@ def main() -> int:
     expect("_era_cue_timer <= 0.0" in process and "_era_cue.visible = false" in process,
            "the era banner never hides itself when its timer expires")
 
-    # --- The sound cue: the "era" cue fires on the era change. ---
-    expect('_ui_sound("era")' in handler or 'sound.play("era"' in handler,
-           "_on_era_advanced plays no sound cue")
+    # --- The sound cue: the battle itself plays "era" on the era change, once. ---
+    spawn_era = func_body(battle, "_spawn_era_change")
+    expect("_spawn_era_change(" in advance,
+           "advance_era() never calls _spawn_era_change() - no era sound, no field redress")
+    expect(spawn_era != "" and '_audio.play("era"' in spawn_era,
+           "_spawn_era_change() does not play the 'era' cue")
+    expect('_ui_sound("era")' not in handler,
+           "_on_era_advanced duplicates the 'era' cue _spawn_era_change() already played")
 
     # --- The event log: an entry is appended on the era change. ---
     expect("_log_event(" in handler,
@@ -134,9 +141,17 @@ def main() -> int:
     log_build = func_body(hud, "_build_event_log")
     expect('name = "EventLog"' in log_build,
            "the event log container is not named EventLog")
+    expect("panel_box" not in log_build,
+           "the event log is still positioned from the bottom panel edge, inside the open lane")
+    expect("TOP_EDGE_Y" in log_build,
+           "the event log is not placed in the upper HUD margin above the open lane")
     log_write = func_body(hud, "_log_event")
     expect("EVENT_LOG_LINES" in log_write and ("pop_back" in log_write or "remove_at" in log_write),
            "the event log is not capped at EVENT_LOG_LINES")
+    expect("move_child(line, 0)" in log_write,
+           "_log_event does not move the newest line to the top of the log")
+    expect("remove_child(old)" in log_write,
+           "_log_event frees a trimmed line without removing it from the container first")
 
     # --- Both sides are announced. ---
     expect("Battle.SIDE_PLAYER" in handler and "ENEMY" in handler.upper(),
