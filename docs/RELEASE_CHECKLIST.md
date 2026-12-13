@@ -123,7 +123,7 @@ Verification: each PNG exists in `reports/screenshots/`, shows the final pixel b
 ## Step 7 — Create the beta feedback form (owner: Jens)
 
 1. In Google Forms, create a new form titled `The Twelfth Age — Open Beta v0.1 Feedback`.
-2. Add the ten questions from `docs/release/ITCH_BETA_KIT.md` ("Playtester survey"), keeping the labelled `1-5` endpoints as labelled scales — **except Question 2, do not copy it verbatim**: the kit is flagged for doc drift (`P1-4` / `T-012`) and its difficulty answers list the obsolete tier names `Recruit / Regular / Veteran / Elite / Legend`. Reconcile `P1-4` / `T-012` first, or align Question 2 with the five shipped tier names from `game/data/balance.json` and `docs/factory/BETA_DECISIONS.md` (`Initiate / Soldier / Veteran / Tactician / Grandmaster`) before publishing the form.
+2. Add the ten questions from `docs/release/ITCH_BETA_KIT.md` ("Playtester survey"), keeping the labelled `1-5` endpoints as labelled scales — **except Question 2, do not copy it verbatim if the kit still drifts**: reconcile `P1-4` / `T-012` first, or align Question 2 with the five shipped tier names from `game/data/balance.json` and `docs/factory/BETA_DECISIONS.md` (`Easy / Normal / Harder / Nightmare / Impossible`) before publishing the form.
 3. Copy the form's share link. This closes `P1-8`.
 
 Verification: every question matches the reconciled kit text (Question 2 names the five shipped tiers); the link opens publicly without sign-in.
