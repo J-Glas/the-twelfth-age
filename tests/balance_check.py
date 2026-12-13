@@ -150,6 +150,23 @@ def main() -> int:
           "every declared armour class is carried by a row that wears it",
           str(sorted(set(armor_classes) - used_classes)))
 
+    # --- optional preferred_target and the preference bonus (issue #24) -----------------
+    # A row's optional preferred_target must be empty or a declared armour class, and the
+    # bonus the targeting rule subtracts for it must be a positive number. A typo in either
+    # would read as "no preference" and turn the declared counter into a silent no-op, which
+    # is exactly what this file exists to name (same failure mode as an undeclared type).
+    bonus = combat.get("target_preference_bonus")
+    check(isinstance(bonus, (int, float)) and float(bonus) > 0.0,
+          "combat declares a positive target_preference_bonus", str(bonus))
+    for rows in (unit_rows, structure_rows):
+        for row in rows:
+            if "preferred_target" not in row:
+                continue
+            preferred = row.get("preferred_target")
+            check(preferred == "" or preferred in armor_classes,
+                  f"{row['id']} preferred_target is empty or a declared armour class",
+                  str(preferred))
+
     # --- eras --------------------------------------------------------------------------
     indices = [int(era.get("index", -1)) for era in eras]
     check(indices == list(range(len(eras))), "era indices are 0..n-1 in order", str(indices))

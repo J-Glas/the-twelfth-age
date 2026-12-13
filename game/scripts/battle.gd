@@ -1432,9 +1432,12 @@ func _acquire_target(self_ref: Fighter):
 		if gap > self_ref.attack_range:
 			continue
 		# A base is the last thing to hit, never the first: prefer units and turrets at
-		# the same distance so a defender in front of the base soaks the damage.
+		# the same distance so a defender in front of the base soaks the damage. The
+		# preference bonus is guarded the same way, so even a future row that prefers
+		# 'neutral' can never make a base outrank a defender.
 		var weight := 0.0 if e.kind == "base" else -1.0
-		if self_ref.preferred_target != "" and e.armor_class == self_ref.preferred_target:
+		if e.kind != "base" and self_ref.preferred_target != "" \
+				and e.armor_class == self_ref.preferred_target:
 			weight -= preference_bonus
 		var score: float = gap + weight
 		if score < best_gap:
