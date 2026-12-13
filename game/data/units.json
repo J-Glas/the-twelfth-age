@@ -44,7 +44,7 @@
    "projectile_speed": 420,
    "splash_radius": 0,
    "bounty": 13,
-   "blurb": "Fires over the front line at unarmoured bodies; plate and shields waste its arrows. Backs away from threats. Every second uninterrupted shot at a base deals bonus damage."
+   "blurb": "Shoots past the front line to hunt cloth targets, wounded first. Backs away from threats. Every second uninterrupted shot at a base deals bonus damage."
   },
   {
    "id": "mythic_minotaur",

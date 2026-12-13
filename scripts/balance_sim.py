@@ -545,6 +545,8 @@ class BalanceSimulation:
             if other.kind != "base" and entity.preferred_target \
                     and other.armor_class == entity.preferred_target:
                 weight -= preference_bonus
+                if other.health < other.max_health:
+                    weight -= preference_bonus
             score = gap + weight
             if score < best_score:
                 best = other
