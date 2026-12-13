@@ -42,6 +42,19 @@ starts without crash, reaches a configurable minimum duration (`--min-duration S
 and ends cleanly on a base-fall result; the per-match durations and the log summary are
 printed as evidence and the harness exits non-zero on failure.
 
+`smoke_boot.py` (with unit tests in `test_smoke_boot.py`) is the headless boot-and-play
+smoke runner for issue #10: `python3 tests/smoke_boot.py` launches the game through the
+shipped entry point (`main_menu.tscn`) with `--smoke` (`game/scripts/selftest.gd`), starts a
+default match, simulates a bounded window (`--seconds`, default 30 s), advances through
+available player commands (camera pan, train, queue cancel, turret buy/sell, pause/resume,
+era special, base upgrade, era-advance check/advance, restart), asserts zero crashes or
+error-log entries, and writes `smoke_boot.log` + `report.json` under
+`reports/_smoke_boot/<UTC timestamp>/` (git-ignored). On Linux CI without Godot it verifies
+the static boot/command/data surface, records `engine_boot_status: "NOT VERIFIED"`, writes
+the log artifact with Windows manual-verification pointers (`docs/windows-verification.md`),
+and exits 0; use `--mode live` to require a Godot binary or `--replay FILE` to verify a
+captured `--smoke` log.
+
 **Windows-only verification is manual QA and never blocks CI.** The steps that need a
 Windows desktop — local Windows build (`scripts/package_windows_zip.ps1`), itch.io butler
 push dry-run, in-game visual playtest, gamepad/keyboard input pass — are listed in

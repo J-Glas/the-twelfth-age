@@ -19,25 +19,49 @@ class_name SelfTest
 const DT := 1.0 / 60.0
 
 
-static func requested() -> bool:
+static func _has_flag(flag: String) -> bool:
 	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
-		if arg == "--selftest":
+		if arg == flag:
 			return true
 	return false
 
 
-static func output_path() -> String:
+static func _flag_value(prefix: String, fallback: String = "") -> String:
 	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
-		if arg.begins_with("--selftest-out="):
-			return arg.split("=")[1]
-	return ""
+		if arg.begins_with(prefix):
+			return arg.substr(prefix.length())
+	return fallback
+
+
+static func requested() -> bool:
+	return _has_flag("--selftest")
+
+
+static func smoke_requested() -> bool:
+	return _has_flag("--smoke")
+
+
+static func output_path() -> String:
+	return _flag_value("--selftest-out=", "")
+
+
+static func smoke_output_path() -> String:
+	return _flag_value("--smoke-out=", "")
 
 
 static func seconds_limit() -> float:
-	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
-		if arg.begins_with("--seconds="):
-			return float(arg.split("=")[1])
-	return 600.0
+	return float(_flag_value("--seconds=", "600.0"))
+
+
+static func smoke_seconds_limit() -> float:
+	var raw := _flag_value("--smoke-seconds=", "")
+	if raw == "":
+		raw = _flag_value("--seconds=", "30.0")
+	return clampf(float(raw), 1.0, 600.0)
+
+
+static func smoke_seed() -> int:
+	return int(_flag_value("--smoke-seed=", "20261209"))
 
 
 ## The release metadata a shipped build must carry (REQ-H08). The values are read out of the
@@ -162,17 +186,7 @@ static func run(tree: SceneTree) -> int:
 	var kills := int(battle.economy[Battle.SIDE_PLAYER]["kills"]) 		if battle.economy.has(Battle.SIDE_PLAYER) else 0
 
 	# Restart must return the world to a clean starting state.
-	battle.restart()
-	var after := battle.snapshot()
-	if float(after["time"]) > 0.001:
-		failures.append("restart did not reset the clock")
-	if bool(after["ended"]):
-		failures.append("restart left the match ended")
-	if battle.units_of(Battle.SIDE_PLAYER).size() != 0:
-		failures.append("restart left units on the field")
-	var base := battle.base_of(Battle.SIDE_PLAYER)
-	if base == null or absf(base.health - base.max_health) > 0.001:
-		failures.append("restart did not restore the player base")
+	failures.append_array(_restart_failures(battle))
 
 	var verdict := {
 		"suite": "selftest",
@@ -187,14 +201,256 @@ static func run(tree: SceneTree) -> int:
 		"metadata": metadata(),
 		"failed": failures,
 	}
+	_write_verdict(output_path(), verdict)
+	return 0 if failures.is_empty() else 1
+
+
+static func _restart_failures(battle: Battle) -> PackedStringArray:
+	var errs: PackedStringArray = []
+	battle.restart()
+	var after := battle.snapshot()
+	if float(after["time"]) > 0.001:
+		errs.append("restart did not reset the clock")
+	if bool(after["ended"]):
+		errs.append("restart left the match ended")
+	if battle.units_of(Battle.SIDE_PLAYER).size() != 0:
+		errs.append("restart left units on the field")
+	var base := battle.base_of(Battle.SIDE_PLAYER)
+	if base == null or absf(base.health - base.max_health) > 0.001:
+		errs.append("restart did not restore the player base")
+	return errs
+
+
+static func _write_verdict(out_path: String, verdict: Dictionary) -> void:
 	var text := JSON.stringify(verdict)
 	print(text)
 	# A windowed release build is not attached to a console, so stdout is not a reliable
 	# channel for the verdict. Writing the same line to a requested path is.
-	var out := output_path()
-	if out != "":
-		var handle := FileAccess.open(out, FileAccess.WRITE)
+	if out_path != "":
+		var handle := FileAccess.open(out_path, FileAccess.WRITE)
 		if handle != null:
 			handle.store_string(text + "\n")
 			handle.close()
+
+
+static func _smoke_initial_commands(battle: Battle,
+		commands: Dictionary) -> PackedStringArray:
+	var errs: PackedStringArray = []
+	var cam_before := battle.camera_x
+	battle.pan_camera(120.0)
+	var cam_mid := battle.camera_x
+	battle.pan_camera(-120.0)
+	var cam_after := battle.camera_x
+	if is_nan(cam_before) or is_nan(cam_mid) or is_nan(cam_after):
+		errs.append("pan_camera produced NaN")
+	else:
+		commands["pan_camera"] = 2
+		print("SMOKE cmd pan_camera before=%.1f mid=%.1f after=%.1f"
+			% [cam_before, cam_mid, cam_after])
+
+	var roster := battle.data.roster(battle.era_index(Battle.SIDE_PLAYER))
+	if roster.is_empty():
+		errs.append("no unit is unlocked in the starting era")
+	else:
+		var first_unit := String(roster[0])
+		if battle.train_unit(Battle.SIDE_PLAYER, first_unit):
+			commands["train_unit"] = int(commands.get("train_unit", 0)) + 1
+			print("SMOKE cmd train_unit unit=%s" % first_unit)
+		else:
+			errs.append("initial train_unit failed for %s" % first_unit)
+		if battle.train_unit(Battle.SIDE_PLAYER, first_unit):
+			var queue := battle.queue_of(Battle.SIDE_PLAYER)
+			var cancel_idx := queue.size() - 1
+			var order_id := int(queue[cancel_idx].get("order_id", -1))
+			if battle.cancel_queued(Battle.SIDE_PLAYER, cancel_idx, order_id):
+				commands["cancel_queued"] = 1
+				print("SMOKE cmd cancel_queued order_id=%d" % order_id)
+			else:
+				errs.append("cancel_queued failed for order_id %d" % order_id)
+		else:
+			errs.append("second train_unit for cancel check failed")
+
+	if bool(battle.can_buy_turret(Battle.SIDE_PLAYER)["ok"]):
+		if battle.buy_turret(Battle.SIDE_PLAYER):
+			commands["buy_turret"] = 1
+			print("SMOKE cmd buy_turret turrets=%d"
+				% battle.turrets_of(Battle.SIDE_PLAYER).size())
+		else:
+			errs.append("buy_turret returned false despite can_buy_turret ok")
+
+	battle.toggle_pause()
+	var paused_ok := battle.paused
+	var frozen_t := battle.match_time
+	battle.step(DT)
+	var still_frozen := absf(battle.match_time - frozen_t) < 0.0001
+	battle.toggle_pause()
+	if not (paused_ok and still_frozen and not battle.paused):
+		errs.append("toggle_pause did not freeze and resume the simulation")
+	else:
+		commands["toggle_pause"] = 2
+		print("SMOKE cmd toggle_pause verified=true")
+	return errs
+
+
+static func _smoke_step_commands(battle: Battle, elapsed: float,
+		commands: Dictionary) -> void:
+	var side := Battle.SIDE_PLAYER
+	if int(commands.get("sell_turret", 0)) == 0 and elapsed >= 4.0 \
+			and not battle.turrets_of(side).is_empty():
+		if battle.sell_turret(side):
+			commands["sell_turret"] = 1
+			print("SMOKE cmd sell_turret t=%.2f" % elapsed)
+	if int(commands.get("use_special", 0)) == 0 \
+			and bool(battle.can_use_special(side)["ok"]):
+		if battle.use_special(side):
+			commands["use_special"] = 1
+			print("SMOKE cmd use_special t=%.2f" % elapsed)
+	elif int(commands.get("use_special", 0)) > 0 \
+			and int(commands.get("upgrade_base", 0)) == 0 \
+			and battle.supplies(side) >= battle.base_upgrade_cost(side):
+		if battle.upgrade_base(side):
+			commands["upgrade_base"] = 1
+			print("SMOKE cmd upgrade_base t=%.2f" % elapsed)
+
+	if bool(battle.can_advance_era(side)["ok"]):
+		if battle.advance_era(side):
+			commands["advance_era"] = int(commands.get("advance_era", 0)) + 1
+			print("SMOKE cmd advance_era ok=true era=%d t=%.2f"
+				% [battle.era_index(side), elapsed])
+	elif int(commands.get("advance_era_check", 0)) == 0 and elapsed >= 2.0:
+		var gate := battle.can_advance_era(side)
+		commands["advance_era_check"] = 1
+		print("SMOKE cmd advance_era_check ok=%s reason=%s t=%.2f"
+			% [str(gate["ok"]), String(gate["reason"]), elapsed])
+
+	if int(commands.get("use_special", 0)) > 0 \
+			and int(commands.get("upgrade_base", 0)) > 0:
+		var roster := battle.data.roster(battle.era_index(side))
+		for entry in roster:
+			var unit_id := String(entry)
+			if bool(battle.can_train(side, unit_id)["ok"]):
+				if battle.train_unit(side, unit_id):
+					commands["train_unit"] = int(commands.get("train_unit", 0)) + 1
+					print("SMOKE cmd train_unit unit=%s t=%.2f" % [unit_id, elapsed])
+				break
+
+
+## Bounded headless boot-and-play smoke pass (issue #10). Launched via `--smoke` through the
+## shipped `main_menu.tscn` entry point: starts a default match, simulates a bounded window
+## (`--smoke-seconds`, default 30 s), advances through available commands, verifies restart,
+## prints a clear trace plus one JSON verdict line, and exits 0 on success.
+static func run_smoke(tree: SceneTree) -> int:
+	var failures: PackedStringArray = []
+	var commands: Dictionary = {}
+	var seed_value := smoke_seed()
+	var limit := smoke_seconds_limit()
+	var out_path := smoke_output_path()
+	print("SMOKE boot entry=main_menu seed=%d seconds_limit=%.1f" % [seed_value, limit])
+
+	if not GameData.shared().ok():
+		failures.append("game data failed to load")
+		_write_verdict(out_path, {
+			"suite": "smoke_boot", "status": "FAIL", "failed": failures,
+		})
+		return 1
+
+	var packed: PackedScene = load("res://scenes/battle.tscn")
+	if packed == null:
+		failures.append("battle.tscn did not load")
+		_write_verdict(out_path, {
+			"suite": "smoke_boot", "status": "FAIL", "failed": failures,
+		})
+		return 1
+
+	var battle := packed.instantiate() as Battle
+	if battle == null:
+		failures.append("battle.tscn has no Battle script")
+		_write_verdict(out_path, {
+			"suite": "smoke_boot", "status": "FAIL", "failed": failures,
+		})
+		return 1
+
+	var tier_id := GameData.shared().difficulty_default()
+	battle.setup({
+		"seed": seed_value,
+		"no_hud": true,
+		"player_ai": false,
+		"enemy_ai": true,
+		"show_effects": false,
+		"difficulty": tier_id,
+	})
+	tree.root.add_child(battle)
+	print("SMOKE match_start difficulty=%s era=%d supplies=%.0f" % [
+		tier_id, battle.era_index(Battle.SIDE_PLAYER), battle.supplies(Battle.SIDE_PLAYER),
+	])
+	if battle.data_failed or not battle.data.ok():
+		failures.append("battle failed to initialize game data")
+
+	failures.append_array(_smoke_initial_commands(battle, commands))
+
+	var elapsed := 0.0
+	var steps := 0
+	var action_timer := 0.0
+	var next_log := 10.0
+	while not battle.ended and elapsed < limit:
+		battle.step(DT)
+		elapsed += DT
+		steps += 1
+		action_timer -= DT
+		if action_timer <= 0.0 and not battle.ended:
+			action_timer = 0.75
+			_smoke_step_commands(battle, elapsed, commands)
+		if elapsed >= next_log:
+			next_log += 10.0
+			print("SMOKE tick t=%.2f era=%d supplies=%.0f xp=%.1f units=%d enemy_units=%d" % [
+				elapsed,
+				battle.era_index(Battle.SIDE_PLAYER),
+				battle.supplies(Battle.SIDE_PLAYER),
+				battle.experience(Battle.SIDE_PLAYER),
+				battle.units_of(Battle.SIDE_PLAYER).size(),
+				battle.units_of(Battle.SIDE_ENEMY).size(),
+			])
+
+	var snap := battle.snapshot()
+	if float(snap["time"]) <= 0.0:
+		failures.append("simulation clock did not advance")
+	var units_trained := int(battle.economy[Battle.SIDE_PLAYER]["units_trained"]) \
+		if battle.economy.has(Battle.SIDE_PLAYER) else 0
+	if units_trained < 1:
+		failures.append("no player unit finished training during the smoke window")
+	for req_cmd in ["pan_camera", "train_unit", "cancel_queued", "buy_turret", "toggle_pause"]:
+		if int(commands.get(req_cmd, 0)) < 1:
+			failures.append("command not exercised: %s" % req_cmd)
+	if not battle.ended and limit >= 10.0:
+		for mid_cmd in ["sell_turret", "use_special"]:
+			if int(commands.get(mid_cmd, 0)) < 1:
+				failures.append("command not exercised: %s" % mid_cmd)
+	if not battle.ended and limit >= 25.0 and int(commands.get("upgrade_base", 0)) < 1:
+		failures.append("command not exercised: upgrade_base")
+
+	var restart_errs := _restart_failures(battle)
+	failures.append_array(restart_errs)
+	if restart_errs.is_empty():
+		commands["restart"] = 1
+		print("SMOKE cmd restart verified=true")
+
+	var verdict := {
+		"suite": "smoke_boot",
+		"status": "FAIL" if not failures.is_empty() else "PASS",
+		"seed": seed_value,
+		"difficulty": tier_id,
+		"seconds_limit": limit,
+		"simulated_seconds": round(elapsed * 100.0) / 100.0,
+		"steps": steps,
+		"ended": bool(snap["ended"]),
+		"result": String(snap["result"]),
+		"player_era": int(snap["sides"]["player"]["era"]),
+		"enemy_era": int(snap["sides"]["enemy"]["era"]),
+		"units_trained": units_trained,
+		"commands": commands,
+		"metadata": metadata(),
+		"failed": failures,
+	}
+	battle.free()
+	_write_verdict(out_path, verdict)
 	return 0 if failures.is_empty() else 1
