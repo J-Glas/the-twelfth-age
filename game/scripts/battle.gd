@@ -101,6 +101,11 @@ class Fighter extends RefCounted:
 	## (`preferred_target` in units.json). `_acquire_target` reads it, so a counter
 	## preference is a data edit and not a branch per unit. "" means no preference.
 	var preferred_target: String = ""
+	## The movement trait behind a skirmisher row: when a unit's data row declares
+	## `kite_radius` in units.json, the nearest enemy inside that radius is retreated
+	## from at move_speed instead of being traded with. 0 (the default) means no kiting,
+	## so every body without the field moves exactly as before.
+	var kite_radius: float = 0.0
 	var bounty: float = 0.0
 	var alive: bool = true
 	var cooldown: float = 0.0
@@ -1565,15 +1570,22 @@ func _tick_fighters(delta: float) -> void:
 func _unit_think(f: Fighter, delta: float) -> void:
 	var target = _acquire_target(f)
 	f.target = target
-	if target == null:
+	# A body with a kite radius answers a closing enemy with distance, not a stand:
+	# it backs away while its weapon cools and still fires when the shot is ready.
+	var threat = _kite_threat(f)
+	if threat != null:
+		f.state = "advance"
+		_move(f, delta, _away_from(f, threat))
+		_spawn_footfall(f)
+	elif target == null:
 		f.state = "advance"
 		_move(f, delta)
 		_spawn_footfall(f)
 		return
-	if f.cooldown <= 0.0:
+	if target != null and f.cooldown <= 0.0:
 		f.state = "attack"
 		_fire(f, target)
-	else:
+	elif threat == null:
 		f.state = "hold"
 
 
@@ -1601,12 +1613,35 @@ func _base_retaliate(base: Fighter) -> void:
 		_apply_damage(base.side, best, base.damage, 0.0, base.attack_type)
 
 
-func _move(f: Fighter, delta: float) -> void:
-	var direction := 1.0 if f.side == SIDE_PLAYER else -1.0
+func _move(f: Fighter, delta: float, direction: float = 0.0) -> void:
+	if direction == 0.0:
+		direction = 1.0 if f.side == SIDE_PLAYER else -1.0
 	f.x += direction * f.move_speed * delta
 	var low := 50.0
 	var high := float(_bounds.get("width", 1280)) - 50.0
 	f.x = clamp(f.x, low, high)
+
+
+func _kite_threat(self_ref: Fighter):
+	## The nearest living enemy inside the body's declared kite radius, or null. The
+	## radius is per unit row (`kite_radius` in units.json), so the trait is a data edit
+	## and not a branch per unit; 0 means no kiting and every other body is unaffected.
+	if self_ref.kite_radius <= 0.0:
+		return null
+	var threat = null
+	var best_gap := INF
+	for e in entities:
+		if not e.alive or e.side == self_ref.side:
+			continue
+		var gap: float = abs(e.x - self_ref.x) - (e.radius + self_ref.radius)
+		if gap <= self_ref.kite_radius and gap < best_gap:
+			threat = e
+			best_gap = gap
+	return threat
+
+
+func _away_from(f: Fighter, threat: Fighter) -> float:
+	return -1.0 if threat.x > f.x else 1.0
 
 
 func _acquire_target(self_ref: Fighter):
@@ -2011,6 +2046,7 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.attack_type = String(row.get("attack_type", ""))
 	f.armor_class = String(row.get("armor_class", ""))
 	f.preferred_target = String(row.get("preferred_target", ""))
+	f.kite_radius = float(row.get("kite_radius", 0.0))
 	f.bounty = float(row.get("bounty", 0))
 	f.movable = true
 	f.state = "advance"
