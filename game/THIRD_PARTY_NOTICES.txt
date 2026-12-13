@@ -1,4 +1,4 @@
-AGE EVOLUTION - THIRD-PARTY NOTICES
+THE TWELFTH AGE - THIRD-PARTY NOTICES
 
 This file ships inside the build. The game's "Credits & Licences" screen (reachable from
 the main menu) reads it verbatim from the packaged game data, so the notice the player
@@ -6,13 +6,13 @@ can read is the notice that is in the pack, not a copy of it.
 
 
 --------------------------------------------------------------------------------
-AGE EVOLUTION
+THE TWELFTH AGE
 --------------------------------------------------------------------------------
 
-Age Evolution
+The Twelfth Age
 Copyright (c) 2026 Jens Glasbrenner. All rights reserved.
 
-The Age Evolution source code, design, data files and generated art are the property of
+The Twelfth Age source code, design, data files and generated art are the property of
 the project owner. No open-source licence is offered for them. The source repository's
 docs/LICENSES.md carries the full inventory of what is used and under which terms.
 

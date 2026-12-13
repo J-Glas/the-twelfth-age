@@ -83,11 +83,11 @@ so the script and the check cannot drift apart.
 
 ## Windows-only manual soak (not blocking CI)
 
-The exported `AgeEvolution.exe` accepts the same flags; run it from a console and capture
+The exported `TheTwelfthAge.exe` accepts the same flags; run it from a console and capture
 stdout:
 
 ```powershell
-AgeEvolution.exe -- --soak --fps-counter | Tee-Object reports\_soak\soak_manual.log
+TheTwelfthAge.exe -- --soak --fps-counter | Tee-Object reports\_soak\soak_manual.log
 ```
 
 Play (or let the AI play) full default matches for 15 minutes, then judge the log with

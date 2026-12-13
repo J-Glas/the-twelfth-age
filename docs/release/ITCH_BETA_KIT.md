@@ -1,4 +1,4 @@
-# itch.io Beta Kit — Age Evolution
+# itch.io Beta Kit — The Twelfth Age
 
 Date: 2026-12-13. Scope: copy for the free public open-beta store page. This file is
 the source copy for the itch.io page; every URL and form link is a clearly marked
@@ -15,7 +15,7 @@ lives in `docs/PLAYER_GUIDE.md`; the in-package player readme is
 
 ### Page title
 
-`[itch.io placeholder: page title — "Age Evolution - Open Beta v0.1"]`
+`[itch.io placeholder: page title — "The Twelfth Age - Open Beta v0.1"]`
 
 ### Short hook (store listing blurb)
 
@@ -24,7 +24,7 @@ enemy base before yours falls.**
 
 ### Full page draft
 
-**Age Evolution** is a free, offline, single-player 2D lane-war game for Windows x64.
+**The Twelfth Age** is a free, offline, single-player 2D lane-war game for Windows x64.
 Two bases face each other across one battlefield: your blue base on the left, the
 orange enemy on the right. Supplies trickle in, you choose which units to train, and
 your soldiers march, fight, and die on their own. Victory belongs to the side that
@@ -60,7 +60,7 @@ one, not to win through hidden tricks.
    `[itch.io placeholder: download link to the Windows .zip]`.
 2. Extract the whole archive into a new folder. Do not run the game from the ZIP
    preview window.
-3. Open the extracted folder and run `AgeEvolution.exe`.
+3. Open the extracted folder and run `TheTwelfthAge.exe`.
 
 There is no installer and no network connection is needed at any point. The beta
 executable is not commercially code-signed, so Windows SmartScreen may warn before
@@ -160,7 +160,7 @@ build, and non-Windows builds.
 The published page replaces or removes every marker below; this file is the source
 copy.
 
-- `[itch.io placeholder: page title — "Age Evolution - Open Beta v0.1"]`
+- `[itch.io placeholder: page title — "The Twelfth Age - Open Beta v0.1"]`
 - `[itch.io placeholder: download link to the Windows .zip]`
 - `[itch.io placeholder: comments section enabled on the itch.io page]`
 - `[INSERT GOOGLE FORM URL — not confirmed yet; do not invent one]`

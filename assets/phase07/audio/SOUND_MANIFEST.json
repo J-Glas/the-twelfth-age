@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "pack": "age-evolution-original-audio",
+ "pack": "the-twelfth-age-original-audio",
  "version": "2.0.0",
- "title": "Age Evolution - Rebuilt Original Audio",
+ "title": "The Twelfth Age - Rebuilt Original Audio",
  "about": "Original deterministic audio rebuilt in this repository by pipelines/regenerate_audio.py from seeded oscillators, envelopes and filtered noise. No recordings, samples, soundfonts, third-party music, model weights or network.",
  "deterministic": true,
  "determinism": "seed = first eight bytes of SHA-256('age-evolution-169/' + stable asset id); Python standard-library arithmetic only; no clock or OS randomness",

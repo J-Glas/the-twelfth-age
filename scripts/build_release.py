@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the deterministic, versioned release artifact for Age Evolution.
+"""Build the deterministic, versioned release artifact for The Twelfth Age.
 
 The artifact is a ZIP of the complete game client (every file under game/ the
 Godot runtime needs to launch), a VERSION.txt stamp, a machine-readable manifest
@@ -127,7 +127,7 @@ def sha256_file(path: Path) -> str:
 
 def version_stamp(version: str) -> bytes:
     text = (
-        "name=Age Evolution\n"
+        "name=The Twelfth Age\n"
         f"version={version}\n"
         "version_source=game/project.godot config/version\n"
     )
@@ -171,7 +171,7 @@ def build_release(root: Path = ROOT, output_dir: Path | None = None) -> dict[str
     out = (output_dir or (game_dir / "export" / "build")).resolve()
     out.mkdir(parents=True, exist_ok=True)
 
-    top = f"AgeEvolution-v{version}"
+    top = f"TheTwelfthAge-v{version}"
     files = collect_files(game_dir)
     if not files:
         raise BuildError(f"no shippable files found under {game_dir}")
@@ -204,7 +204,7 @@ def build_release(root: Path = ROOT, output_dir: Path | None = None) -> dict[str
         "archiveSha256": zip_sha256,
         "fileCount": len(entries),
         "files": manifest_files,
-        "name": "Age Evolution",
+        "name": "The Twelfth Age",
         "schema": 1,
         "topFolder": top,
         "version": version,

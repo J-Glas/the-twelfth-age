@@ -6,7 +6,7 @@ Read this file when you run a suite, capture a screenshot or build the Windows `
 
 | Task | Surface | Primary files |
 | --- | --- | --- |
-| `T-012` | Update the itch.io kit, build `Age Evolution - Open Beta v0.1`, run the full suite and the interactive visual QA | `docs/release/ITCH_BETA_KIT.md`, `docs/release/PACKAGING.md`, `scripts/export_windows.ps1`, `scripts/package_release.py`, `tests/run_suites.ps1` |
+| `T-012` | Update the itch.io kit, build `The Twelfth Age - Open Beta v0.1`, run the full suite and the interactive visual QA | `docs/release/ITCH_BETA_KIT.md`, `docs/release/PACKAGING.md`, `scripts/export_windows.ps1`, `scripts/package_release.py`, `tests/run_suites.ps1` |
 
 ## Gates
 
@@ -14,6 +14,7 @@ Every code commit passes all of these, and you read the output of each:
 
 - `powershell -File tests/run_suites.ps1 -Suite all`
 - `python tests/controller_check.py`
+- `python tests/player_docs_check.py`
 - `ruff check`
 - `gdlint game`
 - `Godot --headless --check-only`
