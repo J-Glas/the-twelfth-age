@@ -2994,6 +2994,8 @@ func _play(f: Fighter, animation: String, force: bool = false) -> void:
 				f.anim.self_modulate.a = 0.0
 			else:
 				f.anim.self_modulate.a = 1.0
+		if force and f.anim.animation == animation:
+			f.anim.stop()
 		f.anim.play(animation)
 
 
@@ -3097,10 +3099,12 @@ func _sync_views() -> void:
 			if not f.alive:
 				_play(f, "death")
 			elif f.hurt_timer > 0.0:
-				_play(f, "hit", true)
+				_play(f, "hit")
 			elif f.state == "advance":
 				_play(f, "walk")
-			elif f.state == "attack":
+			elif f.state == "attack" or (f.state == "hold"
+					and is_instance_valid(f.anim) and f.anim.animation == "attack"
+					and f.anim.is_playing()):
 				pass
 			else:
 				_play(f, "idle")

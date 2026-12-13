@@ -13,6 +13,12 @@ func _run_match() -> void:
 	var battle := preload("res://scenes/battle.tscn").instantiate() as Battle
 	battle.setup({"seed": MATCH_SEED, "player_ai": true})
 	root.add_child(battle)
+	check(battle.data.ok() and not battle.data_failed, "battle data loaded")
+	if not failures.is_empty():
+		battle.free()
+		print(JSON.stringify(summary("release_smoke")))
+		quit(1)
+		return
 	# Missing frames are silently omitted or replaced with a placeholder in play.
 	for unit_id in battle.data.units:
 		for side in Battle.SIDES:
@@ -43,13 +49,13 @@ func _run_match() -> void:
 	check(advanced.attack, "attack playback advanced")
 
 	# Once playback is verified, advance the same match without waiting for rendering.
-	var side := Battle.SIDE_PLAYER
+	var player_side := Battle.SIDE_PLAYER
 	var limit := float(battle.data.balance["match"]["time_limit_seconds"])
 	for tick in range(ceili(limit * FPS) + 1):
-		if battle.ended or battle.era_index(side) >= 1:
+		if battle.ended or battle.era_index(player_side) >= 1:
 			break
 		battle.step(1.0 / FPS)
-	var era := battle.era_index(side)
+	var era := battle.era_index(player_side)
 	check(era >= 1 or (battle.ended and battle.result != ""), "era reached or match decided")
 	var report := summary("release_smoke")
 	report.merge({"seed": MATCH_SEED, "era": era, "result": battle.result,
