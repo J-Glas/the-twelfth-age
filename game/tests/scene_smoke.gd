@@ -83,6 +83,7 @@ func _run_all() -> void:
 	_test_playtest_regressions()
 	_test_era_specials()
 	_test_era_turrets()
+	_test_turret_module_rendering()
 	_test_end_overlay()
 	_test_timed_music()
 	_test_era_cue()
@@ -1325,6 +1326,88 @@ func _test_era_turrets() -> void:
 		check(turret.attack_type == String(turret_row.get("attack_type", "")),
 			"REQ-A03 the turret on the field fights as its row says", turret.attack_type)
 	battle.free()
+
+func _test_turret_module_rendering() -> void:
+	var data := GameData.shared()
+	var field: Dictionary = data.balance.get("battlefield", {})
+	var slots := int(field.get("turret_max_slots", 0))
+	for era_index in range(data.era_count()):
+		var battle := BATTLE_SCENE.instantiate() as Battle
+		battle.setup({"seed": 71, "no_hud": true, "player_ai": false, "enemy_ai": false})
+		root.add_child(battle)
+		for side in Battle.SIDES:
+			battle.economy[side]["supplies"] = 100000.0
+			battle.economy[side]["experience"] = 100000.0
+			battle.buy_turret(side)
+		while battle.era_index(Battle.SIDE_PLAYER) < era_index:
+			for side in Battle.SIDES:
+				battle.advance_era(side)
+		var profile: Dictionary = data.visuals_for_era(era_index).get("turret", {})
+		var module_height := float(profile.get("module_height", 0.0))
+		for side in Battle.SIDES:
+			var base: Battle.Fighter = battle.base_of(side)
+			var base_height := float(base.node.get_meta("drawn_height", 0.0))
+			battle.economy[side]["supplies"] = 100000.0
+			while battle.turrets_of(side).size() < slots:
+				battle.buy_turret(side)
+			var previous_y := INF
+			for slot in range(slots):
+				var turret: Battle.Fighter = battle.turrets_of(side)[slot]
+				var art := turret.art_sprite as Sprite2D
+				check(art != null and art.region_enabled,
+					"issue-175 %s side %d slot %d clips its turret module"
+					% [data.era(era_index).get("id", ""), side, slot])
+				if art == null:
+					continue
+				check(is_equal_approx(art.region_rect.size.y, module_height),
+					"issue-175 %s side %d slot %d uses the declared module height"
+					% [data.era(era_index).get("id", ""), side, slot],
+					str(art.region_rect.size.y))
+				check(art.texture.get_height() > art.region_rect.size.y,
+					"issue-175 %s side %d slot %d omits the tower shaft"
+					% [data.era(era_index).get("id", ""), side, slot])
+				var drawn_height := float(turret.node.get_meta("drawn_height", 0.0))
+				check(drawn_height > 0.0 and drawn_height <= float(field.get("turret_mount_stack", 0.0)),
+					"issue-175 %s side %d slot %d is a compact module"
+					% [data.era(era_index).get("id", ""), side, slot], str(drawn_height))
+				check(base_height > drawn_height * 2.0,
+					"issue-175 %s side %d slot %d keeps the base dominant"
+					% [data.era(era_index).get("id", ""), side, slot],
+					"base %.1f, module %.1f" % [base_height, drawn_height])
+				check(turret.node.position == battle._turret_mount(side, slot)
+					and turret.node.position.y < previous_y,
+					"issue-175 %s side %d slot %d stacks vertically on the base"
+					% [data.era(era_index).get("id", ""), side, slot])
+				previous_y = turret.node.position.y
+				check(turret.node.get_node_or_null("Seat") == null
+					and turret.node.get_node_or_null("Sill") == null,
+					"issue-175 %s side %d slot %d has no shadow box"
+					% [data.era(era_index).get("id", ""), side, slot])
+				var visible_polygons := 0
+				for child in turret.node.get_children():
+					if child is Polygon2D and child.visible:
+						visible_polygons += 1
+				check(visible_polygons == 0,
+					"issue-175 %s side %d slot %d has no placeholder rectangle"
+					% [data.era(era_index).get("id", ""), side, slot])
+				var image := art.texture.get_image()
+				var frame_width := int(art.region_rect.size.x / float(maxi(art.hframes, 1)))
+				var transparent := 0
+				var solid := 0
+				for frame in range(art.hframes):
+					for y in range(int(art.region_rect.position.y), int(art.region_rect.end.y)):
+						for x in range(frame * frame_width, (frame + 1) * frame_width):
+							var alpha := image.get_pixel(x, y).a
+							if alpha == 0.0:
+								transparent += 1
+							elif alpha == 1.0:
+								solid += 1
+				var pixels := frame_width * int(art.region_rect.size.y) * art.hframes
+				check(transparent > 0 and solid > 0 and transparent * 2 > pixels,
+					"issue-175 %s side %d slot %d keeps the sprite background transparent"
+					% [data.era(era_index).get("id", ""), side, slot],
+					"%d transparent of %d" % [transparent, pixels])
+		battle.free()
 
 func _test_queue_clicks() -> void:
 	var battle := BATTLE_SCENE.instantiate() as Battle

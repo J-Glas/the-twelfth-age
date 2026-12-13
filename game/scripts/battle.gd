@@ -2741,7 +2741,6 @@ func _build_turret_view(f: Fighter) -> void:
 	node.set_meta("art", art_added)
 	f.art_sprite = node.get_node_or_null("Art") as Sprite2D
 	var drawn_height := _structure_drawn_height(node, height * fit)
-	_add_slot_seat(node, f.side)
 	var mount := _turret_mount(f.side, f.slot)
 	# The shot leaves the barrel on the slot, not the lane: a projectile that starts at the
 	# ground under a turret standing four metres up reads as a shot from nowhere.
@@ -2810,44 +2809,6 @@ func _build_base_view(base: Fighter) -> void:
 	base.base_label = node.get_node_or_null("BaseLabel") as Label
 
 
-func _add_slot_seat(node: Node2D, side: int) -> void:
-	## A mounted turret stands against the stone of the tower it is mounted on, and stone on
-	## stone is two browns in front of each other. The slot is therefore read the way a sprite
-	## on a wall has always been read: a shadowed inset with a sill under it, the sill in the
-	## side's own colour, so the niche says whose mount it is before the silhouette does. Both are built
-	## from the drawing's own box, so a new pack's turret art gets a niche that fits it without
-	## a number here changing.
-	var art := node.get_node_or_null("Art") as Sprite2D
-	if art == null or art.texture == null:
-		return
-	# The frame, not the canvas: a turret delivered as a sheet of four is one weapon wide.
-	var box := _art_frame_size(art) * art.scale
-	var seat := Polygon2D.new()
-	seat.name = "Seat"
-	var colour := TeamBadge.team_colour(side)
-	seat.polygon = PackedVector2Array([
-		Vector2(-box.x * 0.60, -box.y * 0.98),
-		Vector2(box.x * 0.60, -box.y * 0.98),
-		Vector2(box.x * 0.66, 0.0),
-		Vector2(-box.x * 0.66, 0.0),
-	])
-	seat.color = Color(0.03, 0.03, 0.04, 0.45)
-	node.add_child(seat)
-	var sill := Polygon2D.new()
-	sill.name = "Sill"
-	sill.polygon = PackedVector2Array([
-		Vector2(-box.x * 0.70, 0.0),
-		Vector2(box.x * 0.70, 0.0),
-		Vector2(box.x * 0.70, 4.0),
-		Vector2(-box.x * 0.70, 4.0),
-	])
-	sill.color = Color(colour.darkened(0.30), 0.95)
-	node.add_child(sill)
-	# Behind the drawing, in front of the tower: the seat first, then the sill over its foot.
-	node.move_child(sill, art.get_index())
-	node.move_child(seat, art.get_index())
-
-
 func _structure_drawn_height(node: Node2D, declared: float) -> float:
 	## The height the building is actually drawn at, which is not the height it was declared
 	## at. A delivered texture is fitted inside the era's footprint by the smaller of the two
@@ -2858,7 +2819,7 @@ func _structure_drawn_height(node: Node2D, declared: float) -> float:
 	var art := node.get_node_or_null("Art") as Sprite2D
 	if art == null or art.texture == null:
 		return declared
-	return float(art.texture.get_height()) * absf(art.scale.y)
+	return _art_frame_size(art).y * absf(art.scale.y)
 
 
 func _damage_overlay(width: float, height: float, side: int) -> Polygon2D:
@@ -2901,8 +2862,18 @@ func _art_frame_size(sprite: Sprite2D) -> Vector2:
 	var texture: Texture2D = sprite.texture
 	if texture == null:
 		return Vector2.ZERO
-	return Vector2(float(texture.get_width()) / float(maxi(sprite.hframes, 1)),
-		float(texture.get_height()) / float(maxi(sprite.vframes, 1)))
+	var canvas := sprite.region_rect.size if sprite.region_enabled else texture.get_size()
+	return Vector2(canvas.x / float(maxi(sprite.hframes, 1)),
+		canvas.y / float(maxi(sprite.vframes, 1)))
+
+
+func _set_turret_module_region(sprite: Sprite2D, era: String) -> void:
+	var profile: Dictionary = _era_visual_for_era(era).get("turret", {})
+	var height := clampf(float(profile.get("module_height", sprite.texture.get_height())),
+		1.0, float(sprite.texture.get_height()))
+	sprite.region_enabled = true
+	sprite.region_filter_clip_enabled = true
+	sprite.region_rect = Rect2(0.0, 0.0, float(sprite.texture.get_width()), height)
 
 
 func _fit_structure_art(sprite: Sprite2D, box: Vector2, fit: float) -> void:
@@ -2946,6 +2917,8 @@ func _redress_structures(side: int) -> void:
 		sprite.texture = texture
 		sprite.hframes = int(art.get("frames", 1))
 		sprite.frame = clampi(sprite.frame, 0, maxi(sprite.hframes - 1, 0))
+		if kind == "turret":
+			_set_turret_module_region(sprite, era)
 		var new_frame := _art_frame_size(sprite)
 		var factor: float = minf(drawn.y / maxf(new_frame.y, 1.0),
 			drawn.x / maxf(new_frame.x, 1.0))
@@ -2974,6 +2947,8 @@ func _add_structure_art(node: Node2D, kind: String, side: int, height: float,
 	# A turret sheet carries its frames side by side, so the frame decides the fit, not the
 	# canvas: a sprite sliced into four and fitted by its full width is a quarter-size turret.
 	sprite.hframes = int(art.get("frames", 1))
+	if kind == "turret":
+		_set_turret_module_region(sprite, era)
 	# The take is fitted inside the footprint the era already declared — its height and the
 	# width the drawn shape used — so a detailed drawing of a wide building cannot grow past
 	# the hit box the rules give it. The smaller of the two scales wins, which keeps the
@@ -3104,6 +3079,8 @@ func _apply_worn_art(art: Sprite2D, kind: String, era: String, side: int,
 	var previous_frame := _art_frame_size(art)
 	art.texture = texture
 	art.hframes = int(riding.get("frames", 1))
+	if kind == "turret":
+		_set_turret_module_region(art, era)
 	# The takes of one structure are the same canvas, so the sprite keeps its scale and its
 	# planted feet. A take that is not the same canvas is refitted from the era's declared
 	# footprint rather than left at a scale that belonged to another drawing, at the same `fit`
