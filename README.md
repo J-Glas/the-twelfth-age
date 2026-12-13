@@ -19,10 +19,10 @@ third-party dependencies.
 | 03 | 12 archetypes x 5 cycles from declarative specs | gates green, cost model measured |
 | 03-rev | owner review: two units repaired, era-scaled beard rule | revised candidates pending re-review |
 
-The art direction is owner-accepted (`reports/human_acceptance.json`); the Phase 03
-candidates were accepted with two exceptions that were repaired afterwards and are
-now `REVISED_PENDING_REVIEW` in `reports/human_acceptance_phase03.json`.
-No individual asset is approved for the game and `game/` loads none of it.
+The art direction is owner-accepted (`reports/human_acceptance.json`), and the
+beta pixel package is integrated in `game/`. Asset review status, provenance and
+remaining provisional material are tracked in `reports/` rather than duplicated
+here.
 
 Reports: `reports/PHASE_01_REPORT.md`, `PHASE_02_REPORT.md`, `PHASE_02_1_REPORT.md`,
 `PHASE_03_REPORT.md`, `PHASE03_REVISION_REPORT.md`, `OVERNIGHT_REPORT.md`.
@@ -51,9 +51,12 @@ The game is playable now:
 tools/godot/Godot_v4.7.2-stable_win64_console.exe --path game
 ```
 
-Five eras, twelve units, turrets, base upgrades, an enemy AI, victory and defeat. Art is
-synced from the pipeline by `scripts/sync_game_assets.py`; 20 of 60 unit cycles are
-human-accepted and the other 40 are used as explicitly provisional art.
+The open-beta slice contains three eras, nine units, turrets, base reinforcement,
+era specials, five difficulty tiers and an enemy AI. Player-facing install,
+controls, objective, known-issue and bug-report documentation lives in
+`docs/PLAYER_GUIDE.md`; the short itch.io announcement copy is in
+`docs/release/BETA_ANNOUNCEMENT.md`. Game art is synced from the pipeline by
+`scripts/sync_game_assets.py`.
 
 ## Autonomous development
 
@@ -66,6 +69,7 @@ human-accepted and the other 40 are used as explicitly provisional art.
 ```
 
 Verification: `powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite all`.
+The player-documentation drift check is `python3 tests/player_docs_check.py`.
 
 ## Headless release smoke
 
@@ -108,6 +112,8 @@ Stop/cleanup: `scripts/stop_all.sh`, `scripts/cleanup.sh`.
 
 | Document | What it answers |
 |---|---|
+| `docs/PLAYER_GUIDE.md` | player install/run steps, controls, objective, eras, known issues, bug reports |
+| `docs/release/BETA_ANNOUNCEMENT.md` | short itch.io open-beta announcement copy |
 | `docs/ART_BIBLE.md` | the visual law: direction, proportions, contour, palette, beard rule |
 | `docs/ASSET_PIPELINE.md` | how an asset is produced, stage by stage |
 | `docs/ARCHITECTURE.md` | game architecture and planned systems |
@@ -118,7 +124,7 @@ Stop/cleanup: `scripts/stop_all.sh`, `scripts/cleanup.sh`.
 | `docs/LICENSES.md` | ownership split, third-party licences, commercial-use status |
 | `docs/BACKUP_AND_RECOVERY.md` | what is backed up, where, and how to restore |
 | `docs/RELEASE_PROCESS.md` | what a release may contain and how it is produced |
-| `docs/GAME_DESIGN.md`, `docs/ROADMAP.md` | product design and phase plan |
+| `docs/GAME_DESIGN_SPEC.md`, `docs/ROADMAP.md` | product design and phase plan |
 
 ## Ground rules
 

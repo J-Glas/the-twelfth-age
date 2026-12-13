@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Run the deterministic verification suites for Age Evolution.
 
@@ -20,9 +20,9 @@
 #>
 param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'package', 'duel', 'perf',
-                  'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
+                  'soak', 'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
                   'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty', 'era_feedback', 'sun_archer_role', 'soak')]
+                  'difficulty', 'era_feedback', 'sun_archer_role')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -252,6 +252,17 @@ try {
                     $output = $r.Output; $code = $r.Code
                 }
             }
+            'soak' {
+                $harness = Join-Path $root 'tests/soak_perf.py'
+                if (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"soak","status":"BLOCKED","checks":1,"detail":"tests/soak_perf.py does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $python @('tests/soak_perf.py', '--mode', 'godot')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
             'probe' {
                 $r = Invoke-Probe
                 $output = $r.Output; $code = $r.Code
@@ -393,7 +404,8 @@ try {
     $payload = [pscustomobject]@{
         generatedAt = (Get-Date).ToString('o')
         suites      = $results
-        status      = if (@($results | Where-Object { $_.status -eq 'FAIL' }).Count -eq 0) {
+        status      = if ($Suite -eq 'soak' -and $results[0].status -eq 'BLOCKED') { 'BLOCKED' }
+        elseif (@($results | Where-Object { $_.status -eq 'FAIL' }).Count -eq 0) {
             if (@($results | Where-Object { $_.status -eq 'BLOCKED' }).Count -gt 0) { 'PASS_WITH_BLOCKED' } else { 'PASS' }
         } else { 'FAIL' }
     }
@@ -403,7 +415,7 @@ try {
     $overallColour = switch ($payload.status) { 'PASS' { 'Green' } 'PASS_WITH_BLOCKED' { 'Yellow' } default { 'Red' } }
     Write-Host ("OVERALL: {0}" -f $payload.status) -ForegroundColor $overallColour
     if ($payload.status -eq 'FAIL') { exit 1 }
-    if ($payload.status -eq 'PASS_WITH_BLOCKED') { exit 3 }
+    if ($payload.status -in @('BLOCKED', 'PASS_WITH_BLOCKED')) { exit 3 }
     exit 0
 }
 finally {

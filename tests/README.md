@@ -19,6 +19,29 @@ plays the default match headless and fails on any crash or error-log entry; with
 frames as timestamped PNGs under `reports/_release_smoke/<UTC timestamp>/` (git-ignored).
 In a headless run the screenshots are reported PENDING, never taken.
 
+`test_smoke_evidence.py` is the pass/fail smoke half of the issue #10 release evidence:
+`pytest tests/ -k smoke` (or `python tests/test_smoke_evidence.py`) drives one default match
+from era 0 to era 1 (XP-only era advance, PR #29) and to the match end, asserts the run
+completes without fatal errors, and writes one evidence screenshot per era plus one at
+match end and a `summary.json` with the timings to `reports/_smoke_evidence/<UTC timestamp>/`
+(git-ignored). With a Godot binary on the host it plays `game/tests/match_duration.gd`
+live headless; without one it asserts the committed replay
+`tests/fixtures/smoke_default_match_replay.json` (same convention as
+`default_match_pacing_check.py --replay`). The harness exits non-zero when a check fails.
+Because a headless run has no rasteriser, its PNGs are labelled scripted evidence frames,
+not rendered screenshots; the real windowed captures stay the Windows-only manual step
+(`release_smoke.py -Interactive` / `release_screenshots.py -Interactive`, verify visually
+on the Windows desktop and record hashes in the PR).
+
+`test_match_smoke.py` is the self-contained pass/fail smoke gate (issue #10):
+`python -m pytest tests/test_match_smoke.py` (or `python tests/test_match_smoke.py`) plays the
+default match headless when a Godot binary is on the host and otherwise asserts the
+committed replay `tests/fixtures/smoke_default_match_replay.json`. It asserts the match
+starts without crash, reaches a configurable minimum duration (`--min-duration SECONDS` or
+`SMOKE_MIN_DURATION_SECONDS`, default 60 s), produces no ERROR/FATAL entries in the log,
+and ends cleanly on a base-fall result; the per-match durations and the log summary are
+printed as evidence and the harness exits non-zero on failure.
+
 **Windows-only verification is manual QA and never blocks CI.** The steps that need a
 Windows desktop — local Windows build (`scripts/package_windows_zip.ps1`), itch.io butler
 push dry-run, in-game visual playtest, gamepad/keyboard input pass — are listed in

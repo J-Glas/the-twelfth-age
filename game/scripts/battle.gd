@@ -65,6 +65,7 @@ const FX_SPECIAL := "era_special"
 const FX_KINDS := [FX_DUST, FX_DEBRIS, FX_MUZZLE, FX_FOOTFALL, FX_STRUCTURE, FX_RECRUIT,
 	FX_SMOKE, FX_SPECIAL]
 
+
 class Fighter extends RefCounted:
 	## One thing on the battlefield: a unit, a turret, or a base. They share a shape
 	## because they share the rules - every one of them is targetable, damageable and
@@ -123,6 +124,18 @@ class Fighter extends RefCounted:
 	var transition_ghost: Sprite2D = null
 	var transition_elapsed: float = 0.0
 	var health_fill: ColorRect = null
+	## Cached child nodes of `node`, resolved once when the view is built: `_sync_views` and
+	## the frame tickers run per entity per frame, and a get_node_or_null per body per frame
+	## is the most expensive thing a 60 fps match with many units can do.
+	var shadow: Node2D = null
+	var hp_bar: Node2D = null
+	var hp_full_width: float = 0.0
+	var hp_hide_when_full: bool = false
+	var art_sprite: Sprite2D = null
+	var body_poly: Polygon2D = null
+	var damage_overlay: Polygon2D = null
+	var base_label: Label = null
+
 
 # --- state ----------------------------------------------------------------------------
 
@@ -265,17 +278,21 @@ var _counter_wall_s: float = 0.0
 var _fps_layer: CanvasLayer = null
 var _fps_label: Label = null
 
+
 func _ready() -> void:
 	if entities.is_empty() and bases.is_empty() and not data_failed:
 		setup({})
+
 
 func audio() -> AudioDirector:
 	## The soundscape, so a verification suite can assert the cues resolved (REQ-L06).
 	return _audio
 
+
 func background() -> BattlefieldBackground:
 	## The backdrop, so a verification suite can assert on what was drawn (REQ-I01).
 	return _background
+
 
 func _field_era() -> int:
 	## The era the battlefield is dressed for: the furthest either side has advanced. The
@@ -286,6 +303,7 @@ func _field_era() -> int:
 		if economy.has(side):
 			furthest = maxi(furthest, era_index(side))
 	return furthest
+
 
 func _refresh_background() -> void:
 	## Rebuild the backdrop for the era the field has reached. Purely visual: it draws from
@@ -299,6 +317,7 @@ func _refresh_background() -> void:
 	_background.build(_bounds, String(data.era(era_of_field).get("id", "")),
 		data.palette_for_era(era_of_field), data.palette_composition(),
 		(era_row.get("scenery", []) as Array))
+
 
 # --- setup ------------------------------------------------------------------------------
 
@@ -370,6 +389,7 @@ func setup(options: Dictionary = {}) -> void:
 		hud.queue_free()
 		hud = null
 
+
 func _refuse_start() -> void:
 	## Everything a match needs lives in `res://data/`, so a broken data set means there is
 	## nothing to simulate. The world is emptied, the clock never starts, and the reason the
@@ -383,6 +403,7 @@ func _refuse_start() -> void:
 	screen.show_failure("The game data could not be read, so this match cannot start.",
 		data.errors)
 	add_child(screen)
+
 
 func _clear_world() -> void:
 	# Detach first, then free: a restart must not leave a frame in which two battlefields
@@ -399,6 +420,7 @@ func _clear_world() -> void:
 	_background = null
 	_props = null
 	hud = null
+
 
 func _build_layers() -> void:
 	## The draw order, back to front: the backdrop, the structures, the units on the depth
@@ -449,6 +471,7 @@ func _build_layers() -> void:
 	# silent under a suite, which has its own assertions about the same list.
 	ArtLibrary.report_missing()
 
+
 func _build_camera() -> void:
 	## One camera for the lane, created with the world and limited to it. The HUD is a
 	## CanvasLayer, so it never moves with the view.
@@ -467,18 +490,22 @@ func _build_camera() -> void:
 	camera_x = _camera_home()
 	_apply_camera()
 
+
 func _camera_home() -> float:
 	## Where the view starts: the player's base, left-hand side, which is where the first thing
 	## that happens happens.
 	return camera_min()
 
+
 func camera_min() -> float:
 	var view := view_width()
 	return view * 0.5
 
+
 func camera_max() -> float:
 	var width := lane_width()
 	return maxf(camera_min(), width - view_width() * 0.5)
+
 
 func lane_width() -> float:
 	## How wide the battlefield is, in world units. Public because the HUD draws the overview
@@ -487,10 +514,12 @@ func lane_width() -> float:
 	## lane the camera is panning (REQ-B07).
 	return maxf(float(_bounds.get("width", 1280)), 1.0)
 
+
 func ground_y() -> float:
 	## The y of the ground line, in world units. Public because the effect layer places a damage
 	## number relative to it, and the alternative was a second reader of the same balance row.
 	return _ground_y
+
 
 func hud_panel_box() -> Vector2:
 	## The bottom HUD panel as (y, height). The panel is the HUD's, but the numbers are the
@@ -499,6 +528,7 @@ func hud_panel_box() -> Vector2:
 	## is how the two ends of a panel drift apart.
 	return Vector2(float(_bounds.get("hud_bottom_panel_y", 620)),
 		float(_bounds.get("hud_bottom_panel_height", 100)))
+
 
 func view_width() -> float:
 	## The window's own width in world units. Read from the viewport, and falling back to the
@@ -514,17 +544,21 @@ func view_width() -> float:
 			view = measured
 	return clampf(view, 320.0, float(_bounds.get("width", 1280)))
 
+
 func set_camera_x(x: float) -> void:
 	camera_x = clampf(x, camera_min(), camera_max())
 	_apply_camera()
 
+
 func pan_camera(step: float) -> void:
 	set_camera_x(camera_x + step)
+
 
 func camera_fraction() -> float:
 	## 0 at the left limit, 1 at the right: what the overview strip paints.
 	var span := camera_max() - camera_min()
 	return 0.0 if span <= 0.0 else clampf((camera_x - camera_min()) / span, 0.0, 1.0)
+
 
 func _apply_camera() -> void:
 	if camera != null and is_instance_valid(camera):
@@ -534,6 +568,7 @@ func _apply_camera() -> void:
 		_background.set_view_offset(travelled)
 	if _props != null and is_instance_valid(_props):
 		_props.set_parallax(Vector2(-travelled, 0.0))
+
 
 func _pan_from_input(delta: float) -> void:
 	## Three ways to move the view, because a lane twice the window's width is only usable if
@@ -559,8 +594,10 @@ func _pan_from_input(delta: float) -> void:
 	if direction != 0.0:
 		pan_camera(direction * speed * delta)
 
+
 func _structure_z() -> int:
 	return int(data.balance_number("depth", "structure_z", 0))
+
 
 func _lane_z(x: float) -> int:
 	## The depth a body earns from where it stands on the lane: further along the lane is
@@ -572,9 +609,11 @@ func _lane_z(x: float) -> int:
 	var fraction: float = clamp(x / width, 0.0, 1.0)
 	return int(round(low + (high - low) * fraction))
 
+
 func _assign_unit_depth(f: Fighter) -> void:
 	if f.node != null and is_instance_valid(f.node):
 		f.node.z_index = _lane_z(f.x)
+
 
 func _build_side(side: int) -> void:
 	var era_index := int(data.balance.get("match", {}).get("starting_era", 0))
@@ -622,11 +661,13 @@ func _build_side(side: int) -> void:
 	entities.append(base)
 	_build_base_view(base)
 
+
 func _build_hud() -> void:
 	hud = BattleHud.new()
 	hud.name = "Hud"
 	hud.battle = self
 	add_child(hud)
+
 
 func _notify_queue_changed() -> void:
 	## One owner for the queue-refresh call, so the three places that change the queue cannot
@@ -636,19 +677,24 @@ func _notify_queue_changed() -> void:
 		return
 	hud.on_queue_changed()
 
+
 # --- public API used by the HUD, the AI and the tests -----------------------------------
 
 func supplies(side: int) -> float:
 	return float(economy.get(side, {}).get("supplies", 0.0))
 
+
 func experience(side: int) -> float:
 	return float(economy.get(side, {}).get("experience", 0.0))
+
 
 func era_index(side: int) -> int:
 	return int(economy.get(side, {}).get("era_index", 0))
 
+
 func base_of(side: int) -> Fighter:
 	return bases.get(side, null)
+
 
 func units_of(side: int) -> Array:
 	var out: Array = []
@@ -657,6 +703,7 @@ func units_of(side: int) -> Array:
 			out.append(e)
 	return out
 
+
 func turrets_of(side: int) -> Array:
 	var out: Array = []
 	for e in entities:
@@ -664,14 +711,18 @@ func turrets_of(side: int) -> Array:
 			out.append(e)
 	return out
 
+
 func population(side: int) -> int:
 	return units_of(side).size() + turrets_of(side).size()
+
 
 func population_cap() -> int:
 	return int(data.balance.get("match", {}).get("population_cap", 12))
 
+
 func _next_era_available(side: int) -> bool:
 	return era_index(side) + 1 < data.era_count()
+
 
 func era_advance_experience(side: int) -> float:
 	## What the next era costs, and the only thing it costs. Gold buys units, turrets and
@@ -682,6 +733,7 @@ func era_advance_experience(side: int) -> float:
 	if not _next_era_available(side):
 		return -1.0
 	return float(data.era(era_index(side) + 1).get("advance_experience", 0))
+
 
 func can_train(side: int, unit_id: String) -> Dictionary:
 	## One place decides whether a purchase is legal, so the player, the AI and the tests
@@ -706,6 +758,7 @@ func can_train(side: int, unit_id: String) -> Dictionary:
 		return {"ok": false, "reason": "paused"}
 	return {"ok": true, "reason": ""}
 
+
 func train_unit(side: int, unit_id: String) -> bool:
 	var check := can_train(side, unit_id)
 	if not bool(check["ok"]):
@@ -727,8 +780,10 @@ func train_unit(side: int, unit_id: String) -> bool:
 	_notify_queue_changed()
 	return true
 
+
 func queue_capacity() -> int:
 	return int(data.balance.get("economy", {}).get("queue_slots", 5))
+
 
 func build_seconds(unit_id: String) -> float:
 	## How long one unit takes to build. Per unit because it is a function of what the unit is:
@@ -738,6 +793,7 @@ func build_seconds(unit_id: String) -> float:
 		return maxf(0.1, float(row["build_seconds"]))
 	var per_cost := float(data.balance.get("economy", {}).get("build_seconds_per_cost", 0.08))
 	return maxf(0.1, float(row.get("cost", 10)) * per_cost)
+
 
 func complete_builds(side: int) -> int:
 	## Finish every build in a side's queue at once, through the same path a finished build
@@ -752,10 +808,12 @@ func complete_builds(side: int) -> int:
 			break
 	return built
 
+
 func queue_of(side: int) -> Array:
 	## The queue as data, in build order. A copy: the caller cannot edit the match's state by
 	## editing what it was handed.
 	return (economy.get(side, {}).get("queue", []) as Array).duplicate(true)
+
 
 func queue_progress(side: int, index: int = 0) -> float:
 	## 0..1 of the entry at `index`, and 0 for anything that is not there.
@@ -765,6 +823,7 @@ func queue_progress(side: int, index: int = 0) -> float:
 	var entry: Dictionary = queue[index]
 	var total := maxf(0.001, float(entry.get("build_seconds", 0.001)))
 	return clampf(float(entry.get("elapsed", 0.0)) / total, 0.0, 1.0)
+
 
 func cancel_queued(side: int, index: int, expected_id: int = -1) -> bool:
 	## Take a unit back out of the queue and refund every coin it cost. Cancelling is not a
@@ -785,10 +844,12 @@ func cancel_queued(side: int, index: int, expected_id: int = -1) -> bool:
 	_notify_queue_changed()
 	return true
 
+
 func special_of(side: int) -> Dictionary:
 	## The era special this side has unlocked right now, straight from the data. Empty when the
 	## file or the era has none, which the HUD shows as no button at all.
 	return data.special_for_era(era_index(side))
+
 
 func special_ready(side: int) -> float:
 	## How far through the charge the ability is, 0..1. The HUD paints this; nothing decides on
@@ -799,6 +860,7 @@ func special_ready(side: int) -> float:
 		return 1.0
 	var left := float(economy.get(side, {}).get("special_cooldown", 0.0))
 	return clampf(1.0 - left / cooldown, 0.0, 1.0)
+
 
 func can_use_special(side: int) -> Dictionary:
 	var row := special_of(side)
@@ -813,6 +875,7 @@ func can_use_special(side: int) -> Dictionary:
 	if supplies(side) < float(row.get("cost", 0.0)):
 		return {"ok": false, "reason": "not enough supplies"}
 	return {"ok": true, "reason": ""}
+
 
 func use_special(side: int) -> bool:
 	## Fire this side's era special. The damage goes through `_apply_damage`, the same path a
@@ -838,6 +901,7 @@ func use_special(side: int) -> bool:
 	special_fired.emit(side, String(row.get("id", "")))
 	return true
 
+
 func _compute_special_positions(side: int, row: Dictionary) -> Array:
 	var enemy := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
 	var strikes := maxi(1, int(row.get("strikes", 1)))
@@ -854,6 +918,7 @@ func _compute_special_positions(side: int, row: Dictionary) -> Array:
 		var share := 0.5 if strikes == 1 else float(index) / float(strikes - 1)
 		positions.append(low + span * (0.25 + share * 0.5))
 	return positions
+
 
 func _resolve_special_strikes(side: int, row: Dictionary, positions: Array) -> void:
 	## The strikes are spread across the enemy half of the lane rather than stacked on one body:
@@ -877,6 +942,7 @@ func _resolve_special_strikes(side: int, row: Dictionary, positions: Array) -> v
 		if _audio != null:
 			_audio.play(String(row.get("sound", "structure")), 0.0)
 
+
 func _queue_special_telegraph(side: int, row: Dictionary) -> void:
 	var positions := _compute_special_positions(side, row)
 	var markers := _spawn_special_telegraph_markers(positions, row)
@@ -892,6 +958,7 @@ func _queue_special_telegraph(side: int, row: Dictionary) -> void:
 	})
 	special_telegraphed.emit(side, String(row.get("id", "")), positions)
 
+
 func _spawn_special_telegraph_markers(positions: Array, row: Dictionary) -> Array:
 	var markers: Array = []
 	if not show_effects or _effect_layer == null or not is_instance_valid(_effect_layer):
@@ -906,6 +973,7 @@ func _spawn_special_telegraph_markers(positions: Array, row: Dictionary) -> Arra
 		_effect_layer.add_child(sprite)
 		markers.append(sprite)
 	return markers
+
 
 func _tick_pending_specials(delta: float) -> void:
 	for entry in pending_specials.duplicate():
@@ -928,12 +996,14 @@ func _tick_pending_specials(delta: float) -> void:
 			special_fired.emit(side, String(row.get("id", "")))
 			pending_specials.erase(entry)
 
+
 func _clear_pending_specials() -> void:
 	for entry in pending_specials:
 		for node in (entry.get("nodes", []) as Array):
 			if node != null and is_instance_valid(node):
 				(node as Node).queue_free()
 	pending_specials.clear()
+
 
 func _spawn_special_column(at: float, row: Dictionary) -> void:
 	## The ability's own mark: a column of the special's colour climbing from the ground where
@@ -950,6 +1020,7 @@ func _spawn_special_column(at: float, row: Dictionary) -> void:
 		_fx.spawn(FX_SPECIAL, at + _fx.jitter(-10.0, 10.0),
 			_ground_y - 16.0 - float(step) * 46.0, tint.lightened(0.06 + 0.05 * float(step)),
 			true, shape)
+
 
 func _tick_queue(delta: float) -> void:
 	## Build the head of each side's queue. One at a time, in the order they were bought: the
@@ -968,6 +1039,7 @@ func _tick_queue(delta: float) -> void:
 		_spawn_recruit(side)
 		_notify_queue_changed()
 
+
 func can_advance_era(side: int) -> Dictionary:
 	## Experience is the whole price (docs/factory/BETA_DECISIONS.md), so the bank is not
 	## consulted: a side that has fought enough climbs, whatever it has spent on the lane.
@@ -980,6 +1052,7 @@ func can_advance_era(side: int) -> Dictionary:
 	if paused:
 		return {"ok": false, "reason": "paused"}
 	return {"ok": true, "reason": ""}
+
 
 func advance_era(side: int) -> bool:
 	var check := can_advance_era(side)
@@ -1013,12 +1086,14 @@ func advance_era(side: int) -> bool:
 	era_advanced.emit(side, era_index(side))
 	return true
 
+
 func base_upgrade_cost(side: int) -> float:
 	var section: Dictionary = data.balance.get("base", {})
 	var base_cost := float(section.get("upgrade_cost_base", 90))
 	var growth := float(section.get("upgrade_cost_growth", 1.6))
 	var bought := int(economy[side].get("base_upgrades", 0))
 	return round(base_cost * pow(growth, bought) + era_index(side) * base_cost * 0.5)
+
 
 func _can_upgrade_base(side: int) -> Dictionary:
 	if ended:
@@ -1028,6 +1103,7 @@ func _can_upgrade_base(side: int) -> Dictionary:
 	if supplies(side) < base_upgrade_cost(side):
 		return {"ok": false, "reason": "not enough supplies"}
 	return {"ok": true, "reason": ""}
+
 
 func upgrade_base(side: int) -> bool:
 	var check := _can_upgrade_base(side)
@@ -1045,8 +1121,10 @@ func upgrade_base(side: int) -> bool:
 		_audio.play("build", 0.02)
 	return true
 
+
 func turret_row(side: int) -> Dictionary:
 	return data.turret_for_era(era_index(side))
+
 
 func can_buy_turret(side: int) -> Dictionary:
 	var row := turret_row(side)
@@ -1069,6 +1147,7 @@ func can_buy_turret(side: int) -> Dictionary:
 		return {"ok": false, "reason": "not enough supplies"}
 	return {"ok": true, "reason": ""}
 
+
 func _free_turret_slot(side: int) -> int:
 	## The lowest slot the side does not already stand on, or -1 when every slot is taken.
 	## Slots are read from the living turrets, not from how many there are: a count places
@@ -1082,6 +1161,7 @@ func _free_turret_slot(side: int) -> int:
 		if not taken.has(i):
 			return i
 	return -1
+
 
 func _turret_mount(side: int, slot: int) -> Vector2:
 	## Where a turret stands: on a slot of its own base tower, never on the lane in front of
@@ -1099,6 +1179,7 @@ func _turret_mount(side: int, slot: int) -> Vector2:
 	return Vector2(base_x + direction * (offset - spacing * float(slot)),
 		_ground_y - ground - stack * float(slot))
 
+
 func buy_turret(side: int) -> bool:
 	var check := can_buy_turret(side)
 	if not bool(check["ok"]):
@@ -1112,6 +1193,7 @@ func buy_turret(side: int) -> bool:
 		_audio.play("build", 0.02)
 	return true
 
+
 func _can_sell_turret(side: int) -> Dictionary:
 	if ended:
 		return {"ok": false, "reason": "match over"}
@@ -1120,6 +1202,7 @@ func _can_sell_turret(side: int) -> Dictionary:
 	if turrets_of(side).is_empty():
 		return {"ok": false, "reason": "no turret to sell"}
 	return {"ok": true, "reason": ""}
+
 
 func sell_turret(side: int) -> bool:
 	var check := _can_sell_turret(side)
@@ -1145,6 +1228,7 @@ func sell_turret(side: int) -> bool:
 		_audio.play("collect", 0.02)
 	return true
 
+
 func toggle_pause() -> void:
 	if ended and not paused:
 		return
@@ -1162,10 +1246,12 @@ func toggle_pause() -> void:
 	if _audio != null:
 		_audio.set_stream_paused(paused)
 
+
 func restart() -> void:
 	setup({"seed": _rng.seed, "player_ai": ai_controlled[SIDE_PLAYER],
 		"enemy_ai": ai_controlled[SIDE_ENEMY], "load_preferences": true,
 		"settings_path": _settings_path, "difficulty": difficulty_id})
+
 
 func save_preferences() -> bool:
 	if _audio == null:
@@ -1188,6 +1274,7 @@ func save_preferences() -> bool:
 	}, true)
 	return PresentationSettings.write(prefs, _settings_path)
 
+
 func set_reduced_motion(value: bool) -> void:
 	if reduced_motion == value:
 		return
@@ -1204,6 +1291,7 @@ func set_reduced_motion(value: bool) -> void:
 			f.transition_ghost = null
 		if f.anim != null and is_instance_valid(f.anim):
 			f.anim.self_modulate.a = 1.0
+
 
 # --- the simulation step ---------------------------------------------------------------
 
@@ -1231,6 +1319,7 @@ func step(delta: float) -> void:
 	_tick_attrition(delta)
 	_separate()
 	_check_end()
+
 
 func _tick_attrition(delta: float) -> void:
 	## A long match has to be decided by what the two sides did, not by the clock (REQ-H07,
@@ -1264,6 +1353,7 @@ func _tick_attrition(delta: float) -> void:
 	player.health = player_after
 	enemy.health = enemy_after
 
+
 func _process(delta: float) -> void:
 	_track_performance(delta)
 	if paused:
@@ -1276,6 +1366,7 @@ func _process(delta: float) -> void:
 	_tick_turret_frames(delta)
 	_tick_shake(delta)
 
+
 func _exit_tree() -> void:
 	# A normal quit mid-match still terminates the soak log properly; a crash cannot, and
 	# that difference is exactly the crash signal the log parser reads.
@@ -1283,11 +1374,13 @@ func _exit_tree() -> void:
 		_soak_end_reported = true
 		_emit_soak_end()
 
+
 static func _perf_flag(flag: String) -> bool:
 	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
 		if arg == flag:
 			return true
 	return false
+
 
 func _track_performance(delta: float) -> void:
 	## Frame-time bookkeeping for the on-screen counter and the soak log. Runs before the
@@ -1310,6 +1403,7 @@ func _track_performance(delta: float) -> void:
 	if ended and not _soak_end_reported:
 		_soak_end_reported = true
 		_emit_soak_end()
+
 
 func _frame_stats() -> Dictionary:
 	## FPS and frame-time percentiles over the last FRAME_WINDOW frames. The window is short
@@ -1452,28 +1546,35 @@ func _gold_multiplier() -> float:
 
 func _tick_fighters(delta: float) -> void:
 	var finished: Array = []
-	# A turret that dies leaves `entities` inside this loop, so the loop runs over a
-	# snapshot: erasing from an array while iterating it skips the next fighter.
-	for f in entities.duplicate():
+	# A turret that dies leaves `entities` inside this loop, so the loop walks the live
+	# array by index and only advances when the element at the index is still the fighter
+	# just processed: a removal at or before the index shifts an unvisited fighter onto it,
+	# a removal after it does not. Every surviving fighter is therefore ticked exactly
+	# once, in order - the same visits a `duplicate()` snapshot gave, without copying the
+	# whole entity array every frame.
+	var i := 0
+	while i < entities.size():
+		var f: Fighter = entities[i]
 		if f.kind == "base":
 			f.cooldown = max(0.0, f.cooldown - delta)
 			f.hurt_timer = max(0.0, f.hurt_timer - delta)
 			_base_retaliate(f)
-			continue
-		if not f.alive:
+		elif not f.alive:
 			if f.kind == "unit":
 				f.death_timer += delta
 				if f.death_timer > 1.4:
 					finished.append(f)
-			continue
-		f.cooldown = max(0.0, f.cooldown - delta)
-		f.hurt_timer = max(0.0, f.hurt_timer - delta)
-		if f.movable:
-			_unit_think(f, delta)
 		else:
-			_turret_think(f)
-		if ended:
-			return
+			f.cooldown = max(0.0, f.cooldown - delta)
+			f.hurt_timer = max(0.0, f.hurt_timer - delta)
+			if f.movable:
+				_unit_think(f, delta)
+			else:
+				_turret_think(f)
+			if ended:
+				return
+		if i >= entities.size() or entities[i] == f:
+			i += 1
 	for f in finished:
 		_remove(f)
 
@@ -1732,11 +1833,12 @@ func _tick_projectiles(delta: float) -> void:
 			p["node"].position = Vector2(p["x"], float(p["y"]))
 			var trail = p["node"].get_meta("trail", null)
 			if trail != null and is_instance_valid(trail):
-				var points: PackedVector2Array = (trail as Line2D).points
-				points.append(Vector2(p["x"], float(p["y"])))
-				while points.size() > 10:
-					points.remove_at(0)
-				(trail as Line2D).points = points
+				# add_point/remove_point mutate the Line2D in place; reading `points` first
+				# would copy the whole PackedVector2Array once per projectile per frame.
+				var line := trail as Line2D
+				line.add_point(Vector2(p["x"], float(p["y"])))
+				while line.get_point_count() > 10:
+					line.remove_point(0)
 	for p in done:
 		if p["node"] != null:
 			var trail = p["node"].get_meta("trail", null)
@@ -2019,6 +2121,7 @@ func _remove(f: Fighter) -> void:
 		f.node.queue_free()
 		f.node = null
 	_footstep_at.erase(f.uid)
+	_smoke_at.erase("turret%d" % f.uid)
 	entities.erase(f)
 
 
@@ -2424,7 +2527,9 @@ func flip_for(side: int, unit_id: String = "") -> bool:
 func _build_unit_view(f: Fighter) -> void:
 	var node := Node2D.new()
 	node.name = "Unit%d" % f.uid
-	node.add_child(_contact_shadow(f))
+	var shadow := _contact_shadow(f)
+	node.add_child(shadow)
+	f.shadow = shadow
 	var anim := AnimatedSprite2D.new()
 	anim.name = "Anim"
 	anim.centered = false
@@ -2497,6 +2602,7 @@ func _build_turret_view(f: Fighter) -> void:
 	body.polygon = _silhouette(outline, width, height)
 	body.color = TeamBadge.team_colour(f.side).darkened(0.30)
 	node.add_child(body)
+	f.body_poly = body
 	if profile.has("detail"):
 		var detail := Polygon2D.new()
 		detail.name = "Detail"
@@ -2514,6 +2620,7 @@ func _build_turret_view(f: Fighter) -> void:
 	if not art_added:
 		TeamBadge.add_fallback(node, f.side, height * fit, width * fit)
 	node.set_meta("art", art_added)
+	f.art_sprite = node.get_node_or_null("Art") as Sprite2D
 	var drawn_height := _structure_drawn_height(node, height * fit)
 	_add_slot_seat(node, f.side)
 	var mount := _turret_mount(f.side, f.slot)
@@ -2544,6 +2651,7 @@ func _build_base_view(base: Fighter) -> void:
 	body.polygon = _silhouette(outline, width, height)
 	body.color = TeamBadge.team_colour(base.side).darkened(0.38)
 	node.add_child(body)
+	base.body_poly = body
 	if profile.has("detail"):
 		var detail := Polygon2D.new()
 		detail.name = "Detail"
@@ -2559,8 +2667,11 @@ func _build_base_view(base: Fighter) -> void:
 	var art_added := _add_structure_art(node, "base", base.side, height, width)
 	if not art_added:
 		TeamBadge.add_fallback(node, base.side, height, width)
+	base.art_sprite = node.get_node_or_null("Art") as Sprite2D
 	var drawn_height := _structure_drawn_height(node, height)
-	node.add_child(_damage_overlay(width, drawn_height, base.side))
+	var overlay := _damage_overlay(width, drawn_height, base.side)
+	node.add_child(overlay)
+	base.damage_overlay = overlay
 	# No text over the building. The base's health is a bar in the HUD and a bar over the roof;
 	# a typed "BASE 1335 / 2100" floating in the sky beside it was a debug readout that made
 	# the field look like a developer panel (CREATIVE_DECISIONS.md, zero-slop rule).
@@ -2575,6 +2686,9 @@ func _build_base_view(base: Fighter) -> void:
 	node.z_index = _structure_z()
 	add_child(node)
 	base.node = node
+	# No view ever builds a BaseLabel (the typed readout was removed), but the lookup is
+	# cached anyway so the per-frame sync never walks the child list for it.
+	base.base_label = node.get_node_or_null("BaseLabel") as Label
 
 
 func _add_slot_seat(node: Node2D, side: int) -> void:
@@ -2789,12 +2903,17 @@ func _refresh_structure_damage() -> void:
 			var overlay := node.get_node_or_null("Damage")
 			if overlay != null:
 				(overlay as Polygon2D).visible = state != "sound"
+			if base.damage_overlay != null and is_instance_valid(base.damage_overlay):
+				base.damage_overlay.visible = state != "sound"
 			var body := node.get_node_or_null("Body")
 			if body != null:
 				(body as Polygon2D).color = TeamBadge.team_colour(base.side).darkened(
 					0.38 if state == "sound" else 0.50)
-			var art := node.get_node_or_null("Art") as Sprite2D
-			if art != null:
+			if base.body_poly != null and is_instance_valid(base.body_poly):
+				base.body_poly.color = TeamBadge.team_colour(base.side).darkened(
+					0.38 if state == "sound" else 0.50)
+			var art := base.art_sprite
+			if art != null and is_instance_valid(art):
 				_apply_worn_art(art, "base", String(data.era(era_index(base.side)).get("id", "")),
 					base.side, state)
 				var soot := 0.0 if state == "sound" else (0.18 if state == "scored" else 0.34)
@@ -2803,7 +2922,7 @@ func _refresh_structure_damage() -> void:
 				art.set_meta("base_modulate", base_tint)
 				art.modulate = base_tint
 				art.rotation = 0.0 if state == "sound" else 0.02
-		if state != "sound":
+		if not ended and state != "sound":
 			var last_smoke: float = float(_smoke_at.get(base.side, -10.0))
 			if match_time - last_smoke > 0.85:
 				_smoke_at[base.side] = match_time
@@ -2827,8 +2946,8 @@ func _refresh_turret_damage(turret: Fighter) -> void:
 	var state := _damage_state(fraction)
 	if String(node.get_meta("damage", "")) != state:
 		node.set_meta("damage", state)
-		var art := node.get_node_or_null("Art") as Sprite2D
-		if art != null:
+		var art := turret.art_sprite
+		if art != null and is_instance_valid(art):
 			_apply_worn_art(art, "turret", String(data.era(era_index(turret.side)).get("id", "")),
 				turret.side, state)
 			var soot := 0.0 if state == "sound" else (0.18 if state == "scored" else 0.34)
@@ -2837,7 +2956,7 @@ func _refresh_turret_damage(turret: Fighter) -> void:
 			art.set_meta("base_modulate", base_tint)
 			art.modulate = base_tint
 			art.rotation = 0.0 if state == "sound" else 0.03
-	if state == "sound":
+	if ended or state == "sound":
 		return
 	var key := "turret%d" % turret.uid
 	var last_smoke: float = float(_smoke_at.get(key, -10.0))
@@ -2912,6 +3031,13 @@ func _add_health_bar(node: Node2D, f: Fighter, y: float = -12.0,
 	# Above the body: the bar shares nothing with the ground ring's layer.
 	bar.z_index = 3
 	node.add_child(bar)
+	# The per-frame sync reads these from the fighter instead of walking meta lookups:
+	# `full_width` is the fill's width at build time, exactly what the old first-frame
+	# `set_meta` recorded, so the bar's geometry is unchanged.
+	fill.set_meta("full_width", width - 2.0)
+	f.hp_bar = bar
+	f.hp_full_width = width - 2.0
+	f.hp_hide_when_full = hide_when_full
 	return fill
 
 
@@ -3171,8 +3297,6 @@ func _play(f: Fighter, animation: String, force: bool = false) -> void:
 		if force:
 			f.anim.frame = 0
 			f.anim.frame_progress = 0.0
-			if f.anim.animation == animation:
-				f.anim.stop()
 		f.anim.play(animation)
 
 
@@ -3187,8 +3311,8 @@ func _tick_turret_frames(delta: float) -> void:
 		for turret in turrets_of(side):
 			if turret.node == null or not is_instance_valid(turret.node):
 				continue
-			var art := turret.node.get_node_or_null("Art") as Sprite2D
-			if art == null or art.hframes < 2:
+			var art := turret.art_sprite
+			if art == null or not is_instance_valid(art) or art.hframes < 2:
 				continue
 			turret.turret_fire = maxf(0.0, turret.turret_fire - delta)
 			var frame := 0
@@ -3275,12 +3399,13 @@ func _sync_views() -> void:
 			_assign_unit_depth(f)
 			if not f.alive:
 				_play(f, "death")
-			elif f.hurt_timer > 0.0:
-				_play(f, "hit")
 			elif f.state == "attack":
 				_play(f, "attack")
 			elif f.state == "advance":
-				_play(f, "walk")
+				if f.hurt_timer > 0.0:
+					_play(f, "hit")
+				else:
+					_play(f, "walk")
 			elif f.anim != null and f.anim.animation == "attack" and f.anim.is_playing():
 				pass
 			elif f.hurt_timer > 0.0:
@@ -3296,9 +3421,8 @@ func _sync_views() -> void:
 					var fade := 1.0 if f.death_timer <= 0.8 \
 						else clampf(1.0 - (f.death_timer - 0.8) / 0.6, 0.0, 1.0)
 					f.anim.modulate = Color(1.0, 1.0, 1.0, fade)
-					var shadow := f.node.get_node_or_null("ContactShadow") as Node2D
-					if shadow != null:
-						shadow.modulate.a = fade * 0.55
+					if f.shadow != null and is_instance_valid(f.shadow):
+						f.shadow.modulate.a = fade * 0.55
 				else:
 					f.anim.modulate = Color.WHITE
 			_apply_unit_motion(f)
@@ -3306,40 +3430,30 @@ func _sync_views() -> void:
 			_sync_structure_flash(f)
 		if f.health_fill != null and is_instance_valid(f.health_fill):
 			var ratio: float = clamp(f.health / max(f.max_health, 0.001), 0.0, 1.0)
-			var width: float = f.health_fill.get_meta("full_width", 74.0)
-			if not f.health_fill.has_meta("full_width"):
-				f.health_fill.set_meta("full_width", f.health_fill.size.x)
-				width = f.health_fill.size.x
-			f.health_fill.size.x = width * ratio
-			var hp_bar := f.health_fill.get_parent() as Node2D
-			if hp_bar != null:
+			f.health_fill.size.x = f.hp_full_width * ratio
+			if f.hp_bar != null and is_instance_valid(f.hp_bar):
 				if not f.alive:
-					hp_bar.visible = false
-				elif hp_bar.has_meta("hide_when_full") \
-						and bool(hp_bar.get_meta("hide_when_full")):
-					hp_bar.visible = ratio < 0.999
+					f.hp_bar.visible = false
+				elif f.hp_hide_when_full:
+					f.hp_bar.visible = ratio < 0.999
 	for side in SIDES:
 		var base: Fighter = bases.get(side, null)
 		if base != null and base.node != null and is_instance_valid(base.node):
 			_sync_structure_flash(base)
-			var label: Label = base.node.get_node_or_null("BaseLabel")
-			if label != null:
-				label.text = "BASE %d / %d" % [int(round(max(base.health, 0))),
+			if base.base_label != null and is_instance_valid(base.base_label):
+				base.base_label.text = "BASE %d / %d" % [int(round(max(base.health, 0))),
 					int(round(base.max_health))]
-			if base.health_fill != null:
-				var base_width: float = base.health_fill.get_meta("full_width", 138.0)
-				if not base.health_fill.has_meta("full_width"):
-					base.health_fill.set_meta("full_width", base.health_fill.size.x)
-					base_width = base.health_fill.size.x
-				base.health_fill.size.x = base_width * clamp(
+			if base.health_fill != null and is_instance_valid(base.health_fill):
+				base.health_fill.size.x = base.hp_full_width * clamp(
 					base.health / max(base.max_health, 0.001), 0.0, 1.0)
 
 
 func _sync_structure_flash(f: Fighter) -> void:
 	if f == null or f.node == null or not is_instance_valid(f.node):
 		return
-	var art := f.node.get_node_or_null("Art") as Sprite2D
-	if art != null:
+	# Cached at view build time: this runs per structure per frame.
+	var art := f.art_sprite
+	if art != null and is_instance_valid(art):
 		var base_modulate: Color = art.get_meta("base_modulate", _team_tint(f.side))
 		if flash_enabled and not reduced_motion and f.hurt_timer > 0.0 and f.alive:
 			var weight := clampf(f.hurt_timer / 0.12, 0.0, 1.0)
@@ -3347,8 +3461,8 @@ func _sync_structure_flash(f: Fighter) -> void:
 		else:
 			art.modulate = base_modulate
 		return
-	var body := f.node.get_node_or_null("Body") as Polygon2D
-	if body != null:
+	var body := f.body_poly
+	if body != null and is_instance_valid(body):
 		if flash_enabled and not reduced_motion and f.hurt_timer > 0.0 and f.alive:
 			body.modulate = HIT_FLASH_COLOUR
 		else:
@@ -3490,4 +3604,3 @@ func state_fingerprint() -> String:
 	## same seed and the same sequence of calls; a change to the rules that alters the match
 	## changes it.
 	return "\n".join(state_lines()).sha256_text()
-# gdlint: ignore=max-file-lines
