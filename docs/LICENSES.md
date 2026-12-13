@@ -25,8 +25,8 @@ the loop boundary. The owner-review copies and the indexed SFX sheet are under
 | --- | --- |
 | [menu.wav](../game/score/menu.wav) | Slow plucked call over sustained minor-add-nine pads, without drums |
 | [dawn.wav](../game/score/dawn.wav) | Mythic Dawn brings in breathy reed, pitched skin drums and a shifting shaker accent |
-| [empire.wav](../game/score/empire.wav) | Arcane Empire drops the call an octave, quickens the beat and adds low horn pulses and a second deep drum |
-| [orbit.wav](../game/score/orbit.wav) | Orbital accelerates again with a heavier bass, detuned pads, alternating stereo arpeggios, longer reflections and a flat second above the tonic |
+| [empire.wav](../game/score/empire.wav) | Arcane Empire drops the call an octave, quickens the beat and adds low horn pulses, a second deep drum and a flat second above the chord root in every fourth bar |
+| [orbit.wav](../game/score/orbit.wav) | Orbital accelerates again with a heavier bass, detuned pads, alternating stereo arpeggios, longer reflections and stacked minor-third harmony in every fourth bar |
 | [victory.wav](../game/score/victory.wav) | The call rises to the octave over a major chord |
 | [defeat.wav](../game/score/defeat.wav) | The same call slows and drops an octave into minor |
 

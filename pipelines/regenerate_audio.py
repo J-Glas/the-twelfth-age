@@ -28,6 +28,7 @@ LEGACY_DIR = ROOT / "assets" / "phase05" / "audio"
 REVIEW_DIR = ROOT / "assets" / "audio_review"
 MANIFEST_PATH = PACK_DIR / "SOUND_MANIFEST.json"
 REPORT_PATH = REVIEW_DIR / "report.json"
+TEXT_PAYLOAD_SUFFIXES = frozenset({".json", ".txt"})
 
 TRACKS = (
     ("menu", 80, 0, 16, False),
@@ -701,6 +702,17 @@ def json_bytes(payload: dict) -> bytes:
     return (json.dumps(payload, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
 
 
+def lf_normalized(payload: bytes) -> bytes:
+    return payload.replace(b"\r\n", b"\n")
+
+
+def generated_payload_matches(path: Path, expected: bytes) -> bool:
+    actual = path.read_bytes()
+    if path.suffix.lower() in TEXT_PAYLOAD_SUFFIXES:
+        return lf_normalized(actual) == lf_normalized(expected)
+    return actual == expected
+
+
 def content_hash(manifest: dict) -> str:
     digest = hashlib.sha256()
     for sound in sorted(manifest["sounds"], key=lambda row: row["file"]):
@@ -898,7 +910,7 @@ def check_assets(assets: dict[str, bytes]) -> int:
         path = ROOT / relative
         if not path.is_file():
             problems.append(f"missing: {relative}")
-        elif path.read_bytes() != payload:
+        elif not generated_payload_matches(path, payload):
             problems.append(f"stale: {relative}")
     for problem in problems[:30]:
         print(problem, file=sys.stderr)
