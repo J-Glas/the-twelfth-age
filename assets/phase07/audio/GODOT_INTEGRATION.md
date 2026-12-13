@@ -21,7 +21,7 @@ research/opencode/audio/
   tools/sync_audio.ps1       copy-only sync into the game, opt-in
 ```
 
-190 files, 25 events. `SOUND_MANIFEST.json` gives, per file: path, event,
+193 files, 26 events. `SOUND_MANIFEST.json` gives, per file: path, event,
 bus, era/selector, loop flag, duration, peak/RMS, suggested trim, polyphony,
 pitch jitter and cooldown. Read it rather than hard-coding filenames.
 
@@ -125,6 +125,7 @@ jitter.
 | turret built or base upgraded | `play("structure.built", era_id)` |
 | supply tick / pickup | `play("economy.collect", "coin")` |
 | era advanced | `duck("Music", -4, 0.5)` then `play("progression.era_advanced", new_era_id)`, then `set_music(new_era_id)` and `set_ambience(new_era_id)` |
+| era special fired | `play("special.era_special", current_era_id)` |
 | menu hover / click / back | `play("ui.hover")`, `play("ui.click")`, `play("ui.back")` |
 | cannot afford a unit | `play("ui.denied")` |
 | match won / lost | `play("result.victory")` / `play("result.defeat")` |

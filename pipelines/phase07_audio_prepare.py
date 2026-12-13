@@ -15,7 +15,7 @@ validates that manifest and writes two things:
 What it verifies before anything is derived - all of it fatal, because a cue that silently
 fails to resolve is a game that silently goes quiet:
 
-  * every one of the 190 files the manifest lists is on disk, and nothing else is;
+  * every one of the 193 files the manifest lists is on disk, and nothing else is;
   * every file parses as RIFF/WAVE PCM, 44.1 kHz, 16-bit;
   * its channel count and duration match what the manifest says;
   * its SHA-256 matches the manifest, so a truncated copy cannot pass as a good one.
@@ -64,6 +64,7 @@ CUE_EVENTS = {
     "structure": "base.damage",
     "recruit": "unit.trained",
     "era": "progression.era_advanced",
+    "special": "special.era_special",
     "victory": "result.victory",
     "defeat": "result.defeat",
     # Cues the previous nine-file pack had no material for, wired where the event already
@@ -227,10 +228,10 @@ def unreached(pack: dict, cues: dict) -> list[str]:
 
 
 def licence_block(pack: dict, rows: dict[str, dict]) -> str:
-    """The 190-row licence inventory, derived from the same manifest as everything else.
+    """The 193-row licence inventory, derived from the same manifest as everything else.
 
     `tests/asset_integrity.py` holds every shipped audio file to a recorded licence entry by
-    naming it in `docs/LICENSES.md`. Writing that list by hand for 190 files is a list that
+    naming it in `docs/LICENSES.md`. Writing that list by hand for 193 files is a list that
     drifts the first time the pack is re-delivered, so the pipeline that reads the pack writes
     it, between markers, and leaves the prose around it alone.
     """

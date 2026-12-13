@@ -3081,8 +3081,8 @@ func _test_backdrop_layers() -> void:
 	var sound := battle.audio()
 	check(sound != null, "REQ-L06 the match owns a soundscape")
 	if sound != null:
-		for cue in ["click", "melee", "ranged", "structure", "recruit", "era", "victory",
-				"defeat"]:
+		for cue in ["click", "melee", "ranged", "structure", "recruit", "era", "special",
+				"victory", "defeat"]:
 			check(sound.cue_names().has(cue), "REQ-L06 the %s cue resolved to a stream" % cue)
 		sound.set_sfx_volume(0.0)
 		check(is_equal_approx(sound.sfx_volume, 0.0),
@@ -3121,7 +3121,7 @@ func _test_backdrop_layers() -> void:
 	if FileAccess.file_exists(table_path):
 		var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(table_path))
 		var cues: Dictionary = table.get("cues", {})
-		check(cues.size() >= 25, "REQ-L06 every event in the pack answers a cue the game fires",
+		check(cues.size() >= 26, "REQ-L06 every event in the pack answers a cue the game fires",
 			str(cues.size()))
 		var absent: PackedStringArray = []
 		var files := {}
@@ -3138,7 +3138,7 @@ func _test_backdrop_layers() -> void:
 		check(files.size() == delivered,
 			"REQ-L06 the whole delivered pack is reachable, and none of it twice",
 			"%d reachable of %d delivered" % [files.size(), delivered])
-		check(delivered >= 190, "REQ-L06 the delivered pack is the whole 190 takes",
+		check(delivered >= 193, "REQ-L06 the delivered pack is the whole 193 takes",
 			str(delivered))
 
 		# The pack limits three cues to some ages on purpose (firearms exist in two ages, an
@@ -3185,12 +3185,41 @@ func _test_backdrop_layers() -> void:
 		check(unresolved.is_empty(), "REQ-L06 every cue resolves to a file that ships",
 			", ".join(unresolved))
 
+		for cue in sound.cue_names():
+			if cue == "music":
+				continue
+			var row: Dictionary = sound._cues.get(cue, {})
+			var variants: Array = row.get("variants", [])
+			if variants.is_empty():
+				continue
+			var expected := {}
+			for variant in variants:
+				expected[String((variant as Dictionary).get("file", ""))] = true
+			var seen := {}
+			sound._rng.seed = 20261213
+			for era in eras:
+				for _ in range(512):
+					var file := sound.resolve(String(cue), String(era))
+					if expected.has(file):
+						seen[file] = true
+					if seen.size() == expected.size():
+						break
+				if seen.size() == expected.size():
+					break
+			var missing_variants: PackedStringArray = []
+			for file in expected:
+				if not seen.has(file):
+					missing_variants.append(String(file))
+			check(missing_variants.is_empty(),
+				"REQ-L06 every %s variant is reachable across eras" % cue,
+				", ".join(missing_variants))
+
 		# The cue vocabulary the match actually fires. Named here rather than derived, because
 		# the point of the check is that a call site added later cannot invent a cue name.
 		for cue in ["click", "melee", "blunt", "ranged", "gun", "energy", "turret", "impact",
 				"structure", "collapse", "build", "recruit", "footstep", "death", "basedeath",
-				"collect", "era", "victory", "defeat", "hover", "confirm", "back", "denied",
-				"ambience", "music"]:
+				"collect", "era", "special", "victory", "defeat", "hover", "confirm", "back",
+				"denied", "ambience", "music"]:
 			check(sound.cue_names().has(cue),
 				"REQ-L06 the %s cue the match fires is in the pack" % cue)
 		sound.set_sfx_volume(0.7)

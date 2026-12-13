@@ -26,15 +26,20 @@ def read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def wav_info(path: Path) -> tuple[int, int, int, int, int, int]:
+def wav_samples(path: Path) -> tuple[array, int, int, int]:
     with wave.open(str(path), "rb") as stream:
         channels = stream.getnchannels()
         width = stream.getsampwidth()
         rate = stream.getframerate()
-        frames = stream.getnframes()
-        pcm = array("h", stream.readframes(frames))
+        pcm = array("h", stream.readframes(stream.getnframes()))
     if sys.byteorder == "big":
         pcm.byteswap()
+    return pcm, channels, width, rate
+
+
+def wav_info(path: Path) -> tuple[int, int, int, int, int, int]:
+    pcm, channels, width, rate = wav_samples(path)
+    frames = len(pcm) // channels
     peak = max((abs(value) for value in pcm), default=0)
     clipped = sum(1 for value in pcm if abs(value) >= 32767)
     return channels, width, rate, frames, peak, clipped
@@ -51,8 +56,8 @@ def main() -> int:
     check(manifest.get("deterministic") is True, "the pack declares deterministic generation")
     check(report.get("status") == "PENDING_OWNER_APPROVAL",
           "the listening pack does not claim owner approval")
-    check(len(sounds) == 190, "the complete take catalogue is still present", str(len(sounds)))
-    check(len(rows) >= 25, "every game cue remains represented", str(len(rows)))
+    check(len(sounds) == 193, "the complete take catalogue is still present", str(len(sounds)))
+    check(len(rows) >= 26, "every game cue remains represented", str(len(rows)))
 
     named: dict[str, int] = {}
     for cue, row in rows.items():
@@ -64,6 +69,24 @@ def main() -> int:
     check(all(count == 1 for count in named.values()), "no delivered take is named twice")
     check(cues.get("counts", {}).get("files") == len(delivered),
           "the cue table's file count agrees with the manifest")
+
+    specials = read_json(GAME / "data" / "specials.json").get("specials", [])
+    check(len(specials) == 3 and all(row.get("sound") == "special" for row in specials),
+          "all three era specials fire the dedicated special cue")
+    special = rows.get("special", {})
+    check(special.get("event") == "special.era_special",
+          "the special cue has its own deterministic sound event")
+    special_variants = special.get("variants", [])
+    check(len(special_variants) == 3
+          and {row.get("era") for row in special_variants}
+          == {"mythic_dawn", "arcane_empire", "orbital"},
+          "the special cue has one dedicated take for each game era")
+    special_sounds = [sound for sound in sounds if sound["event"] == "special.era_special"]
+    check(len(special_sounds) == 3
+          and len({sound["sha256"] for sound in special_sounds}) == 3
+          and all(sound["file"].startswith("sfx/progression/era_special_")
+                  for sound in special_sounds),
+          "the three era-special takes are distinct generated assets")
 
     hash_problems = []
     format_problems = []
@@ -127,17 +150,46 @@ def main() -> int:
     sheet = REVIEW / "sfx_sheet.wav"
     sheet_index = read_json(REVIEW / "sfx_sheet.json")
     entries = sheet_index.get("entries", [])
+    sheet_specials = [entry for entry in entries if entry.get("cue") == "special"]
+    check(len(sheet_specials) == 3
+          and {entry.get("era") for entry in sheet_specials}
+          == {"mythic_dawn", "arcane_empire", "orbital"},
+          "the SFX sheet includes every dedicated era-special take")
     sheet_problems = []
-    for entry in entries:
-        source = ROOT / entry["source"]
-        if not source.is_file() or entry["start_s"] < 0.0:
-            sheet_problems.append(str(entry.get("source", "")))
-    channels, width, rate, frames, peak, clipped = wav_info(sheet)
+    sheet_pcm, channels, width, rate = wav_samples(sheet)
+    frames = len(sheet_pcm) // channels
+    peak = max((abs(value) for value in sheet_pcm), default=0)
+    clipped = sum(1 for value in sheet_pcm if abs(value) >= 32767)
     if (channels, width, rate, clipped) != (2, 2, 44100, 0):
         sheet_problems.append("format")
     if peak / 32768.0 > 10.0 ** (-1.0 / 20.0):
         sheet_problems.append("peak")
-    if not entries or entries[-1]["start_s"] + entries[-1]["duration_s"] > frames / rate:
+    gap_before = round(0.35 * rate)
+    gap_after = round(0.18 * rate)
+    previous_end = 0
+    for index, entry in enumerate(entries):
+        source = ROOT / entry["source"]
+        if not source.is_file():
+            sheet_problems.append(str(entry.get("source", "")))
+            continue
+        clip, source_channels, source_width, source_rate = wav_samples(source)
+        start = round(float(entry["start_s"]) * rate)
+        gap_start = start - gap_before
+        expected_start = previous_end + gap_before + (gap_after if index else 0)
+        if (source_channels not in {1, 2} or source_width != 2 or source_rate != rate
+                or abs(float(entry["start_s"]) - start / rate) > 1e-6
+                or start != expected_start or gap_start < 0
+                or any(sheet_pcm[gap_start * 2:start * 2])):
+            sheet_problems.append(f"start {entry['source']}")
+        expected = (array("h", [value for sample in clip for value in (sample, sample)])
+                    if source_channels == 1 else clip)
+        end = start + len(clip)
+        if end * 2 > len(sheet_pcm) or sheet_pcm[start * 2:end * 2] != expected:
+            sheet_problems.append(f"audio {entry['source']}")
+        if abs(float(entry["duration_s"]) - len(clip) / source_rate) > 1e-6:
+            sheet_problems.append(f"duration {entry['source']}")
+        previous_end = end
+    if not entries or previous_end > frames:
         sheet_problems.append("index")
     check(not sheet_problems, "the SFX sheet is indexed, complete and unclipped",
           ", ".join(sheet_problems[:4]))

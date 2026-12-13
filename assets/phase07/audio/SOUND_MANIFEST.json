@@ -672,6 +672,25 @@
    "pick": "single",
    "notes": "Selector value is the *destination* era id. About 5 s; duck music by 4 dB while it plays."
   },
+  "special.era_special": {
+   "description": "The active era special fires its own signature attack.",
+   "category": "progression",
+   "bus": "SFX",
+   "selector": "era",
+   "selector_map": {
+    "stone": [
+     "era_special_stone_01"
+    ],
+    "medieval": [
+     "era_special_medieval_01"
+    ],
+    "futuristic": [
+     "era_special_futuristic_01"
+    ]
+   },
+   "pick": "single",
+   "notes": "One dedicated take per game era: lightning barrage, solar beam, then orbital laser and EMP."
+  },
   "ui.hover": {
    "description": "Pointer enters a control.",
    "category": "ui",
@@ -7628,6 +7647,114 @@
    "max_second_difference": 0.029663
   },
   {
+   "id": "era_special_stone_01",
+   "file": "sfx/progression/era_special_stone_01.wav",
+   "event": "special.era_special",
+   "category": "progression",
+   "bus": "SFX",
+   "family": "battle",
+   "era": "stone",
+   "selector_value": "stone",
+   "variant": 1,
+   "description": "Wrath of the Sky: three lightning strikes with thunder and debris.",
+   "tags": [
+    "special",
+    "lightning",
+    "stone"
+   ],
+   "channels": 1,
+   "loop": false,
+   "loop_mode": "none",
+   "recommended_db": 0.0,
+   "polyphony": 1,
+   "pitch_jitter": 0.0,
+   "cooldown_ms": 500,
+   "duration_s": 2.6,
+   "file_bytes": 229364,
+   "sha256": "adb9a44461066d4dbf19efe4f9eb15a412ef76684547adee0542702ac6e366cd",
+   "frames": 114660,
+   "sample_rate": 44100,
+   "bit_depth": 16,
+   "peak_dbfs": -5.0,
+   "rms_dbfs": -17.882,
+   "crest_db": 12.882,
+   "dc_offset": -0.0001804,
+   "clipped_samples": 0,
+   "max_second_difference": 0.050598
+  },
+  {
+   "id": "era_special_medieval_01",
+   "file": "sfx/progression/era_special_medieval_01.wav",
+   "event": "special.era_special",
+   "category": "progression",
+   "bus": "SFX",
+   "family": "battle",
+   "era": "medieval",
+   "selector_value": "medieval",
+   "variant": 1,
+   "description": "Solar Cataclysm: a rising solar beam and a bright harmonic burst.",
+   "tags": [
+    "special",
+    "solar",
+    "medieval"
+   ],
+   "channels": 1,
+   "loop": false,
+   "loop_mode": "none",
+   "recommended_db": 0.0,
+   "polyphony": 1,
+   "pitch_jitter": 0.0,
+   "cooldown_ms": 500,
+   "duration_s": 2.8,
+   "file_bytes": 247004,
+   "sha256": "e16dc8290b6d763fa13a28b40bcfd985b6f7a46517f3980470f8871676ba918d",
+   "frames": 123480,
+   "sample_rate": 44100,
+   "bit_depth": 16,
+   "peak_dbfs": -5.0,
+   "rms_dbfs": -13.693,
+   "crest_db": 8.692,
+   "dc_offset": 2.495e-05,
+   "clipped_samples": 0,
+   "max_second_difference": 0.062378
+  },
+  {
+   "id": "era_special_futuristic_01",
+   "file": "sfx/progression/era_special_futuristic_01.wav",
+   "event": "special.era_special",
+   "category": "progression",
+   "bus": "SFX",
+   "family": "battle",
+   "era": "futuristic",
+   "selector_value": "futuristic",
+   "variant": 1,
+   "description": "Orbital Strike: a satellite laser followed by an EMP pulse.",
+   "tags": [
+    "special",
+    "orbital",
+    "futuristic"
+   ],
+   "channels": 1,
+   "loop": false,
+   "loop_mode": "none",
+   "recommended_db": 0.0,
+   "polyphony": 1,
+   "pitch_jitter": 0.0,
+   "cooldown_ms": 500,
+   "duration_s": 3.0,
+   "file_bytes": 264644,
+   "sha256": "01e416da107dfd6cb0fd3de3f644b1fefee3891fc025d28b4b75f28082f7c5ab",
+   "frames": 132300,
+   "sample_rate": 44100,
+   "bit_depth": 16,
+   "peak_dbfs": -5.0,
+   "rms_dbfs": -15.027,
+   "crest_db": 10.027,
+   "dc_offset": 1.78e-06,
+   "clipped_samples": 0,
+   "max_second_difference": 0.159576
+  },
+  {
    "id": "victory_01",
    "file": "sfx/result/victory_01.wav",
    "event": "result.victory",
@@ -7699,12 +7826,12 @@
   }
  ],
  "totals": {
-  "sounds": 190,
-  "catalogue_entries": 190,
+  "sounds": 193,
+  "catalogue_entries": 193,
   "missing_from_disk": [],
-  "seconds": 516.05,
-  "bytes": 56039678,
-  "megabytes": 53.44,
+  "seconds": 524.45,
+  "bytes": 56780690,
+  "megabytes": 54.16,
   "by_category": {
    "impact": {
     "count": 30,
@@ -7784,11 +7911,11 @@
     "peak_db_max": -14.0
    },
    "progression": {
-    "count": 4,
-    "seconds": 20.0,
-    "bytes": 1764176,
+    "count": 7,
+    "seconds": 28.4,
+    "bytes": 2505188,
     "peak_db_min": -5.0,
-    "peak_db_max": -5.0
+    "peak_db_max": -4.0
    },
    "result": {
     "count": 4,
@@ -7813,5 +7940,5 @@
    }
   }
  },
- "content_hash": "39b4caef66f71350f74cd03321ee10c4048ce375b6b167d5f068e046bbbe5c39"
+ "content_hash": "640ac7d3b40772495bb64399bafd09cd2c963a3f1bb5c7784f705442dc98e34a"
 }

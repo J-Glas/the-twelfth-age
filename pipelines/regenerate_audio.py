@@ -597,6 +597,33 @@ def render_sfx(sound: dict, policy: dict) -> tuple[bytes, dict]:
     elif event == "economy.collect":
         add_ping(mix, 0.0, 740.0 + era_shift * 45.0, min(0.22, duration), 0.22, seed, -0.15)
         add_ping(mix, 0.09, 1110.0 + era_shift * 45.0, min(0.3, duration), 0.18, seed + 1, 0.18)
+    elif event == "special.era_special":
+        if era == "stone":
+            for index, at in enumerate((0.0, 0.42, 0.84)):
+                add_drum(mix, at, 58.0 - index * 6.0, min(0.78, duration - at), 0.72,
+                         seed + index, cutoff=280.0, noise_gain=0.5, drop=22.0)
+                mix_at(mix, sweep(round(min(0.34, duration - at) * RATE), 1800.0, 140.0,
+                                  release=0.24, curve=1.8), at, 0.18)
+            add_debris(mix, min(duration, 1.8), seed + 4, 0.12)
+        elif era == "medieval":
+            mix_at(mix, sweep(len(mix[0]), 180.0, 960.0, attack=0.16, release=0.65,
+                              curve=1.4), 0.0, 0.36)
+            for index, interval in enumerate((0, 7, 12, 19)):
+                add_note(mix, 0.28 + index * 0.11, duration * 0.52, 62 + interval,
+                         "bell", 0.17, -0.35 + index * 0.23, False, 0.008, 0.4, 1.1)
+            add_drum(mix, duration * 0.62, 52.0, min(0.9, duration * 0.3), 0.38,
+                     seed + 5, cutoff=360.0, noise_gain=0.2, drop=18.0)
+        else:
+            mix_at(mix, sweep(round(min(0.9, duration * 0.35) * RATE), 2400.0, 180.0,
+                              release=0.3, curve=1.5), 0.0, 0.44)
+            add_ping(mix, duration * 0.28, 1560.0, 0.34, 0.16, seed + 1, 0.2)
+            add_drum(mix, duration * 0.36, 64.0, min(0.8, duration * 0.3), 0.5,
+                     seed + 2, cutoff=520.0, noise_gain=0.24, drop=28.0)
+            for index, interval in enumerate((0, 3, 7, 12)):
+                add_note(mix, duration * 0.4 + index * 0.06, duration * 0.46,
+                         50 + interval, "synth", 0.15, -0.3 + index * 0.2,
+                         False, 0.04, 0.45, 1.6)
+            add_ping(mix, duration * 0.72, 920.0, 0.24, 0.12, seed + 3, -0.2)
     elif event == "progression.era_advanced":
         for index, interval in enumerate((0, 3, 7, 10, 12, 15, 19)):
             add_note(mix, 0.25 + index * 0.32, duration * 0.32, 50 + interval,
@@ -707,8 +734,8 @@ def build_sfx_sheet(manifest: dict, assets: dict[str, bytes]) -> tuple[bytes, li
     for cue, game_era, selector, sound in chosen:
         payload = assets["assets/phase07/audio/" + sound["file"]]
         clip, channels = decode_wav(payload)
-        start = len(pcm) / (2 * RATE)
         pcm.extend(array("h", [0]) * (gap_before * 2))
+        start = len(pcm) / (2 * RATE)
         if channels == 1:
             for sample in clip:
                 pcm.extend((sample, sample))

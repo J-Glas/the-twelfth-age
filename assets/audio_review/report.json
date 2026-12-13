@@ -98,18 +98,18 @@
   }
  },
  "pack": {
-  "files": 190,
-  "seconds": 651.906,
+  "files": 193,
+  "seconds": 660.306,
   "peak_dbfs_max": -4.0,
   "rms_dbfs_min": -28.0,
   "rms_dbfs_max": -11.394,
   "clipped_samples": 0,
-  "content_hash": "39b4caef66f71350f74cd03321ee10c4048ce375b6b167d5f068e046bbbe5c39"
+  "content_hash": "640ac7d3b40772495bb64399bafd09cd2c963a3f1bb5c7784f705442dc98e34a"
  },
  "listening": {
   "sfx_sheet": "assets/audio_review/sfx_sheet.wav",
   "sfx_sheet_index": "assets/audio_review/sfx_sheet.json",
-  "sfx_sheet_entries": 82,
+  "sfx_sheet_entries": 85,
   "sfx_sheet_peak_dbfs": -4.0
  },
  "checks": {

@@ -17,15 +17,15 @@
   "delivery_manifest": "assets/phase07/audio/SOUND_MANIFEST.json",
   "delivery_licence": "assets/phase07/audio/LICENSES.md"
  },
- "content_hash_as_delivered": "39b4caef66f71350f74cd03321ee10c4048ce375b6b167d5f068e046bbbe5c39",
+ "content_hash_as_delivered": "640ac7d3b40772495bb64399bafd09cd2c963a3f1bb5c7784f705442dc98e34a",
  "counts": {
-  "files": 190,
-  "events": 25,
-  "cues": 25,
-  "by_era": 179,
+  "files": 193,
+  "events": 26,
+  "cues": 26,
+  "by_era": 182,
   "loops": 10,
-  "seconds": 651.9,
-  "megabytes": 80.0
+  "seconds": 660.3,
+  "megabytes": 80.75
  },
  "cue_events": {
   "click": "ui.click",
@@ -34,6 +34,7 @@
   "structure": "base.damage",
   "recruit": "unit.trained",
   "era": "progression.era_advanced",
+  "special": "special.era_special",
   "victory": "result.victory",
   "defeat": "result.defeat",
   "footstep": "unit.footstep",
@@ -2686,6 +2687,48 @@
    "polyphony": 6,
    "pitch_jitter": 0.08,
    "cooldown_ms": 60
+  },
+  "sfx/progression/era_special_stone_01.wav": {
+   "id": "era_special_stone_01",
+   "event": "special.era_special",
+   "bus": "SFX",
+   "era": "stone",
+   "loop": false,
+   "duration_s": 2.6,
+   "bytes": 229364,
+   "sha256": "adb9a44461066d4dbf19efe4f9eb15a412ef76684547adee0542702ac6e366cd",
+   "gain_db": 0.0,
+   "polyphony": 1,
+   "pitch_jitter": 0.0,
+   "cooldown_ms": 500
+  },
+  "sfx/progression/era_special_medieval_01.wav": {
+   "id": "era_special_medieval_01",
+   "event": "special.era_special",
+   "bus": "SFX",
+   "era": "medieval",
+   "loop": false,
+   "duration_s": 2.8,
+   "bytes": 247004,
+   "sha256": "e16dc8290b6d763fa13a28b40bcfd985b6f7a46517f3980470f8871676ba918d",
+   "gain_db": 0.0,
+   "polyphony": 1,
+   "pitch_jitter": 0.0,
+   "cooldown_ms": 500
+  },
+  "sfx/progression/era_special_futuristic_01.wav": {
+   "id": "era_special_futuristic_01",
+   "event": "special.era_special",
+   "bus": "SFX",
+   "era": "futuristic",
+   "loop": false,
+   "duration_s": 3.0,
+   "bytes": 264644,
+   "sha256": "01e416da107dfd6cb0fd3de3f644b1fefee3891fc025d28b4b75f28082f7c5ab",
+   "gain_db": 0.0,
+   "polyphony": 1,
+   "pitch_jitter": 0.0,
+   "cooldown_ms": 500
   },
   "sfx/result/victory_01.wav": {
    "id": "victory_01",

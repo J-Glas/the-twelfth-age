@@ -4,7 +4,7 @@ class_name AudioDirector
 ## The soundscape (REQ-L06).
 ##
 ## Two packs answer the same cue names. The nine synthesised cues of `pipelines/phase05_audio.py`
-## still ship, and the studio's 190-file pack - staged by `pipelines/phase07_audio_prepare.py`
+## still ship, and the studio's 193-file pack - staged by `pipelines/phase07_audio_prepare.py`
 ## and read through `res://data/audio_cues.json` - answers the same names with an
 ## era-appropriate take. The table is what decides; the old files stay as the fallback, so a
 ## missing table or an unreadable WAV leaves the game with the sound it had, never with silence
@@ -201,6 +201,7 @@ func _pick(row: Dictionary, era: String) -> Dictionary:
 	## gives firearms to two ages on purpose and none to the other three, so a cue asked for in
 	## a stone age must still make a sound (REQ-L06).
 	var variants: Array = row.get("variants", [])
+	var exact: Array = []
 	var untagged: Array = []
 	var by_era: Dictionary = {}
 	for variant in variants:
@@ -209,13 +210,15 @@ func _pick(row: Dictionary, era: String) -> Dictionary:
 		var raw_era: Variant = (variant as Dictionary).get("era", "")
 		var variant_era := "" if raw_era == null else String(raw_era)
 		if variant_era == era:
-			return variant
-		if variant_era == "":
+			exact.append(variant)
+		elif variant_era == "":
 			untagged.append(variant)
 		else:
 			if not by_era.has(variant_era):
 				by_era[variant_era] = []
 			(by_era[variant_era] as Array).append(variant)
+	if not exact.is_empty():
+		return exact[_rng.randi_range(0, exact.size() - 1)]
 	if not untagged.is_empty():
 		## Several takes of the same cue exist so a repeated hit does not sound copied.
 		return untagged[_rng.randi_range(0, untagged.size() - 1)]

@@ -946,6 +946,27 @@
    "sha256": "5d6f0156ecefd3557d8b273d782300d0e623b1360a37b8dc99191e42c01f040d",
    "status": "PROVISIONAL"
   },
+  "audio/sfx/progression/era_special_futuristic_01.wav": {
+   "bytes": 264644,
+   "origin": "local_generation",
+   "phase": "phase07",
+   "sha256": "01e416da107dfd6cb0fd3de3f644b1fefee3891fc025d28b4b75f28082f7c5ab",
+   "status": "PROVISIONAL"
+  },
+  "audio/sfx/progression/era_special_medieval_01.wav": {
+   "bytes": 247004,
+   "origin": "local_generation",
+   "phase": "phase07",
+   "sha256": "e16dc8290b6d763fa13a28b40bcfd985b6f7a46517f3980470f8871676ba918d",
+   "status": "PROVISIONAL"
+  },
+  "audio/sfx/progression/era_special_stone_01.wav": {
+   "bytes": 229364,
+   "origin": "local_generation",
+   "phase": "phase07",
+   "sha256": "adb9a44461066d4dbf19efe4f9eb15a412ef76684547adee0542702ac6e366cd",
+   "status": "PROVISIONAL"
+  },
   "audio/sfx/projectile/arrow_impact_classical_01.wav": {
    "bytes": 39522,
    "origin": "local_generation",
@@ -2684,13 +2705,13 @@
   }
  },
  "counts": {
-  "audio": 199,
+  "audio": 202,
   "backdrops": 8,
   "ground": 8,
   "midground": 8,
   "props": 10,
   "structures": 56,
-  "total": 383,
+  "total": 386,
   "ui": 70
  },
  "phases": {

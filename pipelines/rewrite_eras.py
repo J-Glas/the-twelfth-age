@@ -143,13 +143,13 @@ TURRETS = [
 ## The era specials: one active ability per era, on a cooldown, with a cost in gold.
 SPECIALS = [
     dict(id="wrath_of_the_sky", name="Wrath of the Sky", era_index=0, cost=120, cooldown=32.0,
-         damage=95.0, radius=170.0, strikes=3, kind="barrage", sound="structure",
+         damage=95.0, radius=170.0, strikes=3, kind="barrage", sound="special",
          blurb="Three strikes of lightning down the enemy lane."),
     dict(id="solar_cataclysm", name="Solar Cataclysm", era_index=1, cost=180, cooldown=38.0,
-         damage=150.0, radius=190.0, strikes=2, kind="beam", sound="ranged",
+         damage=150.0, radius=190.0, strikes=2, kind="beam", sound="special",
          blurb="A focused beam that sweeps the enemy half of the field."),
     dict(id="orbital_strike", name="Orbital Strike", era_index=2, cost=260, cooldown=44.0,
-         damage=240.0, radius=210.0, strikes=2, kind="orbital", sound="structure",
+         damage=240.0, radius=210.0, strikes=2, kind="orbital", sound="special",
          blurb="A satellite laser, then the EMP that follows it."),
 ]
 
