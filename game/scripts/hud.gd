@@ -1756,6 +1756,10 @@ func _on_match_ended(result: String) -> void:
 		"defeat": "DEFEAT — your base has fallen.",
 		"draw": "DRAW — time ran out with both bases standing.",
 	}
+	if battle.base_of(Battle.SIDE_PLAYER).health > 0.0 \
+			and battle.base_of(Battle.SIDE_ENEMY).health > 0.0:
+		wording["victory"] = "VICTORY — ahead when time ran out."
+		wording["defeat"] = "DEFEAT — behind when time ran out."
 	_end_label.text = String(wording.get(result, result))
 	var snap := battle.snapshot()
 	var player: Dictionary = snap["sides"]["player"]
