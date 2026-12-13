@@ -975,7 +975,7 @@ func _test_strategy_accuracy_and_altered_balance() -> void:
 			elif fn == "ages.json" and typeof(parsed) == TYPE_DICTIONARY:
 				for e in parsed["eras"]:
 					if String(e["id"]) == "arcane_empire":
-						e["advance_cost"] = 900
+						e["advance_experience"] = 900
 						e["supply_per_second"] = 40
 			var out := FileAccess.open(tmp_dir + "/" + fn, FileAccess.WRITE)
 			out.store_string(JSON.stringify(parsed))
@@ -1017,12 +1017,19 @@ func _test_strategy_accuracy_and_altered_balance() -> void:
 			ranged_count = int(row["count"])
 	check(melee_count == 1 and ranged_count == 10,
 		"altered-balance affordability calculator updates unit counts dynamically")
-	# Era 1 payback recalculates from altered advance_cost (900) and supply_per_second (40)
+	# The era ladder reads its XP gate and its income straight from the altered data, and it
+	# does not invent a gold price for a step the rules charge experience for
+	# (docs/factory/BETA_DECISIONS.md).
 	var alt_era1: Dictionary = alt_cat.era(1)
 	var era0_rate := float(alt_cat.era(0)["supply_per_second"])
-	var expected_payback := 900.0 / (40.0 - era0_rate)
-	check(abs(float(alt_era1["payback_seconds"]) - expected_payback) < 0.1,
-		"altered-balance era payback_seconds recalculates dynamically")
+	check(is_equal_approx(float(alt_era1["advance_experience"]), 900.0),
+		"altered-balance era advance_experience recalculates dynamically",
+		str(alt_era1["advance_experience"]))
+	check(abs(float(alt_era1["income_gain"]) - (40.0 - era0_rate)) < 0.001,
+		"altered-balance era income_gain recalculates dynamically",
+		str(alt_era1["income_gain"]))
+	check(not alt_era1.has("advance_cost") and not alt_era1.has("payback_seconds"),
+		"the era catalog states no gold price for the advance", str(alt_era1.keys()))
 	# Live facts cheapest_unit updates
 	check(String(alt_cat.facts()["cheapest_unit"]) == String(alt_ranged["name"]),
 		"altered-balance facts update cheapest_unit dynamically")

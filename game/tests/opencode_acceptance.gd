@@ -174,7 +174,7 @@ func _test_era() -> void:
 	battle.economy[0]["supplies"] = 100000.0
 	check(not battle.advance_era(0), "ERA-01 era advance is refused without experience")
 	battle.economy[0]["experience"] = 100000.0
-	check(battle.advance_era(0), "ERA-02 era advance succeeds with both resources")
+	check(battle.advance_era(0), "ERA-02 era advance succeeds on experience alone")
 	check(battle.era_index(0) == 1, "ERA-03 the era index advances")
 	check(battle.data.roster(battle.era_index(0)).has("mythic_hoplite"),
 		"ERA-04 the new era's unit is unlocked")

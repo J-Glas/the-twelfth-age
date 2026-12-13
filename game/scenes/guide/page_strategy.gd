@@ -180,12 +180,11 @@ func _economy_lines(lines: VBoxContainer, supplies: float) -> void:
 		lines.add_child(GuideUI.label("◆ " + GuideText.t("calc.turret", {"count": int(floor(supplies / float(t["cost"]))),
 			"name": GuideText.turret_name(t), "cost": t["cost"]}), 14))
 	if era_index + 1 < g.catalog.era_count():
+		## The step's price is experience, so this line is not a share of the bank: no amount of
+		## supplies buys it (docs/factory/BETA_DECISIONS.md).
 		var next: Dictionary = g.catalog.era(era_index + 1)
-		var cost := float(next["advance_cost"])
-		var key := "calc.advance_ready" if supplies >= cost else "calc.advance"
-		lines.add_child(GuideUI.label("▶ " + GuideText.t(key, {
-			"pct": GuideText.pct(minf(1.0, supplies / cost) if cost > 0 else 1.0),
-			"cost": cost, "xp": next["advance_experience"]}), 14, GuideUI.BLUE))
+		lines.add_child(GuideUI.label("▶ " + GuideText.t("calc.advance", {
+			"xp": next["advance_experience"]}), 14, GuideUI.BLUE))
 	else:
 		lines.add_child(GuideUI.label("▶ " + GuideText.t("calc.final"), 14, GuideUI.DIM))
 	var reinforce: Array = g.catalog.base_upgrade_costs(era_index, 1)
@@ -263,13 +262,11 @@ func _advance() -> void:
 	var from: Dictionary = g.catalog.era(int(g.state["calc_era"]))
 	var to: Dictionary = g.catalog.era(int(g.state["calc_era"]) + 1)
 	box.add_child(GuideUI.label(
-		GuideText.t("advance.cost", {"cost": to["advance_cost"], "xp": to["advance_experience"]}), 16))
+		GuideText.t("advance.cost", {"xp": to["advance_experience"]}), 16))
 	box.add_child(GuideUI.label(
 		GuideText.t("advance.income",
 			{"from": from["supply_per_second"], "to": to["supply_per_second"]}), 14))
 	box.add_child(GuideUI.label(GuideText.t("advance.health", {"from": from["base_health"], "to": to["base_health"]}), 14))
-	if float(to.get("payback_seconds", 0.0)) > 0.0:
-		box.add_child(GuideUI.label(GuideText.t("advance.payback", {"s": to["payback_seconds"]}), 14, GuideUI.BLUE))
 	var names: PackedStringArray = []
 	for id in to["new_units"]:
 		names.append(GuideText.unit_name(g.catalog.unit(id)))

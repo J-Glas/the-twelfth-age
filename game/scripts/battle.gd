@@ -663,13 +663,12 @@ func _next_era_available(side: int) -> bool:
 	return era_index(side) + 1 < data.era_count()
 
 
-func _era_advance_cost(side: int) -> float:
-	if not _next_era_available(side):
-		return -1.0
-	return float(data.era(era_index(side) + 1).get("advance_cost", 0))
-
-
 func era_advance_experience(side: int) -> float:
+	## What the next era costs, and the only thing it costs. Gold buys units, turrets and
+	## reinforcement; the ladder is climbed with experience alone
+	## (docs/factory/BETA_DECISIONS.md, "XP only for Era Advance; Gold only for units and
+	## turrets"), so a player who spends everything on the lane does not lose the ladder with
+	## it.
 	if not _next_era_available(side):
 		return -1.0
 	return float(data.era(era_index(side) + 1).get("advance_experience", 0))
@@ -898,10 +897,10 @@ func _tick_queue(delta: float) -> void:
 
 
 func can_advance_era(side: int) -> Dictionary:
+	## Experience is the whole price (docs/factory/BETA_DECISIONS.md), so the bank is not
+	## consulted: a side that has fought enough climbs, whatever it has spent on the lane.
 	if not _next_era_available(side):
 		return {"ok": false, "reason": "final era"}
-	if supplies(side) < _era_advance_cost(side):
-		return {"ok": false, "reason": "not enough supplies"}
 	if experience(side) < era_advance_experience(side):
 		return {"ok": false, "reason": "not enough experience"}
 	if ended:
@@ -916,7 +915,6 @@ func advance_era(side: int) -> bool:
 	if not bool(check["ok"]):
 		refused.emit(side, String(check["reason"]))
 		return false
-	economy[side]["supplies"] = supplies(side) - _era_advance_cost(side)
 	economy[side]["era_index"] = era_index(side) + 1
 	var era := data.era(era_index(side))
 	var base: Fighter = bases[side]
@@ -1156,12 +1154,28 @@ func _process(delta: float) -> void:
 
 func _tick_economy(delta: float) -> void:
 	var cap := float(data.balance.get("economy", {}).get("supply_cap", 900))
+	var gold_multiplier := _gold_multiplier()
 	for side in SIDES:
 		var rate := float(data.era(era_index(side)).get("supply_per_second", 5.0))
-		rate *= _income_multiplier(side)
+		rate *= _income_multiplier(side) * gold_multiplier
 		economy[side]["supplies"] = min(cap, supplies(side) + rate * delta)
 		economy[side]["special_cooldown"] = maxf(0.0,
 			float(economy[side].get("special_cooldown", 0.0)) - delta)
+
+
+func _gold_multiplier() -> float:
+	## The anti-stalemate rule of docs/factory/BETA_DECISIONS.md: past
+	## `match.double_gold.starts_after_seconds` both sides earn at `multiplier` times their
+	## era's trickle. It is a rule about the clock and not about the tier, so the player's side
+	## is multiplied exactly like the AI's, and it reads the match's own time rather than a
+	## timer of its own that a replay could disagree with.
+	var cfg: Dictionary = data.balance.get("match", {}).get("double_gold", {})
+	var multiplier := float(cfg.get("multiplier", 1.0))
+	if multiplier <= 1.0:
+		return 1.0
+	if match_time < float(cfg.get("starts_after_seconds", 0.0)):
+		return 1.0
+	return multiplier
 
 
 func _tick_fighters(delta: float) -> void:
@@ -1805,11 +1819,10 @@ func _ai_decide(side: int) -> void:
 	## it advances, when it spends an ability - never a unit's numbers. A tier that multiplied a
 	## unit's health would be a slider; this is an opponent.
 	##
-	## The subtle part is the savings reserve. A policy that spends whenever it can afford
-	## anything never accumulates an era's cost, so it sits in the first era for the whole
-	## match; a policy that stops spending entirely loses its army and its base. The reserve
-	## is the middle: once the experience gate is met, supplies below the era cost are not
-	## spendable, and everything above it still trains units.
+	## Since the era advance is bought with experience and no gold
+	## (docs/factory/BETA_DECISIONS.md), the policy no longer saves for it: a bank held back is
+	## a lane that was not defended, and saving would buy nothing the experience gate does not
+	## already gate. What the tier still decides is how small the army may be when it climbs.
 	if ended:
 		return
 	var cfg := _ai_cfg()
@@ -1821,11 +1834,9 @@ func _ai_decide(side: int) -> void:
 
 	var army := units_of(side).size()
 	var min_army := int(cfg.get("min_army_before_era_up", 3))
-	var next_cost := _era_advance_cost(side)
-	var reserve := 0.0
-	# A side whose own half is being pushed does not climb a rung. An advance costs an era's
-	# worth of supplies and delivers nothing for the twenty seconds it takes to arrive, which is
-	# exactly the window a push needs. This is the mistake the probe caught the AI making.
+	# A side whose own half is being pushed does not climb a rung. The advance delivers nothing
+	# for the twenty seconds it takes to arrive, which is exactly the window a push needs. This
+	# is the mistake the probe caught the AI making.
 	var threatened := _ai_pressure(side) >= 2
 
 	# 1. The era special, when this tier fires one and the moment is worth it. Before the
@@ -1834,18 +1845,12 @@ func _ai_decide(side: int) -> void:
 		use_special(side)
 		return
 
-	# 2. Era advance, when it is affordable and there is an army to survive the delay. The
-	#    tier moves both halves: how small the army may be and how much of the next era's cost
-	#    must be in hand, which is the difference between a slow ladder and a fast one.
-	if next_cost > 0.0 and not threatened:
-		var affordable: bool = can_advance_era(side)["ok"]
-		if affordable and army >= min_army \
-				and supplies(side) >= next_cost * float(cfg.get("era_up_supply_ratio", 1.5)):
+	# 2. Era advance, as soon as the experience is there and there is an army to survive the
+	#    delay. The tier decides only how small that army may be.
+	if era_advance_experience(side) >= 0.0 and not threatened:
+		if bool(can_advance_era(side)["ok"]) and army >= min_army:
 			advance_era(side)
 			return
-		var next_xp := era_advance_experience(side)
-		if experience(side) >= next_xp and army >= min_army:
-			reserve = next_cost
 
 	# 3. Turrets. Two triggers: the match has warmed up (the shared rule), or this side's own
 	#    half of the lane is being pushed and this tier defends - which is the placement decision
@@ -1858,7 +1863,7 @@ func _ai_decide(side: int) -> void:
 	if wants_turret:
 		var max_turrets := int(cfg.get("max_turrets", 2))
 		if turrets_of(side).size() < max_turrets and can_buy_turret(side)["ok"]:
-			if supplies(side) - reserve >= float(turret_row(side).get("cost", 0)) * 1.6:
+			if supplies(side) >= float(turret_row(side).get("cost", 0)) * 1.6:
 				buy_turret(side)
 				return
 
@@ -1870,7 +1875,7 @@ func _ai_decide(side: int) -> void:
 	var best_score := -1.0
 	for unit_id in data.roster(era_index(side)):
 		var row := data.unit(unit_id)
-		if supplies(side) - reserve < float(row.get("cost", 0)):
+		if supplies(side) < float(row.get("cost", 0)):
 			continue
 		if not bool(can_train(side, unit_id)["ok"]):
 			continue

@@ -41,7 +41,7 @@ archetypes is out of scope.
 | REQ-B02 | Units cost supplies and are refused when unaffordable | Training without enough supplies changes nothing and emits a refusal | `tests/match_sim.gd` |
 | REQ-B03 | Recruitment is available through UI controls | Each era's units appear as buttons with their cost, and clicking trains them | `tests/game_smoke.gd` asserts button count and cost labels |
 | REQ-B04 | Experience accrues from combat | Damage dealt and kills increase the side's experience | `tests/match_sim.gd` |
-| REQ-B05 | Era advancement works and is gated | Advancing requires supplies and experience, raises the era index, and unlocks the era's units | `tests/match_sim.gd`, `tests/balance_check.py` |
+| REQ-B05 | Era advancement works and is gated | Advancing requires experience and no supplies (owner decision: XP only for Era Advance, Gold only for units and turrets), raises the era index, and unlocks the era's units | `tests/match_sim.gd`, `tests/balance_check.py` |
 | REQ-B06 | Era-specific units exist | At least one distinct unit per era, each with a per-era stat identity | `tests/balance_check.py` |
 | REQ-B07 | Bases can be upgraded | Base health and defence increase with era advancement and with an explicit upgrade | `tests/match_sim.gd` |
 | REQ-B08 | Defensive turrets exist and fight | A purchased turret occupies a slot in front of the base and damages approaching enemies | `tests/match_sim.gd` |

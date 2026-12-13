@@ -20,7 +20,7 @@
 - **Units per Era:** **3 distinct roles** per era (Melee Frontline, Ranged/Artillery, Heavy/Special Tank) with dedicated Idle, Walk, Attack, Hit, and Death animations.
 - **Base & Turrets:** Fixed unlockable/upgradable turret slots on each base + base HP scaling on era advance.
 - **Era Specials:** 1 active manual special ability per era on cooldown (e.g., Divine Meteor / Thunder Wrath → Orbital Bombardment / EMP).
-- **Economy & Production:** Gold (units, turrets, era advance) + XP (unlocks era advance). Visible 5-slot training queue with progress bar and cancel/refund.
+- **Economy & Production:** Gold (units, turrets, reinforcement) + XP (the only price of an era advance). Visible 5-slot training queue with progress bar and cancel/refund.
 - **HUD:** Minimalist *Age of War 1*-inspired bottom/top bar with crisp pixel icons, compact tooltips, pause/speed controls, and zero text overlapping the lane.
 
 ## 4. Audio Direction
