@@ -59,6 +59,16 @@ artwork provenance is tracked in the art manifests under `game/assets/`.
 
 Verification: `powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite all`.
 
+## Headless release smoke
+
+Run `python3 tests/test_release_smoke.py` or `python3 -m pytest -s tests/` from the repository root.
+Set `GODOT` to the Godot 4.7.2 console executable if it is outside `tools/godot` and PATH.
+The test imports assets, lets AI play the default battle on both sides with a fixed seed,
+and checks live walk and attack playback before advancing to player era index 1 or a match result.
+Save the final JSON line with the commit, command and runtime for release evidence.
+For a separate Windows rendering check, run `powershell -File tests/run_suites.ps1 -Suite export -Interactive`
+and inspect the windowed result.
+
 ## Quick start
 
 ```bash

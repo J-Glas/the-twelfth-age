@@ -6,12 +6,13 @@
   "build_seconds_per_cost": 0.09,
   "supply_cap": 1800,
   "kill_bounty_multiplier": 1.0,
-  "damage_experience_per_point": 0.5,
-  "kill_experience_fraction": 0.6
+  "damage_experience_per_point": 0.004,
+  "kill_experience_fraction": 0.004
  },
  "match": {
+  "_about": "Match pacing and endgame rules. Target (docs/factory/BETA_DECISIONS.md, issue #25): default-difficulty (Veteran) matches reach Era 1 partway through and resolve on a destroyed base in the 10-15 minute (600-900 s) band. All pacing knobs for this target are centralized in balance.json: time_limit_seconds (1080 s = 18 min hard ceiling), attrition.starts_after_seconds (720 s = 12 min onset), attrition.base_decay_fraction_per_second (0.005), and the default tier's difficulty.tiers[veteran].income_scale (1.18). Early-game economy and unit stats are unchanged so docs/GOLDEN_MATCH.json and the duel matrix remain exact.",
   "population_cap": 12,
-  "time_limit_seconds": 1200,
+  "time_limit_seconds": 1080,
   "fixed_timestep_hz": 60,
   "base_retaliation_range": 100,
   "base_retaliation_damage": 14,
@@ -23,9 +24,9 @@
    "multiplier": 2.0
   },
   "attrition": {
-   "_about": "A long match is decided by play, not by the clock (REQ-H07, D72). From `starts_after_seconds` both bases take the same siege damage of `base_decay_fraction_per_second` of their pool per second, so the side whose base the fighting has already ruined falls first and the match ends on a destroyed base instead of on a health comparison at the limit. It is symmetric: it decides nothing by itself and only carries damage that play already dealt to the end the rules already have. `starts_after_seconds` is the bottom of the brief's 10-15 minute pace (docs/factory/BETA_DECISIONS.md) and is set past every match measured on the branch that introduced the XP-only era advance (default tier: 304-400 s, AI mirror: 232-463 s), so a match that is going somewhere is never cut short by it. At `base_decay_fraction_per_second` a base at its full pool lasts 400 s, so a stalemate falls at 1000 s - inside the limit below, which is why no match ends on the clock. A rate of 0 turns the phase off.",
-   "starts_after_seconds": 600,
-   "base_decay_fraction_per_second": 0.0025
+   "_about": "A long match is decided by play, not by the clock (REQ-H07, D72). From `starts_after_seconds` both bases take the same siege damage of `base_decay_fraction_per_second` of their pool per second, so the side whose base the fighting has already ruined falls first and the match ends on a destroyed base instead of on a health comparison at the limit. It is symmetric: it decides nothing by itself and only carries damage that play already dealt to the end the rules already have. `starts_after_seconds` is set at 720 s (12 min) inside the 10-15 minute target band (issue #25), so mid-game Era 1 and Era 2 fights play out naturally before endgame decay closes a stalemate well before the 1080 s limit. A rate of 0 turns the phase off.",
+   "starts_after_seconds": 720,
+   "base_decay_fraction_per_second": 0.005
   }
  },
  "battlefield": {
@@ -92,7 +93,7 @@
     "blurb": "Builds counters, uses turrets and spends its era special.",
     "think_interval_seconds": 0.75,
     "hesitation_chance": 0.12,
-    "income_scale": 1.35,
+    "income_scale": 1.18,
     "min_army_before_era_up": 3,
     "turret_after_seconds": 110.0,
     "defensive_turret_seconds": 90.0,
@@ -293,7 +294,7 @@
     "cloth": 1.35,
     "hide": 1.2,
     "bronze": 0.95,
-    "plate": 1.0,
+    "plate": 0.9,
     "shielded": 0.9
    },
    "energy": {

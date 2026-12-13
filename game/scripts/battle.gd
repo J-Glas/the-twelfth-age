@@ -101,6 +101,11 @@ class Fighter extends RefCounted:
 	## (`preferred_target` in units.json). `_acquire_target` reads it, so a counter
 	## preference is a data edit and not a branch per unit. "" means no preference.
 	var preferred_target: String = ""
+	## The movement trait behind a skirmisher row: when a unit's data row declares
+	## `kite_radius` in units.json, the nearest enemy inside that radius is retreated
+	## from at move_speed instead of being traded with. 0 (the default) means no kiting,
+	## so every body without the field moves exactly as before.
+	var kite_radius: float = 0.0
 	var bounty: float = 0.0
 	var alive: bool = true
 	var cooldown: float = 0.0
@@ -248,6 +253,26 @@ var _bounds: Dictionary = {}
 ## silently stopped the training queue from refreshing and nothing anywhere said so.
 var hud: BattleHud = null
 
+## --- performance counter and soak logging ----------------------------------------------
+## The in-game FPS/frame-time counter and the structured log lines a soak run parses
+## (docs/qa/SOAK_TEST.md). Both are off unless asked for on the command line: `--fps-counter`
+## shows the on-screen readout, `--soak` prints one `SOAK {json}` line per SOAK_SAMPLE_SECONDS
+## of wall time and one `SOAK-END {json}` line per finished match, so a full-match soak log
+## carries avg/min FPS, frame-time spikes, memory growth and the crash signal (a missing
+## SOAK-END) that tests/soak_check.py judges.
+const SOAK_SAMPLE_SECONDS := 5.0
+## How many recent frames the frame-time percentiles are computed over (4 s at 60 FPS).
+const FRAME_WINDOW := 240
+
+var _frame_ms: Array = []
+var _wall_s: float = 0.0
+var _soak_wall_s: float = 0.0
+var _soak_samples: int = 0
+var _soak_end_reported: bool = false
+var _counter_wall_s: float = 0.0
+var _fps_layer: CanvasLayer = null
+var _fps_label: Label = null
+
 
 func _ready() -> void:
 	if entities.is_empty() and bases.is_empty() and not data_failed:
@@ -334,6 +359,7 @@ func setup(options: Dictionary = {}) -> void:
 	match_time = 0.0
 	paused = false
 	ended = false
+	_soak_end_reported = false
 	result = ""
 	_match_started_at = 0.0
 	_match_ended_at = -1.0
@@ -806,7 +832,7 @@ func cancel_queued(side: int, index: int, expected_id: int = -1) -> bool:
 		refused.emit(side, "empty slot")
 		return false
 	var entry: Dictionary = queue[index]
-	if expected_id != -1 and entry["order_id"] != expected_id:
+	if expected_id >= 0 and entry.get("order_id") != expected_id:
 		return false
 	economy[side]["supplies"] = supplies(side) + float(entry.get("cost", 0.0))
 	queue.remove_at(index)
@@ -1324,6 +1350,7 @@ func _tick_attrition(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_track_performance(delta)
 	if paused:
 		return
 	_pan_from_input(delta)
@@ -1333,6 +1360,136 @@ func _process(delta: float) -> void:
 	_refresh_structure_damage()
 	_tick_turret_frames(delta)
 	_tick_shake(delta)
+
+
+func _exit_tree() -> void:
+	# A normal quit mid-match still terminates the soak log properly; a crash cannot, and
+	# that difference is exactly the crash signal the log parser reads.
+	if _perf_flag("--soak") and not _soak_end_reported and _soak_samples > 0:
+		_soak_end_reported = true
+		_emit_soak_end()
+
+
+static func _perf_flag(flag: String) -> bool:
+	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+		if arg == flag:
+			return true
+	return false
+
+
+func _track_performance(delta: float) -> void:
+	## Frame-time bookkeeping for the on-screen counter and the soak log. Runs before the
+	## pause check: a paused match still renders, and its frame time is still real.
+	_wall_s += delta
+	_frame_ms.append(delta * 1000.0)
+	if _frame_ms.size() > FRAME_WINDOW:
+		_frame_ms.pop_front()
+	if _perf_flag("--fps-counter"):
+		_counter_wall_s += delta
+		if _counter_wall_s >= 0.25:
+			_counter_wall_s = 0.0
+			_update_fps_label()
+	if not _perf_flag("--soak"):
+		return
+	_soak_wall_s += delta
+	if _soak_wall_s >= SOAK_SAMPLE_SECONDS:
+		_soak_wall_s = 0.0
+		_emit_soak_sample()
+	if ended and not _soak_end_reported:
+		_soak_end_reported = true
+		_emit_soak_end()
+
+
+func _frame_stats() -> Dictionary:
+	## FPS and frame-time percentiles over the last FRAME_WINDOW frames. The window is short
+	## on purpose: a soak cares about the recent past, not about a whole-match average.
+	if _frame_ms.is_empty():
+		return {"fps": 0.0, "frame_ms_avg": 0.0, "frame_ms_p95": 0.0, "frame_ms_max": 0.0}
+	var total := 0.0
+	var worst := 0.0
+	for ms in _frame_ms:
+		total += ms
+		worst = maxf(worst, ms)
+	var sorted := _frame_ms.duplicate()
+	sorted.sort()
+	var avg := total / _frame_ms.size()
+	return {
+		"fps": roundf(1000.0 / avg * 10.0) / 10.0 if avg > 0.0 else 0.0,
+		"frame_ms_avg": roundf(avg * 100.0) / 100.0,
+		"frame_ms_p95": roundf(_percentile(sorted, 0.95) * 100.0) / 100.0,
+		"frame_ms_max": roundf(worst * 100.0) / 100.0,
+	}
+
+
+static func _percentile(sorted_values: Array, p: float) -> float:
+	if sorted_values.is_empty():
+		return 0.0
+	var idx := clampi(int(ceil(p * (sorted_values.size() - 1))), 0, sorted_values.size() - 1)
+	return float(sorted_values[idx])
+
+
+func _emit_soak_sample() -> void:
+	## One parseable line per soak window. Every number the beta soak gates judge
+	## (tests/soak_check.py) is in this line: FPS, frame-time avg/p95/max, and the memory
+	## monitors the engine exposes. Single-line JSON after the SOAK tag so a log parser
+	## never has to understand GDScript.
+	_soak_samples += 1
+	var stats := _frame_stats()
+	print("SOAK " + JSON.stringify({
+		"sample": _soak_samples,
+		"wall_s": roundf(_wall_s * 10.0) / 10.0,
+		"match_s": roundf(match_time * 10.0) / 10.0,
+		"fps": stats["fps"],
+		"frame_ms_avg": stats["frame_ms_avg"],
+		"frame_ms_p95": stats["frame_ms_p95"],
+		"frame_ms_max": stats["frame_ms_max"],
+		"mem_static_mb": roundf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0 * 10.0) / 10.0,
+		"mem_static_max_mb": roundf(Performance.get_monitor(Performance.MEMORY_STATIC_MAX) / 1048576.0 * 10.0) / 10.0,
+		"objects": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+		"resources": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
+	}))
+
+
+func _emit_soak_end() -> void:
+	## The soak log's terminator: one line per finished match. A soak log without this line
+	## ended abnormally (crash or kill), which tests/soak_check.py counts as a crash.
+	print("SOAK-END " + JSON.stringify({
+		"wall_s": roundf(_wall_s * 10.0) / 10.0,
+		"match_s": roundf(match_time * 10.0) / 10.0,
+		"result": result,
+		"ended": ended,
+		"samples": _soak_samples,
+	}))
+
+
+func _update_fps_label() -> void:
+	## The on-screen counter (`--fps-counter`): a small readout pinned to the top-right of the
+	## window on its own CanvasLayer, so it draws above the HUD and never intercepts input.
+	## Created lazily, so a normal run carries no extra node.
+	if _fps_label == null or not is_instance_valid(_fps_label):
+		_fps_layer = CanvasLayer.new()
+		_fps_layer.name = "FpsCounter"
+		_fps_layer.layer = 100
+		add_child(_fps_layer)
+		_fps_label = Label.new()
+		_fps_label.name = "FpsLabel"
+		_fps_label.anchor_left = 1.0
+		_fps_label.anchor_right = 1.0
+		_fps_label.offset_left = -240.0
+		_fps_label.offset_right = -8.0
+		_fps_label.offset_top = 8.0
+		_fps_label.offset_bottom = 28.0
+		_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_fps_label.add_theme_font_size_override("font_size", 14)
+		_fps_label.add_theme_color_override("font_color", Color(0.92, 0.93, 0.96))
+		_fps_label.add_theme_color_override("font_outline_color", Color(0.05, 0.055, 0.075))
+		_fps_label.add_theme_constant_override("outline_size", 4)
+		_fps_layer.add_child(_fps_label)
+	var stats := _frame_stats()
+	_fps_label.text = "FPS %s  |  frame %s / p95 %s / max %s ms" % [
+		str(stats["fps"]), str(stats["frame_ms_avg"]),
+		str(stats["frame_ms_p95"]), str(stats["frame_ms_max"])]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1413,15 +1570,22 @@ func _tick_fighters(delta: float) -> void:
 func _unit_think(f: Fighter, delta: float) -> void:
 	var target = _acquire_target(f)
 	f.target = target
-	if target == null:
+	# A body with a kite radius answers a closing enemy with distance, not a stand:
+	# it backs away while its weapon cools and still fires when the shot is ready.
+	var threat = _kite_threat(f)
+	if threat != null:
+		f.state = "advance"
+		_move(f, delta, _away_from(f, threat))
+		_spawn_footfall(f)
+	elif target == null:
 		f.state = "advance"
 		_move(f, delta)
 		_spawn_footfall(f)
 		return
-	if f.cooldown <= 0.0:
+	if target != null and f.cooldown <= 0.0:
 		f.state = "attack"
 		_fire(f, target)
-	else:
+	elif threat == null:
 		f.state = "hold"
 
 
@@ -1449,12 +1613,35 @@ func _base_retaliate(base: Fighter) -> void:
 		_apply_damage(base.side, best, base.damage, 0.0, base.attack_type)
 
 
-func _move(f: Fighter, delta: float) -> void:
-	var direction := 1.0 if f.side == SIDE_PLAYER else -1.0
+func _move(f: Fighter, delta: float, direction: float = 0.0) -> void:
+	if direction == 0.0:
+		direction = 1.0 if f.side == SIDE_PLAYER else -1.0
 	f.x += direction * f.move_speed * delta
 	var low := 50.0
 	var high := float(_bounds.get("width", 1280)) - 50.0
 	f.x = clamp(f.x, low, high)
+
+
+func _kite_threat(self_ref: Fighter):
+	## The nearest living enemy inside the body's declared kite radius, or null. The
+	## radius is per unit row (`kite_radius` in units.json), so the trait is a data edit
+	## and not a branch per unit; 0 means no kiting and every other body is unaffected.
+	if self_ref.kite_radius <= 0.0:
+		return null
+	var threat = null
+	var best_gap := INF
+	for e in entities:
+		if not e.alive or e.side == self_ref.side:
+			continue
+		var gap: float = abs(e.x - self_ref.x) - (e.radius + self_ref.radius)
+		if gap <= self_ref.kite_radius and gap < best_gap:
+			threat = e
+			best_gap = gap
+	return threat
+
+
+func _away_from(f: Fighter, threat: Fighter) -> float:
+	return -1.0 if threat.x > f.x else 1.0
 
 
 func _acquire_target(self_ref: Fighter):
@@ -1859,6 +2046,7 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.attack_type = String(row.get("attack_type", ""))
 	f.armor_class = String(row.get("armor_class", ""))
 	f.preferred_target = String(row.get("preferred_target", ""))
+	f.kite_radius = float(row.get("kite_radius", 0.0))
 	f.bounty = float(row.get("bounty", 0))
 	f.movable = true
 	f.state = "advance"
@@ -1920,6 +2108,7 @@ func _remove(f: Fighter) -> void:
 		f.node.queue_free()
 		f.node = null
 	_footstep_at.erase(f.uid)
+	_smoke_at.erase("turret%d" % f.uid)
 	entities.erase(f)
 
 
@@ -1935,6 +2124,8 @@ func _tick_ai(delta: float) -> void:
 			continue
 		_ai_timer[side] = interval
 		_ai_decide(side)
+		if ended:
+			return
 
 
 func _resolve_difficulty(requested: String) -> void:
@@ -2704,7 +2895,7 @@ func _refresh_structure_damage() -> void:
 				art.set_meta("base_modulate", base_tint)
 				art.modulate = base_tint
 				art.rotation = 0.0 if state == "sound" else 0.02
-		if state != "sound":
+		if not ended and state != "sound":
 			var last_smoke: float = float(_smoke_at.get(base.side, -10.0))
 			if match_time - last_smoke > 0.85:
 				_smoke_at[base.side] = match_time
@@ -2738,7 +2929,7 @@ func _refresh_turret_damage(turret: Fighter) -> void:
 			art.set_meta("base_modulate", base_tint)
 			art.modulate = base_tint
 			art.rotation = 0.0 if state == "sound" else 0.03
-	if state == "sound":
+	if ended or state == "sound":
 		return
 	var key := "turret%d" % turret.uid
 	var last_smoke: float = float(_smoke_at.get(key, -10.0))
@@ -3330,6 +3521,7 @@ func _queue_rows(side: int) -> Array:
 	for index in range(queue.size()):
 		var entry: Dictionary = queue[index]
 		rows.append({
+			"order_id": entry.get("order_id", -1),
 			"unit_id": String(entry.get("unit_id", "")),
 			"progress": round(queue_progress(side, index) * 1000.0) / 1000.0,
 			"cost": float(entry.get("cost", 0.0)),
