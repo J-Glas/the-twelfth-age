@@ -97,6 +97,7 @@ func _run_all() -> void:
 	_test_training_queue()
 	_test_queue_clicks()
 	_test_lethal_projectiles()
+	_test_playtest_regressions()
 	_test_era_specials()
 	_test_era_turrets()
 	_test_end_overlay()
@@ -1391,6 +1392,74 @@ func _test_lethal_projectiles() -> void:
 		battle.free()
 
 
+func _test_playtest_regressions() -> void:
+	var battle := BATTLE_SCENE.instantiate() as Battle
+	battle.setup({"seed": 31, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var side := Battle.SIDE_PLAYER
+	var unit_id := String(battle.data.roster(0)[0])
+	battle.economy[side]["supplies"] = 100000.0
+	for index in range(3):
+		battle.train_unit(side, unit_id)
+	var slot: Button = battle.hud._queue_slots[0]
+	slot.button_down.emit()
+	battle.step(battle.build_seconds(unit_id))
+	slot.pressed.emit()
+	check(battle.queue_of(side).size() == 2, "QA-01 release cannot cancel a shifted order")
+	for click in range(2):
+		slot.button_down.emit()
+		slot.pressed.emit()
+	check(battle.queue_of(side).size() == 1, "QA-01 double click cancels one order")
+
+	var unit = battle.units_of(side)[0]
+	battle._spawn_footfall(unit)
+	check(battle._footstep_at.has(unit.uid), "QA-07 marching records the unit")
+	battle._remove(unit)
+	check(not battle._footstep_at.has(unit.uid), "QA-07 removal releases the footstep timer")
+
+	battle.economy[side]["experience"] = 100000.0
+	battle.hud._advance_era()
+	battle.hud._advance_era()
+	check(battle.era_index(side) == 1, "QA-02 rapid inputs advance one era")
+
+	var home = battle.bases[side]
+	var health := float(home.health)
+	for target in [battle.bases[Battle.SIDE_ENEMY], home]:
+		battle.projectiles.append({
+			"side": side if target != home else Battle.SIDE_ENEMY,
+			"target": target, "x": target.x, "speed": 1.0, "damage": target.max_health * 10,
+			"splash": 0.0, "attack_type": "", "node": null,
+		})
+	battle.step(0.01)
+	check(battle.result == "victory" and home.health == health,
+		"QA-05 the second projectile cannot damage a base after victory")
+	battle.free()
+
+	battle = BATTLE_SCENE.instantiate() as Battle
+	battle.setup({"seed": 31, "no_hud": true, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	home = battle.bases[side]
+	home.health = 1.0
+	# Both units follow the base in strike order and would be pushed apart by _separate.
+	var first := battle.spawn_unit_at(side, unit_id, home.x)
+	var second := battle.spawn_unit_at(side, unit_id, home.x)
+	var fired: Array = []
+	battle.special_fired.connect(func(_side: int, id: String): fired.append(id))
+	for index in range(2):
+		battle.pending_specials.append({
+			"side": Battle.SIDE_ENEMY, "row": battle.special_of(Battle.SIDE_ENEMY),
+			"positions": [home.x, home.x], "timer": 0.0, "nodes": [],
+		})
+	battle.step(0.01)
+	check(battle.ended and battle.result == "defeat", "QA-05 pending special destroys the base")
+	check(first.health == first.max_health and second.health == second.max_health,
+		"QA-05 lethal special skips remaining targets")
+	check(battle.effects.is_empty() and fired.is_empty() and battle.pending_specials.is_empty(),
+		"QA-05 defeat clears pending specials without further effects or signals")
+	check(is_equal_approx(first.x, second.x), "QA-05 defeat skips unit separation")
+	battle.free()
+
+
 func _test_training_queue() -> void:
 	# The training queue is a rule, not a widget (spec §3): five slots, one build at a time in
 	# the order they were ordered, a full refund when a slot is cancelled, and a queued body
@@ -1857,13 +1926,20 @@ func _test_era_cue() -> void:
 	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
-	battle.setup({"seed": 7, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	var hint_path := "res://tests/_ux_era_cue_prefs.json"
+	if FileAccess.file_exists(hint_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(hint_path))
+	battle.setup({"seed": 7, "no_hud": false, "player_ai": false, "enemy_ai": false,
+		"settings_path": hint_path})
 	root.add_child(battle)
 	check(battle.hud != null and battle.hud._era_cue != null,
 		"REQ-I04 the HUD carries an era cue")
 	if battle.hud == null or battle.hud._era_cue == null:
 		battle.free()
 		return
+	# The first-run hint (issue #17) shares this band on a fresh profile; clear it so this
+	# check measures only the era announcement.
+	battle.hud._dismiss_first_run_hint()
 	var cue: Control = battle.hud._era_cue
 	var seconds := float(battle.data.presentation().get("era_banner_seconds", 0.0))
 	check(seconds > 0.0, "REQ-I04 how long the cue stays is declared in the balance data",
@@ -1906,6 +1982,8 @@ func _test_era_cue() -> void:
 	check(not cue.visible, "REQ-I04 the cue takes itself away without being dismissed")
 	battle.hud.handle_key_code(KEY_R)
 	check(battle.era_index(Battle.SIDE_PLAYER) == 2, "QA-02 a fresh advance works after the cue")
+	if FileAccess.file_exists(hint_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(hint_path))
 	battle.free()
 
 

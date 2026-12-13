@@ -339,6 +339,7 @@ func _play_match(tier_id: String, seed_value: int, policy: String) -> Dictionary
 	## which is the behaviour the top of the ladder is meant to punish.
 	var battle := _new_battle(tier_id, seed_value)
 	var timer := 0.0
+	var era_one_seconds := -1.0
 	var steps := 0
 	var limit_seconds := float(battle.data.balance.get("match", {}).get("time_limit_seconds", 600.0))
 	var limit := limit_seconds + 30.0
@@ -358,7 +359,8 @@ func _play_match(tier_id: String, seed_value: int, policy: String) -> Dictionary
 		if bool(battle.can_use_special(Battle.SIDE_PLAYER)["ok"]):
 			battle.use_special(Battle.SIDE_PLAYER)
 		if bool(battle.can_advance_era(Battle.SIDE_PLAYER)["ok"]):
-			battle.advance_era(Battle.SIDE_PLAYER)
+			if battle.advance_era(Battle.SIDE_PLAYER) and battle.era_index(Battle.SIDE_PLAYER) == 1:
+				era_one_seconds = snappedf(float(steps) * DT, 0.01)
 			continue
 		_train_first_affordable(battle, false)
 
@@ -369,6 +371,7 @@ func _play_match(tier_id: String, seed_value: int, policy: String) -> Dictionary
 		"result": battle.result,
 		"ended": battle.ended,
 		"seconds": snappedf(float(steps) * DT, 0.01),
+		"era_one_seconds": era_one_seconds,
 		"time_limit_seconds": limit_seconds,
 		"decided_by_the_time_limit": float(battle.match_time) >= limit_seconds,
 		"player_era": int(snap["sides"]["player"]["era"]),
@@ -566,6 +569,7 @@ func _test_default_tier_is_fun() -> void:
 			"seed": int(row["seed"]),
 			"result": String(row["result"]),
 			"seconds": float(row["seconds"]),
+			"era_one_seconds": float(row["era_one_seconds"]),
 			"player_era": int(row["player_era"]),
 			"enemy_era": int(row["enemy_era"]),
 			"player_base": int(float(row["player_base"])),

@@ -235,7 +235,7 @@
   "counter_pairs_minimum": 4
  },
  "combat": {
-  "_about": "What an attack counts as and what a body counts as when it is struck (REQ-H07). Every unit and structure row declares attack_type and armor_class; the multiplier for one against the other is looked up here by game_data.gd and applied in battle.gd, so a counter is a data edit and not a special case in a script. The matrix is no longer the identity: the three prototype eras wear cloth and hide, then bronze and plate, then plate and shields, and each era's weapons answer the armour in front of it. pierce beats cloth and is wasted on plate; blunt breaks plate and hide; slash cuts unarmoured bodies and glances off shields; fire burns cloth and is answered by plate; energy is the Orbital Age's answer to shields and is resisted by bronze. The neutral row and column stay exactly 1.0 - the baseline a base and a turret fall back on cannot become a tuning knob. Three rules are enforced by tests/balance_check.py: a type or class may not be declared that no row uses, every attack type needs an explicit multiplier against every armour class, and the neutral pair must remain 1.0.",
+  "_about": "What an attack counts as and what a body counts as when it is struck (REQ-H07). Every unit and structure row declares attack_type and armor_class; the multiplier for one against the other is looked up here by game_data.gd and applied in battle.gd, so a counter is a data edit and not a special case in a script. The matrix is no longer the identity: the three prototype eras wear cloth and hide, then bronze and plate, then plate and shields, and each era's weapons answer the armour in front of it. pierce beats cloth and is wasted on plate; blunt breaks plate and hide; slash cuts unarmoured bodies and glances off shields; fire burns cloth and is answered by plate; energy is the Orbital Age's answer to shields and is resisted by bronze. The neutral row and column stay exactly 1.0 - the baseline a base and a turret fall back on cannot become a tuning knob. `target_preference_bonus` is the score a unit with a declared `preferred_target` in its units.json row subtracts from a candidate wearing that armour class in `_acquire_target`, so a counter preference is a data edit; it only has to exceed any gap inside the weapon's range, which is why it is a large constant rather than a tuned number. Three rules are enforced by tests/balance_check.py: a type or class may not be declared that no row uses, every attack type needs an explicit multiplier against every armour class, and the neutral pair must remain 1.0.",
   "attack_types": [
    "neutral",
    "pierce",
@@ -254,6 +254,7 @@
   ],
   "default_attack_type": "neutral",
   "default_armor_class": "neutral",
+  "target_preference_bonus": 1000.0,
   "multipliers": {
    "neutral": {
     "neutral": 1.0,

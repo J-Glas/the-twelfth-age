@@ -21,11 +21,14 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import io
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "game"
@@ -102,6 +105,7 @@ def _qa_limits():
     """The Phase 03 checker as a module, so its limits are read, not copied."""
     spec = importlib.util.spec_from_file_location("phase03_qa_limits", QA_CHECKER)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -140,8 +144,6 @@ def _number(cell: str) -> float | None:
 
 def _guide_pixels(path: Path) -> int:
     """Guide-coloured pixels in a shipped frame, read without decoding the whole image twice."""
-    from PIL import Image
-
     image = Image.open(path).convert("RGBA")
     data = image.tobytes()
     count = 0
@@ -155,6 +157,22 @@ def main() -> int:
     python = ROOT / "tools" / "venv" / "Scripts" / "python.exe"
     if not python.is_file():
         python = Path(sys.executable)
+
+    probe = Image.new("RGBA", (4, 4), (10, 20, 30, 255))
+    encoded = []
+    for level in (0, 9):
+        buffer = io.BytesIO()
+        probe.save(buffer, format="PNG", compress_level=level)
+        encoded.append(buffer.getvalue())
+    check(encoded[0] != encoded[1]
+          and _png_pixels(encoded[0]) == _png_pixels(encoded[1]),
+          "the PNG comparator ignores compression bytes when the pixels agree")
+    altered = probe.copy()
+    altered.putpixel((0, 0), (30, 20, 10, 255))
+    buffer = io.BytesIO()
+    altered.save(buffer, format="PNG", compress_level=0)
+    check(_png_pixels(encoded[0]) != _png_pixels(buffer.getvalue()),
+          "the PNG comparator rejects a changed pixel")
 
     # 1. The tree on disk is exactly what a sync produces.
     result = subprocess.run(
@@ -412,11 +430,11 @@ def main() -> int:
         for relative in sorted(expected):
             payload = expected[relative]
             staged = STAGE07 / relative
-            check(staged.is_file() and staged.read_bytes() == payload,
+            check(staged.is_file() and _same_png_pixels(staged, payload),
                   f"staged {relative} is the generator's own output",
-                  "missing" if not staged.is_file() else "bytes differ from the drawing")
+                  "missing" if not staged.is_file() else "pixels differ from the drawing")
             synced = GAME / "assets" / relative
-            check(synced.is_file() and synced.read_bytes() == payload,
+            check(synced.is_file() and _same_png_pixels(synced, payload),
                   f"packaged {relative} reached the game unchanged",
                   "missing from game/assets" if not synced.is_file() else "sync is stale")
 
@@ -444,12 +462,12 @@ def main() -> int:
             for relative, payload in sorted(plates.items()):
                 staged = ROOT / "assets" / "phase10" / relative
                 synced = GAME / "assets" / relative
-                if not staged.is_file() or staged.read_bytes() != payload:
+                if not staged.is_file() or not _same_png_pixels(staged, payload):
                     stale.append(f"staged {relative}")
-                elif not synced.is_file() or synced.read_bytes() != payload:
+                elif not synced.is_file() or not _same_png_pixels(synced, payload):
                     stale.append(f"packaged {relative}")
             check(not stale,
-                  "every interface plate is the generator's own bytes, staged and packaged",
+                  "every interface plate is the generator's own pixels, staged and packaged",
                   ", ".join(stale[:4]) or f"{len(plates)} plate(s) match")
 
         named = sorted(set(re.findall(r'"(icon_[a-z]+)"', HUD.read_text(encoding="utf-8"))))
@@ -469,6 +487,7 @@ def _ui_icons_module():
         return None
     spec = importlib.util.spec_from_file_location("phase07_ui_icons", path)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -480,6 +499,7 @@ def _chrome_module():
         return None
     spec = importlib.util.spec_from_file_location("phase10_hud_pixel", path)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -495,6 +515,22 @@ def _preset_icon_path() -> str | None:
         value = value.strip().strip('"')
         return value.replace("res://", "") if value else None
     return None
+
+
+def _png_pixels(source: Path | bytes) -> tuple[tuple[int, int], bytes] | None:
+    try:
+        stream = io.BytesIO(source) if isinstance(source, bytes) else source
+        with Image.open(stream) as image:
+            return image.size, image.convert("RGBA").tobytes()
+    except (OSError, ValueError):
+        return None
+
+
+def _same_png_pixels(path: Path, payload: bytes) -> bool:
+    if not path.is_file():
+        return False
+    actual = _png_pixels(path)
+    return actual is not None and actual == _png_pixels(payload)
 
 
 def _report() -> int:
