@@ -71,7 +71,8 @@ every seed and every one of those matches was closed by the attrition phase.
 ## What this does not fix, measured and named
 
 **The 10-15 minute target is not met, and the clock was not why.** A default-tier match now ends
-at 5.1-5.2 minutes, which is *shorter* than the 7.3-8.7 minutes measured before. The cause is
+at 4.6-5.2 minutes (re-measured on the rebase onto master, see the last section), which is
+*shorter* than the 7.3-8.7 minutes measured before. The cause is
 visible in the same table: the naive script now loses on every seed (before, it won on every
 seed), because the AI climbs the ladder and answers the script's composition, so the match is a
 rout rather than a grind. Two knobs were measured and rejected as pacing instruments on this
@@ -118,3 +119,36 @@ default tier), the match ends on a destroyed base, and no match ends on the cloc
   `export` 20 (the exported build played 441.9 s and reached era 1/1, where it used to report
   0/0).
 - `ruff`, `gdlint` PASS.
+
+## Re-measured after the rebase onto master (issue #28)
+
+`vibe/issue-25` was rebased onto `master` at `de716dc` (`#26`) after this record was written, so
+the change now runs on top of the UX and difficulty work that landed in between. Only one file
+conflicted (`game/scripts/hud.gd`: the era button's key hint and the three member buttons that
+`#6` introduced) and it was resolved in favour of both changes - `#6`'s labels, hotkeys and member
+buttons stay, and this change's XP-only tooltip wording replaces the old gold-and-experience one.
+Every number below is a reading of the committed run on the rebased branch.
+
+| Seed | Result | Seconds | Player era | Enemy era | Player base | Enemy base | Decided by the clock |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 11 | defeat | 281.82 | 2 | 2 | 0 | 1215 | no |
+| 23 | defeat | 275.57 | 2 | 2 | 0 | 1215 | no |
+| 37 | defeat | 309.65 | 2 | 2 | 0 | 1215 | no |
+
+AI-vs-AI mirror (seeds 1-5, `sim`): decisions at 231.83-713.93 s, mean 410.63 s, five of five on a
+destroyed base, `decided_by_the_time_limit 0`, `attrition_starts_after_seconds 600`.
+
+The conclusion does not change: **the 10-15 minute target is still `NOT VERIFIED`**, now at
+4.6-5.2 minutes instead of 5.1-5.2, so the rebase moved the pace slightly the wrong way and did
+not repair it. Nothing here is repriced to chase it - the rejected levers above stay rejected,
+and the lever that is left (the roster's damage-versus-health balance, `#24`) is outside this
+change.
+
+Evidence of the rebased run: `run_suites.ps1 -Suite all` PASS - `balance` 284, `assets` 597,
+`smoke` 1050, `sim` 101, `guide` 519, `guide_playtest` 318, `duel` 41, `perf` 14, `probe` 12,
+`acceptance` 45, `difficulty` 54, `export` 20 (the exported build played 441.9 s and reached era
+1/1); `base_defence` 11 PASS; `controller_check.py` 44 PASS; `ruff`, `gdlint game`,
+`Godot --headless --path game --check-only`, `scripts/generate_third_party_notices.py --check`
+clean; `jscpd --min-lines 8 --min-tokens 60` reports 19 clones (0.55 % of 40876 lines), unchanged
+in kind from the 17 recorded before and no new clone in the touched files. `gitleaks` is not
+installed on this host and was not run; that gate stays `NOT VERIFIED` for this branch.
