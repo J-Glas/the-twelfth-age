@@ -7,7 +7,7 @@ extends "res://tests/test_harness.gd"
 ##       --script res://tests/scene_smoke.gd
 ## Scene structure, data, HUD and live sprite playback in scripted battles.
 const AnimationPlayback := preload("res://tests/animation_playback.gd")
-const EXPECTED_MIN_CHECKS := 545
+const EXPECTED_MIN_CHECKS := 553
 ## The scenes this suite builds, declared once each. Every check used to call `load()` with the
 ## same literal again, which is 30 identical loads of one resource and 30 chances for a typo.
 const BATTLE_SCENE := preload("res://scenes/battle.tscn")
@@ -1094,6 +1094,25 @@ func _test_presentation_settings() -> void:
 		malformed.close()
 	check(PresentationSettings.read(path).is_empty(),
 		"malformed settings recover to defaults without starting a broken match")
+	var invalid_profiles := {
+		"truncated JSON": '{"schema":1,"presentation":{',
+		"old schema": '{"schema":0,"presentation":{"muted":true}}',
+		"future schema": '{"schema":99,"presentation":{"muted":true}}',
+		"non-numeric schema": '{"schema":"1","presentation":{"muted":true}}',
+		"non-object root": '[]',
+		"invalid presentation": '{"schema":1,"presentation":[]}',
+		"oversized profile": " ".repeat(4096) + '{"schema":1,"presentation":{"muted":true}}',
+	}
+	for reason in invalid_profiles:
+		var fixture := FileAccess.open(path, FileAccess.WRITE)
+		var written := fixture != null and fixture.store_string(invalid_profiles[reason])
+		if fixture != null:
+			fixture.close()
+		check(written and PresentationSettings.read(path).is_empty(),
+			"settings recover to defaults for %s" % reason)
+	# The fixture is a regular file, so it cannot contain another file.
+	check(not PresentationSettings.write(saved, path + "/settings.json"),
+		"settings report failure when the destination cannot be opened")
 	check(PresentationSettings.write(saved, path), "settings fixture can be restored")
 	var scene: PackedScene = BATTLE_SCENE
 	var battle := scene.instantiate() as Battle
