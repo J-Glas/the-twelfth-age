@@ -96,6 +96,8 @@ func _run_all() -> void:
 	_test_recruitment()
 	_test_training_queue()
 	_test_playtest_regressions()
+	_test_queue_clicks()
+	_test_lethal_projectiles()
 	_test_era_specials()
 	_test_era_turrets()
 	_test_end_overlay()
@@ -1408,6 +1410,56 @@ func _test_playtest_regressions() -> void:
 	battle.free()
 
 
+func _test_queue_clicks() -> void:
+	var battle := BATTLE_SCENE.instantiate() as Battle
+	battle.setup({"no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	var side := Battle.SIDE_PLAYER
+	battle.economy[side]["supplies"] = 100000.0
+	var unit_id := String(battle.data.roster(0)[0])
+	for index in range(3):
+		check(battle.train_unit(side, unit_id), "QA-01 enqueue order %d" % index)
+	var slot: Button = battle.hud._queue_slots[0]
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	slot.gui_input.emit(click)
+	slot.pressed.emit()
+	var refunded := battle.supplies(side)
+	click.double_click = true
+	slot.gui_input.emit(click)
+	slot.pressed.emit()
+	check(battle.queue_of(side).size() == 2 and battle.supplies(side) == refunded,
+		"QA-01 double-click refunds only one order")
+	click.double_click = false
+	slot.gui_input.emit(click)
+	battle._tick_queue(battle.build_seconds(unit_id))
+	slot.pressed.emit()
+	check(battle.queue_of(side).size() == 1 and battle.supplies(side) == refunded,
+		"QA-01 a release after training finishes leaves the replacement order alone")
+	battle.free()
+
+
+func _test_lethal_projectiles() -> void:
+	for winner in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+		var battle := BATTLE_SCENE.instantiate() as Battle
+		battle.setup({"no_hud": true, "player_ai": false, "enemy_ai": false})
+		root.add_child(battle)
+		for side in [winner, 1 - winner]:
+			var target: Battle.Fighter = battle.bases[1 - side]
+			battle.projectiles.append({
+				"side": side, "target": target, "x": target.x, "speed": 1.0,
+				"damage": target.max_health * 10.0, "splash": 0.0, "attack_type": "", "node": null,
+			})
+		battle.step(0.01)
+		var survivor: Battle.Fighter = battle.bases[winner]
+		var expected := "victory" if winner == Battle.SIDE_PLAYER else "defeat"
+		check(battle.ended and battle.result == expected and survivor.health == survivor.max_health
+			and battle.economy[1 - winner]["damage_dealt"] == 0,
+			"QA-05 the first lethal hit settles %s before the return shot" % expected)
+		battle.free()
+
+
 func _test_training_queue() -> void:
 	# The training queue is a rule, not a widget (spec §3): five slots, one build at a time in
 	# the order they were ordered, a full refund when a slot is cancelled, and a queued body
@@ -1913,6 +1965,8 @@ func _test_era_cue() -> void:
 	battle.economy[Battle.SIDE_PLAYER]["experience"] = 100000.0
 	check(battle.advance_era(Battle.SIDE_PLAYER),
 		"REQ-I04 the player can advance an era to be cued")
+	battle.hud.handle_key_code(KEY_R)
+	check(battle.era_index(Battle.SIDE_PLAYER) == 1, "QA-02 rapid advance cannot skip an era")
 	check(cue.visible, "REQ-I04 the cue appears on an era advance")
 	var reached := battle.data.era(battle.era_index(Battle.SIDE_PLAYER))
 	var cue_text := String(battle.hud._era_cue_label.text)
@@ -1926,6 +1980,8 @@ func _test_era_cue() -> void:
 	check(cue.visible, "REQ-I04 the cue is still up half way through its time")
 	battle.hud._process(seconds * 0.5 + 0.05)
 	check(not cue.visible, "REQ-I04 the cue takes itself away without being dismissed")
+	battle.hud.handle_key_code(KEY_R)
+	check(battle.era_index(Battle.SIDE_PLAYER) == 2, "QA-02 a fresh advance works after the cue")
 	if FileAccess.file_exists(hint_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(hint_path))
 	battle.free()
