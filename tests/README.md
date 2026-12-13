@@ -20,6 +20,11 @@ python tests/controller_check.py
 `run_suites.ps1` wraps the same checks (plus the headless Godot suites) for a Windows host:
 `powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite all`.
 
+`scripts/balance_sim.py` is the deterministic headless balance measurement added for the
+2026-12-13 beta report. Run `python3 scripts/balance_sim.py` from the repository root; it writes
+`reports/balance_sim_2026-12-13.json` and validates the duel matrix and match summaries. Its focused
+regression tests are `python3 tests/test_balance_sim.py`.
+
 `release_smoke.py` is the issue #10 release-evidence run: `python tests/release_smoke.py`
 plays the default match headless and fails on any crash or error-log entry; with
 `-Interactive` on a Windows desktop it also captures the start / mid-match era 1 / end
