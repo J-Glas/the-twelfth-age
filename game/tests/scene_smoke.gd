@@ -1874,13 +1874,20 @@ func _test_era_cue() -> void:
 	var scene: PackedScene = BATTLE_SCENE
 	var node := scene.instantiate()
 	var battle := node as Battle
-	battle.setup({"seed": 7, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	var hint_path := "res://tests/_ux_era_cue_prefs.json"
+	if FileAccess.file_exists(hint_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(hint_path))
+	battle.setup({"seed": 7, "no_hud": false, "player_ai": false, "enemy_ai": false,
+		"settings_path": hint_path})
 	root.add_child(battle)
 	check(battle.hud != null and battle.hud._era_cue != null,
 		"REQ-I04 the HUD carries an era cue")
 	if battle.hud == null or battle.hud._era_cue == null:
 		battle.free()
 		return
+	# The first-run hint (issue #17) shares this band on a fresh profile; clear it so this
+	# check measures only the era announcement.
+	battle.hud._dismiss_first_run_hint()
 	var cue: Control = battle.hud._era_cue
 	var seconds := float(battle.data.presentation().get("era_banner_seconds", 0.0))
 	check(seconds > 0.0, "REQ-I04 how long the cue stays is declared in the balance data",
@@ -1919,6 +1926,8 @@ func _test_era_cue() -> void:
 	check(cue.visible, "REQ-I04 the cue is still up half way through its time")
 	battle.hud._process(seconds * 0.5 + 0.05)
 	check(not cue.visible, "REQ-I04 the cue takes itself away without being dismissed")
+	if FileAccess.file_exists(hint_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(hint_path))
 	battle.free()
 
 

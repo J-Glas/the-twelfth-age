@@ -48,6 +48,14 @@ const REPEAT_GUARD_MS := 400
 const ERA_CUE_HEIGHT := 20.0
 const TOP_EDGE_Y := 26.0
 
+## The first-run hint (issue #17): one short line on the era cue that names the goal and the
+## controls a new player needs first. It is shown once on a fresh profile and then remembered,
+## so it reuses the existing one-line band instead of adding a screen or a box over the lane.
+const FIRST_RUN_HINT_SECONDS := 12.0
+const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-3 train  ·  Q turret  ·  "
+	+ "Space special  ·  R era  ·  A/D pan  ·  Esc pause")
+const HINT_SEEN_KEY := "battle_hint_seen"
+
 ## Where the lane overview strip starts, and how much room the corner row may take before it
 ## shortens the strip. Both are geometry: the strip reports the camera, so it must neither run
 ## under the match controls nor disappear when an ability is named at length.
@@ -63,8 +71,13 @@ var _difficulty_badge: Label
 ## The top-right row of match controls, kept so it can be re-aligned once its contents have
 ## measured themselves (a button's width is not known until its text is set).
 var _corner: HBoxContainer
+## The top-left status strip, kept so the overview strip can start after its measured width
+## instead of a fixed left edge that era progress can grow past (issue #17).
+var _status_strip: PanelContainer
 var _notice: Label
 var _focused_card: RosterCard
+## The card under the pointer, so a mouse read explains a unit the way keyboard focus does.
+var _hovered_card: RosterCard
 var _roster_scroll: ScrollContainer
 var _roster_row: GridContainer
 ## The recruitment cards of the era on show, in roster order. The bar is rebuilt when the era
@@ -83,6 +96,8 @@ var _era_cue: Control
 var _era_cue_label: Label
 var _era_cue_timer: float = 0.0
 var _era_cue_warning: bool = false
+## True while the cue is showing the first-run hint rather than an era announcement.
+var _first_run_hint_active: bool = false
 var _notice_timer: float = 0.0
 var _gold_flash_timer: float = 0.0
 var _accent_flash_timer: float = 0.0
@@ -196,6 +211,12 @@ func _build() -> void:
 	player_stack.add_theme_constant_override("separation", 2)
 	player_row.add_child(player_stack)
 	_player_info = _label(player_stack, "", BLUE, 13)
+	_player_info.tooltip_text = ("Your era (current of total), gold, experience toward the "
+		+ "next era, army size and base health.")
+	# Godot 4 Labels default to MOUSE_FILTER_IGNORE and never answer a hover, so a tooltip
+	# set on one is invisible until the label is told to pass the pointer through (the guide
+	# does the same for its tooltip labels).
+	_player_info.mouse_filter = Control.MOUSE_FILTER_PASS
 	_player_base_bar = _health_bar(player_stack, BLUE)
 
 	var enemy_row := HBoxContainer.new()
@@ -207,6 +228,8 @@ func _build() -> void:
 	enemy_stack.add_theme_constant_override("separation", 2)
 	enemy_row.add_child(enemy_stack)
 	_enemy_info = _label(enemy_stack, "", ORANGE, 13)
+	_enemy_info.tooltip_text = "The enemy's era, army size and base health."
+	_enemy_info.mouse_filter = Control.MOUSE_FILTER_PASS
 	_enemy_base_bar = _health_bar(enemy_stack, ORANGE)
 	# The team cue is the words "YOU" and "ENEMY" on the two rows plus the square and the
 	# triangle beside them (REQ-I02, REQ-L01). A separate legend sentence under the strip said
@@ -220,8 +243,10 @@ func _build() -> void:
 	_difficulty_badge = _label(top_box, "", DIM, 11)
 	_difficulty_badge.name = "DifficultyBadge"
 	_difficulty_badge.tooltip_text = "The difficulty this match runs at."
+	_difficulty_badge.mouse_filter = Control.MOUSE_FILTER_PASS
 	_root.add_child(top)
 	top.reset_size()
+	_status_strip = top
 
 	# The clock and the match controls (top right). The clock is a corner readout, not a
 	# sentence: the rules it used to describe are on the buttons that act on them.
@@ -254,6 +279,8 @@ func _build() -> void:
 	_special_button.set_meta("fill", special_fill)
 	corner.add_child(_special_button)
 	_timer = _label(corner, "", INK, 15)
+	_timer.tooltip_text = "Match time. Pauses do not run the clock."
+	_timer.mouse_filter = Control.MOUSE_FILTER_PASS
 	_timer.custom_minimum_size = Vector2(52, 0)
 	_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_speed_button = _button(corner, "1x", func() -> void: _cycle_speed(),
@@ -288,6 +315,7 @@ func _build() -> void:
 	_end_panel = _build_end_panel()
 	_era_cue = _build_era_cue()
 	_apply_era_theme()
+	_maybe_show_first_run_hint()
 
 
 func _team_badge(parent: Node, side: int, colour: Color) -> Control:
@@ -367,11 +395,21 @@ func _place_corner() -> void:
 	# 940 px pushed "Pause" off the right edge again (REQ-L05). The floor is the overview strip's
 	# left edge, and the strip is shortened to end where the row begins, so the two can never
 	# overlap however wide the ability's name is.
-	var x := maxf(OVERVIEW_LEFT + 80.0, minf(1256.0, 1256.0 - _corner.size.x))
+	# Era progress ("2/3", "3/3") widens the status strip past OVERVIEW_LEFT, so the
+	# overview starts after the strip's measured width rather than under it. The corner row
+	# also starts after the overview, so neither strip can ever overlap the other.
+	var overview_left := OVERVIEW_LEFT
+	if _status_strip != null and is_instance_valid(_status_strip):
+		# Measure the strip first: the era counter's text is what widens it, and a size left
+		# over from the previous era would put the overview back under the new text.
+		_status_strip.reset_size()
+		overview_left = maxf(OVERVIEW_LEFT,
+			_status_strip.position.x + _status_strip.size.x + 12.0)
+	var x := maxf(overview_left + 80.0, minf(1256.0, 1256.0 - _corner.size.x))
 	_corner.position = Vector2(x, TOP_EDGE_Y)
 	if _overview != null and is_instance_valid(_overview):
-		_overview.position = Vector2(OVERVIEW_LEFT, TOP_EDGE_Y + 4.0)
-		_overview.size = Vector2(maxf(80.0, x - 16.0 - OVERVIEW_LEFT), 14.0)
+		_overview.position = Vector2(overview_left, TOP_EDGE_Y + 4.0)
+		_overview.size = Vector2(maxf(0.0, x - 16.0 - overview_left), 14.0)
 
 
 func _bottom_bar() -> void:
@@ -397,9 +435,9 @@ func _bottom_bar() -> void:
 	actions.add_theme_constant_override("separation", 4)
 	column.add_child(actions)
 	_era_button = _button(actions, "Era [R]", _advance_era, "icon_era")
-	_era_button.tooltip_text = ("Spend experience to reach the next era. Experience comes "
-		+ "from fighting, so the bank is not touched. Clears previous-era units and raises "
-		+ "your base health pool. Key R.")
+	_era_button.tooltip_text = ("Reach the experience threshold to advance to the next era. "
+		+ "Experience comes from fighting, so the bank is not touched. Unlocks that era's "
+		+ "units, turret and era special, and raises your base health pool. Key R.")
 	_turret_button = _button(actions, "Turret [Q]", _buy_turret, "icon_population")
 	_turret_button.tooltip_text = ("Mount a defensive turret on your base tower. "
 		+ "It fires on the nearest enemy in range. Key Q.")
@@ -988,6 +1026,45 @@ func _build_era_cue() -> Control:
 	return panel
 
 
+func _maybe_show_first_run_hint() -> void:
+	## A fresh profile gets one line naming the goal and the controls, on the same cue band an
+	## era announcement uses, so it covers no frame of the match. It is remembered after the
+	## first time, so a returning player is not told the rules again.
+	if _era_cue == null or _first_run_hint_seen():
+		return
+	_first_run_hint_active = true
+	_era_cue_warning = false
+	var box := Pixel.band("", Color(0.75, 0.54, 0.29))
+	if box != null:
+		_era_cue.add_theme_stylebox_override("panel", box)
+	_era_cue_label.text = FIRST_RUN_HINT
+	_era_cue.visible = true
+	_era_cue_timer = FIRST_RUN_HINT_SECONDS
+
+
+func _first_run_hint_seen() -> bool:
+	return bool(PREFS.read(battle._settings_path).get(HINT_SEEN_KEY, false))
+
+
+func _dismiss_first_run_hint() -> void:
+	## Hide the hint early on the first key press and remember that it was seen. It is a no-op
+	## once the cue belongs to an era announcement or an enemy warning.
+	if not _first_run_hint_active:
+		return
+	_first_run_hint_active = false
+	_era_cue.visible = false
+	_era_cue_timer = 0.0
+	_mark_first_run_hint_seen()
+
+
+func _mark_first_run_hint_seen() -> void:
+	if _first_run_hint_seen():
+		return
+	var prefs: Dictionary = PREFS.read(battle._settings_path)
+	prefs[HINT_SEEN_KEY] = true
+	PREFS.write(prefs, battle._settings_path)
+
+
 func _apply_era_theme() -> void:
 	## Swap the whole interface plate to the era the player has reached (REQ-L05). Three things
 	## change and one does not: the panel plates, the borders and the accent colour follow the
@@ -1088,6 +1165,7 @@ func _process(delta: float) -> void:
 		if _era_cue_timer <= 0.0:
 			_era_cue.visible = false
 			_era_cue_warning = false
+			_dismiss_first_run_hint()
 	_refresh()
 	_handle_keys()
 
@@ -1114,6 +1192,7 @@ func _handle_keys() -> void:
 func handle_key_code(code: int) -> bool:
 	if battle == null:
 		return false
+	_dismiss_first_run_hint()
 	if code == KEY_ESCAPE:
 		if battle.ended:
 			_to_menu()
@@ -1229,16 +1308,22 @@ func _refresh() -> void:
 	# The experience reads as a fraction only while there is a next era to spend it on: at the
 	# final era "1039/max" was a number with a word where a number belonged.
 	var needed := _xp_needed()
-	var xp := "XP %d" % int(player["experience"]) if needed == "" 		else "XP %d/%s" % [int(player["experience"]), needed]
+	var xp := "XP %d" % int(player["experience"]) if needed == "" \
+		else "XP %d/%s" % [int(player["experience"]), needed]
+	var era_label := "%s %d/%d" % [player["era_name"], int(player["era"]) + 1,
+		battle.data.era_count()]
 	_player_info.text = "YOU  %s    GOLD %d    %s    ARMY %d/%d    BASE %d/%d" % [
-		player["era_name"], int(player["supplies"]), xp, int(player["units"]),
+		era_label, int(player["supplies"]), xp, int(player["units"]),
 		battle.population_cap(), int(player["base_health"]),
 		int(player["base_max_health"])]
 	_player_info.add_theme_color_override("font_color",
 		BLUE.lerp(ORANGE, 0.85) if _gold_flash_timer > 0.0 else BLUE)
+	var enemy_era_label := "%s %d/%d" % [enemy["era_name"], int(enemy["era"]) + 1,
+		battle.data.era_count()]
 	_enemy_info.text = "ENEMY  %s    GOLD -    ARMY %d/%d    BASE %d/%d" % [
-		enemy["era_name"], int(enemy["units"]), battle.population_cap(),
+		enemy_era_label, int(enemy["units"]), battle.population_cap(),
 		int(enemy["base_health"]), int(enemy["base_max_health"])]
+	_refresh_era_button()
 	var max_turrets := int(battle.data.balance.get("battlefield", {}).get(
 		"turret_max_slots", 3))
 	var current_turrets := int(player.get("turrets", 0))
@@ -1288,6 +1373,23 @@ func _xp_needed() -> String:
 	return str(int(needed))
 
 
+func _refresh_era_button() -> void:
+	## State the exact next era and its price, so the Advance button is a label and not a
+	## mystery key. At the last era it says there is nothing left to advance to.
+	if _era_button == null:
+		return
+	var needed := battle.era_advance_experience(Battle.SIDE_PLAYER)
+	if needed < 0.0:
+		_era_button.tooltip_text = ("You are in the final era; there is no further era to "
+			+ "advance to.")
+		return
+	var next := battle.data.era(battle.era_index(Battle.SIDE_PLAYER) + 1)
+	var next_name := String(next.get("name", "the next era"))
+	_era_button.tooltip_text = ("Advance to %s at %d experience. Experience comes from "
+		+ "fighting, so the bank is not touched. Unlocks that era's units, turret and era "
+		+ "special, and raises your base health pool. Key R.") % [next_name, int(needed)]
+
+
 func _rebuild_roster() -> void:
 	## One card per unlocked unit, in the order the roster sells them. Everything the card
 	## prints is data: the name and the cost from units.json, the role and its glyph from
@@ -1295,6 +1397,7 @@ func _rebuild_roster() -> void:
 	## cards on the bar share a key (REQ-I03).
 	_roster_era = battle.era_index(Battle.SIDE_PLAYER)
 	_focused_card = null
+	_hovered_card = null
 	for child in _roster_row.get_children():
 		_roster_row.remove_child(child)
 		child.queue_free()
@@ -1326,6 +1429,8 @@ func _rebuild_roster() -> void:
 		card.button.pressed.connect(func() -> void: _train(chosen))
 		card.button.focus_entered.connect(func() -> void: _set_focused_card(card))
 		card.button.focus_exited.connect(func() -> void: _clear_focused_card(card))
+		card.button.mouse_entered.connect(func() -> void: _set_hovered_card(card))
+		card.button.mouse_exited.connect(func() -> void: _clear_hovered_card(card))
 		_roster_row.add_child(card)
 		_cards.append(card)
 		slot += 1
@@ -1349,15 +1454,35 @@ func _clear_focused_card(card: RosterCard) -> void:
 		_show_focus_hint()
 
 
+func _set_hovered_card(card: RosterCard) -> void:
+	_hovered_card = card
+	_show_focus_hint()
+
+
+func _clear_hovered_card(card: RosterCard) -> void:
+	if _hovered_card == card:
+		_hovered_card = null
+		_show_focus_hint()
+
+
+func _active_card() -> RosterCard:
+	## The card a player is asking about: the one under the pointer if there is one, else the
+	## one holding keyboard focus. Mouse and keyboard therefore explain a unit the same way.
+	if is_instance_valid(_hovered_card):
+		return _hovered_card
+	if is_instance_valid(_focused_card) and _focused_card.button.has_focus():
+		return _focused_card
+	return null
+
+
 func _show_focus_hint() -> void:
 	if _notice == null or _notice_timer > 0.0:
 		return
 	var hint := ""
-	if not battle.paused and not _end_panel.visible and is_instance_valid(_focused_card) \
-			and _focused_card.button.has_focus():
-		var detail := _focused_card.button.tooltip_text.replace("\n", "  ")
-		hint = "%s  |  %s  |  %s" % [
-			_focused_card.button.text, _focused_card.role_id, detail]
+	var card := _active_card()
+	if not battle.paused and not _end_panel.visible and is_instance_valid(card):
+		var detail := card.button.tooltip_text.replace("\n", "  ")
+		hint = "%s  |  %s  |  %s" % [card.button.text, card.role_id, detail]
 	if _notice.text != hint:
 		_notice.text = hint
 
@@ -1404,6 +1529,7 @@ func _on_era_advanced(side: int, era_index: int) -> void:
 	else:
 		reached = "THE ENEMY HAS REACHED THE %s" % era_title
 	_era_cue_warning = false
+	_first_run_hint_active = false
 	_era_cue_label.text = reached
 	# The cue wears the plate of the era it announces, so the announcement is also the moment
 	# the interface changes.
@@ -1419,6 +1545,7 @@ func _on_special_telegraphed(side: int, special_id: String, _positions: Array) -
 	var row := battle.data.special(special_id)
 	var special_name := String(row.get("name", special_id)).to_upper()
 	_era_cue_warning = true
+	_first_run_hint_active = false
 	var warn_box := Pixel.band("", ORANGE)
 	if _era_cue != null and warn_box != null:
 		_era_cue.add_theme_stylebox_override("panel", warn_box)

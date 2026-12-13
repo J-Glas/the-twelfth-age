@@ -1211,7 +1211,10 @@ func restart() -> void:
 func save_preferences() -> bool:
 	if _audio == null:
 		return false
-	return PresentationSettings.write({
+	# Keep any settings the HUD owns (the first-run hint's "seen" flag) rather than replacing
+	# the whole file with the battle's own fields.
+	var prefs: Dictionary = PresentationSettings.read(_settings_path)
+	prefs.merge({
 		"show_effects": show_effects,
 		"shake_enabled": shake_enabled,
 		"flash_enabled": flash_enabled,
@@ -1223,7 +1226,8 @@ func save_preferences() -> bool:
 		"sfx_volume": _audio.sfx_volume,
 		"ambience_volume": _audio.ambience_volume,
 		"music_volume": _audio.music_volume,
-	}, _settings_path)
+	}, true)
+	return PresentationSettings.write(prefs, _settings_path)
 
 
 func set_reduced_motion(value: bool) -> void:
