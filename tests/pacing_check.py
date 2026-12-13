@@ -1,10 +1,11 @@
 """Run python tests/pacing_check.py or replay a difficulty JSON line with --replay FILE.
 
-Seed 37 uses the difficulty suite's basic player on the game's default tier.
-The December pacing decision measured 309.65 s to match end on this seed.
+The difficulty suite's basic player plays the game's default tier on seeds 11, 23 and 37.
+The December pacing decision measured 309.65 s to match end on seed 37.
 Issue #25 halved the per-era gather rates in game/data/ages.json (5.5/7.0/9.0 ->
 2.75/3.5/4.5 supplies per second) to aim that measurement at the 10-15 minute band,
-so BAND is now ("seconds", 600, 900).
+so BAND is now ("seconds", 600, 900). This is the regression test for that band: every
+default-tier seed must reach era 1 and end inside the window on a fallen base.
 """
 
 import argparse
@@ -42,16 +43,23 @@ def check(output: str) -> int:
     if report["suite"] != "difficulty" or report["status"] != "PASS":
         raise ValueError("expected a passing difficulty report")
     tier = report["default_tier"]
-    row, = (r for r in tier["rows"] if r["seed"] == SEED)
-    era = row["era_one_seconds"]
-    total = row["seconds"]
-    print(f"tier={tier['tier']} seed={SEED} time_to_era_1={era:.2f}s ({era/60:.2f} min) "
-          f"match_duration={total:.2f}s ({total/60:.2f} min)")
-    if not 0 < era <= total or not math.isfinite(total) or row["decided_by_the_time_limit"]:
-        raise ValueError("expected player era 1 and a finite match decided by a base falling")
     metric, low, high = BAND
-    passed = low <= row[metric] <= high
-    print(f"{'PASS' if passed else 'FAIL'} {metric} expected in [{low}, {high}] seconds")
+    passed = True
+    for row in tier["rows"]:
+        era = row["era_one_seconds"]
+        total = row["seconds"]
+        print(f"tier={tier['tier']} seed={row['seed']} time_to_era_1={era:.2f}s ({era/60:.2f} min) "
+              f"match_duration={total:.2f}s ({total/60:.2f} min)")
+        if not 0 < era <= total or not math.isfinite(total) or row["decided_by_the_time_limit"]:
+            raise ValueError(f"seed {row['seed']}: expected era 1 reached and a finite match "
+                             "decided by a base falling, not by the time limit")
+        row_passed = low <= row[metric] <= high
+        passed = passed and row_passed
+        print(f"{'PASS' if row_passed else 'FAIL'} seed={row['seed']} {metric} "
+              f"expected in [{low}, {high}] seconds")
+    row, = (r for r in tier["rows"] if r["seed"] == SEED)
+    print(f"headline seed={SEED} time_to_era_1={row['era_one_seconds']:.2f}s "
+          f"match_duration={row['seconds']:.2f}s ({row['seconds'] / 60:.2f} min)")
     return 0 if passed else 1
 
 
