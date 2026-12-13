@@ -140,7 +140,7 @@ static func turret_sheet(era: String, team: String = "") -> Texture2D:
 		if team_suffix != "":
 			tails = [team_suffix, ""]
 		for tail in tails:
-			var found := _texture(STRUCTURE_DIR + "turret_%s_sheet%s.png" % [name, tail])
+			var found := _texture(STRUCTURE_DIR + "turret_%s%s_sheet.png" % [name, tail])
 			if found != null:
 				return found
 	return null

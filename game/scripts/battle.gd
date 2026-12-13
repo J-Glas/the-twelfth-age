@@ -1629,6 +1629,9 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 			economy[attacker_side]["damage_dealt"]) + dealt
 	if target.kind == "unit":
 		target.hurt_timer = 0.28
+		if target.health > 0.0 and target.anim != null \
+				and not (target.anim.animation == "attack" and target.anim.is_playing()):
+			_play(target, "hit", true)
 		_fx.spawn_damage_number(target, round(dealt))
 	else:
 		# A building taking a hit throws its own material: the same effect family, in the
@@ -2541,10 +2544,13 @@ func _redress_structures(side: int) -> void:
 			continue
 		sprite.texture = texture
 		sprite.hframes = int(art.get("frames", 1))
+		sprite.frame = clampi(sprite.frame, 0, maxi(sprite.hframes - 1, 0))
 		var new_frame := _art_frame_size(sprite)
-		var factor: float = minf(drawn.y / float(maxi(new_frame.y, 1.0)),
-			drawn.x / float(maxi(new_frame.x, 1.0)))
+		var factor: float = minf(drawn.y / maxf(new_frame.y, 1.0),
+			drawn.x / maxf(new_frame.x, 1.0))
 		sprite.scale = Vector2(factor, factor)
+		sprite.position = Vector2(-new_frame.x * factor * 0.5, -new_frame.y * factor)
+		node.set_meta("drawn_height", new_frame.y * factor)
 
 
 func _add_structure_art(node: Node2D, kind: String, side: int, height: float,
@@ -2623,7 +2629,7 @@ func _refresh_structure_damage() -> void:
 			if art != null:
 				_apply_worn_art(art, "base", String(data.era(era_index(base.side)).get("id", "")),
 					base.side, state)
-				var soot := 0.0 if state == "sound" else (0.18 if state == "damaged" else 0.34)
+				var soot := 0.0 if state == "sound" else (0.18 if state == "scored" else 0.34)
 				var tint: Color = art.get_meta("team_tint", Color(1, 1, 1))
 				var base_tint := tint.darkened(soot)
 				art.set_meta("base_modulate", base_tint)
@@ -2657,7 +2663,7 @@ func _refresh_turret_damage(turret: Fighter) -> void:
 		if art != null:
 			_apply_worn_art(art, "turret", String(data.era(era_index(turret.side)).get("id", "")),
 				turret.side, state)
-			var soot := 0.0 if state == "sound" else (0.18 if state == "damaged" else 0.34)
+			var soot := 0.0 if state == "sound" else (0.18 if state == "scored" else 0.34)
 			var tint: Color = art.get_meta("team_tint", Color(1, 1, 1))
 			var base_tint := tint.darkened(soot)
 			art.set_meta("base_modulate", base_tint)
@@ -2994,6 +3000,9 @@ func _play(f: Fighter, animation: String, force: bool = false) -> void:
 				f.anim.self_modulate.a = 0.0
 			else:
 				f.anim.self_modulate.a = 1.0
+		if force:
+			f.anim.frame = 0
+			f.anim.frame_progress = 0.0
 		f.anim.play(animation)
 
 
@@ -3071,7 +3080,7 @@ func _apply_unit_motion(f: Fighter) -> void:
 		var stride := sin(match_time * TAU * MOTION_WALK_HZ + phase)
 		bob = -absf(stride) * MOTION_BOB_PX
 		lean = -MOTION_LEAN_RAD * facing
-	elif f.state == "attack" and f.anim.animation == "attack":
+	elif f.anim.animation == "attack" and f.anim.is_playing():
 		var frames := maxi(f.anim.sprite_frames.get_frame_count("attack"), 1)
 		var t := float(f.anim.frame) / float(maxi(frames - 1, 1))
 		# Strongest at the middle of the swing: a punch out and a settle back, not a twitch.
@@ -3096,15 +3105,21 @@ func _sync_views() -> void:
 			_assign_unit_depth(f)
 			if not f.alive:
 				_play(f, "death")
-			elif f.hurt_timer > 0.0:
-				_play(f, "hit", true)
-			elif f.state == "advance":
-				_play(f, "walk")
 			elif f.state == "attack":
+				_play(f, "attack")
+			elif f.state == "advance":
+				if f.hurt_timer > 0.0:
+					_play(f, "hit")
+				else:
+					_play(f, "walk")
+			elif f.anim != null and f.anim.animation == "attack" and f.anim.is_playing():
 				pass
+			elif f.hurt_timer > 0.0:
+				_play(f, "hit")
 			else:
 				_play(f, "idle")
 			if f.anim != null and is_instance_valid(f.anim):
+				f.anim.speed_scale = maxf(time_scale, 0.0)
 				if flash_enabled and not reduced_motion and f.hurt_timer > 0.0 and f.alive:
 					var weight := 1.0 if f.hurt_timer > 0.18 else clampf(f.hurt_timer / 0.18, 0.0, 1.0)
 					f.anim.modulate = Color.WHITE.lerp(HIT_FLASH_COLOUR, weight)
