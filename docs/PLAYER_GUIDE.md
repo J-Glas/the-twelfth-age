@@ -172,6 +172,10 @@ settings do not change combat outcomes.
 
 ## Known beta issues and limits
 
+The full, up-to-date list of known issues, limitations, and the open issue tracker
+lives in `docs/KNOWN_ISSUES.md`; what this build contains is summarized in
+`CHANGELOG.md`. The short version:
+
 - The era button tooltip says previous-era units are cleared, but the current
   beta keeps them trainable and does not remove survivors.
 - The reinforce button tooltip says it does not repair the base, but the

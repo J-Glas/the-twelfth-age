@@ -35,6 +35,7 @@
    "attack_type": "fire",
    "armor_class": "cloth",
    "preferred_target": "cloth",
+   "finish_preferred_targets": true,
    "attack_range": 158,
    "attack_interval": 1.55,
    "move_speed": 54,
@@ -44,7 +45,7 @@
    "projectile_speed": 420,
    "splash_radius": 0,
    "bounty": 13,
-   "blurb": "Fires over the front line at unarmoured bodies; plate and shields waste its arrows. Backs away from threats. Every second uninterrupted shot at a base deals bonus damage."
+   "blurb": "Backline finisher. Picks off cloth enemies it can defeat in one shot before targeting nearer cloth enemies. Backs away from threats. Every second uninterrupted shot at a base deals bonus damage."
   },
   {
    "id": "mythic_minotaur",

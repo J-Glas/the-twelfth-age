@@ -1,6 +1,7 @@
 # Known Issues and Player FAQ — Age Evolution Open Beta v0.1
 
-Last reviewed: 2026-12-13 on `master` commit `6a4a7a7` (after PR #29).
+Last reviewed: 2026-12-13 after the open-beta polish run (branch `agentops/task-216-vibe`,
+HEAD `3653e45`; player-facing baseline from `master` `6a4a7a7` after PR #29).
 
 Sources reviewed: the 14 open GitHub issues `#5`, `#7`, `#8`, `#9`, `#10`, `#15`,
 `#16`, `#17`, `#19`, `#20`, `#21`, `#24`, `#25`, and `#30`; the current game data and
@@ -8,6 +9,30 @@ battle/HUD code; `docs/qa/EDGE_CASE_AUDIT.md`; and the current task ledger. Issu
 `#21`, `#24`, `#25`, and `#30` carry concrete player-visible findings. Most of the
 other open issues are release coordination, verification, or broad polish work rather
 than reproducible player bugs, so they are not presented below as defects.
+
+## Open issue tracker (status after the 2026-12-13 polish run)
+
+All 14 open issues, verified still open at the end of the polish run:
+
+| Issue | Area | Status after polish run |
+| --- | --- | --- |
+| `#5` | Core AoW1 gameplay/balance alignment (`T-008`) | Open: targeted 20-30% soft role counters and larger cross-era power jumps still unclosed |
+| `#7` | Full Godot suite + windowed runtime/render verification | Open / `NOT VERIFIED`: suite ownership and windowed pass belong to this issue (`P0-1`) |
+| `#8` | Release coordination / polish backlog | Open: not a reproducible player bug |
+| `#9` | Release copy reconciliation (`README.md`, `ITCH_BETA_KIT.md`, `PLAYER_README.txt`) | Open (`P1-4`): stale era/key copy still present in some release documents |
+| `#10` | Release screenshots | Open: headless evidence automation owned here; windowed 1280x720 captures `NOT VERIFIED` (Windows-only, W6) |
+| `#15` | Polish backlog | Open: not a reproducible player bug |
+| `#16` | Polish backlog | Open: not a reproducible player bug |
+| `#17` | Release coordination / verification | Open — items still queued: W1 local Windows build + ZIP, W2 butler `--dry-run`, W3 15-minute desktop playtest (`P0-7`), W4 input pass, W5 animation visual check, W6 windowed screenshots (all Windows-only per `docs/windows-verification.md`); smoke-test evidence task still queued |
+| `#19` | Release coordination | Open: not a reproducible player bug |
+| `#20` | Release coordination | Open: not a reproducible player bug |
+| `#21` | Player-visible findings (era reset `S-3`, control copy `S-5`) | Open: era advance does not clear previous-era units; some guide strings still name old keys |
+| `#24` | Sun Archer role | Role answered and merged (PR #74: `preferred_target: cloth` counter, unchanged stat line). Follow-ups still open: the wider counter tuning of `#5`/`T-008` (20-30% soft counters, cross-era power jumps) is not closed |
+| `#25` | XP-only era advance + pacing | Advance rule merged (PR #73, XP-only per PR #29). Follow-up still open: measured default-tier pace 4.6-5.2 min vs the 10-15 min target |
+| `#30` | Mechanic copy / tooltips | Open: era-button, reinforce-button, XP-wording, and time-limit copy still contradict the implementation |
+
+See `CHANGELOG.md` for what this build contains and `docs/release/RELEASE_BLOCKERS.md`
+for the internal release tracker.
 
 This file is a player-facing summary. It does not replace the internal release tracker
 in `docs/release/RELEASE_BLOCKERS.md`.
@@ -80,7 +105,7 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
   and rejected because they broke higher-difficulty checks. The role is now a
   counter, not a bigger stat line: the Sun Archer declares `preferred_target: cloth`
   (`game/data/units.json`), so `_acquire_target` in `game/scripts/battle.gd` makes
-  it hunt unarmoured bodies from behind the melee front, while its fire damage is
+  it hunt unarmoured bodies from behind the melee front, while its pierce damage is
   wasted on plate and shields. It stays fragile in isolation - cloth armour means
   anything that reaches it deletes it - so it remains second-line support, never the
   front line. Its stat line is unchanged. As a movement trait it also declares

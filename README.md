@@ -55,7 +55,9 @@ The open-beta slice contains three eras, nine units, turrets, base reinforcement
 era specials, five difficulty tiers and an enemy AI. Player-facing install,
 controls, objective, known-issue and bug-report documentation lives in
 `docs/PLAYER_GUIDE.md`; the short itch.io announcement copy is in
-`docs/release/BETA_ANNOUNCEMENT.md`. Game art is synced from the pipeline by
+`docs/release/BETA_ANNOUNCEMENT.md`. What is in this build is summarized in
+`CHANGELOG.md`, and the current known issues and beta limitations are listed in
+`docs/KNOWN_ISSUES.md`. Game art is synced from the pipeline by
 `scripts/sync_game_assets.py`.
 
 ## Autonomous development
