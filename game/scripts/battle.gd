@@ -163,6 +163,14 @@ var time_scale: float = 1.0
 var paused: bool = false
 var ended: bool = false
 var result: String = ""
+## Match-pacing instrumentation (measurement only; it changes no rule and draws no RNG). The
+## sim-clock reading of the three moments a pacing measurement needs: when the match started,
+## when each side first reached era 1, and when the match ended. Recorded by setup(),
+## advance_era() and the end paths, read through snapshot()["durations"]. They are
+## deliberately absent from state_lines(), so the deterministic fingerprint does not see them.
+var _match_started_at: float = 0.0
+var _match_ended_at: float = -1.0
+var _era_one_at: Dictionary = {}
 ## Set when the data a match needs could not be read. The battlefield then stays empty and
 ## the clock stays at zero: a match on a broken data set is not a match (REQ-H05).
 var data_failed: bool = false
@@ -327,6 +335,9 @@ func setup(options: Dictionary = {}) -> void:
 	paused = false
 	ended = false
 	result = ""
+	_match_started_at = 0.0
+	_match_ended_at = -1.0
+	_era_one_at = {}
 	_next_uid = 1
 	_next_order_id = 1
 	projectiles.clear()
@@ -1018,6 +1029,9 @@ func advance_era(side: int) -> bool:
 		refused.emit(side, String(check["reason"]))
 		return false
 	economy[side]["era_index"] = era_index(side) + 1
+	# Pacing instrumentation: the first time a side climbs to era 1, on the sim clock.
+	if era_index(side) == 1 and not _era_one_at.has(side):
+		_era_one_at[side] = match_time
 	var era := data.era(era_index(side))
 	var base: Fighter = bases[side]
 	var new_max := float(era.get("base_health", base.max_health))
@@ -1762,6 +1776,8 @@ func _end_match(winner_side: int) -> void:
 		return
 	ended = true
 	result = "victory" if winner_side == SIDE_PLAYER else "defeat"
+	if _match_ended_at < 0.0:
+		_match_ended_at = match_time
 	# The clock stops here, so an effect still counting down would hang over a frozen field
 	# for the rest of the session. Nothing outlives the match it belongs to (REQ-I02).
 	_fx.clear()
@@ -1784,6 +1800,8 @@ func _check_end() -> void:
 	if match_time >= limit:
 		# Time limit: the side with the healthier base wins; equal fractions are a draw.
 		ended = true
+		if _match_ended_at < 0.0:
+			_match_ended_at = match_time
 		var player_fraction: float = bases[SIDE_PLAYER].health / bases[SIDE_PLAYER].max_health
 		var enemy_fraction: float = bases[SIDE_ENEMY].health / bases[SIDE_ENEMY].max_health
 		if abs(player_fraction - enemy_fraction) < 0.02:
@@ -3270,6 +3288,37 @@ func snapshot() -> Dictionary:
 		"sides": sides,
 		"entities": entities.size(),
 		"projectiles": projectiles.size(),
+		"durations": _duration_report(),
+	}
+
+
+func _duration_report() -> Dictionary:
+	## The pacing measurement of the match on the simulation's own clock: the three recorded
+	## timestamps (start, first era-1 reach per side and overall, end) and the two durations
+	## derived from them, era-1 time and total time. -1.0 marks "never happened": a match
+	## still running has no end, a side that never climbed has no era-1 time.
+	var by_side := {}
+	var first := -1.0
+	for side in SIDES:
+		var at := float(_era_one_at.get(side, -1.0))
+		by_side["player" if side == SIDE_PLAYER else "enemy"] = snappedf(at, 0.01)
+		if at >= 0.0 and (first < 0.0 or at < first):
+			first = at
+	var era_one_seconds := -1.0
+	if first >= 0.0:
+		era_one_seconds = snappedf(first - _match_started_at, 0.01)
+	var total_seconds := -1.0
+	if _match_ended_at >= 0.0:
+		total_seconds = snappedf(_match_ended_at - _match_started_at, 0.01)
+	return {
+		"started_at_seconds": snappedf(_match_started_at, 0.01),
+		"era_one_at_seconds": snappedf(first, 0.01),
+		"era_one_by_side": by_side,
+		"ended_at_seconds": snappedf(_match_ended_at, 0.01),
+		"era_one_seconds": era_one_seconds,
+		"total_seconds": total_seconds,
+		"ended": ended,
+		"result": result,
 	}
 
 
