@@ -113,7 +113,7 @@ func _test_data() -> void:
 	check(data.errors.is_empty(), "data loads without errors", str(data.errors))
 	check(data.era_count() == 3, "three prototype eras are defined", str(data.era_count()))
 	check(data.units.size() == 9, "nine units are defined, three per era", str(data.units.size()))
-	check(data.structures.size() == 3, "one turret per era", str(data.structures.size()))
+	check(data.structures.size() == 9, "three turret choices per era (issue #170)", str(data.structures.size()))
 	# The locked matrix (docs/GAME_DESIGN_SPEC.md §2): each era fields exactly one melee, one
 	# ranged and one siege body, and names a turret and a special of its own.
 	for index in range(data.era_count()):
@@ -3322,7 +3322,7 @@ func _test_backdrop_layers() -> void:
 			var seen := {}
 			sound._rng.seed = 20261213
 			for era in eras:
-				for _ in range(512):
+				for _try in range(512):
 					var file := sound.resolve(String(cue), String(era))
 					if expected.has(file):
 						seen[file] = true

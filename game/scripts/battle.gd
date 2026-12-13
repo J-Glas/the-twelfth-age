@@ -770,7 +770,10 @@ func can_train(side: int, unit_id: String) -> Dictionary:
 	var row := data.unit(unit_id)
 	if row.is_empty():
 		return {"ok": false, "reason": "unknown unit"}
-	if int(row.get("era_index", 0)) > era_index(side):
+	# Exactly the current era trains (issue #170, BETA_DECISIONS "Clear previous-era
+	# units"): a later era is locked and an earlier era is gone, so the bar, the keys
+	# and the AI can never sell last era's body at the final era.
+	if int(row.get("era_index", 0)) != era_index(side):
 		return {"ok": false, "reason": "era locked"}
 	if supplies(side) < float(row.get("cost", 0)):
 		return {"ok": false, "reason": "not enough supplies"}
@@ -1097,6 +1100,14 @@ func advance_era(side: int) -> bool:
 		refused.emit(side, String(check["reason"]))
 		return false
 	economy[side]["era_index"] = era_index(side) + 1
+	# Issue #170: the old era's units are gone, the new era's are trainable from this
+	# instant. The advancing side's field units of another era leave the battlefield
+	# and its queued orders of another era are refunded in full (the cancel rule:
+	# changing your mind is not taxed) - the same rule for the player and the AI,
+	# applied to whichever side advances. Turrets are not units: a built turret stays
+	# standing with its own stats, only the selection offered afterwards changes.
+	_clear_other_era_units(side)
+	_refund_other_era_queue(side)
 	# Pacing instrumentation: the first time a side climbs to era 1, on the sim clock.
 	if era_index(side) == 1 and not _era_one_at.has(side):
 		_era_one_at[side] = match_time
@@ -1128,6 +1139,46 @@ func advance_era(side: int) -> bool:
 			"experience": snappedf(experience(side), 0.01), "required": snappedf(required, 0.01),
 		})
 	return true
+
+
+func _clear_other_era_units(side: int) -> int:
+	## Remove the advancing side's living units that do not belong to its (new) current
+	## era, through the same removal a death and a turret sale take. Other sides are
+	## untouched: their units of that era are still their current era until they advance
+	## themselves, which is the symmetric reading of "both sides" in issue #170. Returns
+	## how many bodies left the field. `alive` is cleared first so a weapon still aimed
+	## at a departing body stops instead of shooting a freed view.
+	var cleared := 0
+	for f in entities.duplicate():
+		if f.kind != "unit" or f.side != side or not f.alive:
+			continue
+		if int(data.unit(f.unit_id).get("era_index", -1)) != era_index(side):
+			f.alive = false
+			_remove(f)
+			cleared += 1
+	return cleared
+
+
+func _refund_other_era_queue(side: int) -> int:
+	## Refund and drop the advancing side's queued orders that do not belong to its (new)
+	## current era - in practice the whole queue, since can_train only ever queued the
+	## era that was current when ordered. Full refund, the cancel_queued rule; the entry
+	## the queue was building is dropped without spawning. Returns the gold refunded.
+	var refunded := 0.0
+	var queue: Array = economy.get(side, {}).get("queue", [])
+	var kept: Array = []
+	for entry in queue:
+		var entry_row: Dictionary = entry
+		var unit_row := data.unit(String(entry_row.get("unit_id", "")))
+		if int(unit_row.get("era_index", -1)) != era_index(side):
+			refunded += float(entry_row.get("cost", 0.0))
+		else:
+			kept.append(entry)
+	if kept.size() != queue.size():
+		economy[side]["queue"] = kept
+		economy[side]["supplies"] = supplies(side) + refunded
+		_notify_queue_changed()
+	return int(round(refunded))
 
 
 func base_upgrade_cost(side: int) -> float:
@@ -1165,14 +1216,23 @@ func upgrade_base(side: int) -> bool:
 	return true
 
 
-func turret_row(side: int) -> Dictionary:
+func turret_row(side: int, turret_id: String = "") -> Dictionary:
+	## The turret a purchase would mount: the named choice when one is given (which must
+	## belong to the side's current era), else the era's default choice - the purchase
+	## every existing caller (HUD Q key, AI, golden scenario) has always made.
+	if turret_id != "":
+		var row: Dictionary = data.structures.get(turret_id, {})
+		if row.is_empty() or int(row.get("era_index", -1)) != era_index(side):
+			return {}
+		return row
 	return data.turret_for_era(era_index(side))
 
 
-func can_buy_turret(side: int) -> Dictionary:
-	var row := turret_row(side)
+func can_buy_turret(side: int, turret_id: String = "") -> Dictionary:
+	var row := turret_row(side, turret_id)
 	if row.is_empty():
-		return {"ok": false, "reason": "no turret for this era"}
+		var reason := "turret not in this era" if turret_id != "" else "no turret for this era"
+		return {"ok": false, "reason": reason}
 	if ended:
 		return {"ok": false, "reason": "match over"}
 	if paused:
@@ -1223,12 +1283,12 @@ func _turret_mount(side: int, slot: int) -> Vector2:
 		_ground_y - ground - stack * float(slot))
 
 
-func buy_turret(side: int) -> bool:
-	var check := can_buy_turret(side)
+func buy_turret(side: int, turret_id: String = "") -> bool:
+	var check := can_buy_turret(side, turret_id)
 	if not bool(check["ok"]):
 		refused.emit(side, String(check["reason"]))
 		return false
-	var row := turret_row(side)
+	var row := turret_row(side, turret_id)
 	economy[side]["supplies"] = supplies(side) - float(row["cost"])
 	economy[side]["turrets_bought"] = int(economy[side]["turrets_bought"]) + 1
 	_spawn_turret(side, row)
@@ -2338,10 +2398,15 @@ func _ai_wants_special(side: int, cfg: Dictionary) -> bool:
 		return false
 	if policy == "ready":
 		return true
-	# `clustered`: two bodies, one of them inside the ability's own radius. Never on an empty
-	# lane - an ability fired at nothing is a cooldown thrown away.
+	# `clustered`: two bodies inside the span the strikes actually cover. The strikes are
+	# spread across the foe's own span (_compute_special_positions), so the old one-radius
+	# window understated the target: after issue #170 clears each army on advance, the
+	# rebuilt armies are dearer and sparser, and a one-radius cluster of two almost never
+	# forms (measured: 0 ready samples in a Grandmaster match, against ready samples in
+	# the hundreds). Two radii is the diameter the strike pattern covers. Never on an
+	# empty lane - an ability fired at nothing is a cooldown thrown away.
 	var radius := float(special_of(side).get("radius", 150.0))
-	return _ai_cluster(side, radius) >= 2
+	return _ai_cluster(side, radius * 2.0) >= 2
 
 
 func _ai_role_counts(side: int) -> Dictionary:
@@ -2461,6 +2526,9 @@ func _ai_decide(side: int) -> void:
 	if not wants_turret and _ai_pressure(side) >= 2:
 		wants_turret = match_time > defensive_timer
 	if wants_turret:
+		# The AI buys the era's default turret choice (issue #170): the three choices are
+		# offered to whichever side is buying, and the policy's pick is the balanced row
+		# the era names as its `turret`, exactly as before the choices existed.
 		var max_turrets := int(cfg.get("max_turrets", 2))
 		if turrets_of(side).size() < max_turrets and can_buy_turret(side)["ok"]:
 			if supplies(side) >= float(turret_row(side).get("cost", 0)) * 1.6:

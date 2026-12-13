@@ -92,6 +92,9 @@ Each unit belongs to one of three roles:
 - **Heavy** units are slow, expensive lane-breakers.
 
 Turrets mount in stacked slots on your base tower and fire at enemies in range.
+Each era offers 3 turret choices on the bar (a cheap fast one, a balanced one
+on `Q`, and a heavy slow one); turrets built in an earlier era stay standing
+after you advance.
 Bases also retaliate against enemies that come close. Reinforcing a base raises
 its health ceiling and restores some of its current health.
 
@@ -129,8 +132,8 @@ its health ceiling and restores some of its current health.
 
 ## Eras and era advance
 
-The beta ladder has three eras. Each era adds a Melee, a Ranged, and a Heavy
-unit, plus its own turret and era special.
+The beta ladder has three eras. Each era has its own Melee, Ranged, and Heavy
+unit, plus 3 turret choices and an era special.
 
 | Era | Melee | Ranged | Heavy | Era special |
 | --- | --- | --- | --- | --- |
@@ -146,14 +149,16 @@ and the GOLD supply resource is not spent on era advancement.**
 
 Advancing an era:
 
-- unlocks that era's units, turret, and special;
+- replaces your roster with that era's 3 units (keys `1`-`3`) and offers that
+  era's 3 turret choices, and unlocks that era's special;
+- clears your previous era's units from the field and refunds any queued
+  orders of that era in full; turrets you have already built stay standing;
 - raises your base health pool without repairing damage already taken;
 - increases your supply trickle;
 - re-dresses your base, turrets, battlefield, and HUD for the new era.
 
-In the current beta, era advancement is additive: previous-era cards remain
-trainable and units already on the field are not cleared. That is a known
-difference from the beta design target, not a hidden feature.
+The same rule holds for the enemy AI: when it advances, its previous era's
+units leave its field too.
 
 Era specials cost supplies and recharge after use. Your strike resolves
 immediately in target zones chosen around enemy forces; an enemy special is

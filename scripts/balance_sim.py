@@ -408,7 +408,8 @@ class BalanceSimulation:
             return False
         if policy == "ready":
             return True
-        return self._ai_cluster(side, float(self._special_row(side).get("radius", 150.0))) >= 2
+        # Two radii: the strike span (issue #170 - see battle.gd _ai_wants_special).
+        return self._ai_cluster(side, float(self._special_row(side).get("radius", 150.0)) * 2.0) >= 2
 
     def _ai_unit_score(self, side: int, unit_id: str) -> float:
         row = self._unit(unit_id)
@@ -735,7 +736,8 @@ class BalanceSimulation:
         if not row:
             return {"ok": False, "reason": "unknown unit"}
         state = self.sides[side]
-        if int(row.get("era_index", 0)) > state.era_index:
+        # Exactly the current era trains (issue #170): earlier eras are gone on advance.
+        if int(row.get("era_index", 0)) != state.era_index:
             return {"ok": False, "reason": "era locked"}
         if state.supplies < float(row["cost"]):
             return {"ok": False, "reason": "not enough supplies"}
@@ -816,6 +818,20 @@ class BalanceSimulation:
             return False
         state = self.sides[side]
         state.era_index += 1
+        # Issue #170: the advancing side's other-era field units leave and its
+        # other-era queued orders are refunded in full; built turrets stay.
+        for entity in list(self.entities):
+            if (entity.kind == "unit" and entity.side == side and entity.alive
+                    and int(self._unit(entity.unit_id).get("era_index", -1)) != state.era_index):
+                entity.alive = False
+                self.entities.remove(entity)
+        kept_queue = []
+        for order in state.queue:
+            if int(self._unit(order.unit_id).get("era_index", -1)) != state.era_index:
+                state.supplies += float(order.cost)
+            else:
+                kept_queue.append(order)
+        state.queue = kept_queue
         if state.era_index == 1 and self.era_one_at[side] < 0.0:
             self.era_one_at[side] = self.time
         if state.era_index == 2 and self.era_two_at[side] < 0.0:
@@ -894,6 +910,8 @@ class BalanceSimulation:
                         return
 
     def _turret_row(self, side: int) -> dict[str, Any]:
+        # The era's default choice of its three (issue #170) - the row ages.json names
+        # as `turret`; the AI buys the default, as battle.gd's buy_turret(side) does.
         turret_id = self.data["ages"]["eras"][self.sides[side].era_index]["turret"]
         return next(row for row in self.data["structures"]["structures"] if row["id"] == turret_id)
 
@@ -974,9 +992,10 @@ class BalanceSimulation:
         return next((row for row in self.data["units"]["units"] if row["id"] == unit_id), {})
 
     def _roster(self, era_index: int) -> list[str]:
+        # Exactly this era's units (issue #170), dearest first as before.
         return sorted(
             (row["id"] for row in self.data["units"]["units"]
-             if int(row["era_index"]) <= era_index),
+             if int(row["era_index"]) == era_index),
             key=lambda unit_id: float(self._unit(unit_id)["cost"]),
             reverse=True,
         )

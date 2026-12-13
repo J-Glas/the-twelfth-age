@@ -365,6 +365,20 @@ class SimBattle:
             return False
         nxt = int(self.economy[side]["era"]) + 1
         self.economy[side]["era"] = nxt
+        # Issue #170: the advancing side's other-era field units leave and its
+        # other-era queued orders are refunded in full; built turrets stay.
+        for fighter in list(self.entities):
+            if (fighter.kind == "unit" and fighter.side == side and fighter.alive
+                    and int(self.units_by_id.get(fighter.unit_id, {}).get("era_index", -1)) != nxt):
+                fighter.alive = False
+                self.entities.remove(fighter)
+        kept_queue = []
+        for order in self.economy[side]["queue"]:
+            if int(self.units_by_id.get(str(order.get("unit_id", "")), {}).get("era_index", -1)) != nxt:
+                self.economy[side]["supplies"] = float(self.economy[side]["supplies"]) + float(order.get("cost", 0.0))
+            else:
+                kept_queue.append(order)
+        self.economy[side]["queue"] = kept_queue
         era = self.eras[nxt]
         base = self.bases[side]
         new_max = float(era.get("base_health", base.max_health))
@@ -928,8 +942,8 @@ class SimBattle:
         policy = str(self.ai_cfg.get("special_policy", "never"))
         if policy != "never" and self.can_use_special(side):
             if policy == "ready" or self._ai_cluster(
-                side, float(self.special_of(side).get("radius", 150.0))
-            ) >= 2:
+                side, float(self.special_of(side).get("radius", 150.0)) * 2.0
+            ) >= 2:  # two radii: the strike span (issue #170, as in battle.gd)
                 self.use_special(side)
                 return
         army = len(self.units_of(side))

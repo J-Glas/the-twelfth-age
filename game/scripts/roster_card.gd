@@ -6,7 +6,7 @@ const Pixel := preload("res://scripts/pixel_chrome.gd")
 
 ## One entry of the recruitment bar, in the Age of War 1 shape (BETA_DECISIONS, "Pixel HUD &
 ## Cards"): a framed face and the price. A player reads who they can buy and what it costs in
-## one glance across nine cards; a bar of nine sentences is a manual, not a bar.
+## one glance across the era's three cards; a bar of sentences is a manual, not a bar.
 ##
 ## What the card keeps and does not show: the unit's name, its role and the state the battle
 ## reports are all held here and all kept current, because the tooltip, the bar's status line
@@ -204,6 +204,10 @@ static func explain_reason(reason: String) -> String:
 			return "the match has ended - restart or return to the menu"
 		"paused":
 			return "resume with Esc before spending"
+		"turret not in this era":
+			return "turrets are rebuilt per era - pick one of this era's three choices"
+		"no turret for this era":
+			return "this era has no turret to mount"
 		_:
 			return "not available right now"
 

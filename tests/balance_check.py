@@ -52,8 +52,12 @@ def check_tables(eras: list, units: list, structures: list) -> None:
                 check(isinstance(roster, list) and key in roster,
                       f"{key} appears in its unlock era", str(index))
             else:
-                check(row.get("kind") == "turret" and era.get("turret") == key,
-                      f"{key} is the turret of its unlock era", str(index))
+                # Three turret choices per era (issue #170): the row must be one of its
+                # era's choices (the default `turret` or a `turrets` entry), never
+                # another era's.
+                choices = era.get("turrets") or [era.get("turret")]
+                check(row.get("kind") == "turret" and key in choices,
+                      f"{key} is a turret choice of its unlock era", str(index))
 
 
 def check_animations(eras: list, units: list, structures: list) -> None:

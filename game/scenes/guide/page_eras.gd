@@ -168,10 +168,17 @@ func show_era(index: int) -> void:
 	units.add_child(GuideUI.body(
 		GuideText.t("era.trainable", {"count": (e["trainable"] as Array).size()}), 13, GuideUI.DIM))
 
-	var t: Dictionary = e["turret"]
-	if not t.is_empty():
+	# The era's three turret choices (issue #170), the default first - the same choice
+	# the battle bar offers, never another era's turret.
+	var turret_choices: Array = e.get("turrets", [])
+	if turret_choices.is_empty() and not (e["turret"] as Dictionary).is_empty():
+		turret_choices = [e["turret"]]
+	for choice_index in range(turret_choices.size()):
+		var t: Dictionary = turret_choices[choice_index]
+		if t.is_empty():
+			continue
 		var turret := GuideUI.card(_detail, GuideText.t("era.turret"))
-		turret.name = "Turret"
+		turret.name = "Turret" if choice_index == 0 else "Turret%d" % (choice_index + 1)
 		var line := GuideUI.row(12)
 		turret.add_child(line)
 		var image := GuideUI.picture(ART.structure("turret", String(e["id"])), 96, "—")

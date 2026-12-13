@@ -15,7 +15,7 @@ Where any detail is unspecified, match **Age of War 1**.
 - **Match Pace**: 10–15 minutes on default difficulty. Fast Age of War 1 era pace across `Mythic Dawn`, `Arcane Empire`, `Orbital Sci-Fi`.
 - **Era Advance**: XP only for Era Advance; Gold only for units and turrets. Clear previous-era units on Era Advance so only current-era units train and exist.
 - **Counters & Power**: 20–30% soft role counters inside an era; large cross-era power jumps.
-- **Queue & Turrets**: Max 5 queued units with 100% gold refund on cancel. Turrets are central to gameplay.
+- **Queue & Turrets**: Max 5 queued units with 100% gold refund on cancel. Turrets are central to gameplay. Each era offers exactly 3 turret choices (issue #170); built turrets stay standing across an era advance, only the purchasable selection is replaced. Queued old-era orders refund in full on advance.
 - **Era Specials**: Randomized hit zones across the lane, devastating to enemy units only (no base damage), weak against the next era.
 - **Anti-Stalemate**: Automatically double gold production past 15 minutes (900 s).
 - **Combat Juice**: Hit flash, floating gold/XP popups, base hit shake, death animation, projectile trails, enemy Era Special telegraph.

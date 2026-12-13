@@ -153,7 +153,9 @@ func peers(id: String) -> Array:
 		return []
 	var ids: Array = []
 	for other in _order:
-		if int(unit(other)["era_index"]) <= int(e["era_index"]):
+		# Exactly its era (issue #170): advancing replaces the roster, so the peers a
+		# unit fields beside are its own era's three, not every earlier era's.
+		if int(unit(other)["era_index"]) == int(e["era_index"]):
 			ids.append(other)
 	return ids
 
@@ -329,6 +331,9 @@ func era(index: int) -> Dictionary:
 	if row.is_empty():
 		return {}
 	var turret_row := data.turret_for_era(index)
+	var turret_choices: Array = []
+	for choice_row in data.turrets_for_era(index):
+		turret_choices.append(turret(choice_row))
 	var e := {
 		"index": index,
 		"id": String(row.get("id", "")),
@@ -339,6 +344,7 @@ func era(index: int) -> Dictionary:
 		"supply_per_second": float(row.get("supply_per_second", 0)),
 		"featured": row.get("units", []),
 		"turret": turret(turret_row),
+		"turrets": turret_choices,
 		"new_units": [],
 		"trainable": [],
 	}
@@ -346,7 +352,7 @@ func era(index: int) -> Dictionary:
 		var u: Dictionary = _entries[id]
 		if int(u["era_index"]) == index:
 			e["new_units"].append(id)
-		if int(u["era_index"]) <= index:
+		if int(u["era_index"]) == index:
 			e["trainable"].append(id)
 	if index > 0:
 		## The step costs experience and nothing else (docs/factory/BETA_DECISIONS.md), so there
@@ -489,10 +495,11 @@ func facts() -> Dictionary:
 		"last_income": float(last.get("supply_per_second", 0)),
 		"first_base_health": float(first.get("base_health", 0)),
 		"last_base_health": float(last.get("base_health", 0)),
-		"shortcut_count": (data.recruitment().get("shortcut_keys", []) as Array).size(),
+		"shortcut_count": data.roster(0).size(),
 		"siege_splash": float(data.recruitment().get("siege_splash_radius", 0)),
 	}
-	var keys: Array = data.recruitment().get("shortcut_keys", [])
+	var keys: Array = (data.recruitment().get("shortcut_keys", []) as Array).slice(
+		0, maxi(data.roster(0).size(), 0))
 	f["first_key"] = String(keys[0]) if not keys.is_empty() else "?"
 	f["last_key"] = String(keys[keys.size() - 1]) if not keys.is_empty() else "?"
 	var cheapest := ""

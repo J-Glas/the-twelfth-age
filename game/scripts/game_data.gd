@@ -290,6 +290,17 @@ func _validate_eras() -> void:
 			errors.append("era %s has no turret" % label)
 		elif not structures.has(turret):
 			errors.append("era %s points at unknown structure %s" % [label, turret])
+		# The era's turret choices (issue #170): every id in `turrets` must be a defined
+		# structure of this era, so the selection a player is offered after advancing can
+		# never name another era's turret.
+		var turret_choices = row.get("turrets", [])
+		if typeof(turret_choices) == TYPE_ARRAY:
+			for choice_id in turret_choices:
+				var choice: String = String(choice_id)
+				if not structures.has(choice):
+					errors.append("era %s offers unknown turret %s" % [label, choice])
+				elif int((structures[choice] as Dictionary).get("era_index", -1)) != position:
+					errors.append("era %s offers turret %s from another era" % [label, choice])
 
 
 func _read_json(path: String, fatal: bool = true) -> Dictionary:
@@ -337,12 +348,14 @@ func unit(id: String) -> Dictionary:
 
 
 func roster(era_index: int) -> Array:
-	## Unit ids unlocked at or below this era, strongest first. The prototype shows the
-	## whole unlocked roster rather than only the newest era, so an era-up is an addition
-	## rather than a replacement.
+	## Unit ids of exactly this era, dearest first (issue #170): an era offers its own
+	## three units and no others, so advancing replaces the roster instead of adding to
+	## it - the bar showed nine cards at the final era while the owner expected three.
+	## The dearest-first order is the one the existing AI and card code already read, so
+	## only the filter changes, never the choice a non-counter-aware side makes.
 	var ids: Array = []
 	for row in unit_rows:
-		if int(row.get("era_index", 99)) <= era_index:
+		if int(row.get("era_index", 99)) == era_index:
 			ids.append(row["id"])
 	ids.sort_custom(func(a, b): return int(unit(a).get("cost", 0)) > int(unit(b).get("cost", 0)))
 	return ids
@@ -420,10 +433,37 @@ func special(id: String) -> Dictionary:
 	return {}
 
 
-func turret_for_era(era_index: int) -> Dictionary:
+func turrets_for_era(era_index: int) -> Array:
+	## The turret choices of exactly this era, in the order ages.json declares them
+	## (issue #170): three choices while advancing, never another era's turret and never
+	## a cumulative list. A data set without a `turrets` list falls back to the era's
+	## single `turret`, and one without either falls back to the structures declaring
+	## this era, so every reader sees the same choices.
 	var row := era(era_index)
-	var id: String = row.get("turret", "")
-	return structures.get(id, {})
+	var ids: Array = []
+	var declared = row.get("turrets", [])
+	if typeof(declared) == TYPE_ARRAY and not (declared as Array).is_empty():
+		ids = declared.duplicate()
+	elif String(row.get("turret", "")) != "":
+		ids = [String(row.get("turret", ""))]
+	else:
+		for structure in structure_rows:
+			if int(structure.get("era_index", -1)) == era_index:
+				ids.append(String(structure.get("id", "")))
+	var choices: Array = []
+	for id in ids:
+		var found: Dictionary = structures.get(String(id), {})
+		if not found.is_empty() and not choices.has(found):
+			choices.append(found)
+	return choices
+
+
+func turret_for_era(era_index: int) -> Dictionary:
+	## The era's default turret: the first of its choices, the balanced row the era's
+	## `turret` field names. Readers that buy without choosing (the AI, the golden
+	## scenario) keep buying exactly the turret they bought before issue #170.
+	var choices := turrets_for_era(era_index)
+	return choices[0] if not choices.is_empty() else {}
 
 
 func palette_for_era(era_index: int) -> Dictionary:

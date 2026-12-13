@@ -12,8 +12,8 @@
  "steps_folded": 3600,
  "step_seconds": 0.0166666666666667,
  "simulated_seconds": 60.0,
- "fingerprint": "190c841d8daef25277c66e3823d616fcb7ada31c8c1726cfef82e83cae4f98cf",
- "final_state_fingerprint": "08ac83ad58719cbfe1390a69ef4a8b9bb6bf2bec8082702f43fd5358163581ab",
+ "fingerprint": "0cb1d3d548cb02dae33d17c6c77886cda18f89204b3e0d5b8e58c811203fec0f",
+ "final_state_fingerprint": "c0441bc6fbdf972a21d4e6b218967cb16602e9c911881688035e549908604fe6",
  "engine": "4.7.2.stable.official.ed1daf0bf",
  "recorded_with": "tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game --script res://tests/match_fingerprint.gd",
  "recorded_outcome": {
@@ -37,31 +37,31 @@
   "result": "",
   "sides": {
    "enemy": {
-    "base_health": 1500,
-    "base_max_health": 2100,
+    "base_health": 6000,
+    "base_max_health": 8400,
     "era": 1,
     "era_name": "Arcane Empire",
-    "experience": 217.5,
+    "experience": 180.3,
     "kills": 3,
-    "lost": 3,
+    "lost": 2,
     "queue": [],
     "special": "solar_cataclysm",
     "special_cost": 180.0,
     "special_name": "Solar Cataclysm",
     "special_ready": 1.0,
     "specials_fired": 0,
-    "supplies": 164.5,
+    "supplies": 334.0,
     "trained": 4,
     "turrets": 1,
-    "units": 1
+    "units": 0
    },
    "player": {
-    "base_health": 1725,
-    "base_max_health": 1725,
+    "base_health": 6900,
+    "base_max_health": 6900,
     "era": 0,
     "era_name": "Mythic Dawn",
-    "experience": 169.0,
-    "kills": 3,
+    "experience": 124.0,
+    "kills": 2,
     "lost": 3,
     "queue": [],
     "special": "wrath_of_the_sky",
@@ -69,9 +69,9 @@
     "special_name": "Wrath of the Sky",
     "special_ready": 1.0,
     "specials_fired": 0,
-    "supplies": 160.0,
+    "supplies": 238.0,
     "trained": 4,
-    "turrets": 0,
+    "turrets": 1,
     "units": 1
    }
   },
@@ -172,5 +172,5 @@
   }
  ],
  "verify_with": "powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite sim",
- "_reason": "Re-recorded after the intentional balance changes that landed after the issue #25 recording (2f4741e) and moved the fixed-seed trajectory: ec937db halved ages.json supply_per_second (5.5/7.0/9.0 -> 2.75/3.5/4.5) for the 10-15 min pacing, and the issue #24 Sun Archer role change added preferred_target/kite_radius targeting and moved the slash-vs-plate multiplier 1.0 -> 0.9. The scenario file is unmodified (scenario_sha256 unchanged) and determinism is intact: two runs in separate processes agree on fingerprint and closing state. Gate unchanged: the sim suite still fails on any future drift."
+ "_reason": "Re-recorded for issue #170 (era roster replacement): advancing now clears the advancing side's old-era field units and refunds queued old-era orders, so the enemy's scripted advance at step 3240 changes the trajectory (closing state now has no enemy field units, one turret standing). The previous recording was already stale against HEAD (ages.json base pools 6000/8400/11600 and supply rates changed after it), failing REQ-G08 before this change; the scenario file is unmodified (scenario_sha256 unchanged) and determinism is intact: the sim suite's in-process and second-process runs agree on fingerprint and closing state. Gate unchanged: the sim suite still fails on any future drift."
 }
