@@ -22,7 +22,8 @@ param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'package', 'duel', 'perf',
                   'soak', 'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
                   'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty', 'era_feedback', 'sun_archer_role', 'class_names')]
+                  'difficulty', 'era_feedback', 'sun_archer_role', 'class_names',
+                  'era_advance', 'combat_rules', 'economy_rules', 'turrets', 'specials', 'era_advance_xp')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -72,11 +73,14 @@ try {
     $python = Join-Path $root 'tools/venv/Scripts/python.exe'
     if (-not (Test-Path $python)) { $python = 'python' }
 
+    $battleSuites = @('era_advance', 'combat_rules', 'economy_rules', 'turrets', 'specials')
+
     # One import pass before the suites. A PNG that the sync has just written is not loadable
     # until Godot has imported it, and a suite that cannot load a frame reads the placeholder
     # instead - which is how a freshly synced roster measured as "no readable face region"
     # until the import ran. The pass is idempotent and cheap when nothing changed.
-    if ((Test-Path $godot) -and ($Suite -eq 'all' -or $Suite -eq 'smoke' -or $Suite -eq 'assets')) {
+    if ((Test-Path $godot) -and ($Suite -eq 'all' -or $Suite -eq 'smoke' -or $Suite -eq 'assets' -or
+            $Suite -in $battleSuites)) {
         Invoke-Native $godot @('--headless', '--path', 'game', '--import') | Out-Null
     }
 
@@ -119,7 +123,8 @@ try {
     $suites = if ($Suite -eq 'all') {
         @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'guide_playtest',
           'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package', 'export', 'soak',
-          'class_names')
+          'class_names', 'era_advance', 'combat_rules', 'economy_rules', 'turrets', 'specials',
+          'era_advance_xp')
     } else {
         @($Suite)
     }
@@ -202,6 +207,17 @@ try {
                     $r = Invoke-Native $python @($check)
                     $output += $r.Output
                     if ($r.Code -ne 0) { $code = $r.Code }
+                }
+            }
+            'era_advance_xp' {
+                $r = Invoke-Native $python @('tests/test_era_advance_xp.py', '--suite')
+                $output = $r.Output; $code = $r.Code
+            }
+            { $_ -in $battleSuites } {
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', "res://tests/$name.gd")
+                    $output = $r.Output; $code = $r.Code
                 }
             }
             'duel' {
@@ -399,6 +415,12 @@ try {
             if ($line -is [string] -and $line.TrimStart().StartsWith('{')) {
                 try { $json = $line | ConvertFrom-Json } catch { $json = $null }
             }
+        }
+        if ($name -in $battleSuites -and $code -eq 0 -and
+            ($json.suite -ne $name -or $json.status -ne 'PASS' -or $json.checks -lt 1 -or
+             ($output -match 'SCRIPT ERROR:'))) {
+            Write-Host "Invalid or incomplete Godot result for $name" -ForegroundColor Red
+            $code = 1
         }
         # Exit code 3 means BLOCKED (a prerequisite the project cannot legally supply
         # itself, such as the Godot export templates). BLOCKED is not PASS and it is not a
