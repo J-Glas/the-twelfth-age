@@ -130,8 +130,9 @@ version from the single source `game/project.godot` (`config/version`), and writ
 deterministic ZIP plus `.sha256` and `.manifest.json` under `game/export/itch/`:
 
 ```powershell
-python scripts/build_itch_bundle.py
-python tests/test_itch_bundle.py
+python scripts/build_itch_bundle.py                  # build bundle + ZIP + sidecars into game/export/itch/
+python scripts/build_itch_bundle.py --output-dir release   # same build, written to another folder
+python tests/test_itch_bundle.py                     # verify the bundle (version stamp, layout, idempotency)
 ```
 
 The ZIP uses the single-top-folder layout butler expects (`AgeEvolution-v<version>/`).
