@@ -7,7 +7,7 @@ class_name PresentationSettings
 const FILE_PATH := "user://presentation_settings.json"
 const VERSION := 1
 const FLAGS := ["show_effects", "shake_enabled", "flash_enabled", "trail_enabled",
-	"reduced_motion", "fullscreen", "muted"]
+	"reduced_motion", "fullscreen", "muted", "battle_hint_seen"]
 const VOLUMES := ["master_volume", "sfx_volume", "ambience_volume", "music_volume"]
 
 
