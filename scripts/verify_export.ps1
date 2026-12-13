@@ -188,7 +188,12 @@ $verdictPath = Join-Path $env:TEMP ("ageevolution_selftest_" + [guid]::NewGuid()
 $stdoutPath = "$verdictPath.stdout"
 try {
     Write-Host "running $exe --headless --selftest ($size MB)" -ForegroundColor Cyan
-    $argumentList = @('--headless', '--', '--selftest', '--seconds=600', "--selftest-out=$verdictPath")
+    # No --seconds= here on purpose. The self-test reads its own limit from the balance
+    # data that is packed into the build (game/scripts/selftest.gd), so the artefact is
+    # checked against the rules it actually ships. Passing a number here pinned the
+    # check to a literal that went stale when the pacing ceiling moved from 600 s to
+    # 1080 s (issue #25) and made a healthy build report a false failure.
+    $argumentList = @('--headless', '--', '--selftest', "--selftest-out=$verdictPath")
     $process = Start-Process -FilePath $exe -ArgumentList $argumentList -PassThru -Wait `
         -NoNewWindow -RedirectStandardOutput $stdoutPath
     $code = $process.ExitCode

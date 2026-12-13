@@ -156,6 +156,9 @@ def live_match(engine: str, runner: SmokeRunner) -> tuple[list[dict], dict]:
                      f"exit code {run.returncode}")
         if label == "default match":
             output = combined
+    for event in output.splitlines():
+        if event.startswith("ERA_CHECK "):
+            print(event)
     entries, summary = scan_log(output)
     runner.check(not entries, "the live run log carries no ERROR/FATAL entries",
                  "; ".join(entries[:5]))
@@ -182,6 +185,10 @@ def replay_match(path: Path, runner: SmokeRunner) -> tuple[list[dict], dict]:
     entries, summary = scan_log("\n".join(str(line) for line in fixture.get("log_lines", [])))
     runner.check(not entries, "the recorded log carries no ERROR/FATAL entries",
                  "; ".join(entries[:5]))
+    for match in matches:
+        if "player_era" in match:
+            runner.check(match["player_era"] >= 1,
+                         f"seed {match.get('seed')} reached era 1, final era {match['player_era']}")
     return matches, summary
 
 
@@ -296,6 +303,18 @@ def test_match_smoke_default_match() -> None:
     assert report["matches"], "the run output carries the per-match durations"
     assert report["log_summary"]["error_entries"] == 0
     assert report["log_summary"]["fatal_entries"] == 0
+
+
+def test_match_smoke_rejects_stalled_era(tmp_path) -> None:
+    replay = tmp_path / "stalled.json"
+    replay.write_text(json.dumps({
+        "engine_exit_code": 0,
+        "matches": [{"seed": 37, "result": "defeat", "total_seconds": 300,
+                     "player_era": 0, "decided_by_clock": False}],
+    }), encoding="utf-8")
+    report = run_smoke(DEFAULT_MIN_DURATION, replay, None, mode="replay")
+    assert report["status"] == "FAIL"
+    assert any("reached era 1" in failure for failure in report["failed"])
 
 
 def test_match_smoke_fails_below_minimum_duration(tmp_path) -> None:

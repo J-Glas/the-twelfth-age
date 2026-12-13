@@ -5,7 +5,10 @@ so this suite does not assert numbers getting bigger. It asserts the *role*: the
 declares a preferred target armour class, that preference is a real counter in the combat
 matrix (strong against the preferred class, weak against the armoured ones), the targeting
 rule in battle.gd actually reads the preference, and the other ranged units keep their
-different answers. The movement half of the role is asserted too: the Sun Archer is the
+different answers. The shape of the role is asserted as well: no splash radius (it cannot
+siege), a firing range past every melee body (it fires over the front line), and the lowest
+sustained DPS of the three ranged units (it trades damage for the counter and the kite).
+The movement half of the role is asserted too: the Sun Archer is the
 only unit declaring a `kite_radius` inside its own firing range, `_kite_threat` reads it,
 and `_unit_think` retreats from a closing enemy through it.
 
@@ -95,6 +98,21 @@ def main() -> int:
     railgun = by_role.get("orbital_railgun", {})
     check(float(railgun.get("attack_range", 0)) > float(archer.get("attack_range", 0)),
           "the Railgun stays the extreme-reach single-target answer")
+
+    # --- the role in numbers: no siege, fire over the front line, fragile DPS ------------
+    check(float(archer.get("splash_radius", 0)) == 0.0,
+          "the Sun Archer cannot siege: its splash radius is zero",
+          f"splash {archer.get('splash_radius')} vs siege_splash_radius {siege_radius}")
+    melee_ranges = [float(r.get("attack_range", 0)) for r in unit_rows if r.get("role") == "melee"]
+    check(float(archer.get("attack_range", 0)) > max(melee_ranges),
+          "the Sun Archer fires over the melee front line",
+          f"range {archer.get('attack_range')} vs melee {max(melee_ranges)}")
+    dps = {r["id"]: float(r.get("damage", 0)) / float(r.get("attack_interval", 1))
+           for r in ranged}
+    check(0.0 < dps["mythic_sun_archer"] < min(dps[o] for o in dps if o != "mythic_sun_archer"),
+          "the Sun Archer is the fragile one: lowest sustained DPS of the ranged units, "
+          "it trades damage for the counter and the kite",
+          str({k: round(v, 2) for k, v in dps.items()}))
 
     # --- the movement trait: the skirmisher keeps its distance from closing melee --------
     kite = float(archer.get("kite_radius", 0.0))

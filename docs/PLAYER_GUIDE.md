@@ -106,8 +106,9 @@ the tooltip saying otherwise.
   before you commit supplies.
 - **The Sun Archer is a hunter, not a soldier.** Mythic Dawn's Sun Archer is the
   roster's unarmoured-body specialist: it deliberately targets cloth-armoured
-  enemies from behind your melee front, and its arrows are wasted on plate and
-  shields. It is fragile — anything that reaches it deletes it — so keep it
+  enemies from behind your melee front. It picks wounded cloth targets before
+  healthy ones, choosing the nearest within each group. Plate and shields
+  waste its arrows. It is fragile — anything that reaches it deletes it — so keep it
   behind the front line. When an enemy closes in, it backs away while still
   firing, so only the fastest melee can actually catch it. Use it to pick off
   enemy light and ranged units, never as the front line.
@@ -172,9 +173,6 @@ settings do not change combat outcomes.
 
 ## Known beta issues and limits
 
-- The in-game **How to play** control chart is stale. Use the table above: in a
-  battle, `Q` buys a turret, `E` sells one, `Space` fires the special, `R`
-  advances the era, and `Esc` pauses.
 - The era button tooltip says previous-era units are cleared, but the current
   beta keeps them trainable and does not remove survivors.
 - The reinforce button tooltip says it does not repair the base, but the
@@ -186,8 +184,6 @@ settings do not change combat outcomes.
   is still refunded.
 - Era specials can currently damage bases. The beta design target is for them
   to be devastating to units only.
-- Default-tier matches currently measure shorter than the target pace for the
-  beta.
 - Art, animation, audio, balance, and interface details are still under active
   beta revision.
 - There is no multiplayer, campaign, endless mode, fourth era, achievement

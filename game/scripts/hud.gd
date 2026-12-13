@@ -53,7 +53,7 @@ const TOP_EDGE_Y := 26.0
 ## controls a new player needs first. It is shown once on a fresh profile and then remembered,
 ## so it reuses the existing one-line band instead of adding a screen or a box over the lane.
 const FIRST_RUN_HINT_SECONDS := 12.0
-const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-3 train  ·  Q turret  ·  "
+const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-9 train  ·  Q turret  ·  "
 	+ "Space special  ·  R era  ·  A/D pan  ·  Esc pause")
 const HINT_SEEN_KEY := "battle_hint_seen"
 
@@ -139,7 +139,12 @@ var _enemy_badge: Control
 
 ## A square or a triangle painted in the team colour, used only when the delivered badge art
 ## is not staged. It is a fallback for the same cue, never a second, competing one.
-class TeamBadge:
+## The class is named `BadgeWidget`, not `TeamBadge`, because `TeamBadge` is the name of the
+## global helper in `team_badge.gd` that owns the team colours. An inner class with that name
+## hides the global one and the project fails to parse ("Class "TeamBadge" hides a global
+## script class"). The node the widget is added to keeps the name "TeamBadge": the node name
+## is read by the geometry suites, and the node name is not the class name.
+class BadgeWidget:
 	extends Control
 	var colour: Color = Color.WHITE
 	var shape: String = "square"
@@ -178,6 +183,7 @@ var _special_button: Button
 var _queue_row: HBoxContainer
 var _queue_slots: Array = []
 var _era_unlock_ms := 0
+var _turret_unlock_ms := 0
 var _queue_caption: Label
 ## The lane overview: where the view is in a field wider than the window.
 var _overview: Overview
@@ -356,7 +362,7 @@ func _team_badge(parent: Node, side: int, colour: Color) -> Control:
 		tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		node = tex
 	else:
-		var badge := TeamBadge.new()
+		var badge := BadgeWidget.new()
 		badge.colour = colour
 		badge.shape = shape
 		node = badge
@@ -493,12 +499,8 @@ func _bottom_bar() -> void:
 	var effects_button := _button(actions, "Effects [V]", func() -> void: _toggle_effects())
 	effects_button.tooltip_text = ("Turn the smoke, dust and sparks on or off. The fighting "
 		+ "and the damage numbers are unchanged either way. Key V.")
-	var restart_button := _button(actions, "Restart", func() -> void: battle.restart())
-	restart_button.tooltip_text = ("Start the same match again from the beginning, with a "
-		+ "fresh field on both sides.")
-	var menu_button := _button(actions, "Menu", func() -> void: _to_menu())
-	menu_button.tooltip_text = ("Leave this match and go back to the main menu. The match is "
-		+ "not saved.")
+	var menu_button := _button(actions, "Match menu", func() -> void: battle.toggle_pause())
+	menu_button.tooltip_text = "Pause to restart or leave this match. Esc resumes play."
 
 	var spacer := Control.new()
 	spacer.name = "ActionSpacer"
@@ -980,7 +982,6 @@ func _cycle_ambience() -> void:
 
 
 func _cycle_music() -> void:
-	## The themes ship at zero: a track nobody has heard yet should not open over a match.
 	var sound: AudioDirector = battle.audio()
 	if sound == null:
 		return
@@ -1277,6 +1278,12 @@ func _process(delta: float) -> void:
 	_handle_keys()
 
 
+func _input(event: InputEvent) -> void:
+	# Space is polled below. Keep Godot's ui_accept from also pressing a focused button.
+	if event is InputEventKey and event.keycode == KEY_SPACE and battle != null and not battle.ended:
+		get_viewport().set_input_as_handled()
+
+
 func _handle_keys() -> void:
 	if _just_pressed("escape", KEY_ESCAPE):
 		handle_key_code(KEY_ESCAPE)
@@ -1400,7 +1407,9 @@ func _advance_era() -> void:
 func _buy_turret() -> void:
 	if _blocked_by_pause():
 		return
-	battle.buy_turret(Battle.SIDE_PLAYER)
+	var now := Time.get_ticks_msec()
+	if now >= _turret_unlock_ms and battle.buy_turret(Battle.SIDE_PLAYER):
+		_turret_unlock_ms = now + REPEAT_GUARD_MS
 
 
 func _sell_turret() -> void:
@@ -1484,6 +1493,7 @@ func _refresh() -> void:
 			float(enemy["base_health"]) / maxf(float(enemy["base_max_health"]), 0.001), 0.0, 1.0)
 	if _pause_sheet != null:
 		_pause_sheet.visible = snap["paused"] and not _end_panel.visible
+		_pause_button.text = "Resume" if snap["paused"] else "Pause"
 	if snap["paused"]:
 		_timer.text += "  PAUSED"
 	_place_corner()

@@ -42,6 +42,30 @@ python scripts/package_release.py `
   --output-dir game/export/release
 ```
 
+Version-stamped Open Beta bundle with `CHANGELOG.md` and player docs from `docs/`
+(`docs/PLAYER_GUIDE.md`, `docs/KNOWN_ISSUES.md`):
+
+```bash
+python3 scripts/package_release.py \
+  --date-stamp 20261213 \
+  --include-beta-docs \
+  --output-dir game/export/release
+```
+
+Linux dry-run without a built Windows `.exe` (stages a deterministic placeholder executable and
+stamps `dry_run=true` so the output cannot be mistaken for a shippable release):
+
+```bash
+python3 scripts/package_release.py \
+  --dry-run \
+  --date-stamp 20261213 \
+  --include-beta-docs \
+  --output-dir game/export/release
+```
+
+See `docs/release-checklist.md` for the full Linux-verifiable vs. Windows-only and itch.io-only
+release checklist.
+
 `scripts/package_windows_zip.ps1` remains unchanged as the historical issue `#4` Windows
 build/fresh-verification workflow. Do not mix the two packaging outputs in one release; new
 release packages use the Python command documented here. Consolidating the old PowerShell wrapper

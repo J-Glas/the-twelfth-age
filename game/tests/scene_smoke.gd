@@ -84,6 +84,7 @@ func _run_all() -> void:
 	_test_era_specials()
 	_test_era_turrets()
 	_test_end_overlay()
+	_test_timed_music()
 	_test_era_cue()
 	_test_era_themes()
 	_test_pixel_hud_chrome()
@@ -1464,6 +1465,20 @@ func _test_training_queue() -> void:
 	check(not battle.cancel_queued(Battle.SIDE_PLAYER, 9),
 		"REQ-B07 cancelling an empty slot is refused rather than silently ignored")
 
+	var malformed_index := battle.queue_of(Battle.SIDE_PLAYER).size()
+	var malformed_supplies := battle.supplies(Battle.SIDE_PLAYER)
+	battle.economy[Battle.SIDE_PLAYER]["queue"].append({
+		"unit_id": unit_id,
+		"cost": cost,
+	})
+	check(not battle.cancel_queued(Battle.SIDE_PLAYER, malformed_index, 999999),
+		"QA-01 a queue entry without order_id is refused instead of crashing")
+	check(is_equal_approx(battle.supplies(Battle.SIDE_PLAYER), malformed_supplies),
+		"QA-01 rejecting a queue entry without order_id does not refund it")
+	check(battle.queue_of(Battle.SIDE_PLAYER).size() == malformed_index + 1,
+		"QA-01 rejecting a queue entry without order_id leaves the queue intact")
+	battle.economy[Battle.SIDE_PLAYER]["queue"].pop_back()
+
 	# One build at a time, the head first, and the field gains a body per completed build.
 	var queue_head := String(battle.queue_of(Battle.SIDE_PLAYER)[0]["unit_id"])
 	var units := battle.population(Battle.SIDE_PLAYER)
@@ -1754,6 +1769,48 @@ func _test_unavailable_reasons(battle: Battle) -> void:
 	check(not full_reasons.is_empty(),
 		"REQ-I03 a full population is stated on the card, not only greyed in",
 		String(battle.hud.roster_cards()[0].info_label.text))
+
+func _test_timed_music() -> void:
+	for expected in ["victory", "defeat", "draw"]:
+		var battle := BATTLE_SCENE.instantiate() as Battle
+		battle.setup({"seed": 3, "no_hud": true})
+		root.add_child(battle)
+		var sound := battle.audio()
+		sound.set_muted(false)
+		sound.set_master_volume(1.0)
+		sound.set_music_volume(0.5)
+		sound.set_era(AudioDirector.era_order().back())
+		check(sound._music.playing and sound._outgoing.playing,
+			"REQ-L06 timed %s starts during a score crossfade" % expected)
+		if expected == "victory":
+			battle.base_of(Battle.SIDE_ENEMY).health *= 0.5
+		elif expected == "defeat":
+			battle.base_of(Battle.SIDE_PLAYER).health *= 0.5
+		var results := []
+		battle.match_ended.connect(func(outcome: String) -> void:
+			results.append(outcome)
+			check(sound._mode == "", "REQ-L06 timed %s clears playback mode" % outcome)
+			if outcome == "draw":
+				check(not sound._music.playing and not sound._outgoing.playing,
+					"REQ-L06 a draw stops both voices before match_ended")
+			else:
+				var track := sound._music.stream as AudioStreamWAV
+				check(sound._music.playing and track == load("res://score/%s.wav" % outcome)
+					and track.loop_mode == AudioStreamWAV.LOOP_DISABLED,
+					"REQ-L06 timed %s plays once before match_ended" % outcome)
+		)
+		battle.match_time = float(battle.data.balance["match"]["time_limit_seconds"])
+		battle._check_end()
+		sound._process(2.0)
+		if expected != "draw":
+			sound._music.stop()
+		battle._check_end()
+		sound.set_music_volume(0.7)
+		check(results == [expected], "REQ-L06 timed %s emits once" % expected)
+		check(not sound._music.playing and not sound._outgoing.playing,
+			"REQ-L06 changing volume after %s keeps the score silent" % expected)
+		battle.free()
+
 
 func _test_end_overlay() -> void:
 	# REQ-A10, REQ-D03: a verdict the player never sees is not a verdict. The battle already
@@ -3044,11 +3101,27 @@ func _test_backdrop_layers() -> void:
 		sound.set_sfx_volume(0.0)
 		check(is_equal_approx(sound.sfx_volume, 0.0),
 			"REQ-L06 the effects volume can be set to silence")
-		check(is_equal_approx(sound.music_volume, 0.0),
-			"REQ-L06 the music ships off until someone listens to it")
-		sound.set_music_volume(0.3)
-		check(is_equal_approx(sound.music_volume, 0.3),
+		check(is_equal_approx(sound.music_volume, 0.3) and sound._music.playing,
+			"REQ-L06 the first era starts at thirty percent")
+		for era in AudioDirector.era_order():
+			var previous := sound._music.stream
+			sound.set_era(era)
+			check(sound._music.stream == load(sound.score_path(era)) and sound._music.playing,
+				"REQ-L06 the score follows %s" % era)
+			if previous != sound._music.stream:
+				check(sound._outgoing.playing and sound._outgoing.stream == previous,
+					"REQ-L06 the old arrangement overlaps the new one")
+				sound._process(2.0)
+				check(not sound._outgoing.playing, "REQ-L06 the crossfade releases its old voice")
+		sound.set_music_volume(0.0)
+		check(not sound._music.playing, "REQ-L06 music can be silenced")
+		sound.set_music_volume(0.5)
+		check(is_equal_approx(sound.music_volume, 0.5) and sound._music.playing,
 			"REQ-L06 the music volume can be raised and lowered")
+		sound.finish_music("victory")
+		check(sound._music.stream == load("res://score/victory.wav")
+			and (sound._music.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_DISABLED,
+			"REQ-L06 victory plays once")
 		sound.set_music_volume(0.0)
 
 	# REQ-L06: the delivered pack's cue table. Three things are held to, and the second one is

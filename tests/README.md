@@ -1,5 +1,15 @@
 # tests/ — what runs where
 
+`test_animation_state_machine.py` is the headless animation gate for the three working eras:
+`pytest tests/ -k animation` (or `python tests/test_animation_state_machine.py`) drives a
+stdlib-only model of `battle.gd`'s animation state machine against the real data and manifest
+and asserts the states/transitions for all nine units (both teams) plus the per-era turret
+frame machine, including a scripted walk -> hit -> idle -> attack -> death frame-sequence check.
+That check records each phase separately, requires only the expected cycle in each phase, and
+asserts exact frame sets for idle (4), walk (8), attack (5), hit (3), and death (4). The
+Windows-only manual visual checklist (watch each unit in the real build) is non-blocking manual
+QA per `docs/windows-verification.md`, never a CI blocker.
+
 The Python checks in this directory are the automated, platform-independent gates. They must
 stay green on **Linux CI** (the night run), e.g.:
 
@@ -12,6 +22,11 @@ python tests/controller_check.py
 
 `run_suites.ps1` wraps the same checks (plus the headless Godot suites) for a Windows host:
 `powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite all`.
+
+`scripts/balance_sim.py` is the deterministic headless balance measurement added for the
+2026-12-13 beta report. Run `python3 scripts/balance_sim.py` from the repository root; it writes
+`reports/balance_sim_2026-12-13.json` and validates the duel matrix and match summaries. Its focused
+regression tests are `python3 tests/test_balance_sim.py`.
 
 `release_smoke.py` is the issue #10 release-evidence run: `python tests/release_smoke.py`
 plays the default match headless and fails on any crash or error-log entry; with
@@ -41,6 +56,19 @@ starts without crash, reaches a configurable minimum duration (`--min-duration S
 `SMOKE_MIN_DURATION_SECONDS`, default 60 s), produces no ERROR/FATAL entries in the log,
 and ends cleanly on a base-fall result; the per-match durations and the log summary are
 printed as evidence and the harness exits non-zero on failure.
+
+`test_ai_match_smoke.py` is the AI-vs-AI half of the issue #10 smoke gate:
+`python -m pytest tests/test_ai_match_smoke.py` (or `python tests/test_ai_match_smoke.py`)
+runs `game/tests/ai_match_smoke.gd` headless with both sides AI-driven at the fixed seed 12345
+on the default tier, stepping the real simulation in a tight loop (accelerated time scale, no
+rendered frames). It asserts the engine exits 0, the log carries no ERROR/FATAL/SCRIPT ERROR
+entries, the match reaches its end state or the 18-minute target with a reported result, at
+least one era transition happened and combat happened (units trained and killed), all inside a
+5-minute wall-clock budget, and it writes the engine log plus the JSON report to
+`reports/_ai_match_smoke/<UTC timestamp>/` (git-ignored) as release-note evidence. A Godot
+binary is required (pinned console exe, `GODOT` env var or godot/godot4 on PATH); running the
+same smoke against the Windows `.exe` build is the documented manual Windows step, never a CI
+blocker. The screenshot-capture half of issue #10 stays with `release_smoke.py -Interactive`.
 
 `smoke_boot.py` (with unit tests in `test_smoke_boot.py`) is the headless boot-and-play
 smoke runner for issue #10: `python3 tests/smoke_boot.py` launches the game through the

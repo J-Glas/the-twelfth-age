@@ -55,6 +55,11 @@ func _ready() -> void:
 		_refuse_start()
 		return
 	_load_preferences()
+	_audio = AUDIO.new()
+	_audio.name = "MenuAudio"
+	PREFS.apply_audio(_audio, PREFS.read(_settings_path))
+	add_child(_audio)
+	_audio.start_music("menu")
 	_build()
 	PREFS.apply_fullscreen(_fullscreen)
 
@@ -351,11 +356,6 @@ func _cue_on_hover(control: Control) -> void:
 
 
 func _ui(cue: String) -> void:
-	if _audio == null:
-		_audio = AUDIO.new()
-		_audio.name = "MenuAudio"
-		PREFS.apply_audio(_audio, PREFS.read(_settings_path))
-		add_child(_audio)
 	_audio.play(cue)
 
 
@@ -369,6 +369,7 @@ func _load_preferences() -> void:
 func _save_preferences() -> bool:
 	var merged: Dictionary = PREFS.read(_settings_path)
 	merged["master_volume"] = _master_volume
+	merged["music_volume"] = _audio.music_volume
 	merged["muted"] = _muted
 	merged["fullscreen"] = _fullscreen
 	return PREFS.write(merged, _settings_path)
@@ -430,6 +431,30 @@ func _build_settings_sheet() -> PanelContainer:
 	_master_value.custom_minimum_size = Vector2(48, 0)
 	_master_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	volume_row.add_child(_master_value)
+
+	var music_row := HBoxContainer.new()
+	music_row.add_theme_constant_override("separation", 10)
+	column.add_child(music_row)
+	var music_label := Label.new()
+	music_label.text = "Music volume"
+	music_label.custom_minimum_size = Vector2(130, 0)
+	music_row.add_child(music_label)
+	var music_slider := HSlider.new()
+	music_slider.name = "MusicSlider"
+	music_slider.max_value = 1.0
+	music_slider.step = 0.05
+	music_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	music_slider.value = _audio.music_volume
+	music_row.add_child(music_slider)
+	var music_value := Label.new()
+	music_value.custom_minimum_size = Vector2(48, 0)
+	music_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	music_value.text = "%d%%" % roundi(_audio.music_volume * 100)
+	music_row.add_child(music_value)
+	music_slider.value_changed.connect(func(val: float) -> void:
+		_audio.set_music_volume(val)
+		music_value.text = "%d%%" % roundi(val * 100)
+		_save_preferences())
 
 	var toggles := HBoxContainer.new()
 	toggles.add_theme_constant_override("separation", 12)
