@@ -67,3 +67,8 @@ reports/*.md     text
 # Windows, so both are forced to LF on checkout as well as canonicalised in the code.
 game/data/golden_match_scenario.json  text eol=lf
 game/data/units.json                  text eol=lf
+
+assets/phase07/audio/SOUND_MANIFEST.json  text eol=lf
+assets/audio_review/sfx_sheet.json        text eol=lf
+assets/audio_review/README.txt            text eol=lf
+assets/audio_review/report.json           text eol=lf
