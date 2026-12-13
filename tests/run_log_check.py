@@ -117,18 +117,21 @@ def check_log_shape(events: list[dict], report: dict) -> dict:
         counts[e["event"]] = counts.get(e["event"], 0) + 1
     check(counts.get("match_start", 0) == 1 and counts.get("match_end", 0) == 1,
           "exactly one match_start and one match_end", str(counts))
+    durations = report.get("runlog", {}).get("durations", {})
+    era_one = float(durations.get("era_one_seconds", -1.0))
     check(counts.get("unit_spawn", 0) > 0, "unit spawns were logged", str(counts))
-    check(counts.get("era_advance", 0) > 0, "era advance attempts were logged", str(counts))
+    # The naive player only calls advance_era() when can_advance_era() allows it (same script
+    # as match_duration.gd), so a match that never reaches era 1 logs no era_advance event.
+    check(era_one < 0.0 or counts.get("era_advance", 0) > 0,
+          "era advance attempts were logged", str(counts))
     check(counts.get("resources", 0) > 0, "resource samples were logged", str(counts))
     check(all("ok" in e and "reason" in e for e in events if e["event"] == "era_advance"),
           "every era_advance event carries its outcome and reason")
 
     check(report.get("suite") == "run_log" and report.get("status") == "PASS",
           "the run_log harness itself passed", str(report.get("status")))
-    durations = report.get("runlog", {}).get("durations", {})
     check(bool(durations.get("ended", False)), "the default match completed", str(durations))
     total = float(durations.get("total_seconds", -1.0))
-    era_one = float(durations.get("era_one_seconds", -1.0))
     check(total > 0.0, "the match end timestamp was recorded", str(durations))
     check(era_one < 0.0 or 0.0 <= era_one <= total, "the era-1 time lies inside the match",
           str(durations))
@@ -164,10 +167,14 @@ def print_breakdown(summary: dict, source: str, result: str) -> None:
     """The duration breakdown: where the match's time went, and what it was waiting on."""
     print(f"duration breakdown ({source}, result={result}):")
     print("  match start               t=0.00s")
-    attempt = summary["first_attempt_event"]
-    print(f"  first era-advance attempt t={summary['first_attempt']:.2f}s "
-          f"(ok={attempt.get('ok')} reason='{attempt.get('reason')}' "
-          f"xp={attempt.get('experience')} required={attempt.get('required')})")
+    if summary["attempts"] == 0:
+        print("  first era-advance attempt never (advance_era() is only called when "
+              "can_advance_era() allows it, so no attempt - refused or not - was logged)")
+    else:
+        attempt = summary["first_attempt_event"]
+        print(f"  first era-advance attempt t={summary['first_attempt']:.2f}s "
+              f"(ok={attempt.get('ok')} reason='{attempt.get('reason')}' "
+              f"xp={attempt.get('experience')} required={attempt.get('required')})")
     print(f"  first era-advance success t={fmt(summary['first_success'])}")
     end = summary["end"]
     print(f"  match end                 t={float(end['t']):.2f}s cause={end.get('cause')}")
@@ -176,9 +183,14 @@ def print_breakdown(summary: dict, source: str, result: str) -> None:
     print("  event counts              " + " ".join(f"{k}={v}" for k, v in
           sorted(summary['counts'].items())))
     if summary["era_one"] < 0:
-        print(f"  time lost: the whole {summary['total']:.1f}s match went by without era 1 - "
-              f"all {summary['attempts']} era-advance attempts were refused "
-              "(xp never reached the required threshold; see the resources samples below)")
+        if summary["attempts"] == 0:
+            print(f"  time lost: the whole {summary['total']:.1f}s match went by without era 1 - "
+                  "no era-advance attempt was ever logged (xp never reached the required "
+                  "threshold; see the resources samples below)")
+        else:
+            print(f"  time lost: the whole {summary['total']:.1f}s match went by without era 1 - "
+                  f"all {summary['attempts']} era-advance attempts were refused "
+                  "(xp never reached the required threshold; see the resources samples below)")
     print("  resource samples (sim clock, per side):")
     for e in summary["resources"]:
         sides = " | ".join(
@@ -216,9 +228,12 @@ def summarize_replay() -> None:
           "timeline (first era-advance attempt/success, resource samples) needs the engine run")
 
 
-def run_live_or_replay(replay: Path | None) -> None:
-    if replay:
-        output = replay.read_text(encoding="utf-8-sig")
+def run_live_or_replay(replay: Path | None, replay_output: str | None = None) -> None:
+    if replay is not None:
+        # main() reads the file itself, so a missing --replay file is an ERROR (exit 2)
+        # rather than a missing-Godot SKIP; this read only runs when main() did not.
+        output = replay_output if replay_output is not None \
+            else replay.read_text(encoding="utf-8-sig")
         source = str(replay)
     else:
         output = run_godot(["--script", "res://tests/run_log.gd"])
@@ -240,9 +255,19 @@ def main() -> int:
 
     check_instrumentation()
 
+    # Read --replay outside the missing-Godot FileNotFoundError skip handler: a missing
+    # replay file is a usage error (ERROR to stderr, exit 2), not a missing engine.
+    replay_output: str | None = None
+    if args.replay is not None:
+        try:
+            replay_output = args.replay.read_text(encoding="utf-8-sig")
+        except OSError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
+
     skipped = False
     try:
-        run_live_or_replay(args.replay)
+        run_live_or_replay(args.replay, replay_output)
     except FileNotFoundError as exc:
         skipped = True
         notes.append(f"live run-log capture skipped: {exc}; the engine run is the documented "

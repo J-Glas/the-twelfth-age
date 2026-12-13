@@ -1091,11 +1091,13 @@ func advance_era(side: int) -> bool:
 	var check := can_advance_era(side)
 	var required := era_advance_experience(side)
 	if not bool(check["ok"]):
-		_run_log_event("era_advance", {
-			"side": _run_log_side_name(side), "ok": false,
-			"reason": String(check["reason"]), "era": era_index(side),
-			"experience": snappedf(experience(side), 0.01), "required": snappedf(required, 0.01),
-		})
+		# No era_advance event once the match is over, so none can land after match_end.
+		if _run_log_enabled and not ended:
+			_run_log_event("era_advance", {
+				"side": _run_log_side_name(side), "ok": false,
+				"reason": String(check["reason"]), "era": era_index(side),
+				"experience": snappedf(experience(side), 0.01), "required": snappedf(required, 0.01),
+			})
 		refused.emit(side, String(check["reason"]))
 		return false
 	economy[side]["era_index"] = era_index(side) + 1
@@ -1123,11 +1125,12 @@ func advance_era(side: int) -> bool:
 	_spawn_era_change(side)
 	_kick(3.0)
 	era_advanced.emit(side, era_index(side))
-	_run_log_event("era_advance", {
-		"side": _run_log_side_name(side), "ok": true,
-		"reason": "", "era": era_index(side),
-		"experience": snappedf(experience(side), 0.01), "required": snappedf(required, 0.01),
-	})
+	if _run_log_enabled:
+		_run_log_event("era_advance", {
+			"side": _run_log_side_name(side), "ok": true,
+			"reason": "", "era": era_index(side),
+			"experience": snappedf(experience(side), 0.01), "required": snappedf(required, 0.01),
+		})
 	return true
 
 
@@ -2089,8 +2092,8 @@ func _end_match(winner_side: int) -> void:
 	_clear_fading_trails()
 	if _audio != null:
 		_audio.play("victory" if result == "victory" else "defeat", 0.0)
-	match_ended.emit(result)
 	_run_log_match_end("base_fell")
+	match_ended.emit(result)
 
 
 func _check_end() -> void:
@@ -2116,8 +2119,8 @@ func _check_end() -> void:
 		_fx.clear()
 		_clear_pending_specials()
 		_clear_fading_trails()
-		match_ended.emit(result)
 		_run_log_match_end("time_limit")
+		match_ended.emit(result)
 
 
 func _separate() -> void:
@@ -2171,9 +2174,10 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.state = "advance"
 	entities.append(f)
 	_build_unit_view(f)
-	_run_log_event("unit_spawn", {
-		"side": _run_log_side_name(side), "unit_id": unit_id, "uid": f.uid,
-	})
+	if _run_log_enabled:
+		_run_log_event("unit_spawn", {
+			"side": _run_log_side_name(side), "unit_id": unit_id, "uid": f.uid,
+		})
 
 
 func spawn_unit_at(side: int, unit_id: String, x: float) -> Fighter:

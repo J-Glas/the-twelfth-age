@@ -122,14 +122,17 @@ func _check_log(events: Array, d: Dictionary) -> void:
 		prev_t = t
 	check(monotonic, "run-log sequence numbers and sim timestamps are monotonic")
 	var counts := _count_events(events)
+	var era_one := float(d.get("era_one_seconds", -1.0))
 	check(int(counts.get("match_start", 0)) == 1 and int(counts.get("match_end", 0)) == 1,
 		"exactly one match_start and one match_end", str(counts))
 	check(int(counts.get("unit_spawn", 0)) > 0, "unit spawns were logged", str(counts))
-	check(int(counts.get("era_advance", 0)) > 0, "era advance attempts were logged", str(counts))
+	# The naive player only calls advance_era() when can_advance_era() allows it (same script
+	# as match_duration.gd), so a match that never reaches era 1 logs no era_advance event.
+	check(era_one < 0.0 or int(counts.get("era_advance", 0)) > 0,
+		"era advance attempts were logged", str(counts))
 	check(int(counts.get("resources", 0)) > 0, "resource samples were logged", str(counts))
 	check(bool(d.get("ended", false)), "the default match completed", str(d))
 	var total := float(d.get("total_seconds", -1.0))
-	var era_one := float(d.get("era_one_seconds", -1.0))
 	check(total > 0.0, "the match end timestamp was recorded", str(d))
 	check(era_one < 0.0 or (era_one >= 0.0 and era_one <= total),
 		"the era-1 time lies inside the match", str(d))
