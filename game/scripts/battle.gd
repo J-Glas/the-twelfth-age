@@ -2913,7 +2913,7 @@ func _refresh_structure_damage() -> void:
 			if base.body_poly != null and is_instance_valid(base.body_poly):
 				base.body_poly.color = _team_colour(base.side).darkened(
 					0.38 if state == "sound" else 0.50)
-			var art := base.art_sprite
+			var art: Sprite2D = base.art_sprite
 			if art != null and is_instance_valid(art):
 				_apply_worn_art(art, "base", String(data.era(era_index(base.side)).get("id", "")),
 					base.side, state)
@@ -3312,7 +3312,7 @@ func _tick_turret_frames(delta: float) -> void:
 		for turret in turrets_of(side):
 			if turret.node == null or not is_instance_valid(turret.node):
 				continue
-			var art := turret.art_sprite
+			var art: Sprite2D = turret.art_sprite
 			if art == null or not is_instance_valid(art) or art.hframes < 2:
 				continue
 			turret.turret_fire = maxf(0.0, turret.turret_fire - delta)
