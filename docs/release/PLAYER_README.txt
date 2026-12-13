@@ -27,6 +27,11 @@ pressure pushes stalled matches toward base destruction, but reinforcement can
 delay it. If both bases are still standing at the hard time limit, the side with
 the larger share of its health wins; nearly equal shares draw.
 
+Difficulty
+----------
+The main menu offers Easy, Normal, Harder, Nightmare, and Impossible.
+Harder is the default tier and is preselected for a new match.
+
 Current Controls
 ----------------
 - Left-click a unit card: pay for and queue that unit
