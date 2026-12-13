@@ -99,6 +99,8 @@ var _era_cue_warning: bool = false
 ## True while the cue is showing the first-run hint rather than an era announcement.
 var _first_run_hint_active: bool = false
 var _notice_timer: float = 0.0
+## True once the one-shot attrition warning has been shown for this match (issue #17).
+var _attrition_warned: bool = false
 var _gold_flash_timer: float = 0.0
 var _accent_flash_timer: float = 0.0
 ## The era plate the interface is currently wearing, as the key `UITheme` knows. Empty until
@@ -1381,7 +1383,27 @@ func _refresh() -> void:
 	_refresh_cards()
 	_refresh_queue_slots()
 	_refresh_special()
+	_maybe_warn_attrition()
 	_show_focus_hint()
+
+
+func _maybe_warn_attrition() -> void:
+	## From `match.attrition.starts_after_seconds` both bases crumble on their own. A player
+	## who has never seen it reads that as the base being attacked, so the HUD says once,
+	## in words, what the clock is now doing (issue #17).
+	if _attrition_warned or battle.ended:
+		return
+	var cfg: Dictionary = battle.data.balance.get("match", {}).get("attrition", {})
+	var starts_after := float(cfg.get("starts_after_seconds", 0.0))
+	var rate := float(cfg.get("base_decay_fraction_per_second", 0.0))
+	if rate <= 0.0 or starts_after <= 0.0:
+		return
+	if battle.match_time < starts_after:
+		return
+	_attrition_warned = true
+	_notice.text = ("ATTRITION: both bases are crumbling on their own — push now and "
+		+ "destroy the enemy base.")
+	_notice_timer = 5.0
 
 
 func _xp_needed() -> String:
@@ -1524,12 +1546,14 @@ func _refresh_cards() -> void:
 
 
 func _on_refused(_side: int, reason: String) -> void:
+	## The status line keeps the battle's own reason key and adds what it means in plain words,
+	## so a first refusal teaches the rule instead of naming a rule key (issue #17).
 	if reason == "queue full":
 		_notice.text = (
 			"Refused: queue full (%d/%d) — click a queue slot to cancel and refund."
 			% [_queue_slots.size(), _queue_slots.size()])
 	else:
-		_notice.text = "Refused: %s" % reason
+		_notice.text = "Refused: %s — %s" % [reason, RosterCard.explain_reason(reason)]
 	if reason == "not enough supplies":
 		_gold_flash_timer = 0.45
 	_notice_timer = 2.5
