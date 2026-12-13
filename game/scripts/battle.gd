@@ -100,6 +100,11 @@ class Fighter extends RefCounted:
 	## (`preferred_target` in units.json). `_acquire_target` reads it, so a counter
 	## preference is a data edit and not a branch per unit. "" means no preference.
 	var preferred_target: String = ""
+	## The movement trait behind a skirmisher row: when a unit's data row declares
+	## `kite_radius` in units.json, the nearest enemy inside that radius is retreated
+	## from at move_speed instead of being traded with. 0 (the default) means no kiting,
+	## so every body without the field moves exactly as before.
+	var kite_radius: float = 0.0
 	var bounty: float = 0.0
 	var alive: bool = true
 	var cooldown: float = 0.0
@@ -786,12 +791,10 @@ func cancel_queued(side: int, index: int, expected_id: int = -1) -> bool:
 	_notify_queue_changed()
 	return true
 
-
 func special_of(side: int) -> Dictionary:
 	## The era special this side has unlocked right now, straight from the data. Empty when the
 	## file or the era has none, which the HUD shows as no button at all.
 	return data.special_for_era(era_index(side))
-
 
 func special_ready(side: int) -> float:
 	## How far through the charge the ability is, 0..1. The HUD paints this; nothing decides on
@@ -802,7 +805,6 @@ func special_ready(side: int) -> float:
 		return 1.0
 	var left := float(economy.get(side, {}).get("special_cooldown", 0.0))
 	return clampf(1.0 - left / cooldown, 0.0, 1.0)
-
 
 func can_use_special(side: int) -> Dictionary:
 	var row := special_of(side)
@@ -817,7 +819,6 @@ func can_use_special(side: int) -> Dictionary:
 	if supplies(side) < float(row.get("cost", 0.0)):
 		return {"ok": false, "reason": "not enough supplies"}
 	return {"ok": true, "reason": ""}
-
 
 func use_special(side: int) -> bool:
 	## Fire this side's era special. The damage goes through `_apply_damage`, the same path a
@@ -843,7 +844,6 @@ func use_special(side: int) -> bool:
 	special_fired.emit(side, String(row.get("id", "")))
 	return true
 
-
 func _compute_special_positions(side: int, row: Dictionary) -> Array:
 	var enemy := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
 	var strikes := maxi(1, int(row.get("strikes", 1)))
@@ -860,7 +860,6 @@ func _compute_special_positions(side: int, row: Dictionary) -> Array:
 		var share := 0.5 if strikes == 1 else float(index) / float(strikes - 1)
 		positions.append(low + span * (0.25 + share * 0.5))
 	return positions
-
 
 func _resolve_special_strikes(side: int, row: Dictionary, positions: Array) -> void:
 	## The strikes are spread across the enemy half of the lane rather than stacked on one body:
@@ -884,7 +883,6 @@ func _resolve_special_strikes(side: int, row: Dictionary, positions: Array) -> v
 		if _audio != null:
 			_audio.play(String(row.get("sound", "structure")), 0.0)
 
-
 func _queue_special_telegraph(side: int, row: Dictionary) -> void:
 	var positions := _compute_special_positions(side, row)
 	var markers := _spawn_special_telegraph_markers(positions, row)
@@ -900,7 +898,6 @@ func _queue_special_telegraph(side: int, row: Dictionary) -> void:
 	})
 	special_telegraphed.emit(side, String(row.get("id", "")), positions)
 
-
 func _spawn_special_telegraph_markers(positions: Array, row: Dictionary) -> Array:
 	var markers: Array = []
 	if not show_effects or _effect_layer == null or not is_instance_valid(_effect_layer):
@@ -915,7 +912,6 @@ func _spawn_special_telegraph_markers(positions: Array, row: Dictionary) -> Arra
 		_effect_layer.add_child(sprite)
 		markers.append(sprite)
 	return markers
-
 
 func _tick_pending_specials(delta: float) -> void:
 	for entry in pending_specials.duplicate():
@@ -938,14 +934,12 @@ func _tick_pending_specials(delta: float) -> void:
 			special_fired.emit(side, String(row.get("id", "")))
 			pending_specials.erase(entry)
 
-
 func _clear_pending_specials() -> void:
 	for entry in pending_specials:
 		for node in (entry.get("nodes", []) as Array):
 			if node != null and is_instance_valid(node):
 				(node as Node).queue_free()
 	pending_specials.clear()
-
 
 func _spawn_special_column(at: float, row: Dictionary) -> void:
 	## The ability's own mark: a column of the special's colour climbing from the ground where
@@ -962,7 +956,6 @@ func _spawn_special_column(at: float, row: Dictionary) -> void:
 		_fx.spawn(FX_SPECIAL, at + _fx.jitter(-10.0, 10.0),
 			_ground_y - 16.0 - float(step) * 46.0, tint.lightened(0.06 + 0.05 * float(step)),
 			true, shape)
-
 
 func _tick_queue(delta: float) -> void:
 	## Build the head of each side's queue. One at a time, in the order they were bought: the
@@ -981,7 +974,6 @@ func _tick_queue(delta: float) -> void:
 		_spawn_recruit(side)
 		_notify_queue_changed()
 
-
 func can_advance_era(side: int) -> Dictionary:
 	## Experience is the whole price (docs/factory/BETA_DECISIONS.md), so the bank is not
 	## consulted: a side that has fought enough climbs, whatever it has spent on the lane.
@@ -994,7 +986,6 @@ func can_advance_era(side: int) -> Dictionary:
 	if paused:
 		return {"ok": false, "reason": "paused"}
 	return {"ok": true, "reason": ""}
-
 
 func advance_era(side: int) -> bool:
 	var check := can_advance_era(side)
@@ -1028,14 +1019,12 @@ func advance_era(side: int) -> bool:
 	era_advanced.emit(side, era_index(side))
 	return true
 
-
 func base_upgrade_cost(side: int) -> float:
 	var section: Dictionary = data.balance.get("base", {})
 	var base_cost := float(section.get("upgrade_cost_base", 90))
 	var growth := float(section.get("upgrade_cost_growth", 1.6))
 	var bought := int(economy[side].get("base_upgrades", 0))
 	return round(base_cost * pow(growth, bought) + era_index(side) * base_cost * 0.5)
-
 
 func _can_upgrade_base(side: int) -> Dictionary:
 	if ended:
@@ -1045,7 +1034,6 @@ func _can_upgrade_base(side: int) -> Dictionary:
 	if supplies(side) < base_upgrade_cost(side):
 		return {"ok": false, "reason": "not enough supplies"}
 	return {"ok": true, "reason": ""}
-
 
 func upgrade_base(side: int) -> bool:
 	var check := _can_upgrade_base(side)
@@ -1063,10 +1051,8 @@ func upgrade_base(side: int) -> bool:
 		_audio.play("build", 0.02)
 	return true
 
-
 func turret_row(side: int) -> Dictionary:
 	return data.turret_for_era(era_index(side))
-
 
 func can_buy_turret(side: int) -> Dictionary:
 	var row := turret_row(side)
@@ -1089,7 +1075,6 @@ func can_buy_turret(side: int) -> Dictionary:
 		return {"ok": false, "reason": "not enough supplies"}
 	return {"ok": true, "reason": ""}
 
-
 func _free_turret_slot(side: int) -> int:
 	## The lowest slot the side does not already stand on, or -1 when every slot is taken.
 	## Slots are read from the living turrets, not from how many there are: a count places
@@ -1103,7 +1088,6 @@ func _free_turret_slot(side: int) -> int:
 		if not taken.has(i):
 			return i
 	return -1
-
 
 func _turret_mount(side: int, slot: int) -> Vector2:
 	## Where a turret stands: on a slot of its own base tower, never on the lane in front of
@@ -1121,7 +1105,6 @@ func _turret_mount(side: int, slot: int) -> Vector2:
 	return Vector2(base_x + direction * (offset - spacing * float(slot)),
 		_ground_y - ground - stack * float(slot))
 
-
 func buy_turret(side: int) -> bool:
 	var check := can_buy_turret(side)
 	if not bool(check["ok"]):
@@ -1135,7 +1118,6 @@ func buy_turret(side: int) -> bool:
 		_audio.play("build", 0.02)
 	return true
 
-
 func _can_sell_turret(side: int) -> Dictionary:
 	if ended:
 		return {"ok": false, "reason": "match over"}
@@ -1144,7 +1126,6 @@ func _can_sell_turret(side: int) -> Dictionary:
 	if turrets_of(side).is_empty():
 		return {"ok": false, "reason": "no turret to sell"}
 	return {"ok": true, "reason": ""}
-
 
 func sell_turret(side: int) -> bool:
 	var check := _can_sell_turret(side)
@@ -1170,7 +1151,6 @@ func sell_turret(side: int) -> bool:
 		_audio.play("collect", 0.02)
 	return true
 
-
 func toggle_pause() -> void:
 	if ended and not paused:
 		return
@@ -1188,12 +1168,10 @@ func toggle_pause() -> void:
 	if _audio != null:
 		_audio.set_stream_paused(paused)
 
-
 func restart() -> void:
 	setup({"seed": _rng.seed, "player_ai": ai_controlled[SIDE_PLAYER],
 		"enemy_ai": ai_controlled[SIDE_ENEMY], "load_preferences": true,
 		"settings_path": _settings_path, "difficulty": difficulty_id})
-
 
 func save_preferences() -> bool:
 	if _audio == null:
@@ -1216,7 +1194,6 @@ func save_preferences() -> bool:
 	}, true)
 	return PresentationSettings.write(prefs, _settings_path)
 
-
 func set_reduced_motion(value: bool) -> void:
 	if reduced_motion == value:
 		return
@@ -1233,7 +1210,6 @@ func set_reduced_motion(value: bool) -> void:
 			f.transition_ghost = null
 		if f.anim != null and is_instance_valid(f.anim):
 			f.anim.self_modulate.a = 1.0
-
 
 # --- the simulation step ---------------------------------------------------------------
 
@@ -1261,7 +1237,6 @@ func step(delta: float) -> void:
 	_tick_attrition(delta)
 	_separate()
 	_check_end()
-
 
 func _tick_attrition(delta: float) -> void:
 	## A long match has to be decided by what the two sides did, not by the clock (REQ-H07,
@@ -1295,7 +1270,6 @@ func _tick_attrition(delta: float) -> void:
 	player.health = player_after
 	enemy.health = enemy_after
 
-
 func _process(delta: float) -> void:
 	_track_performance(delta)
 	if paused:
@@ -1308,7 +1282,6 @@ func _process(delta: float) -> void:
 	_tick_turret_frames(delta)
 	_tick_shake(delta)
 
-
 func _exit_tree() -> void:
 	# A normal quit mid-match still terminates the soak log properly; a crash cannot, and
 	# that difference is exactly the crash signal the log parser reads.
@@ -1316,13 +1289,11 @@ func _exit_tree() -> void:
 		_soak_end_reported = true
 		_emit_soak_end()
 
-
 static func _perf_flag(flag: String) -> bool:
 	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
 		if arg == flag:
 			return true
 	return false
-
 
 func _track_performance(delta: float) -> void:
 	## Frame-time bookkeeping for the on-screen counter and the soak log. Runs before the
@@ -1345,7 +1316,6 @@ func _track_performance(delta: float) -> void:
 	if ended and not _soak_end_reported:
 		_soak_end_reported = true
 		_emit_soak_end()
-
 
 func _frame_stats() -> Dictionary:
 	## FPS and frame-time percentiles over the last FRAME_WINDOW frames. The window is short
@@ -1517,15 +1487,22 @@ func _tick_fighters(delta: float) -> void:
 func _unit_think(f: Fighter, delta: float) -> void:
 	var target = _acquire_target(f)
 	f.target = target
-	if target == null:
+	# A body with a kite radius answers a closing enemy with distance, not a stand:
+	# it backs away while its weapon cools and still fires when the shot is ready.
+	var threat = _kite_threat(f)
+	if threat != null:
+		f.state = "advance"
+		_move(f, delta, _away_from(f, threat))
+		_spawn_footfall(f)
+	elif target == null:
 		f.state = "advance"
 		_move(f, delta)
 		_spawn_footfall(f)
 		return
-	if f.cooldown <= 0.0:
+	if target != null and f.cooldown <= 0.0:
 		f.state = "attack"
 		_fire(f, target)
-	else:
+	elif threat == null:
 		f.state = "hold"
 
 
@@ -1553,12 +1530,35 @@ func _base_retaliate(base: Fighter) -> void:
 		_apply_damage(base.side, best, base.damage, 0.0, base.attack_type)
 
 
-func _move(f: Fighter, delta: float) -> void:
-	var direction := 1.0 if f.side == SIDE_PLAYER else -1.0
+func _move(f: Fighter, delta: float, direction: float = 0.0) -> void:
+	if direction == 0.0:
+		direction = 1.0 if f.side == SIDE_PLAYER else -1.0
 	f.x += direction * f.move_speed * delta
 	var low := 50.0
 	var high := float(_bounds.get("width", 1280)) - 50.0
 	f.x = clamp(f.x, low, high)
+
+
+func _kite_threat(self_ref: Fighter):
+	## The nearest living enemy inside the body's declared kite radius, or null. The
+	## radius is per unit row (`kite_radius` in units.json), so the trait is a data edit
+	## and not a branch per unit; 0 means no kiting and every other body is unaffected.
+	if self_ref.kite_radius <= 0.0:
+		return null
+	var threat = null
+	var best_gap := INF
+	for e in entities:
+		if not e.alive or e.side == self_ref.side:
+			continue
+		var gap: float = abs(e.x - self_ref.x) - (e.radius + self_ref.radius)
+		if gap <= self_ref.kite_radius and gap < best_gap:
+			threat = e
+			best_gap = gap
+	return threat
+
+
+func _away_from(f: Fighter, threat: Fighter) -> float:
+	return -1.0 if threat.x > f.x else 1.0
 
 
 func _acquire_target(self_ref: Fighter):
@@ -1963,6 +1963,7 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.attack_type = String(row.get("attack_type", ""))
 	f.armor_class = String(row.get("armor_class", ""))
 	f.preferred_target = String(row.get("preferred_target", ""))
+	f.kite_radius = float(row.get("kite_radius", 0.0))
 	f.bounty = float(row.get("bounty", 0))
 	f.movable = true
 	f.state = "advance"
