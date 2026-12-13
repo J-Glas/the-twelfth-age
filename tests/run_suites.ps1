@@ -13,13 +13,13 @@
     any suite failed, so a caller cannot mistake a red run for a green one.
 
 .PARAMETER Suite
-    all (default), smoke, sim, balance, assets, guide, guide_playtest or export.
+    all (default), smoke, sim, balance, assets, guide, guide_playtest, package or export.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite smoke
 #>
 param(
-    [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'duel', 'perf',
+    [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'package', 'duel', 'perf',
                   'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
                   'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
                   'difficulty', 'sun_archer_role', 'soak')]
@@ -118,7 +118,7 @@ try {
 
     $suites = if ($Suite -eq 'all') {
         @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'guide_playtest',
-          'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'export', 'soak')
+          'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package', 'export', 'soak')
     } else {
         @($Suite)
     }
@@ -315,6 +315,19 @@ try {
                     $detail = if ($failed.Count -gt 0) { 'open pixel gates: ' + ($failed -join ', ') } else { 'every pixel gate passes' }
                     $output += (@{ suite = 'artq'; status = $status; checks = $checks; failed = $failed; detail = $detail } | ConvertTo-Json -Compress)
                     $code = if ($failed.Count -gt 0) { 1 } else { 0 }
+                }
+            }
+            'package' {
+                # Structural packaging is platform-independent because the checker uses a
+                # fixture executable. It does not claim the real Windows export ran.
+                $harness = Join-Path $root 'tests/package_release_check.py'
+                if (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"package_release","status":"BLOCKED","checks":1,"detail":"tests/package_release_check.py does not exist"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $python @('tests/package_release_check.py')
+                    $output = $r.Output; $code = $r.Code
                 }
             }
             'soak' {
