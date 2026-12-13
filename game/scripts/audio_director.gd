@@ -68,13 +68,14 @@ static func era_order() -> Array[String]:
 ## Players held for one-shots. A lane can land several hits in one frame and a turret can fire
 ## into the same frame as a melee blow; one player would cut the previous hit off.
 const POOL := 10
+const DEFAULT_MUSIC_VOLUME := 0.3
 
 ## 0.0-1.0, set by the pause sheet. Three settings, three kinds of sound: a player who wants
 ## the game quiet but still wants to hear a hit can have that.
 var sfx_volume: float = 0.7
 var ambience_volume: float = 0.35
 var master_volume: float = 1.0
-var music_volume: float = 0.3
+var music_volume: float = DEFAULT_MUSIC_VOLUME
 var _score: Dictionary = {}
 var _mode := ""
 var _outgoing: AudioStreamPlayer

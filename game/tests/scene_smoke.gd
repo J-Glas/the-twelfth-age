@@ -3193,6 +3193,21 @@ func _test_backdrop_layers() -> void:
 				"ambience", "music"]:
 			check(sound.cue_names().has(cue),
 				"REQ-L06 the %s cue the match fires is in the pack" % cue)
+		sound.set_sfx_volume(0.7)
+		for cue in sound.cue_names():
+			for player in sound._players:
+				player.stop()
+			sound._shot_at.clear()
+			sound.play(String(cue), 0.0)
+			var speaking := false
+			for player in sound._players:
+				speaking = speaking or player.playing
+			check(speaking, "REQ-L06 the %s cue loads and starts in headless selftest" % cue)
+		check(sound.missing().is_empty(), "REQ-L06 every cue stream loaded without a missing file",
+			", ".join(sound.missing()))
+		for player in sound._players:
+			player.stop()
+		sound.set_sfx_volume(0.0)
 
 	# The visual settings are settings: with the shake turned off the field never moves.
 	battle.shake_enabled = false

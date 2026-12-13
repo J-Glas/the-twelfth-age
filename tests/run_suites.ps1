@@ -198,7 +198,7 @@ try {
                 # (tests/animation_data_check.py) must run with the assets suite, so a
                 # frozen or unwired cycle is a red suite and not a silent one.
                 $output = @(); $code = 0
-                foreach ($check in @('tests/asset_integrity.py', 'tests/animation_audit_check.py', 'tests/animation_data_check.py')) {
+                foreach ($check in @('tests/audio_check.py', 'tests/asset_integrity.py', 'tests/animation_audit_check.py', 'tests/animation_data_check.py')) {
                     $r = Invoke-Native $python @($check)
                     $output += $r.Output
                     if ($r.Code -ne 0) { $code = $r.Code }

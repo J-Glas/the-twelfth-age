@@ -1,0 +1,120 @@
+{
+ "status": "PENDING_OWNER_APPROVAL",
+ "generator": "pipelines/regenerate_audio.py",
+ "seed_rule": "seed = first eight bytes of SHA-256('age-evolution-169/' + stable asset id); Python standard-library arithmetic only; no clock or OS randomness",
+ "sample_rate": 44100,
+ "format": "RIFF/WAVE PCM 16-bit little-endian",
+ "music_default": "enabled in game/scripts/audio_director.gd",
+ "score": {
+  "menu": {
+   "peak_dbfs": -4.995,
+   "rms_dbfs": -18.0,
+   "crest_db": 13.006,
+   "dc_offset": 8.5e-06,
+   "clipped_samples": 0,
+   "max_second_difference": 0.32785,
+   "frames": 2116800,
+   "channels": 2,
+   "sample_rate": 44100,
+   "duration_s": 48.0,
+   "seam_jump": 0.00088501,
+   "game_file": "game/score/menu.wav",
+   "listening_file": "assets/audio_review/menu.wav"
+  },
+  "dawn": {
+   "peak_dbfs": -4.395,
+   "rms_dbfs": -17.0,
+   "crest_db": 12.605,
+   "dc_offset": -5.6e-07,
+   "clipped_samples": 0,
+   "max_second_difference": 0.336304,
+   "frames": 2442462,
+   "channels": 2,
+   "sample_rate": 44100,
+   "duration_s": 55.384626,
+   "seam_jump": 0.00067139,
+   "game_file": "game/score/dawn.wav",
+   "listening_file": "assets/audio_review/mythic_dawn.wav"
+  },
+  "empire": {
+   "peak_dbfs": -4.454,
+   "rms_dbfs": -17.0,
+   "crest_db": 12.547,
+   "dc_offset": -1.532e-05,
+   "clipped_samples": 0,
+   "max_second_difference": 0.312927,
+   "frames": 2189793,
+   "channels": 2,
+   "sample_rate": 44100,
+   "duration_s": 49.65517,
+   "seam_jump": 3.052e-05,
+   "game_file": "game/score/empire.wav",
+   "listening_file": "assets/audio_review/arcane_empire.wav"
+  },
+  "orbit": {
+   "peak_dbfs": -4.35,
+   "rms_dbfs": -17.0,
+   "crest_db": 12.65,
+   "dc_offset": 7.892e-05,
+   "clipped_samples": 0,
+   "max_second_difference": 0.399109,
+   "frames": 1984500,
+   "channels": 2,
+   "sample_rate": 44100,
+   "duration_s": 45.0,
+   "seam_jump": 0.00064087,
+   "game_file": "game/score/orbit.wav",
+   "listening_file": "assets/audio_review/orbital.wav"
+  },
+  "victory": {
+   "peak_dbfs": -3.683,
+   "rms_dbfs": -18.009,
+   "crest_db": 14.327,
+   "dc_offset": -1.668e-05,
+   "clipped_samples": 0,
+   "max_second_difference": 0.365784,
+   "frames": 756000,
+   "channels": 2,
+   "sample_rate": 44100,
+   "duration_s": 17.142857,
+   "seam_jump": 0.0,
+   "game_file": "game/score/victory.wav",
+   "listening_file": "assets/audio_review/victory.wav"
+  },
+  "defeat": {
+   "peak_dbfs": -3.462,
+   "rms_dbfs": -18.009,
+   "crest_db": 14.547,
+   "dc_offset": -1.188e-05,
+   "clipped_samples": 0,
+   "max_second_difference": 0.293732,
+   "frames": 1008000,
+   "channels": 2,
+   "sample_rate": 44100,
+   "duration_s": 22.857143,
+   "seam_jump": 0.0,
+   "game_file": "game/score/defeat.wav",
+   "listening_file": "assets/audio_review/defeat.wav"
+  }
+ },
+ "pack": {
+  "files": 190,
+  "seconds": 651.906,
+  "peak_dbfs_max": -4.0,
+  "rms_dbfs_min": -28.0,
+  "rms_dbfs_max": -11.394,
+  "clipped_samples": 0,
+  "content_hash": "39b4caef66f71350f74cd03321ee10c4048ce375b6b167d5f068e046bbbe5c39"
+ },
+ "listening": {
+  "sfx_sheet": "assets/audio_review/sfx_sheet.wav",
+  "sfx_sheet_index": "assets/audio_review/sfx_sheet.json",
+  "sfx_sheet_entries": 82,
+  "sfx_sheet_peak_dbfs": -4.0
+ },
+ "checks": {
+  "no_clipping": true,
+  "music_peaks_have_headroom": true,
+  "loop_seams_are_quiet": true
+ }
+}
