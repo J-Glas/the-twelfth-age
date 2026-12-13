@@ -24,6 +24,13 @@ extends SceneTree
 ##                         the disabled plate a spent-out AI leaves behind
 ##   --turrets=N           build N turrets on each side's base tower and hold the frame while one
 ##                         of them is firing, so the mounted slots and their shots are visible
+##   --burst=N             capture N frames instead of one still, written as <out>_frame0.png ...
+##                         <out>_frameN-1.png, so a reviewer can see a unit's walk animation
+##                         advance between the frames (default: 0, a single still)
+##   --burst-gap=G         engine frames between two burst captures (default: 8). Sprites advance
+##                         on engine time and the walk cycles run at 10 fps (a new frame every 6
+##                         engine frames at 60 fps), so a gap of 8 guarantees the sprite sits on a
+##                         different walk frame in every captured frame
 
 var _release := false
 var _target: String = "battle"
@@ -48,6 +55,13 @@ var _turrets: int = 0
 var _paused: bool = false
 var _end: String = ""
 var _settings: bool = false
+## Frames to capture in one run: 0 or 1 keeps the single-still behaviour, above 1 writes
+## <out>_frame0.png ... <out>_frameN-1.png so a unit's animation can be seen advancing.
+var _burst: int = 0
+## Engine frames between two burst captures. AnimatedSprite2D advances on engine time and the
+## walk cycles run at 10 fps, so at 60 fixed fps a gap of 8 puts every captured frame on a
+## different walk frame.
+var _burst_gap: int = 8
 var _battle: Battle = null
 
 
@@ -80,6 +94,10 @@ func _initialize() -> void:
 			_end = arg.split("=")[1]
 		elif arg.begins_with("--settings="):
 			_settings = int(arg.split("=")[1]) != 0
+		elif arg.begins_with("--burst="):
+			_burst = int(arg.split("=")[1])
+		elif arg.begins_with("--burst-gap="):
+			_burst_gap = maxi(1, int(arg.split("=")[1]))
 
 
 func _process(_delta: float) -> bool:
@@ -88,22 +106,46 @@ func _process(_delta: float) -> bool:
 		if _release:
 			root.gui_disable_input = true
 		_build()
-		if _release and _target == "battle" and not _hold_release_frame():
-			push_error("Release scene or animation unavailable")
-			quit(1)
+		if _release and _target == "battle":
+			if _burst > 1:
+				# A burst exists to show motion, so the sprites stay playing; only the release
+				# validation (right era, three walking units per side) runs, without the pause.
+				if not _release_scene_ready():
+					push_error("Release scene or animation unavailable")
+					quit(1)
+			elif not _hold_release_frame():
+				push_error("Release scene or animation unavailable")
+				quit(1)
+		return false
+	if _burst > 1:
+		# First capture once the engine has drawn the built scene at least once, then one every
+		# _burst_gap engine frames while the walk cycle keeps advancing.
+		var index := (_frames - 3) / _burst_gap
+		if _frames >= 3 and (_frames - 3) % _burst_gap == 0 and index < _burst:
+			_capture_frame(index)
+			if index == _burst - 1:
+				return true
 		return false
 	if _frames == 3:
-		# The engine has now drawn the built scene at least once.
-		var image := root.get_texture().get_image()
-		var path := ProjectSettings.globalize_path("res://").path_join("../").path_join(_out)
-		path = path.simplify_path()
-		var error := image.save_png(path)
-		if error == OK:
-			print("captured %s (%dx%d)" % [path, image.get_width(), image.get_height()])
-		else:
-			print("capture failed: error %d" % error)
+		_capture_frame(0)
 		return true
 	return false
+
+
+func _capture_frame(index: int) -> void:
+	var image := root.get_texture().get_image()
+	var out := _out
+	if _burst > 1:
+		var dot := _out.rfind(".")
+		var base := _out.substr(0, dot) if dot >= 0 else _out
+		out = "%s_frame%d.png" % [base, index]
+	var path := ProjectSettings.globalize_path("res://").path_join("../").path_join(out)
+	path = path.simplify_path()
+	var error := image.save_png(path)
+	if error == OK:
+		print("captured %s (%dx%d)" % [path, image.get_width(), image.get_height()])
+	else:
+		print("capture failed: error %d" % error)
 
 
 func _build() -> void:
@@ -304,11 +346,24 @@ func _build() -> void:
 
 
 func _hold_release_frame() -> bool:
+	if not _release_scene_ready():
+		return false
+	# Manual battle ticks advance the simulation, but AnimatedSprite2D uses engine time, so the
+	# sprites are paused here to hold the still; a burst capture skips this and lets them play.
+	for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+		for unit in _battle.units_of(side):
+			var sprite: AnimatedSprite2D = unit.anim
+			var count := sprite.sprite_frames.get_frame_count("walk")
+			sprite.pause()
+			sprite.frame = floori(count * 0.5)
+	return not _battle.ended
+
+
+func _release_scene_ready() -> bool:
 	if _battle == null or _battle.hud == null:
 		return false
 	if _end != "":
 		return _battle.ended and _battle.result == _end
-	# Manual battle ticks advance the simulation, but AnimatedSprite2D uses engine time.
 	for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
 		var units := _battle.units_of(side)
 		if _battle.era_index(side) != _era or units.size() != 3:
@@ -320,6 +375,4 @@ func _hold_release_frame() -> bool:
 			var count := sprite.sprite_frames.get_frame_count("walk")
 			if count < 3 or sprite.get_playing_speed() <= 0.0:
 				return false
-			sprite.pause()
-			sprite.frame = floori(count * 0.5)
 	return not _battle.ended
