@@ -17,6 +17,7 @@ class_name SelfTest
 ## ships. If it passes, the shipped code path works.
 
 const DT := 1.0 / 60.0
+const SMOKE_SETTINGS_PATH := "user://smoke_presentation_settings.json"
 
 
 static func requested() -> bool:
@@ -48,7 +49,7 @@ static func smoke_output_path() -> String:
 
 
 static func smoke_seconds_limit() -> float:
-	var seconds := 30.0
+	var seconds := 45.0
 	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
 		if arg.begins_with("--smoke-seconds="):
 			seconds = float(arg.split("=")[1])
@@ -399,6 +400,15 @@ static func run_smoke(tree: SceneTree) -> int:
 		})
 		return 1
 
+	var settings_path := SMOKE_SETTINGS_PATH
+	if not PresentationSettings.write({
+		"muted": true,
+		"master_volume": 0.0,
+		"sfx_volume": 0.0,
+		"ambience_volume": 0.0,
+		"music_volume": 0.0,
+	}, settings_path):
+		failures.append("smoke presentation settings could not be written")
 	var tier_id := GameData.shared().difficulty_default()
 	battle.setup({
 		"seed": seed_value,
@@ -408,8 +418,12 @@ static func run_smoke(tree: SceneTree) -> int:
 		"show_effects": false,
 		"reduced_motion": true,
 		"difficulty": tier_id,
+		"settings_path": settings_path,
+		"load_preferences": true,
 	})
 	tree.root.add_child(battle)
+	if not battle.is_inside_tree():
+		failures.append("battle was not inserted into the scene tree")
 	print("SMOKE match_start difficulty=%s era=%d supplies=%.0f" % [
 		tier_id, battle.era_index(Battle.SIDE_PLAYER), battle.supplies(Battle.SIDE_PLAYER),
 	])

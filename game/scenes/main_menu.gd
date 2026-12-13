@@ -29,6 +29,8 @@ var _fullscreen_button: Button
 var _fullscreen: bool = false
 var _muted: bool = false
 var _master_volume: float = 1.0
+var _smoke_pending: bool = false
+var _smoke_exit_code: int = -1
 
 const BLUE := Color(0.42, 0.64, 1.0)
 const ORANGE := Color(1.0, 0.66, 0.32)
@@ -44,8 +46,7 @@ func _ready() -> void:
 		get_tree().quit(code)
 		return
 	if SELFTEST.smoke_requested():
-		var smoke_code: int = SELFTEST.run_smoke(get_tree())
-		get_tree().quit(smoke_code)
+		_smoke_pending = true
 		return
 	anchor_right = 1.0
 	anchor_bottom = 1.0
@@ -62,6 +63,15 @@ func _ready() -> void:
 	_audio.start_music("menu")
 	_build()
 	PREFS.apply_fullscreen(_fullscreen)
+
+
+func _process(_delta: float) -> void:
+	if _smoke_exit_code >= 0:
+		get_tree().quit(_smoke_exit_code)
+		return
+	if _smoke_pending:
+		_smoke_pending = false
+		_smoke_exit_code = SELFTEST.run_smoke(get_tree())
 
 
 func _build() -> void:

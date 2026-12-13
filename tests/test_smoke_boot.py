@@ -39,9 +39,9 @@ def sample_verdict(commands: dict | None = None, status: str = "PASS") -> dict:
         "status": status,
         "seed": 42,
         "difficulty": "veteran",
-        "seconds_limit": 30.0,
-        "simulated_seconds": 30.0,
-        "steps": 1800,
+        "seconds_limit": 45.0,
+        "simulated_seconds": 45.0,
+        "steps": 2700,
         "ended": False,
         "result": "",
         "player_era": 0,
@@ -56,7 +56,7 @@ def sample_verdict(commands: dict | None = None, status: str = "PASS") -> dict:
 def sample_log(verdict: dict, extra_lines: list[str] | None = None) -> str:
     lines = [
         "Godot Engine v4.7.2.stable.official",
-        "SMOKE boot entry=main_menu seed=42 seconds_limit=30.0",
+        "SMOKE boot entry=main_menu seed=42 seconds_limit=45.0",
         "SMOKE match_start difficulty=veteran era=0 supplies=150",
         "SMOKE cmd pan_camera before=640.0 mid=760.0 after=640.0",
         "SMOKE cmd train_unit unit=mythic_hoplite",
@@ -128,7 +128,7 @@ class SmokeBootTests(unittest.TestCase):
                 code = smoke_boot.main([
                     "--mode", "live",
                     "--godot", "/mock/godot",
-                    "--seconds", "30",
+                    "--seconds", "45",
                     "--seed", "42",
                     "--log-dir", str(out_dir),
                 ])
@@ -138,7 +138,7 @@ class SmokeBootTests(unittest.TestCase):
             smoke_call = run.call_args_list[1].args[0]
             self.assertEqual(import_call, ["/mock/godot", "--headless", "--path", "game", "--import"])
             self.assertEqual(smoke_call[:6], ["/mock/godot", "--headless", "--path", "game", "--", "--smoke"])
-            self.assertIn("--smoke-seconds=30.0", smoke_call)
+            self.assertIn("--smoke-seconds=45.0", smoke_call)
             self.assertIn("--smoke-seed=42", smoke_call)
             report = self.read_report(out_dir)
             self.assertEqual(report["status"], "PASS")

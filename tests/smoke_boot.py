@@ -33,7 +33,7 @@ SCENES_DIR = GAME_DIR / "scenes"
 PINNED_GODOT = ROOT / "tools" / "godot" / "Godot_v4.7.2-stable_win64_console.exe"
 ARTIFACTS_ROOT = ROOT / "reports" / "_smoke_boot"
 
-DEFAULT_SECONDS = 30.0
+DEFAULT_SECONDS = 45.0
 DEFAULT_SEED = 20261209
 DEFAULT_TIMEOUT = 180
 ERROR_PREFIXES = ("ERROR:", "FATAL:")
