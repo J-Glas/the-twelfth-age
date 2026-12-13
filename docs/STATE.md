@@ -14,7 +14,7 @@ Never record a status other than `DONE`, `TODO`, `BLOCKED`, `PASS`, `FAIL`, `NOT
 | Open `P0` tasks | `T-002`, `T-006` .. `T-009` |
 | Next task | `T-006` (mount turrets onto stacked slots on base towers with distinct era bases and damage states; `T-002` waits for owner CC0 packs in `assets/packs/`) |
 | Budget | 0 EUR |
-| Last verified commit | `7ef7948` (`feat(fx): replace Polygon2D Era Special shards with pixel-art sprites`) |
+| Last verified commit | `88ef0c6` (`feat(balance): start a new match on the owner's Tier 3 and measure the default tier (issue #18)`) |
 
 ## Verified evidence
 
