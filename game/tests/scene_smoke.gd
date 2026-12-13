@@ -23,6 +23,7 @@ const CREDITS_SCENE := preload("res://scenes/credits.tscn")
 
 const FATAL := preload("res://scripts/fatal_data.gd")
 const PixelChrome := preload("res://scripts/pixel_chrome.gd")
+const UxPolishCheck := preload("res://tests/ux_polish_check.gd")
 
 ## REQ-H05: the broken data set the refusal is measured against. It is written under
 ## `user://` and removed again, so `game/data` is never edited in place.
@@ -104,6 +105,7 @@ func _run_all() -> void:
 	_test_unit_facing()
 	_test_depth_ordering()
 	_test_data_failure()
+	UxPolishCheck.run(self)
 
 	if checks < EXPECTED_MIN_CHECKS:
 		failures.append("only %d of at least %d checks ran" % [checks, EXPECTED_MIN_CHECKS])

@@ -7,8 +7,33 @@ class_name PresentationSettings
 const FILE_PATH := "user://presentation_settings.json"
 const VERSION := 1
 const FLAGS := ["show_effects", "shake_enabled", "flash_enabled", "trail_enabled",
-	"reduced_motion"]
+	"reduced_motion", "fullscreen", "muted"]
 const VOLUMES := ["master_volume", "sfx_volume", "ambience_volume", "music_volume"]
+
+
+static func apply_fullscreen(enabled: bool) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if enabled \
+		else DisplayServer.WINDOW_MODE_WINDOWED
+	if DisplayServer.window_get_mode() != mode:
+		DisplayServer.window_set_mode(mode)
+
+
+static func is_fullscreen() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return false
+	return DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+
+
+static func apply_audio(audio: AudioDirector, prefs: Dictionary) -> void:
+	if audio == null:
+		return
+	audio.set_master_volume(float(prefs.get("master_volume", audio.master_volume)))
+	audio.set_sfx_volume(float(prefs.get("sfx_volume", audio.sfx_volume)))
+	audio.set_ambience_volume(float(prefs.get("ambience_volume", audio.ambience_volume)))
+	audio.set_music_volume(float(prefs.get("music_volume", audio.music_volume)))
+	audio.set_muted(bool(prefs.get("muted", false)))
 
 
 static func read(path: String = FILE_PATH) -> Dictionary:

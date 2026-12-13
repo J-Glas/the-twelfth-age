@@ -114,6 +114,17 @@ const PIXEL_SPRITES := {
 		"...x@+@x...",
 		"....xxx....",
 	],
+	"target": [
+		"..xxxxx..",
+		".xx...xx.",
+		"xx..x..xx",
+		"x...x...x",
+		"x.xx+xx.x",
+		"x...x...x",
+		"xx..x..xx",
+		".xx...xx.",
+		"..xxxxx..",
+	],
 }
 
 ## The dark rim every sprite wears, the same ink the units are outlined with: a pale mark on a
@@ -348,6 +359,17 @@ func _pixel_texture(name: String, tint: Color) -> Texture2D:
 	return texture
 
 
+func make_pixel_sprite(sprite_name: String, tint: Color, scale_int: int = 2) -> Sprite2D:
+	var texture := _pixel_texture(sprite_name, tint)
+	if texture == null:
+		return null
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.scale = Vector2.ONE * float(maxi(scale_int, 1))
+	return sprite
+
+
 func _pixel_ink(symbol: String, tint: Color) -> Color:
 	## One character of a sprite, one ink: the rim, or a shade of the tint.
 	if symbol == "x":
@@ -415,6 +437,38 @@ func spawn_damage_number(target, amount: float) -> void:
 	var max_x: float = maxf(min_x, left + view - number_width - 2.0)
 	label.position = Vector2(clampf(target.x - 8.0 + jitter_x, min_x, max_x),
 		battle.ground_y() - 128.0 + jitter_y)
+	floating.append({"node": label, "t": 0.0, "y": float(label.position.y)})
+
+
+func spawn_reward_popup(target, gold: float, xp: float) -> void:
+	if not battle.show_effects or _layer == null or not is_instance_valid(_layer) or target == null:
+		return
+	var gold_int := int(round(gold))
+	var xp_int := int(round(xp))
+	if gold_int <= 0 and xp_int <= 0:
+		return
+	var parts := PackedStringArray()
+	if gold_int > 0:
+		parts.append("+%dg" % gold_int)
+	if xp_int > 0:
+		parts.append("+%d XP" % xp_int)
+	var label := Label.new()
+	label.name = "RewardPopup"
+	label.text = " ".join(parts)
+	label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.28))
+	label.add_theme_font_size_override("font_size", 15)
+	label.add_theme_constant_override("outline_size", 4)
+	label.add_theme_color_override("font_outline_color", Color(0.03, 0.03, 0.04, 0.9))
+	var jitter_x: float = _rng.randf_range(-10.0, 10.0)
+	var jitter_y: float = _rng.randf_range(-6.0, 6.0)
+	_layer.add_child(label)
+	var view: float = battle.view_width()
+	var left: float = battle.camera_x - view * 0.5
+	var popup_width: float = maxf(label.get_minimum_size().x, 1.0)
+	var min_x: float = left + 2.0
+	var max_x: float = maxf(min_x, left + view - popup_width - 2.0)
+	label.position = Vector2(clampf(target.x - popup_width * 0.5 + jitter_x, min_x, max_x),
+		battle.ground_y() - 148.0 + jitter_y)
 	floating.append({"node": label, "t": 0.0, "y": float(label.position.y)})
 
 
