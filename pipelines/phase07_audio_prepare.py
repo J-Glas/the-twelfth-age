@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Phase 07 prepare - validate the delivered audio pack and derive the game's cue table.
 
-The studio's `age-evolution-original-audio` pack arrived staged under `assets/phase07/audio/`
+The studio's `the-twelfth-age-original-audio` pack arrived staged under `assets/phase07/audio/`
 exactly as delivered, with its own `SOUND_MANIFEST.json` as the authority. This script is the
 only thing that reads it, and it writes two things:
 
@@ -230,7 +230,7 @@ def licence_block(pack: dict, rows: dict[str, dict]) -> str:
     lines = [
         LICENCE_BEGIN,
         "",
-        "### The Phase 07 pack: `age-evolution-original-audio` 1.0.0",
+        "### The Phase 07 pack: `the-twelfth-age-original-audio` 1.0.0",
         "",
         "A second body of audio arrived after the Phase 05 cues: 190 takes, 25 events, five eras,",
         "516 s. Its own `SOUND_MANIFEST.json` ships beside it in `assets/phase07/audio/` and is",
@@ -325,7 +325,7 @@ def main() -> int:
                   "nothing here claims a human listened to it in the game.",
         "status": "PROVISIONAL",
         "provenance": {
-            "studio": "Age Evolution audio pass (independent, outside this repository)",
+            "studio": "The Twelfth Age audio pass (independent, outside this repository)",
             "origin": "external_local_synthesis",
             "regenerable_here": False,
             "generator": pack.get("about", ""),

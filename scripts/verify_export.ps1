@@ -72,8 +72,8 @@ $godot = $localGodot
 if (-not [string]::IsNullOrWhiteSpace($GodotPath)) {
     $godot = $GodotPath
 }
-elseif (-not [string]::IsNullOrWhiteSpace($env:AGE_EVOLUTION_GODOT) -and (Test-Path $env:AGE_EVOLUTION_GODOT)) {
-    $godot = $env:AGE_EVOLUTION_GODOT
+elseif (-not [string]::IsNullOrWhiteSpace($env:THE_TWELFTH_AGE_GODOT) -and (Test-Path $env:THE_TWELFTH_AGE_GODOT)) {
+    $godot = $env:THE_TWELFTH_AGE_GODOT
 }
 elseif (-not (Test-Path $localGodot)) {
     $cmd = Get-Command 'Godot_v4.7.2-stable_win64_console.exe' -ErrorAction SilentlyContinue
@@ -96,8 +96,8 @@ $templateCandidates = @()
 if (-not [string]::IsNullOrWhiteSpace($TemplatesDir)) {
     $templateCandidates += (Join-Path $TemplatesDir $templateName)
 }
-if (-not [string]::IsNullOrWhiteSpace($env:AGE_EVOLUTION_EXPORT_TEMPLATES)) {
-    $templateCandidates += (Join-Path $env:AGE_EVOLUTION_EXPORT_TEMPLATES $templateName)
+if (-not [string]::IsNullOrWhiteSpace($env:THE_TWELFTH_AGE_EXPORT_TEMPLATES)) {
+    $templateCandidates += (Join-Path $env:THE_TWELFTH_AGE_EXPORT_TEMPLATES $templateName)
 }
 $templateCandidates += (Join-Path $root "tools/godot/export_templates/$version/$templateName")
 $godotDir = Split-Path -Parent $godot
@@ -109,13 +109,13 @@ if (-not [string]::IsNullOrWhiteSpace($env:APPDATA)) {
 }
 $template = $templateCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
 
-$exe = if (-not [string]::IsNullOrWhiteSpace($ExePath)) { $ExePath } else { Join-Path $root 'game/export/windows/AgeEvolution.exe' }
+$exe = if (-not [string]::IsNullOrWhiteSpace($ExePath)) { $ExePath } else { Join-Path $root 'game/export/windows/TheTwelfthAge.exe' }
 
 if (-not (Test-Path $exe)) {
     if (-not $template) {
         Report 'BLOCKED' 3 "no build and no export templates for $version; run scripts/fetch_export_templates.ps1 then scripts/export_windows.ps1"
     }
-    Report 'FAIL' 1 "no build at game/export/windows/AgeEvolution.exe; run scripts/export_windows.ps1"
+    Report 'FAIL' 1 "no build at game/export/windows/TheTwelfthAge.exe; run scripts/export_windows.ps1"
 }
 
 $size = [math]::Round((Get-Item $exe).Length / 1MB, 1)
@@ -184,7 +184,7 @@ if (-not (Test-PackEntry -Path $exe -Name $notice)) {
     Report 'FAIL' 1 "the packaged file list does not contain $notice (REQ-H03)"
 }
 
-$verdictPath = Join-Path $env:TEMP ("ageevolution_selftest_" + [guid]::NewGuid().ToString('N') + ".json")
+$verdictPath = Join-Path $env:TEMP ("thetwelfthage_selftest_" + [guid]::NewGuid().ToString('N') + ".json")
 $stdoutPath = "$verdictPath.stdout"
 try {
     Write-Host "running $exe --headless --selftest ($size MB)" -ForegroundColor Cyan

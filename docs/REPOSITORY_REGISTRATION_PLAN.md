@@ -1,4 +1,4 @@
-# Repository registration and ownership plan — the Age Evolution family
+# Repository registration and ownership plan — The Twelfth Age family
 
 Prepared 2026-12-10. **This is a plan, not an applied change.** The shared lifecycle
 registry (`~/.agents/lifecycle/repositories.json`) was read only, and nothing in it was

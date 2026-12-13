@@ -1,5 +1,5 @@
 #!/bin/bash
-# Verified Git bundle backup for Age Evolution.
+# Verified Git bundle backup for The Twelfth Age.
 #
 # Creates a single-file, self-contained copy of the whole repository history on a
 # destination that is not the working checkout (default: the second local volume

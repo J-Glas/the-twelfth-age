@@ -1,13 +1,16 @@
 ; Engine configuration file.
-; Age Evolution - Godot 4, Compatibility renderer (web-exportable)
+; The Twelfth Age - Godot 4, Compatibility renderer (web-exportable)
 
 config_version=5
 
 [application]
 
-config/name="Age Evolution"
+config/name="The Twelfth Age"
+; Keep the original Windows user:// location for settings and guide progress.
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/Age Evolution"
 config/version="0.3.0"
-config/copyright="Copyright (c) 2026 Jens Glasbrenner. All rights reserved."
+config/copyright="The Twelfth Age - Copyright (c) 2026 Jens Glasbrenner. All rights reserved."
 config/description="Original spiritual successor to classic early-2000s browser 2D strategy games. Fully offline, data-driven."
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
