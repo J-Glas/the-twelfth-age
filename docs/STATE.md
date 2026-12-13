@@ -8,13 +8,13 @@ Never record a status other than `DONE`, `TODO`, `BLOCKED`, `PASS`, `FAIL`, `NOT
 
 | Field | Value |
 | --- | --- |
-| Phase | Stage 01/02 — visual parity and gameplay alignment for Open Beta v0.1; the pixel package is in the game (`T-013`) |
+| Phase | Stage 01/02 — visual parity and gameplay alignment for Open Beta v0.1; the pixel package is in the game (`T-013`) and a new match starts on the owner's Tier 3 (`T-014`) |
 | Target release | Windows `.zip`, itch.io `Age Evolution - Open Beta v0.1` |
 | Feature freeze | Sunday 18:00 CET |
 | Open `P0` tasks | `T-002`, `T-006` .. `T-009` |
 | Next task | `T-006` (mount turrets onto stacked slots on base towers with distinct era bases and damage states; `T-002` waits for owner CC0 packs in `assets/packs/`) |
 | Budget | 0 EUR |
-| Last verified commit | `7ef7948` (`feat(fx): replace Polygon2D Era Special shards with pixel-art sprites`) |
+| Last verified commit | `88ef0c6` (`feat(balance): start a new match on the owner's Tier 3 and measure the default tier (issue #18)`) |
 
 ## Verified evidence
 
@@ -26,6 +26,8 @@ Never record a status other than `DONE`, `TODO`, `BLOCKED`, `PASS`, `FAIL`, `NOT
 | Pixel backdrops & ground line (`T-003`) | `DONE` | `assets/phase09/` synced, `_art_line` removed, `TEXTURE_FILTER_NEAREST` verified, 12/12 Godot suites + `ruff` + `gdlint` + `jscpd` + `gitleaks` PASS |
 | Era Special pixel VFX (`T-004`) | `DONE` | Zero `Polygon2D` in `battle_fx.gd`, pixel bolt/lance/plasma sprites verified in `beta_t004_era0..2_vfx.png`, 12/12 Godot suites + `controller_check` + `ruff` + `gdlint` + `jscpd` + `gitleaks` PASS |
 | Pixel 9-slice HUD & AoW1 cards (`T-005`) | `DONE` | 26 pixel 9-slice plates generated (`pipelines/phase10_hud_pixel.py`) and synced; zero `StyleBoxFlat` in battle HUD; `TEXTURE_FILTER_NEAREST`; 3 era themes and icon/gold cards verified in `beta_t005_era0..2.png`; 12/12 Godot suites + `controller_check` + `ruff` + `gdlint` + `jscpd` + `gitleaks` + `--check-only` + `generate_third_party_notices.py --check` PASS |
+
+| Default tier and Spass-Check (`T-014`) | `DONE` | `game/data/balance.json` declares `difficulty.default = "veteran"`, the tier `docs/factory/BETA_DECISIONS.md` locks; `game/tests/difficulty.gd` reads that locked rung out of the decision file (3 checks) and plays the default tier on seeds 11/23/37 (4 checks: the match ends, it ends on a fallen base, it lasts >= 120 s, and each side loses >= 10 units); `difficulty` 52 checks, `balance` 281, `sim` 90, `duel` 41 all PASS; measured findings and the rejected archer tuning in `docs/decisions/2026-12-13-default-tier-and-fun-check.md`; follow-ups #24 (Sun Archer) and #25 (era advance and pacing) carry the measurements |
 
 ## Blockers
 
