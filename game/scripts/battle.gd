@@ -447,6 +447,25 @@ func _build_camera() -> void:
 	add_child(camera)
 	camera_x = _camera_home()
 	_apply_camera()
+	# A window resize moves both camera limits, so the view must be re-clamped and redrawn
+	# when the viewport changes rather than waiting for the next pan (issue #17).
+	if is_inside_tree():
+		_connect_viewport_resize()
+	else:
+		tree_entered.connect(_connect_viewport_resize, CONNECT_ONE_SHOT)
+
+
+func _connect_viewport_resize() -> void:
+	var viewport := get_viewport()
+	if viewport != null and not viewport.size_changed.is_connected(_on_viewport_resized):
+		viewport.size_changed.connect(_on_viewport_resized)
+
+
+func _on_viewport_resized() -> void:
+	if camera != null and is_instance_valid(camera):
+		camera.limit_right = int(lane_width())
+		camera.limit_bottom = int(float(_bounds.get("height", 720)))
+	set_camera_x(camera_x)
 
 
 func _camera_home() -> float:
@@ -544,7 +563,12 @@ func _pan_from_input(delta: float) -> void:
 	if is_inside_tree():
 		var mouse := get_viewport().get_mouse_position()
 		var view := get_viewport().get_visible_rect().size
-		if mouse.x >= 0.0 and mouse.x <= view.x and mouse.y >= 0.0 and mouse.y <= view.y:
+		# The bottom panel is interface, not lane: a pointer on a control there must click the
+		# control, not also scroll the battlefield behind it.
+		var panel := hud_panel_box()
+		var over_panel := mouse.y >= panel.x and mouse.y <= panel.x + panel.y
+		if mouse.x >= 0.0 and mouse.x <= view.x and mouse.y >= 0.0 and mouse.y <= view.y \
+				and not over_panel:
 			if mouse.x <= edge:
 				direction -= 1.0
 			elif mouse.x >= view.x - edge:
@@ -1091,11 +1115,9 @@ func can_buy_turret(side: int) -> Dictionary:
 		return {"ok": false, "reason": "paused"}
 	if _free_turret_slot(side) < 0:
 		return {"ok": false, "reason": "turret slots full"}
-	if queue_of(side).size() >= queue_capacity():
-		return {"ok": false, "reason": "queue full"}
-	# A body being built is a body that is coming, so it counts against the cap. Without this
-	# a player could queue five units at a full population and only learn about it when they
-	# arrived one by one.
+	# A turret is mounted on the base, not trained into the unit queue, so a full unit queue
+	# must not hide a free turret slot (issue #17). The field is still bounded: a turret
+	# counts toward the population, and queued bodies still hold their places in it.
 	if population(side) + queue_of(side).size() >= population_cap():
 		return {"ok": false, "reason": "population full"}
 	if supplies(side) < float(row.get("cost", 0)):
@@ -1799,6 +1821,8 @@ func _check_end() -> void:
 func _separate() -> void:
 	## Units that stop at the same range would otherwise stand inside each other. This is
 	## a cheap n^2 pass over at most a few dozen bodies, and it is enough (D49).
+	var low := 50.0
+	var high := float(_bounds.get("width", 1280)) - 50.0
 	for side in SIDES:
 		var list := units_of(side)
 		for i in range(list.size()):
@@ -1809,12 +1833,14 @@ func _separate() -> void:
 				if overlap <= 0.0 or not (a.alive and b.alive):
 					continue
 				var push := overlap * 0.5
+				# A crowd can shove its edge bodies past the lane bounds; _move() would only
+				# clamp them again on their next step, leaving one standing behind the base.
 				if a.x <= b.x:
-					a.x -= push
-					b.x += push
+					a.x = clampf(a.x - push, low, high)
+					b.x = clampf(b.x + push, low, high)
 				else:
-					a.x += push
-					b.x -= push
+					a.x = clampf(a.x + push, low, high)
+					b.x = clampf(b.x - push, low, high)
 
 
 # --- spawning --------------------------------------------------------------------------

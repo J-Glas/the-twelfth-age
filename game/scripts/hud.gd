@@ -158,6 +158,10 @@ var _special_button: Button
 var _queue_row: HBoxContainer
 var _queue_slots: Array = []
 var _era_unlock_ms := 0
+## Per-action locks for pointer presses (QA-03): one double-click must not spend twice.
+## Keyed by action and, for recruiting, by unit, so training two different units in quick
+## succession still works while a double-click on one card trains once.
+var _action_guard_ms: Dictionary = {}
 var _queue_caption: Label
 ## The lane overview: where the view is in a field wider than the window.
 var _overview: Overview
@@ -1257,10 +1261,24 @@ func _blocked_by_pause() -> bool:
 	return true
 
 
+func _repeat_ready(key: String) -> bool:
+	## A press may act only after its own short lock has run out. One lock per action keeps a
+	## double-click from buying twice without making a fast player wait to train a second unit.
+	return Time.get_ticks_msec() >= int(_action_guard_ms.get(key, 0))
+
+
+func _arm_repeat(key: String) -> void:
+	_action_guard_ms[key] = Time.get_ticks_msec() + REPEAT_GUARD_MS
+
+
 func _train(unit_id: String) -> void:
 	if _blocked_by_pause():
 		return
-	battle.train_unit(Battle.SIDE_PLAYER, unit_id)
+	var key := "train:%s" % unit_id
+	if not _repeat_ready(key):
+		return
+	if battle.train_unit(Battle.SIDE_PLAYER, unit_id):
+		_arm_repeat(key)
 
 
 ## A display setting, and only a display setting: the simulation draws nothing from the
@@ -1286,19 +1304,28 @@ func _advance_era() -> void:
 func _buy_turret() -> void:
 	if _blocked_by_pause():
 		return
-	battle.buy_turret(Battle.SIDE_PLAYER)
+	if not _repeat_ready("buy_turret"):
+		return
+	if battle.buy_turret(Battle.SIDE_PLAYER):
+		_arm_repeat("buy_turret")
 
 
 func _sell_turret() -> void:
 	if _blocked_by_pause():
 		return
-	battle.sell_turret(Battle.SIDE_PLAYER)
+	if not _repeat_ready("sell_turret"):
+		return
+	if battle.sell_turret(Battle.SIDE_PLAYER):
+		_arm_repeat("sell_turret")
 
 
 func _upgrade_base() -> void:
 	if _blocked_by_pause():
 		return
-	battle.upgrade_base(Battle.SIDE_PLAYER)
+	if not _repeat_ready("upgrade_base"):
+		return
+	if battle.upgrade_base(Battle.SIDE_PLAYER):
+		_arm_repeat("upgrade_base")
 
 
 func _refresh() -> void:

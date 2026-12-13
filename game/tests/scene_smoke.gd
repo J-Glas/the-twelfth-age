@@ -1370,6 +1370,44 @@ func _test_playtest_regressions() -> void:
 	battle.hud._advance_era()
 	check(battle.era_index(side) == 1, "QA-02 rapid inputs advance one era")
 
+	# QA-03: one double-click is one order. The lock is per action, so a player can still
+	# train two different units back to back.
+	var queued := battle.queue_of(side).size()
+	battle.hud._train(unit_id)
+	battle.hud._train(unit_id)
+	check(battle.queue_of(side).size() == queued + 1,
+		"QA-03 double click trains one unit")
+	battle.hud._buy_turret()
+	battle.hud._buy_turret()
+	check(battle.turrets_of(side).size() == 1, "QA-03 double click buys one turret")
+	battle.buy_turret(side)
+	battle.hud._sell_turret()
+	battle.hud._sell_turret()
+	check(battle.turrets_of(side).size() == 1, "QA-03 double click sells one turret")
+	battle.hud._upgrade_base()
+	battle.hud._upgrade_base()
+	check(int(battle.economy[side]["base_upgrades"]) == 1, "QA-03 double click upgrades once")
+	while battle.queue_of(side).size() < battle.queue_capacity():
+		if not battle.train_unit(side, unit_id):
+			break
+	check(bool(battle.can_buy_turret(side)["ok"]),
+		"QA-03 a full unit queue does not hide a free turret slot")
+
+	# A window resize changes the camera's travel; the view is put back inside the lane at
+	# once instead of pointing past its edge until the player pans again.
+	battle.camera_x = battle.camera_max() + 400.0
+	battle._on_viewport_resized()
+	check(battle.camera_x <= battle.camera_max(),
+		"QA-08 a resize re-clamps the camera into the lane")
+
+	# Separation can shove the edge of a crowd past the lane bounds; it must not leave a body
+	# behind its own base where _move() would only find it again on the next step.
+	var pressed_a := battle.spawn_unit_at(side, unit_id, 50.0)
+	var pressed_b := battle.spawn_unit_at(side, unit_id, 50.0)
+	battle._separate()
+	check(pressed_a.x >= 50.0 and pressed_b.x >= 50.0,
+		"pathing keeps a separated crowd inside the lane")
+
 	var home = battle.bases[side]
 	var health := float(home.health)
 	for target in [battle.bases[Battle.SIDE_ENEMY], home]:

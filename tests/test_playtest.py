@@ -49,3 +49,34 @@ class PlaytestChecks(unittest.TestCase):
 
     def test_footstep_cleanup(self):
         self.assertIn("\n\t_footstep_at.erase(f.uid)", body("battle", "_remove"))
+
+    def test_pointer_actions_are_locked_once(self):
+        train = body("hud", "_train")
+        self.assertIn('"train:%s" % unit_id', train)
+        self.assertLess(train.index("_repeat_ready(key)"), train.index("battle.train_unit"))
+        self.assertGreater(train.index("_arm_repeat(key)"), train.index("battle.train_unit"))
+        for action in ("buy_turret", "sell_turret", "upgrade_base"):
+            handler = body("hud", f"_{action}")
+            self.assertIn(f'_repeat_ready("{action}")', handler)
+            self.assertLess(handler.index(f'_repeat_ready("{action}")'),
+                            handler.index(f"battle.{action}"))
+        self.assertIn("_action_guard_ms[key] = Time.get_ticks_msec() + REPEAT_GUARD_MS",
+                      body("hud", "_arm_repeat"))
+
+    def test_turret_purchase_ignores_unit_queue(self):
+        check = body("battle", "can_buy_turret")
+        self.assertNotIn("queue_capacity(", check)
+        self.assertNotIn('"queue full"', check)
+        self.assertIn('"turret slots full"', check)
+        self.assertIn("population(side) + queue_of(side).size()", check)
+
+    def test_camera_resize_reclamps(self):
+        self.assertIn("size_changed.connect(_on_viewport_resized)",
+                      body("battle", "_connect_viewport_resize"))
+        self.assertIn("set_camera_x(camera_x)", body("battle", "_on_viewport_resized"))
+        self.assertIn("_connect_viewport_resize()", body("battle", "_build_camera"))
+        self.assertIn("over_panel", body("battle", "_pan_from_input"))
+
+    def test_separated_bodies_stay_in_lane(self):
+        separate = body("battle", "_separate")
+        self.assertEqual(separate.count("clampf("), 4)
