@@ -22,7 +22,7 @@ param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'duel', 'perf',
                   'probe', 'probe_pause', 'probe_turret', 'probe_xp', 'acceptance',
                   'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty', 'sun_archer_role')]
+                  'difficulty', 'sun_archer_role', 'soak')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -118,7 +118,7 @@ try {
 
     $suites = if ($Suite -eq 'all') {
         @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'guide_playtest',
-          'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'export')
+          'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'export', 'soak')
     } else {
         @($Suite)
     }
@@ -308,6 +308,12 @@ try {
                     $output += (@{ suite = 'artq'; status = $status; checks = $checks; failed = $failed; detail = $detail } | ConvertTo-Json -Compress)
                     $code = if ($failed.Count -gt 0) { 1 } else { 0 }
                 }
+            }
+            'soak' {
+                # Measurement side of the 15-minute soak (docs/qa/SOAK_TEST.md): parses the
+                # recorded soak log and asserts the documented beta thresholds. Pure Python, no Godot.
+                $r = Invoke-Native $python @('tests/soak_check.py')
+                $output = $r.Output; $code = $r.Code
             }
             'export' {
                 $script = Join-Path $root 'scripts/verify_export.ps1'
