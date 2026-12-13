@@ -97,6 +97,15 @@ class Fighter extends RefCounted:
 	## these changes no number - it makes a counter expressible without a branch here.
 	var attack_type: String = ""
 	var armor_class: String = ""
+	## The armour class this body prefers to shoot when its data row declares one
+	## (`preferred_target` in units.json). `_acquire_target` reads it, so a counter
+	## preference is a data edit and not a branch per unit. "" means no preference.
+	var preferred_target: String = ""
+	## The movement trait behind a skirmisher row: when a unit's data row declares
+	## `kite_radius` in units.json, the nearest enemy inside that radius is retreated
+	## from at move_speed instead of being traded with. 0 (the default) means no kiting,
+	## so every body without the field moves exactly as before.
+	var kite_radius: float = 0.0
 	var bounty: float = 0.0
 	var alive: bool = true
 	var cooldown: float = 0.0
@@ -159,6 +168,14 @@ var time_scale: float = 1.0
 var paused: bool = false
 var ended: bool = false
 var result: String = ""
+## Match-pacing instrumentation (measurement only; it changes no rule and draws no RNG). The
+## sim-clock reading of the three moments a pacing measurement needs: when the match started,
+## when each side first reached era 1, and when the match ended. Recorded by setup(),
+## advance_era() and the end paths, read through snapshot()["durations"]. They are
+## deliberately absent from state_lines(), so the deterministic fingerprint does not see them.
+var _match_started_at: float = 0.0
+var _match_ended_at: float = -1.0
+var _era_one_at: Dictionary = {}
 ## Set when the data a match needs could not be read. The battlefield then stays empty and
 ## the clock stays at zero: a match on a broken data set is not a match (REQ-H05).
 var data_failed: bool = false
@@ -177,6 +194,7 @@ static var selected_difficulty: String = ""
 
 var _ai_timer: Dictionary = {SIDE_PLAYER: 0.0, SIDE_ENEMY: 0.0}
 var _next_uid: int = 1
+var _next_order_id: int = 1
 var _frames_cache: Dictionary = {}
 ## The cell a unit's frames are drawn in and the row its feet stand on, measured once per sheet:
 ## the delivered cells are 256 px and the staged pixel package's are 64, and a sprite scaled by
@@ -234,6 +252,26 @@ var _bounds: Dictionary = {}
 ## and probed with `has_method()` before every call, which meant renaming the callback
 ## silently stopped the training queue from refreshing and nothing anywhere said so.
 var hud: BattleHud = null
+
+## --- performance counter and soak logging ----------------------------------------------
+## The in-game FPS/frame-time counter and the structured log lines a soak run parses
+## (docs/qa/SOAK_TEST.md). Both are off unless asked for on the command line: `--fps-counter`
+## shows the on-screen readout, `--soak` prints one `SOAK {json}` line per SOAK_SAMPLE_SECONDS
+## of wall time and one `SOAK-END {json}` line per finished match, so a full-match soak log
+## carries avg/min FPS, frame-time spikes, memory growth and the crash signal (a missing
+## SOAK-END) that tests/soak_check.py judges.
+const SOAK_SAMPLE_SECONDS := 5.0
+## How many recent frames the frame-time percentiles are computed over (4 s at 60 FPS).
+const FRAME_WINDOW := 240
+
+var _frame_ms: Array = []
+var _wall_s: float = 0.0
+var _soak_wall_s: float = 0.0
+var _soak_samples: int = 0
+var _soak_end_reported: bool = false
+var _counter_wall_s: float = 0.0
+var _fps_layer: CanvasLayer = null
+var _fps_label: Label = null
 
 
 func _ready() -> void:
@@ -321,8 +359,13 @@ func setup(options: Dictionary = {}) -> void:
 	match_time = 0.0
 	paused = false
 	ended = false
+	_soak_end_reported = false
 	result = ""
+	_match_started_at = 0.0
+	_match_ended_at = -1.0
+	_era_one_at = {}
 	_next_uid = 1
+	_next_order_id = 1
 	projectiles.clear()
 	_fx.clear()
 	_ai_timer = {SIDE_PLAYER: 0.0, SIDE_ENEMY: 0.0}
@@ -720,11 +763,13 @@ func train_unit(side: int, unit_id: String) -> bool:
 	economy[side]["supplies"] = supplies(side) - float(row["cost"])
 	var queue: Array = economy[side]["queue"]
 	queue.append({
+		"order_id": _next_order_id,
 		"unit_id": unit_id,
 		"cost": float(row["cost"]),
 		"elapsed": 0.0,
 		"build_seconds": build_seconds(unit_id),
 	})
+	_next_order_id += 1
 	# The queue changed, so the HUD's slots are stale from this instant, not from the next
 	# frame: a card that still reads "ready" after five units are queued is a lie.
 	_notify_queue_changed()
@@ -775,7 +820,7 @@ func queue_progress(side: int, index: int = 0) -> float:
 	return clampf(float(entry.get("elapsed", 0.0)) / total, 0.0, 1.0)
 
 
-func cancel_queued(side: int, index: int) -> bool:
+func cancel_queued(side: int, index: int, expected_id: int = -1) -> bool:
 	## Take a unit back out of the queue and refund every coin it cost. Cancelling is not a
 	## penalty action: the spec asks for a full refund, so the player can change their mind
 	## about a heavy unit without being taxed for thinking.
@@ -787,6 +832,8 @@ func cancel_queued(side: int, index: int) -> bool:
 		refused.emit(side, "empty slot")
 		return false
 	var entry: Dictionary = queue[index]
+	if expected_id >= 0 and entry.get("order_id") != expected_id:
+		return false
 	economy[side]["supplies"] = supplies(side) + float(entry.get("cost", 0.0))
 	queue.remove_at(index)
 	_notify_queue_changed()
@@ -843,6 +890,8 @@ func use_special(side: int) -> bool:
 		return true
 	var positions := _compute_special_positions(side, row)
 	_resolve_special_strikes(side, row, positions)
+	if ended:
+		return true
 	_kick(2.2)
 	special_fired.emit(side, String(row.get("id", "")))
 	return true
@@ -881,6 +930,8 @@ func _resolve_special_strikes(side: int, row: Dictionary, positions: Array) -> v
 			if absf(f.x - at) > radius:
 				continue
 			_apply_damage(side, f, damage)
+			if ended:
+				return
 		_spawn_special_column(at, row)
 		_spawn_effect(FX_DEBRIS, at, _ground_y - 40.0, _dust_colour())
 		if _audio != null:
@@ -934,6 +985,8 @@ func _tick_pending_specials(delta: float) -> void:
 			var row: Dictionary = entry["row"]
 			var side := int(entry["side"])
 			_resolve_special_strikes(side, row, entry["positions"])
+			if ended:
+				return
 			_kick(2.2)
 			special_fired.emit(side, String(row.get("id", "")))
 			pending_specials.erase(entry)
@@ -1002,6 +1055,9 @@ func advance_era(side: int) -> bool:
 		refused.emit(side, String(check["reason"]))
 		return false
 	economy[side]["era_index"] = era_index(side) + 1
+	# Pacing instrumentation: the first time a side climbs to era 1, on the sim clock.
+	if era_index(side) == 1 and not _era_one_at.has(side):
+		_era_one_at[side] = match_time
 	var era := data.era(era_index(side))
 	var base: Fighter = bases[side]
 	var new_max := float(era.get("base_health", base.max_health))
@@ -1195,7 +1251,10 @@ func restart() -> void:
 func save_preferences() -> bool:
 	if _audio == null:
 		return false
-	return PresentationSettings.write({
+	# Keep any settings the HUD owns (the first-run hint's "seen" flag) rather than replacing
+	# the whole file with the battle's own fields.
+	var prefs: Dictionary = PresentationSettings.read(_settings_path)
+	prefs.merge({
 		"show_effects": show_effects,
 		"shake_enabled": shake_enabled,
 		"flash_enabled": flash_enabled,
@@ -1207,7 +1266,8 @@ func save_preferences() -> bool:
 		"sfx_volume": _audio.sfx_volume,
 		"ambience_volume": _audio.ambience_volume,
 		"music_volume": _audio.music_volume,
-	}, _settings_path)
+	}, true)
+	return PresentationSettings.write(prefs, _settings_path)
 
 
 func set_reduced_motion(value: bool) -> void:
@@ -1237,9 +1297,17 @@ func step(delta: float) -> void:
 	_tick_economy(delta)
 	_tick_queue(delta)
 	_tick_ai(delta)
+	if ended:
+		return
 	_tick_fighters(delta)
+	if ended:
+		return
 	_tick_projectiles(delta)
+	if ended:
+		return
 	_tick_pending_specials(delta)
+	if ended:
+		return
 	_tick_fading_trails(delta)
 	_fx.tick_floating(delta)
 	_fx.tick(delta)
@@ -1282,6 +1350,7 @@ func _tick_attrition(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_track_performance(delta)
 	if paused:
 		return
 	_pan_from_input(delta)
@@ -1291,6 +1360,136 @@ func _process(delta: float) -> void:
 	_refresh_structure_damage()
 	_tick_turret_frames(delta)
 	_tick_shake(delta)
+
+
+func _exit_tree() -> void:
+	# A normal quit mid-match still terminates the soak log properly; a crash cannot, and
+	# that difference is exactly the crash signal the log parser reads.
+	if _perf_flag("--soak") and not _soak_end_reported and _soak_samples > 0:
+		_soak_end_reported = true
+		_emit_soak_end()
+
+
+static func _perf_flag(flag: String) -> bool:
+	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+		if arg == flag:
+			return true
+	return false
+
+
+func _track_performance(delta: float) -> void:
+	## Frame-time bookkeeping for the on-screen counter and the soak log. Runs before the
+	## pause check: a paused match still renders, and its frame time is still real.
+	_wall_s += delta
+	_frame_ms.append(delta * 1000.0)
+	if _frame_ms.size() > FRAME_WINDOW:
+		_frame_ms.pop_front()
+	if _perf_flag("--fps-counter"):
+		_counter_wall_s += delta
+		if _counter_wall_s >= 0.25:
+			_counter_wall_s = 0.0
+			_update_fps_label()
+	if not _perf_flag("--soak"):
+		return
+	_soak_wall_s += delta
+	if _soak_wall_s >= SOAK_SAMPLE_SECONDS:
+		_soak_wall_s = 0.0
+		_emit_soak_sample()
+	if ended and not _soak_end_reported:
+		_soak_end_reported = true
+		_emit_soak_end()
+
+
+func _frame_stats() -> Dictionary:
+	## FPS and frame-time percentiles over the last FRAME_WINDOW frames. The window is short
+	## on purpose: a soak cares about the recent past, not about a whole-match average.
+	if _frame_ms.is_empty():
+		return {"fps": 0.0, "frame_ms_avg": 0.0, "frame_ms_p95": 0.0, "frame_ms_max": 0.0}
+	var total := 0.0
+	var worst := 0.0
+	for ms in _frame_ms:
+		total += ms
+		worst = maxf(worst, ms)
+	var sorted := _frame_ms.duplicate()
+	sorted.sort()
+	var avg := total / _frame_ms.size()
+	return {
+		"fps": roundf(1000.0 / avg * 10.0) / 10.0 if avg > 0.0 else 0.0,
+		"frame_ms_avg": roundf(avg * 100.0) / 100.0,
+		"frame_ms_p95": roundf(_percentile(sorted, 0.95) * 100.0) / 100.0,
+		"frame_ms_max": roundf(worst * 100.0) / 100.0,
+	}
+
+
+static func _percentile(sorted_values: Array, p: float) -> float:
+	if sorted_values.is_empty():
+		return 0.0
+	var idx := clampi(int(ceil(p * (sorted_values.size() - 1))), 0, sorted_values.size() - 1)
+	return float(sorted_values[idx])
+
+
+func _emit_soak_sample() -> void:
+	## One parseable line per soak window. Every number the beta soak gates judge
+	## (tests/soak_check.py) is in this line: FPS, frame-time avg/p95/max, and the memory
+	## monitors the engine exposes. Single-line JSON after the SOAK tag so a log parser
+	## never has to understand GDScript.
+	_soak_samples += 1
+	var stats := _frame_stats()
+	print("SOAK " + JSON.stringify({
+		"sample": _soak_samples,
+		"wall_s": roundf(_wall_s * 10.0) / 10.0,
+		"match_s": roundf(match_time * 10.0) / 10.0,
+		"fps": stats["fps"],
+		"frame_ms_avg": stats["frame_ms_avg"],
+		"frame_ms_p95": stats["frame_ms_p95"],
+		"frame_ms_max": stats["frame_ms_max"],
+		"mem_static_mb": roundf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0 * 10.0) / 10.0,
+		"mem_static_max_mb": roundf(Performance.get_monitor(Performance.MEMORY_STATIC_MAX) / 1048576.0 * 10.0) / 10.0,
+		"objects": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+		"resources": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
+	}))
+
+
+func _emit_soak_end() -> void:
+	## The soak log's terminator: one line per finished match. A soak log without this line
+	## ended abnormally (crash or kill), which tests/soak_check.py counts as a crash.
+	print("SOAK-END " + JSON.stringify({
+		"wall_s": roundf(_wall_s * 10.0) / 10.0,
+		"match_s": roundf(match_time * 10.0) / 10.0,
+		"result": result,
+		"ended": ended,
+		"samples": _soak_samples,
+	}))
+
+
+func _update_fps_label() -> void:
+	## The on-screen counter (`--fps-counter`): a small readout pinned to the top-right of the
+	## window on its own CanvasLayer, so it draws above the HUD and never intercepts input.
+	## Created lazily, so a normal run carries no extra node.
+	if _fps_label == null or not is_instance_valid(_fps_label):
+		_fps_layer = CanvasLayer.new()
+		_fps_layer.name = "FpsCounter"
+		_fps_layer.layer = 100
+		add_child(_fps_layer)
+		_fps_label = Label.new()
+		_fps_label.name = "FpsLabel"
+		_fps_label.anchor_left = 1.0
+		_fps_label.anchor_right = 1.0
+		_fps_label.offset_left = -240.0
+		_fps_label.offset_right = -8.0
+		_fps_label.offset_top = 8.0
+		_fps_label.offset_bottom = 28.0
+		_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_fps_label.add_theme_font_size_override("font_size", 14)
+		_fps_label.add_theme_color_override("font_color", Color(0.92, 0.93, 0.96))
+		_fps_label.add_theme_color_override("font_outline_color", Color(0.05, 0.055, 0.075))
+		_fps_label.add_theme_constant_override("outline_size", 4)
+		_fps_layer.add_child(_fps_label)
+	var stats := _frame_stats()
+	_fps_label.text = "FPS %s  |  frame %s / p95 %s / max %s ms" % [
+		str(stats["fps"]), str(stats["frame_ms_avg"]),
+		str(stats["frame_ms_p95"]), str(stats["frame_ms_max"])]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1362,6 +1561,8 @@ func _tick_fighters(delta: float) -> void:
 			_unit_think(f, delta)
 		else:
 			_turret_think(f)
+		if ended:
+			return
 	for f in finished:
 		_remove(f)
 
@@ -1369,15 +1570,22 @@ func _tick_fighters(delta: float) -> void:
 func _unit_think(f: Fighter, delta: float) -> void:
 	var target = _acquire_target(f)
 	f.target = target
-	if target == null:
+	# A body with a kite radius answers a closing enemy with distance, not a stand:
+	# it backs away while its weapon cools and still fires when the shot is ready.
+	var threat = _kite_threat(f)
+	if threat != null:
+		f.state = "advance"
+		_move(f, delta, _away_from(f, threat))
+		_spawn_footfall(f)
+	elif target == null:
 		f.state = "advance"
 		_move(f, delta)
 		_spawn_footfall(f)
 		return
-	if f.cooldown <= 0.0:
+	if target != null and f.cooldown <= 0.0:
 		f.state = "attack"
 		_fire(f, target)
-	else:
+	elif threat == null:
 		f.state = "hold"
 
 
@@ -1405,17 +1613,45 @@ func _base_retaliate(base: Fighter) -> void:
 		_apply_damage(base.side, best, base.damage, 0.0, base.attack_type)
 
 
-func _move(f: Fighter, delta: float) -> void:
-	var direction := 1.0 if f.side == SIDE_PLAYER else -1.0
+func _move(f: Fighter, delta: float, direction: float = 0.0) -> void:
+	if direction == 0.0:
+		direction = 1.0 if f.side == SIDE_PLAYER else -1.0
 	f.x += direction * f.move_speed * delta
 	var low := 50.0
 	var high := float(_bounds.get("width", 1280)) - 50.0
 	f.x = clamp(f.x, low, high)
 
 
+func _kite_threat(self_ref: Fighter):
+	## The nearest living enemy inside the body's declared kite radius, or null. The
+	## radius is per unit row (`kite_radius` in units.json), so the trait is a data edit
+	## and not a branch per unit; 0 means no kiting and every other body is unaffected.
+	if self_ref.kite_radius <= 0.0:
+		return null
+	var threat = null
+	var best_gap := INF
+	for e in entities:
+		if not e.alive or e.side == self_ref.side:
+			continue
+		var gap: float = abs(e.x - self_ref.x) - (e.radius + self_ref.radius)
+		if gap <= self_ref.kite_radius and gap < best_gap:
+			threat = e
+			best_gap = gap
+	return threat
+
+
+func _away_from(f: Fighter, threat: Fighter) -> float:
+	return -1.0 if threat.x > f.x else 1.0
+
+
 func _acquire_target(self_ref: Fighter):
 	var best = null
 	var best_gap := INF
+	# A body that declares a preferred target armour class (the Sun Archer hunts cloth)
+	# picks the countered body among everything in reach before distance alone decides.
+	# The bonus is data (`combat.target_preference_bonus`) and only has to exceed any gap
+	# inside the weapon's range, so it outranks distance without outranking reach itself.
+	var preference_bonus := data.balance_number("combat", "target_preference_bonus", 1000.0)
 	for e in entities:
 		if not e.alive or e.side == self_ref.side:
 			continue
@@ -1423,8 +1659,13 @@ func _acquire_target(self_ref: Fighter):
 		if gap > self_ref.attack_range:
 			continue
 		# A base is the last thing to hit, never the first: prefer units and turrets at
-		# the same distance so a defender in front of the base soaks the damage.
+		# the same distance so a defender in front of the base soaks the damage. The
+		# preference bonus is guarded the same way, so even a future row that prefers
+		# 'neutral' can never make a base outrank a defender.
 		var weight := 0.0 if e.kind == "base" else -1.0
+		if e.kind != "base" and self_ref.preferred_target != "" \
+				and e.armor_class == self_ref.preferred_target:
+			weight -= preference_bonus
 		var score: float = gap + weight
 		if score < best_gap:
 			best = e
@@ -1449,6 +1690,8 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 		_spawn_muzzle_flash(attacker)
 	else:
 		_apply_damage(attacker.side, target, attacker.damage, 0.0, attacker.attack_type)
+		if ended:
+			return
 		_spawn_impact_dust(attacker, target)
 	if attacker.anim != null and attacker.kind == "unit":
 		_play(attacker, "attack", true)
@@ -1571,6 +1814,8 @@ func _tick_projectiles(delta: float) -> void:
 			_apply_damage(int(p["side"]), target, float(p["damage"]),
 				float(p["splash"]), String(p["attack_type"]))
 			done.append(p)
+			if ended:
+				break
 			continue
 		if p["node"] != null:
 			p["node"].position = Vector2(p["x"], float(p["y"]))
@@ -1585,7 +1830,10 @@ func _tick_projectiles(delta: float) -> void:
 		if p["node"] != null:
 			var trail = p["node"].get_meta("trail", null)
 			if trail != null and is_instance_valid(trail):
-				_fading_trails.append({"node": trail, "t": 0.0, "life": 0.12})
+				if ended:
+					trail.queue_free()
+				else:
+					_fading_trails.append({"node": trail, "t": 0.0, "life": 0.12})
 			p["node"].queue_free()
 		projectiles.erase(p)
 
@@ -1629,6 +1877,9 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 			economy[attacker_side]["damage_dealt"]) + dealt
 	if target.kind == "unit":
 		target.hurt_timer = 0.28
+		if target.health > 0.0 and target.anim != null \
+				and not (target.anim.animation == "attack" and target.anim.is_playing()):
+			_play(target, "hit", true)
 		_fx.spawn_damage_number(target, round(dealt))
 	else:
 		# A building taking a hit throws its own material: the same effect family, in the
@@ -1659,6 +1910,8 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 						+ secondary_dealt * xp_per_point
 				if e.health <= 0.0:
 					_kill(e, attacker_side)
+					if ended:
+						return
 	if target.health <= 0.0:
 		_kill(target, attacker_side)
 
@@ -1710,6 +1963,8 @@ func _end_match(winner_side: int) -> void:
 		return
 	ended = true
 	result = "victory" if winner_side == SIDE_PLAYER else "defeat"
+	if _match_ended_at < 0.0:
+		_match_ended_at = match_time
 	# The clock stops here, so an effect still counting down would hang over a frozen field
 	# for the rest of the session. Nothing outlives the match it belongs to (REQ-I02).
 	_fx.clear()
@@ -1732,6 +1987,8 @@ func _check_end() -> void:
 	if match_time >= limit:
 		# Time limit: the side with the healthier base wins; equal fractions are a draw.
 		ended = true
+		if _match_ended_at < 0.0:
+			_match_ended_at = match_time
 		var player_fraction: float = bases[SIDE_PLAYER].health / bases[SIDE_PLAYER].max_health
 		var enemy_fraction: float = bases[SIDE_ENEMY].health / bases[SIDE_ENEMY].max_health
 		if abs(player_fraction - enemy_fraction) < 0.02:
@@ -1788,6 +2045,8 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.splash_radius = float(row.get("splash_radius", 0))
 	f.attack_type = String(row.get("attack_type", ""))
 	f.armor_class = String(row.get("armor_class", ""))
+	f.preferred_target = String(row.get("preferred_target", ""))
+	f.kite_radius = float(row.get("kite_radius", 0.0))
 	f.bounty = float(row.get("bounty", 0))
 	f.movable = true
 	f.state = "advance"
@@ -1865,6 +2124,8 @@ func _tick_ai(delta: float) -> void:
 			continue
 		_ai_timer[side] = interval
 		_ai_decide(side)
+		if ended:
+			return
 
 
 func _resolve_difficulty(requested: String) -> void:
@@ -2543,10 +2804,13 @@ func _redress_structures(side: int) -> void:
 			continue
 		sprite.texture = texture
 		sprite.hframes = int(art.get("frames", 1))
+		sprite.frame = clampi(sprite.frame, 0, maxi(sprite.hframes - 1, 0))
 		var new_frame := _art_frame_size(sprite)
-		var factor: float = minf(drawn.y / float(maxi(new_frame.y, 1.0)),
-			drawn.x / float(maxi(new_frame.x, 1.0)))
+		var factor: float = minf(drawn.y / maxf(new_frame.y, 1.0),
+			drawn.x / maxf(new_frame.x, 1.0))
 		sprite.scale = Vector2(factor, factor)
+		sprite.position = Vector2(-new_frame.x * factor * 0.5, -new_frame.y * factor)
+		node.set_meta("drawn_height", new_frame.y * factor)
 
 
 func _add_structure_art(node: Node2D, kind: String, side: int, height: float,
@@ -2625,7 +2889,7 @@ func _refresh_structure_damage() -> void:
 			if art != null:
 				_apply_worn_art(art, "base", String(data.era(era_index(base.side)).get("id", "")),
 					base.side, state)
-				var soot := 0.0 if state == "sound" else (0.18 if state == "damaged" else 0.34)
+				var soot := 0.0 if state == "sound" else (0.18 if state == "scored" else 0.34)
 				var tint: Color = art.get_meta("team_tint", Color(1, 1, 1))
 				var base_tint := tint.darkened(soot)
 				art.set_meta("base_modulate", base_tint)
@@ -2659,7 +2923,7 @@ func _refresh_turret_damage(turret: Fighter) -> void:
 		if art != null:
 			_apply_worn_art(art, "turret", String(data.era(era_index(turret.side)).get("id", "")),
 				turret.side, state)
-			var soot := 0.0 if state == "sound" else (0.18 if state == "damaged" else 0.34)
+			var soot := 0.0 if state == "sound" else (0.18 if state == "scored" else 0.34)
 			var tint: Color = art.get_meta("team_tint", Color(1, 1, 1))
 			var base_tint := tint.darkened(soot)
 			art.set_meta("base_modulate", base_tint)
@@ -2996,6 +3260,9 @@ func _play(f: Fighter, animation: String, force: bool = false) -> void:
 				f.anim.self_modulate.a = 0.0
 			else:
 				f.anim.self_modulate.a = 1.0
+		if force:
+			f.anim.frame = 0
+			f.anim.frame_progress = 0.0
 		f.anim.play(animation)
 
 
@@ -3073,7 +3340,7 @@ func _apply_unit_motion(f: Fighter) -> void:
 		var stride := sin(match_time * TAU * MOTION_WALK_HZ + phase)
 		bob = -absf(stride) * MOTION_BOB_PX
 		lean = -MOTION_LEAN_RAD * facing
-	elif f.state == "attack" and f.anim.animation == "attack":
+	elif f.anim.animation == "attack" and f.anim.is_playing():
 		var frames := maxi(f.anim.sprite_frames.get_frame_count("attack"), 1)
 		var t := float(f.anim.frame) / float(maxi(frames - 1, 1))
 		# Strongest at the middle of the swing: a punch out and a settle back, not a twitch.
@@ -3098,15 +3365,21 @@ func _sync_views() -> void:
 			_assign_unit_depth(f)
 			if not f.alive:
 				_play(f, "death")
-			elif f.hurt_timer > 0.0:
-				_play(f, "hit", true)
-			elif f.state == "advance":
-				_play(f, "walk")
 			elif f.state == "attack":
+				_play(f, "attack")
+			elif f.state == "advance":
+				if f.hurt_timer > 0.0:
+					_play(f, "hit")
+				else:
+					_play(f, "walk")
+			elif f.anim != null and f.anim.animation == "attack" and f.anim.is_playing():
 				pass
+			elif f.hurt_timer > 0.0:
+				_play(f, "hit")
 			else:
 				_play(f, "idle")
 			if f.anim != null and is_instance_valid(f.anim):
+				f.anim.speed_scale = maxf(time_scale, 0.0)
 				if flash_enabled and not reduced_motion and f.hurt_timer > 0.0 and f.alive:
 					var weight := 1.0 if f.hurt_timer > 0.18 else clampf(f.hurt_timer / 0.18, 0.0, 1.0)
 					f.anim.modulate = Color.WHITE.lerp(HIT_FLASH_COLOUR, weight)
@@ -3206,6 +3479,37 @@ func snapshot() -> Dictionary:
 		"sides": sides,
 		"entities": entities.size(),
 		"projectiles": projectiles.size(),
+		"durations": _duration_report(),
+	}
+
+
+func _duration_report() -> Dictionary:
+	## The pacing measurement of the match on the simulation's own clock: the three recorded
+	## timestamps (start, first era-1 reach per side and overall, end) and the two durations
+	## derived from them, era-1 time and total time. -1.0 marks "never happened": a match
+	## still running has no end, a side that never climbed has no era-1 time.
+	var by_side := {}
+	var first := -1.0
+	for side in SIDES:
+		var at := float(_era_one_at.get(side, -1.0))
+		by_side["player" if side == SIDE_PLAYER else "enemy"] = snappedf(at, 0.01)
+		if at >= 0.0 and (first < 0.0 or at < first):
+			first = at
+	var era_one_seconds := -1.0
+	if first >= 0.0:
+		era_one_seconds = snappedf(first - _match_started_at, 0.01)
+	var total_seconds := -1.0
+	if _match_ended_at >= 0.0:
+		total_seconds = snappedf(_match_ended_at - _match_started_at, 0.01)
+	return {
+		"started_at_seconds": snappedf(_match_started_at, 0.01),
+		"era_one_at_seconds": snappedf(first, 0.01),
+		"era_one_by_side": by_side,
+		"ended_at_seconds": snappedf(_match_ended_at, 0.01),
+		"era_one_seconds": era_one_seconds,
+		"total_seconds": total_seconds,
+		"ended": ended,
+		"result": result,
 	}
 
 
@@ -3217,6 +3521,7 @@ func _queue_rows(side: int) -> Array:
 	for index in range(queue.size()):
 		var entry: Dictionary = queue[index]
 		rows.append({
+			"order_id": entry.get("order_id", -1),
 			"unit_id": String(entry.get("unit_id", "")),
 			"progress": round(queue_progress(side, index) * 1000.0) / 1000.0,
 			"cost": float(entry.get("cost", 0.0)),

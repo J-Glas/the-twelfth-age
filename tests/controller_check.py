@@ -62,6 +62,7 @@ def expect(condition: object, message: str) -> None:
 def load_controller():
     spec = importlib.util.spec_from_file_location("ageevo_develop", CONTROLLER)
     module = importlib.util.module_from_spec(spec)
+    sys.modules["ageevo_develop"] = module
     spec.loader.exec_module(module)
     return module
 

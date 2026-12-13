@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from unittest import mock
 
@@ -102,23 +104,55 @@ def main() -> int:
                    and captured_ops[0][0]["phase"] == "phase09",
                    "phase09 overrides raw pack for the same target path")
 
+    gate_source = '''from __future__ import annotations
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Report:
+    blocking: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    packs: list[str] = field(default_factory=list)
+    frames: int = 0
+
+
+def validate(_root):
+    return Report()
+'''
+    with tempfile.TemporaryDirectory() as temporary:
+        gate_path = Path(temporary) / "dataclass_gate.py"
+        gate_path.write_text(gate_source, encoding="utf-8")
+        with mock.patch.object(sync, "PACK_GATE", gate_path):
+            expect(sync.pack_gate() == 0,
+                   "pack_gate imports a dataclass gate on Python 3.13")
+
     # 3. shoot.ps1 exposes -Reimport and run_vibe_tasks.ps1 dry-runs cleanly.
     shoot_text = SHOOT_SCRIPT.read_text(encoding="utf-8")
     expect("[switch]$Reimport" in shoot_text and "--import" in shoot_text,
            "shoot.ps1 supports -Reimport with Godot --import")
 
-    proc = subprocess.run(
-        ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(RUNNER_SCRIPT), "-DryRun"],
-        cwd=str(ROOT),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    expect(proc.returncode == 0, "run_vibe_tasks.ps1 -DryRun exits 0")
-    expect("T-004" in proc.stdout and "T-011" in proc.stdout,
-           "run_vibe_tasks.ps1 -DryRun schedules T-004 through T-011")
-    expect("--max-turns 80" in proc.stdout,
-           "run_vibe_tasks.ps1 defaults to --max-turns 80")
+    shell = shutil.which("powershell") or shutil.which("pwsh")
+    if shell:
+        proc = subprocess.run(
+            [shell, "-ExecutionPolicy", "Bypass", "-File", str(RUNNER_SCRIPT), "-DryRun"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        expect(proc.returncode == 0, "run_vibe_tasks.ps1 -DryRun exits 0")
+        expect("T-004" in proc.stdout and "T-011" in proc.stdout,
+               "run_vibe_tasks.ps1 -DryRun schedules T-004 through T-011")
+        expect("--max-turns 80" in proc.stdout,
+               "run_vibe_tasks.ps1 defaults to --max-turns 80")
+    else:
+        runner_text = RUNNER_SCRIPT.read_text(encoding="utf-8")
+        expect("[switch]$DryRun" in runner_text,
+               "run_vibe_tasks.ps1 exposes -DryRun")
+        expect("'T-004'" in runner_text and "'T-011'" in runner_text,
+               "run_vibe_tasks.ps1 schedules T-004 through T-011")
+        expect("[int]$MaxTurns = 80" in runner_text and "--max-turns $MaxTurns" in runner_text,
+               "run_vibe_tasks.ps1 defaults to --max-turns 80")
 
     print(json.dumps({
         "suite": "sync_pipeline",
