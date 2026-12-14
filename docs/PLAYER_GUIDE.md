@@ -59,13 +59,13 @@ Everything important can also be clicked in the HUD.
 | Input | Action |
 | --- | --- |
 | Left-click a unit card | Pay for that unit and place it in the training queue |
-| `1`, `2`, `3` | Train the first three visible unit cards; later cards print their own shortcut |
+| `1`, `2`, `3` | Train the current era's three unit cards |
 | Left-click a filled queue slot | Cancel that order for a full refund |
 | `A` / `D` or Left / Right arrows | Pan the camera along the lane |
 | Mouse at the left or right window edge | Pan the camera |
 | Drag the battlefield with a mouse button | Pan the camera |
 | Click or drag the overview strip | Move the view along the whole lane |
-| `Q` | Mount a defensive turret on your base tower |
+| `Q`, `W`, `T` | Buy the current era's three turret choices |
 | `E` | Sell a mounted turret for a partial refund |
 | `B` | Reinforce the base |
 | `R` | Advance to the next era when you have enough experience |
@@ -113,12 +113,13 @@ its health ceiling and restores some of its current health.
   behind the front line. When an enemy closes in, it backs away while still
   firing, so only the fastest melee can actually catch it. Use it to pick off
   enemy light and ranged units, never as the front line.
-- **Defend a pushed-in base.** Mount a turret (`Q`) and reinforce (`B`) when
+- **Defend a pushed-in base.** Mount a turret (`Q`/`W`/`T`) and reinforce (`B`) when
   the enemy reaches your tower; your base also shoots back on its own.
 - **Advance on XP, not on gold.** Era advance is experience-only and the
-  experience is not deducted, so press `R` as soon as the threshold is met —
-  waiting buys nothing. Beware the double-press chaining listed in the known
-  issues.
+  experience is not deducted, but the roster reset clears earlier-era units.
+  Press `R` when you are ready to rebuild with the new era, not automatically
+  in the middle of a push. Beware the double-press chaining listed in the
+  known issues.
 - **Save the era special for a clump.** Specials cost supplies and recharge
   after use; they are strongest against a grouped enemy push, not a single
   unit.
@@ -129,8 +130,8 @@ its health ceiling and restores some of its current health.
 
 ## Eras and era advance
 
-The beta ladder has three eras. Each era adds a Melee, a Ranged, and a Heavy
-unit, plus its own turret and era special.
+The beta ladder has three eras. Each era offers one Melee, one Ranged, and one
+Heavy unit, plus three turret choices and an era special.
 
 | Era | Melee | Ranged | Heavy | Era special |
 | --- | --- | --- | --- | --- |
@@ -146,14 +147,16 @@ and the GOLD supply resource is not spent on era advancement.**
 
 Advancing an era:
 
-- unlocks that era's units, turret, and special;
+- unlocks that era's units, turrets, and special immediately;
 - raises your base health pool without repairing damage already taken;
 - increases your supply trickle;
 - re-dresses your base, turrets, battlefield, and HUD for the new era.
 
-In the current beta, era advancement is additive: previous-era cards remain
-trainable and units already on the field are not cleared. That is a known
-difference from the beta design target, not a hidden feature.
+Era advancement replaces the roster: each era offers exactly its
+own 3 units (keys `1`-`3`) and 3 turret choices (keys `Q`/`W`/`T`). Advancing
+clears earlier-era units still on the field on both sides and drops their
+queued orders for a full refund; turrets already built stay standing with
+their bought stats, but only the new era's turrets can be bought next.
 
 Era specials cost supplies and recharge after use. Your strike resolves
 immediately in target zones chosen around enemy forces; an enemy special is

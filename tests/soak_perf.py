@@ -365,6 +365,26 @@ class SimBattle:
             return False
         nxt = int(self.economy[side]["era"]) + 1
         self.economy[side]["era"] = nxt
+        # Issue #170 mirror: advancing clears earlier-era units on both sides and
+        # refunds/drops their queued orders; built turrets stay standing.
+        for entity in list(self.entities):
+            if entity.kind != "unit" or not entity.alive:
+                continue
+            row = self.units_by_id.get(entity.unit_id, {})
+            if int(row.get("era_index", nxt)) < nxt:
+                entity.alive = False
+                entity.health = 0.0
+                self.economy[entity.side]["units_lost"] = int(self.economy[entity.side].get("units_lost", 0)) + 1
+                self.entities.remove(entity)
+        for other in (0, 1):
+            kept = []
+            for order in self.economy[other]["queue"]:
+                orow = self.units_by_id.get(str(order["unit_id"]), {})
+                if int(orow.get("era_index", -1)) < nxt:
+                    self.economy[other]["supplies"] = float(self.economy[other]["supplies"]) + float(order.get("cost", 0))
+                else:
+                    kept.append(order)
+            self.economy[other]["queue"] = kept
         era = self.eras[nxt]
         base = self.bases[side]
         new_max = float(era.get("base_health", base.max_health))

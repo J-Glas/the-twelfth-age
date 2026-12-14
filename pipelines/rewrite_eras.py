@@ -124,20 +124,55 @@ UNITS = [
          blurb="A building that walks. The answer to a wall, and to a queue of anything else."),
 ]
 
-## The turrets, one per era, named by the spec's table.
+## The turrets: three choices per era (issue #170) - the balanced primary named by the
+## spec's table, plus a rapid and a heavy variant. `variant`/`short_name` mirror
+## game/data/structures.json, which is the live table.
 TURRETS = [
-    dict(id="olympus_ballista", name="Olympus Ballista", era_index=0, kind="turret", art_era="classical",
+    dict(id="olympus_ballista", name="Olympus Ballista", variant="balanced", short_name="Ballista",
+         era_index=0, kind="turret", art_era="classical",
          cost=74, health=190, damage=12, attack_type="pierce", armor_class="bronze",
          attack_range=155, attack_interval=1.45, projectile_speed=430,
          blurb="A siege engine mounted on a temple step."),
-    dict(id="sunfire_obelisk", name="Sunfire Obelisk", era_index=1, kind="turret", art_era="medieval",
+    dict(id="bronze_spear_tower", name="Bronze Spear Tower", short_name="Spear", variant="rapid",
+         era_index=0, kind="turret", art_era="classical",
+         cost=55, health=150, damage=9, attack_type="pierce", armor_class="bronze",
+         attack_range=125, attack_interval=1.1, projectile_speed=430,
+         blurb="A short, quick spear engine for a lane that is already crowded."),
+    dict(id="olympus_catapult", name="Olympus Catapult", short_name="Catapult", variant="heavy",
+         era_index=0, kind="turret", art_era="classical",
+         cost=105, health=285, damage=20, attack_type="blunt", armor_class="bronze",
+         attack_range=185, attack_interval=2.1, projectile_speed=360,
+         blurb="A slow stone-thrower whose blunt shot breaks plate."),
+    dict(id="sunfire_obelisk", name="Sunfire Obelisk", variant="balanced", short_name="Obelisk",
+         era_index=1, kind="turret", art_era="medieval",
          cost=132, health=280, damage=20, attack_type="fire", armor_class="plate",
          attack_range=168, attack_interval=1.60, projectile_speed=380,
          blurb="A standing stone that answers with light."),
-    dict(id="ion_pod", name="Ion Defense Pod", era_index=2, kind="turret", art_era="futuristic",
+    dict(id="arcane_mortar", name="Arcane Mortar", short_name="Mortar", variant="rapid",
+         era_index=1, kind="turret", art_era="medieval",
+         cost=98, health=215, damage=15, attack_type="fire", armor_class="plate",
+         attack_range=142, attack_interval=1.3, projectile_speed=340,
+         blurb="A quick alchemical mortar lobbing fire over the front line."),
+    dict(id="rune_bastion", name="Rune Bastion", short_name="Bastion", variant="heavy",
+         era_index=1, kind="turret", art_era="medieval",
+         cost=178, health=430, damage=27, attack_type="fire", armor_class="plate",
+         attack_range=198, attack_interval=2.2, projectile_speed=350,
+         blurb="A warded bastion that trades speed for a long, heavy answer."),
+    dict(id="ion_pod", name="Ion Defense Pod", variant="balanced", short_name="Ion Pod",
+         era_index=2, kind="turret", art_era="futuristic",
          cost=210, health=380, damage=31, attack_type="energy", armor_class="shielded",
          attack_range=215, attack_interval=1.20, projectile_speed=820,
          blurb="Point defence with a targeting solution and no patience."),
+    dict(id="plasma_lance_pylon", name="Plasma Lance Pylon", short_name="Lance", variant="rapid",
+         era_index=2, kind="turret", art_era="futuristic",
+         cost=158, health=295, damage=24, attack_type="energy", armor_class="shielded",
+         attack_range=182, attack_interval=0.95, projectile_speed=860,
+         blurb="A fast lance pylon answering with short, bright shots."),
+    dict(id="orbital_rail_turret", name="Orbital Rail Turret", short_name="Rail Turret",
+         variant="heavy", era_index=2, kind="turret", art_era="futuristic",
+         cost=288, health=545, damage=46, attack_type="energy", armor_class="shielded",
+         attack_range=262, attack_interval=2.0, projectile_speed=950,
+         blurb="A long rail lance: slow to cycle, impossible to ignore."),
 ]
 
 ## The era specials: one active ability per era, on a cooldown, with a cost in gold.
@@ -164,6 +199,8 @@ def era_row(era: dict) -> dict:
         "supply_per_second": era["supply_per_second"],
         "units": [u["id"] for u in UNITS if u["era_index"] == era["index"]],
         "turret": era["turret"],
+        # Issue #170: exactly three turret choices per era, primary first.
+        "turrets": [tr["id"] for tr in TURRETS if tr["era_index"] == era["index"]],
         "special": era["special"],
         "blurb": era["blurb"],
     }
@@ -230,8 +267,10 @@ def main() -> int:
     structures = json.loads((DATA / "structures.json").read_text(encoding="utf-8"))
     structures["structures"] = TURRETS
     structures["_about"] = (
-        "One turret per era (docs/GAME_DESIGN_SPEC.md §2). `art_era` names the delivered age "
-        "whose turret art each one draws with until M4 ships era-specific art."
+        "Three turret choices per era (issue #170): a balanced primary (the era's `turret` in "
+        "ages.json), a cheaper rapid variant and a dearer heavy variant. `variant` names that "
+        "slot, `short_name` is the recruitment bar's label for it, and `art_era` names the "
+        "delivered age whose turret art each one draws with until M4 ships era-specific art."
     )
     write(DATA / "structures.json", structures)
 
