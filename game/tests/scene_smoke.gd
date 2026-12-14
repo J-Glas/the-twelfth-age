@@ -7,7 +7,7 @@ extends "res://tests/test_harness.gd"
 ##       --script res://tests/scene_smoke.gd
 ## Scene structure, data, HUD and live sprite playback in scripted battles.
 const AnimationPlayback := preload("res://tests/animation_playback.gd")
-const EXPECTED_MIN_CHECKS := 553
+const EXPECTED_MIN_CHECKS := 560
 ## The scenes this suite builds, declared once each. Every check used to call `load()` with the
 ## same literal again, which is 30 identical loads of one resource and 30 chances for a typo.
 const BATTLE_SCENE := preload("res://scenes/battle.tscn")
@@ -1090,6 +1090,8 @@ func _test_presentation_settings() -> void:
 	check(PresentationSettings.write(saved, path), "presentation settings write to a local file")
 	check(PresentationSettings.read(path) == saved,
 		"presentation and volume settings survive a read/write round trip")
+	check(not FileAccess.file_exists(path + ".tmp") and not FileAccess.file_exists(path + ".bak"),
+		"atomic settings save leaves no temporary or backup profile behind")
 	var bad := FileAccess.open(path, FileAccess.WRITE)
 	if bad != null:
 		bad.store_string(JSON.stringify({"schema": 1, "presentation": {
@@ -1100,6 +1102,28 @@ func _test_presentation_settings() -> void:
 	var recovered := PresentationSettings.read(path)
 	check(recovered == {"flash_enabled": true},
 		"invalid fields are ignored while a valid setting survives")
+	var partial := FileAccess.open(path, FileAccess.WRITE)
+	if partial != null:
+		partial.store_string(JSON.stringify({"schema": 1, "presentation": {
+			"muted": true, "music_volume": 0.4, "unknown_extra": true,
+			"shake_enabled": "yes", "sfx_volume": "loud"}}))
+		partial.close()
+	check(partial != null, "partial settings fixture can be written")
+	var partial_recovered := PresentationSettings.read(path)
+	check(partial_recovered.size() == 2 and bool(partial_recovered.get("muted", false))
+		and is_equal_approx(float(partial_recovered.get("music_volume", 0.0)), 0.4),
+		"missing keys and wrong types fall back while valid settings survive")
+	var partial_battle := BATTLE_SCENE.instantiate() as Battle
+	partial_battle.setup({"seed": 8, "no_hud": true, "player_ai": false, "enemy_ai": false,
+		"settings_path": path, "load_preferences": true})
+	root.add_child(partial_battle)
+	check(partial_battle.audio().is_muted()
+		and is_equal_approx(partial_battle.audio().music_volume, 0.4),
+		"battle startup preserves valid values from a partial settings file")
+	check(partial_battle.shake_enabled
+		and is_equal_approx(partial_battle.audio().master_volume, 1.0),
+		"missing keys and wrong-type values use their defaults in battle")
+	partial_battle.free()
 	var malformed := FileAccess.open(path, FileAccess.WRITE)
 	if malformed != null:
 		malformed.store_string("{broken")
@@ -1107,9 +1131,11 @@ func _test_presentation_settings() -> void:
 	check(PresentationSettings.read(path).is_empty(),
 		"malformed settings recover to defaults without starting a broken match")
 	var invalid_profiles := {
+		"empty file": "",
 		"truncated JSON": '{"schema":1,"presentation":{',
 		"old schema": '{"schema":0,"presentation":{"muted":true}}',
 		"future schema": '{"schema":99,"presentation":{"muted":true}}',
+		"missing schema": '{"presentation":{"muted":true}}',
 		"non-numeric schema": '{"schema":"1","presentation":{"muted":true}}',
 		"non-object root": '[]',
 		"invalid presentation": '{"schema":1,"presentation":[]}',
@@ -1117,8 +1143,11 @@ func _test_presentation_settings() -> void:
 	}
 	for reason in invalid_profiles:
 		var fixture := FileAccess.open(path, FileAccess.WRITE)
-		var written := fixture != null and fixture.store_string(invalid_profiles[reason])
+		var text := String(invalid_profiles[reason])
+		var written := fixture != null
 		if fixture != null:
+			if not text.is_empty():
+				written = fixture.store_string(text)
 			fixture.close()
 		check(written and PresentationSettings.read(path).is_empty(),
 			"settings recover to defaults for %s" % reason)
@@ -1204,7 +1233,8 @@ func _test_presentation_settings() -> void:
 		and is_equal_approx(credits._audio.master_volume, 0.75),
 		"the credits screen uses the saved master and effects volume")
 	credits.free()
-	check(DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) == OK,
+	check(DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) == OK
+		and not FileAccess.file_exists(path + ".tmp") and not FileAccess.file_exists(path + ".bak"),
 		"settings smoke removes its temporary profile")
 
 func _test_era_specials() -> void:
