@@ -59,6 +59,14 @@ def find_godot() -> str | None:
     return shutil.which("godot") or shutil.which("godot4")
 
 
+def run_godot(engine: str, *args: str, timeout: int = 300) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [engine, "--path", "game", *args], cwd=ROOT, capture_output=True, text=True,
+        encoding="utf-8", errors="replace", timeout=timeout,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+
+
 class EraAdvanceDataTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -135,20 +143,13 @@ class EraAdvanceBehaviourTest(unittest.TestCase):
                 "no Godot binary (GODOT env, pinned exe, or godot/godot4 on PATH); "
                 "era_roster.gd is the Windows-runner half of this lock"
             )
-        proc = subprocess.run(
-            [
-                godot,
-                "--headless",
-                "--path",
-                "game",
-                "--script",
-                "res://tests/era_roster.gd",
-            ],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            timeout=300,
-            check=False,
+        # A fresh checkout has no import cache or global script-class cache;
+        # import once first so the suite below can load its scripts/resources.
+        import_proc = run_godot(godot, "--headless", "--import", timeout=300)
+        import_output = (import_proc.stdout or "") + (import_proc.stderr or "")
+        self.assertEqual(import_proc.returncode, 0, import_output[-2000:])
+        proc = run_godot(
+            godot, "--headless", "--script", "res://tests/era_roster.gd", timeout=300
         )
         output = proc.stdout + proc.stderr
         summaries = [
