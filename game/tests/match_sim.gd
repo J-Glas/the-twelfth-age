@@ -412,10 +412,20 @@ func _test_victory_and_defeat() -> void:
 	second.free()
 
 
+func _step_budget(battle: Battle) -> int:
+	## Steps a full match may take before the harness gives up on it. Derived from the
+	## data's time limit plus the same margin `_test_ai_vs_ai_is_decided_by_play` uses,
+	## because a hard-coded 620 s guard went stale when the pacing moved to a 1080 s
+	## limit with attrition from 720 s: ordinary AI-vs-AI matches run 766-823 s, so the
+	## old guard reported a still-running match as "does not terminate" (seed 23).
+	var limit := float(battle.data.balance.get("match", {}).get("time_limit_seconds", 1080))
+	return int((limit + 120.0) * 60.0)
+
+
 func _test_ai_vs_passive_player() -> void:
 	var battle := new_battle({"enemy_ai": true, "player_ai": false})
 	var guard := 0
-	while not battle.ended and guard < 620 * 60:
+	while not battle.ended and guard < _step_budget(battle):
 		battle.step(DT)
 		guard += 1
 	var snap := battle.snapshot()
@@ -432,7 +442,7 @@ func _test_ai_vs_ai_completes() -> void:
 	var battle := new_battle({"enemy_ai": true, "player_ai": true})
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 800.0
 	var guard := 0
-	while not battle.ended and guard < 620 * 60:
+	while not battle.ended and guard < _step_budget(battle):
 		battle.step(DT)
 		guard += 1
 	var snap := battle.snapshot()
