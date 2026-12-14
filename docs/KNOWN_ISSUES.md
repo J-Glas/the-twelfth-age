@@ -1,13 +1,6 @@
 # Known Issues and Player FAQ — The Twelfth Age Open Beta v0.1
 
-Last reviewed: 2026-12-13 on `master` commit `6a4a7a7` (after PR #29).
-
-Sources reviewed: the 14 open GitHub issues `#5`, `#7`, `#8`, `#9`, `#10`, `#15`,
-`#16`, `#17`, `#19`, `#20`, `#21`, `#24`, `#25`, and `#30`; the current game data and
-battle/HUD code; `docs/qa/EDGE_CASE_AUDIT.md`; and the current task ledger. Issues
-`#21`, `#24`, `#25`, and `#30` carry concrete player-visible findings. Most of the
-other open issues are release coordination, verification, or broad polish work rather
-than reproducible player bugs, so they are not presented below as defects.
+Gameplay and controls reviewed against `master` commit `188af451` on 2026-12-14.
 
 This file is a player-facing summary. It does not replace the internal release tracker
 in `docs/release/RELEASE_BLOCKERS.md`.
@@ -16,9 +9,8 @@ in `docs/release/RELEASE_BLOCKERS.md`.
 
 - Offline single-player lane warfare against the AI: train units, fight down one lane,
   destroy the enemy base, and restart or return to the menu after victory or defeat.
-- The locked beta roster is present: three eras (`Mythic Dawn`, `Arcane Empire`,
-  `Orbital Sci-Fi`) with three roles each (`Melee`, `Ranged`, `Heavy`), nine units in
-  total.
+- Mythic Dawn, Arcane Empire, and Orbital Sci-Fi each offer exactly three units
+  (Melee, Ranged, Heavy) and three turret choices.
 - The pixel-art pass is integrated for the battlefield: unit sprite sheets, era
   backdrops, base damage states, tower-mounted turrets, pixel era-special effects, and
   a pixel 9-slice HUD. The project uses nearest-neighbour filtering and no mipmaps.
@@ -28,27 +20,25 @@ in `docs/release/RELEASE_BLOCKERS.md`.
 - Five AI difficulty tiers are available: Easy, Normal, Harder, Nightmare, and
   Impossible. New matches default to Harder.
 - Mouse-first play is supported, with keyboard shortcuts for every major battle action.
+- Music and sound effects (SFX) are on by default.
 - Settings for volume, mute, fullscreen, hit effects, screen shake, shot trails, and
   reduced motion are stored locally. No match state or telemetry is stored in that file.
 - The end-of-match panel reports the result, match time, era reached, difficulty,
   units killed, and units trained.
 - The current source build's main menu includes a first-battle briefing and a field guide.
-  Their content is still rough in the places named below.
 
 ## Current controls
-
-The control tables in some older release documents are stale. This table matches the
-current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
 
 | Input | Action |
 | --- | --- |
 | Left-click a unit card | Train that unit |
-| Number on the card | Train that unit (`1`-`3` at first; cumulative roster can reach `1`-`9`) |
+| `1`, `2`, `3` | Train the current era's three unit cards |
+| Click a filled queue slot | Cancel the order for a full refund |
 | `A` / `D` or Left / Right Arrow | Pan the camera |
 | Mouse at the left/right screen edge | Pan the camera |
 | Drag the battlefield with a mouse button | Pan the camera |
 | Click or drag on the lane overview strip | Jump the camera along the lane |
-| `Q` | Buy a turret |
+| `Q`, `W`, `T` | Buy the current era's three turret choices |
 | `E` | Sell a turret for a partial refund |
 | `Space` | Fire the era special |
 | `R` | Advance to the next era |
@@ -61,18 +51,6 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
 ## Known issues and rough edges
 
 ### Gameplay and balance
-
-- **Match pace:** Automated default-tier matches on the current rules ended after
-  about 4.6-5.2 minutes, while the beta target is 10-15 minutes. Both sides reached
-  the final era in those measurements, so this is a balance problem, not a broken era
-  gate. Matches can feel like fast routs. Long-match rules such as double gold may
-  never matter in normal play.
-  Source: issue `#25`; `docs/decisions/2026-12-14-xp-only-era-advance-and-pacing.md`.
-
-- **Era advancement (fixed, issue #170):** Advancing replaces the roster - exactly the
-  new era's 3 units and 3 turret choices are trainable, earlier-era field units are
-  cleared on both sides, their queued orders are refunded in full, and built turrets
-  stay standing. The `era_roster` suite walks a match through all three eras.
 
 - **Sun Archer role (answered, not a stat line):** In the measured duel matrix the
   Mythic Dawn Sun Archer won 0 of 16 pairings, and stat-only fixes were measured
@@ -101,34 +79,7 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
   collapse than by a clear counter choice.
   Source: issue `#5`; issue `#24`; `T-008`.
 
-- **Queue cancellation:** A queue slot is cancelled by its current slot index, not by
-  a stable order ID. If one order is removed and the next order shifts into that slot,
-  a fast second click can cancel the shifted order too. Gold is refunded, but the
-  training plan can be lost.
-  Source: `QA-01` in `docs/qa/EDGE_CASE_AUDIT.md`; `T-007`.
-
-- **Era advance input:** There is no input lock or confirmation between two era
-  advances. Because experience is a non-deducted threshold, two quick presses can
-  advance two eras when the experience total is already past the second threshold. A
-  player can skip through the middle era before seeing or playing it.
-  Source: `QA-02` in `docs/qa/EDGE_CASE_AUDIT.md`; `T-007`; `game/scripts/battle.gd`.
-
-### Interface, copy, and layout
-
-- **Control copy:** Several guide and practice strings still say `E` advances the
-  era. The current key is `R`; `E` sells a turret. The pause sheet itself says `1-3`
-  train even though the current cumulative roster can bind `1`-`9`. Players can be
-  taught the wrong keys; use the table above.
-  Source: issue `#21` item `S-5`; `game/data/guide/guide_strings.json`;
-  `docs/release/PLAYER_README.txt`.
-
-- **Release copy:** `README.md` still describes five eras, twelve units, and the
-  older provisional-art pipeline. `docs/release/ITCH_BETA_KIT.md` still describes
-  Stone/Classical/Medieval beta copy and an old survey. `docs/release/PLAYER_README.txt`
-  still describes `E` for era, `T` for turret, and `Space` for pause. Repository and
-  package copy outside this file is not fully reconciled with the current three-era
-  pixel-art build.
-  Source: issue `#9`; issue `#21` item `S-5`; `P1-4` in `docs/release/RELEASE_BLOCKERS.md`.
+### Interface and layout
 
 - **Window layout:** The battle HUD is designed around a 1280x720 view and several
   sheets still use fixed positions. Very small, narrow, or unusual window sizes can
@@ -140,11 +91,6 @@ current `game/scripts/hud.gd` and `game/scripts/battle.gd` code.
   `0.3.0`, while the itch.io release label is `Open Beta v0.1`. Version numbers in
   file properties or executable metadata may not match the beta label.
   Source: `P1-1` in `docs/release/RELEASE_BLOCKERS.md`.
-
-- **Public feedback link:** The release checklist still contains the placeholder
-  `[INSERT GOOGLE FORM URL]`. There is no confirmed public feedback-form URL in this
-  repository yet. Do not treat any invented link as official.
-  Source: `P1-8` in `docs/release/RELEASE_BLOCKERS.md`.
 
 ### Deliberate beta limits, not bugs
 
@@ -173,15 +119,9 @@ advance; the current implementation does not subtract that XP.
 
 ### Why did my old units disappear after I advanced?
 
-Era advancement replaces the roster (issue #170): earlier-era units on the field are
-cleared on both sides and their queued orders refunded, and only the new era's three
-units and turret choices can be trained or bought. Turrets already built stay standing.
-
-### How long should a match take?
-
-The design target is 10-15 minutes on the default Harder tier. Current automated
-matches are much shorter, about 4.6-5.2 minutes in the latest measurement, so pacing is
-one of the roughest parts of the beta.
+Advancing clears earlier-era units on both sides and fully refunds their queued
+orders. The advancing side immediately unlocks the new era's three units and
+three turret choices. Built turrets stay in place with their original stats.
 
 ### Does the game save my progress?
 
@@ -197,9 +137,8 @@ use that step for a file from an unknown source.
 
 ## How to report a bug
 
-Use the official feedback channel shown on the beta's itch.io page once the release owner
-adds it. If you received the build through a private test channel and no public form is
-linked yet, report through that same channel. Testers with access to the private
+itch.io publication and the public feedback channel are pending owner decision.
+Report bugs through the channel where you received the build. Testers with access to the private
 project repository may open a GitHub issue instead.
 
 A useful report contains:

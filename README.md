@@ -2,12 +2,11 @@
 
 An original spiritual successor to classic early-2000s browser-based 2D strategy
 games, built with Godot 4. Fully offline, single-player, data-driven, with locally
-generated original cartoon art.
+generated pixel art.
 
-Private repository: `https://github.com/J-Glas/age-evolution` (private, owner
-`J-Glas`). Nothing in this project is published, released or licensed for reuse;
-see `docs/LICENSES.md` for the ownership split between this project and its
-third-party dependencies.
+This repository is private. itch.io publication and public feedback channels
+are pending owner decision. See `docs/LICENSES.md` for the ownership split
+between this project and its third-party dependencies.
 
 ## Upgrade compatibility
 
@@ -23,7 +22,7 @@ existing backup locations also stay unchanged. A future repository rename
 would require updating Git remotes, AgentOps registration and queue routing,
 checkout paths, hooks, backup and recovery commands, and repository links.
 
-## Status
+## Art pipeline history
 
 | Phase | What it did | Outcome |
 |---|---|---|
@@ -65,8 +64,15 @@ The game is playable now:
 tools/godot/Godot_v4.7.2-stable_win64_console.exe --path game
 ```
 
-The open-beta slice contains three eras, nine units, turrets, base reinforcement,
-era specials, five difficulty tiers and an enemy AI. Player-facing install,
+The three eras are Mythic Dawn, Arcane Empire, and Orbital Sci-Fi. Each offers
+exactly three units (Melee, Ranged, Heavy), three turret choices, and a special.
+Advancing clears earlier-era units on both sides, fully refunds their queued
+orders, and immediately unlocks the new roster. Built turrets stay in place.
+
+Choose Easy, Normal, Harder (default), Nightmare, or Impossible. Music and
+sound effects (SFX) are on by default.
+
+Player-facing install,
 controls, objective, known-issue and bug-report documentation lives in
 `docs/PLAYER_GUIDE.md`; the short itch.io announcement copy is in
 `docs/release/BETA_ANNOUNCEMENT.md`. Game art is synced from the pipeline by

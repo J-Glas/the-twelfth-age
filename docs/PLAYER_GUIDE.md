@@ -7,8 +7,9 @@ advance, and turn one push into the destruction of the enemy base.
 
 ## Install and run the open beta
 
-1. Download the Windows `.zip` from the itch.io page
-   `[itch.io placeholder: download button on the "The Twelfth Age - Open Beta v0.1" page]`.
+Publication on itch.io is pending owner decision.
+
+1. Obtain the Windows `.zip` from your beta testing channel.
 2. Extract the whole archive into a new folder. Do not run the game from the
    ZIP preview window.
 3. Open the extracted folder and start `TheTwelfthAge.exe`.
@@ -32,8 +33,6 @@ reporting steps below.
   crowd the HUD (see known issues below).
 - **Graphics:** the game uses Godot's lightweight Compatibility renderer, so a
   dedicated graphics card is not required; integrated graphics are enough.
-- **Storage:** a small download of static files only; the exact package size is
-  shown next to the download button on the itch.io page.
 - **Network and accounts:** none. There is no installer, launcher, or account,
   and the game never asks for a network connection.
 
@@ -118,8 +117,7 @@ its health ceiling and restores some of its current health.
 - **Advance on XP, not on gold.** Era advance is experience-only and the
   experience is not deducted, but the roster reset clears earlier-era units.
   Press `R` when you are ready to rebuild with the new era, not automatically
-  in the middle of a push. Beware the double-press chaining listed in the
-  known issues.
+  in the middle of a push.
 - **Save the era special for a clump.** Specials cost supplies and recharge
   after use; they are strongest against a grouped enemy push, not a single
   unit.
@@ -170,6 +168,7 @@ menu** to choose another tier.
 
 ## Settings and readability
 
+Music and sound effects (SFX) are on by default. Your settings are saved locally.
 The pause sheet and main-menu settings expose master volume, mute, and
 fullscreen. The pause sheet also offers switches for screen shake, hit flashes,
 projectile trails, combat effects, and reduced motion. These presentation
@@ -177,11 +176,6 @@ settings do not change combat outcomes.
 
 ## Known beta issues and limits
 
-- Because era experience is a non-deducted threshold, a second quick era press
-  can chain into the next era when the total already passes both thresholds.
-- Queue cancellation uses the visible slot position. A very fast second click
-  after one cancellation can cancel the order that shifted into that slot; it
-  is still refunded.
 - Era specials can currently damage bases. The beta design target is for them
   to be devastating to units only.
 - Art, animation, audio, balance, and interface details are still under active
@@ -191,11 +185,8 @@ settings do not change combat outcomes.
 
 ## Reporting bugs
 
-Use the official feedback or bug-report link on the itch.io page when it is
-present `[itch.io placeholder: feedback form URL — not confirmed yet; do not
-invent one]`; otherwise use the page comments `[itch.io placeholder: comments
-section enabled on the itch.io page]` or the private testing channel through
-which you received the build. Include:
+A public feedback or bug-report link is pending owner decision. Report bugs
+through the channel where you received the build. Include the following details.
 
 - `Open Beta v0.1` and your Windows version;
 - the difficulty tier and what you were doing when the problem appeared;
@@ -204,15 +195,3 @@ which you received the build. Include:
 
 Please do not include passwords, account tokens, or other private information
 in a bug report.
-
-## itch.io page placeholders
-
-Markers for the release owner when assembling the itch.io page. The published
-page replaces or removes them; this document is the source copy.
-
-- `[itch.io placeholder: page title — "The Twelfth Age - Open Beta v0.1"]`
-- `[itch.io placeholder: download link to the Windows .zip]`
-- `[itch.io placeholder: short announcement blurb — copy in docs/release/BETA_ANNOUNCEMENT.md]`
-- `[itch.io placeholder: feedback form URL — see Reporting bugs above]`
-- `[itch.io placeholder: page comments enabled for bug reports]`
-- `[itch.io placeholder: full player guide attached or linked — this file]`
