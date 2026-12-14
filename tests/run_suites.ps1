@@ -13,7 +13,7 @@
     any suite failed, so a caller cannot mistake a red run for a green one.
 
 .PARAMETER Suite
-    all (default), smoke, sim, balance, assets, guide, guide_playtest, package or export.
+    all (default) or one of the suite names in ValidateSet below.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite smoke
@@ -22,7 +22,7 @@ param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'package', 'duel', 'perf',
                   'soak', 'soak_live', 'probe', 'probe_pause', 'probe_turret', 'probe_xp',
                   'acceptance', 'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n')]
+                  'difficulty', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n', 'era_roster')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).

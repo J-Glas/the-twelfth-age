@@ -31,8 +31,8 @@ your soldiers march, fight, and die on their own. Victory belongs to the side th
 reads the lane, times its era advance, and turns one push into a decisive rout.
 
 This open beta contains the full first ladder — **Mythic Dawn**, **Arcane Empire**,
-and **Orbital Sci-Fi**. Each era adds a Melee, a Ranged, and a Heavy unit, plus its
-own turret and era special:
+and **Orbital Sci-Fi**. Each era offers one Melee, one Ranged, and one Heavy unit,
+plus three turret choices and an era special:
 
 | Era | Melee | Ranged | Heavy | Era special |
 |---|---|---|---|---|
@@ -48,7 +48,7 @@ one, not to win through hidden tricks.
 #### Feature bullets (for the store page's bullet list)
 
 - Free, offline, single-player 2D lane-war for Windows x64 — no installer, no account, no network connection
-- Three eras — Mythic Dawn, Arcane Empire, Orbital Sci-Fi — with nine units, turrets, base reinforcement, and era specials
+- Three eras — Mythic Dawn, Arcane Empire, Orbital Sci-Fi — with nine units, three turret choices in each era, base reinforcement, and era specials
 - Era advance is XP-only: fighting earns experience, and `R` climbs when the threshold is met — gold is never spent on eras
 - Five AI difficulty tiers, from Easy to Impossible; matches default to Harder
 - Victory by base destruction; attrition pressures stalemates, reinforcement can delay it, and the hard limit compares health shares
@@ -86,13 +86,13 @@ Everything important can also be clicked in the HUD.
 | Input | Action |
 |---|---|
 | Left-click a unit card | Pay for that unit and place it in the training queue |
-| `1`, `2`, `3` | Train the first three visible unit cards; later cards print their own shortcut |
+| `1`, `2`, `3` | Train the current era's three unit cards |
 | Left-click a filled queue slot | Cancel that order for a full refund |
 | `A` / `D` or Left / Right arrows | Pan the camera along the lane |
 | Mouse at the left or right window edge | Pan the camera |
 | Drag the battlefield with a mouse button | Pan the camera |
 | Click or drag the overview strip | Move the view along the whole lane |
-| `Q` | Mount a defensive turret on your base tower |
+| `Q`, `W`, `T` | Buy the current era's three turret choices |
 | `E` | Sell a mounted turret for a partial refund |
 | `B` | Reinforce the base |
 | `R` | Advance to the next era when you have enough experience |
@@ -110,14 +110,16 @@ Experience (XP, shown in the HUD) is separate from supplies (GOLD). You earn it 
 dealing damage and killing enemy units. Era advancement is an experience threshold
 check, not a purchase: when your total reaches the next threshold, press `R`. **The
 experience total is not deducted, and GOLD is not spent on era advancement** — save
-gold for units, turrets, base reinforcement, and era specials. Advancing unlocks the
-new era's 3 units and 3 turret choices at once, raises your base health pool without repairing
-damage already taken, and increases your supply trickle.
+gold for units, turrets, base reinforcement, and era specials. Advancing replaces the
+roster with the new era's 3 units and 3 turret choices at once, clears earlier-era field
+units on both sides, drops and fully refunds their queued orders, and leaves already-built
+turrets standing. It raises your base health pool without repairing damage already taken
+and increases your supply trickle.
 
 #### Known beta issues and limits
 
 - Advancing replaces the era roster: earlier-era field units are cleared on both
-  sides and their queued orders refunded; built turrets stay standing.
+  sides and their queued orders dropped and fully refunded; built turrets stay standing.
 - Era specials can currently damage bases; the beta design target is for them to be
   devastating to units only.
 - Art, animation, audio, balance, and interface details are still under active beta

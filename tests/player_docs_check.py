@@ -238,8 +238,11 @@ def main() -> int:
            "hud.gd no longer trains through card-declared shortcuts")
     for key in shortcut_keys[:3]:
         expect(f"`{key}`" in guide, f"PLAYER_GUIDE does not document unit shortcut `{key}`")
-    expect("print their own shortcut" in guide,
-           "PLAYER_GUIDE does not explain that later cards print their own shortcuts")
+    turret_shortcut_keys = balance.get("recruitment", {}).get("turret_shortcut_keys", [])
+    expect(turret_shortcut_keys[:3] == ["Q", "W", "T"],
+           "the first turret shortcuts are no longer Q/W/T")
+    expect("turret_shortcut_for_slot" in handler and "_buy_turret(slot)" in handler,
+           "hud.gd no longer buys turret choices through their declared shortcuts")
 
     for source_token in ("KEY_D", "KEY_A", "ui_right", "ui_left"):
         expect(source_token in battle, f"battle.gd camera input is missing {source_token}")
@@ -401,8 +404,93 @@ def main() -> int:
                    else ("fast gleiche anteile ergeben ein unentschieden" in text),
                    f"{code}:{key} must explain the near-equal draw rule")
 
+    markdown_control_tables = {
+        "PLAYER_GUIDE.md": guide,
+        "ITCH_BETA_KIT.md": itch_beta_kit,
+    }
+    for name, content in markdown_control_tables.items():
+        expect(re.search(r"`1`,\s*`2`,\s*`3`\s*\|\s*train the current era's three unit cards",
+                         content, re.IGNORECASE) is not None,
+               f"{name} does not bind 1/2/3 to exactly the current era's three unit cards")
+        expect(re.search(r"`q`,\s*`w`,\s*`t`\s*\|\s*buy the current era's three turret choices",
+                         content, re.IGNORECASE) is not None,
+               f"{name} does not bind Q/W/T to the current era's three turret choices")
+    expect(re.search(r"-\s*1\s*/\s*2\s*/\s*3:\s*train the current era's three unit cards",
+                     player_readme, re.IGNORECASE) is not None,
+           "PLAYER_README does not bind 1/2/3 to exactly the current era's three unit cards")
+    expect(re.search(r"-\s*q\s*/\s*w\s*/\s*t:\s*buy the current era's three turret choices",
+                     player_readme, re.IGNORECASE) is not None,
+           "PLAYER_README does not bind Q/W/T to the current era's three turret choices")
+
+    for code, table in (("en", en), ("de", de)):
+        turret_terms = (("3 turret choices", "three turret choices") if code == "en"
+                        else ("3 turmauswahlen", "drei turmauswahlen"))
+        for key in ("glossary.turret.body", "ob.turrets.body"):
+            text = table.get(key, "").lower()
+            expect("q/w/t" in text and any(term in text for term in turret_terms),
+                   f"{code}:{key} does not document Q/W/T as the era's three turret choices")
+        for key in ("glossary.era_advance.body", "ob.eras.more"):
+            text = table.get(key, "").lower()
+            if code == "en":
+                expect("clears earlier-era units" in text and "on the field" in text
+                       and "on both sides" in text,
+                       f"en:{key} does not state that earlier-era field units are cleared on both sides")
+                expect("queued orders are dropped and fully refunded" in text,
+                       f"en:{key} does not state that queued orders are dropped and fully refunded")
+                expect("turrets stay standing" in text,
+                       f"en:{key} does not state that built turrets stay standing")
+            else:
+                expect("entfernt einheiten früherer zeitalter" in text and "auf dem feld" in text
+                       and "auf beiden seiten" in text,
+                       f"de:{key} does not state that earlier-era field units are cleared on both sides")
+                expect("warteschlangen-bestellungen werden verworfen und vollständig erstattet" in text,
+                       f"de:{key} does not state that queued orders are dropped and fully refunded")
+                expect("türme stehen bleiben" in text or "türme bleiben stehen" in text,
+                       f"de:{key} does not state that built turrets stay standing")
+
+    localized_copy = collapse_ws(" ".join(
+        str(value)
+        for table in strings.values()
+        if isinstance(table, dict)
+        for value in table.values()
+    )).lower()
+    roster_copy = {
+        "PLAYER_GUIDE.md": collapse_ws(guide).lower(),
+        "PLAYER_README.txt": collapse_ws(player_readme).lower(),
+        "ITCH_BETA_KIT.md": collapse_ws(itch_beta_kit).lower(),
+        "guide_strings.json": localized_copy,
+    }
+    stale_roster_phrases = (
+        "units on the field keep their stats",
+        "einheiten auf dem feld behalten ihre werte",
+        "previous-era unit cards remain available",
+        "existing units are not cleared",
+        "keeps previous-era units trainable",
+        "does not clear survivors",
+        "everything unlocked so far",
+        "alles bisher freigeschaltete",
+        "train the first three visible unit cards",
+        "later cards print their own shortcut",
+        "plus its own turret and era special",
+        "plus a turret and an era special",
+        "a new turret, and a new special",
+        "the turret of the chosen era",
+        "den turm des gewählten zeitalters",
+    )
+    for name, content in roster_copy.items():
+        if name != "guide_strings.json":
+            expect("clears earlier-era" in content and "on both sides" in content,
+                   f"{name} does not state the both-sides earlier-era field clear")
+            expect("queued orders" in content and "drop" in content
+                   and ("fully refunded" in content or "full refund" in content),
+                   f"{name} does not state the dropped full-refund queue rule")
+            expect("turrets" in content and "standing" in content,
+                   f"{name} does not state that built turrets remain standing")
+        for phrase in stale_roster_phrases:
+            expect(phrase not in content,
+                   f"{name} still contains stale era-roster wording: {phrase}")
+
     readme_expectations = {
-        "Q": "mount a defensive turret",
         "E": "sell a mounted turret",
         "B": "reinforce the base",
         "R": "advance to the next era",
@@ -428,13 +516,13 @@ def main() -> int:
         expect(stale not in player_readme,
                f"PLAYER_README still contains stale control mapping: {stale}")
     stale_markdown = [
-        (r"`T`\s*\|\s*Buy", "T/Buy turret"),
+        (r"^\|\s*`T`\s*\|\s*Buy", "T/Buy turret"),
         (r"`E`\s*\|\s*Advance", "E/Advance era"),
         (r"`Space`\s*\|\s*Pause", "Space/Pause"),
         (r"`R`\s*\|\s*Restart", "R/Restart"),
     ]
     for pattern, label in stale_markdown:
-        expect(re.search(pattern, guide) is None,
+        expect(re.search(pattern, guide, re.MULTILINE) is None,
                f"PLAYER_GUIDE still contains stale control mapping: {label}")
 
     expect("docs/PLAYER_GUIDE.md" in readme, "README does not link to PLAYER_GUIDE")
