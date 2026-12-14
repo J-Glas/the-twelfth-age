@@ -448,6 +448,72 @@ def main() -> int:
                 expect("türme stehen bleiben" in text or "türme bleiben stehen" in text,
                        f"de:{key} does not state that built turrets stay standing")
 
+    # Guide/HUD prose that used to lag the shipped data and code (issue #106; retry of
+    # task 368). Each expectation mirrors a rule read from game/data or the scripts in
+    # this same run, so the wording cannot silently drift from the mechanics again.
+    multipliers = balance.get("combat", {}).get("multipliers", {})
+    non_neutral = any(
+        float(value) != 1.0
+        for row in multipliers.values() if isinstance(row, dict)
+        for value in row.values())
+    expect(non_neutral,
+           "balance.json combat matrix is all-neutral again; revisit the guide wording")
+    stats_en = en.get("lesson.stats.limit", "").lower()
+    stats_de = de.get("lesson.stats.limit", "").lower()
+    expect("not neutral" in stats_en and "counter" in stats_en and "baseline" in stats_en,
+           "en:lesson.stats.limit must state the counter matrix and its neutral baseline")
+    expect("currently neutral" not in stats_en
+           and "automatically in its damage figures" not in stats_en,
+           "en:lesson.stats.limit still claims neutral types or automatic multipliers")
+    expect("nicht neutral" in stats_de and "kontern" in stats_de and "basiswerte" in stats_de,
+           "de:lesson.stats.limit must state the counter matrix and its neutral baseline")
+    expect("derzeit neutral" not in stats_de,
+           "de:lesson.stats.limit still claims all types are neutral")
+
+    expect("on both sides" in en.get("lesson.mistakes.body", "").lower(),
+           "en:lesson.mistakes.body does not state that the era clear hits both sides")
+    expect("auf beiden seiten" in de.get("lesson.mistakes.body", "").lower(),
+           "de:lesson.mistakes.body does not state that the era clear hits both sides")
+    expect("first of 3" in en.get("era.turret", "").lower(),
+           "English era turret heading must present the shown turret as the first of 3 choices")
+    expect("erste von 3" in de.get("era.turret", "").lower(),
+           "German era turret heading must present the shown turret as the first of 3 choices")
+    expect("unverbrauchte" in de.get("pba.row.supplies", "").lower()
+           and "ungespielte" not in de.get("pba.row.supplies", "").lower(),
+           "German pba.row.supplies must mean unspent supplies, not unplayed ones")
+
+    expect("those with an area blast" in en.get("role.desc.siege", "").lower(),
+           "en:role.desc.siege must not claim every Heavy unit has an area blast")
+    expect("einheiten mit flächenwirkung" in de.get("role.desc.siege", "").lower(),
+           "de:role.desc.siege must not claim every Heavy unit has an area blast")
+    expect("with a blast radius of at least" in en.get("glossary.siege.body", "").lower(),
+           "en:glossary.siege.body must scope the blast radius to units that have one")
+    expect("mit mindestens" in de.get("glossary.siege.body", "").lower(),
+           "de:glossary.siege.body must scope the blast radius to units that have one")
+
+    units_page = (ROOT / "game" / "scenes" / "guide" / "page_units.gd").read_text(
+        encoding="utf-8")
+    expect('"~ "' in units_page and "detail.provisional" in units_page,
+           "the unit guide no longer shows the ~ provisional chip; revisit the glossary entry")
+    expect("unit guide marks" in en.get("glossary.provisional.body", "").lower()
+           and "recruitment cards" not in en.get("glossary.provisional.body", "").lower(),
+           "en:glossary.provisional.body must place the ~ mark in the unit guide")
+    expect("einheitenhandbuch markiert" in de.get("glossary.provisional.body", "").lower()
+           and "rekrutierungskarten" not in de.get("glossary.provisional.body", "").lower(),
+           "de:glossary.provisional.body must place the ~ mark in the unit guide")
+
+    expect("a turret button" in en.get("pr.hint.turret", "").lower(),
+           "en:pr.hint.turret must name a turret button, not a single Turret button")
+    expect("eine turm-schaltfläche" in de.get("pr.hint.turret", "").lower(),
+           "de:pr.hint.turret must name a turret button, not a single Turret button")
+
+    expect(hud.count("stay standing") >= 2,
+           "hud.gd era-button tooltips must both state that built turrets stay standing")
+    expect("damage numbers on or off" in hud and "damage numbers are unchanged" not in hud,
+           "hud.gd effects tooltip must say damage numbers toggle with the effects")
+    expect(hud.count("larger health share at the time limit") >= 2,
+           "hud.gd end panel must name the time-limit share decision for victory and defeat")
+
     localized_copy = collapse_ws(" ".join(
         str(value)
         for table in strings.values()
