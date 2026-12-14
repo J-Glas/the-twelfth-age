@@ -493,7 +493,8 @@ func _bottom_bar() -> void:
 	_era_button.tooltip_text = ("Reach the experience threshold to advance to the next era. "
 		+ "Experience comes from fighting, so the bank is not touched. Unlocks that era's "
 		+ "units and turrets, clears earlier-era units on the field (both sides) and "
-		+ "refunds their queued orders, and raises your base health pool. Key R.")
+		+ "refunds their queued orders, and raises your base health pool. "
+		+ "Built turrets stay standing. Key R.")
 	# No single Turret button any more (issue #170): the three turret choices of the
 	# current era stand beside the unit cards in the recruitment row below, one button
 	# per choice. Q/W/T buy them from the keyboard; E still sells the oldest turret.
@@ -1642,7 +1643,8 @@ func _refresh_era_button() -> void:
 	_era_button.tooltip_text = ("Advance to %s at %d experience. Experience comes from "
 		+ "fighting, so the bank is not touched. Unlocks that era's units and turrets, "
 		+ "clears earlier-era units on the field (both sides) and refunds their queued "
-		+ "orders, and raises your base health pool. Key R.") % [next_name, int(needed)]
+		+ "orders, and raises your base health pool. Built turrets stay standing. "
+		+ "Key R.") % [next_name, int(needed)]
 	var check := battle.can_advance_era(Battle.SIDE_PLAYER)
 	var xp := int(battle.experience(Battle.SIDE_PLAYER))
 	# The face says how close the experience is; the enabled state follows the battle's

@@ -448,6 +448,23 @@ def main() -> int:
                 expect("türme stehen bleiben" in text or "türme bleiben stehen" in text,
                        f"de:{key} does not state that built turrets stay standing")
 
+    for code, table in (("en", en), ("de", de)):
+        both_sides = "on both sides" if code == "en" else "auf beiden seiten"
+        expect(both_sides in table.get("lesson.mistakes.body", "").lower(),
+               f"{code}:lesson.mistakes.body does not state that the era clear hits both sides")
+        unit_term = "3 units" if code == "en" else "3 einheiten"
+        turret_term = "3 turret" if code == "en" else "3 turmauswahlen"
+        for key in ("lesson.advance.body", "glossary.era.body", "ob.eras.body"):
+            text = table.get(key, "").lower()
+            expect(unit_term in text and turret_term in text,
+                   f"{code}:{key} does not state the era's 3 units and 3 turret choices")
+    expect("first of 3" in en.get("era.turret", "").lower(),
+           "English era turret heading must present the shown turret as the first of 3 choices")
+    expect("erste von 3" in de.get("era.turret", "").lower(),
+           "German era turret heading must present the shown turret as the first of 3 choices")
+    expect(hud.count("stay standing") >= 2,
+           "hud.gd era-button tooltips must both state that built turrets stay standing")
+
     localized_copy = collapse_ws(" ".join(
         str(value)
         for table in strings.values()
