@@ -493,7 +493,8 @@ func _bottom_bar() -> void:
 	_era_button.tooltip_text = ("Reach the experience threshold to advance to the next era. "
 		+ "Experience comes from fighting, so the bank is not touched. Unlocks that era's "
 		+ "units and turrets, clears earlier-era units on the field (both sides) and "
-		+ "refunds their queued orders, and raises your base health pool. Key R.")
+		+ "refunds their queued orders, and raises your base health pool. "
+		+ "Built turrets stay standing. Key R.")
 	# No single Turret button any more (issue #170): the three turret choices of the
 	# current era stand beside the unit cards in the recruitment row below, one button
 	# per choice. Q/W/T buy them from the keyboard; E still sells the oldest turret.
@@ -503,8 +504,8 @@ func _bottom_bar() -> void:
 	base_button.tooltip_text = ("Raise the base health pool and restore some of the base's "
 		+ "current health. Each reinforcement costs more than the last. Key B.")
 	var effects_button := _button(actions, "Effects [V]", func() -> void: _toggle_effects())
-	effects_button.tooltip_text = ("Turn the smoke, dust and sparks on or off. The fighting "
-		+ "and the damage numbers are unchanged either way. Key V.")
+	effects_button.tooltip_text = ("Turn the smoke, dust, sparks and damage numbers on or off. "
+		+ "The fighting itself is unchanged either way. Key V.")
 	var menu_button := _button(actions, "Match menu", func() -> void: battle.toggle_pause())
 	menu_button.tooltip_text = "Pause to restart or leave this match. Esc resumes play."
 
@@ -1642,7 +1643,8 @@ func _refresh_era_button() -> void:
 	_era_button.tooltip_text = ("Advance to %s at %d experience. Experience comes from "
 		+ "fighting, so the bank is not touched. Unlocks that era's units and turrets, "
 		+ "clears earlier-era units on the field (both sides) and refunds their queued "
-		+ "orders, and raises your base health pool. Key R.") % [next_name, int(needed)]
+		+ "orders, and raises your base health pool. Built turrets stay standing. "
+		+ "Key R.") % [next_name, int(needed)]
 	var check := battle.can_advance_era(Battle.SIDE_PLAYER)
 	var xp := int(battle.experience(Battle.SIDE_PLAYER))
 	# The face says how close the experience is; the enabled state follows the battle's
@@ -1847,14 +1849,21 @@ func _on_special_telegraphed(side: int, special_id: String, _positions: Array) -
 
 func _on_match_ended(result: String) -> void:
 	_end_panel.visible = true
+	var snap := battle.snapshot()
+	var player: Dictionary = snap["sides"]["player"]
+	var enemy: Dictionary = snap["sides"]["enemy"]
+	# A match can also be decided at the time limit by the larger health share with both
+	# bases standing, so the panel names a fall only when a base actually fell.
 	var wording := {
-		"victory": "VICTORY — the enemy base has fallen.",
-		"defeat": "DEFEAT — your base has fallen.",
+		"victory": ("VICTORY — the enemy base has fallen."
+			if float(enemy.get("base_health", 1.0)) <= 0.0
+			else "VICTORY — your base had the larger health share at the time limit."),
+		"defeat": ("DEFEAT — your base has fallen."
+			if float(player.get("base_health", 1.0)) <= 0.0
+			else "DEFEAT — the enemy base had the larger health share at the time limit."),
 		"draw": "DRAW — time ran out with both bases standing.",
 	}
 	_end_label.text = String(wording.get(result, result))
-	var snap := battle.snapshot()
-	var player: Dictionary = snap["sides"]["player"]
 	var seconds := int(snap["time"])
 	var tier_name := String(battle.difficulty().get("name", battle.difficulty_id))
 	_end_summary.text = (
