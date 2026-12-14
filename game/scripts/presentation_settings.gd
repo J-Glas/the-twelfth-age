@@ -89,7 +89,12 @@ static func write(values: Dictionary, path: String = FILE_PATH) -> bool:
 			var volume := float(values[key])
 			if volume >= 0.0 and volume <= 1.0:
 				safe[key] = volume
-	var file := FileAccess.open(path, FileAccess.WRITE)
+	# Write beside the destination first, then replace it in one rename. Keep a backup while
+	# replacing it: on Windows Godot removes the destination before moving the replacement, so
+	# the rename alone is not enough to preserve the previous profile if that move fails.
+	var temp_path := path + ".tmp"
+	var backup_path := path + ".bak"
+	var file := FileAccess.open(temp_path, FileAccess.WRITE)
 	if file == null:
 		push_warning("PresentationSettings: cannot open profile for writing. Settings were not saved.")
 		return false
@@ -98,6 +103,30 @@ static func write(values: Dictionary, path: String = FILE_PATH) -> bool:
 	var error := file.get_error()
 	file.close()
 	if not stored or error != OK:
+		DirAccess.remove_absolute(temp_path)
 		push_warning("PresentationSettings: failed to save profile.")
 		return false
+	var had_previous := FileAccess.file_exists(path)
+	if had_previous:
+		var backup_error := DirAccess.copy_absolute(path, backup_path)
+		if backup_error != OK:
+			DirAccess.remove_absolute(temp_path)
+			DirAccess.remove_absolute(backup_path)
+			push_warning("PresentationSettings: cannot back up the current profile. Settings were not saved.")
+			return false
+	var rename_error := DirAccess.rename_absolute(temp_path, path)
+	if rename_error != OK:
+		DirAccess.remove_absolute(temp_path)
+		if had_previous and not FileAccess.file_exists(path):
+			var restore_error := DirAccess.copy_absolute(backup_path, path)
+			if restore_error == OK:
+				DirAccess.remove_absolute(backup_path)
+			else:
+				push_warning("PresentationSettings: the previous profile is preserved at %s." % backup_path)
+		elif had_previous:
+			DirAccess.remove_absolute(backup_path)
+		push_warning("PresentationSettings: failed to replace the saved profile (error %d)." % rename_error)
+		return false
+	if had_previous:
+		DirAccess.remove_absolute(backup_path)
 	return true
