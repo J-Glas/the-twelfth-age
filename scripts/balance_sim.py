@@ -291,6 +291,10 @@ class BalanceSimulation:
             if not queue:
                 continue
             head = queue[0]
+            if int(self._unit(head.unit_id).get("era_index", -1)) != self.sides[side].era_index:
+                queue.pop(0)
+                self.sides[side].supplies += float(head.cost)
+                continue
             head.elapsed += delta
             if head.elapsed + 1e-12 < head.build_seconds:
                 continue
@@ -349,6 +353,8 @@ class BalanceSimulation:
         threatened = self._ai_pressure(side) >= 2
         if self._ai_wants_special(side, cfg):
             self._use_special(side)
+            return
+        if self._ai_special_pending(side, cfg):
             return
         if self._next_era_available(side) and not threatened \
                 and self._can_advance_era(side)["ok"] \
@@ -409,6 +415,19 @@ class BalanceSimulation:
         if policy == "ready":
             return True
         return self._ai_cluster(side, float(self._special_row(side).get("radius", 150.0))) >= 2
+
+    def _ai_special_pending(self, side: int, cfg: dict[str, Any]) -> bool:
+        # Mirror of battle.gd: a clustered special with its cluster present but its cost
+        # not yet banked holds spending until the bank covers it.
+        if str(cfg.get("special_policy", "never")) != "clustered":
+            return False
+        row = self._special_row(side)
+        if not row or self.sides[side].special_cooldown > 0.0:
+            return False
+        if self.sides[side].supplies >= float(row.get("cost", 0.0)):
+            return False
+        # Holding window is twice the strike radius (battle.gd); firing needs a true cluster.
+        return self._ai_cluster(side, float(row.get("radius", 150.0)) * 2.0) >= 2
 
     def _ai_unit_score(self, side: int, unit_id: str) -> float:
         row = self._unit(unit_id)
@@ -735,7 +754,6 @@ class BalanceSimulation:
         if not row:
             return {"ok": False, "reason": "unknown unit"}
         state = self.sides[side]
-        # Issue #170: only the current era's units are trainable, mirroring battle.gd.
         if int(row.get("era_index", 0)) != state.era_index:
             return {"ok": False, "reason": "era locked"}
         if state.supplies < float(row["cost"]):
@@ -821,23 +839,24 @@ class BalanceSimulation:
             self.era_one_at[side] = self.time
         if state.era_index == 2 and self.era_two_at[side] < 0.0:
             self.era_two_at[side] = self.time
-        # Issue #170: clear previous-era units on both sides and refund queued
-        # orders for them in full, mirroring battle.gd _clear_previous_era.
-        # Turrets are not units and stay standing.
-        for entity in [e for e in self.entities if e.kind == "unit" and e.alive
-                       and int(self._unit(e.unit_id).get("era_index", 0)) < state.era_index]:
-            entity.alive = False
-            entity.health = 0.0
-            self.sides[entity.side].units_lost += 1
-            self.entities.remove(entity)
-        for other in self.sides:
+        # Issue #170: advancing clears every earlier-era unit on the field, on both
+        # sides, and refunds/drops their queued orders. Built turrets stay standing.
+        for entity in list(self.entities):
+            if entity.kind != "unit" or not entity.alive:
+                continue
+            if int(self._unit(entity.unit_id).get("era_index", state.era_index)) < state.era_index:
+                entity.alive = False
+                entity.health = 0.0
+                self.sides[entity.side].units_lost += 1
+                self.entities.remove(entity)
+        for other in (0, 1):
             kept = []
-            for order in other.queue:
-                if int(self._unit(order.unit_id).get("era_index", 0)) < state.era_index:
-                    other.supplies += float(order.cost)
+            for order in self.sides[other].queue:
+                if int(self._unit(order.unit_id).get("era_index", -1)) < state.era_index:
+                    self.sides[other].supplies += float(order.cost)
                 else:
                     kept.append(order)
-            other.queue = kept
+            self.sides[other].queue = kept
         base = self.bases[side]
         new_max = float(self.data["ages"]["eras"][state.era_index]["base_health"])
         heal_fraction = float(self.data["balance"]["base"]["era_advance_heal_fraction"])
@@ -992,7 +1011,6 @@ class BalanceSimulation:
         return next((row for row in self.data["units"]["units"] if row["id"] == unit_id), {})
 
     def _roster(self, era_index: int) -> list[str]:
-        # Issue #170: exactly the current era's units, mirroring game_data.gd roster().
         return sorted(
             (row["id"] for row in self.data["units"]["units"]
              if int(row["era_index"]) == era_index),

@@ -281,13 +281,11 @@ func _new_battle(tier_id: String, seed_value: int) -> Battle:
 
 func _test_special_policy() -> void:
 	## The special policy itself, given the conditions it names: a full bank, a
-	## ready ability and three enemy bodies inside the strike radius. Asserted
-	## directly rather than as a whole-match count (issue #170): with era-clear
-	## a scripted match can run its whole length without the bank and the
-	## cluster meeting at one think tick - the bank peaks while the lane is
-	## empty - so a match-length count measures the script, not the tier. The
-	## policy is the requirement: Impossible (clustered) fires, Easy
-	## (never) does not, in the same setup.
+	## ready ability and three enemy bodies inside the strike radius. This direct
+	## setup isolates the tier rule from the scripted opponent; the whole-match
+	## progression below still proves the tier reaches that moment in play. The
+	## policy is the requirement: Impossible (clustered) fires, Easy (never) does
+	## not, in the same setup.
 	for tier_id in ["grandmaster", "initiate"]:
 		var battle := _new_battle(tier_id, 99)
 		battle.economy[Battle.SIDE_ENEMY]["supplies"] = 10000.0
@@ -552,15 +550,18 @@ func _test_progression() -> void:
 		"REQ-G04 the same play leaves the AI's base standing on Impossible and not on Easy",
 		"%.0f vs %.0f" % [grandmaster_enemy_base, initiate_enemy_base])
 
-	# Easy never fires in a whole match either. Impossible's firing is
-	# asserted directly in _test_special_policy: since era-clear (issue #170)
-	# the bank and the cluster need not meet inside one scripted match, so a
-	# match-length count here would only re-measure the script opponent.
+	# The specials are actually fired by the tiers that declare one and never by Easy.
+	# _test_special_policy isolates the rule; this is the whole-match end-to-end half.
 	var initiate_specials := 0
 	for match in initiate:
 		initiate_specials += int(match["enemy_specials"])
+	var grandmaster_specials := 0
+	for match in grandmaster:
+		grandmaster_specials += int(match["enemy_specials"])
 	check(initiate_specials == 0,
 		"REQ-G04 Easy never fires an era special", str(initiate_specials))
+	check(grandmaster_specials > 0,
+		"REQ-G04 Impossible fires the era special it is given", str(grandmaster_specials))
 
 	# The spammer's own report: it must be a real match, not a script that never resolved. A
 	# suite that "wins" because the loop exited early would be the cheapest way to fake this.

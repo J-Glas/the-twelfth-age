@@ -13,7 +13,7 @@
     any suite failed, so a caller cannot mistake a red run for a green one.
 
 .PARAMETER Suite
-    all (default), smoke, sim, balance, assets, guide, guide_playtest, package or export.
+    all (default) or one of the suite names in ValidateSet below.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite smoke
@@ -22,7 +22,7 @@ param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'package', 'duel', 'perf',
                   'soak', 'soak_live', 'probe', 'probe_pause', 'probe_turret', 'probe_xp',
                   'acceptance', 'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n')]
+                  'difficulty', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n', 'era_roster')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -117,7 +117,7 @@ try {
     }
 
     $suites = if ($Suite -eq 'all') {
-        @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'i18n',
+        @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'i18n', 'era_roster',
           'guide_playtest', 'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package',
           'export', 'soak', 'class_names')
     } else {
@@ -341,6 +341,20 @@ try {
                 }
                 else {
                     $r = Invoke-Native $python @('tests/class_name_collision_check.py')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'era_roster' {
+                # Issue #170: exactly 3 units + 3 turrets per era, old-era field units
+                # cleared on advance (both sides), turrets stay standing.
+                $harness = Join-Path $root 'game/tests/era_roster.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"era_roster","status":"BLOCKED","checks":1,"detail":"game/tests/era_roster.gd does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/era_roster.gd')
                     $output = $r.Output; $code = $r.Code
                 }
             }

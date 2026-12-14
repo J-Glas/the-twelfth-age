@@ -35,14 +35,13 @@ Harder is the default tier and is preselected for a new match.
 Current Controls
 ----------------
 - Left-click a unit card: pay for and queue that unit
-- 1 / 2 / 3: train the first three visible unit cards
-  (later cards print their own shortcut)
+- 1 / 2 / 3: train the current era's three unit cards
 - Left-click a filled queue slot: cancel it for a full refund
 - A / D or Left / Right arrows: pan the camera
 - Mouse at the left or right window edge: pan the camera
 - Drag the battlefield with a mouse button: pan the camera
 - Click or drag the overview strip: move the view along the lane
-- Q: mount a defensive turret on your base tower
+- Q / W / T: buy the current era's three turret choices
 - E: sell a mounted turret for a partial refund
 - B: reinforce the base
 - R: advance to the next era when you have enough experience
@@ -55,24 +54,22 @@ Current Controls
 Eras and Advancement
 --------------------
 The open beta ladder is Mythic Dawn, Arcane Empire, and Orbital Sci-Fi.
-Each era adds Melee, Ranged, and Heavy units plus a turret and an era special.
+Each era offers one Melee, one Ranged, and one Heavy unit, plus three turret
+choices and an era special.
 
 Experience (XP in the HUD) is separate from supplies, the resource labelled
 GOLD in the HUD. You earn it by dealing damage and killing enemy units. Era
 advancement is an experience threshold check, not a purchase:
 when your total reaches the next threshold, the experience is not deducted and
-the GOLD resource is not spent. Advancing unlocks new units, a new turret, and
-a new special; raises your base health pool without repairing damage already
-taken; and increases your supply income.
-
-In the current beta, previous-era unit cards remain available after advancing
-and existing units are not cleared. This is a known difference from the beta
-design target.
+the GOLD resource is not spent. Advancing replaces the roster with the new
+era's three units and three turret choices and unlocks the new special. It
+clears earlier-era units still on the field on both sides, drops and fully
+refunds their queued orders, and leaves already-built turrets standing. It
+raises your base health pool without repairing damage already taken and
+increases your supply income.
 
 Known Beta Issues and Limits
 ----------------------------
-- Advancing eras currently keeps previous-era units trainable and does not clear
-  survivors; this is a known difference from the beta design target.
 - Era specials can currently damage bases; the design target is units only.
 - Art, animation, audio, balance, and interface details remain in beta revision.
 - No multiplayer, campaign, endless mode, fourth era, achievements, mid-match

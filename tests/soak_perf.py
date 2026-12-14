@@ -365,19 +365,23 @@ class SimBattle:
             return False
         nxt = int(self.economy[side]["era"]) + 1
         self.economy[side]["era"] = nxt
-        # Issue #170: clear previous-era units on both sides and refund queued
-        # orders for them in full, mirroring battle.gd. Turrets stay standing.
-        for entity in [f for f in self.entities if f.kind == "unit" and f.alive
-                       and int(self.units_by_id.get(f.unit_id, {}).get("era_index", 0)) < nxt]:
-            entity.alive = False
-            entity.health = 0.0
-            self.economy[entity.side]["units_lost"] += 1
-            self.entities.remove(entity)
-        for other in (SIDE_PLAYER, SIDE_ENEMY):
+        # Issue #170 mirror: advancing clears earlier-era units on both sides and
+        # refunds/drops their queued orders; built turrets stay standing.
+        for entity in list(self.entities):
+            if entity.kind != "unit" or not entity.alive:
+                continue
+            row = self.units_by_id.get(entity.unit_id, {})
+            if int(row.get("era_index", nxt)) < nxt:
+                entity.alive = False
+                entity.health = 0.0
+                self.economy[entity.side]["units_lost"] = int(self.economy[entity.side].get("units_lost", 0)) + 1
+                self.entities.remove(entity)
+        for other in (0, 1):
             kept = []
             for order in self.economy[other]["queue"]:
-                if int(self.units_by_id.get(order["unit_id"], {}).get("era_index", 0)) < nxt:
-                    self.economy[other]["supplies"] += float(order.get("cost", 0))
+                orow = self.units_by_id.get(str(order["unit_id"]), {})
+                if int(orow.get("era_index", -1)) < nxt:
+                    self.economy[other]["supplies"] = float(self.economy[other]["supplies"]) + float(order.get("cost", 0))
                 else:
                     kept.append(order)
             self.economy[other]["queue"] = kept

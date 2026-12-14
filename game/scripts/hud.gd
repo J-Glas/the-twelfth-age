@@ -34,11 +34,11 @@ const DIM := Color(0.62, 0.65, 0.72)
 
 ## The width the bar has inside the panel, the gap between two cards, and the widest a card may
 ## grow. The numbers are geometry, not rules - a card that clips at the panel edge is the defect
-## this exists to remove. A card is an icon and a price, so nine of them fit on one row and the
-## cap only stops a three-card bar from stretching each card into a banner.
+## this exists to remove. A card is an icon and a price, so an era's three of them fit on one row and the
+## cap only stops the three-card bar from stretching each card into a banner.
 const ROSTER_WIDTH := 1256.0
 const ROSTER_GAP := 6
-const ROSTER_MAX_COLUMNS := 9
+const ROSTER_MAX_COLUMNS := 3
 const ROSTER_CARD_WIDTH_MAX := 150.0
 
 ## The era cue: one line across the very top edge, 20 px tall, shown for the seconds the data
@@ -53,7 +53,7 @@ const TOP_EDGE_Y := 26.0
 ## controls a new player needs first. It is shown once on a fresh profile and then remembered,
 ## so it reuses the existing one-line band instead of adding a screen or a box over the lane.
 const FIRST_RUN_HINT_SECONDS := 12.0
-const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-3 train  ·  Q turret  ·  "
+const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-3 train  ·  Q/W/T turret  ·  "
 	+ "Space special  ·  R era  ·  A/D pan  ·  Esc pause")
 const HINT_SEEN_KEY := "battle_hint_seen"
 
@@ -86,6 +86,11 @@ var _focused_card: RosterCard
 var _hovered_card: RosterCard
 var _roster_scroll: ScrollContainer
 var _roster_row: GridContainer
+## The current era's three turret choices (issue #170), rebuilt with the roster on every
+## era change and refreshed every frame like the unit cards. Each button buys its own
+## turret variant directly, the way a unit card trains its unit.
+var _turret_row: HBoxContainer
+var _turret_buttons: Array = []
 ## The recruitment cards of the era on show, in roster order. The bar is rebuilt when the era
 ## changes and the cards are re-asked every frame, so a card never states a price the player
 ## has already been charged or a reason that has stopped being true (REQ-I03).
@@ -126,10 +131,7 @@ var _pause_sheet: Control
 var _pause_buttons: Dictionary = {}
 var _master_slider: HSlider
 var _era_button: Button
-## One button per turret choice of the era on show (issue #170: exactly 3), in
-## `turrets_for_era` order. The buttons are built once and re-labelled on refresh,
-## so an era change swaps their names and prices without rebinding their presses.
-var _turret_buttons: Array = []
+var _turret_button: Button
 var _sell_turret_button: Button
 var _player_accent: ColorRect
 var _enemy_accent: ColorRect
@@ -490,22 +492,11 @@ func _bottom_bar() -> void:
 	_era_button = _button(actions, "Era [R]", _advance_era, "icon_era")
 	_era_button.tooltip_text = ("Reach the experience threshold to advance to the next era. "
 		+ "Experience comes from fighting, so the bank is not touched. Unlocks that era's "
-		+ "3 units, its turret choices and era special, and raises your base health pool. "
-		+ "Previous-era units on the field are cleared on both sides and queued orders "
-		+ "for them are refunded; built turrets stay standing. Key R.")
-	# The current era's 3 turret choices (issue #170), as buttons in roster order.
-	# The first choice is the era's primary turret: Key Q mounts it, and every
-	# button mounts its own choice when clicked.
-	_turret_buttons.clear()
-	var start_choices: Array = battle.data.turrets_for_era(battle.era_index(Battle.SIDE_PLAYER))
-	for choice_index in range(start_choices.size()):
-		var chosen_index := choice_index
-		var choice_row: Dictionary = start_choices[choice_index]
-		var turret_button := _button(actions, String(choice_row.get("name", "Turret")),
-			func() -> void: _buy_turret_choice(chosen_index),
-			"icon_population" if choice_index == 0 else "")
-		turret_button.set_meta("choice_index", choice_index)
-		_turret_buttons.append(turret_button)
+		+ "units and turrets, clears earlier-era units on the field (both sides) and "
+		+ "refunds their queued orders, and raises your base health pool. Key R.")
+	# No single Turret button any more (issue #170): the three turret choices of the
+	# current era stand beside the unit cards in the recruitment row below, one button
+	# per choice. Q/W/T buy them from the keyboard; E still sells the oldest turret.
 	_sell_turret_button = _button(actions, "Sell [E]", _sell_turret)
 	_sell_turret_button.tooltip_text = SELL_TURRET_TOOLTIP
 	var base_button := _button(actions, "Reinforce [B]", _upgrade_base, "icon_reinforce")
@@ -531,10 +522,10 @@ func _bottom_bar() -> void:
 	for slot in range(battle.queue_capacity()):
 		_queue_slots.append(_build_queue_slot(slot))
 
-	# The roster is the current era's 3 cards (issue #170): an advance replaces the
-	# cards instead of adding to them, so keys 1-3 always train the era on show. One
-	# row of full-size cards holds them inside this panel with room to spare, and
-	# nothing scrolls and nothing clips at any era (REQ-I03, REQ-L05).
+	# The recruitment row (issue #170): exactly three unit cards of the current era on
+	# keys 1-3, and beside them the current era's three turret choices - the whole offer
+	# of the era in one row, rebuilt the moment the era changes. The row that used to grow
+	# to nine cards by the final era is gone with the cumulative roster that grew it.
 	var section: Dictionary = battle.data.recruitment()
 	var card_height: float = float(section.get("card_min_height", 52))
 	_roster_scroll = ScrollContainer.new()
@@ -549,7 +540,17 @@ func _bottom_bar() -> void:
 	# keyboard cannot see which card the next Enter fires (REQ-B03, REQ-I03). Found by reading
 	# the Codex UI studio's seven-viewport geometry suite, the only place it was read.
 	_roster_scroll.follow_focus = true
-	column.add_child(_roster_scroll)
+	_roster_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var recruitment_row := HBoxContainer.new()
+	recruitment_row.name = "RecruitmentRow"
+	recruitment_row.add_theme_constant_override("separation", 12)
+	column.add_child(recruitment_row)
+	recruitment_row.add_child(_roster_scroll)
+	_turret_row = HBoxContainer.new()
+	_turret_row.name = "TurretRow"
+	_turret_row.add_theme_constant_override("separation", 4)
+	_turret_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	recruitment_row.add_child(_turret_row)
 
 	_roster_row = GridContainer.new()
 	_roster_row.name = "RosterRow"
@@ -830,10 +831,10 @@ func _build_pause_sheet() -> Control:
 	_button(actions, "Main menu", func() -> void: _to_menu())
 
 	var keys_hint := _label(column,
-		"Keys: 1-3 Train | Q/E Turret | Space Special | R Era | A/D Pan | Esc Pause | F11 Full",
+		"Keys: 1-3 Train | Q/W/T Turret | E Sell | Space Special | R Era | A/D Pan | Esc Pause | F11 Full",
 		DIM, 11)
-	# Issue #170: the roster holds only the current era's 3 units, so the printed
-	# card keys are 1-3 at every era and this line names the keys the cards print.
+	# An era offers exactly its own three units and three turrets (issue #170), so the
+	# printed keys are the whole offer in every era: 1-3 train, Q/W/T buy a turret choice.
 	keys_hint.name = "KeysHint"
 
 	var rule := ColorRect.new()
@@ -1310,7 +1311,14 @@ func _handle_keys() -> void:
 		var code := RosterCard.keycode_for(card.shortcut)
 		if code >= 0 and _just_pressed("shortcut_%s" % card.shortcut, code):
 			handle_key_code(code)
-	for code in [KEY_R, KEY_Q, KEY_E, KEY_B, KEY_V]:
+	# The turret choices' keys (Q/W/T, declared in balance.json) buy their turret the same
+	# way: read from the declaration, so the buttons and the keyboard cannot drift apart.
+	for slot in range(battle.data.turret_shortcut_keys().size()):
+		var turret_key := battle.data.turret_shortcut_for_slot(slot)
+		var turret_code := RosterCard.keycode_for(turret_key)
+		if turret_code >= 0 and _just_pressed("turret_%s" % turret_key, turret_code):
+			handle_key_code(turret_code)
+	for code in [KEY_R, KEY_E, KEY_B, KEY_V]:
 		if _just_pressed("key_%d" % code, code):
 			handle_key_code(code)
 
@@ -1335,9 +1343,15 @@ func handle_key_code(code: int) -> bool:
 	if code == KEY_R:
 		_advance_era()
 		return true
+	# The primary turret choice keeps its long-standing key: Q buys it exactly as it
+	# always did. The remaining choices follow the declared turret shortcuts (W/T).
 	if code == KEY_Q:
-		_buy_turret()
+		_buy_turret(0)
 		return true
+	for slot in range(battle.data.turret_shortcut_keys().size()):
+		if RosterCard.keycode_for(battle.data.turret_shortcut_for_slot(slot)) == code:
+			_buy_turret(slot)
+			return true
 	if code == KEY_E:
 		_sell_turret()
 		return true
@@ -1370,6 +1384,71 @@ func _just_pressed(name: String, code: int) -> bool:
 ## roster to REQ-I03 without re-deriving the bar in the checker.
 func roster_cards() -> Array:
 	return _cards
+
+
+## The turret choice buttons on the bar, in the current era's declared order. The
+## era-roster regression suite reads them the way it reads the unit cards, so the bar
+## itself is held to "exactly three choices of this era" (issue #170).
+func turret_buttons() -> Array:
+	return _turret_buttons
+
+
+func _rebuild_turrets() -> void:
+	## One direct-buy button per turret choice of the player's current era (issue #170).
+	## Rebuilt with the roster on an era change, so after an advance the buttons offer
+	## only the new era's turrets while the ones already standing stay standing.
+	if _turret_row == null:
+		return
+	for child in _turret_row.get_children():
+		_turret_row.remove_child(child)
+		child.queue_free()
+	_turret_buttons.clear()
+	_turret_button = null
+	var choices := battle.data.turrets_for_era(battle.era_index(Battle.SIDE_PLAYER))
+	for slot in range(choices.size()):
+		var row: Dictionary = choices[slot]
+		var turret_id := String(row.get("id", ""))
+		var shortcut := battle.data.turret_shortcut_for_slot(slot)
+		var label := String(row.get("short_name", row.get("name", turret_id)))
+		var chosen: int = slot
+		var button := _button(_turret_row, "%s %s %d" % [shortcut, label,
+			int(row.get("cost", 0))], func() -> void: _buy_turret(chosen))
+		button.name = "TurretChoice_%s" % turret_id
+		button.custom_minimum_size = Vector2(152, 32)
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		button.focus_mode = Control.FOCUS_NONE
+		button.set_meta("turret_id", turret_id)
+		button.set_meta("choice_index", slot)
+		button.set_meta("shortcut", shortcut)
+		var base_tip := ("%s - %d gold. %s Mounts on your base tower and fires on the "
+			+ "nearest enemy in range. Key %s.") % [
+				String(row.get("name", turret_id)), int(row.get("cost", 0)),
+				String(row.get("blurb", "")), shortcut]
+		button.set_meta("tooltip_base", base_tip)
+		button.tooltip_text = base_tip
+		_turret_buttons.append(button)
+		if slot == 0:
+			_turret_button = button
+	_refresh_turret_buttons()
+
+
+func _refresh_turret_buttons() -> void:
+	## What the battle says about each turret purchase right now, from can_buy_turret():
+	## a choice that cannot be bought is disabled and its tooltip carries the battle's
+	## own reason, the turret twin of a greyed unit card.
+	for slot in range(_turret_buttons.size()):
+		var button: Button = _turret_buttons[slot]
+		if button == null or not is_instance_valid(button):
+			continue
+		var check := battle.can_buy_turret(Battle.SIDE_PLAYER, slot)
+		var ok := bool(check["ok"])
+		button.disabled = not ok
+		var tip := String(button.get_meta("tooltip_base", button.tooltip_text))
+		if not ok:
+			tip += "\nUnavailable: %s - %s" % [String(check["reason"]),
+				RosterCard.explain_reason(String(check["reason"]))]
+		if button.tooltip_text != tip:
+			button.tooltip_text = tip
 
 
 ## The simulation refuses every purchase while it is paused (REQ-H01), so the HUD does not
@@ -1416,27 +1495,11 @@ func _advance_era() -> void:
 		_era_unlock_ms = now + REPEAT_GUARD_MS
 
 
-func _buy_turret() -> void:
-	## Key Q mounts the era's primary turret choice.
+func _buy_turret(choice: int = 0) -> void:
 	if _blocked_by_pause():
 		return
 	var now := Time.get_ticks_msec()
-	if now >= _turret_unlock_ms and battle.buy_turret(Battle.SIDE_PLAYER):
-		_turret_unlock_ms = now + REPEAT_GUARD_MS
-
-
-func _buy_turret_choice(choice_index: int) -> void:
-	## A turret choice button mounts that choice of the player's current era. The
-	## index is read against the era on show at press time, so a button built for
-	## the first era mounts the third era's third choice once the era has turned.
-	if _blocked_by_pause():
-		return
-	var choices: Array = battle.data.turrets_for_era(battle.era_index(Battle.SIDE_PLAYER))
-	if choice_index < 0 or choice_index >= choices.size():
-		return
-	var now := Time.get_ticks_msec()
-	if now >= _turret_unlock_ms and battle.buy_turret(Battle.SIDE_PLAYER,
-			String(choices[choice_index].get("id", ""))):
+	if now >= _turret_unlock_ms and battle.buy_turret(Battle.SIDE_PLAYER, choice):
 		_turret_unlock_ms = now + REPEAT_GUARD_MS
 
 
@@ -1475,32 +1538,9 @@ func _refresh() -> void:
 		enemy_era_label, int(enemy["units"]), battle.population_cap(),
 		int(enemy["base_health"]), int(enemy["base_max_health"])]
 	_refresh_era_button()
-	var max_turrets := int(battle.data.balance.get("battlefield", {}).get(
-		"turret_max_slots", 3))
 	var current_turrets := int(player.get("turrets", 0))
-	# The turret choices of the era on show (issue #170): exactly the current era's
-	# 3, re-labelled here so an advance swaps the offer at once. Built turrets from
-	# an older era stay mounted and sellable; they are not offered for purchase.
-	var choices: Array = battle.data.turrets_for_era(battle.era_index(Battle.SIDE_PLAYER))
-	var primary_name := String(choices[0].get("name", "Turret")) if not choices.is_empty() else "Turret"
-	for choice_index in range(_turret_buttons.size()):
-		var turret_button: Button = _turret_buttons[choice_index]
-		if choice_index >= choices.size():
-			turret_button.visible = false
-			continue
-		var choice: Dictionary = choices[choice_index]
-		var choice_id := String(choice.get("id", ""))
-		turret_button.visible = true
-		turret_button.text = String(choice.get("name", "Turret")) \
-			+ (" [Q]" if choice_index == 0 else "")
-		turret_button.tooltip_text = ("Mount the %s turret (%d gold) on your base tower. %s "
-			+ "It fires on the nearest enemy in range. Click to mount this choice; "
-			+ "Key Q mounts %s.") % [String(choice.get("name", "Turret")),
-			int(choice.get("cost", 0)), String(choice.get("blurb", "")), primary_name]
-		turret_button.disabled = not bool(battle.can_buy_turret(
-			Battle.SIDE_PLAYER, choice_id)["ok"])
+	_refresh_turret_buttons()
 	if _sell_turret_button != null:
-		_sell_turret_button.text = "Sell %d/%d [E]" % [current_turrets, max_turrets]
 		_sell_turret_button.disabled = current_turrets <= 0
 		# A greyed button that says nothing leaves the player guessing; when no turret is
 		# mounted the tooltip says so instead of only the standing explanation.
@@ -1600,10 +1640,9 @@ func _refresh_era_button() -> void:
 	var next := battle.data.era(battle.era_index(Battle.SIDE_PLAYER) + 1)
 	var next_name := String(next.get("name", "the next era"))
 	_era_button.tooltip_text = ("Advance to %s at %d experience. Experience comes from "
-		+ "fighting, so the bank is not touched. Unlocks that era's 3 units, its turret "
-		+ "choices and era special, and raises your base health pool. Previous-era units "
-		+ "on the field are cleared on both sides and queued orders for them are "
-		+ "refunded; built turrets stay standing. Key R.") % [next_name, int(needed)]
+		+ "fighting, so the bank is not touched. Unlocks that era's units and turrets, "
+		+ "clears earlier-era units on the field (both sides) and refunds their queued "
+		+ "orders, and raises your base health pool. Key R.") % [next_name, int(needed)]
 	var check := battle.can_advance_era(Battle.SIDE_PLAYER)
 	var xp := int(battle.experience(Battle.SIDE_PLAYER))
 	# The face says how close the experience is; the enabled state follows the battle's
@@ -1629,10 +1668,10 @@ func _rebuild_roster() -> void:
 	_cards.clear()
 	var section: Dictionary = battle.data.recruitment()
 	var roster := battle.data.roster(_roster_era)
-	# One row, always: an icon and a price is a narrow card, so the current era's
-	# three units fit across the bar without wrapping, without scrolling and without
-	# clipping a card at the panel edge (BETA_DECISIONS, "Pixel HUD & Cards"). The width is the
-	# bar's divided by the roster, capped so three cards do not stretch into three banners.
+	# One row, always: an era's three cards (issue #170) fit across the bar without
+	# wrapping, without scrolling and without clipping a card at the panel edge
+	# (BETA_DECISIONS, "Pixel HUD & Cards"). The width is the bar's divided by the roster,
+	# capped so three cards do not stretch into three banners.
 	var columns: int = clampi(roster.size(), 1, ROSTER_MAX_COLUMNS)
 	var rows: int = int(ceil(float(roster.size()) / float(maxi(columns, 1))))
 	var card_width: float = minf(ROSTER_CARD_WIDTH_MAX,
@@ -1660,6 +1699,9 @@ func _rebuild_roster() -> void:
 		_cards.append(card)
 		slot += 1
 	_refresh_cards()
+	# The turret choices are part of the same era offer, so they are rebuilt on the same
+	# era change: after an advance the bar shows the new era's units and turrets together.
+	_rebuild_turrets()
 
 
 func _card_height(_compact: bool) -> float:
@@ -1771,6 +1813,11 @@ func _on_era_advanced(side: int, era_index: int) -> void:
 	# the interface changes.
 	_theme_era = ""
 	_apply_era_theme()
+	if side == Battle.SIDE_PLAYER and _roster_row != null:
+		# The new era's units and turrets are trainable from this instant (issue #170), so
+		# the bar is rebuilt now rather than on the next refresh frame: a card from the
+		# previous era must never outlive the advance that retired it.
+		_rebuild_roster()
 	_era_cue.visible = true
 	_era_cue_timer = float(battle.data.presentation().get("era_banner_seconds", 2.0))
 	# The same moment in the event log, so a player who looked away from the banner still

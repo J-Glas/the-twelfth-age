@@ -65,8 +65,8 @@ class PlaytestChecks(unittest.TestCase):
     def test_era_xp_progress_bar_and_card_highlight(self):
         # Issue #17 UX batch: the player status strip carries a visible XP progress bar
         # toward the next era (PR #29's XP-only advance), the hovered/focused unit card is
-        # marked on its face, the pause-sheet key hint matches the current-era 1-3 roster
-        # (issue #170), and the Sell button says when no turret is mounted.
+        # marked on its face, the pause-sheet key hint matches the exact-era 1-3 roster (issue #170),
+        # and the Sell button says when no turret is mounted.
         hud = (SCRIPTS / "hud.gd").read_text(encoding="utf-8")
         build = body("hud", "_build")
         self.assertIn("_xp_bar = _xp_progress_bar(player_stack)", build)

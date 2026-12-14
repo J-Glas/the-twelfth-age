@@ -51,7 +51,17 @@
     "special_ready": 1.0,
     "specials_fired": 0,
     "supplies": 334.0,
+    "trainable_units": [
+     "arcane_automaton",
+     "arcane_alchemist",
+     "arcane_paladin"
+    ],
     "trained": 4,
+    "turret_choices": [
+     "sunfire_obelisk",
+     "arcane_mortar",
+     "rune_bastion"
+    ],
     "turrets": 1,
     "units": 0
    },
@@ -70,7 +80,17 @@
     "special_ready": 1.0,
     "specials_fired": 0,
     "supplies": 238.0,
+    "trainable_units": [
+     "mythic_minotaur",
+     "mythic_sun_archer",
+     "mythic_hoplite"
+    ],
     "trained": 4,
+    "turret_choices": [
+     "olympus_ballista",
+     "bronze_spear_tower",
+     "olympus_catapult"
+    ],
     "turrets": 1,
     "units": 0
    }
@@ -172,5 +192,5 @@
   }
  ],
  "verify_with": "powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite sim",
- "_reason": "Re-recorded after the intentional balance changes that landed after the issue #25 recording (2f4741e) and moved the fixed-seed trajectory: ec937db halved ages.json supply_per_second (5.5/7.0/9.0 -> 2.75/3.5/4.5) for the 10-15 min pacing, and the issue #24 Sun Archer role change added preferred_target/kite_radius targeting and moved the slash-vs-plate multiplier 1.0 -> 0.9. The scenario file is unmodified (scenario_sha256 unchanged) and determinism is intact: two runs in separate processes agree on fingerprint and closing state. Gate unchanged: the sim suite still fails on any future drift. Re-recorded for issue #170 (era roster replacement): advancing now clears previous-era units on both sides and refunds queued old-era orders, which changes the trajectory at the enemy advance (step 3240) and leaves both armies empty at the close. Scenario file unmodified (scenario_sha256 unchanged); two runs in separate processes agree, as the sim suite checks."
+ "_reason": "Re-recorded for issue #170 (era roster replacement): advancing now clears earlier-era field units on both sides and refunds their queued orders, and the era's primary turret remains buy_turret's default choice. The golden scenario is unmodified (scenario_sha256 unchanged); the enemy advance at step 3240 now clears the remaining Mythic units instead of leaving them fighting beside Arcane ones, which moves the trajectory. Determinism is intact: the sim suite replays the match in-process and in a second process and compares all three values. Gate unchanged: any future drift still fails the sim suite."
 }

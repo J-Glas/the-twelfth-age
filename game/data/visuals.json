@@ -657,8 +657,14 @@
    "orbital_railgun": "plasma",
    "orbital_colossus": "shell",
    "olympus_ballista": "bolt",
+   "bronze_spear_tower": "bolt",
+   "olympus_catapult": "stone",
    "sunfire_obelisk": "shell",
-   "ion_pod": "plasma"
+   "arcane_mortar": "shell",
+   "rune_bastion": "shell",
+   "ion_pod": "plasma",
+   "plasma_lance_pylon": "plasma",
+   "orbital_rail_turret": "plasma"
   },
   "sprites": {
    "_about": "The delivered shot drawings (batch 04), one per weapon family named in `shapes`. Each is drawn at the `length` and `width` its shape already declares, so the art cannot outgrow the silhouette a test measures.",

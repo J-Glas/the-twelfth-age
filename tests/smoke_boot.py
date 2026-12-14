@@ -230,7 +230,19 @@ def check_static_boot_surface(log: SmokeLog) -> dict:
     special_rows = specials.get("specials", [])
     log.check(len(eras) == 3, "ages.json declares 3 locked eras", str(len(eras)))
     log.check(len(unit_rows) == 9, "units.json declares 9 units", str(len(unit_rows)))
-    log.check(len(structure_rows) == 9, "structures.json declares 3 turret choices per era (9 total)", str(len(structure_rows)))
+    log.check(
+        len(structure_rows) == 9,
+        "structures.json declares 9 era turret choices",
+        str(len(structure_rows)),
+    )
+    for era in eras:
+        era_id = str(era.get("id", "?"))
+        choices = era.get("turrets", [])
+        log.check(
+            len(choices) == 3,
+            f"ages.json era {era_id} declares 3 turret choices",
+            str(len(choices)),
+        )
     log.check(len(special_rows) == 3, "specials.json declares 3 era specials", str(len(special_rows)))
 
     starting_supplies = float(balance.get("economy", {}).get("starting_supplies", 0.0))

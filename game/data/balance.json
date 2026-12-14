@@ -308,11 +308,16 @@
   "cost_spread_minimum": 2.0
  },
  "recruitment": {
-  "_about": "The recruitment bar explains itself (REQ-I03): each card names its unit, states the cost it costs, draws its role as characters and names the key that trains it. `shortcut_keys` is one declared key per card, read in roster order, so no two cards on the bar can share one; it holds three, the current era's roster (issue #170: exactly 3 trainable units per era, keys 1-3), so every card the bar ever builds has its own key. `role_glyphs` maps a unit's role to the characters drawn on its card, so the role reads without an image and without depending on colour. `siege_splash_radius` is what makes a ranged row read as siege: a unit whose splash reaches that radius damages an area, and the card says so instead of calling it ranged. `card_min_width` is the width one card asks for, and `available_text` is what an affordable card says in the place where an unavailable one states its reason.",
+  "_about": "The recruitment bar explains itself (REQ-I03): each card names its unit, states the cost it costs, draws its role as characters and names the key that trains it. `shortcut_keys` is one declared key per card, read in roster order, so no two cards on the bar can share one; it holds exactly three (issue #170): an era offers exactly its own three units on keys 1-3, so the longest bar the game builds still gives every card its own key. `turret_shortcut_keys` declares one key per turret choice of the current era (Q/W/T), read in `turrets` order. `role_glyphs` maps a unit's role to the characters drawn on its card, so the role reads without an image and without depending on colour. `siege_splash_radius` is what makes a ranged row read as siege: a unit whose splash reaches that radius damages an area, and the card says so instead of calling it ranged. `card_min_width` is the width one card asks for, and `available_text` is what an affordable card says in the place where an unavailable one states its reason.",
   "shortcut_keys": [
    "1",
    "2",
    "3"
+  ],
+  "turret_shortcut_keys": [
+   "Q",
+   "W",
+   "T"
   ],
   "role_labels": {
    "_about": "What a role is called on a card and in the status line, in the words docs/GAME_DESIGN_SPEC.md §2 uses (Melee / Ranged / Heavy). The id stays `siege` because it is the data key the combat matrix, the glyph table and the golden match fingerprint read; this table is the display name for that id. The card used to print the raw id, so the interface said 'siege' where the spec says Heavy - the same leak the guide's role labels had.",
