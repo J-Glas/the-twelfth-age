@@ -311,8 +311,12 @@ func spawn(kind: String, x: float, y: float, colour: Color, guaranteed := false,
 		node.add_child(shard)
 	# On the effect layer with the damage numbers, above every body on the field: an effect
 	# hidden behind the unit it belongs to is the one thing this must not be (REQ-G06).
+	var soft_entry := variant != "" or kind == "dust" or kind == "recruit"
+	node.modulate.a = 0.0 if soft_entry else 1.0
+	node.scale = Vector2.ONE * 0.85
 	_layer.add_child(node)
 	effects.append({
+		"soft_entry": soft_entry,
 		"kind": kind,
 		"node": node,
 		"t": 0.0,
@@ -473,7 +477,8 @@ func spawn_reward_popup(target, gold: float, xp: float) -> void:
 
 
 func tick(delta: float) -> void:
-	for entry in effects.duplicate():
+	for i in range(effects.size() - 1, -1, -1):
+		var entry: Dictionary = effects[i]
 		entry["t"] = float(entry["t"]) + delta
 		var life := float(entry["life"])
 		var progress: float = clamp(float(entry["t"]) / life, 0.0, 1.0)
@@ -481,17 +486,20 @@ func tick(delta: float) -> void:
 		if is_instance_valid(node):
 			node.position = Vector2(float(entry["x"]) + float(entry["drift"]) * progress,
 				float(entry["y"]) - float(entry["rise"]) * progress)
-			node.modulate.a = 1.0 - progress
-			node.scale = Vector2.ONE * lerpf(0.85, 1.15, progress)
+			var eased := smoothstep(0.0, 1.0, progress)
+			var onset := smoothstep(0.0, 0.15, progress) if entry["soft_entry"] else 1.0
+			node.modulate.a = onset * (1.0 - eased)
+			node.scale = Vector2.ONE * lerpf(0.85, 1.15, eased)
 		if float(entry["t"]) >= life:
 			# Self-freeing: nothing outside this list ever has to remember an effect.
 			if is_instance_valid(node):
 				node.queue_free()
-			effects.erase(entry)
+			effects.remove_at(i)
 
 
 func tick_floating(delta: float) -> void:
-	for entry in floating.duplicate():
+	for i in range(floating.size() - 1, -1, -1):
+		var entry: Dictionary = floating[i]
 		entry["t"] = float(entry["t"]) + delta
 		var node: Label = entry["node"]
 		if is_instance_valid(node):
@@ -500,7 +508,7 @@ func tick_floating(delta: float) -> void:
 		if float(entry["t"]) > 0.9:
 			if is_instance_valid(node):
 				node.queue_free()
-			floating.erase(entry)
+			floating.remove_at(i)
 
 
 func clear() -> void:
