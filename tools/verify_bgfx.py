@@ -58,7 +58,7 @@ def main():
         len(DATA) != 12
         or len(expected) != 29
         or {p.name for p in files} != set(expected)
-        or total > 3000000
+        or total >= 1500000
     )
     print("| Sheet | Frames | px/frame | kB | RGBA colors | Seam % | Result |")
     print("|---|---:|---:|---:|---:|---:|---|")
