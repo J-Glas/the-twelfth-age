@@ -46,6 +46,19 @@
 *.sh        text eol=lf
 *.py        text eol=lf
 *.ps1       text eol=crlf
+
+# PR #202 restoration: these eight files carry CRLF blobs at the PR base
+# (4137c0d), see "Existing files keep the line endings they were committed
+# with" above. -text keeps a Linux `git add -A` from renormalising them to
+# LF index blobs and turning the PR diff into whole-file line noise.
+scripts/bootstrap.ps1              -text
+scripts/export_windows.ps1         -text
+scripts/fetch_export_templates.ps1 -text
+scripts/package_windows_zip.ps1    -text
+scripts/run_vibe_tasks.ps1         -text
+scripts/shoot.ps1                  -text
+scripts/verify_export.ps1          -text
+tests/run_suites.ps1               -text
 *.json      text
 *.md        text
 *.yml       text

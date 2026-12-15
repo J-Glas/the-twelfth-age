@@ -1,3 +1,7 @@
+SUPERSEDED 2026-12-15 by preview/PR-202.gif (see preview/PR-202-capture.txt):
+the six-second capture at 7d8adf489d9eb8eaf24f86f42c87f950468c3d02 was
+produced and verified. Original blocker record follows for provenance.
+
 PR #202 | BLOCKED | 2026-12-15
 git rev-parse origin/agentops/task-417-codex
 7d8adf489d9eb8eaf24f86f42c87f950468c3d02

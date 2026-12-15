@@ -1,0 +1,61 @@
+PR #202 six-second preview capture | PASS | 2026-12-15
+
+Source commit (PR #202 head, origin/agentops/task-417-codex):
+7d8adf489d9eb8eaf24f86f42c87f950468c3d02
+Extracted with: git archive 7d8adf489d9eb8eaf24f86f42c87f950468c3d02 | tar -x -C .capture429/pr202
+A temporary harness game/tests/capture_video.gd existed only in that
+extracted tree (built like game/tests/capture.gd: seed 4, era 1, real AI,
+42 s synchronous pre-roll to the first clash, camera locked to lane centre
+0.5, era held by zeroing XP each frame, player special fired at harness
+frame 60). It is not part of the shipped tree.
+
+Runner: Linux x86_64, Godot 4.7.2.stable.official.ed1daf0bf (godot).
+Headless was verified unsuitable first: --headless capture.gd fails with
+"Parameter t is null" (dummy rasterizer, Stage 03 rule), so this was an
+authorized interactive pass on a virtual display only.
+
+Xvfb was not installed system-wide. Debian trixie packages xvfb,
+xserver-common, libxfont2, libxkbfile1, libfontenc1, libunwind8, xauth,
+x11-xkb-utils and xkb-data were downloaded from the configured Debian
+mirror and extracted under .capture429/root. Xvfb ran as:
+  unshare -rm sh -c 'mount -t overlay overlay -o lowerdir=/usr/bin,upperdir=<root>/.capture429/ov/bin-upper,workdir=<root>/.capture429/ov/bin-work /usr/bin && exec <root>/.capture429/root/usr/bin/Xvfb :99 -screen 0 1280x720x24 -ac -nolisten tcp -xkbdir <root>/.capture429/root/usr/share/X11/xkb'
+(The user-namespace overlay only supplies the hard-coded /usr/bin/xkbcomp
+path on this read-only /usr/bin; no system files were changed. The game
+window opened at 0,0 on :99, i.e. never on a real desktop.)
+
+Import:
+  godot --headless --path .capture429/pr202/game --import
+
+Capture (final take; an earlier take without the era hold was rejected
+because the special's XP advanced the era mid-clip and cleared the lane):
+  DISPLAY=:99 godot --path .capture429/pr202/game --display-driver x11 \
+    --rendering-driver opengl3 --rendering-method gl_compatibility \
+    --position 0,0 --windowed \
+    --write-movie $PWD/.capture429/frames/full/movie.png \
+    --fixed-fps 30 --quit-after 180 \
+    --script res://tests/capture_video.gd -- \
+    --sim=42 --era=1 --camera=0.5 --special-at=60
+Godot log: "180 frames at 30 FPS (movie length: 00:00:06:00)",
+"special fired at frame 60: true", OpenGL Mesa llvmpipe (Compatibility).
+
+Encode (Pillow 13.0.0, the available encoder; ffmpeg is absent):
+  Pillow: 180 PNG frames -> P/ADAPTIVE 256 colours, save_all GIF,
+  duration pattern [30,30,40] ms repeated 60x, loop=0, optimize=False.
+Artifact: preview/PR-202.gif
+  1280x720, 180 frames, 6000 ms total, 12894345 bytes
+  sha256 4fe23bdbbd00843540d992a630180ff588f6672bf9b870eae31188ec1432c7e9
+
+Verification:
+- Motion: all 179 consecutive frame pairs differ (320x180 downscaled
+  mean abs diff min 0.498, avg 1.108, max 5.701); entity count stays
+  14-19 across the clip; HUD match clock advances 0:42 -> 0:48.
+- FX (visual check of source frames 0/59/65/90/179 and GIF frame 65):
+  melee clash with damage numbers at frame 0; Wrath of the Sky special
+  lands around frames 59-71 with lightning columns, damage numbers
+  (34/95) and kill rewards (+9g +5 XP); corpses fall; survivors walk on
+  (attack->walk, the PR #202 smoothing change); fresh waves enter from
+  both sides by the final frame.
+- GIF vs source PNG mean abs diff at sampled frames 0/59/65/90/179 is
+  1.02-1.27 (0-255 scale), i.e. palette quantization only.
+Result: PASS - visible continuous motion and FX in a six-second clip
+rendered by Godot 4.7.2 at the requested commit.
