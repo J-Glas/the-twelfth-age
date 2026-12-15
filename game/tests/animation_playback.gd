@@ -6,6 +6,7 @@ const BATTLE_SCENE := preload("res://scenes/battle.tscn")
 static func run(suite) -> void:
 	suite.check(GameData.shared().eras.size() == 12, "playback covers all twelve eras")
 	_test_clocks(suite)
+	_test_walk_after_lethal_release(suite)
 	for era in range(GameData.shared().eras.size()):
 		var battle := BATTLE_SCENE.instantiate() as Battle
 		battle.setup({"seed": 7, "no_hud": true, "enemy_ai": false})
@@ -69,6 +70,44 @@ static func _test_clocks(suite) -> void:
 	suite.check(target.anim.modulate.a < 0.01, "the corpse fades before removal")
 	battle._process(0.02)
 	suite.check(not battle.entities.has(target), "the completed corpse leaves the field")
+	battle.free()
+
+
+static func _test_walk_after_lethal_release(suite) -> void:
+	var battle := BATTLE_SCENE.instantiate() as Battle
+	battle.setup({"seed": 7, "no_hud": true, "enemy_ai": false, "player_ai": false})
+	suite.root.add_child(battle)
+	battle.set_process(false)
+	var unit := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 500.0)
+	var target := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 530.0)
+	# One hit is lethal, so the release itself kills the only nearby enemy.
+	target.health = 1.0
+	battle._fire(unit, target)
+	battle._tick_pending_attack(unit, unit.pending_timer - 0.001)
+	battle._sync_views()
+	var impact := floori(unit.anim.sprite_frames.get_frame_count("attack")
+		* battle._attack_release_fraction())
+	suite.check(unit.anim.frame < impact and target.alive,
+		"windup precedes the lethal release")
+	battle._tick_pending_attack(unit, 0.002)
+	battle._sync_views()
+	suite.check(not target.alive and unit.anim.animation == "attack"
+		and unit.anim.frame == impact,
+		"lethal release displays the impact frame",
+		"%s frame %d" % [unit.anim.animation, unit.anim.frame])
+	# Nothing is left to fight: the attacker walks on during its recovery.
+	battle._process(0.01)
+	suite.check(unit.cooldown > 0.0 and unit.anim.animation == "walk"
+		and unit.anim.is_playing(),
+		"targetless attacker blends back to walk during recovery",
+		"%s cooldown %.3f" % [unit.anim.animation, unit.cooldown])
+	var phase := unit.walk_phase
+	var x := unit.x
+	battle._process(0.05)
+	suite.check(unit.cooldown > 0.0 and unit.anim.animation == "walk"
+		and unit.x > x and not is_equal_approx(unit.walk_phase, phase),
+		"stride advances from travel while cooldown is still positive",
+		"phase %.4f -> %.4f" % [phase, unit.walk_phase])
 	battle.free()
 
 

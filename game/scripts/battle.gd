@@ -3884,6 +3884,13 @@ func _sync_views() -> void:
 				_play(f, "death")
 			elif f.pending_timer >= 0.0 or f.released:
 				_play(f, "attack")
+			# After the release frame, a unit with nothing left to fight walks on
+			# during its cooldown instead of finishing the swing in place. A held
+			# target (including a kiting archer backing away) keeps the recovery.
+			elif f.anim.animation == "attack" and f.state == "advance" \
+					and (f.target == null or not f.target.alive) \
+					and not is_zero_approx(travel):
+				_play(f, "walk")
 			elif f.anim != null and f.anim.animation == "attack" and f.anim.is_playing():
 				if f.cooldown <= 0.0:
 					_play(f, "idle")
