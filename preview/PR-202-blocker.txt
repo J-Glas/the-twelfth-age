@@ -1,0 +1,27 @@
+PR #202 | BLOCKED | 2026-12-15
+git rev-parse origin/agentops/task-417-codex
+7d8adf489d9eb8eaf24f86f42c87f950468c3d02
+Local branch pointed to 06accbb8225ae95269a004d622c7e4db061a41e9.
+Used git archive of the requested remote SHA for isolated checks.
+
+uname -m
+x86_64
+command -v godot godot4 pwsh Xvfb ffmpeg ruff gdlint jscpd gitleaks
+(no output, exit 1)
+
+curl -fsSL --max-time 45 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o .capture426/bin/godot.zip
+curl: (6) Could not resolve host: github.com
+Retry with network permission
+CreateProcess { message: "Rejected(\"approval request failed\")" }
+
+PASS python3 tests/animation_data_check.py (2427 checks)
+PASS python3 tests/animation_audit_check.py (1257 checks)
+PASS python3 tests/test_animation_state_machine.py (18 tests)
+PASS python3 tests/controller_check.py (44 checks)
+PASS python3 scripts/generate_third_party_notices.py --check (after including root THIRD_PARTY_NOTICES.md in archive)
+
+BLOCKED tests/run_suites.ps1 -Suite all and Godot --headless --check-only
+BLOCKED ruff check, gdlint game, jscpd, gitleaks
+NOT VERIFIED engine playback, FX and six-second capture. No GIF or MP4 produced.
+Resume with the official Linux build available locally and an authorized rendering display.
+Stage 03 documents that the headless display has no rasterizer.
