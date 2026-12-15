@@ -4,6 +4,8 @@ const BATTLE_SCENE := preload("res://scenes/battle.tscn")
 
 
 static func run(suite) -> void:
+	suite.check(GameData.shared().eras.size() == 12, "playback covers all twelve eras")
+	_test_clocks(suite)
 	for era in range(GameData.shared().eras.size()):
 		var battle := BATTLE_SCENE.instantiate() as Battle
 		battle.setup({"seed": 7, "no_hud": true, "enemy_ai": false})
@@ -24,43 +26,95 @@ static func run(suite) -> void:
 		battle.free()
 
 
+static func _test_clocks(suite) -> void:
+	var battle := BATTLE_SCENE.instantiate() as Battle
+	battle.setup({"seed": 7, "no_hud": true, "enemy_ai": false, "player_ai": false})
+	suite.root.add_child(battle)
+	battle.set_process(false)
+	var unit := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 500.0)
+	battle._process(0.05)
+	var first := unit.walk_phase
+	battle.time_scale = 2.0
+	battle._process(0.025)
+	suite.check(first > 0.0 and is_equal_approx(unit.walk_phase, first * 2.0),
+		"equal distance at 1x and 2x advances the same stride")
+	var pose := unit.anim.sprite_frames.get_frame_texture("walk", unit.anim.frame)
+	var transform := unit.anim.transform
+	battle._sync_views()
+	suite.check(unit.anim.animation == "idle" and unit.transition_ghost != null
+		and unit.transition_ghost.texture == pose and unit.transition_ghost.transform == transform,
+		"a blocked advance blends from the exact walking pose")
+	battle._tick_animation_blends(unit.blend_duration * 0.25)
+	suite.check(is_equal_approx(unit.anim.self_modulate.a, 0.15625),
+		"the first quarter of the transition eases in")
+	var target := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 530.0)
+	var health := target.health
+	battle._fire(unit, target)
+	battle._tick_pending_attack(unit, unit.pending_timer - 0.001)
+	battle._sync_views()
+	var impact := floori(unit.anim.sprite_frames.get_frame_count("attack")
+		* battle._attack_release_fraction())
+	suite.check(unit.anim.frame < impact and target.health == health,
+		"the last windup pose precedes both impact and damage")
+	battle._tick_pending_attack(unit, 0.002)
+	battle._sync_views()
+	suite.check(unit.anim.frame == impact and target.health < health,
+		"the release step displays the impact frame and deals damage")
+	battle.force_damage(target, target.max_health * 2.0)
+	battle._process(0.41)
+	suite.check(target.anim.frame == target.anim.sprite_frames.get_frame_count("death") - 1
+		and not target.anim.is_playing() and target.anim.modulate.a > 0.9,
+		"death reaches its final pose before fading")
+	battle._process(0.28)
+	suite.check(target.anim.modulate.a < 0.01, "the corpse fades before removal")
+	battle._process(0.02)
+	suite.check(not battle.entities.has(target), "the completed corpse leaves the field")
+	battle.free()
+
+
 static func _test_duel(suite, battle: Battle, unit_id: String) -> void:
 	var left := battle.spawn_unit_at(Battle.SIDE_PLAYER, unit_id, 900.0)
 	var right := battle.spawn_unit_at(Battle.SIDE_ENEMY, unit_id, 1600.0)
 	var pair := [left, right]
 	battle._process(0.01)
 	suite.check(left.x > 900.0 and right.x < 1600.0, "%s advances" % unit_id)
-	await _expect_motion(suite, pair, "walk")
+	await _expect_motion(suite, battle, pair, "walk")
 	for fighter in pair:
 		battle.force_damage(fighter, 1.0)
 	battle._process(0.01)
-	await _expect_motion(suite, pair, "hit")
+	await _expect_motion(suite, battle, pair, "hit")
 	# Hold in range outside the kite radius, then close for the actual exchange.
 	right.x = left.x + left.radius + right.radius + left.kite_radius + 1.0
 	for fighter in pair:
 		fighter.cooldown = fighter.attack_interval
 		fighter.hurt_timer = 0.0
 	battle._process(0.01)
-	await _expect_motion(suite, pair, "idle")
+	await _expect_motion(suite, battle, pair, "idle")
 	right.x = left.x + left.radius + right.radius
 	for fighter in pair:
 		fighter.cooldown = 0.0
 	battle._process(0.01)
 	battle._process(0.01)
-	await _expect_motion(suite, pair, "attack")
+	await _expect_motion(suite, battle, pair, "attack")
 	for fighter in pair:
 		battle.force_damage(fighter, fighter.max_health * 2.0)
 	battle._process(0.01)
-	await _expect_motion(suite, pair, "death")
+	await _expect_motion(suite, battle, pair, "death")
 
 
-static func _expect_motion(suite, pair: Array, cycle: String) -> void:
+static func _expect_motion(suite, battle: Battle, pair: Array, cycle: String) -> void:
 	# A matching animation name alone also passes for a stopped or frozen sprite.
 	var deadline := Time.get_ticks_msec() + 1500
 	for fighter in pair:
 		var sprite: AnimatedSprite2D = fighter.anim
 		var started := sprite.animation == cycle and sprite.is_playing()
+		var steps := 0
 		while started and sprite.frame == 0 and Time.get_ticks_msec() < deadline:
+			if cycle in ["walk", "attack", "death"]:
+				if steps >= 120:
+					break
+				battle._process(0.01)
+				steps += 1
 			await suite.process_frame
 		suite.check(started and sprite.animation == cycle and sprite.frame > 0,
 			"%s side %d plays %s" % [fighter.unit_id, fighter.side, cycle],
