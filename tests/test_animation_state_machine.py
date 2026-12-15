@@ -1,6 +1,6 @@
-"""Headless animation state-machine tests for the three working eras (0, 1, 2).
+"""Headless animation state-machine tests for the twelve playable eras.
 
-Drives a faithful Python model of the animation wiring in `game/scripts/battle.gd`
+Drives a reference Python model of the animation wiring in `game/scripts/battle.gd`
 (`_unit_think`, `_fire`, `_apply_damage`, `_kill`, `_play`, `_sync_views`,
 `_tick_turret_frames`) against the real data in `game/data/*.json` and
 `game/assets/units/units_manifest.json`, and asserts the expected states and
@@ -8,18 +8,18 @@ transitions for one representative unit per era plus the per-era turret frame
 machine. Stdlib only, like the other tests/ gates; runs under pytest
 (`python -m pytest tests/ -k animation`) or directly (`python3 tests/test_animation_state_machine.py`).
 
-The model mirrors the GDScript branch-for-branch; where the engine would advance
-the AnimatedSprite between simulation steps, the model advances it once per step
-before `_sync_views`, which is the order the states are asserted in.
+The model checks the delivered frame sets. The engine playback suite exercises
+distance-based poses, release timing, interrupted blends and corpse removal.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import unittest
 from pathlib import Path
 
-from animation_audit_check import decode_png
+from animation_audit_check import _era_art, _resolve_turret_still, decode_png
 
 ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "game"
@@ -34,12 +34,18 @@ TEAMS = {0: "blue", 1: "orange"}  # Battle.SIDE_PLAYER / SIDE_ENEMY -> TeamBadge
 TURRET_FIRE_SECONDS = 0.24  # Battle.TURRET_FIRE_SECONDS
 TURRET_FRAME_COUNT = 4  # ArtLibrary.TURRET_FRAMES: idle, aim, fire, recoil
 
-# One representative unit per era (the era's melee body).
-REPRESENTATIVE = {
-    0: "mythic_hoplite",
-    1: "arcane_paladin",
-    2: "orbital_blade",
-}
+# All six delivered sheets must remain intact. Other eras use the declared stills.
+SHEET_ERAS = {"mythic_dawn", "arcane_empire", "orbital"}
+ERA_ART = _era_art()
+
+
+def turret_asset(era_id: str, suffix: str) -> Path:
+    if era_id in SHEET_ERAS:
+        return STRUCTURES_DIR / f"turret_{era_id}{suffix}_sheet.png"
+    still = _resolve_turret_still(era_id, suffix, ERA_ART)
+    if still is None:
+        raise AssertionError(f"missing turret still for {era_id}{suffix}")
+    return still
 
 
 def load_data(name: str):
@@ -51,14 +57,12 @@ ERAS = load_data("ages")["eras"]
 BALANCE = load_data("balance")
 STRUCTURES = load_data("structures")["structures"]
 MANIFEST = json.loads((UNITS_DIR / "units_manifest.json").read_text(encoding="utf-8"))
-# Every unit of every working era, as (era index, unit id): the audit covers all nine, not a sample.
+# Every unit of every working era, as (era index, unit id): the audit covers all 36, not a sample.
 ALL_UNITS = [(era["index"], unit_id) for era in ERAS for unit_id in era["units"]]
 
 
 def function_body(script: str, name: str) -> str:
     """The text of one GDScript function, from its `func` line to the next one."""
-    import re
-
     match = re.search(rf"^func {re.escape(name)}\b.*?(?=^func |\Z)", script, re.M | re.S)
     return match.group(0) if match else ""
 
@@ -297,9 +301,14 @@ def turret_frame(turret: Fighter, delta: float) -> int:
 class AnimationDataWiringTest(unittest.TestCase):
     """The data and source wiring every era's animations depend on."""
 
-    def test_eras_cover_all_nine_units(self):
+    def test_eras_cover_all_units(self):
         rostered = [u for era in ERAS for u in era["units"]]
-        self.assertEqual(len(ERAS), 3)
+        self.assertEqual(len(ERAS), 12)
+        self.assertEqual(set(ERA_ART), {era["id"] for era in ERAS})
+        self.assertTrue(SHEET_ERAS.issubset(ERA_ART))
+        for era in ERAS:
+            self.assertEqual(len(set(era["units"])), 3)
+            self.assertEqual(len(set(era["turrets"])), 3)
         self.assertEqual(sorted(rostered), sorted(UNITS.keys()))
         for era in ERAS:
             for unit_id in era["units"]:
@@ -339,7 +348,10 @@ class AnimationDataWiringTest(unittest.TestCase):
     def test_game_events_fire_the_cycles(self):
         fire = function_body(BATTLE_SCRIPT, "_fire")
         self.assertIn('_play(attacker, "attack", true)', fire)
-        self.assertIn("attacker.turret_fire = TURRET_FIRE_SECONDS", fire)
+        release = function_body(BATTLE_SCRIPT, "_release_attack")
+        self.assertNotIn("attacker.turret_fire = TURRET_FIRE_SECONDS", fire)
+        self.assertIn("attacker.turret_fire = TURRET_FIRE_SECONDS", release)
+        self.assertIn("attacker.anim.frame = attacker.impact_frame", release)
         damage = function_body(BATTLE_SCRIPT, "_apply_damage")
         self.assertIn('_play(target, "hit", true)', damage)
         self.assertIn('not (target.anim.animation == "attack" and target.anim.is_playing())', damage)
@@ -371,10 +383,17 @@ class AnimationDataWiringTest(unittest.TestCase):
             self.assertGreater(boundary, 0)
             self.assertLess(boundary, int(profile["height"]))
             for team_suffix in ("", "_orange"):
-                sheet = STRUCTURES_DIR / f"turret_{era['id']}{team_suffix}_sheet.png"
+                sheet = turret_asset(era["id"], team_suffix)
                 width, height, color_type, bpp, pixels = decode_png(sheet)
                 self.assertEqual(color_type, 6)
                 self.assertLess(boundary, height)
+                if era["id"] not in SHEET_ERAS:
+                    # Stills can have a continuous shaft across the crop. Both the
+                    # visible module and the clipped portion must contain artwork.
+                    cut = boundary * width * bpp
+                    self.assertTrue(any(pixels[3:cut:bpp]))
+                    self.assertTrue(any(pixels[cut + 3::bpp]))
+                    continue
                 frame_width = width // TURRET_FRAME_COUNT
                 for frame in range(TURRET_FRAME_COUNT):
                     rows = []
@@ -572,19 +591,19 @@ class FullLifecycleSequenceTest(unittest.TestCase):
 class TurretFrameMachineTest(unittest.TestCase):
     """The per-era mounted turret: idle -> aim -> fire -> recoil -> idle."""
 
-    def test_turret_sheets_exist_per_era_and_team(self):
+    def test_turret_assets_exist_per_era_and_team(self):
         for era in ERAS:
             era_id = era["id"]
             for suffix in ("", "_orange"):
-                path = STRUCTURES_DIR / f"turret_{era_id}{suffix}_sheet.png"
+                path = turret_asset(era_id, suffix)
                 self.assertTrue(path.is_file(), f"missing {path}")
 
     def test_frame_machine_sequence(self):
         for era in ERAS:
             with self.subTest(era=era["id"]):
-                turret = Fighter(REPRESENTATIVE[era["index"]], 0, 200.0)
+                turret = Fighter(era["units"][0], 0, 200.0)
                 turret.kind = "turret"
-                enemy = Fighter(REPRESENTATIVE[era["index"]], 1, 200.0 + turret.attack_range)
+                enemy = Fighter(era["units"][0], 1, 200.0 + turret.attack_range)
                 self.assertEqual(turret_frame(turret, 0.01), 0)  # nothing in range: idle
                 turret.target = enemy
                 self.assertEqual(turret_frame(turret, 0.01), 1)  # target held: aim

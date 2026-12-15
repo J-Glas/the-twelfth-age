@@ -558,6 +558,22 @@ func _make_sprite(node_name: String, texture: Texture2D, parent: Node = null) ->
 	return sprite
 
 
+func take_outgoing_art() -> Node2D:
+	# Keep the rendered tiles alive for the era fade without copying their textures.
+	var outgoing := Node2D.new()
+	outgoing.name = "OutgoingField"
+	add_child(outgoing)
+	for part in [_art_field_group, _art_mid_group, _art_ground]:
+		if is_instance_valid(part):
+			part.reparent(outgoing, false)
+	_art_field_group = null
+	_art_mid_group = null
+	_art_field = null
+	_art_mid = null
+	_art_ground = null
+	return outgoing
+
+
 func _clear_art() -> void:
 	## Rebuilding for a new era replaces the plate instead of stacking a second one.
 	for node in [_art_field_group, _art_mid_group, _art_field, _art_mid, _art_ground]:
