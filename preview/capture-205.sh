@@ -2,6 +2,11 @@
 # Run from the repository root on the Linux capture runner.
 set -euo pipefail
 [[ $# == 1 && $1 == -Interactive ]] || { echo "Usage: bash preview/capture-205.sh -Interactive" >&2; exit 2; }
+already_exists() {
+    echo 'preview/PR-205.gif already exists; remove it explicitly to recapture' >&2
+    exit 1
+}
+[[ ! -e preview/PR-205.gif ]] || already_exists
 head=0e26958d1ccf20aa8a16998e46e2bbde2192c3a9
 git diff --exit-code 4137c0d73463422e2030104814a9e6a44203285a "$head" -- game/data
 for tool in godot Xvfb xvfb-run ffmpeg ffprobe; do
@@ -28,7 +33,7 @@ probe() {
 }
 [[ $(probe width,height) == 1280,720 && $(probe nb_frames) == 120 && $(probe duration) == 6.000000 ]]
 mv -n "$gif" preview/
-[[ ! -e "$gif" ]]
+[[ ! -e "$gif" ]] || already_exists
 echo "PR #205 — Walking/Hitting — $head"
 sha256sum preview/PR-205.gif
 echo 'PASS — ffprobe, 1280×720, 120 frames, 6 s. Owner review pending.'
