@@ -71,22 +71,32 @@ def main() -> int:
           "the cue table's file count agrees with the manifest")
 
     specials = read_json(GAME / "data" / "specials.json").get("specials", [])
-    check(len(specials) == 3 and all(row.get("sound") == "special" for row in specials),
-          "all three era specials fire the dedicated special cue")
+    era_ids = [row["id"] for row in read_json(GAME / "data" / "ages.json").get("eras", [])]
+    check(len(specials) == len(era_ids) == 12
+          and all(row.get("sound") == "special" for row in specials),
+          "all twelve era specials fire the dedicated special cue")
     special = rows.get("special", {})
     check(special.get("event") == "special.era_special",
           "the special cue has its own deterministic sound event")
     special_variants = special.get("variants", [])
+    covered = {row.get("era") for row in special_variants}
+    # The pack ships three dedicated takes; AudioDirector._pick falls back to the
+    # nearest covered era on the ages ladder, so every one of the twelve eras must
+    # resolve to a take and the covered set must be exactly the shipped three.
+    def nearest_covered(era: str) -> str:
+        at = era_ids.index(era)
+        return min(covered, key=lambda c: (abs(era_ids.index(c) - at), era_ids.index(c)))
     check(len(special_variants) == 3
-          and {row.get("era") for row in special_variants}
-          == {"mythic_dawn", "arcane_empire", "orbital"},
-          "the special cue has one dedicated take for each game era")
+          and covered == {"mythic_dawn", "arcane_empire", "orbital"}
+          and all(nearest_covered(era) in covered for era in era_ids),
+          "the special cue's three dedicated takes cover all twelve eras by nearest era",
+          str({era: nearest_covered(era) for era in era_ids}))
     special_sounds = [sound for sound in sounds if sound["event"] == "special.era_special"]
     check(len(special_sounds) == 3
           and len({sound["sha256"] for sound in special_sounds}) == 3
           and all(sound["file"].startswith("sfx/progression/era_special_")
                   for sound in special_sounds),
-          "the three era-special takes are distinct generated assets")
+          "the three dedicated era-special takes are distinct generated assets")
 
     hash_problems = []
     format_problems = []
@@ -154,7 +164,7 @@ def main() -> int:
     check(len(sheet_specials) == 3
           and {entry.get("era") for entry in sheet_specials}
           == {"mythic_dawn", "arcane_empire", "orbital"},
-          "the SFX sheet includes every dedicated era-special take")
+          "the SFX sheet includes every dedicated era-special take (nearest-era cover)")
     sheet_problems = []
     sheet_pcm, channels, width, rate = wav_samples(sheet)
     frames = len(sheet_pcm) // channels
@@ -199,9 +209,14 @@ def main() -> int:
     check(not unlicensed, "every shipped WAV has a recorded licence entry",
           ", ".join(sorted(set(unlicensed))[:4]))
     director = (GAME / "scripts" / "audio_director.gd").read_text(encoding="utf-8")
-    check("const DEFAULT_MUSIC_VOLUME := 0.3" in director
-          and "var music_volume: float = DEFAULT_MUSIC_VOLUME" in director,
-          "music starts enabled at the sane default volume")
+    # Owner defaults 2026-12-14: music .7 / ambience .5 / sfx .8, each slider 0-100%.
+    check("const DEFAULT_MUSIC_VOLUME := 0.7" in director
+          and "var music_volume: float = DEFAULT_MUSIC_VOLUME" in director
+          and "const DEFAULT_AMBIENCE_VOLUME := 0.5" in director
+          and "var ambience_volume: float = DEFAULT_AMBIENCE_VOLUME" in director
+          and "const DEFAULT_SFX_VOLUME := 0.8" in director
+          and "var sfx_volume: float = DEFAULT_SFX_VOLUME" in director,
+          "music/ambience/sfx start enabled at the locked default volumes .7/.5/.8")
 
     render = subprocess.run(
         [sys.executable, str(GENERATOR), "--check"],

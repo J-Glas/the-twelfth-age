@@ -73,7 +73,31 @@
   }
  },
  "eras": {
+  "stone_age": {
+   "sky_top": "#1d2231",
+   "sky_bottom": "#574e50",
+   "sun": "#f6dfb0",
+   "far_fill": "#2a2f3e",
+   "far_rim": "#4c4257",
+   "mid_fill": "#3b3a33",
+   "mid_rim": "#6b6350",
+   "ground_fill": "#443626",
+   "ground_line": "#7d6746",
+   "grain": "#5d4830"
+  },
   "mythic_dawn": {
+   "sky_top": "#1d2231",
+   "sky_bottom": "#574e50",
+   "sun": "#f6dfb0",
+   "far_fill": "#2a2f3e",
+   "far_rim": "#4c4257",
+   "mid_fill": "#3b3a33",
+   "mid_rim": "#6b6350",
+   "ground_fill": "#443626",
+   "ground_line": "#7d6746",
+   "grain": "#5d4830"
+  },
+  "iron_empire": {
    "sky_top": "#1d2231",
    "sky_bottom": "#574e50",
    "sun": "#f6dfb0",
@@ -97,7 +121,91 @@
    "ground_line": "#6f6e4d",
    "grain": "#565033"
   },
+  "gunpowder_age": {
+   "sky_top": "#1b2430",
+   "sky_bottom": "#5a666e",
+   "sun": "#f2e6c4",
+   "far_fill": "#26343a",
+   "far_rim": "#3f5b55",
+   "mid_fill": "#32453a",
+   "mid_rim": "#5d7c5c",
+   "ground_fill": "#3a3428",
+   "ground_line": "#6f6e4d",
+   "grain": "#565033"
+  },
+  "industrial_age": {
+   "sky_top": "#1b2430",
+   "sky_bottom": "#5a666e",
+   "sun": "#f2e6c4",
+   "far_fill": "#26343a",
+   "far_rim": "#3f5b55",
+   "mid_fill": "#32453a",
+   "mid_rim": "#5d7c5c",
+   "ground_fill": "#3a3428",
+   "ground_line": "#6f6e4d",
+   "grain": "#565033"
+  },
+  "world_war": {
+   "sky_top": "#1b2430",
+   "sky_bottom": "#5a666e",
+   "sun": "#f2e6c4",
+   "far_fill": "#26343a",
+   "far_rim": "#3f5b55",
+   "mid_fill": "#32453a",
+   "mid_rim": "#5d7c5c",
+   "ground_fill": "#3a3428",
+   "ground_line": "#6f6e4d",
+   "grain": "#565033"
+  },
+  "modern_age": {
+   "sky_top": "#161a2c",
+   "sky_bottom": "#3b3d63",
+   "sun": "#cfe3ff",
+   "far_fill": "#1f2338",
+   "far_rim": "#3a4a78",
+   "mid_fill": "#28343b",
+   "mid_rim": "#4a6d75",
+   "ground_fill": "#262a33",
+   "ground_line": "#52657a",
+   "grain": "#39434f"
+  },
+  "near_future": {
+   "sky_top": "#161a2c",
+   "sky_bottom": "#3b3d63",
+   "sun": "#cfe3ff",
+   "far_fill": "#1f2338",
+   "far_rim": "#3a4a78",
+   "mid_fill": "#28343b",
+   "mid_rim": "#4a6d75",
+   "ground_fill": "#262a33",
+   "ground_line": "#52657a",
+   "grain": "#39434f"
+  },
+  "cyberpunk": {
+   "sky_top": "#161a2c",
+   "sky_bottom": "#3b3d63",
+   "sun": "#cfe3ff",
+   "far_fill": "#1f2338",
+   "far_rim": "#3a4a78",
+   "mid_fill": "#28343b",
+   "mid_rim": "#4a6d75",
+   "ground_fill": "#262a33",
+   "ground_line": "#52657a",
+   "grain": "#39434f"
+  },
   "orbital": {
+   "sky_top": "#161a2c",
+   "sky_bottom": "#3b3d63",
+   "sun": "#cfe3ff",
+   "far_fill": "#1f2338",
+   "far_rim": "#3a4a78",
+   "mid_fill": "#28343b",
+   "mid_rim": "#4a6d75",
+   "ground_fill": "#262a33",
+   "ground_line": "#52657a",
+   "grain": "#39434f"
+  },
+  "cosmic_age": {
    "sky_top": "#161a2c",
    "sky_bottom": "#3b3d63",
    "sun": "#cfe3ff",

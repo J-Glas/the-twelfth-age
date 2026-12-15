@@ -20,11 +20,15 @@ func build(guide) -> void:
 	g = guide
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 16)
+	# Twelve eras do not fit the page height: the ladder scrolls like the detail pane.
+	var ladder_scroll := GuideUI.scroll()
+	ladder_scroll.name = "LadderScroll"
+	ladder_scroll.custom_minimum_size = Vector2(300, 0)
+	ladder_scroll.size_flags_horizontal = Control.SIZE_FILL
+	add_child(ladder_scroll)
 	_ladder = GuideUI.column(6)
 	_ladder.name = "Ladder"
-	_ladder.custom_minimum_size = Vector2(300, 0)
-	_ladder.size_flags_horizontal = Control.SIZE_FILL
-	add_child(_ladder)
+	ladder_scroll.add_child(_ladder)
 	_ladder.add_child(GuideUI.kicker(GuideText.t("era.ladder")))
 	for i in range(g.catalog.era_count()):
 		var e: Dictionary = g.catalog.era(i)
@@ -34,7 +38,7 @@ func build(guide) -> void:
 		b.button_group = _group
 		b.focus_mode = Control.FOCUS_ALL
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 56)
+		b.custom_minimum_size = Vector2(0, 44)
 		b.add_theme_font_size_override("font_size", 15)
 		var cost := GuideText.t("era.start") if i == 0 else GuideText.t("era.advance",
 			{"xp": e["advance_experience"]})

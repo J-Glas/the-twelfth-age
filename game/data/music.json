@@ -1,15 +1,33 @@
 {
-  "eras": {
-    "mythic_dawn": "dawn",
-    "arcane_empire": "empire",
-    "orbital": "orbit"
-  },
-  "progression": [
-    "dawn", "dawn", "dawn", "dawn",
-    "empire", "empire", "empire", "empire",
-    "orbit", "orbit", "orbit", "orbit"
-  ],
-  "menu": "menu",
-  "victory": "victory",
-  "defeat": "defeat"
+ "eras": {
+  "stone_age": "dawn",
+  "mythic_dawn": "dawn",
+  "iron_empire": "dawn",
+  "arcane_empire": "dawn",
+  "gunpowder_age": "empire",
+  "industrial_age": "empire",
+  "world_war": "empire",
+  "modern_age": "empire",
+  "near_future": "orbit",
+  "cyberpunk": "orbit",
+  "orbital": "orbit",
+  "cosmic_age": "orbit"
+ },
+ "progression": [
+  "dawn",
+  "dawn",
+  "dawn",
+  "dawn",
+  "empire",
+  "empire",
+  "empire",
+  "empire",
+  "orbit",
+  "orbit",
+  "orbit",
+  "orbit"
+ ],
+ "menu": "menu",
+ "victory": "victory",
+ "defeat": "defeat"
 }

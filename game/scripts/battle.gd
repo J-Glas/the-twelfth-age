@@ -121,6 +121,15 @@ class Fighter extends RefCounted:
 	## How long the turret's sheet still plays its shot. Presentation only: `_fire` sets it and
 	## the frame picker reads it, and no rule asks what frame a weapon is drawn on.
 	var turret_fire: float = 0.0
+	## A started attack waiting for its release/impact frame (crunch 2026-12-14): the
+	## animation starts in `_fire`, but the projectile, melee damage, muzzle flash and shot
+	## sound only happen when `pending_timer` runs out in `_release_attack`, at the
+	## data-driven share of the attack cycle the swing/shoot pose actually releases.
+	## -1 means no attack is winding up. Cleared on death, era-clear and removal, so a
+	## body that leaves the field mid-swing never lands a hit from off-screen.
+	var pending_timer: float = -1.0
+	var pending_target = null
+	var pending_charged: bool = false
 	var node: Node2D = null
 	var anim: AnimatedSprite2D = null
 	var transition_ghost: Sprite2D = null
@@ -604,10 +613,47 @@ func _apply_camera() -> void:
 		_props.set_parallax(Vector2(-travelled, 0.0))
 
 
-func _pan_from_input(delta: float) -> void:
+func edge_pan_direction(mouse: Vector2, view: Vector2) -> float:
+	## Which way the mouse alone asks the camera to pan: -1 at the left edge, +1 at the
+	## right edge, 0 anywhere else. Pure and public so a headless suite can simulate the
+	## pointer at the extreme pixels of any viewport size.
+	##
+	## Both coordinates are viewport (canvas) coordinates, the same space
+	## `get_mouse_position()` and `get_visible_rect()` speak. Under stretch aspect
+	## "expand" (true fullscreen, no side bars) the visible rect grows past the authored
+	## 1280 width, so the right edge is `view.x`, not 1280: measuring against the design
+	## width is what made right-edge scrolling stop working in fullscreen. The edge zone
+	## is the larger of the declared pixels and a share of the actual width, so it stays
+	## hittable on wide screens instead of shrinking to a sliver. A couple of pixels of
+	## slack outside the rect count as "at the edge", because a fullscreen cursor is
+	## clamped to the last pixel and some drivers report it a hair past it.
+	if view.x <= 0.0 or view.y <= 0.0:
+		return 0.0
+	if mouse.x < -2.0 or mouse.x > view.x + 2.0 or mouse.y < -2.0 or mouse.y > view.y + 2.0:
+		return 0.0
+	# The bottom HUD panel owns the pointer there (cards, turret buttons): holding the
+	# mouse over a card at the right end of the bar must not drag the camera away.
+	# The panel's share of the authored 720 height scales to whatever height is shown.
+	var panel := hud_panel_box()
+	var design_height := float(_bounds.get("height", 720))
+	if design_height > 0.0 and mouse.y >= view.y * panel.x / design_height:
+		return 0.0
+	var edge := maxf(float(_bounds.get("camera_edge_px", 64.0)),
+		view.x * float(_bounds.get("camera_edge_fraction", 0.045)))
+	edge = minf(edge, view.x * 0.25)
+	if mouse.x <= edge:
+		return -1.0
+	if mouse.x >= view.x - edge:
+		return 1.0
+	return 0.0
+
+
+func _pan_from_input(delta: float, mouse_override: Vector2 = Vector2(-9999.0, -9999.0),
+		view_override: Vector2 = Vector2.ZERO) -> void:
 	## Three ways to move the view, because a lane twice the window's width is only usable if
 	## looking down it costs nothing: A/D and the arrow keys, the mouse held at an edge, and the
-	## overview strip in the HUD (which calls set_camera_x directly).
+	## overview strip in the HUD (which calls set_camera_x directly). The overrides exist for
+	## the headless camera suite, which cannot move a real pointer; production calls pass none.
 	if paused or ended:
 		return
 	var speed := float(_bounds.get("camera_pan_speed", 900.0))
@@ -616,15 +662,15 @@ func _pan_from_input(delta: float) -> void:
 		direction += 1.0
 	if Input.is_action_pressed("ui_left") or Input.is_physical_key_pressed(KEY_A):
 		direction -= 1.0
-	var edge := float(_bounds.get("camera_edge_px", 28.0))
-	if is_inside_tree():
-		var mouse := get_viewport().get_mouse_position()
-		var view := get_viewport().get_visible_rect().size
-		if mouse.x >= 0.0 and mouse.x <= view.x and mouse.y >= 0.0 and mouse.y <= view.y:
-			if mouse.x <= edge:
-				direction -= 1.0
-			elif mouse.x >= view.x - edge:
-				direction += 1.0
+	if mouse_override.x > -9000.0:
+		var view := view_override
+		if view == Vector2.ZERO and is_inside_tree():
+			view = get_viewport().get_visible_rect().size
+		direction += edge_pan_direction(mouse_override, view)
+	elif is_inside_tree():
+		direction += edge_pan_direction(get_viewport().get_mouse_position(),
+			get_viewport().get_visible_rect().size)
+	direction = clampf(direction, -1.0, 1.0)
 	if direction != 0.0:
 		pan_camera(direction * speed * delta)
 
@@ -1188,6 +1234,7 @@ func _clear_previous_era_units(new_era: int) -> int:
 		f.alive = false
 		f.health = 0.0
 		f.target = null
+		_clear_pending_attack(f)
 		if economy.has(f.side):
 			economy[f.side]["units_lost"] = int(economy[f.side]["units_lost"]) + 1
 		_spawn_effect(FX_DEBRIS, f.x, _ground_y - _unit_height * 0.35,
@@ -1781,6 +1828,12 @@ func _tick_fighters(delta: float) -> void:
 		else:
 			f.cooldown = max(0.0, f.cooldown - delta)
 			f.hurt_timer = max(0.0, f.hurt_timer - delta)
+			# A winding-up attack releases before this body thinks again, so a step
+			# longer than the whole interval can never overwrite a pending strike
+			# with the next one or land two hits for one swing.
+			_tick_pending_attack(f, delta)
+			if ended:
+				return
 			if f.movable:
 				_unit_think(f, delta)
 			else:
@@ -1795,7 +1848,7 @@ func _tick_fighters(delta: float) -> void:
 
 func _unit_think(f: Fighter, delta: float) -> void:
 	var target = _acquire_target(f)
-	if target != f.target:
+	if target != f.target and f.pending_timer < 0.0:
 		f.charging_base_shot = false
 	f.target = target
 	# A body with a kite radius answers a closing enemy with distance, not a stand:
@@ -1903,9 +1956,69 @@ func _acquire_target(self_ref: Fighter):
 	return best if best != null else fallback_base
 
 
+func _attack_release_fraction() -> float:
+	## The share of the attack cycle at which the blow actually leaves: the swing's
+	## impact frame / the shot's release frame, declared in balance.json under
+	## `combat`. The attack animation lasts exactly one attack interval
+	## (`_cycle_speed`), so this fraction is also the frame the player sees release.
+	return clampf(data.balance_number("combat", "attack_release_fraction", 0.55), 0.1, 0.9)
+
+
+func _clear_pending_attack(f: Fighter) -> void:
+	f.pending_timer = -1.0
+	f.pending_target = null
+	f.pending_charged = false
+
+
 func _fire(attacker: Fighter, target: Fighter) -> void:
+	## Start an attack: cooldown and animation begin now, the hit itself lands at the
+	## release frame in `_release_attack`. Cooldown still runs start-to-start over the
+	## full attack interval, so DPS and pacing are unchanged - only the moment the
+	## projectile/damage appears moves from frame 0 to where the pose releases it,
+	## which is the desync the owner reported (damage first, shooting animation after).
+	if attacker.pending_timer >= 0.0 or not attacker.alive or target == null:
+		return
 	attacker.cooldown = attacker.attack_interval
 	var charged := attacker.charging_base_shot and target.kind == "base"
+	attacker.pending_target = target
+	attacker.pending_charged = charged
+	# A charged follow-up was already drawn during the previous reload (the held
+	# pose in `_sync_views`), so its windup is only the last part of the swing:
+	# the animation starts partway through the cycle and releases 20% later.
+	attacker.pending_timer = attacker.attack_interval * (0.2 if charged
+		else _attack_release_fraction())
+	if attacker.anim != null and attacker.kind == "unit":
+		_play(attacker, "attack", true)
+		if charged:
+			var frames := attacker.anim.sprite_frames.get_frame_count("attack")
+			attacker.anim.frame = floori(frames * 0.35)
+	# A turret shows its aim frame while the pending shot winds up (`_tick_turret_frames`
+	# reads the held target); the fire/recoil frames start at release, not here.
+
+
+func _tick_pending_attack(f: Fighter, delta: float) -> void:
+	if f.pending_timer < 0.0:
+		return
+	f.pending_timer -= delta
+	if f.pending_timer <= 0.0:
+		_release_attack(f)
+
+
+func _release_attack(attacker: Fighter) -> void:
+	## The release/impact frame: projectile, muzzle flash and shot sound for a ranged
+	## body, damage and impact dust for a melee body, fire frame for a turret - all in
+	## the same step the animation reaches its release pose.
+	var target = attacker.pending_target
+	var charged: bool = attacker.pending_charged
+	# Clear first: whatever happens below, this swing can only ever land once.
+	_clear_pending_attack(attacker)
+	if ended or not attacker.alive:
+		return
+	if target == null or not target.alive:
+		# The target died (or was era-cleared) during the windup: the blow fizzles
+		# instead of retargeting, the same rule a projectile in flight already had.
+		attacker.charging_base_shot = false
+		return
 	if attacker.projectile:
 		# Draw the follow-up during a normal reload. Releasing it consumes the charge.
 		attacker.charging_base_shot = (
@@ -1917,6 +2030,7 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 			"x": attacker.x,
 			"y": _shot_height(attacker),
 			"target": target,
+			"attacker": attacker,
 			"speed": attacker.projectile_speed,
 			"damage": attacker.damage * multiplier,
 			"attack_type": attacker.attack_type,
@@ -1924,18 +2038,19 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 			"node": _build_projectile_view(attacker),
 		})
 		_spawn_muzzle_flash(attacker)
+		if attacker.kind == "turret":
+			attacker.turret_fire = TURRET_FIRE_SECONDS
 	else:
+		# A melee target that stepped out of reach during the windup is whiffed, with
+		# a small tolerance so ordinary separation jitter does not eat honest blows.
+		var gap: float = abs(target.x - attacker.x) - (target.radius + attacker.radius)
+		var tolerance := data.balance_number("combat", "melee_release_tolerance_px", 36.0)
+		if gap > attacker.attack_range + tolerance:
+			return
 		_apply_damage(attacker.side, target, attacker.damage, 0.0, attacker.attack_type)
 		if ended:
 			return
 		_spawn_impact_dust(attacker, target)
-	if attacker.anim != null and attacker.kind == "unit":
-		_play(attacker, "attack", true)
-		if charged:
-			# Skip the draw frames on release.
-			attacker.anim.frame = floori(attacker.anim.sprite_frames.get_frame_count("attack") * 0.5)
-	if attacker.kind == "turret":
-		attacker.turret_fire = TURRET_FIRE_SECONDS
 
 
 func _projectile_height() -> float:
@@ -2050,6 +2165,11 @@ func _tick_projectiles(delta: float) -> void:
 		if abs(target.x - float(p["x"])) <= 10.0 or direction * (p["x"] - target.x) > 0.0:
 			if _audio != null:
 				_audio.play("impact", 0.02)
+			# Contact dust on the body the shot actually struck, in the same step as
+			# the damage; structures throw their own rubble in `_apply_damage`.
+			var shooter = p.get("attacker", null)
+			if shooter != null and target.kind == "unit":
+				_spawn_impact_dust(shooter, target, false)
 			_apply_damage(int(p["side"]), target, float(p["damage"]),
 				float(p["splash"]), String(p["attack_type"]))
 			done.append(p)
@@ -2160,6 +2280,7 @@ func _kill(target: Fighter, killer_side: int) -> void:
 	if not target.alive:
 		return
 	target.alive = false
+	_clear_pending_attack(target)
 	target.health = 0.0
 	if target.kind == "base":
 		if _audio != null:
@@ -2334,7 +2455,19 @@ func _spawn_turret(side: int, row: Dictionary) -> void:
 	f.max_health = float(row.get("health", 200))
 	f.health = f.max_health
 	f.damage = float(row.get("damage", 10))
-	f.attack_range = float(row.get("attack_range", 160))
+	# Age-of-War-1 turret reach (owner order 2026-12-14): the declared ranges
+	# (125-262) barely covered the base front on a 2560 lane, so balance.json
+	# multiplies them (x4 = 500-1048). The cap keeps even a future larger
+	# multiplier from letting a home turret shell the enemy base: range may
+	# reach up to, never into, the enemy base's gap from this mount.
+	var range_multiplier := maxf(
+		data.balance_number("combat", "turret_range_multiplier", 1.0), 0.0)
+	var enemy_base_x := float(_bounds.get(
+		"enemy_base_x" if side == SIDE_PLAYER else "player_base_x", 2440))
+	var base_gap_cap: float = abs(enemy_base_x - f.x) \
+		- (float(_bounds.get("base_radius", 70)) + f.radius) - 1.0
+	f.attack_range = minf(float(row.get("attack_range", 160)) * range_multiplier,
+		maxf(base_gap_cap, 0.0))
 	f.attack_interval = float(row.get("attack_interval", 1.5))
 	f.projectile = true
 	f.projectile_speed = float(row.get("projectile_speed", 420))
@@ -2347,6 +2480,7 @@ func _spawn_turret(side: int, row: Dictionary) -> void:
 
 
 func _remove(f: Fighter) -> void:
+	_clear_pending_attack(f)
 	if f.node != null:
 		f.node.queue_free()
 		f.node = null
@@ -3432,12 +3566,12 @@ func _spawn_era_change(side: int) -> void:
 			_ground_y - 6.0, _dust_colour())
 
 
-func _spawn_impact_dust(attacker: Fighter, target: Fighter) -> void:
+func _spawn_impact_dust(attacker: Fighter, target: Fighter, play_cue: bool = true) -> void:
 	## Where the blow lands, not where the target stands: the puff appears on the side the
 	## attacker came from, so a hit reads as contact rather than as an aura around a body.
 	if attacker == null or target == null:
 		return
-	if _audio != null:
+	if play_cue and _audio != null:
 		_audio.play(_melee_cue(attacker))
 	var direction: float = signf(attacker.x - target.x)
 	if is_zero_approx(direction):
@@ -3634,7 +3768,8 @@ func _sync_views() -> void:
 			_assign_unit_depth(f)
 			if not f.alive:
 				_play(f, "death")
-			elif f.charging_base_shot and f.cooldown <= f.attack_interval * 0.5 and f.anim != null:
+			elif f.charging_base_shot and f.pending_timer < 0.0 \
+					and f.cooldown <= f.attack_interval * 0.5 and f.anim != null:
 				_play(f, "attack")
 				var release := floori(f.anim.sprite_frames.get_frame_count("attack") * 0.5)
 				f.anim.frame = maxi(0, release - 1)

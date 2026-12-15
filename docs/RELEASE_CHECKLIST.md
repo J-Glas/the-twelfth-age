@@ -1,10 +1,41 @@
-# RELEASE CHECKLIST — The Twelfth Age Open Beta v0.1 → itch.io
+# RELEASE CHECKLIST — The Twelfth Age Open Beta v0.2 (0.4.0) → itch.io
 
-Release moment: **2026-12-13 18:00 CET** (feature freeze Sunday 18:00 CET, `AGENTS.md`).
-Target: free Windows x64 `.zip` on itch.io, page title `The Twelfth Age - Open Beta v0.1`.
-Sources: `docs/factory/BETA_DECISIONS.md` (locked scope and distribution), `game/export_presets.cfg` (Windows Desktop preset), `docs/release/ITCH_IO_RELEASE_CHECKLIST.md` (store copy and upload steps), `docs/release/RELEASE_BLOCKERS.md` (open P0/P1 items), `docs/RELEASE_PROCESS.md` (licensing/disclosure), `scripts/package_windows_zip.ps1` / `scripts/export_windows.ps1` / `scripts/verify_export.ps1` (build, package, fresh-folder verify), `docs/qa/HUMAN_PLAYTEST_SCRIPT.md` (manual smoke test), `docs/release/ITCH_BETA_KIT.md` (feedback form questions).
+Release moment: **2026-12-14 21:00 Europe/Berlin**. Target: free Windows x64 `.zip`
+plus standalone `.exe`, ready to download; itch.io upload stays an owner step.
+Version: `0.4.0` in `game/project.godot` **and** `game/export_presets.cfg` (packaging
+fails if they differ), store label Open Beta v0.2.
 
-Owner legend: **agent** = run by the agent on a host with the repo tooling; **Jens** = owner-only step (Windows desktop, itch.io account, Google account). The agent never uploads to itch.io and never publishes. The owner-only steps are **5, 7, 8, 9, and 10** — the itch.io upload and publish happen in Steps 9–10 — after all P0 blockers close. Step 11 is owned by the agent; there is no Step 12.
+## Tonight: one-command build (Linux VM or Windows)
+
+From the repository root, after all lanes are merged into the build tree:
+
+```sh
+python3 scripts/build_itch_bundle.py \
+  --output-dir ~/workspace/goals/age-evolution-final-sprint-runner-start/files \
+  --build-name the-twelfth-age-openbeta-v02-20261214 \
+  --release-label OpenBeta-v0.2 \
+  --include-beta-docs \
+  --standalone-exe-name TheTwelfthAge-windows-20261214.exe
+```
+
+This imports the project headless, exports the `Windows Desktop` preset with Godot
+4.7.2 (found via `THE_TWELFTH_AGE_GODOT`, `~/workspace/tools/godot-4.7.2/`, or PATH;
+PowerShell fallback on Windows), packages that exact executable, and verifies the ZIP
+against its manifest including the `.itch.toml` play action. The Windows ZIP and the
+itch.io bundle are the same build; nothing is uploaded.
+
+Expected outputs in the output directory:
+`the-twelfth-age-openbeta-v02-20261214.zip` (+ `.zip.sha256`, `.manifest.json`,
+`.itch.md`, `.files.log`, build folder with `.itch.toml`) and
+`TheTwelfthAge-windows-20261214.exe`. ZIP contents: `TheTwelfthAge.exe`, `README.txt`,
+`THIRD_PARTY_NOTICES.txt`, `VERSION.txt`, `CHANGELOG.md`, `docs/PLAYER_GUIDE.md`,
+`docs/KNOWN_ISSUES.md`, `.itch.toml` — nothing else.
+
+Before building: run the test suites on the final tree and record PASS counts; after
+building: record ZIP SHA256/size from the manifest, extract to a fresh folder, and
+smoke-test menu + one battle. Publish/upload only on owner instruction.
+
+---
 
 ## Step 0 — Preconditions on master (owner: agent, verify: Jens)
 

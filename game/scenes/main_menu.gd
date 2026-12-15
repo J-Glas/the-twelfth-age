@@ -24,6 +24,10 @@ var _settings_sheet: PanelContainer
 var _settings_backdrop: ColorRect
 var _master_slider: HSlider
 var _master_value: Label
+## Every volume channel's slider and percent label, keyed by its preference name
+## ("master_volume", "sfx_volume", "ambience_volume", "music_volume").
+var _volume_sliders: Dictionary = {}
+var _volume_values: Dictionary = {}
 var _mute_button: Button
 var _fullscreen_button: Button
 var _fullscreen: bool = false
@@ -134,7 +138,7 @@ func _build() -> void:
 
 	var kicker := Label.new()
 	kicker.name = "Kicker"
-	kicker.text = "THREE ERAS  ·  ONE LANE  ·  ONE BASE LEFT STANDING"
+	kicker.text = "TWELVE ERAS  ·  ONE LANE  ·  ONE BASE LEFT STANDING"
 	kicker.add_theme_font_size_override("font_size", 13)
 	kicker.add_theme_color_override("font_color", ORANGE)
 	box.add_child(kicker)
@@ -157,7 +161,7 @@ func _build() -> void:
 
 	var blurb := Label.new()
 	blurb.text = ("You hold the left base (blue). The enemy holds the right (orange).\n"
-		+ "Supplies trickle in; kills add a bounty. Advance through three eras to\n"
+		+ "Supplies trickle in; kills add a bounty. Advance through twelve eras to\n"
 		+ "unlock stronger units. Destroy the enemy base to win.")
 	blurb.add_theme_font_size_override("font_size", 15)
 	blurb.add_theme_color_override("font_color", DIM)
@@ -376,9 +380,17 @@ func _load_preferences() -> void:
 
 
 func _save_preferences() -> bool:
+	# Merge over the stored profile so battle presentation flags survive a menu save, and
+	# write all four channels: SFX/ambience set here must be what battle and credits read.
 	var merged: Dictionary = PREFS.read(_settings_path)
-	merged["master_volume"] = _master_volume
-	merged["music_volume"] = _audio.music_volume
+	if _audio != null:
+		_master_volume = _audio.master_volume
+		merged["master_volume"] = _audio.master_volume
+		merged["sfx_volume"] = _audio.sfx_volume
+		merged["ambience_volume"] = _audio.ambience_volume
+		merged["music_volume"] = _audio.music_volume
+	else:
+		merged["master_volume"] = _master_volume
 	merged["muted"] = _muted
 	merged["fullscreen"] = _fullscreen
 	return PREFS.write(merged, _settings_path)
@@ -396,8 +408,17 @@ func _build_settings_sheet() -> PanelContainer:
 
 	var panel := PanelContainer.new()
 	panel.name = "SettingsSheet"
-	panel.position = Vector2(360, 180)
-	panel.custom_minimum_size = Vector2(560, 0)
+	# Centred on the actual viewport, not pinned to a 1280x720 corner: the sheet stays in
+	# the middle at wider aspect ratios and still fits 1280x720 with room to spare.
+	panel.anchor_left = 0.5
+	panel.anchor_top = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_bottom = 0.5
+	panel.offset_left = -300.0
+	panel.offset_right = 300.0
+	panel.offset_top = -196.0
+	panel.offset_bottom = 196.0
+	panel.custom_minimum_size = Vector2(600, 0)
 	panel.visible = false
 	panel.visibility_changed.connect(func() -> void:
 		if _settings_backdrop != null:
@@ -411,59 +432,13 @@ func _build_settings_sheet() -> PanelContainer:
 	heading.text = "SETTINGS"
 	column.add_child(heading)
 
-	var volume_row := HBoxContainer.new()
-	volume_row.add_theme_constant_override("separation", 10)
-	column.add_child(volume_row)
-	var volume_label := Label.new()
-	volume_label.text = "Master volume"
-	volume_label.custom_minimum_size = Vector2(130, 0)
-	volume_row.add_child(volume_label)
-
-	_master_slider = HSlider.new()
-	_master_slider.name = "MasterSlider"
-	_master_slider.min_value = 0.0
-	_master_slider.max_value = 1.0
-	_master_slider.step = 0.05
-	_master_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_master_slider.value_changed.connect(func(val: float) -> void:
-		_master_volume = clampf(val, 0.0, 1.0)
-		if _audio != null:
-			_audio.set_master_volume(_master_volume)
-		_refresh_settings_ui())
-	_master_slider.drag_ended.connect(func(_changed: bool) -> void:
-		_save_preferences()
-		_ui("click"))
-	volume_row.add_child(_master_slider)
-
-	_master_value = Label.new()
-	_master_value.name = "MasterValue"
-	_master_value.custom_minimum_size = Vector2(48, 0)
-	_master_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	volume_row.add_child(_master_value)
-
-	var music_row := HBoxContainer.new()
-	music_row.add_theme_constant_override("separation", 10)
-	column.add_child(music_row)
-	var music_label := Label.new()
-	music_label.text = "Music volume"
-	music_label.custom_minimum_size = Vector2(130, 0)
-	music_row.add_child(music_label)
-	var music_slider := HSlider.new()
-	music_slider.name = "MusicSlider"
-	music_slider.max_value = 1.0
-	music_slider.step = 0.05
-	music_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	music_slider.value = _audio.music_volume
-	music_row.add_child(music_slider)
-	var music_value := Label.new()
-	music_value.custom_minimum_size = Vector2(48, 0)
-	music_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	music_value.text = "%d%%" % roundi(_audio.music_volume * 100)
-	music_row.add_child(music_value)
-	music_slider.value_changed.connect(func(val: float) -> void:
-		_audio.set_music_volume(val)
-		music_value.text = "%d%%" % roundi(val * 100)
-		_save_preferences())
+	# Four channels, each a full 0-100% slider. Music used to be the only channel beside
+	# master here, and its low default multiplied by master felt capped at half volume.
+	for entry in [["master_volume", "Master volume", "MasterSlider", "MasterValue"],
+			["sfx_volume", "SFX volume", "SfxSlider", "SfxValue"],
+			["ambience_volume", "Ambience volume", "AmbienceSlider", "AmbienceValue"],
+			["music_volume", "Music volume", "MusicSlider", "MusicValue"]]:
+		_add_volume_row(column, entry[0], entry[1], entry[2], entry[3])
 
 	var toggles := HBoxContainer.new()
 	toggles.add_theme_constant_override("separation", 12)
@@ -508,11 +483,66 @@ func _build_settings_sheet() -> PanelContainer:
 	return panel
 
 
+func _channel_volume(key: String) -> float:
+	if _audio == null:
+		return _master_volume if key == "master_volume" else 0.0
+	return float(_audio.get(key))
+
+
+func _add_volume_row(parent: Control, key: String, label_text: String,
+		slider_name: String, value_name: String) -> void:
+	## One labelled 0-100% slider. Moving it applies the level at once - menu music is
+	## audible while dragging, SFX answers with a click on release, ambience (a battle
+	## bed) takes the new level into the match - and persists it, so what the player
+	## hears is what the next screen restores.
+	var row := HBoxContainer.new()
+	row.name = slider_name + "Row"
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+	var label := Label.new()
+	label.text = label_text
+	label.custom_minimum_size = Vector2(150, 0)
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.name = slider_name
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.01
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.tooltip_text = "%s, 0 to 100 percent" % label_text
+	slider.set_value_no_signal(_channel_volume(key))
+	slider.value_changed.connect(func(val: float) -> void:
+		if _audio != null:
+			_audio.call("set_" + key, clampf(val, 0.0, 1.0))
+		if key == "master_volume":
+			_master_volume = clampf(val, 0.0, 1.0)
+		_refresh_settings_ui()
+		_save_preferences())
+	slider.drag_ended.connect(func(_changed: bool) -> void:
+		_save_preferences()
+		# Audible proof for the channels with no bed playing in the menu.
+		if key in ["master_volume", "sfx_volume"] and not _muted:
+			_ui("click"))
+	row.add_child(slider)
+	var value := Label.new()
+	value.name = value_name
+	value.custom_minimum_size = Vector2(52, 0)
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(value)
+	_volume_sliders[key] = slider
+	_volume_values[key] = value
+	if key == "master_volume":
+		_master_slider = slider
+		_master_value = value
+
+
 func _refresh_settings_ui() -> void:
-	if _master_slider != null:
-		_master_slider.set_value_no_signal(_master_volume)
-	if _master_value != null:
-		_master_value.text = "%d%%" % int(round(_master_volume * 100.0))
+	for key in _volume_sliders:
+		var slider: HSlider = _volume_sliders[key]
+		var value: Label = _volume_values[key]
+		var level := _channel_volume(key)
+		slider.set_value_no_signal(level)
+		value.text = "%d%%" % int(round(level * 100.0))
 	if _mute_button != null:
 		_mute_button.text = "Mute: %s" % ("on" if _muted else "off")
 	if _fullscreen_button != null:

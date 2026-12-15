@@ -524,8 +524,16 @@ func _experience(box: VBoxContainer) -> void:
 
 
 func _era_steps(box: VBoxContainer, limit: int) -> void:
-	var ladder := GuideUI.card(box, GuideText.t("era.ladder"))
+	var card_box := GuideUI.card(box, GuideText.t("era.ladder"))
+	# Twelve era rows overflow the panel: scroll them inside the card, nav stays visible.
+	var era_scroll := GuideUI.scroll()
+	era_scroll.name = "EraStepsScroll"
+	era_scroll.custom_minimum_size = Vector2(0, 300)
+	era_scroll.size_flags_vertical = Control.SIZE_FILL
+	card_box.add_child(era_scroll)
+	var ladder := GuideUI.column(6)
 	ladder.name = "EraSteps"
+	era_scroll.add_child(ladder)
 	for i in range(min(limit, catalog.era_count())):
 		var e: Dictionary = catalog.era(i)
 		var line := GuideUI.row(10)

@@ -1,16 +1,21 @@
-# Known Issues and Player FAQ — The Twelfth Age Open Beta v0.1
+# Known Issues and Player FAQ — The Twelfth Age Open Beta v0.2 (0.4.0)
 
-Gameplay and controls reviewed against `master` commit `188af451` on 2026-12-14.
+Updated for the 2026-12-14 evening build (0.4.0, Open Beta v0.2): 12 eras, AoW1 HUD,
+fullscreen, audio sliders, turret range x4, attack/damage sync, edge-scroll fix.
 
 This file is a player-facing summary. It does not replace the internal release tracker
 in `docs/release/RELEASE_BLOCKERS.md`.
 
-## What works in Open Beta v0.1
+## What works in Open Beta v0.2
 
 - Offline single-player lane warfare against the AI: train units, fight down one lane,
   destroy the enemy base, and restart or return to the menu after victory or defeat.
-- Mythic Dawn, Arcane Empire, and Orbital Sci-Fi each offer exactly three units
-  (Melee, Ranged, Heavy) and three turret choices.
+- 12 eras, each offering exactly three units (Melee, Ranged, Heavy), three turret
+  choices and an era special, listed in the menus and field guide.
+- Age-of-War-1-style HUD: full-width bottom bar, icon + gold-price unit cards with
+  `1`/`2`/`3` hotkey badges, and the enemy's gold and experience shown at the top.
+- True fullscreen without black side bars; Master/SFX/Ambience/Music volume sliders
+  each go from 0 to 100% in the menu and pause settings.
 - The pixel-art pass is integrated for the battlefield: unit sprite sheets, era
   backdrops, base damage states, tower-mounted turrets, pixel era-special effects, and
   a pixel 9-slice HUD. The project uses nearest-neighbour filtering and no mipmaps.
@@ -81,22 +86,23 @@ in `docs/release/RELEASE_BLOCKERS.md`.
 
 ### Interface and layout
 
-- **Window layout:** The battle HUD is designed around a 1280x720 view and several
-  sheets still use fixed positions. Very small, narrow, or unusual window sizes can
-  crowd controls or move panels away from their intended positions. This has not been
-  fully verified across window sizes.
-  Source: `QA-08` in `docs/qa/EDGE_CASE_AUDIT.md`; `T-007`.
+- **Window layout:** Fullscreen now fills the screen (no side bars) and the HUD adapts
+  to wider windows, but very small or unusual window sizes can still crowd controls.
+  Not every window size has been verified on real hardware.
 
-- **Release metadata:** The project metadata still stamps the executable as version
-  `0.3.0`, while the itch.io release label is `Open Beta v0.1`. Version numbers in
-  file properties or executable metadata may not match the beta label.
-  Source: `P1-1` in `docs/release/RELEASE_BLOCKERS.md`.
+- **Aliased art and music in the newest eras:** The 12-era ladder ships tonight, but
+  era-specific sprite sheets, backdrops and music loops do not exist for every era yet.
+  Those eras reuse (alias) the nearest delivered era's art and one of the five music /
+  ambience loops. Rosters, names and stats are real; some pictures and tracks are
+  placeholders until era-specific assets land.
+- **Release metadata:** Executable and project both stamp `0.4.0`; the store label is
+  Open Beta v0.2. The two numbers intentionally differ (product version vs beta label).
 
 ### Deliberate beta limits, not bugs
 
 - Windows x64 is the only target for this beta package.
 - The game is offline and single-player only.
-- There is no multiplayer, Endless Mode, fourth era, mid-match save/load, achievements,
+- There is no multiplayer, Endless Mode, mid-match save/load, achievements,
   Steam build, or further language expansion beyond what is already present in the build.
 - The beta executable is not commercially code-signed. Windows SmartScreen may warn;
   after checking that the file came from the official beta download, choose **More info**
@@ -143,7 +149,7 @@ project repository may open a GitHub issue instead.
 
 A useful report contains:
 
-1. The build label (`Open Beta v0.1`) and, if visible, the executable version metadata.
+1. The build label (`Open Beta v0.2`, version `0.4.0`) and the era you reached.
 2. Windows version and whether the game was windowed or fullscreen.
 3. Difficulty tier, era reached, and approximate match time.
 4. What you did, what you expected, and what happened instead.

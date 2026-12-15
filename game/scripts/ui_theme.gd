@@ -78,9 +78,10 @@ static func era_keys() -> Array:
 static func era_key(index: int) -> String:
 	## The era theme an era index wears. Out-of-range falls to the first, so a HUD built
 	## before the data loads is still dressed.
-	if index < 0 or index >= ERA_ORDER.size():
+	if index < 0:
 		return String(ERA_ORDER[0])
-	return String(ERA_ORDER[index])
+	# Past the themed eras (the 12-era ladder) the last plate stands, never a reset to stone.
+	return String(ERA_ORDER[mini(index, ERA_ORDER.size() - 1)])
 
 
 static func palette(era: String) -> Dictionary:
@@ -135,7 +136,7 @@ static func build(era: String = "") -> Theme:
 	theme.set_color("font_hover_color", "Button", Color.WHITE)
 	theme.set_color("font_pressed_color", "Button", accent.lightened(0.35))
 	theme.set_color("font_disabled_color", "Button", Color(0.45, 0.47, 0.53))
-	theme.set_font_size("font_size", "Button", 15)
+	theme.set_font_size("font_size", "Button", 16)
 
 	theme.set_color("font_color", "Label", ink)
 	theme.set_font_size("font_size", "Label", 15)
@@ -159,24 +160,23 @@ static func build(era: String = "") -> Theme:
 
 
 static func pixel_font(source: Font) -> Font:
-	## Crisp type (REQ-L05). The interface is drawn for a 1280x720 canvas and read at integer
-	## scale, so the font must not be resampled smoothly: the project already switches the
-	## default font's antialiasing and subpixel positioning off in `project.godot`, and this
-	## applies the same to whatever font a Theme is handed, so a later `Theme.default_font`
-	## cannot reintroduce the blur the settings removed.
+	## Sharp type at any scale: antialiased, hinted, subpixel-positioned MSDF text. The old
+	## no-AA/no-hinting setting made glyphs look unsharp at every non-integer fullscreen
+	## scale. Pixel-art textures are unaffected; they stay NEAREST by project setting.
 	var font := source
 	if font == null:
 		return null
 	var file := font as FontFile
 	if file != null:
-		file.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-		file.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
-		file.hinting = TextServer.HINTING_NONE
-		file.generate_mipmaps = false
+		file.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+		file.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
+		file.hinting = TextServer.HINTING_NORMAL
+		file.multichannel_signed_distance_field = true
+		file.generate_mipmaps = true
 	return font
 
 
-static func outline(label: Label, size: int, colour: Color = INK, outline: int = 6) -> Label:
+static func outline(label: Label, size: int, colour: Color = INK, outline: int = 4) -> Label:
 	## The display face: the default font at display size with a heavy ink outline, which is
 	## what a title reads as here without shipping a font we do not have the rights to.
 	label.add_theme_font_size_override("font_size", size)

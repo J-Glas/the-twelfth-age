@@ -1,10 +1,24 @@
 {
- "_about": "One active era special per era (docs/GAME_DESIGN_SPEC.md §2): a cost in gold, a cooldown in seconds, and a strike pattern. The battle applies them through the same damage path as a projectile, so a special can never invent damage the combat model does not already resolve.",
+ "_about": "One active era special per era across twelve eras: gold cost, cooldown and a strike pattern, applied through the same damage path as a projectile. Added eras alias the three delivered special kinds.",
  "specials": [
+  {
+   "id": "meteor_shower",
+   "name": "Meteor Shower",
+   "era_index": 0,
+   "cost": 90,
+   "cooldown": 29.0,
+   "damage": 67.5,
+   "radius": 160.0,
+   "strikes": 3,
+   "kind": "barrage",
+   "fx_colour": "#ffb14a",
+   "sound": "special",
+   "blurb": "Meteor Shower: the Stone Age era special."
+  },
   {
    "id": "wrath_of_the_sky",
    "name": "Wrath of the Sky",
-   "era_index": 0,
+   "era_index": 1,
    "cost": 120,
    "cooldown": 32.0,
    "damage": 95.0,
@@ -16,9 +30,23 @@
    "blurb": "Three strikes of lightning down the enemy lane."
   },
   {
+   "id": "arrow_storm",
+   "name": "Arrow Storm",
+   "era_index": 2,
+   "cost": 150,
+   "cooldown": 35.0,
+   "damage": 122.5,
+   "radius": 180.0,
+   "strikes": 3,
+   "kind": "barrage",
+   "fx_colour": "#ffe98a",
+   "sound": "special",
+   "blurb": "Arrow Storm: the Iron Empire era special."
+  },
+  {
    "id": "solar_cataclysm",
    "name": "Solar Cataclysm",
-   "era_index": 1,
+   "era_index": 3,
    "cost": 180,
    "cooldown": 38.0,
    "damage": 150.0,
@@ -30,9 +58,93 @@
    "blurb": "A focused beam that sweeps the enemy half of the field."
   },
   {
+   "id": "cannon_barrage",
+   "name": "Cannon Barrage",
+   "era_index": 4,
+   "cost": 191,
+   "cooldown": 38.86,
+   "damage": 162.86,
+   "radius": 192.86,
+   "strikes": 2,
+   "kind": "barrage",
+   "fx_colour": "#ffb14a",
+   "sound": "special",
+   "blurb": "Cannon Barrage: the Gunpowder Age era special."
+  },
+  {
+   "id": "artillery_strike",
+   "name": "Artillery Strike",
+   "era_index": 5,
+   "cost": 203,
+   "cooldown": 39.71,
+   "damage": 175.71,
+   "radius": 195.71,
+   "strikes": 2,
+   "kind": "barrage",
+   "fx_colour": "#ff9a4a",
+   "sound": "special",
+   "blurb": "Artillery Strike: the Industrial Age era special."
+  },
+  {
+   "id": "creeping_barrage",
+   "name": "Creeping Barrage",
+   "era_index": 6,
+   "cost": 214,
+   "cooldown": 40.57,
+   "damage": 188.57,
+   "radius": 198.57,
+   "strikes": 2,
+   "kind": "barrage",
+   "fx_colour": "#ffb14a",
+   "sound": "special",
+   "blurb": "Creeping Barrage: the World War era special."
+  },
+  {
+   "id": "airstrike",
+   "name": "Airstrike",
+   "era_index": 7,
+   "cost": 226,
+   "cooldown": 41.43,
+   "damage": 201.43,
+   "radius": 201.43,
+   "strikes": 2,
+   "kind": "beam",
+   "fx_colour": "#7fe3ff",
+   "sound": "special",
+   "blurb": "Airstrike: the Modern Age era special."
+  },
+  {
+   "id": "drone_swarm",
+   "name": "Drone Swarm",
+   "era_index": 8,
+   "cost": 237,
+   "cooldown": 42.29,
+   "damage": 214.29,
+   "radius": 204.29,
+   "strikes": 2,
+   "kind": "barrage",
+   "fx_colour": "#7fe3ff",
+   "sound": "special",
+   "blurb": "Drone Swarm: the Near Future era special."
+  },
+  {
+   "id": "emp_pulse",
+   "name": "EMP Pulse",
+   "era_index": 9,
+   "cost": 249,
+   "cooldown": 43.14,
+   "damage": 227.14,
+   "radius": 207.14,
+   "strikes": 2,
+   "kind": "beam",
+   "fx_colour": "#c792ff",
+   "sound": "special",
+   "blurb": "EMP Pulse: the Cyberpunk Age era special."
+  },
+  {
    "id": "orbital_strike",
    "name": "Orbital Strike",
-   "era_index": 2,
+   "era_index": 10,
    "cost": 260,
    "cooldown": 44.0,
    "damage": 240.0,
@@ -42,6 +154,20 @@
    "fx_colour": "#7fe3ff",
    "sound": "special",
    "blurb": "A satellite laser, then the EMP that follows it."
+  },
+  {
+   "id": "singularity_strike",
+   "name": "Singularity Strike",
+   "era_index": 11,
+   "cost": 268,
+   "cooldown": 44.6,
+   "damage": 249.0,
+   "radius": 212.0,
+   "strikes": 2,
+   "kind": "orbital",
+   "fx_colour": "#7fe3ff",
+   "sound": "special",
+   "blurb": "Singularity Strike: the Cosmic Age era special."
   }
  ]
 }

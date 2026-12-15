@@ -67,6 +67,28 @@ static func _expect_motion(suite, pair: Array, cycle: String) -> void:
 			"%s frame %d" % [sprite.animation, sprite.frame])
 
 
+static func _expected_structure_file(kind: String, era: String, state: String,
+		team: String) -> String:
+	# Mirror the declared alias lookup (ArtLibrary.art_names: own id first, then
+	# the delivered age it borrows) so the check asserts the mounted texture is
+	# the alias-resolved file that actually ships, for all twelve eras.
+	var tails_by_state := {
+		"sound": [""], "scored": ["_damaged", ""],
+		"broken": ["_severe", "_damaged", ""],
+		"destroyed": ["_destroyed", "_severe", "_damaged", ""],
+	}
+	for name in ArtLibrary.art_names(era):
+		for take in tails_by_state.get(state, [""]):
+			var tails: Array = [take]
+			if team != "":
+				tails = [String(take) + team, take]
+			for tail in tails:
+				var file := "%s_%s%s.png" % [kind, name, tail]
+				if ResourceLoader.exists("res://assets/structures/" + file):
+					return file
+	return ""
+
+
 static func _test_structure_playback(suite, battle: Battle, side: int) -> void:
 	var era := battle.era_index(side)
 	var name := String(battle.data.era(era)["id"])
@@ -78,27 +100,67 @@ static func _test_structure_playback(suite, battle: Battle, side: int) -> void:
 		return
 	var turret: Battle.Fighter = battle.turrets_of(side)[0]
 	var art := turret.art_sprite
-	suite.check(art != null and art.hframes == 4 and art.frame == 0
-		and art.texture.resource_path.ends_with("turret_%s%s_sheet.png" % [name, tail]),
-		"%s%s mounts the idle sheet" % [name, tail])
+	var sheet := ArtLibrary.turret_sheet(name, "orange" if side == Battle.SIDE_ENEMY else "")
+	if sheet != null:
+		suite.check(art != null and art.hframes == 4 and art.frame == 0
+			and art.texture == sheet,
+			"%s%s mounts the idle sheet" % [name, tail],
+			"none" if art == null or art.texture == null else art.texture.resource_path)
+	else:
+		# Aliased era: no sheet ships, the delivered still of the borrowed age
+		# stands in. It must be that alias-resolved file, clipped as a module.
+		var expected := _expected_structure_file("turret", name, "sound", tail)
+		suite.check(art != null and art.hframes == 1 and expected != ""
+			and art.texture.resource_path.ends_with(expected),
+			"%s%s mounts the alias-resolved turret still" % [name, tail],
+			"expected %s, got %s" % [expected,
+				"none" if art == null or art.texture == null else art.texture.resource_path])
 	if art == null:
 		return
 	var direction := 1.0 if side == Battle.SIDE_PLAYER else -1.0
 	var target := battle.spawn_unit_at(1 - side, battle.data.era(era)["units"].back(),
 		turret.x + direction * turret.attack_range)
 	turret.cooldown = 0.0
-	for expected in [2, 3, 1]:
-		battle._process(0.01 if expected == 2 else Battle.TURRET_FIRE_SECONDS * 0.5)
-		suite.check(art.frame == expected, "%s%s turret frame %d" % [name, tail, expected])
+	if sheet != null:
+		# Aim while the shot winds up, fire frame at release, recoil, back to aim.
+		battle._process(0.01)
+		suite.check(art.frame == 1, "%s%s turret aims during windup" % [name, tail],
+			"frame %d" % art.frame)
+		for _i in range(300):
+			if turret.turret_fire > 0.0:
+				break
+			battle._process(0.01)
+		suite.check(art.frame == 2, "%s%s turret frame 2 at release" % [name, tail],
+			"frame %d" % art.frame)
+		for expected_frame in [3, 1]:
+			battle._process(Battle.TURRET_FIRE_SECONDS * 0.5)
+			suite.check(art.frame == expected_frame,
+				"%s%s turret frame %d" % [name, tail, expected_frame])
+	else:
+		# Still art has no frames to sequence; the firing itself is the claim:
+		# windup first (no shot yet), then a projectile leaves the turret.
+		battle._process(0.01)
+		suite.check(battle.projectiles.is_empty(),
+			"%s%s turret winds up before firing" % [name, tail])
+		var fired := false
+		for _i in range(300):
+			battle._process(0.01)
+			if turret.turret_fire > 0.0 or not battle.projectiles.is_empty():
+				fired = true
+				break
+		suite.check(fired, "%s%s turret fires after the windup" % [name, tail])
 	battle.force_damage(target, target.max_health * 2.0)
 	battle._process(0.01)
 	suite.check(art.frame == 0, "%s%s turret returns to idle" % [name, tail])
 	var base := battle.base_of(side)
-	var takes := {1.0: "", 0.5: "_damaged", 0.25: "_severe", 0.1: "_destroyed"}
+	var takes := {1.0: "sound", 0.5: "scored", 0.25: "broken", 0.1: "destroyed"}
 	for fraction in takes:
 		if fraction < 1.0:
 			battle.force_damage(base, base.health - base.max_health * fraction)
 		battle._process(0.01)
-		var file := "base_%s%s%s.png" % [name, takes[fraction], tail]
-		suite.check(base.art_sprite != null and base.art_sprite.texture.resource_path.ends_with(file),
-			"base health selects %s" % file)
+		var file := _expected_structure_file("base", name, takes[fraction], tail)
+		suite.check(file != "" and base.art_sprite != null
+			and base.art_sprite.texture.resource_path.ends_with(file),
+			"base health selects %s" % file,
+			"none" if base.art_sprite == null or base.art_sprite.texture == null
+				else base.art_sprite.texture.resource_path)

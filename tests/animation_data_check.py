@@ -46,7 +46,7 @@ def main() -> int:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     manifest_units = manifest.get("units", {})
 
-    check(len(eras) == 3, "ages.json declares the three working eras", str(len(eras)))
+    check(len(eras) == 12, "ages.json declares the twelve working eras", str(len(eras)))
     check(float(manifest.get("frames_per_second", 0.0)) > 0.0,
           "manifest declares a positive frames_per_second",
           str(manifest.get("frames_per_second", 0.0)))
@@ -99,8 +99,9 @@ def main() -> int:
                               f"{label}/{state}/{team} frame {index:02d} exists",
                               frame_path.name)
 
-    check(len(seen_units) == 9,
-          "the three eras cover all nine units of the roster", str(len(seen_units)))
+    check(len(seen_units) == 3 * len(eras),
+          "the twelve eras cover the whole roster, three units per era",
+          str(len(seen_units)))
 
     return finish("animation_data")
 

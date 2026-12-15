@@ -98,10 +98,9 @@ func _ui(cue: String) -> void:
 	if _audio == null:
 		_audio = AUDIO.new()
 		_audio.name = "MenuAudio"
-		var preferences: Dictionary = PREFS.read(_settings_path)
-		_audio.set_master_volume(float(preferences.get("master_volume", _audio.master_volume)))
-		_audio.set_sfx_volume(float(preferences.get(
-			"sfx_volume", _audio.sfx_volume)))
+		# Same restore path as menu and battle, mute included: credits used to read only
+		# master/SFX and therefore clicked even for a player who had muted the game.
+		PREFS.apply_audio(_audio, PREFS.read(_settings_path))
 		add_child(_audio)
 	_audio.play(cue)
 

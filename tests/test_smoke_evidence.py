@@ -187,12 +187,12 @@ def check_xp_only_era_rule(runner: SmokeRunner, ages: dict) -> None:
     the purchase consults the gold bank.
     """
     eras = ages.get("eras", [])
-    runner.check(len(eras) == 3, "ages.json declares the three locked eras",
+    runner.check(len(eras) == 12, "ages.json declares the twelve locked eras",
                  str([e.get("id") for e in eras]))
     runner.check(bool(eras) and eras[0].get("advance_experience") == 0,
-                 "era 0 (mythic_dawn) is the starting era and costs no experience to leave")
+                 "era 0 (stone_age) is the starting era and costs no experience to leave")
     runner.check(len(eras) > 1 and float(eras[1].get("advance_experience", 0)) > 0,
-                 "era 1 (arcane_empire) is gated by a positive experience threshold",
+                 "era 1 (mythic_dawn) is gated by a positive experience threshold",
                  str(eras[1].get("advance_experience") if len(eras) > 1 else None))
     runner.check(all("advance_experience" in e and "advance_cost" not in e and "cost" not in e
                      for e in eras),

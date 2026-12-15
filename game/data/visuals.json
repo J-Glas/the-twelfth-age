@@ -1,7 +1,313 @@
 {
- "_about": "Drawn silhouettes for the things that are not units: one base and one turret per era, and the projectile every unit fires (REQ-K01, REQ-K02, REQ-K03). Points are normalised: x in -1..1 across the structure's width, y in -1..0 from the ground up, so a script applies width and height from the era's row and paints it. No colour is declared here - it comes from game/data/palette.json, so the field stays one palette. Nothing in this file is a gameplay number: changing a shape must never change a hit box, which is why balance.json keeps the radii. `eras.<id>.scenery` is the far-distance silhouette line: standing shapes behind the middle band, drawn on the horizon, that give the field its era without touching the ground line.",
+ "_about": "Drawn silhouettes for the things that are not units: one base and one turret per era, and the projectile every unit fires (REQ-K01, REQ-K02, REQ-K03). Points are normalised: x in -1..1 across the structure's width, y in -1..0 from the ground up, so a script applies width and height from the era's row and paints it. No colour is declared here - it comes from game/data/palette.json, so the field stays one palette. Nothing in this file is a gameplay number: changing a shape must never change a hit box, which is why balance.json keeps the radii. `eras.<id>.scenery` is the far-distance silhouette line: standing shapes behind the middle band, drawn on the horizon, that give the field its era without touching the ground line. Twelve eras: added eras alias the nearest delivered era's silhouettes/scenery (declared placeholder).",
  "eras": {
+  "stone_age": {
+   "base": {
+    "name": "stone rampart",
+    "height": 204,
+    "width": 196,
+    "outline": [
+     [
+      -1.0,
+      0.0
+     ],
+     [
+      -1.0,
+      -0.52
+     ],
+     [
+      -0.62,
+      -0.52
+     ],
+     [
+      -0.62,
+      -0.78
+     ],
+     [
+      -0.22,
+      -0.78
+     ],
+     [
+      -0.22,
+      -1.0
+     ],
+     [
+      0.22,
+      -1.0
+     ],
+     [
+      0.22,
+      -0.78
+     ],
+     [
+      0.62,
+      -0.78
+     ],
+     [
+      0.62,
+      -0.52
+     ],
+     [
+      1.0,
+      -0.52
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.22,
+      0.0
+     ],
+     [
+      -0.22,
+      -0.62
+     ],
+     [
+      0.22,
+      -0.62
+     ],
+     [
+      0.22,
+      0.0
+     ]
+    ],
+    "detail_kind": "gate"
+   },
+   "turret": {
+    "name": "ballista tower",
+    "height": 154,
+    "width": 128,
+    "module_height": 30,
+    "outline": [
+     [
+      -0.6,
+      0.0
+     ],
+     [
+      -0.4,
+      -0.55
+     ],
+     [
+      -0.14,
+      -0.9
+     ],
+     [
+      0.14,
+      -0.9
+     ],
+     [
+      0.4,
+      -0.55
+     ],
+     [
+      0.6,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.95,
+      -0.72
+     ],
+     [
+      0.0,
+      -0.46
+     ],
+     [
+      0.95,
+      -0.72
+     ]
+    ],
+    "detail_kind": "bow",
+    "muzzle": [
+     0.0,
+     -0.66
+    ]
+   },
+   "scenery": [
+    {
+     "kind": "tapered",
+     "x": 0.1,
+     "width": 0.012,
+     "height": 0.105
+    },
+    {
+     "kind": "tapered",
+     "x": 0.14,
+     "width": 0.012,
+     "height": 0.105
+    },
+    {
+     "kind": "upright",
+     "x": 0.7,
+     "width": 0.03,
+     "height": 0.125
+    },
+    {
+     "kind": "tapered",
+     "x": 0.8,
+     "width": 0.01,
+     "height": 0.09
+    }
+   ]
+  },
   "mythic_dawn": {
+   "base": {
+    "name": "stone rampart",
+    "height": 204,
+    "width": 196,
+    "outline": [
+     [
+      -1.0,
+      0.0
+     ],
+     [
+      -1.0,
+      -0.52
+     ],
+     [
+      -0.62,
+      -0.52
+     ],
+     [
+      -0.62,
+      -0.78
+     ],
+     [
+      -0.22,
+      -0.78
+     ],
+     [
+      -0.22,
+      -1.0
+     ],
+     [
+      0.22,
+      -1.0
+     ],
+     [
+      0.22,
+      -0.78
+     ],
+     [
+      0.62,
+      -0.78
+     ],
+     [
+      0.62,
+      -0.52
+     ],
+     [
+      1.0,
+      -0.52
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.22,
+      0.0
+     ],
+     [
+      -0.22,
+      -0.62
+     ],
+     [
+      0.22,
+      -0.62
+     ],
+     [
+      0.22,
+      0.0
+     ]
+    ],
+    "detail_kind": "gate"
+   },
+   "turret": {
+    "name": "ballista tower",
+    "height": 154,
+    "width": 128,
+    "module_height": 30,
+    "outline": [
+     [
+      -0.6,
+      0.0
+     ],
+     [
+      -0.4,
+      -0.55
+     ],
+     [
+      -0.14,
+      -0.9
+     ],
+     [
+      0.14,
+      -0.9
+     ],
+     [
+      0.4,
+      -0.55
+     ],
+     [
+      0.6,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.95,
+      -0.72
+     ],
+     [
+      0.0,
+      -0.46
+     ],
+     [
+      0.95,
+      -0.72
+     ]
+    ],
+    "detail_kind": "bow",
+    "muzzle": [
+     0.0,
+     -0.66
+    ]
+   },
+   "scenery": [
+    {
+     "kind": "tapered",
+     "x": 0.1,
+     "width": 0.012,
+     "height": 0.105
+    },
+    {
+     "kind": "tapered",
+     "x": 0.14,
+     "width": 0.012,
+     "height": 0.105
+    },
+    {
+     "kind": "upright",
+     "x": 0.7,
+     "width": 0.03,
+     "height": 0.125
+    },
+    {
+     "kind": "tapered",
+     "x": 0.8,
+     "width": 0.01,
+     "height": 0.09
+    }
+   ]
+  },
+  "iron_empire": {
    "base": {
     "name": "stone rampart",
     "height": 204,
@@ -327,7 +633,1058 @@
     }
    ]
   },
+  "gunpowder_age": {
+   "base": {
+    "name": "keep",
+    "height": 212,
+    "width": 214,
+    "outline": [
+     [
+      -1.0,
+      0.0
+     ],
+     [
+      -1.0,
+      -0.8
+     ],
+     [
+      -0.8,
+      -0.8
+     ],
+     [
+      -0.8,
+      -0.96
+     ],
+     [
+      -0.52,
+      -0.96
+     ],
+     [
+      -0.52,
+      -0.8
+     ],
+     [
+      -0.18,
+      -0.8
+     ],
+     [
+      -0.18,
+      -1.0
+     ],
+     [
+      0.18,
+      -1.0
+     ],
+     [
+      0.18,
+      -0.8
+     ],
+     [
+      0.52,
+      -0.8
+     ],
+     [
+      0.52,
+      -0.96
+     ],
+     [
+      0.8,
+      -0.96
+     ],
+     [
+      0.8,
+      -0.8
+     ],
+     [
+      1.0,
+      -0.8
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.24,
+      0.0
+     ],
+     [
+      -0.24,
+      -0.58
+     ],
+     [
+      0.24,
+      -0.58
+     ],
+     [
+      0.24,
+      0.0
+     ]
+    ],
+    "detail_kind": "gate"
+   },
+   "turret": {
+    "name": "crossbow tower",
+    "height": 164,
+    "width": 128,
+    "module_height": 23,
+    "outline": [
+     [
+      -0.52,
+      0.0
+     ],
+     [
+      -0.46,
+      -0.7
+     ],
+     [
+      -0.62,
+      -0.7
+     ],
+     [
+      -0.62,
+      -0.92
+     ],
+     [
+      0.62,
+      -0.92
+     ],
+     [
+      0.62,
+      -0.7
+     ],
+     [
+      0.46,
+      -0.7
+     ],
+     [
+      0.52,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.9,
+      -0.78
+     ],
+     [
+      0.9,
+      -0.78
+     ]
+    ],
+    "detail_kind": "crossbow",
+    "muzzle": [
+     0.0,
+     -0.84
+    ]
+   },
+   "scenery": [
+    {
+     "kind": "tapered",
+     "x": 0.09,
+     "width": 0.034,
+     "height": 0.15
+    },
+    {
+     "kind": "upright",
+     "x": 0.16,
+     "width": 0.018,
+     "height": 0.085
+    },
+    {
+     "kind": "tapered",
+     "x": 0.83,
+     "width": 0.022,
+     "height": 0.11
+    },
+    {
+     "kind": "upright",
+     "x": 0.89,
+     "width": 0.012,
+     "height": 0.07
+    }
+   ]
+  },
+  "industrial_age": {
+   "base": {
+    "name": "keep",
+    "height": 212,
+    "width": 214,
+    "outline": [
+     [
+      -1.0,
+      0.0
+     ],
+     [
+      -1.0,
+      -0.8
+     ],
+     [
+      -0.8,
+      -0.8
+     ],
+     [
+      -0.8,
+      -0.96
+     ],
+     [
+      -0.52,
+      -0.96
+     ],
+     [
+      -0.52,
+      -0.8
+     ],
+     [
+      -0.18,
+      -0.8
+     ],
+     [
+      -0.18,
+      -1.0
+     ],
+     [
+      0.18,
+      -1.0
+     ],
+     [
+      0.18,
+      -0.8
+     ],
+     [
+      0.52,
+      -0.8
+     ],
+     [
+      0.52,
+      -0.96
+     ],
+     [
+      0.8,
+      -0.96
+     ],
+     [
+      0.8,
+      -0.8
+     ],
+     [
+      1.0,
+      -0.8
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.24,
+      0.0
+     ],
+     [
+      -0.24,
+      -0.58
+     ],
+     [
+      0.24,
+      -0.58
+     ],
+     [
+      0.24,
+      0.0
+     ]
+    ],
+    "detail_kind": "gate"
+   },
+   "turret": {
+    "name": "crossbow tower",
+    "height": 164,
+    "width": 128,
+    "module_height": 23,
+    "outline": [
+     [
+      -0.52,
+      0.0
+     ],
+     [
+      -0.46,
+      -0.7
+     ],
+     [
+      -0.62,
+      -0.7
+     ],
+     [
+      -0.62,
+      -0.92
+     ],
+     [
+      0.62,
+      -0.92
+     ],
+     [
+      0.62,
+      -0.7
+     ],
+     [
+      0.46,
+      -0.7
+     ],
+     [
+      0.52,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.9,
+      -0.78
+     ],
+     [
+      0.9,
+      -0.78
+     ]
+    ],
+    "detail_kind": "crossbow",
+    "muzzle": [
+     0.0,
+     -0.84
+    ]
+   },
+   "scenery": [
+    {
+     "kind": "tapered",
+     "x": 0.09,
+     "width": 0.034,
+     "height": 0.15
+    },
+    {
+     "kind": "upright",
+     "x": 0.16,
+     "width": 0.018,
+     "height": 0.085
+    },
+    {
+     "kind": "tapered",
+     "x": 0.83,
+     "width": 0.022,
+     "height": 0.11
+    },
+    {
+     "kind": "upright",
+     "x": 0.89,
+     "width": 0.012,
+     "height": 0.07
+    }
+   ]
+  },
+  "world_war": {
+   "base": {
+    "name": "keep",
+    "height": 212,
+    "width": 214,
+    "outline": [
+     [
+      -1.0,
+      0.0
+     ],
+     [
+      -1.0,
+      -0.8
+     ],
+     [
+      -0.8,
+      -0.8
+     ],
+     [
+      -0.8,
+      -0.96
+     ],
+     [
+      -0.52,
+      -0.96
+     ],
+     [
+      -0.52,
+      -0.8
+     ],
+     [
+      -0.18,
+      -0.8
+     ],
+     [
+      -0.18,
+      -1.0
+     ],
+     [
+      0.18,
+      -1.0
+     ],
+     [
+      0.18,
+      -0.8
+     ],
+     [
+      0.52,
+      -0.8
+     ],
+     [
+      0.52,
+      -0.96
+     ],
+     [
+      0.8,
+      -0.96
+     ],
+     [
+      0.8,
+      -0.8
+     ],
+     [
+      1.0,
+      -0.8
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.24,
+      0.0
+     ],
+     [
+      -0.24,
+      -0.58
+     ],
+     [
+      0.24,
+      -0.58
+     ],
+     [
+      0.24,
+      0.0
+     ]
+    ],
+    "detail_kind": "gate"
+   },
+   "turret": {
+    "name": "crossbow tower",
+    "height": 164,
+    "width": 128,
+    "module_height": 23,
+    "outline": [
+     [
+      -0.52,
+      0.0
+     ],
+     [
+      -0.46,
+      -0.7
+     ],
+     [
+      -0.62,
+      -0.7
+     ],
+     [
+      -0.62,
+      -0.92
+     ],
+     [
+      0.62,
+      -0.92
+     ],
+     [
+      0.62,
+      -0.7
+     ],
+     [
+      0.46,
+      -0.7
+     ],
+     [
+      0.52,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.9,
+      -0.78
+     ],
+     [
+      0.9,
+      -0.78
+     ]
+    ],
+    "detail_kind": "crossbow",
+    "muzzle": [
+     0.0,
+     -0.84
+    ]
+   },
+   "scenery": [
+    {
+     "kind": "tapered",
+     "x": 0.09,
+     "width": 0.034,
+     "height": 0.15
+    },
+    {
+     "kind": "upright",
+     "x": 0.16,
+     "width": 0.018,
+     "height": 0.085
+    },
+    {
+     "kind": "tapered",
+     "x": 0.83,
+     "width": 0.022,
+     "height": 0.11
+    },
+    {
+     "kind": "upright",
+     "x": 0.89,
+     "width": 0.012,
+     "height": 0.07
+    }
+   ]
+  },
+  "modern_age": {
+   "base": {
+    "name": "reactor",
+    "height": 228,
+    "width": 202,
+    "outline": [
+     [
+      -1.0,
+      0.0
+     ],
+     [
+      -0.92,
+      -0.44
+     ],
+     [
+      -0.48,
+      -0.72
+     ],
+     [
+      -0.3,
+      -1.0
+     ],
+     [
+      0.3,
+      -1.0
+     ],
+     [
+      0.48,
+      -0.72
+     ],
+     [
+      0.92,
+      -0.44
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.34,
+      -0.52
+     ],
+     [
+      0.0,
+      -0.94
+     ],
+     [
+      0.34,
+      -0.52
+     ],
+     [
+      0.0,
+      -0.34
+     ]
+    ],
+    "detail_kind": "core"
+   },
+   "turret": {
+    "name": "hard-light pylon",
+    "height": 156,
+    "width": 128,
+    "module_height": 24,
+    "outline": [
+     [
+      -0.3,
+      0.0
+     ],
+     [
+      -0.1,
+      -1.0
+     ],
+     [
+      0.1,
+      -1.0
+     ],
+     [
+      0.3,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.72,
+      -0.86
+     ],
+     [
+      0.0,
+      -0.6
+     ],
+     [
+      0.72,
+      -0.86
+     ],
+     [
+      0.0,
+      -0.4
+     ]
+    ],
+    "detail_kind": "emitter",
+    "muzzle": [
+     0.0,
+     -0.88
+    ]
+   },
+   "scenery": [
+    {
+     "kind": "tapered",
+     "x": 0.08,
+     "width": 0.008,
+     "height": 0.175
+    },
+    {
+     "kind": "tapered",
+     "x": 0.13,
+     "width": 0.008,
+     "height": 0.14
+    },
+    {
+     "kind": "upright",
+     "x": 0.72,
+     "width": 0.02,
+     "height": 0.095
+    },
+    {
+     "kind": "tapered",
+     "x": 0.84,
+     "width": 0.007,
+     "height": 0.19
+    }
+   ]
+  },
+  "near_future": {
+   "base": {
+    "name": "reactor",
+    "height": 228,
+    "width": 202,
+    "outline": [
+     [
+      -1.0,
+      0.0
+     ],
+     [
+      -0.92,
+      -0.44
+     ],
+     [
+      -0.48,
+      -0.72
+     ],
+     [
+      -0.3,
+      -1.0
+     ],
+     [
+      0.3,
+      -1.0
+     ],
+     [
+      0.48,
+      -0.72
+     ],
+     [
+      0.92,
+      -0.44
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.34,
+      -0.52
+     ],
+     [
+      0.0,
+      -0.94
+     ],
+     [
+      0.34,
+      -0.52
+     ],
+     [
+      0.0,
+      -0.34
+     ]
+    ],
+    "detail_kind": "core"
+   },
+   "turret": {
+    "name": "hard-light pylon",
+    "height": 156,
+    "width": 128,
+    "module_height": 24,
+    "outline": [
+     [
+      -0.3,
+      0.0
+     ],
+     [
+      -0.1,
+      -1.0
+     ],
+     [
+      0.1,
+      -1.0
+     ],
+     [
+      0.3,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.72,
+      -0.86
+     ],
+     [
+      0.0,
+      -0.6
+     ],
+     [
+      0.72,
+      -0.86
+     ],
+     [
+      0.0,
+      -0.4
+     ]
+    ],
+    "detail_kind": "emitter",
+    "muzzle": [
+     0.0,
+     -0.88
+    ]
+   },
+   "scenery": [
+    {
+     "kind": "tapered",
+     "x": 0.08,
+     "width": 0.008,
+     "height": 0.175
+    },
+    {
+     "kind": "tapered",
+     "x": 0.13,
+     "width": 0.008,
+     "height": 0.14
+    },
+    {
+     "kind": "upright",
+     "x": 0.72,
+     "width": 0.02,
+     "height": 0.095
+    },
+    {
+     "kind": "tapered",
+     "x": 0.84,
+     "width": 0.007,
+     "height": 0.19
+    }
+   ]
+  },
+  "cyberpunk": {
+   "base": {
+    "name": "reactor",
+    "height": 228,
+    "width": 202,
+    "outline": [
+     [
+      -1.0,
+      0.0
+     ],
+     [
+      -0.92,
+      -0.44
+     ],
+     [
+      -0.48,
+      -0.72
+     ],
+     [
+      -0.3,
+      -1.0
+     ],
+     [
+      0.3,
+      -1.0
+     ],
+     [
+      0.48,
+      -0.72
+     ],
+     [
+      0.92,
+      -0.44
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.34,
+      -0.52
+     ],
+     [
+      0.0,
+      -0.94
+     ],
+     [
+      0.34,
+      -0.52
+     ],
+     [
+      0.0,
+      -0.34
+     ]
+    ],
+    "detail_kind": "core"
+   },
+   "turret": {
+    "name": "hard-light pylon",
+    "height": 156,
+    "width": 128,
+    "module_height": 24,
+    "outline": [
+     [
+      -0.3,
+      0.0
+     ],
+     [
+      -0.1,
+      -1.0
+     ],
+     [
+      0.1,
+      -1.0
+     ],
+     [
+      0.3,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.72,
+      -0.86
+     ],
+     [
+      0.0,
+      -0.6
+     ],
+     [
+      0.72,
+      -0.86
+     ],
+     [
+      0.0,
+      -0.4
+     ]
+    ],
+    "detail_kind": "emitter",
+    "muzzle": [
+     0.0,
+     -0.88
+    ]
+   },
+   "scenery": [
+    {
+     "kind": "tapered",
+     "x": 0.08,
+     "width": 0.008,
+     "height": 0.175
+    },
+    {
+     "kind": "tapered",
+     "x": 0.13,
+     "width": 0.008,
+     "height": 0.14
+    },
+    {
+     "kind": "upright",
+     "x": 0.72,
+     "width": 0.02,
+     "height": 0.095
+    },
+    {
+     "kind": "tapered",
+     "x": 0.84,
+     "width": 0.007,
+     "height": 0.19
+    }
+   ]
+  },
   "orbital": {
+   "base": {
+    "name": "reactor",
+    "height": 228,
+    "width": 202,
+    "outline": [
+     [
+      -1.0,
+      0.0
+     ],
+     [
+      -0.92,
+      -0.44
+     ],
+     [
+      -0.48,
+      -0.72
+     ],
+     [
+      -0.3,
+      -1.0
+     ],
+     [
+      0.3,
+      -1.0
+     ],
+     [
+      0.48,
+      -0.72
+     ],
+     [
+      0.92,
+      -0.44
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.34,
+      -0.52
+     ],
+     [
+      0.0,
+      -0.94
+     ],
+     [
+      0.34,
+      -0.52
+     ],
+     [
+      0.0,
+      -0.34
+     ]
+    ],
+    "detail_kind": "core"
+   },
+   "turret": {
+    "name": "hard-light pylon",
+    "height": 156,
+    "width": 128,
+    "module_height": 24,
+    "outline": [
+     [
+      -0.3,
+      0.0
+     ],
+     [
+      -0.1,
+      -1.0
+     ],
+     [
+      0.1,
+      -1.0
+     ],
+     [
+      0.3,
+      0.0
+     ]
+    ],
+    "detail": [
+     [
+      -0.72,
+      -0.86
+     ],
+     [
+      0.0,
+      -0.6
+     ],
+     [
+      0.72,
+      -0.86
+     ],
+     [
+      0.0,
+      -0.4
+     ]
+    ],
+    "detail_kind": "emitter",
+    "muzzle": [
+     0.0,
+     -0.88
+    ]
+   },
+   "scenery": [
+    {
+     "kind": "tapered",
+     "x": 0.08,
+     "width": 0.008,
+     "height": 0.175
+    },
+    {
+     "kind": "tapered",
+     "x": 0.13,
+     "width": 0.008,
+     "height": 0.14
+    },
+    {
+     "kind": "upright",
+     "x": 0.72,
+     "width": 0.02,
+     "height": 0.095
+    },
+    {
+     "kind": "tapered",
+     "x": 0.84,
+     "width": 0.007,
+     "height": 0.19
+    }
+   ]
+  },
+  "cosmic_age": {
    "base": {
     "name": "reactor",
     "height": 228,
@@ -647,24 +2004,78 @@
    }
   },
   "by_unit": {
+   "club_bearer": "plain",
+   "stone_slinger": "arrow",
+   "cave_brute": "stone",
    "mythic_hoplite": "plain",
    "mythic_sun_archer": "arrow",
    "mythic_minotaur": "stone",
+   "shield_legionary": "plain",
+   "iron_archer": "arrow",
+   "war_elephant": "stone",
    "arcane_paladin": "plain",
    "arcane_alchemist": "shell",
-   "arcane_automaton": "plain",
+   "arcane_automaton": "shell",
+   "pike_guard": "plain",
+   "arquebusier": "shell",
+   "bombard_crew": "shell",
+   "bayonet_trooper": "plain",
+   "rifleman": "shell",
+   "steam_tank": "shell",
+   "trench_raider": "plain",
+   "machine_gunner": "shell",
+   "heavy_tank": "shell",
+   "assault_trooper": "plain",
+   "marksman": "shell",
+   "main_battle_tank": "shell",
+   "exo_trooper": "plain",
+   "drone_operator": "plasma",
+   "mech_walker": "shell",
+   "street_samurai": "plain",
+   "netrunner_gunner": "plasma",
+   "cyber_brute": "shell",
    "orbital_blade": "plain",
    "orbital_railgun": "plasma",
    "orbital_colossus": "shell",
+   "void_knight": "plain",
+   "star_lancer": "plasma",
+   "titan_walker": "shell",
+   "stone_watch": "bolt",
+   "flint_post": "bolt",
+   "boulder_drop": "bolt",
    "olympus_ballista": "bolt",
    "bronze_spear_tower": "bolt",
-   "olympus_catapult": "stone",
+   "olympus_catapult": "bolt",
+   "iron_ballista": "bolt",
+   "scorpion_tower": "bolt",
+   "onager": "bolt",
    "sunfire_obelisk": "shell",
    "arcane_mortar": "shell",
    "rune_bastion": "shell",
+   "culverin_tower": "shell",
+   "musket_redoubt": "shell",
+   "bombard_bastion": "shell",
+   "gatling_tower": "shell",
+   "rifle_bunker": "shell",
+   "howitzer_battery": "shell",
+   "mg_nest": "shell",
+   "mortar_pit": "shell",
+   "anti_tank_gun": "shell",
+   "autocannon_turret": "shell",
+   "missile_battery": "shell",
+   "fortress_gun": "shell",
+   "sentry_array": "plasma",
+   "drone_hive": "plasma",
+   "coilgun_tower": "plasma",
+   "smartgun_turret": "plasma",
+   "hack_spire": "plasma",
+   "plasma_bastion": "plasma",
    "ion_pod": "plasma",
    "plasma_lance_pylon": "plasma",
-   "orbital_rail_turret": "plasma"
+   "orbital_rail_turret": "plasma",
+   "void_lance": "plasma",
+   "starfall_battery": "plasma",
+   "singularity_spire": "plasma"
   },
   "sprites": {
    "_about": "The delivered shot drawings (batch 04), one per weapon family named in `shapes`. Each is drawn at the `length` and `width` its shape already declares, so the art cannot outgrow the silhouette a test measures.",
@@ -743,7 +2154,15 @@
  "scenery_sprites": {
   "_about": "The delivered era scenery prop (batch 03), drawn in the far band beside the procedural horizon line. Optional by construction: without it the field keeps the silhouette it can draw.",
   "eras": {
+   "stone_age": {
+    "width": 96,
+    "height": 96
+   },
    "mythic_dawn": {
+    "width": 96,
+    "height": 96
+   },
+   "iron_empire": {
     "width": 96,
     "height": 96
    },
@@ -751,7 +2170,35 @@
     "width": 96,
     "height": 96
    },
+   "gunpowder_age": {
+    "width": 96,
+    "height": 96
+   },
+   "industrial_age": {
+    "width": 96,
+    "height": 96
+   },
+   "world_war": {
+    "width": 96,
+    "height": 96
+   },
+   "modern_age": {
+    "width": 96,
+    "height": 96
+   },
+   "near_future": {
+    "width": 96,
+    "height": 96
+   },
+   "cyberpunk": {
+    "width": 96,
+    "height": 96
+   },
    "orbital": {
+    "width": 96,
+    "height": 96
+   },
+   "cosmic_age": {
     "width": 96,
     "height": 96
    }

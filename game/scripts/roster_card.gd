@@ -18,14 +18,15 @@ const Pixel := preload("res://scripts/pixel_chrome.gd")
 ## affordability for itself would be a second opinion about the rules, which is what D52 exists
 ## to prevent.
 
-const INFO_FONT_SIZE := 11
-const PRICE_FONT_SIZE := 15
+const INFO_FONT_SIZE := 13
+const PRICE_FONT_SIZE := 18
 ## The height one row of cards takes, and the face inside it. The face is 32 px because the
 ## portraits are drawn at 64 px and read at half - the density the units themselves use - and
 ## the row is 40 px so the plate around it still shows a frame on every side.
-const CARD_HEIGHT := 40.0
-const SLOT_SIZE := Vector2(30, 30)
-const GOLD_ICON_PX := 16
+const CARD_HEIGHT := 52.0
+const TOUCH_CARD_HEIGHT := 72.0
+const SLOT_SIZE := Vector2(44, 44)
+const GOLD_ICON_PX := 20
 
 const READY_COLOUR := Color(0.62, 0.65, 0.72)
 const BLOCKED_COLOUR := Color(1.0, 0.72, 0.36)
@@ -71,7 +72,7 @@ var _active: bool = false
 
 
 func setup(row: Dictionary, shortcut_text: String, role_key: String, glyph: String,
-		role_name: String = "") -> void:
+		role_name: String = "", touch: bool = false) -> void:
 	unit_id = String(row.get("id", ""))
 	shortcut = shortcut_text
 	cost = int(row.get("cost", 0))
@@ -95,7 +96,7 @@ func setup(row: Dictionary, shortcut_text: String, role_key: String, glyph: Stri
 	add_child(line)
 	_slot = PanelContainer.new()
 	_slot.name = "PortraitSlot"
-	_slot.custom_minimum_size = SLOT_SIZE
+	_slot.custom_minimum_size = Vector2(60, 60) if touch else SLOT_SIZE
 	_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var face := _face_texture(unit_id)
 	if face != null:
@@ -116,8 +117,8 @@ func setup(row: Dictionary, shortcut_text: String, role_key: String, glyph: Stri
 	# The face is the icon and the number is the gold price - nothing else is printed on the
 	# card. The shortcut stays, because the key a player reads here is the key that trains it
 	# and the bar is played from the keyboard as well as the mouse (REQ-B03, REQ-I03).
-	button.text = "%s  %d" % [shortcut, cost]
-	button.add_theme_font_size_override("font_size", PRICE_FONT_SIZE)
+	button.text = ("%s\n%d" % [_name, cost]) if touch else "[%s]  %d" % [shortcut, cost]
+	button.add_theme_font_size_override("font_size", 16 if touch else PRICE_FONT_SIZE)
 	button.add_theme_color_override("font_color", PRICE_COLOUR)
 	var coin := "res://assets/ui/icons/icon_cost.png"
 	if ResourceLoader.exists(coin):
@@ -125,7 +126,7 @@ func setup(row: Dictionary, shortcut_text: String, role_key: String, glyph: Stri
 		button.expand_icon = true
 		button.add_theme_constant_override("icon_max_width", GOLD_ICON_PX)
 	button.tooltip_text = _tooltip("")
-	button.custom_minimum_size = Vector2(0, CARD_HEIGHT - 8.0)
+	button.custom_minimum_size = Vector2(0, TOUCH_CARD_HEIGHT if touch else CARD_HEIGHT)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(button)
 

@@ -177,6 +177,7 @@ func _test_catalog() -> void:
 	check(catalog.ok(), "the catalog reads the shared game data", str(catalog.errors()))
 	check(catalog.unit_ids().size() == data.unit_rows.size(), "the encyclopedia lists every unit",
 		"%d of %d" % [catalog.unit_ids().size(), data.unit_rows.size()])
+	check(data.era_count() == 12, "the guide data declares twelve eras", str(data.era_count()))
 	check(catalog.era_count() == data.era_count(), "the era guide lists every era")
 	for row in data.unit_rows:
 		var id := String(row["id"])
