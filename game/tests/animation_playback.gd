@@ -5,6 +5,7 @@ const BATTLE_SCENE := preload("res://scenes/battle.tscn")
 
 static func run(suite) -> void:
 	suite.check(GameData.shared().eras.size() == 12, "playback covers all twelve eras")
+	_test_era_parallax(suite)
 	_test_clocks(suite)
 	_test_walk_after_lethal_release(suite)
 	for era in range(GameData.shared().eras.size()):
@@ -25,6 +26,28 @@ static func run(suite) -> void:
 		for side in Battle.SIDES:
 			_test_structure_playback(suite, battle, side)
 		battle.free()
+
+
+static func _test_era_parallax(suite) -> void:
+	var battle := BATTLE_SCENE.instantiate() as Battle
+	battle.setup({"seed": 7, "no_hud": true, "reduced_motion": false})
+	suite.root.add_child(battle)
+	var field := battle._background
+	var outgoing := field._art_field_group
+	battle.economy[Battle.SIDE_PLAYER]["experience"] = battle.era_advance_experience(
+		Battle.SIDE_PLAYER)
+	suite.check(battle.advance_era(Battle.SIDE_PLAYER), "advance starts the field fade")
+	var incoming := field._art_field_group
+	suite.check(outgoing != null and incoming != null and outgoing != incoming,
+		"both plates exist during the fade")
+	if outgoing != null and incoming != null:
+		var separation := incoming.position - outgoing.position
+		var start := incoming.position
+		field.set_view_offset(80.0)
+		field.set_parallax(Vector2(8.0, -4.0))
+		suite.check(incoming.position != start and separation.is_equal_approx(
+			incoming.position - outgoing.position), "pan and shake keep both plates aligned")
+	battle.free()
 
 
 static func _test_clocks(suite) -> void:

@@ -78,11 +78,8 @@ var _art_field_group: Node2D
 var _art_mid_group: Node2D
 var _art_mid: Sprite2D
 var _art_ground: Sprite2D
-## Where each layer sits when the field is still. The shake is an offset from these, so a
-## rebuilt era cannot accumulate drift.
-var _art_field_base: Vector2 = Vector2.ZERO
-var _art_mid_base: Vector2 = Vector2.ZERO
-var _art_ground_base: Vector2 = Vector2.ZERO
+# Reparenting tiles for a fade preserves their original camera and shake offsets.
+var _art_layers: Array[Dictionary] = []
 
 
 func build(bounds: Dictionary, era: String, row: Dictionary, composition: Dictionary,
@@ -101,6 +98,7 @@ func build(bounds: Dictionary, era: String, row: Dictionary, composition: Dictio
 	_build_ground(row, composition)
 	_build_grain(row, composition)
 	_build_art()
+	_relayout()
 
 
 func layer_count() -> int:
@@ -432,16 +430,20 @@ func set_view_offset(travelled: float) -> void:
 func _relayout() -> void:
 	## One place that turns the camera and the shake into layer positions, because two places
 	## would be two answers about where the horizon is.
-	if _art_field_group != null and is_instance_valid(_art_field_group):
-		_art_field_group.position = _art_field_base + Vector2(
-			_view_travelled * (1.0 - PLATE_PARALLAX) + parallax.x * PLATE_PARALLAX,
-			parallax.y * PLATE_PARALLAX)
-	if _art_mid_group != null and is_instance_valid(_art_mid_group):
-		_art_mid_group.position = _art_mid_base + Vector2(
-			_view_travelled * (1.0 - MID_PARALLAX) + parallax.x * MID_PARALLAX,
-			parallax.y * MID_PARALLAX)
-	if _art_ground != null and is_instance_valid(_art_ground):
-		_art_ground.position = _art_ground_base + parallax * GROUND_PARALLAX
+	for index in range(_art_layers.size() - 1, -1, -1):
+		var entry := _art_layers[index]
+		if not is_instance_valid(entry.node):
+			_art_layers.remove_at(index)
+			continue
+		var depth: float = entry.depth
+		var offset := parallax * depth
+		if entry.pan:
+			offset.x += _view_travelled * (1.0 - depth)
+		entry.node.position = entry.base + offset
+
+
+func _register_art(node: Node2D, depth: float, pan: bool = true) -> void:
+	_art_layers.append({"node": node, "base": node.position, "depth": depth, "pan": pan})
 
 
 func _build_art() -> void:
@@ -468,7 +470,7 @@ func _build_art() -> void:
 	var scale := Vector2(1.0, view_size.y / float(maxi(plate.get_height(), 1)))
 	_art_field_group = _make_group("ArtFieldGroup")
 	_art_field_group.position = Vector2(-float(plate.get_width()) * scale.x, 0.0)
-	_art_field_base = _art_field_group.position
+	_register_art(_art_field_group, PLATE_PARALLAX)
 	var copies := _copies_needed(float(plate.get_width()) * scale.x)
 	# Mirroring a copy hides the join where two plates meet. A plate that already spans the
 	# whole lane has no join to hide, and mirroring it while it is the only copy on screen
@@ -497,7 +499,7 @@ func _build_art() -> void:
 		var phase := float(mid.get_width()) * scale.x * 0.34
 		_art_mid_group.position = Vector2(-float(mid.get_width()) * scale.x + phase,
 			MID_CROP_TOP * scale.y)
-		_art_mid_base = _art_mid_group.position
+		_register_art(_art_mid_group, MID_PARALLAX)
 		var mid_copies := _copies_needed(float(mid.get_width()) * scale.x)
 		var mid_mirror := float(mid.get_width()) * scale.x < view_size.x - 0.5
 		for index in range(mid_copies):
@@ -522,7 +524,7 @@ func _build_art() -> void:
 		_art_ground.region_rect = Rect2(0.0, 0.0, view_size.x * 2.0,
 			maxf(view_size.y - (ground_y - GROUND_BAND_LIFT), 1.0))
 		_art_ground.position = Vector2(-view_size.x * 0.5, ground_y - GROUND_BAND_LIFT)
-		_art_ground_base = _art_ground.position
+		_register_art(_art_ground, GROUND_PARALLAX, false)
 	# No ink line is drawn on the painted field: the ground band above is the floor the units
 	# stand on, and a full-width hairline across it read as a seam in the picture rather than as
 	# the place a body is planted (BETA_DECISIONS, "Ground Line").
@@ -584,8 +586,5 @@ func _clear_art() -> void:
 	_art_mid = null
 	_art_mid_group = null
 	_art_ground = null
-	_art_field_base = Vector2.ZERO
-	_art_mid_base = Vector2.ZERO
-	_art_ground_base = Vector2.ZERO
 	art_active = false
 	art_mid_active = false
