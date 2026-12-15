@@ -14,6 +14,7 @@ class_name BattlefieldBackground
 ## then only drawn, so a frame allocates nothing and the grain keeps the positions it was
 ## given at build time — a field whose pebbles move every frame reads as noise, not ground.
 
+const AmbientSky = preload("res://scripts/ambient_sky.gd")
 const LAYERS := ["Sky", "Sun", "Far", "Mid", "Ground", "Grain"]
 
 ## How far above the ground line the painted ground band starts. A band that began exactly on
@@ -80,10 +81,11 @@ var _art_mid: Sprite2D
 var _art_ground: Sprite2D
 # Reparenting tiles for a fade preserves their original camera and shake offsets.
 var _art_layers: Array[Dictionary] = []
+var ambient: AmbientSky
 
 
 func build(bounds: Dictionary, era: String, row: Dictionary, composition: Dictionary,
-		scenery: Array = []) -> void:
+		scenery: Array = [], reduced_motion := false) -> void:
 	## (Re)build the whole stack for one era. Safe to call on a running match; the layer
 	## nodes are reused, so the stack has the same shape before and after an era advance.
 	era_id = era
@@ -98,7 +100,21 @@ func build(bounds: Dictionary, era: String, row: Dictionary, composition: Dictio
 	_build_ground(row, composition)
 	_build_grain(row, composition)
 	_build_art()
+	set_ambient_enabled(not reduced_motion)
 	_relayout()
+
+
+func set_ambient_enabled(enabled: bool) -> void:
+	if ambient != null:
+		ambient.free()
+		ambient = null
+	if enabled:
+		ambient = AmbientSky.new()
+		add_child(ambient)
+		ambient.setup(era_id)
+		ambient.pan(_view_travelled)
+		if art_active:
+			move_child(ambient, _art_field_group.get_index() + 1)
 
 
 func layer_count() -> int:
@@ -424,6 +440,8 @@ func set_view_offset(travelled: float) -> void:
 	## the midground moves a little, and the ground band is locked to the world the bodies walk
 	## on - a ground that slides under a unit's feet detaches it from the ground it stands on.
 	_view_travelled = travelled
+	if ambient != null:
+		ambient.pan(travelled)
 	_relayout()
 
 
