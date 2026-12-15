@@ -36,7 +36,169 @@ def frame(key, i, spec):
         d.line((x, y - r, x, y + r), color)
         d.point((x, y), WHITE)
 
-    if key == "neon_rain":
+    if spec["file"] == "bgfx_stone_age_meteor_sheet.png":
+        for j in range(1, min(i, 8) + 1):
+            x, y = 164 - 13 * j, 17 + 14 * j
+            r = 3 + i - j
+            oval(x + 2 * (i - j), y, r, r - 1, "#918d9440" if i - j < 4 else "#aaa3a528")
+        if i < 8:
+            d.line((x + 22, y - 24, x, y), GOLD + "80", 4)
+            d.line((x + 11, y - 12, x, y), WHITE, 2)
+            spark(x, y, 4, GOLD)
+        else:
+            for r, a in [(17, "23"), (11, "50"), (5, "ac")]:
+                oval(60, 129, r * (i - 6), r // 2, GOLD + a if i < 10 else GOLD + "20")
+    elif key == "ember" or (key == "sparks" and spec.get("tile")):
+        swarm = key == "sparks"
+        for _ in range(9 if swarm else 42):
+            u, v = rng.randrange(256), rng.randrange(256)
+            for _ in range(4 if swarm else 1):
+                age = (t + rng.random()) % 1
+                x = round(u + rng.randrange(-8, 9) + 5 * sin(tau * age))
+                y = round(v + rng.randrange(-9, 10) - age * (28 if swarm else 15))
+                c = rng.choice([WHITE, GOLD] if swarm else [WHITE, GOLD, "#c6beb2"])
+                a = ["28", "69", "ae", "ec"][int(3.99 * sin(age * tau / 2))]
+                for left in (x % 256, x % 256 - 256):
+                    for top in (y % 256, y % 256 - 256):
+                        d.line((left, top, left + int(swarm), top + 1 + int(swarm)), c + a)
+    elif key == "motes":
+        for j in range(18):
+            a = phase + j
+            x, y = rng.randrange(10, 118) + 4 * cos(a), rng.randrange(12, 115) + 6 * sin(a)
+            if sin(a) > 0.85:
+                spark(x, y, 2, GOLD)
+            else:
+                d.point((x, y), GOLD + "aa")
+    elif key in ("rays", "searchlight"):
+        rays = key == "rays"
+        for base, width in [(57, 8), (80, 16), (101, 4)] if rays else [(64, 27)]:
+            for k, opacity in [(1, "26"), (0.7, "45"), (0.35, "66")]:
+                for j in range(120):
+                    f = j / 120
+                    x = base - 42 * f if rays else base + 29 * pulse * f
+                    y = j if rays else 124 - j
+                    w = round(width * k * (0.3 + f * 0.7))
+                    a = int(
+                        int(opacity, 16) * (1 + 0.22 * pulse if rays else 1) * (1 - j // 24 * 0.18)
+                    )
+                    d.line((round(x) - w, y, round(x) + w, y), "#fff3bb" + f"{a // 8 * 8:02x}")
+    elif key in ("smoke", "smoke_stack"):
+        bank = "gunpowder" in spec["file"]
+        stack = key == "smoke_stack"
+        for j in range(16):
+            age = (t + j / 16) % 1
+            r = round((7 + 17 * age) * sin(age * tau / 2) ** 0.5)
+            x = 16 + 96 * age if bank else 34 + (62 if stack else 30) * age**2
+            y = 76 if bank else 123 - 103 * age
+            x += rng.randrange(-6, 7)
+            y += rng.randrange(-9, 9)
+            a = ["18", "35", "58", "7a"][int(3.99 * sin(tau / 2 * age))]
+            oval(x, y, r, r // 2 if bank else r, ("#393745" if stack else "#777582") + a)
+            oval(x - 2, y - r // 3, r // 2, r // 3, ("#53515c" if stack else "#aaa9af") + a)
+    elif key == "arcane_bolt":
+        path = [(65, 0), (55, 28), (68, 24), (49, 53), (64, 49), (46, 84)]
+        path = [(x + rng.randrange(-3, 4) * sin(i), y) for x, y in path]
+        for width, c in [(10, HAZE), (5, VIOLET), (2, WHITE)]:
+            if i < 5:
+                d.line(path, c, width)
+        for j in range(7):
+            a = j * tau / 7
+            x, y = 54 + 6 * i * cos(a), 58 + 5 * i * sin(a)
+            d.line([(x, y - 4), (x + 3, y), (x, y + 4), (x - 3, y), (x, y - 4)], LILAC)
+    elif key == "cannon_flash":
+        for j in range(16):
+            a = j * tau / 16
+            oval(
+                64 + 3 * i * cos(a),
+                100 - i + 2 * i * sin(a),
+                3 + i // 2,
+                4,
+                "#aba6a680" if i < 6 else "#aba6a638",
+            )
+        if i <= 4:
+            for j in range(8):
+                a = j * tau / 8
+                r = (5 - i) * (4 if j % 2 else 6)
+                d.polygon(
+                    [(64 + 5 * cos(a + k), 98 + 5 * sin(a + k)) for k in (-1.6, 1.6)]
+                    + [(64 + r * cos(a), 98 + r * sin(a))],
+                    GOLD,
+                )
+            spark(64, 98, 13 - i * 2, WHITE)
+    elif key == "sparks":
+        for j in range(13):
+            x = 64 + i * rng.randrange(-8, 9)
+            y = 127 - i * rng.randrange(9, 21) + i * i
+            d.line((x, y, x + (64 - x) // 9, y + 4), GOLD if j % 2 else WHITE)
+        for j in range(9):
+            oval(
+                64 + i * rng.randrange(-3, 4),
+                128 - i * (j + 3),
+                4 + i,
+                6 + i,
+                WHITE + ("72" if i < 5 else "34"),
+            )
+    elif key == "tracer":
+        for j in range(3):
+            x = 18 + 16 * i - 11 * j
+            y = 45 + (x - 62) ** 2 // 100 + j * 3
+            d.line((x - 6, y + (62 - x) // 9, x, y), GOLD, 2)
+            d.point((x, y), WHITE)
+    elif key == "jet":
+        x = 16 * i - 16
+        y = 71 - i * 2
+        for off in (-2, 2):
+            for j in range(4):
+                d.line(
+                    (x - 6 - j * 7, y + off + j, x - 13 - j * 7, y + off + j + 1),
+                    WHITE + ["bb", "88", "55", "22"][j],
+                    2,
+                )
+        d.polygon(
+            [
+                (x + a, y + b)
+                for a, b in [
+                    (-9, -5),
+                    (-5, -2),
+                    (0, -2),
+                    (-5, -9),
+                    (-2, -9),
+                    (6, -2),
+                    (12, 0),
+                    (4, 2),
+                    (-3, 7),
+                    (-1, 2),
+                    (-9, 2),
+                ]
+            ],
+            "#494756",
+        )
+    elif key == "flare":
+        for j in range(2):
+            x, y = 35 + 52 * j + int(4 * pulse), 26 + 6 * i + 14 * j
+            d.pieslice((x - 4, y - 15, x + 4, y - 9), 180, 360, STEEL)
+            d.line((x, y - 12, x, y), SILVER)
+            for r, a in [(11, "24"), (7, "58"), (4, "bb")]:
+                oval(x, y, r, r, GOLD + a)
+            spark(x, y, 2, WHITE)
+    elif spec["file"] == "bgfx_near_future_drone_sheet.png":
+        for j in range(5):
+            x, y = 20 + j * 22 + int(4 * pulse), 48 + (j % 3) * 13 + round(3 * sin(phase + j))
+            d.line((x - 6, y, x + 6, y), INK, 2)
+            oval(x, y + 1, 3, 2, STEEL)
+            for dx in (-5, 5):
+                d.line((x + dx - 2, y - 2, x + dx + 2, y - 2), SILVER)
+            oval(x, y + 2, 1, 1, WHITE if (i + j) % 6 < 2 else PINK)
+    elif key == "holo_ring":
+        for r, c in [(36, VIOLET), (32, CYAN), (24, LILAC)]:
+            for j in range(5):
+                a = 360 * t * (1 if r == 32 else -1) + 72 * j
+                d.arc((64 - r, 64 - r, 64 + r, 64 + r), a, a + 48, c, 2)
+        y = round(27 * pulse)
+        w = round((32**2 - y**2) ** 0.5)
+        d.line((64 - w, 64 + y, 64 + w, 64 + y), CYAN + "80", 3)
+        spark(64 + 32 * cos(phase), 64 + 32 * sin(phase), 3, WHITE)
+    elif key == "neon_rain":
         # Eight translated copies of each path close the loop on the torus.
         for row in range(24):
             u, v = rng.randrange(256), (row * 5 + rng.randrange(5)) % 128

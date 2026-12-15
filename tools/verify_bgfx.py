@@ -54,7 +54,12 @@ def main():
     }
     files = set(OUT.glob("*.png"))
     total = sum(p.stat().st_size for p in files)
-    failed = len(expected) != 12 or {p.name for p in files} != set(expected) or total >= 1500000
+    failed = (
+        len(DATA) != 12
+        or len(expected) != 29
+        or {p.name for p in files} != set(expected)
+        or total >= 1500000
+    )
     print("| Sheet | Frames | px/frame | kB | RGBA colors | Seam % | Result |")
     print("|---|---:|---:|---:|---:|---:|---|")
     for name, spec in expected.items():
