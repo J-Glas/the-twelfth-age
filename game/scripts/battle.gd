@@ -366,7 +366,7 @@ func _refresh_background() -> void:
 		_props.build(_bounds, String(data.era(era_of_field).get("id", "")))
 	_background.build(_bounds, String(data.era(era_of_field).get("id", "")),
 		data.palette_for_era(era_of_field), data.palette_composition(),
-		(era_row.get("scenery", []) as Array))
+		(era_row.get("scenery", []) as Array), reduced_motion)
 
 
 # --- setup ------------------------------------------------------------------------------
@@ -1500,6 +1500,8 @@ func set_reduced_motion(value: bool) -> void:
 	if reduced_motion == value:
 		return
 	reduced_motion = value
+	if is_instance_valid(_background):
+		_background.set_ambient_enabled(not value)
 	if not reduced_motion:
 		return
 	_shake = 0.0
@@ -1585,6 +1587,8 @@ func _process(delta: float) -> void:
 	var elapsed := delta * maxf(time_scale, 0.0)
 	step(elapsed)
 	_sync_views()
+	if not ended and _background != null and _background.ambient != null:
+		_background.ambient.advance(elapsed)
 	_tick_animation_blends(elapsed)
 	_refresh_structure_damage()
 	_tick_turret_frames(elapsed)
