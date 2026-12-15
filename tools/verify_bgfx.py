@@ -25,8 +25,8 @@ def check(path, spec):
     with Image.open(path) as im:
         if im.format != "PNG" or im.size != (s * n, s) or "A" not in im.getbands():
             raise ValueError("format/geometry/alpha")
-        colors = im.convert("RGBA").getcolors(25)
-        if not colors:
+        colors = im.convert("RGBA").getcolors(24)
+        if colors is None:
             raise ValueError(">24 colors")
         ink = sum(count * c[3] for count, c in colors)
         if not ink or sum(count * c[3] for count, c in colors if team(c)) >= ink * 0.4:

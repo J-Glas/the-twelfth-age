@@ -22,22 +22,9 @@ Pillow composites use the field, midground and ground plates at camera home with
 
 ## Integration
 
-Snapshot of [ambient.json](../game/data/ambient.json). The background places the AnimatedSprite2D layer between the field plate and the midground. The battle clock drives SpriteFrames and pauses with the match. Reduced motion removes the layer. The visual RNG is separate from the simulation. One-shots reserve space around both bases. Rain uses three tiles plus a partial edge column during camera movement and a cropped lower row.
+See [game/data/ambient.json](../game/data/ambient.json) for per-effect settings.
 
-| Era | Effect | Loop copies or random interval | Sky y | Parallax | Alpha | FPS |
-|---|---|---|---|---:|---:|---:|
-| cyberpunk | neon_rain | 3 loops | 0–580 | 0.55 | 0.55 | 12 |
-| cyberpunk | drone | 2 loops | 60–360 | 0.5 | 0.8 | 10 |
-| cyberpunk | neon_flicker | 3 loops | 140–440 | 0.6 | 0.65 | 11 |
-| orbital | orbital_laser | 6–12 s | 0–520 | 0.4 | 0.68 | 12 |
-| orbital | meteor | 10–18 s | 0–440 | 0.5 | 0.72 | 11 |
-| orbital | satellite | 2 loops | 30–200 | 0.3 | 0.8 | 10 |
-| cosmic_age | singularity | 1 loops | 40–420 | 0.3 | 0.8 | 10 |
-| cosmic_age | rift | 2 loops | 80–460 | 0.52 | 0.72 | 11 |
-| cosmic_age | shooting_stars | 4–9 s | 0–400 | 0.4 | 0.76 | 12 |
-| mythic_dawn | lightning | 12–25 s | 0–380 | 0.45 | 0.75 | 12 |
-| arcane_empire | runes | 3 loops | 120–460 | 0.4 | 0.75 | 10 |
-| world_war | flak | 5–10 s | 40–340 | 0.55 | 0.78 | 11 |
+The background places the AnimatedSprite2D layer between the field plate and the midground. The battle clock drives SpriteFrames and pauses with the match. Reduced motion removes the layer. The visual RNG is separate from the simulation. One-shots reserve space around both bases. Rain uses repeating tiles plus a partial edge column during camera movement and a cropped lower row.
 
 ## Sheet verification
 
