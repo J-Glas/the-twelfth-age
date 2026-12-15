@@ -1,12 +1,32 @@
 # Ambient sky overlays
 
-Review material for `sprint/openbeta-v02-source-unify-20261215`. Visual approval is pending.
+The twelve sheets approved in `f131224` are byte-identical. The seventeen additions await visual approval. The brief names sixteen effects. The extra sheet is Mythic Dawn `motes`, faint gold dust in the light shafts.
 
-![All twelve strips, one sample per effect](bgfx_contact_sheet.png)
+![Seventeen additions](bgfx_contact_ages_1_9.png)
+
+[Approved contact sheet](bgfx_contact_sheet.png)
 
 ## Battlefield stills
 
-Pillow composites use the field, midground and ground plates at camera home with hand-picked positions and frames. The review PNGs use indexed colour. They show all effect types together for inspection, including events that fire independently in play. The sky receives no combat events.
+Pillow composites use the field, midground and ground plates at camera home with hand-picked positions and frames. These indexed images show independent events together for inspection.
+
+![stone_age](bgfx_stone_age.png)
+
+![mythic_dawn](bgfx_mythic_dawn.png)
+
+![iron_empire](bgfx_iron_empire.png)
+
+![arcane_empire](bgfx_arcane_empire.png)
+
+![gunpowder_age](bgfx_gunpowder_age.png)
+
+![industrial_age](bgfx_industrial_age.png)
+
+![world_war](bgfx_world_war.png)
+
+![modern_age](bgfx_modern_age.png)
+
+![near_future](bgfx_near_future.png)
 
 ![cyberpunk](bgfx_cyberpunk.png)
 
@@ -14,22 +34,37 @@ Pillow composites use the field, midground and ground plates at camera home with
 
 ![cosmic_age](bgfx_cosmic_age.png)
 
-![mythic_dawn](bgfx_mythic_dawn.png)
-
-![arcane_empire](bgfx_arcane_empire.png)
-
-![world_war](bgfx_world_war.png)
-
 ## Integration
 
 See [game/data/ambient.json](../game/data/ambient.json) for per-effect settings.
 
 The background places the AnimatedSprite2D layer between the field plate and the midground. The battle clock drives SpriteFrames and pauses with the match. Reduced motion removes the layer. The visual RNG is separate from the simulation. One-shots reserve space around both bases. Rain uses repeating tiles plus a partial edge column during camera movement and a cropped lower row.
 
+Embers and forge sparks use the same tiling code with a shorter sky band. The last row is cropped to the configured height.
+
 ## Sheet verification
+
+The first seventeen rows are new. Seam measures the difference between the first and last frames.
 
 | Sheet | Frames | px/frame | kB | RGBA colors | Seam % | Result |
 |---|---:|---:|---:|---:|---:|---|
+| bgfx_stone_age_ember_sheet.png | 12 | 512 | 20.56 | 13 | 0.138 | PASS |
+| bgfx_stone_age_meteor_sheet.png | 12 | 384 | 14.06 | 10 | 0.000 | PASS |
+| bgfx_mythic_dawn_rays_sheet.png | 12 | 256 | 11.82 | 15 | 0.392 | PASS |
+| bgfx_mythic_dawn_motes_sheet.png | 12 | 256 | 4.90 | 4 | 0.333 | PASS |
+| bgfx_iron_empire_smoke_sheet.png | 12 | 256 | 12.27 | 9 | 1.270 | PASS |
+| bgfx_iron_empire_sparks_sheet.png | 10 | 512 | 17.69 | 9 | 0.184 | PASS |
+| bgfx_arcane_empire_arcane_bolt_sheet.png | 8 | 256 | 6.88 | 5 | 0.000 | PASS |
+| bgfx_gunpowder_age_cannon_flash_sheet.png | 10 | 256 | 4.94 | 5 | 0.000 | PASS |
+| bgfx_gunpowder_age_smoke_sheet.png | 12 | 256 | 9.37 | 9 | 0.940 | PASS |
+| bgfx_industrial_age_smoke_stack_sheet.png | 12 | 256 | 12.93 | 9 | 0.993 | PASS |
+| bgfx_industrial_age_sparks_sheet.png | 8 | 256 | 4.43 | 5 | 0.000 | PASS |
+| bgfx_world_war_searchlight_sheet.png | 12 | 256 | 7.65 | 10 | 1.747 | PASS |
+| bgfx_world_war_tracer_sheet.png | 8 | 256 | 2.85 | 3 | 0.000 | PASS |
+| bgfx_modern_age_jet_sheet.png | 12 | 256 | 4.58 | 6 | 0.000 | PASS |
+| bgfx_modern_age_flare_sheet.png | 12 | 256 | 8.61 | 7 | 0.000 | PASS |
+| bgfx_near_future_drone_sheet.png | 12 | 256 | 5.11 | 6 | 1.032 | PASS |
+| bgfx_near_future_holo_ring_sheet.png | 12 | 256 | 9.42 | 6 | 4.329 | PASS |
 | bgfx_cyberpunk_neon_rain_sheet.png | 8 | 512 | 24.36 | 5 | 1.897 | PASS |
 | bgfx_cyberpunk_drone_sheet.png | 12 | 256 | 8.15 | 9 | 2.528 | PASS |
 | bgfx_cyberpunk_neon_flicker_sheet.png | 10 | 256 | 5.09 | 5 | 0.000 | PASS |
@@ -43,42 +78,39 @@ The background places the AnimatedSprite2D layer between the field plate and the
 | bgfx_arcane_empire_runes_sheet.png | 12 | 256 | 11.30 | 5 | 4.401 | PASS |
 | bgfx_world_war_flak_sheet.png | 10 | 256 | 8.76 | 5 | 0.000 | PASS |
 
-12 PNGs, 193576 bytes, PASS
-
-The seam metric is the mean absolute difference of premultiplied RGBA channels across the first and last frame, as a percentage of full scale. Loops must stay within twice the average adjacent change and below or equal to 8%. One-shot endpoints allow up to 0.1% mean opacity.
+**29/29 passed, 351,645 bytes total.** Both runs produced identical SHA-256 hashes for all strips with Python 3.13.5 and Pillow 13.0.0.
 
 ## Reproduction and checks
 
-Run from the repository root with Python 3.13, Pillow 13.0.0 and Godot 4.7.2. A second generation matched SHA-256 for all 19 PNGs.
-
-| Command | Passed | Failed |
-|---|---:|---:|
-| `python3 tools/generate_bgfx.py` | 12 | 0 |
-| `python3 tools/preview_bgfx.py` | 7 | 0 |
-| `python3 tools/verify_bgfx.py` | 12 | 0 |
-| `godot --headless --path game --script res://tests/ambient_sky.gd` | 96 | 0 |
-| `godot --headless --path game --script res://tests/era_roster.gd` | 539 | 0 |
-| `godot --headless --path game --script res://tests/animation_playback_runner.gd` | 773 | 0 |
-| `godot --headless --path game --script res://tests/scene_smoke.gd` | 3885 | 1 |
-| `python3 tests/controller_check.py` | 44 | 0 |
-| `python3 tests/player_docs_check.py` | 1772 | 0 |
-| `python3 scripts/generate_third_party_notices.py --check` | 1 | 0 |
-| `ruff check --exclude .bgtest` | 1 | 0 |
-
-The standalone runner calls the same RefCounted playback module as scene_smoke. Godot reported resource cleanup warnings on exit. The smoke failure also reproduced on an isolated archive of `7b745aa` with the same command and counts. The reduced-motion unit position was (-64, 4) with expected y of 0. The sprite offset is outside this change.
-
 ```bash
+python3 tools/generate_bgfx.py
+sha256sum game/assets/battlefield/ambient/*.png > bgfx.sha256
+python3 tools/generate_bgfx.py
+sha256sum -c bgfx.sha256
+python3 tools/verify_bgfx.py
+python3 tools/preview_bgfx.py
 godot --headless --path game --import
-for script in scripts/battle scripts/ambient_sky scripts/battlefield_background tests/ambient_sky tests/animation_playback_runner; do
+for script in scripts/ambient_sky tests/ambient_sky tests/era_roster tests/animation_playback_runner tests/scene_smoke; do
     godot --headless --path game --check-only --script res://$script.gd
 done
 ```
 
-All five script checks passed. Headless import logged sandbox socket errors. The resources loaded in the ambient test. `gdlint game` reported 12 findings, also present on the base revision. The executables for `powershell -File tests/run_suites.ps1 -Suite all`, `jscpd` and `gitleaks` were unavailable.
+Godot 4.7.2 stable passed all five script checks. The baseline smoke run followed headless import on the untouched worktree before generation.
+
+| Revision | Command | Passed | Failed |
+|---|---|---:|---:|
+| f131224 | `godot --headless --path game --script res://tests/scene_smoke.gd` | 3885 | 1 |
+| Updated | `timeout 100 godot --headless --path game --script res://tests/ambient_sky.gd` | 195 | 0 |
+| Updated | `timeout 100 godot --headless --path game --script res://tests/era_roster.gd` | 539 | 0 |
+| Updated | `timeout 100 godot --headless --path game --script res://tests/animation_playback_runner.gd` | 773 | 0 |
+| Updated | `timeout 100 godot --headless --path game --script res://tests/scene_smoke.gd` | 3885 | 1 |
+
+Both smoke runs failed only “reduced motion pins the sprite's bob and lean to zero (presentation only)” at position (-64, 4), rotation 0.000. Godot also logged socket errors during import and resource cleanup warnings on exit.
+
+Controller (44 checks), player docs (1772), notices and Ruff passed. GDLint reported twelve findings in unchanged files. PowerShell, jscpd and gitleaks were unavailable.
 
 ## Owner review
 
-- Check rain seams during a pan and drone visibility against the futuristic skyline.
-- Judge the brightness of the singularity and rift during combat.
-- Confirm that the laser, lightning and flak read as distant scenery at both ends of the lane.
-- Check timing and contrast in a running match with HUD and units. The stills cannot establish motion quality.
+- Confirm the extra Mythic Dawn dust and check the rays against the bright sky.
+- Pan across both particle fields and judge smoke and drone visibility in motion.
+- Check that the meteor, arcane bolt, flash and tracers read as distant scenery with bases, units and HUD visible.

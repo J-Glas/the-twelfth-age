@@ -23,11 +23,18 @@ func setup(era: String) -> void:
 		_tracks.append(track)
 		if spec.get("tile", false):
 			# One extra edge column covers fractional pan. Crop the last row at the lane.
-			var lower := _slice(texture, spec, int(spec.band[1] - spec.size))
+			var height := int(spec.band[1])
+			var upper: SpriteFrames = track.frames
+			var lower: SpriteFrames
+			if height < spec.size:
+				upper = _slice(texture, spec, height)
+			elif height > spec.size:
+				lower = _slice(texture, spec, height - int(spec.size))
 			var start := _rng.randf()
 			for col in range(int(spec.copies) + 1):
-				_add(track, col * spec.size, 0, start, track.frames)
-				_add(track, col * spec.size, spec.size, start, lower)
+				_add(track, col * spec.size, 0, start, upper)
+				if lower:
+					_add(track, col * spec.size, spec.size, start, lower)
 		elif spec.copies > 0:
 			var span: float = VIEW * (1.0 + spec.parallax) - 2 * MARGIN
 			for j in range(int(spec.copies)):
