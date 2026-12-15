@@ -4,9 +4,9 @@ An original spiritual successor to classic early-2000s browser-based 2D strategy
 games, built with Godot 4. Fully offline, single-player, data-driven, with locally
 generated pixel art.
 
-This repository is private. itch.io publication and public feedback channels
-are pending owner decision. See `docs/LICENSES.md` for the ownership split
-between this project and its third-party dependencies.
+Licensed under the MIT License (see `LICENSE`), including the project's own
+code and assets. Third-party components keep their own licences; see
+`THIRD_PARTY_NOTICES.md` and `docs/LICENSES.md`.
 
 ## Upgrade compatibility
 
