@@ -54,3 +54,16 @@ rules/
 # They are run output, not project content; the durable record is controller.log plus
 # docs/DEV_STATE.json.
 reports/autonomous/
+
+# Secrets and signing material: never commit
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*.keystore
+*.jks
+credentials*.json
+*service-account*.json
