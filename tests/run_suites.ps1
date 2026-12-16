@@ -22,7 +22,8 @@ param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'package', 'duel', 'perf',
                   'soak', 'soak_live', 'probe', 'probe_pause', 'probe_turret', 'probe_xp',
                   'acceptance', 'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n', 'era_roster')]
+                  'difficulty', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n', 'era_roster',
+                  'duplication')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -119,7 +120,7 @@ try {
     $suites = if ($Suite -eq 'all') {
         @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'i18n', 'era_roster',
           'guide_playtest', 'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package',
-          'export', 'soak', 'class_names')
+          'export', 'soak', 'class_names', 'duplication')
     } else {
         @($Suite)
     }
@@ -341,6 +342,20 @@ try {
                 }
                 else {
                     $r = Invoke-Native $python @('tests/class_name_collision_check.py')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'duplication' {
+                # The duplication guard: no new exact 8-line block shared by two files
+                # outside the block-specific deferred list in the checker. Pure Python,
+                # no Godot, so it runs on any machine in under a second.
+                $harness = Join-Path $root 'tests/duplication_check.py'
+                if (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"duplication","status":"BLOCKED","checks":1,"detail":"tests/duplication_check.py does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $python @('tests/duplication_check.py')
                     $output = $r.Output; $code = $r.Code
                 }
             }
