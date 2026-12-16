@@ -7,8 +7,11 @@ The contract under test lives in game/scripts/battle.gd:
     only when the applied value actually changes.
   * ``game_speed_steps()`` enumerates exactly the 13 steps.
   * ``speed_up()`` / ``speed_down()`` move one step and saturate at the bounds.
-  * The +/- shortcuts (KEY_EQUAL / KEY_KP_ADD and KEY_MINUS / KEY_KP_SUBTRACT)
-    reach the same steppers through ``_unhandled_input``.
+  * The +/- shortcuts (KEY_PLUS / KEY_EQUAL / KEY_KP_ADD and KEY_MINUS /
+    KEY_KP_SUBTRACT, or unicode '+'/'-') reach the same steppers through
+    ``_unhandled_input``; Shift is allowed, Ctrl/Alt/Meta chords and any input
+    after the match ended are ignored, and a key whose glossed keycode is some
+    other key (e.g. German ``ß`` on the physical '-' key) never steps.
   * The applied speed stays mirrored on ``time_scale``, which ``_process``
     multiplies into the delta handed to ``step()`` - so pacing/AI timers keep
     consuming simulation time and nothing switches the engine-global clock.
@@ -44,6 +47,14 @@ func _key(code: int) -> InputEventKey:
 \tev.pressed = true
 \treturn ev
 
+func _key_full(code: int, phys: int, uni: int = 0) -> InputEventKey:
+\tvar ev := InputEventKey.new()
+\tev.keycode = code
+\tev.physical_keycode = phys
+\tev.unicode = uni
+\tev.pressed = true
+\treturn ev
+
 func _init() -> void:
 \tvar battle = Battle.new()
 \tvar missing: Array = []
@@ -54,6 +65,7 @@ func _init() -> void:
 \t\tmissing.append("signal game_speed_changed")
 \tif not missing.is_empty():
 \t\tprint("GAMESPEED " + JSON.stringify({"missing": missing}))
+\t\tbattle.free()
 \t\tquit()
 \t\treturn
 \tvar emitted: Array = []
@@ -80,6 +92,49 @@ func _init() -> void:
 \tbattle._unhandled_input(_key(KEY_MINUS))
 \tbattle._unhandled_input(_key(KEY_KP_SUBTRACT))
 \tvar after_minus: float = battle.game_speed()
+\tbattle._unhandled_input(_key_full(KEY_PLUS, KEY_BRACKETRIGHT))
+\tvar after_key_plus: float = battle.game_speed()
+\tbattle._unhandled_input(_key_full(KEY_NONE, KEY_BRACKETRIGHT, 43))
+\tvar after_unicode_plus: float = battle.game_speed()
+\tbattle._unhandled_input(_key_full(KEY_NONE, KEY_SLASH, 45))
+\tvar after_unicode_minus: float = battle.game_speed()
+\tvar shift_ev := _key_full(KEY_EQUAL, KEY_EQUAL, 43)
+\tshift_ev.shift_pressed = true
+\tbattle._unhandled_input(shift_ev)
+\tvar after_shift_plus: float = battle.game_speed()
+\tbattle.set_game_speed(2.0)
+\tbattle._unhandled_input(_key_full(0x00DF, KEY_MINUS, 0x00DF))
+\tbattle._unhandled_input(_key_full(0x00B4, KEY_EQUAL, 0x00B4))
+\tvar after_hijack: float = battle.game_speed()
+\tbattle.set_game_speed(1.0)
+\tvar ctrl_ev := _key_full(KEY_EQUAL, KEY_EQUAL, 43)
+\tctrl_ev.ctrl_pressed = true
+\tbattle._unhandled_input(ctrl_ev)
+\tvar alt_ev := _key_full(KEY_EQUAL, KEY_EQUAL, 43)
+\talt_ev.alt_pressed = true
+\tbattle._unhandled_input(alt_ev)
+\tvar meta_ev := _key_full(KEY_EQUAL, KEY_EQUAL, 43)
+\tmeta_ev.meta_pressed = true
+\tbattle._unhandled_input(meta_ev)
+\tvar after_modified: float = battle.game_speed()
+\tbattle.set_game_speed(2.0)
+\tvar ctrl_minus_ev := _key_full(KEY_MINUS, KEY_MINUS, 45)
+\tctrl_minus_ev.ctrl_pressed = true
+\tbattle._unhandled_input(ctrl_minus_ev)
+\tvar after_ctrl_minus: float = battle.game_speed()
+\tbattle.set_game_speed(2.0)
+\tbattle.ended = true
+\tbattle._unhandled_input(_key(KEY_EQUAL))
+\tbattle._unhandled_input(_key_full(KEY_PLUS, KEY_BRACKETRIGHT, 43))
+\tbattle._unhandled_input(_key(KEY_MINUS))
+\tvar after_ended: float = battle.game_speed()
+\tbattle.ended = false
+\tbattle.set_game_speed(2.0)
+\tvar nan_result: float = battle.set_game_speed(NAN)
+\tbattle.set_game_speed(2.0)
+\tvar inf_result: float = battle.set_game_speed(INF)
+\tbattle.set_game_speed(2.0)
+\tvar neg_inf_result: float = battle.set_game_speed(-INF)
 \tprint("GAMESPEED " + JSON.stringify({
 \t\t"steps": battle.game_speed_steps(),
 \t\t"default": battle.game_speed(),
@@ -93,7 +148,19 @@ func _init() -> void:
 \t\t"signal_values": signal_values,
 \t\t"after_plus": after_plus,
 \t\t"after_minus": after_minus,
+\t\t"after_key_plus": after_key_plus,
+\t\t"after_unicode_plus": after_unicode_plus,
+\t\t"after_unicode_minus": after_unicode_minus,
+\t\t"after_shift_plus": after_shift_plus,
+\t\t"after_hijack": after_hijack,
+\t\t"after_modified": after_modified,
+\t\t"after_ctrl_minus": after_ctrl_minus,
+\t\t"after_ended": after_ended,
+\t\t"nan_result": nan_result,
+\t\t"inf_result": inf_result,
+\t\t"neg_inf_result": neg_inf_result,
 \t}))
+\tbattle.free()
 \tquit()
 '''
 
@@ -117,6 +184,15 @@ def check_source() -> None:
           "battle.gd never assigns the engine-global time scale")
     check("delta * maxf(time_scale" in src,
           "_process still scales the step delta by time_scale")
+    check("not key.ctrl_pressed" in src and "not key.alt_pressed" in src
+          and "not key.meta_pressed" in src,
+          "_unhandled_input ignores Ctrl/Alt/Meta-modified speed presses")
+    check("var code: int = key.keycode if key.keycode != KEY_NONE "
+          "else key.physical_keycode" in src,
+          "_unhandled_input trusts the glossed keycode over the physical code")
+    check("code in [KEY_PLUS, KEY_EQUAL, KEY_KP_ADD] or key.unicode == 43" in src
+          and "code in [KEY_MINUS, KEY_KP_SUBTRACT] or key.unicode == 45" in src,
+          "_unhandled_input accepts KEY_PLUS and unicode +/- as speed presses")
 
 
 def near_list(got: object, want: list[float]) -> bool:
@@ -160,6 +236,32 @@ def check_dynamic() -> None:
           "+ key (and keypad +) steps up through _unhandled_input", str(data["after_plus"]))
     check(abs(float(data["after_minus"]) - 1.0) < 1e-9,
           "- key (and keypad -) steps down and clamps at 1.00", str(data["after_minus"]))
+    check(abs(float(data["after_key_plus"]) - 1.25) < 1e-9,
+          "KEY_PLUS steps up even when the physical key is KEY_BRACKETRIGHT",
+          str(data["after_key_plus"]))
+    check(abs(float(data["after_unicode_plus"]) - 1.5) < 1e-9,
+          "unicode '+' steps up when keycode/physical code do not gloss '+'",
+          str(data["after_unicode_plus"]))
+    check(abs(float(data["after_unicode_minus"]) - 1.25) < 1e-9,
+          "unicode '-' steps down when keycode/physical code do not gloss '-'",
+          str(data["after_unicode_minus"]))
+    check(abs(float(data["after_shift_plus"]) - 1.5) < 1e-9,
+          "Shift+= still steps up (Shift stays allowed)", str(data["after_shift_plus"]))
+    check(abs(float(data["after_hijack"]) - 2.0) < 1e-9,
+          "physical '-'/'=' keys glossed as another key (ß/´) never step",
+          str(data["after_hijack"]))
+    check(abs(float(data["after_modified"]) - 1.0) < 1e-9,
+          "Ctrl/Alt/Meta-modified '+' presses are ignored", str(data["after_modified"]))
+    check(abs(float(data["after_ctrl_minus"]) - 2.0) < 1e-9,
+          "Ctrl-modified '-' press is ignored", str(data["after_ctrl_minus"]))
+    check(abs(float(data["after_ended"]) - 2.0) < 1e-9,
+          "speed keys are ignored once the match has ended", str(data["after_ended"]))
+    check(abs(float(data["nan_result"]) - 1.0) < 1e-9,
+          "set_game_speed(NAN) falls back to 1.00", str(data["nan_result"]))
+    check(abs(float(data["inf_result"]) - 1.0) < 1e-9,
+          "set_game_speed(INF) falls back to 1.00", str(data["inf_result"]))
+    check(abs(float(data["neg_inf_result"]) - 1.0) < 1e-9,
+          "set_game_speed(-INF) falls back to 1.00", str(data["neg_inf_result"]))
 
 
 def main() -> int:

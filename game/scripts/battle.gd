@@ -1848,19 +1848,24 @@ func _update_fps_label() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	# +/- step the game speed (crunch 2026-12-16): KEY_EQUAL is the '+' key under shift on
-	# the common layouts, so both the glossed and the physical codes are accepted - the
-	# keycap a player reads is the key that steps. Speed may be set while paused (it only
-	# takes effect when the match resumes) but never after the match has ended.
+	# the common layouts, so Shift stays allowed, but Ctrl/Alt/Meta chords never step - they
+	# belong to the OS or the desktop. Only the glossed keycode is trusted (falling back to
+	# the physical code when there is none): on a German layout the physical '-' key yields
+	# 'ß' and the physical '=' key yields '´', and neither may falsely step the speed, while
+	# layouts that gloss '+' as KEY_PLUS or only as the unicode character still step.
+	# Speed may be set while paused (it only takes effect when the match resumes) but never
+	# after the match has ended.
 	if event is InputEventKey:
 		var key := event as InputEventKey
-		if key.pressed and not key.echo and not ended:
-			var codes := [key.keycode, key.physical_keycode]
-			if KEY_EQUAL in codes or KEY_KP_ADD in codes:
+		if key.pressed and not key.echo and not ended \
+				and not key.ctrl_pressed and not key.alt_pressed and not key.meta_pressed:
+			var code: int = key.keycode if key.keycode != KEY_NONE else key.physical_keycode
+			if code in [KEY_PLUS, KEY_EQUAL, KEY_KP_ADD] or key.unicode == 43:
 				speed_up()
 				if is_inside_tree():
 					get_viewport().set_input_as_handled()
 				return
-			if KEY_MINUS in codes or KEY_KP_SUBTRACT in codes:
+			if code in [KEY_MINUS, KEY_KP_SUBTRACT] or key.unicode == 45:
 				speed_down()
 				if is_inside_tree():
 					get_viewport().set_input_as_handled()
