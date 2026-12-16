@@ -18,6 +18,8 @@ func _run() -> void:
 	await _check_card_semantics()
 	await _check_four_card_roster()
 	await _check_speed_controls()
+	_check_speed_restart()
+	await _check_live_key_contract()
 	print("HUD_GEOMETRY ", JSON.stringify(_geometry))
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--out="):
@@ -139,9 +141,112 @@ func _check_speed_controls() -> void:
 		for _step in range(13):
 			up.pressed.emit()
 		check(is_equal_approx(float(battle.hud.game_speed()), 4.0), "speed up clamps at 4.00")
+		check(is_equal_approx(battle.time_scale, 4.0), "speed up sets battle.time_scale to 4.00")
 		down.pressed.emit()
 		check(is_equal_approx(float(battle.hud.game_speed()), 3.75), "speed down uses a 0.25 step")
+		check(is_equal_approx(battle.time_scale, 3.75), "speed down sets battle.time_scale to 3.75")
 		for _step in range(20):
 			down.pressed.emit()
 		check(is_equal_approx(float(battle.hud.game_speed()), 1.0), "speed down clamps at 1.00")
+		check(is_equal_approx(battle.time_scale, 1.0), "speed down sets battle.time_scale to 1.00")
 	battle.free()
+
+
+func _check_speed_restart() -> void:
+	var battle := (load("res://scenes/battle.tscn") as PackedScene).instantiate() as Battle
+	battle.setup({"seed": 476, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	battle.hud.set_game_speed(2.5)
+	check(is_equal_approx(battle.time_scale, 2.5), "speed control changes battle.time_scale")
+	check(is_equal_approx(float(battle.hud.game_speed()), battle.time_scale),
+		"HUD game_speed reads battle.time_scale")
+	check((battle.hud.find_child("SpeedReadout", true, false) as Button).text == "2.50x",
+		"speed readout shows the changed battle.time_scale")
+	battle.restart()
+	battle.hud._refresh()
+	check(is_equal_approx(battle.time_scale, 1.0), "restart resets battle.time_scale to 1.00")
+	check(is_equal_approx(float(battle.hud.game_speed()), battle.time_scale),
+		"HUD game_speed resynchronizes after restart")
+	check((battle.hud.find_child("SpeedReadout", true, false) as Button).text == "1.00x",
+		"HUD speed readout resynchronizes after restart")
+	battle.free()
+
+
+func _check_live_key_contract() -> void:
+	var battle := (load("res://scenes/battle.tscn") as PackedScene).instantiate() as Battle
+	battle.setup({"seed": 477, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	await process_frame
+	battle.set_process(false)
+	battle.hud.set_process(false)
+	check(BattleHud.FIRST_RUN_HINT.contains("1-3 train")
+		and BattleHud.FIRST_RUN_HINT.contains("Q/W/T turret")
+		and BattleHud.FIRST_RUN_HINT.contains("Space special")
+		and BattleHud.FIRST_RUN_HINT.contains("R era")
+		and BattleHud.FIRST_RUN_HINT.contains("Esc pause"), "first-run hint uses canonical controls")
+	var keys_hint := battle.hud.find_child("KeysHint", true, false) as Label
+	check(keys_hint != null and keys_hint.text.contains("1-3 Train")
+		and keys_hint.text.contains("Q/W/T Turret") and keys_hint.text.contains("Space Special")
+		and keys_hint.text.contains("R Era") and keys_hint.text.contains("Esc Pause"),
+		"pause-sheet key hint uses canonical controls")
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 10000.0
+	battle.economy[Battle.SIDE_PLAYER]["experience"] = 10000.0
+
+	var queued_before := battle.queue_of(Battle.SIDE_PLAYER).size()
+	for code in [KEY_1, KEY_2, KEY_3]:
+		await _press_key(battle.hud, code)
+	check(battle.queue_of(Battle.SIDE_PLAYER).size() == queued_before + 3,
+		"live keys 1/2/3 train the three era units")
+	battle.economy[Battle.SIDE_PLAYER]["queue"].clear()
+
+	for slot in range(3):
+		battle.hud._turret_unlock_ms = 0
+		await _press_key(battle.hud, [KEY_Q, KEY_W, KEY_T][slot])
+		check(battle.turrets_of(Battle.SIDE_PLAYER).size() == slot + 1,
+			"live key %s buys turret choice %d" % [["Q", "W", "T"][slot], slot])
+
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 200.0
+	var supplies_before := battle.supplies(Battle.SIDE_PLAYER)
+	await _press_key(battle.hud, KEY_E)
+	check(battle.turrets_of(Battle.SIDE_PLAYER).size() == 2,
+		"live E sells the oldest mounted turret")
+	check(battle.supplies(Battle.SIDE_PLAYER) > supplies_before, "live E refunds turret gold")
+
+	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 2300.0)
+	battle.economy[Battle.SIDE_PLAYER]["special_cooldown"] = 0.0
+	await _press_key(battle.hud, KEY_SPACE)
+	check(battle.special_ready(Battle.SIDE_PLAYER) < 0.05,
+		"live Space fires the era special without pausing")
+	check(not battle.paused, "live Space leaves the match running")
+
+	var era_before := battle.era_index(Battle.SIDE_PLAYER)
+	check(bool(battle.can_advance_era(Battle.SIDE_PLAYER)["ok"]), "live-key scenario can advance the era",
+		str(battle.can_advance_era(Battle.SIDE_PLAYER)))
+	await _press_key(battle.hud, KEY_R)
+	check(battle.era_index(Battle.SIDE_PLAYER) == era_before + 1, "live R advances the era")
+	await _press_key(battle.hud, KEY_ESCAPE)
+	check(battle.paused, "live Esc pauses the match")
+	await _press_key(battle.hud, KEY_ESCAPE)
+	check(not battle.paused, "live Esc resumes the match")
+
+	var enter := InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	enter.physical_keycode = KEY_ENTER
+	enter.pressed = true
+	battle.hud._input(enter)
+	check(battle.get_viewport().is_input_handled(), "Enter shortcut is consumed before focused buttons")
+	battle.free()
+
+
+func _press_key(hud: BattleHud, code: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = true
+	Input.parse_input_event(event)
+	await process_frame
+	hud._handle_keys()
+	event.pressed = false
+	Input.parse_input_event(event)
+	await process_frame
+	hud._handle_keys()
