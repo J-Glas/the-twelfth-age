@@ -114,21 +114,10 @@ func setup(row: Dictionary, shortcut_text: String, role_key: String, glyph: Stri
 
 	button = Button.new()
 	button.name = "Buy"
-	# The face is the icon and the number is the gold price - nothing else is printed on the
-	# card. The shortcut stays, because the key a player reads here is the key that trains it
-	# and the bar is played from the keyboard as well as the mouse (REQ-B03, REQ-I03).
-	button.text = ("%s\n%d" % [_name, cost]) if touch else "[%s]  %d" % [shortcut, cost]
-	button.add_theme_font_size_override("font_size", 16 if touch else PRICE_FONT_SIZE)
-	button.add_theme_color_override("font_color", PRICE_COLOUR)
-	var coin := "res://assets/ui/icons/icon_cost.png"
-	if ResourceLoader.exists(coin):
-		button.icon = load(coin) as Texture2D
-		button.expand_icon = true
-		button.add_theme_constant_override("icon_max_width", GOLD_ICON_PX)
-	button.tooltip_text = _tooltip("")
 	button.custom_minimum_size = Vector2(0, TOUCH_CARD_HEIGHT if touch else CARD_HEIGHT)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(button)
+	apply_badges(button, shortcut, cost, touch)
 
 	# The name, the role and the state stay held and stay current, and stay off the card face:
 	# the bar's tooltip strip prints them for the card under the pointer or the focus.
@@ -152,6 +141,57 @@ func setup(row: Dictionary, shortcut_text: String, role_key: String, glyph: Stri
 	# The plate is painted last, when the slot and the button both exist: a card that painted
 	# its frame before its own button was built left the button on the theme's padding.
 	set_era("")
+
+
+static func apply_badges(target: Button, shortcut_text: String, price: int,
+		touch: bool = false) -> void:
+	## Two different objects, not one mixed string: a small square keycap at the upper
+	## left and a wide gold cost plate at the lower right. The hidden button text keeps
+	## assistive/test reads semantic without drawing a second copy beneath the badges.
+	target.text = "[%s]  %d" % [shortcut_text, price]
+	var coin := "res://assets/ui/icons/icon_cost.png"
+	if ResourceLoader.exists(coin):
+		target.icon = load(coin) as Texture2D
+		target.expand_icon = true
+		target.add_theme_constant_override("icon_max_width", GOLD_ICON_PX)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		target.add_theme_color_override("font_%s_color" % state, Color(0, 0, 0, 0))
+		target.add_theme_color_override("icon_%s_color" % state, Color(0, 0, 0, 0))
+	target.add_theme_stylebox_override("normal",
+		Pixel.slice("btn_normal_9slice", "btn_neutral", Vector4.ZERO))
+	target.add_theme_stylebox_override("hover",
+		Pixel.slice("btn_hover_9slice", "btn_neutral", Vector4.ZERO))
+	target.add_theme_stylebox_override("pressed",
+		Pixel.slice("btn_pressed_9slice", "btn_neutral", Vector4.ZERO))
+	var keycap := Label.new()
+	keycap.name = "ShortcutKeycap"
+	keycap.text = shortcut_text
+	keycap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	keycap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	keycap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	keycap.add_theme_font_size_override("font_size", 15 if touch else 12)
+	keycap.add_theme_color_override("font_color", UI.BLUE)
+	keycap.add_theme_stylebox_override("normal",
+		Pixel.slice("bar_fill_9slice", "bar_fill", Vector4.ZERO, Color(0.10, 0.16, 0.25)))
+	keycap.position = Vector2(6, 6)
+	keycap.size = Vector2(28, 28) if touch else Vector2(22, 22)
+	keycap.tooltip_text = "Keyboard shortcut: %s" % shortcut_text
+	target.add_child(keycap)
+	var badge := Label.new()
+	badge.name = "CostBadge"
+	badge.text = "%dg" % price
+	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_theme_font_size_override("font_size", 16 if touch else 13)
+	badge.add_theme_color_override("font_color", PRICE_COLOUR)
+	badge.add_theme_stylebox_override("normal",
+		Pixel.slice("btn_normal_9slice", "btn_neutral", Vector4(5, 1, 5, 1),
+			Color(0.24, 0.19, 0.08)))
+	badge.position = Vector2(38, 38) if touch else Vector2(32, 20)
+	badge.size = Vector2(58, 26) if touch else Vector2(54, 22)
+	badge.tooltip_text = "Unit cost: %d gold" % price
+	target.add_child(badge)
 
 
 func set_reason(reason_text: String, ready_text: String) -> void:

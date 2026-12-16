@@ -125,7 +125,7 @@ static func build(era: String = "") -> Theme:
 	var accent: Color = Color(p["accent"]) if era != "" else BLUE
 
 	for state in ["normal", "hover", "pressed", "disabled"]:
-		var box := Pixel.button(era, state)
+		var box := Pixel.button(era, state, true)
 		if box != null:
 			theme.set_stylebox(state, "Button", box)
 	var ring := Pixel.focus_ring(accent)
@@ -136,7 +136,7 @@ static func build(era: String = "") -> Theme:
 	theme.set_color("font_hover_color", "Button", Color.WHITE)
 	theme.set_color("font_pressed_color", "Button", accent.lightened(0.35))
 	theme.set_color("font_disabled_color", "Button", Color(0.45, 0.47, 0.53))
-	theme.set_font_size("font_size", "Button", 16)
+	theme.set_font_size("font_size", "Button", 14)
 
 	theme.set_color("font_color", "Label", ink)
 	theme.set_font_size("font_size", "Label", 15)
