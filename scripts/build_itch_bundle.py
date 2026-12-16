@@ -14,7 +14,6 @@ The legacy build_bundle API produces a source snapshot for tooling only.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import importlib.util
 import json
 import os
@@ -31,18 +30,20 @@ DEFAULT_OUTPUT = ROOT / "game" / "export" / "itch"
 VERSION_RE = re.compile(r'^config/version="([0-9]+\.[0-9]+\.[0-9]+)"$', re.MULTILINE)
 PRESET_VERSION_RE = re.compile(r'^application/(?:file|product)_version="([^"]+)"$', re.MULTILINE)
 
-# Dev/test files that never reach a player bundle. Top-level directories are matched
-# against the first path segment; the rest match anywhere in the tree. This mirrors
-# export_presets.cfg exclude_filter ("tests/*,export/*") plus game/.godot/ and the
-# OS/Python scratch entries in .gitignore.
-EXCLUDED_TOP_DIRS = {"tests", "export", ".godot"}
-EXCLUDED_ANY_DIRS = {"__pycache__"}
-EXCLUDED_FILE_NAMES = {".DS_Store", "Thumbs.db", "desktop.ini"}
-EXCLUDED_FILE_SUFFIXES = (".pyc", ".pyo", ".tmp", ".bak")
-
-# Fixed ZIP metadata: the oldest timestamp a ZIP can hold, so the archive bytes do
-# not depend on when the build ran.
-ZIP_EPOCH = (1980, 1, 1, 0, 0, 0)
+# The exclude rules, ZIP epoch and file hash are single-sourced in
+# scripts/build_release.py (loaded by path, as package_release is in main());
+# the aliases below keep this module's names working for existing callers.
+_spec = importlib.util.spec_from_file_location(
+    "build_release", Path(__file__).with_name("build_release.py"))
+_build_release = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_build_release)
+EXCLUDED_TOP_DIRS = _build_release.EXCLUDED_TOP_DIRS
+EXCLUDED_ANY_DIRS = _build_release.EXCLUDED_ANY_DIRS
+EXCLUDED_FILE_NAMES = _build_release.EXCLUDED_FILE_NAMES
+EXCLUDED_FILE_SUFFIXES = _build_release.EXCLUDED_FILE_SUFFIXES
+ZIP_EPOCH = _build_release.ZIP_EPOCH
+is_excluded = _build_release.is_excluded
+sha256_of = _build_release.sha256_file
 
 
 def read_version(root: Path = ROOT) -> str:
@@ -65,21 +66,6 @@ def preset_versions_match(root: Path, version: str) -> bool:
     return bool(stamps) and all(stamp == version for stamp in stamps)
 
 
-def is_excluded(rel: Path) -> bool:
-    """True when a game-relative path is a dev/test file that must not ship."""
-    parts = rel.parts
-    if not parts:
-        return True
-    if parts[0] in EXCLUDED_TOP_DIRS:
-        return True
-    if any(part in EXCLUDED_ANY_DIRS for part in parts[:-1]):
-        return True
-    name = rel.name
-    if name in EXCLUDED_FILE_NAMES:
-        return True
-    return name.endswith(EXCLUDED_FILE_SUFFIXES)
-
-
 def iter_bundle_files(game_dir: Path, extra_exclude: Path | None = None) -> list[Path]:
     """All game-relative paths that belong in the bundle, sorted for determinism."""
     files = [
@@ -94,14 +80,6 @@ def iter_bundle_files(game_dir: Path, extra_exclude: Path | None = None) -> list
             if not (game_dir / rel).resolve().is_relative_to(resolved)
         ]
     return sorted(files)
-
-
-def sha256_of(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def write_zip_deterministic(bundle_dir: Path, top: str, zip_path: Path) -> list[str]:

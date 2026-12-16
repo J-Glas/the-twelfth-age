@@ -10,30 +10,18 @@ so BAND is now ("seconds", 600, 900).
 import argparse
 import json
 import math
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-PINNED = ROOT / "tools/godot/Godot_v4.7.2-stable_win64_console.exe"
+from checklib import run_godot
+
 SEED = 37
 BAND = ("seconds", 600, 900)
 
 
 def simulate() -> str:
-    engine = PINNED if PINNED.is_file() else shutil.which("godot") or shutil.which("godot4")
-    if not engine:
-        raise FileNotFoundError(f"Godot missing at {PINNED} and on PATH (godot, godot4)")
-    for args in (["--import"], ["--script", "res://tests/difficulty.gd"]):
-        run = subprocess.run(
-            [engine, "--headless", "--path", "game", *args],
-            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=600,
-        )
-        if run.returncode or "SCRIPT ERROR:" in run.stderr:
-            raise RuntimeError(f"{args[0]} failed\n{run.stdout}\n{run.stderr}")
-    return run.stdout
+    return run_godot(["--script", "res://tests/difficulty.gd"])
 
 
 def check(output: str) -> int:
