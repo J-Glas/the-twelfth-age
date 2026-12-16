@@ -1,0 +1,438 @@
+ok    the role vocabulary is declared in balance.json recruitment.role_labels
+ok    twelve eras are declared
+ok    era indexes are 0..n-1 in ladder order
+ok    era stone_age fields four units
+ok    era stone_age unit club_bearer exists in units.json
+ok    club_bearer is filed under era stone_age
+ok    club_bearer declares a role from the declared vocabulary
+ok    club_bearer declares a known attack_type
+ok    club_bearer declares a known armor_class
+ok    the blunt multiplier row covers every declared armour class
+ok    club_bearer (blunt) beats at least one armour class
+ok    club_bearer (blunt) is weak against at least one armour class
+ok    era stone_age unit stone_slinger exists in units.json
+ok    stone_slinger is filed under era stone_age
+ok    stone_slinger declares a role from the declared vocabulary
+ok    stone_slinger declares a known attack_type
+ok    stone_slinger declares a known armor_class
+ok    the pierce multiplier row covers every declared armour class
+ok    stone_slinger (pierce) beats at least one armour class
+ok    stone_slinger (pierce) is weak against at least one armour class
+ok    era stone_age unit cave_brute exists in units.json
+ok    cave_brute is filed under era stone_age
+ok    cave_brute declares a role from the declared vocabulary
+ok    cave_brute declares a known attack_type
+ok    cave_brute declares a known armor_class
+ok    the blunt multiplier row covers every declared armour class
+ok    cave_brute (blunt) beats at least one armour class
+ok    cave_brute (blunt) is weak against at least one armour class
+ok    era stone_age unit bone_runner exists in units.json
+ok    bone_runner is filed under era stone_age
+ok    bone_runner declares a role from the declared vocabulary
+ok    bone_runner declares a known attack_type
+ok    bone_runner declares a known armor_class
+ok    the pierce multiplier row covers every declared armour class
+ok    bone_runner (pierce) beats at least one armour class
+ok    bone_runner (pierce) is weak against at least one armour class
+ok    era stone_age fields exactly one unit per declared role
+ok    era mythic_dawn fields four units
+ok    era mythic_dawn unit mythic_hoplite exists in units.json
+ok    mythic_hoplite is filed under era mythic_dawn
+ok    mythic_hoplite declares a role from the declared vocabulary
+ok    mythic_hoplite declares a known attack_type
+ok    mythic_hoplite declares a known armor_class
+ok    the pierce multiplier row covers every declared armour class
+ok    mythic_hoplite (pierce) beats at least one armour class
+ok    mythic_hoplite (pierce) is weak against at least one armour class
+ok    era mythic_dawn unit mythic_sun_archer exists in units.json
+ok    mythic_sun_archer is filed under era mythic_dawn
+ok    mythic_sun_archer declares a role from the declared vocabulary
+ok    mythic_sun_archer declares a known attack_type
+ok    mythic_sun_archer declares a known armor_class
+ok    the fire multiplier row covers every declared armour class
+ok    mythic_sun_archer (fire) beats at least one armour class
+ok    mythic_sun_archer (fire) is weak against at least one armour class
+ok    era mythic_dawn unit mythic_minotaur exists in units.json
+ok    mythic_minotaur is filed under era mythic_dawn
+ok    mythic_minotaur declares a role from the declared vocabulary
+ok    mythic_minotaur declares a known attack_type
+ok    mythic_minotaur declares a known armor_class
+ok    the blunt multiplier row covers every declared armour class
+ok    mythic_minotaur (blunt) beats at least one armour class
+ok    mythic_minotaur (blunt) is weak against at least one armour class
+ok    era mythic_dawn unit mythic_peltast exists in units.json
+ok    mythic_peltast is filed under era mythic_dawn
+ok    mythic_peltast declares a role from the declared vocabulary
+ok    mythic_peltast declares a known attack_type
+ok    mythic_peltast declares a known armor_class
+ok    the pierce multiplier row covers every declared armour class
+ok    mythic_peltast (pierce) beats at least one armour class
+ok    mythic_peltast (pierce) is weak against at least one armour class
+ok    era mythic_dawn fields exactly one unit per declared role
+ok    era iron_empire fields four units
+ok    era iron_empire unit shield_legionary exists in units.json
+ok    shield_legionary is filed under era iron_empire
+ok    shield_legionary declares a role from the declared vocabulary
+ok    shield_legionary declares a known attack_type
+ok    shield_legionary declares a known armor_class
+ok    the slash multiplier row covers every declared armour class
+ok    shield_legionary (slash) beats at least one armour class
+ok    shield_legionary (slash) is weak against at least one armour class
+ok    era iron_empire unit iron_archer exists in units.json
+ok    iron_archer is filed under era iron_empire
+ok    iron_archer declares a role from the declared vocabulary
+ok    iron_archer declares a known attack_type
+ok    iron_archer declares a known armor_class
+ok    the pierce multiplier row covers every declared armour class
+ok    iron_archer (pierce) beats at least one armour class
+ok    iron_archer (pierce) is weak against at least one armour class
+ok    era iron_empire unit war_elephant exists in units.json
+ok    war_elephant is filed under era iron_empire
+ok    war_elephant declares a role from the declared vocabulary
+ok    war_elephant declares a known attack_type
+ok    war_elephant declares a known armor_class
+ok    the blunt multiplier row covers every declared armour class
+ok    war_elephant (blunt) beats at least one armour class
+ok    war_elephant (blunt) is weak against at least one armour class
+ok    era iron_empire unit iron_velite exists in units.json
+ok    iron_velite is filed under era iron_empire
+ok    iron_velite declares a role from the declared vocabulary
+ok    iron_velite declares a known attack_type
+ok    iron_velite declares a known armor_class
+ok    the pierce multiplier row covers every declared armour class
+ok    iron_velite (pierce) beats at least one armour class
+ok    iron_velite (pierce) is weak against at least one armour class
+ok    era iron_empire fields exactly one unit per declared role
+ok    era arcane_empire fields four units
+ok    era arcane_empire unit arcane_paladin exists in units.json
+ok    arcane_paladin is filed under era arcane_empire
+ok    arcane_paladin declares a role from the declared vocabulary
+ok    arcane_paladin declares a known attack_type
+ok    arcane_paladin declares a known armor_class
+ok    the slash multiplier row covers every declared armour class
+ok    arcane_paladin (slash) beats at least one armour class
+ok    arcane_paladin (slash) is weak against at least one armour class
+ok    era arcane_empire unit arcane_alchemist exists in units.json
+ok    arcane_alchemist is filed under era arcane_empire
+ok    arcane_alchemist declares a role from the declared vocabulary
+ok    arcane_alchemist declares a known attack_type
+ok    arcane_alchemist declares a known armor_class
+ok    the fire multiplier row covers every declared armour class
+ok    arcane_alchemist (fire) beats at least one armour class
+ok    arcane_alchemist (fire) is weak against at least one armour class
+ok    era arcane_empire unit arcane_automaton exists in units.json
+ok    arcane_automaton is filed under era arcane_empire
+ok    arcane_automaton declares a role from the declared vocabulary
+ok    arcane_automaton declares a known attack_type
+ok    arcane_automaton declares a known armor_class
+ok    the blunt multiplier row covers every declared armour class
+ok    arcane_automaton (blunt) beats at least one armour class
+ok    arcane_automaton (blunt) is weak against at least one armour class
+ok    era arcane_empire unit arcane_duelist exists in units.json
+ok    arcane_duelist is filed under era arcane_empire
+ok    arcane_duelist declares a role from the declared vocabulary
+ok    arcane_duelist declares a known attack_type
+ok    arcane_duelist declares a known armor_class
+ok    the pierce multiplier row covers every declared armour class
+ok    arcane_duelist (pierce) beats at least one armour class
+ok    arcane_duelist (pierce) is weak against at least one armour class
+ok    era arcane_empire fields exactly one unit per declared role
+ok    era gunpowder_age fields four units
+ok    era gunpowder_age unit pike_guard exists in units.json
+ok    pike_guard is filed under era gunpowder_age
+ok    pike_guard declares a role from the declared vocabulary
+ok    pike_guard declares a known attack_type
+ok    pike_guard declares a known armor_class
+ok    the slash multiplier row covers every declared armour class
+ok    pike_guard (slash) beats at least one armour class
+ok    pike_guard (slash) is weak against at least one armour class
+ok    era gunpowder_age unit arquebusier exists in units.json
+ok    arquebusier is filed under era gunpowder_age
+ok    arquebusier declares a role from the declared vocabulary
+ok    arquebusier declares a known attack_type
+ok    arquebusier declares a known armor_class
+ok    the pierce multiplier row covers every declared armour class
+ok    arquebusier (pierce) beats at least one armour class
+ok    arquebusier (pierce) is weak against at least one armour class
+ok    era gunpowder_age unit bombard_crew exists in units.json
+ok    bombard_crew is filed under era gunpowder_age
+ok    bombard_crew declares a role from the declared vocabulary
+ok    bombard_crew declares a known attack_type
+ok    bombard_crew declares a known armor_class
+ok    the blunt multiplier row covers every declared armour class
+ok    bombard_crew (blunt) beats at least one armour class
+ok    bombard_crew (blunt) is weak against at least one armour class
+ok    era gunpowder_age unit dragoon_raider exists in units.json
+ok    dragoon_raider is filed under era gunpowder_age
+ok    dragoon_raider declares a role from the declared vocabulary
+ok    dragoon_raider declares a known attack_type
+ok    dragoon_raider declares a known armor_class
+ok    the pierce multiplier row covers every declared armour class
+ok    dragoon_raider (pierce) beats at least one armour class
+ok    dragoon_raider (pierce) is weak against at least one armour class
+ok    era gunpowder_age fields exactly one unit per declared role
+ok    era industrial_age fields four units
+ok    era industrial_age unit bayonet_trooper exists in units.json
+ok    bayonet_trooper is filed under era industrial_age
+ok    bayonet_trooper declares a role from the declared vocabulary
+ok    bayonet_trooper declares a known attack_type
+ok    bayonet_trooper declares a known armor_class
+ok    the slash multiplier row covers every declared armour class
+ok    bayonet_trooper (slash) beats at least one armour class
+ok    bayonet_trooper (slash) is weak against at least one armour class
+ok    era industrial_age unit rifleman exists in units.json
+ok    rifleman is filed under era industrial_age
+ok    rifleman declares a role from the declared vocabulary
+ok    rifleman declares a known attack_type
+ok    rifleman declares a known armor_class
+ok    the pierce multiplier row covers every declared armour class
+ok    rifleman (pierce) beats at least one armour class
+ok    rifleman (pierce) is weak against at least one armour class
+ok    era industrial_age unit steam_tank exists in units.json
+ok    steam_tank is filed under era industrial_age
+ok    steam_tank declares a role from the declared vocabulary
+ok    steam_tank declares a known attack_type
+ok    steam_tank declares a known armor_class
+ok    the blunt multiplier row covers every declared armour class
+ok    steam_tank (blunt) beats at least one armour class
+ok    steam_tank (blunt) is weak against at least one armour class
+ok    era industrial_age unit industrial_sapper exists in units.json
+ok    industrial_sapper is filed under era industrial_age
+ok    industrial_sapper declares a role from the declared vocabulary
+ok    industrial_sapper declares a known attack_type
+ok    industrial_sapper declares a known armor_class
+ok    the pierce multiplier row covers every declared armour class
+ok    industrial_sapper (pierce) beats at least one armour class
+ok    industrial_sapper (pierce) is weak against at least one armour class
+ok    era industrial_age fields exactly one unit per declared role
+ok    era world_war fields four units
+ok    era world_war unit trench_raider exists in units.json
+ok    trench_raider is filed under era world_war
+ok    trench_raider declares a role from the declared vocabulary
+ok    trench_raider declares a known attack_type
+ok    trench_raider declares a known armor_class
+ok    the slash multiplier row covers every declared armour class
+ok    trench_raider (slash) beats at least one armour class
+ok    trench_raider (slash) is weak against at least one armour class
+ok    era world_war unit machine_gunner exists in units.json
+ok    machine_gunner is filed under era world_war
+ok    machine_gunner declares a role from the declared vocabulary
+ok    machine_gunner declares a known attack_type
+ok    machine_gunner declares a known armor_class
+ok    the pierce multiplier row covers every declared armour class
+ok    machine_gunner (pierce) beats at least one armour class
+ok    machine_gunner (pierce) is weak against at least one armour class
+ok    era world_war unit heavy_tank exists in units.json
+ok    heavy_tank is filed under era world_war
+ok    heavy_tank declares a role from the declared vocabulary
+ok    heavy_tank declares a known attack_type
+ok    heavy_tank declares a known armor_class
+ok    the blunt multiplier row covers every declared armour class
+ok    heavy_tank (blunt) beats at least one armour class
+ok    heavy_tank (blunt) is weak against at least one armour class
+ok    era world_war unit recon_scout exists in units.json
+ok    recon_scout is filed under era world_war
+ok    recon_scout declares a role from the declared vocabulary
+ok    recon_scout declares a known attack_type
+ok    recon_scout declares a known armor_class
+ok    the pierce multiplier row covers every declared armour class
+ok    recon_scout (pierce) beats at least one armour class
+ok    recon_scout (pierce) is weak against at least one armour class
+ok    era world_war fields exactly one unit per declared role
+ok    era modern_age fields four units
+ok    era modern_age unit assault_trooper exists in units.json
+ok    assault_trooper is filed under era modern_age
+ok    assault_trooper declares a role from the declared vocabulary
+ok    assault_trooper declares a known attack_type
+ok    assault_trooper declares a known armor_class
+ok    the slash multiplier row covers every declared armour class
+ok    assault_trooper (slash) beats at least one armour class
+ok    assault_trooper (slash) is weak against at least one armour class
+ok    era modern_age unit marksman exists in units.json
+ok    marksman is filed under era modern_age
+ok    marksman declares a role from the declared vocabulary
+ok    marksman declares a known attack_type
+ok    marksman declares a known armor_class
+ok    the pierce multiplier row covers every declared armour class
+ok    marksman (pierce) beats at least one armour class
+ok    marksman (pierce) is weak against at least one armour class
+ok    era modern_age unit main_battle_tank exists in units.json
+ok    main_battle_tank is filed under era modern_age
+ok    main_battle_tank declares a role from the declared vocabulary
+ok    main_battle_tank declares a known attack_type
+ok    main_battle_tank declares a known armor_class
+ok    the pierce multiplier row covers every declared armour class
+ok    main_battle_tank (pierce) beats at least one armour class
+ok    main_battle_tank (pierce) is weak against at least one armour class
+ok    era modern_age unit spec_ops_infiltrator exists in units.json
+ok    spec_ops_infiltrator is filed under era modern_age
+ok    spec_ops_infiltrator declares a role from the declared vocabulary
+ok    spec_ops_infiltrator declares a known attack_type
+ok    spec_ops_infiltrator declares a known armor_class
+ok    the pierce multiplier row covers every declared armour class
+ok    spec_ops_infiltrator (pierce) beats at least one armour class
+ok    spec_ops_infiltrator (pierce) is weak against at least one armour class
+ok    era modern_age fields exactly one unit per declared role
+ok    era near_future fields four units
+ok    era near_future unit exo_trooper exists in units.json
+ok    exo_trooper is filed under era near_future
+ok    exo_trooper declares a role from the declared vocabulary
+ok    exo_trooper declares a known attack_type
+ok    exo_trooper declares a known armor_class
+ok    the energy multiplier row covers every declared armour class
+ok    exo_trooper (energy) beats at least one armour class
+ok    exo_trooper (energy) is weak against at least one armour class
+ok    era near_future unit drone_operator exists in units.json
+ok    drone_operator is filed under era near_future
+ok    drone_operator declares a role from the declared vocabulary
+ok    drone_operator declares a known attack_type
+ok    drone_operator declares a known armor_class
+ok    the energy multiplier row covers every declared armour class
+ok    drone_operator (energy) beats at least one armour class
+ok    drone_operator (energy) is weak against at least one armour class
+ok    era near_future unit mech_walker exists in units.json
+ok    mech_walker is filed under era near_future
+ok    mech_walker declares a role from the declared vocabulary
+ok    mech_walker declares a known attack_type
+ok    mech_walker declares a known armor_class
+ok    the energy multiplier row covers every declared armour class
+ok    mech_walker (energy) beats at least one armour class
+ok    mech_walker (energy) is weak against at least one armour class
+ok    era near_future unit jump_trooper exists in units.json
+ok    jump_trooper is filed under era near_future
+ok    jump_trooper declares a role from the declared vocabulary
+ok    jump_trooper declares a known attack_type
+ok    jump_trooper declares a known armor_class
+ok    the energy multiplier row covers every declared armour class
+ok    jump_trooper (energy) beats at least one armour class
+ok    jump_trooper (energy) is weak against at least one armour class
+ok    era near_future fields exactly one unit per declared role
+ok    era cyberpunk fields four units
+ok    era cyberpunk unit street_samurai exists in units.json
+ok    street_samurai is filed under era cyberpunk
+ok    street_samurai declares a role from the declared vocabulary
+ok    street_samurai declares a known attack_type
+ok    street_samurai declares a known armor_class
+ok    the energy multiplier row covers every declared armour class
+ok    street_samurai (energy) beats at least one armour class
+ok    street_samurai (energy) is weak against at least one armour class
+ok    era cyberpunk unit netrunner_gunner exists in units.json
+ok    netrunner_gunner is filed under era cyberpunk
+ok    netrunner_gunner declares a role from the declared vocabulary
+ok    netrunner_gunner declares a known attack_type
+ok    netrunner_gunner declares a known armor_class
+ok    the energy multiplier row covers every declared armour class
+ok    netrunner_gunner (energy) beats at least one armour class
+ok    netrunner_gunner (energy) is weak against at least one armour class
+ok    era cyberpunk unit cyber_brute exists in units.json
+ok    cyber_brute is filed under era cyberpunk
+ok    cyber_brute declares a role from the declared vocabulary
+ok    cyber_brute declares a known attack_type
+ok    cyber_brute declares a known armor_class
+ok    the energy multiplier row covers every declared armour class
+ok    cyber_brute (energy) beats at least one armour class
+ok    cyber_brute (energy) is weak against at least one armour class
+ok    era cyberpunk unit chrome_stalker exists in units.json
+ok    chrome_stalker is filed under era cyberpunk
+ok    chrome_stalker declares a role from the declared vocabulary
+ok    chrome_stalker declares a known attack_type
+ok    chrome_stalker declares a known armor_class
+ok    the energy multiplier row covers every declared armour class
+ok    chrome_stalker (energy) beats at least one armour class
+ok    chrome_stalker (energy) is weak against at least one armour class
+ok    era cyberpunk fields exactly one unit per declared role
+ok    era orbital fields four units
+ok    era orbital unit orbital_blade exists in units.json
+ok    orbital_blade is filed under era orbital
+ok    orbital_blade declares a role from the declared vocabulary
+ok    orbital_blade declares a known attack_type
+ok    orbital_blade declares a known armor_class
+ok    the energy multiplier row covers every declared armour class
+ok    orbital_blade (energy) beats at least one armour class
+ok    orbital_blade (energy) is weak against at least one armour class
+ok    era orbital unit orbital_railgun exists in units.json
+ok    orbital_railgun is filed under era orbital
+ok    orbital_railgun declares a role from the declared vocabulary
+ok    orbital_railgun declares a known attack_type
+ok    orbital_railgun declares a known armor_class
+ok    the energy multiplier row covers every declared armour class
+ok    orbital_railgun (energy) beats at least one armour class
+ok    orbital_railgun (energy) is weak against at least one armour class
+ok    era orbital unit orbital_colossus exists in units.json
+ok    orbital_colossus is filed under era orbital
+ok    orbital_colossus declares a role from the declared vocabulary
+ok    orbital_colossus declares a known attack_type
+ok    orbital_colossus declares a known armor_class
+ok    the energy multiplier row covers every declared armour class
+ok    orbital_colossus (energy) beats at least one armour class
+ok    orbital_colossus (energy) is weak against at least one armour class
+ok    era orbital unit orbital_interceptor exists in units.json
+ok    orbital_interceptor is filed under era orbital
+ok    orbital_interceptor declares a role from the declared vocabulary
+ok    orbital_interceptor declares a known attack_type
+ok    orbital_interceptor declares a known armor_class
+ok    the energy multiplier row covers every declared armour class
+ok    orbital_interceptor (energy) beats at least one armour class
+ok    orbital_interceptor (energy) is weak against at least one armour class
+ok    era orbital fields exactly one unit per declared role
+ok    era cosmic_age fields four units
+ok    era cosmic_age unit void_knight exists in units.json
+ok    void_knight is filed under era cosmic_age
+ok    void_knight declares a role from the declared vocabulary
+ok    void_knight declares a known attack_type
+ok    void_knight declares a known armor_class
+ok    the energy multiplier row covers every declared armour class
+ok    void_knight (energy) beats at least one armour class
+ok    void_knight (energy) is weak against at least one armour class
+ok    era cosmic_age unit star_lancer exists in units.json
+ok    star_lancer is filed under era cosmic_age
+ok    star_lancer declares a role from the declared vocabulary
+ok    star_lancer declares a known attack_type
+ok    star_lancer declares a known armor_class
+ok    the energy multiplier row covers every declared armour class
+ok    star_lancer (energy) beats at least one armour class
+ok    star_lancer (energy) is weak against at least one armour class
+ok    era cosmic_age unit titan_walker exists in units.json
+ok    titan_walker is filed under era cosmic_age
+ok    titan_walker declares a role from the declared vocabulary
+ok    titan_walker declares a known attack_type
+ok    titan_walker declares a known armor_class
+ok    the energy multiplier row covers every declared armour class
+ok    titan_walker (energy) beats at least one armour class
+ok    titan_walker (energy) is weak against at least one armour class
+ok    era cosmic_age unit cosmic_phantom exists in units.json
+ok    cosmic_phantom is filed under era cosmic_age
+ok    cosmic_phantom declares a role from the declared vocabulary
+ok    cosmic_phantom declares a known attack_type
+ok    cosmic_phantom declares a known armor_class
+ok    the energy multiplier row covers every declared armour class
+ok    cosmic_phantom (energy) beats at least one armour class
+ok    cosmic_phantom (energy) is weak against at least one armour class
+ok    era cosmic_age fields exactly one unit per declared role
+ok    bone_runner preferred_target is a declared armour class
+ok    bone_runner beats its declared preferred target
+ok    mythic_sun_archer preferred_target is a declared armour class
+ok    mythic_sun_archer beats its declared preferred target
+ok    mythic_peltast preferred_target is a declared armour class
+ok    mythic_peltast beats its declared preferred target
+ok    iron_velite preferred_target is a declared armour class
+ok    iron_velite beats its declared preferred target
+ok    arcane_duelist preferred_target is a declared armour class
+ok    arcane_duelist beats its declared preferred target
+ok    dragoon_raider preferred_target is a declared armour class
+ok    dragoon_raider beats its declared preferred target
+ok    industrial_sapper preferred_target is a declared armour class
+ok    industrial_sapper beats its declared preferred target
+ok    recon_scout preferred_target is a declared armour class
+ok    recon_scout beats its declared preferred target
+ok    spec_ops_infiltrator preferred_target is a declared armour class
+ok    spec_ops_infiltrator beats its declared preferred target
+ok    jump_trooper preferred_target is a declared armour class
+ok    jump_trooper beats its declared preferred target
+ok    chrome_stalker preferred_target is a declared armour class
+ok    chrome_stalker beats its declared preferred target
+ok    orbital_interceptor preferred_target is a declared armour class
+ok    orbital_interceptor beats its declared preferred target
+ok    cosmic_phantom preferred_target is a declared armour class
+ok    cosmic_phantom beats its declared preferred target
+{"suite": "era_role_schema", "checks": 437, "failures": 0, "failed": [], "status": "PASS", "xfail": []}

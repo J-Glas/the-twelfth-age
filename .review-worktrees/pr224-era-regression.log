@@ -1,0 +1,12 @@
+test_era_roster_suite_locks_advance_behaviour (__main__.EraAdvanceBehaviourTest.test_era_roster_suite_locks_advance_behaviour) ... ok
+test_advance_prices_climb_the_ladder (__main__.EraAdvanceDataTest.test_advance_prices_climb_the_ladder) ... ok
+test_each_era_fields_exactly_four_units_and_three_turrets (__main__.EraAdvanceDataTest.test_each_era_fields_exactly_four_units_and_three_turrets) ... ok
+test_each_era_fields_one_unit_per_declared_role (__main__.EraAdvanceDataTest.test_each_era_fields_one_unit_per_declared_role) ... ok
+test_every_unit_and_turret_is_filed_under_its_era (__main__.EraAdvanceDataTest.test_every_unit_and_turret_is_filed_under_its_era) ... ok
+test_rosters_and_turrets_are_disjoint_across_eras (__main__.EraAdvanceDataTest.test_rosters_and_turrets_are_disjoint_across_eras) ... ok
+test_twelve_eras_in_order (__main__.EraAdvanceDataTest.test_twelve_eras_in_order) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 16.486s
+
+OK

@@ -1,0 +1,143 @@
+ok    four unit rows per era
+ok    unit row ids are distinct
+ok    every unit row is reachable from exactly one era roster
+ok    four declared roles include skirmisher
+ok    every role has a glyph
+ok    four recruitment shortcut keys
+ok    era stone_age lists four distinct units
+ok    era stone_age fields one unit per declared role
+ok    era stone_age costs increase melee to siege
+ok    era stone_age skirmisher has no splash
+ok    era stone_age skirmisher has no projectile
+ok    era stone_age skirmisher has melee reach
+ok    era stone_age skirmisher is more fragile than melee
+ok    era stone_age skirmisher is faster than melee
+ok    era stone_age skirmisher prefers ranged armour
+ok    era stone_age skirmisher beats its preferred target
+ok    era stone_age skirmisher attack is resisted
+ok    era mythic_dawn lists four distinct units
+ok    era mythic_dawn fields one unit per declared role
+ok    era mythic_dawn costs increase melee to siege
+ok    era mythic_dawn skirmisher has no splash
+ok    era mythic_dawn skirmisher has no projectile
+ok    era mythic_dawn skirmisher has melee reach
+ok    era mythic_dawn skirmisher is more fragile than melee
+ok    era mythic_dawn skirmisher is faster than melee
+ok    era mythic_dawn skirmisher prefers ranged armour
+ok    era mythic_dawn skirmisher beats its preferred target
+ok    era mythic_dawn skirmisher attack is resisted
+ok    era iron_empire lists four distinct units
+ok    era iron_empire fields one unit per declared role
+ok    era iron_empire costs increase melee to siege
+ok    era iron_empire skirmisher has no splash
+ok    era iron_empire skirmisher has no projectile
+ok    era iron_empire skirmisher has melee reach
+ok    era iron_empire skirmisher is more fragile than melee
+ok    era iron_empire skirmisher is faster than melee
+ok    era iron_empire skirmisher prefers ranged armour
+ok    era iron_empire skirmisher beats its preferred target
+ok    era iron_empire skirmisher attack is resisted
+ok    era arcane_empire lists four distinct units
+ok    era arcane_empire fields one unit per declared role
+ok    era arcane_empire costs increase melee to siege
+ok    era arcane_empire skirmisher has no splash
+ok    era arcane_empire skirmisher has no projectile
+ok    era arcane_empire skirmisher has melee reach
+ok    era arcane_empire skirmisher is more fragile than melee
+ok    era arcane_empire skirmisher is faster than melee
+ok    era arcane_empire skirmisher prefers ranged armour
+ok    era arcane_empire skirmisher beats its preferred target
+ok    era arcane_empire skirmisher attack is resisted
+ok    era gunpowder_age lists four distinct units
+ok    era gunpowder_age fields one unit per declared role
+ok    era gunpowder_age costs increase melee to siege
+ok    era gunpowder_age skirmisher has no splash
+ok    era gunpowder_age skirmisher has no projectile
+ok    era gunpowder_age skirmisher has melee reach
+ok    era gunpowder_age skirmisher is more fragile than melee
+ok    era gunpowder_age skirmisher is faster than melee
+ok    era gunpowder_age skirmisher prefers ranged armour
+ok    era gunpowder_age skirmisher beats its preferred target
+ok    era gunpowder_age skirmisher attack is resisted
+ok    era industrial_age lists four distinct units
+ok    era industrial_age fields one unit per declared role
+ok    era industrial_age costs increase melee to siege
+ok    era industrial_age skirmisher has no splash
+ok    era industrial_age skirmisher has no projectile
+ok    era industrial_age skirmisher has melee reach
+ok    era industrial_age skirmisher is more fragile than melee
+ok    era industrial_age skirmisher is faster than melee
+ok    era industrial_age skirmisher prefers ranged armour
+ok    era industrial_age skirmisher beats its preferred target
+ok    era industrial_age skirmisher attack is resisted
+ok    era world_war lists four distinct units
+ok    era world_war fields one unit per declared role
+ok    era world_war costs increase melee to siege
+ok    era world_war skirmisher has no splash
+ok    era world_war skirmisher has no projectile
+ok    era world_war skirmisher has melee reach
+ok    era world_war skirmisher is more fragile than melee
+ok    era world_war skirmisher is faster than melee
+ok    era world_war skirmisher prefers ranged armour
+ok    era world_war skirmisher beats its preferred target
+ok    era world_war skirmisher attack is resisted
+ok    era modern_age lists four distinct units
+ok    era modern_age fields one unit per declared role
+ok    era modern_age costs increase melee to siege
+ok    era modern_age skirmisher has no splash
+ok    era modern_age skirmisher has no projectile
+ok    era modern_age skirmisher has melee reach
+ok    era modern_age skirmisher is more fragile than melee
+ok    era modern_age skirmisher is faster than melee
+ok    era modern_age skirmisher prefers ranged armour
+ok    era modern_age skirmisher beats its preferred target
+ok    era modern_age skirmisher attack is resisted
+ok    era near_future lists four distinct units
+ok    era near_future fields one unit per declared role
+ok    era near_future costs increase melee to siege
+ok    era near_future skirmisher has no splash
+ok    era near_future skirmisher has no projectile
+ok    era near_future skirmisher has melee reach
+ok    era near_future skirmisher is more fragile than melee
+ok    era near_future skirmisher is faster than melee
+ok    era near_future skirmisher prefers ranged armour
+ok    era near_future skirmisher beats its preferred target
+ok    era near_future skirmisher attack is resisted
+ok    era cyberpunk lists four distinct units
+ok    era cyberpunk fields one unit per declared role
+ok    era cyberpunk costs increase melee to siege
+ok    era cyberpunk skirmisher has no splash
+ok    era cyberpunk skirmisher has no projectile
+ok    era cyberpunk skirmisher has melee reach
+ok    era cyberpunk skirmisher is more fragile than melee
+ok    era cyberpunk skirmisher is faster than melee
+ok    era cyberpunk skirmisher prefers ranged armour
+ok    era cyberpunk skirmisher beats its preferred target
+ok    era cyberpunk skirmisher attack is resisted
+ok    era orbital lists four distinct units
+ok    era orbital fields one unit per declared role
+ok    era orbital costs increase melee to siege
+ok    era orbital skirmisher has no splash
+ok    era orbital skirmisher has no projectile
+ok    era orbital skirmisher has melee reach
+ok    era orbital skirmisher is more fragile than melee
+ok    era orbital skirmisher is faster than melee
+ok    era orbital skirmisher prefers ranged armour
+ok    era orbital skirmisher beats its preferred target
+ok    era orbital skirmisher attack is resisted
+ok    era cosmic_age lists four distinct units
+ok    era cosmic_age fields one unit per declared role
+ok    era cosmic_age costs increase melee to siege
+ok    era cosmic_age skirmisher has no splash
+ok    era cosmic_age skirmisher has no projectile
+ok    era cosmic_age skirmisher has melee reach
+ok    era cosmic_age skirmisher is more fragile than melee
+ok    era cosmic_age skirmisher is faster than melee
+ok    era cosmic_age skirmisher prefers ranged armour
+ok    era cosmic_age skirmisher beats its preferred target
+ok    era cosmic_age skirmisher attack is resisted
+ok    melee costs increase strictly along the era ladder
+ok    ranged costs increase strictly along the era ladder
+ok    siege costs increase strictly along the era ladder
+ok    skirmisher costs increase strictly along the era ladder
+{"suite": "roster_fourth_unit", "checks": 142, "failures": 0, "failed": [], "status": "PASS"}

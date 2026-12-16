@@ -1,0 +1,1214 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:38)
+SCRIPT ERROR: Parse Error: Assigned value for constant "TEAM_COLOURS" isn't a constant expression.
+          at: GDScript::reload (res://scripts/battle.gd:38)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "TEAM_COLOURS" constant because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:38)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:39)
+SCRIPT ERROR: Parse Error: Assigned value for constant "TEAM_NAMES" isn't a constant expression.
+          at: GDScript::reload (res://scripts/battle.gd:39)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "TEAM_NAMES" constant because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:39)
+SCRIPT ERROR: Parse Error: Could not find type "GameData" in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:164)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:166)
+SCRIPT ERROR: Parse Error: Could not find type "BattlefieldBackground" in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:286)
+SCRIPT ERROR: Parse Error: Could not find type "BattlefieldProps" in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:287)
+SCRIPT ERROR: Parse Error: Could not find type "AudioDirector" in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:290)
+SCRIPT ERROR: Parse Error: Could not find type "BattleHud" in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:303)
+SCRIPT ERROR: Parse Error: Could not find type "AudioDirector" in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:331)
+SCRIPT ERROR: Parse Error: Could not find type "BattlefieldBackground" in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:336)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "era_row" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:358)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "outgoing" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:361)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:376)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:387)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:388)
+SCRIPT ERROR: Parse Error: Identifier "BattlefieldBackground" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:494)
+SCRIPT ERROR: Parse Error: Identifier "BattlefieldProps" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:500)
+SCRIPT ERROR: Parse Error: Identifier "AudioDirector" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:504)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:535)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "era" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:720)
+SCRIPT ERROR: Parse Error: Identifier "BattleHud" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:766)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "row" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:841)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "row" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:877)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "row" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:901)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "era" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:1194)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:1261)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:1482)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:1496)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "preference_bonus" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:1962)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "tolerance" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:2080)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "style" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:2109)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:2118)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:2132)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:2149)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:2155)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:2168)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "base_colour" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:2168)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "row" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:2420)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "role" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:2656)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "row" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:2668)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "foe_row" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:2677)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "incoming" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:2679)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "role" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:2693)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "row" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:2783)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:2806)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "colour" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:2806)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:2815)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:2864)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "team" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:2864)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "base_fps" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:2865)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "info" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:2869)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "scale" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/battle.gd:2907)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3030)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3037)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3048)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3084)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3091)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3101)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3151)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3164)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3164)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3166)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3169)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3169)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3302)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3325)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3328)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3444)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3541)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3591)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3601)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3635)
+SCRIPT ERROR: Parse Error: Identifier "TeamBadge" not declared in the current scope.
+          at: GDScript::reload (res://scripts/battle.gd:3670)
+ERROR: Failed to load script "res://scripts/battle.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Parse Error: Could not find type "AudioDirector" in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:19)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:59)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "apply_audio".
+          at: GDScript::reload (res://scenes/main_menu.gd:65)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:285)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scenes/main_menu.gd:285)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:298)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:299)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:310)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:332)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:342)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:342)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "tier" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scenes/main_menu.gd:342)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:351)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scenes/main_menu.gd:351)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "status" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scenes/main_menu.gd:356)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:581)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:586)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:591)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:592)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:592)
+ERROR: Failed to load script "res://scenes/main_menu.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Parse Error: Could not find type "AudioDirector" in the current scope.
+          at: GDScript::reload (res://scenes/credits.gd:24)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "apply_audio".
+          at: GDScript::reload (res://scenes/credits.gd:103)
+ERROR: Failed to load script "res://scenes/credits.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:951)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:958)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1903)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1925)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:112)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:112)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "era" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:120)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "era" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:141)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "row" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:145)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:171)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "era_count" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:171)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:209)
+SCRIPT ERROR: Parse Error: Could not find type "AudioDirector" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:229)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "menu_audio" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:229)
+SCRIPT ERROR: Parse Error: Could not find type "AudioDirector" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:244)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "credits_audio" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:244)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:255)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:255)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:259)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "player_base" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:259)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:260)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "enemy_base" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:260)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:266)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:280)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:280)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "row" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:288)
+SCRIPT ERROR: Parse Error: Identifier "BattlefieldBackground" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:290)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:320)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:320)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "backdrop" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:323)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "layer_count" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:328)
+SCRIPT ERROR: Parse Error: Identifier "BattlefieldBackground" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:329)
+SCRIPT ERROR: Parse Error: Identifier "BattlefieldBackground" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:331)
+SCRIPT ERROR: Parse Error: Identifier "BattlefieldBackground" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:333)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "layer_node" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:334)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:350)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fighter" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:350)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "ground_colour" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:357)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "commands_before" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:365)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "signature_before" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:366)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:381)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:382)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:386)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:387)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:400)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:400)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:403)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:403)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:407)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:407)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:409)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "complete" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:409)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:410)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:424)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:424)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:427)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fighter" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:427)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "outgoing" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:428)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:465)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:465)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:468)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:468)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:472)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:485)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:501)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:501)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:504)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:519)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:519)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:522)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fighter" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:522)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:523)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:536)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:575)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:575)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:579)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:598)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:598)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:601)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fighter" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:601)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "view" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:604)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:613)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:636)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:636)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "combat" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:637)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "value" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:689)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:711)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:711)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "row" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:714)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:715)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fighter" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:715)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:720)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "base" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:720)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:729)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "patched" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:729)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:735)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "previous" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:735)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:737)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "probe" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:737)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:743)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:745)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:750)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:752)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:776)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:776)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:780)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:796)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:796)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:808)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "striker" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:808)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:809)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "victim" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:809)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:819)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:832)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:836)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:837)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:845)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "shooter" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:845)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:846)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "shot_target" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:846)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:853)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:867)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "lifetime" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:867)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:882)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "enemy_base" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:882)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:883)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:892)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "cap_battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:892)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "cap" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:895)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:897)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:898)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "budget" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:905)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:937)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:937)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:941)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:942)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:943)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:944)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:967)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:967)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:984)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:985)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:987)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:988)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "bar_y" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1066)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "view_h" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1082)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1104)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1112)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1113)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1124)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "recovered" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1124)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1134)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "partial_recovered" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1134)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1138)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "partial_battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1138)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1153)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1174)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1177)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1179)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1181)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1181)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1192)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1195)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1203)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fighter" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1203)
+SCRIPT ERROR: Parse Error: Identifier "PresentationSettings" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1228)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1267)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1267)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1270)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1270)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1276)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1278)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "row" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1278)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1283)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1287)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1288)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "broke" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1288)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1291)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1295)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "victim" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1295)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1301)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1302)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1303)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1305)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1307)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1308)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1335)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1336)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "recharging" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1336)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1340)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1342)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1361)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1361)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1364)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1364)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1370)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1372)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1376)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "refused" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1376)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1380)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "turret_row" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1380)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1387)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1388)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1394)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1394)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1398)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1398)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1401)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1405)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1406)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1410)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1411)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1418)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1502)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1502)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1505)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "side" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1505)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "refunded" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1516)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1531)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1531)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1532)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1532)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1536)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1542)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1543)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1550)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1550)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1553)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "side" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1553)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1581)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1583)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1592)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "first" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1598)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "second" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1599)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1604)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1604)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1622)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1622)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1628)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1630)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "before" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1630)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1632)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1634)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1635)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1636)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1638)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1639)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "refused" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1639)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1642)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1646)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "order" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1646)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1647)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "refund_before" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1647)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1648)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1649)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1651)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1652)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1653)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1656)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1660)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1661)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "units" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1661)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "seconds" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1662)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1665)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1667)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1668)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1670)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1672)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1674)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1676)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1679)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1680)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "queued" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1680)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1681)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "cap" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1682)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1683)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1683)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1685)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1688)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1689)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1691)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "full" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1691)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1707)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1707)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "role" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1733)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1747)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1747)
+SCRIPT ERROR: Parse Error: Could not find type "RosterCard" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1770)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1796)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1810)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1811)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1812)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "roster" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1816)
+SCRIPT ERROR: Parse Error: Identifier "RosterCard" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1844)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "row" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1854)
+SCRIPT ERROR: Parse Error: Identifier "RosterCard" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1886)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1892)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "verdict" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1892)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1910)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "supplies_before" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1910)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1911)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "units_before" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1911)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1912)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "queued_before" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1912)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1914)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1916)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1918)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1919)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1921)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1923)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1930)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1936)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "verdict" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1936)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1954)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "cap" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1955)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1956)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1957)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1969)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1969)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "sound" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1972)
+SCRIPT ERROR: Parse Error: Identifier "AudioDirector" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1976)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1980)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:1982)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2018)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2018)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2036)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2039)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2048)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2049)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2049)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2065)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "era_reached" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2065)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2102)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fresh_player" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2102)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2103)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fresh_enemy" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2103)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2116)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2117)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2117)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2134)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2134)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2170)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2171)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2172)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2175)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2177)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "reached" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2177)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2190)
+SCRIPT ERROR: Parse Error: Identifier "UITheme" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2203)
+SCRIPT ERROR: Parse Error: Identifier "UITheme" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2205)
+SCRIPT ERROR: Parse Error: Identifier "UITheme" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2207)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "theme" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2207)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2244)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2244)
+SCRIPT ERROR: Parse Error: Identifier "UITheme" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2252)
+SCRIPT ERROR: Parse Error: Could not find type "RosterCard" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2258)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2262)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2263)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2264)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2265)
+SCRIPT ERROR: Parse Error: Identifier "UITheme" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2268)
+SCRIPT ERROR: Parse Error: Identifier "UITheme" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2305)
+SCRIPT ERROR: Parse Error: Identifier "UITheme" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2307)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "theme" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2307)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "box" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2312)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2323)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2323)
+SCRIPT ERROR: Parse Error: Identifier "UITheme" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2357)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2374)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2374)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "middle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2426)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2438)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2438)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2491)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2491)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "row" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2498)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "row" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2513)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "style" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2543)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "shape" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2544)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2552)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2552)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "backdrop" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2569)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2574)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2578)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2580)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2596)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2616)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2629)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2629)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2632)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2632)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2634)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2635)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2637)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "unit" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2637)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2665)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2669)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "enemy" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2669)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2745)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2745)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2748)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "player" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2748)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2749)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "enemy" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2749)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2754)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2758)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2761)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2761)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2783)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "player_flip" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2783)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2784)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "enemy_flip" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2784)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2806)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "frames" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2806)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2855)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2855)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2868)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "left" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2868)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2869)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "right" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2869)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2873)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "newcomer" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2873)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2886)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2903)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "hunter" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2903)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2904)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2942)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "missing" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2942)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2954)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "malformed" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2954)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2965)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "incomplete" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:2965)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3011)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "previous" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3011)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3025)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3025)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3030)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3030)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3040)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3043)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3043)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3103)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3103)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3106)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3108)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3113)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3115)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3117)
+SCRIPT ERROR: Parse Error: Identifier "BattlefieldBackground" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3124)
+SCRIPT ERROR: Parse Error: Identifier "BattlefieldBackground" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3127)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3129)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3131)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3138)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3144)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3223)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3223)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3286)
+SCRIPT ERROR: Parse Error: Could not find type "BattlefieldProps" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3295)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "props" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3295)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "sound" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3303)
+SCRIPT ERROR: Parse Error: Identifier "AudioDirector" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3314)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "previous" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3315)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3340)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3341)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "file" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3400)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "file" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3424)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3470)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3635)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3635)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3642)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3662)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3668)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "style" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3675)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "file" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3676)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3678)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3684)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3690)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3695)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3695)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3711)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "side" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3711)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fighter" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3713)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "style" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3716)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "shape" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3717)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "view" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3718)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3734)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "worn_battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3734)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3748)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3749)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3754)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3758)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3762)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3767)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fx_battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3767)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "before" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3772)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "mark" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3773)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "art" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3777)
+SCRIPT ERROR: Parse Error: Identifier "ArtLibrary" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3790)
+SCRIPT ERROR: Parse Error: Could not find type "Battle" in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3795)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "glow_battle" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3795)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3807)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "glow_side" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3807)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "glow_fighter" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/scene_smoke.gd:3808)
+ERROR: Failed to load script "res://tests/scene_smoke.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)

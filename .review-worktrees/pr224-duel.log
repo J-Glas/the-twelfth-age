@@ -1,0 +1,140 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+duel: 48 units, 318 sampled pairings, 3 seeds, 90 s window
+ok    REQ-G02 the twelve-era roster is loaded
+ok    REQ-G02 every sampled pairing was played
+ok    REQ-G02 every unit has at least three sampled opponents
+ok    REQ-G02 every pairing was played once per seed
+ok    REQ-G02 every duel resolves inside the window
+ok    REQ-G02 the duels are unit against unit, not base against base
+ok    REQ-G02 the winner is stable across three seeds
+ok    REQ-G02 the lane side does not decide the winner
+ok    REQ-G04 the matrix is recorded in reports/
+ok    REQ-G04 the recorded matrix holds every sampled pairing
+ok    REQ-G04 the recorded matrix holds every run
+ok    REQ-G04 the recorded matrix lists every duel
+ok    REQ-G04 the recorded matrix was measured from the current units.json
+ok    REQ-G04 the recorded matrix carries the counter list
+ok    REQ-G04 the cheaper unit beats the dearer one in at least four pairs
+ok    REQ-G03 the dominance ceiling is a number in balance.json
+ok    REQ-G04 the data does not lower the counter floor below four
+ok    REQ-G04 the matrix meets the counter floor in balance.json
+ok    REQ-G04 the counters come from more than one era, not from one unit
+dominance: ceiling 0.70, per unit melee / ranged
+  club_bearer            melee   0.000 / 0.000
+  stone_slinger          ranged  0.636 / 0.000
+  cave_brute             siege   0.318 / 0.000
+  bone_runner            skirmisher 0.000 / 0.000
+  mythic_hoplite         melee   0.318 / 0.000
+  mythic_sun_archer      ranged  0.529 / 0.324
+  mythic_minotaur        siege   0.281 / 0.172
+  mythic_peltast         skirmisher 0.000 / 0.393
+  shield_legionary       melee   0.300 / 0.000
+  iron_archer            ranged  0.491 / 0.339
+  war_elephant           siege   0.293 / 0.120
+  iron_velite            skirmisher 0.146 / 0.229
+  arcane_paladin         melee   0.310 / 0.690
+  arcane_alchemist       ranged  0.092 / 0.338
+  arcane_automaton       siege   0.300 / 0.408
+  arcane_duelist         skirmisher 0.104 / 0.164
+  pike_guard             melee   0.369 / 0.669
+  arquebusier            ranged  0.082 / 0.384
+  bombard_crew           siege   0.302 / 0.408
+  dragoon_raider         skirmisher 0.093 / 0.147
+  bayonet_trooper        melee   0.366 / 0.653
+  rifleman               ranged  0.075 / 0.384
+  steam_tank             siege   0.303 / 0.405
+  industrial_sapper      skirmisher 0.085 / 0.134
+  trench_raider          melee   0.363 / 0.639
+  machine_gunner         ranged  0.069 / 0.376
+  heavy_tank             siege   0.304 / 0.405
+  recon_scout            skirmisher 0.078 / 0.122
+  assault_trooper        melee   0.356 / 0.626
+  marksman               ranged  0.064 / 0.376
+  main_battle_tank       siege   0.310 / 0.405
+  spec_ops_infiltrator   skirmisher 0.071 / 0.112
+  exo_trooper            melee   0.358 / 0.617
+  drone_operator         ranged  0.059 / 0.370
+  mech_walker            siege   0.310 / 0.405
+  jump_trooper           skirmisher 0.066 / 0.604
+  street_samurai         melee   0.356 / 0.609
+  netrunner_gunner       ranged  0.055 / 0.370
+  cyber_brute            siege   0.311 / 0.403
+  chrome_stalker         skirmisher 0.061 / 0.596
+  orbital_blade          melee   0.355 / 0.602
+  orbital_railgun        ranged  0.051 / 0.365
+  orbital_colossus       siege   0.311 / 0.403
+  orbital_interceptor    skirmisher 0.057 / 0.590
+  void_knight            melee   0.540 / 0.597
+  star_lancer            ranged  0.049 / 0.556
+  titan_walker           siege   0.311 / 0.402
+  cosmic_phantom         skirmisher 0.055 / 0.586
+ok    REQ-G03 every unit in the roster is scored
+ok    REQ-G03 club_bearer is not dominant against melee and ranged opponents at once
+ok    REQ-G03 stone_slinger is not dominant against melee and ranged opponents at once
+ok    REQ-G03 cave_brute is not dominant against melee and ranged opponents at once
+ok    REQ-G03 bone_runner is not dominant against melee and ranged opponents at once
+ok    REQ-G03 mythic_hoplite is not dominant against melee and ranged opponents at once
+ok    REQ-G03 mythic_sun_archer is not dominant against melee and ranged opponents at once
+ok    REQ-G03 mythic_minotaur is not dominant against melee and ranged opponents at once
+ok    REQ-G03 mythic_peltast is not dominant against melee and ranged opponents at once
+ok    REQ-G03 shield_legionary is not dominant against melee and ranged opponents at once
+ok    REQ-G03 iron_archer is not dominant against melee and ranged opponents at once
+ok    REQ-G03 war_elephant is not dominant against melee and ranged opponents at once
+ok    REQ-G03 iron_velite is not dominant against melee and ranged opponents at once
+ok    REQ-G03 arcane_paladin is not dominant against melee and ranged opponents at once
+ok    REQ-G03 arcane_alchemist is not dominant against melee and ranged opponents at once
+ok    REQ-G03 arcane_automaton is not dominant against melee and ranged opponents at once
+ok    REQ-G03 arcane_duelist is not dominant against melee and ranged opponents at once
+ok    REQ-G03 pike_guard is not dominant against melee and ranged opponents at once
+ok    REQ-G03 arquebusier is not dominant against melee and ranged opponents at once
+ok    REQ-G03 bombard_crew is not dominant against melee and ranged opponents at once
+ok    REQ-G03 dragoon_raider is not dominant against melee and ranged opponents at once
+ok    REQ-G03 bayonet_trooper is not dominant against melee and ranged opponents at once
+ok    REQ-G03 rifleman is not dominant against melee and ranged opponents at once
+ok    REQ-G03 steam_tank is not dominant against melee and ranged opponents at once
+ok    REQ-G03 industrial_sapper is not dominant against melee and ranged opponents at once
+ok    REQ-G03 trench_raider is not dominant against melee and ranged opponents at once
+ok    REQ-G03 machine_gunner is not dominant against melee and ranged opponents at once
+ok    REQ-G03 heavy_tank is not dominant against melee and ranged opponents at once
+ok    REQ-G03 recon_scout is not dominant against melee and ranged opponents at once
+ok    REQ-G03 assault_trooper is not dominant against melee and ranged opponents at once
+ok    REQ-G03 marksman is not dominant against melee and ranged opponents at once
+ok    REQ-G03 main_battle_tank is not dominant against melee and ranged opponents at once
+ok    REQ-G03 spec_ops_infiltrator is not dominant against melee and ranged opponents at once
+ok    REQ-G03 exo_trooper is not dominant against melee and ranged opponents at once
+ok    REQ-G03 drone_operator is not dominant against melee and ranged opponents at once
+ok    REQ-G03 mech_walker is not dominant against melee and ranged opponents at once
+ok    REQ-G03 jump_trooper is not dominant against melee and ranged opponents at once
+ok    REQ-G03 street_samurai is not dominant against melee and ranged opponents at once
+ok    REQ-G03 netrunner_gunner is not dominant against melee and ranged opponents at once
+ok    REQ-G03 cyber_brute is not dominant against melee and ranged opponents at once
+ok    REQ-G03 chrome_stalker is not dominant against melee and ranged opponents at once
+ok    REQ-G03 orbital_blade is not dominant against melee and ranged opponents at once
+ok    REQ-G03 orbital_railgun is not dominant against melee and ranged opponents at once
+ok    REQ-G03 orbital_colossus is not dominant against melee and ranged opponents at once
+ok    REQ-G03 orbital_interceptor is not dominant against melee and ranged opponents at once
+ok    REQ-G03 void_knight is not dominant against melee and ranged opponents at once
+ok    REQ-G03 star_lancer is not dominant against melee and ranged opponents at once
+ok    REQ-G03 titan_walker is not dominant against melee and ranged opponents at once
+ok    REQ-G03 cosmic_phantom is not dominant against melee and ranged opponents at once
+ok    REQ-G03 the only unit nobody beats is the dearest one
+ok    REQ-G03 a cheap unit that wins every matchup breaches the ceiling
+ok    REQ-G03 a cheap unit nobody beats is reported as a sweep
+ok    REQ-G03 a cheap unit that loses every matchup is not called dominant
+ok    REQ-G03 a unit that loses every matchup is not reported as a sweep
+ok    REQ-G03 the dearest unit may beat every unit without being called dominant
+ok    REQ-G03 losing to a siege opponent ends an unbeaten streak
+ok    REQ-G03 a roster with a siege walker raises no sweep, because the walker answers it
+ok    REQ-G03 a siege opponent leaves every melee and ranged score unchanged
+ok    REQ-G03 a roster of siege walkers alone declares no dominance at all
+ok    REQ-G03 the recorded matrix carries the dominance table
+ok    REQ-G02 replaying a duel reproduces it exactly
+ok    The Guard takes the hit while the Sun Archer stays unharmed
+ok    A protected Sun Archer leaves less Minotaur health after four seconds
+ok    Nearest cloth outranks wounded bronze
+ok    Wounded cloth outranks nearer healthy cloth
+ok    Wounded prey must still be in reach
+{"checks":85,"failed":[],"failures":0,"matrix":{"duel_seconds":90.0,"pairings":318,"path":"reports/duel_matrix.json","runs":954,"seeds":[1000,1001,1002],"sha256":"76338f7b78184022ae2b2baa9f8740c7186576366b184e953a3c4e59d4d7c40f","units":48},"status":"PASS","suite":"duel","summary":{"cheaper_beats_dearer":32,"counter":[{"cost_ratio":1.31,"loser":"arcane_alchemist","loser_cost":76.0,"seconds":8.43,"winner":"arcane_paladin","winner_cost":58.0,"winner_era":3},{"cost_ratio":1.16,"loser":"arcane_duelist","loser_cost":67.0,"seconds":6.45,"winner":"arcane_paladin","winner_cost":58.0,"winner_era":3},{"cost_ratio":1.13,"loser":"spec_ops_infiltrator","loser_cost":98.0,"seconds":5.68,"winner":"assault_trooper","winner_cost":87.0,"winner_era":7},{"cost_ratio":1.26,"loser":"marksman","loser_cost":110.0,"seconds":7.7,"winner":"assault_trooper","winner_cost":87.0,"winner_era":7},{"cost_ratio":1.29,"loser":"rifleman","loser_cost":93.0,"seconds":8.02,"winner":"bayonet_trooper","winner_cost":72.0,"winner_era":5},{"cost_ratio":1.14,"loser":"industrial_sapper","loser_cost":82.0,"seconds":6.03,"winner":"bayonet_trooper","winner_cost":72.0,"winner_era":5},{"cost_ratio":1.11,"loser":"netrunner_gunner","loser_cost":127.0,"seconds":6.83,"winner":"chrome_stalker","winner_cost":114.0,"winner_era":9},{"cost_ratio":1.29,"loser":"bone_runner","loser_cost":18.0,"seconds":5.57,"winner":"club_bearer","winner_cost":14.0,"winner_era":0},{"cost_ratio":2.0,"loser":"mythic_peltast","loser_cost":28.0,"seconds":7.73,"winner":"club_bearer","winner_cost":14.0,"winner_era":0},{"cost_ratio":1.11,"loser":"star_lancer","loser_cost":142.0,"seconds":6.42,"winner":"cosmic_phantom","winner_cost":128.0,"winner_era":11},{"cost_ratio":1.13,"loser":"jump_trooper","loser_cost":106.0,"seconds":5.5,"winner":"exo_trooper","winner_cost":94.0,"winner_era":8},{"cost_ratio":1.27,"loser":"drone_operator","loser_cost":119.0,"seconds":7.47,"winner":"exo_trooper","winner_cost":94.0,"winner_era":8},{"cost_ratio":1.07,"loser":"main_battle_tank","loser_cost":163.0,"seconds":15.95,"winner":"heavy_tank","winner_cost":153.0,"winner_era":6},{"cost_ratio":1.67,"loser":"war_elephant","loser_cost":92.0,"seconds":31.08,"winner":"iron_archer","winner_cost":55.0,"winner_era":2},{"cost_ratio":1.12,"loser":"drone_operator","loser_cost":119.0,"seconds":7.05,"winner":"jump_trooper","winner_cost":106.0,"winner_era":8},{"cost_ratio":1.27,"loser":"mythic_peltast","loser_cost":28.0,"seconds":4.68,"winner":"mythic_hoplite","winner_cost":22.0,"winner_era":1},{"cost_ratio":1.88,"loser":"mythic_minotaur","loser_cost":64.0,"seconds":26.92,"winner":"mythic_sun_archer","winner_cost":34.0,"winner_era":1},{"cost_ratio":1.26,"loser":"orbital_railgun","loser_cost":136.0,"seconds":6.92,"winner":"orbital_blade","winner_cost":108.0,"winner_era":10},{"cost_ratio":1.13,"loser":"orbital_interceptor","loser_cost":122.0,"seconds":5.1,"winner":"orbital_blade","winner_cost":108.0,"winner_era":10},{"cost_ratio":1.04,"loser":"titan_walker","loser_cost":204.0,"seconds":16.78,"winner":"orbital_colossus","winner_cost":196.0,"winner_era":10},{"cost_ratio":1.11,"loser":"orbital_railgun","loser_cost":136.0,"seconds":6.58,"winner":"orbital_interceptor","winner_cost":122.0,"winner_era":10},{"cost_ratio":1.15,"loser":"dragoon_raider","loser_cost":75.0,"seconds":6.25,"winner":"pike_guard","winner_cost":65.0,"winner_era":4},{"cost_ratio":1.31,"loser":"arquebusier","loser_cost":85.0,"seconds":8.27,"winner":"pike_guard","winner_cost":65.0,"winner_era":4},{"cost_ratio":1.2,"loser":"iron_velite","loser_cost":48.0,"seconds":6.15,"winner":"shield_legionary","winner_cost":40.0,"winner_era":2},{"cost_ratio":1.82,"loser":"shield_legionary","loser_cost":40.0,"seconds":26.82,"winner":"stone_slinger","winner_cost":22.0,"winner_era":0},{"cost_ratio":2.0,"loser":"cave_brute","loser_cost":44.0,"seconds":28.42,"winner":"stone_slinger","winner_cost":22.0,"winner_era":0},{"cost_ratio":1.13,"loser":"chrome_stalker","loser_cost":114.0,"seconds":5.32,"winner":"street_samurai","winner_cost":101.0,"winner_era":9},{"cost_ratio":1.26,"loser":"netrunner_gunner","loser_cost":127.0,"seconds":7.18,"winner":"street_samurai","winner_cost":101.0,"winner_era":9},{"cost_ratio":1.14,"loser":"recon_scout","loser_cost":90.0,"seconds":5.85,"winner":"trench_raider","winner_cost":79.0,"winner_era":6},{"cost_ratio":1.29,"loser":"machine_gunner","loser_cost":102.0,"seconds":7.87,"winner":"trench_raider","winner_cost":79.0,"winner_era":6},{"cost_ratio":1.13,"loser":"cosmic_phantom","loser_cost":128.0,"seconds":4.98,"winner":"void_knight","winner_cost":113.0,"winner_era":11},{"cost_ratio":1.26,"loser":"star_lancer","loser_cost":142.0,"seconds":6.75,"winner":"void_knight","winner_cost":113.0,"winner_era":11}],"counter_eras":12,"disputed":[],"dominance":{"ceiling":0.7,"metric":"result (win 1, mutual destruction 0.5, loss 0) x min(1, opponent cost / own cost), averaged over the opponents of each role","rule":"a unit violates the ceiling when its score exceeds it against melee and against ranged opponents at once","scored_units":48,"scores":{"arcane_alchemist":{"melee":0.092,"ranged":0.338},"arcane_automaton":{"melee":0.3,"ranged":0.408},"arcane_duelist":{"melee":0.104,"ranged":0.164},"arcane_paladin":{"melee":0.31,"ranged":0.69},"arquebusier":{"melee":0.082,"ranged":0.384},"assault_trooper":{"melee":0.356,"ranged":0.626},"bayonet_trooper":{"melee":0.366,"ranged":0.653},"bombard_crew":{"melee":0.302,"ranged":0.408},"bone_runner":{"melee":0.0,"ranged":0.0},"cave_brute":{"melee":0.318,"ranged":0.0},"chrome_stalker":{"melee":0.061,"ranged":0.596},"club_bearer":{"melee":0.0,"ranged":0.0},"cosmic_phantom":{"melee":0.055,"ranged":0.586},"cyber_brute":{"melee":0.311,"ranged":0.403},"dragoon_raider":{"melee":0.093,"ranged":0.147},"drone_operator":{"melee":0.059,"ranged":0.37},"exo_trooper":{"melee":0.358,"ranged":0.617},"heavy_tank":{"melee":0.304,"ranged":0.405},"industrial_sapper":{"melee":0.085,"ranged":0.134},"iron_archer":{"melee":0.491,"ranged":0.339},"iron_velite":{"melee":0.146,"ranged":0.229},"jump_trooper":{"melee":0.066,"ranged":0.604},"machine_gunner":{"melee":0.069,"ranged":0.376},"main_battle_tank":{"melee":0.31,"ranged":0.405},"marksman":{"melee":0.064,"ranged":0.376},"mech_walker":{"melee":0.31,"ranged":0.405},"mythic_hoplite":{"melee":0.318,"ranged":0.0},"mythic_minotaur":{"melee":0.281,"ranged":0.172},"mythic_peltast":{"melee":0.0,"ranged":0.393},"mythic_sun_archer":{"melee":0.529,"ranged":0.324},"netrunner_gunner":{"melee":0.055,"ranged":0.37},"orbital_blade":{"melee":0.355,"ranged":0.602},"orbital_colossus":{"melee":0.311,"ranged":0.403},"orbital_interceptor":{"melee":0.057,"ranged":0.59},"orbital_railgun":{"melee":0.051,"ranged":0.365},"pike_guard":{"melee":0.369,"ranged":0.669},"recon_scout":{"melee":0.078,"ranged":0.122},"rifleman":{"melee":0.075,"ranged":0.384},"shield_legionary":{"melee":0.3,"ranged":0.0},"spec_ops_infiltrator":{"melee":0.071,"ranged":0.112},"star_lancer":{"melee":0.049,"ranged":0.556},"steam_tank":{"melee":0.303,"ranged":0.405},"stone_slinger":{"melee":0.636,"ranged":0.0},"street_samurai":{"melee":0.356,"ranged":0.609},"titan_walker":{"melee":0.311,"ranged":0.402},"trench_raider":{"melee":0.363,"ranged":0.639},"void_knight":{"melee":0.54,"ranged":0.597},"war_elephant":{"melee":0.293,"ranged":0.12}},"sweep_violations":[],"unbeaten":[],"violations":[],"worst":{"gap":0.54,"id":"void_knight","melee":0.54,"ranged":0.597}},"lane_swap_contradictions":0,"longest_seconds":45.22,"mutual_destruction":0,"pairings":318,"resolved":318,"scoreboard":{"arcane_alchemist":{"draws":0,"losses":6,"wins":6},"arcane_automaton":{"draws":0,"losses":2,"wins":10},"arcane_duelist":{"draws":0,"losses":8,"wins":4},"arcane_paladin":{"draws":0,"losses":4,"wins":8},"arquebusier":{"draws":0,"losses":6,"wins":6},"assault_trooper":{"draws":0,"losses":4,"wins":8},"bayonet_trooper":{"draws":0,"losses":4,"wins":8},"bombard_crew":{"draws":0,"losses":2,"wins":10},"bone_runner":{"draws":0,"losses":8,"wins":0},"cave_brute":{"draws":0,"losses":4,"wins":4},"chrome_stalker":{"draws":0,"losses":6,"wins":6},"club_bearer":{"draws":0,"losses":48,"wins":3},"cosmic_phantom":{"draws":0,"losses":4,"wins":6},"cyber_brute":{"draws":0,"losses":2,"wins":10},"dragoon_raider":{"draws":0,"losses":8,"wins":4},"drone_operator":{"draws":0,"losses":8,"wins":4},"exo_trooper":{"draws":0,"losses":4,"wins":8},"heavy_tank":{"draws":0,"losses":0,"wins":12},"industrial_sapper":{"draws":0,"losses":8,"wins":4},"iron_archer":{"draws":0,"losses":2,"wins":10},"iron_velite":{"draws":0,"losses":8,"wins":4},"jump_trooper":{"draws":0,"losses":6,"wins":6},"machine_gunner":{"draws":0,"losses":6,"wins":6},"main_battle_tank":{"draws":0,"losses":4,"wins":8},"marksman":{"draws":0,"losses":6,"wins":6},"mech_walker":{"draws":0,"losses":2,"wins":10},"mythic_hoplite":{"draws":0,"losses":7,"wins":4},"mythic_minotaur":{"draws":0,"losses":4,"wins":8},"mythic_peltast":{"draws":0,"losses":9,"wins":3},"mythic_sun_archer":{"draws":0,"losses":2,"wins":9},"netrunner_gunner":{"draws":0,"losses":8,"wins":4},"orbital_blade":{"draws":0,"losses":4,"wins":8},"orbital_colossus":{"draws":0,"losses":0,"wins":12},"orbital_interceptor":{"draws":0,"losses":6,"wins":6},"orbital_railgun":{"draws":0,"losses":8,"wins":4},"pike_guard":{"draws":0,"losses":4,"wins":8},"recon_scout":{"draws":0,"losses":8,"wins":4},"rifleman":{"draws":0,"losses":6,"wins":6},"shield_legionary":{"draws":0,"losses":7,"wins":5},"spec_ops_infiltrator":{"draws":0,"losses":8,"wins":4},"star_lancer":{"draws":0,"losses":6,"wins":4},"steam_tank":{"draws":0,"losses":2,"wins":10},"stone_slinger":{"draws":0,"losses":43,"wins":8},"street_samurai":{"draws":0,"losses":4,"wins":8},"titan_walker":{"draws":0,"losses":2,"wins":8},"trench_raider":{"draws":0,"losses":4,"wins":8},"void_knight":{"draws":0,"losses":2,"wins":8},"war_elephant":{"draws":0,"losses":4,"wins":8}},"shortest_seconds":3.4,"unresolved":0,"unstable":0}}
+WARNING: 330 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

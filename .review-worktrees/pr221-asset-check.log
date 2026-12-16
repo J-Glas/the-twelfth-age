@@ -1,0 +1,515 @@
+/opt/agentops/work/trees/task-473/.review-worktrees/pr221/tests/crunch_era16_asset_check.py:185: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  before = list(frames[index - 1].getdata())
+/opt/agentops/work/trees/task-473/.review-worktrees/pr221/tests/crunch_era16_asset_check.py:186: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  after = list(frames[index].getdata())
+ok    eras 1-6 are the first six eras in owner order
+ok    eras 1-6 field units in units.json
+ok    in-scope art sheets derived from era data
+ok    arcane_melee is in the shipped units manifest
+ok    arcane_melee/idle declares at least 3 frames
+ok    arcane_melee/idle/blue frames present, in budget, and identical in staged and shipped trees
+ok    arcane_melee/idle/blue every frame is distinct
+ok    arcane_melee/idle/blue consecutive frames move by >= 20 px
+ok    arcane_melee/idle/blue no silhouette clipped at the cell edge
+ok    arcane_melee/idle/blue feet stay planted (bottom spread <= 1 px)
+ok    arcane_melee/idle/blue dark ink contour on the silhouette edge
+ok    arcane_melee/idle/blue palette detail survives in every frame
+ok    arcane_melee/idle/blue keeps its blue team marking
+ok    arcane_melee/idle/orange frames present, in budget, and identical in staged and shipped trees
+ok    arcane_melee/idle/orange every frame is distinct
+ok    arcane_melee/idle/orange consecutive frames move by >= 20 px
+ok    arcane_melee/idle/orange no silhouette clipped at the cell edge
+ok    arcane_melee/idle/orange feet stay planted (bottom spread <= 1 px)
+ok    arcane_melee/idle/orange dark ink contour on the silhouette edge
+ok    arcane_melee/idle/orange palette detail survives in every frame
+ok    arcane_melee/idle/orange keeps its orange team marking
+ok    arcane_melee/walk declares at least 3 frames
+ok    arcane_melee/walk/blue frames present, in budget, and identical in staged and shipped trees
+ok    arcane_melee/walk/blue every frame is distinct
+ok    arcane_melee/walk/blue consecutive frames move by >= 100 px
+ok    arcane_melee/walk/blue no silhouette clipped at the cell edge
+ok    arcane_melee/walk/blue feet stay planted (bottom spread <= 1 px)
+ok    arcane_melee/walk/blue dark ink contour on the silhouette edge
+ok    arcane_melee/walk/blue palette detail survives in every frame
+ok    arcane_melee/walk/blue keeps its blue team marking
+ok    arcane_melee/walk/orange frames present, in budget, and identical in staged and shipped trees
+ok    arcane_melee/walk/orange every frame is distinct
+ok    arcane_melee/walk/orange consecutive frames move by >= 100 px
+ok    arcane_melee/walk/orange no silhouette clipped at the cell edge
+ok    arcane_melee/walk/orange feet stay planted (bottom spread <= 1 px)
+ok    arcane_melee/walk/orange dark ink contour on the silhouette edge
+ok    arcane_melee/walk/orange palette detail survives in every frame
+ok    arcane_melee/walk/orange keeps its orange team marking
+ok    arcane_melee/attack declares at least 3 frames
+ok    arcane_melee/attack/blue frames present, in budget, and identical in staged and shipped trees
+ok    arcane_melee/attack/blue every frame is distinct
+ok    arcane_melee/attack/blue consecutive frames move by >= 100 px
+ok    arcane_melee/attack/blue no silhouette clipped at the cell edge
+ok    arcane_melee/attack/blue bbox bottom equals the idle bottom
+ok    arcane_melee/attack/blue dark ink contour on the silhouette edge
+ok    arcane_melee/attack/blue palette detail survives in every frame
+ok    arcane_melee/attack/blue keeps its blue team marking
+ok    arcane_melee/attack/orange frames present, in budget, and identical in staged and shipped trees
+ok    arcane_melee/attack/orange every frame is distinct
+ok    arcane_melee/attack/orange consecutive frames move by >= 100 px
+ok    arcane_melee/attack/orange no silhouette clipped at the cell edge
+ok    arcane_melee/attack/orange bbox bottom equals the idle bottom
+ok    arcane_melee/attack/orange dark ink contour on the silhouette edge
+ok    arcane_melee/attack/orange palette detail survives in every frame
+ok    arcane_melee/attack/orange keeps its orange team marking
+ok    arcane_melee/hit declares at least 3 frames
+ok    arcane_melee/hit/blue frames present, in budget, and identical in staged and shipped trees
+ok    arcane_melee/hit/blue every frame is distinct
+ok    arcane_melee/hit/blue consecutive frames move by >= 100 px
+ok    arcane_melee/hit/blue no silhouette clipped at the cell edge
+ok    arcane_melee/hit/blue bbox bottom equals the idle bottom
+ok    arcane_melee/hit/blue dark ink contour on the silhouette edge
+ok    arcane_melee/hit/blue palette detail survives in every frame
+ok    arcane_melee/hit/blue keeps its blue team marking
+ok    arcane_melee/hit/orange frames present, in budget, and identical in staged and shipped trees
+ok    arcane_melee/hit/orange every frame is distinct
+ok    arcane_melee/hit/orange consecutive frames move by >= 100 px
+ok    arcane_melee/hit/orange no silhouette clipped at the cell edge
+ok    arcane_melee/hit/orange bbox bottom equals the idle bottom
+ok    arcane_melee/hit/orange dark ink contour on the silhouette edge
+ok    arcane_melee/hit/orange palette detail survives in every frame
+ok    arcane_melee/hit/orange keeps its orange team marking
+ok    arcane_melee/death declares at least 3 frames
+ok    arcane_melee/death/blue frames present, in budget, and identical in staged and shipped trees
+ok    arcane_melee/death/blue every frame is distinct
+ok    arcane_melee/death/blue consecutive frames move by >= 100 px
+ok    arcane_melee/death/blue no silhouette clipped at the cell edge
+ok    arcane_melee/death/blue dark ink contour on the silhouette edge
+ok    arcane_melee/death/blue palette detail survives in every frame
+ok    arcane_melee/death/blue keeps its blue team marking
+ok    arcane_melee/death/orange frames present, in budget, and identical in staged and shipped trees
+ok    arcane_melee/death/orange every frame is distinct
+ok    arcane_melee/death/orange consecutive frames move by >= 100 px
+ok    arcane_melee/death/orange no silhouette clipped at the cell edge
+ok    arcane_melee/death/orange dark ink contour on the silhouette edge
+ok    arcane_melee/death/orange palette detail survives in every frame
+ok    arcane_melee/death/orange keeps its orange team marking
+ok    arcane_ranged is in the shipped units manifest
+ok    arcane_ranged/idle declares at least 3 frames
+ok    arcane_ranged/idle/blue frames present, in budget, and identical in staged and shipped trees
+ok    arcane_ranged/idle/blue every frame is distinct
+ok    arcane_ranged/idle/blue consecutive frames move by >= 20 px
+ok    arcane_ranged/idle/blue no silhouette clipped at the cell edge
+ok    arcane_ranged/idle/blue feet stay planted (bottom spread <= 1 px)
+ok    arcane_ranged/idle/blue dark ink contour on the silhouette edge
+ok    arcane_ranged/idle/blue palette detail survives in every frame
+ok    arcane_ranged/idle/blue keeps its blue team marking
+ok    arcane_ranged/idle/orange frames present, in budget, and identical in staged and shipped trees
+ok    arcane_ranged/idle/orange every frame is distinct
+ok    arcane_ranged/idle/orange consecutive frames move by >= 20 px
+ok    arcane_ranged/idle/orange no silhouette clipped at the cell edge
+ok    arcane_ranged/idle/orange feet stay planted (bottom spread <= 1 px)
+ok    arcane_ranged/idle/orange dark ink contour on the silhouette edge
+ok    arcane_ranged/idle/orange palette detail survives in every frame
+ok    arcane_ranged/idle/orange keeps its orange team marking
+ok    arcane_ranged/walk declares at least 3 frames
+ok    arcane_ranged/walk/blue frames present, in budget, and identical in staged and shipped trees
+ok    arcane_ranged/walk/blue every frame is distinct
+ok    arcane_ranged/walk/blue consecutive frames move by >= 100 px
+ok    arcane_ranged/walk/blue no silhouette clipped at the cell edge
+ok    arcane_ranged/walk/blue feet stay planted (bottom spread <= 1 px)
+ok    arcane_ranged/walk/blue dark ink contour on the silhouette edge
+ok    arcane_ranged/walk/blue palette detail survives in every frame
+ok    arcane_ranged/walk/blue keeps its blue team marking
+ok    arcane_ranged/walk/orange frames present, in budget, and identical in staged and shipped trees
+ok    arcane_ranged/walk/orange every frame is distinct
+ok    arcane_ranged/walk/orange consecutive frames move by >= 100 px
+ok    arcane_ranged/walk/orange no silhouette clipped at the cell edge
+ok    arcane_ranged/walk/orange feet stay planted (bottom spread <= 1 px)
+ok    arcane_ranged/walk/orange dark ink contour on the silhouette edge
+ok    arcane_ranged/walk/orange palette detail survives in every frame
+ok    arcane_ranged/walk/orange keeps its orange team marking
+ok    arcane_ranged/attack declares at least 3 frames
+ok    arcane_ranged/attack/blue frames present, in budget, and identical in staged and shipped trees
+ok    arcane_ranged/attack/blue every frame is distinct
+ok    arcane_ranged/attack/blue consecutive frames move by >= 100 px
+ok    arcane_ranged/attack/blue no silhouette clipped at the cell edge
+ok    arcane_ranged/attack/blue bbox bottom equals the idle bottom
+ok    arcane_ranged/attack/blue dark ink contour on the silhouette edge
+ok    arcane_ranged/attack/blue palette detail survives in every frame
+ok    arcane_ranged/attack/blue keeps its blue team marking
+ok    arcane_ranged/attack/orange frames present, in budget, and identical in staged and shipped trees
+ok    arcane_ranged/attack/orange every frame is distinct
+ok    arcane_ranged/attack/orange consecutive frames move by >= 100 px
+ok    arcane_ranged/attack/orange no silhouette clipped at the cell edge
+ok    arcane_ranged/attack/orange bbox bottom equals the idle bottom
+ok    arcane_ranged/attack/orange dark ink contour on the silhouette edge
+ok    arcane_ranged/attack/orange palette detail survives in every frame
+ok    arcane_ranged/attack/orange keeps its orange team marking
+ok    arcane_ranged/hit declares at least 3 frames
+ok    arcane_ranged/hit/blue frames present, in budget, and identical in staged and shipped trees
+ok    arcane_ranged/hit/blue every frame is distinct
+ok    arcane_ranged/hit/blue consecutive frames move by >= 100 px
+ok    arcane_ranged/hit/blue no silhouette clipped at the cell edge
+ok    arcane_ranged/hit/blue bbox bottom equals the idle bottom
+ok    arcane_ranged/hit/blue dark ink contour on the silhouette edge
+ok    arcane_ranged/hit/blue palette detail survives in every frame
+ok    arcane_ranged/hit/blue keeps its blue team marking
+ok    arcane_ranged/hit/orange frames present, in budget, and identical in staged and shipped trees
+ok    arcane_ranged/hit/orange every frame is distinct
+ok    arcane_ranged/hit/orange consecutive frames move by >= 100 px
+ok    arcane_ranged/hit/orange no silhouette clipped at the cell edge
+ok    arcane_ranged/hit/orange bbox bottom equals the idle bottom
+ok    arcane_ranged/hit/orange dark ink contour on the silhouette edge
+ok    arcane_ranged/hit/orange palette detail survives in every frame
+ok    arcane_ranged/hit/orange keeps its orange team marking
+ok    arcane_ranged/death declares at least 3 frames
+ok    arcane_ranged/death/blue frames present, in budget, and identical in staged and shipped trees
+ok    arcane_ranged/death/blue every frame is distinct
+ok    arcane_ranged/death/blue consecutive frames move by >= 100 px
+ok    arcane_ranged/death/blue no silhouette clipped at the cell edge
+ok    arcane_ranged/death/blue dark ink contour on the silhouette edge
+ok    arcane_ranged/death/blue palette detail survives in every frame
+ok    arcane_ranged/death/blue keeps its blue team marking
+ok    arcane_ranged/death/orange frames present, in budget, and identical in staged and shipped trees
+ok    arcane_ranged/death/orange every frame is distinct
+ok    arcane_ranged/death/orange consecutive frames move by >= 100 px
+ok    arcane_ranged/death/orange no silhouette clipped at the cell edge
+ok    arcane_ranged/death/orange dark ink contour on the silhouette edge
+ok    arcane_ranged/death/orange palette detail survives in every frame
+ok    arcane_ranged/death/orange keeps its orange team marking
+ok    arcane_siege is in the shipped units manifest
+ok    arcane_siege/idle declares at least 3 frames
+ok    arcane_siege/idle/blue frames present, in budget, and identical in staged and shipped trees
+ok    arcane_siege/idle/blue every frame is distinct
+ok    arcane_siege/idle/blue consecutive frames move by >= 20 px
+ok    arcane_siege/idle/blue no silhouette clipped at the cell edge
+ok    arcane_siege/idle/blue feet stay planted (bottom spread <= 1 px)
+ok    arcane_siege/idle/blue dark ink contour on the silhouette edge
+ok    arcane_siege/idle/blue palette detail survives in every frame
+ok    arcane_siege/idle/blue keeps its blue team marking
+ok    arcane_siege/idle/orange frames present, in budget, and identical in staged and shipped trees
+ok    arcane_siege/idle/orange every frame is distinct
+ok    arcane_siege/idle/orange consecutive frames move by >= 20 px
+ok    arcane_siege/idle/orange no silhouette clipped at the cell edge
+ok    arcane_siege/idle/orange feet stay planted (bottom spread <= 1 px)
+ok    arcane_siege/idle/orange dark ink contour on the silhouette edge
+ok    arcane_siege/idle/orange palette detail survives in every frame
+ok    arcane_siege/idle/orange keeps its orange team marking
+ok    arcane_siege/walk declares at least 3 frames
+ok    arcane_siege/walk/blue frames present, in budget, and identical in staged and shipped trees
+ok    arcane_siege/walk/blue every frame is distinct
+ok    arcane_siege/walk/blue consecutive frames move by >= 100 px
+ok    arcane_siege/walk/blue no silhouette clipped at the cell edge
+ok    arcane_siege/walk/blue feet stay planted (bottom spread <= 1 px)
+ok    arcane_siege/walk/blue dark ink contour on the silhouette edge
+ok    arcane_siege/walk/blue palette detail survives in every frame
+ok    arcane_siege/walk/blue keeps its blue team marking
+ok    arcane_siege/walk/orange frames present, in budget, and identical in staged and shipped trees
+ok    arcane_siege/walk/orange every frame is distinct
+ok    arcane_siege/walk/orange consecutive frames move by >= 100 px
+ok    arcane_siege/walk/orange no silhouette clipped at the cell edge
+ok    arcane_siege/walk/orange feet stay planted (bottom spread <= 1 px)
+ok    arcane_siege/walk/orange dark ink contour on the silhouette edge
+ok    arcane_siege/walk/orange palette detail survives in every frame
+ok    arcane_siege/walk/orange keeps its orange team marking
+ok    arcane_siege/attack declares at least 3 frames
+ok    arcane_siege/attack/blue frames present, in budget, and identical in staged and shipped trees
+ok    arcane_siege/attack/blue every frame is distinct
+ok    arcane_siege/attack/blue consecutive frames move by >= 100 px
+ok    arcane_siege/attack/blue no silhouette clipped at the cell edge
+ok    arcane_siege/attack/blue bbox bottom equals the idle bottom
+ok    arcane_siege/attack/blue dark ink contour on the silhouette edge
+ok    arcane_siege/attack/blue palette detail survives in every frame
+ok    arcane_siege/attack/blue keeps its blue team marking
+ok    arcane_siege/attack/orange frames present, in budget, and identical in staged and shipped trees
+ok    arcane_siege/attack/orange every frame is distinct
+ok    arcane_siege/attack/orange consecutive frames move by >= 100 px
+ok    arcane_siege/attack/orange no silhouette clipped at the cell edge
+ok    arcane_siege/attack/orange bbox bottom equals the idle bottom
+ok    arcane_siege/attack/orange dark ink contour on the silhouette edge
+ok    arcane_siege/attack/orange palette detail survives in every frame
+ok    arcane_siege/attack/orange keeps its orange team marking
+ok    arcane_siege/hit declares at least 3 frames
+ok    arcane_siege/hit/blue frames present, in budget, and identical in staged and shipped trees
+ok    arcane_siege/hit/blue every frame is distinct
+ok    arcane_siege/hit/blue consecutive frames move by >= 100 px
+ok    arcane_siege/hit/blue no silhouette clipped at the cell edge
+ok    arcane_siege/hit/blue bbox bottom equals the idle bottom
+ok    arcane_siege/hit/blue dark ink contour on the silhouette edge
+ok    arcane_siege/hit/blue palette detail survives in every frame
+ok    arcane_siege/hit/blue keeps its blue team marking
+ok    arcane_siege/hit/orange frames present, in budget, and identical in staged and shipped trees
+ok    arcane_siege/hit/orange every frame is distinct
+ok    arcane_siege/hit/orange consecutive frames move by >= 100 px
+ok    arcane_siege/hit/orange no silhouette clipped at the cell edge
+ok    arcane_siege/hit/orange bbox bottom equals the idle bottom
+ok    arcane_siege/hit/orange dark ink contour on the silhouette edge
+ok    arcane_siege/hit/orange palette detail survives in every frame
+ok    arcane_siege/hit/orange keeps its orange team marking
+ok    arcane_siege/death declares at least 3 frames
+ok    arcane_siege/death/blue frames present, in budget, and identical in staged and shipped trees
+ok    arcane_siege/death/blue every frame is distinct
+ok    arcane_siege/death/blue consecutive frames move by >= 100 px
+ok    arcane_siege/death/blue no silhouette clipped at the cell edge
+ok    arcane_siege/death/blue dark ink contour on the silhouette edge
+ok    arcane_siege/death/blue palette detail survives in every frame
+ok    arcane_siege/death/blue keeps its blue team marking
+ok    arcane_siege/death/orange frames present, in budget, and identical in staged and shipped trees
+ok    arcane_siege/death/orange every frame is distinct
+ok    arcane_siege/death/orange consecutive frames move by >= 100 px
+ok    arcane_siege/death/orange no silhouette clipped at the cell edge
+ok    arcane_siege/death/orange dark ink contour on the silhouette edge
+ok    arcane_siege/death/orange palette detail survives in every frame
+ok    arcane_siege/death/orange keeps its orange team marking
+ok    mythic_melee is in the shipped units manifest
+ok    mythic_melee/idle declares at least 3 frames
+ok    mythic_melee/idle/blue frames present, in budget, and identical in staged and shipped trees
+ok    mythic_melee/idle/blue every frame is distinct
+ok    mythic_melee/idle/blue consecutive frames move by >= 20 px
+ok    mythic_melee/idle/blue no silhouette clipped at the cell edge
+ok    mythic_melee/idle/blue feet stay planted (bottom spread <= 1 px)
+ok    mythic_melee/idle/blue dark ink contour on the silhouette edge
+ok    mythic_melee/idle/blue palette detail survives in every frame
+ok    mythic_melee/idle/blue keeps its blue team marking
+ok    mythic_melee/idle/orange frames present, in budget, and identical in staged and shipped trees
+ok    mythic_melee/idle/orange every frame is distinct
+ok    mythic_melee/idle/orange consecutive frames move by >= 20 px
+ok    mythic_melee/idle/orange no silhouette clipped at the cell edge
+ok    mythic_melee/idle/orange feet stay planted (bottom spread <= 1 px)
+ok    mythic_melee/idle/orange dark ink contour on the silhouette edge
+ok    mythic_melee/idle/orange palette detail survives in every frame
+ok    mythic_melee/idle/orange keeps its orange team marking
+ok    mythic_melee/walk declares at least 3 frames
+ok    mythic_melee/walk/blue frames present, in budget, and identical in staged and shipped trees
+ok    mythic_melee/walk/blue every frame is distinct
+ok    mythic_melee/walk/blue consecutive frames move by >= 100 px
+ok    mythic_melee/walk/blue no silhouette clipped at the cell edge
+ok    mythic_melee/walk/blue feet stay planted (bottom spread <= 1 px)
+ok    mythic_melee/walk/blue dark ink contour on the silhouette edge
+ok    mythic_melee/walk/blue palette detail survives in every frame
+ok    mythic_melee/walk/blue keeps its blue team marking
+ok    mythic_melee/walk/orange frames present, in budget, and identical in staged and shipped trees
+ok    mythic_melee/walk/orange every frame is distinct
+ok    mythic_melee/walk/orange consecutive frames move by >= 100 px
+ok    mythic_melee/walk/orange no silhouette clipped at the cell edge
+ok    mythic_melee/walk/orange feet stay planted (bottom spread <= 1 px)
+ok    mythic_melee/walk/orange dark ink contour on the silhouette edge
+ok    mythic_melee/walk/orange palette detail survives in every frame
+ok    mythic_melee/walk/orange keeps its orange team marking
+ok    mythic_melee/attack declares at least 3 frames
+ok    mythic_melee/attack/blue frames present, in budget, and identical in staged and shipped trees
+ok    mythic_melee/attack/blue every frame is distinct
+ok    mythic_melee/attack/blue consecutive frames move by >= 100 px
+ok    mythic_melee/attack/blue no silhouette clipped at the cell edge
+ok    mythic_melee/attack/blue bbox bottom equals the idle bottom
+ok    mythic_melee/attack/blue dark ink contour on the silhouette edge
+ok    mythic_melee/attack/blue palette detail survives in every frame
+ok    mythic_melee/attack/blue keeps its blue team marking
+ok    mythic_melee/attack/orange frames present, in budget, and identical in staged and shipped trees
+ok    mythic_melee/attack/orange every frame is distinct
+ok    mythic_melee/attack/orange consecutive frames move by >= 100 px
+ok    mythic_melee/attack/orange no silhouette clipped at the cell edge
+ok    mythic_melee/attack/orange bbox bottom equals the idle bottom
+ok    mythic_melee/attack/orange dark ink contour on the silhouette edge
+ok    mythic_melee/attack/orange palette detail survives in every frame
+ok    mythic_melee/attack/orange keeps its orange team marking
+ok    mythic_melee/hit declares at least 3 frames
+ok    mythic_melee/hit/blue frames present, in budget, and identical in staged and shipped trees
+ok    mythic_melee/hit/blue every frame is distinct
+ok    mythic_melee/hit/blue consecutive frames move by >= 100 px
+ok    mythic_melee/hit/blue no silhouette clipped at the cell edge
+ok    mythic_melee/hit/blue bbox bottom equals the idle bottom
+ok    mythic_melee/hit/blue dark ink contour on the silhouette edge
+ok    mythic_melee/hit/blue palette detail survives in every frame
+ok    mythic_melee/hit/blue keeps its blue team marking
+ok    mythic_melee/hit/orange frames present, in budget, and identical in staged and shipped trees
+ok    mythic_melee/hit/orange every frame is distinct
+ok    mythic_melee/hit/orange consecutive frames move by >= 100 px
+ok    mythic_melee/hit/orange no silhouette clipped at the cell edge
+ok    mythic_melee/hit/orange bbox bottom equals the idle bottom
+ok    mythic_melee/hit/orange dark ink contour on the silhouette edge
+ok    mythic_melee/hit/orange palette detail survives in every frame
+ok    mythic_melee/hit/orange keeps its orange team marking
+ok    mythic_melee/death declares at least 3 frames
+ok    mythic_melee/death/blue frames present, in budget, and identical in staged and shipped trees
+ok    mythic_melee/death/blue every frame is distinct
+ok    mythic_melee/death/blue consecutive frames move by >= 100 px
+ok    mythic_melee/death/blue no silhouette clipped at the cell edge
+ok    mythic_melee/death/blue dark ink contour on the silhouette edge
+ok    mythic_melee/death/blue palette detail survives in every frame
+ok    mythic_melee/death/blue keeps its blue team marking
+ok    mythic_melee/death/orange frames present, in budget, and identical in staged and shipped trees
+ok    mythic_melee/death/orange every frame is distinct
+ok    mythic_melee/death/orange consecutive frames move by >= 100 px
+ok    mythic_melee/death/orange no silhouette clipped at the cell edge
+ok    mythic_melee/death/orange dark ink contour on the silhouette edge
+ok    mythic_melee/death/orange palette detail survives in every frame
+ok    mythic_melee/death/orange keeps its orange team marking
+ok    mythic_ranged is in the shipped units manifest
+ok    mythic_ranged/idle declares at least 3 frames
+ok    mythic_ranged/idle/blue frames present, in budget, and identical in staged and shipped trees
+ok    mythic_ranged/idle/blue every frame is distinct
+ok    mythic_ranged/idle/blue consecutive frames move by >= 20 px
+ok    mythic_ranged/idle/blue no silhouette clipped at the cell edge
+ok    mythic_ranged/idle/blue feet stay planted (bottom spread <= 1 px)
+ok    mythic_ranged/idle/blue dark ink contour on the silhouette edge
+ok    mythic_ranged/idle/blue palette detail survives in every frame
+ok    mythic_ranged/idle/blue keeps its blue team marking
+ok    mythic_ranged/idle/orange frames present, in budget, and identical in staged and shipped trees
+ok    mythic_ranged/idle/orange every frame is distinct
+ok    mythic_ranged/idle/orange consecutive frames move by >= 20 px
+ok    mythic_ranged/idle/orange no silhouette clipped at the cell edge
+ok    mythic_ranged/idle/orange feet stay planted (bottom spread <= 1 px)
+ok    mythic_ranged/idle/orange dark ink contour on the silhouette edge
+ok    mythic_ranged/idle/orange palette detail survives in every frame
+ok    mythic_ranged/idle/orange keeps its orange team marking
+ok    mythic_ranged/walk declares at least 3 frames
+ok    mythic_ranged/walk/blue frames present, in budget, and identical in staged and shipped trees
+ok    mythic_ranged/walk/blue every frame is distinct
+ok    mythic_ranged/walk/blue consecutive frames move by >= 100 px
+ok    mythic_ranged/walk/blue no silhouette clipped at the cell edge
+ok    mythic_ranged/walk/blue feet stay planted (bottom spread <= 1 px)
+ok    mythic_ranged/walk/blue dark ink contour on the silhouette edge
+ok    mythic_ranged/walk/blue palette detail survives in every frame
+ok    mythic_ranged/walk/blue keeps its blue team marking
+ok    mythic_ranged/walk/orange frames present, in budget, and identical in staged and shipped trees
+ok    mythic_ranged/walk/orange every frame is distinct
+ok    mythic_ranged/walk/orange consecutive frames move by >= 100 px
+ok    mythic_ranged/walk/orange no silhouette clipped at the cell edge
+ok    mythic_ranged/walk/orange feet stay planted (bottom spread <= 1 px)
+ok    mythic_ranged/walk/orange dark ink contour on the silhouette edge
+ok    mythic_ranged/walk/orange palette detail survives in every frame
+ok    mythic_ranged/walk/orange keeps its orange team marking
+ok    mythic_ranged/attack declares at least 3 frames
+ok    mythic_ranged/attack/blue frames present, in budget, and identical in staged and shipped trees
+ok    mythic_ranged/attack/blue every frame is distinct
+ok    mythic_ranged/attack/blue consecutive frames move by >= 100 px
+ok    mythic_ranged/attack/blue no silhouette clipped at the cell edge
+ok    mythic_ranged/attack/blue bbox bottom equals the idle bottom
+ok    mythic_ranged/attack/blue dark ink contour on the silhouette edge
+ok    mythic_ranged/attack/blue palette detail survives in every frame
+ok    mythic_ranged/attack/blue keeps its blue team marking
+ok    mythic_ranged/attack/orange frames present, in budget, and identical in staged and shipped trees
+ok    mythic_ranged/attack/orange every frame is distinct
+ok    mythic_ranged/attack/orange consecutive frames move by >= 100 px
+ok    mythic_ranged/attack/orange no silhouette clipped at the cell edge
+ok    mythic_ranged/attack/orange bbox bottom equals the idle bottom
+ok    mythic_ranged/attack/orange dark ink contour on the silhouette edge
+ok    mythic_ranged/attack/orange palette detail survives in every frame
+ok    mythic_ranged/attack/orange keeps its orange team marking
+ok    mythic_ranged/hit declares at least 3 frames
+ok    mythic_ranged/hit/blue frames present, in budget, and identical in staged and shipped trees
+ok    mythic_ranged/hit/blue every frame is distinct
+ok    mythic_ranged/hit/blue consecutive frames move by >= 100 px
+ok    mythic_ranged/hit/blue no silhouette clipped at the cell edge
+ok    mythic_ranged/hit/blue bbox bottom equals the idle bottom
+ok    mythic_ranged/hit/blue dark ink contour on the silhouette edge
+ok    mythic_ranged/hit/blue palette detail survives in every frame
+ok    mythic_ranged/hit/blue keeps its blue team marking
+ok    mythic_ranged/hit/orange frames present, in budget, and identical in staged and shipped trees
+ok    mythic_ranged/hit/orange every frame is distinct
+ok    mythic_ranged/hit/orange consecutive frames move by >= 100 px
+ok    mythic_ranged/hit/orange no silhouette clipped at the cell edge
+ok    mythic_ranged/hit/orange bbox bottom equals the idle bottom
+ok    mythic_ranged/hit/orange dark ink contour on the silhouette edge
+ok    mythic_ranged/hit/orange palette detail survives in every frame
+ok    mythic_ranged/hit/orange keeps its orange team marking
+ok    mythic_ranged/death declares at least 3 frames
+ok    mythic_ranged/death/blue frames present, in budget, and identical in staged and shipped trees
+ok    mythic_ranged/death/blue every frame is distinct
+ok    mythic_ranged/death/blue consecutive frames move by >= 100 px
+ok    mythic_ranged/death/blue no silhouette clipped at the cell edge
+ok    mythic_ranged/death/blue dark ink contour on the silhouette edge
+ok    mythic_ranged/death/blue palette detail survives in every frame
+ok    mythic_ranged/death/blue keeps its blue team marking
+ok    mythic_ranged/death/orange frames present, in budget, and identical in staged and shipped trees
+ok    mythic_ranged/death/orange every frame is distinct
+ok    mythic_ranged/death/orange consecutive frames move by >= 100 px
+ok    mythic_ranged/death/orange no silhouette clipped at the cell edge
+ok    mythic_ranged/death/orange dark ink contour on the silhouette edge
+ok    mythic_ranged/death/orange palette detail survives in every frame
+ok    mythic_ranged/death/orange keeps its orange team marking
+ok    mythic_siege is in the shipped units manifest
+ok    mythic_siege/idle declares at least 3 frames
+ok    mythic_siege/idle/blue frames present, in budget, and identical in staged and shipped trees
+ok    mythic_siege/idle/blue every frame is distinct
+ok    mythic_siege/idle/blue consecutive frames move by >= 20 px
+ok    mythic_siege/idle/blue no silhouette clipped at the cell edge
+ok    mythic_siege/idle/blue feet stay planted (bottom spread <= 1 px)
+ok    mythic_siege/idle/blue dark ink contour on the silhouette edge
+ok    mythic_siege/idle/blue palette detail survives in every frame
+ok    mythic_siege/idle/blue keeps its blue team marking
+ok    mythic_siege/idle/orange frames present, in budget, and identical in staged and shipped trees
+ok    mythic_siege/idle/orange every frame is distinct
+ok    mythic_siege/idle/orange consecutive frames move by >= 20 px
+ok    mythic_siege/idle/orange no silhouette clipped at the cell edge
+ok    mythic_siege/idle/orange feet stay planted (bottom spread <= 1 px)
+ok    mythic_siege/idle/orange dark ink contour on the silhouette edge
+ok    mythic_siege/idle/orange palette detail survives in every frame
+ok    mythic_siege/idle/orange keeps its orange team marking
+ok    mythic_siege/walk declares at least 3 frames
+ok    mythic_siege/walk/blue frames present, in budget, and identical in staged and shipped trees
+ok    mythic_siege/walk/blue every frame is distinct
+ok    mythic_siege/walk/blue consecutive frames move by >= 100 px
+ok    mythic_siege/walk/blue no silhouette clipped at the cell edge
+ok    mythic_siege/walk/blue feet stay planted (bottom spread <= 1 px)
+ok    mythic_siege/walk/blue dark ink contour on the silhouette edge
+ok    mythic_siege/walk/blue palette detail survives in every frame
+ok    mythic_siege/walk/blue keeps its blue team marking
+ok    mythic_siege/walk/orange frames present, in budget, and identical in staged and shipped trees
+ok    mythic_siege/walk/orange every frame is distinct
+ok    mythic_siege/walk/orange consecutive frames move by >= 100 px
+ok    mythic_siege/walk/orange no silhouette clipped at the cell edge
+ok    mythic_siege/walk/orange feet stay planted (bottom spread <= 1 px)
+ok    mythic_siege/walk/orange dark ink contour on the silhouette edge
+ok    mythic_siege/walk/orange palette detail survives in every frame
+ok    mythic_siege/walk/orange keeps its orange team marking
+ok    mythic_siege/attack declares at least 3 frames
+ok    mythic_siege/attack/blue frames present, in budget, and identical in staged and shipped trees
+ok    mythic_siege/attack/blue every frame is distinct
+ok    mythic_siege/attack/blue consecutive frames move by >= 100 px
+ok    mythic_siege/attack/blue no silhouette clipped at the cell edge
+ok    mythic_siege/attack/blue bbox bottom equals the idle bottom
+ok    mythic_siege/attack/blue dark ink contour on the silhouette edge
+ok    mythic_siege/attack/blue palette detail survives in every frame
+ok    mythic_siege/attack/blue keeps its blue team marking
+ok    mythic_siege/attack/orange frames present, in budget, and identical in staged and shipped trees
+ok    mythic_siege/attack/orange every frame is distinct
+ok    mythic_siege/attack/orange consecutive frames move by >= 100 px
+ok    mythic_siege/attack/orange no silhouette clipped at the cell edge
+ok    mythic_siege/attack/orange bbox bottom equals the idle bottom
+ok    mythic_siege/attack/orange dark ink contour on the silhouette edge
+ok    mythic_siege/attack/orange palette detail survives in every frame
+ok    mythic_siege/attack/orange keeps its orange team marking
+ok    mythic_siege/hit declares at least 3 frames
+ok    mythic_siege/hit/blue frames present, in budget, and identical in staged and shipped trees
+ok    mythic_siege/hit/blue every frame is distinct
+ok    mythic_siege/hit/blue consecutive frames move by >= 100 px
+ok    mythic_siege/hit/blue no silhouette clipped at the cell edge
+ok    mythic_siege/hit/blue bbox bottom equals the idle bottom
+ok    mythic_siege/hit/blue dark ink contour on the silhouette edge
+ok    mythic_siege/hit/blue palette detail survives in every frame
+ok    mythic_siege/hit/blue keeps its blue team marking
+ok    mythic_siege/hit/orange frames present, in budget, and identical in staged and shipped trees
+ok    mythic_siege/hit/orange every frame is distinct
+ok    mythic_siege/hit/orange consecutive frames move by >= 100 px
+ok    mythic_siege/hit/orange no silhouette clipped at the cell edge
+ok    mythic_siege/hit/orange bbox bottom equals the idle bottom
+ok    mythic_siege/hit/orange dark ink contour on the silhouette edge
+ok    mythic_siege/hit/orange palette detail survives in every frame
+ok    mythic_siege/hit/orange keeps its orange team marking
+ok    mythic_siege/death declares at least 3 frames
+ok    mythic_siege/death/blue frames present, in budget, and identical in staged and shipped trees
+ok    mythic_siege/death/blue every frame is distinct
+ok    mythic_siege/death/blue consecutive frames move by >= 100 px
+ok    mythic_siege/death/blue no silhouette clipped at the cell edge
+ok    mythic_siege/death/blue dark ink contour on the silhouette edge
+ok    mythic_siege/death/blue palette detail survives in every frame
+ok    mythic_siege/death/blue keeps its blue team marking
+ok    mythic_siege/death/orange frames present, in budget, and identical in staged and shipped trees
+ok    mythic_siege/death/orange every frame is distinct
+ok    mythic_siege/death/orange consecutive frames move by >= 100 px
+ok    mythic_siege/death/orange no silhouette clipped at the cell edge
+ok    mythic_siege/death/orange dark ink contour on the silhouette edge
+ok    mythic_siege/death/orange palette detail survives in every frame
+ok    mythic_siege/death/orange keeps its orange team marking
+ok    in-scope unit art stays inside the size budget
+      in-scope sheets: arcane_melee, arcane_ranged, arcane_siege, mythic_melee, mythic_ranged, mythic_siege
+      in-scope shipped bytes: 306759 over 288 frames
+{"suite": "crunch_era16_assets", "checks": 508, "failures": 0, "failed": [], "status": "PASS"}

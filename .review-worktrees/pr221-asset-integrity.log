@@ -1,0 +1,614 @@
+ok    the PNG comparator ignores compression bytes when the pixels agree
+ok    the PNG comparator rejects a changed pixel
+ok    the synced art tree matches its source
+ok    the cleaned frames are up to date with the delivery
+ok    every integrated art sheet records the staged source it was copied from
+ok    the unit frames that ship are exactly the ones accounted for
+ok    no shipped unit frame carries a baked team disc or ground guide
+ok    the assets/packs gate exists
+ok    every staged pack passes the intake gate
+ok    the facing rule catches a mirrored sheet
+ok    the licence registry exists
+ok    the notices generator exists
+ok    THIRD_PARTY_NOTICES.md is generated from the registry, not hand-written
+ok    the art budget is still zero
+ok    every recorded artefact allows Steam distribution with no royalties
+ok    units_manifest.json exists
+ok    every art set the roster names is integrated, and no other
+ok    the integrated art sets are exactly the ones the roster names
+ok    arcane_melee records a status for idle
+ok    arcane_melee/idle has a legal status
+ok    arcane_melee/idle status is derived, not authored
+ok    arcane_melee/idle/blue frames are present
+ok    arcane_melee/idle/blue ships exactly the declared frame count
+ok    arcane_melee/idle/orange frames are present
+ok    arcane_melee/idle/orange ships exactly the declared frame count
+ok    arcane_melee records a status for walk
+ok    arcane_melee/walk has a legal status
+ok    arcane_melee/walk status is derived, not authored
+ok    arcane_melee/walk/blue frames are present
+ok    arcane_melee/walk/blue ships exactly the declared frame count
+ok    arcane_melee/walk/orange frames are present
+ok    arcane_melee/walk/orange ships exactly the declared frame count
+ok    arcane_melee records a status for attack
+ok    arcane_melee/attack has a legal status
+ok    arcane_melee/attack status is derived, not authored
+ok    arcane_melee/attack/blue frames are present
+ok    arcane_melee/attack/blue ships exactly the declared frame count
+ok    arcane_melee/attack/orange frames are present
+ok    arcane_melee/attack/orange ships exactly the declared frame count
+ok    arcane_melee records a status for hit
+ok    arcane_melee/hit has a legal status
+ok    arcane_melee/hit status is derived, not authored
+ok    arcane_melee/hit/blue frames are present
+ok    arcane_melee/hit/blue ships exactly the declared frame count
+ok    arcane_melee/hit/orange frames are present
+ok    arcane_melee/hit/orange ships exactly the declared frame count
+ok    arcane_melee records a status for death
+ok    arcane_melee/death has a legal status
+ok    arcane_melee/death status is derived, not authored
+ok    arcane_melee/death/blue frames are present
+ok    arcane_melee/death/blue ships exactly the declared frame count
+ok    arcane_melee/death/orange frames are present
+ok    arcane_melee/death/orange ships exactly the declared frame count
+ok    arcane_ranged records a status for idle
+ok    arcane_ranged/idle has a legal status
+ok    arcane_ranged/idle status is derived, not authored
+ok    arcane_ranged/idle/blue frames are present
+ok    arcane_ranged/idle/blue ships exactly the declared frame count
+ok    arcane_ranged/idle/orange frames are present
+ok    arcane_ranged/idle/orange ships exactly the declared frame count
+ok    arcane_ranged records a status for walk
+ok    arcane_ranged/walk has a legal status
+ok    arcane_ranged/walk status is derived, not authored
+ok    arcane_ranged/walk/blue frames are present
+ok    arcane_ranged/walk/blue ships exactly the declared frame count
+ok    arcane_ranged/walk/orange frames are present
+ok    arcane_ranged/walk/orange ships exactly the declared frame count
+ok    arcane_ranged records a status for attack
+ok    arcane_ranged/attack has a legal status
+ok    arcane_ranged/attack status is derived, not authored
+ok    arcane_ranged/attack/blue frames are present
+ok    arcane_ranged/attack/blue ships exactly the declared frame count
+ok    arcane_ranged/attack/orange frames are present
+ok    arcane_ranged/attack/orange ships exactly the declared frame count
+ok    arcane_ranged records a status for hit
+ok    arcane_ranged/hit has a legal status
+ok    arcane_ranged/hit status is derived, not authored
+ok    arcane_ranged/hit/blue frames are present
+ok    arcane_ranged/hit/blue ships exactly the declared frame count
+ok    arcane_ranged/hit/orange frames are present
+ok    arcane_ranged/hit/orange ships exactly the declared frame count
+ok    arcane_ranged records a status for death
+ok    arcane_ranged/death has a legal status
+ok    arcane_ranged/death status is derived, not authored
+ok    arcane_ranged/death/blue frames are present
+ok    arcane_ranged/death/blue ships exactly the declared frame count
+ok    arcane_ranged/death/orange frames are present
+ok    arcane_ranged/death/orange ships exactly the declared frame count
+ok    arcane_siege records a status for idle
+ok    arcane_siege/idle has a legal status
+ok    arcane_siege/idle status is derived, not authored
+ok    arcane_siege/idle/blue frames are present
+ok    arcane_siege/idle/blue ships exactly the declared frame count
+ok    arcane_siege/idle/orange frames are present
+ok    arcane_siege/idle/orange ships exactly the declared frame count
+ok    arcane_siege records a status for walk
+ok    arcane_siege/walk has a legal status
+ok    arcane_siege/walk status is derived, not authored
+ok    arcane_siege/walk/blue frames are present
+ok    arcane_siege/walk/blue ships exactly the declared frame count
+ok    arcane_siege/walk/orange frames are present
+ok    arcane_siege/walk/orange ships exactly the declared frame count
+ok    arcane_siege records a status for attack
+ok    arcane_siege/attack has a legal status
+ok    arcane_siege/attack status is derived, not authored
+ok    arcane_siege/attack/blue frames are present
+ok    arcane_siege/attack/blue ships exactly the declared frame count
+ok    arcane_siege/attack/orange frames are present
+ok    arcane_siege/attack/orange ships exactly the declared frame count
+ok    arcane_siege records a status for hit
+ok    arcane_siege/hit has a legal status
+ok    arcane_siege/hit status is derived, not authored
+ok    arcane_siege/hit/blue frames are present
+ok    arcane_siege/hit/blue ships exactly the declared frame count
+ok    arcane_siege/hit/orange frames are present
+ok    arcane_siege/hit/orange ships exactly the declared frame count
+ok    arcane_siege records a status for death
+ok    arcane_siege/death has a legal status
+ok    arcane_siege/death status is derived, not authored
+ok    arcane_siege/death/blue frames are present
+ok    arcane_siege/death/blue ships exactly the declared frame count
+ok    arcane_siege/death/orange frames are present
+ok    arcane_siege/death/orange ships exactly the declared frame count
+ok    mythic_melee records a status for idle
+ok    mythic_melee/idle has a legal status
+ok    mythic_melee/idle status is derived, not authored
+ok    mythic_melee/idle/blue frames are present
+ok    mythic_melee/idle/blue ships exactly the declared frame count
+ok    mythic_melee/idle/orange frames are present
+ok    mythic_melee/idle/orange ships exactly the declared frame count
+ok    mythic_melee records a status for walk
+ok    mythic_melee/walk has a legal status
+ok    mythic_melee/walk status is derived, not authored
+ok    mythic_melee/walk/blue frames are present
+ok    mythic_melee/walk/blue ships exactly the declared frame count
+ok    mythic_melee/walk/orange frames are present
+ok    mythic_melee/walk/orange ships exactly the declared frame count
+ok    mythic_melee records a status for attack
+ok    mythic_melee/attack has a legal status
+ok    mythic_melee/attack status is derived, not authored
+ok    mythic_melee/attack/blue frames are present
+ok    mythic_melee/attack/blue ships exactly the declared frame count
+ok    mythic_melee/attack/orange frames are present
+ok    mythic_melee/attack/orange ships exactly the declared frame count
+ok    mythic_melee records a status for hit
+ok    mythic_melee/hit has a legal status
+ok    mythic_melee/hit status is derived, not authored
+ok    mythic_melee/hit/blue frames are present
+ok    mythic_melee/hit/blue ships exactly the declared frame count
+ok    mythic_melee/hit/orange frames are present
+ok    mythic_melee/hit/orange ships exactly the declared frame count
+ok    mythic_melee records a status for death
+ok    mythic_melee/death has a legal status
+ok    mythic_melee/death status is derived, not authored
+ok    mythic_melee/death/blue frames are present
+ok    mythic_melee/death/blue ships exactly the declared frame count
+ok    mythic_melee/death/orange frames are present
+ok    mythic_melee/death/orange ships exactly the declared frame count
+ok    mythic_ranged records a status for idle
+ok    mythic_ranged/idle has a legal status
+ok    mythic_ranged/idle status is derived, not authored
+ok    mythic_ranged/idle/blue frames are present
+ok    mythic_ranged/idle/blue ships exactly the declared frame count
+ok    mythic_ranged/idle/orange frames are present
+ok    mythic_ranged/idle/orange ships exactly the declared frame count
+ok    mythic_ranged records a status for walk
+ok    mythic_ranged/walk has a legal status
+ok    mythic_ranged/walk status is derived, not authored
+ok    mythic_ranged/walk/blue frames are present
+ok    mythic_ranged/walk/blue ships exactly the declared frame count
+ok    mythic_ranged/walk/orange frames are present
+ok    mythic_ranged/walk/orange ships exactly the declared frame count
+ok    mythic_ranged records a status for attack
+ok    mythic_ranged/attack has a legal status
+ok    mythic_ranged/attack status is derived, not authored
+ok    mythic_ranged/attack/blue frames are present
+ok    mythic_ranged/attack/blue ships exactly the declared frame count
+ok    mythic_ranged/attack/orange frames are present
+ok    mythic_ranged/attack/orange ships exactly the declared frame count
+ok    mythic_ranged records a status for hit
+ok    mythic_ranged/hit has a legal status
+ok    mythic_ranged/hit status is derived, not authored
+ok    mythic_ranged/hit/blue frames are present
+ok    mythic_ranged/hit/blue ships exactly the declared frame count
+ok    mythic_ranged/hit/orange frames are present
+ok    mythic_ranged/hit/orange ships exactly the declared frame count
+ok    mythic_ranged records a status for death
+ok    mythic_ranged/death has a legal status
+ok    mythic_ranged/death status is derived, not authored
+ok    mythic_ranged/death/blue frames are present
+ok    mythic_ranged/death/blue ships exactly the declared frame count
+ok    mythic_ranged/death/orange frames are present
+ok    mythic_ranged/death/orange ships exactly the declared frame count
+ok    mythic_siege records a status for idle
+ok    mythic_siege/idle has a legal status
+ok    mythic_siege/idle status is derived, not authored
+ok    mythic_siege/idle/blue frames are present
+ok    mythic_siege/idle/blue ships exactly the declared frame count
+ok    mythic_siege/idle/orange frames are present
+ok    mythic_siege/idle/orange ships exactly the declared frame count
+ok    mythic_siege records a status for walk
+ok    mythic_siege/walk has a legal status
+ok    mythic_siege/walk status is derived, not authored
+ok    mythic_siege/walk/blue frames are present
+ok    mythic_siege/walk/blue ships exactly the declared frame count
+ok    mythic_siege/walk/orange frames are present
+ok    mythic_siege/walk/orange ships exactly the declared frame count
+ok    mythic_siege records a status for attack
+ok    mythic_siege/attack has a legal status
+ok    mythic_siege/attack status is derived, not authored
+ok    mythic_siege/attack/blue frames are present
+ok    mythic_siege/attack/blue ships exactly the declared frame count
+ok    mythic_siege/attack/orange frames are present
+ok    mythic_siege/attack/orange ships exactly the declared frame count
+ok    mythic_siege records a status for hit
+ok    mythic_siege/hit has a legal status
+ok    mythic_siege/hit status is derived, not authored
+ok    mythic_siege/hit/blue frames are present
+ok    mythic_siege/hit/blue ships exactly the declared frame count
+ok    mythic_siege/hit/orange frames are present
+ok    mythic_siege/hit/orange ships exactly the declared frame count
+ok    mythic_siege records a status for death
+ok    mythic_siege/death has a legal status
+ok    mythic_siege/death status is derived, not authored
+ok    mythic_siege/death/blue frames are present
+ok    mythic_siege/death/blue ships exactly the declared frame count
+ok    mythic_siege/death/orange frames are present
+ok    mythic_siege/death/orange ships exactly the declared frame count
+ok    orbital_melee records a status for idle
+ok    orbital_melee/idle has a legal status
+ok    orbital_melee/idle status is derived, not authored
+ok    orbital_melee/idle/blue frames are present
+ok    orbital_melee/idle/blue ships exactly the declared frame count
+ok    orbital_melee/idle/orange frames are present
+ok    orbital_melee/idle/orange ships exactly the declared frame count
+ok    orbital_melee records a status for walk
+ok    orbital_melee/walk has a legal status
+ok    orbital_melee/walk status is derived, not authored
+ok    orbital_melee/walk/blue frames are present
+ok    orbital_melee/walk/blue ships exactly the declared frame count
+ok    orbital_melee/walk/orange frames are present
+ok    orbital_melee/walk/orange ships exactly the declared frame count
+ok    orbital_melee records a status for attack
+ok    orbital_melee/attack has a legal status
+ok    orbital_melee/attack status is derived, not authored
+ok    orbital_melee/attack/blue frames are present
+ok    orbital_melee/attack/blue ships exactly the declared frame count
+ok    orbital_melee/attack/orange frames are present
+ok    orbital_melee/attack/orange ships exactly the declared frame count
+ok    orbital_melee records a status for hit
+ok    orbital_melee/hit has a legal status
+ok    orbital_melee/hit status is derived, not authored
+ok    orbital_melee/hit/blue frames are present
+ok    orbital_melee/hit/blue ships exactly the declared frame count
+ok    orbital_melee/hit/orange frames are present
+ok    orbital_melee/hit/orange ships exactly the declared frame count
+ok    orbital_melee records a status for death
+ok    orbital_melee/death has a legal status
+ok    orbital_melee/death status is derived, not authored
+ok    orbital_melee/death/blue frames are present
+ok    orbital_melee/death/blue ships exactly the declared frame count
+ok    orbital_melee/death/orange frames are present
+ok    orbital_melee/death/orange ships exactly the declared frame count
+ok    orbital_ranged records a status for idle
+ok    orbital_ranged/idle has a legal status
+ok    orbital_ranged/idle status is derived, not authored
+ok    orbital_ranged/idle/blue frames are present
+ok    orbital_ranged/idle/blue ships exactly the declared frame count
+ok    orbital_ranged/idle/orange frames are present
+ok    orbital_ranged/idle/orange ships exactly the declared frame count
+ok    orbital_ranged records a status for walk
+ok    orbital_ranged/walk has a legal status
+ok    orbital_ranged/walk status is derived, not authored
+ok    orbital_ranged/walk/blue frames are present
+ok    orbital_ranged/walk/blue ships exactly the declared frame count
+ok    orbital_ranged/walk/orange frames are present
+ok    orbital_ranged/walk/orange ships exactly the declared frame count
+ok    orbital_ranged records a status for attack
+ok    orbital_ranged/attack has a legal status
+ok    orbital_ranged/attack status is derived, not authored
+ok    orbital_ranged/attack/blue frames are present
+ok    orbital_ranged/attack/blue ships exactly the declared frame count
+ok    orbital_ranged/attack/orange frames are present
+ok    orbital_ranged/attack/orange ships exactly the declared frame count
+ok    orbital_ranged records a status for hit
+ok    orbital_ranged/hit has a legal status
+ok    orbital_ranged/hit status is derived, not authored
+ok    orbital_ranged/hit/blue frames are present
+ok    orbital_ranged/hit/blue ships exactly the declared frame count
+ok    orbital_ranged/hit/orange frames are present
+ok    orbital_ranged/hit/orange ships exactly the declared frame count
+ok    orbital_ranged records a status for death
+ok    orbital_ranged/death has a legal status
+ok    orbital_ranged/death status is derived, not authored
+ok    orbital_ranged/death/blue frames are present
+ok    orbital_ranged/death/blue ships exactly the declared frame count
+ok    orbital_ranged/death/orange frames are present
+ok    orbital_ranged/death/orange ships exactly the declared frame count
+ok    orbital_siege records a status for idle
+ok    orbital_siege/idle has a legal status
+ok    orbital_siege/idle status is derived, not authored
+ok    orbital_siege/idle/blue frames are present
+ok    orbital_siege/idle/blue ships exactly the declared frame count
+ok    orbital_siege/idle/orange frames are present
+ok    orbital_siege/idle/orange ships exactly the declared frame count
+ok    orbital_siege records a status for walk
+ok    orbital_siege/walk has a legal status
+ok    orbital_siege/walk status is derived, not authored
+ok    orbital_siege/walk/blue frames are present
+ok    orbital_siege/walk/blue ships exactly the declared frame count
+ok    orbital_siege/walk/orange frames are present
+ok    orbital_siege/walk/orange ships exactly the declared frame count
+ok    orbital_siege records a status for attack
+ok    orbital_siege/attack has a legal status
+ok    orbital_siege/attack status is derived, not authored
+ok    orbital_siege/attack/blue frames are present
+ok    orbital_siege/attack/blue ships exactly the declared frame count
+ok    orbital_siege/attack/orange frames are present
+ok    orbital_siege/attack/orange ships exactly the declared frame count
+ok    orbital_siege records a status for hit
+ok    orbital_siege/hit has a legal status
+ok    orbital_siege/hit status is derived, not authored
+ok    orbital_siege/hit/blue frames are present
+ok    orbital_siege/hit/blue ships exactly the declared frame count
+ok    orbital_siege/hit/orange frames are present
+ok    orbital_siege/hit/orange ships exactly the declared frame count
+ok    orbital_siege records a status for death
+ok    orbital_siege/death has a legal status
+ok    orbital_siege/death status is derived, not authored
+ok    orbital_siege/death/blue frames are present
+ok    orbital_siege/death/blue ships exactly the declared frame count
+ok    orbital_siege/death/orange frames are present
+ok    orbital_siege/death/orange ships exactly the declared frame count
+ok    the manifest agrees with the human acceptance record
+      0 of 45 unit cycles are human-accepted; the rest are provisional
+ok    the manifest never uses the word approved as a status
+ok    the manifest states that provisional art exists and is not approved
+ok    arcane_melee is marked provisional and says so
+ok    arcane_ranged is marked provisional and says so
+ok    arcane_siege is marked provisional and says so
+ok    mythic_melee is marked provisional and says so
+ok    mythic_ranged is marked provisional and says so
+ok    mythic_siege is marked provisional and says so
+ok    orbital_melee is marked provisional and says so
+ok    orbital_ranged is marked provisional and says so
+ok    orbital_siege is marked provisional and says so
+ok    audio empire.wav has a recorded licence entry
+ok    audio orbit.wav has a recorded licence entry
+ok    audio dawn.wav has a recorded licence entry
+ok    audio defeat.wav has a recorded licence entry
+ok    audio victory.wav has a recorded licence entry
+ok    audio menu.wav has a recorded licence entry
+ok    audio ambience.wav has a recorded licence entry
+ok    audio structure_impact.wav has a recorded licence entry
+ok    audio era_advance.wav has a recorded licence entry
+ok    audio ui_click.wav has a recorded licence entry
+ok    audio ranged_shot.wav has a recorded licence entry
+ok    audio melee_impact.wav has a recorded licence entry
+ok    audio defeat.wav has a recorded licence entry
+ok    audio victory.wav has a recorded licence entry
+ok    audio recruit.wav has a recorded licence entry
+ok    audio ambience_futuristic_loop.wav has a recorded licence entry
+ok    audio ambience_medieval_loop.wav has a recorded licence entry
+ok    audio ambience_stone_loop.wav has a recorded licence entry
+ok    audio ambience_classical_loop.wav has a recorded licence entry
+ok    audio ambience_industrial_loop.wav has a recorded licence entry
+ok    audio music_classical_loop.wav has a recorded licence entry
+ok    audio music_medieval_loop.wav has a recorded licence entry
+ok    audio music_stone_loop.wav has a recorded licence entry
+ok    audio music_industrial_loop.wav has a recorded licence entry
+ok    audio music_futuristic_loop.wav has a recorded licence entry
+ok    audio club_impact_medieval_03.wav has a recorded licence entry
+ok    audio club_impact_futuristic_01.wav has a recorded licence entry
+ok    audio sword_impact_medieval_02.wav has a recorded licence entry
+ok    audio club_impact_futuristic_03.wav has a recorded licence entry
+ok    audio club_impact_stone_02.wav has a recorded licence entry
+ok    audio sword_impact_industrial_01.wav has a recorded licence entry
+ok    audio club_impact_medieval_01.wav has a recorded licence entry
+ok    audio sword_impact_futuristic_01.wav has a recorded licence entry
+ok    audio club_impact_classical_02.wav has a recorded licence entry
+ok    audio club_impact_industrial_01.wav has a recorded licence entry
+ok    audio sword_impact_stone_03.wav has a recorded licence entry
+ok    audio sword_impact_futuristic_02.wav has a recorded licence entry
+ok    audio sword_impact_classical_03.wav has a recorded licence entry
+ok    audio club_impact_stone_01.wav has a recorded licence entry
+ok    audio sword_impact_classical_02.wav has a recorded licence entry
+ok    audio club_impact_industrial_03.wav has a recorded licence entry
+ok    audio sword_impact_futuristic_03.wav has a recorded licence entry
+ok    audio sword_impact_medieval_01.wav has a recorded licence entry
+ok    audio club_impact_classical_03.wav has a recorded licence entry
+ok    audio sword_impact_classical_01.wav has a recorded licence entry
+ok    audio club_impact_stone_03.wav has a recorded licence entry
+ok    audio sword_impact_stone_01.wav has a recorded licence entry
+ok    audio club_impact_industrial_02.wav has a recorded licence entry
+ok    audio sword_impact_industrial_03.wav has a recorded licence entry
+ok    audio club_impact_futuristic_02.wav has a recorded licence entry
+ok    audio club_impact_medieval_02.wav has a recorded licence entry
+ok    audio club_impact_classical_01.wav has a recorded licence entry
+ok    audio sword_impact_stone_02.wav has a recorded licence entry
+ok    audio sword_impact_medieval_03.wav has a recorded licence entry
+ok    audio sword_impact_industrial_02.wav has a recorded licence entry
+ok    audio arrow_impact_medieval_01.wav has a recorded licence entry
+ok    audio energy_impact_futuristic_02.wav has a recorded licence entry
+ok    audio arrow_impact_stone_02.wav has a recorded licence entry
+ok    audio energy_impact_futuristic_01.wav has a recorded licence entry
+ok    audio sling_release_classical_01.wav has a recorded licence entry
+ok    audio sling_release_stone_02.wav has a recorded licence entry
+ok    audio grenade_release_industrial_02.wav has a recorded licence entry
+ok    audio arrow_impact_classical_03.wav has a recorded licence entry
+ok    audio arrow_impact_medieval_02.wav has a recorded licence entry
+ok    audio arrow_impact_industrial_03.wav has a recorded licence entry
+ok    audio bow_release_medieval_02.wav has a recorded licence entry
+ok    audio arrow_impact_medieval_03.wav has a recorded licence entry
+ok    audio energy_bolt_release_futuristic_01.wav has a recorded licence entry
+ok    audio arrow_impact_stone_03.wav has a recorded licence entry
+ok    audio sling_release_classical_02.wav has a recorded licence entry
+ok    audio arrow_impact_classical_02.wav has a recorded licence entry
+ok    audio arrow_impact_stone_01.wav has a recorded licence entry
+ok    audio grenade_release_industrial_01.wav has a recorded licence entry
+ok    audio arrow_impact_industrial_01.wav has a recorded licence entry
+ok    audio crossbow_release_medieval_02.wav has a recorded licence entry
+ok    audio sling_release_stone_01.wav has a recorded licence entry
+ok    audio bow_release_medieval_01.wav has a recorded licence entry
+ok    audio energy_bolt_release_futuristic_02.wav has a recorded licence entry
+ok    audio crossbow_release_medieval_01.wav has a recorded licence entry
+ok    audio arrow_impact_classical_01.wav has a recorded licence entry
+ok    audio arrow_impact_industrial_02.wav has a recorded licence entry
+ok    audio resource_collect_coin_classical_02.wav has a recorded licence entry
+ok    audio resource_collect_credit_futuristic_01.wav has a recorded licence entry
+ok    audio resource_collect_coin_medieval_01.wav has a recorded licence entry
+ok    audio resource_collect_credit_futuristic_02.wav has a recorded licence entry
+ok    audio resource_collect_scrap_industrial_01.wav has a recorded licence entry
+ok    audio resource_collect_coin_classical_01.wav has a recorded licence entry
+ok    audio resource_collect_scrap_industrial_02.wav has a recorded licence entry
+ok    audio resource_collect_pebble_stone_01.wav has a recorded licence entry
+ok    audio resource_collect_coin_medieval_02.wav has a recorded licence entry
+ok    audio resource_collect_pebble_stone_02.wav has a recorded licence entry
+ok    audio menu_back_01.wav has a recorded licence entry
+ok    audio menu_denied_01.wav has a recorded licence entry
+ok    audio menu_click_02.wav has a recorded licence entry
+ok    audio menu_click_01.wav has a recorded licence entry
+ok    audio menu_hover_02.wav has a recorded licence entry
+ok    audio menu_confirm_01.wav has a recorded licence entry
+ok    audio menu_hover_01.wav has a recorded licence entry
+ok    audio unit_death_stone_02.wav has a recorded licence entry
+ok    audio unit_death_futuristic_02.wav has a recorded licence entry
+ok    audio unit_death_industrial_02.wav has a recorded licence entry
+ok    audio unit_death_classical_02.wav has a recorded licence entry
+ok    audio unit_death_industrial_01.wav has a recorded licence entry
+ok    audio unit_death_medieval_02.wav has a recorded licence entry
+ok    audio unit_death_medieval_01.wav has a recorded licence entry
+ok    audio unit_death_stone_01.wav has a recorded licence entry
+ok    audio unit_death_classical_01.wav has a recorded licence entry
+ok    audio unit_death_futuristic_01.wav has a recorded licence entry
+ok    audio rifle_shot_03.wav has a recorded licence entry
+ok    audio plasma_02.wav has a recorded licence entry
+ok    audio rifle_shot_02.wav has a recorded licence entry
+ok    audio laser_01.wav has a recorded licence entry
+ok    audio charge_01.wav has a recorded licence entry
+ok    audio rifle_shot_01.wav has a recorded licence entry
+ok    audio pulse_carbine_01.wav has a recorded licence entry
+ok    audio shield_01.wav has a recorded licence entry
+ok    audio pulse_carbine_02.wav has a recorded licence entry
+ok    audio laser_02.wav has a recorded licence entry
+ok    audio shield_02.wav has a recorded licence entry
+ok    audio plasma_01.wav has a recorded licence entry
+ok    audio heavy_gun_shot_01.wav has a recorded licence entry
+ok    audio heavy_gun_shot_02.wav has a recorded licence entry
+ok    audio structure_build_futuristic_02.wav has a recorded licence entry
+ok    audio structure_build_industrial_02.wav has a recorded licence entry
+ok    audio structure_build_stone_02.wav has a recorded licence entry
+ok    audio structure_build_futuristic_01.wav has a recorded licence entry
+ok    audio structure_build_medieval_02.wav has a recorded licence entry
+ok    audio structure_build_industrial_01.wav has a recorded licence entry
+ok    audio structure_build_classical_01.wav has a recorded licence entry
+ok    audio structure_build_classical_02.wav has a recorded licence entry
+ok    audio structure_build_medieval_01.wav has a recorded licence entry
+ok    audio structure_build_stone_01.wav has a recorded licence entry
+ok    audio recruit_industrial_02.wav has a recorded licence entry
+ok    audio recruit_medieval_01.wav has a recorded licence entry
+ok    audio recruit_futuristic_01.wav has a recorded licence entry
+ok    audio recruit_classical_02.wav has a recorded licence entry
+ok    audio recruit_stone_01.wav has a recorded licence entry
+ok    audio recruit_medieval_02.wav has a recorded licence entry
+ok    audio recruit_industrial_01.wav has a recorded licence entry
+ok    audio recruit_stone_02.wav has a recorded licence entry
+ok    audio recruit_futuristic_02.wav has a recorded licence entry
+ok    audio recruit_classical_01.wav has a recorded licence entry
+ok    audio era_advance_futuristic_01.wav has a recorded licence entry
+ok    audio era_special_stone_01.wav has a recorded licence entry
+ok    audio era_advance_industrial_01.wav has a recorded licence entry
+ok    audio era_special_medieval_01.wav has a recorded licence entry
+ok    audio era_advance_classical_01.wav has a recorded licence entry
+ok    audio era_special_futuristic_01.wav has a recorded licence entry
+ok    audio era_advance_medieval_01.wav has a recorded licence entry
+ok    audio base_destroy_stone_02.wav has a recorded licence entry
+ok    audio base_destroy_stone_01.wav has a recorded licence entry
+ok    audio base_destroy_futuristic_01.wav has a recorded licence entry
+ok    audio base_destroy_industrial_02.wav has a recorded licence entry
+ok    audio base_destroy_classical_02.wav has a recorded licence entry
+ok    audio base_destroy_industrial_01.wav has a recorded licence entry
+ok    audio base_destroy_medieval_01.wav has a recorded licence entry
+ok    audio base_destroy_futuristic_02.wav has a recorded licence entry
+ok    audio base_destroy_medieval_02.wav has a recorded licence entry
+ok    audio base_destroy_classical_01.wav has a recorded licence entry
+ok    audio victory_02.wav has a recorded licence entry
+ok    audio victory_01.wav has a recorded licence entry
+ok    audio defeat_02.wav has a recorded licence entry
+ok    audio defeat_01.wav has a recorded licence entry
+ok    audio turret_fire_industrial_01.wav has a recorded licence entry
+ok    audio base_damage_classical_01.wav has a recorded licence entry
+ok    audio turret_fire_medieval_01.wav has a recorded licence entry
+ok    audio structure_destroy_medieval_02.wav has a recorded licence entry
+ok    audio base_damage_industrial_02.wav has a recorded licence entry
+ok    audio turret_fire_classical_02.wav has a recorded licence entry
+ok    audio turret_fire_medieval_02.wav has a recorded licence entry
+ok    audio base_damage_futuristic_02.wav has a recorded licence entry
+ok    audio base_damage_medieval_02.wav has a recorded licence entry
+ok    audio structure_destroy_industrial_01.wav has a recorded licence entry
+ok    audio turret_fire_futuristic_02.wav has a recorded licence entry
+ok    audio base_damage_industrial_01.wav has a recorded licence entry
+ok    audio base_damage_classical_02.wav has a recorded licence entry
+ok    audio structure_destroy_futuristic_01.wav has a recorded licence entry
+ok    audio base_damage_medieval_01.wav has a recorded licence entry
+ok    audio structure_destroy_futuristic_02.wav has a recorded licence entry
+ok    audio structure_destroy_industrial_02.wav has a recorded licence entry
+ok    audio turret_fire_stone_01.wav has a recorded licence entry
+ok    audio structure_destroy_medieval_01.wav has a recorded licence entry
+ok    audio base_damage_stone_02.wav has a recorded licence entry
+ok    audio structure_destroy_classical_01.wav has a recorded licence entry
+ok    audio base_damage_futuristic_01.wav has a recorded licence entry
+ok    audio turret_fire_classical_01.wav has a recorded licence entry
+ok    audio turret_fire_industrial_02.wav has a recorded licence entry
+ok    audio turret_fire_stone_02.wav has a recorded licence entry
+ok    audio turret_fire_futuristic_01.wav has a recorded licence entry
+ok    audio base_damage_stone_01.wav has a recorded licence entry
+ok    audio structure_destroy_stone_02.wav has a recorded licence entry
+ok    audio structure_destroy_stone_01.wav has a recorded licence entry
+ok    audio structure_destroy_classical_02.wav has a recorded licence entry
+ok    audio footstep_futuristic_02.wav has a recorded licence entry
+ok    audio footstep_classical_02.wav has a recorded licence entry
+ok    audio footstep_stone_03.wav has a recorded licence entry
+ok    audio footstep_industrial_01.wav has a recorded licence entry
+ok    audio footstep_stone_01.wav has a recorded licence entry
+ok    audio footstep_medieval_03.wav has a recorded licence entry
+ok    audio footstep_industrial_03.wav has a recorded licence entry
+ok    audio footstep_futuristic_01.wav has a recorded licence entry
+ok    audio footstep_medieval_01.wav has a recorded licence entry
+ok    audio footstep_classical_03.wav has a recorded licence entry
+ok    audio footstep_medieval_02.wav has a recorded licence entry
+ok    audio footstep_stone_02.wav has a recorded licence entry
+ok    audio footstep_classical_01.wav has a recorded licence entry
+ok    audio footstep_futuristic_03.wav has a recorded licence entry
+ok    audio footstep_industrial_02.wav has a recorded licence entry
+      audio position: present and checked
+ok    the art bible documents exactly the gates the checker emits
+ok    art bible and checker agree on ground_alignment: MAX_GROUND_SPREAD = 1
+ok    the art bible names a limit the checker holds: PROFILES
+ok    the art bible names a limit the checker holds: PROFILES
+ok    art bible and checker agree on silhouette_cohesion: MAX_ISLAND_FRAMES = 0.20
+ok    art bible and checker agree on silhouette_cohesion: MIN_DOMINANT = 0.90
+ok    the art bible names a limit the checker holds: PROFILES
+ok    art bible and checker agree on continuity_overlap: MIN_CONSECUTIVE_IOU = 0.40
+ok    art bible and checker agree on continuity_no_jump: MAX_JUMP = 55
+ok    the art bible's inline limit for outline_quality exists in the checker
+ok    art bible and checker agree on outline_dark_boundary: MIN_DARK_BOUNDARY = 0.55
+ok    art bible and checker agree on outline_no_stray_islands: MAX_STRAY_SHARE = 0.02
+ok    the art bible names a limit the checker holds: MAX_SIGNIFICANT_COMPONENTS
+ok    art bible and checker agree on ingame_readability_64px: MIN_INGAME_AREA = 350
+ok    art bible and checker agree on ingame_readability_64px: MIN_INGAME_INK = 0.03
+ok    art bible and checker agree on ingame_readability_64px: MIN_INGAME_LEVELS = 4
+ok    art bible and checker agree on palette_lock: PALETTE_SIZE = 48
+ok    the art bible's inline limit for leg_motion exists in the checker
+ok    the art bible's inline limit for leg_motion exists in the checker
+ok    the art bible's inline limit for death_collapse exists in the checker
+ok    the art bible documents exactly the cycle profiles the checker has
+ok    art bible and checker agree on the idle profile spreads
+ok    art bible and checker agree on the idle mean IoU band
+ok    art bible and checker agree on the walk profile spreads
+ok    art bible and checker agree on the walk mean IoU band
+ok    art bible and checker agree on the attack profile spreads
+ok    art bible and checker agree on the attack mean IoU band
+ok    art bible and checker agree on the hit profile spreads
+ok    art bible and checker agree on the hit mean IoU band
+ok    art bible and checker agree on the death profile spreads
+ok    art bible and checker agree on the death mean IoU band
+ok    every decision the art bible cites exists in docs/DECISIONS.md
+ok    the Phase 02.1 numbers that are no longer gates are recorded with a decision
+ok    the set is the application icon plus a glyph per named mark
+ok    staged ui/icon.png is the generator's own output
+ok    packaged ui/icon.png reached the game unchanged
+ok    staged ui/icons/icon_era.png is the generator's own output
+ok    packaged ui/icons/icon_era.png reached the game unchanged
+ok    staged ui/icons/icon_experience.png is the generator's own output
+ok    packaged ui/icons/icon_experience.png reached the game unchanged
+ok    staged ui/icons/icon_melee.png is the generator's own output
+ok    packaged ui/icons/icon_melee.png reached the game unchanged
+ok    staged ui/icons/icon_population.png is the generator's own output
+ok    packaged ui/icons/icon_population.png reached the game unchanged
+ok    staged ui/icons/icon_ranged.png is the generator's own output
+ok    packaged ui/icons/icon_ranged.png reached the game unchanged
+ok    staged ui/icons/icon_siege.png is the generator's own output
+ok    packaged ui/icons/icon_siege.png reached the game unchanged
+ok    staged ui/icons/icon_supplies.png is the generator's own output
+ok    packaged ui/icons/icon_supplies.png reached the game unchanged
+ok    the export preset names an application icon
+ok    the icon the preset names exists in the project
+ok    the chrome set is a plate per era plus the two shared plates
+ok    every interface plate is the generator's own pixels, staged and packaged
+FAIL  the generator can derive every portrait from the shipped units  the portrait generator expects exactly the locked 3 eras x 3 roles roster
+FAIL  the portrait set is exactly the locked 3 eras x 3 roles  0 portrait(s)
+ok    every unit portrait is the generator's own pixels, staged and packaged
+ok    every glyph the HUD asks for by name is packaged
+{"suite": "assets", "checks": 611, "failures": 2, "failed": ["the generator can derive every portrait from the shipped units (the portrait generator expects exactly the locked 3 eras x 3 roles roster)", "the portrait set is exactly the locked 3 eras x 3 roles (0 portrait(s))"], "status": "FAIL"}

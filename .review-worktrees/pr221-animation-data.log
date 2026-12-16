@@ -1,0 +1,2428 @@
+ok    ages.json declares the twelve working eras
+ok    manifest declares a positive frames_per_second
+ok    era stone_age fields a roster of three units
+ok    stone_age/club_bearer exists in units.json
+ok    stone_age/club_bearer declares its era index
+ok    stone_age/club_bearer resolves sheet 'mythic_melee' in the manifest
+ok    stone_age/club_bearer/mythic_melee has non-empty animation state definitions
+ok    stone_age/club_bearer/idle state definition is non-empty
+ok    stone_age/club_bearer/idle declares a positive frame count
+ok    stone_age/club_bearer/idle declares both team takes
+ok    stone_age/club_bearer/idle/blue frame 00 exists
+ok    stone_age/club_bearer/idle/blue frame 01 exists
+ok    stone_age/club_bearer/idle/blue frame 02 exists
+ok    stone_age/club_bearer/idle/blue frame 03 exists
+ok    stone_age/club_bearer/idle/orange frame 00 exists
+ok    stone_age/club_bearer/idle/orange frame 01 exists
+ok    stone_age/club_bearer/idle/orange frame 02 exists
+ok    stone_age/club_bearer/idle/orange frame 03 exists
+ok    stone_age/club_bearer/walk state definition is non-empty
+ok    stone_age/club_bearer/walk declares a positive frame count
+ok    stone_age/club_bearer/walk declares both team takes
+ok    stone_age/club_bearer/walk/blue frame 00 exists
+ok    stone_age/club_bearer/walk/blue frame 01 exists
+ok    stone_age/club_bearer/walk/blue frame 02 exists
+ok    stone_age/club_bearer/walk/blue frame 03 exists
+ok    stone_age/club_bearer/walk/blue frame 04 exists
+ok    stone_age/club_bearer/walk/blue frame 05 exists
+ok    stone_age/club_bearer/walk/blue frame 06 exists
+ok    stone_age/club_bearer/walk/blue frame 07 exists
+ok    stone_age/club_bearer/walk/orange frame 00 exists
+ok    stone_age/club_bearer/walk/orange frame 01 exists
+ok    stone_age/club_bearer/walk/orange frame 02 exists
+ok    stone_age/club_bearer/walk/orange frame 03 exists
+ok    stone_age/club_bearer/walk/orange frame 04 exists
+ok    stone_age/club_bearer/walk/orange frame 05 exists
+ok    stone_age/club_bearer/walk/orange frame 06 exists
+ok    stone_age/club_bearer/walk/orange frame 07 exists
+ok    stone_age/club_bearer/attack state definition is non-empty
+ok    stone_age/club_bearer/attack declares a positive frame count
+ok    stone_age/club_bearer/attack declares both team takes
+ok    stone_age/club_bearer/attack/blue frame 00 exists
+ok    stone_age/club_bearer/attack/blue frame 01 exists
+ok    stone_age/club_bearer/attack/blue frame 02 exists
+ok    stone_age/club_bearer/attack/blue frame 03 exists
+ok    stone_age/club_bearer/attack/blue frame 04 exists
+ok    stone_age/club_bearer/attack/orange frame 00 exists
+ok    stone_age/club_bearer/attack/orange frame 01 exists
+ok    stone_age/club_bearer/attack/orange frame 02 exists
+ok    stone_age/club_bearer/attack/orange frame 03 exists
+ok    stone_age/club_bearer/attack/orange frame 04 exists
+ok    stone_age/club_bearer/hit state definition is non-empty
+ok    stone_age/club_bearer/hit declares a positive frame count
+ok    stone_age/club_bearer/hit declares both team takes
+ok    stone_age/club_bearer/hit/blue frame 00 exists
+ok    stone_age/club_bearer/hit/blue frame 01 exists
+ok    stone_age/club_bearer/hit/blue frame 02 exists
+ok    stone_age/club_bearer/hit/orange frame 00 exists
+ok    stone_age/club_bearer/hit/orange frame 01 exists
+ok    stone_age/club_bearer/hit/orange frame 02 exists
+ok    stone_age/club_bearer/death state definition is non-empty
+ok    stone_age/club_bearer/death declares a positive frame count
+ok    stone_age/club_bearer/death declares both team takes
+ok    stone_age/club_bearer/death/blue frame 00 exists
+ok    stone_age/club_bearer/death/blue frame 01 exists
+ok    stone_age/club_bearer/death/blue frame 02 exists
+ok    stone_age/club_bearer/death/blue frame 03 exists
+ok    stone_age/club_bearer/death/orange frame 00 exists
+ok    stone_age/club_bearer/death/orange frame 01 exists
+ok    stone_age/club_bearer/death/orange frame 02 exists
+ok    stone_age/club_bearer/death/orange frame 03 exists
+ok    stone_age/stone_slinger exists in units.json
+ok    stone_age/stone_slinger declares its era index
+ok    stone_age/stone_slinger resolves sheet 'mythic_ranged' in the manifest
+ok    stone_age/stone_slinger/mythic_ranged has non-empty animation state definitions
+ok    stone_age/stone_slinger/idle state definition is non-empty
+ok    stone_age/stone_slinger/idle declares a positive frame count
+ok    stone_age/stone_slinger/idle declares both team takes
+ok    stone_age/stone_slinger/idle/blue frame 00 exists
+ok    stone_age/stone_slinger/idle/blue frame 01 exists
+ok    stone_age/stone_slinger/idle/blue frame 02 exists
+ok    stone_age/stone_slinger/idle/blue frame 03 exists
+ok    stone_age/stone_slinger/idle/orange frame 00 exists
+ok    stone_age/stone_slinger/idle/orange frame 01 exists
+ok    stone_age/stone_slinger/idle/orange frame 02 exists
+ok    stone_age/stone_slinger/idle/orange frame 03 exists
+ok    stone_age/stone_slinger/walk state definition is non-empty
+ok    stone_age/stone_slinger/walk declares a positive frame count
+ok    stone_age/stone_slinger/walk declares both team takes
+ok    stone_age/stone_slinger/walk/blue frame 00 exists
+ok    stone_age/stone_slinger/walk/blue frame 01 exists
+ok    stone_age/stone_slinger/walk/blue frame 02 exists
+ok    stone_age/stone_slinger/walk/blue frame 03 exists
+ok    stone_age/stone_slinger/walk/blue frame 04 exists
+ok    stone_age/stone_slinger/walk/blue frame 05 exists
+ok    stone_age/stone_slinger/walk/blue frame 06 exists
+ok    stone_age/stone_slinger/walk/blue frame 07 exists
+ok    stone_age/stone_slinger/walk/orange frame 00 exists
+ok    stone_age/stone_slinger/walk/orange frame 01 exists
+ok    stone_age/stone_slinger/walk/orange frame 02 exists
+ok    stone_age/stone_slinger/walk/orange frame 03 exists
+ok    stone_age/stone_slinger/walk/orange frame 04 exists
+ok    stone_age/stone_slinger/walk/orange frame 05 exists
+ok    stone_age/stone_slinger/walk/orange frame 06 exists
+ok    stone_age/stone_slinger/walk/orange frame 07 exists
+ok    stone_age/stone_slinger/attack state definition is non-empty
+ok    stone_age/stone_slinger/attack declares a positive frame count
+ok    stone_age/stone_slinger/attack declares both team takes
+ok    stone_age/stone_slinger/attack/blue frame 00 exists
+ok    stone_age/stone_slinger/attack/blue frame 01 exists
+ok    stone_age/stone_slinger/attack/blue frame 02 exists
+ok    stone_age/stone_slinger/attack/blue frame 03 exists
+ok    stone_age/stone_slinger/attack/blue frame 04 exists
+ok    stone_age/stone_slinger/attack/orange frame 00 exists
+ok    stone_age/stone_slinger/attack/orange frame 01 exists
+ok    stone_age/stone_slinger/attack/orange frame 02 exists
+ok    stone_age/stone_slinger/attack/orange frame 03 exists
+ok    stone_age/stone_slinger/attack/orange frame 04 exists
+ok    stone_age/stone_slinger/hit state definition is non-empty
+ok    stone_age/stone_slinger/hit declares a positive frame count
+ok    stone_age/stone_slinger/hit declares both team takes
+ok    stone_age/stone_slinger/hit/blue frame 00 exists
+ok    stone_age/stone_slinger/hit/blue frame 01 exists
+ok    stone_age/stone_slinger/hit/blue frame 02 exists
+ok    stone_age/stone_slinger/hit/orange frame 00 exists
+ok    stone_age/stone_slinger/hit/orange frame 01 exists
+ok    stone_age/stone_slinger/hit/orange frame 02 exists
+ok    stone_age/stone_slinger/death state definition is non-empty
+ok    stone_age/stone_slinger/death declares a positive frame count
+ok    stone_age/stone_slinger/death declares both team takes
+ok    stone_age/stone_slinger/death/blue frame 00 exists
+ok    stone_age/stone_slinger/death/blue frame 01 exists
+ok    stone_age/stone_slinger/death/blue frame 02 exists
+ok    stone_age/stone_slinger/death/blue frame 03 exists
+ok    stone_age/stone_slinger/death/orange frame 00 exists
+ok    stone_age/stone_slinger/death/orange frame 01 exists
+ok    stone_age/stone_slinger/death/orange frame 02 exists
+ok    stone_age/stone_slinger/death/orange frame 03 exists
+ok    stone_age/cave_brute exists in units.json
+ok    stone_age/cave_brute declares its era index
+ok    stone_age/cave_brute resolves sheet 'mythic_siege' in the manifest
+ok    stone_age/cave_brute/mythic_siege has non-empty animation state definitions
+ok    stone_age/cave_brute/idle state definition is non-empty
+ok    stone_age/cave_brute/idle declares a positive frame count
+ok    stone_age/cave_brute/idle declares both team takes
+ok    stone_age/cave_brute/idle/blue frame 00 exists
+ok    stone_age/cave_brute/idle/blue frame 01 exists
+ok    stone_age/cave_brute/idle/blue frame 02 exists
+ok    stone_age/cave_brute/idle/blue frame 03 exists
+ok    stone_age/cave_brute/idle/orange frame 00 exists
+ok    stone_age/cave_brute/idle/orange frame 01 exists
+ok    stone_age/cave_brute/idle/orange frame 02 exists
+ok    stone_age/cave_brute/idle/orange frame 03 exists
+ok    stone_age/cave_brute/walk state definition is non-empty
+ok    stone_age/cave_brute/walk declares a positive frame count
+ok    stone_age/cave_brute/walk declares both team takes
+ok    stone_age/cave_brute/walk/blue frame 00 exists
+ok    stone_age/cave_brute/walk/blue frame 01 exists
+ok    stone_age/cave_brute/walk/blue frame 02 exists
+ok    stone_age/cave_brute/walk/blue frame 03 exists
+ok    stone_age/cave_brute/walk/blue frame 04 exists
+ok    stone_age/cave_brute/walk/blue frame 05 exists
+ok    stone_age/cave_brute/walk/blue frame 06 exists
+ok    stone_age/cave_brute/walk/blue frame 07 exists
+ok    stone_age/cave_brute/walk/orange frame 00 exists
+ok    stone_age/cave_brute/walk/orange frame 01 exists
+ok    stone_age/cave_brute/walk/orange frame 02 exists
+ok    stone_age/cave_brute/walk/orange frame 03 exists
+ok    stone_age/cave_brute/walk/orange frame 04 exists
+ok    stone_age/cave_brute/walk/orange frame 05 exists
+ok    stone_age/cave_brute/walk/orange frame 06 exists
+ok    stone_age/cave_brute/walk/orange frame 07 exists
+ok    stone_age/cave_brute/attack state definition is non-empty
+ok    stone_age/cave_brute/attack declares a positive frame count
+ok    stone_age/cave_brute/attack declares both team takes
+ok    stone_age/cave_brute/attack/blue frame 00 exists
+ok    stone_age/cave_brute/attack/blue frame 01 exists
+ok    stone_age/cave_brute/attack/blue frame 02 exists
+ok    stone_age/cave_brute/attack/blue frame 03 exists
+ok    stone_age/cave_brute/attack/blue frame 04 exists
+ok    stone_age/cave_brute/attack/orange frame 00 exists
+ok    stone_age/cave_brute/attack/orange frame 01 exists
+ok    stone_age/cave_brute/attack/orange frame 02 exists
+ok    stone_age/cave_brute/attack/orange frame 03 exists
+ok    stone_age/cave_brute/attack/orange frame 04 exists
+ok    stone_age/cave_brute/hit state definition is non-empty
+ok    stone_age/cave_brute/hit declares a positive frame count
+ok    stone_age/cave_brute/hit declares both team takes
+ok    stone_age/cave_brute/hit/blue frame 00 exists
+ok    stone_age/cave_brute/hit/blue frame 01 exists
+ok    stone_age/cave_brute/hit/blue frame 02 exists
+ok    stone_age/cave_brute/hit/orange frame 00 exists
+ok    stone_age/cave_brute/hit/orange frame 01 exists
+ok    stone_age/cave_brute/hit/orange frame 02 exists
+ok    stone_age/cave_brute/death state definition is non-empty
+ok    stone_age/cave_brute/death declares a positive frame count
+ok    stone_age/cave_brute/death declares both team takes
+ok    stone_age/cave_brute/death/blue frame 00 exists
+ok    stone_age/cave_brute/death/blue frame 01 exists
+ok    stone_age/cave_brute/death/blue frame 02 exists
+ok    stone_age/cave_brute/death/blue frame 03 exists
+ok    stone_age/cave_brute/death/orange frame 00 exists
+ok    stone_age/cave_brute/death/orange frame 01 exists
+ok    stone_age/cave_brute/death/orange frame 02 exists
+ok    stone_age/cave_brute/death/orange frame 03 exists
+ok    era mythic_dawn fields a roster of three units
+ok    mythic_dawn/mythic_hoplite exists in units.json
+ok    mythic_dawn/mythic_hoplite declares its era index
+ok    mythic_dawn/mythic_hoplite resolves sheet 'mythic_melee' in the manifest
+ok    mythic_dawn/mythic_hoplite/mythic_melee has non-empty animation state definitions
+ok    mythic_dawn/mythic_hoplite/idle state definition is non-empty
+ok    mythic_dawn/mythic_hoplite/idle declares a positive frame count
+ok    mythic_dawn/mythic_hoplite/idle declares both team takes
+ok    mythic_dawn/mythic_hoplite/idle/blue frame 00 exists
+ok    mythic_dawn/mythic_hoplite/idle/blue frame 01 exists
+ok    mythic_dawn/mythic_hoplite/idle/blue frame 02 exists
+ok    mythic_dawn/mythic_hoplite/idle/blue frame 03 exists
+ok    mythic_dawn/mythic_hoplite/idle/orange frame 00 exists
+ok    mythic_dawn/mythic_hoplite/idle/orange frame 01 exists
+ok    mythic_dawn/mythic_hoplite/idle/orange frame 02 exists
+ok    mythic_dawn/mythic_hoplite/idle/orange frame 03 exists
+ok    mythic_dawn/mythic_hoplite/walk state definition is non-empty
+ok    mythic_dawn/mythic_hoplite/walk declares a positive frame count
+ok    mythic_dawn/mythic_hoplite/walk declares both team takes
+ok    mythic_dawn/mythic_hoplite/walk/blue frame 00 exists
+ok    mythic_dawn/mythic_hoplite/walk/blue frame 01 exists
+ok    mythic_dawn/mythic_hoplite/walk/blue frame 02 exists
+ok    mythic_dawn/mythic_hoplite/walk/blue frame 03 exists
+ok    mythic_dawn/mythic_hoplite/walk/blue frame 04 exists
+ok    mythic_dawn/mythic_hoplite/walk/blue frame 05 exists
+ok    mythic_dawn/mythic_hoplite/walk/blue frame 06 exists
+ok    mythic_dawn/mythic_hoplite/walk/blue frame 07 exists
+ok    mythic_dawn/mythic_hoplite/walk/orange frame 00 exists
+ok    mythic_dawn/mythic_hoplite/walk/orange frame 01 exists
+ok    mythic_dawn/mythic_hoplite/walk/orange frame 02 exists
+ok    mythic_dawn/mythic_hoplite/walk/orange frame 03 exists
+ok    mythic_dawn/mythic_hoplite/walk/orange frame 04 exists
+ok    mythic_dawn/mythic_hoplite/walk/orange frame 05 exists
+ok    mythic_dawn/mythic_hoplite/walk/orange frame 06 exists
+ok    mythic_dawn/mythic_hoplite/walk/orange frame 07 exists
+ok    mythic_dawn/mythic_hoplite/attack state definition is non-empty
+ok    mythic_dawn/mythic_hoplite/attack declares a positive frame count
+ok    mythic_dawn/mythic_hoplite/attack declares both team takes
+ok    mythic_dawn/mythic_hoplite/attack/blue frame 00 exists
+ok    mythic_dawn/mythic_hoplite/attack/blue frame 01 exists
+ok    mythic_dawn/mythic_hoplite/attack/blue frame 02 exists
+ok    mythic_dawn/mythic_hoplite/attack/blue frame 03 exists
+ok    mythic_dawn/mythic_hoplite/attack/blue frame 04 exists
+ok    mythic_dawn/mythic_hoplite/attack/orange frame 00 exists
+ok    mythic_dawn/mythic_hoplite/attack/orange frame 01 exists
+ok    mythic_dawn/mythic_hoplite/attack/orange frame 02 exists
+ok    mythic_dawn/mythic_hoplite/attack/orange frame 03 exists
+ok    mythic_dawn/mythic_hoplite/attack/orange frame 04 exists
+ok    mythic_dawn/mythic_hoplite/hit state definition is non-empty
+ok    mythic_dawn/mythic_hoplite/hit declares a positive frame count
+ok    mythic_dawn/mythic_hoplite/hit declares both team takes
+ok    mythic_dawn/mythic_hoplite/hit/blue frame 00 exists
+ok    mythic_dawn/mythic_hoplite/hit/blue frame 01 exists
+ok    mythic_dawn/mythic_hoplite/hit/blue frame 02 exists
+ok    mythic_dawn/mythic_hoplite/hit/orange frame 00 exists
+ok    mythic_dawn/mythic_hoplite/hit/orange frame 01 exists
+ok    mythic_dawn/mythic_hoplite/hit/orange frame 02 exists
+ok    mythic_dawn/mythic_hoplite/death state definition is non-empty
+ok    mythic_dawn/mythic_hoplite/death declares a positive frame count
+ok    mythic_dawn/mythic_hoplite/death declares both team takes
+ok    mythic_dawn/mythic_hoplite/death/blue frame 00 exists
+ok    mythic_dawn/mythic_hoplite/death/blue frame 01 exists
+ok    mythic_dawn/mythic_hoplite/death/blue frame 02 exists
+ok    mythic_dawn/mythic_hoplite/death/blue frame 03 exists
+ok    mythic_dawn/mythic_hoplite/death/orange frame 00 exists
+ok    mythic_dawn/mythic_hoplite/death/orange frame 01 exists
+ok    mythic_dawn/mythic_hoplite/death/orange frame 02 exists
+ok    mythic_dawn/mythic_hoplite/death/orange frame 03 exists
+ok    mythic_dawn/mythic_sun_archer exists in units.json
+ok    mythic_dawn/mythic_sun_archer declares its era index
+ok    mythic_dawn/mythic_sun_archer resolves sheet 'mythic_ranged' in the manifest
+ok    mythic_dawn/mythic_sun_archer/mythic_ranged has non-empty animation state definitions
+ok    mythic_dawn/mythic_sun_archer/idle state definition is non-empty
+ok    mythic_dawn/mythic_sun_archer/idle declares a positive frame count
+ok    mythic_dawn/mythic_sun_archer/idle declares both team takes
+ok    mythic_dawn/mythic_sun_archer/idle/blue frame 00 exists
+ok    mythic_dawn/mythic_sun_archer/idle/blue frame 01 exists
+ok    mythic_dawn/mythic_sun_archer/idle/blue frame 02 exists
+ok    mythic_dawn/mythic_sun_archer/idle/blue frame 03 exists
+ok    mythic_dawn/mythic_sun_archer/idle/orange frame 00 exists
+ok    mythic_dawn/mythic_sun_archer/idle/orange frame 01 exists
+ok    mythic_dawn/mythic_sun_archer/idle/orange frame 02 exists
+ok    mythic_dawn/mythic_sun_archer/idle/orange frame 03 exists
+ok    mythic_dawn/mythic_sun_archer/walk state definition is non-empty
+ok    mythic_dawn/mythic_sun_archer/walk declares a positive frame count
+ok    mythic_dawn/mythic_sun_archer/walk declares both team takes
+ok    mythic_dawn/mythic_sun_archer/walk/blue frame 00 exists
+ok    mythic_dawn/mythic_sun_archer/walk/blue frame 01 exists
+ok    mythic_dawn/mythic_sun_archer/walk/blue frame 02 exists
+ok    mythic_dawn/mythic_sun_archer/walk/blue frame 03 exists
+ok    mythic_dawn/mythic_sun_archer/walk/blue frame 04 exists
+ok    mythic_dawn/mythic_sun_archer/walk/blue frame 05 exists
+ok    mythic_dawn/mythic_sun_archer/walk/blue frame 06 exists
+ok    mythic_dawn/mythic_sun_archer/walk/blue frame 07 exists
+ok    mythic_dawn/mythic_sun_archer/walk/orange frame 00 exists
+ok    mythic_dawn/mythic_sun_archer/walk/orange frame 01 exists
+ok    mythic_dawn/mythic_sun_archer/walk/orange frame 02 exists
+ok    mythic_dawn/mythic_sun_archer/walk/orange frame 03 exists
+ok    mythic_dawn/mythic_sun_archer/walk/orange frame 04 exists
+ok    mythic_dawn/mythic_sun_archer/walk/orange frame 05 exists
+ok    mythic_dawn/mythic_sun_archer/walk/orange frame 06 exists
+ok    mythic_dawn/mythic_sun_archer/walk/orange frame 07 exists
+ok    mythic_dawn/mythic_sun_archer/attack state definition is non-empty
+ok    mythic_dawn/mythic_sun_archer/attack declares a positive frame count
+ok    mythic_dawn/mythic_sun_archer/attack declares both team takes
+ok    mythic_dawn/mythic_sun_archer/attack/blue frame 00 exists
+ok    mythic_dawn/mythic_sun_archer/attack/blue frame 01 exists
+ok    mythic_dawn/mythic_sun_archer/attack/blue frame 02 exists
+ok    mythic_dawn/mythic_sun_archer/attack/blue frame 03 exists
+ok    mythic_dawn/mythic_sun_archer/attack/blue frame 04 exists
+ok    mythic_dawn/mythic_sun_archer/attack/orange frame 00 exists
+ok    mythic_dawn/mythic_sun_archer/attack/orange frame 01 exists
+ok    mythic_dawn/mythic_sun_archer/attack/orange frame 02 exists
+ok    mythic_dawn/mythic_sun_archer/attack/orange frame 03 exists
+ok    mythic_dawn/mythic_sun_archer/attack/orange frame 04 exists
+ok    mythic_dawn/mythic_sun_archer/hit state definition is non-empty
+ok    mythic_dawn/mythic_sun_archer/hit declares a positive frame count
+ok    mythic_dawn/mythic_sun_archer/hit declares both team takes
+ok    mythic_dawn/mythic_sun_archer/hit/blue frame 00 exists
+ok    mythic_dawn/mythic_sun_archer/hit/blue frame 01 exists
+ok    mythic_dawn/mythic_sun_archer/hit/blue frame 02 exists
+ok    mythic_dawn/mythic_sun_archer/hit/orange frame 00 exists
+ok    mythic_dawn/mythic_sun_archer/hit/orange frame 01 exists
+ok    mythic_dawn/mythic_sun_archer/hit/orange frame 02 exists
+ok    mythic_dawn/mythic_sun_archer/death state definition is non-empty
+ok    mythic_dawn/mythic_sun_archer/death declares a positive frame count
+ok    mythic_dawn/mythic_sun_archer/death declares both team takes
+ok    mythic_dawn/mythic_sun_archer/death/blue frame 00 exists
+ok    mythic_dawn/mythic_sun_archer/death/blue frame 01 exists
+ok    mythic_dawn/mythic_sun_archer/death/blue frame 02 exists
+ok    mythic_dawn/mythic_sun_archer/death/blue frame 03 exists
+ok    mythic_dawn/mythic_sun_archer/death/orange frame 00 exists
+ok    mythic_dawn/mythic_sun_archer/death/orange frame 01 exists
+ok    mythic_dawn/mythic_sun_archer/death/orange frame 02 exists
+ok    mythic_dawn/mythic_sun_archer/death/orange frame 03 exists
+ok    mythic_dawn/mythic_minotaur exists in units.json
+ok    mythic_dawn/mythic_minotaur declares its era index
+ok    mythic_dawn/mythic_minotaur resolves sheet 'mythic_siege' in the manifest
+ok    mythic_dawn/mythic_minotaur/mythic_siege has non-empty animation state definitions
+ok    mythic_dawn/mythic_minotaur/idle state definition is non-empty
+ok    mythic_dawn/mythic_minotaur/idle declares a positive frame count
+ok    mythic_dawn/mythic_minotaur/idle declares both team takes
+ok    mythic_dawn/mythic_minotaur/idle/blue frame 00 exists
+ok    mythic_dawn/mythic_minotaur/idle/blue frame 01 exists
+ok    mythic_dawn/mythic_minotaur/idle/blue frame 02 exists
+ok    mythic_dawn/mythic_minotaur/idle/blue frame 03 exists
+ok    mythic_dawn/mythic_minotaur/idle/orange frame 00 exists
+ok    mythic_dawn/mythic_minotaur/idle/orange frame 01 exists
+ok    mythic_dawn/mythic_minotaur/idle/orange frame 02 exists
+ok    mythic_dawn/mythic_minotaur/idle/orange frame 03 exists
+ok    mythic_dawn/mythic_minotaur/walk state definition is non-empty
+ok    mythic_dawn/mythic_minotaur/walk declares a positive frame count
+ok    mythic_dawn/mythic_minotaur/walk declares both team takes
+ok    mythic_dawn/mythic_minotaur/walk/blue frame 00 exists
+ok    mythic_dawn/mythic_minotaur/walk/blue frame 01 exists
+ok    mythic_dawn/mythic_minotaur/walk/blue frame 02 exists
+ok    mythic_dawn/mythic_minotaur/walk/blue frame 03 exists
+ok    mythic_dawn/mythic_minotaur/walk/blue frame 04 exists
+ok    mythic_dawn/mythic_minotaur/walk/blue frame 05 exists
+ok    mythic_dawn/mythic_minotaur/walk/blue frame 06 exists
+ok    mythic_dawn/mythic_minotaur/walk/blue frame 07 exists
+ok    mythic_dawn/mythic_minotaur/walk/orange frame 00 exists
+ok    mythic_dawn/mythic_minotaur/walk/orange frame 01 exists
+ok    mythic_dawn/mythic_minotaur/walk/orange frame 02 exists
+ok    mythic_dawn/mythic_minotaur/walk/orange frame 03 exists
+ok    mythic_dawn/mythic_minotaur/walk/orange frame 04 exists
+ok    mythic_dawn/mythic_minotaur/walk/orange frame 05 exists
+ok    mythic_dawn/mythic_minotaur/walk/orange frame 06 exists
+ok    mythic_dawn/mythic_minotaur/walk/orange frame 07 exists
+ok    mythic_dawn/mythic_minotaur/attack state definition is non-empty
+ok    mythic_dawn/mythic_minotaur/attack declares a positive frame count
+ok    mythic_dawn/mythic_minotaur/attack declares both team takes
+ok    mythic_dawn/mythic_minotaur/attack/blue frame 00 exists
+ok    mythic_dawn/mythic_minotaur/attack/blue frame 01 exists
+ok    mythic_dawn/mythic_minotaur/attack/blue frame 02 exists
+ok    mythic_dawn/mythic_minotaur/attack/blue frame 03 exists
+ok    mythic_dawn/mythic_minotaur/attack/blue frame 04 exists
+ok    mythic_dawn/mythic_minotaur/attack/orange frame 00 exists
+ok    mythic_dawn/mythic_minotaur/attack/orange frame 01 exists
+ok    mythic_dawn/mythic_minotaur/attack/orange frame 02 exists
+ok    mythic_dawn/mythic_minotaur/attack/orange frame 03 exists
+ok    mythic_dawn/mythic_minotaur/attack/orange frame 04 exists
+ok    mythic_dawn/mythic_minotaur/hit state definition is non-empty
+ok    mythic_dawn/mythic_minotaur/hit declares a positive frame count
+ok    mythic_dawn/mythic_minotaur/hit declares both team takes
+ok    mythic_dawn/mythic_minotaur/hit/blue frame 00 exists
+ok    mythic_dawn/mythic_minotaur/hit/blue frame 01 exists
+ok    mythic_dawn/mythic_minotaur/hit/blue frame 02 exists
+ok    mythic_dawn/mythic_minotaur/hit/orange frame 00 exists
+ok    mythic_dawn/mythic_minotaur/hit/orange frame 01 exists
+ok    mythic_dawn/mythic_minotaur/hit/orange frame 02 exists
+ok    mythic_dawn/mythic_minotaur/death state definition is non-empty
+ok    mythic_dawn/mythic_minotaur/death declares a positive frame count
+ok    mythic_dawn/mythic_minotaur/death declares both team takes
+ok    mythic_dawn/mythic_minotaur/death/blue frame 00 exists
+ok    mythic_dawn/mythic_minotaur/death/blue frame 01 exists
+ok    mythic_dawn/mythic_minotaur/death/blue frame 02 exists
+ok    mythic_dawn/mythic_minotaur/death/blue frame 03 exists
+ok    mythic_dawn/mythic_minotaur/death/orange frame 00 exists
+ok    mythic_dawn/mythic_minotaur/death/orange frame 01 exists
+ok    mythic_dawn/mythic_minotaur/death/orange frame 02 exists
+ok    mythic_dawn/mythic_minotaur/death/orange frame 03 exists
+ok    era iron_empire fields a roster of three units
+ok    iron_empire/shield_legionary exists in units.json
+ok    iron_empire/shield_legionary declares its era index
+ok    iron_empire/shield_legionary resolves sheet 'mythic_melee' in the manifest
+ok    iron_empire/shield_legionary/mythic_melee has non-empty animation state definitions
+ok    iron_empire/shield_legionary/idle state definition is non-empty
+ok    iron_empire/shield_legionary/idle declares a positive frame count
+ok    iron_empire/shield_legionary/idle declares both team takes
+ok    iron_empire/shield_legionary/idle/blue frame 00 exists
+ok    iron_empire/shield_legionary/idle/blue frame 01 exists
+ok    iron_empire/shield_legionary/idle/blue frame 02 exists
+ok    iron_empire/shield_legionary/idle/blue frame 03 exists
+ok    iron_empire/shield_legionary/idle/orange frame 00 exists
+ok    iron_empire/shield_legionary/idle/orange frame 01 exists
+ok    iron_empire/shield_legionary/idle/orange frame 02 exists
+ok    iron_empire/shield_legionary/idle/orange frame 03 exists
+ok    iron_empire/shield_legionary/walk state definition is non-empty
+ok    iron_empire/shield_legionary/walk declares a positive frame count
+ok    iron_empire/shield_legionary/walk declares both team takes
+ok    iron_empire/shield_legionary/walk/blue frame 00 exists
+ok    iron_empire/shield_legionary/walk/blue frame 01 exists
+ok    iron_empire/shield_legionary/walk/blue frame 02 exists
+ok    iron_empire/shield_legionary/walk/blue frame 03 exists
+ok    iron_empire/shield_legionary/walk/blue frame 04 exists
+ok    iron_empire/shield_legionary/walk/blue frame 05 exists
+ok    iron_empire/shield_legionary/walk/blue frame 06 exists
+ok    iron_empire/shield_legionary/walk/blue frame 07 exists
+ok    iron_empire/shield_legionary/walk/orange frame 00 exists
+ok    iron_empire/shield_legionary/walk/orange frame 01 exists
+ok    iron_empire/shield_legionary/walk/orange frame 02 exists
+ok    iron_empire/shield_legionary/walk/orange frame 03 exists
+ok    iron_empire/shield_legionary/walk/orange frame 04 exists
+ok    iron_empire/shield_legionary/walk/orange frame 05 exists
+ok    iron_empire/shield_legionary/walk/orange frame 06 exists
+ok    iron_empire/shield_legionary/walk/orange frame 07 exists
+ok    iron_empire/shield_legionary/attack state definition is non-empty
+ok    iron_empire/shield_legionary/attack declares a positive frame count
+ok    iron_empire/shield_legionary/attack declares both team takes
+ok    iron_empire/shield_legionary/attack/blue frame 00 exists
+ok    iron_empire/shield_legionary/attack/blue frame 01 exists
+ok    iron_empire/shield_legionary/attack/blue frame 02 exists
+ok    iron_empire/shield_legionary/attack/blue frame 03 exists
+ok    iron_empire/shield_legionary/attack/blue frame 04 exists
+ok    iron_empire/shield_legionary/attack/orange frame 00 exists
+ok    iron_empire/shield_legionary/attack/orange frame 01 exists
+ok    iron_empire/shield_legionary/attack/orange frame 02 exists
+ok    iron_empire/shield_legionary/attack/orange frame 03 exists
+ok    iron_empire/shield_legionary/attack/orange frame 04 exists
+ok    iron_empire/shield_legionary/hit state definition is non-empty
+ok    iron_empire/shield_legionary/hit declares a positive frame count
+ok    iron_empire/shield_legionary/hit declares both team takes
+ok    iron_empire/shield_legionary/hit/blue frame 00 exists
+ok    iron_empire/shield_legionary/hit/blue frame 01 exists
+ok    iron_empire/shield_legionary/hit/blue frame 02 exists
+ok    iron_empire/shield_legionary/hit/orange frame 00 exists
+ok    iron_empire/shield_legionary/hit/orange frame 01 exists
+ok    iron_empire/shield_legionary/hit/orange frame 02 exists
+ok    iron_empire/shield_legionary/death state definition is non-empty
+ok    iron_empire/shield_legionary/death declares a positive frame count
+ok    iron_empire/shield_legionary/death declares both team takes
+ok    iron_empire/shield_legionary/death/blue frame 00 exists
+ok    iron_empire/shield_legionary/death/blue frame 01 exists
+ok    iron_empire/shield_legionary/death/blue frame 02 exists
+ok    iron_empire/shield_legionary/death/blue frame 03 exists
+ok    iron_empire/shield_legionary/death/orange frame 00 exists
+ok    iron_empire/shield_legionary/death/orange frame 01 exists
+ok    iron_empire/shield_legionary/death/orange frame 02 exists
+ok    iron_empire/shield_legionary/death/orange frame 03 exists
+ok    iron_empire/iron_archer exists in units.json
+ok    iron_empire/iron_archer declares its era index
+ok    iron_empire/iron_archer resolves sheet 'mythic_ranged' in the manifest
+ok    iron_empire/iron_archer/mythic_ranged has non-empty animation state definitions
+ok    iron_empire/iron_archer/idle state definition is non-empty
+ok    iron_empire/iron_archer/idle declares a positive frame count
+ok    iron_empire/iron_archer/idle declares both team takes
+ok    iron_empire/iron_archer/idle/blue frame 00 exists
+ok    iron_empire/iron_archer/idle/blue frame 01 exists
+ok    iron_empire/iron_archer/idle/blue frame 02 exists
+ok    iron_empire/iron_archer/idle/blue frame 03 exists
+ok    iron_empire/iron_archer/idle/orange frame 00 exists
+ok    iron_empire/iron_archer/idle/orange frame 01 exists
+ok    iron_empire/iron_archer/idle/orange frame 02 exists
+ok    iron_empire/iron_archer/idle/orange frame 03 exists
+ok    iron_empire/iron_archer/walk state definition is non-empty
+ok    iron_empire/iron_archer/walk declares a positive frame count
+ok    iron_empire/iron_archer/walk declares both team takes
+ok    iron_empire/iron_archer/walk/blue frame 00 exists
+ok    iron_empire/iron_archer/walk/blue frame 01 exists
+ok    iron_empire/iron_archer/walk/blue frame 02 exists
+ok    iron_empire/iron_archer/walk/blue frame 03 exists
+ok    iron_empire/iron_archer/walk/blue frame 04 exists
+ok    iron_empire/iron_archer/walk/blue frame 05 exists
+ok    iron_empire/iron_archer/walk/blue frame 06 exists
+ok    iron_empire/iron_archer/walk/blue frame 07 exists
+ok    iron_empire/iron_archer/walk/orange frame 00 exists
+ok    iron_empire/iron_archer/walk/orange frame 01 exists
+ok    iron_empire/iron_archer/walk/orange frame 02 exists
+ok    iron_empire/iron_archer/walk/orange frame 03 exists
+ok    iron_empire/iron_archer/walk/orange frame 04 exists
+ok    iron_empire/iron_archer/walk/orange frame 05 exists
+ok    iron_empire/iron_archer/walk/orange frame 06 exists
+ok    iron_empire/iron_archer/walk/orange frame 07 exists
+ok    iron_empire/iron_archer/attack state definition is non-empty
+ok    iron_empire/iron_archer/attack declares a positive frame count
+ok    iron_empire/iron_archer/attack declares both team takes
+ok    iron_empire/iron_archer/attack/blue frame 00 exists
+ok    iron_empire/iron_archer/attack/blue frame 01 exists
+ok    iron_empire/iron_archer/attack/blue frame 02 exists
+ok    iron_empire/iron_archer/attack/blue frame 03 exists
+ok    iron_empire/iron_archer/attack/blue frame 04 exists
+ok    iron_empire/iron_archer/attack/orange frame 00 exists
+ok    iron_empire/iron_archer/attack/orange frame 01 exists
+ok    iron_empire/iron_archer/attack/orange frame 02 exists
+ok    iron_empire/iron_archer/attack/orange frame 03 exists
+ok    iron_empire/iron_archer/attack/orange frame 04 exists
+ok    iron_empire/iron_archer/hit state definition is non-empty
+ok    iron_empire/iron_archer/hit declares a positive frame count
+ok    iron_empire/iron_archer/hit declares both team takes
+ok    iron_empire/iron_archer/hit/blue frame 00 exists
+ok    iron_empire/iron_archer/hit/blue frame 01 exists
+ok    iron_empire/iron_archer/hit/blue frame 02 exists
+ok    iron_empire/iron_archer/hit/orange frame 00 exists
+ok    iron_empire/iron_archer/hit/orange frame 01 exists
+ok    iron_empire/iron_archer/hit/orange frame 02 exists
+ok    iron_empire/iron_archer/death state definition is non-empty
+ok    iron_empire/iron_archer/death declares a positive frame count
+ok    iron_empire/iron_archer/death declares both team takes
+ok    iron_empire/iron_archer/death/blue frame 00 exists
+ok    iron_empire/iron_archer/death/blue frame 01 exists
+ok    iron_empire/iron_archer/death/blue frame 02 exists
+ok    iron_empire/iron_archer/death/blue frame 03 exists
+ok    iron_empire/iron_archer/death/orange frame 00 exists
+ok    iron_empire/iron_archer/death/orange frame 01 exists
+ok    iron_empire/iron_archer/death/orange frame 02 exists
+ok    iron_empire/iron_archer/death/orange frame 03 exists
+ok    iron_empire/war_elephant exists in units.json
+ok    iron_empire/war_elephant declares its era index
+ok    iron_empire/war_elephant resolves sheet 'mythic_siege' in the manifest
+ok    iron_empire/war_elephant/mythic_siege has non-empty animation state definitions
+ok    iron_empire/war_elephant/idle state definition is non-empty
+ok    iron_empire/war_elephant/idle declares a positive frame count
+ok    iron_empire/war_elephant/idle declares both team takes
+ok    iron_empire/war_elephant/idle/blue frame 00 exists
+ok    iron_empire/war_elephant/idle/blue frame 01 exists
+ok    iron_empire/war_elephant/idle/blue frame 02 exists
+ok    iron_empire/war_elephant/idle/blue frame 03 exists
+ok    iron_empire/war_elephant/idle/orange frame 00 exists
+ok    iron_empire/war_elephant/idle/orange frame 01 exists
+ok    iron_empire/war_elephant/idle/orange frame 02 exists
+ok    iron_empire/war_elephant/idle/orange frame 03 exists
+ok    iron_empire/war_elephant/walk state definition is non-empty
+ok    iron_empire/war_elephant/walk declares a positive frame count
+ok    iron_empire/war_elephant/walk declares both team takes
+ok    iron_empire/war_elephant/walk/blue frame 00 exists
+ok    iron_empire/war_elephant/walk/blue frame 01 exists
+ok    iron_empire/war_elephant/walk/blue frame 02 exists
+ok    iron_empire/war_elephant/walk/blue frame 03 exists
+ok    iron_empire/war_elephant/walk/blue frame 04 exists
+ok    iron_empire/war_elephant/walk/blue frame 05 exists
+ok    iron_empire/war_elephant/walk/blue frame 06 exists
+ok    iron_empire/war_elephant/walk/blue frame 07 exists
+ok    iron_empire/war_elephant/walk/orange frame 00 exists
+ok    iron_empire/war_elephant/walk/orange frame 01 exists
+ok    iron_empire/war_elephant/walk/orange frame 02 exists
+ok    iron_empire/war_elephant/walk/orange frame 03 exists
+ok    iron_empire/war_elephant/walk/orange frame 04 exists
+ok    iron_empire/war_elephant/walk/orange frame 05 exists
+ok    iron_empire/war_elephant/walk/orange frame 06 exists
+ok    iron_empire/war_elephant/walk/orange frame 07 exists
+ok    iron_empire/war_elephant/attack state definition is non-empty
+ok    iron_empire/war_elephant/attack declares a positive frame count
+ok    iron_empire/war_elephant/attack declares both team takes
+ok    iron_empire/war_elephant/attack/blue frame 00 exists
+ok    iron_empire/war_elephant/attack/blue frame 01 exists
+ok    iron_empire/war_elephant/attack/blue frame 02 exists
+ok    iron_empire/war_elephant/attack/blue frame 03 exists
+ok    iron_empire/war_elephant/attack/blue frame 04 exists
+ok    iron_empire/war_elephant/attack/orange frame 00 exists
+ok    iron_empire/war_elephant/attack/orange frame 01 exists
+ok    iron_empire/war_elephant/attack/orange frame 02 exists
+ok    iron_empire/war_elephant/attack/orange frame 03 exists
+ok    iron_empire/war_elephant/attack/orange frame 04 exists
+ok    iron_empire/war_elephant/hit state definition is non-empty
+ok    iron_empire/war_elephant/hit declares a positive frame count
+ok    iron_empire/war_elephant/hit declares both team takes
+ok    iron_empire/war_elephant/hit/blue frame 00 exists
+ok    iron_empire/war_elephant/hit/blue frame 01 exists
+ok    iron_empire/war_elephant/hit/blue frame 02 exists
+ok    iron_empire/war_elephant/hit/orange frame 00 exists
+ok    iron_empire/war_elephant/hit/orange frame 01 exists
+ok    iron_empire/war_elephant/hit/orange frame 02 exists
+ok    iron_empire/war_elephant/death state definition is non-empty
+ok    iron_empire/war_elephant/death declares a positive frame count
+ok    iron_empire/war_elephant/death declares both team takes
+ok    iron_empire/war_elephant/death/blue frame 00 exists
+ok    iron_empire/war_elephant/death/blue frame 01 exists
+ok    iron_empire/war_elephant/death/blue frame 02 exists
+ok    iron_empire/war_elephant/death/blue frame 03 exists
+ok    iron_empire/war_elephant/death/orange frame 00 exists
+ok    iron_empire/war_elephant/death/orange frame 01 exists
+ok    iron_empire/war_elephant/death/orange frame 02 exists
+ok    iron_empire/war_elephant/death/orange frame 03 exists
+ok    era arcane_empire fields a roster of three units
+ok    arcane_empire/arcane_paladin exists in units.json
+ok    arcane_empire/arcane_paladin declares its era index
+ok    arcane_empire/arcane_paladin resolves sheet 'arcane_melee' in the manifest
+ok    arcane_empire/arcane_paladin/arcane_melee has non-empty animation state definitions
+ok    arcane_empire/arcane_paladin/idle state definition is non-empty
+ok    arcane_empire/arcane_paladin/idle declares a positive frame count
+ok    arcane_empire/arcane_paladin/idle declares both team takes
+ok    arcane_empire/arcane_paladin/idle/blue frame 00 exists
+ok    arcane_empire/arcane_paladin/idle/blue frame 01 exists
+ok    arcane_empire/arcane_paladin/idle/blue frame 02 exists
+ok    arcane_empire/arcane_paladin/idle/blue frame 03 exists
+ok    arcane_empire/arcane_paladin/idle/orange frame 00 exists
+ok    arcane_empire/arcane_paladin/idle/orange frame 01 exists
+ok    arcane_empire/arcane_paladin/idle/orange frame 02 exists
+ok    arcane_empire/arcane_paladin/idle/orange frame 03 exists
+ok    arcane_empire/arcane_paladin/walk state definition is non-empty
+ok    arcane_empire/arcane_paladin/walk declares a positive frame count
+ok    arcane_empire/arcane_paladin/walk declares both team takes
+ok    arcane_empire/arcane_paladin/walk/blue frame 00 exists
+ok    arcane_empire/arcane_paladin/walk/blue frame 01 exists
+ok    arcane_empire/arcane_paladin/walk/blue frame 02 exists
+ok    arcane_empire/arcane_paladin/walk/blue frame 03 exists
+ok    arcane_empire/arcane_paladin/walk/blue frame 04 exists
+ok    arcane_empire/arcane_paladin/walk/blue frame 05 exists
+ok    arcane_empire/arcane_paladin/walk/blue frame 06 exists
+ok    arcane_empire/arcane_paladin/walk/blue frame 07 exists
+ok    arcane_empire/arcane_paladin/walk/orange frame 00 exists
+ok    arcane_empire/arcane_paladin/walk/orange frame 01 exists
+ok    arcane_empire/arcane_paladin/walk/orange frame 02 exists
+ok    arcane_empire/arcane_paladin/walk/orange frame 03 exists
+ok    arcane_empire/arcane_paladin/walk/orange frame 04 exists
+ok    arcane_empire/arcane_paladin/walk/orange frame 05 exists
+ok    arcane_empire/arcane_paladin/walk/orange frame 06 exists
+ok    arcane_empire/arcane_paladin/walk/orange frame 07 exists
+ok    arcane_empire/arcane_paladin/attack state definition is non-empty
+ok    arcane_empire/arcane_paladin/attack declares a positive frame count
+ok    arcane_empire/arcane_paladin/attack declares both team takes
+ok    arcane_empire/arcane_paladin/attack/blue frame 00 exists
+ok    arcane_empire/arcane_paladin/attack/blue frame 01 exists
+ok    arcane_empire/arcane_paladin/attack/blue frame 02 exists
+ok    arcane_empire/arcane_paladin/attack/blue frame 03 exists
+ok    arcane_empire/arcane_paladin/attack/blue frame 04 exists
+ok    arcane_empire/arcane_paladin/attack/orange frame 00 exists
+ok    arcane_empire/arcane_paladin/attack/orange frame 01 exists
+ok    arcane_empire/arcane_paladin/attack/orange frame 02 exists
+ok    arcane_empire/arcane_paladin/attack/orange frame 03 exists
+ok    arcane_empire/arcane_paladin/attack/orange frame 04 exists
+ok    arcane_empire/arcane_paladin/hit state definition is non-empty
+ok    arcane_empire/arcane_paladin/hit declares a positive frame count
+ok    arcane_empire/arcane_paladin/hit declares both team takes
+ok    arcane_empire/arcane_paladin/hit/blue frame 00 exists
+ok    arcane_empire/arcane_paladin/hit/blue frame 01 exists
+ok    arcane_empire/arcane_paladin/hit/blue frame 02 exists
+ok    arcane_empire/arcane_paladin/hit/orange frame 00 exists
+ok    arcane_empire/arcane_paladin/hit/orange frame 01 exists
+ok    arcane_empire/arcane_paladin/hit/orange frame 02 exists
+ok    arcane_empire/arcane_paladin/death state definition is non-empty
+ok    arcane_empire/arcane_paladin/death declares a positive frame count
+ok    arcane_empire/arcane_paladin/death declares both team takes
+ok    arcane_empire/arcane_paladin/death/blue frame 00 exists
+ok    arcane_empire/arcane_paladin/death/blue frame 01 exists
+ok    arcane_empire/arcane_paladin/death/blue frame 02 exists
+ok    arcane_empire/arcane_paladin/death/blue frame 03 exists
+ok    arcane_empire/arcane_paladin/death/orange frame 00 exists
+ok    arcane_empire/arcane_paladin/death/orange frame 01 exists
+ok    arcane_empire/arcane_paladin/death/orange frame 02 exists
+ok    arcane_empire/arcane_paladin/death/orange frame 03 exists
+ok    arcane_empire/arcane_alchemist exists in units.json
+ok    arcane_empire/arcane_alchemist declares its era index
+ok    arcane_empire/arcane_alchemist resolves sheet 'arcane_ranged' in the manifest
+ok    arcane_empire/arcane_alchemist/arcane_ranged has non-empty animation state definitions
+ok    arcane_empire/arcane_alchemist/idle state definition is non-empty
+ok    arcane_empire/arcane_alchemist/idle declares a positive frame count
+ok    arcane_empire/arcane_alchemist/idle declares both team takes
+ok    arcane_empire/arcane_alchemist/idle/blue frame 00 exists
+ok    arcane_empire/arcane_alchemist/idle/blue frame 01 exists
+ok    arcane_empire/arcane_alchemist/idle/blue frame 02 exists
+ok    arcane_empire/arcane_alchemist/idle/blue frame 03 exists
+ok    arcane_empire/arcane_alchemist/idle/orange frame 00 exists
+ok    arcane_empire/arcane_alchemist/idle/orange frame 01 exists
+ok    arcane_empire/arcane_alchemist/idle/orange frame 02 exists
+ok    arcane_empire/arcane_alchemist/idle/orange frame 03 exists
+ok    arcane_empire/arcane_alchemist/walk state definition is non-empty
+ok    arcane_empire/arcane_alchemist/walk declares a positive frame count
+ok    arcane_empire/arcane_alchemist/walk declares both team takes
+ok    arcane_empire/arcane_alchemist/walk/blue frame 00 exists
+ok    arcane_empire/arcane_alchemist/walk/blue frame 01 exists
+ok    arcane_empire/arcane_alchemist/walk/blue frame 02 exists
+ok    arcane_empire/arcane_alchemist/walk/blue frame 03 exists
+ok    arcane_empire/arcane_alchemist/walk/blue frame 04 exists
+ok    arcane_empire/arcane_alchemist/walk/blue frame 05 exists
+ok    arcane_empire/arcane_alchemist/walk/blue frame 06 exists
+ok    arcane_empire/arcane_alchemist/walk/blue frame 07 exists
+ok    arcane_empire/arcane_alchemist/walk/orange frame 00 exists
+ok    arcane_empire/arcane_alchemist/walk/orange frame 01 exists
+ok    arcane_empire/arcane_alchemist/walk/orange frame 02 exists
+ok    arcane_empire/arcane_alchemist/walk/orange frame 03 exists
+ok    arcane_empire/arcane_alchemist/walk/orange frame 04 exists
+ok    arcane_empire/arcane_alchemist/walk/orange frame 05 exists
+ok    arcane_empire/arcane_alchemist/walk/orange frame 06 exists
+ok    arcane_empire/arcane_alchemist/walk/orange frame 07 exists
+ok    arcane_empire/arcane_alchemist/attack state definition is non-empty
+ok    arcane_empire/arcane_alchemist/attack declares a positive frame count
+ok    arcane_empire/arcane_alchemist/attack declares both team takes
+ok    arcane_empire/arcane_alchemist/attack/blue frame 00 exists
+ok    arcane_empire/arcane_alchemist/attack/blue frame 01 exists
+ok    arcane_empire/arcane_alchemist/attack/blue frame 02 exists
+ok    arcane_empire/arcane_alchemist/attack/blue frame 03 exists
+ok    arcane_empire/arcane_alchemist/attack/blue frame 04 exists
+ok    arcane_empire/arcane_alchemist/attack/orange frame 00 exists
+ok    arcane_empire/arcane_alchemist/attack/orange frame 01 exists
+ok    arcane_empire/arcane_alchemist/attack/orange frame 02 exists
+ok    arcane_empire/arcane_alchemist/attack/orange frame 03 exists
+ok    arcane_empire/arcane_alchemist/attack/orange frame 04 exists
+ok    arcane_empire/arcane_alchemist/hit state definition is non-empty
+ok    arcane_empire/arcane_alchemist/hit declares a positive frame count
+ok    arcane_empire/arcane_alchemist/hit declares both team takes
+ok    arcane_empire/arcane_alchemist/hit/blue frame 00 exists
+ok    arcane_empire/arcane_alchemist/hit/blue frame 01 exists
+ok    arcane_empire/arcane_alchemist/hit/blue frame 02 exists
+ok    arcane_empire/arcane_alchemist/hit/orange frame 00 exists
+ok    arcane_empire/arcane_alchemist/hit/orange frame 01 exists
+ok    arcane_empire/arcane_alchemist/hit/orange frame 02 exists
+ok    arcane_empire/arcane_alchemist/death state definition is non-empty
+ok    arcane_empire/arcane_alchemist/death declares a positive frame count
+ok    arcane_empire/arcane_alchemist/death declares both team takes
+ok    arcane_empire/arcane_alchemist/death/blue frame 00 exists
+ok    arcane_empire/arcane_alchemist/death/blue frame 01 exists
+ok    arcane_empire/arcane_alchemist/death/blue frame 02 exists
+ok    arcane_empire/arcane_alchemist/death/blue frame 03 exists
+ok    arcane_empire/arcane_alchemist/death/orange frame 00 exists
+ok    arcane_empire/arcane_alchemist/death/orange frame 01 exists
+ok    arcane_empire/arcane_alchemist/death/orange frame 02 exists
+ok    arcane_empire/arcane_alchemist/death/orange frame 03 exists
+ok    arcane_empire/arcane_automaton exists in units.json
+ok    arcane_empire/arcane_automaton declares its era index
+ok    arcane_empire/arcane_automaton resolves sheet 'arcane_siege' in the manifest
+ok    arcane_empire/arcane_automaton/arcane_siege has non-empty animation state definitions
+ok    arcane_empire/arcane_automaton/idle state definition is non-empty
+ok    arcane_empire/arcane_automaton/idle declares a positive frame count
+ok    arcane_empire/arcane_automaton/idle declares both team takes
+ok    arcane_empire/arcane_automaton/idle/blue frame 00 exists
+ok    arcane_empire/arcane_automaton/idle/blue frame 01 exists
+ok    arcane_empire/arcane_automaton/idle/blue frame 02 exists
+ok    arcane_empire/arcane_automaton/idle/blue frame 03 exists
+ok    arcane_empire/arcane_automaton/idle/orange frame 00 exists
+ok    arcane_empire/arcane_automaton/idle/orange frame 01 exists
+ok    arcane_empire/arcane_automaton/idle/orange frame 02 exists
+ok    arcane_empire/arcane_automaton/idle/orange frame 03 exists
+ok    arcane_empire/arcane_automaton/walk state definition is non-empty
+ok    arcane_empire/arcane_automaton/walk declares a positive frame count
+ok    arcane_empire/arcane_automaton/walk declares both team takes
+ok    arcane_empire/arcane_automaton/walk/blue frame 00 exists
+ok    arcane_empire/arcane_automaton/walk/blue frame 01 exists
+ok    arcane_empire/arcane_automaton/walk/blue frame 02 exists
+ok    arcane_empire/arcane_automaton/walk/blue frame 03 exists
+ok    arcane_empire/arcane_automaton/walk/blue frame 04 exists
+ok    arcane_empire/arcane_automaton/walk/blue frame 05 exists
+ok    arcane_empire/arcane_automaton/walk/blue frame 06 exists
+ok    arcane_empire/arcane_automaton/walk/blue frame 07 exists
+ok    arcane_empire/arcane_automaton/walk/orange frame 00 exists
+ok    arcane_empire/arcane_automaton/walk/orange frame 01 exists
+ok    arcane_empire/arcane_automaton/walk/orange frame 02 exists
+ok    arcane_empire/arcane_automaton/walk/orange frame 03 exists
+ok    arcane_empire/arcane_automaton/walk/orange frame 04 exists
+ok    arcane_empire/arcane_automaton/walk/orange frame 05 exists
+ok    arcane_empire/arcane_automaton/walk/orange frame 06 exists
+ok    arcane_empire/arcane_automaton/walk/orange frame 07 exists
+ok    arcane_empire/arcane_automaton/attack state definition is non-empty
+ok    arcane_empire/arcane_automaton/attack declares a positive frame count
+ok    arcane_empire/arcane_automaton/attack declares both team takes
+ok    arcane_empire/arcane_automaton/attack/blue frame 00 exists
+ok    arcane_empire/arcane_automaton/attack/blue frame 01 exists
+ok    arcane_empire/arcane_automaton/attack/blue frame 02 exists
+ok    arcane_empire/arcane_automaton/attack/blue frame 03 exists
+ok    arcane_empire/arcane_automaton/attack/blue frame 04 exists
+ok    arcane_empire/arcane_automaton/attack/orange frame 00 exists
+ok    arcane_empire/arcane_automaton/attack/orange frame 01 exists
+ok    arcane_empire/arcane_automaton/attack/orange frame 02 exists
+ok    arcane_empire/arcane_automaton/attack/orange frame 03 exists
+ok    arcane_empire/arcane_automaton/attack/orange frame 04 exists
+ok    arcane_empire/arcane_automaton/hit state definition is non-empty
+ok    arcane_empire/arcane_automaton/hit declares a positive frame count
+ok    arcane_empire/arcane_automaton/hit declares both team takes
+ok    arcane_empire/arcane_automaton/hit/blue frame 00 exists
+ok    arcane_empire/arcane_automaton/hit/blue frame 01 exists
+ok    arcane_empire/arcane_automaton/hit/blue frame 02 exists
+ok    arcane_empire/arcane_automaton/hit/orange frame 00 exists
+ok    arcane_empire/arcane_automaton/hit/orange frame 01 exists
+ok    arcane_empire/arcane_automaton/hit/orange frame 02 exists
+ok    arcane_empire/arcane_automaton/death state definition is non-empty
+ok    arcane_empire/arcane_automaton/death declares a positive frame count
+ok    arcane_empire/arcane_automaton/death declares both team takes
+ok    arcane_empire/arcane_automaton/death/blue frame 00 exists
+ok    arcane_empire/arcane_automaton/death/blue frame 01 exists
+ok    arcane_empire/arcane_automaton/death/blue frame 02 exists
+ok    arcane_empire/arcane_automaton/death/blue frame 03 exists
+ok    arcane_empire/arcane_automaton/death/orange frame 00 exists
+ok    arcane_empire/arcane_automaton/death/orange frame 01 exists
+ok    arcane_empire/arcane_automaton/death/orange frame 02 exists
+ok    arcane_empire/arcane_automaton/death/orange frame 03 exists
+ok    era gunpowder_age fields a roster of three units
+ok    gunpowder_age/pike_guard exists in units.json
+ok    gunpowder_age/pike_guard declares its era index
+ok    gunpowder_age/pike_guard resolves sheet 'arcane_melee' in the manifest
+ok    gunpowder_age/pike_guard/arcane_melee has non-empty animation state definitions
+ok    gunpowder_age/pike_guard/idle state definition is non-empty
+ok    gunpowder_age/pike_guard/idle declares a positive frame count
+ok    gunpowder_age/pike_guard/idle declares both team takes
+ok    gunpowder_age/pike_guard/idle/blue frame 00 exists
+ok    gunpowder_age/pike_guard/idle/blue frame 01 exists
+ok    gunpowder_age/pike_guard/idle/blue frame 02 exists
+ok    gunpowder_age/pike_guard/idle/blue frame 03 exists
+ok    gunpowder_age/pike_guard/idle/orange frame 00 exists
+ok    gunpowder_age/pike_guard/idle/orange frame 01 exists
+ok    gunpowder_age/pike_guard/idle/orange frame 02 exists
+ok    gunpowder_age/pike_guard/idle/orange frame 03 exists
+ok    gunpowder_age/pike_guard/walk state definition is non-empty
+ok    gunpowder_age/pike_guard/walk declares a positive frame count
+ok    gunpowder_age/pike_guard/walk declares both team takes
+ok    gunpowder_age/pike_guard/walk/blue frame 00 exists
+ok    gunpowder_age/pike_guard/walk/blue frame 01 exists
+ok    gunpowder_age/pike_guard/walk/blue frame 02 exists
+ok    gunpowder_age/pike_guard/walk/blue frame 03 exists
+ok    gunpowder_age/pike_guard/walk/blue frame 04 exists
+ok    gunpowder_age/pike_guard/walk/blue frame 05 exists
+ok    gunpowder_age/pike_guard/walk/blue frame 06 exists
+ok    gunpowder_age/pike_guard/walk/blue frame 07 exists
+ok    gunpowder_age/pike_guard/walk/orange frame 00 exists
+ok    gunpowder_age/pike_guard/walk/orange frame 01 exists
+ok    gunpowder_age/pike_guard/walk/orange frame 02 exists
+ok    gunpowder_age/pike_guard/walk/orange frame 03 exists
+ok    gunpowder_age/pike_guard/walk/orange frame 04 exists
+ok    gunpowder_age/pike_guard/walk/orange frame 05 exists
+ok    gunpowder_age/pike_guard/walk/orange frame 06 exists
+ok    gunpowder_age/pike_guard/walk/orange frame 07 exists
+ok    gunpowder_age/pike_guard/attack state definition is non-empty
+ok    gunpowder_age/pike_guard/attack declares a positive frame count
+ok    gunpowder_age/pike_guard/attack declares both team takes
+ok    gunpowder_age/pike_guard/attack/blue frame 00 exists
+ok    gunpowder_age/pike_guard/attack/blue frame 01 exists
+ok    gunpowder_age/pike_guard/attack/blue frame 02 exists
+ok    gunpowder_age/pike_guard/attack/blue frame 03 exists
+ok    gunpowder_age/pike_guard/attack/blue frame 04 exists
+ok    gunpowder_age/pike_guard/attack/orange frame 00 exists
+ok    gunpowder_age/pike_guard/attack/orange frame 01 exists
+ok    gunpowder_age/pike_guard/attack/orange frame 02 exists
+ok    gunpowder_age/pike_guard/attack/orange frame 03 exists
+ok    gunpowder_age/pike_guard/attack/orange frame 04 exists
+ok    gunpowder_age/pike_guard/hit state definition is non-empty
+ok    gunpowder_age/pike_guard/hit declares a positive frame count
+ok    gunpowder_age/pike_guard/hit declares both team takes
+ok    gunpowder_age/pike_guard/hit/blue frame 00 exists
+ok    gunpowder_age/pike_guard/hit/blue frame 01 exists
+ok    gunpowder_age/pike_guard/hit/blue frame 02 exists
+ok    gunpowder_age/pike_guard/hit/orange frame 00 exists
+ok    gunpowder_age/pike_guard/hit/orange frame 01 exists
+ok    gunpowder_age/pike_guard/hit/orange frame 02 exists
+ok    gunpowder_age/pike_guard/death state definition is non-empty
+ok    gunpowder_age/pike_guard/death declares a positive frame count
+ok    gunpowder_age/pike_guard/death declares both team takes
+ok    gunpowder_age/pike_guard/death/blue frame 00 exists
+ok    gunpowder_age/pike_guard/death/blue frame 01 exists
+ok    gunpowder_age/pike_guard/death/blue frame 02 exists
+ok    gunpowder_age/pike_guard/death/blue frame 03 exists
+ok    gunpowder_age/pike_guard/death/orange frame 00 exists
+ok    gunpowder_age/pike_guard/death/orange frame 01 exists
+ok    gunpowder_age/pike_guard/death/orange frame 02 exists
+ok    gunpowder_age/pike_guard/death/orange frame 03 exists
+ok    gunpowder_age/arquebusier exists in units.json
+ok    gunpowder_age/arquebusier declares its era index
+ok    gunpowder_age/arquebusier resolves sheet 'arcane_ranged' in the manifest
+ok    gunpowder_age/arquebusier/arcane_ranged has non-empty animation state definitions
+ok    gunpowder_age/arquebusier/idle state definition is non-empty
+ok    gunpowder_age/arquebusier/idle declares a positive frame count
+ok    gunpowder_age/arquebusier/idle declares both team takes
+ok    gunpowder_age/arquebusier/idle/blue frame 00 exists
+ok    gunpowder_age/arquebusier/idle/blue frame 01 exists
+ok    gunpowder_age/arquebusier/idle/blue frame 02 exists
+ok    gunpowder_age/arquebusier/idle/blue frame 03 exists
+ok    gunpowder_age/arquebusier/idle/orange frame 00 exists
+ok    gunpowder_age/arquebusier/idle/orange frame 01 exists
+ok    gunpowder_age/arquebusier/idle/orange frame 02 exists
+ok    gunpowder_age/arquebusier/idle/orange frame 03 exists
+ok    gunpowder_age/arquebusier/walk state definition is non-empty
+ok    gunpowder_age/arquebusier/walk declares a positive frame count
+ok    gunpowder_age/arquebusier/walk declares both team takes
+ok    gunpowder_age/arquebusier/walk/blue frame 00 exists
+ok    gunpowder_age/arquebusier/walk/blue frame 01 exists
+ok    gunpowder_age/arquebusier/walk/blue frame 02 exists
+ok    gunpowder_age/arquebusier/walk/blue frame 03 exists
+ok    gunpowder_age/arquebusier/walk/blue frame 04 exists
+ok    gunpowder_age/arquebusier/walk/blue frame 05 exists
+ok    gunpowder_age/arquebusier/walk/blue frame 06 exists
+ok    gunpowder_age/arquebusier/walk/blue frame 07 exists
+ok    gunpowder_age/arquebusier/walk/orange frame 00 exists
+ok    gunpowder_age/arquebusier/walk/orange frame 01 exists
+ok    gunpowder_age/arquebusier/walk/orange frame 02 exists
+ok    gunpowder_age/arquebusier/walk/orange frame 03 exists
+ok    gunpowder_age/arquebusier/walk/orange frame 04 exists
+ok    gunpowder_age/arquebusier/walk/orange frame 05 exists
+ok    gunpowder_age/arquebusier/walk/orange frame 06 exists
+ok    gunpowder_age/arquebusier/walk/orange frame 07 exists
+ok    gunpowder_age/arquebusier/attack state definition is non-empty
+ok    gunpowder_age/arquebusier/attack declares a positive frame count
+ok    gunpowder_age/arquebusier/attack declares both team takes
+ok    gunpowder_age/arquebusier/attack/blue frame 00 exists
+ok    gunpowder_age/arquebusier/attack/blue frame 01 exists
+ok    gunpowder_age/arquebusier/attack/blue frame 02 exists
+ok    gunpowder_age/arquebusier/attack/blue frame 03 exists
+ok    gunpowder_age/arquebusier/attack/blue frame 04 exists
+ok    gunpowder_age/arquebusier/attack/orange frame 00 exists
+ok    gunpowder_age/arquebusier/attack/orange frame 01 exists
+ok    gunpowder_age/arquebusier/attack/orange frame 02 exists
+ok    gunpowder_age/arquebusier/attack/orange frame 03 exists
+ok    gunpowder_age/arquebusier/attack/orange frame 04 exists
+ok    gunpowder_age/arquebusier/hit state definition is non-empty
+ok    gunpowder_age/arquebusier/hit declares a positive frame count
+ok    gunpowder_age/arquebusier/hit declares both team takes
+ok    gunpowder_age/arquebusier/hit/blue frame 00 exists
+ok    gunpowder_age/arquebusier/hit/blue frame 01 exists
+ok    gunpowder_age/arquebusier/hit/blue frame 02 exists
+ok    gunpowder_age/arquebusier/hit/orange frame 00 exists
+ok    gunpowder_age/arquebusier/hit/orange frame 01 exists
+ok    gunpowder_age/arquebusier/hit/orange frame 02 exists
+ok    gunpowder_age/arquebusier/death state definition is non-empty
+ok    gunpowder_age/arquebusier/death declares a positive frame count
+ok    gunpowder_age/arquebusier/death declares both team takes
+ok    gunpowder_age/arquebusier/death/blue frame 00 exists
+ok    gunpowder_age/arquebusier/death/blue frame 01 exists
+ok    gunpowder_age/arquebusier/death/blue frame 02 exists
+ok    gunpowder_age/arquebusier/death/blue frame 03 exists
+ok    gunpowder_age/arquebusier/death/orange frame 00 exists
+ok    gunpowder_age/arquebusier/death/orange frame 01 exists
+ok    gunpowder_age/arquebusier/death/orange frame 02 exists
+ok    gunpowder_age/arquebusier/death/orange frame 03 exists
+ok    gunpowder_age/bombard_crew exists in units.json
+ok    gunpowder_age/bombard_crew declares its era index
+ok    gunpowder_age/bombard_crew resolves sheet 'arcane_siege' in the manifest
+ok    gunpowder_age/bombard_crew/arcane_siege has non-empty animation state definitions
+ok    gunpowder_age/bombard_crew/idle state definition is non-empty
+ok    gunpowder_age/bombard_crew/idle declares a positive frame count
+ok    gunpowder_age/bombard_crew/idle declares both team takes
+ok    gunpowder_age/bombard_crew/idle/blue frame 00 exists
+ok    gunpowder_age/bombard_crew/idle/blue frame 01 exists
+ok    gunpowder_age/bombard_crew/idle/blue frame 02 exists
+ok    gunpowder_age/bombard_crew/idle/blue frame 03 exists
+ok    gunpowder_age/bombard_crew/idle/orange frame 00 exists
+ok    gunpowder_age/bombard_crew/idle/orange frame 01 exists
+ok    gunpowder_age/bombard_crew/idle/orange frame 02 exists
+ok    gunpowder_age/bombard_crew/idle/orange frame 03 exists
+ok    gunpowder_age/bombard_crew/walk state definition is non-empty
+ok    gunpowder_age/bombard_crew/walk declares a positive frame count
+ok    gunpowder_age/bombard_crew/walk declares both team takes
+ok    gunpowder_age/bombard_crew/walk/blue frame 00 exists
+ok    gunpowder_age/bombard_crew/walk/blue frame 01 exists
+ok    gunpowder_age/bombard_crew/walk/blue frame 02 exists
+ok    gunpowder_age/bombard_crew/walk/blue frame 03 exists
+ok    gunpowder_age/bombard_crew/walk/blue frame 04 exists
+ok    gunpowder_age/bombard_crew/walk/blue frame 05 exists
+ok    gunpowder_age/bombard_crew/walk/blue frame 06 exists
+ok    gunpowder_age/bombard_crew/walk/blue frame 07 exists
+ok    gunpowder_age/bombard_crew/walk/orange frame 00 exists
+ok    gunpowder_age/bombard_crew/walk/orange frame 01 exists
+ok    gunpowder_age/bombard_crew/walk/orange frame 02 exists
+ok    gunpowder_age/bombard_crew/walk/orange frame 03 exists
+ok    gunpowder_age/bombard_crew/walk/orange frame 04 exists
+ok    gunpowder_age/bombard_crew/walk/orange frame 05 exists
+ok    gunpowder_age/bombard_crew/walk/orange frame 06 exists
+ok    gunpowder_age/bombard_crew/walk/orange frame 07 exists
+ok    gunpowder_age/bombard_crew/attack state definition is non-empty
+ok    gunpowder_age/bombard_crew/attack declares a positive frame count
+ok    gunpowder_age/bombard_crew/attack declares both team takes
+ok    gunpowder_age/bombard_crew/attack/blue frame 00 exists
+ok    gunpowder_age/bombard_crew/attack/blue frame 01 exists
+ok    gunpowder_age/bombard_crew/attack/blue frame 02 exists
+ok    gunpowder_age/bombard_crew/attack/blue frame 03 exists
+ok    gunpowder_age/bombard_crew/attack/blue frame 04 exists
+ok    gunpowder_age/bombard_crew/attack/orange frame 00 exists
+ok    gunpowder_age/bombard_crew/attack/orange frame 01 exists
+ok    gunpowder_age/bombard_crew/attack/orange frame 02 exists
+ok    gunpowder_age/bombard_crew/attack/orange frame 03 exists
+ok    gunpowder_age/bombard_crew/attack/orange frame 04 exists
+ok    gunpowder_age/bombard_crew/hit state definition is non-empty
+ok    gunpowder_age/bombard_crew/hit declares a positive frame count
+ok    gunpowder_age/bombard_crew/hit declares both team takes
+ok    gunpowder_age/bombard_crew/hit/blue frame 00 exists
+ok    gunpowder_age/bombard_crew/hit/blue frame 01 exists
+ok    gunpowder_age/bombard_crew/hit/blue frame 02 exists
+ok    gunpowder_age/bombard_crew/hit/orange frame 00 exists
+ok    gunpowder_age/bombard_crew/hit/orange frame 01 exists
+ok    gunpowder_age/bombard_crew/hit/orange frame 02 exists
+ok    gunpowder_age/bombard_crew/death state definition is non-empty
+ok    gunpowder_age/bombard_crew/death declares a positive frame count
+ok    gunpowder_age/bombard_crew/death declares both team takes
+ok    gunpowder_age/bombard_crew/death/blue frame 00 exists
+ok    gunpowder_age/bombard_crew/death/blue frame 01 exists
+ok    gunpowder_age/bombard_crew/death/blue frame 02 exists
+ok    gunpowder_age/bombard_crew/death/blue frame 03 exists
+ok    gunpowder_age/bombard_crew/death/orange frame 00 exists
+ok    gunpowder_age/bombard_crew/death/orange frame 01 exists
+ok    gunpowder_age/bombard_crew/death/orange frame 02 exists
+ok    gunpowder_age/bombard_crew/death/orange frame 03 exists
+ok    era industrial_age fields a roster of three units
+ok    industrial_age/bayonet_trooper exists in units.json
+ok    industrial_age/bayonet_trooper declares its era index
+ok    industrial_age/bayonet_trooper resolves sheet 'arcane_melee' in the manifest
+ok    industrial_age/bayonet_trooper/arcane_melee has non-empty animation state definitions
+ok    industrial_age/bayonet_trooper/idle state definition is non-empty
+ok    industrial_age/bayonet_trooper/idle declares a positive frame count
+ok    industrial_age/bayonet_trooper/idle declares both team takes
+ok    industrial_age/bayonet_trooper/idle/blue frame 00 exists
+ok    industrial_age/bayonet_trooper/idle/blue frame 01 exists
+ok    industrial_age/bayonet_trooper/idle/blue frame 02 exists
+ok    industrial_age/bayonet_trooper/idle/blue frame 03 exists
+ok    industrial_age/bayonet_trooper/idle/orange frame 00 exists
+ok    industrial_age/bayonet_trooper/idle/orange frame 01 exists
+ok    industrial_age/bayonet_trooper/idle/orange frame 02 exists
+ok    industrial_age/bayonet_trooper/idle/orange frame 03 exists
+ok    industrial_age/bayonet_trooper/walk state definition is non-empty
+ok    industrial_age/bayonet_trooper/walk declares a positive frame count
+ok    industrial_age/bayonet_trooper/walk declares both team takes
+ok    industrial_age/bayonet_trooper/walk/blue frame 00 exists
+ok    industrial_age/bayonet_trooper/walk/blue frame 01 exists
+ok    industrial_age/bayonet_trooper/walk/blue frame 02 exists
+ok    industrial_age/bayonet_trooper/walk/blue frame 03 exists
+ok    industrial_age/bayonet_trooper/walk/blue frame 04 exists
+ok    industrial_age/bayonet_trooper/walk/blue frame 05 exists
+ok    industrial_age/bayonet_trooper/walk/blue frame 06 exists
+ok    industrial_age/bayonet_trooper/walk/blue frame 07 exists
+ok    industrial_age/bayonet_trooper/walk/orange frame 00 exists
+ok    industrial_age/bayonet_trooper/walk/orange frame 01 exists
+ok    industrial_age/bayonet_trooper/walk/orange frame 02 exists
+ok    industrial_age/bayonet_trooper/walk/orange frame 03 exists
+ok    industrial_age/bayonet_trooper/walk/orange frame 04 exists
+ok    industrial_age/bayonet_trooper/walk/orange frame 05 exists
+ok    industrial_age/bayonet_trooper/walk/orange frame 06 exists
+ok    industrial_age/bayonet_trooper/walk/orange frame 07 exists
+ok    industrial_age/bayonet_trooper/attack state definition is non-empty
+ok    industrial_age/bayonet_trooper/attack declares a positive frame count
+ok    industrial_age/bayonet_trooper/attack declares both team takes
+ok    industrial_age/bayonet_trooper/attack/blue frame 00 exists
+ok    industrial_age/bayonet_trooper/attack/blue frame 01 exists
+ok    industrial_age/bayonet_trooper/attack/blue frame 02 exists
+ok    industrial_age/bayonet_trooper/attack/blue frame 03 exists
+ok    industrial_age/bayonet_trooper/attack/blue frame 04 exists
+ok    industrial_age/bayonet_trooper/attack/orange frame 00 exists
+ok    industrial_age/bayonet_trooper/attack/orange frame 01 exists
+ok    industrial_age/bayonet_trooper/attack/orange frame 02 exists
+ok    industrial_age/bayonet_trooper/attack/orange frame 03 exists
+ok    industrial_age/bayonet_trooper/attack/orange frame 04 exists
+ok    industrial_age/bayonet_trooper/hit state definition is non-empty
+ok    industrial_age/bayonet_trooper/hit declares a positive frame count
+ok    industrial_age/bayonet_trooper/hit declares both team takes
+ok    industrial_age/bayonet_trooper/hit/blue frame 00 exists
+ok    industrial_age/bayonet_trooper/hit/blue frame 01 exists
+ok    industrial_age/bayonet_trooper/hit/blue frame 02 exists
+ok    industrial_age/bayonet_trooper/hit/orange frame 00 exists
+ok    industrial_age/bayonet_trooper/hit/orange frame 01 exists
+ok    industrial_age/bayonet_trooper/hit/orange frame 02 exists
+ok    industrial_age/bayonet_trooper/death state definition is non-empty
+ok    industrial_age/bayonet_trooper/death declares a positive frame count
+ok    industrial_age/bayonet_trooper/death declares both team takes
+ok    industrial_age/bayonet_trooper/death/blue frame 00 exists
+ok    industrial_age/bayonet_trooper/death/blue frame 01 exists
+ok    industrial_age/bayonet_trooper/death/blue frame 02 exists
+ok    industrial_age/bayonet_trooper/death/blue frame 03 exists
+ok    industrial_age/bayonet_trooper/death/orange frame 00 exists
+ok    industrial_age/bayonet_trooper/death/orange frame 01 exists
+ok    industrial_age/bayonet_trooper/death/orange frame 02 exists
+ok    industrial_age/bayonet_trooper/death/orange frame 03 exists
+ok    industrial_age/rifleman exists in units.json
+ok    industrial_age/rifleman declares its era index
+ok    industrial_age/rifleman resolves sheet 'arcane_ranged' in the manifest
+ok    industrial_age/rifleman/arcane_ranged has non-empty animation state definitions
+ok    industrial_age/rifleman/idle state definition is non-empty
+ok    industrial_age/rifleman/idle declares a positive frame count
+ok    industrial_age/rifleman/idle declares both team takes
+ok    industrial_age/rifleman/idle/blue frame 00 exists
+ok    industrial_age/rifleman/idle/blue frame 01 exists
+ok    industrial_age/rifleman/idle/blue frame 02 exists
+ok    industrial_age/rifleman/idle/blue frame 03 exists
+ok    industrial_age/rifleman/idle/orange frame 00 exists
+ok    industrial_age/rifleman/idle/orange frame 01 exists
+ok    industrial_age/rifleman/idle/orange frame 02 exists
+ok    industrial_age/rifleman/idle/orange frame 03 exists
+ok    industrial_age/rifleman/walk state definition is non-empty
+ok    industrial_age/rifleman/walk declares a positive frame count
+ok    industrial_age/rifleman/walk declares both team takes
+ok    industrial_age/rifleman/walk/blue frame 00 exists
+ok    industrial_age/rifleman/walk/blue frame 01 exists
+ok    industrial_age/rifleman/walk/blue frame 02 exists
+ok    industrial_age/rifleman/walk/blue frame 03 exists
+ok    industrial_age/rifleman/walk/blue frame 04 exists
+ok    industrial_age/rifleman/walk/blue frame 05 exists
+ok    industrial_age/rifleman/walk/blue frame 06 exists
+ok    industrial_age/rifleman/walk/blue frame 07 exists
+ok    industrial_age/rifleman/walk/orange frame 00 exists
+ok    industrial_age/rifleman/walk/orange frame 01 exists
+ok    industrial_age/rifleman/walk/orange frame 02 exists
+ok    industrial_age/rifleman/walk/orange frame 03 exists
+ok    industrial_age/rifleman/walk/orange frame 04 exists
+ok    industrial_age/rifleman/walk/orange frame 05 exists
+ok    industrial_age/rifleman/walk/orange frame 06 exists
+ok    industrial_age/rifleman/walk/orange frame 07 exists
+ok    industrial_age/rifleman/attack state definition is non-empty
+ok    industrial_age/rifleman/attack declares a positive frame count
+ok    industrial_age/rifleman/attack declares both team takes
+ok    industrial_age/rifleman/attack/blue frame 00 exists
+ok    industrial_age/rifleman/attack/blue frame 01 exists
+ok    industrial_age/rifleman/attack/blue frame 02 exists
+ok    industrial_age/rifleman/attack/blue frame 03 exists
+ok    industrial_age/rifleman/attack/blue frame 04 exists
+ok    industrial_age/rifleman/attack/orange frame 00 exists
+ok    industrial_age/rifleman/attack/orange frame 01 exists
+ok    industrial_age/rifleman/attack/orange frame 02 exists
+ok    industrial_age/rifleman/attack/orange frame 03 exists
+ok    industrial_age/rifleman/attack/orange frame 04 exists
+ok    industrial_age/rifleman/hit state definition is non-empty
+ok    industrial_age/rifleman/hit declares a positive frame count
+ok    industrial_age/rifleman/hit declares both team takes
+ok    industrial_age/rifleman/hit/blue frame 00 exists
+ok    industrial_age/rifleman/hit/blue frame 01 exists
+ok    industrial_age/rifleman/hit/blue frame 02 exists
+ok    industrial_age/rifleman/hit/orange frame 00 exists
+ok    industrial_age/rifleman/hit/orange frame 01 exists
+ok    industrial_age/rifleman/hit/orange frame 02 exists
+ok    industrial_age/rifleman/death state definition is non-empty
+ok    industrial_age/rifleman/death declares a positive frame count
+ok    industrial_age/rifleman/death declares both team takes
+ok    industrial_age/rifleman/death/blue frame 00 exists
+ok    industrial_age/rifleman/death/blue frame 01 exists
+ok    industrial_age/rifleman/death/blue frame 02 exists
+ok    industrial_age/rifleman/death/blue frame 03 exists
+ok    industrial_age/rifleman/death/orange frame 00 exists
+ok    industrial_age/rifleman/death/orange frame 01 exists
+ok    industrial_age/rifleman/death/orange frame 02 exists
+ok    industrial_age/rifleman/death/orange frame 03 exists
+ok    industrial_age/steam_tank exists in units.json
+ok    industrial_age/steam_tank declares its era index
+ok    industrial_age/steam_tank resolves sheet 'arcane_siege' in the manifest
+ok    industrial_age/steam_tank/arcane_siege has non-empty animation state definitions
+ok    industrial_age/steam_tank/idle state definition is non-empty
+ok    industrial_age/steam_tank/idle declares a positive frame count
+ok    industrial_age/steam_tank/idle declares both team takes
+ok    industrial_age/steam_tank/idle/blue frame 00 exists
+ok    industrial_age/steam_tank/idle/blue frame 01 exists
+ok    industrial_age/steam_tank/idle/blue frame 02 exists
+ok    industrial_age/steam_tank/idle/blue frame 03 exists
+ok    industrial_age/steam_tank/idle/orange frame 00 exists
+ok    industrial_age/steam_tank/idle/orange frame 01 exists
+ok    industrial_age/steam_tank/idle/orange frame 02 exists
+ok    industrial_age/steam_tank/idle/orange frame 03 exists
+ok    industrial_age/steam_tank/walk state definition is non-empty
+ok    industrial_age/steam_tank/walk declares a positive frame count
+ok    industrial_age/steam_tank/walk declares both team takes
+ok    industrial_age/steam_tank/walk/blue frame 00 exists
+ok    industrial_age/steam_tank/walk/blue frame 01 exists
+ok    industrial_age/steam_tank/walk/blue frame 02 exists
+ok    industrial_age/steam_tank/walk/blue frame 03 exists
+ok    industrial_age/steam_tank/walk/blue frame 04 exists
+ok    industrial_age/steam_tank/walk/blue frame 05 exists
+ok    industrial_age/steam_tank/walk/blue frame 06 exists
+ok    industrial_age/steam_tank/walk/blue frame 07 exists
+ok    industrial_age/steam_tank/walk/orange frame 00 exists
+ok    industrial_age/steam_tank/walk/orange frame 01 exists
+ok    industrial_age/steam_tank/walk/orange frame 02 exists
+ok    industrial_age/steam_tank/walk/orange frame 03 exists
+ok    industrial_age/steam_tank/walk/orange frame 04 exists
+ok    industrial_age/steam_tank/walk/orange frame 05 exists
+ok    industrial_age/steam_tank/walk/orange frame 06 exists
+ok    industrial_age/steam_tank/walk/orange frame 07 exists
+ok    industrial_age/steam_tank/attack state definition is non-empty
+ok    industrial_age/steam_tank/attack declares a positive frame count
+ok    industrial_age/steam_tank/attack declares both team takes
+ok    industrial_age/steam_tank/attack/blue frame 00 exists
+ok    industrial_age/steam_tank/attack/blue frame 01 exists
+ok    industrial_age/steam_tank/attack/blue frame 02 exists
+ok    industrial_age/steam_tank/attack/blue frame 03 exists
+ok    industrial_age/steam_tank/attack/blue frame 04 exists
+ok    industrial_age/steam_tank/attack/orange frame 00 exists
+ok    industrial_age/steam_tank/attack/orange frame 01 exists
+ok    industrial_age/steam_tank/attack/orange frame 02 exists
+ok    industrial_age/steam_tank/attack/orange frame 03 exists
+ok    industrial_age/steam_tank/attack/orange frame 04 exists
+ok    industrial_age/steam_tank/hit state definition is non-empty
+ok    industrial_age/steam_tank/hit declares a positive frame count
+ok    industrial_age/steam_tank/hit declares both team takes
+ok    industrial_age/steam_tank/hit/blue frame 00 exists
+ok    industrial_age/steam_tank/hit/blue frame 01 exists
+ok    industrial_age/steam_tank/hit/blue frame 02 exists
+ok    industrial_age/steam_tank/hit/orange frame 00 exists
+ok    industrial_age/steam_tank/hit/orange frame 01 exists
+ok    industrial_age/steam_tank/hit/orange frame 02 exists
+ok    industrial_age/steam_tank/death state definition is non-empty
+ok    industrial_age/steam_tank/death declares a positive frame count
+ok    industrial_age/steam_tank/death declares both team takes
+ok    industrial_age/steam_tank/death/blue frame 00 exists
+ok    industrial_age/steam_tank/death/blue frame 01 exists
+ok    industrial_age/steam_tank/death/blue frame 02 exists
+ok    industrial_age/steam_tank/death/blue frame 03 exists
+ok    industrial_age/steam_tank/death/orange frame 00 exists
+ok    industrial_age/steam_tank/death/orange frame 01 exists
+ok    industrial_age/steam_tank/death/orange frame 02 exists
+ok    industrial_age/steam_tank/death/orange frame 03 exists
+ok    era world_war fields a roster of three units
+ok    world_war/trench_raider exists in units.json
+ok    world_war/trench_raider declares its era index
+ok    world_war/trench_raider resolves sheet 'arcane_melee' in the manifest
+ok    world_war/trench_raider/arcane_melee has non-empty animation state definitions
+ok    world_war/trench_raider/idle state definition is non-empty
+ok    world_war/trench_raider/idle declares a positive frame count
+ok    world_war/trench_raider/idle declares both team takes
+ok    world_war/trench_raider/idle/blue frame 00 exists
+ok    world_war/trench_raider/idle/blue frame 01 exists
+ok    world_war/trench_raider/idle/blue frame 02 exists
+ok    world_war/trench_raider/idle/blue frame 03 exists
+ok    world_war/trench_raider/idle/orange frame 00 exists
+ok    world_war/trench_raider/idle/orange frame 01 exists
+ok    world_war/trench_raider/idle/orange frame 02 exists
+ok    world_war/trench_raider/idle/orange frame 03 exists
+ok    world_war/trench_raider/walk state definition is non-empty
+ok    world_war/trench_raider/walk declares a positive frame count
+ok    world_war/trench_raider/walk declares both team takes
+ok    world_war/trench_raider/walk/blue frame 00 exists
+ok    world_war/trench_raider/walk/blue frame 01 exists
+ok    world_war/trench_raider/walk/blue frame 02 exists
+ok    world_war/trench_raider/walk/blue frame 03 exists
+ok    world_war/trench_raider/walk/blue frame 04 exists
+ok    world_war/trench_raider/walk/blue frame 05 exists
+ok    world_war/trench_raider/walk/blue frame 06 exists
+ok    world_war/trench_raider/walk/blue frame 07 exists
+ok    world_war/trench_raider/walk/orange frame 00 exists
+ok    world_war/trench_raider/walk/orange frame 01 exists
+ok    world_war/trench_raider/walk/orange frame 02 exists
+ok    world_war/trench_raider/walk/orange frame 03 exists
+ok    world_war/trench_raider/walk/orange frame 04 exists
+ok    world_war/trench_raider/walk/orange frame 05 exists
+ok    world_war/trench_raider/walk/orange frame 06 exists
+ok    world_war/trench_raider/walk/orange frame 07 exists
+ok    world_war/trench_raider/attack state definition is non-empty
+ok    world_war/trench_raider/attack declares a positive frame count
+ok    world_war/trench_raider/attack declares both team takes
+ok    world_war/trench_raider/attack/blue frame 00 exists
+ok    world_war/trench_raider/attack/blue frame 01 exists
+ok    world_war/trench_raider/attack/blue frame 02 exists
+ok    world_war/trench_raider/attack/blue frame 03 exists
+ok    world_war/trench_raider/attack/blue frame 04 exists
+ok    world_war/trench_raider/attack/orange frame 00 exists
+ok    world_war/trench_raider/attack/orange frame 01 exists
+ok    world_war/trench_raider/attack/orange frame 02 exists
+ok    world_war/trench_raider/attack/orange frame 03 exists
+ok    world_war/trench_raider/attack/orange frame 04 exists
+ok    world_war/trench_raider/hit state definition is non-empty
+ok    world_war/trench_raider/hit declares a positive frame count
+ok    world_war/trench_raider/hit declares both team takes
+ok    world_war/trench_raider/hit/blue frame 00 exists
+ok    world_war/trench_raider/hit/blue frame 01 exists
+ok    world_war/trench_raider/hit/blue frame 02 exists
+ok    world_war/trench_raider/hit/orange frame 00 exists
+ok    world_war/trench_raider/hit/orange frame 01 exists
+ok    world_war/trench_raider/hit/orange frame 02 exists
+ok    world_war/trench_raider/death state definition is non-empty
+ok    world_war/trench_raider/death declares a positive frame count
+ok    world_war/trench_raider/death declares both team takes
+ok    world_war/trench_raider/death/blue frame 00 exists
+ok    world_war/trench_raider/death/blue frame 01 exists
+ok    world_war/trench_raider/death/blue frame 02 exists
+ok    world_war/trench_raider/death/blue frame 03 exists
+ok    world_war/trench_raider/death/orange frame 00 exists
+ok    world_war/trench_raider/death/orange frame 01 exists
+ok    world_war/trench_raider/death/orange frame 02 exists
+ok    world_war/trench_raider/death/orange frame 03 exists
+ok    world_war/machine_gunner exists in units.json
+ok    world_war/machine_gunner declares its era index
+ok    world_war/machine_gunner resolves sheet 'arcane_ranged' in the manifest
+ok    world_war/machine_gunner/arcane_ranged has non-empty animation state definitions
+ok    world_war/machine_gunner/idle state definition is non-empty
+ok    world_war/machine_gunner/idle declares a positive frame count
+ok    world_war/machine_gunner/idle declares both team takes
+ok    world_war/machine_gunner/idle/blue frame 00 exists
+ok    world_war/machine_gunner/idle/blue frame 01 exists
+ok    world_war/machine_gunner/idle/blue frame 02 exists
+ok    world_war/machine_gunner/idle/blue frame 03 exists
+ok    world_war/machine_gunner/idle/orange frame 00 exists
+ok    world_war/machine_gunner/idle/orange frame 01 exists
+ok    world_war/machine_gunner/idle/orange frame 02 exists
+ok    world_war/machine_gunner/idle/orange frame 03 exists
+ok    world_war/machine_gunner/walk state definition is non-empty
+ok    world_war/machine_gunner/walk declares a positive frame count
+ok    world_war/machine_gunner/walk declares both team takes
+ok    world_war/machine_gunner/walk/blue frame 00 exists
+ok    world_war/machine_gunner/walk/blue frame 01 exists
+ok    world_war/machine_gunner/walk/blue frame 02 exists
+ok    world_war/machine_gunner/walk/blue frame 03 exists
+ok    world_war/machine_gunner/walk/blue frame 04 exists
+ok    world_war/machine_gunner/walk/blue frame 05 exists
+ok    world_war/machine_gunner/walk/blue frame 06 exists
+ok    world_war/machine_gunner/walk/blue frame 07 exists
+ok    world_war/machine_gunner/walk/orange frame 00 exists
+ok    world_war/machine_gunner/walk/orange frame 01 exists
+ok    world_war/machine_gunner/walk/orange frame 02 exists
+ok    world_war/machine_gunner/walk/orange frame 03 exists
+ok    world_war/machine_gunner/walk/orange frame 04 exists
+ok    world_war/machine_gunner/walk/orange frame 05 exists
+ok    world_war/machine_gunner/walk/orange frame 06 exists
+ok    world_war/machine_gunner/walk/orange frame 07 exists
+ok    world_war/machine_gunner/attack state definition is non-empty
+ok    world_war/machine_gunner/attack declares a positive frame count
+ok    world_war/machine_gunner/attack declares both team takes
+ok    world_war/machine_gunner/attack/blue frame 00 exists
+ok    world_war/machine_gunner/attack/blue frame 01 exists
+ok    world_war/machine_gunner/attack/blue frame 02 exists
+ok    world_war/machine_gunner/attack/blue frame 03 exists
+ok    world_war/machine_gunner/attack/blue frame 04 exists
+ok    world_war/machine_gunner/attack/orange frame 00 exists
+ok    world_war/machine_gunner/attack/orange frame 01 exists
+ok    world_war/machine_gunner/attack/orange frame 02 exists
+ok    world_war/machine_gunner/attack/orange frame 03 exists
+ok    world_war/machine_gunner/attack/orange frame 04 exists
+ok    world_war/machine_gunner/hit state definition is non-empty
+ok    world_war/machine_gunner/hit declares a positive frame count
+ok    world_war/machine_gunner/hit declares both team takes
+ok    world_war/machine_gunner/hit/blue frame 00 exists
+ok    world_war/machine_gunner/hit/blue frame 01 exists
+ok    world_war/machine_gunner/hit/blue frame 02 exists
+ok    world_war/machine_gunner/hit/orange frame 00 exists
+ok    world_war/machine_gunner/hit/orange frame 01 exists
+ok    world_war/machine_gunner/hit/orange frame 02 exists
+ok    world_war/machine_gunner/death state definition is non-empty
+ok    world_war/machine_gunner/death declares a positive frame count
+ok    world_war/machine_gunner/death declares both team takes
+ok    world_war/machine_gunner/death/blue frame 00 exists
+ok    world_war/machine_gunner/death/blue frame 01 exists
+ok    world_war/machine_gunner/death/blue frame 02 exists
+ok    world_war/machine_gunner/death/blue frame 03 exists
+ok    world_war/machine_gunner/death/orange frame 00 exists
+ok    world_war/machine_gunner/death/orange frame 01 exists
+ok    world_war/machine_gunner/death/orange frame 02 exists
+ok    world_war/machine_gunner/death/orange frame 03 exists
+ok    world_war/heavy_tank exists in units.json
+ok    world_war/heavy_tank declares its era index
+ok    world_war/heavy_tank resolves sheet 'arcane_siege' in the manifest
+ok    world_war/heavy_tank/arcane_siege has non-empty animation state definitions
+ok    world_war/heavy_tank/idle state definition is non-empty
+ok    world_war/heavy_tank/idle declares a positive frame count
+ok    world_war/heavy_tank/idle declares both team takes
+ok    world_war/heavy_tank/idle/blue frame 00 exists
+ok    world_war/heavy_tank/idle/blue frame 01 exists
+ok    world_war/heavy_tank/idle/blue frame 02 exists
+ok    world_war/heavy_tank/idle/blue frame 03 exists
+ok    world_war/heavy_tank/idle/orange frame 00 exists
+ok    world_war/heavy_tank/idle/orange frame 01 exists
+ok    world_war/heavy_tank/idle/orange frame 02 exists
+ok    world_war/heavy_tank/idle/orange frame 03 exists
+ok    world_war/heavy_tank/walk state definition is non-empty
+ok    world_war/heavy_tank/walk declares a positive frame count
+ok    world_war/heavy_tank/walk declares both team takes
+ok    world_war/heavy_tank/walk/blue frame 00 exists
+ok    world_war/heavy_tank/walk/blue frame 01 exists
+ok    world_war/heavy_tank/walk/blue frame 02 exists
+ok    world_war/heavy_tank/walk/blue frame 03 exists
+ok    world_war/heavy_tank/walk/blue frame 04 exists
+ok    world_war/heavy_tank/walk/blue frame 05 exists
+ok    world_war/heavy_tank/walk/blue frame 06 exists
+ok    world_war/heavy_tank/walk/blue frame 07 exists
+ok    world_war/heavy_tank/walk/orange frame 00 exists
+ok    world_war/heavy_tank/walk/orange frame 01 exists
+ok    world_war/heavy_tank/walk/orange frame 02 exists
+ok    world_war/heavy_tank/walk/orange frame 03 exists
+ok    world_war/heavy_tank/walk/orange frame 04 exists
+ok    world_war/heavy_tank/walk/orange frame 05 exists
+ok    world_war/heavy_tank/walk/orange frame 06 exists
+ok    world_war/heavy_tank/walk/orange frame 07 exists
+ok    world_war/heavy_tank/attack state definition is non-empty
+ok    world_war/heavy_tank/attack declares a positive frame count
+ok    world_war/heavy_tank/attack declares both team takes
+ok    world_war/heavy_tank/attack/blue frame 00 exists
+ok    world_war/heavy_tank/attack/blue frame 01 exists
+ok    world_war/heavy_tank/attack/blue frame 02 exists
+ok    world_war/heavy_tank/attack/blue frame 03 exists
+ok    world_war/heavy_tank/attack/blue frame 04 exists
+ok    world_war/heavy_tank/attack/orange frame 00 exists
+ok    world_war/heavy_tank/attack/orange frame 01 exists
+ok    world_war/heavy_tank/attack/orange frame 02 exists
+ok    world_war/heavy_tank/attack/orange frame 03 exists
+ok    world_war/heavy_tank/attack/orange frame 04 exists
+ok    world_war/heavy_tank/hit state definition is non-empty
+ok    world_war/heavy_tank/hit declares a positive frame count
+ok    world_war/heavy_tank/hit declares both team takes
+ok    world_war/heavy_tank/hit/blue frame 00 exists
+ok    world_war/heavy_tank/hit/blue frame 01 exists
+ok    world_war/heavy_tank/hit/blue frame 02 exists
+ok    world_war/heavy_tank/hit/orange frame 00 exists
+ok    world_war/heavy_tank/hit/orange frame 01 exists
+ok    world_war/heavy_tank/hit/orange frame 02 exists
+ok    world_war/heavy_tank/death state definition is non-empty
+ok    world_war/heavy_tank/death declares a positive frame count
+ok    world_war/heavy_tank/death declares both team takes
+ok    world_war/heavy_tank/death/blue frame 00 exists
+ok    world_war/heavy_tank/death/blue frame 01 exists
+ok    world_war/heavy_tank/death/blue frame 02 exists
+ok    world_war/heavy_tank/death/blue frame 03 exists
+ok    world_war/heavy_tank/death/orange frame 00 exists
+ok    world_war/heavy_tank/death/orange frame 01 exists
+ok    world_war/heavy_tank/death/orange frame 02 exists
+ok    world_war/heavy_tank/death/orange frame 03 exists
+ok    era modern_age fields a roster of three units
+ok    modern_age/assault_trooper exists in units.json
+ok    modern_age/assault_trooper declares its era index
+ok    modern_age/assault_trooper resolves sheet 'orbital_melee' in the manifest
+ok    modern_age/assault_trooper/orbital_melee has non-empty animation state definitions
+ok    modern_age/assault_trooper/idle state definition is non-empty
+ok    modern_age/assault_trooper/idle declares a positive frame count
+ok    modern_age/assault_trooper/idle declares both team takes
+ok    modern_age/assault_trooper/idle/blue frame 00 exists
+ok    modern_age/assault_trooper/idle/blue frame 01 exists
+ok    modern_age/assault_trooper/idle/blue frame 02 exists
+ok    modern_age/assault_trooper/idle/blue frame 03 exists
+ok    modern_age/assault_trooper/idle/orange frame 00 exists
+ok    modern_age/assault_trooper/idle/orange frame 01 exists
+ok    modern_age/assault_trooper/idle/orange frame 02 exists
+ok    modern_age/assault_trooper/idle/orange frame 03 exists
+ok    modern_age/assault_trooper/walk state definition is non-empty
+ok    modern_age/assault_trooper/walk declares a positive frame count
+ok    modern_age/assault_trooper/walk declares both team takes
+ok    modern_age/assault_trooper/walk/blue frame 00 exists
+ok    modern_age/assault_trooper/walk/blue frame 01 exists
+ok    modern_age/assault_trooper/walk/blue frame 02 exists
+ok    modern_age/assault_trooper/walk/blue frame 03 exists
+ok    modern_age/assault_trooper/walk/blue frame 04 exists
+ok    modern_age/assault_trooper/walk/blue frame 05 exists
+ok    modern_age/assault_trooper/walk/blue frame 06 exists
+ok    modern_age/assault_trooper/walk/blue frame 07 exists
+ok    modern_age/assault_trooper/walk/orange frame 00 exists
+ok    modern_age/assault_trooper/walk/orange frame 01 exists
+ok    modern_age/assault_trooper/walk/orange frame 02 exists
+ok    modern_age/assault_trooper/walk/orange frame 03 exists
+ok    modern_age/assault_trooper/walk/orange frame 04 exists
+ok    modern_age/assault_trooper/walk/orange frame 05 exists
+ok    modern_age/assault_trooper/walk/orange frame 06 exists
+ok    modern_age/assault_trooper/walk/orange frame 07 exists
+ok    modern_age/assault_trooper/attack state definition is non-empty
+ok    modern_age/assault_trooper/attack declares a positive frame count
+ok    modern_age/assault_trooper/attack declares both team takes
+ok    modern_age/assault_trooper/attack/blue frame 00 exists
+ok    modern_age/assault_trooper/attack/blue frame 01 exists
+ok    modern_age/assault_trooper/attack/blue frame 02 exists
+ok    modern_age/assault_trooper/attack/blue frame 03 exists
+ok    modern_age/assault_trooper/attack/blue frame 04 exists
+ok    modern_age/assault_trooper/attack/orange frame 00 exists
+ok    modern_age/assault_trooper/attack/orange frame 01 exists
+ok    modern_age/assault_trooper/attack/orange frame 02 exists
+ok    modern_age/assault_trooper/attack/orange frame 03 exists
+ok    modern_age/assault_trooper/attack/orange frame 04 exists
+ok    modern_age/assault_trooper/hit state definition is non-empty
+ok    modern_age/assault_trooper/hit declares a positive frame count
+ok    modern_age/assault_trooper/hit declares both team takes
+ok    modern_age/assault_trooper/hit/blue frame 00 exists
+ok    modern_age/assault_trooper/hit/blue frame 01 exists
+ok    modern_age/assault_trooper/hit/blue frame 02 exists
+ok    modern_age/assault_trooper/hit/orange frame 00 exists
+ok    modern_age/assault_trooper/hit/orange frame 01 exists
+ok    modern_age/assault_trooper/hit/orange frame 02 exists
+ok    modern_age/assault_trooper/death state definition is non-empty
+ok    modern_age/assault_trooper/death declares a positive frame count
+ok    modern_age/assault_trooper/death declares both team takes
+ok    modern_age/assault_trooper/death/blue frame 00 exists
+ok    modern_age/assault_trooper/death/blue frame 01 exists
+ok    modern_age/assault_trooper/death/blue frame 02 exists
+ok    modern_age/assault_trooper/death/blue frame 03 exists
+ok    modern_age/assault_trooper/death/orange frame 00 exists
+ok    modern_age/assault_trooper/death/orange frame 01 exists
+ok    modern_age/assault_trooper/death/orange frame 02 exists
+ok    modern_age/assault_trooper/death/orange frame 03 exists
+ok    modern_age/marksman exists in units.json
+ok    modern_age/marksman declares its era index
+ok    modern_age/marksman resolves sheet 'orbital_ranged' in the manifest
+ok    modern_age/marksman/orbital_ranged has non-empty animation state definitions
+ok    modern_age/marksman/idle state definition is non-empty
+ok    modern_age/marksman/idle declares a positive frame count
+ok    modern_age/marksman/idle declares both team takes
+ok    modern_age/marksman/idle/blue frame 00 exists
+ok    modern_age/marksman/idle/blue frame 01 exists
+ok    modern_age/marksman/idle/blue frame 02 exists
+ok    modern_age/marksman/idle/blue frame 03 exists
+ok    modern_age/marksman/idle/orange frame 00 exists
+ok    modern_age/marksman/idle/orange frame 01 exists
+ok    modern_age/marksman/idle/orange frame 02 exists
+ok    modern_age/marksman/idle/orange frame 03 exists
+ok    modern_age/marksman/walk state definition is non-empty
+ok    modern_age/marksman/walk declares a positive frame count
+ok    modern_age/marksman/walk declares both team takes
+ok    modern_age/marksman/walk/blue frame 00 exists
+ok    modern_age/marksman/walk/blue frame 01 exists
+ok    modern_age/marksman/walk/blue frame 02 exists
+ok    modern_age/marksman/walk/blue frame 03 exists
+ok    modern_age/marksman/walk/blue frame 04 exists
+ok    modern_age/marksman/walk/blue frame 05 exists
+ok    modern_age/marksman/walk/blue frame 06 exists
+ok    modern_age/marksman/walk/blue frame 07 exists
+ok    modern_age/marksman/walk/orange frame 00 exists
+ok    modern_age/marksman/walk/orange frame 01 exists
+ok    modern_age/marksman/walk/orange frame 02 exists
+ok    modern_age/marksman/walk/orange frame 03 exists
+ok    modern_age/marksman/walk/orange frame 04 exists
+ok    modern_age/marksman/walk/orange frame 05 exists
+ok    modern_age/marksman/walk/orange frame 06 exists
+ok    modern_age/marksman/walk/orange frame 07 exists
+ok    modern_age/marksman/attack state definition is non-empty
+ok    modern_age/marksman/attack declares a positive frame count
+ok    modern_age/marksman/attack declares both team takes
+ok    modern_age/marksman/attack/blue frame 00 exists
+ok    modern_age/marksman/attack/blue frame 01 exists
+ok    modern_age/marksman/attack/blue frame 02 exists
+ok    modern_age/marksman/attack/blue frame 03 exists
+ok    modern_age/marksman/attack/blue frame 04 exists
+ok    modern_age/marksman/attack/orange frame 00 exists
+ok    modern_age/marksman/attack/orange frame 01 exists
+ok    modern_age/marksman/attack/orange frame 02 exists
+ok    modern_age/marksman/attack/orange frame 03 exists
+ok    modern_age/marksman/attack/orange frame 04 exists
+ok    modern_age/marksman/hit state definition is non-empty
+ok    modern_age/marksman/hit declares a positive frame count
+ok    modern_age/marksman/hit declares both team takes
+ok    modern_age/marksman/hit/blue frame 00 exists
+ok    modern_age/marksman/hit/blue frame 01 exists
+ok    modern_age/marksman/hit/blue frame 02 exists
+ok    modern_age/marksman/hit/orange frame 00 exists
+ok    modern_age/marksman/hit/orange frame 01 exists
+ok    modern_age/marksman/hit/orange frame 02 exists
+ok    modern_age/marksman/death state definition is non-empty
+ok    modern_age/marksman/death declares a positive frame count
+ok    modern_age/marksman/death declares both team takes
+ok    modern_age/marksman/death/blue frame 00 exists
+ok    modern_age/marksman/death/blue frame 01 exists
+ok    modern_age/marksman/death/blue frame 02 exists
+ok    modern_age/marksman/death/blue frame 03 exists
+ok    modern_age/marksman/death/orange frame 00 exists
+ok    modern_age/marksman/death/orange frame 01 exists
+ok    modern_age/marksman/death/orange frame 02 exists
+ok    modern_age/marksman/death/orange frame 03 exists
+ok    modern_age/main_battle_tank exists in units.json
+ok    modern_age/main_battle_tank declares its era index
+ok    modern_age/main_battle_tank resolves sheet 'orbital_siege' in the manifest
+ok    modern_age/main_battle_tank/orbital_siege has non-empty animation state definitions
+ok    modern_age/main_battle_tank/idle state definition is non-empty
+ok    modern_age/main_battle_tank/idle declares a positive frame count
+ok    modern_age/main_battle_tank/idle declares both team takes
+ok    modern_age/main_battle_tank/idle/blue frame 00 exists
+ok    modern_age/main_battle_tank/idle/blue frame 01 exists
+ok    modern_age/main_battle_tank/idle/blue frame 02 exists
+ok    modern_age/main_battle_tank/idle/blue frame 03 exists
+ok    modern_age/main_battle_tank/idle/orange frame 00 exists
+ok    modern_age/main_battle_tank/idle/orange frame 01 exists
+ok    modern_age/main_battle_tank/idle/orange frame 02 exists
+ok    modern_age/main_battle_tank/idle/orange frame 03 exists
+ok    modern_age/main_battle_tank/walk state definition is non-empty
+ok    modern_age/main_battle_tank/walk declares a positive frame count
+ok    modern_age/main_battle_tank/walk declares both team takes
+ok    modern_age/main_battle_tank/walk/blue frame 00 exists
+ok    modern_age/main_battle_tank/walk/blue frame 01 exists
+ok    modern_age/main_battle_tank/walk/blue frame 02 exists
+ok    modern_age/main_battle_tank/walk/blue frame 03 exists
+ok    modern_age/main_battle_tank/walk/blue frame 04 exists
+ok    modern_age/main_battle_tank/walk/blue frame 05 exists
+ok    modern_age/main_battle_tank/walk/blue frame 06 exists
+ok    modern_age/main_battle_tank/walk/blue frame 07 exists
+ok    modern_age/main_battle_tank/walk/orange frame 00 exists
+ok    modern_age/main_battle_tank/walk/orange frame 01 exists
+ok    modern_age/main_battle_tank/walk/orange frame 02 exists
+ok    modern_age/main_battle_tank/walk/orange frame 03 exists
+ok    modern_age/main_battle_tank/walk/orange frame 04 exists
+ok    modern_age/main_battle_tank/walk/orange frame 05 exists
+ok    modern_age/main_battle_tank/walk/orange frame 06 exists
+ok    modern_age/main_battle_tank/walk/orange frame 07 exists
+ok    modern_age/main_battle_tank/attack state definition is non-empty
+ok    modern_age/main_battle_tank/attack declares a positive frame count
+ok    modern_age/main_battle_tank/attack declares both team takes
+ok    modern_age/main_battle_tank/attack/blue frame 00 exists
+ok    modern_age/main_battle_tank/attack/blue frame 01 exists
+ok    modern_age/main_battle_tank/attack/blue frame 02 exists
+ok    modern_age/main_battle_tank/attack/blue frame 03 exists
+ok    modern_age/main_battle_tank/attack/blue frame 04 exists
+ok    modern_age/main_battle_tank/attack/orange frame 00 exists
+ok    modern_age/main_battle_tank/attack/orange frame 01 exists
+ok    modern_age/main_battle_tank/attack/orange frame 02 exists
+ok    modern_age/main_battle_tank/attack/orange frame 03 exists
+ok    modern_age/main_battle_tank/attack/orange frame 04 exists
+ok    modern_age/main_battle_tank/hit state definition is non-empty
+ok    modern_age/main_battle_tank/hit declares a positive frame count
+ok    modern_age/main_battle_tank/hit declares both team takes
+ok    modern_age/main_battle_tank/hit/blue frame 00 exists
+ok    modern_age/main_battle_tank/hit/blue frame 01 exists
+ok    modern_age/main_battle_tank/hit/blue frame 02 exists
+ok    modern_age/main_battle_tank/hit/orange frame 00 exists
+ok    modern_age/main_battle_tank/hit/orange frame 01 exists
+ok    modern_age/main_battle_tank/hit/orange frame 02 exists
+ok    modern_age/main_battle_tank/death state definition is non-empty
+ok    modern_age/main_battle_tank/death declares a positive frame count
+ok    modern_age/main_battle_tank/death declares both team takes
+ok    modern_age/main_battle_tank/death/blue frame 00 exists
+ok    modern_age/main_battle_tank/death/blue frame 01 exists
+ok    modern_age/main_battle_tank/death/blue frame 02 exists
+ok    modern_age/main_battle_tank/death/blue frame 03 exists
+ok    modern_age/main_battle_tank/death/orange frame 00 exists
+ok    modern_age/main_battle_tank/death/orange frame 01 exists
+ok    modern_age/main_battle_tank/death/orange frame 02 exists
+ok    modern_age/main_battle_tank/death/orange frame 03 exists
+ok    era near_future fields a roster of three units
+ok    near_future/exo_trooper exists in units.json
+ok    near_future/exo_trooper declares its era index
+ok    near_future/exo_trooper resolves sheet 'orbital_melee' in the manifest
+ok    near_future/exo_trooper/orbital_melee has non-empty animation state definitions
+ok    near_future/exo_trooper/idle state definition is non-empty
+ok    near_future/exo_trooper/idle declares a positive frame count
+ok    near_future/exo_trooper/idle declares both team takes
+ok    near_future/exo_trooper/idle/blue frame 00 exists
+ok    near_future/exo_trooper/idle/blue frame 01 exists
+ok    near_future/exo_trooper/idle/blue frame 02 exists
+ok    near_future/exo_trooper/idle/blue frame 03 exists
+ok    near_future/exo_trooper/idle/orange frame 00 exists
+ok    near_future/exo_trooper/idle/orange frame 01 exists
+ok    near_future/exo_trooper/idle/orange frame 02 exists
+ok    near_future/exo_trooper/idle/orange frame 03 exists
+ok    near_future/exo_trooper/walk state definition is non-empty
+ok    near_future/exo_trooper/walk declares a positive frame count
+ok    near_future/exo_trooper/walk declares both team takes
+ok    near_future/exo_trooper/walk/blue frame 00 exists
+ok    near_future/exo_trooper/walk/blue frame 01 exists
+ok    near_future/exo_trooper/walk/blue frame 02 exists
+ok    near_future/exo_trooper/walk/blue frame 03 exists
+ok    near_future/exo_trooper/walk/blue frame 04 exists
+ok    near_future/exo_trooper/walk/blue frame 05 exists
+ok    near_future/exo_trooper/walk/blue frame 06 exists
+ok    near_future/exo_trooper/walk/blue frame 07 exists
+ok    near_future/exo_trooper/walk/orange frame 00 exists
+ok    near_future/exo_trooper/walk/orange frame 01 exists
+ok    near_future/exo_trooper/walk/orange frame 02 exists
+ok    near_future/exo_trooper/walk/orange frame 03 exists
+ok    near_future/exo_trooper/walk/orange frame 04 exists
+ok    near_future/exo_trooper/walk/orange frame 05 exists
+ok    near_future/exo_trooper/walk/orange frame 06 exists
+ok    near_future/exo_trooper/walk/orange frame 07 exists
+ok    near_future/exo_trooper/attack state definition is non-empty
+ok    near_future/exo_trooper/attack declares a positive frame count
+ok    near_future/exo_trooper/attack declares both team takes
+ok    near_future/exo_trooper/attack/blue frame 00 exists
+ok    near_future/exo_trooper/attack/blue frame 01 exists
+ok    near_future/exo_trooper/attack/blue frame 02 exists
+ok    near_future/exo_trooper/attack/blue frame 03 exists
+ok    near_future/exo_trooper/attack/blue frame 04 exists
+ok    near_future/exo_trooper/attack/orange frame 00 exists
+ok    near_future/exo_trooper/attack/orange frame 01 exists
+ok    near_future/exo_trooper/attack/orange frame 02 exists
+ok    near_future/exo_trooper/attack/orange frame 03 exists
+ok    near_future/exo_trooper/attack/orange frame 04 exists
+ok    near_future/exo_trooper/hit state definition is non-empty
+ok    near_future/exo_trooper/hit declares a positive frame count
+ok    near_future/exo_trooper/hit declares both team takes
+ok    near_future/exo_trooper/hit/blue frame 00 exists
+ok    near_future/exo_trooper/hit/blue frame 01 exists
+ok    near_future/exo_trooper/hit/blue frame 02 exists
+ok    near_future/exo_trooper/hit/orange frame 00 exists
+ok    near_future/exo_trooper/hit/orange frame 01 exists
+ok    near_future/exo_trooper/hit/orange frame 02 exists
+ok    near_future/exo_trooper/death state definition is non-empty
+ok    near_future/exo_trooper/death declares a positive frame count
+ok    near_future/exo_trooper/death declares both team takes
+ok    near_future/exo_trooper/death/blue frame 00 exists
+ok    near_future/exo_trooper/death/blue frame 01 exists
+ok    near_future/exo_trooper/death/blue frame 02 exists
+ok    near_future/exo_trooper/death/blue frame 03 exists
+ok    near_future/exo_trooper/death/orange frame 00 exists
+ok    near_future/exo_trooper/death/orange frame 01 exists
+ok    near_future/exo_trooper/death/orange frame 02 exists
+ok    near_future/exo_trooper/death/orange frame 03 exists
+ok    near_future/drone_operator exists in units.json
+ok    near_future/drone_operator declares its era index
+ok    near_future/drone_operator resolves sheet 'orbital_ranged' in the manifest
+ok    near_future/drone_operator/orbital_ranged has non-empty animation state definitions
+ok    near_future/drone_operator/idle state definition is non-empty
+ok    near_future/drone_operator/idle declares a positive frame count
+ok    near_future/drone_operator/idle declares both team takes
+ok    near_future/drone_operator/idle/blue frame 00 exists
+ok    near_future/drone_operator/idle/blue frame 01 exists
+ok    near_future/drone_operator/idle/blue frame 02 exists
+ok    near_future/drone_operator/idle/blue frame 03 exists
+ok    near_future/drone_operator/idle/orange frame 00 exists
+ok    near_future/drone_operator/idle/orange frame 01 exists
+ok    near_future/drone_operator/idle/orange frame 02 exists
+ok    near_future/drone_operator/idle/orange frame 03 exists
+ok    near_future/drone_operator/walk state definition is non-empty
+ok    near_future/drone_operator/walk declares a positive frame count
+ok    near_future/drone_operator/walk declares both team takes
+ok    near_future/drone_operator/walk/blue frame 00 exists
+ok    near_future/drone_operator/walk/blue frame 01 exists
+ok    near_future/drone_operator/walk/blue frame 02 exists
+ok    near_future/drone_operator/walk/blue frame 03 exists
+ok    near_future/drone_operator/walk/blue frame 04 exists
+ok    near_future/drone_operator/walk/blue frame 05 exists
+ok    near_future/drone_operator/walk/blue frame 06 exists
+ok    near_future/drone_operator/walk/blue frame 07 exists
+ok    near_future/drone_operator/walk/orange frame 00 exists
+ok    near_future/drone_operator/walk/orange frame 01 exists
+ok    near_future/drone_operator/walk/orange frame 02 exists
+ok    near_future/drone_operator/walk/orange frame 03 exists
+ok    near_future/drone_operator/walk/orange frame 04 exists
+ok    near_future/drone_operator/walk/orange frame 05 exists
+ok    near_future/drone_operator/walk/orange frame 06 exists
+ok    near_future/drone_operator/walk/orange frame 07 exists
+ok    near_future/drone_operator/attack state definition is non-empty
+ok    near_future/drone_operator/attack declares a positive frame count
+ok    near_future/drone_operator/attack declares both team takes
+ok    near_future/drone_operator/attack/blue frame 00 exists
+ok    near_future/drone_operator/attack/blue frame 01 exists
+ok    near_future/drone_operator/attack/blue frame 02 exists
+ok    near_future/drone_operator/attack/blue frame 03 exists
+ok    near_future/drone_operator/attack/blue frame 04 exists
+ok    near_future/drone_operator/attack/orange frame 00 exists
+ok    near_future/drone_operator/attack/orange frame 01 exists
+ok    near_future/drone_operator/attack/orange frame 02 exists
+ok    near_future/drone_operator/attack/orange frame 03 exists
+ok    near_future/drone_operator/attack/orange frame 04 exists
+ok    near_future/drone_operator/hit state definition is non-empty
+ok    near_future/drone_operator/hit declares a positive frame count
+ok    near_future/drone_operator/hit declares both team takes
+ok    near_future/drone_operator/hit/blue frame 00 exists
+ok    near_future/drone_operator/hit/blue frame 01 exists
+ok    near_future/drone_operator/hit/blue frame 02 exists
+ok    near_future/drone_operator/hit/orange frame 00 exists
+ok    near_future/drone_operator/hit/orange frame 01 exists
+ok    near_future/drone_operator/hit/orange frame 02 exists
+ok    near_future/drone_operator/death state definition is non-empty
+ok    near_future/drone_operator/death declares a positive frame count
+ok    near_future/drone_operator/death declares both team takes
+ok    near_future/drone_operator/death/blue frame 00 exists
+ok    near_future/drone_operator/death/blue frame 01 exists
+ok    near_future/drone_operator/death/blue frame 02 exists
+ok    near_future/drone_operator/death/blue frame 03 exists
+ok    near_future/drone_operator/death/orange frame 00 exists
+ok    near_future/drone_operator/death/orange frame 01 exists
+ok    near_future/drone_operator/death/orange frame 02 exists
+ok    near_future/drone_operator/death/orange frame 03 exists
+ok    near_future/mech_walker exists in units.json
+ok    near_future/mech_walker declares its era index
+ok    near_future/mech_walker resolves sheet 'orbital_siege' in the manifest
+ok    near_future/mech_walker/orbital_siege has non-empty animation state definitions
+ok    near_future/mech_walker/idle state definition is non-empty
+ok    near_future/mech_walker/idle declares a positive frame count
+ok    near_future/mech_walker/idle declares both team takes
+ok    near_future/mech_walker/idle/blue frame 00 exists
+ok    near_future/mech_walker/idle/blue frame 01 exists
+ok    near_future/mech_walker/idle/blue frame 02 exists
+ok    near_future/mech_walker/idle/blue frame 03 exists
+ok    near_future/mech_walker/idle/orange frame 00 exists
+ok    near_future/mech_walker/idle/orange frame 01 exists
+ok    near_future/mech_walker/idle/orange frame 02 exists
+ok    near_future/mech_walker/idle/orange frame 03 exists
+ok    near_future/mech_walker/walk state definition is non-empty
+ok    near_future/mech_walker/walk declares a positive frame count
+ok    near_future/mech_walker/walk declares both team takes
+ok    near_future/mech_walker/walk/blue frame 00 exists
+ok    near_future/mech_walker/walk/blue frame 01 exists
+ok    near_future/mech_walker/walk/blue frame 02 exists
+ok    near_future/mech_walker/walk/blue frame 03 exists
+ok    near_future/mech_walker/walk/blue frame 04 exists
+ok    near_future/mech_walker/walk/blue frame 05 exists
+ok    near_future/mech_walker/walk/blue frame 06 exists
+ok    near_future/mech_walker/walk/blue frame 07 exists
+ok    near_future/mech_walker/walk/orange frame 00 exists
+ok    near_future/mech_walker/walk/orange frame 01 exists
+ok    near_future/mech_walker/walk/orange frame 02 exists
+ok    near_future/mech_walker/walk/orange frame 03 exists
+ok    near_future/mech_walker/walk/orange frame 04 exists
+ok    near_future/mech_walker/walk/orange frame 05 exists
+ok    near_future/mech_walker/walk/orange frame 06 exists
+ok    near_future/mech_walker/walk/orange frame 07 exists
+ok    near_future/mech_walker/attack state definition is non-empty
+ok    near_future/mech_walker/attack declares a positive frame count
+ok    near_future/mech_walker/attack declares both team takes
+ok    near_future/mech_walker/attack/blue frame 00 exists
+ok    near_future/mech_walker/attack/blue frame 01 exists
+ok    near_future/mech_walker/attack/blue frame 02 exists
+ok    near_future/mech_walker/attack/blue frame 03 exists
+ok    near_future/mech_walker/attack/blue frame 04 exists
+ok    near_future/mech_walker/attack/orange frame 00 exists
+ok    near_future/mech_walker/attack/orange frame 01 exists
+ok    near_future/mech_walker/attack/orange frame 02 exists
+ok    near_future/mech_walker/attack/orange frame 03 exists
+ok    near_future/mech_walker/attack/orange frame 04 exists
+ok    near_future/mech_walker/hit state definition is non-empty
+ok    near_future/mech_walker/hit declares a positive frame count
+ok    near_future/mech_walker/hit declares both team takes
+ok    near_future/mech_walker/hit/blue frame 00 exists
+ok    near_future/mech_walker/hit/blue frame 01 exists
+ok    near_future/mech_walker/hit/blue frame 02 exists
+ok    near_future/mech_walker/hit/orange frame 00 exists
+ok    near_future/mech_walker/hit/orange frame 01 exists
+ok    near_future/mech_walker/hit/orange frame 02 exists
+ok    near_future/mech_walker/death state definition is non-empty
+ok    near_future/mech_walker/death declares a positive frame count
+ok    near_future/mech_walker/death declares both team takes
+ok    near_future/mech_walker/death/blue frame 00 exists
+ok    near_future/mech_walker/death/blue frame 01 exists
+ok    near_future/mech_walker/death/blue frame 02 exists
+ok    near_future/mech_walker/death/blue frame 03 exists
+ok    near_future/mech_walker/death/orange frame 00 exists
+ok    near_future/mech_walker/death/orange frame 01 exists
+ok    near_future/mech_walker/death/orange frame 02 exists
+ok    near_future/mech_walker/death/orange frame 03 exists
+ok    era cyberpunk fields a roster of three units
+ok    cyberpunk/street_samurai exists in units.json
+ok    cyberpunk/street_samurai declares its era index
+ok    cyberpunk/street_samurai resolves sheet 'orbital_melee' in the manifest
+ok    cyberpunk/street_samurai/orbital_melee has non-empty animation state definitions
+ok    cyberpunk/street_samurai/idle state definition is non-empty
+ok    cyberpunk/street_samurai/idle declares a positive frame count
+ok    cyberpunk/street_samurai/idle declares both team takes
+ok    cyberpunk/street_samurai/idle/blue frame 00 exists
+ok    cyberpunk/street_samurai/idle/blue frame 01 exists
+ok    cyberpunk/street_samurai/idle/blue frame 02 exists
+ok    cyberpunk/street_samurai/idle/blue frame 03 exists
+ok    cyberpunk/street_samurai/idle/orange frame 00 exists
+ok    cyberpunk/street_samurai/idle/orange frame 01 exists
+ok    cyberpunk/street_samurai/idle/orange frame 02 exists
+ok    cyberpunk/street_samurai/idle/orange frame 03 exists
+ok    cyberpunk/street_samurai/walk state definition is non-empty
+ok    cyberpunk/street_samurai/walk declares a positive frame count
+ok    cyberpunk/street_samurai/walk declares both team takes
+ok    cyberpunk/street_samurai/walk/blue frame 00 exists
+ok    cyberpunk/street_samurai/walk/blue frame 01 exists
+ok    cyberpunk/street_samurai/walk/blue frame 02 exists
+ok    cyberpunk/street_samurai/walk/blue frame 03 exists
+ok    cyberpunk/street_samurai/walk/blue frame 04 exists
+ok    cyberpunk/street_samurai/walk/blue frame 05 exists
+ok    cyberpunk/street_samurai/walk/blue frame 06 exists
+ok    cyberpunk/street_samurai/walk/blue frame 07 exists
+ok    cyberpunk/street_samurai/walk/orange frame 00 exists
+ok    cyberpunk/street_samurai/walk/orange frame 01 exists
+ok    cyberpunk/street_samurai/walk/orange frame 02 exists
+ok    cyberpunk/street_samurai/walk/orange frame 03 exists
+ok    cyberpunk/street_samurai/walk/orange frame 04 exists
+ok    cyberpunk/street_samurai/walk/orange frame 05 exists
+ok    cyberpunk/street_samurai/walk/orange frame 06 exists
+ok    cyberpunk/street_samurai/walk/orange frame 07 exists
+ok    cyberpunk/street_samurai/attack state definition is non-empty
+ok    cyberpunk/street_samurai/attack declares a positive frame count
+ok    cyberpunk/street_samurai/attack declares both team takes
+ok    cyberpunk/street_samurai/attack/blue frame 00 exists
+ok    cyberpunk/street_samurai/attack/blue frame 01 exists
+ok    cyberpunk/street_samurai/attack/blue frame 02 exists
+ok    cyberpunk/street_samurai/attack/blue frame 03 exists
+ok    cyberpunk/street_samurai/attack/blue frame 04 exists
+ok    cyberpunk/street_samurai/attack/orange frame 00 exists
+ok    cyberpunk/street_samurai/attack/orange frame 01 exists
+ok    cyberpunk/street_samurai/attack/orange frame 02 exists
+ok    cyberpunk/street_samurai/attack/orange frame 03 exists
+ok    cyberpunk/street_samurai/attack/orange frame 04 exists
+ok    cyberpunk/street_samurai/hit state definition is non-empty
+ok    cyberpunk/street_samurai/hit declares a positive frame count
+ok    cyberpunk/street_samurai/hit declares both team takes
+ok    cyberpunk/street_samurai/hit/blue frame 00 exists
+ok    cyberpunk/street_samurai/hit/blue frame 01 exists
+ok    cyberpunk/street_samurai/hit/blue frame 02 exists
+ok    cyberpunk/street_samurai/hit/orange frame 00 exists
+ok    cyberpunk/street_samurai/hit/orange frame 01 exists
+ok    cyberpunk/street_samurai/hit/orange frame 02 exists
+ok    cyberpunk/street_samurai/death state definition is non-empty
+ok    cyberpunk/street_samurai/death declares a positive frame count
+ok    cyberpunk/street_samurai/death declares both team takes
+ok    cyberpunk/street_samurai/death/blue frame 00 exists
+ok    cyberpunk/street_samurai/death/blue frame 01 exists
+ok    cyberpunk/street_samurai/death/blue frame 02 exists
+ok    cyberpunk/street_samurai/death/blue frame 03 exists
+ok    cyberpunk/street_samurai/death/orange frame 00 exists
+ok    cyberpunk/street_samurai/death/orange frame 01 exists
+ok    cyberpunk/street_samurai/death/orange frame 02 exists
+ok    cyberpunk/street_samurai/death/orange frame 03 exists
+ok    cyberpunk/netrunner_gunner exists in units.json
+ok    cyberpunk/netrunner_gunner declares its era index
+ok    cyberpunk/netrunner_gunner resolves sheet 'orbital_ranged' in the manifest
+ok    cyberpunk/netrunner_gunner/orbital_ranged has non-empty animation state definitions
+ok    cyberpunk/netrunner_gunner/idle state definition is non-empty
+ok    cyberpunk/netrunner_gunner/idle declares a positive frame count
+ok    cyberpunk/netrunner_gunner/idle declares both team takes
+ok    cyberpunk/netrunner_gunner/idle/blue frame 00 exists
+ok    cyberpunk/netrunner_gunner/idle/blue frame 01 exists
+ok    cyberpunk/netrunner_gunner/idle/blue frame 02 exists
+ok    cyberpunk/netrunner_gunner/idle/blue frame 03 exists
+ok    cyberpunk/netrunner_gunner/idle/orange frame 00 exists
+ok    cyberpunk/netrunner_gunner/idle/orange frame 01 exists
+ok    cyberpunk/netrunner_gunner/idle/orange frame 02 exists
+ok    cyberpunk/netrunner_gunner/idle/orange frame 03 exists
+ok    cyberpunk/netrunner_gunner/walk state definition is non-empty
+ok    cyberpunk/netrunner_gunner/walk declares a positive frame count
+ok    cyberpunk/netrunner_gunner/walk declares both team takes
+ok    cyberpunk/netrunner_gunner/walk/blue frame 00 exists
+ok    cyberpunk/netrunner_gunner/walk/blue frame 01 exists
+ok    cyberpunk/netrunner_gunner/walk/blue frame 02 exists
+ok    cyberpunk/netrunner_gunner/walk/blue frame 03 exists
+ok    cyberpunk/netrunner_gunner/walk/blue frame 04 exists
+ok    cyberpunk/netrunner_gunner/walk/blue frame 05 exists
+ok    cyberpunk/netrunner_gunner/walk/blue frame 06 exists
+ok    cyberpunk/netrunner_gunner/walk/blue frame 07 exists
+ok    cyberpunk/netrunner_gunner/walk/orange frame 00 exists
+ok    cyberpunk/netrunner_gunner/walk/orange frame 01 exists
+ok    cyberpunk/netrunner_gunner/walk/orange frame 02 exists
+ok    cyberpunk/netrunner_gunner/walk/orange frame 03 exists
+ok    cyberpunk/netrunner_gunner/walk/orange frame 04 exists
+ok    cyberpunk/netrunner_gunner/walk/orange frame 05 exists
+ok    cyberpunk/netrunner_gunner/walk/orange frame 06 exists
+ok    cyberpunk/netrunner_gunner/walk/orange frame 07 exists
+ok    cyberpunk/netrunner_gunner/attack state definition is non-empty
+ok    cyberpunk/netrunner_gunner/attack declares a positive frame count
+ok    cyberpunk/netrunner_gunner/attack declares both team takes
+ok    cyberpunk/netrunner_gunner/attack/blue frame 00 exists
+ok    cyberpunk/netrunner_gunner/attack/blue frame 01 exists
+ok    cyberpunk/netrunner_gunner/attack/blue frame 02 exists
+ok    cyberpunk/netrunner_gunner/attack/blue frame 03 exists
+ok    cyberpunk/netrunner_gunner/attack/blue frame 04 exists
+ok    cyberpunk/netrunner_gunner/attack/orange frame 00 exists
+ok    cyberpunk/netrunner_gunner/attack/orange frame 01 exists
+ok    cyberpunk/netrunner_gunner/attack/orange frame 02 exists
+ok    cyberpunk/netrunner_gunner/attack/orange frame 03 exists
+ok    cyberpunk/netrunner_gunner/attack/orange frame 04 exists
+ok    cyberpunk/netrunner_gunner/hit state definition is non-empty
+ok    cyberpunk/netrunner_gunner/hit declares a positive frame count
+ok    cyberpunk/netrunner_gunner/hit declares both team takes
+ok    cyberpunk/netrunner_gunner/hit/blue frame 00 exists
+ok    cyberpunk/netrunner_gunner/hit/blue frame 01 exists
+ok    cyberpunk/netrunner_gunner/hit/blue frame 02 exists
+ok    cyberpunk/netrunner_gunner/hit/orange frame 00 exists
+ok    cyberpunk/netrunner_gunner/hit/orange frame 01 exists
+ok    cyberpunk/netrunner_gunner/hit/orange frame 02 exists
+ok    cyberpunk/netrunner_gunner/death state definition is non-empty
+ok    cyberpunk/netrunner_gunner/death declares a positive frame count
+ok    cyberpunk/netrunner_gunner/death declares both team takes
+ok    cyberpunk/netrunner_gunner/death/blue frame 00 exists
+ok    cyberpunk/netrunner_gunner/death/blue frame 01 exists
+ok    cyberpunk/netrunner_gunner/death/blue frame 02 exists
+ok    cyberpunk/netrunner_gunner/death/blue frame 03 exists
+ok    cyberpunk/netrunner_gunner/death/orange frame 00 exists
+ok    cyberpunk/netrunner_gunner/death/orange frame 01 exists
+ok    cyberpunk/netrunner_gunner/death/orange frame 02 exists
+ok    cyberpunk/netrunner_gunner/death/orange frame 03 exists
+ok    cyberpunk/cyber_brute exists in units.json
+ok    cyberpunk/cyber_brute declares its era index
+ok    cyberpunk/cyber_brute resolves sheet 'orbital_siege' in the manifest
+ok    cyberpunk/cyber_brute/orbital_siege has non-empty animation state definitions
+ok    cyberpunk/cyber_brute/idle state definition is non-empty
+ok    cyberpunk/cyber_brute/idle declares a positive frame count
+ok    cyberpunk/cyber_brute/idle declares both team takes
+ok    cyberpunk/cyber_brute/idle/blue frame 00 exists
+ok    cyberpunk/cyber_brute/idle/blue frame 01 exists
+ok    cyberpunk/cyber_brute/idle/blue frame 02 exists
+ok    cyberpunk/cyber_brute/idle/blue frame 03 exists
+ok    cyberpunk/cyber_brute/idle/orange frame 00 exists
+ok    cyberpunk/cyber_brute/idle/orange frame 01 exists
+ok    cyberpunk/cyber_brute/idle/orange frame 02 exists
+ok    cyberpunk/cyber_brute/idle/orange frame 03 exists
+ok    cyberpunk/cyber_brute/walk state definition is non-empty
+ok    cyberpunk/cyber_brute/walk declares a positive frame count
+ok    cyberpunk/cyber_brute/walk declares both team takes
+ok    cyberpunk/cyber_brute/walk/blue frame 00 exists
+ok    cyberpunk/cyber_brute/walk/blue frame 01 exists
+ok    cyberpunk/cyber_brute/walk/blue frame 02 exists
+ok    cyberpunk/cyber_brute/walk/blue frame 03 exists
+ok    cyberpunk/cyber_brute/walk/blue frame 04 exists
+ok    cyberpunk/cyber_brute/walk/blue frame 05 exists
+ok    cyberpunk/cyber_brute/walk/blue frame 06 exists
+ok    cyberpunk/cyber_brute/walk/blue frame 07 exists
+ok    cyberpunk/cyber_brute/walk/orange frame 00 exists
+ok    cyberpunk/cyber_brute/walk/orange frame 01 exists
+ok    cyberpunk/cyber_brute/walk/orange frame 02 exists
+ok    cyberpunk/cyber_brute/walk/orange frame 03 exists
+ok    cyberpunk/cyber_brute/walk/orange frame 04 exists
+ok    cyberpunk/cyber_brute/walk/orange frame 05 exists
+ok    cyberpunk/cyber_brute/walk/orange frame 06 exists
+ok    cyberpunk/cyber_brute/walk/orange frame 07 exists
+ok    cyberpunk/cyber_brute/attack state definition is non-empty
+ok    cyberpunk/cyber_brute/attack declares a positive frame count
+ok    cyberpunk/cyber_brute/attack declares both team takes
+ok    cyberpunk/cyber_brute/attack/blue frame 00 exists
+ok    cyberpunk/cyber_brute/attack/blue frame 01 exists
+ok    cyberpunk/cyber_brute/attack/blue frame 02 exists
+ok    cyberpunk/cyber_brute/attack/blue frame 03 exists
+ok    cyberpunk/cyber_brute/attack/blue frame 04 exists
+ok    cyberpunk/cyber_brute/attack/orange frame 00 exists
+ok    cyberpunk/cyber_brute/attack/orange frame 01 exists
+ok    cyberpunk/cyber_brute/attack/orange frame 02 exists
+ok    cyberpunk/cyber_brute/attack/orange frame 03 exists
+ok    cyberpunk/cyber_brute/attack/orange frame 04 exists
+ok    cyberpunk/cyber_brute/hit state definition is non-empty
+ok    cyberpunk/cyber_brute/hit declares a positive frame count
+ok    cyberpunk/cyber_brute/hit declares both team takes
+ok    cyberpunk/cyber_brute/hit/blue frame 00 exists
+ok    cyberpunk/cyber_brute/hit/blue frame 01 exists
+ok    cyberpunk/cyber_brute/hit/blue frame 02 exists
+ok    cyberpunk/cyber_brute/hit/orange frame 00 exists
+ok    cyberpunk/cyber_brute/hit/orange frame 01 exists
+ok    cyberpunk/cyber_brute/hit/orange frame 02 exists
+ok    cyberpunk/cyber_brute/death state definition is non-empty
+ok    cyberpunk/cyber_brute/death declares a positive frame count
+ok    cyberpunk/cyber_brute/death declares both team takes
+ok    cyberpunk/cyber_brute/death/blue frame 00 exists
+ok    cyberpunk/cyber_brute/death/blue frame 01 exists
+ok    cyberpunk/cyber_brute/death/blue frame 02 exists
+ok    cyberpunk/cyber_brute/death/blue frame 03 exists
+ok    cyberpunk/cyber_brute/death/orange frame 00 exists
+ok    cyberpunk/cyber_brute/death/orange frame 01 exists
+ok    cyberpunk/cyber_brute/death/orange frame 02 exists
+ok    cyberpunk/cyber_brute/death/orange frame 03 exists
+ok    era orbital fields a roster of three units
+ok    orbital/orbital_blade exists in units.json
+ok    orbital/orbital_blade declares its era index
+ok    orbital/orbital_blade resolves sheet 'orbital_melee' in the manifest
+ok    orbital/orbital_blade/orbital_melee has non-empty animation state definitions
+ok    orbital/orbital_blade/idle state definition is non-empty
+ok    orbital/orbital_blade/idle declares a positive frame count
+ok    orbital/orbital_blade/idle declares both team takes
+ok    orbital/orbital_blade/idle/blue frame 00 exists
+ok    orbital/orbital_blade/idle/blue frame 01 exists
+ok    orbital/orbital_blade/idle/blue frame 02 exists
+ok    orbital/orbital_blade/idle/blue frame 03 exists
+ok    orbital/orbital_blade/idle/orange frame 00 exists
+ok    orbital/orbital_blade/idle/orange frame 01 exists
+ok    orbital/orbital_blade/idle/orange frame 02 exists
+ok    orbital/orbital_blade/idle/orange frame 03 exists
+ok    orbital/orbital_blade/walk state definition is non-empty
+ok    orbital/orbital_blade/walk declares a positive frame count
+ok    orbital/orbital_blade/walk declares both team takes
+ok    orbital/orbital_blade/walk/blue frame 00 exists
+ok    orbital/orbital_blade/walk/blue frame 01 exists
+ok    orbital/orbital_blade/walk/blue frame 02 exists
+ok    orbital/orbital_blade/walk/blue frame 03 exists
+ok    orbital/orbital_blade/walk/blue frame 04 exists
+ok    orbital/orbital_blade/walk/blue frame 05 exists
+ok    orbital/orbital_blade/walk/blue frame 06 exists
+ok    orbital/orbital_blade/walk/blue frame 07 exists
+ok    orbital/orbital_blade/walk/orange frame 00 exists
+ok    orbital/orbital_blade/walk/orange frame 01 exists
+ok    orbital/orbital_blade/walk/orange frame 02 exists
+ok    orbital/orbital_blade/walk/orange frame 03 exists
+ok    orbital/orbital_blade/walk/orange frame 04 exists
+ok    orbital/orbital_blade/walk/orange frame 05 exists
+ok    orbital/orbital_blade/walk/orange frame 06 exists
+ok    orbital/orbital_blade/walk/orange frame 07 exists
+ok    orbital/orbital_blade/attack state definition is non-empty
+ok    orbital/orbital_blade/attack declares a positive frame count
+ok    orbital/orbital_blade/attack declares both team takes
+ok    orbital/orbital_blade/attack/blue frame 00 exists
+ok    orbital/orbital_blade/attack/blue frame 01 exists
+ok    orbital/orbital_blade/attack/blue frame 02 exists
+ok    orbital/orbital_blade/attack/blue frame 03 exists
+ok    orbital/orbital_blade/attack/blue frame 04 exists
+ok    orbital/orbital_blade/attack/orange frame 00 exists
+ok    orbital/orbital_blade/attack/orange frame 01 exists
+ok    orbital/orbital_blade/attack/orange frame 02 exists
+ok    orbital/orbital_blade/attack/orange frame 03 exists
+ok    orbital/orbital_blade/attack/orange frame 04 exists
+ok    orbital/orbital_blade/hit state definition is non-empty
+ok    orbital/orbital_blade/hit declares a positive frame count
+ok    orbital/orbital_blade/hit declares both team takes
+ok    orbital/orbital_blade/hit/blue frame 00 exists
+ok    orbital/orbital_blade/hit/blue frame 01 exists
+ok    orbital/orbital_blade/hit/blue frame 02 exists
+ok    orbital/orbital_blade/hit/orange frame 00 exists
+ok    orbital/orbital_blade/hit/orange frame 01 exists
+ok    orbital/orbital_blade/hit/orange frame 02 exists
+ok    orbital/orbital_blade/death state definition is non-empty
+ok    orbital/orbital_blade/death declares a positive frame count
+ok    orbital/orbital_blade/death declares both team takes
+ok    orbital/orbital_blade/death/blue frame 00 exists
+ok    orbital/orbital_blade/death/blue frame 01 exists
+ok    orbital/orbital_blade/death/blue frame 02 exists
+ok    orbital/orbital_blade/death/blue frame 03 exists
+ok    orbital/orbital_blade/death/orange frame 00 exists
+ok    orbital/orbital_blade/death/orange frame 01 exists
+ok    orbital/orbital_blade/death/orange frame 02 exists
+ok    orbital/orbital_blade/death/orange frame 03 exists
+ok    orbital/orbital_railgun exists in units.json
+ok    orbital/orbital_railgun declares its era index
+ok    orbital/orbital_railgun resolves sheet 'orbital_ranged' in the manifest
+ok    orbital/orbital_railgun/orbital_ranged has non-empty animation state definitions
+ok    orbital/orbital_railgun/idle state definition is non-empty
+ok    orbital/orbital_railgun/idle declares a positive frame count
+ok    orbital/orbital_railgun/idle declares both team takes
+ok    orbital/orbital_railgun/idle/blue frame 00 exists
+ok    orbital/orbital_railgun/idle/blue frame 01 exists
+ok    orbital/orbital_railgun/idle/blue frame 02 exists
+ok    orbital/orbital_railgun/idle/blue frame 03 exists
+ok    orbital/orbital_railgun/idle/orange frame 00 exists
+ok    orbital/orbital_railgun/idle/orange frame 01 exists
+ok    orbital/orbital_railgun/idle/orange frame 02 exists
+ok    orbital/orbital_railgun/idle/orange frame 03 exists
+ok    orbital/orbital_railgun/walk state definition is non-empty
+ok    orbital/orbital_railgun/walk declares a positive frame count
+ok    orbital/orbital_railgun/walk declares both team takes
+ok    orbital/orbital_railgun/walk/blue frame 00 exists
+ok    orbital/orbital_railgun/walk/blue frame 01 exists
+ok    orbital/orbital_railgun/walk/blue frame 02 exists
+ok    orbital/orbital_railgun/walk/blue frame 03 exists
+ok    orbital/orbital_railgun/walk/blue frame 04 exists
+ok    orbital/orbital_railgun/walk/blue frame 05 exists
+ok    orbital/orbital_railgun/walk/blue frame 06 exists
+ok    orbital/orbital_railgun/walk/blue frame 07 exists
+ok    orbital/orbital_railgun/walk/orange frame 00 exists
+ok    orbital/orbital_railgun/walk/orange frame 01 exists
+ok    orbital/orbital_railgun/walk/orange frame 02 exists
+ok    orbital/orbital_railgun/walk/orange frame 03 exists
+ok    orbital/orbital_railgun/walk/orange frame 04 exists
+ok    orbital/orbital_railgun/walk/orange frame 05 exists
+ok    orbital/orbital_railgun/walk/orange frame 06 exists
+ok    orbital/orbital_railgun/walk/orange frame 07 exists
+ok    orbital/orbital_railgun/attack state definition is non-empty
+ok    orbital/orbital_railgun/attack declares a positive frame count
+ok    orbital/orbital_railgun/attack declares both team takes
+ok    orbital/orbital_railgun/attack/blue frame 00 exists
+ok    orbital/orbital_railgun/attack/blue frame 01 exists
+ok    orbital/orbital_railgun/attack/blue frame 02 exists
+ok    orbital/orbital_railgun/attack/blue frame 03 exists
+ok    orbital/orbital_railgun/attack/blue frame 04 exists
+ok    orbital/orbital_railgun/attack/orange frame 00 exists
+ok    orbital/orbital_railgun/attack/orange frame 01 exists
+ok    orbital/orbital_railgun/attack/orange frame 02 exists
+ok    orbital/orbital_railgun/attack/orange frame 03 exists
+ok    orbital/orbital_railgun/attack/orange frame 04 exists
+ok    orbital/orbital_railgun/hit state definition is non-empty
+ok    orbital/orbital_railgun/hit declares a positive frame count
+ok    orbital/orbital_railgun/hit declares both team takes
+ok    orbital/orbital_railgun/hit/blue frame 00 exists
+ok    orbital/orbital_railgun/hit/blue frame 01 exists
+ok    orbital/orbital_railgun/hit/blue frame 02 exists
+ok    orbital/orbital_railgun/hit/orange frame 00 exists
+ok    orbital/orbital_railgun/hit/orange frame 01 exists
+ok    orbital/orbital_railgun/hit/orange frame 02 exists
+ok    orbital/orbital_railgun/death state definition is non-empty
+ok    orbital/orbital_railgun/death declares a positive frame count
+ok    orbital/orbital_railgun/death declares both team takes
+ok    orbital/orbital_railgun/death/blue frame 00 exists
+ok    orbital/orbital_railgun/death/blue frame 01 exists
+ok    orbital/orbital_railgun/death/blue frame 02 exists
+ok    orbital/orbital_railgun/death/blue frame 03 exists
+ok    orbital/orbital_railgun/death/orange frame 00 exists
+ok    orbital/orbital_railgun/death/orange frame 01 exists
+ok    orbital/orbital_railgun/death/orange frame 02 exists
+ok    orbital/orbital_railgun/death/orange frame 03 exists
+ok    orbital/orbital_colossus exists in units.json
+ok    orbital/orbital_colossus declares its era index
+ok    orbital/orbital_colossus resolves sheet 'orbital_siege' in the manifest
+ok    orbital/orbital_colossus/orbital_siege has non-empty animation state definitions
+ok    orbital/orbital_colossus/idle state definition is non-empty
+ok    orbital/orbital_colossus/idle declares a positive frame count
+ok    orbital/orbital_colossus/idle declares both team takes
+ok    orbital/orbital_colossus/idle/blue frame 00 exists
+ok    orbital/orbital_colossus/idle/blue frame 01 exists
+ok    orbital/orbital_colossus/idle/blue frame 02 exists
+ok    orbital/orbital_colossus/idle/blue frame 03 exists
+ok    orbital/orbital_colossus/idle/orange frame 00 exists
+ok    orbital/orbital_colossus/idle/orange frame 01 exists
+ok    orbital/orbital_colossus/idle/orange frame 02 exists
+ok    orbital/orbital_colossus/idle/orange frame 03 exists
+ok    orbital/orbital_colossus/walk state definition is non-empty
+ok    orbital/orbital_colossus/walk declares a positive frame count
+ok    orbital/orbital_colossus/walk declares both team takes
+ok    orbital/orbital_colossus/walk/blue frame 00 exists
+ok    orbital/orbital_colossus/walk/blue frame 01 exists
+ok    orbital/orbital_colossus/walk/blue frame 02 exists
+ok    orbital/orbital_colossus/walk/blue frame 03 exists
+ok    orbital/orbital_colossus/walk/blue frame 04 exists
+ok    orbital/orbital_colossus/walk/blue frame 05 exists
+ok    orbital/orbital_colossus/walk/blue frame 06 exists
+ok    orbital/orbital_colossus/walk/blue frame 07 exists
+ok    orbital/orbital_colossus/walk/orange frame 00 exists
+ok    orbital/orbital_colossus/walk/orange frame 01 exists
+ok    orbital/orbital_colossus/walk/orange frame 02 exists
+ok    orbital/orbital_colossus/walk/orange frame 03 exists
+ok    orbital/orbital_colossus/walk/orange frame 04 exists
+ok    orbital/orbital_colossus/walk/orange frame 05 exists
+ok    orbital/orbital_colossus/walk/orange frame 06 exists
+ok    orbital/orbital_colossus/walk/orange frame 07 exists
+ok    orbital/orbital_colossus/attack state definition is non-empty
+ok    orbital/orbital_colossus/attack declares a positive frame count
+ok    orbital/orbital_colossus/attack declares both team takes
+ok    orbital/orbital_colossus/attack/blue frame 00 exists
+ok    orbital/orbital_colossus/attack/blue frame 01 exists
+ok    orbital/orbital_colossus/attack/blue frame 02 exists
+ok    orbital/orbital_colossus/attack/blue frame 03 exists
+ok    orbital/orbital_colossus/attack/blue frame 04 exists
+ok    orbital/orbital_colossus/attack/orange frame 00 exists
+ok    orbital/orbital_colossus/attack/orange frame 01 exists
+ok    orbital/orbital_colossus/attack/orange frame 02 exists
+ok    orbital/orbital_colossus/attack/orange frame 03 exists
+ok    orbital/orbital_colossus/attack/orange frame 04 exists
+ok    orbital/orbital_colossus/hit state definition is non-empty
+ok    orbital/orbital_colossus/hit declares a positive frame count
+ok    orbital/orbital_colossus/hit declares both team takes
+ok    orbital/orbital_colossus/hit/blue frame 00 exists
+ok    orbital/orbital_colossus/hit/blue frame 01 exists
+ok    orbital/orbital_colossus/hit/blue frame 02 exists
+ok    orbital/orbital_colossus/hit/orange frame 00 exists
+ok    orbital/orbital_colossus/hit/orange frame 01 exists
+ok    orbital/orbital_colossus/hit/orange frame 02 exists
+ok    orbital/orbital_colossus/death state definition is non-empty
+ok    orbital/orbital_colossus/death declares a positive frame count
+ok    orbital/orbital_colossus/death declares both team takes
+ok    orbital/orbital_colossus/death/blue frame 00 exists
+ok    orbital/orbital_colossus/death/blue frame 01 exists
+ok    orbital/orbital_colossus/death/blue frame 02 exists
+ok    orbital/orbital_colossus/death/blue frame 03 exists
+ok    orbital/orbital_colossus/death/orange frame 00 exists
+ok    orbital/orbital_colossus/death/orange frame 01 exists
+ok    orbital/orbital_colossus/death/orange frame 02 exists
+ok    orbital/orbital_colossus/death/orange frame 03 exists
+ok    era cosmic_age fields a roster of three units
+ok    cosmic_age/void_knight exists in units.json
+ok    cosmic_age/void_knight declares its era index
+ok    cosmic_age/void_knight resolves sheet 'orbital_melee' in the manifest
+ok    cosmic_age/void_knight/orbital_melee has non-empty animation state definitions
+ok    cosmic_age/void_knight/idle state definition is non-empty
+ok    cosmic_age/void_knight/idle declares a positive frame count
+ok    cosmic_age/void_knight/idle declares both team takes
+ok    cosmic_age/void_knight/idle/blue frame 00 exists
+ok    cosmic_age/void_knight/idle/blue frame 01 exists
+ok    cosmic_age/void_knight/idle/blue frame 02 exists
+ok    cosmic_age/void_knight/idle/blue frame 03 exists
+ok    cosmic_age/void_knight/idle/orange frame 00 exists
+ok    cosmic_age/void_knight/idle/orange frame 01 exists
+ok    cosmic_age/void_knight/idle/orange frame 02 exists
+ok    cosmic_age/void_knight/idle/orange frame 03 exists
+ok    cosmic_age/void_knight/walk state definition is non-empty
+ok    cosmic_age/void_knight/walk declares a positive frame count
+ok    cosmic_age/void_knight/walk declares both team takes
+ok    cosmic_age/void_knight/walk/blue frame 00 exists
+ok    cosmic_age/void_knight/walk/blue frame 01 exists
+ok    cosmic_age/void_knight/walk/blue frame 02 exists
+ok    cosmic_age/void_knight/walk/blue frame 03 exists
+ok    cosmic_age/void_knight/walk/blue frame 04 exists
+ok    cosmic_age/void_knight/walk/blue frame 05 exists
+ok    cosmic_age/void_knight/walk/blue frame 06 exists
+ok    cosmic_age/void_knight/walk/blue frame 07 exists
+ok    cosmic_age/void_knight/walk/orange frame 00 exists
+ok    cosmic_age/void_knight/walk/orange frame 01 exists
+ok    cosmic_age/void_knight/walk/orange frame 02 exists
+ok    cosmic_age/void_knight/walk/orange frame 03 exists
+ok    cosmic_age/void_knight/walk/orange frame 04 exists
+ok    cosmic_age/void_knight/walk/orange frame 05 exists
+ok    cosmic_age/void_knight/walk/orange frame 06 exists
+ok    cosmic_age/void_knight/walk/orange frame 07 exists
+ok    cosmic_age/void_knight/attack state definition is non-empty
+ok    cosmic_age/void_knight/attack declares a positive frame count
+ok    cosmic_age/void_knight/attack declares both team takes
+ok    cosmic_age/void_knight/attack/blue frame 00 exists
+ok    cosmic_age/void_knight/attack/blue frame 01 exists
+ok    cosmic_age/void_knight/attack/blue frame 02 exists
+ok    cosmic_age/void_knight/attack/blue frame 03 exists
+ok    cosmic_age/void_knight/attack/blue frame 04 exists
+ok    cosmic_age/void_knight/attack/orange frame 00 exists
+ok    cosmic_age/void_knight/attack/orange frame 01 exists
+ok    cosmic_age/void_knight/attack/orange frame 02 exists
+ok    cosmic_age/void_knight/attack/orange frame 03 exists
+ok    cosmic_age/void_knight/attack/orange frame 04 exists
+ok    cosmic_age/void_knight/hit state definition is non-empty
+ok    cosmic_age/void_knight/hit declares a positive frame count
+ok    cosmic_age/void_knight/hit declares both team takes
+ok    cosmic_age/void_knight/hit/blue frame 00 exists
+ok    cosmic_age/void_knight/hit/blue frame 01 exists
+ok    cosmic_age/void_knight/hit/blue frame 02 exists
+ok    cosmic_age/void_knight/hit/orange frame 00 exists
+ok    cosmic_age/void_knight/hit/orange frame 01 exists
+ok    cosmic_age/void_knight/hit/orange frame 02 exists
+ok    cosmic_age/void_knight/death state definition is non-empty
+ok    cosmic_age/void_knight/death declares a positive frame count
+ok    cosmic_age/void_knight/death declares both team takes
+ok    cosmic_age/void_knight/death/blue frame 00 exists
+ok    cosmic_age/void_knight/death/blue frame 01 exists
+ok    cosmic_age/void_knight/death/blue frame 02 exists
+ok    cosmic_age/void_knight/death/blue frame 03 exists
+ok    cosmic_age/void_knight/death/orange frame 00 exists
+ok    cosmic_age/void_knight/death/orange frame 01 exists
+ok    cosmic_age/void_knight/death/orange frame 02 exists
+ok    cosmic_age/void_knight/death/orange frame 03 exists
+ok    cosmic_age/star_lancer exists in units.json
+ok    cosmic_age/star_lancer declares its era index
+ok    cosmic_age/star_lancer resolves sheet 'orbital_ranged' in the manifest
+ok    cosmic_age/star_lancer/orbital_ranged has non-empty animation state definitions
+ok    cosmic_age/star_lancer/idle state definition is non-empty
+ok    cosmic_age/star_lancer/idle declares a positive frame count
+ok    cosmic_age/star_lancer/idle declares both team takes
+ok    cosmic_age/star_lancer/idle/blue frame 00 exists
+ok    cosmic_age/star_lancer/idle/blue frame 01 exists
+ok    cosmic_age/star_lancer/idle/blue frame 02 exists
+ok    cosmic_age/star_lancer/idle/blue frame 03 exists
+ok    cosmic_age/star_lancer/idle/orange frame 00 exists
+ok    cosmic_age/star_lancer/idle/orange frame 01 exists
+ok    cosmic_age/star_lancer/idle/orange frame 02 exists
+ok    cosmic_age/star_lancer/idle/orange frame 03 exists
+ok    cosmic_age/star_lancer/walk state definition is non-empty
+ok    cosmic_age/star_lancer/walk declares a positive frame count
+ok    cosmic_age/star_lancer/walk declares both team takes
+ok    cosmic_age/star_lancer/walk/blue frame 00 exists
+ok    cosmic_age/star_lancer/walk/blue frame 01 exists
+ok    cosmic_age/star_lancer/walk/blue frame 02 exists
+ok    cosmic_age/star_lancer/walk/blue frame 03 exists
+ok    cosmic_age/star_lancer/walk/blue frame 04 exists
+ok    cosmic_age/star_lancer/walk/blue frame 05 exists
+ok    cosmic_age/star_lancer/walk/blue frame 06 exists
+ok    cosmic_age/star_lancer/walk/blue frame 07 exists
+ok    cosmic_age/star_lancer/walk/orange frame 00 exists
+ok    cosmic_age/star_lancer/walk/orange frame 01 exists
+ok    cosmic_age/star_lancer/walk/orange frame 02 exists
+ok    cosmic_age/star_lancer/walk/orange frame 03 exists
+ok    cosmic_age/star_lancer/walk/orange frame 04 exists
+ok    cosmic_age/star_lancer/walk/orange frame 05 exists
+ok    cosmic_age/star_lancer/walk/orange frame 06 exists
+ok    cosmic_age/star_lancer/walk/orange frame 07 exists
+ok    cosmic_age/star_lancer/attack state definition is non-empty
+ok    cosmic_age/star_lancer/attack declares a positive frame count
+ok    cosmic_age/star_lancer/attack declares both team takes
+ok    cosmic_age/star_lancer/attack/blue frame 00 exists
+ok    cosmic_age/star_lancer/attack/blue frame 01 exists
+ok    cosmic_age/star_lancer/attack/blue frame 02 exists
+ok    cosmic_age/star_lancer/attack/blue frame 03 exists
+ok    cosmic_age/star_lancer/attack/blue frame 04 exists
+ok    cosmic_age/star_lancer/attack/orange frame 00 exists
+ok    cosmic_age/star_lancer/attack/orange frame 01 exists
+ok    cosmic_age/star_lancer/attack/orange frame 02 exists
+ok    cosmic_age/star_lancer/attack/orange frame 03 exists
+ok    cosmic_age/star_lancer/attack/orange frame 04 exists
+ok    cosmic_age/star_lancer/hit state definition is non-empty
+ok    cosmic_age/star_lancer/hit declares a positive frame count
+ok    cosmic_age/star_lancer/hit declares both team takes
+ok    cosmic_age/star_lancer/hit/blue frame 00 exists
+ok    cosmic_age/star_lancer/hit/blue frame 01 exists
+ok    cosmic_age/star_lancer/hit/blue frame 02 exists
+ok    cosmic_age/star_lancer/hit/orange frame 00 exists
+ok    cosmic_age/star_lancer/hit/orange frame 01 exists
+ok    cosmic_age/star_lancer/hit/orange frame 02 exists
+ok    cosmic_age/star_lancer/death state definition is non-empty
+ok    cosmic_age/star_lancer/death declares a positive frame count
+ok    cosmic_age/star_lancer/death declares both team takes
+ok    cosmic_age/star_lancer/death/blue frame 00 exists
+ok    cosmic_age/star_lancer/death/blue frame 01 exists
+ok    cosmic_age/star_lancer/death/blue frame 02 exists
+ok    cosmic_age/star_lancer/death/blue frame 03 exists
+ok    cosmic_age/star_lancer/death/orange frame 00 exists
+ok    cosmic_age/star_lancer/death/orange frame 01 exists
+ok    cosmic_age/star_lancer/death/orange frame 02 exists
+ok    cosmic_age/star_lancer/death/orange frame 03 exists
+ok    cosmic_age/titan_walker exists in units.json
+ok    cosmic_age/titan_walker declares its era index
+ok    cosmic_age/titan_walker resolves sheet 'orbital_siege' in the manifest
+ok    cosmic_age/titan_walker/orbital_siege has non-empty animation state definitions
+ok    cosmic_age/titan_walker/idle state definition is non-empty
+ok    cosmic_age/titan_walker/idle declares a positive frame count
+ok    cosmic_age/titan_walker/idle declares both team takes
+ok    cosmic_age/titan_walker/idle/blue frame 00 exists
+ok    cosmic_age/titan_walker/idle/blue frame 01 exists
+ok    cosmic_age/titan_walker/idle/blue frame 02 exists
+ok    cosmic_age/titan_walker/idle/blue frame 03 exists
+ok    cosmic_age/titan_walker/idle/orange frame 00 exists
+ok    cosmic_age/titan_walker/idle/orange frame 01 exists
+ok    cosmic_age/titan_walker/idle/orange frame 02 exists
+ok    cosmic_age/titan_walker/idle/orange frame 03 exists
+ok    cosmic_age/titan_walker/walk state definition is non-empty
+ok    cosmic_age/titan_walker/walk declares a positive frame count
+ok    cosmic_age/titan_walker/walk declares both team takes
+ok    cosmic_age/titan_walker/walk/blue frame 00 exists
+ok    cosmic_age/titan_walker/walk/blue frame 01 exists
+ok    cosmic_age/titan_walker/walk/blue frame 02 exists
+ok    cosmic_age/titan_walker/walk/blue frame 03 exists
+ok    cosmic_age/titan_walker/walk/blue frame 04 exists
+ok    cosmic_age/titan_walker/walk/blue frame 05 exists
+ok    cosmic_age/titan_walker/walk/blue frame 06 exists
+ok    cosmic_age/titan_walker/walk/blue frame 07 exists
+ok    cosmic_age/titan_walker/walk/orange frame 00 exists
+ok    cosmic_age/titan_walker/walk/orange frame 01 exists
+ok    cosmic_age/titan_walker/walk/orange frame 02 exists
+ok    cosmic_age/titan_walker/walk/orange frame 03 exists
+ok    cosmic_age/titan_walker/walk/orange frame 04 exists
+ok    cosmic_age/titan_walker/walk/orange frame 05 exists
+ok    cosmic_age/titan_walker/walk/orange frame 06 exists
+ok    cosmic_age/titan_walker/walk/orange frame 07 exists
+ok    cosmic_age/titan_walker/attack state definition is non-empty
+ok    cosmic_age/titan_walker/attack declares a positive frame count
+ok    cosmic_age/titan_walker/attack declares both team takes
+ok    cosmic_age/titan_walker/attack/blue frame 00 exists
+ok    cosmic_age/titan_walker/attack/blue frame 01 exists
+ok    cosmic_age/titan_walker/attack/blue frame 02 exists
+ok    cosmic_age/titan_walker/attack/blue frame 03 exists
+ok    cosmic_age/titan_walker/attack/blue frame 04 exists
+ok    cosmic_age/titan_walker/attack/orange frame 00 exists
+ok    cosmic_age/titan_walker/attack/orange frame 01 exists
+ok    cosmic_age/titan_walker/attack/orange frame 02 exists
+ok    cosmic_age/titan_walker/attack/orange frame 03 exists
+ok    cosmic_age/titan_walker/attack/orange frame 04 exists
+ok    cosmic_age/titan_walker/hit state definition is non-empty
+ok    cosmic_age/titan_walker/hit declares a positive frame count
+ok    cosmic_age/titan_walker/hit declares both team takes
+ok    cosmic_age/titan_walker/hit/blue frame 00 exists
+ok    cosmic_age/titan_walker/hit/blue frame 01 exists
+ok    cosmic_age/titan_walker/hit/blue frame 02 exists
+ok    cosmic_age/titan_walker/hit/orange frame 00 exists
+ok    cosmic_age/titan_walker/hit/orange frame 01 exists
+ok    cosmic_age/titan_walker/hit/orange frame 02 exists
+ok    cosmic_age/titan_walker/death state definition is non-empty
+ok    cosmic_age/titan_walker/death declares a positive frame count
+ok    cosmic_age/titan_walker/death declares both team takes
+ok    cosmic_age/titan_walker/death/blue frame 00 exists
+ok    cosmic_age/titan_walker/death/blue frame 01 exists
+ok    cosmic_age/titan_walker/death/blue frame 02 exists
+ok    cosmic_age/titan_walker/death/blue frame 03 exists
+ok    cosmic_age/titan_walker/death/orange frame 00 exists
+ok    cosmic_age/titan_walker/death/orange frame 01 exists
+ok    cosmic_age/titan_walker/death/orange frame 02 exists
+ok    cosmic_age/titan_walker/death/orange frame 03 exists
+ok    the twelve eras cover the whole roster, three units per era
+{"suite": "animation_data", "checks": 2427, "failures": 0, "failed": [], "status": "PASS"}

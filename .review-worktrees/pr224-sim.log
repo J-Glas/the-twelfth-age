@@ -1,0 +1,113 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+match_sim: seed=12345
+ok    REQ-B01 supplies trickle
+ok    REQ-B01 supplies respect the cap
+ok    REQ-A03 training a unit succeeds
+ok    REQ-A03 the unit exists
+ok    REQ-B02 the cost is debited
+ok    REQ-B02 training without supplies is refused
+ok    REQ-B02 a refused purchase changes nothing
+ok    REQ-B10 the cap is reached
+ok    REQ-B10 training beyond the cap is refused
+ok    REQ-A04 a unit advances toward the enemy
+ok    REQ-A05 melee takes damage
+ok    REQ-A05 melee deals damage
+ok    REQ-A05 melee stays engaged
+ok    REQ-A06 a ranged unit damages a distant target
+ok    REQ-A06 the ranged unit never closed to contact
+ok    preferred_target the archer picks the cloth body over the closer bronze one
+ok    preferred_target the cloth body is damaged first
+ok    preferred_target the closer bronze body is not shot while cloth is in reach
+ok    preferred_target an out-of-range cloth body does not outrank an in-range bronze one
+ok    preferred_target the archer still shoots the in-range non-cloth body
+ok    preferred_target the out-of-range cloth body is not shot
+ok    REQ-A07 a unit dies at zero health
+ok    REQ-A07 a dead unit is kept for its death animation
+ok    REQ-A07 a dead unit is removed afterwards
+ok    REQ-A12 a paused match does not advance
+ok    REQ-A12 resuming advances again
+ok    REQ-B05 era advance is refused without experience
+ok    REQ-B05 era advance succeeds on experience alone
+ok    REQ-B05 an era advance spends no supplies
+ok    REQ-B05 the experience is a threshold and is not spent either
+ok    REQ-B05 the era index advances
+ok    REQ-B05 the new era's unit is unlocked
+ok    REQ-B05 it was not available before
+ok    REQ-H07 the base was damaged before the era advance
+ok    REQ-B05 the damaged base can still advance an era
+ok    REQ-B06 the era raises the health pool
+ok    REQ-H07 an era advance does not repair the damage already taken
+ok    REQ-B07 a base upgrade succeeds
+ok    REQ-B07 the upgrade raises max health
+ok    REQ-B07 the upgrade cost is debited
+ok    REQ-B08 a turret can be bought
+ok    REQ-B08 the turret exists
+ok    REQ-B08 the turret stands on its own side of the base
+ok    REQ-B08 the turret is mounted on the base tower
+ok    REQ-B08 the mounted turret stands above the ground line
+ok    REQ-B08 the mounted turret fires from its slot and not from its feet
+ok    REQ-B08 three turrets fill the three slots
+ok    REQ-B08 no two mounted turrets share a slot
+ok    REQ-B08 the turret damages an approaching enemy
+ok    REQ-A11 restart resets the clock
+ok    REQ-A11 restart clears the units
+ok    REQ-A11 restart restores base health
+ok    REQ-A11 restart clears the result
+ok    REQ-A11 restart leaves a clean world
+ok    REQ-A10 destroying the enemy base ends the match
+ok    REQ-A10 that result is a victory
+ok    REQ-A10 losing your base is a defeat
+ok    REQ-A09/D04 the AI finishes the match
+ok    REQ-D04 the AI defeats a passive player
+ok    REQ-A09 the AI kept an army in the field
+ok    REQ-E03 a full match terminates
+ok    REQ-A10 a result is reported
+ok    REQ-B04 both sides have a progression state
+ok    REQ-H07 the attrition phase is configured in game/data
+ok    REQ-H07 the attrition phase has a data-driven start
+ok    REQ-H07 a stalemate falls before the time limit, so the clock cannot decide
+ok    REQ-H07 the attrition phase starts inside the brief's 10-15 minute pace, not before it
+ok    REQ-H07 the attrition phase changes nothing before it starts
+ok    REQ-H07 the attrition phase takes the rate the data states
+ok    REQ-H07 the attrition phase hits both bases equally
+ok    REQ-H07 the double-gold rule has a data-driven start
+ok    REQ-H07 the double-gold rule multiplies the trickle
+ok    REQ-H07 the double-gold rule starts before attrition can end the match
+ok    REQ-H07 the trickle is the era's own rate before the double-gold start
+ok    REQ-H07 both sides start from the same trickle before the rule
+ok    REQ-H07 past the start the trickle is multiplied
+ok    REQ-H07 the double-gold rule is symmetric
+ok    REQ-H07 every AI-vs-AI seed reaches an ending
+ok    REQ-H07 no AI-vs-AI seed is decided by the time limit
+ok    REQ-H07 every AI-vs-AI match ends on a destroyed base
+ok    REQ-H07 an AI-vs-AI match is decided, not drawn
+ok    REQ-H01 the effects-on run draws damage numbers
+ok    REQ-H01 the effects-off run draws no damage numbers
+ok    REQ-H01 the effects-on run has an AI action sequence
+ok    REQ-H01 the AI action sequence does not depend on the visual effects
+ok    REQ-H01 the simulated trajectory does not depend on the visual effects
+ok    REQ-G01 the fingerprint scenario produced a fingerprint
+ok    REQ-G01 two runs in one process produce the same fingerprint
+ok    REQ-G01 two runs in one process produce the same closing state
+ok    REQ-G01 the fingerprint folds the trajectory, not only the closing state
+ok    REQ-G01 every step of the scenario was folded
+ok    REQ-G01 the fingerprint depends on every step it folds
+ok    REQ-G01 the fingerprinted match is a real fight
+ok    REQ-G01 the fingerprinted match reaches an era advance
+ok    REQ-G01 a second process produced a fingerprint
+ok    REQ-G01 a second process produces the same fingerprint
+ok    REQ-G01 a second process produces the same closing state
+ok    REQ-G01 a second process folded the same number of steps
+ok    REQ-G08 the committed golden match exists
+ok    REQ-G08 the golden match was recorded from the current scenario
+ok    REQ-G08 the outcome matches the committed golden match
+ok    REQ-G08 the closing state matches the committed golden match
+ok    REQ-G08 the golden match folded the same number of steps
+ok    perf baseline the step-time window ran to completion
+ok    perf baseline the window ran at the population cap
+ok    perf baseline a step time was measured
+ok    perf baseline the p95 is not below the mean
+{"checks":107,"decision":{"attrition_starts_after_seconds":720.0,"decided":5,"decided_by_the_time_limit":0,"decision_seconds_max":784.18,"decision_seconds_mean":718.13,"decision_seconds_min":597.62,"draws":0,"ended_on_a_destroyed_base":5,"matches_with_both_bases_down":0,"outcomes":{"defeat":1,"victory":4},"rows":[{"decision_seconds":752.45,"enemy_base":0,"kills":[43,25],"player_base":2994,"result":"victory","seed":1},{"decision_seconds":784.18,"enemy_base":0,"kills":[38,29],"player_base":629,"result":"victory","seed":2},{"decision_seconds":783.4,"enemy_base":0,"kills":[29,31],"player_base":525,"result":"victory","seed":3},{"decision_seconds":597.62,"enemy_base":0,"kills":[40,14],"player_base":5520,"result":"victory","seed":4},{"decision_seconds":673.02,"enemy_base":5520,"kills":[26,44],"player_base":0,"result":"defeat","seed":5}],"seeds":[1,2,3,4,5],"time_limit_seconds":1080.0,"what":"closing decision of an AI-vs-AI mirror, per seed, in simulated seconds"},"failed":[],"failures":0,"perf":{"engine":"4.7.2-stable (official)","entities_at_end":26,"kills":13,"max_ms":943.76,"mean_ms":11.3226,"p95_ms":31.038,"population_cap":12,"processor":"AMD EPYC-Rome Processor","simulated_seconds":20.0,"steps":1200,"steps_at_population_cap":1200,"total_ms":13587.17,"what":"mean/p95 wall-clock milliseconds of one step() at the population cap"},"seed":12345,"status":"PASS","suite":"sim"}
+WARNING: 28 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

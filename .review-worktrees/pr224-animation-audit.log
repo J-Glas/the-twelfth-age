@@ -1,0 +1,1570 @@
+ok    units.json declares all 48 units across the twelve eras
+ok    club_bearer has positive attack_interval for attack cycle timing
+ok    club_bearer/idle declares at least 3 frames
+ok    club_bearer/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    club_bearer/idle/blue has at least 2 distinct animation frames
+ok    club_bearer/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    club_bearer/idle/orange has at least 2 distinct animation frames
+ok    club_bearer/walk declares at least 3 frames
+ok    club_bearer/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    club_bearer/walk/blue has at least 2 distinct animation frames
+ok    club_bearer/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    club_bearer/walk/orange has at least 2 distinct animation frames
+ok    club_bearer/attack declares at least 3 frames
+ok    club_bearer/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    club_bearer/attack/blue has at least 2 distinct animation frames
+ok    club_bearer/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    club_bearer/attack/orange has at least 2 distinct animation frames
+ok    club_bearer/hit declares at least 3 frames
+ok    club_bearer/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    club_bearer/hit/blue has at least 2 distinct animation frames
+ok    club_bearer/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    club_bearer/hit/orange has at least 2 distinct animation frames
+ok    club_bearer/death declares at least 3 frames
+ok    club_bearer/death/blue frames exist and are non-empty 64x64 RGBA
+ok    club_bearer/death/blue has at least 2 distinct animation frames
+ok    club_bearer/death/orange frames exist and are non-empty 64x64 RGBA
+ok    club_bearer/death/orange has at least 2 distinct animation frames
+ok    stone_slinger has positive attack_interval for attack cycle timing
+ok    stone_slinger/idle declares at least 3 frames
+ok    stone_slinger/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    stone_slinger/idle/blue has at least 2 distinct animation frames
+ok    stone_slinger/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    stone_slinger/idle/orange has at least 2 distinct animation frames
+ok    stone_slinger/walk declares at least 3 frames
+ok    stone_slinger/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    stone_slinger/walk/blue has at least 2 distinct animation frames
+ok    stone_slinger/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    stone_slinger/walk/orange has at least 2 distinct animation frames
+ok    stone_slinger/attack declares at least 3 frames
+ok    stone_slinger/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    stone_slinger/attack/blue has at least 2 distinct animation frames
+ok    stone_slinger/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    stone_slinger/attack/orange has at least 2 distinct animation frames
+ok    stone_slinger/hit declares at least 3 frames
+ok    stone_slinger/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    stone_slinger/hit/blue has at least 2 distinct animation frames
+ok    stone_slinger/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    stone_slinger/hit/orange has at least 2 distinct animation frames
+ok    stone_slinger/death declares at least 3 frames
+ok    stone_slinger/death/blue frames exist and are non-empty 64x64 RGBA
+ok    stone_slinger/death/blue has at least 2 distinct animation frames
+ok    stone_slinger/death/orange frames exist and are non-empty 64x64 RGBA
+ok    stone_slinger/death/orange has at least 2 distinct animation frames
+ok    cave_brute has positive attack_interval for attack cycle timing
+ok    cave_brute/idle declares at least 3 frames
+ok    cave_brute/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    cave_brute/idle/blue has at least 2 distinct animation frames
+ok    cave_brute/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    cave_brute/idle/orange has at least 2 distinct animation frames
+ok    cave_brute/walk declares at least 3 frames
+ok    cave_brute/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    cave_brute/walk/blue has at least 2 distinct animation frames
+ok    cave_brute/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    cave_brute/walk/orange has at least 2 distinct animation frames
+ok    cave_brute/attack declares at least 3 frames
+ok    cave_brute/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    cave_brute/attack/blue has at least 2 distinct animation frames
+ok    cave_brute/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    cave_brute/attack/orange has at least 2 distinct animation frames
+ok    cave_brute/hit declares at least 3 frames
+ok    cave_brute/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    cave_brute/hit/blue has at least 2 distinct animation frames
+ok    cave_brute/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    cave_brute/hit/orange has at least 2 distinct animation frames
+ok    cave_brute/death declares at least 3 frames
+ok    cave_brute/death/blue frames exist and are non-empty 64x64 RGBA
+ok    cave_brute/death/blue has at least 2 distinct animation frames
+ok    cave_brute/death/orange frames exist and are non-empty 64x64 RGBA
+ok    cave_brute/death/orange has at least 2 distinct animation frames
+ok    bone_runner has positive attack_interval for attack cycle timing
+ok    bone_runner/idle declares at least 3 frames
+ok    bone_runner/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    bone_runner/idle/blue has at least 2 distinct animation frames
+ok    bone_runner/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    bone_runner/idle/orange has at least 2 distinct animation frames
+ok    bone_runner/walk declares at least 3 frames
+ok    bone_runner/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    bone_runner/walk/blue has at least 2 distinct animation frames
+ok    bone_runner/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    bone_runner/walk/orange has at least 2 distinct animation frames
+ok    bone_runner/attack declares at least 3 frames
+ok    bone_runner/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    bone_runner/attack/blue has at least 2 distinct animation frames
+ok    bone_runner/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    bone_runner/attack/orange has at least 2 distinct animation frames
+ok    bone_runner/hit declares at least 3 frames
+ok    bone_runner/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    bone_runner/hit/blue has at least 2 distinct animation frames
+ok    bone_runner/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    bone_runner/hit/orange has at least 2 distinct animation frames
+ok    bone_runner/death declares at least 3 frames
+ok    bone_runner/death/blue frames exist and are non-empty 64x64 RGBA
+ok    bone_runner/death/blue has at least 2 distinct animation frames
+ok    bone_runner/death/orange frames exist and are non-empty 64x64 RGBA
+ok    bone_runner/death/orange has at least 2 distinct animation frames
+ok    mythic_hoplite has positive attack_interval for attack cycle timing
+ok    mythic_hoplite/idle declares at least 3 frames
+ok    mythic_hoplite/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_hoplite/idle/blue has at least 2 distinct animation frames
+ok    mythic_hoplite/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_hoplite/idle/orange has at least 2 distinct animation frames
+ok    mythic_hoplite/walk declares at least 3 frames
+ok    mythic_hoplite/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_hoplite/walk/blue has at least 2 distinct animation frames
+ok    mythic_hoplite/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_hoplite/walk/orange has at least 2 distinct animation frames
+ok    mythic_hoplite/attack declares at least 3 frames
+ok    mythic_hoplite/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_hoplite/attack/blue has at least 2 distinct animation frames
+ok    mythic_hoplite/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_hoplite/attack/orange has at least 2 distinct animation frames
+ok    mythic_hoplite/hit declares at least 3 frames
+ok    mythic_hoplite/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_hoplite/hit/blue has at least 2 distinct animation frames
+ok    mythic_hoplite/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_hoplite/hit/orange has at least 2 distinct animation frames
+ok    mythic_hoplite/death declares at least 3 frames
+ok    mythic_hoplite/death/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_hoplite/death/blue has at least 2 distinct animation frames
+ok    mythic_hoplite/death/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_hoplite/death/orange has at least 2 distinct animation frames
+ok    mythic_sun_archer has positive attack_interval for attack cycle timing
+ok    mythic_sun_archer/idle declares at least 3 frames
+ok    mythic_sun_archer/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_sun_archer/idle/blue has at least 2 distinct animation frames
+ok    mythic_sun_archer/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_sun_archer/idle/orange has at least 2 distinct animation frames
+ok    mythic_sun_archer/walk declares at least 3 frames
+ok    mythic_sun_archer/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_sun_archer/walk/blue has at least 2 distinct animation frames
+ok    mythic_sun_archer/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_sun_archer/walk/orange has at least 2 distinct animation frames
+ok    mythic_sun_archer/attack declares at least 3 frames
+ok    mythic_sun_archer/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_sun_archer/attack/blue has at least 2 distinct animation frames
+ok    mythic_sun_archer/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_sun_archer/attack/orange has at least 2 distinct animation frames
+ok    mythic_sun_archer/hit declares at least 3 frames
+ok    mythic_sun_archer/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_sun_archer/hit/blue has at least 2 distinct animation frames
+ok    mythic_sun_archer/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_sun_archer/hit/orange has at least 2 distinct animation frames
+ok    mythic_sun_archer/death declares at least 3 frames
+ok    mythic_sun_archer/death/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_sun_archer/death/blue has at least 2 distinct animation frames
+ok    mythic_sun_archer/death/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_sun_archer/death/orange has at least 2 distinct animation frames
+ok    mythic_minotaur has positive attack_interval for attack cycle timing
+ok    mythic_minotaur/idle declares at least 3 frames
+ok    mythic_minotaur/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_minotaur/idle/blue has at least 2 distinct animation frames
+ok    mythic_minotaur/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_minotaur/idle/orange has at least 2 distinct animation frames
+ok    mythic_minotaur/walk declares at least 3 frames
+ok    mythic_minotaur/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_minotaur/walk/blue has at least 2 distinct animation frames
+ok    mythic_minotaur/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_minotaur/walk/orange has at least 2 distinct animation frames
+ok    mythic_minotaur/attack declares at least 3 frames
+ok    mythic_minotaur/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_minotaur/attack/blue has at least 2 distinct animation frames
+ok    mythic_minotaur/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_minotaur/attack/orange has at least 2 distinct animation frames
+ok    mythic_minotaur/hit declares at least 3 frames
+ok    mythic_minotaur/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_minotaur/hit/blue has at least 2 distinct animation frames
+ok    mythic_minotaur/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_minotaur/hit/orange has at least 2 distinct animation frames
+ok    mythic_minotaur/death declares at least 3 frames
+ok    mythic_minotaur/death/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_minotaur/death/blue has at least 2 distinct animation frames
+ok    mythic_minotaur/death/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_minotaur/death/orange has at least 2 distinct animation frames
+ok    mythic_peltast has positive attack_interval for attack cycle timing
+ok    mythic_peltast/idle declares at least 3 frames
+ok    mythic_peltast/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_peltast/idle/blue has at least 2 distinct animation frames
+ok    mythic_peltast/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_peltast/idle/orange has at least 2 distinct animation frames
+ok    mythic_peltast/walk declares at least 3 frames
+ok    mythic_peltast/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_peltast/walk/blue has at least 2 distinct animation frames
+ok    mythic_peltast/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_peltast/walk/orange has at least 2 distinct animation frames
+ok    mythic_peltast/attack declares at least 3 frames
+ok    mythic_peltast/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_peltast/attack/blue has at least 2 distinct animation frames
+ok    mythic_peltast/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_peltast/attack/orange has at least 2 distinct animation frames
+ok    mythic_peltast/hit declares at least 3 frames
+ok    mythic_peltast/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_peltast/hit/blue has at least 2 distinct animation frames
+ok    mythic_peltast/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_peltast/hit/orange has at least 2 distinct animation frames
+ok    mythic_peltast/death declares at least 3 frames
+ok    mythic_peltast/death/blue frames exist and are non-empty 64x64 RGBA
+ok    mythic_peltast/death/blue has at least 2 distinct animation frames
+ok    mythic_peltast/death/orange frames exist and are non-empty 64x64 RGBA
+ok    mythic_peltast/death/orange has at least 2 distinct animation frames
+ok    shield_legionary has positive attack_interval for attack cycle timing
+ok    shield_legionary/idle declares at least 3 frames
+ok    shield_legionary/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    shield_legionary/idle/blue has at least 2 distinct animation frames
+ok    shield_legionary/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    shield_legionary/idle/orange has at least 2 distinct animation frames
+ok    shield_legionary/walk declares at least 3 frames
+ok    shield_legionary/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    shield_legionary/walk/blue has at least 2 distinct animation frames
+ok    shield_legionary/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    shield_legionary/walk/orange has at least 2 distinct animation frames
+ok    shield_legionary/attack declares at least 3 frames
+ok    shield_legionary/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    shield_legionary/attack/blue has at least 2 distinct animation frames
+ok    shield_legionary/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    shield_legionary/attack/orange has at least 2 distinct animation frames
+ok    shield_legionary/hit declares at least 3 frames
+ok    shield_legionary/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    shield_legionary/hit/blue has at least 2 distinct animation frames
+ok    shield_legionary/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    shield_legionary/hit/orange has at least 2 distinct animation frames
+ok    shield_legionary/death declares at least 3 frames
+ok    shield_legionary/death/blue frames exist and are non-empty 64x64 RGBA
+ok    shield_legionary/death/blue has at least 2 distinct animation frames
+ok    shield_legionary/death/orange frames exist and are non-empty 64x64 RGBA
+ok    shield_legionary/death/orange has at least 2 distinct animation frames
+ok    iron_archer has positive attack_interval for attack cycle timing
+ok    iron_archer/idle declares at least 3 frames
+ok    iron_archer/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    iron_archer/idle/blue has at least 2 distinct animation frames
+ok    iron_archer/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    iron_archer/idle/orange has at least 2 distinct animation frames
+ok    iron_archer/walk declares at least 3 frames
+ok    iron_archer/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    iron_archer/walk/blue has at least 2 distinct animation frames
+ok    iron_archer/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    iron_archer/walk/orange has at least 2 distinct animation frames
+ok    iron_archer/attack declares at least 3 frames
+ok    iron_archer/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    iron_archer/attack/blue has at least 2 distinct animation frames
+ok    iron_archer/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    iron_archer/attack/orange has at least 2 distinct animation frames
+ok    iron_archer/hit declares at least 3 frames
+ok    iron_archer/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    iron_archer/hit/blue has at least 2 distinct animation frames
+ok    iron_archer/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    iron_archer/hit/orange has at least 2 distinct animation frames
+ok    iron_archer/death declares at least 3 frames
+ok    iron_archer/death/blue frames exist and are non-empty 64x64 RGBA
+ok    iron_archer/death/blue has at least 2 distinct animation frames
+ok    iron_archer/death/orange frames exist and are non-empty 64x64 RGBA
+ok    iron_archer/death/orange has at least 2 distinct animation frames
+ok    war_elephant has positive attack_interval for attack cycle timing
+ok    war_elephant/idle declares at least 3 frames
+ok    war_elephant/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    war_elephant/idle/blue has at least 2 distinct animation frames
+ok    war_elephant/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    war_elephant/idle/orange has at least 2 distinct animation frames
+ok    war_elephant/walk declares at least 3 frames
+ok    war_elephant/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    war_elephant/walk/blue has at least 2 distinct animation frames
+ok    war_elephant/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    war_elephant/walk/orange has at least 2 distinct animation frames
+ok    war_elephant/attack declares at least 3 frames
+ok    war_elephant/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    war_elephant/attack/blue has at least 2 distinct animation frames
+ok    war_elephant/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    war_elephant/attack/orange has at least 2 distinct animation frames
+ok    war_elephant/hit declares at least 3 frames
+ok    war_elephant/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    war_elephant/hit/blue has at least 2 distinct animation frames
+ok    war_elephant/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    war_elephant/hit/orange has at least 2 distinct animation frames
+ok    war_elephant/death declares at least 3 frames
+ok    war_elephant/death/blue frames exist and are non-empty 64x64 RGBA
+ok    war_elephant/death/blue has at least 2 distinct animation frames
+ok    war_elephant/death/orange frames exist and are non-empty 64x64 RGBA
+ok    war_elephant/death/orange has at least 2 distinct animation frames
+ok    iron_velite has positive attack_interval for attack cycle timing
+ok    iron_velite/idle declares at least 3 frames
+ok    iron_velite/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    iron_velite/idle/blue has at least 2 distinct animation frames
+ok    iron_velite/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    iron_velite/idle/orange has at least 2 distinct animation frames
+ok    iron_velite/walk declares at least 3 frames
+ok    iron_velite/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    iron_velite/walk/blue has at least 2 distinct animation frames
+ok    iron_velite/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    iron_velite/walk/orange has at least 2 distinct animation frames
+ok    iron_velite/attack declares at least 3 frames
+ok    iron_velite/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    iron_velite/attack/blue has at least 2 distinct animation frames
+ok    iron_velite/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    iron_velite/attack/orange has at least 2 distinct animation frames
+ok    iron_velite/hit declares at least 3 frames
+ok    iron_velite/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    iron_velite/hit/blue has at least 2 distinct animation frames
+ok    iron_velite/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    iron_velite/hit/orange has at least 2 distinct animation frames
+ok    iron_velite/death declares at least 3 frames
+ok    iron_velite/death/blue frames exist and are non-empty 64x64 RGBA
+ok    iron_velite/death/blue has at least 2 distinct animation frames
+ok    iron_velite/death/orange frames exist and are non-empty 64x64 RGBA
+ok    iron_velite/death/orange has at least 2 distinct animation frames
+ok    arcane_paladin has positive attack_interval for attack cycle timing
+ok    arcane_paladin/idle declares at least 3 frames
+ok    arcane_paladin/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_paladin/idle/blue has at least 2 distinct animation frames
+ok    arcane_paladin/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_paladin/idle/orange has at least 2 distinct animation frames
+ok    arcane_paladin/walk declares at least 3 frames
+ok    arcane_paladin/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_paladin/walk/blue has at least 2 distinct animation frames
+ok    arcane_paladin/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_paladin/walk/orange has at least 2 distinct animation frames
+ok    arcane_paladin/attack declares at least 3 frames
+ok    arcane_paladin/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_paladin/attack/blue has at least 2 distinct animation frames
+ok    arcane_paladin/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_paladin/attack/orange has at least 2 distinct animation frames
+ok    arcane_paladin/hit declares at least 3 frames
+ok    arcane_paladin/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_paladin/hit/blue has at least 2 distinct animation frames
+ok    arcane_paladin/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_paladin/hit/orange has at least 2 distinct animation frames
+ok    arcane_paladin/death declares at least 3 frames
+ok    arcane_paladin/death/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_paladin/death/blue has at least 2 distinct animation frames
+ok    arcane_paladin/death/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_paladin/death/orange has at least 2 distinct animation frames
+ok    arcane_alchemist has positive attack_interval for attack cycle timing
+ok    arcane_alchemist/idle declares at least 3 frames
+ok    arcane_alchemist/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_alchemist/idle/blue has at least 2 distinct animation frames
+ok    arcane_alchemist/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_alchemist/idle/orange has at least 2 distinct animation frames
+ok    arcane_alchemist/walk declares at least 3 frames
+ok    arcane_alchemist/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_alchemist/walk/blue has at least 2 distinct animation frames
+ok    arcane_alchemist/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_alchemist/walk/orange has at least 2 distinct animation frames
+ok    arcane_alchemist/attack declares at least 3 frames
+ok    arcane_alchemist/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_alchemist/attack/blue has at least 2 distinct animation frames
+ok    arcane_alchemist/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_alchemist/attack/orange has at least 2 distinct animation frames
+ok    arcane_alchemist/hit declares at least 3 frames
+ok    arcane_alchemist/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_alchemist/hit/blue has at least 2 distinct animation frames
+ok    arcane_alchemist/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_alchemist/hit/orange has at least 2 distinct animation frames
+ok    arcane_alchemist/death declares at least 3 frames
+ok    arcane_alchemist/death/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_alchemist/death/blue has at least 2 distinct animation frames
+ok    arcane_alchemist/death/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_alchemist/death/orange has at least 2 distinct animation frames
+ok    arcane_automaton has positive attack_interval for attack cycle timing
+ok    arcane_automaton/idle declares at least 3 frames
+ok    arcane_automaton/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_automaton/idle/blue has at least 2 distinct animation frames
+ok    arcane_automaton/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_automaton/idle/orange has at least 2 distinct animation frames
+ok    arcane_automaton/walk declares at least 3 frames
+ok    arcane_automaton/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_automaton/walk/blue has at least 2 distinct animation frames
+ok    arcane_automaton/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_automaton/walk/orange has at least 2 distinct animation frames
+ok    arcane_automaton/attack declares at least 3 frames
+ok    arcane_automaton/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_automaton/attack/blue has at least 2 distinct animation frames
+ok    arcane_automaton/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_automaton/attack/orange has at least 2 distinct animation frames
+ok    arcane_automaton/hit declares at least 3 frames
+ok    arcane_automaton/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_automaton/hit/blue has at least 2 distinct animation frames
+ok    arcane_automaton/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_automaton/hit/orange has at least 2 distinct animation frames
+ok    arcane_automaton/death declares at least 3 frames
+ok    arcane_automaton/death/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_automaton/death/blue has at least 2 distinct animation frames
+ok    arcane_automaton/death/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_automaton/death/orange has at least 2 distinct animation frames
+ok    arcane_duelist has positive attack_interval for attack cycle timing
+ok    arcane_duelist/idle declares at least 3 frames
+ok    arcane_duelist/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_duelist/idle/blue has at least 2 distinct animation frames
+ok    arcane_duelist/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_duelist/idle/orange has at least 2 distinct animation frames
+ok    arcane_duelist/walk declares at least 3 frames
+ok    arcane_duelist/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_duelist/walk/blue has at least 2 distinct animation frames
+ok    arcane_duelist/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_duelist/walk/orange has at least 2 distinct animation frames
+ok    arcane_duelist/attack declares at least 3 frames
+ok    arcane_duelist/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_duelist/attack/blue has at least 2 distinct animation frames
+ok    arcane_duelist/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_duelist/attack/orange has at least 2 distinct animation frames
+ok    arcane_duelist/hit declares at least 3 frames
+ok    arcane_duelist/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_duelist/hit/blue has at least 2 distinct animation frames
+ok    arcane_duelist/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_duelist/hit/orange has at least 2 distinct animation frames
+ok    arcane_duelist/death declares at least 3 frames
+ok    arcane_duelist/death/blue frames exist and are non-empty 64x64 RGBA
+ok    arcane_duelist/death/blue has at least 2 distinct animation frames
+ok    arcane_duelist/death/orange frames exist and are non-empty 64x64 RGBA
+ok    arcane_duelist/death/orange has at least 2 distinct animation frames
+ok    pike_guard has positive attack_interval for attack cycle timing
+ok    pike_guard/idle declares at least 3 frames
+ok    pike_guard/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    pike_guard/idle/blue has at least 2 distinct animation frames
+ok    pike_guard/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    pike_guard/idle/orange has at least 2 distinct animation frames
+ok    pike_guard/walk declares at least 3 frames
+ok    pike_guard/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    pike_guard/walk/blue has at least 2 distinct animation frames
+ok    pike_guard/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    pike_guard/walk/orange has at least 2 distinct animation frames
+ok    pike_guard/attack declares at least 3 frames
+ok    pike_guard/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    pike_guard/attack/blue has at least 2 distinct animation frames
+ok    pike_guard/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    pike_guard/attack/orange has at least 2 distinct animation frames
+ok    pike_guard/hit declares at least 3 frames
+ok    pike_guard/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    pike_guard/hit/blue has at least 2 distinct animation frames
+ok    pike_guard/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    pike_guard/hit/orange has at least 2 distinct animation frames
+ok    pike_guard/death declares at least 3 frames
+ok    pike_guard/death/blue frames exist and are non-empty 64x64 RGBA
+ok    pike_guard/death/blue has at least 2 distinct animation frames
+ok    pike_guard/death/orange frames exist and are non-empty 64x64 RGBA
+ok    pike_guard/death/orange has at least 2 distinct animation frames
+ok    arquebusier has positive attack_interval for attack cycle timing
+ok    arquebusier/idle declares at least 3 frames
+ok    arquebusier/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    arquebusier/idle/blue has at least 2 distinct animation frames
+ok    arquebusier/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    arquebusier/idle/orange has at least 2 distinct animation frames
+ok    arquebusier/walk declares at least 3 frames
+ok    arquebusier/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    arquebusier/walk/blue has at least 2 distinct animation frames
+ok    arquebusier/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    arquebusier/walk/orange has at least 2 distinct animation frames
+ok    arquebusier/attack declares at least 3 frames
+ok    arquebusier/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    arquebusier/attack/blue has at least 2 distinct animation frames
+ok    arquebusier/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    arquebusier/attack/orange has at least 2 distinct animation frames
+ok    arquebusier/hit declares at least 3 frames
+ok    arquebusier/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    arquebusier/hit/blue has at least 2 distinct animation frames
+ok    arquebusier/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    arquebusier/hit/orange has at least 2 distinct animation frames
+ok    arquebusier/death declares at least 3 frames
+ok    arquebusier/death/blue frames exist and are non-empty 64x64 RGBA
+ok    arquebusier/death/blue has at least 2 distinct animation frames
+ok    arquebusier/death/orange frames exist and are non-empty 64x64 RGBA
+ok    arquebusier/death/orange has at least 2 distinct animation frames
+ok    bombard_crew has positive attack_interval for attack cycle timing
+ok    bombard_crew/idle declares at least 3 frames
+ok    bombard_crew/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    bombard_crew/idle/blue has at least 2 distinct animation frames
+ok    bombard_crew/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    bombard_crew/idle/orange has at least 2 distinct animation frames
+ok    bombard_crew/walk declares at least 3 frames
+ok    bombard_crew/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    bombard_crew/walk/blue has at least 2 distinct animation frames
+ok    bombard_crew/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    bombard_crew/walk/orange has at least 2 distinct animation frames
+ok    bombard_crew/attack declares at least 3 frames
+ok    bombard_crew/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    bombard_crew/attack/blue has at least 2 distinct animation frames
+ok    bombard_crew/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    bombard_crew/attack/orange has at least 2 distinct animation frames
+ok    bombard_crew/hit declares at least 3 frames
+ok    bombard_crew/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    bombard_crew/hit/blue has at least 2 distinct animation frames
+ok    bombard_crew/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    bombard_crew/hit/orange has at least 2 distinct animation frames
+ok    bombard_crew/death declares at least 3 frames
+ok    bombard_crew/death/blue frames exist and are non-empty 64x64 RGBA
+ok    bombard_crew/death/blue has at least 2 distinct animation frames
+ok    bombard_crew/death/orange frames exist and are non-empty 64x64 RGBA
+ok    bombard_crew/death/orange has at least 2 distinct animation frames
+ok    dragoon_raider has positive attack_interval for attack cycle timing
+ok    dragoon_raider/idle declares at least 3 frames
+ok    dragoon_raider/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    dragoon_raider/idle/blue has at least 2 distinct animation frames
+ok    dragoon_raider/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    dragoon_raider/idle/orange has at least 2 distinct animation frames
+ok    dragoon_raider/walk declares at least 3 frames
+ok    dragoon_raider/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    dragoon_raider/walk/blue has at least 2 distinct animation frames
+ok    dragoon_raider/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    dragoon_raider/walk/orange has at least 2 distinct animation frames
+ok    dragoon_raider/attack declares at least 3 frames
+ok    dragoon_raider/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    dragoon_raider/attack/blue has at least 2 distinct animation frames
+ok    dragoon_raider/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    dragoon_raider/attack/orange has at least 2 distinct animation frames
+ok    dragoon_raider/hit declares at least 3 frames
+ok    dragoon_raider/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    dragoon_raider/hit/blue has at least 2 distinct animation frames
+ok    dragoon_raider/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    dragoon_raider/hit/orange has at least 2 distinct animation frames
+ok    dragoon_raider/death declares at least 3 frames
+ok    dragoon_raider/death/blue frames exist and are non-empty 64x64 RGBA
+ok    dragoon_raider/death/blue has at least 2 distinct animation frames
+ok    dragoon_raider/death/orange frames exist and are non-empty 64x64 RGBA
+ok    dragoon_raider/death/orange has at least 2 distinct animation frames
+ok    bayonet_trooper has positive attack_interval for attack cycle timing
+ok    bayonet_trooper/idle declares at least 3 frames
+ok    bayonet_trooper/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    bayonet_trooper/idle/blue has at least 2 distinct animation frames
+ok    bayonet_trooper/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    bayonet_trooper/idle/orange has at least 2 distinct animation frames
+ok    bayonet_trooper/walk declares at least 3 frames
+ok    bayonet_trooper/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    bayonet_trooper/walk/blue has at least 2 distinct animation frames
+ok    bayonet_trooper/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    bayonet_trooper/walk/orange has at least 2 distinct animation frames
+ok    bayonet_trooper/attack declares at least 3 frames
+ok    bayonet_trooper/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    bayonet_trooper/attack/blue has at least 2 distinct animation frames
+ok    bayonet_trooper/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    bayonet_trooper/attack/orange has at least 2 distinct animation frames
+ok    bayonet_trooper/hit declares at least 3 frames
+ok    bayonet_trooper/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    bayonet_trooper/hit/blue has at least 2 distinct animation frames
+ok    bayonet_trooper/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    bayonet_trooper/hit/orange has at least 2 distinct animation frames
+ok    bayonet_trooper/death declares at least 3 frames
+ok    bayonet_trooper/death/blue frames exist and are non-empty 64x64 RGBA
+ok    bayonet_trooper/death/blue has at least 2 distinct animation frames
+ok    bayonet_trooper/death/orange frames exist and are non-empty 64x64 RGBA
+ok    bayonet_trooper/death/orange has at least 2 distinct animation frames
+ok    rifleman has positive attack_interval for attack cycle timing
+ok    rifleman/idle declares at least 3 frames
+ok    rifleman/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    rifleman/idle/blue has at least 2 distinct animation frames
+ok    rifleman/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    rifleman/idle/orange has at least 2 distinct animation frames
+ok    rifleman/walk declares at least 3 frames
+ok    rifleman/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    rifleman/walk/blue has at least 2 distinct animation frames
+ok    rifleman/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    rifleman/walk/orange has at least 2 distinct animation frames
+ok    rifleman/attack declares at least 3 frames
+ok    rifleman/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    rifleman/attack/blue has at least 2 distinct animation frames
+ok    rifleman/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    rifleman/attack/orange has at least 2 distinct animation frames
+ok    rifleman/hit declares at least 3 frames
+ok    rifleman/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    rifleman/hit/blue has at least 2 distinct animation frames
+ok    rifleman/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    rifleman/hit/orange has at least 2 distinct animation frames
+ok    rifleman/death declares at least 3 frames
+ok    rifleman/death/blue frames exist and are non-empty 64x64 RGBA
+ok    rifleman/death/blue has at least 2 distinct animation frames
+ok    rifleman/death/orange frames exist and are non-empty 64x64 RGBA
+ok    rifleman/death/orange has at least 2 distinct animation frames
+ok    steam_tank has positive attack_interval for attack cycle timing
+ok    steam_tank/idle declares at least 3 frames
+ok    steam_tank/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    steam_tank/idle/blue has at least 2 distinct animation frames
+ok    steam_tank/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    steam_tank/idle/orange has at least 2 distinct animation frames
+ok    steam_tank/walk declares at least 3 frames
+ok    steam_tank/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    steam_tank/walk/blue has at least 2 distinct animation frames
+ok    steam_tank/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    steam_tank/walk/orange has at least 2 distinct animation frames
+ok    steam_tank/attack declares at least 3 frames
+ok    steam_tank/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    steam_tank/attack/blue has at least 2 distinct animation frames
+ok    steam_tank/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    steam_tank/attack/orange has at least 2 distinct animation frames
+ok    steam_tank/hit declares at least 3 frames
+ok    steam_tank/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    steam_tank/hit/blue has at least 2 distinct animation frames
+ok    steam_tank/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    steam_tank/hit/orange has at least 2 distinct animation frames
+ok    steam_tank/death declares at least 3 frames
+ok    steam_tank/death/blue frames exist and are non-empty 64x64 RGBA
+ok    steam_tank/death/blue has at least 2 distinct animation frames
+ok    steam_tank/death/orange frames exist and are non-empty 64x64 RGBA
+ok    steam_tank/death/orange has at least 2 distinct animation frames
+ok    industrial_sapper has positive attack_interval for attack cycle timing
+ok    industrial_sapper/idle declares at least 3 frames
+ok    industrial_sapper/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    industrial_sapper/idle/blue has at least 2 distinct animation frames
+ok    industrial_sapper/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    industrial_sapper/idle/orange has at least 2 distinct animation frames
+ok    industrial_sapper/walk declares at least 3 frames
+ok    industrial_sapper/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    industrial_sapper/walk/blue has at least 2 distinct animation frames
+ok    industrial_sapper/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    industrial_sapper/walk/orange has at least 2 distinct animation frames
+ok    industrial_sapper/attack declares at least 3 frames
+ok    industrial_sapper/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    industrial_sapper/attack/blue has at least 2 distinct animation frames
+ok    industrial_sapper/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    industrial_sapper/attack/orange has at least 2 distinct animation frames
+ok    industrial_sapper/hit declares at least 3 frames
+ok    industrial_sapper/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    industrial_sapper/hit/blue has at least 2 distinct animation frames
+ok    industrial_sapper/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    industrial_sapper/hit/orange has at least 2 distinct animation frames
+ok    industrial_sapper/death declares at least 3 frames
+ok    industrial_sapper/death/blue frames exist and are non-empty 64x64 RGBA
+ok    industrial_sapper/death/blue has at least 2 distinct animation frames
+ok    industrial_sapper/death/orange frames exist and are non-empty 64x64 RGBA
+ok    industrial_sapper/death/orange has at least 2 distinct animation frames
+ok    trench_raider has positive attack_interval for attack cycle timing
+ok    trench_raider/idle declares at least 3 frames
+ok    trench_raider/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    trench_raider/idle/blue has at least 2 distinct animation frames
+ok    trench_raider/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    trench_raider/idle/orange has at least 2 distinct animation frames
+ok    trench_raider/walk declares at least 3 frames
+ok    trench_raider/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    trench_raider/walk/blue has at least 2 distinct animation frames
+ok    trench_raider/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    trench_raider/walk/orange has at least 2 distinct animation frames
+ok    trench_raider/attack declares at least 3 frames
+ok    trench_raider/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    trench_raider/attack/blue has at least 2 distinct animation frames
+ok    trench_raider/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    trench_raider/attack/orange has at least 2 distinct animation frames
+ok    trench_raider/hit declares at least 3 frames
+ok    trench_raider/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    trench_raider/hit/blue has at least 2 distinct animation frames
+ok    trench_raider/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    trench_raider/hit/orange has at least 2 distinct animation frames
+ok    trench_raider/death declares at least 3 frames
+ok    trench_raider/death/blue frames exist and are non-empty 64x64 RGBA
+ok    trench_raider/death/blue has at least 2 distinct animation frames
+ok    trench_raider/death/orange frames exist and are non-empty 64x64 RGBA
+ok    trench_raider/death/orange has at least 2 distinct animation frames
+ok    machine_gunner has positive attack_interval for attack cycle timing
+ok    machine_gunner/idle declares at least 3 frames
+ok    machine_gunner/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    machine_gunner/idle/blue has at least 2 distinct animation frames
+ok    machine_gunner/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    machine_gunner/idle/orange has at least 2 distinct animation frames
+ok    machine_gunner/walk declares at least 3 frames
+ok    machine_gunner/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    machine_gunner/walk/blue has at least 2 distinct animation frames
+ok    machine_gunner/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    machine_gunner/walk/orange has at least 2 distinct animation frames
+ok    machine_gunner/attack declares at least 3 frames
+ok    machine_gunner/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    machine_gunner/attack/blue has at least 2 distinct animation frames
+ok    machine_gunner/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    machine_gunner/attack/orange has at least 2 distinct animation frames
+ok    machine_gunner/hit declares at least 3 frames
+ok    machine_gunner/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    machine_gunner/hit/blue has at least 2 distinct animation frames
+ok    machine_gunner/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    machine_gunner/hit/orange has at least 2 distinct animation frames
+ok    machine_gunner/death declares at least 3 frames
+ok    machine_gunner/death/blue frames exist and are non-empty 64x64 RGBA
+ok    machine_gunner/death/blue has at least 2 distinct animation frames
+ok    machine_gunner/death/orange frames exist and are non-empty 64x64 RGBA
+ok    machine_gunner/death/orange has at least 2 distinct animation frames
+ok    heavy_tank has positive attack_interval for attack cycle timing
+ok    heavy_tank/idle declares at least 3 frames
+ok    heavy_tank/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    heavy_tank/idle/blue has at least 2 distinct animation frames
+ok    heavy_tank/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    heavy_tank/idle/orange has at least 2 distinct animation frames
+ok    heavy_tank/walk declares at least 3 frames
+ok    heavy_tank/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    heavy_tank/walk/blue has at least 2 distinct animation frames
+ok    heavy_tank/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    heavy_tank/walk/orange has at least 2 distinct animation frames
+ok    heavy_tank/attack declares at least 3 frames
+ok    heavy_tank/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    heavy_tank/attack/blue has at least 2 distinct animation frames
+ok    heavy_tank/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    heavy_tank/attack/orange has at least 2 distinct animation frames
+ok    heavy_tank/hit declares at least 3 frames
+ok    heavy_tank/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    heavy_tank/hit/blue has at least 2 distinct animation frames
+ok    heavy_tank/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    heavy_tank/hit/orange has at least 2 distinct animation frames
+ok    heavy_tank/death declares at least 3 frames
+ok    heavy_tank/death/blue frames exist and are non-empty 64x64 RGBA
+ok    heavy_tank/death/blue has at least 2 distinct animation frames
+ok    heavy_tank/death/orange frames exist and are non-empty 64x64 RGBA
+ok    heavy_tank/death/orange has at least 2 distinct animation frames
+ok    recon_scout has positive attack_interval for attack cycle timing
+ok    recon_scout/idle declares at least 3 frames
+ok    recon_scout/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    recon_scout/idle/blue has at least 2 distinct animation frames
+ok    recon_scout/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    recon_scout/idle/orange has at least 2 distinct animation frames
+ok    recon_scout/walk declares at least 3 frames
+ok    recon_scout/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    recon_scout/walk/blue has at least 2 distinct animation frames
+ok    recon_scout/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    recon_scout/walk/orange has at least 2 distinct animation frames
+ok    recon_scout/attack declares at least 3 frames
+ok    recon_scout/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    recon_scout/attack/blue has at least 2 distinct animation frames
+ok    recon_scout/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    recon_scout/attack/orange has at least 2 distinct animation frames
+ok    recon_scout/hit declares at least 3 frames
+ok    recon_scout/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    recon_scout/hit/blue has at least 2 distinct animation frames
+ok    recon_scout/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    recon_scout/hit/orange has at least 2 distinct animation frames
+ok    recon_scout/death declares at least 3 frames
+ok    recon_scout/death/blue frames exist and are non-empty 64x64 RGBA
+ok    recon_scout/death/blue has at least 2 distinct animation frames
+ok    recon_scout/death/orange frames exist and are non-empty 64x64 RGBA
+ok    recon_scout/death/orange has at least 2 distinct animation frames
+ok    assault_trooper has positive attack_interval for attack cycle timing
+ok    assault_trooper/idle declares at least 3 frames
+ok    assault_trooper/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    assault_trooper/idle/blue has at least 2 distinct animation frames
+ok    assault_trooper/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    assault_trooper/idle/orange has at least 2 distinct animation frames
+ok    assault_trooper/walk declares at least 3 frames
+ok    assault_trooper/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    assault_trooper/walk/blue has at least 2 distinct animation frames
+ok    assault_trooper/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    assault_trooper/walk/orange has at least 2 distinct animation frames
+ok    assault_trooper/attack declares at least 3 frames
+ok    assault_trooper/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    assault_trooper/attack/blue has at least 2 distinct animation frames
+ok    assault_trooper/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    assault_trooper/attack/orange has at least 2 distinct animation frames
+ok    assault_trooper/hit declares at least 3 frames
+ok    assault_trooper/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    assault_trooper/hit/blue has at least 2 distinct animation frames
+ok    assault_trooper/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    assault_trooper/hit/orange has at least 2 distinct animation frames
+ok    assault_trooper/death declares at least 3 frames
+ok    assault_trooper/death/blue frames exist and are non-empty 64x64 RGBA
+ok    assault_trooper/death/blue has at least 2 distinct animation frames
+ok    assault_trooper/death/orange frames exist and are non-empty 64x64 RGBA
+ok    assault_trooper/death/orange has at least 2 distinct animation frames
+ok    marksman has positive attack_interval for attack cycle timing
+ok    marksman/idle declares at least 3 frames
+ok    marksman/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    marksman/idle/blue has at least 2 distinct animation frames
+ok    marksman/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    marksman/idle/orange has at least 2 distinct animation frames
+ok    marksman/walk declares at least 3 frames
+ok    marksman/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    marksman/walk/blue has at least 2 distinct animation frames
+ok    marksman/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    marksman/walk/orange has at least 2 distinct animation frames
+ok    marksman/attack declares at least 3 frames
+ok    marksman/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    marksman/attack/blue has at least 2 distinct animation frames
+ok    marksman/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    marksman/attack/orange has at least 2 distinct animation frames
+ok    marksman/hit declares at least 3 frames
+ok    marksman/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    marksman/hit/blue has at least 2 distinct animation frames
+ok    marksman/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    marksman/hit/orange has at least 2 distinct animation frames
+ok    marksman/death declares at least 3 frames
+ok    marksman/death/blue frames exist and are non-empty 64x64 RGBA
+ok    marksman/death/blue has at least 2 distinct animation frames
+ok    marksman/death/orange frames exist and are non-empty 64x64 RGBA
+ok    marksman/death/orange has at least 2 distinct animation frames
+ok    main_battle_tank has positive attack_interval for attack cycle timing
+ok    main_battle_tank/idle declares at least 3 frames
+ok    main_battle_tank/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    main_battle_tank/idle/blue has at least 2 distinct animation frames
+ok    main_battle_tank/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    main_battle_tank/idle/orange has at least 2 distinct animation frames
+ok    main_battle_tank/walk declares at least 3 frames
+ok    main_battle_tank/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    main_battle_tank/walk/blue has at least 2 distinct animation frames
+ok    main_battle_tank/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    main_battle_tank/walk/orange has at least 2 distinct animation frames
+ok    main_battle_tank/attack declares at least 3 frames
+ok    main_battle_tank/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    main_battle_tank/attack/blue has at least 2 distinct animation frames
+ok    main_battle_tank/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    main_battle_tank/attack/orange has at least 2 distinct animation frames
+ok    main_battle_tank/hit declares at least 3 frames
+ok    main_battle_tank/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    main_battle_tank/hit/blue has at least 2 distinct animation frames
+ok    main_battle_tank/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    main_battle_tank/hit/orange has at least 2 distinct animation frames
+ok    main_battle_tank/death declares at least 3 frames
+ok    main_battle_tank/death/blue frames exist and are non-empty 64x64 RGBA
+ok    main_battle_tank/death/blue has at least 2 distinct animation frames
+ok    main_battle_tank/death/orange frames exist and are non-empty 64x64 RGBA
+ok    main_battle_tank/death/orange has at least 2 distinct animation frames
+ok    spec_ops_infiltrator has positive attack_interval for attack cycle timing
+ok    spec_ops_infiltrator/idle declares at least 3 frames
+ok    spec_ops_infiltrator/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    spec_ops_infiltrator/idle/blue has at least 2 distinct animation frames
+ok    spec_ops_infiltrator/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    spec_ops_infiltrator/idle/orange has at least 2 distinct animation frames
+ok    spec_ops_infiltrator/walk declares at least 3 frames
+ok    spec_ops_infiltrator/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    spec_ops_infiltrator/walk/blue has at least 2 distinct animation frames
+ok    spec_ops_infiltrator/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    spec_ops_infiltrator/walk/orange has at least 2 distinct animation frames
+ok    spec_ops_infiltrator/attack declares at least 3 frames
+ok    spec_ops_infiltrator/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    spec_ops_infiltrator/attack/blue has at least 2 distinct animation frames
+ok    spec_ops_infiltrator/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    spec_ops_infiltrator/attack/orange has at least 2 distinct animation frames
+ok    spec_ops_infiltrator/hit declares at least 3 frames
+ok    spec_ops_infiltrator/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    spec_ops_infiltrator/hit/blue has at least 2 distinct animation frames
+ok    spec_ops_infiltrator/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    spec_ops_infiltrator/hit/orange has at least 2 distinct animation frames
+ok    spec_ops_infiltrator/death declares at least 3 frames
+ok    spec_ops_infiltrator/death/blue frames exist and are non-empty 64x64 RGBA
+ok    spec_ops_infiltrator/death/blue has at least 2 distinct animation frames
+ok    spec_ops_infiltrator/death/orange frames exist and are non-empty 64x64 RGBA
+ok    spec_ops_infiltrator/death/orange has at least 2 distinct animation frames
+ok    exo_trooper has positive attack_interval for attack cycle timing
+ok    exo_trooper/idle declares at least 3 frames
+ok    exo_trooper/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    exo_trooper/idle/blue has at least 2 distinct animation frames
+ok    exo_trooper/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    exo_trooper/idle/orange has at least 2 distinct animation frames
+ok    exo_trooper/walk declares at least 3 frames
+ok    exo_trooper/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    exo_trooper/walk/blue has at least 2 distinct animation frames
+ok    exo_trooper/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    exo_trooper/walk/orange has at least 2 distinct animation frames
+ok    exo_trooper/attack declares at least 3 frames
+ok    exo_trooper/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    exo_trooper/attack/blue has at least 2 distinct animation frames
+ok    exo_trooper/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    exo_trooper/attack/orange has at least 2 distinct animation frames
+ok    exo_trooper/hit declares at least 3 frames
+ok    exo_trooper/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    exo_trooper/hit/blue has at least 2 distinct animation frames
+ok    exo_trooper/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    exo_trooper/hit/orange has at least 2 distinct animation frames
+ok    exo_trooper/death declares at least 3 frames
+ok    exo_trooper/death/blue frames exist and are non-empty 64x64 RGBA
+ok    exo_trooper/death/blue has at least 2 distinct animation frames
+ok    exo_trooper/death/orange frames exist and are non-empty 64x64 RGBA
+ok    exo_trooper/death/orange has at least 2 distinct animation frames
+ok    drone_operator has positive attack_interval for attack cycle timing
+ok    drone_operator/idle declares at least 3 frames
+ok    drone_operator/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    drone_operator/idle/blue has at least 2 distinct animation frames
+ok    drone_operator/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    drone_operator/idle/orange has at least 2 distinct animation frames
+ok    drone_operator/walk declares at least 3 frames
+ok    drone_operator/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    drone_operator/walk/blue has at least 2 distinct animation frames
+ok    drone_operator/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    drone_operator/walk/orange has at least 2 distinct animation frames
+ok    drone_operator/attack declares at least 3 frames
+ok    drone_operator/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    drone_operator/attack/blue has at least 2 distinct animation frames
+ok    drone_operator/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    drone_operator/attack/orange has at least 2 distinct animation frames
+ok    drone_operator/hit declares at least 3 frames
+ok    drone_operator/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    drone_operator/hit/blue has at least 2 distinct animation frames
+ok    drone_operator/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    drone_operator/hit/orange has at least 2 distinct animation frames
+ok    drone_operator/death declares at least 3 frames
+ok    drone_operator/death/blue frames exist and are non-empty 64x64 RGBA
+ok    drone_operator/death/blue has at least 2 distinct animation frames
+ok    drone_operator/death/orange frames exist and are non-empty 64x64 RGBA
+ok    drone_operator/death/orange has at least 2 distinct animation frames
+ok    mech_walker has positive attack_interval for attack cycle timing
+ok    mech_walker/idle declares at least 3 frames
+ok    mech_walker/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    mech_walker/idle/blue has at least 2 distinct animation frames
+ok    mech_walker/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    mech_walker/idle/orange has at least 2 distinct animation frames
+ok    mech_walker/walk declares at least 3 frames
+ok    mech_walker/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    mech_walker/walk/blue has at least 2 distinct animation frames
+ok    mech_walker/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    mech_walker/walk/orange has at least 2 distinct animation frames
+ok    mech_walker/attack declares at least 3 frames
+ok    mech_walker/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    mech_walker/attack/blue has at least 2 distinct animation frames
+ok    mech_walker/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    mech_walker/attack/orange has at least 2 distinct animation frames
+ok    mech_walker/hit declares at least 3 frames
+ok    mech_walker/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    mech_walker/hit/blue has at least 2 distinct animation frames
+ok    mech_walker/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    mech_walker/hit/orange has at least 2 distinct animation frames
+ok    mech_walker/death declares at least 3 frames
+ok    mech_walker/death/blue frames exist and are non-empty 64x64 RGBA
+ok    mech_walker/death/blue has at least 2 distinct animation frames
+ok    mech_walker/death/orange frames exist and are non-empty 64x64 RGBA
+ok    mech_walker/death/orange has at least 2 distinct animation frames
+ok    jump_trooper has positive attack_interval for attack cycle timing
+ok    jump_trooper/idle declares at least 3 frames
+ok    jump_trooper/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    jump_trooper/idle/blue has at least 2 distinct animation frames
+ok    jump_trooper/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    jump_trooper/idle/orange has at least 2 distinct animation frames
+ok    jump_trooper/walk declares at least 3 frames
+ok    jump_trooper/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    jump_trooper/walk/blue has at least 2 distinct animation frames
+ok    jump_trooper/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    jump_trooper/walk/orange has at least 2 distinct animation frames
+ok    jump_trooper/attack declares at least 3 frames
+ok    jump_trooper/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    jump_trooper/attack/blue has at least 2 distinct animation frames
+ok    jump_trooper/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    jump_trooper/attack/orange has at least 2 distinct animation frames
+ok    jump_trooper/hit declares at least 3 frames
+ok    jump_trooper/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    jump_trooper/hit/blue has at least 2 distinct animation frames
+ok    jump_trooper/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    jump_trooper/hit/orange has at least 2 distinct animation frames
+ok    jump_trooper/death declares at least 3 frames
+ok    jump_trooper/death/blue frames exist and are non-empty 64x64 RGBA
+ok    jump_trooper/death/blue has at least 2 distinct animation frames
+ok    jump_trooper/death/orange frames exist and are non-empty 64x64 RGBA
+ok    jump_trooper/death/orange has at least 2 distinct animation frames
+ok    street_samurai has positive attack_interval for attack cycle timing
+ok    street_samurai/idle declares at least 3 frames
+ok    street_samurai/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    street_samurai/idle/blue has at least 2 distinct animation frames
+ok    street_samurai/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    street_samurai/idle/orange has at least 2 distinct animation frames
+ok    street_samurai/walk declares at least 3 frames
+ok    street_samurai/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    street_samurai/walk/blue has at least 2 distinct animation frames
+ok    street_samurai/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    street_samurai/walk/orange has at least 2 distinct animation frames
+ok    street_samurai/attack declares at least 3 frames
+ok    street_samurai/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    street_samurai/attack/blue has at least 2 distinct animation frames
+ok    street_samurai/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    street_samurai/attack/orange has at least 2 distinct animation frames
+ok    street_samurai/hit declares at least 3 frames
+ok    street_samurai/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    street_samurai/hit/blue has at least 2 distinct animation frames
+ok    street_samurai/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    street_samurai/hit/orange has at least 2 distinct animation frames
+ok    street_samurai/death declares at least 3 frames
+ok    street_samurai/death/blue frames exist and are non-empty 64x64 RGBA
+ok    street_samurai/death/blue has at least 2 distinct animation frames
+ok    street_samurai/death/orange frames exist and are non-empty 64x64 RGBA
+ok    street_samurai/death/orange has at least 2 distinct animation frames
+ok    netrunner_gunner has positive attack_interval for attack cycle timing
+ok    netrunner_gunner/idle declares at least 3 frames
+ok    netrunner_gunner/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    netrunner_gunner/idle/blue has at least 2 distinct animation frames
+ok    netrunner_gunner/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    netrunner_gunner/idle/orange has at least 2 distinct animation frames
+ok    netrunner_gunner/walk declares at least 3 frames
+ok    netrunner_gunner/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    netrunner_gunner/walk/blue has at least 2 distinct animation frames
+ok    netrunner_gunner/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    netrunner_gunner/walk/orange has at least 2 distinct animation frames
+ok    netrunner_gunner/attack declares at least 3 frames
+ok    netrunner_gunner/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    netrunner_gunner/attack/blue has at least 2 distinct animation frames
+ok    netrunner_gunner/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    netrunner_gunner/attack/orange has at least 2 distinct animation frames
+ok    netrunner_gunner/hit declares at least 3 frames
+ok    netrunner_gunner/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    netrunner_gunner/hit/blue has at least 2 distinct animation frames
+ok    netrunner_gunner/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    netrunner_gunner/hit/orange has at least 2 distinct animation frames
+ok    netrunner_gunner/death declares at least 3 frames
+ok    netrunner_gunner/death/blue frames exist and are non-empty 64x64 RGBA
+ok    netrunner_gunner/death/blue has at least 2 distinct animation frames
+ok    netrunner_gunner/death/orange frames exist and are non-empty 64x64 RGBA
+ok    netrunner_gunner/death/orange has at least 2 distinct animation frames
+ok    cyber_brute has positive attack_interval for attack cycle timing
+ok    cyber_brute/idle declares at least 3 frames
+ok    cyber_brute/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    cyber_brute/idle/blue has at least 2 distinct animation frames
+ok    cyber_brute/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    cyber_brute/idle/orange has at least 2 distinct animation frames
+ok    cyber_brute/walk declares at least 3 frames
+ok    cyber_brute/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    cyber_brute/walk/blue has at least 2 distinct animation frames
+ok    cyber_brute/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    cyber_brute/walk/orange has at least 2 distinct animation frames
+ok    cyber_brute/attack declares at least 3 frames
+ok    cyber_brute/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    cyber_brute/attack/blue has at least 2 distinct animation frames
+ok    cyber_brute/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    cyber_brute/attack/orange has at least 2 distinct animation frames
+ok    cyber_brute/hit declares at least 3 frames
+ok    cyber_brute/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    cyber_brute/hit/blue has at least 2 distinct animation frames
+ok    cyber_brute/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    cyber_brute/hit/orange has at least 2 distinct animation frames
+ok    cyber_brute/death declares at least 3 frames
+ok    cyber_brute/death/blue frames exist and are non-empty 64x64 RGBA
+ok    cyber_brute/death/blue has at least 2 distinct animation frames
+ok    cyber_brute/death/orange frames exist and are non-empty 64x64 RGBA
+ok    cyber_brute/death/orange has at least 2 distinct animation frames
+ok    chrome_stalker has positive attack_interval for attack cycle timing
+ok    chrome_stalker/idle declares at least 3 frames
+ok    chrome_stalker/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    chrome_stalker/idle/blue has at least 2 distinct animation frames
+ok    chrome_stalker/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    chrome_stalker/idle/orange has at least 2 distinct animation frames
+ok    chrome_stalker/walk declares at least 3 frames
+ok    chrome_stalker/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    chrome_stalker/walk/blue has at least 2 distinct animation frames
+ok    chrome_stalker/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    chrome_stalker/walk/orange has at least 2 distinct animation frames
+ok    chrome_stalker/attack declares at least 3 frames
+ok    chrome_stalker/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    chrome_stalker/attack/blue has at least 2 distinct animation frames
+ok    chrome_stalker/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    chrome_stalker/attack/orange has at least 2 distinct animation frames
+ok    chrome_stalker/hit declares at least 3 frames
+ok    chrome_stalker/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    chrome_stalker/hit/blue has at least 2 distinct animation frames
+ok    chrome_stalker/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    chrome_stalker/hit/orange has at least 2 distinct animation frames
+ok    chrome_stalker/death declares at least 3 frames
+ok    chrome_stalker/death/blue frames exist and are non-empty 64x64 RGBA
+ok    chrome_stalker/death/blue has at least 2 distinct animation frames
+ok    chrome_stalker/death/orange frames exist and are non-empty 64x64 RGBA
+ok    chrome_stalker/death/orange has at least 2 distinct animation frames
+ok    orbital_blade has positive attack_interval for attack cycle timing
+ok    orbital_blade/idle declares at least 3 frames
+ok    orbital_blade/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_blade/idle/blue has at least 2 distinct animation frames
+ok    orbital_blade/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_blade/idle/orange has at least 2 distinct animation frames
+ok    orbital_blade/walk declares at least 3 frames
+ok    orbital_blade/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_blade/walk/blue has at least 2 distinct animation frames
+ok    orbital_blade/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_blade/walk/orange has at least 2 distinct animation frames
+ok    orbital_blade/attack declares at least 3 frames
+ok    orbital_blade/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_blade/attack/blue has at least 2 distinct animation frames
+ok    orbital_blade/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_blade/attack/orange has at least 2 distinct animation frames
+ok    orbital_blade/hit declares at least 3 frames
+ok    orbital_blade/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_blade/hit/blue has at least 2 distinct animation frames
+ok    orbital_blade/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_blade/hit/orange has at least 2 distinct animation frames
+ok    orbital_blade/death declares at least 3 frames
+ok    orbital_blade/death/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_blade/death/blue has at least 2 distinct animation frames
+ok    orbital_blade/death/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_blade/death/orange has at least 2 distinct animation frames
+ok    orbital_railgun has positive attack_interval for attack cycle timing
+ok    orbital_railgun/idle declares at least 3 frames
+ok    orbital_railgun/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_railgun/idle/blue has at least 2 distinct animation frames
+ok    orbital_railgun/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_railgun/idle/orange has at least 2 distinct animation frames
+ok    orbital_railgun/walk declares at least 3 frames
+ok    orbital_railgun/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_railgun/walk/blue has at least 2 distinct animation frames
+ok    orbital_railgun/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_railgun/walk/orange has at least 2 distinct animation frames
+ok    orbital_railgun/attack declares at least 3 frames
+ok    orbital_railgun/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_railgun/attack/blue has at least 2 distinct animation frames
+ok    orbital_railgun/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_railgun/attack/orange has at least 2 distinct animation frames
+ok    orbital_railgun/hit declares at least 3 frames
+ok    orbital_railgun/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_railgun/hit/blue has at least 2 distinct animation frames
+ok    orbital_railgun/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_railgun/hit/orange has at least 2 distinct animation frames
+ok    orbital_railgun/death declares at least 3 frames
+ok    orbital_railgun/death/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_railgun/death/blue has at least 2 distinct animation frames
+ok    orbital_railgun/death/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_railgun/death/orange has at least 2 distinct animation frames
+ok    orbital_colossus has positive attack_interval for attack cycle timing
+ok    orbital_colossus/idle declares at least 3 frames
+ok    orbital_colossus/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_colossus/idle/blue has at least 2 distinct animation frames
+ok    orbital_colossus/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_colossus/idle/orange has at least 2 distinct animation frames
+ok    orbital_colossus/walk declares at least 3 frames
+ok    orbital_colossus/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_colossus/walk/blue has at least 2 distinct animation frames
+ok    orbital_colossus/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_colossus/walk/orange has at least 2 distinct animation frames
+ok    orbital_colossus/attack declares at least 3 frames
+ok    orbital_colossus/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_colossus/attack/blue has at least 2 distinct animation frames
+ok    orbital_colossus/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_colossus/attack/orange has at least 2 distinct animation frames
+ok    orbital_colossus/hit declares at least 3 frames
+ok    orbital_colossus/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_colossus/hit/blue has at least 2 distinct animation frames
+ok    orbital_colossus/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_colossus/hit/orange has at least 2 distinct animation frames
+ok    orbital_colossus/death declares at least 3 frames
+ok    orbital_colossus/death/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_colossus/death/blue has at least 2 distinct animation frames
+ok    orbital_colossus/death/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_colossus/death/orange has at least 2 distinct animation frames
+ok    orbital_interceptor has positive attack_interval for attack cycle timing
+ok    orbital_interceptor/idle declares at least 3 frames
+ok    orbital_interceptor/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_interceptor/idle/blue has at least 2 distinct animation frames
+ok    orbital_interceptor/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_interceptor/idle/orange has at least 2 distinct animation frames
+ok    orbital_interceptor/walk declares at least 3 frames
+ok    orbital_interceptor/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_interceptor/walk/blue has at least 2 distinct animation frames
+ok    orbital_interceptor/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_interceptor/walk/orange has at least 2 distinct animation frames
+ok    orbital_interceptor/attack declares at least 3 frames
+ok    orbital_interceptor/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_interceptor/attack/blue has at least 2 distinct animation frames
+ok    orbital_interceptor/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_interceptor/attack/orange has at least 2 distinct animation frames
+ok    orbital_interceptor/hit declares at least 3 frames
+ok    orbital_interceptor/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_interceptor/hit/blue has at least 2 distinct animation frames
+ok    orbital_interceptor/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_interceptor/hit/orange has at least 2 distinct animation frames
+ok    orbital_interceptor/death declares at least 3 frames
+ok    orbital_interceptor/death/blue frames exist and are non-empty 64x64 RGBA
+ok    orbital_interceptor/death/blue has at least 2 distinct animation frames
+ok    orbital_interceptor/death/orange frames exist and are non-empty 64x64 RGBA
+ok    orbital_interceptor/death/orange has at least 2 distinct animation frames
+ok    void_knight has positive attack_interval for attack cycle timing
+ok    void_knight/idle declares at least 3 frames
+ok    void_knight/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    void_knight/idle/blue has at least 2 distinct animation frames
+ok    void_knight/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    void_knight/idle/orange has at least 2 distinct animation frames
+ok    void_knight/walk declares at least 3 frames
+ok    void_knight/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    void_knight/walk/blue has at least 2 distinct animation frames
+ok    void_knight/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    void_knight/walk/orange has at least 2 distinct animation frames
+ok    void_knight/attack declares at least 3 frames
+ok    void_knight/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    void_knight/attack/blue has at least 2 distinct animation frames
+ok    void_knight/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    void_knight/attack/orange has at least 2 distinct animation frames
+ok    void_knight/hit declares at least 3 frames
+ok    void_knight/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    void_knight/hit/blue has at least 2 distinct animation frames
+ok    void_knight/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    void_knight/hit/orange has at least 2 distinct animation frames
+ok    void_knight/death declares at least 3 frames
+ok    void_knight/death/blue frames exist and are non-empty 64x64 RGBA
+ok    void_knight/death/blue has at least 2 distinct animation frames
+ok    void_knight/death/orange frames exist and are non-empty 64x64 RGBA
+ok    void_knight/death/orange has at least 2 distinct animation frames
+ok    star_lancer has positive attack_interval for attack cycle timing
+ok    star_lancer/idle declares at least 3 frames
+ok    star_lancer/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    star_lancer/idle/blue has at least 2 distinct animation frames
+ok    star_lancer/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    star_lancer/idle/orange has at least 2 distinct animation frames
+ok    star_lancer/walk declares at least 3 frames
+ok    star_lancer/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    star_lancer/walk/blue has at least 2 distinct animation frames
+ok    star_lancer/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    star_lancer/walk/orange has at least 2 distinct animation frames
+ok    star_lancer/attack declares at least 3 frames
+ok    star_lancer/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    star_lancer/attack/blue has at least 2 distinct animation frames
+ok    star_lancer/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    star_lancer/attack/orange has at least 2 distinct animation frames
+ok    star_lancer/hit declares at least 3 frames
+ok    star_lancer/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    star_lancer/hit/blue has at least 2 distinct animation frames
+ok    star_lancer/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    star_lancer/hit/orange has at least 2 distinct animation frames
+ok    star_lancer/death declares at least 3 frames
+ok    star_lancer/death/blue frames exist and are non-empty 64x64 RGBA
+ok    star_lancer/death/blue has at least 2 distinct animation frames
+ok    star_lancer/death/orange frames exist and are non-empty 64x64 RGBA
+ok    star_lancer/death/orange has at least 2 distinct animation frames
+ok    titan_walker has positive attack_interval for attack cycle timing
+ok    titan_walker/idle declares at least 3 frames
+ok    titan_walker/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    titan_walker/idle/blue has at least 2 distinct animation frames
+ok    titan_walker/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    titan_walker/idle/orange has at least 2 distinct animation frames
+ok    titan_walker/walk declares at least 3 frames
+ok    titan_walker/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    titan_walker/walk/blue has at least 2 distinct animation frames
+ok    titan_walker/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    titan_walker/walk/orange has at least 2 distinct animation frames
+ok    titan_walker/attack declares at least 3 frames
+ok    titan_walker/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    titan_walker/attack/blue has at least 2 distinct animation frames
+ok    titan_walker/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    titan_walker/attack/orange has at least 2 distinct animation frames
+ok    titan_walker/hit declares at least 3 frames
+ok    titan_walker/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    titan_walker/hit/blue has at least 2 distinct animation frames
+ok    titan_walker/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    titan_walker/hit/orange has at least 2 distinct animation frames
+ok    titan_walker/death declares at least 3 frames
+ok    titan_walker/death/blue frames exist and are non-empty 64x64 RGBA
+ok    titan_walker/death/blue has at least 2 distinct animation frames
+ok    titan_walker/death/orange frames exist and are non-empty 64x64 RGBA
+ok    titan_walker/death/orange has at least 2 distinct animation frames
+ok    cosmic_phantom has positive attack_interval for attack cycle timing
+ok    cosmic_phantom/idle declares at least 3 frames
+ok    cosmic_phantom/idle/blue frames exist and are non-empty 64x64 RGBA
+ok    cosmic_phantom/idle/blue has at least 2 distinct animation frames
+ok    cosmic_phantom/idle/orange frames exist and are non-empty 64x64 RGBA
+ok    cosmic_phantom/idle/orange has at least 2 distinct animation frames
+ok    cosmic_phantom/walk declares at least 3 frames
+ok    cosmic_phantom/walk/blue frames exist and are non-empty 64x64 RGBA
+ok    cosmic_phantom/walk/blue has at least 2 distinct animation frames
+ok    cosmic_phantom/walk/orange frames exist and are non-empty 64x64 RGBA
+ok    cosmic_phantom/walk/orange has at least 2 distinct animation frames
+ok    cosmic_phantom/attack declares at least 3 frames
+ok    cosmic_phantom/attack/blue frames exist and are non-empty 64x64 RGBA
+ok    cosmic_phantom/attack/blue has at least 2 distinct animation frames
+ok    cosmic_phantom/attack/orange frames exist and are non-empty 64x64 RGBA
+ok    cosmic_phantom/attack/orange has at least 2 distinct animation frames
+ok    cosmic_phantom/hit declares at least 3 frames
+ok    cosmic_phantom/hit/blue frames exist and are non-empty 64x64 RGBA
+ok    cosmic_phantom/hit/blue has at least 2 distinct animation frames
+ok    cosmic_phantom/hit/orange frames exist and are non-empty 64x64 RGBA
+ok    cosmic_phantom/hit/orange has at least 2 distinct animation frames
+ok    cosmic_phantom/death declares at least 3 frames
+ok    cosmic_phantom/death/blue frames exist and are non-empty 64x64 RGBA
+ok    cosmic_phantom/death/blue has at least 2 distinct animation frames
+ok    cosmic_phantom/death/orange frames exist and are non-empty 64x64 RGBA
+ok    cosmic_phantom/death/orange has at least 2 distinct animation frames
+ok    ages.json declares the twelve eras
+ok    era stone_age declares its borrowed art age in ERA_ART
+ok    base stone_age/blue/sound resolves to a drawing
+ok    base stone_age/blue/sound is non-empty RGBA
+ok    base stone_age/blue/scored resolves to a drawing
+ok    base stone_age/blue/scored is non-empty RGBA
+ok    base stone_age/blue/broken resolves to a drawing
+ok    base stone_age/blue/broken is non-empty RGBA
+ok    base stone_age/blue/destroyed resolves to a drawing
+ok    base stone_age/blue/destroyed is non-empty RGBA
+ok    base stone_age/blue damage takes share one canvas size
+ok    base stone_age/blue has distinct damage-state sprites
+ok    turret stone_age/blue resolves to a still (no sheet shipped)
+ok    turret stone_age/blue still is non-empty RGBA
+ok    base stone_age/orange/sound resolves to a drawing
+ok    base stone_age/orange/sound is non-empty RGBA
+ok    base stone_age/orange/scored resolves to a drawing
+ok    base stone_age/orange/scored is non-empty RGBA
+ok    base stone_age/orange/broken resolves to a drawing
+ok    base stone_age/orange/broken is non-empty RGBA
+ok    base stone_age/orange/destroyed resolves to a drawing
+ok    base stone_age/orange/destroyed is non-empty RGBA
+ok    base stone_age/orange damage takes share one canvas size
+ok    base stone_age/orange has distinct damage-state sprites
+ok    turret stone_age/orange resolves to a still (no sheet shipped)
+ok    turret stone_age/orange still is non-empty RGBA
+ok    era mythic_dawn declares its borrowed art age in ERA_ART
+ok    base mythic_dawn/blue/sound resolves to a drawing
+ok    base mythic_dawn/blue/sound is non-empty RGBA
+ok    base mythic_dawn/blue/scored resolves to a drawing
+ok    base mythic_dawn/blue/scored is non-empty RGBA
+ok    base mythic_dawn/blue/broken resolves to a drawing
+ok    base mythic_dawn/blue/broken is non-empty RGBA
+ok    base mythic_dawn/blue/destroyed resolves to a drawing
+ok    base mythic_dawn/blue/destroyed is non-empty RGBA
+ok    base mythic_dawn/blue damage takes share one canvas size
+ok    base mythic_dawn/blue has distinct damage-state sprites
+ok    turret mythic_dawn/blue 4-frame sheet resolves
+ok    turret mythic_dawn/blue sheet divides evenly into 4 RGBA frames
+ok    turret mythic_dawn/blue sheet has drawn pixels in all 4 cells
+ok    turret mythic_dawn/blue sheet has distinct fire/recoil frames
+ok    base mythic_dawn/orange/sound resolves to a drawing
+ok    base mythic_dawn/orange/sound is non-empty RGBA
+ok    base mythic_dawn/orange/scored resolves to a drawing
+ok    base mythic_dawn/orange/scored is non-empty RGBA
+ok    base mythic_dawn/orange/broken resolves to a drawing
+ok    base mythic_dawn/orange/broken is non-empty RGBA
+ok    base mythic_dawn/orange/destroyed resolves to a drawing
+ok    base mythic_dawn/orange/destroyed is non-empty RGBA
+ok    base mythic_dawn/orange damage takes share one canvas size
+ok    base mythic_dawn/orange has distinct damage-state sprites
+ok    turret mythic_dawn/orange 4-frame sheet resolves
+ok    turret mythic_dawn/orange sheet divides evenly into 4 RGBA frames
+ok    turret mythic_dawn/orange sheet has drawn pixels in all 4 cells
+ok    turret mythic_dawn/orange sheet has distinct fire/recoil frames
+ok    era iron_empire declares its borrowed art age in ERA_ART
+ok    base iron_empire/blue/sound resolves to a drawing
+ok    base iron_empire/blue/sound is non-empty RGBA
+ok    base iron_empire/blue/scored resolves to a drawing
+ok    base iron_empire/blue/scored is non-empty RGBA
+ok    base iron_empire/blue/broken resolves to a drawing
+ok    base iron_empire/blue/broken is non-empty RGBA
+ok    base iron_empire/blue/destroyed resolves to a drawing
+ok    base iron_empire/blue/destroyed is non-empty RGBA
+ok    base iron_empire/blue damage takes share one canvas size
+ok    base iron_empire/blue has distinct damage-state sprites
+ok    turret iron_empire/blue resolves to a still (no sheet shipped)
+ok    turret iron_empire/blue still is non-empty RGBA
+ok    base iron_empire/orange/sound resolves to a drawing
+ok    base iron_empire/orange/sound is non-empty RGBA
+ok    base iron_empire/orange/scored resolves to a drawing
+ok    base iron_empire/orange/scored is non-empty RGBA
+ok    base iron_empire/orange/broken resolves to a drawing
+ok    base iron_empire/orange/broken is non-empty RGBA
+ok    base iron_empire/orange/destroyed resolves to a drawing
+ok    base iron_empire/orange/destroyed is non-empty RGBA
+ok    base iron_empire/orange damage takes share one canvas size
+ok    base iron_empire/orange has distinct damage-state sprites
+ok    turret iron_empire/orange resolves to a still (no sheet shipped)
+ok    turret iron_empire/orange still is non-empty RGBA
+ok    era arcane_empire declares its borrowed art age in ERA_ART
+ok    base arcane_empire/blue/sound resolves to a drawing
+ok    base arcane_empire/blue/sound is non-empty RGBA
+ok    base arcane_empire/blue/scored resolves to a drawing
+ok    base arcane_empire/blue/scored is non-empty RGBA
+ok    base arcane_empire/blue/broken resolves to a drawing
+ok    base arcane_empire/blue/broken is non-empty RGBA
+ok    base arcane_empire/blue/destroyed resolves to a drawing
+ok    base arcane_empire/blue/destroyed is non-empty RGBA
+ok    base arcane_empire/blue damage takes share one canvas size
+ok    base arcane_empire/blue has distinct damage-state sprites
+ok    turret arcane_empire/blue 4-frame sheet resolves
+ok    turret arcane_empire/blue sheet divides evenly into 4 RGBA frames
+ok    turret arcane_empire/blue sheet has drawn pixels in all 4 cells
+ok    turret arcane_empire/blue sheet has distinct fire/recoil frames
+ok    base arcane_empire/orange/sound resolves to a drawing
+ok    base arcane_empire/orange/sound is non-empty RGBA
+ok    base arcane_empire/orange/scored resolves to a drawing
+ok    base arcane_empire/orange/scored is non-empty RGBA
+ok    base arcane_empire/orange/broken resolves to a drawing
+ok    base arcane_empire/orange/broken is non-empty RGBA
+ok    base arcane_empire/orange/destroyed resolves to a drawing
+ok    base arcane_empire/orange/destroyed is non-empty RGBA
+ok    base arcane_empire/orange damage takes share one canvas size
+ok    base arcane_empire/orange has distinct damage-state sprites
+ok    turret arcane_empire/orange 4-frame sheet resolves
+ok    turret arcane_empire/orange sheet divides evenly into 4 RGBA frames
+ok    turret arcane_empire/orange sheet has drawn pixels in all 4 cells
+ok    turret arcane_empire/orange sheet has distinct fire/recoil frames
+ok    era gunpowder_age declares its borrowed art age in ERA_ART
+ok    base gunpowder_age/blue/sound resolves to a drawing
+ok    base gunpowder_age/blue/sound is non-empty RGBA
+ok    base gunpowder_age/blue/scored resolves to a drawing
+ok    base gunpowder_age/blue/scored is non-empty RGBA
+ok    base gunpowder_age/blue/broken resolves to a drawing
+ok    base gunpowder_age/blue/broken is non-empty RGBA
+ok    base gunpowder_age/blue/destroyed resolves to a drawing
+ok    base gunpowder_age/blue/destroyed is non-empty RGBA
+ok    base gunpowder_age/blue damage takes share one canvas size
+ok    base gunpowder_age/blue has distinct damage-state sprites
+ok    turret gunpowder_age/blue resolves to a still (no sheet shipped)
+ok    turret gunpowder_age/blue still is non-empty RGBA
+ok    base gunpowder_age/orange/sound resolves to a drawing
+ok    base gunpowder_age/orange/sound is non-empty RGBA
+ok    base gunpowder_age/orange/scored resolves to a drawing
+ok    base gunpowder_age/orange/scored is non-empty RGBA
+ok    base gunpowder_age/orange/broken resolves to a drawing
+ok    base gunpowder_age/orange/broken is non-empty RGBA
+ok    base gunpowder_age/orange/destroyed resolves to a drawing
+ok    base gunpowder_age/orange/destroyed is non-empty RGBA
+ok    base gunpowder_age/orange damage takes share one canvas size
+ok    base gunpowder_age/orange has distinct damage-state sprites
+ok    turret gunpowder_age/orange resolves to a still (no sheet shipped)
+ok    turret gunpowder_age/orange still is non-empty RGBA
+ok    era industrial_age declares its borrowed art age in ERA_ART
+ok    base industrial_age/blue/sound resolves to a drawing
+ok    base industrial_age/blue/sound is non-empty RGBA
+ok    base industrial_age/blue/scored resolves to a drawing
+ok    base industrial_age/blue/scored is non-empty RGBA
+ok    base industrial_age/blue/broken resolves to a drawing
+ok    base industrial_age/blue/broken is non-empty RGBA
+ok    base industrial_age/blue/destroyed resolves to a drawing
+ok    base industrial_age/blue/destroyed is non-empty RGBA
+ok    base industrial_age/blue damage takes share one canvas size
+ok    base industrial_age/blue has distinct damage-state sprites
+ok    turret industrial_age/blue resolves to a still (no sheet shipped)
+ok    turret industrial_age/blue still is non-empty RGBA
+ok    base industrial_age/orange/sound resolves to a drawing
+ok    base industrial_age/orange/sound is non-empty RGBA
+ok    base industrial_age/orange/scored resolves to a drawing
+ok    base industrial_age/orange/scored is non-empty RGBA
+ok    base industrial_age/orange/broken resolves to a drawing
+ok    base industrial_age/orange/broken is non-empty RGBA
+ok    base industrial_age/orange/destroyed resolves to a drawing
+ok    base industrial_age/orange/destroyed is non-empty RGBA
+ok    base industrial_age/orange damage takes share one canvas size
+ok    base industrial_age/orange has distinct damage-state sprites
+ok    turret industrial_age/orange resolves to a still (no sheet shipped)
+ok    turret industrial_age/orange still is non-empty RGBA
+ok    era world_war declares its borrowed art age in ERA_ART
+ok    base world_war/blue/sound resolves to a drawing
+ok    base world_war/blue/sound is non-empty RGBA
+ok    base world_war/blue/scored resolves to a drawing
+ok    base world_war/blue/scored is non-empty RGBA
+ok    base world_war/blue/broken resolves to a drawing
+ok    base world_war/blue/broken is non-empty RGBA
+ok    base world_war/blue/destroyed resolves to a drawing
+ok    base world_war/blue/destroyed is non-empty RGBA
+ok    base world_war/blue damage takes share one canvas size
+ok    base world_war/blue has distinct damage-state sprites
+ok    turret world_war/blue resolves to a still (no sheet shipped)
+ok    turret world_war/blue still is non-empty RGBA
+ok    base world_war/orange/sound resolves to a drawing
+ok    base world_war/orange/sound is non-empty RGBA
+ok    base world_war/orange/scored resolves to a drawing
+ok    base world_war/orange/scored is non-empty RGBA
+ok    base world_war/orange/broken resolves to a drawing
+ok    base world_war/orange/broken is non-empty RGBA
+ok    base world_war/orange/destroyed resolves to a drawing
+ok    base world_war/orange/destroyed is non-empty RGBA
+ok    base world_war/orange damage takes share one canvas size
+ok    base world_war/orange has distinct damage-state sprites
+ok    turret world_war/orange resolves to a still (no sheet shipped)
+ok    turret world_war/orange still is non-empty RGBA
+ok    era modern_age declares its borrowed art age in ERA_ART
+ok    base modern_age/blue/sound resolves to a drawing
+ok    base modern_age/blue/sound is non-empty RGBA
+ok    base modern_age/blue/scored resolves to a drawing
+ok    base modern_age/blue/scored is non-empty RGBA
+ok    base modern_age/blue/broken resolves to a drawing
+ok    base modern_age/blue/broken is non-empty RGBA
+ok    base modern_age/blue/destroyed resolves to a drawing
+ok    base modern_age/blue/destroyed is non-empty RGBA
+ok    base modern_age/blue damage takes share one canvas size
+ok    base modern_age/blue has distinct damage-state sprites
+ok    turret modern_age/blue resolves to a still (no sheet shipped)
+ok    turret modern_age/blue still is non-empty RGBA
+ok    base modern_age/orange/sound resolves to a drawing
+ok    base modern_age/orange/sound is non-empty RGBA
+ok    base modern_age/orange/scored resolves to a drawing
+ok    base modern_age/orange/scored is non-empty RGBA
+ok    base modern_age/orange/broken resolves to a drawing
+ok    base modern_age/orange/broken is non-empty RGBA
+ok    base modern_age/orange/destroyed resolves to a drawing
+ok    base modern_age/orange/destroyed is non-empty RGBA
+ok    base modern_age/orange damage takes share one canvas size
+ok    base modern_age/orange has distinct damage-state sprites
+ok    turret modern_age/orange resolves to a still (no sheet shipped)
+ok    turret modern_age/orange still is non-empty RGBA
+ok    era near_future declares its borrowed art age in ERA_ART
+ok    base near_future/blue/sound resolves to a drawing
+ok    base near_future/blue/sound is non-empty RGBA
+ok    base near_future/blue/scored resolves to a drawing
+ok    base near_future/blue/scored is non-empty RGBA
+ok    base near_future/blue/broken resolves to a drawing
+ok    base near_future/blue/broken is non-empty RGBA
+ok    base near_future/blue/destroyed resolves to a drawing
+ok    base near_future/blue/destroyed is non-empty RGBA
+ok    base near_future/blue damage takes share one canvas size
+ok    base near_future/blue has distinct damage-state sprites
+ok    turret near_future/blue resolves to a still (no sheet shipped)
+ok    turret near_future/blue still is non-empty RGBA
+ok    base near_future/orange/sound resolves to a drawing
+ok    base near_future/orange/sound is non-empty RGBA
+ok    base near_future/orange/scored resolves to a drawing
+ok    base near_future/orange/scored is non-empty RGBA
+ok    base near_future/orange/broken resolves to a drawing
+ok    base near_future/orange/broken is non-empty RGBA
+ok    base near_future/orange/destroyed resolves to a drawing
+ok    base near_future/orange/destroyed is non-empty RGBA
+ok    base near_future/orange damage takes share one canvas size
+ok    base near_future/orange has distinct damage-state sprites
+ok    turret near_future/orange resolves to a still (no sheet shipped)
+ok    turret near_future/orange still is non-empty RGBA
+ok    era cyberpunk declares its borrowed art age in ERA_ART
+ok    base cyberpunk/blue/sound resolves to a drawing
+ok    base cyberpunk/blue/sound is non-empty RGBA
+ok    base cyberpunk/blue/scored resolves to a drawing
+ok    base cyberpunk/blue/scored is non-empty RGBA
+ok    base cyberpunk/blue/broken resolves to a drawing
+ok    base cyberpunk/blue/broken is non-empty RGBA
+ok    base cyberpunk/blue/destroyed resolves to a drawing
+ok    base cyberpunk/blue/destroyed is non-empty RGBA
+ok    base cyberpunk/blue damage takes share one canvas size
+ok    base cyberpunk/blue has distinct damage-state sprites
+ok    turret cyberpunk/blue resolves to a still (no sheet shipped)
+ok    turret cyberpunk/blue still is non-empty RGBA
+ok    base cyberpunk/orange/sound resolves to a drawing
+ok    base cyberpunk/orange/sound is non-empty RGBA
+ok    base cyberpunk/orange/scored resolves to a drawing
+ok    base cyberpunk/orange/scored is non-empty RGBA
+ok    base cyberpunk/orange/broken resolves to a drawing
+ok    base cyberpunk/orange/broken is non-empty RGBA
+ok    base cyberpunk/orange/destroyed resolves to a drawing
+ok    base cyberpunk/orange/destroyed is non-empty RGBA
+ok    base cyberpunk/orange damage takes share one canvas size
+ok    base cyberpunk/orange has distinct damage-state sprites
+ok    turret cyberpunk/orange resolves to a still (no sheet shipped)
+ok    turret cyberpunk/orange still is non-empty RGBA
+ok    era orbital declares its borrowed art age in ERA_ART
+ok    base orbital/blue/sound resolves to a drawing
+ok    base orbital/blue/sound is non-empty RGBA
+ok    base orbital/blue/scored resolves to a drawing
+ok    base orbital/blue/scored is non-empty RGBA
+ok    base orbital/blue/broken resolves to a drawing
+ok    base orbital/blue/broken is non-empty RGBA
+ok    base orbital/blue/destroyed resolves to a drawing
+ok    base orbital/blue/destroyed is non-empty RGBA
+ok    base orbital/blue damage takes share one canvas size
+ok    base orbital/blue has distinct damage-state sprites
+ok    turret orbital/blue 4-frame sheet resolves
+ok    turret orbital/blue sheet divides evenly into 4 RGBA frames
+ok    turret orbital/blue sheet has drawn pixels in all 4 cells
+ok    turret orbital/blue sheet has distinct fire/recoil frames
+ok    base orbital/orange/sound resolves to a drawing
+ok    base orbital/orange/sound is non-empty RGBA
+ok    base orbital/orange/scored resolves to a drawing
+ok    base orbital/orange/scored is non-empty RGBA
+ok    base orbital/orange/broken resolves to a drawing
+ok    base orbital/orange/broken is non-empty RGBA
+ok    base orbital/orange/destroyed resolves to a drawing
+ok    base orbital/orange/destroyed is non-empty RGBA
+ok    base orbital/orange damage takes share one canvas size
+ok    base orbital/orange has distinct damage-state sprites
+ok    turret orbital/orange 4-frame sheet resolves
+ok    turret orbital/orange sheet divides evenly into 4 RGBA frames
+ok    turret orbital/orange sheet has drawn pixels in all 4 cells
+ok    turret orbital/orange sheet has distinct fire/recoil frames
+ok    era cosmic_age declares its borrowed art age in ERA_ART
+ok    base cosmic_age/blue/sound resolves to a drawing
+ok    base cosmic_age/blue/sound is non-empty RGBA
+ok    base cosmic_age/blue/scored resolves to a drawing
+ok    base cosmic_age/blue/scored is non-empty RGBA
+ok    base cosmic_age/blue/broken resolves to a drawing
+ok    base cosmic_age/blue/broken is non-empty RGBA
+ok    base cosmic_age/blue/destroyed resolves to a drawing
+ok    base cosmic_age/blue/destroyed is non-empty RGBA
+ok    base cosmic_age/blue damage takes share one canvas size
+ok    base cosmic_age/blue has distinct damage-state sprites
+ok    turret cosmic_age/blue resolves to a still (no sheet shipped)
+ok    turret cosmic_age/blue still is non-empty RGBA
+ok    base cosmic_age/orange/sound resolves to a drawing
+ok    base cosmic_age/orange/sound is non-empty RGBA
+ok    base cosmic_age/orange/scored resolves to a drawing
+ok    base cosmic_age/orange/scored is non-empty RGBA
+ok    base cosmic_age/orange/broken resolves to a drawing
+ok    base cosmic_age/orange/broken is non-empty RGBA
+ok    base cosmic_age/orange/destroyed resolves to a drawing
+ok    base cosmic_age/orange/destroyed is non-empty RGBA
+ok    base cosmic_age/orange damage takes share one canvas size
+ok    base cosmic_age/orange has distinct damage-state sprites
+ok    turret cosmic_age/orange resolves to a still (no sheet shipped)
+ok    turret cosmic_age/orange still is non-empty RGBA
+ok    ArtLibrary.turret_sheet resolves turret_<era>_orange_sheet.png for enemy team
+ok    Battle._sync_views keeps active unit attack cycle playing during cooldown hold
+ok    Battle._sync_views does not force-restart hit cycle every frame
+ok    Battle._play resets frame index when force-replaying a cycle
+ok    Battle._apply_unit_motion applies lunge across the full attack swing
+ok    Battle structure damage soot checks declared 'scored' state
+ok    Battle._redress_structures clamps turret frame index and re-seats sprite position
+{"suite": "animation_audit", "checks": 1569, "failures": 0, "failed": [], "status": "PASS"}

@@ -1,0 +1,2323 @@
+ok    eras[0] has a unique id
+ok    stone_age has the correct era index
+ok    stone_age lists distinct unit ids
+ok    eras[1] has a unique id
+ok    mythic_dawn has the correct era index
+ok    mythic_dawn lists distinct unit ids
+ok    eras[2] has a unique id
+ok    iron_empire has the correct era index
+ok    iron_empire lists distinct unit ids
+ok    eras[3] has a unique id
+ok    arcane_empire has the correct era index
+ok    arcane_empire lists distinct unit ids
+ok    eras[4] has a unique id
+ok    gunpowder_age has the correct era index
+ok    gunpowder_age lists distinct unit ids
+ok    eras[5] has a unique id
+ok    industrial_age has the correct era index
+ok    industrial_age lists distinct unit ids
+ok    eras[6] has a unique id
+ok    world_war has the correct era index
+ok    world_war lists distinct unit ids
+ok    eras[7] has a unique id
+ok    modern_age has the correct era index
+ok    modern_age lists distinct unit ids
+ok    eras[8] has a unique id
+ok    near_future has the correct era index
+ok    near_future lists distinct unit ids
+ok    eras[9] has a unique id
+ok    cyberpunk has the correct era index
+ok    cyberpunk lists distinct unit ids
+ok    eras[10] has a unique id
+ok    orbital has the correct era index
+ok    orbital lists distinct unit ids
+ok    eras[11] has a unique id
+ok    cosmic_age has the correct era index
+ok    cosmic_age lists distinct unit ids
+ok    units[0] has a unique id
+ok    club_bearer has a positive numeric cost
+ok    club_bearer appears in its unlock era
+ok    units[1] has a unique id
+ok    stone_slinger has a positive numeric cost
+ok    stone_slinger appears in its unlock era
+ok    units[2] has a unique id
+ok    cave_brute has a positive numeric cost
+ok    cave_brute appears in its unlock era
+ok    units[3] has a unique id
+ok    bone_runner has a positive numeric cost
+ok    bone_runner appears in its unlock era
+ok    units[4] has a unique id
+ok    mythic_hoplite has a positive numeric cost
+ok    mythic_hoplite appears in its unlock era
+ok    units[5] has a unique id
+ok    mythic_sun_archer has a positive numeric cost
+ok    mythic_sun_archer appears in its unlock era
+ok    units[6] has a unique id
+ok    mythic_minotaur has a positive numeric cost
+ok    mythic_minotaur appears in its unlock era
+ok    units[7] has a unique id
+ok    mythic_peltast has a positive numeric cost
+ok    mythic_peltast appears in its unlock era
+ok    units[8] has a unique id
+ok    shield_legionary has a positive numeric cost
+ok    shield_legionary appears in its unlock era
+ok    units[9] has a unique id
+ok    iron_archer has a positive numeric cost
+ok    iron_archer appears in its unlock era
+ok    units[10] has a unique id
+ok    war_elephant has a positive numeric cost
+ok    war_elephant appears in its unlock era
+ok    units[11] has a unique id
+ok    iron_velite has a positive numeric cost
+ok    iron_velite appears in its unlock era
+ok    units[12] has a unique id
+ok    arcane_paladin has a positive numeric cost
+ok    arcane_paladin appears in its unlock era
+ok    units[13] has a unique id
+ok    arcane_alchemist has a positive numeric cost
+ok    arcane_alchemist appears in its unlock era
+ok    units[14] has a unique id
+ok    arcane_automaton has a positive numeric cost
+ok    arcane_automaton appears in its unlock era
+ok    units[15] has a unique id
+ok    arcane_duelist has a positive numeric cost
+ok    arcane_duelist appears in its unlock era
+ok    units[16] has a unique id
+ok    pike_guard has a positive numeric cost
+ok    pike_guard appears in its unlock era
+ok    units[17] has a unique id
+ok    arquebusier has a positive numeric cost
+ok    arquebusier appears in its unlock era
+ok    units[18] has a unique id
+ok    bombard_crew has a positive numeric cost
+ok    bombard_crew appears in its unlock era
+ok    units[19] has a unique id
+ok    dragoon_raider has a positive numeric cost
+ok    dragoon_raider appears in its unlock era
+ok    units[20] has a unique id
+ok    bayonet_trooper has a positive numeric cost
+ok    bayonet_trooper appears in its unlock era
+ok    units[21] has a unique id
+ok    rifleman has a positive numeric cost
+ok    rifleman appears in its unlock era
+ok    units[22] has a unique id
+ok    steam_tank has a positive numeric cost
+ok    steam_tank appears in its unlock era
+ok    units[23] has a unique id
+ok    industrial_sapper has a positive numeric cost
+ok    industrial_sapper appears in its unlock era
+ok    units[24] has a unique id
+ok    trench_raider has a positive numeric cost
+ok    trench_raider appears in its unlock era
+ok    units[25] has a unique id
+ok    machine_gunner has a positive numeric cost
+ok    machine_gunner appears in its unlock era
+ok    units[26] has a unique id
+ok    heavy_tank has a positive numeric cost
+ok    heavy_tank appears in its unlock era
+ok    units[27] has a unique id
+ok    recon_scout has a positive numeric cost
+ok    recon_scout appears in its unlock era
+ok    units[28] has a unique id
+ok    assault_trooper has a positive numeric cost
+ok    assault_trooper appears in its unlock era
+ok    units[29] has a unique id
+ok    marksman has a positive numeric cost
+ok    marksman appears in its unlock era
+ok    units[30] has a unique id
+ok    main_battle_tank has a positive numeric cost
+ok    main_battle_tank appears in its unlock era
+ok    units[31] has a unique id
+ok    spec_ops_infiltrator has a positive numeric cost
+ok    spec_ops_infiltrator appears in its unlock era
+ok    units[32] has a unique id
+ok    exo_trooper has a positive numeric cost
+ok    exo_trooper appears in its unlock era
+ok    units[33] has a unique id
+ok    drone_operator has a positive numeric cost
+ok    drone_operator appears in its unlock era
+ok    units[34] has a unique id
+ok    mech_walker has a positive numeric cost
+ok    mech_walker appears in its unlock era
+ok    units[35] has a unique id
+ok    jump_trooper has a positive numeric cost
+ok    jump_trooper appears in its unlock era
+ok    units[36] has a unique id
+ok    street_samurai has a positive numeric cost
+ok    street_samurai appears in its unlock era
+ok    units[37] has a unique id
+ok    netrunner_gunner has a positive numeric cost
+ok    netrunner_gunner appears in its unlock era
+ok    units[38] has a unique id
+ok    cyber_brute has a positive numeric cost
+ok    cyber_brute appears in its unlock era
+ok    units[39] has a unique id
+ok    chrome_stalker has a positive numeric cost
+ok    chrome_stalker appears in its unlock era
+ok    units[40] has a unique id
+ok    orbital_blade has a positive numeric cost
+ok    orbital_blade appears in its unlock era
+ok    units[41] has a unique id
+ok    orbital_railgun has a positive numeric cost
+ok    orbital_railgun appears in its unlock era
+ok    units[42] has a unique id
+ok    orbital_colossus has a positive numeric cost
+ok    orbital_colossus appears in its unlock era
+ok    units[43] has a unique id
+ok    orbital_interceptor has a positive numeric cost
+ok    orbital_interceptor appears in its unlock era
+ok    units[44] has a unique id
+ok    void_knight has a positive numeric cost
+ok    void_knight appears in its unlock era
+ok    units[45] has a unique id
+ok    star_lancer has a positive numeric cost
+ok    star_lancer appears in its unlock era
+ok    units[46] has a unique id
+ok    titan_walker has a positive numeric cost
+ok    titan_walker appears in its unlock era
+ok    units[47] has a unique id
+ok    cosmic_phantom has a positive numeric cost
+ok    cosmic_phantom appears in its unlock era
+ok    structures[0] has a unique id
+ok    stone_watch has a positive numeric cost
+ok    stone_watch is a turret choice of its unlock era
+ok    structures[1] has a unique id
+ok    flint_post has a positive numeric cost
+ok    flint_post is a turret choice of its unlock era
+ok    structures[2] has a unique id
+ok    boulder_drop has a positive numeric cost
+ok    boulder_drop is a turret choice of its unlock era
+ok    structures[3] has a unique id
+ok    olympus_ballista has a positive numeric cost
+ok    olympus_ballista is a turret choice of its unlock era
+ok    structures[4] has a unique id
+ok    bronze_spear_tower has a positive numeric cost
+ok    bronze_spear_tower is a turret choice of its unlock era
+ok    structures[5] has a unique id
+ok    olympus_catapult has a positive numeric cost
+ok    olympus_catapult is a turret choice of its unlock era
+ok    structures[6] has a unique id
+ok    iron_ballista has a positive numeric cost
+ok    iron_ballista is a turret choice of its unlock era
+ok    structures[7] has a unique id
+ok    scorpion_tower has a positive numeric cost
+ok    scorpion_tower is a turret choice of its unlock era
+ok    structures[8] has a unique id
+ok    onager has a positive numeric cost
+ok    onager is a turret choice of its unlock era
+ok    structures[9] has a unique id
+ok    sunfire_obelisk has a positive numeric cost
+ok    sunfire_obelisk is a turret choice of its unlock era
+ok    structures[10] has a unique id
+ok    arcane_mortar has a positive numeric cost
+ok    arcane_mortar is a turret choice of its unlock era
+ok    structures[11] has a unique id
+ok    rune_bastion has a positive numeric cost
+ok    rune_bastion is a turret choice of its unlock era
+ok    structures[12] has a unique id
+ok    culverin_tower has a positive numeric cost
+ok    culverin_tower is a turret choice of its unlock era
+ok    structures[13] has a unique id
+ok    musket_redoubt has a positive numeric cost
+ok    musket_redoubt is a turret choice of its unlock era
+ok    structures[14] has a unique id
+ok    bombard_bastion has a positive numeric cost
+ok    bombard_bastion is a turret choice of its unlock era
+ok    structures[15] has a unique id
+ok    gatling_tower has a positive numeric cost
+ok    gatling_tower is a turret choice of its unlock era
+ok    structures[16] has a unique id
+ok    rifle_bunker has a positive numeric cost
+ok    rifle_bunker is a turret choice of its unlock era
+ok    structures[17] has a unique id
+ok    howitzer_battery has a positive numeric cost
+ok    howitzer_battery is a turret choice of its unlock era
+ok    structures[18] has a unique id
+ok    mg_nest has a positive numeric cost
+ok    mg_nest is a turret choice of its unlock era
+ok    structures[19] has a unique id
+ok    mortar_pit has a positive numeric cost
+ok    mortar_pit is a turret choice of its unlock era
+ok    structures[20] has a unique id
+ok    anti_tank_gun has a positive numeric cost
+ok    anti_tank_gun is a turret choice of its unlock era
+ok    structures[21] has a unique id
+ok    autocannon_turret has a positive numeric cost
+ok    autocannon_turret is a turret choice of its unlock era
+ok    structures[22] has a unique id
+ok    missile_battery has a positive numeric cost
+ok    missile_battery is a turret choice of its unlock era
+ok    structures[23] has a unique id
+ok    fortress_gun has a positive numeric cost
+ok    fortress_gun is a turret choice of its unlock era
+ok    structures[24] has a unique id
+ok    sentry_array has a positive numeric cost
+ok    sentry_array is a turret choice of its unlock era
+ok    structures[25] has a unique id
+ok    drone_hive has a positive numeric cost
+ok    drone_hive is a turret choice of its unlock era
+ok    structures[26] has a unique id
+ok    coilgun_tower has a positive numeric cost
+ok    coilgun_tower is a turret choice of its unlock era
+ok    structures[27] has a unique id
+ok    smartgun_turret has a positive numeric cost
+ok    smartgun_turret is a turret choice of its unlock era
+ok    structures[28] has a unique id
+ok    hack_spire has a positive numeric cost
+ok    hack_spire is a turret choice of its unlock era
+ok    structures[29] has a unique id
+ok    plasma_bastion has a positive numeric cost
+ok    plasma_bastion is a turret choice of its unlock era
+ok    structures[30] has a unique id
+ok    ion_pod has a positive numeric cost
+ok    ion_pod is a turret choice of its unlock era
+ok    structures[31] has a unique id
+ok    plasma_lance_pylon has a positive numeric cost
+ok    plasma_lance_pylon is a turret choice of its unlock era
+ok    structures[32] has a unique id
+ok    orbital_rail_turret has a positive numeric cost
+ok    orbital_rail_turret is a turret choice of its unlock era
+ok    structures[33] has a unique id
+ok    void_lance has a positive numeric cost
+ok    void_lance is a turret choice of its unlock era
+ok    structures[34] has a unique id
+ok    starfall_battery has a positive numeric cost
+ok    starfall_battery is a turret choice of its unlock era
+ok    structures[35] has a unique id
+ok    singularity_spire has a positive numeric cost
+ok    singularity_spire is a turret choice of its unlock era
+ok    club_bearer has all frames for mythic_melee/idle/blue
+ok    club_bearer has all frames for mythic_melee/idle/orange
+ok    club_bearer has all frames for mythic_melee/walk/blue
+ok    club_bearer has all frames for mythic_melee/walk/orange
+ok    club_bearer has all frames for mythic_melee/attack/blue
+ok    club_bearer has all frames for mythic_melee/attack/orange
+ok    club_bearer has all frames for mythic_melee/hit/blue
+ok    club_bearer has all frames for mythic_melee/hit/orange
+ok    club_bearer has all frames for mythic_melee/death/blue
+ok    club_bearer has all frames for mythic_melee/death/orange
+ok    stone_slinger has all frames for mythic_ranged/idle/blue
+ok    stone_slinger has all frames for mythic_ranged/idle/orange
+ok    stone_slinger has all frames for mythic_ranged/walk/blue
+ok    stone_slinger has all frames for mythic_ranged/walk/orange
+ok    stone_slinger has all frames for mythic_ranged/attack/blue
+ok    stone_slinger has all frames for mythic_ranged/attack/orange
+ok    stone_slinger has all frames for mythic_ranged/hit/blue
+ok    stone_slinger has all frames for mythic_ranged/hit/orange
+ok    stone_slinger has all frames for mythic_ranged/death/blue
+ok    stone_slinger has all frames for mythic_ranged/death/orange
+ok    cave_brute has all frames for mythic_siege/idle/blue
+ok    cave_brute has all frames for mythic_siege/idle/orange
+ok    cave_brute has all frames for mythic_siege/walk/blue
+ok    cave_brute has all frames for mythic_siege/walk/orange
+ok    cave_brute has all frames for mythic_siege/attack/blue
+ok    cave_brute has all frames for mythic_siege/attack/orange
+ok    cave_brute has all frames for mythic_siege/hit/blue
+ok    cave_brute has all frames for mythic_siege/hit/orange
+ok    cave_brute has all frames for mythic_siege/death/blue
+ok    cave_brute has all frames for mythic_siege/death/orange
+ok    bone_runner has all frames for mythic_melee/idle/blue
+ok    bone_runner has all frames for mythic_melee/idle/orange
+ok    bone_runner has all frames for mythic_melee/walk/blue
+ok    bone_runner has all frames for mythic_melee/walk/orange
+ok    bone_runner has all frames for mythic_melee/attack/blue
+ok    bone_runner has all frames for mythic_melee/attack/orange
+ok    bone_runner has all frames for mythic_melee/hit/blue
+ok    bone_runner has all frames for mythic_melee/hit/orange
+ok    bone_runner has all frames for mythic_melee/death/blue
+ok    bone_runner has all frames for mythic_melee/death/orange
+ok    mythic_hoplite has all frames for mythic_melee/idle/blue
+ok    mythic_hoplite has all frames for mythic_melee/idle/orange
+ok    mythic_hoplite has all frames for mythic_melee/walk/blue
+ok    mythic_hoplite has all frames for mythic_melee/walk/orange
+ok    mythic_hoplite has all frames for mythic_melee/attack/blue
+ok    mythic_hoplite has all frames for mythic_melee/attack/orange
+ok    mythic_hoplite has all frames for mythic_melee/hit/blue
+ok    mythic_hoplite has all frames for mythic_melee/hit/orange
+ok    mythic_hoplite has all frames for mythic_melee/death/blue
+ok    mythic_hoplite has all frames for mythic_melee/death/orange
+ok    mythic_sun_archer has all frames for mythic_ranged/idle/blue
+ok    mythic_sun_archer has all frames for mythic_ranged/idle/orange
+ok    mythic_sun_archer has all frames for mythic_ranged/walk/blue
+ok    mythic_sun_archer has all frames for mythic_ranged/walk/orange
+ok    mythic_sun_archer has all frames for mythic_ranged/attack/blue
+ok    mythic_sun_archer has all frames for mythic_ranged/attack/orange
+ok    mythic_sun_archer has all frames for mythic_ranged/hit/blue
+ok    mythic_sun_archer has all frames for mythic_ranged/hit/orange
+ok    mythic_sun_archer has all frames for mythic_ranged/death/blue
+ok    mythic_sun_archer has all frames for mythic_ranged/death/orange
+ok    mythic_minotaur has all frames for mythic_siege/idle/blue
+ok    mythic_minotaur has all frames for mythic_siege/idle/orange
+ok    mythic_minotaur has all frames for mythic_siege/walk/blue
+ok    mythic_minotaur has all frames for mythic_siege/walk/orange
+ok    mythic_minotaur has all frames for mythic_siege/attack/blue
+ok    mythic_minotaur has all frames for mythic_siege/attack/orange
+ok    mythic_minotaur has all frames for mythic_siege/hit/blue
+ok    mythic_minotaur has all frames for mythic_siege/hit/orange
+ok    mythic_minotaur has all frames for mythic_siege/death/blue
+ok    mythic_minotaur has all frames for mythic_siege/death/orange
+ok    mythic_peltast has all frames for mythic_melee/idle/blue
+ok    mythic_peltast has all frames for mythic_melee/idle/orange
+ok    mythic_peltast has all frames for mythic_melee/walk/blue
+ok    mythic_peltast has all frames for mythic_melee/walk/orange
+ok    mythic_peltast has all frames for mythic_melee/attack/blue
+ok    mythic_peltast has all frames for mythic_melee/attack/orange
+ok    mythic_peltast has all frames for mythic_melee/hit/blue
+ok    mythic_peltast has all frames for mythic_melee/hit/orange
+ok    mythic_peltast has all frames for mythic_melee/death/blue
+ok    mythic_peltast has all frames for mythic_melee/death/orange
+ok    shield_legionary has all frames for mythic_melee/idle/blue
+ok    shield_legionary has all frames for mythic_melee/idle/orange
+ok    shield_legionary has all frames for mythic_melee/walk/blue
+ok    shield_legionary has all frames for mythic_melee/walk/orange
+ok    shield_legionary has all frames for mythic_melee/attack/blue
+ok    shield_legionary has all frames for mythic_melee/attack/orange
+ok    shield_legionary has all frames for mythic_melee/hit/blue
+ok    shield_legionary has all frames for mythic_melee/hit/orange
+ok    shield_legionary has all frames for mythic_melee/death/blue
+ok    shield_legionary has all frames for mythic_melee/death/orange
+ok    iron_archer has all frames for mythic_ranged/idle/blue
+ok    iron_archer has all frames for mythic_ranged/idle/orange
+ok    iron_archer has all frames for mythic_ranged/walk/blue
+ok    iron_archer has all frames for mythic_ranged/walk/orange
+ok    iron_archer has all frames for mythic_ranged/attack/blue
+ok    iron_archer has all frames for mythic_ranged/attack/orange
+ok    iron_archer has all frames for mythic_ranged/hit/blue
+ok    iron_archer has all frames for mythic_ranged/hit/orange
+ok    iron_archer has all frames for mythic_ranged/death/blue
+ok    iron_archer has all frames for mythic_ranged/death/orange
+ok    war_elephant has all frames for mythic_siege/idle/blue
+ok    war_elephant has all frames for mythic_siege/idle/orange
+ok    war_elephant has all frames for mythic_siege/walk/blue
+ok    war_elephant has all frames for mythic_siege/walk/orange
+ok    war_elephant has all frames for mythic_siege/attack/blue
+ok    war_elephant has all frames for mythic_siege/attack/orange
+ok    war_elephant has all frames for mythic_siege/hit/blue
+ok    war_elephant has all frames for mythic_siege/hit/orange
+ok    war_elephant has all frames for mythic_siege/death/blue
+ok    war_elephant has all frames for mythic_siege/death/orange
+ok    iron_velite has all frames for mythic_melee/idle/blue
+ok    iron_velite has all frames for mythic_melee/idle/orange
+ok    iron_velite has all frames for mythic_melee/walk/blue
+ok    iron_velite has all frames for mythic_melee/walk/orange
+ok    iron_velite has all frames for mythic_melee/attack/blue
+ok    iron_velite has all frames for mythic_melee/attack/orange
+ok    iron_velite has all frames for mythic_melee/hit/blue
+ok    iron_velite has all frames for mythic_melee/hit/orange
+ok    iron_velite has all frames for mythic_melee/death/blue
+ok    iron_velite has all frames for mythic_melee/death/orange
+ok    arcane_paladin has all frames for arcane_melee/idle/blue
+ok    arcane_paladin has all frames for arcane_melee/idle/orange
+ok    arcane_paladin has all frames for arcane_melee/walk/blue
+ok    arcane_paladin has all frames for arcane_melee/walk/orange
+ok    arcane_paladin has all frames for arcane_melee/attack/blue
+ok    arcane_paladin has all frames for arcane_melee/attack/orange
+ok    arcane_paladin has all frames for arcane_melee/hit/blue
+ok    arcane_paladin has all frames for arcane_melee/hit/orange
+ok    arcane_paladin has all frames for arcane_melee/death/blue
+ok    arcane_paladin has all frames for arcane_melee/death/orange
+ok    arcane_alchemist has all frames for arcane_ranged/idle/blue
+ok    arcane_alchemist has all frames for arcane_ranged/idle/orange
+ok    arcane_alchemist has all frames for arcane_ranged/walk/blue
+ok    arcane_alchemist has all frames for arcane_ranged/walk/orange
+ok    arcane_alchemist has all frames for arcane_ranged/attack/blue
+ok    arcane_alchemist has all frames for arcane_ranged/attack/orange
+ok    arcane_alchemist has all frames for arcane_ranged/hit/blue
+ok    arcane_alchemist has all frames for arcane_ranged/hit/orange
+ok    arcane_alchemist has all frames for arcane_ranged/death/blue
+ok    arcane_alchemist has all frames for arcane_ranged/death/orange
+ok    arcane_automaton has all frames for arcane_siege/idle/blue
+ok    arcane_automaton has all frames for arcane_siege/idle/orange
+ok    arcane_automaton has all frames for arcane_siege/walk/blue
+ok    arcane_automaton has all frames for arcane_siege/walk/orange
+ok    arcane_automaton has all frames for arcane_siege/attack/blue
+ok    arcane_automaton has all frames for arcane_siege/attack/orange
+ok    arcane_automaton has all frames for arcane_siege/hit/blue
+ok    arcane_automaton has all frames for arcane_siege/hit/orange
+ok    arcane_automaton has all frames for arcane_siege/death/blue
+ok    arcane_automaton has all frames for arcane_siege/death/orange
+ok    arcane_duelist has all frames for arcane_melee/idle/blue
+ok    arcane_duelist has all frames for arcane_melee/idle/orange
+ok    arcane_duelist has all frames for arcane_melee/walk/blue
+ok    arcane_duelist has all frames for arcane_melee/walk/orange
+ok    arcane_duelist has all frames for arcane_melee/attack/blue
+ok    arcane_duelist has all frames for arcane_melee/attack/orange
+ok    arcane_duelist has all frames for arcane_melee/hit/blue
+ok    arcane_duelist has all frames for arcane_melee/hit/orange
+ok    arcane_duelist has all frames for arcane_melee/death/blue
+ok    arcane_duelist has all frames for arcane_melee/death/orange
+ok    pike_guard has all frames for arcane_melee/idle/blue
+ok    pike_guard has all frames for arcane_melee/idle/orange
+ok    pike_guard has all frames for arcane_melee/walk/blue
+ok    pike_guard has all frames for arcane_melee/walk/orange
+ok    pike_guard has all frames for arcane_melee/attack/blue
+ok    pike_guard has all frames for arcane_melee/attack/orange
+ok    pike_guard has all frames for arcane_melee/hit/blue
+ok    pike_guard has all frames for arcane_melee/hit/orange
+ok    pike_guard has all frames for arcane_melee/death/blue
+ok    pike_guard has all frames for arcane_melee/death/orange
+ok    arquebusier has all frames for arcane_ranged/idle/blue
+ok    arquebusier has all frames for arcane_ranged/idle/orange
+ok    arquebusier has all frames for arcane_ranged/walk/blue
+ok    arquebusier has all frames for arcane_ranged/walk/orange
+ok    arquebusier has all frames for arcane_ranged/attack/blue
+ok    arquebusier has all frames for arcane_ranged/attack/orange
+ok    arquebusier has all frames for arcane_ranged/hit/blue
+ok    arquebusier has all frames for arcane_ranged/hit/orange
+ok    arquebusier has all frames for arcane_ranged/death/blue
+ok    arquebusier has all frames for arcane_ranged/death/orange
+ok    bombard_crew has all frames for arcane_siege/idle/blue
+ok    bombard_crew has all frames for arcane_siege/idle/orange
+ok    bombard_crew has all frames for arcane_siege/walk/blue
+ok    bombard_crew has all frames for arcane_siege/walk/orange
+ok    bombard_crew has all frames for arcane_siege/attack/blue
+ok    bombard_crew has all frames for arcane_siege/attack/orange
+ok    bombard_crew has all frames for arcane_siege/hit/blue
+ok    bombard_crew has all frames for arcane_siege/hit/orange
+ok    bombard_crew has all frames for arcane_siege/death/blue
+ok    bombard_crew has all frames for arcane_siege/death/orange
+ok    dragoon_raider has all frames for arcane_melee/idle/blue
+ok    dragoon_raider has all frames for arcane_melee/idle/orange
+ok    dragoon_raider has all frames for arcane_melee/walk/blue
+ok    dragoon_raider has all frames for arcane_melee/walk/orange
+ok    dragoon_raider has all frames for arcane_melee/attack/blue
+ok    dragoon_raider has all frames for arcane_melee/attack/orange
+ok    dragoon_raider has all frames for arcane_melee/hit/blue
+ok    dragoon_raider has all frames for arcane_melee/hit/orange
+ok    dragoon_raider has all frames for arcane_melee/death/blue
+ok    dragoon_raider has all frames for arcane_melee/death/orange
+ok    bayonet_trooper has all frames for arcane_melee/idle/blue
+ok    bayonet_trooper has all frames for arcane_melee/idle/orange
+ok    bayonet_trooper has all frames for arcane_melee/walk/blue
+ok    bayonet_trooper has all frames for arcane_melee/walk/orange
+ok    bayonet_trooper has all frames for arcane_melee/attack/blue
+ok    bayonet_trooper has all frames for arcane_melee/attack/orange
+ok    bayonet_trooper has all frames for arcane_melee/hit/blue
+ok    bayonet_trooper has all frames for arcane_melee/hit/orange
+ok    bayonet_trooper has all frames for arcane_melee/death/blue
+ok    bayonet_trooper has all frames for arcane_melee/death/orange
+ok    rifleman has all frames for arcane_ranged/idle/blue
+ok    rifleman has all frames for arcane_ranged/idle/orange
+ok    rifleman has all frames for arcane_ranged/walk/blue
+ok    rifleman has all frames for arcane_ranged/walk/orange
+ok    rifleman has all frames for arcane_ranged/attack/blue
+ok    rifleman has all frames for arcane_ranged/attack/orange
+ok    rifleman has all frames for arcane_ranged/hit/blue
+ok    rifleman has all frames for arcane_ranged/hit/orange
+ok    rifleman has all frames for arcane_ranged/death/blue
+ok    rifleman has all frames for arcane_ranged/death/orange
+ok    steam_tank has all frames for arcane_siege/idle/blue
+ok    steam_tank has all frames for arcane_siege/idle/orange
+ok    steam_tank has all frames for arcane_siege/walk/blue
+ok    steam_tank has all frames for arcane_siege/walk/orange
+ok    steam_tank has all frames for arcane_siege/attack/blue
+ok    steam_tank has all frames for arcane_siege/attack/orange
+ok    steam_tank has all frames for arcane_siege/hit/blue
+ok    steam_tank has all frames for arcane_siege/hit/orange
+ok    steam_tank has all frames for arcane_siege/death/blue
+ok    steam_tank has all frames for arcane_siege/death/orange
+ok    industrial_sapper has all frames for arcane_melee/idle/blue
+ok    industrial_sapper has all frames for arcane_melee/idle/orange
+ok    industrial_sapper has all frames for arcane_melee/walk/blue
+ok    industrial_sapper has all frames for arcane_melee/walk/orange
+ok    industrial_sapper has all frames for arcane_melee/attack/blue
+ok    industrial_sapper has all frames for arcane_melee/attack/orange
+ok    industrial_sapper has all frames for arcane_melee/hit/blue
+ok    industrial_sapper has all frames for arcane_melee/hit/orange
+ok    industrial_sapper has all frames for arcane_melee/death/blue
+ok    industrial_sapper has all frames for arcane_melee/death/orange
+ok    trench_raider has all frames for arcane_melee/idle/blue
+ok    trench_raider has all frames for arcane_melee/idle/orange
+ok    trench_raider has all frames for arcane_melee/walk/blue
+ok    trench_raider has all frames for arcane_melee/walk/orange
+ok    trench_raider has all frames for arcane_melee/attack/blue
+ok    trench_raider has all frames for arcane_melee/attack/orange
+ok    trench_raider has all frames for arcane_melee/hit/blue
+ok    trench_raider has all frames for arcane_melee/hit/orange
+ok    trench_raider has all frames for arcane_melee/death/blue
+ok    trench_raider has all frames for arcane_melee/death/orange
+ok    machine_gunner has all frames for arcane_ranged/idle/blue
+ok    machine_gunner has all frames for arcane_ranged/idle/orange
+ok    machine_gunner has all frames for arcane_ranged/walk/blue
+ok    machine_gunner has all frames for arcane_ranged/walk/orange
+ok    machine_gunner has all frames for arcane_ranged/attack/blue
+ok    machine_gunner has all frames for arcane_ranged/attack/orange
+ok    machine_gunner has all frames for arcane_ranged/hit/blue
+ok    machine_gunner has all frames for arcane_ranged/hit/orange
+ok    machine_gunner has all frames for arcane_ranged/death/blue
+ok    machine_gunner has all frames for arcane_ranged/death/orange
+ok    heavy_tank has all frames for arcane_siege/idle/blue
+ok    heavy_tank has all frames for arcane_siege/idle/orange
+ok    heavy_tank has all frames for arcane_siege/walk/blue
+ok    heavy_tank has all frames for arcane_siege/walk/orange
+ok    heavy_tank has all frames for arcane_siege/attack/blue
+ok    heavy_tank has all frames for arcane_siege/attack/orange
+ok    heavy_tank has all frames for arcane_siege/hit/blue
+ok    heavy_tank has all frames for arcane_siege/hit/orange
+ok    heavy_tank has all frames for arcane_siege/death/blue
+ok    heavy_tank has all frames for arcane_siege/death/orange
+ok    recon_scout has all frames for arcane_melee/idle/blue
+ok    recon_scout has all frames for arcane_melee/idle/orange
+ok    recon_scout has all frames for arcane_melee/walk/blue
+ok    recon_scout has all frames for arcane_melee/walk/orange
+ok    recon_scout has all frames for arcane_melee/attack/blue
+ok    recon_scout has all frames for arcane_melee/attack/orange
+ok    recon_scout has all frames for arcane_melee/hit/blue
+ok    recon_scout has all frames for arcane_melee/hit/orange
+ok    recon_scout has all frames for arcane_melee/death/blue
+ok    recon_scout has all frames for arcane_melee/death/orange
+ok    assault_trooper has all frames for orbital_melee/idle/blue
+ok    assault_trooper has all frames for orbital_melee/idle/orange
+ok    assault_trooper has all frames for orbital_melee/walk/blue
+ok    assault_trooper has all frames for orbital_melee/walk/orange
+ok    assault_trooper has all frames for orbital_melee/attack/blue
+ok    assault_trooper has all frames for orbital_melee/attack/orange
+ok    assault_trooper has all frames for orbital_melee/hit/blue
+ok    assault_trooper has all frames for orbital_melee/hit/orange
+ok    assault_trooper has all frames for orbital_melee/death/blue
+ok    assault_trooper has all frames for orbital_melee/death/orange
+ok    marksman has all frames for orbital_ranged/idle/blue
+ok    marksman has all frames for orbital_ranged/idle/orange
+ok    marksman has all frames for orbital_ranged/walk/blue
+ok    marksman has all frames for orbital_ranged/walk/orange
+ok    marksman has all frames for orbital_ranged/attack/blue
+ok    marksman has all frames for orbital_ranged/attack/orange
+ok    marksman has all frames for orbital_ranged/hit/blue
+ok    marksman has all frames for orbital_ranged/hit/orange
+ok    marksman has all frames for orbital_ranged/death/blue
+ok    marksman has all frames for orbital_ranged/death/orange
+ok    main_battle_tank has all frames for orbital_siege/idle/blue
+ok    main_battle_tank has all frames for orbital_siege/idle/orange
+ok    main_battle_tank has all frames for orbital_siege/walk/blue
+ok    main_battle_tank has all frames for orbital_siege/walk/orange
+ok    main_battle_tank has all frames for orbital_siege/attack/blue
+ok    main_battle_tank has all frames for orbital_siege/attack/orange
+ok    main_battle_tank has all frames for orbital_siege/hit/blue
+ok    main_battle_tank has all frames for orbital_siege/hit/orange
+ok    main_battle_tank has all frames for orbital_siege/death/blue
+ok    main_battle_tank has all frames for orbital_siege/death/orange
+ok    spec_ops_infiltrator has all frames for orbital_melee/idle/blue
+ok    spec_ops_infiltrator has all frames for orbital_melee/idle/orange
+ok    spec_ops_infiltrator has all frames for orbital_melee/walk/blue
+ok    spec_ops_infiltrator has all frames for orbital_melee/walk/orange
+ok    spec_ops_infiltrator has all frames for orbital_melee/attack/blue
+ok    spec_ops_infiltrator has all frames for orbital_melee/attack/orange
+ok    spec_ops_infiltrator has all frames for orbital_melee/hit/blue
+ok    spec_ops_infiltrator has all frames for orbital_melee/hit/orange
+ok    spec_ops_infiltrator has all frames for orbital_melee/death/blue
+ok    spec_ops_infiltrator has all frames for orbital_melee/death/orange
+ok    exo_trooper has all frames for orbital_melee/idle/blue
+ok    exo_trooper has all frames for orbital_melee/idle/orange
+ok    exo_trooper has all frames for orbital_melee/walk/blue
+ok    exo_trooper has all frames for orbital_melee/walk/orange
+ok    exo_trooper has all frames for orbital_melee/attack/blue
+ok    exo_trooper has all frames for orbital_melee/attack/orange
+ok    exo_trooper has all frames for orbital_melee/hit/blue
+ok    exo_trooper has all frames for orbital_melee/hit/orange
+ok    exo_trooper has all frames for orbital_melee/death/blue
+ok    exo_trooper has all frames for orbital_melee/death/orange
+ok    drone_operator has all frames for orbital_ranged/idle/blue
+ok    drone_operator has all frames for orbital_ranged/idle/orange
+ok    drone_operator has all frames for orbital_ranged/walk/blue
+ok    drone_operator has all frames for orbital_ranged/walk/orange
+ok    drone_operator has all frames for orbital_ranged/attack/blue
+ok    drone_operator has all frames for orbital_ranged/attack/orange
+ok    drone_operator has all frames for orbital_ranged/hit/blue
+ok    drone_operator has all frames for orbital_ranged/hit/orange
+ok    drone_operator has all frames for orbital_ranged/death/blue
+ok    drone_operator has all frames for orbital_ranged/death/orange
+ok    mech_walker has all frames for orbital_siege/idle/blue
+ok    mech_walker has all frames for orbital_siege/idle/orange
+ok    mech_walker has all frames for orbital_siege/walk/blue
+ok    mech_walker has all frames for orbital_siege/walk/orange
+ok    mech_walker has all frames for orbital_siege/attack/blue
+ok    mech_walker has all frames for orbital_siege/attack/orange
+ok    mech_walker has all frames for orbital_siege/hit/blue
+ok    mech_walker has all frames for orbital_siege/hit/orange
+ok    mech_walker has all frames for orbital_siege/death/blue
+ok    mech_walker has all frames for orbital_siege/death/orange
+ok    jump_trooper has all frames for orbital_melee/idle/blue
+ok    jump_trooper has all frames for orbital_melee/idle/orange
+ok    jump_trooper has all frames for orbital_melee/walk/blue
+ok    jump_trooper has all frames for orbital_melee/walk/orange
+ok    jump_trooper has all frames for orbital_melee/attack/blue
+ok    jump_trooper has all frames for orbital_melee/attack/orange
+ok    jump_trooper has all frames for orbital_melee/hit/blue
+ok    jump_trooper has all frames for orbital_melee/hit/orange
+ok    jump_trooper has all frames for orbital_melee/death/blue
+ok    jump_trooper has all frames for orbital_melee/death/orange
+ok    street_samurai has all frames for orbital_melee/idle/blue
+ok    street_samurai has all frames for orbital_melee/idle/orange
+ok    street_samurai has all frames for orbital_melee/walk/blue
+ok    street_samurai has all frames for orbital_melee/walk/orange
+ok    street_samurai has all frames for orbital_melee/attack/blue
+ok    street_samurai has all frames for orbital_melee/attack/orange
+ok    street_samurai has all frames for orbital_melee/hit/blue
+ok    street_samurai has all frames for orbital_melee/hit/orange
+ok    street_samurai has all frames for orbital_melee/death/blue
+ok    street_samurai has all frames for orbital_melee/death/orange
+ok    netrunner_gunner has all frames for orbital_ranged/idle/blue
+ok    netrunner_gunner has all frames for orbital_ranged/idle/orange
+ok    netrunner_gunner has all frames for orbital_ranged/walk/blue
+ok    netrunner_gunner has all frames for orbital_ranged/walk/orange
+ok    netrunner_gunner has all frames for orbital_ranged/attack/blue
+ok    netrunner_gunner has all frames for orbital_ranged/attack/orange
+ok    netrunner_gunner has all frames for orbital_ranged/hit/blue
+ok    netrunner_gunner has all frames for orbital_ranged/hit/orange
+ok    netrunner_gunner has all frames for orbital_ranged/death/blue
+ok    netrunner_gunner has all frames for orbital_ranged/death/orange
+ok    cyber_brute has all frames for orbital_siege/idle/blue
+ok    cyber_brute has all frames for orbital_siege/idle/orange
+ok    cyber_brute has all frames for orbital_siege/walk/blue
+ok    cyber_brute has all frames for orbital_siege/walk/orange
+ok    cyber_brute has all frames for orbital_siege/attack/blue
+ok    cyber_brute has all frames for orbital_siege/attack/orange
+ok    cyber_brute has all frames for orbital_siege/hit/blue
+ok    cyber_brute has all frames for orbital_siege/hit/orange
+ok    cyber_brute has all frames for orbital_siege/death/blue
+ok    cyber_brute has all frames for orbital_siege/death/orange
+ok    chrome_stalker has all frames for orbital_melee/idle/blue
+ok    chrome_stalker has all frames for orbital_melee/idle/orange
+ok    chrome_stalker has all frames for orbital_melee/walk/blue
+ok    chrome_stalker has all frames for orbital_melee/walk/orange
+ok    chrome_stalker has all frames for orbital_melee/attack/blue
+ok    chrome_stalker has all frames for orbital_melee/attack/orange
+ok    chrome_stalker has all frames for orbital_melee/hit/blue
+ok    chrome_stalker has all frames for orbital_melee/hit/orange
+ok    chrome_stalker has all frames for orbital_melee/death/blue
+ok    chrome_stalker has all frames for orbital_melee/death/orange
+ok    orbital_blade has all frames for orbital_melee/idle/blue
+ok    orbital_blade has all frames for orbital_melee/idle/orange
+ok    orbital_blade has all frames for orbital_melee/walk/blue
+ok    orbital_blade has all frames for orbital_melee/walk/orange
+ok    orbital_blade has all frames for orbital_melee/attack/blue
+ok    orbital_blade has all frames for orbital_melee/attack/orange
+ok    orbital_blade has all frames for orbital_melee/hit/blue
+ok    orbital_blade has all frames for orbital_melee/hit/orange
+ok    orbital_blade has all frames for orbital_melee/death/blue
+ok    orbital_blade has all frames for orbital_melee/death/orange
+ok    orbital_railgun has all frames for orbital_ranged/idle/blue
+ok    orbital_railgun has all frames for orbital_ranged/idle/orange
+ok    orbital_railgun has all frames for orbital_ranged/walk/blue
+ok    orbital_railgun has all frames for orbital_ranged/walk/orange
+ok    orbital_railgun has all frames for orbital_ranged/attack/blue
+ok    orbital_railgun has all frames for orbital_ranged/attack/orange
+ok    orbital_railgun has all frames for orbital_ranged/hit/blue
+ok    orbital_railgun has all frames for orbital_ranged/hit/orange
+ok    orbital_railgun has all frames for orbital_ranged/death/blue
+ok    orbital_railgun has all frames for orbital_ranged/death/orange
+ok    orbital_colossus has all frames for orbital_siege/idle/blue
+ok    orbital_colossus has all frames for orbital_siege/idle/orange
+ok    orbital_colossus has all frames for orbital_siege/walk/blue
+ok    orbital_colossus has all frames for orbital_siege/walk/orange
+ok    orbital_colossus has all frames for orbital_siege/attack/blue
+ok    orbital_colossus has all frames for orbital_siege/attack/orange
+ok    orbital_colossus has all frames for orbital_siege/hit/blue
+ok    orbital_colossus has all frames for orbital_siege/hit/orange
+ok    orbital_colossus has all frames for orbital_siege/death/blue
+ok    orbital_colossus has all frames for orbital_siege/death/orange
+ok    orbital_interceptor has all frames for orbital_melee/idle/blue
+ok    orbital_interceptor has all frames for orbital_melee/idle/orange
+ok    orbital_interceptor has all frames for orbital_melee/walk/blue
+ok    orbital_interceptor has all frames for orbital_melee/walk/orange
+ok    orbital_interceptor has all frames for orbital_melee/attack/blue
+ok    orbital_interceptor has all frames for orbital_melee/attack/orange
+ok    orbital_interceptor has all frames for orbital_melee/hit/blue
+ok    orbital_interceptor has all frames for orbital_melee/hit/orange
+ok    orbital_interceptor has all frames for orbital_melee/death/blue
+ok    orbital_interceptor has all frames for orbital_melee/death/orange
+ok    void_knight has all frames for orbital_melee/idle/blue
+ok    void_knight has all frames for orbital_melee/idle/orange
+ok    void_knight has all frames for orbital_melee/walk/blue
+ok    void_knight has all frames for orbital_melee/walk/orange
+ok    void_knight has all frames for orbital_melee/attack/blue
+ok    void_knight has all frames for orbital_melee/attack/orange
+ok    void_knight has all frames for orbital_melee/hit/blue
+ok    void_knight has all frames for orbital_melee/hit/orange
+ok    void_knight has all frames for orbital_melee/death/blue
+ok    void_knight has all frames for orbital_melee/death/orange
+ok    star_lancer has all frames for orbital_ranged/idle/blue
+ok    star_lancer has all frames for orbital_ranged/idle/orange
+ok    star_lancer has all frames for orbital_ranged/walk/blue
+ok    star_lancer has all frames for orbital_ranged/walk/orange
+ok    star_lancer has all frames for orbital_ranged/attack/blue
+ok    star_lancer has all frames for orbital_ranged/attack/orange
+ok    star_lancer has all frames for orbital_ranged/hit/blue
+ok    star_lancer has all frames for orbital_ranged/hit/orange
+ok    star_lancer has all frames for orbital_ranged/death/blue
+ok    star_lancer has all frames for orbital_ranged/death/orange
+ok    titan_walker has all frames for orbital_siege/idle/blue
+ok    titan_walker has all frames for orbital_siege/idle/orange
+ok    titan_walker has all frames for orbital_siege/walk/blue
+ok    titan_walker has all frames for orbital_siege/walk/orange
+ok    titan_walker has all frames for orbital_siege/attack/blue
+ok    titan_walker has all frames for orbital_siege/attack/orange
+ok    titan_walker has all frames for orbital_siege/hit/blue
+ok    titan_walker has all frames for orbital_siege/hit/orange
+ok    titan_walker has all frames for orbital_siege/death/blue
+ok    titan_walker has all frames for orbital_siege/death/orange
+ok    cosmic_phantom has all frames for orbital_melee/idle/blue
+ok    cosmic_phantom has all frames for orbital_melee/idle/orange
+ok    cosmic_phantom has all frames for orbital_melee/walk/blue
+ok    cosmic_phantom has all frames for orbital_melee/walk/orange
+ok    cosmic_phantom has all frames for orbital_melee/attack/blue
+ok    cosmic_phantom has all frames for orbital_melee/attack/orange
+ok    cosmic_phantom has all frames for orbital_melee/hit/blue
+ok    cosmic_phantom has all frames for orbital_melee/hit/orange
+ok    cosmic_phantom has all frames for orbital_melee/death/blue
+ok    cosmic_phantom has all frames for orbital_melee/death/orange
+ok    stone_watch resolves to turret art for team 'blue'
+ok    stone_watch resolves to turret art for team '_orange'
+ok    stone_watch has a valid art_era
+ok    flint_post resolves to turret art for team 'blue'
+ok    flint_post resolves to turret art for team '_orange'
+ok    flint_post has a valid art_era
+ok    boulder_drop resolves to turret art for team 'blue'
+ok    boulder_drop resolves to turret art for team '_orange'
+ok    boulder_drop has a valid art_era
+ok    olympus_ballista resolves to turret art for team 'blue'
+ok    olympus_ballista resolves to turret art for team '_orange'
+ok    olympus_ballista has a valid art_era
+ok    bronze_spear_tower resolves to turret art for team 'blue'
+ok    bronze_spear_tower resolves to turret art for team '_orange'
+ok    bronze_spear_tower has a valid art_era
+ok    olympus_catapult resolves to turret art for team 'blue'
+ok    olympus_catapult resolves to turret art for team '_orange'
+ok    olympus_catapult has a valid art_era
+ok    iron_ballista resolves to turret art for team 'blue'
+ok    iron_ballista resolves to turret art for team '_orange'
+ok    iron_ballista has a valid art_era
+ok    scorpion_tower resolves to turret art for team 'blue'
+ok    scorpion_tower resolves to turret art for team '_orange'
+ok    scorpion_tower has a valid art_era
+ok    onager resolves to turret art for team 'blue'
+ok    onager resolves to turret art for team '_orange'
+ok    onager has a valid art_era
+ok    sunfire_obelisk resolves to turret art for team 'blue'
+ok    sunfire_obelisk resolves to turret art for team '_orange'
+ok    sunfire_obelisk has a valid art_era
+ok    arcane_mortar resolves to turret art for team 'blue'
+ok    arcane_mortar resolves to turret art for team '_orange'
+ok    arcane_mortar has a valid art_era
+ok    rune_bastion resolves to turret art for team 'blue'
+ok    rune_bastion resolves to turret art for team '_orange'
+ok    rune_bastion has a valid art_era
+ok    culverin_tower resolves to turret art for team 'blue'
+ok    culverin_tower resolves to turret art for team '_orange'
+ok    culverin_tower has a valid art_era
+ok    musket_redoubt resolves to turret art for team 'blue'
+ok    musket_redoubt resolves to turret art for team '_orange'
+ok    musket_redoubt has a valid art_era
+ok    bombard_bastion resolves to turret art for team 'blue'
+ok    bombard_bastion resolves to turret art for team '_orange'
+ok    bombard_bastion has a valid art_era
+ok    gatling_tower resolves to turret art for team 'blue'
+ok    gatling_tower resolves to turret art for team '_orange'
+ok    gatling_tower has a valid art_era
+ok    rifle_bunker resolves to turret art for team 'blue'
+ok    rifle_bunker resolves to turret art for team '_orange'
+ok    rifle_bunker has a valid art_era
+ok    howitzer_battery resolves to turret art for team 'blue'
+ok    howitzer_battery resolves to turret art for team '_orange'
+ok    howitzer_battery has a valid art_era
+ok    mg_nest resolves to turret art for team 'blue'
+ok    mg_nest resolves to turret art for team '_orange'
+ok    mg_nest has a valid art_era
+ok    mortar_pit resolves to turret art for team 'blue'
+ok    mortar_pit resolves to turret art for team '_orange'
+ok    mortar_pit has a valid art_era
+ok    anti_tank_gun resolves to turret art for team 'blue'
+ok    anti_tank_gun resolves to turret art for team '_orange'
+ok    anti_tank_gun has a valid art_era
+ok    autocannon_turret resolves to turret art for team 'blue'
+ok    autocannon_turret resolves to turret art for team '_orange'
+ok    autocannon_turret has a valid art_era
+ok    missile_battery resolves to turret art for team 'blue'
+ok    missile_battery resolves to turret art for team '_orange'
+ok    missile_battery has a valid art_era
+ok    fortress_gun resolves to turret art for team 'blue'
+ok    fortress_gun resolves to turret art for team '_orange'
+ok    fortress_gun has a valid art_era
+ok    sentry_array resolves to turret art for team 'blue'
+ok    sentry_array resolves to turret art for team '_orange'
+ok    sentry_array has a valid art_era
+ok    drone_hive resolves to turret art for team 'blue'
+ok    drone_hive resolves to turret art for team '_orange'
+ok    drone_hive has a valid art_era
+ok    coilgun_tower resolves to turret art for team 'blue'
+ok    coilgun_tower resolves to turret art for team '_orange'
+ok    coilgun_tower has a valid art_era
+ok    smartgun_turret resolves to turret art for team 'blue'
+ok    smartgun_turret resolves to turret art for team '_orange'
+ok    smartgun_turret has a valid art_era
+ok    hack_spire resolves to turret art for team 'blue'
+ok    hack_spire resolves to turret art for team '_orange'
+ok    hack_spire has a valid art_era
+ok    plasma_bastion resolves to turret art for team 'blue'
+ok    plasma_bastion resolves to turret art for team '_orange'
+ok    plasma_bastion has a valid art_era
+ok    ion_pod resolves to turret art for team 'blue'
+ok    ion_pod resolves to turret art for team '_orange'
+ok    ion_pod has a valid art_era
+ok    plasma_lance_pylon resolves to turret art for team 'blue'
+ok    plasma_lance_pylon resolves to turret art for team '_orange'
+ok    plasma_lance_pylon has a valid art_era
+ok    orbital_rail_turret resolves to turret art for team 'blue'
+ok    orbital_rail_turret resolves to turret art for team '_orange'
+ok    orbital_rail_turret has a valid art_era
+ok    void_lance resolves to turret art for team 'blue'
+ok    void_lance resolves to turret art for team '_orange'
+ok    void_lance has a valid art_era
+ok    starfall_battery resolves to turret art for team 'blue'
+ok    starfall_battery resolves to turret art for team '_orange'
+ok    starfall_battery has a valid art_era
+ok    singularity_spire resolves to turret art for team 'blue'
+ok    singularity_spire resolves to turret art for team '_orange'
+ok    singularity_spire has a valid art_era
+ok    balance has a economy section
+ok    balance has a match section
+ok    balance has a battlefield section
+ok    balance has a ai section
+ok    balance has a base section
+ok    balance has a combat section
+ok    twelve playable eras
+ok    four units (one per role) in each era
+ok    three turret choices in each era
+ok    turret range multiplier is the locked x4
+ok    stone_watch effective turret range outranges its era's ranged unit
+ok    stone_watch effective turret range stays inside half the lane
+ok    flint_post effective turret range outranges its era's ranged unit
+ok    flint_post effective turret range stays inside half the lane
+ok    boulder_drop effective turret range outranges its era's ranged unit
+ok    boulder_drop effective turret range stays inside half the lane
+ok    olympus_ballista effective turret range outranges its era's ranged unit
+ok    olympus_ballista effective turret range stays inside half the lane
+ok    bronze_spear_tower effective turret range outranges its era's ranged unit
+ok    bronze_spear_tower effective turret range stays inside half the lane
+ok    olympus_catapult effective turret range outranges its era's ranged unit
+ok    olympus_catapult effective turret range stays inside half the lane
+ok    iron_ballista effective turret range outranges its era's ranged unit
+ok    iron_ballista effective turret range stays inside half the lane
+ok    scorpion_tower effective turret range outranges its era's ranged unit
+ok    scorpion_tower effective turret range stays inside half the lane
+ok    onager effective turret range outranges its era's ranged unit
+ok    onager effective turret range stays inside half the lane
+ok    sunfire_obelisk effective turret range outranges its era's ranged unit
+ok    sunfire_obelisk effective turret range stays inside half the lane
+ok    arcane_mortar effective turret range outranges its era's ranged unit
+ok    arcane_mortar effective turret range stays inside half the lane
+ok    rune_bastion effective turret range outranges its era's ranged unit
+ok    rune_bastion effective turret range stays inside half the lane
+ok    culverin_tower effective turret range outranges its era's ranged unit
+ok    culverin_tower effective turret range stays inside half the lane
+ok    musket_redoubt effective turret range outranges its era's ranged unit
+ok    musket_redoubt effective turret range stays inside half the lane
+ok    bombard_bastion effective turret range outranges its era's ranged unit
+ok    bombard_bastion effective turret range stays inside half the lane
+ok    gatling_tower effective turret range outranges its era's ranged unit
+ok    gatling_tower effective turret range stays inside half the lane
+ok    rifle_bunker effective turret range outranges its era's ranged unit
+ok    rifle_bunker effective turret range stays inside half the lane
+ok    howitzer_battery effective turret range outranges its era's ranged unit
+ok    howitzer_battery effective turret range stays inside half the lane
+ok    mg_nest effective turret range outranges its era's ranged unit
+ok    mg_nest effective turret range stays inside half the lane
+ok    mortar_pit effective turret range outranges its era's ranged unit
+ok    mortar_pit effective turret range stays inside half the lane
+ok    anti_tank_gun effective turret range outranges its era's ranged unit
+ok    anti_tank_gun effective turret range stays inside half the lane
+ok    autocannon_turret effective turret range outranges its era's ranged unit
+ok    autocannon_turret effective turret range stays inside half the lane
+ok    missile_battery effective turret range outranges its era's ranged unit
+ok    missile_battery effective turret range stays inside half the lane
+ok    fortress_gun effective turret range outranges its era's ranged unit
+ok    fortress_gun effective turret range stays inside half the lane
+ok    sentry_array effective turret range outranges its era's ranged unit
+ok    sentry_array effective turret range stays inside half the lane
+ok    drone_hive effective turret range outranges its era's ranged unit
+ok    drone_hive effective turret range stays inside half the lane
+ok    coilgun_tower effective turret range outranges its era's ranged unit
+ok    coilgun_tower effective turret range stays inside half the lane
+ok    smartgun_turret effective turret range outranges its era's ranged unit
+ok    smartgun_turret effective turret range stays inside half the lane
+ok    hack_spire effective turret range outranges its era's ranged unit
+ok    hack_spire effective turret range stays inside half the lane
+ok    plasma_bastion effective turret range outranges its era's ranged unit
+ok    plasma_bastion effective turret range stays inside half the lane
+ok    ion_pod effective turret range outranges its era's ranged unit
+ok    ion_pod effective turret range stays inside half the lane
+ok    plasma_lance_pylon effective turret range outranges its era's ranged unit
+ok    plasma_lance_pylon effective turret range stays inside half the lane
+ok    orbital_rail_turret effective turret range outranges its era's ranged unit
+ok    orbital_rail_turret effective turret range stays inside half the lane
+ok    void_lance effective turret range outranges its era's ranged unit
+ok    void_lance effective turret range stays inside half the lane
+ok    starfall_battery effective turret range outranges its era's ranged unit
+ok    starfall_battery effective turret range stays inside half the lane
+ok    singularity_spire effective turret range outranges its era's ranged unit
+ok    singularity_spire effective turret range stays inside half the lane
+ok    stone_age fields exactly one unit of each of the four roles
+ok    mythic_dawn fields exactly one unit of each of the four roles
+ok    iron_empire fields exactly one unit of each of the four roles
+ok    arcane_empire fields exactly one unit of each of the four roles
+ok    gunpowder_age fields exactly one unit of each of the four roles
+ok    industrial_age fields exactly one unit of each of the four roles
+ok    world_war fields exactly one unit of each of the four roles
+ok    modern_age fields exactly one unit of each of the four roles
+ok    near_future fields exactly one unit of each of the four roles
+ok    cyberpunk fields exactly one unit of each of the four roles
+ok    orbital fields exactly one unit of each of the four roles
+ok    cosmic_age fields exactly one unit of each of the four roles
+ok    balance has a duel section
+ok    the dominance ceiling is a fraction between an even matchup and a certain win
+ok    the counter floor is not below the four pairs REQ-G04 requires
+ok    combat declares at least one attack type
+ok    combat declares at least one armour class
+ok    the default attack type is a declared attack type
+ok    the default armour class is a declared armour class
+ok    attack type neutral has a multiplier row
+ok    neutral against neutral has a positive multiplier
+ok    neutral against cloth has a positive multiplier
+ok    neutral against hide has a positive multiplier
+ok    neutral against bronze has a positive multiplier
+ok    neutral against plate has a positive multiplier
+ok    neutral against shielded has a positive multiplier
+ok    neutral has no multiplier for an undeclared armour class
+ok    attack type pierce has a multiplier row
+ok    pierce against neutral has a positive multiplier
+ok    pierce against cloth has a positive multiplier
+ok    pierce against hide has a positive multiplier
+ok    pierce against bronze has a positive multiplier
+ok    pierce against plate has a positive multiplier
+ok    pierce against shielded has a positive multiplier
+ok    pierce has no multiplier for an undeclared armour class
+ok    attack type blunt has a multiplier row
+ok    blunt against neutral has a positive multiplier
+ok    blunt against cloth has a positive multiplier
+ok    blunt against hide has a positive multiplier
+ok    blunt against bronze has a positive multiplier
+ok    blunt against plate has a positive multiplier
+ok    blunt against shielded has a positive multiplier
+ok    blunt has no multiplier for an undeclared armour class
+ok    attack type slash has a multiplier row
+ok    slash against neutral has a positive multiplier
+ok    slash against cloth has a positive multiplier
+ok    slash against hide has a positive multiplier
+ok    slash against bronze has a positive multiplier
+ok    slash against plate has a positive multiplier
+ok    slash against shielded has a positive multiplier
+ok    slash has no multiplier for an undeclared armour class
+ok    attack type fire has a multiplier row
+ok    fire against neutral has a positive multiplier
+ok    fire against cloth has a positive multiplier
+ok    fire against hide has a positive multiplier
+ok    fire against bronze has a positive multiplier
+ok    fire against plate has a positive multiplier
+ok    fire against shielded has a positive multiplier
+ok    fire has no multiplier for an undeclared armour class
+ok    attack type energy has a multiplier row
+ok    energy against neutral has a positive multiplier
+ok    energy against cloth has a positive multiplier
+ok    energy against hide has a positive multiplier
+ok    energy against bronze has a positive multiplier
+ok    energy against plate has a positive multiplier
+ok    energy against shielded has a positive multiplier
+ok    energy has no multiplier for an undeclared armour class
+ok    no multiplier row for an undeclared attack type
+ok    the neutral pair multiplies by exactly 1, the baseline the game ships with
+ok    Sun Archer is cloth-armoured fire support
+ok    Sun Archer counters Minotaurs and cloth but bronze resists its arrows
+ok    Temple Guard punishes an exposed Sun Archer
+ok    Sun Archer fires damaging single-target projectiles
+ok    Sun Archer outranges both Mythic frontliners but has less health
+ok    club_bearer declares a known attack type
+ok    club_bearer declares a known armour class
+ok    stone_slinger declares a known attack type
+ok    stone_slinger declares a known armour class
+ok    cave_brute declares a known attack type
+ok    cave_brute declares a known armour class
+ok    bone_runner declares a known attack type
+ok    bone_runner declares a known armour class
+ok    mythic_hoplite declares a known attack type
+ok    mythic_hoplite declares a known armour class
+ok    mythic_sun_archer declares a known attack type
+ok    mythic_sun_archer declares a known armour class
+ok    mythic_minotaur declares a known attack type
+ok    mythic_minotaur declares a known armour class
+ok    mythic_peltast declares a known attack type
+ok    mythic_peltast declares a known armour class
+ok    shield_legionary declares a known attack type
+ok    shield_legionary declares a known armour class
+ok    iron_archer declares a known attack type
+ok    iron_archer declares a known armour class
+ok    war_elephant declares a known attack type
+ok    war_elephant declares a known armour class
+ok    iron_velite declares a known attack type
+ok    iron_velite declares a known armour class
+ok    arcane_paladin declares a known attack type
+ok    arcane_paladin declares a known armour class
+ok    arcane_alchemist declares a known attack type
+ok    arcane_alchemist declares a known armour class
+ok    arcane_automaton declares a known attack type
+ok    arcane_automaton declares a known armour class
+ok    arcane_duelist declares a known attack type
+ok    arcane_duelist declares a known armour class
+ok    pike_guard declares a known attack type
+ok    pike_guard declares a known armour class
+ok    arquebusier declares a known attack type
+ok    arquebusier declares a known armour class
+ok    bombard_crew declares a known attack type
+ok    bombard_crew declares a known armour class
+ok    dragoon_raider declares a known attack type
+ok    dragoon_raider declares a known armour class
+ok    bayonet_trooper declares a known attack type
+ok    bayonet_trooper declares a known armour class
+ok    rifleman declares a known attack type
+ok    rifleman declares a known armour class
+ok    steam_tank declares a known attack type
+ok    steam_tank declares a known armour class
+ok    industrial_sapper declares a known attack type
+ok    industrial_sapper declares a known armour class
+ok    trench_raider declares a known attack type
+ok    trench_raider declares a known armour class
+ok    machine_gunner declares a known attack type
+ok    machine_gunner declares a known armour class
+ok    heavy_tank declares a known attack type
+ok    heavy_tank declares a known armour class
+ok    recon_scout declares a known attack type
+ok    recon_scout declares a known armour class
+ok    assault_trooper declares a known attack type
+ok    assault_trooper declares a known armour class
+ok    marksman declares a known attack type
+ok    marksman declares a known armour class
+ok    main_battle_tank declares a known attack type
+ok    main_battle_tank declares a known armour class
+ok    spec_ops_infiltrator declares a known attack type
+ok    spec_ops_infiltrator declares a known armour class
+ok    exo_trooper declares a known attack type
+ok    exo_trooper declares a known armour class
+ok    drone_operator declares a known attack type
+ok    drone_operator declares a known armour class
+ok    mech_walker declares a known attack type
+ok    mech_walker declares a known armour class
+ok    jump_trooper declares a known attack type
+ok    jump_trooper declares a known armour class
+ok    street_samurai declares a known attack type
+ok    street_samurai declares a known armour class
+ok    netrunner_gunner declares a known attack type
+ok    netrunner_gunner declares a known armour class
+ok    cyber_brute declares a known attack type
+ok    cyber_brute declares a known armour class
+ok    chrome_stalker declares a known attack type
+ok    chrome_stalker declares a known armour class
+ok    orbital_blade declares a known attack type
+ok    orbital_blade declares a known armour class
+ok    orbital_railgun declares a known attack type
+ok    orbital_railgun declares a known armour class
+ok    orbital_colossus declares a known attack type
+ok    orbital_colossus declares a known armour class
+ok    orbital_interceptor declares a known attack type
+ok    orbital_interceptor declares a known armour class
+ok    void_knight declares a known attack type
+ok    void_knight declares a known armour class
+ok    star_lancer declares a known attack type
+ok    star_lancer declares a known armour class
+ok    titan_walker declares a known attack type
+ok    titan_walker declares a known armour class
+ok    cosmic_phantom declares a known attack type
+ok    cosmic_phantom declares a known armour class
+ok    stone_watch declares a known attack type
+ok    stone_watch declares a known armour class
+ok    flint_post declares a known attack type
+ok    flint_post declares a known armour class
+ok    boulder_drop declares a known attack type
+ok    boulder_drop declares a known armour class
+ok    olympus_ballista declares a known attack type
+ok    olympus_ballista declares a known armour class
+ok    bronze_spear_tower declares a known attack type
+ok    bronze_spear_tower declares a known armour class
+ok    olympus_catapult declares a known attack type
+ok    olympus_catapult declares a known armour class
+ok    iron_ballista declares a known attack type
+ok    iron_ballista declares a known armour class
+ok    scorpion_tower declares a known attack type
+ok    scorpion_tower declares a known armour class
+ok    onager declares a known attack type
+ok    onager declares a known armour class
+ok    sunfire_obelisk declares a known attack type
+ok    sunfire_obelisk declares a known armour class
+ok    arcane_mortar declares a known attack type
+ok    arcane_mortar declares a known armour class
+ok    rune_bastion declares a known attack type
+ok    rune_bastion declares a known armour class
+ok    culverin_tower declares a known attack type
+ok    culverin_tower declares a known armour class
+ok    musket_redoubt declares a known attack type
+ok    musket_redoubt declares a known armour class
+ok    bombard_bastion declares a known attack type
+ok    bombard_bastion declares a known armour class
+ok    gatling_tower declares a known attack type
+ok    gatling_tower declares a known armour class
+ok    rifle_bunker declares a known attack type
+ok    rifle_bunker declares a known armour class
+ok    howitzer_battery declares a known attack type
+ok    howitzer_battery declares a known armour class
+ok    mg_nest declares a known attack type
+ok    mg_nest declares a known armour class
+ok    mortar_pit declares a known attack type
+ok    mortar_pit declares a known armour class
+ok    anti_tank_gun declares a known attack type
+ok    anti_tank_gun declares a known armour class
+ok    autocannon_turret declares a known attack type
+ok    autocannon_turret declares a known armour class
+ok    missile_battery declares a known attack type
+ok    missile_battery declares a known armour class
+ok    fortress_gun declares a known attack type
+ok    fortress_gun declares a known armour class
+ok    sentry_array declares a known attack type
+ok    sentry_array declares a known armour class
+ok    drone_hive declares a known attack type
+ok    drone_hive declares a known armour class
+ok    coilgun_tower declares a known attack type
+ok    coilgun_tower declares a known armour class
+ok    smartgun_turret declares a known attack type
+ok    smartgun_turret declares a known armour class
+ok    hack_spire declares a known attack type
+ok    hack_spire declares a known armour class
+ok    plasma_bastion declares a known attack type
+ok    plasma_bastion declares a known armour class
+ok    ion_pod declares a known attack type
+ok    ion_pod declares a known armour class
+ok    plasma_lance_pylon declares a known attack type
+ok    plasma_lance_pylon declares a known armour class
+ok    orbital_rail_turret declares a known attack type
+ok    orbital_rail_turret declares a known armour class
+ok    void_lance declares a known attack type
+ok    void_lance declares a known armour class
+ok    starfall_battery declares a known attack type
+ok    starfall_battery declares a known armour class
+ok    singularity_spire declares a known attack type
+ok    singularity_spire declares a known armour class
+ok    every declared attack type is carried by a row that fields it
+ok    every declared armour class is carried by a row that wears it
+ok    combat declares a positive target_preference_bonus
+ok    bone_runner preferred_target is empty or a declared armour class
+ok    mythic_sun_archer preferred_target is empty or a declared armour class
+ok    mythic_peltast preferred_target is empty or a declared armour class
+ok    iron_velite preferred_target is empty or a declared armour class
+ok    arcane_duelist preferred_target is empty or a declared armour class
+ok    dragoon_raider preferred_target is empty or a declared armour class
+ok    industrial_sapper preferred_target is empty or a declared armour class
+ok    recon_scout preferred_target is empty or a declared armour class
+ok    spec_ops_infiltrator preferred_target is empty or a declared armour class
+ok    jump_trooper preferred_target is empty or a declared armour class
+ok    chrome_stalker preferred_target is empty or a declared armour class
+ok    orbital_interceptor preferred_target is empty or a declared armour class
+ok    cosmic_phantom preferred_target is empty or a declared armour class
+ok    era indices are 0..n-1 in order
+ok    era stone_age charges no gold for the advance
+ok    era stone_age does not get cheaper in experience
+ok    era stone_age raises base health
+ok    era stone_age raises the supply rate
+ok    era stone_age unlocks exactly 4 units
+ok    era stone_age offers exactly 3 turret choices, primary included
+ok    era mythic_dawn charges no gold for the advance
+ok    era mythic_dawn does not get cheaper in experience
+ok    era mythic_dawn raises base health
+ok    era mythic_dawn raises the supply rate
+ok    era mythic_dawn unlocks exactly 4 units
+ok    era mythic_dawn offers exactly 3 turret choices, primary included
+ok    era iron_empire charges no gold for the advance
+ok    era iron_empire does not get cheaper in experience
+ok    era iron_empire raises base health
+ok    era iron_empire raises the supply rate
+ok    era iron_empire unlocks exactly 4 units
+ok    era iron_empire offers exactly 3 turret choices, primary included
+ok    era arcane_empire charges no gold for the advance
+ok    era arcane_empire does not get cheaper in experience
+ok    era arcane_empire raises base health
+ok    era arcane_empire raises the supply rate
+ok    era arcane_empire unlocks exactly 4 units
+ok    era arcane_empire offers exactly 3 turret choices, primary included
+ok    era gunpowder_age charges no gold for the advance
+ok    era gunpowder_age does not get cheaper in experience
+ok    era gunpowder_age raises base health
+ok    era gunpowder_age raises the supply rate
+ok    era gunpowder_age unlocks exactly 4 units
+ok    era gunpowder_age offers exactly 3 turret choices, primary included
+ok    era industrial_age charges no gold for the advance
+ok    era industrial_age does not get cheaper in experience
+ok    era industrial_age raises base health
+ok    era industrial_age raises the supply rate
+ok    era industrial_age unlocks exactly 4 units
+ok    era industrial_age offers exactly 3 turret choices, primary included
+ok    era world_war charges no gold for the advance
+ok    era world_war does not get cheaper in experience
+ok    era world_war raises base health
+ok    era world_war raises the supply rate
+ok    era world_war unlocks exactly 4 units
+ok    era world_war offers exactly 3 turret choices, primary included
+ok    era modern_age charges no gold for the advance
+ok    era modern_age does not get cheaper in experience
+ok    era modern_age raises base health
+ok    era modern_age raises the supply rate
+ok    era modern_age unlocks exactly 4 units
+ok    era modern_age offers exactly 3 turret choices, primary included
+ok    era near_future charges no gold for the advance
+ok    era near_future does not get cheaper in experience
+ok    era near_future raises base health
+ok    era near_future raises the supply rate
+ok    era near_future unlocks exactly 4 units
+ok    era near_future offers exactly 3 turret choices, primary included
+ok    era cyberpunk charges no gold for the advance
+ok    era cyberpunk does not get cheaper in experience
+ok    era cyberpunk raises base health
+ok    era cyberpunk raises the supply rate
+ok    era cyberpunk unlocks exactly 4 units
+ok    era cyberpunk offers exactly 3 turret choices, primary included
+ok    era orbital charges no gold for the advance
+ok    era orbital does not get cheaper in experience
+ok    era orbital raises base health
+ok    era orbital raises the supply rate
+ok    era orbital unlocks exactly 4 units
+ok    era orbital offers exactly 3 turret choices, primary included
+ok    era cosmic_age charges no gold for the advance
+ok    era cosmic_age does not get cheaper in experience
+ok    era cosmic_age raises base health
+ok    era cosmic_age raises the supply rate
+ok    era cosmic_age unlocks exactly 4 units
+ok    era cosmic_age offers exactly 3 turret choices, primary included
+ok    the supply cap leaves room above the dearest body on the field
+ok    era stone_age lists a defined unit
+ok    club_bearer is listed by its own era only (issue #170)
+ok    era stone_age lists a defined unit
+ok    stone_slinger is listed by its own era only (issue #170)
+ok    era stone_age lists a defined unit
+ok    cave_brute is listed by its own era only (issue #170)
+ok    era stone_age lists a defined unit
+ok    bone_runner is listed by its own era only (issue #170)
+ok    era mythic_dawn lists a defined unit
+ok    mythic_hoplite is listed by its own era only (issue #170)
+ok    era mythic_dawn lists a defined unit
+ok    mythic_sun_archer is listed by its own era only (issue #170)
+ok    era mythic_dawn lists a defined unit
+ok    mythic_minotaur is listed by its own era only (issue #170)
+ok    era mythic_dawn lists a defined unit
+ok    mythic_peltast is listed by its own era only (issue #170)
+ok    era iron_empire lists a defined unit
+ok    shield_legionary is listed by its own era only (issue #170)
+ok    era iron_empire lists a defined unit
+ok    iron_archer is listed by its own era only (issue #170)
+ok    era iron_empire lists a defined unit
+ok    war_elephant is listed by its own era only (issue #170)
+ok    era iron_empire lists a defined unit
+ok    iron_velite is listed by its own era only (issue #170)
+ok    era arcane_empire lists a defined unit
+ok    arcane_paladin is listed by its own era only (issue #170)
+ok    era arcane_empire lists a defined unit
+ok    arcane_alchemist is listed by its own era only (issue #170)
+ok    era arcane_empire lists a defined unit
+ok    arcane_automaton is listed by its own era only (issue #170)
+ok    era arcane_empire lists a defined unit
+ok    arcane_duelist is listed by its own era only (issue #170)
+ok    era gunpowder_age lists a defined unit
+ok    pike_guard is listed by its own era only (issue #170)
+ok    era gunpowder_age lists a defined unit
+ok    arquebusier is listed by its own era only (issue #170)
+ok    era gunpowder_age lists a defined unit
+ok    bombard_crew is listed by its own era only (issue #170)
+ok    era gunpowder_age lists a defined unit
+ok    dragoon_raider is listed by its own era only (issue #170)
+ok    era industrial_age lists a defined unit
+ok    bayonet_trooper is listed by its own era only (issue #170)
+ok    era industrial_age lists a defined unit
+ok    rifleman is listed by its own era only (issue #170)
+ok    era industrial_age lists a defined unit
+ok    steam_tank is listed by its own era only (issue #170)
+ok    era industrial_age lists a defined unit
+ok    industrial_sapper is listed by its own era only (issue #170)
+ok    era world_war lists a defined unit
+ok    trench_raider is listed by its own era only (issue #170)
+ok    era world_war lists a defined unit
+ok    machine_gunner is listed by its own era only (issue #170)
+ok    era world_war lists a defined unit
+ok    heavy_tank is listed by its own era only (issue #170)
+ok    era world_war lists a defined unit
+ok    recon_scout is listed by its own era only (issue #170)
+ok    era modern_age lists a defined unit
+ok    assault_trooper is listed by its own era only (issue #170)
+ok    era modern_age lists a defined unit
+ok    marksman is listed by its own era only (issue #170)
+ok    era modern_age lists a defined unit
+ok    main_battle_tank is listed by its own era only (issue #170)
+ok    era modern_age lists a defined unit
+ok    spec_ops_infiltrator is listed by its own era only (issue #170)
+ok    era near_future lists a defined unit
+ok    exo_trooper is listed by its own era only (issue #170)
+ok    era near_future lists a defined unit
+ok    drone_operator is listed by its own era only (issue #170)
+ok    era near_future lists a defined unit
+ok    mech_walker is listed by its own era only (issue #170)
+ok    era near_future lists a defined unit
+ok    jump_trooper is listed by its own era only (issue #170)
+ok    era cyberpunk lists a defined unit
+ok    street_samurai is listed by its own era only (issue #170)
+ok    era cyberpunk lists a defined unit
+ok    netrunner_gunner is listed by its own era only (issue #170)
+ok    era cyberpunk lists a defined unit
+ok    cyber_brute is listed by its own era only (issue #170)
+ok    era cyberpunk lists a defined unit
+ok    chrome_stalker is listed by its own era only (issue #170)
+ok    era orbital lists a defined unit
+ok    orbital_blade is listed by its own era only (issue #170)
+ok    era orbital lists a defined unit
+ok    orbital_railgun is listed by its own era only (issue #170)
+ok    era orbital lists a defined unit
+ok    orbital_colossus is listed by its own era only (issue #170)
+ok    era orbital lists a defined unit
+ok    orbital_interceptor is listed by its own era only (issue #170)
+ok    era cosmic_age lists a defined unit
+ok    void_knight is listed by its own era only (issue #170)
+ok    era cosmic_age lists a defined unit
+ok    star_lancer is listed by its own era only (issue #170)
+ok    era cosmic_age lists a defined unit
+ok    titan_walker is listed by its own era only (issue #170)
+ok    era cosmic_age lists a defined unit
+ok    cosmic_phantom is listed by its own era only (issue #170)
+ok    club_bearer is reachable through some era roster
+ok    stone_slinger is reachable through some era roster
+ok    cave_brute is reachable through some era roster
+ok    bone_runner is reachable through some era roster
+ok    mythic_hoplite is reachable through some era roster
+ok    mythic_sun_archer is reachable through some era roster
+ok    mythic_minotaur is reachable through some era roster
+ok    mythic_peltast is reachable through some era roster
+ok    shield_legionary is reachable through some era roster
+ok    iron_archer is reachable through some era roster
+ok    war_elephant is reachable through some era roster
+ok    iron_velite is reachable through some era roster
+ok    arcane_paladin is reachable through some era roster
+ok    arcane_alchemist is reachable through some era roster
+ok    arcane_automaton is reachable through some era roster
+ok    arcane_duelist is reachable through some era roster
+ok    pike_guard is reachable through some era roster
+ok    arquebusier is reachable through some era roster
+ok    bombard_crew is reachable through some era roster
+ok    dragoon_raider is reachable through some era roster
+ok    bayonet_trooper is reachable through some era roster
+ok    rifleman is reachable through some era roster
+ok    steam_tank is reachable through some era roster
+ok    industrial_sapper is reachable through some era roster
+ok    trench_raider is reachable through some era roster
+ok    machine_gunner is reachable through some era roster
+ok    heavy_tank is reachable through some era roster
+ok    recon_scout is reachable through some era roster
+ok    assault_trooper is reachable through some era roster
+ok    marksman is reachable through some era roster
+ok    main_battle_tank is reachable through some era roster
+ok    spec_ops_infiltrator is reachable through some era roster
+ok    exo_trooper is reachable through some era roster
+ok    drone_operator is reachable through some era roster
+ok    mech_walker is reachable through some era roster
+ok    jump_trooper is reachable through some era roster
+ok    street_samurai is reachable through some era roster
+ok    netrunner_gunner is reachable through some era roster
+ok    cyber_brute is reachable through some era roster
+ok    chrome_stalker is reachable through some era roster
+ok    orbital_blade is reachable through some era roster
+ok    orbital_railgun is reachable through some era roster
+ok    orbital_colossus is reachable through some era roster
+ok    orbital_interceptor is reachable through some era roster
+ok    void_knight is reachable through some era roster
+ok    star_lancer is reachable through some era roster
+ok    titan_walker is reachable through some era roster
+ok    cosmic_phantom is reachable through some era roster
+ok    match time_limit_seconds exceeds the 15-minute (900 s) pacing ceiling
+ok    match attrition starts inside the 10-15 minute (600-900 s) pacing band
+ok    match attrition starts before the hard time limit
+ok    match attrition rate is positive so late stalemates end on a destroyed base
+ok    club_bearer costs no more than the supply cap in era stone_age
+ok    era stone_age income reaches club_bearer in time
+ok    stone_slinger costs no more than the supply cap in era stone_age
+ok    era stone_age income reaches stone_slinger in time
+ok    cave_brute costs no more than the supply cap in era stone_age
+ok    era stone_age income reaches cave_brute in time
+ok    bone_runner costs no more than the supply cap in era stone_age
+ok    era stone_age income reaches bone_runner in time
+ok    stone_watch costs no more than the supply cap in era stone_age
+ok    era stone_age income reaches stone_watch in time
+ok    flint_post costs no more than the supply cap in era stone_age
+ok    era stone_age income reaches flint_post in time
+ok    boulder_drop costs no more than the supply cap in era stone_age
+ok    era stone_age income reaches boulder_drop in time
+ok    mythic_hoplite costs no more than the supply cap in era mythic_dawn
+ok    era mythic_dawn income reaches mythic_hoplite in time
+ok    mythic_sun_archer costs no more than the supply cap in era mythic_dawn
+ok    era mythic_dawn income reaches mythic_sun_archer in time
+ok    mythic_minotaur costs no more than the supply cap in era mythic_dawn
+ok    era mythic_dawn income reaches mythic_minotaur in time
+ok    mythic_peltast costs no more than the supply cap in era mythic_dawn
+ok    era mythic_dawn income reaches mythic_peltast in time
+ok    olympus_ballista costs no more than the supply cap in era mythic_dawn
+ok    era mythic_dawn income reaches olympus_ballista in time
+ok    bronze_spear_tower costs no more than the supply cap in era mythic_dawn
+ok    era mythic_dawn income reaches bronze_spear_tower in time
+ok    olympus_catapult costs no more than the supply cap in era mythic_dawn
+ok    era mythic_dawn income reaches olympus_catapult in time
+ok    shield_legionary costs no more than the supply cap in era iron_empire
+ok    era iron_empire income reaches shield_legionary in time
+ok    iron_archer costs no more than the supply cap in era iron_empire
+ok    era iron_empire income reaches iron_archer in time
+ok    war_elephant costs no more than the supply cap in era iron_empire
+ok    era iron_empire income reaches war_elephant in time
+ok    iron_velite costs no more than the supply cap in era iron_empire
+ok    era iron_empire income reaches iron_velite in time
+ok    iron_ballista costs no more than the supply cap in era iron_empire
+ok    era iron_empire income reaches iron_ballista in time
+ok    scorpion_tower costs no more than the supply cap in era iron_empire
+ok    era iron_empire income reaches scorpion_tower in time
+ok    onager costs no more than the supply cap in era iron_empire
+ok    era iron_empire income reaches onager in time
+ok    arcane_paladin costs no more than the supply cap in era arcane_empire
+ok    era arcane_empire income reaches arcane_paladin in time
+ok    arcane_alchemist costs no more than the supply cap in era arcane_empire
+ok    era arcane_empire income reaches arcane_alchemist in time
+ok    arcane_automaton costs no more than the supply cap in era arcane_empire
+ok    era arcane_empire income reaches arcane_automaton in time
+ok    arcane_duelist costs no more than the supply cap in era arcane_empire
+ok    era arcane_empire income reaches arcane_duelist in time
+ok    sunfire_obelisk costs no more than the supply cap in era arcane_empire
+ok    era arcane_empire income reaches sunfire_obelisk in time
+ok    arcane_mortar costs no more than the supply cap in era arcane_empire
+ok    era arcane_empire income reaches arcane_mortar in time
+ok    rune_bastion costs no more than the supply cap in era arcane_empire
+ok    era arcane_empire income reaches rune_bastion in time
+ok    pike_guard costs no more than the supply cap in era gunpowder_age
+ok    era gunpowder_age income reaches pike_guard in time
+ok    arquebusier costs no more than the supply cap in era gunpowder_age
+ok    era gunpowder_age income reaches arquebusier in time
+ok    bombard_crew costs no more than the supply cap in era gunpowder_age
+ok    era gunpowder_age income reaches bombard_crew in time
+ok    dragoon_raider costs no more than the supply cap in era gunpowder_age
+ok    era gunpowder_age income reaches dragoon_raider in time
+ok    culverin_tower costs no more than the supply cap in era gunpowder_age
+ok    era gunpowder_age income reaches culverin_tower in time
+ok    musket_redoubt costs no more than the supply cap in era gunpowder_age
+ok    era gunpowder_age income reaches musket_redoubt in time
+ok    bombard_bastion costs no more than the supply cap in era gunpowder_age
+ok    era gunpowder_age income reaches bombard_bastion in time
+ok    bayonet_trooper costs no more than the supply cap in era industrial_age
+ok    era industrial_age income reaches bayonet_trooper in time
+ok    rifleman costs no more than the supply cap in era industrial_age
+ok    era industrial_age income reaches rifleman in time
+ok    steam_tank costs no more than the supply cap in era industrial_age
+ok    era industrial_age income reaches steam_tank in time
+ok    industrial_sapper costs no more than the supply cap in era industrial_age
+ok    era industrial_age income reaches industrial_sapper in time
+ok    gatling_tower costs no more than the supply cap in era industrial_age
+ok    era industrial_age income reaches gatling_tower in time
+ok    rifle_bunker costs no more than the supply cap in era industrial_age
+ok    era industrial_age income reaches rifle_bunker in time
+ok    howitzer_battery costs no more than the supply cap in era industrial_age
+ok    era industrial_age income reaches howitzer_battery in time
+ok    trench_raider costs no more than the supply cap in era world_war
+ok    era world_war income reaches trench_raider in time
+ok    machine_gunner costs no more than the supply cap in era world_war
+ok    era world_war income reaches machine_gunner in time
+ok    heavy_tank costs no more than the supply cap in era world_war
+ok    era world_war income reaches heavy_tank in time
+ok    recon_scout costs no more than the supply cap in era world_war
+ok    era world_war income reaches recon_scout in time
+ok    mg_nest costs no more than the supply cap in era world_war
+ok    era world_war income reaches mg_nest in time
+ok    mortar_pit costs no more than the supply cap in era world_war
+ok    era world_war income reaches mortar_pit in time
+ok    anti_tank_gun costs no more than the supply cap in era world_war
+ok    era world_war income reaches anti_tank_gun in time
+ok    assault_trooper costs no more than the supply cap in era modern_age
+ok    era modern_age income reaches assault_trooper in time
+ok    marksman costs no more than the supply cap in era modern_age
+ok    era modern_age income reaches marksman in time
+ok    main_battle_tank costs no more than the supply cap in era modern_age
+ok    era modern_age income reaches main_battle_tank in time
+ok    spec_ops_infiltrator costs no more than the supply cap in era modern_age
+ok    era modern_age income reaches spec_ops_infiltrator in time
+ok    autocannon_turret costs no more than the supply cap in era modern_age
+ok    era modern_age income reaches autocannon_turret in time
+ok    missile_battery costs no more than the supply cap in era modern_age
+ok    era modern_age income reaches missile_battery in time
+ok    fortress_gun costs no more than the supply cap in era modern_age
+ok    era modern_age income reaches fortress_gun in time
+ok    exo_trooper costs no more than the supply cap in era near_future
+ok    era near_future income reaches exo_trooper in time
+ok    drone_operator costs no more than the supply cap in era near_future
+ok    era near_future income reaches drone_operator in time
+ok    mech_walker costs no more than the supply cap in era near_future
+ok    era near_future income reaches mech_walker in time
+ok    jump_trooper costs no more than the supply cap in era near_future
+ok    era near_future income reaches jump_trooper in time
+ok    sentry_array costs no more than the supply cap in era near_future
+ok    era near_future income reaches sentry_array in time
+ok    drone_hive costs no more than the supply cap in era near_future
+ok    era near_future income reaches drone_hive in time
+ok    coilgun_tower costs no more than the supply cap in era near_future
+ok    era near_future income reaches coilgun_tower in time
+ok    street_samurai costs no more than the supply cap in era cyberpunk
+ok    era cyberpunk income reaches street_samurai in time
+ok    netrunner_gunner costs no more than the supply cap in era cyberpunk
+ok    era cyberpunk income reaches netrunner_gunner in time
+ok    cyber_brute costs no more than the supply cap in era cyberpunk
+ok    era cyberpunk income reaches cyber_brute in time
+ok    chrome_stalker costs no more than the supply cap in era cyberpunk
+ok    era cyberpunk income reaches chrome_stalker in time
+ok    smartgun_turret costs no more than the supply cap in era cyberpunk
+ok    era cyberpunk income reaches smartgun_turret in time
+ok    hack_spire costs no more than the supply cap in era cyberpunk
+ok    era cyberpunk income reaches hack_spire in time
+ok    plasma_bastion costs no more than the supply cap in era cyberpunk
+ok    era cyberpunk income reaches plasma_bastion in time
+ok    orbital_blade costs no more than the supply cap in era orbital
+ok    era orbital income reaches orbital_blade in time
+ok    orbital_railgun costs no more than the supply cap in era orbital
+ok    era orbital income reaches orbital_railgun in time
+ok    orbital_colossus costs no more than the supply cap in era orbital
+ok    era orbital income reaches orbital_colossus in time
+ok    orbital_interceptor costs no more than the supply cap in era orbital
+ok    era orbital income reaches orbital_interceptor in time
+ok    ion_pod costs no more than the supply cap in era orbital
+ok    era orbital income reaches ion_pod in time
+ok    plasma_lance_pylon costs no more than the supply cap in era orbital
+ok    era orbital income reaches plasma_lance_pylon in time
+ok    orbital_rail_turret costs no more than the supply cap in era orbital
+ok    era orbital income reaches orbital_rail_turret in time
+ok    void_knight costs no more than the supply cap in era cosmic_age
+ok    era cosmic_age income reaches void_knight in time
+ok    star_lancer costs no more than the supply cap in era cosmic_age
+ok    era cosmic_age income reaches star_lancer in time
+ok    titan_walker costs no more than the supply cap in era cosmic_age
+ok    era cosmic_age income reaches titan_walker in time
+ok    cosmic_phantom costs no more than the supply cap in era cosmic_age
+ok    era cosmic_age income reaches cosmic_phantom in time
+ok    void_lance costs no more than the supply cap in era cosmic_age
+ok    era cosmic_age income reaches void_lance in time
+ok    starfall_battery costs no more than the supply cap in era cosmic_age
+ok    era cosmic_age income reaches starfall_battery in time
+ok    singularity_spire costs no more than the supply cap in era cosmic_age
+ok    era cosmic_age income reaches singularity_spire in time
+ok    the starting supplies buy an era 0 unit immediately
+ok    balance has a roster section
+ok    the roster role floor is not below the two roles REQ-G10 requires
+ok    the roster cost spread is not below the 2x REQ-G10 requires
+ok    era stone_age offers a real choice
+ok    era mythic_dawn offers a real choice
+ok    era iron_empire offers a real choice
+ok    era arcane_empire offers a real choice
+ok    era gunpowder_age offers a real choice
+ok    era industrial_age offers a real choice
+ok    era world_war offers a real choice
+ok    era modern_age offers a real choice
+ok    era near_future offers a real choice
+ok    era cyberpunk offers a real choice
+ok    era orbital offers a real choice
+ok    era cosmic_age offers a real choice
+ok    club_bearer has a positive cost
+ok    club_bearer has a positive health
+ok    club_bearer has a positive damage
+ok    club_bearer has a positive attack_range
+ok    club_bearer has a positive attack_interval
+ok    club_bearer has a positive move_speed
+ok    club_bearer has a positive bounty
+ok    club_bearer is melee but has a long range
+ok    stone_slinger has a positive cost
+ok    stone_slinger has a positive health
+ok    stone_slinger has a positive damage
+ok    stone_slinger has a positive attack_range
+ok    stone_slinger has a positive attack_interval
+ok    stone_slinger has a positive move_speed
+ok    stone_slinger has a positive bounty
+ok    stone_slinger is ranged but has a short range
+ok    cave_brute has a positive cost
+ok    cave_brute has a positive health
+ok    cave_brute has a positive damage
+ok    cave_brute has a positive attack_range
+ok    cave_brute has a positive attack_interval
+ok    cave_brute has a positive move_speed
+ok    cave_brute has a positive bounty
+ok    cave_brute is siege but has a ranged reach
+ok    bone_runner has a positive cost
+ok    bone_runner has a positive health
+ok    bone_runner has a positive damage
+ok    bone_runner has a positive attack_range
+ok    bone_runner has a positive attack_interval
+ok    bone_runner has a positive move_speed
+ok    bone_runner has a positive bounty
+ok    bone_runner is melee but has a long range
+ok    mythic_hoplite has a positive cost
+ok    mythic_hoplite has a positive health
+ok    mythic_hoplite has a positive damage
+ok    mythic_hoplite has a positive attack_range
+ok    mythic_hoplite has a positive attack_interval
+ok    mythic_hoplite has a positive move_speed
+ok    mythic_hoplite has a positive bounty
+ok    mythic_hoplite is melee but has a long range
+ok    mythic_sun_archer has a positive cost
+ok    mythic_sun_archer has a positive health
+ok    mythic_sun_archer has a positive damage
+ok    mythic_sun_archer has a positive attack_range
+ok    mythic_sun_archer has a positive attack_interval
+ok    mythic_sun_archer has a positive move_speed
+ok    mythic_sun_archer has a positive bounty
+ok    mythic_sun_archer is ranged but has a short range
+ok    mythic_minotaur has a positive cost
+ok    mythic_minotaur has a positive health
+ok    mythic_minotaur has a positive damage
+ok    mythic_minotaur has a positive attack_range
+ok    mythic_minotaur has a positive attack_interval
+ok    mythic_minotaur has a positive move_speed
+ok    mythic_minotaur has a positive bounty
+ok    mythic_minotaur is siege but has a ranged reach
+ok    mythic_peltast has a positive cost
+ok    mythic_peltast has a positive health
+ok    mythic_peltast has a positive damage
+ok    mythic_peltast has a positive attack_range
+ok    mythic_peltast has a positive attack_interval
+ok    mythic_peltast has a positive move_speed
+ok    mythic_peltast has a positive bounty
+ok    mythic_peltast is melee but has a long range
+ok    shield_legionary has a positive cost
+ok    shield_legionary has a positive health
+ok    shield_legionary has a positive damage
+ok    shield_legionary has a positive attack_range
+ok    shield_legionary has a positive attack_interval
+ok    shield_legionary has a positive move_speed
+ok    shield_legionary has a positive bounty
+ok    shield_legionary is melee but has a long range
+ok    iron_archer has a positive cost
+ok    iron_archer has a positive health
+ok    iron_archer has a positive damage
+ok    iron_archer has a positive attack_range
+ok    iron_archer has a positive attack_interval
+ok    iron_archer has a positive move_speed
+ok    iron_archer has a positive bounty
+ok    iron_archer is ranged but has a short range
+ok    war_elephant has a positive cost
+ok    war_elephant has a positive health
+ok    war_elephant has a positive damage
+ok    war_elephant has a positive attack_range
+ok    war_elephant has a positive attack_interval
+ok    war_elephant has a positive move_speed
+ok    war_elephant has a positive bounty
+ok    war_elephant is siege but has a ranged reach
+ok    iron_velite has a positive cost
+ok    iron_velite has a positive health
+ok    iron_velite has a positive damage
+ok    iron_velite has a positive attack_range
+ok    iron_velite has a positive attack_interval
+ok    iron_velite has a positive move_speed
+ok    iron_velite has a positive bounty
+ok    iron_velite is melee but has a long range
+ok    arcane_paladin has a positive cost
+ok    arcane_paladin has a positive health
+ok    arcane_paladin has a positive damage
+ok    arcane_paladin has a positive attack_range
+ok    arcane_paladin has a positive attack_interval
+ok    arcane_paladin has a positive move_speed
+ok    arcane_paladin has a positive bounty
+ok    arcane_paladin is melee but has a long range
+ok    arcane_alchemist has a positive cost
+ok    arcane_alchemist has a positive health
+ok    arcane_alchemist has a positive damage
+ok    arcane_alchemist has a positive attack_range
+ok    arcane_alchemist has a positive attack_interval
+ok    arcane_alchemist has a positive move_speed
+ok    arcane_alchemist has a positive bounty
+ok    arcane_alchemist is ranged but has a short range
+ok    arcane_automaton has a positive cost
+ok    arcane_automaton has a positive health
+ok    arcane_automaton has a positive damage
+ok    arcane_automaton has a positive attack_range
+ok    arcane_automaton has a positive attack_interval
+ok    arcane_automaton has a positive move_speed
+ok    arcane_automaton has a positive bounty
+ok    arcane_automaton is siege but has a ranged reach
+ok    arcane_duelist has a positive cost
+ok    arcane_duelist has a positive health
+ok    arcane_duelist has a positive damage
+ok    arcane_duelist has a positive attack_range
+ok    arcane_duelist has a positive attack_interval
+ok    arcane_duelist has a positive move_speed
+ok    arcane_duelist has a positive bounty
+ok    arcane_duelist is melee but has a long range
+ok    pike_guard has a positive cost
+ok    pike_guard has a positive health
+ok    pike_guard has a positive damage
+ok    pike_guard has a positive attack_range
+ok    pike_guard has a positive attack_interval
+ok    pike_guard has a positive move_speed
+ok    pike_guard has a positive bounty
+ok    pike_guard is melee but has a long range
+ok    arquebusier has a positive cost
+ok    arquebusier has a positive health
+ok    arquebusier has a positive damage
+ok    arquebusier has a positive attack_range
+ok    arquebusier has a positive attack_interval
+ok    arquebusier has a positive move_speed
+ok    arquebusier has a positive bounty
+ok    arquebusier is ranged but has a short range
+ok    bombard_crew has a positive cost
+ok    bombard_crew has a positive health
+ok    bombard_crew has a positive damage
+ok    bombard_crew has a positive attack_range
+ok    bombard_crew has a positive attack_interval
+ok    bombard_crew has a positive move_speed
+ok    bombard_crew has a positive bounty
+ok    bombard_crew is siege but has a ranged reach
+ok    dragoon_raider has a positive cost
+ok    dragoon_raider has a positive health
+ok    dragoon_raider has a positive damage
+ok    dragoon_raider has a positive attack_range
+ok    dragoon_raider has a positive attack_interval
+ok    dragoon_raider has a positive move_speed
+ok    dragoon_raider has a positive bounty
+ok    dragoon_raider is melee but has a long range
+ok    bayonet_trooper has a positive cost
+ok    bayonet_trooper has a positive health
+ok    bayonet_trooper has a positive damage
+ok    bayonet_trooper has a positive attack_range
+ok    bayonet_trooper has a positive attack_interval
+ok    bayonet_trooper has a positive move_speed
+ok    bayonet_trooper has a positive bounty
+ok    bayonet_trooper is melee but has a long range
+ok    rifleman has a positive cost
+ok    rifleman has a positive health
+ok    rifleman has a positive damage
+ok    rifleman has a positive attack_range
+ok    rifleman has a positive attack_interval
+ok    rifleman has a positive move_speed
+ok    rifleman has a positive bounty
+ok    rifleman is ranged but has a short range
+ok    steam_tank has a positive cost
+ok    steam_tank has a positive health
+ok    steam_tank has a positive damage
+ok    steam_tank has a positive attack_range
+ok    steam_tank has a positive attack_interval
+ok    steam_tank has a positive move_speed
+ok    steam_tank has a positive bounty
+ok    steam_tank is siege but has a ranged reach
+ok    industrial_sapper has a positive cost
+ok    industrial_sapper has a positive health
+ok    industrial_sapper has a positive damage
+ok    industrial_sapper has a positive attack_range
+ok    industrial_sapper has a positive attack_interval
+ok    industrial_sapper has a positive move_speed
+ok    industrial_sapper has a positive bounty
+ok    industrial_sapper is melee but has a long range
+ok    trench_raider has a positive cost
+ok    trench_raider has a positive health
+ok    trench_raider has a positive damage
+ok    trench_raider has a positive attack_range
+ok    trench_raider has a positive attack_interval
+ok    trench_raider has a positive move_speed
+ok    trench_raider has a positive bounty
+ok    trench_raider is melee but has a long range
+ok    machine_gunner has a positive cost
+ok    machine_gunner has a positive health
+ok    machine_gunner has a positive damage
+ok    machine_gunner has a positive attack_range
+ok    machine_gunner has a positive attack_interval
+ok    machine_gunner has a positive move_speed
+ok    machine_gunner has a positive bounty
+ok    machine_gunner is ranged but has a short range
+ok    heavy_tank has a positive cost
+ok    heavy_tank has a positive health
+ok    heavy_tank has a positive damage
+ok    heavy_tank has a positive attack_range
+ok    heavy_tank has a positive attack_interval
+ok    heavy_tank has a positive move_speed
+ok    heavy_tank has a positive bounty
+ok    heavy_tank is siege but has a ranged reach
+ok    recon_scout has a positive cost
+ok    recon_scout has a positive health
+ok    recon_scout has a positive damage
+ok    recon_scout has a positive attack_range
+ok    recon_scout has a positive attack_interval
+ok    recon_scout has a positive move_speed
+ok    recon_scout has a positive bounty
+ok    recon_scout is melee but has a long range
+ok    assault_trooper has a positive cost
+ok    assault_trooper has a positive health
+ok    assault_trooper has a positive damage
+ok    assault_trooper has a positive attack_range
+ok    assault_trooper has a positive attack_interval
+ok    assault_trooper has a positive move_speed
+ok    assault_trooper has a positive bounty
+ok    assault_trooper is melee but has a long range
+ok    marksman has a positive cost
+ok    marksman has a positive health
+ok    marksman has a positive damage
+ok    marksman has a positive attack_range
+ok    marksman has a positive attack_interval
+ok    marksman has a positive move_speed
+ok    marksman has a positive bounty
+ok    marksman is ranged but has a short range
+ok    main_battle_tank has a positive cost
+ok    main_battle_tank has a positive health
+ok    main_battle_tank has a positive damage
+ok    main_battle_tank has a positive attack_range
+ok    main_battle_tank has a positive attack_interval
+ok    main_battle_tank has a positive move_speed
+ok    main_battle_tank has a positive bounty
+ok    main_battle_tank is siege but has a ranged reach
+ok    spec_ops_infiltrator has a positive cost
+ok    spec_ops_infiltrator has a positive health
+ok    spec_ops_infiltrator has a positive damage
+ok    spec_ops_infiltrator has a positive attack_range
+ok    spec_ops_infiltrator has a positive attack_interval
+ok    spec_ops_infiltrator has a positive move_speed
+ok    spec_ops_infiltrator has a positive bounty
+ok    spec_ops_infiltrator is melee but has a long range
+ok    exo_trooper has a positive cost
+ok    exo_trooper has a positive health
+ok    exo_trooper has a positive damage
+ok    exo_trooper has a positive attack_range
+ok    exo_trooper has a positive attack_interval
+ok    exo_trooper has a positive move_speed
+ok    exo_trooper has a positive bounty
+ok    exo_trooper is melee but has a long range
+ok    drone_operator has a positive cost
+ok    drone_operator has a positive health
+ok    drone_operator has a positive damage
+ok    drone_operator has a positive attack_range
+ok    drone_operator has a positive attack_interval
+ok    drone_operator has a positive move_speed
+ok    drone_operator has a positive bounty
+ok    drone_operator is ranged but has a short range
+ok    mech_walker has a positive cost
+ok    mech_walker has a positive health
+ok    mech_walker has a positive damage
+ok    mech_walker has a positive attack_range
+ok    mech_walker has a positive attack_interval
+ok    mech_walker has a positive move_speed
+ok    mech_walker has a positive bounty
+ok    mech_walker is siege but has a ranged reach
+ok    jump_trooper has a positive cost
+ok    jump_trooper has a positive health
+ok    jump_trooper has a positive damage
+ok    jump_trooper has a positive attack_range
+ok    jump_trooper has a positive attack_interval
+ok    jump_trooper has a positive move_speed
+ok    jump_trooper has a positive bounty
+ok    jump_trooper is melee but has a long range
+ok    street_samurai has a positive cost
+ok    street_samurai has a positive health
+ok    street_samurai has a positive damage
+ok    street_samurai has a positive attack_range
+ok    street_samurai has a positive attack_interval
+ok    street_samurai has a positive move_speed
+ok    street_samurai has a positive bounty
+ok    street_samurai is melee but has a long range
+ok    netrunner_gunner has a positive cost
+ok    netrunner_gunner has a positive health
+ok    netrunner_gunner has a positive damage
+ok    netrunner_gunner has a positive attack_range
+ok    netrunner_gunner has a positive attack_interval
+ok    netrunner_gunner has a positive move_speed
+ok    netrunner_gunner has a positive bounty
+ok    netrunner_gunner is ranged but has a short range
+ok    cyber_brute has a positive cost
+ok    cyber_brute has a positive health
+ok    cyber_brute has a positive damage
+ok    cyber_brute has a positive attack_range
+ok    cyber_brute has a positive attack_interval
+ok    cyber_brute has a positive move_speed
+ok    cyber_brute has a positive bounty
+ok    cyber_brute is siege but has a ranged reach
+ok    chrome_stalker has a positive cost
+ok    chrome_stalker has a positive health
+ok    chrome_stalker has a positive damage
+ok    chrome_stalker has a positive attack_range
+ok    chrome_stalker has a positive attack_interval
+ok    chrome_stalker has a positive move_speed
+ok    chrome_stalker has a positive bounty
+ok    chrome_stalker is melee but has a long range
+ok    orbital_blade has a positive cost
+ok    orbital_blade has a positive health
+ok    orbital_blade has a positive damage
+ok    orbital_blade has a positive attack_range
+ok    orbital_blade has a positive attack_interval
+ok    orbital_blade has a positive move_speed
+ok    orbital_blade has a positive bounty
+ok    orbital_blade is melee but has a long range
+ok    orbital_railgun has a positive cost
+ok    orbital_railgun has a positive health
+ok    orbital_railgun has a positive damage
+ok    orbital_railgun has a positive attack_range
+ok    orbital_railgun has a positive attack_interval
+ok    orbital_railgun has a positive move_speed
+ok    orbital_railgun has a positive bounty
+ok    orbital_railgun is ranged but has a short range
+ok    orbital_colossus has a positive cost
+ok    orbital_colossus has a positive health
+ok    orbital_colossus has a positive damage
+ok    orbital_colossus has a positive attack_range
+ok    orbital_colossus has a positive attack_interval
+ok    orbital_colossus has a positive move_speed
+ok    orbital_colossus has a positive bounty
+ok    orbital_colossus is siege but has a ranged reach
+ok    orbital_interceptor has a positive cost
+ok    orbital_interceptor has a positive health
+ok    orbital_interceptor has a positive damage
+ok    orbital_interceptor has a positive attack_range
+ok    orbital_interceptor has a positive attack_interval
+ok    orbital_interceptor has a positive move_speed
+ok    orbital_interceptor has a positive bounty
+ok    orbital_interceptor is melee but has a long range
+ok    void_knight has a positive cost
+ok    void_knight has a positive health
+ok    void_knight has a positive damage
+ok    void_knight has a positive attack_range
+ok    void_knight has a positive attack_interval
+ok    void_knight has a positive move_speed
+ok    void_knight has a positive bounty
+ok    void_knight is melee but has a long range
+ok    star_lancer has a positive cost
+ok    star_lancer has a positive health
+ok    star_lancer has a positive damage
+ok    star_lancer has a positive attack_range
+ok    star_lancer has a positive attack_interval
+ok    star_lancer has a positive move_speed
+ok    star_lancer has a positive bounty
+ok    star_lancer is ranged but has a short range
+ok    titan_walker has a positive cost
+ok    titan_walker has a positive health
+ok    titan_walker has a positive damage
+ok    titan_walker has a positive attack_range
+ok    titan_walker has a positive attack_interval
+ok    titan_walker has a positive move_speed
+ok    titan_walker has a positive bounty
+ok    titan_walker is siege but has a ranged reach
+ok    cosmic_phantom has a positive cost
+ok    cosmic_phantom has a positive health
+ok    cosmic_phantom has a positive damage
+ok    cosmic_phantom has a positive attack_range
+ok    cosmic_phantom has a positive attack_interval
+ok    cosmic_phantom has a positive move_speed
+ok    cosmic_phantom has a positive bounty
+ok    cosmic_phantom is melee but has a long range
+ok    club_bearer has a distinct stat line
+ok    stone_slinger has a distinct stat line
+ok    cave_brute has a distinct stat line
+ok    bone_runner has a distinct stat line
+ok    mythic_hoplite has a distinct stat line
+ok    mythic_sun_archer has a distinct stat line
+ok    mythic_minotaur has a distinct stat line
+ok    mythic_peltast has a distinct stat line
+ok    shield_legionary has a distinct stat line
+ok    iron_archer has a distinct stat line
+ok    war_elephant has a distinct stat line
+ok    iron_velite has a distinct stat line
+ok    arcane_paladin has a distinct stat line
+ok    arcane_alchemist has a distinct stat line
+ok    arcane_automaton has a distinct stat line
+ok    arcane_duelist has a distinct stat line
+ok    pike_guard has a distinct stat line
+ok    arquebusier has a distinct stat line
+ok    bombard_crew has a distinct stat line
+ok    dragoon_raider has a distinct stat line
+ok    bayonet_trooper has a distinct stat line
+ok    rifleman has a distinct stat line
+ok    steam_tank has a distinct stat line
+ok    industrial_sapper has a distinct stat line
+ok    trench_raider has a distinct stat line
+ok    machine_gunner has a distinct stat line
+ok    heavy_tank has a distinct stat line
+ok    recon_scout has a distinct stat line
+ok    assault_trooper has a distinct stat line
+ok    marksman has a distinct stat line
+ok    main_battle_tank has a distinct stat line
+ok    spec_ops_infiltrator has a distinct stat line
+ok    exo_trooper has a distinct stat line
+ok    drone_operator has a distinct stat line
+ok    mech_walker has a distinct stat line
+ok    jump_trooper has a distinct stat line
+ok    street_samurai has a distinct stat line
+ok    netrunner_gunner has a distinct stat line
+ok    cyber_brute has a distinct stat line
+ok    chrome_stalker has a distinct stat line
+ok    orbital_blade has a distinct stat line
+ok    orbital_railgun has a distinct stat line
+ok    orbital_colossus has a distinct stat line
+ok    orbital_interceptor has a distinct stat line
+ok    void_knight has a distinct stat line
+ok    star_lancer has a distinct stat line
+ok    titan_walker has a distinct stat line
+ok    cosmic_phantom has a distinct stat line
+ok    both melee and ranged units exist
+ok    stone_watch has a positive cost
+ok    stone_watch has a positive health
+ok    stone_watch has a positive damage
+ok    stone_watch has a positive attack_range
+ok    stone_watch has a positive attack_interval
+ok    flint_post has a positive cost
+ok    flint_post has a positive health
+ok    flint_post has a positive damage
+ok    flint_post has a positive attack_range
+ok    flint_post has a positive attack_interval
+ok    boulder_drop has a positive cost
+ok    boulder_drop has a positive health
+ok    boulder_drop has a positive damage
+ok    boulder_drop has a positive attack_range
+ok    boulder_drop has a positive attack_interval
+ok    olympus_ballista has a positive cost
+ok    olympus_ballista has a positive health
+ok    olympus_ballista has a positive damage
+ok    olympus_ballista has a positive attack_range
+ok    olympus_ballista has a positive attack_interval
+ok    bronze_spear_tower has a positive cost
+ok    bronze_spear_tower has a positive health
+ok    bronze_spear_tower has a positive damage
+ok    bronze_spear_tower has a positive attack_range
+ok    bronze_spear_tower has a positive attack_interval
+ok    olympus_catapult has a positive cost
+ok    olympus_catapult has a positive health
+ok    olympus_catapult has a positive damage
+ok    olympus_catapult has a positive attack_range
+ok    olympus_catapult has a positive attack_interval
+ok    iron_ballista has a positive cost
+ok    iron_ballista has a positive health
+ok    iron_ballista has a positive damage
+ok    iron_ballista has a positive attack_range
+ok    iron_ballista has a positive attack_interval
+ok    scorpion_tower has a positive cost
+ok    scorpion_tower has a positive health
+ok    scorpion_tower has a positive damage
+ok    scorpion_tower has a positive attack_range
+ok    scorpion_tower has a positive attack_interval
+ok    onager has a positive cost
+ok    onager has a positive health
+ok    onager has a positive damage
+ok    onager has a positive attack_range
+ok    onager has a positive attack_interval
+ok    sunfire_obelisk has a positive cost
+ok    sunfire_obelisk has a positive health
+ok    sunfire_obelisk has a positive damage
+ok    sunfire_obelisk has a positive attack_range
+ok    sunfire_obelisk has a positive attack_interval
+ok    arcane_mortar has a positive cost
+ok    arcane_mortar has a positive health
+ok    arcane_mortar has a positive damage
+ok    arcane_mortar has a positive attack_range
+ok    arcane_mortar has a positive attack_interval
+ok    rune_bastion has a positive cost
+ok    rune_bastion has a positive health
+ok    rune_bastion has a positive damage
+ok    rune_bastion has a positive attack_range
+ok    rune_bastion has a positive attack_interval
+ok    culverin_tower has a positive cost
+ok    culverin_tower has a positive health
+ok    culverin_tower has a positive damage
+ok    culverin_tower has a positive attack_range
+ok    culverin_tower has a positive attack_interval
+ok    musket_redoubt has a positive cost
+ok    musket_redoubt has a positive health
+ok    musket_redoubt has a positive damage
+ok    musket_redoubt has a positive attack_range
+ok    musket_redoubt has a positive attack_interval
+ok    bombard_bastion has a positive cost
+ok    bombard_bastion has a positive health
+ok    bombard_bastion has a positive damage
+ok    bombard_bastion has a positive attack_range
+ok    bombard_bastion has a positive attack_interval
+ok    gatling_tower has a positive cost
+ok    gatling_tower has a positive health
+ok    gatling_tower has a positive damage
+ok    gatling_tower has a positive attack_range
+ok    gatling_tower has a positive attack_interval
+ok    rifle_bunker has a positive cost
+ok    rifle_bunker has a positive health
+ok    rifle_bunker has a positive damage
+ok    rifle_bunker has a positive attack_range
+ok    rifle_bunker has a positive attack_interval
+ok    howitzer_battery has a positive cost
+ok    howitzer_battery has a positive health
+ok    howitzer_battery has a positive damage
+ok    howitzer_battery has a positive attack_range
+ok    howitzer_battery has a positive attack_interval
+ok    mg_nest has a positive cost
+ok    mg_nest has a positive health
+ok    mg_nest has a positive damage
+ok    mg_nest has a positive attack_range
+ok    mg_nest has a positive attack_interval
+ok    mortar_pit has a positive cost
+ok    mortar_pit has a positive health
+ok    mortar_pit has a positive damage
+ok    mortar_pit has a positive attack_range
+ok    mortar_pit has a positive attack_interval
+ok    anti_tank_gun has a positive cost
+ok    anti_tank_gun has a positive health
+ok    anti_tank_gun has a positive damage
+ok    anti_tank_gun has a positive attack_range
+ok    anti_tank_gun has a positive attack_interval
+ok    autocannon_turret has a positive cost
+ok    autocannon_turret has a positive health
+ok    autocannon_turret has a positive damage
+ok    autocannon_turret has a positive attack_range
+ok    autocannon_turret has a positive attack_interval
+ok    missile_battery has a positive cost
+ok    missile_battery has a positive health
+ok    missile_battery has a positive damage
+ok    missile_battery has a positive attack_range
+ok    missile_battery has a positive attack_interval
+ok    fortress_gun has a positive cost
+ok    fortress_gun has a positive health
+ok    fortress_gun has a positive damage
+ok    fortress_gun has a positive attack_range
+ok    fortress_gun has a positive attack_interval
+ok    sentry_array has a positive cost
+ok    sentry_array has a positive health
+ok    sentry_array has a positive damage
+ok    sentry_array has a positive attack_range
+ok    sentry_array has a positive attack_interval
+ok    drone_hive has a positive cost
+ok    drone_hive has a positive health
+ok    drone_hive has a positive damage
+ok    drone_hive has a positive attack_range
+ok    drone_hive has a positive attack_interval
+ok    coilgun_tower has a positive cost
+ok    coilgun_tower has a positive health
+ok    coilgun_tower has a positive damage
+ok    coilgun_tower has a positive attack_range
+ok    coilgun_tower has a positive attack_interval
+ok    smartgun_turret has a positive cost
+ok    smartgun_turret has a positive health
+ok    smartgun_turret has a positive damage
+ok    smartgun_turret has a positive attack_range
+ok    smartgun_turret has a positive attack_interval
+ok    hack_spire has a positive cost
+ok    hack_spire has a positive health
+ok    hack_spire has a positive damage
+ok    hack_spire has a positive attack_range
+ok    hack_spire has a positive attack_interval
+ok    plasma_bastion has a positive cost
+ok    plasma_bastion has a positive health
+ok    plasma_bastion has a positive damage
+ok    plasma_bastion has a positive attack_range
+ok    plasma_bastion has a positive attack_interval
+ok    ion_pod has a positive cost
+ok    ion_pod has a positive health
+ok    ion_pod has a positive damage
+ok    ion_pod has a positive attack_range
+ok    ion_pod has a positive attack_interval
+ok    plasma_lance_pylon has a positive cost
+ok    plasma_lance_pylon has a positive health
+ok    plasma_lance_pylon has a positive damage
+ok    plasma_lance_pylon has a positive attack_range
+ok    plasma_lance_pylon has a positive attack_interval
+ok    orbital_rail_turret has a positive cost
+ok    orbital_rail_turret has a positive health
+ok    orbital_rail_turret has a positive damage
+ok    orbital_rail_turret has a positive attack_range
+ok    orbital_rail_turret has a positive attack_interval
+ok    void_lance has a positive cost
+ok    void_lance has a positive health
+ok    void_lance has a positive damage
+ok    void_lance has a positive attack_range
+ok    void_lance has a positive attack_interval
+ok    starfall_battery has a positive cost
+ok    starfall_battery has a positive health
+ok    starfall_battery has a positive damage
+ok    starfall_battery has a positive attack_range
+ok    starfall_battery has a positive attack_interval
+ok    singularity_spire has a positive cost
+ok    singularity_spire has a positive health
+ok    singularity_spire has a positive damage
+ok    singularity_spire has a positive attack_range
+ok    singularity_spire has a positive attack_interval
+ok    club_bearer is referenced by id only through data, not in a script
+ok    stone_slinger is referenced by id only through data, not in a script
+ok    cave_brute is referenced by id only through data, not in a script
+ok    bone_runner is referenced by id only through data, not in a script
+ok    mythic_hoplite is referenced by id only through data, not in a script
+ok    mythic_sun_archer is referenced by id only through data, not in a script
+ok    mythic_minotaur is referenced by id only through data, not in a script
+ok    mythic_peltast is referenced by id only through data, not in a script
+ok    shield_legionary is referenced by id only through data, not in a script
+ok    iron_archer is referenced by id only through data, not in a script
+ok    war_elephant is referenced by id only through data, not in a script
+ok    iron_velite is referenced by id only through data, not in a script
+ok    arcane_paladin is referenced by id only through data, not in a script
+ok    arcane_alchemist is referenced by id only through data, not in a script
+ok    arcane_automaton is referenced by id only through data, not in a script
+ok    arcane_duelist is referenced by id only through data, not in a script
+ok    pike_guard is referenced by id only through data, not in a script
+ok    arquebusier is referenced by id only through data, not in a script
+ok    bombard_crew is referenced by id only through data, not in a script
+ok    dragoon_raider is referenced by id only through data, not in a script
+ok    bayonet_trooper is referenced by id only through data, not in a script
+ok    rifleman is referenced by id only through data, not in a script
+ok    steam_tank is referenced by id only through data, not in a script
+ok    industrial_sapper is referenced by id only through data, not in a script
+ok    trench_raider is referenced by id only through data, not in a script
+ok    machine_gunner is referenced by id only through data, not in a script
+ok    heavy_tank is referenced by id only through data, not in a script
+ok    recon_scout is referenced by id only through data, not in a script
+ok    assault_trooper is referenced by id only through data, not in a script
+ok    marksman is referenced by id only through data, not in a script
+ok    main_battle_tank is referenced by id only through data, not in a script
+ok    spec_ops_infiltrator is referenced by id only through data, not in a script
+ok    exo_trooper is referenced by id only through data, not in a script
+ok    drone_operator is referenced by id only through data, not in a script
+ok    mech_walker is referenced by id only through data, not in a script
+ok    jump_trooper is referenced by id only through data, not in a script
+ok    street_samurai is referenced by id only through data, not in a script
+ok    netrunner_gunner is referenced by id only through data, not in a script
+ok    cyber_brute is referenced by id only through data, not in a script
+ok    chrome_stalker is referenced by id only through data, not in a script
+ok    orbital_blade is referenced by id only through data, not in a script
+ok    orbital_railgun is referenced by id only through data, not in a script
+ok    orbital_colossus is referenced by id only through data, not in a script
+ok    orbital_interceptor is referenced by id only through data, not in a script
+ok    void_knight is referenced by id only through data, not in a script
+ok    star_lancer is referenced by id only through data, not in a script
+ok    titan_walker is referenced by id only through data, not in a script
+ok    cosmic_phantom is referenced by id only through data, not in a script
+ok    stone_watch is referenced by id only through data, not in a script
+ok    flint_post is referenced by id only through data, not in a script
+ok    boulder_drop is referenced by id only through data, not in a script
+ok    olympus_ballista is referenced by id only through data, not in a script
+ok    bronze_spear_tower is referenced by id only through data, not in a script
+ok    olympus_catapult is referenced by id only through data, not in a script
+ok    iron_ballista is referenced by id only through data, not in a script
+ok    scorpion_tower is referenced by id only through data, not in a script
+ok    onager is referenced by id only through data, not in a script
+ok    sunfire_obelisk is referenced by id only through data, not in a script
+ok    arcane_mortar is referenced by id only through data, not in a script
+ok    rune_bastion is referenced by id only through data, not in a script
+ok    culverin_tower is referenced by id only through data, not in a script
+ok    musket_redoubt is referenced by id only through data, not in a script
+ok    bombard_bastion is referenced by id only through data, not in a script
+ok    gatling_tower is referenced by id only through data, not in a script
+ok    rifle_bunker is referenced by id only through data, not in a script
+ok    howitzer_battery is referenced by id only through data, not in a script
+ok    mg_nest is referenced by id only through data, not in a script
+ok    mortar_pit is referenced by id only through data, not in a script
+ok    anti_tank_gun is referenced by id only through data, not in a script
+ok    autocannon_turret is referenced by id only through data, not in a script
+ok    missile_battery is referenced by id only through data, not in a script
+ok    fortress_gun is referenced by id only through data, not in a script
+ok    sentry_array is referenced by id only through data, not in a script
+ok    drone_hive is referenced by id only through data, not in a script
+ok    coilgun_tower is referenced by id only through data, not in a script
+ok    smartgun_turret is referenced by id only through data, not in a script
+ok    hack_spire is referenced by id only through data, not in a script
+ok    plasma_bastion is referenced by id only through data, not in a script
+ok    ion_pod is referenced by id only through data, not in a script
+ok    plasma_lance_pylon is referenced by id only through data, not in a script
+ok    orbital_rail_turret is referenced by id only through data, not in a script
+ok    void_lance is referenced by id only through data, not in a script
+ok    starfall_battery is referenced by id only through data, not in a script
+ok    singularity_spire is referenced by id only through data, not in a script
+ok    no script hard-codes a cost value
+ok    no script hard-codes a bounty value
+ok    no script hard-codes a attack_interval value
+{"suite": "balance", "checks": 2322, "failures": 0, "failed": [], "status": "PASS"}
