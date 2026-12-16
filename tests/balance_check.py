@@ -126,12 +126,14 @@ def main() -> int:
     # --- shape -------------------------------------------------------------------------
     for section in ("economy", "match", "battlefield", "ai", "base", "combat"):
         check(section in balance, f"balance has a {section} section")
-    # The Twelfth Age matrix the owner locked 2026-12-14: 12 eras x 3 roles, 3 turret
-    # choices and one special per era. Counts derive from the era table so a future
-    # ladder change is a data edit plus this one number, not a scatter of magic counts.
+    # The roster shape the owner locked 2026-12-14, extended by the 2026-12-16 crunch
+    # contract: 12 eras, four units per era (the original melee/ranged/siege trio plus
+    # a fourth body), 3 turret choices and one special per era. Counts derive from the
+    # era table so a future ladder change is a data edit plus this one number, not a
+    # scatter of magic counts.
     check(len(eras) == 12, "twelve playable eras", str(len(eras)))
-    check(len(unit_rows) == 3 * len(eras),
-          "three units (one per role) in each era", str(len(unit_rows)))
+    check(len(unit_rows) == 4 * len(eras),
+          "four units in each era (crunch contract 2026-12-16)", str(len(unit_rows)))
     check(len(structure_rows) == 3 * len(eras),
           "three turret choices in each era", str(len(structure_rows)))
     # Turret reach (owner order 2026-12-14, Age-of-War-1 length): the data ranges are
@@ -154,8 +156,10 @@ def main() -> int:
     for era in eras:
         roles = sorted(unit_rows[i].get("role", "") for i, row in enumerate(unit_rows)
                        if row.get("era_index") == era.get("index"))
-        check(roles == ["melee", "ranged", "siege"],
-              f"{era.get('id')} fields exactly one melee, one ranged and one siege",
+        # Four bodies per era under the crunch contract; the fourth may duplicate a
+        # role, so the gate is the count plus the locked trio, not four distinct roles.
+        check(len(roles) == 4 and {"melee", "ranged", "siege"} <= set(roles),
+              f"{era.get('id')} fields four units including melee, ranged and siege",
               str(roles))
 
     # --- the duel thresholds are data (REQ-G03, REQ-G04) --------------------------------
@@ -301,8 +305,9 @@ def main() -> int:
         rate = float(era.get("supply_per_second", 0))
         check(rate > previous_rate, f"era {era['id']} raises the supply rate", str(rate))
         previous_rate = rate
-        # Issue #170: exactly this era's 3 units and exactly its 3 turret choices.
-        check(len(era.get("units", [])) == 3, f"era {era['id']} unlocks exactly 3 units",
+        # Issue #170 plus the 2026-12-16 crunch contract: exactly this era's 4 units
+        # and exactly its 3 turret choices.
+        check(len(era.get("units", [])) == 4, f"era {era['id']} unlocks exactly 4 units",
               str(era.get("units", [])))
         era_turrets = era.get("turrets", [])
         check(len(era_turrets) == 3 and len(set(era_turrets)) == 3
