@@ -12,13 +12,13 @@ Detail applied: idle breathing cycle (legs pixel-identical, no sliding), attack 
 | arcane_ranged | 48 | 40365 | 50722 |
 | arcane_siege | 48 | 40736 | 51888 |
 | mythic_melee | 48 | 41785 | 48434 |
-| mythic_ranged | 48 | 46676 | 56828 |
+| mythic_ranged | 48 | 46676 | 56830 |
 | mythic_siege | 48 | 40009 | 47736 |
-| **total (staged = shipped)** | **288** | **250821** | **306757** |
+| **total (staged = shipped)** | **288** | **250821** | **306759** |
 
-Total asset size delta: +55936 bytes (250821 -> 306757).
+Total asset size delta: +55938 bytes (250821 -> 306759).
 
-Portraits regenerated from the new blue idle frames: arcane_alchemist, arcane_automaton, arcane_paladin, mythic_hoplite, mythic_minotaur, mythic_sun_archer.
+Portraits regenerated from the new blue idle frames: none.
 
 Evidence: `era16_contact_sheet.png` (blue takes, 2x nearest, rows are sheet/cycle) and `era16_animation_preview.gif` (all cycles of all six sheets in order).
 

@@ -1,5 +1,43 @@
 {
  "_about": "Staged from the pixel-art package in the art repository by pipelines/phase11_pixel_assets.py. Files are cut from the package's 64x64 sheets; nothing here was drawn in this repository. `package_hashes` states whether the package's own manifest reproduced before staging.",
+ "crunch_detail_pass": {
+  "date": "2026-12-16",
+  "generator": "pipelines/crunch_era16_detail.py",
+  "note": "Detail pass over the staged frames: idle breathing and attack secondary motion, clip cleanup, luminance band shading and ink outline. Ship via scripts/sync_game_assets.py; verify with tests/crunch_era16_asset_check.py.",
+  "sheets": {
+   "arcane_melee": {
+    "bytes_after": 51149,
+    "bytes_before": 41250,
+    "frames": 48
+   },
+   "arcane_ranged": {
+    "bytes_after": 50722,
+    "bytes_before": 40365,
+    "frames": 48
+   },
+   "arcane_siege": {
+    "bytes_after": 51888,
+    "bytes_before": 40736,
+    "frames": 48
+   },
+   "mythic_melee": {
+    "bytes_after": 48434,
+    "bytes_before": 41785,
+    "frames": 48
+   },
+   "mythic_ranged": {
+    "bytes_after": 56830,
+    "bytes_before": 46676,
+    "frames": 48
+   },
+   "mythic_siege": {
+    "bytes_after": 47736,
+    "bytes_before": 40009,
+    "frames": 48
+   }
+  },
+  "version": 2
+ },
  "package": {
   "frame_layout": {
    "cell": 64,
@@ -66,32 +104,32 @@
  "sheets": {
   "arcane_melee": {
    "cells": 48,
-   "drawn_pixels": 42816,
+   "drawn_pixels": 42824,
    "package_unit": "medieval_armored"
   },
   "arcane_ranged": {
    "cells": 48,
-   "drawn_pixels": 46176,
+   "drawn_pixels": 46118,
    "package_unit": "medieval_archer"
   },
   "arcane_siege": {
    "cells": 48,
-   "drawn_pixels": 45324,
+   "drawn_pixels": 45296,
    "package_unit": "medieval_knight"
   },
   "mythic_melee": {
    "cells": 48,
-   "drawn_pixels": 40708,
+   "drawn_pixels": 40684,
    "package_unit": "prehistoric_melee"
   },
   "mythic_ranged": {
    "cells": 48,
-   "drawn_pixels": 51844,
+   "drawn_pixels": 51468,
    "package_unit": "prehistoric_ranged"
   },
   "mythic_siege": {
    "cells": 48,
-   "drawn_pixels": 44442,
+   "drawn_pixels": 44444,
    "package_unit": "classical_shieldbearer"
   },
   "orbital_melee": {
