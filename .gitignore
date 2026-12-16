@@ -25,7 +25,6 @@ tools/*
 game/.godot/
 game/export/
 *.import
-!game/assets/ui/icons/icon_skirmisher.png.import
 
 # Raw generation output: reproducible from the committed declarations in units/ and
 # pipelines/ (prompt, preset, seed, parameters, keep clauses). The refined results a

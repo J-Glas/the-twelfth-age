@@ -87,7 +87,7 @@
    "projectile_speed": 0,
    "splash_radius": 0,
    "bounty": 7,
-   "blurb": "Fast flanker of the Stone Age. Runs past the brawl to reach the slingers behind it."
+   "blurb": "Fast, cheap bone spear. Pierces unarmoured slingers, dies to anything that catches it."
   },
   {
    "id": "mythic_hoplite",
@@ -176,7 +176,7 @@
    "projectile_speed": 0,
    "splash_radius": 0,
    "bounty": 11,
-   "blurb": "Light javelins and sandals. Chases down archers, folds against a shield wall."
+   "blurb": "Light javelins and sandals. Pierces unarmoured archers, folds against a shield wall."
   },
   {
    "id": "shield_legionary",
@@ -264,7 +264,7 @@
    "projectile_speed": 0,
    "splash_radius": 0,
    "bounty": 19,
-   "blurb": "Skirmish scout of the legion. Harries bowmen, cannot hold a lane."
+   "blurb": "Skirmish scout of the legion. Pierces unarmoured bowmen, glances off plate, holds no lane."
   },
   {
    "id": "arcane_paladin",
@@ -350,7 +350,7 @@
    "projectile_speed": 0,
    "splash_radius": 0,
    "bounty": 27,
-   "blurb": "Duellist of the arcane courts. Slips the front line to cut down casters."
+   "blurb": "Duellist of the arcane courts. A quick blade against robed casters, blunted by warded plate."
   },
   {
    "id": "pike_guard",
@@ -436,7 +436,7 @@
    "projectile_speed": 0,
    "splash_radius": 0,
    "bounty": 30,
-   "blurb": "Dismounted dragoon. Runs down musketeers before they reload."
+   "blurb": "Dismounted dragoon. Cheap and quick against unarmoured musketeers, wasted on armour."
   },
   {
    "id": "bayonet_trooper",
@@ -522,7 +522,7 @@
    "projectile_speed": 0,
    "splash_radius": 0,
    "bounty": 33,
-   "blurb": "Sapper on the run. Rushes rifle lines, folds to massed fire."
+   "blurb": "Sapper on the run. Quick steel for unarmoured rifle crews, folds to massed fire."
   },
   {
    "id": "trench_raider",
@@ -608,7 +608,7 @@
    "projectile_speed": 0,
    "splash_radius": 0,
    "bounty": 36,
-   "blurb": "Trench scout. Crosses the open ground to silence a gunner."
+   "blurb": "Trench scout. A cheap blade for unarmoured gunners; armour and return fire stop it."
   },
   {
    "id": "assault_trooper",
@@ -694,7 +694,7 @@
    "projectile_speed": 0,
    "splash_radius": 0,
    "bounty": 39,
-   "blurb": "Infiltrator. Reaches the marksman nobody was guarding."
+   "blurb": "Infiltrator. Fast and fragile, lethal to unarmoured marksmen, blunted by armour."
   },
   {
    "id": "exo_trooper",
@@ -780,7 +780,7 @@
    "projectile_speed": 0,
    "splash_radius": 0,
    "bounty": 43,
-   "blurb": "Jump-pack trooper. Lands on the drone line and stays only as long as it must."
+   "blurb": "Jump-pack trooper. Energy blades tear shielded drone crews; its own plating is paper."
   },
   {
    "id": "street_samurai",
@@ -866,7 +866,7 @@
    "projectile_speed": 0,
    "splash_radius": 0,
    "bounty": 46,
-   "blurb": "Chrome stalker. Hunts netrunners through the neon, brittle under return fire."
+   "blurb": "Chrome stalker. Energy claws cut shielded netrunners, brittle under return fire."
   },
   {
    "id": "orbital_blade",
@@ -952,7 +952,7 @@
    "projectile_speed": 0,
    "splash_radius": 0,
    "bounty": 49,
-   "blurb": "Orbital interceptor. Burns across the lane at the railgun crews."
+   "blurb": "Orbital interceptor. Energy lances shred shielded railgun crews, and little else protects it."
   },
   {
    "id": "void_knight",
@@ -1038,7 +1038,7 @@
    "projectile_speed": 0,
    "splash_radius": 0,
    "bounty": 51,
-   "blurb": "Astral phantom. Phases past the van to reach the lancers."
+   "blurb": "Astral phantom. Energy edge against shielded lancers, gone the moment it is hit."
   }
  ]
 }

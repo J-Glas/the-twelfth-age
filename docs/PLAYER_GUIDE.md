@@ -87,7 +87,7 @@ turrets share a population cap.
 Each unit belongs to one of four roles:
 
 - **Melee** units hold the front line.
-- **Skirmisher** units are fast, fragile flankers that hunt shooters.
+- **Skirmisher** units are cheap, fast, fragile bodies that fight at contact reach; their attack type counters the era's shooters, but they cannot hold the front line.
 - **Ranged** units attack from behind it and are fragile when reached.
 - **Heavy** units are slow, expensive lane-breakers.
 
