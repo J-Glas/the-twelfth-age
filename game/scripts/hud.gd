@@ -54,14 +54,14 @@ const TOP_EDGE_Y := 26.0
 ## controls a new player needs first. It is shown once on a fresh profile and then remembered,
 ## so it reuses the existing one-line band instead of adding a screen or a box over the lane.
 const FIRST_RUN_HINT_SECONDS := 12.0
-const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-4 train  ·  Q/W/E turret  ·  "
+const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-3 train (4 reserved)  ·  Q/W/E turret  ·  "
 	+ "Space pause  ·  Enter era  ·  +/- speed  ·  A/D pan")
 const HINT_SEEN_KEY := "battle_hint_seen"
 
 ## The Sell button's standing explanation, kept in one place so the refresh that appends the
 ## empty state ("no turret mounted") cannot drift from the text the button was built with.
 const SELL_TURRET_TOOLTIP := ("Sell your oldest mounted turret for 50% gold refund "
-	+ "and free its tower slot. Mouse only; E buys the third turret.")
+	+ "and free its tower slot. Mouse or tap; E buys the third turret.")
 
 ## Where the lane overview strip starts, and how much room the corner row may take before it
 ## shortens the strip. Both are geometry: the strip reports the camera, so it must neither run
@@ -523,7 +523,7 @@ func _place_bottom_bar() -> void:
 func _bottom_bar() -> void:
 	## Age-of-War-1 bottom bar, edge to edge at any viewport width: queue left, the
 	## era/special/sell/upgrade decisions grouped right, unit cards [1][2][3] and turret
-	## cards [Q][W][T] filling the whole recruitment row with no empty gaps.
+	## cards [Q][W][E] filling the whole recruitment row with no empty gaps.
 	var panel := PanelContainer.new()
 	panel.name = "BottomBar"
 	var panel_box := battle.hud_panel_box()
@@ -560,7 +560,7 @@ func _bottom_bar() -> void:
 	effects_button.tooltip_text = ("Turn the smoke, dust, sparks and damage numbers on or off. "
 		+ "The fighting itself is unchanged either way. Key V.")
 	var menu_button := _button(actions, "Match menu", func() -> void: battle.toggle_pause())
-	menu_button.tooltip_text = "Pause to restart or leave this match. Esc resumes play."
+	menu_button.tooltip_text = "Pause to restart or leave this match. Space resumes play."
 	var spacer := Control.new()
 	spacer.name = "ActionSpacer"
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -575,7 +575,7 @@ func _bottom_bar() -> void:
 		+ "Built turrets stay standing. Key Enter.")
 	if _special_button != null:
 		actions.add_child(_special_button)
-	_sell_turret_button = _button(actions, "Sell" if touch_ui() else "Sell [E]", _sell_turret)
+	_sell_turret_button = _button(actions, "Sell", _sell_turret)
 	_sell_turret_button.tooltip_text = SELL_TURRET_TOOLTIP
 	var base_button := _button(actions, "Reinforce" if touch_ui() else "Reinforce [B]", _upgrade_base, "icon_reinforce")
 	base_button.tooltip_text = ("Raise the base health pool and restore some of the base's "
@@ -852,7 +852,7 @@ func _refresh_special() -> void:
 
 func _cycle_speed() -> void:
 	if battle.time_scale >= 4.0:
-		_adjust_speed(-3)
+		_adjust_speed(-12)
 	else:
 		_adjust_speed(1)
 

@@ -22,6 +22,7 @@ func _process(_delta: float) -> bool:
 func _run_all() -> void:
 	_test_bindings()
 	_test_hud_dispatch()
+	_test_speed_controls()
 	await _test_help_matches_bindings()
 	print(JSON.stringify(summary("keyboard_shortcuts")))
 	quit(0 if failures.is_empty() else 1)
@@ -80,9 +81,41 @@ func _test_hud_dispatch() -> void:
 		"crunch Q/W/E buy the three declared turrets", str(battle.turrets_of(Battle.SIDE_PLAYER)))
 	battle.hud.handle_key_code(KEY_ENTER)
 	battle.free()
-	var hud_source := FileAccess.get_file_as_string("res://scripts/hud.gd")
-	check(hud_source.contains('battle.call("set_game_speed", next_speed)'),
-		"crunch HUD delegates speed changes to Battle.set_game_speed")
+
+
+func _test_speed_controls() -> void:
+	var battle := (BATTLE_SCENE as PackedScene).instantiate() as Battle
+	battle.setup({"seed": 455, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	root.add_child(battle)
+	check(battle.hud.handle_key_code(KEY_MINUS), "crunch HUD accepts speed down")
+	check(is_equal_approx(battle.time_scale, 1.0), "crunch speed down clamps at 1.00x")
+	for step in range(1, 13):
+		check(battle.hud.handle_key_code(KEY_EQUAL), "crunch HUD accepts speed up step %d" % step)
+		var expected := 1.0 + float(step) * 0.25
+		check(is_equal_approx(battle.time_scale, expected),
+			"crunch speed up reaches %.2fx" % expected, str(battle.time_scale))
+		check(battle.hud._speed_button.text == "%.2fx" % expected,
+			"crunch speed button displays %.2fx" % expected)
+	check(battle.hud.handle_key_code(KEY_EQUAL), "crunch speed up clamps at 4.00x")
+	check(is_equal_approx(battle.time_scale, 4.0), "crunch speed up remains 4.00x")
+	battle.hud._speed_button.pressed.emit()
+	check(is_equal_approx(battle.time_scale, 1.0), "crunch speed button wraps 4.00x to 1.00x")
+	check(battle.hud._speed_button.text == "1.00x", "crunch speed button displays wrapped 1.00x")
+	battle.set_game_speed(4.0)
+	for step in range(12, 0, -1):
+		check(battle.hud.handle_key_code(KEY_MINUS), "crunch HUD accepts speed down step %d" % step)
+		check(is_equal_approx(battle.time_scale, float(step + 3) * 0.25),
+			"crunch speed down reaches %.2fx" % (float(step + 3) * 0.25), str(battle.time_scale))
+	battle.hud.handle_key_code(KEY_MINUS)
+	check(is_equal_approx(battle.time_scale, 1.0), "crunch speed down remains 1.00x")
+	battle.set_game_speed(2.13)
+	check(is_equal_approx(battle.time_scale, 2.25),
+		"crunch speed setter snaps to quarter steps", str(battle.time_scale))
+	battle.set_game_speed(0.1)
+	check(is_equal_approx(battle.time_scale, 1.0), "crunch speed setter clamps the lower bound")
+	battle.set_game_speed(9.0)
+	check(is_equal_approx(battle.time_scale, 4.0), "crunch speed setter clamps the upper bound")
+	battle.free()
 
 
 func _test_help_matches_bindings() -> void:

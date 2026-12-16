@@ -34,20 +34,24 @@ Harder is the default tier and is preselected for a new match.
 
 Current Controls
 ----------------
-- Left-click a unit card: pay for and queue that unit
-- 1 / 2 / 3: train the current era's three unit cards
-- Left-click a filled queue slot: cancel it for a full refund
+- Left-click or tap a unit card: pay for and queue that unit
+- 1 / 2 / 3: train the current era's three shipped unit cards
+- 4: reserved by the shortcut map; no fourth unit card ships
+- Left-click or tap a filled queue slot: cancel it for a full refund
 - A / D or Left / Right arrows: pan the camera
 - Mouse at the left or right window edge: pan the camera
 - Drag the battlefield with a mouse button: pan the camera
 - Click or drag the overview strip: move the view along the lane
-- Q / W / T: buy the current era's three turret choices
-- E: sell a mounted turret for a partial refund
+- Q / W / E: buy the current era's three turret choices
+- Click or tap Sell: sell a mounted turret for a partial refund
 - B: reinforce the base
-- R: advance to the next era when you have enough experience
-- Space: fire the era special when charged and affordable
+- - / +: decrease / increase playback speed in 0.25 steps (1.00x-4.00x)
+- Speed button: cycle 1.00x-4.00x and wrap from 4.00x back to 1.00x
+- Space: pause or resume
+- Enter: advance to the next era when you have enough experience
+- Click or tap the era special: fire it when charged and affordable
 - V: toggle combat effects and damage numbers
-- Esc: pause or resume; after a match, return to the main menu
+- Esc: after the match ends, return to the main menu
 - F11: toggle fullscreen
 - Enter: start a match from the main menu
 

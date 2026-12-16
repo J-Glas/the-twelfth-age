@@ -1450,6 +1450,10 @@ func sell_turret(side: int) -> bool:
 	return true
 
 
+func set_game_speed(value: float) -> void:
+	time_scale = clampf(snappedf(value, 0.25), 1.0, 4.0)
+
+
 func toggle_pause() -> void:
 	if ended and not paused:
 		return

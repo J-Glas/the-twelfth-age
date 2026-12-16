@@ -26,6 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE_PATH = ROOT / "docs" / "PLAYER_GUIDE.md"
+KNOWN_ISSUES_PATH = ROOT / "docs" / "KNOWN_ISSUES.md"
 README_PATH = ROOT / "README.md"
 PLAYER_README_PATH = ROOT / "docs" / "release" / "PLAYER_README.txt"
 ITCH_BETA_KIT_PATH = ROOT / "docs" / "release" / "ITCH_BETA_KIT.md"
@@ -196,12 +197,14 @@ def canonical_tuning_numbers() -> list[float]:
 
 def main() -> int:
     guide = read(GUIDE_PATH)
+    known_issues = read(KNOWN_ISSUES_PATH)
     readme = read(README_PATH)
     player_readme = read(PLAYER_README_PATH)
     itch_beta_kit = read(ITCH_BETA_KIT_PATH)
     announcement = read(ANNOUNCEMENT_PATH)
     guide_strings = json.loads(read(GUIDE_STRINGS_PATH))
     hud = (ROOT / "game" / "scripts" / "hud.gd").read_text(encoding="utf-8")
+    shortcuts = (ROOT / "game" / "scripts" / "keyboard_shortcuts.gd").read_text(encoding="utf-8")
     battle = (ROOT / "game" / "scripts" / "battle.gd").read_text(encoding="utf-8")
     balance = json.loads((ROOT / "game" / "data" / "balance.json").read_text(encoding="utf-8"))
     ages = json.loads((ROOT / "game" / "data" / "ages.json").read_text(encoding="utf-8"))
@@ -211,38 +214,72 @@ def main() -> int:
     handler = key_handler_block(hud)
     expect(handler, "hud.gd handle_key_code block could not be isolated")
 
-    bindings = [
-        ("R", "KEY_R", "_advance_era"),
-        ("Q", "KEY_Q", "_buy_turret"),
-        ("E", "KEY_E", "_sell_turret"),
-        ("B", "KEY_B", "_upgrade_base"),
-        ("V", "KEY_V", "_toggle_effects"),
-        ("Space", "KEY_SPACE", "_use_special"),
-        ("Esc", "KEY_ESCAPE", "toggle_pause"),
-        ("F11", "KEY_F11", "_toggle_fullscreen"),
-    ]
-    for documented, godot_key, method in bindings:
-        expect(f"`{documented}`" in guide,
-               f"PLAYER_GUIDE does not document `{documented}`")
-        position = handler.find(f"if code == {godot_key}:")
-        expect(position >= 0, f"hud.gd no longer handles {godot_key}")
+    expected_bindings = {
+        "train_1": "KEY_1", "train_2": "KEY_2", "train_3": "KEY_3", "train_4": "KEY_4",
+        "turret_1": "KEY_Q", "turret_2": "KEY_W", "turret_3": "KEY_E",
+        "speed_down": "KEY_MINUS", "speed_up": "KEY_EQUAL",
+        "pause": "KEY_SPACE", "advance": "KEY_ENTER",
+        "reinforce": "KEY_B", "effects": "KEY_V", "fullscreen": "KEY_F11",
+    }
+    bindings_start = shortcuts.find("const BINDINGS := {")
+    bindings_end = shortcuts.find("}", bindings_start)
+    bindings_block = (shortcuts[bindings_start:bindings_end]
+                      if bindings_start >= 0 and bindings_end > bindings_start else "")
+    actual_bindings = dict(re.findall(r'"([^"]+)":\s*(KEY_[A-Z0-9_]+)', bindings_block))
+    expect(actual_bindings == expected_bindings,
+           f"keyboard_shortcuts.gd does not declare the canonical battle map: {actual_bindings}")
+    expect("KEY_R" not in bindings_block and "KEY_T" not in bindings_block,
+           "the canonical battle map still reserves obsolete R/T actions")
+
+    documented_dispatches = {
+        "speed_down": "_adjust_speed(-1)",
+        "speed_up": "_adjust_speed(1)",
+        "pause": "battle.toggle_pause()",
+        "advance": "_advance_era()",
+        "reinforce": "_upgrade_base()",
+        "effects": "_toggle_effects()",
+        "fullscreen": "_toggle_fullscreen()",
+    }
+    for action, dispatch in documented_dispatches.items():
+        position = handler.find(f'Shortcuts.BINDINGS["{action}"]')
+        expect(position >= 0, f"hud.gd no longer handles canonical action {action}")
         if position >= 0:
-            dispatch = handler[position:position + 180]
-            expect(method in dispatch,
-                   f"{godot_key} no longer dispatches to {method}; check the documented key")
+            expect(dispatch in handler[position:position + 180],
+                   f"canonical action {action} no longer dispatches to {dispatch}")
+    expect("for slot in range(4)" in handler
+           and 'Shortcuts.BINDINGS["train_%d" % (slot + 1)]' in handler
+           and "_train(_cards[slot].unit_id)" in handler,
+           "hud.gd no longer trains the three live cards through canonical keys 1-4")
+    expect("for slot in range(3)" in handler
+           and 'Shortcuts.BINDINGS["turret_%d" % (slot + 1)]' in handler
+           and "_buy_turret(slot)" in handler,
+           "hud.gd no longer buys turret choices through canonical keys Q/W/E")
+    expect(handler.count("KEY_ESCAPE") == 1
+           and "if code == KEY_ESCAPE and battle.ended:" in handler
+           and "_to_menu()" in handler,
+           "Esc must return to the menu only after the match has ended")
+    expect('_special_button.pressed.connect(func() -> void: _use_special())' in hud
+           and '_sell_turret_button = _button(actions, "Sell", _sell_turret)' in hud
+           and "Sell [E]" not in hud,
+           "special and sell must remain mouse/touch actions rather than E/Space shortcuts")
+    expect("Mouse or tap" in hud and "Esc resumes play" not in hud
+           and "Space resumes play" in hud,
+           "HUD action tooltips must describe mouse/touch special/sell and Space resume")
 
     shortcut_keys = balance.get("recruitment", {}).get("shortcut_keys", [])
-    expect(shortcut_keys[:3] == ["1", "2", "3"],
-           "the first recruitment shortcuts are no longer 1/2/3")
-    expect("RosterCard.keycode_for" in hud and "shortcut" in hud,
-           "hud.gd no longer trains through card-declared shortcuts")
-    for key in shortcut_keys[:3]:
+    expect(shortcut_keys == ["1", "2", "3", "4"],
+           "the recruitment shortcut map is no longer exactly 1/2/3/4")
+    expect("battle.data.shortcut_for_slot(slot)" in hud
+           and 'Shortcuts.BINDINGS["train_%d" % (slot + 1)]' in handler,
+           "hud.gd no longer trains through the canonical card shortcut map")
+    for key in shortcut_keys:
         expect(f"`{key}`" in guide, f"PLAYER_GUIDE does not document unit shortcut `{key}`")
     turret_shortcut_keys = balance.get("recruitment", {}).get("turret_shortcut_keys", [])
-    expect(turret_shortcut_keys[:3] == ["Q", "W", "T"],
-           "the first turret shortcuts are no longer Q/W/T")
-    expect("turret_shortcut_for_slot" in handler and "_buy_turret(slot)" in handler,
-           "hud.gd no longer buys turret choices through their declared shortcuts")
+    expect(turret_shortcut_keys == ["Q", "W", "E"],
+           "the turret shortcut map is no longer exactly Q/W/E")
+    expect('Shortcuts.BINDINGS["turret_%d" % (slot + 1)]' in handler
+           and "_buy_turret(slot)" in handler,
+           "hud.gd no longer buys turret choices through their canonical shortcuts")
 
     for source_token in ("KEY_D", "KEY_A", "ui_right", "ui_left"):
         expect(source_token in battle, f"battle.gd camera input is missing {source_token}")
@@ -283,6 +320,8 @@ def main() -> int:
            "the era ladder is no longer the documented twelve eras")
     for row in era_rows:
         name = str(row.get("name", ""))
+        expect(len(row.get("units", [])) == 3,
+               f"canonical era {name} no longer ships exactly three unit cards")
         expect(name in guide_flat, f"PLAYER_GUIDE omits era {name}")
         expect(name in announcement_flat, f"BETA_ANNOUNCEMENT omits era {name}")
     for row in units.get("units", []):
@@ -407,29 +446,62 @@ def main() -> int:
 
     markdown_control_tables = {
         "PLAYER_GUIDE.md": guide,
+        "KNOWN_ISSUES.md": known_issues,
         "ITCH_BETA_KIT.md": itch_beta_kit,
     }
     for name, content in markdown_control_tables.items():
-        expect(re.search(r"`1`,\s*`2`,\s*`3`\s*\|\s*train the current era's three unit cards",
+        expect(re.search(r"`1`,\s*`2`,\s*`3`\s*\|\s*train the current era's three (?:shipped )?unit cards",
                          content, re.IGNORECASE) is not None,
                f"{name} does not bind 1/2/3 to exactly the current era's three unit cards")
-        expect(re.search(r"`q`,\s*`w`,\s*`t`\s*\|\s*buy the current era's three turret choices",
+        expect(re.search(r"`4`\s*\|\s*reserved by the shortcut map; no fourth unit card ships",
                          content, re.IGNORECASE) is not None,
-               f"{name} does not bind Q/W/T to the current era's three turret choices")
-    expect(re.search(r"-\s*1\s*/\s*2\s*/\s*3:\s*train the current era's three unit cards",
+               f"{name} does not document key 4 as reserved with no fourth unit card")
+        expect(re.search(r"`q`,\s*`w`,\s*`e`\s*\|\s*buy the current era's three turret choices",
+                         content, re.IGNORECASE) is not None,
+               f"{name} does not bind Q/W/E to the current era's three turret choices")
+        expect(re.search(r"`-`\s*/\s*`\+`\s*\|\s*decrease / increase playback speed",
+                         content, re.IGNORECASE) is not None,
+               f"{name} does not document the -/+ playback-speed controls")
+        expect(re.search(r"`space`\s*\|\s*pause\s*(?:or|/)\s*resume", content, re.IGNORECASE) is not None,
+               f"{name} does not bind Space to pause/resume")
+        expect(re.search(r"`enter`\s*\|\s*advance to the next era", content, re.IGNORECASE) is not None,
+               f"{name} does not bind Enter to era advance")
+        expect(re.search(r"click or tap sell\s*\|\s*sell", content, re.IGNORECASE) is not None,
+               f"{name} does not document mouse/touch turret selling")
+        expect(re.search(r"click or tap the era special\s*\|\s*fire", content, re.IGNORECASE) is not None,
+               f"{name} does not document mouse/touch era specials")
+        expect(re.search(r"`esc`\s*\|\s*after (?:a |the )?match", content, re.IGNORECASE) is not None,
+               f"{name} does not restrict Esc to after the match")
+    expect(re.search(r"-\s*1\s*/\s*2\s*/\s*3:\s*train the current era's three shipped unit cards",
                      player_readme, re.IGNORECASE) is not None,
            "PLAYER_README does not bind 1/2/3 to exactly the current era's three unit cards")
-    expect(re.search(r"-\s*q\s*/\s*w\s*/\s*t:\s*buy the current era's three turret choices",
+    expect(re.search(r"-\s*4:\s*reserved by the shortcut map; no fourth unit card ships",
                      player_readme, re.IGNORECASE) is not None,
-           "PLAYER_README does not bind Q/W/T to the current era's three turret choices")
+           "PLAYER_README does not document key 4 as reserved with no fourth unit card")
+    expect(re.search(r"-\s*q\s*/\s*w\s*/\s*e:\s*buy the current era's three turret choices",
+                     player_readme, re.IGNORECASE) is not None,
+           "PLAYER_README does not bind Q/W/E to the current era's three turret choices")
+    expect(re.search(r"-\s*-\s*/\s*\+:\s*decrease / increase playback speed",
+                     player_readme, re.IGNORECASE) is not None,
+           "PLAYER_README does not document the -/+ playback-speed controls")
+    expect(re.search(r"-\s*Space:\s*pause or resume", player_readme, re.IGNORECASE) is not None,
+           "PLAYER_README does not bind Space to pause/resume")
+    expect(re.search(r"-\s*Enter:\s*advance to the next era", player_readme, re.IGNORECASE) is not None,
+           "PLAYER_README does not bind Enter to era advance")
+    expect(re.search(r"-\s*Click or tap Sell:\s*sell", player_readme, re.IGNORECASE) is not None,
+           "PLAYER_README does not document mouse/touch turret selling")
+    expect(re.search(r"-\s*Click or tap the era special:\s*fire", player_readme, re.IGNORECASE) is not None,
+           "PLAYER_README does not document mouse/touch era specials")
+    expect(re.search(r"-\s*Esc:\s*after the match ends", player_readme, re.IGNORECASE) is not None,
+           "PLAYER_README does not restrict Esc to after the match")
 
     for code, table in (("en", en), ("de", de)):
         turret_terms = (("3 turret choices", "three turret choices") if code == "en"
                         else ("3 turmauswahlen", "drei turmauswahlen"))
         for key in ("glossary.turret.body", "ob.turrets.body"):
             text = table.get(key, "").lower()
-            expect("q/w/t" in text and any(term in text for term in turret_terms),
-                   f"{code}:{key} does not document Q/W/T as the era's three turret choices")
+            expect("q/w/e" in text and any(term in text for term in turret_terms),
+                   f"{code}:{key} does not document Q/W/E as the era's three turret choices")
         for key in ("glossary.era_advance.body", "ob.eras.more"):
             text = table.get(key, "").lower()
             if code == "en":
@@ -523,6 +595,7 @@ def main() -> int:
     )).lower()
     roster_copy = {
         "PLAYER_GUIDE.md": collapse_ws(guide).lower(),
+        "KNOWN_ISSUES.md": collapse_ws(known_issues).lower(),
         "PLAYER_README.txt": collapse_ws(player_readme).lower(),
         "ITCH_BETA_KIT.md": collapse_ws(itch_beta_kit).lower(),
         "guide_strings.json": localized_copy,
@@ -543,6 +616,14 @@ def main() -> int:
         "a new turret, and a new special",
         "the turret of the chosen era",
         "den turm des gewählten zeitalters",
+        "four unit cards",
+        "4 unit cards",
+        "four units",
+        "4 units",
+        "vier einheitenkarten",
+        "4 einheiten",
+        "one per card",
+        "eine pro karte",
     )
     for name, content in roster_copy.items():
         if name != "guide_strings.json":
@@ -553,17 +634,49 @@ def main() -> int:
                    f"{name} does not state the dropped full-refund queue rule")
             expect("turrets" in content and "standing" in content,
                    f"{name} does not state that built turrets remain standing")
+            expect(re.search(r"three (?:shipped )?unit cards", content) is not None,
+                   f"{name} does not describe the three shipped unit cards")
+            expect(("`4`" in content or "- 4:" in content) and "reserved" in content,
+                   f"{name} does not document key 4 as reserved")
         for phrase in stale_roster_phrases:
             expect(phrase not in content,
                    f"{name} still contains stale era-roster wording: {phrase}")
 
+    for code, table in (("en", en), ("de", de)):
+        for key in ("glossary.era.body", "ob.eras.body", "lesson.advance.body",
+                    "lesson.mistakes.body"):
+            text = table.get(key, "").lower()
+            if code == "en":
+                expect(re.search(r"three (?:shipped )?(?:unit )?cards", text) is not None,
+                       f"en:{key} does not describe the three shipped unit cards")
+                expect("key 4" in text and "reserved" in text,
+                       f"en:{key} does not document key 4 as reserved")
+            else:
+                expect(re.search(r"drei (?:ausgelieferten )?(?:einheitenkarten|einheiten karten|karten)", text) is not None,
+                       f"de:{key} does not describe the three shipped unit cards")
+                expect("taste 4" in text and "reserviert" in text,
+                       f"de:{key} does not document key 4 as reserved")
+        for key, text in table.items():
+            if key.startswith(("pr.hint", "pr.mistake", "pr.recover")):
+                expect(re.search(r"\bR\b", text) is None,
+                       f"{code}:{key} still instructs the player to press R")
+        for key in ("pr.hint.advance", "pr.hint2.advance",
+                    "pr.mistake.falling_behind_era", "pr.recover.advance"):
+            expect("Enter" in table.get(key, ""),
+                   f"{code}:{key} does not instruct the player to press Enter")
+
     readme_expectations = {
-        "E": "sell a mounted turret",
+        "1 / 2 / 3": "train the current era's three shipped unit cards",
+        "4": "reserved by the shortcut map",
+        "Q / W / E": "buy the current era's three turret choices",
+        "- / +": "decrease / increase playback speed",
+        "Space": "pause or resume",
+        "Enter": "advance to the next era",
+        "Click or tap Sell": "sell a mounted turret",
+        "Click or tap the era special": "fire it when charged",
         "B": "reinforce the base",
-        "R": "advance to the next era",
-        "Space": "fire the era special",
         "V": "toggle combat effects",
-        "Esc": "pause or resume",
+        "Esc": "after the match ends",
         "F11": "toggle fullscreen",
     }
     for key, action_start in readme_expectations.items():
@@ -576,7 +689,9 @@ def main() -> int:
     stale_plaintext = [
         "- T: Buy a turret",
         "- E: Advance to the next era",
-        "- Space: Pause",
+        "- E: Sell a mounted turret",
+        "- Space: Fire the era special",
+        "- R: Advance to the next era",
         "- R: Restart",
     ]
     for stale in stale_plaintext:
@@ -585,8 +700,11 @@ def main() -> int:
     stale_markdown = [
         (r"^\|\s*`T`\s*\|\s*Buy", "T/Buy turret"),
         (r"`E`\s*\|\s*Advance", "E/Advance era"),
-        (r"`Space`\s*\|\s*Pause", "Space/Pause"),
+        (r"`E`\s*\|\s*Sell", "E/Sell turret"),
+        (r"`Space`\s*\|\s*Fire", "Space/Fire special"),
+        (r"`R`\s*\|\s*Advance", "R/Advance era"),
         (r"`R`\s*\|\s*Restart", "R/Restart"),
+        (r"`Q`,\s*`W`,\s*`T`\s*\|\s*Buy", "Q/W/T turret choices"),
     ]
     for pattern, label in stale_markdown:
         expect(re.search(pattern, guide, re.MULTILINE) is None,

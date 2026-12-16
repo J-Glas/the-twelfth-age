@@ -10,8 +10,9 @@ in `docs/release/RELEASE_BLOCKERS.md`.
 
 - Offline single-player lane warfare against the AI: train units, fight down one lane,
   destroy the enemy base, and restart or return to the menu after victory or defeat.
-- 12 eras, each offering exactly three units (Melee, Ranged, Heavy), three turret
-  choices and an era special, listed in the menus and field guide.
+- 12 eras, each shipping exactly three unit cards (Melee, Ranged, Heavy), three turret
+  choices and an era special, listed in the menus and field guide. Key `4` is reserved
+  by the shortcut map; no fourth unit card ships.
 - Age-of-War-1-style HUD: full-width bottom bar, icon + gold-price unit cards with
   `1`/`2`/`3` hotkey badges, and the enemy's gold and experience shown at the top.
 - True fullscreen without black side bars; Master/SFX/Ambience/Music volume sliders
@@ -37,20 +38,21 @@ in `docs/release/RELEASE_BLOCKERS.md`.
 | Input | Action |
 | --- | --- |
 | Left-click a unit card | Train that unit |
-| `1`, `2`, `3`, `4` | Train the current era's four unit cards |
+| `1`, `2`, `3` | Train the current era's three unit cards |
+| `4` | Reserved by the shortcut map; no fourth unit card ships |
 | Click a filled queue slot | Cancel the order for a full refund |
 | `A` / `D` or Left / Right Arrow | Pan the camera |
 | Mouse at the left/right screen edge | Pan the camera |
 | Drag the battlefield with a mouse button | Pan the camera |
 | Click or drag on the lane overview strip | Jump the camera along the lane |
 | `Q`, `W`, `E` | Buy the current era's three turret choices |
-| Left-click Sell | Sell a turret for a partial refund |
+| Click or tap Sell | Sell a turret for a partial refund |
 | `Space` | Pause/resume |
 | `-` / `+` | Decrease / increase playback speed in 0.25 steps (1.00x–4.00x) |
 | `Enter` | Advance to the next era |
 | `B` | Reinforce the base |
 | `V` | Toggle dust, debris, and damage-number effects |
-| Left-click the era special | Fire the era special |
+| Click or tap the era special | Fire the era special |
 | `Esc` | After a match ends, open the main menu |
 | `F11` | Toggle fullscreen |
 
@@ -128,7 +130,7 @@ advance; the current implementation does not subtract that XP.
 
 Advancing clears earlier-era units on both sides and fully refunds their queued
 orders. The advancing side immediately unlocks the new era's three units and
-three turret choices. Built turrets stay in place with their original stats.
+three turret choices. Built turrets stay standing with their original stats.
 
 ### Does the game save my progress?
 

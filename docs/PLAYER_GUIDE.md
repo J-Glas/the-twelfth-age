@@ -58,25 +58,27 @@ Everything important can also be clicked in the HUD.
 | Input | Action |
 | --- | --- |
 | Left-click a unit card | Pay for that unit and place it in the training queue |
-| `1`, `2`, `3`, `4` | Train the current era's four unit cards |
+| `1`, `2`, `3` | Train the current era's three unit cards |
+| `4` | Reserved by the shortcut map; no fourth unit card ships |
 | Left-click a filled queue slot | Cancel that order for a full refund |
 | `A` / `D` or Left / Right arrows | Pan the camera along the lane |
 | Mouse at the left or right window edge | Pan the camera |
 | Drag the battlefield with a mouse button | Pan the camera |
 | Click or drag the overview strip | Move the view along the whole lane |
 | `Q`, `W`, `E` | Buy the current era's three turret choices |
-| Left-click Sell | Sell a mounted turret for a partial refund |
+| Click or tap Sell | Sell a mounted turret for a partial refund |
 | `B` | Reinforce the base |
 | `-` / `+` | Decrease / increase playback speed in 0.25 steps (1.00x–4.00x) |
 | `Space` | Pause or resume |
 | `Enter` | Advance to the next era when you have enough experience |
-| Left-click the era special | Fire the era special when it is charged and affordable |
+| Click or tap the era special | Fire the era special when it is charged and affordable |
 | `V` | Toggle combat effects and damage numbers |
 | `Esc` | After the match, return to the main menu |
 | `F11` | Toggle fullscreen |
 
 The speed button beside the clock cycles playback speed; `-` and `+` move in
-0.25 steps from 1.00x to 4.00x. Speed does not change the simulation rules.
+0.25 steps from 1.00x to 4.00x, and the button wraps from 4.00x back to 1.00x.
+Speed does not change the simulation rules.
 Turret selling and the era special are mouse/touch actions, leaving `E` for the
 third turret and `Space` for pause.
 
@@ -136,9 +138,9 @@ its health ceiling and restores some of its current health.
 ## Eras and era advance
 
 The beta ladder has twelve eras. Every match starts in the Stone Age, and
-fighting your way up the ladder is the long arc of the game: each era offers
-four unit cards across the three roles, plus three turret choices and an
-era special.
+fighting your way up the ladder is the long arc of the game: each era ships
+three unit cards across the three roles, plus three turret choices and an
+era special. Key `4` is reserved by the shortcut map; no fourth unit card ships.
 
 | Era | Melee | Ranged | Heavy | Turret choices | Era special |
 | --- | --- | --- | --- | --- | --- |
@@ -175,7 +177,8 @@ Advancing an era:
 - re-dresses your base, turrets, battlefield, and HUD for the new era.
 
 Era advancement replaces the roster: each era offers exactly its
-own 4 unit cards (keys `1`-`4`) and 3 turret choices (keys `Q`/`W`/`E`). Advancing
+own three shipped unit cards (keys `1`-`3`) and 3 turret choices (keys `Q`/`W`/`E`).
+Key `4` is reserved by the shortcut map. Advancing
 clears earlier-era units still on the field on both sides and drops their
 queued orders for a full refund; turrets already built stay standing with
 their bought stats, but only the new era's turrets can be bought next.
