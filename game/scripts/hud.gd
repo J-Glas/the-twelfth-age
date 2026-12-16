@@ -4,6 +4,7 @@ class_name BattleHud
 const UI := preload("res://scripts/ui_theme.gd")
 const Pixel := preload("res://scripts/pixel_chrome.gd")
 const PREFS := preload("res://scripts/presentation_settings.gd")
+const Shortcuts := preload("res://scripts/keyboard_shortcuts.gd")
 
 ## The heads-up display. It reads the battle, never writes to it except through the
 ## battle's own public API, so the HUD cannot invent a rule the simulation does not have.
@@ -38,7 +39,7 @@ const DIM := Color(0.62, 0.65, 0.72)
 ## cap only stops the three-card bar from stretching each card into a banner.
 const ROSTER_WIDTH := 1256.0
 const ROSTER_GAP := 6
-const ROSTER_MAX_COLUMNS := 3
+const ROSTER_MAX_COLUMNS := 4
 const ROSTER_CARD_WIDTH_MAX := 260.0
 
 ## The era cue: one line across the very top edge, 20 px tall, shown for the seconds the data
@@ -53,14 +54,14 @@ const TOP_EDGE_Y := 26.0
 ## controls a new player needs first. It is shown once on a fresh profile and then remembered,
 ## so it reuses the existing one-line band instead of adding a screen or a box over the lane.
 const FIRST_RUN_HINT_SECONDS := 12.0
-const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-3 train  ·  Q/W/T turret  ·  "
-	+ "Space special  ·  R era  ·  A/D pan  ·  Esc pause")
+const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-4 train  ·  Q/W/E turret  ·  "
+	+ "Space pause  ·  Enter era  ·  +/- speed  ·  A/D pan")
 const HINT_SEEN_KEY := "battle_hint_seen"
 
 ## The Sell button's standing explanation, kept in one place so the refresh that appends the
 ## empty state ("no turret mounted") cannot drift from the text the button was built with.
 const SELL_TURRET_TOOLTIP := ("Sell your oldest mounted turret for 50% gold refund "
-	+ "and free its tower slot. Key E.")
+	+ "and free its tower slot. Mouse only; E buys the third turret.")
 
 ## Where the lane overview strip starts, and how much room the corner row may take before it
 ## shortens the strip. Both are geometry: the strip reports the camera, so it must neither run
@@ -331,13 +332,13 @@ func _build() -> void:
 	_timer.mouse_filter = Control.MOUSE_FILTER_PASS
 	_timer.custom_minimum_size = Vector2(52, 0)
 	_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_speed_button = _button(corner, "1x", func() -> void: _cycle_speed(),
+	_speed_button = _button(corner, "1.00x", func() -> void: _cycle_speed(),
 		"icon_attack_speed")
-	_speed_button.tooltip_text = ("Play at normal speed or at double speed. The simulation " \
-		+ "is the same at both; only how fast you watch it changes.")
-	_pause_button = _button(corner, "Pause", func() -> void: battle.toggle_pause())
-	_pause_button.tooltip_text = ("Stop the clock. Nothing moves and nothing is decided while " \
-		+ "the match is paused; the pause sheet opens with the settings. Key Esc.")
+	_speed_button.tooltip_text = ("Change playback speed from 1.00x to 4.00x in 0.25 steps. "
+		+ "Keys - and +. The simulation rules are the same at every speed.")
+	_pause_button = _button(corner, "Pause [Space]", func() -> void: battle.toggle_pause())
+	_pause_button.tooltip_text = ("Stop the clock. Nothing moves and nothing is decided while "
+		+ "the match is paused; the pause sheet opens with the settings. Key Space.")
 	_root.add_child(corner)
 	corner.reset_size()
 	_corner = corner
@@ -566,12 +567,12 @@ func _bottom_bar() -> void:
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	actions.add_child(spacer)
 	# Right group: the AoW1 evolve/special corner.
-	_era_button = _button(actions, "Era" if touch_ui() else "Era [R]", _advance_era, "icon_era")
+	_era_button = _button(actions, "Era" if touch_ui() else "Era [Enter]", _advance_era, "icon_era")
 	_era_button.tooltip_text = ("Reach the experience threshold to advance to the next era. "
 		+ "Experience comes from fighting, so the bank is not touched. Unlocks that era's "
 		+ "units and turrets, clears earlier-era units on the field (both sides) and "
 		+ "refunds their queued orders, and raises your base health pool. "
-		+ "Built turrets stay standing. Key R.")
+		+ "Built turrets stay standing. Key Enter.")
 	if _special_button != null:
 		actions.add_child(_special_button)
 	_sell_turret_button = _button(actions, "Sell" if touch_ui() else "Sell [E]", _sell_turret)
@@ -829,13 +830,13 @@ func _refresh_special() -> void:
 	var check := battle.can_use_special(Battle.SIDE_PLAYER)
 	var is_ok := bool(check["ok"])
 	if is_ok:
-		_special_button.text = special_name if touch_ui() else "[Space] %s" % special_name
+		_special_button.text = special_name
 	elif ready >= 1.0:
-		_special_button.text = ("%s (%dg)" % [special_name, int(row.get("cost", 0))]) if touch_ui() else "[Space] %s (%dg)" % [special_name, int(row.get("cost", 0))]
+		_special_button.text = "%s (%dg)" % [special_name, int(row.get("cost", 0))]
 	else:
-		_special_button.text = ("%s %d%%" % [special_name, int(ready * 100.0)]) if touch_ui() else "[Space] %s %d%%" % [special_name, int(ready * 100.0)]
+		_special_button.text = "%s %d%%" % [special_name, int(ready * 100.0)]
 	_special_button.disabled = not is_ok
-	_special_button.tooltip_text = ("%s - %d gold, %.0f second cooldown. %s Key Space." % [
+	_special_button.tooltip_text = ("%s - %d gold, %.0f second cooldown. %s Mouse or tap." % [
 		special_name, int(row.get("cost", 0)), float(row.get("cooldown", 0.0)),
 		String(row.get("blurb", ""))])
 	var fill: ColorRect = _special_button.get_meta("fill")
@@ -850,11 +851,18 @@ func _refresh_special() -> void:
 
 
 func _cycle_speed() -> void:
-	## 1x and 2x. The multiplier is applied to how much simulation time a frame consumes, so
-	## it changes how fast the match is watched and nothing about what it decides.
-	battle.time_scale = 2.0 if is_equal_approx(battle.time_scale, 1.0) else 1.0
+	if battle.time_scale >= 4.0:
+		_adjust_speed(-3)
+	else:
+		_adjust_speed(1)
+
+
+func _adjust_speed(direction: int) -> void:
+	## Presentation only: Battle.set_game_speed owns clamping and the 0.25-step ladder.
+	var next_speed := snappedf(battle.time_scale + float(direction) * 0.25, 0.25)
+	battle.call("set_game_speed", next_speed)
 	if _speed_button != null:
-		_speed_button.text = "%dx" % int(battle.time_scale)
+		_speed_button.text = "%.2fx" % battle.time_scale
 	_ui_sound("click")
 
 
@@ -894,7 +902,7 @@ func _build_pause_sheet() -> Control:
 	actions.name = "Actions"
 	actions.add_theme_constant_override("separation", 6)
 	column.add_child(actions)
-	_button(actions, "Resume (Esc)", func() -> void:
+	_button(actions, "Resume (Space)", func() -> void:
 		# Closing the sheet is the pack's "a menu is dismissed", and it is the one control that
 		# says so without a word (REQ-L06).
 		_ui_sound("back")
@@ -903,10 +911,10 @@ func _build_pause_sheet() -> Control:
 	_button(actions, "Main menu", func() -> void: _to_menu())
 
 	var keys_hint := _label(column,
-		"Keys: 1-3 Train | Q/W/T Turret | E Sell | Space Special | R Era | A/D Pan | Esc Pause | F11 Full",
+		"Keys: 1-4 Train | Q/W/E Turret | +/- Speed | Space Pause | Enter Era\n"
+		+ "B Reinforce | V Effects | A/D Pan | F11 Full",
 		DIM, 13)
-	# An era offers exactly its own three units and three turrets (issue #170), so the
-	# printed keys are the whole offer in every era: 1-3 train, Q/W/T buy a turret choice.
+	# The pause help mirrors the canonical keyboard map used for dispatch and onboarding.
 	keys_hint.name = "KeysHint"
 
 	var rule := ColorRect.new()
@@ -1433,72 +1441,54 @@ func _input(event: InputEvent) -> void:
 
 
 func _handle_keys() -> void:
-	if _just_pressed("escape", KEY_ESCAPE):
-		handle_key_code(KEY_ESCAPE)
-		return
-	if _just_pressed("f11", KEY_F11):
-		handle_key_code(KEY_F11)
-	if _just_pressed("space", KEY_SPACE):
-		handle_key_code(KEY_SPACE)
-	# The shortcuts are the ones the cards print, so the key a player reads on a card is the
-	# key that trains it (REQ-I03): both come from the same declaration in balance.json.
-	for card in _cards:
-		var code := RosterCard.keycode_for(card.shortcut)
-		if code >= 0 and _just_pressed("shortcut_%s" % card.shortcut, code):
+	# One canonical map owns both polling and dispatch: a key cannot answer to two actions.
+	for action in Shortcuts.BINDINGS:
+		var code: int = Shortcuts.BINDINGS[action]
+		if _just_pressed(action, code):
 			handle_key_code(code)
-	# The turret choices' keys (Q/W/T, declared in balance.json) buy their turret the same
-	# way: read from the declaration, so the buttons and the keyboard cannot drift apart.
-	for slot in range(battle.data.turret_shortcut_keys().size()):
-		var turret_key := battle.data.turret_shortcut_for_slot(slot)
-		var turret_code := RosterCard.keycode_for(turret_key)
-		if turret_code >= 0 and _just_pressed("turret_%s" % turret_key, turret_code):
-			handle_key_code(turret_code)
-	for code in [KEY_R, KEY_E, KEY_B, KEY_V]:
-		if _just_pressed("key_%d" % code, code):
-			handle_key_code(code)
+			return
 
 
 func handle_key_code(code: int) -> bool:
 	if battle == null:
 		return false
 	_dismiss_first_run_hint()
-	if code == KEY_ESCAPE:
-		if battle.ended:
-			_to_menu()
-		else:
-			battle.toggle_pause()
-			_ui_sound("click" if battle.paused else "back")
+	if code == KEY_ESCAPE and battle.ended:
+		_to_menu()
 		return true
-	if code == KEY_F11:
-		_toggle_fullscreen()
+	if code == Shortcuts.BINDINGS["pause"]:
+		battle.toggle_pause()
+		_ui_sound("click" if battle.paused else "back")
 		return true
-	if code == KEY_SPACE:
-		_use_special()
-		return true
-	if code == KEY_R:
+	if code == Shortcuts.BINDINGS["advance"]:
 		_advance_era()
 		return true
-	# The primary turret choice keeps its long-standing key: Q buys it exactly as it
-	# always did. The remaining choices follow the declared turret shortcuts (W/T).
-	if code == KEY_Q:
-		_buy_turret(0)
+	if code == Shortcuts.BINDINGS["speed_down"]:
+		_adjust_speed(-1)
 		return true
-	for slot in range(battle.data.turret_shortcut_keys().size()):
-		if RosterCard.keycode_for(battle.data.turret_shortcut_for_slot(slot)) == code:
-			_buy_turret(slot)
-			return true
-	if code == KEY_E:
-		_sell_turret()
+	if code == Shortcuts.BINDINGS["speed_up"]:
+		_adjust_speed(1)
 		return true
-	if code == KEY_B:
+	if code == Shortcuts.BINDINGS["reinforce"]:
 		_upgrade_base()
 		return true
-	if code == KEY_V:
+	if code == Shortcuts.BINDINGS["effects"]:
 		_toggle_effects()
 		return true
-	for card in _cards:
-		if RosterCard.keycode_for(card.shortcut) == code:
-			_train(card.unit_id)
+	if code == Shortcuts.BINDINGS["fullscreen"]:
+		_toggle_fullscreen()
+		return true
+	# Cards print the same 1-4 / Q-W-E declarations used by recruitment data. The map
+	# fixes those keys; checking the live cards catches a data/help drift rather than
+	# silently assigning a different action to a printed key.
+	for slot in range(4):
+		if code == Shortcuts.BINDINGS["train_%d" % (slot + 1)]:
+			if slot < _cards.size():
+				_train(_cards[slot].unit_id)
+			return true
+	for slot in range(3):
+		if code == Shortcuts.BINDINGS["turret_%d" % (slot + 1)]:
+			_buy_turret(slot)
 			return true
 	return false
 
@@ -1802,15 +1792,15 @@ func _refresh_era_button() -> void:
 		+ "fighting, so the bank is not touched. Unlocks that era's units and turrets, "
 		+ "clears earlier-era units on the field (both sides) and refunds their queued "
 		+ "orders, and raises your base health pool. Built turrets stay standing. "
-		+ "Key R.") % [next_name, int(needed)]
+		+ "Key Enter.") % [next_name, int(needed)]
 	var check := battle.can_advance_era(Battle.SIDE_PLAYER)
 	var xp := int(battle.experience(Battle.SIDE_PLAYER))
 	# The face says how close the experience is; the enabled state follows the battle's
 	# verdict, so a paused or ended match greys a READY button instead of relabelling it.
 	if xp >= int(needed):
-		_era_button.text = "Advance READY" if touch_ui() else "Advance [R] READY"
+		_era_button.text = "Advance READY" if touch_ui() else "Advance [Enter] READY"
 	else:
-		_era_button.text = ("Era %d/%d XP" % [xp, int(needed)]) if touch_ui() else "Era [R] %d/%d XP" % [xp, int(needed)]
+		_era_button.text = ("Era %d/%d XP" % [xp, int(needed)]) if touch_ui() else "Era [Enter] %d/%d XP" % [xp, int(needed)]
 	_era_button.disabled = not bool(check["ok"])
 
 

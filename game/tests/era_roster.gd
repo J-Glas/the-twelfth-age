@@ -60,12 +60,13 @@ func _test_data_tables(data: GameData) -> void:
 			== String(era.get("turret", "")),
 			"issue-170 era %d primary turret is its first choice" % era_index)
 	var keys: Array = data.recruitment().get("shortcut_keys", [])
-	check(keys.size() == 3 and String(keys[0]) == "1" and String(keys[1]) == "2"
-		and String(keys[2]) == "3", "issue-170 unit shortcuts are exactly 1/2/3", str(keys))
+	check(keys.size() == 4 and String(keys[0]) == "1" and String(keys[1]) == "2"
+		and String(keys[2]) == "3" and String(keys[3]) == "4",
+		"crunch unit shortcuts are exactly 1/2/3/4", str(keys))
 	var turret_keys: Array = data.turret_shortcut_keys()
 	check(turret_keys.size() == 3 and String(turret_keys[0]) == "Q"
-		and String(turret_keys[1]) == "W" and String(turret_keys[2]) == "T",
-		"issue-170 turret shortcuts are exactly Q/W/T", str(turret_keys))
+		and String(turret_keys[1]) == "W" and String(turret_keys[2]) == "E",
+		"crunch turret shortcuts are exactly Q/W/E", str(turret_keys))
 
 
 func _test_match_walk(data: GameData) -> void:
@@ -242,8 +243,8 @@ func _assert_era_offer(battle: Battle, data: GameData, era_index: int, tag: Stri
 			card_keys.append(String(card.shortcut))
 		check(card_ids == data.roster(era_index),
 			"%s HUD shows exactly the current era's 3 unit cards" % tag, str(card_ids))
-		check(card_keys == ["1", "2", "3"],
-			"%s HUD card keys are 1/2/3" % tag, str(card_keys))
+		check(card_keys == Array(data.recruitment().get("shortcut_keys", [])).slice(0, card_ids.size()),
+			"%s HUD card keys follow the declared unit shortcuts" % tag, str(card_keys))
 		var buttons: Array = battle.hud.turret_buttons()
 		var button_ids: Array = []
 		var button_keys: Array = []
@@ -253,8 +254,8 @@ func _assert_era_offer(battle: Battle, data: GameData, era_index: int, tag: Stri
 		check(button_ids == turret_ids,
 			"%s HUD shows exactly the current era's 3 turret choices" % tag,
 			str(button_ids))
-		check(button_keys == ["Q", "W", "T"],
-			"%s HUD turret keys are Q/W/T" % tag, str(button_keys))
+		check(button_keys == ["Q", "W", "E"],
+			"%s HUD turret keys are Q/W/E" % tag, str(button_keys))
 	if hud_built:
 		# _assert_advance_clears already paid for the immediate-train check; the HUD
 		# asserts above ran on the signal rebuild plus this refresh.
