@@ -16,6 +16,8 @@ For every in-scope sheet, cycle and team it asserts:
   * no silhouette pixel clipped at the left/top/right cell edge (bottom edge is
     allowed only for death, whose corpse rests on the canvas floor);
   * idle/walk ground contact: bounding-box bottom spread within a cycle <= 1 px;
+  * attack/hit ground contact: per sheet+team, every attack and hit frame's
+    bounding-box bottom equals the idle bounding-box bottom (death exempt);
   * a dark ink contour: >= 85% of non-team edge pixels darker than luma 95;
   * palette detail: >= 7 opaque colours per frame (flat silhouette fails);
   * colourblind-safe team marking: saturated blue pixels in blue takes and
@@ -132,6 +134,7 @@ def main() -> int:
 
     total_bytes = 0
     frame_total = 0
+    idle_bottoms: dict[tuple[str, str], list[int]] = {}
     for art in sheets:
         entry = manifest_units.get(art)
         check(entry is not None, f"{art} is in the shipped units manifest")
@@ -197,6 +200,15 @@ def main() -> int:
                     check(max(bottoms) - min(bottoms) <= 1,
                           f"{art}/{cycle}/{team} feet stay planted (bottom spread <= 1 px)",
                           f"bottoms {bottoms}")
+                if cycle == "idle":
+                    idle_bottoms[(art, team)] = [row["bbox"][3] for row in stats]
+                if cycle in ("attack", "hit"):
+                    bottoms = [row["bbox"][3] for row in stats]
+                    reference = idle_bottoms.get((art, team), [])
+                    check(bool(reference) and len(set(reference)) == 1
+                          and all(bottom == reference[0] for bottom in bottoms),
+                          f"{art}/{cycle}/{team} bbox bottom equals the idle bottom",
+                          f"bottoms {bottoms}, idle bottoms {reference}")
                 weakest_edge = min(row["edge_dark_share"] for row in stats)
                 check(weakest_edge >= MIN_EDGE_DARK_SHARE,
                       f"{art}/{cycle}/{team} dark ink contour on the silhouette edge",

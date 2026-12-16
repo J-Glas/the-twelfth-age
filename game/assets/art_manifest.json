@@ -2508,10 +2508,10 @@
    "status": "PROVISIONAL"
   },
   "ui/portraits/arcane_alchemist.png": {
-   "bytes": 649,
+   "bytes": 667,
    "origin": "local_generation",
    "phase": "phase12",
-   "sha256": "0b9794b2f2560002ebace68638832bc561c24da76798e0827af6ccc5abda186a",
+   "sha256": "755e42c47aa6958e34794c39cb8a734764ba311a38b17efb743f544f353698c8",
    "status": "PROVISIONAL"
   },
   "ui/portraits/arcane_automaton.png": {
@@ -2543,10 +2543,10 @@
    "status": "PROVISIONAL"
   },
   "ui/portraits/mythic_sun_archer.png": {
-   "bytes": 672,
+   "bytes": 677,
    "origin": "local_generation",
    "phase": "phase12",
-   "sha256": "fe27a7cde7fe1316de923f6e7cdd131799fe8ce0b2230f9a8c54efa095599dc9",
+   "sha256": "216f3fdfdf79f97b3722a49c6818a112a1f52503a949d3f433a29a6fd5379b10",
    "status": "PROVISIONAL"
   },
   "ui/portraits/orbital_blade.png": {

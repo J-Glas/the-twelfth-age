@@ -21,10 +21,13 @@ blue/orange team marking is preserved pixel for pixel):
     breathing cycle (upper body inhale/exhale over a fixed waist, legs and
     feet pixel-identical in every frame, so nothing slides);
   * attack secondary motion: windup/strike/recovery upper-body offsets plus a
-    two-pixel weapon streak on the strike frame;
-  * clip cleanup: standing cycles are shifted as a whole cycle so no weapon
-    tip touches the cell edge, walk sword tips below the ground line are
-    trimmed, death frames are re-seated inside the cell;
+    two-pixel weapon streak on the strike frame, added after shading so the
+    streak keeps its lightest steel colour instead of becoming ink;
+  * clip cleanup: standing cycles keep the sheet's standing ground line (the
+    idle bbox bottom per sheet+team) -- top-edge weapon-tip pixels are dropped
+    rather than dy-shifting the cycle away from that line, sideways overflow
+    is shifted as a whole cycle, walk sword tips below the ground line are
+    trimmed, and death frames are re-seated inside the cell;
   * shading: vertical luminance bands (dimmer toward the feet) plus a lit
     second row under top edges;
   * outline: every non-team silhouette edge pixel becomes the frame's ink
@@ -64,7 +67,7 @@ CRUNCH_DIR = ROOT / "docs" / "crunch"
 CYCLES = ("idle", "walk", "attack", "hit", "death")
 TEAMS = ("blue", "orange")
 CELL = 64
-VERSION = 1
+VERSION = 2
 ERA_COUNT = 6
 ATTACK_OFFSETS = (0, -1, 1, 0, -1)
 BLUE_TEAM_RGB = (36, 96, 214)
@@ -226,8 +229,46 @@ def shade_and_outline(grid):
     return result
 
 
-def declip_cycle(frames, cycle: str):
-    """Re-seat a cycle inside the cell without tearing its frames apart."""
+def drop_top_edge(grid):
+    """Drop row-0 pixels (weapon tips touching the top edge) in place."""
+    return [[TRANSPARENT] * CELL if y < 1 else row[:]
+            for y, row in enumerate(grid)]
+
+
+def shift_vertical_drop(grid, dy: int):
+    """Shift a frame vertically by dy, dropping pixels that leave the cell."""
+    if dy == 0:
+        return [row[:] for row in grid]
+    result = [[TRANSPARENT] * CELL for _ in range(CELL)]
+    for y in range(CELL):
+        for x in range(CELL):
+            pixel = grid[y][x]
+            if pixel[3] > 30:
+                ny = y + dy
+                if 0 <= ny < CELL:
+                    result[ny][x] = pixel
+    return result
+
+
+def standing_ground(frames) -> int:
+    """The sheet's standing ground line: the idle bbox bottom per sheet+team."""
+    bottoms = []
+    for grid in frames:
+        prepared = trim_below_ground(grid) if bbox(grid)[3] > CELL - 1 else grid
+        bottoms.append(bbox(prepared)[3])
+    counts = Counter(bottoms)
+    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))[0][0]
+
+
+def declip_cycle(frames, cycle: str, ground: int | None = None):
+    """Re-seat a cycle inside the cell without tearing its frames apart.
+
+    Non-death cycles keep the standing ground line (`ground`, the idle bbox
+    bottom for the sheet+team): a top-edge clip is fixed by dropping the
+    offending top-row/weapon-tip pixels, never by dy-shifting the whole cycle
+    in a way that moves its bbox bottom away from `ground`. Death is exempt
+    and re-seated freely inside the cell.
+    """
     if cycle == "death":
         seated = []
         for grid in frames:
@@ -238,18 +279,24 @@ def declip_cycle(frames, cycle: str):
         return seated
     frames = [trim_below_ground(grid) if bbox(grid)[3] > CELL - 1 else grid
               for grid in frames]
+    frames = [drop_top_edge(grid) for grid in frames]
+    if ground is not None:
+        aligned = []
+        for grid in frames:
+            placed = shift_vertical_drop(grid, ground - bbox(grid)[3])
+            aligned.append(drop_top_edge(placed))
+        frames = aligned
     boxes = [bbox(grid) for grid in frames]
     union = (min(b[0] for b in boxes), min(b[1] for b in boxes),
              max(b[2] for b in boxes), max(b[3] for b in boxes))
     dx = -(union[2] - (CELL - 2)) if union[2] > CELL - 2 else 0
-    dy = (1 - union[1]) if union[1] < 1 else 0
-    if union[0] + dx < 1 or union[2] + dx > CELL - 1 or union[1] + dy < 1 \
-            or union[3] + dy > CELL - 1:
+    if union[0] + dx < 1 or union[2] + dx > CELL - 1 or union[1] < 1 \
+            or union[3] > CELL - 1:
         raise SystemExit(f"{cycle}: cycle union {union} does not fit with a 1 px margin")
-    return [shift_all(grid, dx, dy) for grid in frames]
+    return [shift_all(grid, dx, 0) for grid in frames]
 
 
-def process_cycle(frames, cycle: str):
+def process_cycle(frames, cycle: str, ground: int | None = None):
     if cycle == "idle" and len(frames) >= 2:
         waist = waist_of(frames[0])
         base_a, base_b = frames[0], frames[1]
@@ -261,11 +308,18 @@ def process_cycle(frames, cycle: str):
         for index, grid in enumerate(frames):
             offset = ATTACK_OFFSETS[index] if index < len(ATTACK_OFFSETS) else 0
             moved.append(shift_upper(grid, offset, waist_of(grid)))
-        if len(moved) >= 3:
-            moved[2] = add_swoosh(moved[2])
         frames = moved
-    frames = declip_cycle(frames, cycle)
-    return [shade_and_outline(grid) for grid in frames]
+    frames = declip_cycle(frames, cycle, ground)
+    frames = [shade_and_outline(grid) for grid in frames]
+    if cycle == "attack" and len(frames) >= 3:
+        # Swoosh after shading (then declip again) so the strike-frame
+        # extension pixels keep the lightest steel colour instead of
+        # becoming ink-coloured edge pixels in shade_and_outline. Shading
+        # alone never moves pixels, so only the swoosh needs a second declip
+        # (re-declipping death would fight its exempt bottom edge).
+        frames[2] = add_swoosh(frames[2])
+        frames = declip_cycle(frames, cycle, ground)
+    return frames
 
 
 def sheet_paths(art: str, cycle: str, team: str) -> list[Path]:
@@ -395,12 +449,16 @@ def load_done() -> dict:
 def process_sheet(art: str) -> dict:
     before = sheet_bytes(art)
     written = 0
-    for cycle in CYCLES:
-        for team in TEAMS:
+    for team in TEAMS:
+        idle_paths = sheet_paths(art, "idle", team)
+        if not idle_paths:
+            raise SystemExit(f"{art}/idle/{team}: no staged frames")
+        ground = standing_ground([load_grid(path) for path in idle_paths])
+        for cycle in CYCLES:
             paths = sheet_paths(art, cycle, team)
             if not paths:
                 raise SystemExit(f"{art}/{cycle}/{team}: no staged frames")
-            frames = process_cycle([load_grid(p) for p in paths], cycle)
+            frames = process_cycle([load_grid(p) for p in paths], cycle, ground)
             for path, grid in zip(paths, frames):
                 save_grid(grid, path)
                 written += 1
@@ -427,8 +485,10 @@ def write_report(sheets: list[str], done: dict, portraits: list[str]) -> None:
         "Orbital sheets (later eras) are untouched.",
         "",
         "Detail applied: idle breathing cycle (legs pixel-identical, no sliding), "
-        "attack windup/strike offsets with a weapon streak, cell-edge clip cleanup "
-        "(whole-cycle re-seating, walk ground-line trim, death re-seating), vertical "
+        "attack windup/strike offsets with a steel weapon streak (added after "
+        "shading so it stays light steel, not ink), cell-edge clip cleanup "
+        "(ground-line-preserving top-row tip trim, sideways whole-cycle shift, "
+        "walk ground-line trim, death re-seating), vertical "
         "luminance band shading plus a lit top row, and a strengthened dark ink "
         "outline. Shading is luminance-only and team pixels are preserved exactly, "
         "so blue/orange marking stays colourblind-safe (never red/green).",

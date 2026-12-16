@@ -1,43 +1,5 @@
 {
  "_about": "Staged from the pixel-art package in the art repository by pipelines/phase11_pixel_assets.py. Files are cut from the package's 64x64 sheets; nothing here was drawn in this repository. `package_hashes` states whether the package's own manifest reproduced before staging.",
- "crunch_detail_pass": {
-  "date": "2026-12-16",
-  "generator": "pipelines/crunch_era16_detail.py",
-  "note": "Detail pass over the staged frames: idle breathing and attack secondary motion, clip cleanup, luminance band shading and ink outline. Ship via scripts/sync_game_assets.py; verify with tests/crunch_era16_asset_check.py.",
-  "sheets": {
-   "arcane_melee": {
-    "bytes_after": 51121,
-    "bytes_before": 41250,
-    "frames": 48
-   },
-   "arcane_ranged": {
-    "bytes_after": 50646,
-    "bytes_before": 40365,
-    "frames": 48
-   },
-   "arcane_siege": {
-    "bytes_after": 51878,
-    "bytes_before": 40736,
-    "frames": 48
-   },
-   "mythic_melee": {
-    "bytes_after": 48404,
-    "bytes_before": 41785,
-    "frames": 48
-   },
-   "mythic_ranged": {
-    "bytes_after": 57113,
-    "bytes_before": 46676,
-    "frames": 48
-   },
-   "mythic_siege": {
-    "bytes_after": 47736,
-    "bytes_before": 40009,
-    "frames": 48
-   }
-  },
-  "version": 1
- },
  "package": {
   "frame_layout": {
    "cell": 64,
@@ -109,27 +71,27 @@
   },
   "arcane_ranged": {
    "cells": 48,
-   "drawn_pixels": 46182,
+   "drawn_pixels": 46176,
    "package_unit": "medieval_archer"
   },
   "arcane_siege": {
    "cells": 48,
-   "drawn_pixels": 45304,
+   "drawn_pixels": 45324,
    "package_unit": "medieval_knight"
   },
   "mythic_melee": {
    "cells": 48,
-   "drawn_pixels": 40692,
+   "drawn_pixels": 40708,
    "package_unit": "prehistoric_melee"
   },
   "mythic_ranged": {
    "cells": 48,
-   "drawn_pixels": 51792,
+   "drawn_pixels": 51844,
    "package_unit": "prehistoric_ranged"
   },
   "mythic_siege": {
    "cells": 48,
-   "drawn_pixels": 44444,
+   "drawn_pixels": 44442,
    "package_unit": "classical_shieldbearer"
   },
   "orbital_melee": {
