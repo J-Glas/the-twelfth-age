@@ -73,10 +73,50 @@ def extract_function_body(source: str, name: str) -> str:
     return match.group(0) if match else ""
 
 
-def extract_static_function_body(source: str, name: str) -> str:
-    match = re.search(rf"^static func {re.escape(name)}\b.*?(?=^(?:static )?func |\Z)",
-                      source, re.M | re.S)
-    return match.group(0) if match else ""
+def _strip_gdscript_comments(source: str) -> str:
+    """Remove GDScript `#` comments, preserving `#` inside string literals."""
+    out: list[str] = []
+    quote: str | None = None
+    escaped = False
+    i = 0
+    while i < len(source):
+        if quote is not None:
+            if escaped:
+                out.append(source[i])
+                escaped = False
+                i += 1
+                continue
+            if source[i] == "\\" and len(quote) == 1:
+                out.append(source[i])
+                escaped = True
+                i += 1
+                continue
+            if source.startswith(quote, i):
+                out.append(quote)
+                i += len(quote)
+                quote = None
+                continue
+            out.append(source[i])
+            i += 1
+            continue
+        if source.startswith('"""', i) or source.startswith("'''", i):
+            quote = source[i:i + 3]
+            out.append(quote)
+            i += 3
+            continue
+        ch = source[i]
+        if ch in ("'", '"'):
+            quote = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "#":
+            while i < len(source) and source[i] != "\n":
+                i += 1
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
 
 
 def numeric_consts(source: str) -> dict[str, float]:
@@ -107,7 +147,8 @@ def evaluate_speed(battle_src: str) -> dict:
     if not body:
         failures.append("set_game_speed has no extractable body")
         return _result(failures)
-    if "time_scale" not in body:
+    body = _strip_gdscript_comments(body)
+    if not re.search(r"(?<![\w.])time_scale\s*=(?!=)", body):
         failures.append("set_game_speed never assigns time_scale (the sim speed)")
     values = {float(v) for v in re.findall(r"(?<![\w.])(\d+\.\d+|\d+)(?![\w])", body)}
     consts = numeric_consts(battle_src)
@@ -128,33 +169,107 @@ def evaluate_speed(battle_src: str) -> dict:
 # Area: 4 units per age x 12 ages
 # --------------------------------------------------------------------------
 
+def _integer_index(value: object) -> int | None:
+    """`value` as an era index, or None if it is not a genuine integer index.
+
+    Bools (a subclass of int), null, strings (numeric or not) and other
+    non-numeric types are malformed here rather than coerced, so a malformed
+    era_index/index yields a FAIL detail instead of a crash or a silent pass.
+    Integral floats (JSON `0.0`) are accepted as the same numeric value.
+    """
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    return None
+
+
 def evaluate_roster(ages: dict, units: dict) -> dict:
     failures: list[str] = []
-    eras = ages.get("eras", []) if isinstance(ages, dict) else []
-    rows = units.get("units", []) if isinstance(units, dict) else []
-    by_id = {row.get("id"): row for row in rows if isinstance(row, dict)}
+    if isinstance(ages, dict):
+        eras_raw = ages.get("eras", [])
+    else:
+        failures.append(f"ages data is not an object: {ages!r}")
+        eras_raw = []
+    if isinstance(units, dict):
+        rows_raw = units.get("units", [])
+    else:
+        failures.append(f"units data is not an object: {units!r}")
+        rows_raw = []
+    eras = eras_raw if isinstance(eras_raw, list) else []
+    if not isinstance(eras_raw, list):
+        failures.append(f"ages eras is not a list: {eras_raw!r}")
+    rows = rows_raw if isinstance(rows_raw, list) else []
+    if not isinstance(rows_raw, list):
+        failures.append(f"units list is not a list: {rows_raw!r}")
+    by_id: dict[object, dict] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            failures.append(f"unit row is not an object: {row!r}")
+            continue
+        unit_id = row.get("id")
+        if unit_id is None:
+            failures.append(f"unit row declares no id: {row!r}")
+            continue
+        try:
+            hash(unit_id)
+        except TypeError:
+            failures.append(f"unit row has unhashable id: {unit_id!r}")
+            continue
+        by_id[unit_id] = row
     if len(eras) != EXPECTED_AGES:
         failures.append(f"expected {EXPECTED_AGES} ages, found {len(eras)}")
     for era in eras:
+        if not isinstance(era, dict):
+            failures.append(f"era row is not an object: {era!r}")
+            continue
         era_id = era.get("id", "?")
-        roster = era.get("units", []) or []
+        roster_raw = era.get("units", [])
+        if isinstance(roster_raw, list):
+            roster = roster_raw
+        else:
+            failures.append(f"era {era_id} roster is not a list: {roster_raw!r}")
+            roster = []
         if len(roster) != EXPECTED_UNITS_PER_AGE:
             failures.append(
                 f"era {era_id} fields {len(roster)} units, contract needs "
                 f"{EXPECTED_UNITS_PER_AGE}: {roster}")
-        if len(set(roster)) != len(roster):
+        hashable_roster: list[object] = []
+        for entry in roster:
+            try:
+                hash(entry)
+            except TypeError:
+                failures.append(f"era {era_id} roster entry is unhashable: {entry!r}")
+            else:
+                hashable_roster.append(entry)
+        if len(set(hashable_roster)) != len(hashable_roster):
             failures.append(f"era {era_id} roster has duplicate units: {roster}")
+        era_index = _integer_index(era.get("index"))
+        if era_index is None:
+            failures.append(
+                f"era {era_id} index {era.get('index')!r} is not a valid integer index")
         for unit_id in roster:
+            try:
+                hash(unit_id)
+            except TypeError:
+                continue
             row = by_id.get(unit_id)
             if row is None:
                 failures.append(f"era {era_id} unit {unit_id} missing from units.json")
                 continue
-            if int(row.get("era_index", -1)) != int(era.get("index", -2)):
+            unit_era_index = _integer_index(row.get("era_index"))
+            if unit_era_index is None:
+                failures.append(f"{unit_id} era_index {row.get('era_index')!r} "
+                                "is not a valid integer index")
+            elif era_index is not None and unit_era_index != era_index:
                 failures.append(f"{unit_id} era_index {row.get('era_index')} "
                                 f"does not match era {era_id} index {era.get('index')}")
-            if not str(row.get("role", "")):
+            if not isinstance(row.get("role"), str) or not row.get("role"):
                 failures.append(f"{unit_id} declares no role")
-            if not (isinstance(row.get("cost"), (int, float)) and row.get("cost", 0) > 0):
+            cost = row.get("cost")
+            if isinstance(cost, bool) or not isinstance(cost, (int, float)) or not cost > 0:
                 failures.append(f"{unit_id} declares no positive cost: {row.get('cost')!r}")
     return _result(failures)
 
@@ -225,7 +340,7 @@ COST_BADGE_RE = re.compile(r"cost_?.*badge|badge.*cost|price_?.*badge", re.I)
 def _badge_parts(src: str, pattern: re.Pattern) -> list[str]:
     """Variables whose name (or node `name = "..."`) matches `pattern`, that are
     created controls, theme-styled and actually added to the tree."""
-    created = {m.group(1) for m in re.finditer(r"(\w+)\s*=\s*\w+\.new\(\)", src)}
+    created = {m.group(1) for m in re.finditer(r"(\w+)\s*:?=\s*\w+\.new\(\)", src)}
     node_names: dict[str, str] = {}
     for m in re.finditer(r'(\w+)\.name\s*=\s*"([^"]+)"', src):
         node_names[m.group(1)] = m.group(2)

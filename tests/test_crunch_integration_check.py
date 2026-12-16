@@ -43,6 +43,17 @@ func set_game_speed(value: float) -> void:
 \ttime_scale = clampf(value, 1.0, 4.0)
 """
 
+BAD_BATTLE_MENTION_ONLY = """
+func set_game_speed(value: float) -> void:
+\t# time_scale = clampf(round(value / 0.25) * 0.25, 1.0, 4.0)
+\tprint(time_scale)
+"""
+
+BAD_BATTLE_COMMENT_LITERALS_ONLY = """
+func set_game_speed(value: float) -> void:
+\ttime_scale = value # clampf(round(value / 0.25) * 0.25, 1.0, 4.0)
+"""
+
 GOOD_HUD_KEYS = """
 func handle_key_code(code: int) -> bool:
 \tif code == KEY_SPACE:
@@ -120,6 +131,23 @@ class SpeedStepsTest(unittest.TestCase):
         result = cic.evaluate_speed(BAD_BATTLE_NO_STEP)
         self.assertEqual(result["status"], "FAIL")
 
+    def test_mention_only_body_fails(self) -> None:
+        result = cic.evaluate_speed(BAD_BATTLE_MENTION_ONLY)
+        self.assertEqual(result["status"], "FAIL", result["details"])
+        self.assertTrue(
+            any("never assigns time_scale" in detail for detail in result["details"]),
+            result["details"])
+
+    def test_comment_literals_only_body_fails(self) -> None:
+        result = cic.evaluate_speed(BAD_BATTLE_COMMENT_LITERALS_ONLY)
+        self.assertEqual(result["status"], "FAIL", result["details"])
+        self.assertFalse(
+            any("never assigns time_scale" in detail for detail in result["details"]),
+            result["details"])
+        self.assertTrue(
+            any("lack minimum 1.0" in detail for detail in result["details"]),
+            result["details"])
+
 
 class RosterTest(unittest.TestCase):
     def test_four_per_age_passes(self) -> None:
@@ -139,6 +167,69 @@ class RosterTest(unittest.TestCase):
         ages, units = good_ages_units(4)
         ages["eras"][0]["units"][1] = ages["eras"][0]["units"][0]
         self.assertEqual(cic.evaluate_roster(ages, units)["status"], "FAIL")
+
+    def test_null_era_index_fails_without_exception(self) -> None:
+        ages, units = good_ages_units(4)
+        units["units"][0]["era_index"] = None
+        result = cic.evaluate_roster(ages, units)
+        self.assertEqual(result["status"], "FAIL", result["details"])
+        self.assertTrue(
+            any("era_index" in detail for detail in result["details"]),
+            result["details"])
+
+    def test_string_era_index_fails_without_exception(self) -> None:
+        ages, units = good_ages_units(4)
+        units["units"][0]["era_index"] = "0"
+        result = cic.evaluate_roster(ages, units)
+        self.assertEqual(result["status"], "FAIL", result["details"])
+        self.assertTrue(
+            any("era_index" in detail for detail in result["details"]),
+            result["details"])
+
+    def test_bool_era_index_fails_without_exception(self) -> None:
+        ages, units = good_ages_units(4)
+        units["units"][4]["era_index"] = True
+        result = cic.evaluate_roster(ages, units)
+        self.assertEqual(result["status"], "FAIL", result["details"])
+        self.assertTrue(
+            any("era_index" in detail for detail in result["details"]),
+            result["details"])
+
+    def test_non_dict_era_fails_without_exception(self) -> None:
+        ages, units = good_ages_units(4)
+        ages["eras"][0] = "not-an-era"
+        result = cic.evaluate_roster(ages, units)
+        self.assertEqual(result["status"], "FAIL", result["details"])
+        self.assertTrue(
+            any("era row is not an object" in detail for detail in result["details"]),
+            result["details"])
+
+    def test_unhashable_roster_entry_fails_without_exception(self) -> None:
+        ages, units = good_ages_units(4)
+        ages["eras"][0]["units"][0] = ["ghost_unit"]
+        result = cic.evaluate_roster(ages, units)
+        self.assertEqual(result["status"], "FAIL", result["details"])
+        self.assertTrue(
+            any("unhashable" in detail for detail in result["details"]),
+            result["details"])
+
+    def test_non_list_roster_fails_without_exception(self) -> None:
+        ages, units = good_ages_units(4)
+        ages["eras"][0]["units"] = "u0_0"
+        result = cic.evaluate_roster(ages, units)
+        self.assertEqual(result["status"], "FAIL", result["details"])
+        self.assertTrue(
+            any("roster is not a list" in detail for detail in result["details"]),
+            result["details"])
+
+    def test_non_dict_unit_row_fails_without_exception(self) -> None:
+        ages, units = good_ages_units(4)
+        units["units"].append("junk-row")
+        result = cic.evaluate_roster(ages, units)
+        self.assertEqual(result["status"], "FAIL", result["details"])
+        self.assertTrue(
+            any("unit row is not an object" in detail for detail in result["details"]),
+            result["details"])
 
 
 class ShortcutsTest(unittest.TestCase):
@@ -178,8 +269,24 @@ func setup() -> void:
 \tbutton.text = "[%s]  %d" % [shortcut, cost]
 """
 
+    GOOD_CARD_INFERRED_LOCALS = """
+func setup() -> void:
+\tvar keycap := Label.new()
+\tkeycap.name = "ShortcutKeycap"
+\tkeycap.add_theme_font_size_override("font_size", 12)
+\tadd_child(keycap)
+\tvar cost_badge := Label.new()
+\tcost_badge.name = "CostBadge"
+\tcost_badge.add_theme_color_override("font_color", Color(1, 0.88, 0.55))
+\tadd_child(cost_badge)
+"""
+
     def test_distinct_badge_and_keycap_pass(self) -> None:
         self.assertEqual(cic.evaluate_hud_badges(self.GOOD_CARD)["status"], "PASS")
+
+    def test_badge_and_keycap_via_inferred_locals_pass(self) -> None:
+        result = cic.evaluate_hud_badges(self.GOOD_CARD_INFERRED_LOCALS)
+        self.assertEqual(result["status"], "PASS", result["details"])
 
     def test_combined_button_text_fails(self) -> None:
         self.assertEqual(cic.evaluate_hud_badges(self.BAD_CARD)["status"], "FAIL")
