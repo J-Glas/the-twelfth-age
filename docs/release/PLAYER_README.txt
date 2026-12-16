@@ -35,7 +35,7 @@ Harder is the default tier and is preselected for a new match.
 Current Controls
 ----------------
 - Left-click a unit card: pay for and queue that unit
-- 1 / 2 / 3: train the current era's three unit cards
+- 1 / 2 / 3 / 4: train the current era's four unit cards
 - Left-click a filled queue slot: cancel it for a full refund
 - A / D or Left / Right arrows: pan the camera
 - Mouse at the left or right window edge: pan the camera
@@ -62,7 +62,7 @@ GOLD in the HUD. You earn it by dealing damage and killing enemy units. Era
 advancement is an experience threshold check, not a purchase:
 when your total reaches the next threshold, the experience is not deducted and
 the GOLD resource is not spent. Advancing replaces the roster with the new
-era's three units and three turret choices and unlocks the new special. It
+era's four units and three turret choices and unlocks the new special. It
 clears earlier-era units still on the field on both sides, drops and fully
 refunds their queued orders, and leaves already-built turrets standing. It
 raises your base health pool without repairing damage already taken and

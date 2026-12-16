@@ -86,7 +86,7 @@ Everything important can also be clicked in the HUD.
 | Input | Action |
 |---|---|
 | Left-click a unit card | Pay for that unit and place it in the training queue |
-| `1`, `2`, `3` | Train the current era's three unit cards |
+| `1`, `2`, `3`, `4` | Train the current era's four unit cards |
 | Left-click a filled queue slot | Cancel that order for a full refund |
 | `A` / `D` or Left / Right arrows | Pan the camera along the lane |
 | Mouse at the left or right window edge | Pan the camera |
@@ -111,7 +111,7 @@ dealing damage and killing enemy units. Era advancement is an experience thresho
 check, not a purchase: when your total reaches the next threshold, press `R`. **The
 experience total is not deducted, and GOLD is not spent on era advancement** — save
 gold for units, turrets, base reinforcement, and era specials. Advancing replaces the
-roster with the new era's 3 units and 3 turret choices at once, clears earlier-era field
+roster with the new era's 4 units and 3 turret choices at once, clears earlier-era field
 units on both sides, drops and fully refunds their queued orders, and leaves already-built
 turrets standing. It raises your base health pool without repairing damage already taken
 and increases your supply trickle.

@@ -10,10 +10,10 @@ in `docs/release/RELEASE_BLOCKERS.md`.
 
 - Offline single-player lane warfare against the AI: train units, fight down one lane,
   destroy the enemy base, and restart or return to the menu after victory or defeat.
-- 12 eras, each offering exactly three units (Melee, Ranged, Heavy), three turret
+- 12 eras, each offering exactly four units (Melee, Skirmisher, Ranged, Heavy), three turret
   choices and an era special, listed in the menus and field guide.
 - Age-of-War-1-style HUD: full-width bottom bar, icon + gold-price unit cards with
-  `1`/`2`/`3` hotkey badges, and the enemy's gold and experience shown at the top.
+  `1`/`2`/`3`/`4` hotkey badges, and the enemy's gold and experience shown at the top.
 - True fullscreen without black side bars; Master/SFX/Ambience/Music volume sliders
   each go from 0 to 100% in the menu and pause settings.
 - The pixel-art pass is integrated for the battlefield: unit sprite sheets, era
@@ -37,7 +37,7 @@ in `docs/release/RELEASE_BLOCKERS.md`.
 | Input | Action |
 | --- | --- |
 | Left-click a unit card | Train that unit |
-| `1`, `2`, `3` | Train the current era's three unit cards |
+| `1`, `2`, `3`, `4` | Train the current era's four unit cards |
 | Click a filled queue slot | Cancel the order for a full refund |
 | `A` / `D` or Left / Right Arrow | Pan the camera |
 | Mouse at the left/right screen edge | Pan the camera |
@@ -126,7 +126,7 @@ advance; the current implementation does not subtract that XP.
 ### Why did my old units disappear after I advanced?
 
 Advancing clears earlier-era units on both sides and fully refunds their queued
-orders. The advancing side immediately unlocks the new era's three units and
+orders. The advancing side immediately unlocks the new era's four units and
 three turret choices. Built turrets stay in place with their original stats.
 
 ### Does the game save my progress?

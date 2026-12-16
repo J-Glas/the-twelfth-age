@@ -112,18 +112,18 @@ func _test_data() -> void:
 	var data := GameData.shared()
 	check(data.errors.is_empty(), "data loads without errors", str(data.errors))
 	check(data.era_count() == 12, "twelve eras are defined", str(data.era_count()))
-	check(data.units.size() == 36, "36 units are defined, three per era", str(data.units.size()))
+	# Crunch 2026-12-16: four units per era; turret choices remain three.
+	check(data.units.size() == 48, "48 units are defined, four per era", str(data.units.size()))
 	check(data.structures.size() == 36, "three turret choices per era (issue #170)", str(data.structures.size()))
-	# The locked matrix (docs/GAME_DESIGN_SPEC.md §2): each era fields exactly one melee, one
-	# ranged and one siege body, and names a turret and a special of its own.
+	# Crunch 2026-12-16: four roles per era, with three turret choices unchanged.
 	for index in range(data.era_count()):
 		var era := data.era(index)
 		var roles: Array = []
 		for unit_id in era.get("units", []):
 			roles.append(String(data.unit(String(unit_id)).get("role", "")))
-		check(roles.size() == 3 and roles.has("melee") and roles.has("ranged")
-			and roles.has("siege"),
-			"REQ-A01 %s fields melee, ranged and siege" % era.get("id", "?"), str(roles))
+		check(roles.size() == 4 and roles.has("melee") and roles.has("ranged")
+			and roles.has("siege") and roles.has("skirmisher"),
+			"REQ-A01 %s fields melee, ranged, siege and skirmisher" % era.get("id", "?"), str(roles))
 		check(not data.special(String(era.get("special", ""))).is_empty(),
 			"REQ-A01 %s names a special that exists" % era.get("id", "?"))
 		check(not data.turret_for_era(index).is_empty(),
@@ -140,7 +140,8 @@ func _test_data() -> void:
 	for era_index in range(data.era_count()):
 		var era := data.era(era_index)
 		var roster: Array = era.get("units", [])
-		check(roster.size() == 3, "era %d lists exactly 3 units (issue #170)" % era_index)
+		# Crunch 2026-12-16: four units per era; turret choices remain three.
+		check(roster.size() == 4, "era %d lists exactly 4 units" % era_index)
 		for unit_id in roster:
 			var row := data.unit(unit_id)
 			check(int(row.get("era_index", 99)) == era_index,
@@ -1709,11 +1710,10 @@ func _test_recruitment() -> void:
 	check(not section.is_empty(), "REQ-I03 the recruitment bar is described in the balance data",
 		str(data.warnings))
 	var keys: Array = section.get("shortcut_keys", [])
-	# Issue #170: the bar shows exactly one era's three units, so exactly three unit
-	# shortcuts (1/2/3) are declared - one per card the bar can show at any moment.
-	check(keys.size() == 3 and String(keys[0]) == "1" and String(keys[1]) == "2"
-		and String(keys[2]) == "3",
-		"REQ-I03 keys 1-3 are declared, one per card of the current era",
+	# Crunch 2026-12-16: four units per era; turret choices remain three.
+	check(keys.size() == 4 and String(keys[0]) == "1" and String(keys[1]) == "2"
+		and String(keys[2]) == "3" and String(keys[3]) == "4",
+		"REQ-I03 keys 1-4 are declared, one per card of the current era",
 		"%d keys for %d units" % [keys.size(), data.units.size()])
 	var turret_keys: Array = section.get("turret_shortcut_keys", [])
 	check(turret_keys.size() == 3 and String(turret_keys[0]) == "Q"

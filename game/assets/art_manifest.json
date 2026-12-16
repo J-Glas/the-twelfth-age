@@ -2493,6 +2493,13 @@
    "sha256": "34ddc3ae0e1ae86610a05c93bf67b67aa511ec4386e7f9eafce92ff05d9fab97",
    "status": "PROVISIONAL"
   },
+  "ui/icons/icon_skirmisher.png": {
+   "bytes": 338,
+   "origin": "external_local_synthesis",
+   "phase": "phase07",
+   "sha256": "529731e3d80a863025cb913c617a3339baefb03c3d11ed97895505ca6f344676",
+   "status": "PROVISIONAL"
+  },
   "ui/icons/icon_supplies.png": {
    "bytes": 276,
    "origin": "external_local_synthesis",
@@ -2711,8 +2718,8 @@
   "midground": 8,
   "props": 10,
   "structures": 56,
-  "total": 386,
-  "ui": 70
+  "total": 387,
+  "ui": 71
  },
  "phases": {
   "phase05": {

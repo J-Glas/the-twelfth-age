@@ -58,7 +58,7 @@ Everything important can also be clicked in the HUD.
 | Input | Action |
 | --- | --- |
 | Left-click a unit card | Pay for that unit and place it in the training queue |
-| `1`, `2`, `3` | Train the current era's three unit cards |
+| `1`, `2`, `3`, `4` | Train the current era's four unit cards |
 | Left-click a filled queue slot | Cancel that order for a full refund |
 | `A` / `D` or Left / Right arrows | Pan the camera along the lane |
 | Mouse at the left or right window edge | Pan the camera |
@@ -84,9 +84,10 @@ with supplies. Unit orders are built one at a time in the queue; the queue is
 limited, and cancelling an order refunds it completely. Your army and mounted
 turrets share a population cap.
 
-Each unit belongs to one of three roles:
+Each unit belongs to one of four roles:
 
 - **Melee** units hold the front line.
+- **Skirmisher** units are fast, fragile flankers that hunt shooters.
 - **Ranged** units attack from behind it and are fragile when reached.
 - **Heavy** units are slow, expensive lane-breakers.
 
@@ -133,23 +134,23 @@ its health ceiling and restores some of its current health.
 
 The beta ladder has twelve eras. Every match starts in the Stone Age, and
 fighting your way up the ladder is the long arc of the game: each era offers
-one Melee, one Ranged, and one Heavy unit, plus three turret choices and an
+one Melee, one Skirmisher, one Ranged, and one Heavy unit, plus three turret choices and an
 era special.
 
-| Era | Melee | Ranged | Heavy | Turret choices | Era special |
-| --- | --- | --- | --- | --- | --- |
-| Stone Age | Club Bearer | Stone Slinger | Cave Brute | Stone Watch, Flint Post, Boulder Drop | Meteor Shower |
-| Mythic Dawn | Temple Guard | Sun Archer | Minotaur | Olympus Ballista, Bronze Spear Tower, Olympus Catapult | Wrath of the Sky |
-| Iron Empire | Shield Legionary | Iron Archer | War Elephant | Iron Ballista, Scorpion Tower, Onager | Arrow Storm |
-| Arcane Empire | Aegis Paladin | Arcane Alchemist | War Automaton | Sunfire Obelisk, Arcane Mortar, Rune Bastion | Solar Cataclysm |
-| Gunpowder Age | Pike Guard | Arquebusier | Bombard Crew | Culverin Tower, Musket Redoubt, Bombard Bastion | Cannon Barrage |
-| Industrial Age | Bayonet Trooper | Rifleman | Steam Tank | Gatling Tower, Rifle Bunker, Howitzer Battery | Artillery Strike |
-| World War | Trench Raider | Machine Gunner | Heavy Tank | MG Nest, Mortar Pit, Anti-Tank Gun | Creeping Barrage |
-| Modern Age | Assault Trooper | Marksman | Battle Tank | Autocannon Turret, Missile Battery, Fortress Gun | Airstrike |
-| Near Future | Exo Trooper | Drone Operator | Mech Walker | Sentry Array, Drone Hive, Coilgun Tower | Drone Swarm |
-| Cyberpunk Age | Street Samurai | Netrunner Gunner | Cyber Brute | Smartgun Turret, Hack Spire, Plasma Bastion | EMP Pulse |
-| Orbital Sci-Fi | Plasma Blade Trooper | Railgun Marksman | Cyber-Colossus | Ion Defense Pod, Plasma Lance Pylon, Orbital Rail Turret | Orbital Strike |
-| Cosmic Age | Void Knight | Star Lancer | Titan Walker | Void Lance, Starfall Battery, Singularity Spire | Singularity Strike |
+| Era | Melee | Skirmisher | Ranged | Heavy | Turret choices | Era special |
+| --- | --- | --- | --- | --- | --- | --- |
+| Stone Age | Club Bearer | Bone Runner | Stone Slinger | Cave Brute | Stone Watch, Flint Post, Boulder Drop | Meteor Shower |
+| Mythic Dawn | Temple Guard | Peltast Harrier | Sun Archer | Minotaur | Olympus Ballista, Bronze Spear Tower, Olympus Catapult | Wrath of the Sky |
+| Iron Empire | Shield Legionary | Velite Scout | Iron Archer | War Elephant | Iron Ballista, Scorpion Tower, Onager | Arrow Storm |
+| Arcane Empire | Aegis Paladin | Hex Duelist | Arcane Alchemist | War Automaton | Sunfire Obelisk, Arcane Mortar, Rune Bastion | Solar Cataclysm |
+| Gunpowder Age | Pike Guard | Dragoon Raider | Arquebusier | Bombard Crew | Culverin Tower, Musket Redoubt, Bombard Bastion | Cannon Barrage |
+| Industrial Age | Bayonet Trooper | Sapper Runner | Rifleman | Steam Tank | Gatling Tower, Rifle Bunker, Howitzer Battery | Artillery Strike |
+| World War | Trench Raider | Recon Scout | Machine Gunner | Heavy Tank | MG Nest, Mortar Pit, Anti-Tank Gun | Creeping Barrage |
+| Modern Age | Assault Trooper | Spec-Ops Infiltrator | Marksman | Battle Tank | Autocannon Turret, Missile Battery, Fortress Gun | Airstrike |
+| Near Future | Exo Trooper | Jump Trooper | Drone Operator | Mech Walker | Sentry Array, Drone Hive, Coilgun Tower | Drone Swarm |
+| Cyberpunk Age | Street Samurai | Chrome Stalker | Netrunner Gunner | Cyber Brute | Smartgun Turret, Hack Spire, Plasma Bastion | EMP Pulse |
+| Orbital Sci-Fi | Plasma Blade Trooper | Orbital Interceptor | Railgun Marksman | Cyber-Colossus | Ion Defense Pod, Plasma Lance Pylon, Orbital Rail Turret | Orbital Strike |
+| Cosmic Age | Void Knight | Astral Phantom | Star Lancer | Titan Walker | Void Lance, Starfall Battery, Singularity Spire | Singularity Strike |
 
 The in-game field guide lists the same ladder with per-era detail. One honest
 beta note: the newest eras do not all have their own finished artwork and
@@ -171,7 +172,7 @@ Advancing an era:
 - re-dresses your base, turrets, battlefield, and HUD for the new era.
 
 Era advancement replaces the roster: each era offers exactly its
-own 3 units (keys `1`-`3`) and 3 turret choices (keys `Q`/`W`/`T`). Advancing
+own 4 units (keys `1`-`4`) and 3 turret choices (keys `Q`/`W`/`T`). Advancing
 clears earlier-era units still on the field on both sides and drops their
 queued orders for a full refund; turrets already built stay standing with
 their bought stats, but only the new era's turrets can be bought next.

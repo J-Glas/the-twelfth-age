@@ -232,11 +232,12 @@ def main() -> int:
                    f"{godot_key} no longer dispatches to {method}; check the documented key")
 
     shortcut_keys = balance.get("recruitment", {}).get("shortcut_keys", [])
-    expect(shortcut_keys[:3] == ["1", "2", "3"],
-           "the first recruitment shortcuts are no longer 1/2/3")
+    # Crunch 2026-12-16: four units per era; turret choices remain three.
+    expect(shortcut_keys == ["1", "2", "3", "4"],
+           "the recruitment shortcuts are no longer 1/2/3/4")
     expect("RosterCard.keycode_for" in hud and "shortcut" in hud,
            "hud.gd no longer trains through card-declared shortcuts")
-    for key in shortcut_keys[:3]:
+    for key in shortcut_keys:
         expect(f"`{key}`" in guide, f"PLAYER_GUIDE does not document unit shortcut `{key}`")
     turret_shortcut_keys = balance.get("recruitment", {}).get("turret_shortcut_keys", [])
     expect(turret_shortcut_keys[:3] == ["Q", "W", "T"],
@@ -409,16 +410,17 @@ def main() -> int:
         "PLAYER_GUIDE.md": guide,
         "ITCH_BETA_KIT.md": itch_beta_kit,
     }
+    # Crunch 2026-12-16: four units per era; turret choices remain three.
     for name, content in markdown_control_tables.items():
-        expect(re.search(r"`1`,\s*`2`,\s*`3`\s*\|\s*train the current era's three unit cards",
+        expect(re.search(r"`1`,\s*`2`,\s*`3`,\s*`4`\s*\|\s*train the current era's four unit cards",
                          content, re.IGNORECASE) is not None,
-               f"{name} does not bind 1/2/3 to exactly the current era's three unit cards")
+               f"{name} does not bind 1/2/3/4 to exactly the current era's four unit cards")
         expect(re.search(r"`q`,\s*`w`,\s*`t`\s*\|\s*buy the current era's three turret choices",
                          content, re.IGNORECASE) is not None,
                f"{name} does not bind Q/W/T to the current era's three turret choices")
-    expect(re.search(r"-\s*1\s*/\s*2\s*/\s*3:\s*train the current era's three unit cards",
+    expect(re.search(r"-\s*1\s*/\s*2\s*/\s*3\s*/\s*4:\s*train the current era's four unit cards",
                      player_readme, re.IGNORECASE) is not None,
-           "PLAYER_README does not bind 1/2/3 to exactly the current era's three unit cards")
+           "PLAYER_README does not bind 1/2/3/4 to exactly the current era's four unit cards")
     expect(re.search(r"-\s*q\s*/\s*w\s*/\s*t:\s*buy the current era's three turret choices",
                      player_readme, re.IGNORECASE) is not None,
            "PLAYER_README does not bind Q/W/T to the current era's three turret choices")

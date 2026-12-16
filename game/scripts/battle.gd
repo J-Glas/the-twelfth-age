@@ -2692,7 +2692,7 @@ func _ai_unit_score(side: int, unit_id: String) -> float:
 	var their: Dictionary = counts["foe"]
 	var role := data.unit_role(unit_id)
 	var ranged_own := int(own.get("ranged", 0)) + int(own.get("siege", 0))
-	var front_own := int(own.get("melee", 0))
+	var front_own := int(own.get("melee", 0)) + int(own.get("skirmisher", 0))
 	if (role == "ranged" or role == "siege") and ranged_own * 2 <= front_own:
 		score += 0.30
 	var foe_total := 0
@@ -2707,9 +2707,12 @@ func _ai_unit_score(side: int, unit_id: String) -> float:
 			if role == "ranged" or role == "siege":
 				score += 0.25
 		elif foe_shooting * 5 >= foe_total * 4:
-			# A player who only shoots is answered by bodies that arrive.
+			# A player who only shoots is answered by bodies that arrive. Skirmishers
+			# are designed to reach the back line, so they earn the larger bonus.
 			if role == "melee":
 				score += 0.25
+			elif role == "skirmisher":
+				score += 0.35
 	return score
 
 
