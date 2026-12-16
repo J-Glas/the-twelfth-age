@@ -27,3 +27,12 @@ Order in both evidence images: world_war, modern_age, near_future, cyberpunk, or
 | **Total** | **212637** | **260345** | **+47708** |
 
 Ages 1-6 are guarded bit-exactly by `tests/test_bgfx_crunch_detail.py` against `bgfx_baseline_hashes.json`.
+
+## Validation
+
+- Test-first repro against the pre-pass assets from `76a4b33`: `test_detail_and_animation_floors` and `test_scifi_energy_accents_never_use_red_or_green_coding` failed; the ages 1-6 hash guard passed.
+- `python3 -m unittest tests.test_bgfx_crunch_detail -v`: 3 tests, OK (Pillow supplied through a temporary local `PYTHONPATH` in the runner environment).
+- `python3 tools/verify_bgfx.py`: 29 PNGs, 399353 bytes, PASS.
+- `python3 tools/generate_bgfx.py`: regenerated all sheets; before/after SHA-256 lists were identical.
+- `python3 pipelines/crunch_bgfx_evidence.py`: regenerated contact sheet, GIF and size report; before/after SHA-256 lists were identical.
+- `git diff --check`: PASS.
