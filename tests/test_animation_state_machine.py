@@ -111,12 +111,17 @@ def frames_model(unit_id: str, side: int) -> dict[str, dict]:
     cycles = MANIFEST["units"][art]["cycles"]
     base_fps = float(MANIFEST["frames_per_second"])
     interval = float(UNITS[unit_id]["attack_interval"])
+    move_speed = float(UNITS[unit_id]["move_speed"])
+    stride_length = float(UNITS[unit_id].get(
+        "stride_length", BALANCE["animation"]["walk_stride_length"]))
     anim_balance = BALANCE.get("animation", {})
     out = {}
     for cycle in CYCLES:
         count = int(cycles[cycle]["frames"])
         if cycle == "attack":
             speed = count / interval  # REQ-G05: the swing lasts exactly one attack interval
+        elif cycle == "walk":
+            speed = count * move_speed / stride_length
         else:
             speed = max(base_fps * float(anim_balance.get(f"{cycle}_speed_scale", 1.0)), 0.001)
         out[cycle] = {"frames": count, "loop": cycle in ("idle", "walk"), "speed": speed}
@@ -336,6 +341,29 @@ class AnimationDataWiringTest(unittest.TestCase):
         frames_for = function_body(BATTLE_SCRIPT, "frames_for")
         self.assertIn('frames.set_animation_loop(cycle, cycle in ["idle", "walk"])', frames_for)
 
+    def test_walk_cycle_speed_tracks_ground_speed_and_stride(self):
+        cycle_speed = function_body(BATTLE_SCRIPT, "_cycle_speed")
+        self.assertIn('elif cycle == "walk":', cycle_speed)
+        self.assertIn("move_speed", cycle_speed)
+        self.assertIn("stride_length", cycle_speed)
+        sync_views = function_body(BATTLE_SCRIPT, "_sync_views")
+        self.assertIn("forward / f.stride_length", sync_views)
+        for unit_id in ("cyber_brute", "orbital_colossus", "titan_walker"):
+            with self.subTest(unit=unit_id):
+                row = UNITS[unit_id]
+                stride = float(row.get(
+                    "stride_length", BALANCE["animation"]["walk_stride_length"]))
+                walk = frames_model(unit_id, 0)["walk"]
+                expected = walk["frames"] * float(row["move_speed"]) / stride
+                self.assertAlmostEqual(walk["speed"], expected)
+                original_speed = row["move_speed"]
+                try:
+                    row["move_speed"] = original_speed / 2.0
+                    self.assertAlmostEqual(
+                        frames_model(unit_id, 0)["walk"]["speed"], walk["speed"] / 2.0)
+                finally:
+                    row["move_speed"] = original_speed
+
     def test_attack_cycle_speed_is_one_attack_interval(self):
         cycle_speed = function_body(BATTLE_SCRIPT, "_cycle_speed")
         self.assertIn('if cycle == "attack":', cycle_speed)
@@ -544,8 +572,10 @@ class FullLifecycleSequenceTest(unittest.TestCase):
                     enemy = Fighter(unit_id, 1 - side, 5000.0)  # out of range: nothing to fight
                     enemy.health = enemy.max_health = 1e9
                     f = Fighter(unit_id, side, 900.0 if side == 0 else 1600.0)
-                    # Walk: down the lane towards an enemy that is out of range.
-                    phases["walk"] = self._observe(f, [enemy], 1.2, "walk")
+                    # Walk: down the lane towards an enemy that is out of range. Observe a
+                    # complete ground-speed-derived cycle, not a fixed wall-clock window.
+                    walk_seconds = model["walk"]["frames"] / model["walk"]["speed"] + 0.05
+                    phases["walk"] = self._observe(f, [enemy], walk_seconds, "walk")
                     # Hit: a blow while the weapon is cooling down.
                     f.cooldown = 999.0
                     _apply_damage(f, 1.0)

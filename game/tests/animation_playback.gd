@@ -7,6 +7,7 @@ static func run(suite) -> void:
 	suite.check(GameData.shared().eras.size() == 12, "playback covers all twelve eras")
 	_test_era_parallax(suite)
 	_test_clocks(suite)
+	_test_heavy_step_feedback(suite)
 	_test_walk_after_lethal_release(suite)
 	for era in range(GameData.shared().eras.size()):
 		var battle := BATTLE_SCENE.instantiate() as Battle
@@ -101,6 +102,62 @@ static func _test_clocks(suite) -> void:
 	battle._process(0.02)
 	suite.check(not battle.entities.has(target), "the completed corpse leaves the field")
 	battle.free()
+
+
+static func _test_heavy_step_feedback(suite) -> void:
+	var battle := BATTLE_SCENE.instantiate() as Battle
+	battle.setup({"seed": 7, "no_hud": true, "enemy_ai": false, "player_ai": false,
+		"show_effects": true, "reduced_motion": false})
+	suite.root.add_child(battle)
+	battle.set_process(false)
+	var row: Dictionary = battle.data.unit("cyber_brute")
+	suite.check(bool(row.get("heavy_steps", false)) and float(row.get("stride_length", 0.0)) > 0.0,
+		"mega data declares heavy steps and a positive stride")
+	var unit := battle.spawn_unit_at(Battle.SIDE_PLAYER, "cyber_brute", 500.0)
+	var frames := unit.anim.sprite_frames
+	var walk_count := frames.get_frame_count("walk")
+	var expected_walk_fps := walk_count * unit.move_speed / unit.stride_length
+	suite.check(is_equal_approx(frames.get_animation_speed("walk"), expected_walk_fps),
+		"mega walk fps is derived from ground speed and stride")
+	var attack_count := frames.get_frame_count("attack")
+	suite.check(is_equal_approx(frames.get_animation_speed("attack"),
+		attack_count / unit.attack_interval), "mega attack cycle timing is unchanged")
+	unit.x += unit.stride_length * 0.25
+	battle._sync_views()
+	suite.check(is_equal_approx(unit.walk_phase, 0.25),
+		"a quarter stride advances the planted walk cycle by a quarter")
+	unit.x += float(row.get("stride_length", 64.0))
+	battle._spawn_footfall(unit)
+	suite.check(battle.fx_spawns > 0, "a planted mega step kicks up dust")
+	suite.check(battle._shake > 0.0, "a planted mega step gives a subtle ground shake")
+	var spawns := battle.fx_spawns
+	battle._spawn_footfall(unit)
+	suite.check(battle.fx_spawns == spawns, "standing still does not repeat the mega step")
+	battle.free()
+
+	var effects_off := BATTLE_SCENE.instantiate() as Battle
+	effects_off.setup({"seed": 7, "no_hud": true, "enemy_ai": false, "player_ai": false,
+		"show_effects": false, "reduced_motion": false})
+	suite.root.add_child(effects_off)
+	effects_off.set_process(false)
+	var quiet := effects_off.spawn_unit_at(Battle.SIDE_PLAYER, "cyber_brute", 500.0)
+	quiet.x += float(row.get("stride_length", 64.0))
+	effects_off._spawn_footfall(quiet)
+	suite.check(effects_off.fx_spawns == 0 and effects_off._shake == 0.0,
+		"effects-off suppresses mega step dust and shake")
+	effects_off.free()
+
+	var reduced := BATTLE_SCENE.instantiate() as Battle
+	reduced.setup({"seed": 7, "no_hud": true, "enemy_ai": false, "player_ai": false,
+		"show_effects": true, "reduced_motion": true})
+	suite.root.add_child(reduced)
+	reduced.set_process(false)
+	var calm := reduced.spawn_unit_at(Battle.SIDE_PLAYER, "cyber_brute", 500.0)
+	calm.x += float(row.get("stride_length", 64.0))
+	reduced._spawn_footfall(calm)
+	suite.check(reduced._shake == 0.0 and reduced.fx_spawns == 0,
+		"reduced motion suppresses mega step dust and shake")
+	reduced.free()
 
 
 static func _test_walk_after_lethal_release(suite) -> void:
