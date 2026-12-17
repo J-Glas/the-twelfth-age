@@ -214,6 +214,7 @@
    "total_seconds": 6.0,
    "reduced_aftermath_seconds": 0.8,
    "descent_height": 560.0,
+   "impact_flash_seconds": 0.18,
    "late_era_index": 9,
    "late_scale": 1.6
   },

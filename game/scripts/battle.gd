@@ -1084,6 +1084,7 @@ func special_cinematic_timing(for_side: int = -1) -> Dictionary:
 		"total": buildup + descent + aftermath,
 		"reduced_total": buildup + descent + reduced_aftermath,
 		"descent_height": _positive_seconds(row, "descent_height", 560.0),
+		"impact_flash": _positive_seconds(row, "impact_flash_seconds", 0.18),
 		"scale": scale,
 		"late": late,
 	}
@@ -1182,7 +1183,7 @@ func _queue_special_telegraph(side: int, row: Dictionary) -> void:
 	var descent := _spawn_special_descent_bodies(positions, row, scale,
 		float(timing["descent_height"]), reduced_variant)
 	if _audio != null:
-		_audio.play("denied", 0.0)
+		_audio.play("era", 0.0)
 	pending_specials.append({
 		"side": side,
 		"row": row,
@@ -1194,6 +1195,7 @@ func _queue_special_telegraph(side: int, row: Dictionary) -> void:
 		"bodies": descent["bodies"],
 		"trails": descent["trails"],
 		"shockwaves": [],
+		"flashes": [],
 		"phase": SPECIAL_PHASE_BUILDUP,
 		"elapsed": 0.0,
 		"buildup": float(timing["buildup"]),
@@ -1202,6 +1204,7 @@ func _queue_special_telegraph(side: int, row: Dictionary) -> void:
 		"impact_at": impact_at,
 		"total": total,
 		"descent_height": float(timing["descent_height"]),
+		"impact_flash": float(timing["impact_flash"]),
 		"scale": scale,
 		"reduced": reduced_variant,
 		"impact_done": false,
@@ -1297,6 +1300,7 @@ func _prepare_special_entry(entry: Dictionary) -> void:
 	entry["total"] = float(timing["impact_at"]) + aftermath
 	entry["duration"] = entry["total"]
 	entry["descent_height"] = float(timing["descent_height"])
+	entry["impact_flash"] = float(timing["impact_flash"])
 	entry["scale"] = float(timing["scale"])
 	entry["reduced"] = reduced_variant
 	entry["elapsed"] = maxf(0.0, float(timing["impact_at"]) - float(entry.get("timer", 0.0)))
@@ -1306,6 +1310,7 @@ func _prepare_special_entry(entry: Dictionary) -> void:
 	entry["bodies"] = []
 	entry["trails"] = []
 	entry["shockwaves"] = []
+	entry["flashes"] = []
 	entry["next_aftermath"] = float(timing["impact_at"]) + 0.6
 
 
@@ -1316,6 +1321,7 @@ func _tick_pending_specials(delta: float) -> void:
 		var elapsed := float(entry["elapsed"])
 		var impact_at := float(entry["impact_at"])
 		if not bool(entry["impact_done"]):
+			_update_special_atmosphere(entry, elapsed)
 			if elapsed < float(entry["buildup"]):
 				entry["phase"] = SPECIAL_PHASE_BUILDUP
 				_update_special_buildup(entry, elapsed)
@@ -1334,6 +1340,18 @@ func _tick_pending_specials(delta: float) -> void:
 				pending_specials.erase(entry)
 				continue
 		entry["timer"] = maxf(0.0, impact_at - elapsed) if not bool(entry["impact_done"]) else 0.0
+
+
+func _update_special_atmosphere(entry: Dictionary, elapsed: float) -> void:
+	## A broad sky tint builds with the telegraph; shape and HUD text carry the warning, so
+	## the era colour is atmosphere rather than the only colourblind-safe cue.
+	if bool(entry.get("reduced", false)) or not show_effects \
+			or _background == null or not is_instance_valid(_background):
+		return
+	var row: Dictionary = entry["row"]
+	var tint := Color.from_string(String(row.get("fx_colour", "")), Color(1.0, 0.55, 0.25))
+	var progress := clampf(elapsed / maxf(float(entry["impact_at"]), 0.01), 0.0, 1.0)
+	_background.modulate = Color.WHITE.lerp(tint.lightened(0.35), 0.28 * progress)
 
 
 func _update_special_buildup(entry: Dictionary, elapsed: float) -> void:
@@ -1368,7 +1386,8 @@ func _update_special_descent(entry: Dictionary, elapsed: float) -> void:
 	var eased := pow(progress, 1.4)
 	var scale := float(entry.get("scale", 1.0))
 	var top_y := _ground_y - float(entry.get("descent_height", 560.0))
-	var target_y := _ground_y - 84.0 * scale
+	# The 8 px body is centred, so its bottom meets the 24 px-high target marker at impact.
+	var target_y := _ground_y - 24.0 - 4.0 * maxi(2, int(round(6.0 * scale)))
 	var y := lerpf(top_y, target_y, eased)
 	var bodies: Array = entry.get("bodies", [])
 	var trails: Array = entry.get("trails", [])
@@ -1405,10 +1424,22 @@ func _impact_special(entry: Dictionary) -> void:
 	entry["impact_done"] = true
 	entry["phase"] = SPECIAL_PHASE_AFTERMATH
 	entry["next_aftermath"] = float(entry["elapsed"]) + 0.6
+	if _background != null and is_instance_valid(_background):
+		_background.modulate = Color.WHITE
 	_kick(2.2 * float(entry.get("scale", 1.0)))
 	if show_effects and not bool(entry.get("reduced", false)) \
 			and _effect_layer != null and is_instance_valid(_effect_layer):
 		var tint := Color.from_string(String(row.get("fx_colour", "")), Color(1.0, 0.55, 0.25))
+		if flash_enabled:
+			var flash := ColorRect.new()
+			flash.name = "SpecialImpactFlash"
+			flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			flash.z_index = 300
+			flash.size = Vector2(view_width(), float(_bounds.get("height", 720.0)))
+			flash.position = Vector2(camera_x - flash.size.x * 0.5, 0.0)
+			flash.color = Color(tint.lightened(0.75), 0.65)
+			_effect_layer.add_child(flash)
+			(entry["flashes"] as Array).append(flash)
 		for pos in (entry["positions"] as Array):
 			var wave: Sprite2D = _fx.make_pixel_sprite("spark", tint.lightened(0.4), 6)
 			if wave == null:
@@ -1427,6 +1458,20 @@ func _update_special_aftermath(entry: Dictionary, elapsed: float) -> void:
 	## aftermath is only the impact column's own short life, which is why it may end sooner.
 	var age := elapsed - float(entry["impact_at"])
 	var scale := float(entry.get("scale", 1.0))
+	var flashes: Array = entry.get("flashes", [])
+	for index in range(flashes.size() - 1, -1, -1):
+		var flash = flashes[index]
+		if flash == null or not is_instance_valid(flash):
+			flashes.remove_at(index)
+			continue
+		var flash_left := float(entry.get("impact_flash", 0.18)) - age
+		if flash_left <= 0.0:
+			(flash as Node).queue_free()
+			flashes.remove_at(index)
+			continue
+		var panel := flash as ColorRect
+		panel.position.x = camera_x - panel.size.x * 0.5
+		panel.color.a = 0.65 * flash_left / float(entry.get("impact_flash", 0.18))
 	var waves: Array = entry.get("shockwaves", [])
 	for index in range(waves.size() - 1, -1, -1):
 		var wave = waves[index]
@@ -1456,7 +1501,7 @@ func _update_special_aftermath(entry: Dictionary, elapsed: float) -> void:
 
 
 func _free_special_nodes(entry: Dictionary) -> void:
-	for key in ["nodes", "glows", "bodies", "trails", "shockwaves"]:
+	for key in ["nodes", "glows", "bodies", "trails", "shockwaves", "flashes"]:
 		var list: Array = entry.get(key, [])
 		for node in list:
 			if node != null and is_instance_valid(node):
@@ -1468,6 +1513,8 @@ func _clear_pending_specials() -> void:
 	for entry in pending_specials:
 		_free_special_nodes(entry)
 	pending_specials.clear()
+	if _background != null and is_instance_valid(_background):
+		_background.modulate = Color.WHITE
 
 
 func _spawn_special_column(at: float, row: Dictionary) -> void:

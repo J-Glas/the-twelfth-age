@@ -1219,7 +1219,7 @@ func _test_presentation_settings() -> void:
 	check(fighter.transition_ghost == null,
 		"reduced motion starts the next animation without a crossfade")
 	battle._sync_views()
-	check(fighter.anim.position == Vector2(-battle._unit_height * 0.5, 0.0)
+	check(fighter.anim.position == fighter.sprite_anchor
 		and is_zero_approx(fighter.anim.rotation),
 		"reduced motion pins the sprite's bob and lean to zero (presentation only)",
 		"%s rot %.3f" % [str(fighter.anim.position), fighter.anim.rotation])

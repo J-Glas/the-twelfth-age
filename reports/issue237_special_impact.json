@@ -1,0 +1,61 @@
+{
+  "issue": 237,
+  "method": "Controlled player-special scenario; nine era-roster enemies advance with combat disabled. Before resolves at activation; after resolves at the data-driven impact. No damage, radius, health or economy values changed.",
+  "impact_at_simulation_seconds": 4.0,
+  "results": [
+    {
+      "era_index": 0,
+      "variant": "before",
+      "seeds": 10,
+      "units_per_seed": 9,
+      "hit_units": 60,
+      "killed_units": 0,
+      "hit_rate": 0.6667
+    },
+    {
+      "era_index": 0,
+      "variant": "after",
+      "seeds": 10,
+      "units_per_seed": 9,
+      "hit_units": 30,
+      "killed_units": 0,
+      "hit_rate": 0.3333
+    },
+    {
+      "era_index": 5,
+      "variant": "before",
+      "seeds": 10,
+      "units_per_seed": 9,
+      "hit_units": 40,
+      "killed_units": 0,
+      "hit_rate": 0.4444
+    },
+    {
+      "era_index": 5,
+      "variant": "after",
+      "seeds": 10,
+      "units_per_seed": 9,
+      "hit_units": 40,
+      "killed_units": 0,
+      "hit_rate": 0.4444
+    },
+    {
+      "era_index": 11,
+      "variant": "before",
+      "seeds": 10,
+      "units_per_seed": 9,
+      "hit_units": 40,
+      "killed_units": 0,
+      "hit_rate": 0.4444
+    },
+    {
+      "era_index": 11,
+      "variant": "after",
+      "seeds": 10,
+      "units_per_seed": 9,
+      "hit_units": 30,
+      "killed_units": 0,
+      "hit_rate": 0.3333
+    }
+  ]
+}

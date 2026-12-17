@@ -143,6 +143,10 @@ func _test_player_sequence(data: GameData, timing: Dictionary) -> void:
 	var nodes: Array = entry.get("nodes", [])
 	check(nodes.size() == positions.size(), "SPEC-CINE a telegraph marker stands per strike",
 		str(nodes.size()))
+	check((entry.get("glows", []) as Array).size() == positions.size()
+		and battle._background.modulate != Color.WHITE,
+		"SPEC-CINE build-up shifts the sky glow behind the telegraph",
+		str(battle._background.modulate))
 	elapsed += _step(battle, buildup - elapsed + 0.1, pins)
 	check(String(_entry(battle).get("phase", "")) == "descent",
 		"SPEC-CINE build-up hands over to descent", str(_entry(battle).get("phase", "?")))
@@ -178,7 +182,18 @@ func _test_player_sequence(data: GameData, timing: Dictionary) -> void:
 		str(_entry(battle).get("phase", "?")))
 	check(victim_b.health < 100000.0, "SPEC-CINE damage lands at impact on the locked position")
 	check(victim_a.health == 100000.0, "SPEC-CINE a unit that moved out is not hit at impact")
+	var flashes: Array = _entry(battle).get("flashes", [])
+	var flash_rect := Rect2()
+	if not flashes.is_empty() and flashes[0] is ColorRect:
+		flash_rect = (flashes[0] as ColorRect).get_global_rect()
+	check(flashes.size() == 1 and flash_rect.size.x >= 1280.0 and flash_rect.size.y >= 720.0,
+		"SPEC-CINE impact paints a full-screen flash", str(flash_rect))
 	var hp_after_impact: float = victim_b.health
+	elapsed += _step(battle, 0.3, pins)
+	check((_entry(battle).get("flashes", []) as Array).is_empty(),
+		"SPEC-CINE impact flash fades promptly")
+	check(battle._background.modulate.is_equal_approx(Color.WHITE),
+		"SPEC-CINE sky glow returns to normal after impact", str(battle._background.modulate))
 	elapsed += _step(battle, total - elapsed - 0.05, pins)
 	check(battle.pending_specials.size() == 1
 		and String(_entry(battle).get("phase", "")) == "aftermath"
@@ -282,6 +297,9 @@ func _test_reduced_motion(data: GameData, timing: Dictionary) -> void:
 	check(victim.health < 100000.0, "SPEC-CINE reduced motion damages at the unchanged impact")
 	check(is_equal_approx(battle._shake, 0.0), "SPEC-CINE reduced motion has no impact shake",
 		str(battle._shake))
+	check((_entry(battle).get("flashes", []) as Array).is_empty()
+		and battle._background.modulate.is_equal_approx(Color.WHITE),
+		"SPEC-CINE reduced motion has no flash or sky shift")
 	elapsed += _step(battle, reduced_total - elapsed + 0.3, pins)
 	check(battle.pending_specials.is_empty(), "SPEC-CINE reduced-motion sequence ends early")
 	battle.free()
@@ -299,6 +317,9 @@ func _test_effects_off(data: GameData, timing: Dictionary) -> void:
 	check((entry.get("nodes", []) as Array).is_empty()
 		and (entry.get("bodies", []) as Array).is_empty(),
 		"SPEC-CINE effects off draws no markers or bodies")
+	check((entry.get("flashes", []) as Array).is_empty()
+		and battle._background.modulate.is_equal_approx(Color.WHITE),
+		"SPEC-CINE effects off draws no sky shift or flash")
 	check(absf(float(entry.get("impact_at", -1.0)) - impact_at) < 0.01,
 		"SPEC-CINE effects off keeps the impact moment")
 	var positions: Array = entry.get("positions", [])
