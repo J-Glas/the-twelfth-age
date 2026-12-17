@@ -24,6 +24,8 @@ signal refused(side: int, reason: String)
 ## An era was actually reached, and not merely affordable (REQ-I04). The HUD announces this
 ## moment; the simulation itself draws nothing from it.
 signal era_advanced(side: int, era_index: int)
+## A base reinforcement succeeded. The values are the exact transaction the HUD announces.
+signal base_upgraded(side: int, max_health_gain: float, heal: float)
 ## An era special was fired. The HUD paints the cooldown from this rather than from a timer of
 ## its own, so the button cannot show a charge the simulation does not have.
 signal special_fired(side: int, special_id: String)
@@ -1362,7 +1364,25 @@ func base_upgrade_cost(side: int) -> float:
 	return round(base_cost * pow(growth, bought) + era_index(side) * base_cost * 0.5)
 
 
-func _can_upgrade_base(side: int) -> Dictionary:
+func base_upgrade_preview(side: int) -> Dictionary:
+	## The exact next transaction, shared by the button label, tooltip and upgrade itself so
+	## three displays cannot quote three different prices or health amounts (issue #232).
+	var base: Fighter = bases.get(side, null)
+	if base == null:
+		return {"cost": base_upgrade_cost(side), "level": int(economy[side].get("base_upgrades", 0)) + 1,
+			"next_level": int(economy[side].get("base_upgrades", 0)) + 2,
+			"max_health_gain": 0.0, "heal": 0.0}
+	var fraction := float(data.balance.get("base", {}).get("upgrade_health_fraction", 0.15))
+	var repair_fraction := float(data.balance.get("base", {}).get("upgrade_repair_fraction", 2.0))
+	var gained := base.max_health * fraction
+	var max_after := base.max_health + gained
+	var heal := minf(gained * repair_fraction, max_after - base.health)
+	var bought := int(economy[side].get("base_upgrades", 0))
+	return {"cost": base_upgrade_cost(side), "level": bought + 1, "next_level": bought + 2,
+		"max_health_gain": gained, "heal": maxf(heal, 0.0)}
+
+
+func can_upgrade_base(side: int) -> Dictionary:
 	if ended:
 		return {"ok": false, "reason": "match over"}
 	if paused:
@@ -1373,17 +1393,18 @@ func _can_upgrade_base(side: int) -> Dictionary:
 
 
 func upgrade_base(side: int) -> bool:
-	var check := _can_upgrade_base(side)
+	var check := can_upgrade_base(side)
 	if not bool(check["ok"]):
 		refused.emit(side, String(check["reason"]))
 		return false
-	economy[side]["supplies"] = supplies(side) - base_upgrade_cost(side)
+	var preview := base_upgrade_preview(side)
+	economy[side]["supplies"] = supplies(side) - float(preview["cost"])
 	economy[side]["base_upgrades"] = int(economy[side]["base_upgrades"]) + 1
 	var base: Fighter = bases[side]
-	var fraction := float(data.balance.get("base", {}).get("upgrade_health_fraction", 0.15))
-	var gained := base.max_health * fraction
-	base.max_health += gained
-	base.health = min(base.max_health, base.health + gained * 2.0)
+	base.max_health += float(preview["max_health_gain"])
+	base.health = min(base.max_health, base.health + float(preview["heal"]))
+	_fx.spawn_base_upgrade(base, float(preview["max_health_gain"]), TeamBadge.team_colour(side))
+	base_upgraded.emit(side, float(preview["max_health_gain"]), float(preview["heal"]))
 	if _audio != null:
 		_audio.play("build", 0.02)
 	return true

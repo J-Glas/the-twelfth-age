@@ -144,6 +144,7 @@ var _bottom_bar_panel: PanelContainer
 var _era_button: Button
 var _turret_button: Button
 var _sell_turret_button: Button
+var _base_button: Button
 var _player_accent: ColorRect
 var _enemy_accent: ColorRect
 ## The CVD-safe team cue, inline in each base's health header: a blue square/shield for the
@@ -213,6 +214,7 @@ func _ready() -> void:
 	battle.match_ended.connect(_on_match_ended)
 	battle.refused.connect(_on_refused)
 	battle.era_advanced.connect(_on_era_advanced)
+	battle.base_upgraded.connect(_on_base_upgraded)
 	battle.special_telegraphed.connect(_on_special_telegraphed)
 	PREFS.apply_fullscreen(battle.fullscreen)
 
@@ -589,8 +591,11 @@ func _bottom_bar() -> void:
 		actions.add_child(_special_button)
 	_sell_turret_button = _button(actions, "Sell", _sell_turret)
 	_sell_turret_button.tooltip_text = SELL_TURRET_TOOLTIP
-	var base_button := _button(actions, "Reinforce" if touch_ui() else "Reinforce [B]", _upgrade_base, "icon_reinforce")
-	base_button.tooltip_text = ("Raise the base health pool and restore some of the base's "
+	_base_button = _button(actions, "Reinforce", _upgrade_base, "icon_reinforce")
+	_base_button.name = "ReinforceButton"
+	_base_button.custom_minimum_size = Vector2(210, 38)
+	_base_button.add_theme_font_size_override("font_size", 11)
+	_base_button.tooltip_text = ("Raise the base health pool and restore some of the base's "
 		+ "current health. Each reinforcement costs more than the last. Key B.")
 
 	var section: Dictionary = battle.data.recruitment()
@@ -635,7 +640,7 @@ func _bottom_bar() -> void:
 		_queue_caption.visible = false
 		_queue_row.reparent(recruitment_row)
 		recruitment_row.move_child(_queue_row, 0)
-		for btn in [_era_button, _special_button, _sell_turret_button, base_button]:
+		for btn in [_era_button, _special_button, _sell_turret_button, _base_button]:
 			btn.reparent(recruitment_row)
 			btn.custom_minimum_size = Vector2(92, RosterCard.TOUCH_CARD_HEIGHT)
 			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1703,6 +1708,7 @@ func _refresh() -> void:
 		battle.population_cap(), int(enemy["base_health"]),
 		int(enemy["base_max_health"])]
 	_refresh_era_button()
+	_refresh_base_button()
 	var current_turrets := int(player.get("turrets", 0))
 	_refresh_turret_buttons()
 	if _sell_turret_button != null:
@@ -1795,6 +1801,34 @@ func _xp_needed(side: int = Battle.SIDE_PLAYER) -> String:
 	if needed < 0.0:
 		return ""
 	return str(int(needed))
+
+
+func _refresh_base_button() -> void:
+	## The label and tooltip quote the battle's own preview, while the disabled state follows
+	## can_upgrade_base(); the HUD never re-derives affordability or the health formula.
+	if _base_button == null:
+		return
+	var preview := battle.base_upgrade_preview(Battle.SIDE_PLAYER)
+	var check := battle.can_upgrade_base(Battle.SIDE_PLAYER)
+	var ok := bool(check["ok"])
+	var key := "" if touch_ui() else " [B]"
+	var face := "Reinforce%s\n%dg · Lv %d" % [key, int(round(float(preview["cost"]))),
+		int(preview["level"])]
+	var reason := String(check["reason"])
+	if not ok:
+		var short_reason := reason.to_upper()
+		if reason == "not enough supplies":
+			short_reason = "NEED %dg" % ceili(float(preview["cost"])
+				- battle.supplies(Battle.SIDE_PLAYER))
+		face += "\n" + short_reason
+	_base_button.text = face
+	_base_button.disabled = not ok
+	_base_button.tooltip_text = ("Next level: Lv %d\nCost: %d gold\nMax HP gain: +%d\nHeal: +%d" % [
+		int(preview["next_level"]), int(round(float(preview["cost"]))),
+		int(round(float(preview["max_health_gain"]))), int(round(float(preview["heal"])))])
+	if not ok:
+		_base_button.tooltip_text += "\nUnavailable: %s — %s" % [reason,
+			RosterCard.explain_reason(reason)]
 
 
 func _refresh_era_button() -> void:
@@ -1949,7 +1983,9 @@ func _refresh_cards() -> void:
 	var ready_text := String(battle.data.recruitment().get("available_text", "ready"))
 	for card in _cards:
 		var check := battle.can_train(Battle.SIDE_PLAYER, card.unit_id)
-		card.set_reason(String(check["reason"]), ready_text)
+		card.set_reason(String(check["reason"]), ready_text, battle.supplies(Battle.SIDE_PLAYER),
+			battle.population(Battle.SIDE_PLAYER) + battle.queue_of(Battle.SIDE_PLAYER).size(),
+			battle.population_cap())
 
 
 func _on_refused(_side: int, reason: String) -> void:
@@ -1967,6 +2003,16 @@ func _on_refused(_side: int, reason: String) -> void:
 	var sound: AudioDirector = battle.audio()
 	if sound != null:
 		sound.play("denied", 0.0)
+
+
+func _on_base_upgraded(side: int, max_health_gain: float, heal: float) -> void:
+	if side != Battle.SIDE_PLAYER:
+		return
+	_notice.text = "Base reinforced: +%d max HP, +%d healed." % [
+		int(round(max_health_gain)), int(round(heal))]
+	_notice_timer = 2.0
+	_ui_sound("confirm")
+	_refresh()
 
 
 func _on_era_advanced(side: int, era_index: int) -> void:

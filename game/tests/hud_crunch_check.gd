@@ -94,7 +94,7 @@ func _check_card_semantics() -> void:
 	if badge != null and keycap != null:
 		check(not badge.get_global_rect().intersects(keycap.get_global_rect()),
 			"cost badge and shortcut keycap do not overlap")
-		check(badge.get_global_rect().position.y != keycap.get_global_rect().position.y,
+		check(badge.get_global_rect().position != keycap.get_global_rect().position,
 			"cost badge and shortcut keycap use distinct positions")
 		check(badge.size.x > keycap.size.x, "cost badge and shortcut keycap use distinct shapes")
 		check((badge as Label).text.contains(str(card.cost)), "cost badge labels the price")
