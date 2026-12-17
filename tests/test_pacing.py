@@ -48,6 +48,7 @@ def simulate():
                 if side == 0 and age[side] == 1:
                     first = second
             era = eras[age[side]]
+            xp[side] += economy.get("passive_experience_per_second", 0.0) * scale
             if second >= decay["starts_after_seconds"]:
                 hp[side] -= era["base_health"] * decay["base_decay_fraction_per_second"]
             gold[side] += era["supply_per_second"] * scale

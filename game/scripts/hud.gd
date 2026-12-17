@@ -598,7 +598,7 @@ func _bottom_bar() -> void:
 	# Right group: the AoW1 evolve/special corner.
 	_era_button = _button(actions, "Era" if touch_ui() else "Era [Enter]", _advance_era, "icon_era")
 	_era_button.tooltip_text = ("Reach the experience threshold to advance to the next era. "
-		+ "Experience comes from fighting, so the bank is not touched. Unlocks that era's "
+		+ "Experience comes from fighting and trickles in over time, so the bank is not touched. Unlocks that era's "
 		+ "units and turrets, clears earlier-era units on the field (both sides) and "
 		+ "refunds their queued orders, and raises your base health pool. "
 		+ "Built turrets stay standing. Key Enter.")
@@ -2152,7 +2152,7 @@ func _refresh_era_button() -> void:
 	var next := battle.data.era(battle.era_index(Battle.SIDE_PLAYER) + 1)
 	var next_name := String(next.get("name", "the next era"))
 	_era_button.tooltip_text = ("Advance to %s at %d experience. Experience comes from "
-		+ "fighting, so the bank is not touched. Unlocks that era's units and turrets, "
+		+ "fighting and trickles in over time, so the bank is not touched. Unlocks that era's units and turrets, "
 		+ "clears earlier-era units on the field (both sides) and refunds their queued "
 		+ "orders, and raises your base health pool. Built turrets stay standing. "
 		+ "Key Enter.") % [next_name, int(needed)]
