@@ -176,10 +176,11 @@ def tone(size: int, hz: float, kind: str = "sine", attack: float = 0.005,
         t = index / RATE
         p = TAU * hz * t + phase + vibrato * sin(TAU * 5.2 * t)
         if kind == "pluck":
-            value = sin(p) + 0.32 * sin(2.0 * p) + 0.12 * sin(3.0 * p)
+            value = (sin(p) + 0.38 * sin(2.0 * p)
+                     + 0.16 * sin(3.0 * p) + 0.07 * sin(4.01 * p))
         elif kind == "pad":
             value = (sin(p * 0.996) + sin(p) + sin(p * 1.004)) / 3.0
-            value += 0.12 * sin(2.002 * p)
+            value += 0.16 * sin(2.002 * p) + 0.07 * sin(3.0 * p)
         elif kind == "reed":
             value = sin(p) + 0.22 * sin(2.0 * p) + 0.09 * sin(3.0 * p)
         elif kind == "horn":

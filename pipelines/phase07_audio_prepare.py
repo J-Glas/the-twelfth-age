@@ -36,6 +36,8 @@ import wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+GAME_ERAS = [row["id"] for row in json.loads(
+    (ROOT / "game/data/ages.json").read_text(encoding="utf-8"))["eras"]]
 STAGED = ROOT / "assets" / "phase07" / "audio"
 MANIFEST = STAGED / "SOUND_MANIFEST.json"
 OUT_MANIFEST = ROOT / "assets" / "phase07" / "phase07_manifest.json"
@@ -193,6 +195,11 @@ def build_cues(pack: dict, rows: dict[str, dict]) -> tuple[dict, list[str]]:
         else:
             domain = sorted({ERA_MAP.get(entry["era"], entry["era"])
                              for entry in entries if entry["era"]})
+        # A complete three-era take set serves all twelve playable eras through the
+        # director's nearest-era fallback; expose that full coverage to the game and tests.
+        complete_aliasing = declared.get("selector") == "era" and set(domain) == set(ERAS)
+        if complete_aliasing:
+            domain = GAME_ERAS
         cues[cue] = {
             "event": event,
             "bus": bus,
@@ -206,8 +213,13 @@ def build_cues(pack: dict, rows: dict[str, dict]) -> tuple[dict, list[str]]:
             # Short of the five eras means era-scoped, and the note from the pack says why -
             # "only eras 3 and 4 have firearms" is the pack's fact, not this script's guess.
             "eras": domain,
-            "era_scoped": 0 < len(domain) < len(ERAS),
-            "era_note": str(declared.get("notes", "")) if 0 < len(domain) < len(ERAS) else "",
+            "era_scoped": 0 < len(domain) < len(GAME_ERAS),
+            "era_note": (
+                str(declared.get("notes", "")) if 0 < len(domain) < len(GAME_ERAS)
+                else "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): "
+                     "eras without their own takes resolve to the nearest delivered age's take "
+                     "(AudioDirector._pick), so every era makes a sound." if complete_aliasing else ""
+            ),
             "variants": variants,
         }
     return cues, missing
