@@ -24,6 +24,8 @@ extends SceneTree
 ##                         the disabled plate a spent-out AI leaves behind
 ##   --turrets=N           build N turrets on each side's base tower and hold the frame while one
 ##                         of them is firing, so the mounted slots and their shots are visible
+##   --sell-mode=1        open the turret sell-choice sheet; with --turrets=3 it buys the three
+##                         distinct choices for the selection screenshot
 
 var _release := false
 var _target: String = "battle"
@@ -45,6 +47,7 @@ var _supplies: float = -1.0
 ## Turrets to build on each side before the capture, so a frame can show the slots on the base
 ## tower and a mounted turret firing. 0 builds none.
 var _turrets: int = 0
+var _sell_mode: bool = false
 var _paused: bool = false
 var _hud_log: bool = false
 var _end: String = ""
@@ -75,6 +78,8 @@ func _initialize() -> void:
 			_supplies = float(arg.split("=")[1])
 		elif arg.begins_with("--turrets="):
 			_turrets = int(arg.split("=")[1])
+		elif arg.begins_with("--sell-mode="):
+			_sell_mode = int(arg.split("=")[1]) != 0
 		elif arg.begins_with("--paused="):
 			_paused = int(arg.split("=")[1]) != 0
 		elif arg.begins_with("--hud-log="):
@@ -235,43 +240,49 @@ func _build() -> void:
 		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
 			battle.economy[side]["supplies"] = 100000.0
 			for i in range(_turrets):
-				battle.buy_turret(side)
-		for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
-			var foe: int = Battle.SIDE_ENEMY if side == Battle.SIDE_PLAYER else Battle.SIDE_PLAYER
-			var roster: Array = battle.data.roster(battle.era_index(foe))
-			var toward := 1.0 if side == Battle.SIDE_PLAYER else -1.0
-			for turret in battle.turrets_of(side):
-				battle.spawn_unit_at(foe, String(roster[0]), float(turret.x) + toward * 170.0)
-		var slots: int = 0
-		# The frame is about the player's tower, so the shot that matters is the player's: a
-		# frame is only proof of a mounted turret firing when the shot in it belongs to a mount
-		# the camera can see, and when it has left the muzzle far enough to be seen at all.
-		var mounts: Dictionary = {}
-		for turret in battle.turrets_of(Battle.SIDE_PLAYER):
-			mounts[float(turret.fire_y)] = float(turret.x)
-			slots += 1
-		var travel := 110.0
-		for i in range(400):
-			battle._process(step)
-			var away := false
+				battle.buy_turret(side, i if _sell_mode else 0)
+		if not _sell_mode:
+			for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+				var foe: int = Battle.SIDE_ENEMY if side == Battle.SIDE_PLAYER else Battle.SIDE_PLAYER
+				var roster: Array = battle.data.roster(battle.era_index(foe))
+				var toward := 1.0 if side == Battle.SIDE_PLAYER else -1.0
+				for turret in battle.turrets_of(side):
+					battle.spawn_unit_at(foe, String(roster[0]), float(turret.x) + toward * 170.0)
+			var slots: int = 0
+			# The frame is about the player's tower, so the shot that matters is the player's: a
+			# frame is only proof of a mounted turret firing when the shot in it belongs to a mount
+			# the camera can see, and when it has left the muzzle far enough to be seen at all.
+			var mounts: Dictionary = {}
+			for turret in battle.turrets_of(Battle.SIDE_PLAYER):
+				mounts[float(turret.fire_y)] = float(turret.x)
+				slots += 1
+			var travel := 110.0
+			for i in range(400):
+				battle._process(step)
+				var away := false
+				for shot in battle.projectiles:
+					if int(shot["side"]) != Battle.SIDE_PLAYER:
+						continue
+					for y in mounts:
+						if absf(float(shot["y"]) - float(y)) < 0.5 							and absf(float(shot["x"]) - float(mounts[y])) >= travel:
+							away = true
+				if away:
+					break
+			var flying: Array = []
 			for shot in battle.projectiles:
-				if int(shot["side"]) != Battle.SIDE_PLAYER:
-					continue
-				for y in mounts:
-					if absf(float(shot["y"]) - float(y)) < 0.5 							and absf(float(shot["x"]) - float(mounts[y])) >= travel:
-						away = true
-			if away:
-				break
-		var flying: Array = []
-		for shot in battle.projectiles:
-			flying.append("%d@%0.0f,%0.0f" % [int(shot["side"]), float(shot["x"]),
-				float(shot["y"])])
-		print("turrets: %d player slots, shots in flight %s" % [slots, str(flying)])
+				flying.append("%d@%0.0f,%0.0f" % [int(shot["side"]), float(shot["x"]),
+					float(shot["y"])])
+			print("turrets: %d player slots, shots in flight %s" % [slots, str(flying)])
 	if _supplies >= 0.0:
 		battle.economy[Battle.SIDE_PLAYER]["supplies"] = _supplies
 		if battle.hud != null:
 			battle.hud._refresh()
 		print("gold topped up to %0.0f" % _supplies)
+	if _sell_mode and battle.hud != null:
+		battle.hud.handle_key_code(KEY_E)
+		battle.hud._refresh()
+		print("sell mode open: %s entries=%d" % [str(battle.hud.sell_mode_open()),
+			battle.hud.sell_mode_entries().size()])
 	if _special:
 		# Give the player's side what an ability costs and what it needs charged, then fire it
 		# through the public call the button uses. The frames are captured a few ticks later, so
