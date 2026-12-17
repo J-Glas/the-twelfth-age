@@ -14,19 +14,30 @@ filtered noise. No recordings, samples, external melodies, soundfonts or third-p
 were used. Age of War informed only the rhythmic mood and Blade Runner the spacious synth
 texture. Owner listening approval is required before merge.
 
-### Listening guide for owner review
+### Listening guide for owner review (issue #248)
 
 The opening ember-call rises through a minor third and fifth, reaches the octave, then settles
 back through a minor seventh. Follow that contour through each change of register and across
-the loop boundary. The owner-review copies and the indexed SFX sheet are under
-`assets/audio_review/`; measured peaks and clipping are in its `report.json`.
+the loop boundary. Each playable era has its own master and a faded short preview under
+`assets/audio_review/eras/`; measured peaks and clipping are in its `report.json`. The owner
+must approve every arrangement before music acceptance. The older `dawn.wav`, `empire.wav` and
+`orbit.wav` files are compatibility copies, not additional arrangements.
 
 | Master | Arrangement |
 | --- | --- |
-| [menu.wav](../game/score/menu.wav) | Slow plucked call over sustained minor-add-nine pads, without drums |
-| [dawn.wav](../game/score/dawn.wav) | Mythic Dawn brings in breathy reed, pitched skin drums and a shifting shaker accent |
-| [empire.wav](../game/score/empire.wav) | Arcane Empire drops the call an octave, quickens the beat and adds low horn pulses, a second deep drum and a flat second above the chord root in every fourth bar |
-| [orbit.wav](../game/score/orbit.wav) | Orbital accelerates again with a heavier bass, detuned pads, alternating stereo arpeggios, longer reflections and stacked minor-third harmony in every fourth bar |
+| [menu.wav](../game/score/menu.wav) | Rain-noir pads and a sparse expressive call, without drums |
+| [stone_age.wav](../game/score/stone_age.wav) | Primal skin pulse, breathy lead and open fifths |
+| [mythic_dawn.wav](../game/score/mythic_dawn.wav) | Call-and-response drums with a warm bronze reed |
+| [iron_empire.wav](../game/score/iron_empire.wav) | Marching low brass and disciplined martial drums |
+| [arcane_empire.wav](../game/score/arcane_empire.wav) | Dark horn riff, glass arpeggio and occult minor colour |
+| [gunpowder_age.wav](../game/score/gunpowder_age.wav) | Syncopated field drums and a roughened brass pulse |
+| [industrial_age.wav](../game/score/industrial_age.wav) | Steam-driven sequence, distorted bass and iron percussion |
+| [world_war.wav](../game/score/world_war.wav) | Relentless snare march, low brass and trench-dark harmony |
+| [modern_age.wav](../game/score/modern_age.wav) | Tight electronic kick, bass sequence and cold lead |
+| [near_future.wav](../game/score/near_future.wav) | Drone-like arpeggio engine under wide detuned pads |
+| [cyberpunk.wav](../game/score/cyberpunk.wav) | Neon sixteenth-note sequence, sub-bass and noir synth lead |
+| [orbital.wav](../game/score/orbital.wav) | Wide analog pads, soaring lead and orbital pulse |
+| [cosmic_age.wav](../game/score/cosmic_age.wav) | The leitmotif at its darkest: dissonant pads, deep sub and relentless arpeggio |
 | [victory.wav](../game/score/victory.wav) | The call rises to the octave over a major chord |
 | [defeat.wav](../game/score/defeat.wav) | The same call slows and drops an octave into minor |
 
