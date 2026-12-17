@@ -1098,9 +1098,9 @@ def run_turret_counterplay(data: dict[str, Any], era_index: int, turret_count: i
             raise ValueError("could not mount requested turrets")
     budget = float(turret["cost"]) * turret_count
     roster = {row["id"]: row for row in data["units"]["units"]}
-    roles = ("melee", "ranged", "siege")
-    by_role = {role: [row for row in roster.values()
-                      if int(row["era_index"]) == era_index and row["role"] == role]
+    era_units = [roster[unit_id] for unit_id in era["units"]]
+    roles = tuple(dict.fromkeys(row["role"] for row in era_units))
+    by_role = {role: [row for row in era_units if row["role"] == role]
                for role in roles}
     army: list[dict[str, Any]] = []
     spent = 0.0
@@ -1117,7 +1117,7 @@ def run_turret_counterplay(data: dict[str, Any], era_index: int, turret_count: i
                 choices.append((counts, float(affordable[0]["cost"]), role, affordable[0]))
         if not choices:
             break
-        _, _, _, row = min(choices, key=lambda choice: (choice[0], choice[1], choice[2]))
+        _, _, _, row = min(choices, key=lambda choice: (choice[0], -choice[1], choice[2]))
         army.append(row)
         spent += float(row["cost"])
     start_x = float(data["balance"]["battlefield"]["width"]) * 0.3

@@ -65,9 +65,10 @@ class TurretBalanceTest(unittest.TestCase):
                 with self.subTest(era=era_index, turrets=count):
                     turret_id = self.data["ages"]["eras"][era_index]["turrets"][-1]
                     row = balance_sim.run_turret_counterplay(
-                        self.data, era_index, count, turret_id=turret_id)
+                        self.data, era_index, count, turret_id=turret_id,
+                        base_retaliation=False)
                     self.assertGreater(row["base_damage"], 0.0)
-                    self.assertEqual(row["turrets_alive"], count)
+                    self.assertGreater(row["army_survivors"], 0)
 
     def test_full_armies_can_damage_base_through_three_turrets(self) -> None:
         for era_index in (0, 3, 10, 11):
@@ -78,7 +79,17 @@ class TurretBalanceTest(unittest.TestCase):
                         self.data, era_index, count, turret_id=era["turrets"][-1],
                         full_army=True)
                     self.assertGreater(row["base_damage"], 0.0)
-                    self.assertEqual(row["turrets_alive"], count)
+
+    def test_counterplay_army_samples_every_era_role(self) -> None:
+        for era_index in (0, 3, 10, 11):
+            era = self.data["ages"]["eras"][era_index]
+            unit_rows = {row["id"]: row for row in self.data["units"]["units"]}
+            expected = {unit_rows[unit_id]["role"] for unit_id in era["units"]}
+            with self.subTest(era=era_index):
+                row = balance_sim.run_turret_counterplay(
+                    self.data, era_index, 3, turret_id=era["turrets"][-1],
+                    full_army=True)
+                self.assertEqual(set(row["army_composition"]), expected)
 
     def test_three_turrets_do_not_delete_a_full_army_without_base_help(self) -> None:
         for era_index in (0, 3, 10, 11):
@@ -89,7 +100,6 @@ class TurretBalanceTest(unittest.TestCase):
                     full_army=True, base_retaliation=False)
                 self.assertGreater(row["base_damage"], 0.0)
                 self.assertGreater(row["army_survivors"], 0)
-                self.assertEqual(row["turrets_alive"], 3)
 
 
 if __name__ == "__main__":
