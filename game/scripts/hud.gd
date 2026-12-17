@@ -6,6 +6,7 @@ const Pixel := preload("res://scripts/pixel_chrome.gd")
 const PREFS := preload("res://scripts/presentation_settings.gd")
 const Shortcuts := preload("res://scripts/keyboard_shortcuts.gd")
 const HudText := preload("res://scripts/hud_text.gd")
+const GuideText := preload("res://scripts/guide/guide_text.gd")
 
 ## The heads-up display. It reads the battle, never writes to it except through the
 ## battle's own public API, so the HUD cannot invent a rule the simulation does not have.
@@ -143,6 +144,10 @@ var _pause_buttons: Dictionary = {}
 var _master_slider: HSlider
 var _volume_sliders: Dictionary = {}
 var _volume_labels: Dictionary = {}
+## The scroll-speed slider (issue #234), built beside the volume sliders in the pause sheet.
+var _scroll_speed_slider: HSlider
+var _scroll_speed_label: Label
+var _scroll_speed_name: Label
 var _bottom_bar_panel: PanelContainer
 var _era_button: Button
 var _turret_button: Button
@@ -491,6 +496,32 @@ func _viewport_size() -> Vector2:
 		if measured.x > 0.0 and measured.y > 0.0:
 			return measured
 	return Vector2(1280, 720)
+
+
+func contains_screen_point(pos: Vector2) -> bool:
+	## True when `pos` (viewport coordinates) is over a placed HUD region that owns the
+	## pointer (issue #234): the bottom bar, the status strip, the corner controls and the
+	## lane overview, plus the pause and end sheets while they are visible. The battle asks
+	## this before a click-drag may start, so a press on any of these trains, clicks or
+	## slides instead of panning. Panel-level rectangles only: they are placed explicitly
+	## by _place_bottom_bar/_place_corner, so they answer even before container layout.
+	var rects: Array[Rect2] = []
+	if _bottom_bar_panel != null and is_instance_valid(_bottom_bar_panel):
+		rects.append(_bottom_bar_panel.get_global_rect())
+	if _status_strip != null and is_instance_valid(_status_strip):
+		rects.append(_status_strip.get_global_rect())
+	if _corner != null and is_instance_valid(_corner):
+		rects.append(_corner.get_global_rect())
+	if _overview != null and is_instance_valid(_overview):
+		rects.append(_overview.get_global_rect())
+	if _pause_sheet != null and is_instance_valid(_pause_sheet) and _pause_sheet.visible:
+		rects.append(_pause_sheet.get_global_rect())
+	if _end_panel != null and is_instance_valid(_end_panel) and _end_panel.visible:
+		rects.append(_end_panel.get_global_rect())
+	for rect in rects:
+		if rect.has_point(pos):
+			return true
+	return false
 
 
 func _place_corner() -> void:
@@ -1077,6 +1108,36 @@ func _build_pause_sheet() -> Control:
 	column.add_child(mute_row)
 	_pause_buttons["mute"] = _button(mute_row, "", _toggle_mute)
 
+	# Camera scroll speed (issue #234), next to the volume sliders: 25%-400%, live-applied
+	# to the touchpad pan gesture and the wheel, percent label, persisted through the same
+	# preference path as the volumes. The name is the guide's DE/EN word for the setting.
+	var scroll_row := HBoxContainer.new()
+	scroll_row.name = "ScrollRow"
+	scroll_row.add_theme_constant_override("separation", 6)
+	column.add_child(scroll_row)
+	_scroll_speed_name = _label(scroll_row, _scroll_speed_name_text(), INK, 14)
+	_scroll_speed_name.name = "ScrollSpeedName"
+	_scroll_speed_name.custom_minimum_size = Vector2(170, 0)
+	_scroll_speed_slider = HSlider.new()
+	_scroll_speed_slider.name = "ScrollSpeedSlider"
+	_scroll_speed_slider.min_value = PREFS.SCROLL_SPEED_MIN
+	_scroll_speed_slider.max_value = PREFS.SCROLL_SPEED_MAX
+	_scroll_speed_slider.step = 0.05
+	_scroll_speed_slider.custom_minimum_size = Vector2(120, 0)
+	_scroll_speed_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll_row.add_child(_scroll_speed_slider)
+	_scroll_speed_label = _label(scroll_row, "", INK, 14)
+	_scroll_speed_label.name = "ScrollSpeedValue"
+	_scroll_speed_label.custom_minimum_size = Vector2(48, 0)
+	_scroll_speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_scroll_speed_slider.value_changed.connect(func(val: float) -> void:
+		battle.set_scroll_speed(val)
+		_refresh_scroll_speed_label()
+		_persist_preferences())
+	_scroll_speed_slider.drag_ended.connect(func(_changed: bool) -> void:
+		_ui_sound("click")
+		_persist_preferences())
+
 	# The provisional-art stamp is gone from the running game. Provenance did not disappear:
 	# it lives where it is authoritative (game/assets/art_manifest.json, units_manifest.json)
 	# instead of as a line of developer text on a settings sheet.
@@ -1131,6 +1192,20 @@ func _add_volume_slider(parent: Node, key: String, title: String) -> void:
 		_persist_preferences())
 
 
+func _scroll_speed_name_text() -> String:
+	## The slider's name in the guide's current language (issue #234): the guide strings are
+	## the project's one DE/EN table, and ensure_loaded() picks the OS language on first use.
+	GuideText.ensure_loaded()
+	return GuideText.t_or("settings.scroll_speed", "Scroll speed")
+
+
+func _refresh_scroll_speed_label() -> void:
+	if _scroll_speed_label == null or battle == null or not is_instance_valid(battle):
+		return
+	GuideText.ensure_loaded()
+	_scroll_speed_label.text = GuideText.pct(battle.scroll_speed)
+
+
 func _refresh_volume_labels() -> void:
 	var sound: AudioDirector = battle.audio()
 	if sound == null:
@@ -1169,6 +1244,11 @@ func _refresh_pause_buttons() -> void:
 				(_volume_sliders[key] as HSlider).set_value_no_signal(float(values[key]))
 		_refresh_volume_labels()
 		_pause_buttons["mute"].text = "Mute: %s" % ("on" if sound.is_muted() else "off")
+	if _scroll_speed_slider != null:
+		_scroll_speed_slider.set_value_no_signal(battle.scroll_speed)
+	if _scroll_speed_name != null:
+		_scroll_speed_name.text = _scroll_speed_name_text()
+	_refresh_scroll_speed_label()
 
 
 func _toggle_shake() -> void:
