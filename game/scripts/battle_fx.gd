@@ -125,6 +125,16 @@ const PIXEL_SPRITES := {
 		".xx...xx.",
 		"..xxxxx..",
 	],
+	"ring": [
+		"..xxxxxxx..",
+		".x@.....@x.",
+		"x@.......@x",
+		"x@.......@x",
+		"x@.......@x",
+		"x@.......@x",
+		".x@.....@x.",
+		"..xxxxxxx..",
+	],
 }
 
 ## The dark rim every sprite wears, the same ink the units are outlined with: a pale mark on a

@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "package_release.py"
 FIXED_ZIP_TIME = (1980, 1, 1, 0, 0, 0)
-BUILD_NAME = "TheTwelfthAge-OpenBeta-v0.1-win64"
+BUILD_NAME = "TheTwelfthAge-OpenBeta-v0.2-win64"
 EXPECTED_PLAYER_FILES = {
     ".itch.toml",
     "TheTwelfthAge.exe",
@@ -156,7 +156,7 @@ def main() -> int:
 
         manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
         expect(manifest.get("schema") == 1, "manifest schema is versioned")
-        expect(manifest.get("releaseLabel") == "OpenBeta-v0.1", "manifest records the release label")
+        expect(manifest.get("releaseLabel") == "OpenBeta-v0.2", "manifest records the release label")
         expect(bool(expected_version), "project.godot defines the product version")
         expect(manifest.get("productVersion") == expected_version, "manifest records the Godot product version")
         expect(manifest.get("gitCommit") == "0123456789abcdef0123456789abcdef01234567",
@@ -176,7 +176,7 @@ def main() -> int:
         expect(hashes_match, "manifest file hashes match the versioned build directory")
 
         version_text = (build_dir / "VERSION.txt").read_text(encoding="utf-8")
-        expect("release_label=OpenBeta-v0.1" in version_text, "VERSION.txt carries the release label")
+        expect("release_label=OpenBeta-v0.2" in version_text, "VERSION.txt carries the release label")
         expect(f"product_version={expected_version}" in version_text, "VERSION.txt carries the product version")
         expect("git_commit=0123456789abcdef0123456789abcdef01234567" in version_text,
                "VERSION.txt carries the commit stamp")

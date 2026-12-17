@@ -16,6 +16,7 @@ const CREDITS_SCENE := preload("res://scenes/credits.tscn")
 const FATAL := preload("res://scripts/fatal_data.gd")
 const PixelChrome := preload("res://scripts/pixel_chrome.gd")
 const UxPolishCheck := preload("res://tests/ux_polish_check.gd")
+const EraUpCheck := preload("res://tests/era_up_check.gd")
 ## REQ-H05: the broken data set the refusal is measured against. It is written under
 ## `user://` and removed again, so `game/data` is never edited in place.
 const BROKEN_DIR := "user://broken_data"
@@ -94,6 +95,7 @@ func _run_all() -> void:
 	_test_depth_ordering()
 	_test_data_failure()
 	await UxPolishCheck.run(self)
+	EraUpCheck.run(self)
 
 	if checks < EXPECTED_MIN_CHECKS:
 		failures.append("only %d of at least %d checks ran" % [checks, EXPECTED_MIN_CHECKS])
@@ -1212,10 +1214,12 @@ func _test_presentation_settings() -> void:
 	battle.hud._toggle_reduced_motion()
 	check(battle.reduced_motion and fighter.transition_ghost == null
 		and is_equal_approx(fighter.anim.self_modulate.a, 1.0)
+		and fighter.anim.position == fighter.sprite_anchor
+		and is_zero_approx(fighter.anim.rotation)
 		and battle.position == Vector2.ZERO and battle._shake == 0.0
 		and battle._background.parallax == Vector2.ZERO
 		and battle._props._parallax == Vector2.ZERO,
-		"reduce motion immediately clears a blend and resets camera parallax")
+		"reduce motion immediately clears blends and resets sprite and camera motion")
 	battle._play(fighter, "walk")
 	check(fighter.transition_ghost == null,
 		"reduced motion starts the next animation without a crossfade")
@@ -2176,19 +2180,26 @@ func _test_era_cue() -> void:
 		"REQ-I04 the player can advance an era to be cued")
 	battle.hud.handle_key_code(KEY_ENTER)
 	check(battle.era_index(Battle.SIDE_PLAYER) == 1, "QA-02 rapid advance cannot skip an era")
-	check(cue.visible, "REQ-I04 the cue appears on an era advance")
+	# Issue #235: the player's advance is celebrated by the big banner now; the slim
+	# cue band keeps only the first-run hint and incoming-special warnings.
+	var banner: Control = battle.hud._era_banner
+	check(banner != null and banner.visible,
+		"REQ-I04 the celebration banner appears on an era advance")
+	check(not cue.visible, "REQ-I04 the slim cue no longer announces the player's era")
 	var reached := battle.data.era(battle.era_index(Battle.SIDE_PLAYER))
-	var cue_text := String(battle.hud._era_cue_label.text)
-	check(cue_text.contains(String(reached.get("name", "")).to_upper()),
-		"REQ-I04 the cue names the era it announces", cue_text)
+	var banner_text := String(battle.hud._era_banner_title.text) + " " + String(battle.hud._era_banner_sub.text)
+	check(banner_text.contains(String(reached.get("name", "")).to_upper()),
+		"REQ-I04 the banner names the era it announces", banner_text)
 	var blurb := String(reached.get("blurb", ""))
-	check(blurb == "" or not cue_text.contains(blurb),
-		"REQ-I04 the cue carries no blurb over the lane", cue_text)
+	check(blurb == "" or not banner_text.contains(blurb),
+		"REQ-I04 the banner carries no blurb over the lane", banner_text)
+	check(banner != null and banner.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+		"REQ-I04 the banner never takes a click meant for the field")
 
 	battle.hud._process(seconds * 0.5)
-	check(cue.visible, "REQ-I04 the cue is still up half way through its time")
+	check(banner.visible, "REQ-I04 the banner is still up half way through its time")
 	battle.hud._process(seconds * 0.5 + 0.05)
-	check(not cue.visible, "REQ-I04 the cue takes itself away without being dismissed")
+	check(not banner.visible, "REQ-I04 the banner takes itself away without being dismissed")
 	battle.hud.handle_key_code(KEY_ENTER)
 	check(battle.era_index(Battle.SIDE_PLAYER) == 2, "QA-02 a fresh advance works after the cue")
 	if FileAccess.file_exists(hint_path):

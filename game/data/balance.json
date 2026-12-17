@@ -232,6 +232,24 @@
    "rise": 30.0,
    "pixel": "spark"
   },
+  "era_glitter": {
+   "lifetime_seconds": 0.9,
+   "particles": 6,
+   "radius": 16.0,
+   "spread": 30.0,
+   "rise": 70.0,
+   "brighten": true,
+   "pixel": "spark"
+  },
+  "era_shockwave": {
+   "lifetime_seconds": 0.7,
+   "particles": 1,
+   "radius": 70.0,
+   "spread": 0.0,
+   "rise": 10.0,
+   "brighten": true,
+   "pixel": "ring"
+  },
   "base_upgrade": {
    "lifetime_seconds": 0.65,
    "particles": 1,
@@ -240,9 +258,9 @@
    "rise": 0.0,
    "brighten": true,
    "pixel": "target"
-  }
- },
- "duel": {
+   }
+  },
+  "duel": {
   "_about": "Thresholds the duel matrix is judged against (REQ-G03, REQ-G04, D63). The matrix itself is measured by the `duel` suite; these two numbers are the designer's bar, so they live here and not in the checker.",
   "dominance_ceiling": 0.7,
   "counter_pairs_minimum": 4
@@ -368,8 +386,10 @@
   "upgrade_repair_fraction": 2.0
  },
  "presentation": {
-  "_about": "How long a moment stays on screen (REQ-I04). `era_banner_seconds` is how long the era banner is up before it takes itself away: long enough to read the era's name and blurb, short enough that it is gone before the next fight starts. It is read by the HUD and never by the simulation, so changing it cannot change a match.",
-  "era_banner_seconds": 2.0
+  "_about": "How long a moment stays on screen (REQ-I04, issue #235). `era_banner_seconds` is the standard era-up celebration; `era_banner_late_seconds` is the bigger ages-10-12 spectacle; `era_warning_seconds` is the smaller enemy era-up warning. Read by the HUD only, never by the simulation, so changing one cannot change a match.",
+  "era_banner_seconds": 2.5,
+  "era_banner_late_seconds": 3.2,
+  "era_warning_seconds": 2.0
  },
  "visuals": {
   "_about": "The visual settings a match starts with. They are options, not rules: the field shakes, flashes and throws dust because these say so, and turning one off changes nothing a hit box, a roll or a health pool depends on (REQ-L04). screen_shake, hit_flash and projectile_trails are on/off; shake_scale and particle_scale multiply, and heavy_step_shake_px is the subtle mega-footfall impulse, so a player who wants a calmer field can turn the motion down without losing what a hit tells them.",

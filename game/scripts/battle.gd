@@ -67,8 +67,12 @@ const FX_SMOKE := "smoke"
 ## The era special's own effect. Not a bigger `debris`: an ability that reads as a hard hit is
 ## a hit, and the one moment a match has must be legible as itself (spec §4, REQ-I04).
 const FX_SPECIAL := "era_special"
+## The player era-up celebration burst (issue #235): glitter and a shockwave ring at
+## the player's own base, in the new era's accent. Presentation only.
+const FX_GLITTER := "era_glitter"
+const FX_SHOCKWAVE := "era_shockwave"
 const FX_KINDS := [FX_DUST, FX_DEBRIS, FX_MUZZLE, FX_FOOTFALL, FX_STRUCTURE, FX_RECRUIT,
-	FX_SMOKE, FX_SPECIAL]
+	FX_SMOKE, FX_SPECIAL, FX_GLITTER, FX_SHOCKWAVE]
 
 
 class Fighter extends RefCounted:
@@ -1664,7 +1668,7 @@ func set_scroll_speed(value: float) -> void:
 
 
 func set_reduced_motion(value: bool) -> void:
-	if reduced_motion == value:
+	if reduced_motion == value and not value:
 		return
 	reduced_motion = value
 	if is_instance_valid(_background):
@@ -1682,6 +1686,8 @@ func set_reduced_motion(value: bool) -> void:
 		if f.anim != null and is_instance_valid(f.anim):
 			f.anim.self_modulate.a = 1.0
 			f.anim.material = null
+			f.anim.position = f.sprite_anchor
+			f.anim.rotation = 0.0
 
 
 # --- the simulation step ---------------------------------------------------------------
@@ -3898,10 +3904,13 @@ func tick_effects(delta: float) -> void:
 
 
 
-func _spawn_effect(kind: String, x: float, y: float, colour: Color) -> Node2D:
+func _spawn_effect(kind: String, x: float, y: float, colour: Color,
+		guaranteed := false) -> Node2D:
 	## Where and in what colour an effect appears is a rule about the match; how long it lives and
 	## whether the field may afford it is the layer's business (game/scripts/battle_fx.gd).
-	return _fx.spawn(kind, x, y, colour)
+	## `guaranteed` marks the rare moment (an era-up) that must not be crowded out by the
+	## per-second spawn budget a crowded lane spends on footsteps.
+	return _fx.spawn(kind, x, y, colour, guaranteed)
 
 
 
@@ -4030,6 +4039,23 @@ func _spawn_era_change(side: int) -> void:
 	for i in range(3):
 		_spawn_effect(FX_DUST, x + (92.0 if side == SIDE_PLAYER else -92.0) * float(i + 1),
 			_ground_y - 6.0, _dust_colour())
+	# The player's own era-up is a celebration (issue #235): a glitter burst and a
+	# shockwave ring around the player's base in the new era's accent, bigger for
+	# ages 10-12. Reduced motion and effects-off suppress both, exactly like every
+	# other piece of field dressing — the banner's words still arrive either way.
+	if side == SIDE_PLAYER and show_effects and not reduced_motion:
+		var accent := EraSymbols.accent_color(era_index(side))
+		var spectacle := EraSymbols.spectacle(era_index(side))
+		var bursts := 12 if spectacle >= 2 else 5
+		for i in range(bursts):
+			var off_x := _fx.jitter(-70.0, 70.0)
+			var off_y := _fx.jitter(20.0, 130.0)
+			_spawn_effect(FX_GLITTER, x + off_x, _ground_y - off_y,
+				accent.lightened(_fx.jitter(0.0, 0.3)), true)
+		_spawn_effect(FX_SHOCKWAVE, x, _ground_y - 46.0, accent, true)
+		if spectacle >= 2:
+			_spawn_effect(FX_SHOCKWAVE, x + 90.0, _ground_y - 46.0,
+				accent.lightened(0.2), true)
 
 
 func _spawn_impact_dust(attacker: Fighter, target: Fighter, play_cue: bool = true) -> void:
