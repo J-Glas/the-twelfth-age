@@ -622,15 +622,16 @@ static func _test_combat_juice(suite) -> void:
 	suite.check(smoke_second > smoke_first,
 		"UX-JUICE damaged base emits continuous smoke", "%d -> %d" % [smoke_first, smoke_second])
 
-	# 3. Turret hit flash.
+	# 3. Mounted turrets are indestructible defensive support (owner order 2026-12-15).
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 1000.0
 	battle.buy_turret(Battle.SIDE_PLAYER)
 	var turret: Battle.Fighter = battle.turrets_of(Battle.SIDE_PLAYER)[0]
+	var turret_health := turret.health
 	battle.force_damage(turret, 20.0, Battle.SIDE_ENEMY)
 	battle._sync_views()
-	var turret_art := turret.node.get_node_or_null("Art") as Sprite2D
-	suite.check(turret_art != null and turret_art.modulate.r > 1.0,
-		"UX-JUICE turret flashes on hit")
+	suite.check(turret.health == turret_health and is_zero_approx(turret.hurt_timer),
+		"UX-COMBAT mounted turret ignores damage",
+		"%.1f -> %.1f, hurt %.2f" % [turret_health, turret.health, turret.hurt_timer])
 
 	# Turret reach is the declared range times the balance multiplier (x4, AoW1),
 	# capped below shelling the enemy base from home.
