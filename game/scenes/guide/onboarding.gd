@@ -19,18 +19,12 @@ const GuideCatalog := preload("res://scripts/guide/guide_catalog.gd")
 const GuideText := preload("res://scripts/guide/guide_text.gd")
 const GuideUI := preload("res://scripts/guide/guide_ui.gd")
 const GuideMastery := preload("res://scripts/guide/guide_mastery.gd")
+const Shortcuts := preload("res://scripts/keyboard_shortcuts.gd")
 const ART := preload("res://scripts/art_library.gd")
 const CONTENT := "res://data/guide/guide_content.json"
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 const GUIDE_SCENE := "res://scenes/guide/field_guide.tscn"
 const PRACTICE_SCENE := "res://scenes/guide/practice.tscn"
-# Battle controls only: R advances the era during a match (restart lives on the
-# result screen's button), so the chart must not list R twice with two meanings.
-const KEYS := ["R", "Q", "E", "B", "Space", "V", "Esc"]
-const ACTIONS := [
-	"ctl.advance", "ctl.q", "ctl.e", "ctl.b", "ctl.space", "ctl.v", "ctl.esc",
-]
-
 ## Where Skip and "Back to main menu" lead when the briefing is its own scene.
 static var return_scene: String = MENU_SCENE
 ## The step to open on, used when the field guide sends the player back to the last step.
@@ -622,11 +616,9 @@ func _controls(box: VBoxContainer) -> void:
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 8)
 	card.add_child(grid)
-	grid.add_child(GuideUI.chip("%s … %s" % [facts.get("first_key", "?"), facts.get("last_key", "?")], GuideUI.INK))
-	grid.add_child(GuideUI.label(GuideText.t("ctl.train", facts), 15))
-	for i in range(KEYS.size()):
-		grid.add_child(GuideUI.chip(String(KEYS[i]), GuideUI.INK))
-		grid.add_child(GuideUI.label(GuideText.t(ACTIONS[i]), 15))
+	for row in Shortcuts.help_rows():
+		grid.add_child(GuideUI.chip(String(row["key"]), GuideUI.INK))
+		grid.add_child(GuideUI.label(GuideText.t(String(row["text_id"]), facts), 15))
 
 
 func _ready_goals(box: VBoxContainer) -> void:

@@ -1,0 +1,35 @@
+{
+  "languages": ["en", "de"],
+  "strings": {
+    "en": {
+      "sell.title": "SELL TURRET",
+      "sell.rule": "50% gold refund · capped by your gold limit",
+      "sell.choose": "Click an entry or press its slot number.",
+      "sell.slot": "Slot {slot}",
+      "sell.refund": "+{gold} gold",
+      "sell.capped": "cap-limited",
+      "sell.cancel": "Cancel [Esc / E]",
+      "sell.button": "Sell [E]",
+      "sell.button_touch": "Sell",
+      "sell.button_open": "Cancel [E]",
+      "sell.tooltip": "Choose a mounted turret to sell for a 50% gold refund. Key E.",
+      "sell.no_turret": "No turret is mounted right now.",
+      "sell.sold": "Sold: {name} (+{gold} gold)"
+    },
+    "de": {
+      "sell.title": "TURM VERKAUFEN",
+      "sell.rule": "50 % Gold-Erstattung · begrenzt durch dein Gold-Limit",
+      "sell.choose": "Klicke einen Eintrag oder drücke seine Platznummer.",
+      "sell.slot": "Platz {slot}",
+      "sell.refund": "+{gold} Gold",
+      "sell.capped": "Limit erreicht",
+      "sell.cancel": "Abbrechen [Esc / E]",
+      "sell.button": "Verkaufen [E]",
+      "sell.button_touch": "Verkaufen",
+      "sell.button_open": "Abbrechen [E]",
+      "sell.tooltip": "Wähle einen montierten Turm für 50 % Gold-Erstattung. Taste E.",
+      "sell.no_turret": "Derzeit ist kein Turm montiert.",
+      "sell.sold": "Verkauft: {name} (+{gold} Gold)"
+    }
+  }
+}

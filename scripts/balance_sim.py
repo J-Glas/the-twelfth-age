@@ -961,14 +961,13 @@ class BalanceSimulation:
         base_x = float(battlefield["player_base_x" if side == 0 else "enemy_base_x"])
         direction = 1.0 if side == 0 else -1.0
         slot = self._free_turret_slot(side)
-        offset = float(battlefield["turret_slot_offset"])
-        spacing = float(battlefield["turret_slot_spacing"])
+        combat_offsets = battlefield["turret_combat_offsets"]
         entity = Fighter(
             uid=self.next_uid,
             kind="turret",
             unit_id=str(row["id"]),
             side=side,
-            x=base_x + direction * (offset - spacing * slot),
+            x=base_x + direction * float(combat_offsets[slot]),
             radius=float(battlefield["turret_radius"]),
             health=float(row["health"]),
             max_health=float(row["health"]),
@@ -1401,16 +1400,17 @@ def build_report(data: dict[str, Any], *, draft_seeds: int = 6,
 
 
 def validate_era_ladder(eras: list[dict[str, Any]]) -> list[str]:
-    if len(eras) != 3:
-        return ["era ladder must contain three eras"]
+    if len(eras) < 2:
+        return ["era ladder must contain at least two eras"]
     try:
         thresholds = [float(era["advance_experience"]) for era in eras]
     except (KeyError, TypeError, ValueError):
         return ["era ladder thresholds must be numeric"]
     if not all(math.isfinite(value) for value in thresholds):
         return ["era ladder thresholds must be finite"]
-    if not thresholds[0] < thresholds[1] < thresholds[2] or thresholds[1] <= 0.0:
-        return ["era ladder must satisfy era[0] < era[1] < era[2] with era[1] > 0"]
+    if not all(later > earlier for earlier, later in zip(thresholds, thresholds[1:])) \
+            or thresholds[1] <= 0.0:
+        return ["era ladder thresholds must increase strictly after era 0"]
     return []
 
 

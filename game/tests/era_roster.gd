@@ -1,6 +1,6 @@
 extends "res://tests/test_harness.gd"
 
-## Issue #170 regression: an era offers exactly its own 3 units and 3 turret choices,
+## Crunch 2026-12-16: an era offers exactly its own 4 units and 3 turret choices,
 ## advancing replaces the roster at once, earlier-era field units are cleared on BOTH
 ## sides, queued earlier-era orders are refunded and dropped, and turrets already built
 ## stay standing. Played through all twelve eras in one match, plus the enemy-advance
@@ -43,7 +43,7 @@ func _test_data_tables(data: GameData) -> void:
 	for era_index in range(data.era_count()):
 		var era := data.era(era_index)
 		var roster: Array = data.roster(era_index)
-		check(roster.size() == 3, "issue-170 era %d roster is exactly 3 units" % era_index,
+		check(roster.size() == 4, "issue-170 era %d roster is exactly 4 units" % era_index,
 			str(roster))
 		check(_sorted(roster) == _sorted(Array(era.get("units", []))),
 			"issue-170 era %d roster is the era's declared units" % era_index, str(roster))
@@ -104,12 +104,14 @@ func _test_data_tables(data: GameData) -> void:
 			"issue-242 era %d turret choices are not reversed (dearest turret last)" % era_index,
 			str(turret_ids))
 	var keys: Array = data.recruitment().get("shortcut_keys", [])
-	check(keys.size() == 3 and String(keys[0]) == "1" and String(keys[1]) == "2"
-		and String(keys[2]) == "3", "issue-170 unit shortcuts are exactly 1/2/3", str(keys))
+	# Crunch 2026-12-16: four units per era; turret choices remain three.
+	check(keys.size() == 4 and String(keys[0]) == "1" and String(keys[1]) == "2"
+		and String(keys[2]) == "3" and String(keys[3]) == "4",
+		"issue-170 unit shortcuts are exactly 1/2/3/4", str(keys))
 	var turret_keys: Array = data.turret_shortcut_keys()
 	check(turret_keys.size() == 3 and String(turret_keys[0]) == "Q"
 		and String(turret_keys[1]) == "W" and String(turret_keys[2]) == "T",
-		"issue-170 turret shortcuts are exactly Q/W/T", str(turret_keys))
+		"issue-244 turret shortcuts are exactly Q/W/T; E sells", str(turret_keys))
 
 
 func _test_match_walk(data: GameData) -> void:
@@ -174,12 +176,14 @@ func _test_hotkeys(battle: Battle, data: GameData) -> void:
 	battle.hud.handle_key_code(KEY_1)
 	battle.hud.handle_key_code(KEY_2)
 	battle.hud.handle_key_code(KEY_3)
+	battle.hud.handle_key_code(KEY_4)
 	var queue: Array = battle.queue_of(player)
 	var queued_ids: Array = []
 	for entry in queue:
 		queued_ids.append(String(entry.get("unit_id", "")))
-	check(queue.size() == queued_before + 3 and queued_ids == roster,
-		"issue-170 keys 1/2/3 train the era's three cards in bar order",
+	# Crunch 2026-12-16: four units per era; turret choices remain three.
+	check(queue.size() == queued_before + 4 and queued_ids == roster,
+		"issue-170 keys 1/2/3/4 train the era's four cards in bar order",
 		"%s vs %s" % [str(queued_ids), str(roster)])
 	battle.hud._turret_unlock_ms = 0
 	battle.hud.handle_key_code(KEY_Q)
@@ -260,13 +264,14 @@ func _assert_era_offer(battle: Battle, data: GameData, era_index: int, tag: Stri
 	var enemy := Battle.SIDE_ENEMY
 	var roster: Array = data.roster(era_index)
 	var turret_ids: Array = data.turret_ids_for_era(era_index)
+	# Crunch 2026-12-16: four units per era; turret choices remain three.
 	for side in [player, enemy]:
 		var side_era := battle.era_index(side)
 		# The non-advancing side still sits in its own era, so its offer is that era's.
 		var expected_roster: Array = data.roster(side_era)
 		var expected_turrets: Array = data.turret_ids_for_era(side_era)
 		check(battle._trainable_units(side) == expected_roster,
-			"%s side %d trainable set is exactly its era's 3 units" % [tag, side],
+			"%s side %d trainable set is exactly its era's 4 units" % [tag, side],
 			str(battle._trainable_units(side)))
 		var choice_ids: Array = []
 		for row in battle._turret_choices(side):
@@ -274,8 +279,8 @@ func _assert_era_offer(battle: Battle, data: GameData, era_index: int, tag: Stri
 		check(choice_ids == expected_turrets,
 			"%s side %d turret choices are exactly its era's 3 turrets" % [tag, side],
 			str(choice_ids))
-		check(battle._trainable_units(side).size() == 3 and choice_ids.size() == 3,
-			"%s side %d offer is 3 units + 3 turrets" % [tag, side])
+		check(battle._trainable_units(side).size() == 4 and choice_ids.size() == 3,
+			"%s side %d offer is 4 units + 3 turrets" % [tag, side])
 	if battle.hud != null:
 		battle.hud._refresh()
 		var cards: Array = battle.hud.roster_cards()
@@ -285,9 +290,9 @@ func _assert_era_offer(battle: Battle, data: GameData, era_index: int, tag: Stri
 			card_ids.append(String(card.unit_id))
 			card_keys.append(String(card.shortcut))
 		check(card_ids == data.roster(era_index),
-			"%s HUD shows exactly the current era's 3 unit cards" % tag, str(card_ids))
-		check(card_keys == ["1", "2", "3"],
-			"%s HUD card keys are 1/2/3" % tag, str(card_keys))
+			"%s HUD shows exactly the current era's 4 unit cards" % tag, str(card_ids))
+		check(card_keys == ["1", "2", "3", "4"],
+			"%s HUD card keys are 1/2/3/4" % tag, str(card_keys))
 		var buttons: Array = battle.hud.turret_buttons()
 		var button_ids: Array = []
 		var button_keys: Array = []

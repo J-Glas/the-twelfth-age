@@ -34,9 +34,9 @@ class PlaytestChecks(unittest.TestCase):
 
     def test_space_does_not_activate_focused_recruit(self):
         event = body("hud", "_input")
-        self.assertIn("event.keycode == KEY_SPACE", event)
+        self.assertIn("event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]", event)
         self.assertIn("set_input_as_handled()", event)
-        self.assertIn("handle_key_code(KEY_SPACE)", body("hud", "_handle_keys"))
+        self.assertIn('Shortcuts.BINDINGS["pause"]', body("hud", "handle_key_code"))
 
     def test_turret_repeat_only_after_success(self):
         self.assertRegex(body("hud", "_buy_turret"),
@@ -57,8 +57,8 @@ class PlaytestChecks(unittest.TestCase):
         self.assertIn("battle.can_advance_era(Battle.SIDE_PLAYER)", refresh)
         self.assertIn('_era_button.disabled = not bool(check["ok"])', refresh)
         self.assertIn('"Era MAX"', refresh)
-        self.assertIn('"Advance [R] READY"', refresh)
-        self.assertIn('"Era [R] %d/%d XP"', refresh)
+        self.assertIn('"Advance [Enter] READY"', refresh)
+        self.assertIn('"Era [Enter] %d/%d XP"', refresh)
         info = body("hud", "_refresh")
         self.assertIn('"XP %d/%s"', info)
 
@@ -79,7 +79,8 @@ class PlaytestChecks(unittest.TestCase):
         card = (SCRIPTS / "roster_card.gd").read_text(encoding="utf-8")
         self.assertIn("func set_active(", card)
         self.assertIn("Pixel.focus_ring", card)
-        self.assertIn("1-3 Train", hud)
+        self.assertIn("1-4 Train", hud)
+        self.assertIn("Q/W/T Turret", hud)
         self.assertNotIn("1-9 Train", hud)
         self.assertIn("No turret is mounted right now.", refresh)
 
