@@ -1,0 +1,52 @@
+{
+  "pr_number": 245,
+  "base_branch": "crunch/tta-20261216",
+  "head_branch": "agent/488",
+  "head_commit_sha": "6605525a6e45482cce65735a8b96fc75da607d33",
+  "merged": true,
+  "merged_at": "2026-12-17T23:50:08Z",
+  "merge_commit_sha": "606d689a11b620d7c2ab7b26de1bb14c5da6a424",
+  "verified_by_task": "agent/544",
+  "verification_suites": {
+    "era_up": {
+      "status": "PASS",
+      "checks": 138,
+      "failures": 0
+    },
+    "era_feedback": {
+      "status": "PASS",
+      "checks": 57,
+      "failures": 0
+    },
+    "hud_crunch": {
+      "status": "PASS",
+      "checks": 434,
+      "failures": 0
+    },
+    "balance": {
+      "status": "PASS",
+      "checks": 2413,
+      "failures": 0
+    },
+    "class_name_collision": {
+      "status": "PASS",
+      "checks": 6,
+      "failures": 0
+    },
+    "controller": {
+      "status": "PASS",
+      "checks": 44,
+      "failures": 0
+    },
+    "i18n": {
+      "status": "PASS",
+      "checks": 3,
+      "failures": 0
+    },
+    "roster_fourth_unit": {
+      "status": "PASS",
+      "checks": 142,
+      "failures": 0
+    }
+  }
+}
