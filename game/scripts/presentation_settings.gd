@@ -17,6 +17,21 @@ const DEFAULT_VOLUMES := {
 	"ambience_volume": 0.5,
 	"music_volume": 0.7,
 }
+## Camera scroll speed (issue #234): a multiplier on the touchpad pan gesture and the mouse
+## wheel, persisted like the volumes. 1.0 is the 100% the slider starts at; the range the
+## pause-sheet slider offers is 25%-400% (0.25-4.0).
+const DEFAULT_SCROLL_SPEED := 1.0
+const SCROLL_SPEED_MIN := 0.25
+const SCROLL_SPEED_MAX := 4.0
+const SCROLL_SPEED_KEY := "scroll_speed"
+
+
+static func clamp_scroll_speed(value: float) -> float:
+	## The one range rule for the setting, shared by read(), write() and the battle, so a
+	## hand-edited or outdated profile cannot store a speed the slider cannot show.
+	if not is_finite(value):
+		return DEFAULT_SCROLL_SPEED
+	return clampf(value, SCROLL_SPEED_MIN, SCROLL_SPEED_MAX)
 
 
 static func apply_fullscreen(enabled: bool) -> void:
@@ -98,6 +113,9 @@ static func read(path: String = FILE_PATH) -> Dictionary:
 			var volume := float(value)
 			if volume >= 0.0 and volume <= 1.0:
 				values[key] = volume
+	var scroll: Variant = raw.get(SCROLL_SPEED_KEY, null)
+	if typeof(scroll) in [TYPE_FLOAT, TYPE_INT]:
+		values[SCROLL_SPEED_KEY] = clamp_scroll_speed(float(scroll))
 	return values
 
 
@@ -111,6 +129,8 @@ static func write(values: Dictionary, path: String = FILE_PATH) -> bool:
 			var volume := float(values[key])
 			if volume >= 0.0 and volume <= 1.0:
 				safe[key] = volume
+	if values.has(SCROLL_SPEED_KEY) and typeof(values[SCROLL_SPEED_KEY]) in [TYPE_FLOAT, TYPE_INT]:
+		safe[SCROLL_SPEED_KEY] = clamp_scroll_speed(float(values[SCROLL_SPEED_KEY]))
 	# Write beside the destination first, then replace it in one rename. Keep a backup while
 	# replacing it: on Windows Godot removes the destination before moving the replacement, so
 	# the rename alone is not enough to preserve the previous profile if that move fails.

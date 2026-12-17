@@ -93,7 +93,7 @@ func _run_all() -> void:
 	_test_unit_facing()
 	_test_depth_ordering()
 	_test_data_failure()
-	UxPolishCheck.run(self)
+	await UxPolishCheck.run(self)
 
 	if checks < EXPECTED_MIN_CHECKS:
 		failures.append("only %d of at least %d checks ran" % [checks, EXPECTED_MIN_CHECKS])

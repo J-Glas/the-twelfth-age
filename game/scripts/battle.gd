@@ -335,6 +335,16 @@ var flash_enabled: bool = true
 var trail_enabled: bool = true
 var particle_scale: float = 1.0
 var fullscreen: bool = false
+## Camera scrolling by touchpad gesture and wheel (issue #234). A pan-gesture delta unit
+## moves the camera PAN_GESTURE_PX_PER_UNIT px at 100% speed: the pre-fix build used a bare
+## 2.5 px per unit, which the owner measured as far too slow for a two-finger swipe, so the
+## new base is eight times that and the persisted scroll_speed (25%-400%, default 100%)
+## scales it. Dragging stays 1:1 on purpose: a grabbed field follows the cursor exactly,
+## and a multiplier there would make the world outrun the pointer. Wheel steps use
+## WHEEL_PX_PER_STEP at 100%, under the same multiplier.
+const PAN_GESTURE_PX_PER_UNIT := 20.0
+const WHEEL_PX_PER_STEP := 120.0
+var scroll_speed: float = 1.0
 var _dragging_camera: bool = false
 var _drag_last_x: float = 0.0
 var pending_specials: Array = []
@@ -471,6 +481,8 @@ func setup(options: Dictionary = {}) -> void:
 		"trail_enabled", visuals.get("projectile_trails", true))))
 	particle_scale = float(options.get("particles", visuals.get("particle_scale", 1.0)))
 	fullscreen = bool(options.get("fullscreen", _loaded_settings.get("fullscreen", false)))
+	scroll_speed = PresentationSettings.clamp_scroll_speed(float(options.get("scroll_speed",
+		_loaded_settings.get("scroll_speed", PresentationSettings.DEFAULT_SCROLL_SPEED))))
 	_dragging_camera = false
 	_clear_pending_specials()
 	_clear_fading_trails()
@@ -740,8 +752,10 @@ func _pan_from_input(delta: float, mouse_override: Vector2 = Vector2(-9999.0, -9
 		view_override: Vector2 = Vector2.ZERO) -> void:
 	## Three ways to move the view, because a lane twice the window's width is only usable if
 	## looking down it costs nothing: A/D and the arrow keys, the mouse held at an edge, and the
-	## overview strip in the HUD (which calls set_camera_x directly). The overrides exist for
-	## the headless camera suite, which cannot move a real pointer; production calls pass none.
+	## overview strip in the HUD (which calls set_camera_x directly). Live edge-panning is
+	## suppressed while a click-drag is active, so a held cursor dragged into an edge zone
+	## cannot pan against the drag. The overrides exist for the headless camera suite, which
+	## cannot move a real pointer; production calls pass none.
 	if paused or ended:
 		return
 	var speed := float(_bounds.get("camera_pan_speed", 900.0))
@@ -755,7 +769,7 @@ func _pan_from_input(delta: float, mouse_override: Vector2 = Vector2(-9999.0, -9
 		if view == Vector2.ZERO and is_inside_tree():
 			view = get_viewport().get_visible_rect().size
 		direction += edge_pan_direction(mouse_override, view)
-	elif is_inside_tree():
+	elif not _dragging_camera and is_inside_tree():
 		direction += edge_pan_direction(get_viewport().get_mouse_position(),
 			get_viewport().get_visible_rect().size)
 	direction = clampf(direction, -1.0, 1.0)
@@ -1627,8 +1641,15 @@ func save_preferences() -> bool:
 		"sfx_volume": _audio.sfx_volume,
 		"ambience_volume": _audio.ambience_volume,
 		"music_volume": _audio.music_volume,
+		"scroll_speed": scroll_speed,
 	}, true)
 	return PresentationSettings.write(prefs, _settings_path)
+
+
+func set_scroll_speed(value: float) -> void:
+	## The pause-sheet slider's one entry point (issue #234): clamps to the 25%-400% range
+	## PresentationSettings owns, so the slider, the profile file and this field agree.
+	scroll_speed = PresentationSettings.clamp_scroll_speed(value)
 
 
 func set_reduced_motion(value: bool) -> void:
@@ -1943,15 +1964,60 @@ func _unhandled_input(event: InputEvent) -> void:
 				if is_inside_tree():
 					get_viewport().set_input_as_handled()
 				return
+	# Click-drag panning is NOT handled here: it lives in _input (below), which runs before
+	# the GUI, so a battlefield press starts a drag even if a Control later consumes the
+	# event. Handling it in both places would let the second delivery re-decide the HUD
+	# gate with post-GUI hover state and cancel a drag _input had correctly started.
+
+
+func _input(event: InputEvent) -> void:
+	## Camera input that must survive GUI consumption (issue #234): on the owner's macOS
+	## playtest the press never reached _unhandled_input, so click-drag did nothing while
+	## the old direct-call test passed. _input runs before every Control, so a battlefield
+	## press always starts a drag here; a press starting on the HUD or an interactive
+	## control is refused by _drag_start_on_hud and the GUI still receives the event
+	## untouched, so cards and buttons keep working. The pan gesture and the wheel live
+	## here only (not also in _unhandled_input) so one event cannot pan twice.
+	if paused or ended:
+		_dragging_camera = false
+		return
+	_handle_camera_drag(event)
+	if event is InputEventPanGesture:
+		var gesture := event as InputEventPanGesture
+		# The lane scrolls horizontally, so the dominant axis wins: a horizontal swipe
+		# pans by delta.x, a vertical two-finger scroll by delta.y. Godot's
+		# DisplayServers already negate raw trackpad motion into scroll-offset sign
+		# (+delta.x = scroll right / swipe fingers left under Natural Scrolling,
+		# +delta.y = scroll down / swipe fingers up), matching ScrollContainer and
+		# MOUSE_BUTTON_WHEEL_DOWN, so the dominant axis pans camera-positive as-is.
+		var amount := gesture.delta.x if absf(gesture.delta.x) >= absf(gesture.delta.y) \
+			else gesture.delta.y
+		pan_camera(amount * PAN_GESTURE_PX_PER_UNIT * scroll_speed)
+	elif event is InputEventMouseButton:
+		var wheel := event as InputEventMouseButton
+		if wheel.pressed and wheel.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN,
+				MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+			var step := absf(wheel.factor) if wheel.factor != 0.0 else 1.0
+			var direction := 1.0 if wheel.button_index in [MOUSE_BUTTON_WHEEL_DOWN,
+				MOUSE_BUTTON_WHEEL_RIGHT] else -1.0
+			pan_camera(direction * step * WHEEL_PX_PER_STEP * scroll_speed)
+
+
+func _handle_camera_drag(event: InputEvent) -> void:
+	## The drag state machine, called only from _input (issue #234): the press decides the
+	## HUD gate once, with the hover state the pointer actually arrived with.
 	if paused or ended:
 		_dragging_camera = false
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_RIGHT]:
-			_dragging_camera = mb.pressed
 			if mb.pressed:
-				_drag_last_x = mb.position.x
+				_dragging_camera = not _drag_start_on_hud(mb.position)
+				if _dragging_camera:
+					_drag_last_x = mb.position.x
+			else:
+				_dragging_camera = false
 	elif event is InputEventMouseMotion and _dragging_camera:
 		var mm := event as InputEventMouseMotion
 		var drag_mask := MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_MIDDLE | MOUSE_BUTTON_MASK_RIGHT
@@ -1960,7 +2026,47 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		var dx := mm.position.x - _drag_last_x
 		_drag_last_x = mm.position.x
-		pan_camera(-dx)
+		if dx != 0.0:
+			pan_camera(-dx)
+
+
+func _drag_start_on_hud(pos: Vector2) -> bool:
+	## True when a press at `pos` belongs to the HUD, so it must train/click instead of
+	## starting a camera drag (issue #234). Three layers, cheapest last: the HUD's own
+	## placed rectangles (bottom bar, status strip, corner controls, overview, and the
+	## pause/end sheets while visible); the viewport's hovered control, which catches any
+	## interactive widget anywhere (a card, a slider, a passive container such as the
+	## corner row that used to let the press fall through and pan); and authored geometry
+	## scaled to the real view, which still answers on the first frame before layout has
+	## settled and when there is no HUD at all. The battlefield itself is none of these.
+	if hud != null and is_instance_valid(hud) and hud.contains_screen_point(pos):
+		return true
+	if is_inside_tree():
+		var hovered := get_viewport().gui_get_hovered_control()
+		if hovered != null and hovered.is_visible_in_tree() \
+				and hovered.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			return true
+	var view := Vector2(float(ProjectSettings.get_setting("display/window/size/viewport_width", 1280)),
+		float(ProjectSettings.get_setting("display/window/size/viewport_height", 720)))
+	if is_inside_tree():
+		var measured := get_viewport().get_visible_rect().size
+		if measured.x > 0.0 and measured.y > 0.0:
+			view = measured
+	if view.x <= 0.0 or view.y <= 0.0:
+		return false
+	var design_height := maxf(float(_bounds.get("height", 720)), 1.0)
+	var design_width := maxf(float(ProjectSettings.get_setting(
+		"display/window/size/viewport_width", 1280)), 1.0)
+	# Bottom panel zone: the same scaling edge_pan_direction uses for the HUD panel.
+	if pos.y >= view.y * hud_panel_box().x / design_height:
+		return true
+	# Top band: status strip (authored x 10..670, y 26..145) plus the full-width strip of
+	# overview/corner controls above it (authored y <= 70).
+	if pos.y <= view.y * 70.0 / design_height:
+		return true
+	if pos.x <= view.x * 670.0 / design_width and pos.y <= view.y * 145.0 / design_height:
+		return true
+	return false
 
 
 func _tick_economy(delta: float) -> void:
