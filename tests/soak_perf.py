@@ -471,7 +471,7 @@ class SimBattle:
         self.economy[side]["supplies"] -= float(row.get("cost", 0))
         slot = self._free_turret_slot(side)
         base_x = self.bases[side].x
-        offset = float(self.bounds.get("turret_slot_offset", 44))
+        offset = float(self.bounds.get("turret_combat_offsets", [44, 16, -12])[slot])
         x = base_x + (offset if side == SIDE_PLAYER else -offset)
         turret = Fighter(
             kind="turret",
@@ -978,8 +978,11 @@ class SimBattle:
             if not self.can_train(side, unit_id):
                 continue
             if not counter_aware:
-                best_id = unit_id
-                break
+                cost = float(self.units_by_id[unit_id].get("cost", 0))
+                if cost > best_score:
+                    best_score = cost
+                    best_id = unit_id
+                continue
             score = self._ai_unit_score(side, unit_id) + float(
                 self.units_by_id[unit_id].get("cost", 0)
             ) * 0.0001

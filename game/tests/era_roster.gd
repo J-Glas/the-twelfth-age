@@ -24,8 +24,11 @@ func _run_all() -> void:
 	var data := GameData.shared()
 	check(data.ok(), "issue-170 data loads without errors", str(data.errors))
 	_test_data_tables(data)
+	_test_turret_direct_damage_rejected(data)
+	_test_turret_splash_damage_rejected(data)
 	_test_match_walk(data)
 	_test_enemy_advance_mirror(data)
+	_test_ai_picks_dearest_affordable(data)
 	var summary := {
 		"suite": "era_roster",
 		"checks": checks,
@@ -50,6 +53,37 @@ func _test_data_tables(data: GameData) -> void:
 		for unit_id in roster:
 			own_era = own_era and int(data.unit(String(unit_id)).get("era_index", 99)) == era_index
 		check(own_era, "issue-170 era %d roster holds no earlier-era unit" % era_index)
+		# Issue #242: the bar runs weakest -> strongest left to right, so roster costs are
+		# strictly ascending and slot 0 (key 1) is the era's cheapest unit while the last
+		# slot (last key) is its dearest. Computed from the data, not from positions, so a
+		# reordered roster cannot pass by agreeing with itself.
+		var ascending := true
+		var previous_cost := -1.0
+		var cheapest_id := ""
+		var cheapest_cost := INF
+		var dearest_id := ""
+		var dearest_cost := -1.0
+		for unit_id in roster:
+			var cost := float(data.unit(String(unit_id)).get("cost", 0))
+			ascending = ascending and cost > previous_cost
+			previous_cost = cost
+			if cost < cheapest_cost:
+				cheapest_cost = cost
+				cheapest_id = String(unit_id)
+			if cost > dearest_cost:
+				dearest_cost = cost
+				dearest_id = String(unit_id)
+		check(ascending, "issue-242 era %d roster costs strictly ascending (weakest first)" % era_index,
+			str(roster))
+		check(not roster.is_empty()
+			and String(roster[0]) == cheapest_id
+			and String(roster[roster.size() - 1]) == dearest_id,
+			"issue-242 era %d first card is weakest and last card is strongest" % era_index,
+			"%s cheapest=%s dearest=%s" % [str(roster), cheapest_id, dearest_id])
+		check(data.shortcut_for_slot(0) == "1"
+			and data.shortcut_for_slot(roster.size() - 1) == str(roster.size()),
+			"issue-242 era %d key 1 maps to the weakest card and the last key to the strongest" % era_index,
+			"%s..%s" % [data.shortcut_for_slot(0), data.shortcut_for_slot(roster.size() - 1)])
 		var turret_ids: Array = data.turret_ids_for_era(era_index)
 		check(turret_ids.size() == 3,
 			"issue-170 era %d offers exactly 3 turret choices" % era_index, str(turret_ids))
@@ -59,6 +93,18 @@ func _test_data_tables(data: GameData) -> void:
 		check(String(data.turret_for_era(era_index).get("id", ""))
 			== String(era.get("turret", "")),
 			"issue-170 era %d primary turret is its first choice" % era_index)
+		# Issue #242 turret check: the choices are NOT reversed - the dearest (heavy)
+		# turret is last, matching weakest -> strongest at the strong end. The balanced
+		# primary stays first (Q) by the issue-170 convention, so costs are not strictly
+		# ascending; only the reversed end is guarded here.
+		var turret_rows: Array = data.turrets_for_era(era_index)
+		var turret_max := -1.0
+		for turret_row in turret_rows:
+			turret_max = maxf(turret_max, float((turret_row as Dictionary).get("cost", 0)))
+		check(not turret_rows.is_empty()
+			and is_equal_approx(float((turret_rows[turret_rows.size() - 1] as Dictionary).get("cost", 0)), turret_max),
+			"issue-242 era %d turret choices are not reversed (dearest turret last)" % era_index,
+			str(turret_ids))
 	var keys: Array = data.recruitment().get("shortcut_keys", [])
 	# Crunch 2026-12-16: four units per era; turret choices remain three.
 	check(keys.size() == 4 and String(keys[0]) == "1" and String(keys[1]) == "2"
@@ -66,8 +112,55 @@ func _test_data_tables(data: GameData) -> void:
 		"issue-170 unit shortcuts are exactly 1/2/3/4", str(keys))
 	var turret_keys: Array = data.turret_shortcut_keys()
 	check(turret_keys.size() == 3 and String(turret_keys[0]) == "Q"
-		and String(turret_keys[1]) == "W" and String(turret_keys[2]) == "E",
-		"crunch turret shortcuts are exactly Q/W/E", str(turret_keys))
+		and String(turret_keys[1]) == "W" and String(turret_keys[2]) == "T",
+		"issue-244 turret shortcuts are exactly Q/W/T; E sells", str(turret_keys))
+
+
+func _test_turret_direct_damage_rejected(data: GameData) -> void:
+	var battle := _new_battle()
+	var player := Battle.SIDE_PLAYER
+	var enemy := Battle.SIDE_ENEMY
+	battle.economy[enemy]["supplies"] = 100000.0
+	check(battle.buy_turret(enemy, 0), "issue-247 enemy mounts a turret")
+	var turret: Battle.Fighter = battle.turrets_of(enemy)[0]
+	var nearby: Battle.Fighter = battle.spawn_unit_at(enemy,
+		String(data.roster(0)[0]), turret.x)
+	var nearby_health := nearby.health
+	var experience_before := battle.experience(player)
+	battle._apply_damage(player, turret, turret.max_health * 10.0, 100.0)
+	check(turret.alive and is_equal_approx(turret.health, turret.max_health),
+		"issue-247 direct damage cannot hurt a mounted turret",
+		"alive %s health %.2f/%.2f" % [turret.alive, turret.health, turret.max_health])
+	check(nearby.alive and is_equal_approx(nearby.health, nearby_health),
+		"issue-247 a rejected turret hit does not start splash damage",
+		"alive %s health %.2f/%.2f" % [nearby.alive, nearby.health, nearby_health])
+	check(is_equal_approx(battle.experience(player), experience_before),
+		"issue-247 a rejected turret hit grants no experience",
+		"%.2f vs %.2f" % [battle.experience(player), experience_before])
+	battle.free()
+
+
+func _test_turret_splash_damage_rejected(data: GameData) -> void:
+	var battle := _new_battle()
+	var player := Battle.SIDE_PLAYER
+	var enemy := Battle.SIDE_ENEMY
+	battle.economy[enemy]["supplies"] = 100000.0
+	check(battle.buy_turret(enemy, 0), "issue-247 splash enemy mounts a turret")
+	var turret: Battle.Fighter = battle.turrets_of(enemy)[0]
+	var unit_id := String(data.roster(0)[0])
+	var target: Battle.Fighter = battle.spawn_unit_at(enemy, unit_id, turret.x)
+	var secondary: Battle.Fighter = battle.spawn_unit_at(enemy, unit_id, turret.x)
+	var target_health := target.health
+	var secondary_health := secondary.health
+	var turret_health := turret.health
+	battle._apply_damage(player, target, 10.0, 50.0)
+	check(target.health < target_health, "issue-247 splash direct target still takes damage")
+	check(secondary.health < secondary_health,
+		"issue-247 splash still damages nearby units")
+	check(turret.alive and is_equal_approx(turret.health, turret_health),
+		"issue-247 secondary splash cannot hurt a mounted turret",
+		"alive %s health %.2f/%.2f" % [turret.alive, turret.health, turret_health])
+	battle.free()
 
 
 func _test_match_walk(data: GameData) -> void:
@@ -258,8 +351,8 @@ func _assert_era_offer(battle: Battle, data: GameData, era_index: int, tag: Stri
 		check(button_ids == turret_ids,
 			"%s HUD shows exactly the current era's 3 turret choices" % tag,
 			str(button_ids))
-		check(button_keys == ["Q", "W", "E"],
-			"%s HUD turret keys are Q/W/E" % tag, str(button_keys))
+		check(button_keys == ["Q", "W", "T"],
+			"%s HUD turret keys are Q/W/T" % tag, str(button_keys))
 	if hud_built:
 		# _assert_advance_clears already paid for the immediate-train check; the HUD
 		# asserts above ran on the signal rebuild plus this refresh.
@@ -320,6 +413,73 @@ func _test_enemy_advance_mirror(data: GameData) -> void:
 		"%s stale queued order is refunded, never spawned" % tag,
 		"supplies %.2f vs %.2f" % [battle.supplies(player), before + stale_cost])
 	battle.free()
+
+
+func _test_ai_picks_dearest_affordable(data: GameData) -> void:
+	## Issue #242: the non-counter-aware AI must pick the dearest affordable unit by cost,
+	## not by roster position. Before the flip it took the first affordable entry of a
+	## dearest-first roster; with the roster now weakest-first, a positional pick would
+	## silently train the cheapest unit instead. The initiate tier is counter_aware=false
+	## and never fires its special, and the lane is empty, so a think can only train, wait
+	## (hesitation) or hold for lack of supplies.
+	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var battle := scene.instantiate() as Battle
+	battle.setup({"seed": 242, "no_hud": true, "player_ai": false, "enemy_ai": false,
+		"difficulty": "initiate"})
+	root.add_child(battle)
+	var enemy := Battle.SIDE_ENEMY
+	check(not bool(battle.difficulty().get("counter_aware", true)),
+		"issue-242 AI probe tier is not counter-aware", str(battle.difficulty()))
+	var roster: Array = data.roster(0)
+	var costs: Array = []
+	for unit_id in roster:
+		costs.append(float(data.unit(String(unit_id)).get("cost", 0)))
+	# Rich enough for everything: the dearest unit must be queued, wherever it sits.
+	_ask_ai_until_it_trains(battle, enemy, float(costs.max()))
+	var queued: Array = battle.queue_of(enemy)
+	check(queued.size() == 1
+		and String(queued[0].get("unit_id", "")) == String(_dearest_affordable(data, roster, float(costs.max()))),
+		"issue-242 non-counter-aware AI trains the dearest affordable unit when rich",
+		str(queued))
+	# Enough for the two cheaper units only: the dearest affordable is the middle one.
+	var middle_supplies := float(costs.max()) - 1.0
+	battle.economy[enemy]["queue"].clear()
+	_ask_ai_until_it_trains(battle, enemy, middle_supplies)
+	queued = battle.queue_of(enemy)
+	var expected_middle := String(_dearest_affordable(data, roster, middle_supplies))
+	check(queued.size() == 1 and String(queued[0].get("unit_id", "")) == expected_middle
+		and expected_middle != String(_dearest_affordable(data, roster, float(costs.max()))),
+		"issue-242 non-counter-aware AI trains the dearest affordable unit when the dearest is out of reach",
+		"expected %s, queued %s" % [expected_middle, str(queued)])
+	# Below the cheapest price: the AI holds and trains nothing.
+	battle.economy[enemy]["queue"].clear()
+	_ask_ai_until_it_trains(battle, enemy, float(costs.min()) - 1.0)
+	check(battle.queue_of(enemy).is_empty(),
+		"issue-242 non-counter-aware AI trains nothing it cannot afford",
+		str(battle.queue_of(enemy)))
+	battle.free()
+
+
+func _dearest_affordable(data: GameData, roster: Array, supplies: float) -> String:
+	var best := ""
+	var best_cost := -1.0
+	for unit_id in roster:
+		var cost := float(data.unit(String(unit_id)).get("cost", 0))
+		if cost <= supplies and cost > best_cost:
+			best_cost = cost
+			best = String(unit_id)
+	return best
+
+
+func _ask_ai_until_it_trains(battle: Battle, side: int, supplies: float) -> void:
+	## One AI think can end in a seeded hesitation, so ask until the think trains or the
+	## asks run out; an unaffordable bank trains on no ask, which is what the last case wants.
+	battle.economy[side]["supplies"] = supplies
+	battle.economy[side]["experience"] = 0.0
+	for ask in range(60):
+		if not battle.queue_of(side).is_empty():
+			return
+		battle._ai_decide(side)
 
 
 func _new_battle() -> Battle:

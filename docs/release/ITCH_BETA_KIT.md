@@ -92,8 +92,8 @@ Everything important can also be clicked in the HUD.
 | Mouse at the left or right window edge | Pan the camera |
 | Drag the battlefield with a mouse button | Pan the camera |
 | Click or drag the overview strip | Move the view along the whole lane |
-| `Q`, `W`, `E` | Buy the current era's three turret choices |
-| Click or tap Sell | Sell a mounted turret for a partial refund |
+| `Q`, `W`, `T` | Buy the current era's three turret choices |
+| `E` or Click/tap Sell | Open the turret sell-choice sheet |
 | `B` | Reinforce the base |
 | `-` / `+` | Decrease / increase playback speed in 0.25 steps (1.00x–4.00x) |
 | `Space` | Pause or resume |

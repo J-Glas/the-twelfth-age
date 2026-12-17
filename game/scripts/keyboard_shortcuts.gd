@@ -4,7 +4,7 @@ extends RefCounted
 ## actions and the briefing renders its key table from the same rows, so help cannot drift.
 const BINDINGS := {
 	"train_1": KEY_1, "train_2": KEY_2, "train_3": KEY_3, "train_4": KEY_4,
-	"turret_1": KEY_Q, "turret_2": KEY_W, "turret_3": KEY_E,
+	"turret_1": KEY_Q, "turret_2": KEY_W, "turret_3": KEY_T, "sell": KEY_E,
 	"speed_down": KEY_MINUS, "speed_up": KEY_EQUAL,
 	"pause": KEY_SPACE, "advance": KEY_ENTER,
 	"reinforce": KEY_B, "effects": KEY_V, "fullscreen": KEY_F11,
@@ -12,7 +12,7 @@ const BINDINGS := {
 
 const KEY_LABELS := {
 	KEY_1: "1", KEY_2: "2", KEY_3: "3", KEY_4: "4",
-	KEY_Q: "Q", KEY_W: "W", KEY_E: "E",
+	KEY_Q: "Q", KEY_W: "W", KEY_T: "T", KEY_E: "E",
 	KEY_MINUS: "-", KEY_EQUAL: "+", KEY_SPACE: "Space", KEY_ENTER: "Enter",
 	KEY_B: "B", KEY_V: "V", KEY_F11: "F11",
 }
@@ -20,6 +20,7 @@ const KEY_LABELS := {
 const HELP_ACTIONS := [
 	[["train_1", "train_2", "train_3", "train_4"], "ctl.train"],
 	[["turret_1", "turret_2", "turret_3"], "ctl.turrets"],
+	[["sell"], "ctl.sell"],
 	[["speed_down", "speed_up"], "ctl.speed"],
 	[["pause"], "ctl.pause"],
 	[["advance"], "ctl.advance"],

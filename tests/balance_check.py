@@ -499,6 +499,27 @@ def main() -> int:
     roles = {row["role"] for row in unit_rows}
     check({"melee", "ranged"} <= roles, "both melee and ranged units exist", str(roles))
 
+    # --- issue #238: the age 10-12 mega bodies crawl -------------------------------
+    # The current crunch roster has four units per era, so the mega role is the
+    # final-era siege row. Keep the owner IDs here in the test, never in game code.
+    mega_before = {"cyber_brute": 31.0, "orbital_colossus": 30.0, "titan_walker": 29.0}
+    ordinary_speeds = [float(row["move_speed"]) for row in unit_rows
+                       if row["id"] not in mega_before]
+    for unit_id, before in mega_before.items():
+        speed = float(by_id[unit_id]["move_speed"])
+        check(10.0 <= speed <= 13.0,
+              f"{unit_id} stays in the owner's 10-13 mega crawl band", str(speed))
+        check(0.40 <= speed / before <= 0.50,
+              f"{unit_id} moves at 40-50% of its former speed",
+              f"{speed:g} vs {before:g} ({speed / before:.1%})")
+        check(bool(by_id[unit_id].get("heavy_steps", False)),
+              f"{unit_id} declares heavy step feedback")
+        check(float(by_id[unit_id].get("stride_length", 0.0)) > 0.0,
+              f"{unit_id} declares a positive walk stride")
+        check(speed * 1.5 < min(ordinary_speeds),
+              f"{unit_id} remains slower than every ordinary unit by a clear margin",
+              f"{speed:g} vs {min(ordinary_speeds):g}")
+
     # --- structures --------------------------------------------------------------------
     for row in structure_rows:
         for field in ("cost", "health", "damage", "attack_range", "attack_interval"):

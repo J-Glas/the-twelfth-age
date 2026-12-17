@@ -11,6 +11,9 @@ instead of being silently rebalanced or re-keyed here.
 - Game speed 1.00–4.00 in 0.25 steps via `set_game_speed(float)` in `battle.gd`;
   `+`/`-` adjust it; Space pauses; Enter evolves (advance era).
 - Shortcuts: units `1`–`4`, turrets `Q`/`W`/`E`.
+
+> Issue #244 (owner playtest 2026-12-17) supersedes the turret-key row above:
+> `Q`/`W`/`T` buy the three turret choices; `E` opens the sell-choice sheet.
 - HUD cost badge and shortcut keycap visually distinct (separate widgets).
 - Colourblind-safe: blue/orange + text/shape labels, never a red/green distinction.
 

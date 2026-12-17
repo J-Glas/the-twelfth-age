@@ -36,13 +36,16 @@ Current Controls
 ----------------
 - Left-click a unit card: pay for and queue that unit
 - 1 / 2 / 3 / 4: train the current era's four unit cards
+
+Unit cards run weakest/cheapest to strongest/dearest from left to right, and
+keys 1 / 2 / 3 / 4 follow that order.
 - Left-click a filled queue slot: cancel it for a full refund
 - A / D or Left / Right arrows: pan the camera
 - Mouse at the left or right window edge: pan the camera
 - Drag the battlefield with a mouse button: pan the camera
 - Click or drag the overview strip: move the view along the lane
-- Q / W / E: buy the current era's three turret choices
-- Click or tap Sell: sell a mounted turret for a partial refund
+- Q / W / T: buy the current era's three turret choices
+- E or Click/tap Sell: open the turret sell-choice sheet
 - B: reinforce the base
 - - / +: decrease / increase playback speed in 0.25 steps (1.00x-4.00x)
 - Speed button: cycle 1.00x-4.00x and wrap from 4.00x back to 1.00x

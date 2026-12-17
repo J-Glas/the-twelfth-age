@@ -65,7 +65,9 @@ tools/godot/Godot_v4.7.2-stable_win64_console.exe --path game
 ```
 
 The three eras are Mythic Dawn, Arcane Empire, and Orbital Sci-Fi. Each offers
-exactly three units (Melee, Ranged, Heavy), three turret choices, and a special.
+exactly three units (Melee, Ranged, Heavy), shown weakest to strongest from
+left to right with shortcut keys `1`/`2`/`3` following that order. Each era also
+offers three turret choices and a special.
 Advancing clears earlier-era units on both sides, fully refunds their queued
 orders, and immediately unlocks the new roster. Built turrets stay in place.
 
