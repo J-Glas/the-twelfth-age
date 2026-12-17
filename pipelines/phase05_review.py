@@ -161,9 +161,9 @@ def sheets() -> list[Path]:
         paste_structure(frame, era, "base", FIELD["player_base_x"], "blue")
         paste_structure(frame, era, "base", FIELD["enemy_base_x"], "orange")
         for slot in range(1):
-            x = FIELD["player_base_x"] + FIELD["turret_slot_offset"] + slot * FIELD["turret_slot_spacing"]
+            x = FIELD["player_base_x"] + FIELD["turret_combat_offsets"][slot]
             paste_structure(frame, era, "turret", x, "blue")
-            xe = FIELD["enemy_base_x"] - FIELD["turret_slot_offset"] - slot * FIELD["turret_slot_spacing"]
+            xe = FIELD["enemy_base_x"] - FIELD["turret_combat_offsets"][slot]
             paste_structure(frame, era, "turret", xe, "orange")
         lanes = [250, 300, 350, 470, 560, 700, 790, 880, 960, 1030]
         for i, x in enumerate(lanes):

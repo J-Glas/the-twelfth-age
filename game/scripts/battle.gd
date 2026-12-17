@@ -1468,20 +1468,24 @@ func _free_turret_slot(side: int) -> int:
 
 
 func _turret_mount(side: int, slot: int) -> Vector2:
-	## Where a turret stands: on a slot of its own base tower, never on the lane in front of
-	## it (BETA_DECISIONS.md, Bases & Turrets). The slots stack up the tower and step back
-	## toward it, so a second turret stands above and behind the first instead of beside it.
-	## `x` is the body's place on the lane and decides what it can reach; `y` is the drawing
-	## only. Both numbers are data, so the stack can move without a rule moving with it.
+	## Presentation only: the era declares three feet on its base artwork in local pixels.
+	## The enemy uses the same slots with x mirrored around its base; combat reach keeps its
+	## own legacy lane offsets in `_turret_combat_x`, so moving the art cannot retune a match.
+	var mounts: Array = data.era(era_index(side)).get("turret_mounts", [])
+	var point: Array = mounts[clampi(slot, 0, mounts.size() - 1)]
 	var base_x: float = float(_bounds.get("player_base_x" if side == SIDE_PLAYER
 		else "enemy_base_x", 92))
 	var direction := 1.0 if side == SIDE_PLAYER else -1.0
-	var offset := float(_bounds.get("turret_slot_offset", 44))
-	var spacing := float(_bounds.get("turret_slot_spacing", 28))
-	var ground := float(_bounds.get("turret_mount_height", 44))
-	var stack := float(_bounds.get("turret_mount_stack", 58))
-	return Vector2(base_x + direction * (offset - spacing * float(slot)),
-		_ground_y - ground - stack * float(slot))
+	return Vector2(base_x + direction * float(point[0]), _ground_y + float(point[1]))
+
+
+func _turret_combat_x(side: int, slot: int) -> float:
+	## The original lane positions are gameplay data, independent of where the turret is drawn.
+	var offsets: Array = _bounds.get("turret_combat_offsets", [44, 16, -12])
+	var base_x: float = float(_bounds.get("player_base_x" if side == SIDE_PLAYER
+		else "enemy_base_x", 92))
+	var direction := 1.0 if side == SIDE_PLAYER else -1.0
+	return base_x + direction * float(offsets[clampi(slot, 0, offsets.size() - 1)])
 
 
 func buy_turret(side: int, choice: int = 0) -> bool:
@@ -2163,10 +2167,13 @@ func _release_attack(attacker: Fighter) -> void:
 			attacker.base_followup_multiplier > 1.0 and target.kind == "base" and not charged
 		)
 		var multiplier := attacker.base_followup_multiplier if charged else 1.0
+		var origin := _shot_origin(attacker)
 		projectiles.append({
 			"side": attacker.side,
 			"x": attacker.x,
-			"y": _shot_height(attacker),
+			"draw_x": origin.x,
+			"origin_x": attacker.x,
+			"y": origin.y,
 			"target": target,
 			"attacker": attacker,
 			"speed": attacker.projectile_speed,
@@ -2196,6 +2203,14 @@ func _projectile_height() -> float:
 	## A shot leaves the hand at one height for every body: the lane is level, so a per-side
 	## value would be a constant that lies about being a calculation.
 	return _ground_y - 78.0
+
+
+func _shot_origin(attacker: Fighter) -> Vector2:
+	## Visual launch point only. Combat keeps the turret's legacy lane position in `x`, while
+	## the projectile and muzzle leave the barrel drawn on the era's mount anchor.
+	if attacker.kind == "turret":
+		return Vector2(_turret_mount(attacker.side, attacker.slot).x, _shot_height(attacker))
+	return Vector2(attacker.x, _shot_height(attacker))
 
 
 func _shot_height(attacker: Fighter) -> float:
@@ -2285,7 +2300,7 @@ func _build_projectile_view(attacker: Fighter) -> Node2D:
 		trail.points = PackedVector2Array()
 		_projectile_layer.add_child(trail)
 		arrow.set_meta("trail", trail)
-	arrow.position = Vector2(attacker.x, _shot_height(attacker))
+	arrow.position = _shot_origin(attacker)
 	_projectile_layer.add_child(arrow)
 	return arrow
 
@@ -2316,13 +2331,21 @@ func _tick_projectiles(delta: float) -> void:
 				break
 			continue
 		if p["node"] != null:
-			p["node"].position = Vector2(p["x"], float(p["y"]))
+			# The barrel can sit off the legacy combat lane. Keep that presentation
+			# offset at launch, then decay it with the remaining flight distance so
+			# the visible shot meets the target when the simulation hit occurs.
+			var travel := absf(float(target.x) - float(p.get("origin_x", p["x"])))
+			var remaining := absf(float(target.x) - float(p["x"]))
+			var offset := float(p.get("draw_x", p["x"])) - float(p.get("origin_x", p["x"]))
+			var drawn_x := float(p["x"]) + offset * clampf(
+				remaining / maxf(travel, 0.001), 0.0, 1.0)
+			p["node"].position = Vector2(drawn_x, float(p["y"]))
 			var trail = p["node"].get_meta("trail", null)
 			if trail != null and is_instance_valid(trail):
 				# add_point/remove_point mutate the Line2D in place; reading `points` first
 				# would copy the whole PackedVector2Array once per projectile per frame.
 				var line := trail as Line2D
-				line.add_point(Vector2(p["x"], float(p["y"])))
+				line.add_point(Vector2(drawn_x, float(p["y"])))
 				while line.get_point_count() > 10:
 					line.remove_point(0)
 	for p in done:
@@ -2586,10 +2609,9 @@ func _spawn_turret(side: int, row: Dictionary) -> void:
 	_next_uid += 1
 	var slot := _free_turret_slot(side)
 	f.slot = slot
-	# The mount decides the turret's place: it stands in a slot on its own base tower
-	# (BETA_DECISIONS.md), so the tower it is drawn on and the position the combat model
-	# measures are the same point.
-	f.x = _turret_mount(side, slot).x
+	# Art anchors move the drawing, not the combat model: reach and target selection keep the
+	# original lane offsets so issue #241 cannot change a single damage or range outcome.
+	f.x = _turret_combat_x(side, slot)
 	f.radius = float(_bounds.get("turret_radius", 30))
 	f.max_health = float(row.get("health", 200))
 	f.health = f.max_health
@@ -3129,6 +3151,50 @@ func _damage_state(fraction: float) -> String:
 	return state
 
 
+func _add_turret_mount_plate(node: Node2D, side: int, draw_width: float) -> void:
+	## A deliberate high-contrast sill separates each mounted module from detailed base art.
+	var plate := Polygon2D.new()
+	plate.name = "MountPlate"
+	var half := minf(draw_width * 0.42, 38.0)
+	plate.polygon = PackedVector2Array([Vector2(-half, 0), Vector2(half, 0),
+		Vector2(half, -6), Vector2(-half, -6)])
+	plate.color = Color(0.04, 0.05, 0.07)
+	node.add_child(plate)
+	var accent := Polygon2D.new()
+	accent.name = "MountAccent"
+	accent.polygon = PackedVector2Array([Vector2(-half + 3, -3), Vector2(half - 3, -3),
+		Vector2(half - 3, -5), Vector2(-half + 3, -5)])
+	accent.color = TeamBadge.team_colour(side).lightened(0.35)
+	node.add_child(accent)
+
+
+func _add_turret_module_outline(node: Node2D, side: int) -> void:
+	## A team-coloured outline keeps the transparent module legible without hiding the base.
+	var art := node.get_node_or_null("Art") as Sprite2D
+	if art == null or art.texture == null:
+		return
+	var frame := _art_frame_size(art) * art.scale
+	var outline := Line2D.new()
+	outline.name = "ModuleOutline"
+	var half := frame.x * 0.5 + 3.0
+	var top := -frame.y - 3.0
+	outline.points = PackedVector2Array([Vector2(-half, 0), Vector2(half, 0),
+		Vector2(half, top), Vector2(-half, top), Vector2(-half, 0)])
+	outline.width = 3.0
+	outline.default_color = TeamBadge.team_colour(side).darkened(0.62)
+	outline.antialiased = false
+	node.add_child(outline)
+	node.move_child(outline, art.get_index())
+
+
+func _turret_draw_fit(side: int, unit_id: String) -> float:
+	var era := data.era(era_index(side))
+	var fit := float(era.get("turret_scale", 0.9))
+	if String(data.structures.get(unit_id, {}).get("variant", "")) == "heavy":
+		fit *= float(era.get("turret_heavy_scale", 1.05)) / fit
+	return fit
+
+
 func _build_turret_view(f: Fighter) -> void:
 	var node := Node2D.new()
 	node.name = "Turret%d" % f.uid
@@ -3149,17 +3215,19 @@ func _build_turret_view(f: Fighter) -> void:
 		detail.polygon = _silhouette(profile["detail"], width, height)
 		detail.color = TeamBadge.team_colour(f.side)
 		node.add_child(detail)
-	# A mounted turret is drawn smaller than a free-standing one: it has to fit the slot on
-	# the tower it stands in, and three of them stack up that tower. The share is data, so a
-	# new pack's turret art can be given a different one without touching this function.
-	var fit := float(_bounds.get("turret_draw_scale", 0.75))
+	# A readable mounted module, with the late-era heavy ("mega") choices visibly larger.
+	# These are presentation shares of the era footprint; combat statistics stay in structures.
+	var era := data.era(era_index(f.side))
+	var fit := _turret_draw_fit(f.side, f.unit_id)
 	# The era is exposed on the node so a test can read which shape was drawn without a pixel.
 	node.set_meta("era_visual", String(profile.get("name", "")))
 	node.set_meta("damage", "sound")
+	_add_turret_mount_plate(node, f.side, float(era.get("turret_draw_width", width)))
 	var art_added := _add_structure_art(node, "turret", f.side, height, width, fit)
 	if not art_added:
 		TeamBadge.add_fallback(node, f.side, height * fit, width * fit)
 	node.set_meta("art", art_added)
+	_add_turret_module_outline(node, f.side)
 	f.art_sprite = node.get_node_or_null("Art") as Sprite2D
 	node.modulate.a = 1.0 if reduced_motion else 0.0
 	if f.art_sprite != null:
@@ -3319,24 +3387,23 @@ func _redress_structures(side: int) -> void:
 	##
 	## Found by looking at a frame instead of at the code: reports/screenshots/overhaul_era1.png
 	## showed the Arcane Empire with the Mythic Dawn gate, because a base's art was chosen once
-	## in `_add_structure_art` and an advance only re-dressed the background. The box the sprite
-	## occupies is kept exactly - the new texture is fitted into the same drawn rectangle - so an
-	## advance cannot move a building the rules measure against.
+	## in `_add_structure_art` and an advance only re-dressed the background. Each advance
+	## refits the new texture to the current era's declared footprint, rather than shrinking a
+	## base to the previous texture's aspect ratio and leaving its turret anchors floating.
 	var era := String(data.era(era_index(side)).get("id", ""))
 	var nodes: Array = []
 	var base: Fighter = bases[side]
 	if base != null and base.node != null:
-		nodes.append([base.node, "base"])
+		nodes.append([base.node, "base", base])
 	for turret in turrets_of(side):
 		if turret != null and turret.node != null:
-			nodes.append([turret.node, "turret"])
+			nodes.append([turret.node, "turret", turret])
 	for entry in nodes:
 		var node: Node2D = entry[0]
 		var kind: String = entry[1]
 		var sprite := node.get_node_or_null("Art") as Sprite2D
 		if sprite == null or sprite.texture == null:
 			continue
-		var drawn := _art_frame_size(sprite) * sprite.scale
 		var art := _structure_art(kind, era, String(node.get_meta("damage", "sound")), side)
 		var texture: Texture2D = art.get("texture")
 		if texture == null:
@@ -3353,12 +3420,24 @@ func _redress_structures(side: int) -> void:
 		sprite.frame = clampi(sprite.frame, 0, maxi(sprite.hframes - 1, 0))
 		if kind == "turret":
 			_set_turret_module_region(sprite, era)
-		var new_frame := _art_frame_size(sprite)
-		var factor: float = minf(drawn.y / maxf(new_frame.y, 1.0),
-			drawn.x / maxf(new_frame.x, 1.0))
-		sprite.scale = Vector2(factor, factor)
-		sprite.position = Vector2(-new_frame.x * factor * 0.5, -new_frame.y * factor)
-		node.set_meta("drawn_height", new_frame.y * factor)
+		var profile: Dictionary = _era_visual_for(side).get(kind, {})
+		var height := float(profile.get("height", 230.0))
+		var width := float(profile.get("width", 140.0))
+		var fit := 1.0
+		if kind == "turret":
+			var era_row := data.era(era_index(side))
+			width = minf(width, float(era_row.get("turret_draw_width", width)))
+			fit = _turret_draw_fit(side, entry[2].unit_id)
+		_fit_structure_art(sprite, Vector2(width, height), fit)
+		node.set_meta("drawn_height", _art_frame_size(sprite).y * sprite.scale.y)
+		if kind == "turret":
+			var old_outline := node.get_node_or_null("ModuleOutline")
+			if old_outline != null:
+				old_outline.free()
+			_add_turret_module_outline(node, side)
+			var mount := _turret_mount(side, entry[2].slot)
+			node.position = mount
+			entry[2].fire_y = mount.y - float(node.get_meta("drawn_height")) * 0.62
 
 
 func _add_structure_art(node: Node2D, kind: String, side: int, height: float,
@@ -3388,6 +3467,9 @@ func _add_structure_art(node: Node2D, kind: String, side: int, height: float,
 	# the hit box the rules give it. The smaller of the two scales wins, which keeps the
 	# picture's proportions and its place on the field.
 	var box := Vector2(width, height)
+	if kind == "turret":
+		var era_row := data.era(era_index(side))
+		box.x = minf(width, float(era_row.get("turret_draw_width", width)))
 	_fit_structure_art(sprite, box, fit)
 	var drawn_height := _art_frame_size(sprite).y * sprite.scale.y
 	sprite.flip_h = side == SIDE_ENEMY
@@ -3779,8 +3861,9 @@ func _era_id() -> String:
 
 func _spawn_muzzle_flash(attacker: Fighter) -> void:
 	var direction: float = 1.0 if attacker.side == SIDE_PLAYER else -1.0
-	_spawn_effect(FX_MUZZLE, attacker.x + direction * attacker.radius * 0.9,
-		_shot_height(attacker), TeamBadge.team_colour(attacker.side).lightened(0.55))
+	var origin := _shot_origin(attacker)
+	_spawn_effect(FX_MUZZLE, origin.x + direction * attacker.radius * 0.9,
+		origin.y, TeamBadge.team_colour(attacker.side).lightened(0.55))
 	if _audio != null:
 		_audio.play(_shot_cue(attacker))
 

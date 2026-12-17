@@ -12,6 +12,21 @@ import soak_perf as soak
 
 
 class SoakTests(unittest.TestCase):
+    def test_all_turret_slots_use_their_combat_offsets(self):
+        battle = soak.SimBattle(soak.load_game_data(), seed=11)
+        offsets = battle.bounds["turret_combat_offsets"]
+        for side, direction in ((soak.SIDE_PLAYER, 1), (soak.SIDE_ENEMY, -1)):
+            with self.subTest(side=side):
+                battle.economy[side]["supplies"] = 1000.0
+                for _ in range(3):
+                    self.assertTrue(battle.buy_turret(side))
+                turrets = battle.turrets_of(side)
+                self.assertEqual([turret.slot for turret in turrets], [0, 1, 2])
+                self.assertEqual(
+                    [turret.x for turret in turrets],
+                    [battle.bases[side].x + direction * offset for offset in offsets],
+                )
+
     def test_missing_godot_blocks_without_simulation(self):
         for mode in ("auto", "godot"):
             output = io.StringIO()
