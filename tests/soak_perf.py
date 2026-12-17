@@ -978,8 +978,11 @@ class SimBattle:
             if not self.can_train(side, unit_id):
                 continue
             if not counter_aware:
-                best_id = unit_id
-                break
+                cost = float(self.units_by_id[unit_id].get("cost", 0))
+                if cost > best_score:
+                    best_score = cost
+                    best_id = unit_id
+                continue
             score = self._ai_unit_score(side, unit_id) + float(
                 self.units_by_id[unit_id].get("cost", 0)
             ) * 0.0001

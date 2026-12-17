@@ -2966,8 +2966,11 @@ func _ai_decide(side: int) -> void:
 		if not bool(can_train(side, unit_id)["ok"]):
 			continue
 		if not counter_aware:
-			best_id = String(unit_id)
-			break
+			var cost := float(row.get("cost", 0))
+			if cost > best_score:
+				best_score = cost
+				best_id = String(unit_id)
+			continue
 		var score := _ai_unit_score(side, String(unit_id))
 		# Affordability is a tie-break, not a goal: among answers that score the same, the
 		# dearest one is the one still standing in ten seconds. The weight is deliberately
