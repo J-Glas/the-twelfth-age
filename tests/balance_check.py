@@ -131,6 +131,41 @@ def main() -> int:
     # a fourth body), 3 turret choices and one special per era. Counts derive from the
     # era table so a future ladder change is a data edit plus this one number, not a
     # scatter of magic counts.
+
+    # Issue #240: stable tier ids, owner-ordered resources and an unhandicapped player.
+    difficulty = balance.get("difficulty", {})
+    tiers = difficulty.get("tiers", [])
+    expected = {
+        "initiate": (0.9, 1, "ready", 1.0),
+        "soldier": (1.1, 2, "clustered", 1.0),
+        "veteran": (1.5, 2, "clustered", 1.0),
+        "tactician": (2.0, 2, "clustered", 2.0),
+        "grandmaster": (4.0, 3, "clustered", 4.0),
+    }
+    check(difficulty.get("default") == "soldier", "issue #240 Normal is the default",
+          str(difficulty.get("default")))
+    check([row.get("id") for row in tiers] == list(expected),
+          "issue #240 stable tier ids keep their owner order")
+    for row in tiers:
+        tier_id = row.get("id")
+        income, turrets, special, experience = expected[tier_id]
+        check(float(row.get("income_scale", -1)) == income,
+              f"issue #240 {tier_id} income matches the owner ladder")
+        check(row.get("max_turrets") == turrets,
+              f"issue #240 {tier_id} turret allowance matches the owner ladder")
+        check(row.get("special_policy") == special,
+              f"issue #240 {tier_id} special policy matches the owner ladder")
+        check(float(row.get("experience_scale", 1.0)) == experience,
+              f"issue #240 {tier_id} experience scale matches the owner ladder")
+        check(bool(row.get("blurb")) and bool(row.get("blurb_de")),
+              f"issue #240 {tier_id} has English and German descriptions")
+        if tier_id == "grandmaster":
+            check(row.get("max_era_lead") == 0,
+                  "issue #240 Impossible does not rush eras and clear its army")
+    for row in unit_rows:
+        weight = row.get("population_weight", 1)
+        check(type(weight) is int and weight >= 1,
+              f"{row['id']} has a positive integral population weight", str(weight))
     check(len(eras) == 12, "twelve playable eras", str(len(eras)))
     # Crunch 2026-12-16: four units per era; turret choices remain three.
     check(len(unit_rows) == 4 * len(eras),

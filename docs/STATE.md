@@ -8,13 +8,13 @@ Never record a status other than `DONE`, `TODO`, `BLOCKED`, `PASS`, `FAIL`, `NOT
 
 | Field | Value |
 | --- | --- |
-| Phase | Stage 01/02 — visual parity and gameplay alignment for Open Beta v0.1; the pixel package is in the game (`T-013`), a new match starts on the owner's Tier 3 (`T-014`) and the era ladder is climbed with experience only (issue #25) |
+| Phase | Stage 01/02 — visual parity and gameplay alignment for Open Beta v0.1; the pixel package is in the game (`T-013`), a new match starts on Tier 2 Normal (`soldier`, issue #240) and the era ladder is climbed with experience only (issue #25) |
 | Target release | Windows `.zip`, itch.io `The Twelfth Age - Open Beta v0.1` |
 | Feature freeze | Sunday 18:00 CET |
 | Open `P0` tasks | `T-002`, `T-006` .. `T-009` |
 | Next task | `T-006` (mount turrets onto stacked slots on base towers with distinct era bases and damage states; `T-002` waits for owner CC0 packs in `assets/packs/`). `T-008` keeps its remaining half: role counters, era power jumps, specials hitting units only, and the 10-15 min pace its measurement does not reach (era-clear on advance landed with issue #170) |
 | Budget | 0 EUR |
-| Last verified commit | `88ef0c6` (`feat(balance): start a new match on the owner's Tier 3 and measure the default tier (issue #18)`); the working tree on `vibe/issue-25` carries the era-advance and pacing change of issue #25, verified by the suites listed below |
+| Last verified commit | `ab48be8` (`agentops: TTA balance: mega counterable + difficulty restagger 2x/4x (#240)`); this working tree carries the current-state documentation update and its validation below |
 
 ## Verified evidence
 
@@ -27,7 +27,11 @@ Never record a status other than `DONE`, `TODO`, `BLOCKED`, `PASS`, `FAIL`, `NOT
 | Era Special pixel VFX (`T-004`) | `DONE` | Zero `Polygon2D` in `battle_fx.gd`, pixel bolt/lance/plasma sprites verified in `beta_t004_era0..2_vfx.png`, 12/12 Godot suites + `controller_check` + `ruff` + `gdlint` + `jscpd` + `gitleaks` PASS |
 | Pixel 9-slice HUD & AoW1 cards (`T-005`) | `DONE` | 26 pixel 9-slice plates generated (`pipelines/phase10_hud_pixel.py`) and synced; zero `StyleBoxFlat` in battle HUD; `TEXTURE_FILTER_NEAREST`; 3 era themes and icon/gold cards verified in `beta_t005_era0..2.png`; 12/12 Godot suites + `controller_check` + `ruff` + `gdlint` + `jscpd` + `gitleaks` + `--check-only` + `generate_third_party_notices.py --check` PASS |
 
-| Default tier and Spass-Check (`T-014`) | `DONE` | `game/data/balance.json` declares `difficulty.default = "veteran"`, the tier `docs/factory/BETA_DECISIONS.md` locks; `game/tests/difficulty.gd` reads that locked rung out of the decision file (3 checks) and plays the default tier on seeds 11/23/37 (4 checks: the match ends, it ends on a fallen base, it lasts >= 120 s, and each side loses >= 10 units); `difficulty` 52 checks, `balance` 281, `sim` 90, `duel` 41 all PASS; measured findings and the rejected archer tuning in `docs/decisions/2026-12-13-default-tier-and-fun-check.md`; follow-ups #24 (Sun Archer) and #25 (era advance and pacing) carry the measurements |
+| Documentation checks for issue #240 current-state update | `PASS` | `python3 tests/player_docs_check.py` 1992 checks and `python3 tests/controller_check.py` 44 checks, no failures |
+
+| Issue #240 current difficulty ladder and mega balance | `DONE` | `game/data/balance.json` keeps the five stable ids while displaying Easy, Normal, Harder, Nightmare and Impossible; the current default is Tier 2 Normal (`soldier`). Easy inherits the former Normal policies, Normal inherits the former Harder policies at the measured resource scale, Harder requires mixed play, and Nightmare/Impossible receive explicit escalating resource advantages. Impossible's era-lead cap keeps its economy on armies. Mega cost, health, damage and population weight are tuned together so a prepared defence can answer one. Canonical evidence: `reports/issue240_balance_evidence.json`. Validation on the documentation worktree: `balance` PASS (2398 checks), `mega_balance` PASS (27 checks); `difficulty` `NOT VERIFIED` (headless run timed out after 600 s before its summary, after the ladder and tier-decision checks passed). Historical `T-014` evidence remains unchanged and describes the pre-#240 Tier 3 default |
+
+| Default tier and Spass-Check (`T-014`, historical before issue #240) | `DONE` | `game/data/balance.json` declares `difficulty.default = "veteran"`, the tier `docs/factory/BETA_DECISIONS.md` locks; `game/tests/difficulty.gd` reads that locked rung out of the decision file (3 checks) and plays the default tier on seeds 11/23/37 (4 checks: the match ends, it ends on a fallen base, it lasts >= 120 s, and each side loses >= 10 units); `difficulty` 52 checks, `balance` 281, `sim` 90, `duel` 41 all PASS; measured findings and the rejected archer tuning in `docs/decisions/2026-12-13-default-tier-and-fun-check.md`; follow-ups #24 (Sun Archer) and #25 (era advance and pacing) carry the measurements |
 
 | Era roster replacement (issue #170) | `DONE` | Each era offers exactly its 3 units (keys 1-3) and 3 turret choices (Q/W/T, primary key unchanged); advancing clears earlier-era field units on both sides, refunds their queued orders in full, leaves built turrets standing and unlocks the new era immediately; `era_roster` 133 checks PASS through all 3 eras plus the enemy-advance mirror; screenshots `reports/screenshots/issue170_era0.png`..`era2.png`; golden match re-recorded in the same change (scenario file unchanged); see `docs/decisions/2026-12-14-era-roster-replacement.md` |
 

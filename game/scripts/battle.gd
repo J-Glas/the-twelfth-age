@@ -895,7 +895,20 @@ func turrets_of(side: int) -> Array:
 
 
 func population(side: int) -> int:
-	return units_of(side).size() + turrets_of(side).size()
+	var out := 0
+	for e in entities:
+		if not e.alive or e.side != side or e.kind == "base":
+			continue
+		out += int(data.unit(e.unit_id).get("population_weight", 1)) if e.kind == "unit" else 1
+	return out
+
+
+func queued_population(side: int) -> int:
+	## Population slots already reserved by orders waiting to spawn.
+	var out := 0
+	for order in queue_of(side):
+		out += int(data.unit(String(order.get("unit_id", ""))).get("population_weight", 1))
+	return out
 
 
 func population_cap() -> int:
@@ -932,10 +945,9 @@ func can_train(side: int, unit_id: String) -> Dictionary:
 		return {"ok": false, "reason": "not enough supplies"}
 	if queue_of(side).size() >= queue_capacity():
 		return {"ok": false, "reason": "queue full"}
-	# A body being built is a body that is coming, so it counts against the cap. Without this
-	# a player could queue five units at a full population and only learn about it when they
-	# arrived one by one.
-	if population(side) + queue_of(side).size() >= population_cap():
+	# Queued units reserve their population weight until they spawn (issue #240).
+	if population(side) + queued_population(side) \
+			+ int(row.get("population_weight", 1)) > population_cap():
 		return {"ok": false, "reason": "population full"}
 	if ended:
 		return {"ok": false, "reason": "match over"}
@@ -1460,10 +1472,9 @@ func can_buy_turret(side: int, choice: int = 0) -> Dictionary:
 		return {"ok": false, "reason": "turret slots full"}
 	if queue_of(side).size() >= queue_capacity():
 		return {"ok": false, "reason": "queue full"}
-	# A body being built is a body that is coming, so it counts against the cap. Without this
-	# a player could queue five units at a full population and only learn about it when they
-	# arrived one by one.
-	if population(side) + queue_of(side).size() >= population_cap():
+	# Queued units reserve their population weight until they spawn (issue #240).
+	if population(side) + queued_population(side) \
+			+ int(row.get("population_weight", 1)) > population_cap():
 		return {"ok": false, "reason": "population full"}
 	if supplies(side) < float(row.get("cost", 0)):
 		return {"ok": false, "reason": "not enough supplies"}
@@ -2080,6 +2091,15 @@ func _tick_economy(delta: float) -> void:
 			float(economy[side].get("special_cooldown", 0.0)) - delta)
 
 
+func _experience_multiplier(side: int) -> float:
+	## The tier's explicit AI-only XP scale; income_scale is a compatibility fallback.
+	## A script- or player-driven side gets 1.0, like _income_multiplier().
+	if not bool(ai_controlled.get(side, false)):
+		return 1.0
+	var tier := difficulty()
+	return float(tier.get("experience_scale", tier.get("income_scale", 1.0)))
+
+
 func _gold_multiplier() -> float:
 	## The anti-stalemate rule of docs/factory/BETA_DECISIONS.md: past
 	## `match.double_gold.starts_after_seconds` both sides earn at `multiplier` times their
@@ -2549,7 +2569,8 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 	var xp_per_point := float(data.balance.get("economy", {}).get(
 		"damage_experience_per_point", 0.5))
 	if economy.has(attacker_side):
-		economy[attacker_side]["experience"] = experience(attacker_side) + dealt * xp_per_point
+		economy[attacker_side]["experience"] = experience(attacker_side) \
+			+ dealt * xp_per_point * _experience_multiplier(attacker_side)
 		economy[attacker_side]["damage_dealt"] = float(
 			economy[attacker_side]["damage_dealt"]) + dealt
 	if target.kind == "unit":
@@ -2584,7 +2605,7 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 				e.health -= secondary
 				if economy.has(attacker_side):
 					economy[attacker_side]["experience"] = experience(attacker_side) \
-						+ secondary_dealt * xp_per_point
+						+ secondary_dealt * xp_per_point * _experience_multiplier(attacker_side)
 				if e.health <= 0.0:
 					_kill(e, attacker_side)
 					if ended:
@@ -2611,7 +2632,8 @@ func _kill(target: Fighter, killer_side: int) -> void:
 		economy[killer_side]["supplies"] = min(cap, supplies(killer_side) + bounty)
 		var fraction := float(data.balance.get("economy", {}).get(
 			"kill_experience_fraction", 0.6))
-		var kill_xp: float = float(target.bounty) * fraction
+		var kill_xp: float = float(target.bounty) * fraction \
+			* _experience_multiplier(killer_side)
 		economy[killer_side]["experience"] = experience(killer_side) + kill_xp
 		economy[killer_side]["kills"] = int(economy[killer_side]["kills"]) + 1
 		if killer_side == SIDE_PLAYER:
@@ -3047,8 +3069,12 @@ func _ai_decide(side: int) -> void:
 		return
 
 	# 2. Era advance, as soon as the experience is there and there is an army to survive the
-	#    delay. The tier decides only how small that army may be.
-	if era_advance_experience(side) >= 0.0 and not threatened:
+	#    delay. The tier decides how small that army may be and how far it may run ahead of
+	#    the player. Without a lead cap, a rich top-tier AI races to the final era, repeatedly
+	#    clears its own army and loses to a cheap one-era spammer.
+	var foe := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
+	var max_era_lead := int(cfg.get("max_era_lead", data.era_count()))
+	if era_index(side) - era_index(foe) < max_era_lead and not threatened:
 		if bool(can_advance_era(side)["ok"]) and army >= min_army:
 			advance_era(side)
 			return
