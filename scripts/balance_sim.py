@@ -961,14 +961,13 @@ class BalanceSimulation:
         base_x = float(battlefield["player_base_x" if side == 0 else "enemy_base_x"])
         direction = 1.0 if side == 0 else -1.0
         slot = self._free_turret_slot(side)
-        offset = float(battlefield["turret_slot_offset"])
-        spacing = float(battlefield["turret_slot_spacing"])
+        combat_offsets = battlefield["turret_combat_offsets"]
         entity = Fighter(
             uid=self.next_uid,
             kind="turret",
             unit_id=str(row["id"]),
             side=side,
-            x=base_x + direction * (offset - spacing * slot),
+            x=base_x + direction * float(combat_offsets[slot]),
             radius=float(battlefield["turret_radius"]),
             health=float(row["health"]),
             max_health=float(row["health"]),

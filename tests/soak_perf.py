@@ -471,7 +471,7 @@ class SimBattle:
         self.economy[side]["supplies"] -= float(row.get("cost", 0))
         slot = self._free_turret_slot(side)
         base_x = self.bases[side].x
-        offset = float(self.bounds.get("turret_slot_offset", 44))
+        offset = float(self.bounds.get("turret_combat_offsets", [44, 16, -12])[0])
         x = base_x + (offset if side == SIDE_PLAYER else -offset)
         turret = Fighter(
             kind="turret",
