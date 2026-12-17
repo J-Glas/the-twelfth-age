@@ -1311,9 +1311,10 @@ func base_upgrade_preview(side: int) -> Dictionary:
 			"next_level": int(economy[side].get("base_upgrades", 0)) + 2,
 			"max_health_gain": 0.0, "heal": 0.0}
 	var fraction := float(data.balance.get("base", {}).get("upgrade_health_fraction", 0.15))
+	var repair_fraction := float(data.balance.get("base", {}).get("upgrade_repair_fraction", 2.0))
 	var gained := base.max_health * fraction
 	var max_after := base.max_health + gained
-	var heal := minf(gained * 2.0, max_after - base.health)
+	var heal := minf(gained * repair_fraction, max_after - base.health)
 	var bought := int(economy[side].get("base_upgrades", 0))
 	return {"cost": base_upgrade_cost(side), "level": bought + 1, "next_level": bought + 2,
 		"max_health_gain": gained, "heal": maxf(heal, 0.0)}

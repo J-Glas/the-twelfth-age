@@ -118,10 +118,20 @@ func _check_reinforce() -> void:
 		and tip.contains("+%d" % int(preview.get("heal", -1.0))),
 		"232 reinforce tooltip states exact cost, max HP gain and heal", tip)
 
+	var base_section: Dictionary = battle.data.balance.get("base", {})
+	var repair_fraction := float(base_section.get("upgrade_repair_fraction", 2.0))
+	var base = battle.base_of(Battle.SIDE_PLAYER)
+	battle.data.balance["base"]["upgrade_repair_fraction"] = repair_fraction * 0.5
+	base.health = base.max_health - float(preview["max_health_gain"]) * 0.25
+	var altered_preview: Dictionary = battle.base_upgrade_preview(Battle.SIDE_PLAYER)
+	check(is_equal_approx(float(altered_preview["heal"]),
+		float(preview["max_health_gain"]) * repair_fraction * 0.5),
+		"232 reinforce preview reads the canonical repair fraction")
+	battle.data.balance["base"]["upgrade_repair_fraction"] = repair_fraction
+
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 0.0
 	battle.hud._refresh()
 	var gold_before := battle.supplies(Battle.SIDE_PLAYER)
-	var base = battle.base_of(Battle.SIDE_PLAYER)
 	var health_before := float(base.health)
 	var max_before := float(base.max_health)
 	check(button.disabled and button.text.contains("NEED %dg" % int(cost)),
@@ -139,12 +149,15 @@ func _check_reinforce() -> void:
 	preview = battle.base_upgrade_preview(Battle.SIDE_PLAYER)
 	gold_before = battle.supplies(Battle.SIDE_PLAYER)
 	max_before = base.max_health
+	var success_health_before := float(base.health)
 	check(not button.disabled, "232 affordable reinforce is enabled")
 	battle.hud.handle_key_code(KEY_B)
 	check(is_equal_approx(gold_before - battle.supplies(Battle.SIDE_PLAYER), cost),
 		"232 successful reinforce debits exactly the labelled cost")
 	check(is_equal_approx(base.max_health - max_before, float(preview["max_health_gain"])),
 		"232 successful reinforce increases max HP by the preview value")
+	check(is_equal_approx(base.health - success_health_before, float(preview["heal"])),
+		"232 successful reinforce heals exactly the preview value")
 	check(button.text.contains("%dg" % int(battle.base_upgrade_cost(Battle.SIDE_PLAYER)))
 		and button.text.contains("Lv %d" % (level + 1)),
 		"232 reinforce label updates after purchase", button.text)

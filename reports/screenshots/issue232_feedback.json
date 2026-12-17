@@ -1,6 +1,6 @@
 {
  "issue": 232,
- "commit": "76a4b337a05516e8d24b831efbadb8db377dbba2",
+ "commit": "7b8dbaf0ea424da24fa6564c88b7d7010ad6471d",
  "command": "/usr/bin/python3 tests/issue232_feedback_screenshots.py -Interactive --godot /usr/local/bin/godot",
  "capture_status": "PASS",
  "visual_review": "NOT VERIFIED",
@@ -11,7 +11,7 @@
    "state": "gold_short",
    "path": "reports/screenshots/issue232_card_gold_short.png",
    "bytes": 1034862,
-   "sha256": "6fae43ddd13b300f0de7282dada8b0ef09ad97ca4ef9e80488ee5f91a8a87113",
+   "sha256": "52a4a340511f46f547d0606d73e25910e69f47f8aa92e11e50139c6e0aac28e5",
    "width": 1280,
    "height": 720
   },
