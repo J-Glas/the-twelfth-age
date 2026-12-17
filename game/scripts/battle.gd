@@ -28,6 +28,9 @@ signal era_advanced(side: int, era_index: int)
 ## its own, so the button cannot show a charge the simulation does not have.
 signal special_fired(side: int, special_id: String)
 signal special_telegraphed(side: int, special_id: String, positions: Array)
+## The game speed actually applied changed (crunch 2026-12-16). Presentation only: the HUD
+## repaints its readout from this, and no rule reads it.
+signal game_speed_changed(speed: float)
 
 const SIDE_PLAYER := 0
 const SIDE_ENEMY := 1
@@ -188,10 +191,69 @@ var fx_spawns: int:
 		return _fx.fx_spawns
 
 var match_time: float = 0.0
-## How fast a frame of wall-clock is turned into simulation time (1x, 2x). Presentation only:
-## `step()` decides the match, and it is handed the scaled delta by `_process()`, so a speed
-## change alters nothing about what happens - it alters how long it takes to watch.
-var time_scale: float = 1.0
+## Game speed (crunch 2026-12-16): thirteen steps from 1.00x to 4.00x in quarter steps.
+## Presentation only: `_process()` multiplies the frame delta by the applied speed before
+## handing it to `step()`, so every economy, cooldown and AI timer keeps consuming simulation
+## seconds and a speed change alters nothing about what happens - only how long it takes to
+## watch. The engine-global clock is deliberately left untouched for the same reason.
+const GAME_SPEED_MIN := 1.0
+const GAME_SPEED_MAX := 4.0
+const GAME_SPEED_STEP := 0.25
+var _time_scale_value: float = 1.0
+## How fast a frame of wall-clock is turned into simulation time. Assigning snaps to the
+## nearest quarter step and clamps to the 1.00-4.00 range, so the HUD's direct writes and
+## `set_game_speed()` can never disagree about the applied speed.
+var time_scale: float:
+	get:
+		return _time_scale_value
+	set(value):
+		var applied := _snap_game_speed(value)
+		var changed := not is_equal_approx(applied, _time_scale_value)
+		_time_scale_value = applied
+		if changed:
+			game_speed_changed.emit(applied)
+
+
+static func _snap_game_speed(value: float) -> float:
+	## The nearest quarter step inside [GAME_SPEED_MIN, GAME_SPEED_MAX]. A non-finite request
+	## falls back to the neutral 1.00x rather than propagating into every timer.
+	if not is_finite(value):
+		return GAME_SPEED_MIN
+	var stepped := roundf(value / GAME_SPEED_STEP) * GAME_SPEED_STEP
+	return clampf(stepped, GAME_SPEED_MIN, GAME_SPEED_MAX)
+
+
+func game_speed_steps() -> Array:
+	## The thirteen legal speeds, lowest first: 1.00, 1.25, ..., 4.00.
+	var steps: Array = []
+	var count := int(roundf((GAME_SPEED_MAX - GAME_SPEED_MIN) / GAME_SPEED_STEP)) + 1
+	for i in range(count):
+		steps.append(GAME_SPEED_MIN + float(i) * GAME_SPEED_STEP)
+	return steps
+
+
+func game_speed() -> float:
+	## The applied speed. The same number `time_scale` reports, named for the speed contract.
+	return time_scale
+
+
+func set_game_speed(value: float) -> float:
+	## Ask for a speed; the nearest quarter step in [1.00, 4.00] is applied and returned.
+	## `game_speed_changed` fires only when the applied value actually changes.
+	time_scale = value
+	return time_scale
+
+
+func speed_up() -> float:
+	## One quarter step up, saturating at 4.00x. Returns the applied speed.
+	return set_game_speed(time_scale + GAME_SPEED_STEP)
+
+
+func speed_down() -> float:
+	## One quarter step down, saturating at 1.00x. Returns the applied speed.
+	return set_game_speed(time_scale - GAME_SPEED_STEP)
+
+
 var paused: bool = false
 var ended: bool = false
 var result: String = ""
@@ -1785,6 +1847,29 @@ func _update_fps_label() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# +/- step the game speed (crunch 2026-12-16): KEY_EQUAL is the '+' key under shift on
+	# the common layouts, so Shift stays allowed, but Ctrl/Alt/Meta chords never step - they
+	# belong to the OS or the desktop. Only the glossed keycode is trusted (falling back to
+	# the physical code when there is none): on a German layout the physical '-' key yields
+	# 'ß' and the physical '=' key yields '´', and neither may falsely step the speed, while
+	# layouts that gloss '+' as KEY_PLUS or only as the unicode character still step.
+	# Speed may be set while paused (it only takes effect when the match resumes) but never
+	# after the match has ended.
+	if event is InputEventKey:
+		var key := event as InputEventKey
+		if key.pressed and not key.echo and not ended \
+				and not key.ctrl_pressed and not key.alt_pressed and not key.meta_pressed:
+			var code: int = key.keycode if key.keycode != KEY_NONE else key.physical_keycode
+			if code in [KEY_PLUS, KEY_EQUAL, KEY_KP_ADD] or key.unicode == 43:
+				speed_up()
+				if is_inside_tree():
+					get_viewport().set_input_as_handled()
+				return
+			if code in [KEY_MINUS, KEY_KP_SUBTRACT] or key.unicode == 45:
+				speed_down()
+				if is_inside_tree():
+					get_viewport().set_input_as_handled()
+				return
 	if paused or ended:
 		_dragging_camera = false
 		return
