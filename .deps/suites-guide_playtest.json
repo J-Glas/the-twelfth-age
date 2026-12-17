@@ -1,0 +1,1494 @@
+[
+  {
+    "suite": "guide_playtest",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/guide_playtest.gd"
+        ],
+        "exitCode": 1,
+        "lines": [
+          {
+            "checks": 414,
+            "failed": [
+              "partial progress (1 goal) before abandoning ([\"train\", \"experience\"])",
+              "searching 'archer' narrows unit list to 1 (2)",
+              "Era 0 renders clickable Open_mythic_hoplite unit card",
+              "Eras page renders German era name (Mythischer Anbruch)",
+              "altered-balance affordability calculator updates unit counts dynamically",
+              "altered-balance era advance_experience recalculates dynamically (140.0)",
+              "altered-balance era income_gain recalculates dynamically (0.7)",
+              "altered-balance facts update cheapest_unit dynamically"
+            ],
+            "failures": 8,
+            "status": "FAIL",
+            "suite": "guide_playtest"
+          }
+        ],
+        "tail": [
+          "FAIL altered-balance era income_gain recalculates dynamically  0.7",
+          "ok    the era catalog states no gold price for the advance",
+          "FAIL altered-balance facts update cheapest_unit dynamically  ",
+          "{\"checks\":414,\"failed\":[\"partial progress (1 goal) before abandoning ([\\\"train\\\", \\\"experience\\\"])\",\"searching 'archer' narrows unit list to 1 (2)\",\"Era 0 renders clickable Open_mythic_hoplite unit card\",\"Eras page renders German era name (Mythischer Anbruch)\",\"altered-balance affordability calculator updates unit counts dynamically\",\"altered-balance era advance_experience recalculates dynamically (140.0)\",\"altered-balance era income_gain recalculates dynamically (0.7)\",\"altered-balance facts update cheapest_unit dynamically\"],\"failures\":8,\"status\":\"FAIL\",\"suite\":\"guide_playtest\"}",
+          "WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "   at: cleanup (core/object/object.cpp:2536)",
+          "ERROR: 6 resources still in use at exit (run with --verbose for details).",
+          "   at: clear (core/io/resource.cpp:822)"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "duel",
+    "status": "PASS",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/duel.gd"
+        ],
+        "exitCode": 0,
+        "lines": [
+          {
+            "checks": 85,
+            "failed": [],
+            "failures": 0,
+            "matrix": {
+              "duel_seconds": 90.0,
+              "heavy_duel_seconds": 180.0,
+              "pairings": 318,
+              "path": "reports/duel_matrix.json",
+              "runs": 954,
+              "seeds": [
+                1000,
+                1001,
+                1002
+              ],
+              "sha256": "ea8fa90c1d260d73c06db45b32ba2145ad6a433ddd8c58e64861e90d1d6097f3",
+              "units": 48
+            },
+            "status": "PASS",
+            "suite": "duel",
+            "summary": {
+              "cheaper_beats_dearer": 35,
+              "counter": [
+                {
+                  "cost_ratio": 1.31,
+                  "loser": "arcane_alchemist",
+                  "loser_cost": 76.0,
+                  "seconds": 8.43,
+                  "winner": "arcane_paladin",
+                  "winner_cost": 58.0,
+                  "winner_era": 3
+                },
+                {
+                  "cost_ratio": 1.16,
+                  "loser": "arcane_duelist",
+                  "loser_cost": 67.0,
+                  "seconds": 6.45,
+                  "winner": "arcane_paladin",
+                  "winner_cost": 58.0,
+                  "winner_era": 3
+                },
+                {
+                  "cost_ratio": 1.13,
+                  "loser": "spec_ops_infiltrator",
+                  "loser_cost": 98.0,
+                  "seconds": 5.68,
+                  "winner": "assault_trooper",
+                  "winner_cost": 87.0,
+                  "winner_era": 7
+                },
+                {
+                  "cost_ratio": 1.26,
+                  "loser": "marksman",
+                  "loser_cost": 110.0,
+                  "seconds": 7.7,
+                  "winner": "assault_trooper",
+                  "winner_cost": 87.0,
+                  "winner_era": 7
+                },
+                {
+                  "cost_ratio": 1.29,
+                  "loser": "rifleman",
+                  "loser_cost": 93.0,
+                  "seconds": 8.02,
+                  "winner": "bayonet_trooper",
+                  "winner_cost": 72.0,
+                  "winner_era": 5
+                },
+                {
+                  "cost_ratio": 1.14,
+                  "loser": "industrial_sapper",
+                  "loser_cost": 82.0,
+                  "seconds": 6.03,
+                  "winner": "bayonet_trooper",
+                  "winner_cost": 72.0,
+                  "winner_era": 5
+                },
+                {
+                  "cost_ratio": 1.11,
+                  "loser": "netrunner_gunner",
+                  "loser_cost": 127.0,
+                  "seconds": 6.83,
+                  "winner": "chrome_stalker",
+                  "winner_cost": 114.0,
+                  "winner_era": 9
+                },
+                {
+                  "cost_ratio": 1.29,
+                  "loser": "bone_runner",
+                  "loser_cost": 18.0,
+                  "seconds": 5.57,
+                  "winner": "club_bearer",
+                  "winner_cost": 14.0,
+                  "winner_era": 0
+                },
+                {
+                  "cost_ratio": 2.0,
+                  "loser": "mythic_peltast",
+                  "loser_cost": 28.0,
+                  "seconds": 7.73,
+                  "winner": "club_bearer",
+                  "winner_cost": 14.0,
+                  "winner_era": 0
+                },
+                {
+                  "cost_ratio": 1.11,
+                  "loser": "star_lancer",
+                  "loser_cost": 142.0,
+                  "seconds": 6.42,
+                  "winner": "cosmic_phantom",
+                  "winner_cost": 128.0,
+                  "winner_era": 11
+                },
+                {
+                  "cost_ratio": 1.13,
+                  "loser": "jump_trooper",
+                  "loser_cost": 106.0,
+                  "seconds": 5.5,
+                  "winner": "exo_trooper",
+                  "winner_cost": 94.0,
+                  "winner_era": 8
+                },
+                {
+                  "cost_ratio": 1.27,
+                  "loser": "drone_operator",
+                  "loser_cost": 119.0,
+                  "seconds": 7.47,
+                  "winner": "exo_trooper",
+                  "winner_cost": 94.0,
+                  "winner_era": 8
+                },
+                {
+                  "cost_ratio": 1.07,
+                  "loser": "main_battle_tank",
+                  "loser_cost": 163.0,
+                  "seconds": 15.95,
+                  "winner": "heavy_tank",
+                  "winner_cost": 153.0,
+                  "winner_era": 6
+                },
+                {
+                  "cost_ratio": 1.67,
+                  "loser": "war_elephant",
+                  "loser_cost": 92.0,
+                  "seconds": 31.08,
+                  "winner": "iron_archer",
+                  "winner_cost": 55.0,
+                  "winner_era": 2
+                },
+                {
+                  "cost_ratio": 1.12,
+                  "loser": "drone_operator",
+                  "loser_cost": 119.0,
+                  "seconds": 7.05,
+                  "winner": "jump_trooper",
+                  "winner_cost": 106.0,
+                  "winner_era": 8
+                },
+                {
+                  "cost_ratio": 1.27,
+                  "loser": "mythic_peltast",
+                  "loser_cost": 28.0,
+                  "seconds": 4.68,
+                  "winner": "mythic_hoplite",
+                  "winner_cost": 22.0,
+                  "winner_era": 1
+                },
+                {
+                  "cost_ratio": 1.88,
+                  "loser": "mythic_minotaur",
+                  "loser_cost": 64.0,
+                  "seconds": 26.92,
+                  "winner": "mythic_sun_archer",
+                  "winner_cost": 34.0,
+                  "winner_era": 1
+                },
+                {
+                  "cost_ratio": 1.26,
+                  "loser": "orbital_railgun",
+                  "loser_cost": 136.0,
+                  "seconds": 6.92,
+                  "winner": "orbital_blade",
+                  "winner_cost": 108.0,
+                  "winner_era": 10
+                },
+                {
+                  "cost_ratio": 1.13,
+                  "loser": "orbital_interceptor",
+                  "loser_cost": 122.0,
+                  "seconds": 5.1,
+                  "winner": "orbital_blade",
+                  "winner_cost": 108.0,
+                  "winner_era": 10
+                },
+                {
+                  "cost_ratio": 1.04,
+                  "loser": "titan_walker",
+                  "loser_cost": 204.0,
+                  "seconds": 21.43,
+                  "winner": "orbital_colossus",
+                  "winner_cost": 196.0,
+                  "winner_era": 10
+                },
+                {
+                  "cost_ratio": 1.11,
+                  "loser": "orbital_railgun",
+                  "loser_cost": 136.0,
+                  "seconds": 6.58,
+                  "winner": "orbital_interceptor",
+                  "winner_cost": 122.0,
+                  "winner_era": 10
+                },
+                {
+                  "cost_ratio": 1.15,
+                  "loser": "dragoon_raider",
+                  "loser_cost": 75.0,
+                  "seconds": 6.25,
+                  "winner": "pike_guard",
+                  "winner_cost": 65.0,
+                  "winner_era": 4
+                },
+                {
+                  "cost_ratio": 1.31,
+                  "loser": "arquebusier",
+                  "loser_cost": 85.0,
+                  "seconds": 8.27,
+                  "winner": "pike_guard",
+                  "winner_cost": 65.0,
+                  "winner_era": 4
+                },
+                {
+                  "cost_ratio": 1.2,
+                  "loser": "iron_velite",
+                  "loser_cost": 48.0,
+                  "seconds": 6.15,
+                  "winner": "shield_legionary",
+                  "winner_cost": 40.0,
+                  "winner_era": 2
+                },
+                {
+                  "cost_ratio": 1.44,
+                  "loser": "titan_walker",
+                  "loser_cost": 204.0,
+                  "seconds": 20.0,
+                  "winner": "star_lancer",
+                  "winner_cost": 142.0,
+                  "winner_era": 11
+                },
+                {
+                  "cost_ratio": 2.0,
+                  "loser": "cave_brute",
+                  "loser_cost": 44.0,
+                  "seconds": 28.42,
+                  "winner": "stone_slinger",
+                  "winner_cost": 22.0,
+                  "winner_era": 0
+                },
+                {
+                  "cost_ratio": 1.82,
+                  "loser": "shield_legionary",
+                  "loser_cost": 40.0,
+                  "seconds": 26.82,
+                  "winner": "stone_slinger",
+                  "winner_cost": 22.0,
+                  "winner_era": 0
+                },
+                {
+                  "cost_ratio": 8.41,
+                  "loser": "cyber_brute",
+                  "loser_cost": 185.0,
+                  "seconds": 98.58,
+                  "winner": "stone_slinger",
+                  "winner_cost": 22.0,
+                  "winner_era": 0
+                },
+                {
+                  "cost_ratio": 9.27,
+                  "loser": "titan_walker",
+                  "loser_cost": 204.0,
+                  "seconds": 104.27,
+                  "winner": "stone_slinger",
+                  "winner_cost": 22.0,
+                  "winner_era": 0
+                },
+                {
+                  "cost_ratio": 1.13,
+                  "loser": "chrome_stalker",
+                  "loser_cost": 114.0,
+                  "seconds": 5.32,
+                  "winner": "street_samurai",
+                  "winner_cost": 101.0,
+                  "winner_era": 9
+                },
+                {
+                  "cost_ratio": 1.26,
+                  "loser": "netrunner_gunner",
+                  "loser_cost": 127.0,
+                  "seconds": 7.18,
+                  "winner": "street_samurai",
+                  "winner_cost": 101.0,
+                  "winner_era": 9
+                },
+                {
+                  "cost_ratio": 1.14,
+                  "loser": "recon_scout",
+                  "loser_cost": 90.0,
+                  "seconds": 5.85,
+                  "winner": "trench_raider",
+                  "winner_cost": 79.0,
+                  "winner_era": 6
+                },
+                {
+                  "cost_ratio": 1.29,
+                  "loser": "machine_gunner",
+                  "loser_cost": 102.0,
+                  "seconds": 7.87,
+                  "winner": "trench_raider",
+                  "winner_cost": 79.0,
+                  "winner_era": 6
+                },
+                {
+                  "cost_ratio": 1.13,
+                  "loser": "cosmic_phantom",
+                  "loser_cost": 128.0,
+                  "seconds": 4.98,
+                  "winner": "void_knight",
+                  "winner_cost": 113.0,
+                  "winner_era": 11
+                },
+                {
+                  "cost_ratio": 1.26,
+                  "loser": "star_lancer",
+                  "loser_cost": 142.0,
+                  "seconds": 6.75,
+                  "winner": "void_knight",
+                  "winner_cost": 113.0,
+                  "winner_era": 11
+                }
+              ],
+              "counter_eras": 12,
+              "disputed": [],
+              "dominance": {
+                "ceiling": 0.7,
+                "metric": "result (win 1, mutual destruction 0.5, loss 0) x min(1, opponent cost / own cost), averaged over the opponents of each role",
+                "rule": "a unit violates the ceiling when its score exceeds it against melee and against ranged opponents at once",
+                "scored_units": 48,
+                "scores": {
+                  "arcane_alchemist": {
+                    "melee": 0.092,
+                    "ranged": 0.338
+                  },
+                  "arcane_automaton": {
+                    "melee": 0.3,
+                    "ranged": 0.408
+                  },
+                  "arcane_duelist": {
+                    "melee": 0.104,
+                    "ranged": 0.164
+                  },
+                  "arcane_paladin": {
+                    "melee": 0.31,
+                    "ranged": 0.69
+                  },
+                  "arquebusier": {
+                    "melee": 0.082,
+                    "ranged": 0.384
+                  },
+                  "assault_trooper": {
+                    "melee": 0.356,
+                    "ranged": 0.626
+                  },
+                  "bayonet_trooper": {
+                    "melee": 0.366,
+                    "ranged": 0.653
+                  },
+                  "bombard_crew": {
+                    "melee": 0.302,
+                    "ranged": 0.408
+                  },
+                  "bone_runner": {
+                    "melee": 0.0,
+                    "ranged": 0.0
+                  },
+                  "cave_brute": {
+                    "melee": 0.318,
+                    "ranged": 0.0
+                  },
+                  "chrome_stalker": {
+                    "melee": 0.061,
+                    "ranged": 0.596
+                  },
+                  "club_bearer": {
+                    "melee": 0.0,
+                    "ranged": 0.0
+                  },
+                  "cosmic_phantom": {
+                    "melee": 0.055,
+                    "ranged": 0.586
+                  },
+                  "cyber_brute": {
+                    "melee": 0.311,
+                    "ranged": 0.343
+                  },
+                  "dragoon_raider": {
+                    "melee": 0.093,
+                    "ranged": 0.147
+                  },
+                  "drone_operator": {
+                    "melee": 0.059,
+                    "ranged": 0.37
+                  },
+                  "exo_trooper": {
+                    "melee": 0.358,
+                    "ranged": 0.617
+                  },
+                  "heavy_tank": {
+                    "melee": 0.304,
+                    "ranged": 0.405
+                  },
+                  "industrial_sapper": {
+                    "melee": 0.085,
+                    "ranged": 0.134
+                  },
+                  "iron_archer": {
+                    "melee": 0.491,
+                    "ranged": 0.339
+                  },
+                  "iron_velite": {
+                    "melee": 0.146,
+                    "ranged": 0.229
+                  },
+                  "jump_trooper": {
+                    "melee": 0.066,
+                    "ranged": 0.604
+                  },
+                  "machine_gunner": {
+                    "melee": 0.069,
+                    "ranged": 0.376
+                  },
+                  "main_battle_tank": {
+                    "melee": 0.31,
+                    "ranged": 0.405
+                  },
+                  "marksman": {
+                    "melee": 0.064,
+                    "ranged": 0.376
+                  },
+                  "mech_walker": {
+                    "melee": 0.31,
+                    "ranged": 0.405
+                  },
+                  "mythic_hoplite": {
+                    "melee": 0.318,
+                    "ranged": 0.0
+                  },
+                  "mythic_minotaur": {
+                    "melee": 0.281,
+                    "ranged": 0.172
+                  },
+                  "mythic_peltast": {
+                    "melee": 0.0,
+                    "ranged": 0.393
+                  },
+                  "mythic_sun_archer": {
+                    "melee": 0.529,
+                    "ranged": 0.324
+                  },
+                  "netrunner_gunner": {
+                    "melee": 0.055,
+                    "ranged": 0.37
+                  },
+                  "orbital_blade": {
+                    "melee": 0.355,
+                    "ranged": 0.602
+                  },
+                  "orbital_colossus": {
+                    "melee": 0.311,
+                    "ranged": 0.403
+                  },
+                  "orbital_interceptor": {
+                    "melee": 0.057,
+                    "ranged": 0.59
+                  },
+                  "orbital_railgun": {
+                    "melee": 0.051,
+                    "ranged": 0.365
+                  },
+                  "pike_guard": {
+                    "melee": 0.369,
+                    "ranged": 0.669
+                  },
+                  "recon_scout": {
+                    "melee": 0.078,
+                    "ranged": 0.122
+                  },
+                  "rifleman": {
+                    "melee": 0.075,
+                    "ranged": 0.384
+                  },
+                  "shield_legionary": {
+                    "melee": 0.3,
+                    "ranged": 0.0
+                  },
+                  "spec_ops_infiltrator": {
+                    "melee": 0.071,
+                    "ranged": 0.112
+                  },
+                  "star_lancer": {
+                    "melee": 0.049,
+                    "ranged": 0.556
+                  },
+                  "steam_tank": {
+                    "melee": 0.303,
+                    "ranged": 0.405
+                  },
+                  "stone_slinger": {
+                    "melee": 0.636,
+                    "ranged": 0.0
+                  },
+                  "street_samurai": {
+                    "melee": 0.356,
+                    "ranged": 0.609
+                  },
+                  "titan_walker": {
+                    "melee": 0.311,
+                    "ranged": 0.0
+                  },
+                  "trench_raider": {
+                    "melee": 0.363,
+                    "ranged": 0.639
+                  },
+                  "void_knight": {
+                    "melee": 0.54,
+                    "ranged": 0.597
+                  },
+                  "war_elephant": {
+                    "melee": 0.293,
+                    "ranged": 0.12
+                  }
+                },
+                "sweep_violations": [],
+                "unbeaten": [],
+                "violations": [],
+                "worst": {
+                  "gap": 0.54,
+                  "id": "void_knight",
+                  "melee": 0.54,
+                  "ranged": 0.597
+                }
+              },
+              "lane_swap_contradictions": 0,
+              "longest_seconds": 104.27,
+              "mutual_destruction": 0,
+              "pairings": 318,
+              "resolved": 318,
+              "scoreboard": {
+                "arcane_alchemist": {
+                  "draws": 0,
+                  "losses": 6,
+                  "wins": 6
+                },
+                "arcane_automaton": {
+                  "draws": 0,
+                  "losses": 2,
+                  "wins": 10
+                },
+                "arcane_duelist": {
+                  "draws": 0,
+                  "losses": 8,
+                  "wins": 4
+                },
+                "arcane_paladin": {
+                  "draws": 0,
+                  "losses": 4,
+                  "wins": 8
+                },
+                "arquebusier": {
+                  "draws": 0,
+                  "losses": 6,
+                  "wins": 6
+                },
+                "assault_trooper": {
+                  "draws": 0,
+                  "losses": 4,
+                  "wins": 8
+                },
+                "bayonet_trooper": {
+                  "draws": 0,
+                  "losses": 4,
+                  "wins": 8
+                },
+                "bombard_crew": {
+                  "draws": 0,
+                  "losses": 2,
+                  "wins": 10
+                },
+                "bone_runner": {
+                  "draws": 0,
+                  "losses": 8,
+                  "wins": 0
+                },
+                "cave_brute": {
+                  "draws": 0,
+                  "losses": 4,
+                  "wins": 4
+                },
+                "chrome_stalker": {
+                  "draws": 0,
+                  "losses": 6,
+                  "wins": 6
+                },
+                "club_bearer": {
+                  "draws": 0,
+                  "losses": 48,
+                  "wins": 3
+                },
+                "cosmic_phantom": {
+                  "draws": 0,
+                  "losses": 4,
+                  "wins": 6
+                },
+                "cyber_brute": {
+                  "draws": 0,
+                  "losses": 3,
+                  "wins": 9
+                },
+                "dragoon_raider": {
+                  "draws": 0,
+                  "losses": 8,
+                  "wins": 4
+                },
+                "drone_operator": {
+                  "draws": 0,
+                  "losses": 8,
+                  "wins": 4
+                },
+                "exo_trooper": {
+                  "draws": 0,
+                  "losses": 4,
+                  "wins": 8
+                },
+                "heavy_tank": {
+                  "draws": 0,
+                  "losses": 0,
+                  "wins": 12
+                },
+                "industrial_sapper": {
+                  "draws": 0,
+                  "losses": 8,
+                  "wins": 4
+                },
+                "iron_archer": {
+                  "draws": 0,
+                  "losses": 2,
+                  "wins": 10
+                },
+                "iron_velite": {
+                  "draws": 0,
+                  "losses": 8,
+                  "wins": 4
+                },
+                "jump_trooper": {
+                  "draws": 0,
+                  "losses": 6,
+                  "wins": 6
+                },
+                "machine_gunner": {
+                  "draws": 0,
+                  "losses": 6,
+                  "wins": 6
+                },
+                "main_battle_tank": {
+                  "draws": 0,
+                  "losses": 4,
+                  "wins": 8
+                },
+                "marksman": {
+                  "draws": 0,
+                  "losses": 6,
+                  "wins": 6
+                },
+                "mech_walker": {
+                  "draws": 0,
+                  "losses": 2,
+                  "wins": 10
+                },
+                "mythic_hoplite": {
+                  "draws": 0,
+                  "losses": 7,
+                  "wins": 4
+                },
+                "mythic_minotaur": {
+                  "draws": 0,
+                  "losses": 4,
+                  "wins": 8
+                },
+                "mythic_peltast": {
+                  "draws": 0,
+                  "losses": 9,
+                  "wins": 3
+                },
+                "mythic_sun_archer": {
+                  "draws": 0,
+                  "losses": 2,
+                  "wins": 9
+                },
+                "netrunner_gunner": {
+                  "draws": 0,
+                  "losses": 8,
+                  "wins": 4
+                },
+                "orbital_blade": {
+                  "draws": 0,
+                  "losses": 4,
+                  "wins": 8
+                },
+                "orbital_colossus": {
+                  "draws": 0,
+                  "losses": 0,
+                  "wins": 12
+                },
+                "orbital_interceptor": {
+                  "draws": 0,
+                  "losses": 6,
+                  "wins": 6
+                },
+                "orbital_railgun": {
+                  "draws": 0,
+                  "losses": 8,
+                  "wins": 4
+                },
+                "pike_guard": {
+                  "draws": 0,
+                  "losses": 4,
+                  "wins": 8
+                },
+                "recon_scout": {
+                  "draws": 0,
+                  "losses": 8,
+                  "wins": 4
+                },
+                "rifleman": {
+                  "draws": 0,
+                  "losses": 6,
+                  "wins": 6
+                },
+                "shield_legionary": {
+                  "draws": 0,
+                  "losses": 7,
+                  "wins": 5
+                },
+                "spec_ops_infiltrator": {
+                  "draws": 0,
+                  "losses": 8,
+                  "wins": 4
+                },
+                "star_lancer": {
+                  "draws": 0,
+                  "losses": 4,
+                  "wins": 6
+                },
+                "steam_tank": {
+                  "draws": 0,
+                  "losses": 2,
+                  "wins": 10
+                },
+                "stone_slinger": {
+                  "draws": 0,
+                  "losses": 41,
+                  "wins": 10
+                },
+                "street_samurai": {
+                  "draws": 0,
+                  "losses": 4,
+                  "wins": 8
+                },
+                "titan_walker": {
+                  "draws": 0,
+                  "losses": 5,
+                  "wins": 5
+                },
+                "trench_raider": {
+                  "draws": 0,
+                  "losses": 4,
+                  "wins": 8
+                },
+                "void_knight": {
+                  "draws": 0,
+                  "losses": 2,
+                  "wins": 8
+                },
+                "war_elephant": {
+                  "draws": 0,
+                  "losses": 4,
+                  "wins": 8
+                }
+              },
+              "shortest_seconds": 3.4,
+              "unresolved": 0,
+              "unstable": 0
+            }
+          }
+        ],
+        "tail": [
+          "ok    Nearest cloth outranks wounded bronze",
+          "ok    Wounded cloth outranks nearer healthy cloth",
+          "ok    Wounded prey must still be in reach",
+          "{\"checks\":85,\"failed\":[],\"failures\":0,\"matrix\":{\"duel_seconds\":90.0,\"heavy_duel_seconds\":180.0,\"pairings\":318,\"path\":\"reports/duel_matrix.json\",\"runs\":954,\"seeds\":[1000,1001,1002],\"sha256\":\"ea8fa90c1d260d73c06db45b32ba2145ad6a433ddd8c58e64861e90d1d6097f3\",\"units\":48},\"status\":\"PASS\",\"suite\":\"duel\",\"summary\":{\"cheaper_beats_dearer\":35,\"counter\":[{\"cost_ratio\":1.31,\"loser\":\"arcane_alchemist\",\"loser_cost\":76.0,\"seconds\":8.43,\"winner\":\"arcane_paladin\",\"winner_cost\":58.0,\"winner_era\":3},{\"cost_ratio\":1.16,\"loser\":\"arcane_duelist\",\"loser_cost\":67.0,\"seconds\":6.45,\"winner\":\"arcane_paladin\",\"winner_cost\":58.0,\"winner_era\":3},{\"cost_ratio\":1.13,\"loser\":\"spec_ops_infiltrator\",\"loser_cost\":98.0,\"seconds\":5.68,\"winner\":\"assault_trooper\",\"winner_cost\":87.0,\"winner_era\":7},{\"cost_ratio\":1.26,\"loser\":\"marksman\",\"loser_cost\":110.0,\"seconds\":7.7,\"winner\":\"assault_trooper\",\"winner_cost\":87.0,\"winner_era\":7},{\"cost_ratio\":1.29,\"loser\":\"rifleman\",\"loser_cost\":93.0,\"seconds\":8.02,\"winner\":\"bayonet_trooper\",\"winner_cost\":72.0,\"winner_era\":5},{\"cost_ratio\":1.14,\"loser\":\"industrial_sapper\",\"loser_cost\":82.0,\"seconds\":6.03,\"winner\":\"bayonet_trooper\",\"winner_cost\":72.0,\"winner_era\":5},{\"cost_ratio\":1.11,\"loser\":\"netrunner_gunner\",\"loser_cost\":127.0,\"seconds\":6.83,\"winner\":\"chrome_stalker\",\"winner_cost\":114.0,\"winner_era\":9},{\"cost_ratio\":1.29,\"loser\":\"bone_runner\",\"loser_cost\":18.0,\"seconds\":5.57,\"winner\":\"club_bearer\",\"winner_cost\":14.0,\"winner_era\":0},{\"cost_ratio\":2.0,\"loser\":\"mythic_peltast\",\"loser_cost\":28.0,\"seconds\":7.73,\"winner\":\"club_bearer\",\"winner_cost\":14.0,\"winner_era\":0},{\"cost_ratio\":1.11,\"loser\":\"star_lancer\",\"loser_cost\":142.0,\"seconds\":6.42,\"winner\":\"cosmic_phantom\",\"winner_cost\":128.0,\"winner_era\":11},{\"cost_ratio\":1.13,\"loser\":\"jump_trooper\",\"loser_cost\":106.0,\"seconds\":5.5,\"winner\":\"exo_trooper\",\"winner_cost\":94.0,\"winner_era\":8},{\"cost_ratio\":1.27,\"loser\":\"drone_operator\",\"loser_cost\":119.0,\"seconds\":7.47,\"winner\":\"exo_trooper\",\"winner_cost\":94.0,\"winner_era\":8},{\"cost_ratio\":1.07,\"loser\":\"main_battle_tank\",\"loser_cost\":163.0,\"seconds\":15.95,\"winner\":\"heavy_tank\",\"winner_cost\":153.0,\"winner_era\":6},{\"cost_ratio\":1.67,\"loser\":\"war_elephant\",\"loser_cost\":92.0,\"seconds\":31.08,\"winner\":\"iron_archer\",\"winner_cost\":55.0,\"winner_era\":2},{\"cost_ratio\":1.12,\"loser\":\"drone_operator\",\"loser_cost\":119.0,\"seconds\":7.05,\"winner\":\"jump_trooper\",\"winner_cost\":106.0,\"winner_era\":8},{\"cost_ratio\":1.27,\"loser\":\"mythic_peltast\",\"loser_cost\":28.0,\"seconds\":4.68,\"winner\":\"mythic_hoplite\",\"winner_cost\":22.0,\"winner_era\":1},{\"cost_ratio\":1.88,\"loser\":\"mythic_minotaur\",\"loser_cost\":64.0,\"seconds\":26.92,\"winner\":\"mythic_sun_archer\",\"winner_cost\":34.0,\"winner_era\":1},{\"cost_ratio\":1.26,\"loser\":\"orbital_railgun\",\"loser_cost\":136.0,\"seconds\":6.92,\"winner\":\"orbital_blade\",\"winner_cost\":108.0,\"winner_era\":10},{\"cost_ratio\":1.13,\"loser\":\"orbital_interceptor\",\"loser_cost\":122.0,\"seconds\":5.1,\"winner\":\"orbital_blade\",\"winner_cost\":108.0,\"winner_era\":10},{\"cost_ratio\":1.04,\"loser\":\"titan_walker\",\"loser_cost\":204.0,\"seconds\":21.43,\"winner\":\"orbital_colossus\",\"winner_cost\":196.0,\"winner_era\":10},{\"cost_ratio\":1.11,\"loser\":\"orbital_railgun\",\"loser_cost\":136.0,\"seconds\":6.58,\"winner\":\"orbital_interceptor\",\"winner_cost\":122.0,\"winner_era\":10},{\"cost_ratio\":1.15,\"loser\":\"dragoon_raider\",\"loser_cost\":75.0,\"seconds\":6.25,\"winner\":\"pike_guard\",\"winner_cost\":65.0,\"winner_era\":4},{\"cost_ratio\":1.31,\"loser\":\"arquebusier\",\"loser_cost\":85.0,\"seconds\":8.27,\"winner\":\"pike_guard\",\"winner_cost\":65.0,\"winner_era\":4},{\"cost_ratio\":1.2,\"loser\":\"iron_velite\",\"loser_cost\":48.0,\"seconds\":6.15,\"winner\":\"shield_legionary\",\"winner_cost\":40.0,\"winner_era\":2},{\"cost_ratio\":1.44,\"loser\":\"titan_walker\",\"loser_cost\":204.0,\"seconds\":20.0,\"winner\":\"star_lancer\",\"winner_cost\":142.0,\"winner_era\":11},{\"cost_ratio\":2.0,\"loser\":\"cave_brute\",\"loser_cost\":44.0,\"seconds\":28.42,\"winner\":\"stone_slinger\",\"winner_cost\":22.0,\"winner_era\":0},{\"cost_ratio\":1.82,\"loser\":\"shield_legionary\",\"loser_cost\":40.0,\"seconds\":26.82,\"winner\":\"stone_slinger\",\"winner_cost\":22.0,\"winner_era\":0},{\"cost_ratio\":8.41,\"loser\":\"cyber_brute\",\"loser_cost\":185.0,\"seconds\":98.58,\"winner\":\"stone_slinger\",\"winner_cost\":22.0,\"winner_era\":0},{\"cost_ratio\":9.27,\"loser\":\"titan_walker\",\"loser_cost\":204.0,\"seconds\":104.27,\"winner\":\"stone_slinger\",\"winner_cost\":22.0,\"winner_era\":0},{\"cost_ratio\":1.13,\"loser\":\"chrome_stalker\",\"loser_cost\":114.0,\"seconds\":5.32,\"winner\":\"street_samurai\",\"winner_cost\":101.0,\"winner_era\":9},{\"cost_ratio\":1.26,\"loser\":\"netrunner_gunner\",\"loser_cost\":127.0,\"seconds\":7.18,\"winner\":\"street_samurai\",\"winner_cost\":101.0,\"winner_era\":9},{\"cost_ratio\":1.14,\"loser\":\"recon_scout\",\"loser_cost\":90.0,\"seconds\":5.85,\"winner\":\"trench_raider\",\"winner_cost\":79.0,\"winner_era\":6},{\"cost_ratio\":1.29,\"loser\":\"machine_gunner\",\"loser_cost\":102.0,\"seconds\":7.87,\"winner\":\"trench_raider\",\"winner_cost\":79.0,\"winner_era\":6},{\"cost_ratio\":1.13,\"loser\":\"cosmic_phantom\",\"loser_cost\":128.0,\"seconds\":4.98,\"winner\":\"void_knight\",\"winner_cost\":113.0,\"winner_era\":11},{\"cost_ratio\":1.26,\"loser\":\"star_lancer\",\"loser_cost\":142.0,\"seconds\":6.75,\"winner\":\"void_knight\",\"winner_cost\":113.0,\"winner_era\":11}],\"counter_eras\":12,\"disputed\":[],\"dominance\":{\"ceiling\":0.7,\"metric\":\"result (win 1, mutual destruction 0.5, loss 0) x min(1, opponent cost / own cost), averaged over the opponents of each role\",\"rule\":\"a unit violates the ceiling when its score exceeds it against melee and against ranged opponents at once\",\"scored_units\":48,\"scores\":{\"arcane_alchemist\":{\"melee\":0.092,\"ranged\":0.338},\"arcane_automaton\":{\"melee\":0.3,\"ranged\":0.408},\"arcane_duelist\":{\"melee\":0.104,\"ranged\":0.164},\"arcane_paladin\":{\"melee\":0.31,\"ranged\":0.69},\"arquebusier\":{\"melee\":0.082,\"ranged\":0.384},\"assault_trooper\":{\"melee\":0.356,\"ranged\":0.626},\"bayonet_trooper\":{\"melee\":0.366,\"ranged\":0.653},\"bombard_crew\":{\"melee\":0.302,\"ranged\":0.408},\"bone_runner\":{\"melee\":0.0,\"ranged\":0.0},\"cave_brute\":{\"melee\":0.318,\"ranged\":0.0},\"chrome_stalker\":{\"melee\":0.061,\"ranged\":0.596},\"club_bearer\":{\"melee\":0.0,\"ranged\":0.0},\"cosmic_phantom\":{\"melee\":0.055,\"ranged\":0.586},\"cyber_brute\":{\"melee\":0.311,\"ranged\":0.343},\"dragoon_raider\":{\"melee\":0.093,\"ranged\":0.147},\"drone_operator\":{\"melee\":0.059,\"ranged\":0.37},\"exo_trooper\":{\"melee\":0.358,\"ranged\":0.617},\"heavy_tank\":{\"melee\":0.304,\"ranged\":0.405},\"industrial_sapper\":{\"melee\":0.085,\"ranged\":0.134},\"iron_archer\":{\"melee\":0.491,\"ranged\":0.339},\"iron_velite\":{\"melee\":0.146,\"ranged\":0.229},\"jump_trooper\":{\"melee\":0.066,\"ranged\":0.604},\"machine_gunner\":{\"melee\":0.069,\"ranged\":0.376},\"main_battle_tank\":{\"melee\":0.31,\"ranged\":0.405},\"marksman\":{\"melee\":0.064,\"ranged\":0.376},\"mech_walker\":{\"melee\":0.31,\"ranged\":0.405},\"mythic_hoplite\":{\"melee\":0.318,\"ranged\":0.0},\"mythic_minotaur\":{\"melee\":0.281,\"ranged\":0.172},\"mythic_peltast\":{\"melee\":0.0,\"ranged\":0.393},\"mythic_sun_archer\":{\"melee\":0.529,\"ranged\":0.324},\"netrunner_gunner\":{\"melee\":0.055,\"ranged\":0.37},\"orbital_blade\":{\"melee\":0.355,\"ranged\":0.602},\"orbital_colossus\":{\"melee\":0.311,\"ranged\":0.403},\"orbital_interceptor\":{\"melee\":0.057,\"ranged\":0.59},\"orbital_railgun\":{\"melee\":0.051,\"ranged\":0.365},\"pike_guard\":{\"melee\":0.369,\"ranged\":0.669},\"recon_scout\":{\"melee\":0.078,\"ranged\":0.122},\"rifleman\":{\"melee\":0.075,\"ranged\":0.384},\"shield_legionary\":{\"melee\":0.3,\"ranged\":0.0},\"spec_ops_infiltrator\":{\"melee\":0.071,\"ranged\":0.112},\"star_lancer\":{\"melee\":0.049,\"ranged\":0.556},\"steam_tank\":{\"melee\":0.303,\"ranged\":0.405},\"stone_slinger\":{\"melee\":0.636,\"ranged\":0.0},\"street_samurai\":{\"melee\":0.356,\"ranged\":0.609},\"titan_walker\":{\"melee\":0.311,\"ranged\":0.0},\"trench_raider\":{\"melee\":0.363,\"ranged\":0.639},\"void_knight\":{\"melee\":0.54,\"ranged\":0.597},\"war_elephant\":{\"melee\":0.293,\"ranged\":0.12}},\"sweep_violations\":[],\"unbeaten\":[],\"violations\":[],\"worst\":{\"gap\":0.54,\"id\":\"void_knight\",\"melee\":0.54,\"ranged\":0.597}},\"lane_swap_contradictions\":0,\"longest_seconds\":104.27,\"mutual_destruction\":0,\"pairings\":318,\"resolved\":318,\"scoreboard\":{\"arcane_alchemist\":{\"draws\":0,\"losses\":6,\"wins\":6},\"arcane_automaton\":{\"draws\":0,\"losses\":2,\"wins\":10},\"arcane_duelist\":{\"draws\":0,\"losses\":8,\"wins\":4},\"arcane_paladin\":{\"draws\":0,\"losses\":4,\"wins\":8},\"arquebusier\":{\"draws\":0,\"losses\":6,\"wins\":6},\"assault_trooper\":{\"draws\":0,\"losses\":4,\"wins\":8},\"bayonet_trooper\":{\"draws\":0,\"losses\":4,\"wins\":8},\"bombard_crew\":{\"draws\":0,\"losses\":2,\"wins\":10},\"bone_runner\":{\"draws\":0,\"losses\":8,\"wins\":0},\"cave_brute\":{\"draws\":0,\"losses\":4,\"wins\":4},\"chrome_stalker\":{\"draws\":0,\"losses\":6,\"wins\":6},\"club_bearer\":{\"draws\":0,\"losses\":48,\"wins\":3},\"cosmic_phantom\":{\"draws\":0,\"losses\":4,\"wins\":6},\"cyber_brute\":{\"draws\":0,\"losses\":3,\"wins\":9},\"dragoon_raider\":{\"draws\":0,\"losses\":8,\"wins\":4},\"drone_operator\":{\"draws\":0,\"losses\":8,\"wins\":4},\"exo_trooper\":{\"draws\":0,\"losses\":4,\"wins\":8},\"heavy_tank\":{\"draws\":0,\"losses\":0,\"wins\":12},\"industrial_sapper\":{\"draws\":0,\"losses\":8,\"wins\":4},\"iron_archer\":{\"draws\":0,\"losses\":2,\"wins\":10},\"iron_velite\":{\"draws\":0,\"losses\":8,\"wins\":4},\"jump_trooper\":{\"draws\":0,\"losses\":6,\"wins\":6},\"machine_gunner\":{\"draws\":0,\"losses\":6,\"wins\":6},\"main_battle_tank\":{\"draws\":0,\"losses\":4,\"wins\":8},\"marksman\":{\"draws\":0,\"losses\":6,\"wins\":6},\"mech_walker\":{\"draws\":0,\"losses\":2,\"wins\":10},\"mythic_hoplite\":{\"draws\":0,\"losses\":7,\"wins\":4},\"mythic_minotaur\":{\"draws\":0,\"losses\":4,\"wins\":8},\"mythic_peltast\":{\"draws\":0,\"losses\":9,\"wins\":3},\"mythic_sun_archer\":{\"draws\":0,\"losses\":2,\"wins\":9},\"netrunner_gunner\":{\"draws\":0,\"losses\":8,\"wins\":4},\"orbital_blade\":{\"draws\":0,\"losses\":4,\"wins\":8},\"orbital_colossus\":{\"draws\":0,\"losses\":0,\"wins\":12},\"orbital_interceptor\":{\"draws\":0,\"losses\":6,\"wins\":6},\"orbital_railgun\":{\"draws\":0,\"losses\":8,\"wins\":4},\"pike_guard\":{\"draws\":0,\"losses\":4,\"wins\":8},\"recon_scout\":{\"draws\":0,\"losses\":8,\"wins\":4},\"rifleman\":{\"draws\":0,\"losses\":6,\"wins\":6},\"shield_legionary\":{\"draws\":0,\"losses\":7,\"wins\":5},\"spec_ops_infiltrator\":{\"draws\":0,\"losses\":8,\"wins\":4},\"star_lancer\":{\"draws\":0,\"losses\":4,\"wins\":6},\"steam_tank\":{\"draws\":0,\"losses\":2,\"wins\":10},\"stone_slinger\":{\"draws\":0,\"losses\":41,\"wins\":10},\"street_samurai\":{\"draws\":0,\"losses\":4,\"wins\":8},\"titan_walker\":{\"draws\":0,\"losses\":5,\"wins\":5},\"trench_raider\":{\"draws\":0,\"losses\":4,\"wins\":8},\"void_knight\":{\"draws\":0,\"losses\":2,\"wins\":8},\"war_elephant\":{\"draws\":0,\"losses\":4,\"wins\":8}},\"shortest_seconds\":3.4,\"unresolved\":0,\"unstable\":0}}",
+          "WARNING: 344 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "   at: cleanup (core/object/object.cpp:2536)",
+          "ERROR: 1 resources still in use at exit (run with --verbose for details).",
+          "   at: clear (core/io/resource.cpp:822)"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "perf",
+    "status": "PASS",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/perf.gd"
+        ],
+        "exitCode": 0,
+        "lines": [
+          {
+            "baseline": {
+              "mean_ms": 0.5027,
+              "measured_at": "2026-12-09T12:01:26Z",
+              "p95_ms": 0.816,
+              "path": "reports/perf_baseline.json",
+              "population_cap": 12
+            },
+            "checks": 14,
+            "failed": [],
+            "failures": 0,
+            "limits": {
+              "mean_ms_max": 2.0,
+              "p95_ms_max": 4.0,
+              "steps": 1200
+            },
+            "measured": {
+              "engine": "4.7.2-stable (official)",
+              "entities_at_end": 26,
+              "kills": 16,
+              "match_ended": false,
+              "max_ms": 77.808,
+              "mean_ms": 1.284,
+              "p95_ms": 1.915,
+              "population_cap": 12,
+              "processor": "AMD EPYC-Rome Processor",
+              "seed": 12345,
+              "simulated_seconds": 20.0,
+              "steps": 1200,
+              "steps_at_population_cap": 1200,
+              "steps_timed": 1200,
+              "total_ms": 1540.84,
+              "units_on_field_target": 24,
+              "what": "mean/p95 wall-clock milliseconds of one step() at the population cap"
+            },
+            "status": "PASS",
+            "suite": "perf"
+          }
+        ],
+        "tail": [
+          "ok    REQ-G07 the mean step is under 2 ms",
+          "ok    REQ-G07 the p95 step is under 4 ms",
+          "perf: measured mean 1.2840 ms vs baseline 0.5027 ms (x2.55), p95 1.9150 ms",
+          "{\"baseline\":{\"mean_ms\":0.5027,\"measured_at\":\"2026-12-09T12:01:26Z\",\"p95_ms\":0.816,\"path\":\"reports/perf_baseline.json\",\"population_cap\":12},\"checks\":14,\"failed\":[],\"failures\":0,\"limits\":{\"mean_ms_max\":2.0,\"p95_ms_max\":4.0,\"steps\":1200},\"measured\":{\"engine\":\"4.7.2-stable (official)\",\"entities_at_end\":26,\"kills\":16,\"match_ended\":false,\"max_ms\":77.808,\"mean_ms\":1.284,\"p95_ms\":1.915,\"population_cap\":12,\"processor\":\"AMD EPYC-Rome Processor\",\"seed\":12345,\"simulated_seconds\":20.0,\"steps\":1200,\"steps_at_population_cap\":1200,\"steps_timed\":1200,\"total_ms\":1540.84,\"units_on_field_target\":24,\"what\":\"mean/p95 wall-clock milliseconds of one step() at the population cap\"},\"status\":\"PASS\",\"suite\":\"perf\"}",
+          "WARNING: 46 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "   at: cleanup (core/object/object.cpp:2536)",
+          "ERROR: 13 resources still in use at exit (run with --verbose for details).",
+          "   at: clear (core/io/resource.cpp:822)"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "probe",
+    "status": "PASS",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/opencode_probe.gd"
+        ],
+        "exitCode": 0,
+        "lines": [
+          {
+            "checks": 12,
+            "failed": [],
+            "failures": 0,
+            "status": "PASS",
+            "suite": "opencode_probe"
+          }
+        ],
+        "tail": [
+          "ok    XP-01 splash XP counts actual damage",
+          "ok    TIME-01 the time limit ends the match",
+          "ok    TIME-02 equal bases at the limit are a draw",
+          "{\"checks\":12,\"failed\":[],\"failures\":0,\"status\":\"PASS\",\"suite\":\"opencode_probe\"}",
+          "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "   at: cleanup (core/object/object.cpp:2536)",
+          "ERROR: 1 resources still in use at exit (run with --verbose for details).",
+          "   at: clear (core/io/resource.cpp:822)"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "acceptance",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/opencode_acceptance.gd"
+        ],
+        "exitCode": 1,
+        "lines": [
+          {
+            "checks": 46,
+            "failed": [
+              "ECON-04 an affordable unit is accepted",
+              "RECRUIT-01 the population cap is enforced (0 vs 12)",
+              "ERA-04 the new era's unit is unlocked",
+              "ERA-04b the previous era's unit is retired",
+              "AI-01 the AI finishes a match against a passive player",
+              "AI-02 the AI defeats a passive player",
+              "AI-04 the same affordability rule accepts at cost"
+            ],
+            "failures": 7,
+            "status": "FAIL",
+            "suite": "opencode_acceptance"
+          }
+        ],
+        "tail": [
+          "ok    A11Y-03 the team cue is a shape beside the word, not a colour alone",
+          "ok    A11Y-04 the HUD exposes the main actions",
+          "ok    A11Y-05 every roster slot has a keyboard shortcut",
+          "{\"checks\":46,\"failed\":[\"ECON-04 an affordable unit is accepted\",\"RECRUIT-01 the population cap is enforced (0 vs 12)\",\"ERA-04 the new era's unit is unlocked\",\"ERA-04b the previous era's unit is retired\",\"AI-01 the AI finishes a match against a passive player\",\"AI-02 the AI defeats a passive player\",\"AI-04 the same affordability rule accepts at cost\"],\"failures\":7,\"status\":\"FAIL\",\"suite\":\"opencode_acceptance\"}",
+          "WARNING: 19 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "   at: cleanup (core/object/object.cpp:2536)",
+          "ERROR: 5 resources still in use at exit (run with --verbose for details).",
+          "   at: clear (core/io/resource.cpp:822)"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "difficulty",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/difficulty.gd"
+        ],
+        "exitCode": 1,
+        "lines": [
+          {
+            "checks": 60,
+            "default_tier": {
+              "decided_by_the_time_limit": 0,
+              "pacing_target_seconds": [
+                600.0,
+                900.0
+              ],
+              "rows": [
+                {
+                  "decided_by_the_time_limit": false,
+                  "enemy_base": 4053,
+                  "enemy_era": 11,
+                  "era_one_seconds": 44.27,
+                  "player_base": 0,
+                  "player_era": 8,
+                  "result": "defeat",
+                  "seconds": 737.47,
+                  "seed": 11
+                },
+                {
+                  "decided_by_the_time_limit": false,
+                  "enemy_base": 3104,
+                  "enemy_era": 11,
+                  "era_one_seconds": 43.52,
+                  "player_base": 0,
+                  "player_era": 8,
+                  "result": "defeat",
+                  "seconds": 750.57,
+                  "seed": 23
+                },
+                {
+                  "decided_by_the_time_limit": false,
+                  "enemy_base": 3601,
+                  "enemy_era": 11,
+                  "era_one_seconds": 41.27,
+                  "player_base": 0,
+                  "player_era": 9,
+                  "result": "defeat",
+                  "seconds": 743.7,
+                  "seed": 37
+                },
+                {
+                  "decided_by_the_time_limit": false,
+                  "enemy_base": 0,
+                  "enemy_era": 11,
+                  "era_one_seconds": 43.52,
+                  "player_base": 108,
+                  "player_era": 8,
+                  "result": "victory",
+                  "seconds": 793.4,
+                  "seed": 41
+                },
+                {
+                  "decided_by_the_time_limit": false,
+                  "enemy_base": 1517,
+                  "enemy_era": 11,
+                  "era_one_seconds": 42.02,
+                  "player_base": 0,
+                  "player_era": 9,
+                  "result": "defeat",
+                  "seconds": 772.47,
+                  "seed": 59
+                }
+              ],
+              "seconds_max": 793.4,
+              "seconds_min": 737.47,
+              "seeds": [
+                11,
+                23,
+                37,
+                41,
+                59
+              ],
+              "tier": "veteran",
+              "time_limit_seconds": 1080.0,
+              "what": "a whole match on the default tier, naive script, in simulated seconds"
+            },
+            "failed": [
+              "REQ-G04 Impossible is not beaten by the same basic play (3 of 3)",
+              "REQ-G04 one-role spam does not beat Nightmare either (1 of 3)",
+              "REQ-G04 the same play leaves the AI's base standing on Impossible and not on Easy (0 vs 0)"
+            ],
+            "failures": 3,
+            "status": "FAIL",
+            "suite": "difficulty"
+          }
+        ],
+        "tail": [
+          "ok    REQ-G04 no match on the default tier is decided by the time limit alone",
+          "ok    REQ-G04 the default tier resolves inside the 10-15 minute (600-900 s) target band",
+          "ok    REQ-G04 the player reaches Era 1 partway through a default-tier match",
+          "ok    REQ-G04 both sides fight on the default tier instead of walking past each other",
+          "ok    REQ-G04 both sides climb the era ladder on the default tier (issue #25)",
+          "{\"checks\":60,\"default_tier\":{\"decided_by_the_time_limit\":0,\"pacing_target_seconds\":[600.0,900.0],\"rows\":[{\"decided_by_the_time_limit\":false,\"enemy_base\":4053,\"enemy_era\":11,\"era_one_seconds\":44.27,\"player_base\":0,\"player_era\":8,\"result\":\"defeat\",\"seconds\":737.47,\"seed\":11},{\"decided_by_the_time_limit\":false,\"enemy_base\":3104,\"enemy_era\":11,\"era_one_seconds\":43.52,\"player_base\":0,\"player_era\":8,\"result\":\"defeat\",\"seconds\":750.57,\"seed\":23},{\"decided_by_the_time_limit\":false,\"enemy_base\":3601,\"enemy_era\":11,\"era_one_seconds\":41.27,\"player_base\":0,\"player_era\":9,\"result\":\"defeat\",\"seconds\":743.7,\"seed\":37},{\"decided_by_the_time_limit\":false,\"enemy_base\":0,\"enemy_era\":11,\"era_one_seconds\":43.52,\"player_base\":108,\"player_era\":8,\"result\":\"victory\",\"seconds\":793.4,\"seed\":41},{\"decided_by_the_time_limit\":false,\"enemy_base\":1517,\"enemy_era\":11,\"era_one_seconds\":42.02,\"player_base\":0,\"player_era\":9,\"result\":\"defeat\",\"seconds\":772.47,\"seed\":59}],\"seconds_max\":793.4,\"seconds_min\":737.47,\"seeds\":[11,23,37,41,59],\"tier\":\"veteran\",\"time_limit_seconds\":1080.0,\"what\":\"a whole match on the default tier, naive script, in simulated seconds\"},\"failed\":[\"REQ-G04 Impossible is not beaten by the same basic play (3 of 3)\",\"REQ-G04 one-role spam does not beat Nightmare either (1 of 3)\",\"REQ-G04 the same play leaves the AI's base standing on Impossible and not on Easy (0 vs 0)\"],\"failures\":3,\"status\":\"FAIL\",\"suite\":\"difficulty\"}",
+          "WARNING: 30 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "   at: cleanup (core/object/object.cpp:2536)"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "package",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/package_release_check.py"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "                     ~~~~^^",
+          "  File \"/opt/agentops/work/trees/task-538/tests/package_release_check.py\", line 139, in main",
+          "    with zipfile.ZipFile(archive) as bundle:",
+          "         ~~~~~~~~~~~~~~~^^^^^^^^^",
+          "  File \"/usr/lib/python3.13/zipfile/__init__.py\", line 1383, in __init__",
+          "    self.fp = io.open(file, filemode)",
+          "              ~~~~~~~^^^^^^^^^^^^^^^^",
+          "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/the_twelfth_age_package_check_qnjmxzgt/out-first/TheTwelfthAge-OpenBeta-v0.1-win64.zip'"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "export",
+    "status": "BLOCKED",
+    "checks": 0,
+    "detail": "PowerShell and Windows export toolchain unavailable on Linux"
+  },
+  {
+    "suite": "soak",
+    "status": "PASS",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/soak_check.py"
+        ],
+        "exitCode": 0,
+        "lines": [
+          {
+            "suite": "soak",
+            "status": "PASS",
+            "checks": 17,
+            "log": "tests/fixtures/soak_default_match.txt",
+            "metrics": {
+              "samples": 180,
+              "matches": 3,
+              "matches_with_result": 3,
+              "wall_s": 900.0,
+              "avg_fps": 59.51,
+              "min_fps": 55.0,
+              "avg_frame_ms": 16.806,
+              "p95_frame_ms": 25.12,
+              "worst_frame_ms": 88.4,
+              "spike_samples": 1,
+              "spike_share": 0.0056,
+              "mem_start_mb": 184.3,
+              "mem_end_mb": 208.3,
+              "mem_growth_mb": 24.0,
+              "mem_growth_fraction": 0.1302,
+              "crashes": 0,
+              "malformed_lines": 0
+            },
+            "failed": []
+          }
+        ],
+        "tail": [
+          "{\"suite\": \"soak\", \"status\": \"PASS\", \"checks\": 17, \"log\": \"tests/fixtures/soak_default_match.txt\", \"metrics\": {\"samples\": 180, \"matches\": 3, \"matches_with_result\": 3, \"wall_s\": 900.0, \"avg_fps\": 59.51, \"min_fps\": 55.0, \"avg_frame_ms\": 16.806, \"p95_frame_ms\": 25.12, \"worst_frame_ms\": 88.4, \"spike_samples\": 1, \"spike_share\": 0.0056, \"mem_start_mb\": 184.3, \"mem_end_mb\": 208.3, \"mem_growth_mb\": 24.0, \"mem_growth_fraction\": 0.1302, \"crashes\": 0, \"malformed_lines\": 0}, \"failed\": []}"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "class_names",
+    "status": "PASS",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/class_name_collision_check.py"
+        ],
+        "exitCode": 0,
+        "lines": [
+          {
+            "suite": "class_name_collision",
+            "checks": 6,
+            "failures": 0,
+            "failed": [],
+            "status": "PASS",
+            "globals": 13,
+            "inners": 1
+          }
+        ],
+        "tail": [
+          "ok    the game tree holds GDScript files",
+          "ok    the game tree declares global script classes",
+          "ok    the game tree declares inner script classes",
+          "ok    no inner class hides a global script class",
+          "ok    no global script class name is declared twice",
+          "ok    no global script class shadows an engine type",
+          "{\"suite\": \"class_name_collision\", \"checks\": 6, \"failures\": 0, \"failed\": [], \"status\": \"PASS\", \"globals\": 13, \"inners\": 1}"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "keyboard_shortcuts",
+    "status": "PASS",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/keyboard_shortcuts.gd"
+        ],
+        "exitCode": 0,
+        "lines": [
+          {
+            "checks": 160,
+            "failed": [],
+            "failures": 0,
+            "status": "PASS",
+            "suite": "keyboard_shortcuts"
+          }
+        ],
+        "tail": [
+          "ok    crunch German help prints key E",
+          "ok    crunch German help prints key - / +",
+          "ok    crunch German help prints key Space",
+          "ok    crunch German help prints key Enter",
+          "ok    crunch German help prints key B",
+          "ok    crunch German help prints key V",
+          "ok    crunch German help prints key F11",
+          "{\"checks\":160,\"failed\":[],\"failures\":0,\"status\":\"PASS\",\"suite\":\"keyboard_shortcuts\"}"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "hud_crunch",
+    "status": "PASS",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/hud_crunch_check.gd"
+        ],
+        "exitCode": 0,
+        "lines": [
+          {
+            "checks": 419,
+            "failed": [],
+            "failures": 0,
+            "status": "PASS",
+            "suite": "hud_crunch"
+          }
+        ],
+        "tail": [
+          "ok    live Esc does not pause outside the end screen",
+          "ok    Enter shortcut is consumed before focused buttons",
+          "HUD_GEOMETRY [{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root\",\"rect\":[0.0,0.0,1280.0,720.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip\",\"rect\":[10.0,26.0,660.0,113.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip/@VBoxContainer@8\",\"rect\":[20.0,31.0,640.0,103.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip/@VBoxContainer@8/@HBoxContainer@9\",\"rect\":[20.0,31.0,640.0,40.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip/@VBoxContainer@8/@HBoxContainer@9/TeamBadge\",\"rect\":[20.0,31.0,18.0,40.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip/@VBoxContainer@8/@HBoxContainer@9/@ColorRect@10\",\"rect\":[44.0,31.0,4.0,40.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip/@VBoxContainer@8/@HBoxContainer@9/@VBoxContainer@11\",\"rect\":[54.0,31.0,606.0,40.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip/@VBoxContainer@8/@HBoxContainer@9/@VBoxContainer@11/@Label@12\",\"rect\":[54.0,31.0,606.0,20.9375],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip/@VBoxContainer@8/@HBoxContainer@9/@VBoxContainer@11/@ProgressBar@13\",\"rect\":[54.0,54.0,606.0,9.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip/@VBoxContainer@8/@HBoxContainer@9/@VBoxContainer@11/XpBar\",\"rect\":[54.0,65.0,606.0,6.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip/@VBoxContainer@8/@HBoxContainer@14\",\"rect\":[20.0,73.0,640.0,40.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip/@VBoxContainer@8/@HBoxContainer@14/TeamBadge\",\"rect\":[20.0,73.0,18.0,40.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip/@VBoxContainer@8/@HBoxContainer@14/@ColorRect@15\",\"rect\":[44.0,73.0,4.0,40.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip/@VBoxContainer@8/@HBoxContainer@14/@VBoxContainer@16\",\"rect\":[54.0,73.0,606.0,40.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip/@VBoxContainer@8/@HBoxContainer@14/@VBoxContainer@16/@Label@17\",\"rect\":[54.0,73.0,606.0,20.9375],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip/@VBoxContainer@8/@HBoxContainer@14/@VBoxContainer@16/@ProgressBar@18\",\"rect\":[54.0,96.0,606.0,9.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip/@VBoxContainer@8/@HBoxContainer@14/@VBoxContainer@16/EnemyXpBar\",\"rect\":[54.0,107.0,606.0,6.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/StatusStrip/@VBoxContainer@8/DifficultyBadge\",\"rect\":[20.0,115.0,640.0,18.1458358764648],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/CornerControls\",\"rect\":[1003.0,26.0,267.0,26.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/CornerControls/@Label@20\",\"rect\":[1003.0,27.0,52.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/CornerControls/SpeedDown\",\"rect\":[1061.0,26.0,34.0,26.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/CornerControls/SpeedReadout\",\"rect\":[1101.0,26.0,58.0,26.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/CornerControls/SpeedUp\",\"rect\":[1165.0,26.0,38.0,26.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/CornerControls/@Button@24\",\"rect\":[1209.0,26.0,61.0,26.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/Overview\",\"rect\":[682.0,30.0,305.0,14.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar\",\"rect\":[0.0,592.0,1280.0,128.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25\",\"rect\":[10.0,597.0,1260.0,118.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions\",\"rect\":[10.0,597.0,1260.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/@Label@26\",\"rect\":[10.0,607.0,63.0,16.75],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow\",\"rect\":[79.0,597.0,162.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot0\",\"rect\":[79.0,597.0,30.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot0/Progress\",\"rect\":[81.0,617.0,0.0,4.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot1\",\"rect\":[112.0,597.0,30.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot1/Progress\",\"rect\":[114.0,617.0,0.0,4.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot2\",\"rect\":[145.0,597.0,30.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot2/Progress\",\"rect\":[147.0,617.0,0.0,4.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot3\",\"rect\":[178.0,597.0,30.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot3/Progress\",\"rect\":[180.0,617.0,0.0,4.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot4\",\"rect\":[211.0,597.0,30.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot4/Progress\",\"rect\":[213.0,617.0,0.0,4.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/@Button@27\",\"rect\":[247.0,597.0,87.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/@Button@28\",\"rect\":[340.0,597.0,106.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/ActionSpacer\",\"rect\":[452.0,597.0,181.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/@Button@29\",\"rect\":[639.0,597.0,154.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/SpecialButton\",\"rect\":[799.0,597.0,184.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/SpecialButton/Charge\",\"rect\":[801.0,599.0,180.0,22.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/@Button@30\",\"rect\":[989.0,597.0,65.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/ReinforceButton\",\"rect\":[1060.0,597.0,210.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow\",\"rect\":[10.0,637.0,1260.0,62.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll\",\"rect\":[10.0,637.0,625.0,62.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow\",\"rect\":[10.0,637.0,625.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer\",\"rect\":[10.0,637.0,152.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line\",\"rect\":[10.0,637.0,152.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/PortraitSlot\",\"rect\":[10.0,637.0,44.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/PortraitSlot/Face\",\"rect\":[12.0,639.0,40.0,48.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/Buy\",\"rect\":[60.0,637.0,102.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/Buy/ShortcutKeycap\",\"rect\":[66.0,641.0,24.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/Buy/CostBadge\",\"rect\":[102.0,641.0,58.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner\",\"rect\":[168.0,637.0,152.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line\",\"rect\":[168.0,637.0,152.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/PortraitSlot\",\"rect\":[168.0,637.0,44.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/PortraitSlot/Face\",\"rect\":[170.0,639.0,40.0,48.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/Buy\",\"rect\":[218.0,637.0,102.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/Buy/ShortcutKeycap\",\"rect\":[224.0,641.0,24.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/Buy/CostBadge\",\"rect\":[260.0,641.0,58.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger\",\"rect\":[326.0,637.0,152.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line\",\"rect\":[326.0,637.0,152.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/PortraitSlot\",\"rect\":[326.0,637.0,44.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/PortraitSlot/Face\",\"rect\":[328.0,639.0,40.0,48.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/Buy\",\"rect\":[376.0,637.0,102.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/Buy/ShortcutKeycap\",\"rect\":[382.0,641.0,24.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/Buy/CostBadge\",\"rect\":[418.0,641.0,58.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute\",\"rect\":[484.0,637.0,151.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line\",\"rect\":[484.0,637.0,151.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/PortraitSlot\",\"rect\":[484.0,637.0,44.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/PortraitSlot/Face\",\"rect\":[486.0,639.0,40.0,48.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/Buy\",\"rect\":[534.0,637.0,101.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/Buy/ShortcutKeycap\",\"rect\":[540.0,641.0,24.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/Buy/CostBadge\",\"rect\":[576.0,641.0,58.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow\",\"rect\":[645.0,637.0,625.0,62.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_stone_watch\",\"rect\":[645.0,642.0,204.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_stone_watch/ShortcutKeycap\",\"rect\":[651.0,646.0,24.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_stone_watch/CostBadge\",\"rect\":[687.0,646.0,58.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_flint_post\",\"rect\":[855.0,642.0,204.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_flint_post/ShortcutKeycap\",\"rect\":[861.0,646.0,24.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_flint_post/CostBadge\",\"rect\":[897.0,646.0,58.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_boulder_drop\",\"rect\":[1065.0,642.0,205.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_boulder_drop/ShortcutKeycap\",\"rect\":[1071.0,646.0,24.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_boulder_drop/CostBadge\",\"rect\":[1107.0,646.0,58.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/StatusLine\",\"rect\":[10.0,701.0,1260.0,14.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/EventLog\",\"rect\":[682.0,52.0,586.0,58.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar\",\"rect\":[0.0,592.0,1280.0,128.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25\",\"rect\":[10.0,597.0,1260.0,118.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions\",\"rect\":[10.0,597.0,1260.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/@Label@26\",\"rect\":[10.0,607.0,63.0,16.75],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow\",\"rect\":[79.0,597.0,162.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot0\",\"rect\":[79.0,597.0,30.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot0/Progress\",\"rect\":[81.0,617.0,0.0,4.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot1\",\"rect\":[112.0,597.0,30.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot1/Progress\",\"rect\":[114.0,617.0,0.0,4.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot2\",\"rect\":[145.0,597.0,30.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot2/Progress\",\"rect\":[147.0,617.0,0.0,4.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot3\",\"rect\":[178.0,597.0,30.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot3/Progress\",\"rect\":[180.0,617.0,0.0,4.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot4\",\"rect\":[211.0,597.0,30.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/QueueRow/QueueSlot4/Progress\",\"rect\":[213.0,617.0,0.0,4.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/@Button@27\",\"rect\":[247.0,597.0,87.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/@Button@28\",\"rect\":[340.0,597.0,106.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/ActionSpacer\",\"rect\":[452.0,597.0,181.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/@Button@29\",\"rect\":[639.0,597.0,154.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/SpecialButton\",\"rect\":[799.0,597.0,184.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/SpecialButton/Charge\",\"rect\":[801.0,599.0,180.0,22.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/@Button@30\",\"rect\":[989.0,597.0,65.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/Actions/ReinforceButton\",\"rect\":[1060.0,597.0,210.0,38.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow\",\"rect\":[10.0,637.0,1260.0,62.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll\",\"rect\":[10.0,637.0,625.0,62.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow\",\"rect\":[10.0,637.0,625.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer\",\"rect\":[10.0,637.0,152.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line\",\"rect\":[10.0,637.0,152.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/PortraitSlot\",\"rect\":[10.0,637.0,44.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/PortraitSlot/Face\",\"rect\":[12.0,639.0,40.0,48.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/Buy\",\"rect\":[60.0,637.0,102.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/Buy/ShortcutKeycap\",\"rect\":[66.0,641.0,24.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/Buy/CostBadge\",\"rect\":[102.0,641.0,58.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner\",\"rect\":[168.0,637.0,152.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line\",\"rect\":[168.0,637.0,152.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/PortraitSlot\",\"rect\":[168.0,637.0,44.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/PortraitSlot/Face\",\"rect\":[170.0,639.0,40.0,48.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/Buy\",\"rect\":[218.0,637.0,102.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/Buy/ShortcutKeycap\",\"rect\":[224.0,641.0,24.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/Buy/CostBadge\",\"rect\":[260.0,641.0,58.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger\",\"rect\":[326.0,637.0,152.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line\",\"rect\":[326.0,637.0,152.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/PortraitSlot\",\"rect\":[326.0,637.0,44.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/PortraitSlot/Face\",\"rect\":[328.0,639.0,40.0,48.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/Buy\",\"rect\":[376.0,637.0,102.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/Buy/ShortcutKeycap\",\"rect\":[382.0,641.0,24.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/Buy/CostBadge\",\"rect\":[418.0,641.0,58.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute\",\"rect\":[484.0,637.0,151.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line\",\"rect\":[484.0,637.0,151.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/PortraitSlot\",\"rect\":[484.0,637.0,44.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/PortraitSlot/Face\",\"rect\":[486.0,639.0,40.0,48.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/Buy\",\"rect\":[534.0,637.0,101.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/Buy/ShortcutKeycap\",\"rect\":[540.0,641.0,24.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/Buy/CostBadge\",\"rect\":[576.0,641.0,58.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow\",\"rect\":[645.0,637.0,625.0,62.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_stone_watch\",\"rect\":[645.0,642.0,204.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_stone_watch/ShortcutKeycap\",\"rect\":[651.0,646.0,24.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_stone_watch/CostBadge\",\"rect\":[687.0,646.0,58.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_flint_post\",\"rect\":[855.0,642.0,204.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_flint_post/ShortcutKeycap\",\"rect\":[861.0,646.0,24.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_flint_post/CostBadge\",\"rect\":[897.0,646.0,58.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_boulder_drop\",\"rect\":[1065.0,642.0,205.0,52.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_boulder_drop/ShortcutKeycap\",\"rect\":[1071.0,646.0,24.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/RecruitmentRow/TurretRow/TurretChoice_boulder_drop/CostBadge\",\"rect\":[1107.0,646.0,58.0,22.3333339691162],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@2/Battle/Hud/Root/BottomBar/@VBoxContainer@25/StatusLine\",\"rect\":[10.0,701.0,1260.0,14.0],\"viewport\":[1280,720]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root\",\"rect\":[0.0,0.0,1920.0,1080.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip\",\"rect\":[10.0,26.0,660.0,113.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip/@VBoxContainer@83\",\"rect\":[20.0,31.0,640.0,103.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip/@VBoxContainer@83/@HBoxContainer@84\",\"rect\":[20.0,31.0,640.0,40.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip/@VBoxContainer@83/@HBoxContainer@84/TeamBadge\",\"rect\":[20.0,31.0,18.0,40.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip/@VBoxContainer@83/@HBoxContainer@84/@ColorRect@85\",\"rect\":[44.0,31.0,4.0,40.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip/@VBoxContainer@83/@HBoxContainer@84/@VBoxContainer@86\",\"rect\":[54.0,31.0,606.0,40.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip/@VBoxContainer@83/@HBoxContainer@84/@VBoxContainer@86/@Label@87\",\"rect\":[54.0,31.0,606.0,20.9375],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip/@VBoxContainer@83/@HBoxContainer@84/@VBoxContainer@86/@ProgressBar@88\",\"rect\":[54.0,54.0,606.0,9.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip/@VBoxContainer@83/@HBoxContainer@84/@VBoxContainer@86/XpBar\",\"rect\":[54.0,65.0,606.0,6.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip/@VBoxContainer@83/@HBoxContainer@89\",\"rect\":[20.0,73.0,640.0,40.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip/@VBoxContainer@83/@HBoxContainer@89/TeamBadge\",\"rect\":[20.0,73.0,18.0,40.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip/@VBoxContainer@83/@HBoxContainer@89/@ColorRect@90\",\"rect\":[44.0,73.0,4.0,40.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip/@VBoxContainer@83/@HBoxContainer@89/@VBoxContainer@91\",\"rect\":[54.0,73.0,606.0,40.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip/@VBoxContainer@83/@HBoxContainer@89/@VBoxContainer@91/@Label@92\",\"rect\":[54.0,73.0,606.0,20.9375],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip/@VBoxContainer@83/@HBoxContainer@89/@VBoxContainer@91/@ProgressBar@93\",\"rect\":[54.0,96.0,606.0,9.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip/@VBoxContainer@83/@HBoxContainer@89/@VBoxContainer@91/EnemyXpBar\",\"rect\":[54.0,107.0,606.0,6.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/StatusStrip/@VBoxContainer@83/DifficultyBadge\",\"rect\":[20.0,115.0,640.0,18.1458358764648],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/CornerControls\",\"rect\":[1643.0,26.0,267.0,26.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/CornerControls/@Label@95\",\"rect\":[1643.0,27.0,52.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/CornerControls/SpeedDown\",\"rect\":[1701.0,26.0,34.0,26.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/CornerControls/SpeedReadout\",\"rect\":[1741.0,26.0,58.0,26.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/CornerControls/SpeedUp\",\"rect\":[1805.0,26.0,38.0,26.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/CornerControls/@Button@99\",\"rect\":[1849.0,26.0,61.0,26.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/Overview\",\"rect\":[682.0,30.0,945.0,14.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar\",\"rect\":[0.0,952.0,1920.0,128.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100\",\"rect\":[10.0,957.0,1900.0,118.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions\",\"rect\":[10.0,957.0,1900.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/@Label@101\",\"rect\":[10.0,967.0,63.0,16.75],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow\",\"rect\":[79.0,957.0,162.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot0\",\"rect\":[79.0,957.0,30.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot0/Progress\",\"rect\":[81.0,977.0,0.0,4.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot1\",\"rect\":[112.0,957.0,30.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot1/Progress\",\"rect\":[114.0,977.0,0.0,4.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot2\",\"rect\":[145.0,957.0,30.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot2/Progress\",\"rect\":[147.0,977.0,0.0,4.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot3\",\"rect\":[178.0,957.0,30.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot3/Progress\",\"rect\":[180.0,977.0,0.0,4.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot4\",\"rect\":[211.0,957.0,30.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot4/Progress\",\"rect\":[213.0,977.0,0.0,4.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/@Button@102\",\"rect\":[247.0,957.0,87.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/@Button@103\",\"rect\":[340.0,957.0,106.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/ActionSpacer\",\"rect\":[452.0,957.0,821.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/@Button@104\",\"rect\":[1279.0,957.0,154.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/SpecialButton\",\"rect\":[1439.0,957.0,184.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/SpecialButton/Charge\",\"rect\":[1441.0,959.0,180.0,22.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/@Button@105\",\"rect\":[1629.0,957.0,65.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/ReinforceButton\",\"rect\":[1700.0,957.0,210.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow\",\"rect\":[10.0,997.0,1900.0,62.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll\",\"rect\":[10.0,997.0,945.0,62.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow\",\"rect\":[10.0,997.0,945.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer\",\"rect\":[10.0,997.0,232.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line\",\"rect\":[10.0,997.0,232.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/PortraitSlot\",\"rect\":[10.0,997.0,44.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/PortraitSlot/Face\",\"rect\":[12.0,999.0,40.0,48.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/Buy\",\"rect\":[60.0,997.0,182.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/Buy/ShortcutKeycap\",\"rect\":[66.0,1001.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/Buy/CostBadge\",\"rect\":[102.0,1001.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner\",\"rect\":[248.0,997.0,232.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line\",\"rect\":[248.0,997.0,232.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/PortraitSlot\",\"rect\":[248.0,997.0,44.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/PortraitSlot/Face\",\"rect\":[250.0,999.0,40.0,48.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/Buy\",\"rect\":[298.0,997.0,182.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/Buy/ShortcutKeycap\",\"rect\":[304.0,1001.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/Buy/CostBadge\",\"rect\":[340.0,1001.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger\",\"rect\":[486.0,997.0,232.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line\",\"rect\":[486.0,997.0,232.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/PortraitSlot\",\"rect\":[486.0,997.0,44.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/PortraitSlot/Face\",\"rect\":[488.0,999.0,40.0,48.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/Buy\",\"rect\":[536.0,997.0,182.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/Buy/ShortcutKeycap\",\"rect\":[542.0,1001.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/Buy/CostBadge\",\"rect\":[578.0,1001.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute\",\"rect\":[724.0,997.0,231.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line\",\"rect\":[724.0,997.0,231.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/PortraitSlot\",\"rect\":[724.0,997.0,44.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/PortraitSlot/Face\",\"rect\":[726.0,999.0,40.0,48.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/Buy\",\"rect\":[774.0,997.0,181.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/Buy/ShortcutKeycap\",\"rect\":[780.0,1001.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/Buy/CostBadge\",\"rect\":[816.0,1001.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow\",\"rect\":[965.0,997.0,945.0,62.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_stone_watch\",\"rect\":[965.0,1002.0,311.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_stone_watch/ShortcutKeycap\",\"rect\":[971.0,1006.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_stone_watch/CostBadge\",\"rect\":[1007.0,1006.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_flint_post\",\"rect\":[1282.0,1002.0,311.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_flint_post/ShortcutKeycap\",\"rect\":[1288.0,1006.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_flint_post/CostBadge\",\"rect\":[1324.0,1006.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_boulder_drop\",\"rect\":[1599.0,1002.0,311.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_boulder_drop/ShortcutKeycap\",\"rect\":[1605.0,1006.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_boulder_drop/CostBadge\",\"rect\":[1641.0,1006.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/StatusLine\",\"rect\":[10.0,1061.0,1900.0,14.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/EventLog\",\"rect\":[682.0,52.0,1226.0,58.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar\",\"rect\":[0.0,952.0,1920.0,128.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100\",\"rect\":[10.0,957.0,1900.0,118.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions\",\"rect\":[10.0,957.0,1900.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/@Label@101\",\"rect\":[10.0,967.0,63.0,16.75],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow\",\"rect\":[79.0,957.0,162.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot0\",\"rect\":[79.0,957.0,30.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot0/Progress\",\"rect\":[81.0,977.0,0.0,4.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot1\",\"rect\":[112.0,957.0,30.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot1/Progress\",\"rect\":[114.0,977.0,0.0,4.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot2\",\"rect\":[145.0,957.0,30.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot2/Progress\",\"rect\":[147.0,977.0,0.0,4.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot3\",\"rect\":[178.0,957.0,30.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot3/Progress\",\"rect\":[180.0,977.0,0.0,4.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot4\",\"rect\":[211.0,957.0,30.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/QueueRow/QueueSlot4/Progress\",\"rect\":[213.0,977.0,0.0,4.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/@Button@102\",\"rect\":[247.0,957.0,87.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/@Button@103\",\"rect\":[340.0,957.0,106.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/ActionSpacer\",\"rect\":[452.0,957.0,821.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/@Button@104\",\"rect\":[1279.0,957.0,154.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/SpecialButton\",\"rect\":[1439.0,957.0,184.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/SpecialButton/Charge\",\"rect\":[1441.0,959.0,180.0,22.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/@Button@105\",\"rect\":[1629.0,957.0,65.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/Actions/ReinforceButton\",\"rect\":[1700.0,957.0,210.0,38.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow\",\"rect\":[10.0,997.0,1900.0,62.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll\",\"rect\":[10.0,997.0,945.0,62.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow\",\"rect\":[10.0,997.0,945.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer\",\"rect\":[10.0,997.0,232.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line\",\"rect\":[10.0,997.0,232.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/PortraitSlot\",\"rect\":[10.0,997.0,44.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/PortraitSlot/Face\",\"rect\":[12.0,999.0,40.0,48.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/Buy\",\"rect\":[60.0,997.0,182.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/Buy/ShortcutKeycap\",\"rect\":[66.0,1001.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/Buy/CostBadge\",\"rect\":[102.0,1001.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner\",\"rect\":[248.0,997.0,232.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line\",\"rect\":[248.0,997.0,232.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/PortraitSlot\",\"rect\":[248.0,997.0,44.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/PortraitSlot/Face\",\"rect\":[250.0,999.0,40.0,48.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/Buy\",\"rect\":[298.0,997.0,182.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/Buy/ShortcutKeycap\",\"rect\":[304.0,1001.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/Buy/CostBadge\",\"rect\":[340.0,1001.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger\",\"rect\":[486.0,997.0,232.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line\",\"rect\":[486.0,997.0,232.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/PortraitSlot\",\"rect\":[486.0,997.0,44.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/PortraitSlot/Face\",\"rect\":[488.0,999.0,40.0,48.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/Buy\",\"rect\":[536.0,997.0,182.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/Buy/ShortcutKeycap\",\"rect\":[542.0,1001.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/Buy/CostBadge\",\"rect\":[578.0,1001.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute\",\"rect\":[724.0,997.0,231.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line\",\"rect\":[724.0,997.0,231.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/PortraitSlot\",\"rect\":[724.0,997.0,44.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/PortraitSlot/Face\",\"rect\":[726.0,999.0,40.0,48.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/Buy\",\"rect\":[774.0,997.0,181.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/Buy/ShortcutKeycap\",\"rect\":[780.0,1001.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/Buy/CostBadge\",\"rect\":[816.0,1001.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow\",\"rect\":[965.0,997.0,945.0,62.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_stone_watch\",\"rect\":[965.0,1002.0,311.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_stone_watch/ShortcutKeycap\",\"rect\":[971.0,1006.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_stone_watch/CostBadge\",\"rect\":[1007.0,1006.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_flint_post\",\"rect\":[1282.0,1002.0,311.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_flint_post/ShortcutKeycap\",\"rect\":[1288.0,1006.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_flint_post/CostBadge\",\"rect\":[1324.0,1006.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_boulder_drop\",\"rect\":[1599.0,1002.0,311.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_boulder_drop/ShortcutKeycap\",\"rect\":[1605.0,1006.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/RecruitmentRow/TurretRow/TurretChoice_boulder_drop/CostBadge\",\"rect\":[1641.0,1006.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@77/Battle/Hud/Root/BottomBar/@VBoxContainer@100/StatusLine\",\"rect\":[10.0,1061.0,1900.0,14.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll\",\"rect\":[10.0,637.0,625.0,62.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow\",\"rect\":[10.0,637.0,625.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer\",\"rect\":[10.0,637.0,152.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line\",\"rect\":[10.0,637.0,152.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/PortraitSlot\",\"rect\":[10.0,637.0,44.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/PortraitSlot/Face\",\"rect\":[12.0,639.0,40.0,48.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/Buy\",\"rect\":[60.0,637.0,102.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/Buy/ShortcutKeycap\",\"rect\":[66.0,641.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_club_bearer/Line/Buy/CostBadge\",\"rect\":[102.0,641.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner\",\"rect\":[168.0,637.0,152.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line\",\"rect\":[168.0,637.0,152.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/PortraitSlot\",\"rect\":[168.0,637.0,44.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/PortraitSlot/Face\",\"rect\":[170.0,639.0,40.0,48.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/Buy\",\"rect\":[218.0,637.0,102.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/Buy/ShortcutKeycap\",\"rect\":[224.0,641.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_bone_runner/Line/Buy/CostBadge\",\"rect\":[260.0,641.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger\",\"rect\":[326.0,637.0,152.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line\",\"rect\":[326.0,637.0,152.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/PortraitSlot\",\"rect\":[326.0,637.0,44.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/PortraitSlot/Face\",\"rect\":[328.0,639.0,40.0,48.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/Buy\",\"rect\":[376.0,637.0,102.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/Buy/ShortcutKeycap\",\"rect\":[382.0,641.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_stone_slinger/Line/Buy/CostBadge\",\"rect\":[418.0,641.0,58.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute\",\"rect\":[484.0,637.0,151.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line\",\"rect\":[484.0,637.0,151.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/PortraitSlot\",\"rect\":[484.0,637.0,44.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/PortraitSlot/Face\",\"rect\":[486.0,639.0,40.0,48.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/Buy\",\"rect\":[534.0,637.0,101.0,52.0],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/Buy/ShortcutKeycap\",\"rect\":[540.0,641.0,24.0,22.3333339691162],\"viewport\":[1920,1080]},{\"path\":\"/root/@SubViewport@220/Battle/Hud/Root/BottomBar/@VBoxContainer@243/RecruitmentRow/RosterScroll/RosterRow/Card_cave_brute/Line/Buy/CostBadge\",\"rect\":[576.0,641.0,58.0,22.3333339691162],\"viewport\":[1920,1080]}]",
+          "{\"checks\":419,\"failed\":[],\"failures\":0,\"status\":\"PASS\",\"suite\":\"hud_crunch\"}",
+          "WARNING: 17 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "   at: cleanup (core/object/object.cpp:2536)",
+          "ERROR: 8 resources still in use at exit (run with --verbose for details).",
+          "   at: clear (core/io/resource.cpp:822)"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "issue232_feedback",
+    "status": "PASS",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/issue232_feedback.gd"
+        ],
+        "exitCode": 0,
+        "lines": [
+          {
+            "checks": 39,
+            "failed": [],
+            "failures": 0,
+            "status": "PASS",
+            "suite": "issue232_feedback"
+          }
+        ],
+        "tail": [
+          "ok    232 (1920, 1080) card exposes separate reason, price and shortcut badges",
+          "ok    232 (1920, 1080) card badges stay inside the button",
+          "ok    232 (1920, 1080) card badges do not overlap",
+          "{\"checks\":39,\"failed\":[],\"failures\":0,\"status\":\"PASS\",\"suite\":\"issue232_feedback\"}",
+          "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "   at: cleanup (core/object/object.cpp:2536)",
+          "ERROR: 1 resources still in use at exit (run with --verbose for details).",
+          "   at: clear (core/io/resource.cpp:822)"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "issue232_pixel_candidate",
+    "status": "PASS",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "pipelines/issue232_pixel_grid_candidate.py",
+          "--check"
+        ],
+        "exitCode": 0,
+        "lines": [
+          {
+            "suite": "issue232_pixel_candidate",
+            "era": "stone_age",
+            "status": "PASS"
+          }
+        ],
+        "tail": [
+          "{\"suite\": \"issue232_pixel_candidate\", \"era\": \"stone_age\", \"status\": \"PASS\"}"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "duplication",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/duplication_check.py"
+        ],
+        "exitCode": 1,
+        "lines": [
+          {
+            "suite": "duplication",
+            "checks": 4,
+            "failures": 3,
+            "failed": [
+              "duplicated block shared by tests/issue232_feedback_screenshots.py <-> tests/turret_module_screenshots.py [8381572e289f] (tests/issue232_feedback_screenshots.py:83, tests/turret_module_screenshots.py:87)",
+              "duplicated block shared by tests/issue232_feedback_screenshots.py <-> tests/turret_module_screenshots.py [945cefa509a7] (tests/issue232_feedback_screenshots.py:82, tests/turret_module_screenshots.py:86)",
+              "no duplicated 8-line block outside the deferred list (2 unexpected duplication finding(s); 8 deferred pair(s) still open)"
+            ],
+            "status": "FAIL",
+            "deferred_pairs": 8,
+            "deferred_blocks": 29,
+            "stale_deferred": 0,
+            "unexpected": 2
+          }
+        ],
+        "tail": [
+          "FAIL  duplicated block shared by tests/issue232_feedback_screenshots.py <-> tests/turret_module_screenshots.py [8381572e289f]  tests/issue232_feedback_screenshots.py:83, tests/turret_module_screenshots.py:87",
+          "FAIL  duplicated block shared by tests/issue232_feedback_screenshots.py <-> tests/turret_module_screenshots.py [945cefa509a7]  tests/issue232_feedback_screenshots.py:82, tests/turret_module_screenshots.py:86",
+          "FAIL  no duplicated 8-line block outside the deferred list  2 unexpected duplication finding(s); 8 deferred pair(s) still open",
+          "ok    no stale deferred duplication exemption",
+          "{\"suite\": \"duplication\", \"checks\": 4, \"failures\": 3, \"failed\": [\"duplicated block shared by tests/issue232_feedback_screenshots.py <-> tests/turret_module_screenshots.py [8381572e289f] (tests/issue232_feedback_screenshots.py:83, tests/turret_module_screenshots.py:87)\", \"duplicated block shared by tests/issue232_feedback_screenshots.py <-> tests/turret_module_screenshots.py [945cefa509a7] (tests/issue232_feedback_screenshots.py:82, tests/turret_module_screenshots.py:86)\", \"no duplicated 8-line block outside the deferred list (2 unexpected duplication finding(s); 8 deferred pair(s) still open)\"], \"status\": \"FAIL\", \"deferred_pairs\": 8, \"deferred_blocks\": 29, \"stale_deferred\": 0, \"unexpected\": 2}"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "turret_balance",
+    "status": "PASS",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "-m",
+          "unittest",
+          "tests.test_turret_balance"
+        ],
+        "exitCode": 0,
+        "lines": [],
+        "tail": [
+          ".........",
+          "----------------------------------------------------------------------",
+          "Ran 9 tests in 6.986s",
+          "",
+          "OK"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "music",
+    "status": "PASS",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/music_check.py"
+        ],
+        "exitCode": 0,
+        "lines": [],
+        "tail": [
+          "PASS near_future: near_future.wav + 30s preview",
+          "PASS cyberpunk: cyberpunk.wav + 30s preview",
+          "PASS orbital: orbital.wav + 30s preview",
+          "PASS cosmic_age: cosmic_age.wav + 30s preview",
+          "PASS menu.wav (48.00s)",
+          "PASS victory.wav (17.14s)",
+          "PASS defeat.wav (22.86s)",
+          "PASS 12 eras -> 12 distinct seamless masters and 12 listening previews"
+        ]
+      },
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/music_crossfade.gd"
+        ],
+        "exitCode": 0,
+        "lines": [
+          {
+            "checks": 61,
+            "failed": [],
+            "failures": 0,
+            "status": "PASS",
+            "suite": "music_crossfade"
+          }
+        ],
+        "tail": [
+          "ok    era cosmic_age crossfade releases the outgoing arrangement",
+          "ok    all twelve eras resolve to twelve distinct tracks",
+          "ok    victory remains a separate one-shot",
+          "{\"checks\":61,\"failed\":[],\"failures\":0,\"status\":\"PASS\",\"suite\":\"music_crossfade\"}",
+          "WARNING: 44 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "   at: cleanup (core/object/object.cpp:2536)",
+          "ERROR: 18 resources still in use at exit (run with --verbose for details).",
+          "   at: clear (core/io/resource.cpp:822)"
+        ]
+      }
+    ]
+  }
+]

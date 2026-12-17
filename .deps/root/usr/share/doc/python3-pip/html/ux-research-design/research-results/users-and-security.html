@@ -1,0 +1,643 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="search" title="Search" href="../../search.html" /><link rel="copyright" title="Copyright" href="../../copyright.html" /><link rel="next" title="How pip is used in interactive environments (i.e. CI, CD)" href="ci-cd.html" /><link rel="prev" title="How Users Understand pip" href="mental-models.html" />
+
+    <!-- Generated with Sphinx 8.1.3 and Furo 2024.08.06 -->
+        <title>How pip users think about security - pip documentation v25.1.1</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=a746c00c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=ad9e2e31" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/tabs.css?v=4c969af8" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=4aa03575" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f8f8f8;
+  --color-code-foreground: black;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc">
+<label class="overlay sidebar-overlay" for="__navigation">
+  <div class="visually-hidden">Hide navigation sidebar</div>
+</label>
+<label class="overlay toc-overlay" for="__toc">
+  <div class="visually-hidden">Hide table of contents sidebar</div>
+</label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <div class="visually-hidden">Toggle site navigation sidebar</div>
+        <i class="icon"><svg><use href="#svg-menu"></use></svg></i>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">pip documentation v25.1.1</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle">
+          <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <div class="visually-hidden">Toggle table of contents sidebar</div>
+        <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
+  
+  
+  <span class="sidebar-brand-text">pip documentation v25.1.1</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started.html">Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user_guide.html">User Guide</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../topics/index.html">Topic Guides</a><input class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><div class="visually-hidden">Toggle navigation of Topic Guides</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../topics/authentication.html">Authentication</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../topics/caching.html">Caching</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../topics/configuration.html">Configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../topics/dependency-resolution.html">Dependency Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../topics/more-dependency-resolution.html">More on Dependency Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../topics/https-certificates.html">HTTPS Certificates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../topics/local-project-installs.html">Local project installs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../topics/repeatable-installs.html">Repeatable Installs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../topics/secure-installs.html">Secure installs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../topics/vcs-support.html">VCS Support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../topics/python-option.html">Managing a different Python interpreter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../topics/workflow.html">Pip is not a workflow management tool</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/index.html">Reference</a><input class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><div class="visually-hidden">Toggle navigation of Reference</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../reference/build-system/index.html">Build System Interface</a><input class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><div class="visually-hidden">Toggle navigation of Build System Interface</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../reference/build-system/pyproject-toml.html"><code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../reference/build-system/setup-py.html"><code class="docutils literal notranslate"><span class="pre">setup.py</span></code> (legacy)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/requirement-specifiers.html">Requirement Specifiers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/requirements-file-format.html">Requirements File Format</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/installation-report.html">Installation Report</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/inspect-report.html"><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">inspect</span></code> JSON output specification</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../cli/index.html">Commands</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of Commands</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip.html">pip</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip_install.html">pip install</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip_uninstall.html">pip uninstall</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip_inspect.html">pip inspect</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip_list.html">pip list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip_show.html">pip show</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip_freeze.html">pip freeze</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip_check.html">pip check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip_lock.html">pip lock</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip_download.html">pip download</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip_wheel.html">pip wheel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip_hash.html">pip hash</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip_search.html">pip search</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip_index.html">pip index</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip_cache.html">pip cache</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip_config.html">pip config</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/pip_debug.html">pip debug</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../development/index.html">Development</a><input class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><div class="visually-hidden">Toggle navigation of Development</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../development/getting-started.html">Getting Started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../development/contributing.html">Contributing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../development/ci.html">Continuous Integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../development/issue-triage.html">Issue Triage</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../development/architecture/index.html">Architecture of pip’s internals</a><input class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><div class="visually-hidden">Toggle navigation of Architecture of pip’s internals</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../development/architecture/overview.html">Broad functionality overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../development/architecture/anatomy.html">Repository anatomy &amp; directory structure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../development/architecture/configuration-files.html">Configuration File Handling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../development/architecture/package-finding.html">Finding and choosing files (<code class="docutils literal notranslate"><span class="pre">index</span></code> and <code class="docutils literal notranslate"><span class="pre">PackageFinder</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../development/architecture/command-line-interface.html">Command Line Interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../development/architecture/upgrade-options.html">Options that control the installation process</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../development/release-process.html">Release process</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../development/vendoring-policy.html">Vendoring Policy</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../index.html">UX Research &amp; Design</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><div class="visually-hidden">Toggle navigation of UX Research &amp; Design</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../contribute.html">How to Contribute</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../guidance.html">UX Guidance</a></li>
+<li class="toctree-l2 current has-children"><a class="reference internal" href="index.html">UX Research Results</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><div class="visually-hidden">Toggle navigation of UX Research Results</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="about-our-users.html">About pip’s Users</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mental-models.html">How Users Understand pip</a></li>
+<li class="toctree-l3 current current-page"><a class="current reference internal" href="#">How pip users think about security</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ci-cd.html">How pip is used in interactive environments (i.e. CI, CD)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="personas.html">pip Personas</a></li>
+<li class="toctree-l3"><a class="reference internal" href="prioritizing-features.html">Prioritizing pip Features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="override-conflicting-dependencies.html">Providing an override to install packages with conflicting dependencies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pip-force-reinstall.html">pip --force-reinstall</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pip-search.html">pip search</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pip-upgrade-conflict.html">pip Upgrade Conflict</a></li>
+<li class="toctree-l3"><a class="reference internal" href="improving-pips-documentation.html">Improving pip’s Documentation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../news.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/pypa/.github/blob/main/CODE_OF_CONDUCT.md">Code of Conduct</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/pypa/pip">GitHub</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../_sources/ux-research-design/research-results/users-and-security.md.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle">
+              <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <div class="visually-hidden">Toggle table of contents sidebar</div>
+            <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="how-pip-users-think-about-security">
+<h1>How pip users think about security<a class="headerlink" href="#how-pip-users-think-about-security" title="Link to this heading">¶</a></h1>
+<section id="problem">
+<h2>Problem<a class="headerlink" href="#problem" title="Link to this heading">¶</a></h2>
+<p>We wanted to understand how pip users think about security when installing packages with pip.</p>
+<p><a class="reference internal" href="#recommendations">Skip to recommendations</a></p>
+</section>
+<section id="research">
+<h2>Research<a class="headerlink" href="#research" title="Link to this heading">¶</a></h2>
+<p>We asked participants about their behaviours and practices in terms of the security and integrity of the Python packages they install with pip, and of the software they create.</p>
+<p>We asked participants to tell us how often they:</p>
+<ol class="arabic simple">
+<li><p>Carry out a code audit of the Python software they install with pip</p></li>
+<li><p>Think about the security and integrity of the (Python) software they install (with pip)</p></li>
+<li><p>Think about the security and integrity of the (Python) code they create</p></li>
+</ol>
+</section>
+<section id="results">
+<h2>Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
+<p>While the security and integrity of the software users install (51%) and make (71%) is important to research participants, less than 7% do code audits of the packages or code they install with pip.</p>
+<p>This is due to lack of time to audit large packages, lack of expertise, reliance on widely adopted Python packages, the expectation that pip automatically checks hashes, and reliance of the wider Python community to act as canary in the coalmine.</p>
+<p>This behaviour was common across all user types, and baselines of software development experience.</p>
+<p>These results - particularly the lack of expertise in auditing packages fits in with the overall findings that the majority of pip users are not “classically trained” (i.e. having formally learned software development) software developers and so lack the expertise and/or formal training in software development practices.</p>
+<p>There is a gulf between what the maintainers expect users to think, and worry about, and what the users actually worry and think about. Right now, pip leaves users to “fend for themselves” in terms of providing them with assurance of the software they install. This isn’t meant as a criticism, but an observation.</p>
+<section id="responses-to-question-before-i-install-any-python-software-with-pip-i-carry-out-a-code-audit">
+<h3>Responses to question: before I install any Python software with pip, I carry out a code audit<a class="headerlink" href="#responses-to-question-before-i-install-any-python-software-with-pip-i-carry-out-a-code-audit" title="Link to this heading">¶</a></h3>
+<p>The vast majority of participants, 82%, do not (rarely or never) do a code audit of the software packages they install using pip, the reasons are explained below.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Before I install any Python software with pip, I carry out a code audit:</p></th>
+<th class="head"><p>Number of responses</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Always</p></td>
+<td><p>3</p></td>
+</tr>
+<tr class="row-odd"><td><p>Frequently</p></td>
+<td><p>9</p></td>
+</tr>
+<tr class="row-even"><td><p>Rarely</p></td>
+<td><p>66</p></td>
+</tr>
+<tr class="row-odd"><td><p>Never</p></td>
+<td><p>68</p></td>
+</tr>
+<tr class="row-even"><td><p>I’m not sure what this means</p></td>
+<td><p>5</p></td>
+</tr>
+<tr class="row-odd"><td><p>No opinion</p></td>
+<td><p>13</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Total number of participants</strong></p></td>
+<td><p><strong>164</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="responses-to-question-i-think-about-the-security-and-integrity-of-the-software-i-install">
+<h3>Responses to question: I think about the security and integrity of the software I install<a class="headerlink" href="#responses-to-question-i-think-about-the-security-and-integrity-of-the-software-i-install" title="Link to this heading">¶</a></h3>
+<p><img alt="screenshot of responses to question about security" src="https://i.imgur.com/wy4lGwJ.png" /></p>
+<p>The vast majority of participants did think about the security and integrity of the software they installed - and unlike responses about code audits, in some cases participants made attempts to verify the security and integrity of the software they installed.</p>
+<p>Most attempts were made by those who had experience in software development, however in some cases, people gave up.</p>
+<p>Those who were not classically trained software developers did not know where to start.</p>
+<p>Both of these groups identified their “sphere of influence” and did their best to cover this.</p>
+</section>
+<section id="user-thoughts-about-security">
+<h3>User thoughts about security<a class="headerlink" href="#user-thoughts-about-security" title="Link to this heading">¶</a></h3>
+<p>Selected quotes from research participants</p>
+<section id="responsibility-as-author">
+<h4>Responsibility as author<a class="headerlink" href="#responsibility-as-author" title="Link to this heading">¶</a></h4>
+<p>Participants who spent a lot of their time writing Python code - either for community or as part of their job - expressed a responsibility to their users for the code they wrote - people who wrote code which was made public expressed a stronger responsibility.</p>
+<p>They thought about where the software would be used, who would use it, and possible attack surfaces.</p>
+<blockquote>
+<div><p>“On the basic point, I have to think about attack surfaces. If I am writing the thing (software), I have to give a crap. I have to answer the emails! In the code I push to<a class="reference external" href="http://pypi.org/"> pypi.org</a> I think about it doubley. What could people do with this code? Whether I do a good job, that’s different! I am aware of it when publishing it or making it [publicly] available. Whether I do a good job, that’s different! I am aware of it when publishing it or making it [publicly] available. I rely on community resources - Python security related, I follow security people blogs, Twitter. I use Hypothesis for fuzz-testing. I also rely on having security policies in place and a reporting mechanism. I steer clear of crypto, I rely on other peoples. There’s a certain amount of knowledge in the Python community, I am actively involved in it. If something happens, I will hear about it. I use Twitter, if something happens, in the morning it can take me awhile to figure out what’s happened. I have a lot of trust in the ecosystem to be self healing. As long as you don’t stray too far-off the reservation (into using odd or uncommon or new packages), it’s a better sense of security.” <strong>- Participant (data scientist turned Python developer)</strong></p>
+</div></blockquote>
+<blockquote>
+<div><p>Yes, because I’m liable for that. If the problem is my code, and I deliver something and they get attacked. I’m screwed. <strong>- Participant (professional Python developer and trainer)</strong></p>
+</div></blockquote>
+</section>
+<section id="reliance-on-software-packages">
+<h4>Reliance on software packages<a class="headerlink" href="#reliance-on-software-packages" title="Link to this heading">¶</a></h4>
+<p>Participants also explained they rely on code security scanning and checking software packages.</p>
+<blockquote>
+<div><p>“I use linters (Bandit), I scan the code I have created and when there is an issue I raise a red flag.”</p>
+</div></blockquote>
+<blockquote>
+<div><p>“I use Hypothesis for fuzz-testing.”</p>
+</div></blockquote>
+</section>
+<section id="reliance-on-good-software-development-practices">
+<h4>Reliance on good software development practices<a class="headerlink" href="#reliance-on-good-software-development-practices" title="Link to this heading">¶</a></h4>
+<p>A small number of participants explained they have good software practices in place, which help with writing secure software.</p>
+<blockquote>
+<div><p>“We have a book about ethics of code - we have mandatory certification.”</p>
+</div></blockquote>
+<blockquote>
+<div><p>“I also rely on having security policies in place and a reporting mechanism. I steer clear of crypto, I rely on other peoples.”</p>
+</div></blockquote>
+<p>Of the users who have used pip’s hash checking functionality:</p>
+<ul class="simple">
+<li><p>One finds the error messages “too annoying and loud”, and has difficulty matching the file name to the hash</p></li>
+<li><p>Another finds the process of explicitly pinning hashes to be too tiresome (especially for dependencies)</p></li>
+</ul>
+<p>One user mentioned that he likes <a class="reference external" href="https://docs.npmjs.com/cli/v6/commands/npm-audit">NPM audit</a> and would like to see something similar in the Python ecosystem.</p>
+</section>
+<section id="lack-of-time">
+<h4>Lack of time<a class="headerlink" href="#lack-of-time" title="Link to this heading">¶</a></h4>
+<p>The lack of time to carry out the audit of the package code, and that of the dependencies, was cited as a very common reason. In most cases participants used Python code as a means to achieving their goal.</p>
+</section>
+<section id="lack-of-expertise-to-carry-out-the-audit">
+<h4>Lack of expertise to carry out the audit<a class="headerlink" href="#lack-of-expertise-to-carry-out-the-audit" title="Link to this heading">¶</a></h4>
+<p>The lack of expertise or knowledge of auditing software was mainly due to participants expertise not being software development. However, in the case participants were “classically” software developers, lack of expertise was also a commonly given reason for not carrying out audits.</p>
+</section>
+<section id="use-of-only-widely-used-well-established-packages">
+<h4>Use of only widely used, well-established packages<a class="headerlink" href="#use-of-only-widely-used-well-established-packages" title="Link to this heading">¶</a></h4>
+<p>Use of well-established, high-quality packages was a common reason amongst all types of participants - professional Python software developers and those who used Python as a tool.</p>
+<p>“Well-established, high-quality packages” were defined by users as packages that:</p>
+<ul class="simple">
+<li><p>have been in existence for many years</p></li>
+<li><p>are popular, or commonly used by those in their community or industry</p></li>
+<li><p>have responsive maintainers</p></li>
+<li><p>maintained by people the participant has heard of</p></li>
+<li><p>have many hundreds or thousands of users</p></li>
+<li><p>are in active development (many open issues, many forks, Github stars)</p></li>
+<li><p>are developed in the open, and transparently</p></li>
+<li><p>their history is known, or can be found out publicly</p></li>
+</ul>
+</section>
+<section id="reliance-on-the-python-community-to-find-issues">
+<h4>Reliance on the Python community to find issues<a class="headerlink" href="#reliance-on-the-python-community-to-find-issues" title="Link to this heading">¶</a></h4>
+<p>There was a reliance on the community to find issues and make them know publicly - “Many eyes shallow bugs”.</p>
+<blockquote>
+<div><p>“I rarely do code audits. Most of the time I rely on the opinions of the community. I look at how many maintainers there are. Maybe it’s not good practice but I don’t have time to go through the code.” <strong>- Participant 240315091</strong></p>
+</div></blockquote>
+</section>
+<section id="use-of-only-internal-packages">
+<h4>Use of only internal packages<a class="headerlink" href="#use-of-only-internal-packages" title="Link to this heading">¶</a></h4>
+<blockquote>
+<div><p>“I only install internal packages, so I don’t need to worry about this.”</p>
+</div></blockquote>
+<p>This theme was not that common, mainly in large software development environments or where security was of high importance.</p>
+</section>
+<section id="expectation-that-pip-audits-packages">
+<h4>Expectation that pip audits packages<a class="headerlink" href="#expectation-that-pip-audits-packages" title="Link to this heading">¶</a></h4>
+<p>Some users expect/assume that pip (and PyPI) should “protect” them from malicious actors - e.g. by automatically checking hashes, or detecting malicious packages.</p>
+<blockquote>
+<div><p>“If I was downloading a package on my own I check the hash, if it’s installed by pip, then no. I expect pip to do it. If it doesn’t do it, it does surprise me. Every package manager checks the hash against what it downloads. The hashes are already known on pypi.” <strong>- Participant 240312164 (Nuclear physicist)</strong></p>
+</div></blockquote>
+</section>
+<section id="other-notable-comments">
+<h4>Other notable comments<a class="headerlink" href="#other-notable-comments" title="Link to this heading">¶</a></h4>
+<blockquote>
+<div><p>“Never. I should but I never do [audit code]. I don’t stray, I am risk adverse. I install packages that are good already. I consider my risk surface small. I don’t have time or resources to audit them. I have sufficient faith in the ecosystem to be self-auditing. If something turned up in a well known package, the community is well known for making a stink. And anyway a code audit wouldn’t pick it up.” <strong>- Participant 240326752 (professional Python developer)</strong></p>
+</div></blockquote>
+<blockquote>
+<div><p>“On the private level (work) the code is developed internally. I don’t audit the code on pypi - due to lack of time auditing the dependencies, and I trust it. I know they had a security breach a few years ago, but it doesn’t happen that often. I know they don’t audit anything but I still don’t audit the code.”</p>
+</div></blockquote>
+<blockquote>
+<div><p>“I wouldn’t know how to [audit code], also I’m writing this stuff for myself. It’ll work or not. Sometimes I end up installing 2 or 3 packages and find out that I need to install something else. I move on if it doesn’t work. The last resort is I will write the code myself.”</p>
+</div></blockquote>
+<blockquote>
+<div><p>“I’m quite trusting - Python is open source, I’m assuming that if a package is on<a class="reference external" href="http://pypi.org/"> pypi.org</a> - it must be alright. I install the package first, then I look at it. I find a package by figuring out - we need to do a certain task, we search for it on the Internet, look at the documentation, we install it and then see if it is what we want” <strong>- Participant 240278297</strong></p>
+</div></blockquote>
+<blockquote>
+<div><p>“If I want to install a package, it’s for a reason. I want to calculate the azimuth and elevation of the moon with PyEphem. Do a code audit? Pffff. Most of the stuff I do is banal. It needs to meet a dependency, so I install it. I’m not going to do a code audit. I don’t care. Never, but this is one of the things - is the package on pypi the exact source I see on Github? You could end up with files that are distributed differently. Probably (I don’t do it) because I am too scared to look. There is this thing that pip verifies (the packages) hash - so that is a feature to guard against this. What is the hash of? No idea. It’s located in the local python install.” <strong>- Participant 240426799 (systems administrator)</strong></p>
+</div></blockquote>
+<blockquote>
+<div><p>“No [I don’t audit code]. [laughs] Coz, I’m not going to read thousands of lines of code before I install a package. Oh my God. [..] I wouldn’t be able to find it. I’m trading off - honestly how popular the package is, number of stars on GH. pypi doesn’t have any UI way to tell me how many downloads it has. If it did I would use that.” <strong>- Participant 240386315 (IT administrator)</strong></p>
+</div></blockquote>
+<blockquote>
+<div><p>“Well, I don’t have the background to do a code audit of something like Numerical Python. Most packages I use are huge. Most people aren’t doing code of those packages, except the maintainer. I am relying on whatever is built into pip to do package security. I also assume if there is an exploit someone will find it and let the world now. I’m really lazy.” <strong>- Participant 240312164 (Nuclear physicist)</strong></p>
+</div></blockquote>
+<blockquote>
+<div><p>“I would like some security advisor, <a class="reference external" href="https://docs.npmjs.com/auditing-package-dependencies-for-security-vulnerabilities">like in npm</a> - it works very well, when you install a package “there are security vulns. with this package - 1 low, 5 medium, 8 high. I haven’t come across security issues with Python packages.” <strong>- CZI convening research participant</strong></p>
+</div></blockquote>
+</section>
+</section>
+</section>
+<section id="recommendations">
+<h2>Recommendations<a class="headerlink" href="#recommendations" title="Link to this heading">¶</a></h2>
+<section id="provide-package-security-guidance-or-auditing-mechanism">
+<h3>Provide package security guidance or auditing mechanism<a class="headerlink" href="#provide-package-security-guidance-or-auditing-mechanism" title="Link to this heading">¶</a></h3>
+<p>A small number of participants (3-4) over the research period mentioned the<a class="reference external" href="https://docs.npmjs.com/auditing-package-dependencies-for-security-vulnerabilities"> NPM audit command</a> as an example of a good way to assess package security. It may provide a model for how to approach this user need.</p>
+</section>
+<section id="automatically-check-package-hashes">
+<h3>Automatically check package hashes<a class="headerlink" href="#automatically-check-package-hashes" title="Link to this heading">¶</a></h3>
+<p>pip should <strong>by default</strong> check packages hashes during install, providing a way for users to turn this behaviour off.</p>
+<p>In the case of no hash being available, pip should warn users and provide recommendations for users - from simplest to most advanced.</p>
+</section>
+<section id="mechanism-to-report-suspicious-packages">
+<h3>Mechanism to report suspicious packages<a class="headerlink" href="#mechanism-to-report-suspicious-packages" title="Link to this heading">¶</a></h3>
+<p>Users should have a mechanism to report suspicious, or malicious, packages/behaviour. Where this mechanism should exist is open to discussion. The minimum should be a mechanism for users to flag packages on pypi.org.</p>
+</section>
+<section id="improve-the-output-of-pips-activities-easier-to-understand">
+<h3>Improve the output of pips activities easier to understand<a class="headerlink" href="#improve-the-output-of-pips-activities-easier-to-understand" title="Link to this heading">¶</a></h3>
+<p>Right now pip’s output is overwhelming and while it contains a lot of information, little of it is perceivable to the user - meaning is lost in “the wall of text”.</p>
+<p>Pip’s output must be redesigned to provide users with the right information - including security warnings - at the right time.</p>
+</section>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="ci-cd.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">How pip is used in interactive environments (i.e. CI, CD)</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="mental-models.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">How Users Understand pip</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                <a href="../../copyright.html">Copyright</a> &#169; The pip developers
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">How pip users think about security</a><ul>
+<li><a class="reference internal" href="#problem">Problem</a></li>
+<li><a class="reference internal" href="#research">Research</a></li>
+<li><a class="reference internal" href="#results">Results</a><ul>
+<li><a class="reference internal" href="#responses-to-question-before-i-install-any-python-software-with-pip-i-carry-out-a-code-audit">Responses to question: before I install any Python software with pip, I carry out a code audit</a></li>
+<li><a class="reference internal" href="#responses-to-question-i-think-about-the-security-and-integrity-of-the-software-i-install">Responses to question: I think about the security and integrity of the software I install</a></li>
+<li><a class="reference internal" href="#user-thoughts-about-security">User thoughts about security</a><ul>
+<li><a class="reference internal" href="#responsibility-as-author">Responsibility as author</a></li>
+<li><a class="reference internal" href="#reliance-on-software-packages">Reliance on software packages</a></li>
+<li><a class="reference internal" href="#reliance-on-good-software-development-practices">Reliance on good software development practices</a></li>
+<li><a class="reference internal" href="#lack-of-time">Lack of time</a></li>
+<li><a class="reference internal" href="#lack-of-expertise-to-carry-out-the-audit">Lack of expertise to carry out the audit</a></li>
+<li><a class="reference internal" href="#use-of-only-widely-used-well-established-packages">Use of only widely used, well-established packages</a></li>
+<li><a class="reference internal" href="#reliance-on-the-python-community-to-find-issues">Reliance on the Python community to find issues</a></li>
+<li><a class="reference internal" href="#use-of-only-internal-packages">Use of only internal packages</a></li>
+<li><a class="reference internal" href="#expectation-that-pip-audits-packages">Expectation that pip audits packages</a></li>
+<li><a class="reference internal" href="#other-notable-comments">Other notable comments</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#recommendations">Recommendations</a><ul>
+<li><a class="reference internal" href="#provide-package-security-guidance-or-auditing-mechanism">Provide package security guidance or auditing mechanism</a></li>
+<li><a class="reference internal" href="#automatically-check-package-hashes">Automatically check package hashes</a></li>
+<li><a class="reference internal" href="#mechanism-to-report-suspicious-packages">Mechanism to report suspicious packages</a></li>
+<li><a class="reference internal" href="#improve-the-output-of-pips-activities-easier-to-understand">Improve the output of pips activities easier to understand</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=22103397"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script type="module" src="../../_static/scripts/furo.js?v=d32f1409"></script>
+    <script src="../../_static/clipboard.min.js?v=66b4909c"></script>
+    <script src="../../_static/copybutton.js?v=80126f2a"></script>
+    <script src="../../_static/tabs.js?v=3ee01567"></script>
+    </body>
+</html>

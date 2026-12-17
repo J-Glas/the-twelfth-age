@@ -1,0 +1,577 @@
+[
+  {
+    "suite": "balance",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/balance_check.py"
+        ],
+        "exitCode": 2,
+        "lines": [],
+        "tail": [
+          "/usr/bin/python3: can't open file '/opt/agentops/work/trees/tests/balance_check.py': [Errno 2] No such file or directory"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "roster_fourth_unit",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/roster_fourth_unit_check.py"
+        ],
+        "exitCode": 2,
+        "lines": [],
+        "tail": [
+          "/usr/bin/python3: can't open file '/opt/agentops/work/trees/tests/roster_fourth_unit_check.py': [Errno 2] No such file or directory"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "sun_archer_role",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/sun_archer_role_check.py"
+        ],
+        "exitCode": 2,
+        "lines": [],
+        "tail": [
+          "/usr/bin/python3: can't open file '/opt/agentops/work/trees/tests/sun_archer_role_check.py': [Errno 2] No such file or directory"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "assets",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/audio_check.py"
+        ],
+        "exitCode": 2,
+        "lines": [],
+        "tail": [
+          "/usr/bin/python3: can't open file '/opt/agentops/work/trees/tests/audio_check.py': [Errno 2] No such file or directory"
+        ]
+      },
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/asset_integrity.py"
+        ],
+        "exitCode": 2,
+        "lines": [],
+        "tail": [
+          "/usr/bin/python3: can't open file '/opt/agentops/work/trees/tests/asset_integrity.py': [Errno 2] No such file or directory"
+        ]
+      },
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/animation_audit_check.py"
+        ],
+        "exitCode": 2,
+        "lines": [],
+        "tail": [
+          "/usr/bin/python3: can't open file '/opt/agentops/work/trees/tests/animation_audit_check.py': [Errno 2] No such file or directory"
+        ]
+      },
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/animation_data_check.py"
+        ],
+        "exitCode": 2,
+        "lines": [],
+        "tail": [
+          "/usr/bin/python3: can't open file '/opt/agentops/work/trees/tests/animation_data_check.py': [Errno 2] No such file or directory"
+        ]
+      },
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/crunch_era16_asset_check.py"
+        ],
+        "exitCode": 2,
+        "lines": [],
+        "tail": [
+          "/usr/bin/python3: can't open file '/opt/agentops/work/trees/tests/crunch_era16_asset_check.py': [Errno 2] No such file or directory"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "smoke",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/scene_smoke.gd"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "Invalid project path specified: \"game\", aborting."
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "sim",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/match_sim.gd",
+          "--",
+          "--seed=12345"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "Invalid project path specified: \"game\", aborting."
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "guide",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/guide_check.gd"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "Invalid project path specified: \"game\", aborting."
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "i18n",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/i18n_check.py"
+        ],
+        "exitCode": 2,
+        "lines": [],
+        "tail": [
+          "/usr/bin/python3: can't open file '/opt/agentops/work/trees/tests/i18n_check.py': [Errno 2] No such file or directory"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "era_roster",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/era_roster.gd"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "Invalid project path specified: \"game\", aborting."
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "turret_mounts",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/turret_mounts.gd"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "Invalid project path specified: \"game\", aborting."
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "guide_playtest",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/guide_playtest.gd"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "Invalid project path specified: \"game\", aborting."
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "duel",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/duel.gd"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "Invalid project path specified: \"game\", aborting."
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "perf",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/perf.gd"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "Invalid project path specified: \"game\", aborting."
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "probe",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/opencode_probe.gd"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "Invalid project path specified: \"game\", aborting."
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "acceptance",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/opencode_acceptance.gd"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "Invalid project path specified: \"game\", aborting."
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "difficulty",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/difficulty.gd"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "Invalid project path specified: \"game\", aborting."
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "package",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/package_release_check.py"
+        ],
+        "exitCode": 2,
+        "lines": [],
+        "tail": [
+          "/usr/bin/python3: can't open file '/opt/agentops/work/trees/tests/package_release_check.py': [Errno 2] No such file or directory"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "export",
+    "status": "BLOCKED",
+    "checks": 0,
+    "detail": "PowerShell and Windows export toolchain unavailable on Linux"
+  },
+  {
+    "suite": "soak",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/soak_check.py"
+        ],
+        "exitCode": 2,
+        "lines": [],
+        "tail": [
+          "/usr/bin/python3: can't open file '/opt/agentops/work/trees/tests/soak_check.py': [Errno 2] No such file or directory"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "class_names",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/class_name_collision_check.py"
+        ],
+        "exitCode": 2,
+        "lines": [],
+        "tail": [
+          "/usr/bin/python3: can't open file '/opt/agentops/work/trees/tests/class_name_collision_check.py': [Errno 2] No such file or directory"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "keyboard_shortcuts",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/keyboard_shortcuts.gd"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "Invalid project path specified: \"game\", aborting."
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "hud_crunch",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/hud_crunch_check.gd"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "Invalid project path specified: \"game\", aborting."
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "issue232_feedback",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/issue232_feedback.gd"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "Invalid project path specified: \"game\", aborting."
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "issue232_pixel_candidate",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "pipelines/issue232_pixel_grid_candidate.py",
+          "--check"
+        ],
+        "exitCode": 2,
+        "lines": [],
+        "tail": [
+          "/usr/bin/python3: can't open file '/opt/agentops/work/trees/pipelines/issue232_pixel_grid_candidate.py': [Errno 2] No such file or directory"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "duplication",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/duplication_check.py"
+        ],
+        "exitCode": 2,
+        "lines": [],
+        "tail": [
+          "/usr/bin/python3: can't open file '/opt/agentops/work/trees/tests/duplication_check.py': [Errno 2] No such file or directory"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "turret_balance",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "-m",
+          "unittest",
+          "tests.test_turret_balance"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "    module = __import__(module_name)",
+          "ModuleNotFoundError: No module named 'tests'",
+          "",
+          "",
+          "----------------------------------------------------------------------",
+          "Ran 1 test in 0.000s",
+          "",
+          "FAILED (errors=1)"
+        ]
+      }
+    ]
+  },
+  {
+    "suite": "music",
+    "status": "FAIL",
+    "commands": [
+      {
+        "command": [
+          "/usr/bin/python3",
+          "tests/music_check.py"
+        ],
+        "exitCode": 2,
+        "lines": [],
+        "tail": [
+          "/usr/bin/python3: can't open file '/opt/agentops/work/trees/tests/music_check.py': [Errno 2] No such file or directory"
+        ]
+      },
+      {
+        "command": [
+          "godot",
+          "--headless",
+          "--path",
+          "game",
+          "--script",
+          "res://tests/music_crossfade.gd"
+        ],
+        "exitCode": 1,
+        "lines": [],
+        "tail": [
+          "Invalid project path specified: \"game\", aborting."
+        ]
+      }
+    ]
+  }
+]
