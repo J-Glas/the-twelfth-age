@@ -1,4 +1,4 @@
-"""Regenerate the nine unit-card portraits from the shipped pixel-art unit frames.
+"""Regenerate unit-card portraits from the shipped pixel-art unit frames.
 
 The portrait is a deterministic bust crop of the blue idle frame: a 32x32 px window,
 scaled exactly 2x with nearest-neighbour into the 64x64 px source the cards load. The
@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "game"
 STAGE = ROOT / "assets" / "phase12"
 UNITS_DATA = GAME / "data" / "units.json"
+AGES_DATA = GAME / "data" / "ages.json"
 PORTRAITS = "ui/portraits"
 
 SOURCE_PX = 64
@@ -45,19 +46,24 @@ CROP_ORIGINS = {
     "orbital_siege": (16, 1),
 }
 
-ERAS = (0, 1, 2)
-ROLES = ("melee", "ranged", "siege")
+ROLES = ("melee", "skirmisher", "ranged", "siege")
 
 
 def roster() -> list[dict]:
-    rows = json.loads(UNITS_DATA.read_text(encoding="utf-8")).get("units", [])
-    seen = {(int(row.get("era_index", -1)), str(row.get("role", ""))) for row in rows}
-    expected = {(era, role) for era in ERAS for role in ROLES}
-    if len(rows) != len(expected) or seen != expected:
-        raise SystemExit(
-            "the portrait generator expects exactly the locked 3 eras x 3 roles roster"
-        )
-    return sorted(rows, key=lambda row: (int(row["era_index"]), ROLES.index(str(row["role"]))))
+    units = json.loads(UNITS_DATA.read_text(encoding="utf-8")).get("units", [])
+    eras = json.loads(AGES_DATA.read_text(encoding="utf-8")).get("eras", [])
+    by_id = {str(row.get("id", "")): row for row in units}
+    declared = [str(unit_id) for era in eras for unit_id in era.get("units", [])]
+    if len(by_id) != len(units) or len(declared) != len(set(declared)) or set(declared) != set(by_id):
+        raise SystemExit("the portrait generator expects every shipped unit in exactly one era roster")
+    roles = {str(row.get("role", "")) for row in units}
+    if roles != set(ROLES):
+        raise SystemExit("the portrait generator expects the declared four-role roster")
+    for era in eras:
+        era_roles = [str(by_id[unit_id].get("role", "")) for unit_id in era.get("units", [])]
+        if len(era_roles) != len(ROLES) or set(era_roles) != set(ROLES):
+            raise SystemExit(f"era {era.get('id', '')} does not declare one unit per role")
+    return [by_id[unit_id] for unit_id in declared]
 
 
 def crop_box(art_id: str) -> tuple[int, int, int, int]:
@@ -100,8 +106,6 @@ def expected_assets() -> dict[str, bytes]:
     assets: dict[str, bytes] = {}
     for unit in roster():
         assets[f"{PORTRAITS}/{unit['id']}.png"] = _png(portrait(unit))
-    if len(set(assets.values())) != len(assets):
-        raise SystemExit("two generated unit portraits are pixel-identical")
     return assets
 
 

@@ -5,13 +5,52 @@
  "files": [
   "ui/portraits/arcane_alchemist.png",
   "ui/portraits/arcane_automaton.png",
+  "ui/portraits/arcane_duelist.png",
   "ui/portraits/arcane_paladin.png",
+  "ui/portraits/arquebusier.png",
+  "ui/portraits/assault_trooper.png",
+  "ui/portraits/bayonet_trooper.png",
+  "ui/portraits/bombard_crew.png",
+  "ui/portraits/bone_runner.png",
+  "ui/portraits/cave_brute.png",
+  "ui/portraits/chrome_stalker.png",
+  "ui/portraits/club_bearer.png",
+  "ui/portraits/cosmic_phantom.png",
+  "ui/portraits/cyber_brute.png",
+  "ui/portraits/dragoon_raider.png",
+  "ui/portraits/drone_operator.png",
+  "ui/portraits/exo_trooper.png",
+  "ui/portraits/heavy_tank.png",
+  "ui/portraits/industrial_sapper.png",
+  "ui/portraits/iron_archer.png",
+  "ui/portraits/iron_velite.png",
+  "ui/portraits/jump_trooper.png",
+  "ui/portraits/machine_gunner.png",
+  "ui/portraits/main_battle_tank.png",
+  "ui/portraits/marksman.png",
+  "ui/portraits/mech_walker.png",
   "ui/portraits/mythic_hoplite.png",
   "ui/portraits/mythic_minotaur.png",
+  "ui/portraits/mythic_peltast.png",
   "ui/portraits/mythic_sun_archer.png",
+  "ui/portraits/netrunner_gunner.png",
   "ui/portraits/orbital_blade.png",
   "ui/portraits/orbital_colossus.png",
-  "ui/portraits/orbital_railgun.png"
+  "ui/portraits/orbital_interceptor.png",
+  "ui/portraits/orbital_railgun.png",
+  "ui/portraits/pike_guard.png",
+  "ui/portraits/recon_scout.png",
+  "ui/portraits/rifleman.png",
+  "ui/portraits/shield_legionary.png",
+  "ui/portraits/spec_ops_infiltrator.png",
+  "ui/portraits/star_lancer.png",
+  "ui/portraits/steam_tank.png",
+  "ui/portraits/stone_slinger.png",
+  "ui/portraits/street_samurai.png",
+  "ui/portraits/titan_walker.png",
+  "ui/portraits/trench_raider.png",
+  "ui/portraits/void_knight.png",
+  "ui/portraits/war_elephant.png"
  ],
  "provenance": {
   "generator": "pipelines/phase12_unit_portraits.py",
@@ -40,6 +79,16 @@
    ],
    "source": "game/assets/units/arcane_siege/idle/blue/idle_00.png"
   },
+  "arcane_duelist": {
+   "art": "arcane_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/arcane_melee/idle/blue/idle_00.png"
+  },
   "arcane_paladin": {
    "art": "arcane_melee",
    "crop": [
@@ -49,6 +98,226 @@
     33
    ],
    "source": "game/assets/units/arcane_melee/idle/blue/idle_00.png"
+  },
+  "arquebusier": {
+   "art": "arcane_ranged",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/arcane_ranged/idle/blue/idle_00.png"
+  },
+  "assault_trooper": {
+   "art": "orbital_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/orbital_melee/idle/blue/idle_00.png"
+  },
+  "bayonet_trooper": {
+   "art": "arcane_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/arcane_melee/idle/blue/idle_00.png"
+  },
+  "bombard_crew": {
+   "art": "arcane_siege",
+   "crop": [
+    16,
+    1,
+    48,
+    33
+   ],
+   "source": "game/assets/units/arcane_siege/idle/blue/idle_00.png"
+  },
+  "bone_runner": {
+   "art": "mythic_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/mythic_melee/idle/blue/idle_00.png"
+  },
+  "cave_brute": {
+   "art": "mythic_siege",
+   "crop": [
+    16,
+    1,
+    48,
+    33
+   ],
+   "source": "game/assets/units/mythic_siege/idle/blue/idle_00.png"
+  },
+  "chrome_stalker": {
+   "art": "orbital_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/orbital_melee/idle/blue/idle_00.png"
+  },
+  "club_bearer": {
+   "art": "mythic_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/mythic_melee/idle/blue/idle_00.png"
+  },
+  "cosmic_phantom": {
+   "art": "orbital_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/orbital_melee/idle/blue/idle_00.png"
+  },
+  "cyber_brute": {
+   "art": "orbital_siege",
+   "crop": [
+    16,
+    1,
+    48,
+    33
+   ],
+   "source": "game/assets/units/orbital_siege/idle/blue/idle_00.png"
+  },
+  "dragoon_raider": {
+   "art": "arcane_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/arcane_melee/idle/blue/idle_00.png"
+  },
+  "drone_operator": {
+   "art": "orbital_ranged",
+   "crop": [
+    20,
+    1,
+    52,
+    33
+   ],
+   "source": "game/assets/units/orbital_ranged/idle/blue/idle_00.png"
+  },
+  "exo_trooper": {
+   "art": "orbital_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/orbital_melee/idle/blue/idle_00.png"
+  },
+  "heavy_tank": {
+   "art": "arcane_siege",
+   "crop": [
+    16,
+    1,
+    48,
+    33
+   ],
+   "source": "game/assets/units/arcane_siege/idle/blue/idle_00.png"
+  },
+  "industrial_sapper": {
+   "art": "arcane_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/arcane_melee/idle/blue/idle_00.png"
+  },
+  "iron_archer": {
+   "art": "mythic_ranged",
+   "crop": [
+    16,
+    1,
+    48,
+    33
+   ],
+   "source": "game/assets/units/mythic_ranged/idle/blue/idle_00.png"
+  },
+  "iron_velite": {
+   "art": "mythic_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/mythic_melee/idle/blue/idle_00.png"
+  },
+  "jump_trooper": {
+   "art": "orbital_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/orbital_melee/idle/blue/idle_00.png"
+  },
+  "machine_gunner": {
+   "art": "arcane_ranged",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/arcane_ranged/idle/blue/idle_00.png"
+  },
+  "main_battle_tank": {
+   "art": "orbital_siege",
+   "crop": [
+    16,
+    1,
+    48,
+    33
+   ],
+   "source": "game/assets/units/orbital_siege/idle/blue/idle_00.png"
+  },
+  "marksman": {
+   "art": "orbital_ranged",
+   "crop": [
+    20,
+    1,
+    52,
+    33
+   ],
+   "source": "game/assets/units/orbital_ranged/idle/blue/idle_00.png"
+  },
+  "mech_walker": {
+   "art": "orbital_siege",
+   "crop": [
+    16,
+    1,
+    48,
+    33
+   ],
+   "source": "game/assets/units/orbital_siege/idle/blue/idle_00.png"
   },
   "mythic_hoplite": {
    "art": "mythic_melee",
@@ -70,6 +339,16 @@
    ],
    "source": "game/assets/units/mythic_siege/idle/blue/idle_00.png"
   },
+  "mythic_peltast": {
+   "art": "mythic_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/mythic_melee/idle/blue/idle_00.png"
+  },
   "mythic_sun_archer": {
    "art": "mythic_ranged",
    "crop": [
@@ -79,6 +358,16 @@
     33
    ],
    "source": "game/assets/units/mythic_ranged/idle/blue/idle_00.png"
+  },
+  "netrunner_gunner": {
+   "art": "orbital_ranged",
+   "crop": [
+    20,
+    1,
+    52,
+    33
+   ],
+   "source": "game/assets/units/orbital_ranged/idle/blue/idle_00.png"
   },
   "orbital_blade": {
    "art": "orbital_melee",
@@ -100,6 +389,16 @@
    ],
    "source": "game/assets/units/orbital_siege/idle/blue/idle_00.png"
   },
+  "orbital_interceptor": {
+   "art": "orbital_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/orbital_melee/idle/blue/idle_00.png"
+  },
   "orbital_railgun": {
    "art": "orbital_ranged",
    "crop": [
@@ -109,6 +408,136 @@
     33
    ],
    "source": "game/assets/units/orbital_ranged/idle/blue/idle_00.png"
+  },
+  "pike_guard": {
+   "art": "arcane_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/arcane_melee/idle/blue/idle_00.png"
+  },
+  "recon_scout": {
+   "art": "arcane_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/arcane_melee/idle/blue/idle_00.png"
+  },
+  "rifleman": {
+   "art": "arcane_ranged",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/arcane_ranged/idle/blue/idle_00.png"
+  },
+  "shield_legionary": {
+   "art": "mythic_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/mythic_melee/idle/blue/idle_00.png"
+  },
+  "spec_ops_infiltrator": {
+   "art": "orbital_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/orbital_melee/idle/blue/idle_00.png"
+  },
+  "star_lancer": {
+   "art": "orbital_ranged",
+   "crop": [
+    20,
+    1,
+    52,
+    33
+   ],
+   "source": "game/assets/units/orbital_ranged/idle/blue/idle_00.png"
+  },
+  "steam_tank": {
+   "art": "arcane_siege",
+   "crop": [
+    16,
+    1,
+    48,
+    33
+   ],
+   "source": "game/assets/units/arcane_siege/idle/blue/idle_00.png"
+  },
+  "stone_slinger": {
+   "art": "mythic_ranged",
+   "crop": [
+    16,
+    1,
+    48,
+    33
+   ],
+   "source": "game/assets/units/mythic_ranged/idle/blue/idle_00.png"
+  },
+  "street_samurai": {
+   "art": "orbital_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/orbital_melee/idle/blue/idle_00.png"
+  },
+  "titan_walker": {
+   "art": "orbital_siege",
+   "crop": [
+    16,
+    1,
+    48,
+    33
+   ],
+   "source": "game/assets/units/orbital_siege/idle/blue/idle_00.png"
+  },
+  "trench_raider": {
+   "art": "arcane_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/arcane_melee/idle/blue/idle_00.png"
+  },
+  "void_knight": {
+   "art": "orbital_melee",
+   "crop": [
+    18,
+    1,
+    50,
+    33
+   ],
+   "source": "game/assets/units/orbital_melee/idle/blue/idle_00.png"
+  },
+  "war_elephant": {
+   "art": "mythic_siege",
+   "crop": [
+    16,
+    1,
+    48,
+    33
+   ],
+   "source": "game/assets/units/mythic_siege/idle/blue/idle_00.png"
   }
  }
 }
