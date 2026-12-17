@@ -369,7 +369,7 @@ criterion, and a verification method. **The REQ-NG ids below are proposed, not y
 
 | ID (proposed) | Requirement | Acceptance criterion | Verification |
 | --- | --- | --- | --- |
-| REQ-NG01 | Five grades exist, named and ordered as decided | The ladder has exactly five grades in the decided order (D1), with the third as the default (D2) | `difficulty` suite: five tiers, names read from the spec, default is the locked rung |
+| REQ-NG01 | Five grades exist, named and ordered as decided | The ladder has exactly five grades in the decided order (D1), with the second as the default (D2) | `difficulty` suite: five tiers, names read from the spec, default is the locked rung |
 | REQ-NG02 | The ladder is monotone rung by rung | Easy to Impossible: `think_interval_seconds` and `hesitation_chance` non-increasing, `income_scale` and `max_turrets` non-decreasing, `min_army_before_era_up` non-increasing | `difficulty` suite monotonicity check |
 | REQ-NG03 | A grade is a decision, not a health multiplier | The same seed and grade replay to an identical fingerprint; a different grade is a different match; the player's income is identical across grades while the AI's differs | `difficulty` suite determinism and economy checks |
 | REQ-NG04 | Impossible resists weak play to the end | A naive scripted player does not beat Impossible; single-unit spam does not beat Impossible; the match is decided on a base, not the clock | per-grade whole-match sims on seeds 11/23/37 |

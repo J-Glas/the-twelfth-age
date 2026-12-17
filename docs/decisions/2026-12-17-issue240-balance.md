@@ -34,8 +34,8 @@ report; they are intentionally not copied into this Markdown file.
 - before/after mega stat rows and real-Battle duel results for passive defence, equivalent
   cost army, army plus turret, and both special-supported variants;
 - time-to-kill, time to first hit and base damage before the mega dies or the match ends.
-
-The focused suites are `balance`, `difficulty` and `mega_balance`. The mega evidence uses
+- The passive scenario uses a 10%-health base to model an underbuilt defence; supported
+  scenarios use a full-health base. are `balance`, `difficulty` and `mega_balance`. The mega evidence uses
 the same fixed 60 Hz Battle step as the game and three deterministic seeds.
 
 ## Coordination

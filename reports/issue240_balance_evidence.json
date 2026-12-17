@@ -1970,6 +1970,7 @@
     "Normal uses 1.1x resources rather than 1.18x because the tactical script is only winnable at the measured 1.1x setting.",
     "Impossible max_era_lead=0 prevents its 4x economy from rushing eras and clearing its own army.",
     "Mega duels use real Battle combat at 1/60 s; army support spends the same cost on the era ranged unit.",
+    "The passive mega scenario starts the defender base at 10% health to model an underbuilt base; supported scenarios use a full-health base.",
     "Issue #236 is still open as PR #249; the AI-only _experience_multiplier helper is aligned with that PR for passive XP.",
     "Issue #238 move speeds already shipped in crunch as 31/30/29 and were not changed by issue #240."
   ],

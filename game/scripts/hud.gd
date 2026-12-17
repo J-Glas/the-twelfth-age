@@ -1690,7 +1690,7 @@ func _refresh() -> void:
 		era_label, int(player["supplies"]), xp, int(player["base_health"]),
 		int(player["base_max_health"])]) if touch_ui() else \
 		"YOU  %s    GOLD %d    %s    ARMY %d/%d    BASE %d/%d" % [
-		era_label, int(player["supplies"]), xp, int(player["units"]),
+		era_label, int(player["supplies"]), xp, battle.population(Battle.SIDE_PLAYER),
 		battle.population_cap(), int(player["base_health"]),
 		int(player["base_max_health"])]
 	_player_info.add_theme_color_override("font_color",
@@ -1704,7 +1704,7 @@ func _refresh() -> void:
 		enemy_era_label, int(enemy["supplies"]), enemy_xp, int(enemy["base_health"]),
 		int(enemy["base_max_health"])]) if touch_ui() else \
 		"ENEMY  %s    GOLD %d    %s    ARMY %d/%d    BASE %d/%d" % [
-		enemy_era_label, int(enemy["supplies"]), enemy_xp, int(enemy["units"]),
+		enemy_era_label, int(enemy["supplies"]), enemy_xp, battle.population(Battle.SIDE_ENEMY),
 		battle.population_cap(), int(enemy["base_health"]),
 		int(enemy["base_max_health"])]
 	_refresh_era_button()

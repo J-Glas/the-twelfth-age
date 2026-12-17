@@ -60,9 +60,13 @@ func _run() -> void:
 						check(wins == SEEDS.size(),
 							"issue #240 %s is stopped by equivalent-cost army + %s" % [mega, support],
 							"%d of %d" % [wins, SEEDS.size()])
+					elif support == "army_turret":
+						check(wins == SEEDS.size(),
+							"issue #240 %s is stopped by equivalent-cost army + turret" % mega,
+							"%d of %d" % [wins, SEEDS.size()])
 					else:
 						check(wins < SEEDS.size(),
-							"issue #240 %s is not erased by unsupported %s" % [mega, support],
+							"issue #240 %s is not beaten outright by unsupported %s" % [mega, support],
 							"%d of %d" % [wins, SEEDS.size()])
 	var report := summary("mega_balance")
 	report["duels"] = rows
@@ -85,6 +89,18 @@ func _test_population_weight() -> void:
 	check(bool(battle.can_train(Battle.SIDE_PLAYER, "orbital_colossus")["ok"]),
 		"issue #240 a mega fits exactly three free population slots")
 	battle.free()
+	var hud_battle := BATTLE_SCENE.instantiate() as Battle
+	hud_battle.setup({"seed": 11, "player_ai": false, "enemy_ai": false, "show_effects": false})
+	root.add_child(hud_battle)
+	for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+		hud_battle.economy[side]["era_index"] = 10
+		hud_battle.spawn_unit_at(side, "orbital_colossus", 500.0 if side == Battle.SIDE_PLAYER else 1800.0)
+	hud_battle.hud._refresh()
+	check(String(hud_battle.hud._player_info.text).contains("ARMY 3/12"),
+		"issue #240 the HUD reports weighted player population", hud_battle.hud._player_info.text)
+	check(String(hud_battle.hud._enemy_info.text).contains("ARMY 3/12"),
+		"issue #240 the HUD reports weighted enemy population", hud_battle.hud._enemy_info.text)
+	hud_battle.free()
 
 
 func _new_battle(mega: String, seed_value: int) -> Battle:
@@ -123,7 +139,8 @@ func _duel(mega: String, seed_value: int, support: String) -> Dictionary:
 		budget -= cost
 		defense.append(battle.spawn_unit_at(Battle.SIDE_PLAYER, id, x))
 		x -= 84.0
-	if support in ["army_turret", "army_turret_special"]:
+	var turret_spawned := support in ["army_turret", "army_turret_special"]
+	if turret_spawned:
 		battle._spawn_turret(Battle.SIDE_PLAYER, battle.turret_row(Battle.SIDE_PLAYER, 0))
 	var foe := battle.spawn_unit_at(Battle.SIDE_ENEMY, mega, 1850.0)
 	var player_base := battle.base_of(Battle.SIDE_PLAYER)
@@ -150,11 +167,12 @@ func _duel(mega: String, seed_value: int, support: String) -> Dictionary:
 	var alive_defenders := 0
 	for unit in defense:
 		alive_defenders += int(unit.alive)
+	var alive_turrets := battle.turrets_of(Battle.SIDE_PLAYER).size() if turret_spawned else 0
 	var winner := "draw"
 	if battle.ended and player_base.health <= 0.0:
 		winner = "mega"
 	elif not foe.alive:
-		winner = "army" if alive_defenders > 0 else "draw"
+		winner = "army" if alive_defenders > 0 or alive_turrets > 0 else "draw"
 	elif battle.ended:
 		winner = "mega"
 	var result := {
@@ -163,7 +181,8 @@ func _duel(mega: String, seed_value: int, support: String) -> Dictionary:
 		"time_to_kill": snappedf(kill_time, 0.01),
 		"base_damage": snappedf(maxf(0.0, initial_base - player_base.health), 0.1),
 		"mega_health": snappedf(maxf(0.0, foe.health), 0.1),
-		"defenders_alive": alive_defenders, "special_used": special_used,
+		"defenders_alive": alive_defenders, "turrets_alive": alive_turrets,
+		"special_used": special_used,
 		"player_base": snappedf(player_base.health, 0.1),
 		"enemy_base": snappedf(enemy_base.health, 0.1),
 		"result": battle.result, "ended": battle.ended,

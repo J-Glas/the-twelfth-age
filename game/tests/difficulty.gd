@@ -30,7 +30,7 @@ extends "res://tests/test_harness.gd"
 ## cannot tell a naive player from a spammer, it is not a ladder.
 ##
 ## Claim 4 is the Spass-Check of issue #18 and the pacing gate of issue #25. It is deliberately a
-## measurement and not an opinion: an era-saving script plays the default tier across five seeds,
+## measurement and not an opinion: a tactical script plays the default tier across five seeds,
 ## and the match has to resolve on a destroyed base inside the 10-15 minute (600-900 s) band,
 ## with the player reaching Era 1 partway through and both sides actively fighting.
 
@@ -142,7 +142,7 @@ func _spec_tier_names() -> Array:
 func _locked_default_tier() -> Dictionary:
 	## The default tier the owner locked, read out of docs/factory/BETA_DECISIONS.md.
 	## The line there is: "- **Difficulty**: 5 tiers (`Easy` to `Impossible`), default
-	## Tier 3 (`Harder`)." The number and the name in brackets are both taken from the file,
+	## Tier 2 (`Normal`)." The number and the name in brackets are both taken from the file,
 	## so a decision that moves the default is a red suite until the data follows it.
 	var path := ProjectSettings.globalize_path("res://").path_join(DECISIONS_PATH)
 	if not FileAccess.file_exists(path):
@@ -205,7 +205,7 @@ func _test_ladder_is_the_specs() -> void:
 		_data.difficulty_default())
 
 	# The default is an owner decision and not a programmer's guess
-	# (docs/factory/BETA_DECISIONS.md: "default Tier 3 (Harder)"). The decision file is read
+	# (docs/factory/BETA_DECISIONS.md: "default Tier 2 (Normal)"). The decision file is read
 	# and the data is compared with it, so a default that drifts back to the middle rung of a
 	# list is caught here instead of on the owner's first launch.
 	var locked := _locked_default_tier()

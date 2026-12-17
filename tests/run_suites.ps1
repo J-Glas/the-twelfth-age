@@ -267,7 +267,7 @@ try {
             'difficulty' {
                 # The five-tier ladder (docs/GAME_DESIGN_SPEC.md §3, WP3). Deterministic and
                 # headless: it plays whole scripted matches on every rung and compares the
-                # results, so it is slow by design (four tiers x three seeds x one AI).
+                # results, so it is slow by design (whole matches across five tiers and policies).
                 $harness = Join-Path $root 'game/tests/difficulty.gd'
                 if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
                 elseif (-not (Test-Path $harness)) {
