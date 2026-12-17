@@ -112,6 +112,18 @@ func _test_runtime(data: GameData, era_index: int) -> void:
 			check(heavy_scale > normal_scale,
 				"issue-241 era %d side %d mega turret is visibly larger" % [era_index, side],
 				"%.3f vs %.3f" % [heavy_scale, normal_scale])
+		if side == Battle.SIDE_PLAYER and turrets.size() == 3:
+			var turret = turrets[0]
+			battle._fire(turret, battle.bases[Battle.SIDE_ENEMY])
+			battle._release_attack(turret)
+			var shot = battle.projectiles.back()
+			check(absf(float(shot["x"]) - turret.x) < 0.01
+				and absf(float(shot["y"]) - turret.fire_y) < 0.01,
+				"issue-241 era %d keeps the projectile simulation origin unchanged" % era_index)
+			check(shot["node"].position.is_equal_approx(Vector2(
+				turret.node.position.x, turret.fire_y)),
+				"issue-241 era %d launches the visible shot from the mount barrel" % era_index,
+				str(shot["node"].position))
 	battle.free()
 
 
