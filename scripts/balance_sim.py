@@ -965,9 +965,8 @@ class BalanceSimulation:
         enemy_base_x = float(battlefield["enemy_base_x" if side == 0 else "player_base_x"])
         direction = 1.0 if side == 0 else -1.0
         slot = self._free_turret_slot(side)
-        offset = float(battlefield["turret_slot_offset"])
-        spacing = float(battlefield["turret_slot_spacing"])
-        turret_x = base_x + direction * (offset - spacing * slot)
+        combat_offsets = battlefield["turret_combat_offsets"]
+        turret_x = base_x + direction * float(combat_offsets[slot])
         base_gap_cap = abs(enemy_base_x - turret_x) \
             - (float(battlefield["base_radius"]) + float(battlefield["turret_radius"])) - 1.0
         entity = Fighter(

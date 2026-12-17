@@ -12,6 +12,7 @@ extends SceneTree
 ## so strikes and hit FX are on screen. Both side AIs stay off and era XP is
 ## cleared each frame, so the era, background and camera stay put for the
 ## whole capture; assemble the PNGs into preview/<head>.mp4 with FFmpeg.
+## --unit-id=<id> instead isolates one unit in its own era for movement evidence.
 ##
 ## Run (PowerShell, Windows Godot console):
 ##   tools/godot/Godot_v4.7.2-stable_win64_console.exe --path game --fixed-fps 60 \
@@ -30,6 +31,7 @@ var _special_at := 360
 var _special_done := false
 var _outdir := ""
 var _center_camera := 0.0
+var _unit_id := ""
 
 
 func _process(_delta: float) -> bool:
@@ -41,7 +43,7 @@ func _process(_delta: float) -> bool:
 	for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
 		if _battle.era_index(side) >= 0:
 			_battle.economy[side]["experience"] = 0.0
-	if not _special_done and _frame >= _special_at:
+	if not _special_done and _special_at >= 0 and _frame >= _special_at:
 		_special_done = true
 		_battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
 		_battle.economy[Battle.SIDE_PLAYER]["special_cooldown"] = 0.0
@@ -63,6 +65,8 @@ func _start() -> bool:
 			seconds = float(arg.split("=")[1])
 		elif arg.begins_with("--special-at="):
 			_special_at = int(arg.split("=")[1])
+		elif arg.begins_with("--unit-id="):
+			_unit_id = arg.split("=", true, 1)[1]
 	_total_frames = int(seconds * 60.0)
 	if _outdir == "" or DisplayServer.get_name() == "headless":
 		push_error("MP4 capture requires a rendering display and --outdir")
@@ -78,10 +82,19 @@ func _start() -> bool:
 	_started = true
 	var center := _battle.lane_width() * 0.5
 	_center_camera = _battle.camera_min() + (_battle.camera_max() - _battle.camera_min()) * 0.5
-	var lineup := [["club_bearer", 140.0], ["stone_slinger", 250.0], ["cave_brute", 360.0]]
-	for entry in lineup:
-		_battle.spawn_unit_at(Battle.SIDE_PLAYER, str(entry[0]), center - float(entry[1]))
-		_battle.spawn_unit_at(Battle.SIDE_ENEMY, str(entry[0]), center + float(entry[1]))
+	if _unit_id != "":
+		var target_era := int(_battle.data.unit(_unit_id).get("era_index", 0))
+		for side in Battle.SIDES:
+			while _battle.era_index(side) < target_era:
+				_battle.economy[side]["experience"] = _battle.era_advance_experience(side)
+				if not _battle.advance_era(side):
+					break
+		_battle.spawn_unit_at(Battle.SIDE_PLAYER, _unit_id, center - 220.0)
+	else:
+		var lineup := [["club_bearer", 140.0], ["stone_slinger", 250.0], ["cave_brute", 360.0]]
+		for entry in lineup:
+			_battle.spawn_unit_at(Battle.SIDE_PLAYER, str(entry[0]), center - float(entry[1]))
+			_battle.spawn_unit_at(Battle.SIDE_ENEMY, str(entry[0]), center + float(entry[1]))
 	_battle.set_camera_x(_center_camera)
 	_battle._apply_camera()
 	print("gif capture started: center=%0.1f camera=%0.1f frames=%d every=%d" % [

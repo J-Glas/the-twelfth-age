@@ -86,8 +86,11 @@ func handle_key_code(code: int) -> bool:
 \tif code == KEY_MINUS:
 \t\tbattle.set_game_speed(battle.time_scale - 0.25)
 \t\treturn true
-\tif code == KEY_E:
+\tif code == KEY_T:
 \t\t_buy_turret(2)
+\t\treturn true
+\tif code == KEY_E:
+\t\t_sell_turret()
 \t\treturn true
 \treturn false
 """
@@ -95,7 +98,7 @@ func handle_key_code(code: int) -> bool:
 GOOD_SHORTCUTS = """
 const BINDINGS := {
 \t"train_1": KEY_1, "train_2": KEY_2, "train_3": KEY_3, "train_4": KEY_4,
-\t"turret_1": KEY_Q, "turret_2": KEY_W, "turret_3": KEY_E,
+\t"turret_1": KEY_Q, "turret_2": KEY_W, "turret_3": KEY_T, "sell": KEY_E,
 \t"speed_down": KEY_MINUS, "speed_up": KEY_EQUAL,
 \t"pause": KEY_SPACE, "advance": KEY_ENTER,
 }
@@ -114,6 +117,9 @@ func handle_key_code(code: int) -> bool:
 \t\treturn true
 \tif code == Shortcuts.BINDINGS["speed_up"]:
 \t\t_adjust_speed(1)
+\t\treturn true
+\tif code == Shortcuts.BINDINGS["sell"]:
+\t\t_sell_turret()
 \t\treturn true
 \tfor slot in range(3):
 \t\tif code == Shortcuts.BINDINGS["turret_%d" % (slot + 1)]:
@@ -138,7 +144,7 @@ def good_balance() -> dict:
     return {
         "recruitment": {
             "shortcut_keys": ["1", "2", "3", "4"],
-            "turret_shortcut_keys": ["Q", "W", "E"],
+            "turret_shortcut_keys": ["Q", "W", "T"],
             "card_min_width": 132,
         },
         "battlefield": {"hud_bottom_panel_height": 128},
@@ -312,7 +318,7 @@ class ShortcutsTest(unittest.TestCase):
     def test_wrong_declared_keys_fail(self) -> None:
         balance = good_balance()
         balance["recruitment"]["shortcut_keys"] = ["1", "2", "3"]
-        balance["recruitment"]["turret_shortcut_keys"] = ["Q", "W", "T"]
+        balance["recruitment"]["turret_shortcut_keys"] = ["Q", "W", "E"]
         result = cic.evaluate_shortcuts(balance, GOOD_HUD_KEYS)
         self.assertEqual(result["status"], "FAIL")
 
