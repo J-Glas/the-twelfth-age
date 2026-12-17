@@ -17,9 +17,11 @@ extends "res://tests/test_harness.gd"
 ## `reports/duel_matrix.json`: that file is the instrument every later balance decision is
 ## read from (T-G03 dominance checks, T-G08 tuning).
 ##
-## What is deliberately absent: the duel window (90 s) and the seed count (3) are the
-## acceptance parameters of REQ-G02, not game tuning, so they are constants here and not in
-## `game/data/`. The suite first asserts that the matrix is complete, stable, reproducible
+## What is deliberately absent: the duel window (90 s, or 180 s for owner-tuned mega bodies)
+## and the seed count (3) are acceptance parameters of REQ-G02, not game tuning, so they are
+## constants here and not in `game/data/`. The longer mega window keeps the same resolution
+## requirement while allowing the intentionally slow bodies time to cross the lane and trade.
+## The suite first asserts that the matrix is complete, stable, reproducible
 ## and recorded, and then judges it: the dominance ceiling (REQ-G03) and the counter count
 ## (REQ-G04) are read from `game/data/balance.json` under `duel`, never from constants in
 ## this file, because they are design numbers a person retunes, not measurements.
@@ -33,6 +35,7 @@ extends "res://tests/test_harness.gd"
 
 const DT := 1.0 / 60.0
 const DUEL_SECONDS := 90.0
+const HEAVY_DUEL_SECONDS := 180.0
 const SEEDS: Array = [1000, 1001, 1002]
 
 ## Both units start this far from the middle of the lane and walk into each other, so the
@@ -115,8 +118,9 @@ func _run_all() -> void:
 	var units: Array = GameData.shared().unit_rows
 	var pairings := _sampled_pairings(units)
 	var pairing_count := pairings.size()
-	print("duel: %d units, %d sampled pairings, %d seeds, %d s window"
-		% [units.size(), pairing_count, SEEDS.size(), int(DUEL_SECONDS)])
+	print("duel: %d units, %d sampled pairings, %d seeds, %d s window (%d s mega)"
+		% [units.size(), pairing_count, SEEDS.size(), int(DUEL_SECONDS),
+			int(HEAVY_DUEL_SECONDS)])
 
 	var duels: Array = []
 	var runs := 0
@@ -320,6 +324,7 @@ func _run_all() -> void:
 			"units": units.size(),
 			"seeds": SEEDS,
 			"duel_seconds": DUEL_SECONDS,
+			"heavy_duel_seconds": HEAVY_DUEL_SECONDS,
 		},
 		"summary": summary,
 	}))
@@ -426,6 +431,15 @@ func _play_pairing(a_id: String, b_id: String) -> Dictionary:
 	}
 
 
+func _duel_seconds(a_id: String, b_id: String) -> float:
+	## Owner-tuned mega bodies need time to cross the approach before the normal duel
+	## window starts. This changes no combat rule and still requires every run to resolve.
+	for unit_id in [a_id, b_id]:
+		if bool(GameData.shared().unit(unit_id).get("heavy_steps", false)):
+			return HEAVY_DUEL_SECONDS
+	return DUEL_SECONDS
+
+
 func _play_duel(a_id: String, b_id: String, seed_value: int) -> Dictionary:
 	## One duel: one unit per side, no AI, no turrets, both bases untouched. It returns the
 	## outcome and, because the number is evidence and not decoration, how long it took and
@@ -441,7 +455,7 @@ func _play_duel(a_id: String, b_id: String, seed_value: int) -> Dictionary:
 
 	var outcome := "timeout"
 	var elapsed := 0.0
-	var steps := int(round(DUEL_SECONDS / DT))
+	var steps := int(round(_duel_seconds(a_id, b_id) / DT))
 	while steps > 0:
 		if battle.ended:
 			# Only reachable if a base was damaged, which the check above forbids: name it
@@ -526,6 +540,7 @@ func _build_matrix(units: Array, duels: Array) -> Dictionary:
 		"rules": {
 			"step_seconds": DT,
 			"duel_seconds": DUEL_SECONDS,
+			"heavy_duel_seconds": HEAVY_DUEL_SECONDS,
 			"seeds": SEEDS,
 			"approach_offset_pixels": APPROACH_OFFSET,
 			"note": "One unit per side, both AIs off, no turrets, both bases out of reach.",

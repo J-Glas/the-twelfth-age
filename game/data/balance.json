@@ -140,10 +140,10 @@
   "_about": "AI tuning. The AI uses the same purchase and era rules as the player (D52); only this policy differs. `hesitation_chance` makes two otherwise identical AIs diverge instead of trading units at the exact midpoint until the time limit."
  },
  "animation": {
-  "_about": "Playback speeds for the cycles whose timing is a free choice, as multiples of the manifest's frames_per_second. The attack cycle is deliberately absent: its duration is the unit's own attack_interval, so the swing ends exactly when the unit may strike again (REQ-G05). blend_seconds only fades the outgoing visual frame; it never changes cycle speed or combat timing.",
+  "_about": "Playback speeds for free-timed cycles use multiples of the manifest's frames_per_second. Walk frame rate is derived from move_speed / walk_stride_length so the feet track the ground. The attack cycle is deliberately absent: its duration is the unit's own attack_interval, so the swing ends exactly when the unit may strike again (REQ-G05). blend_seconds only fades the outgoing visual frame; it never changes cycle speed or combat timing.",
   "blend_seconds": 0.12,
   "idle_speed_scale": 0.6,
-  "walk_speed_scale": 1.2,
+  "walk_stride_length": 64,
   "hit_speed_scale": 1.0,
   "death_speed_scale": 0.8
  },
@@ -365,9 +365,10 @@
   "era_banner_seconds": 2.0
  },
  "visuals": {
-  "_about": "The visual settings a match starts with. They are options, not rules: the field shakes, flashes and throws dust because these say so, and turning one off changes nothing a hit box, a roll or a health pool depends on (REQ-L04). screen_shake, hit_flash and projectile_trails are on/off; shake_scale and particle_scale multiply, so a player who wants a calmer field can turn the motion down without losing what a hit tells them.",
+  "_about": "The visual settings a match starts with. They are options, not rules: the field shakes, flashes and throws dust because these say so, and turning one off changes nothing a hit box, a roll or a health pool depends on (REQ-L04). screen_shake, hit_flash and projectile_trails are on/off; shake_scale and particle_scale multiply, and heavy_step_shake_px is the subtle mega-footfall impulse, so a player who wants a calmer field can turn the motion down without losing what a hit tells them.",
   "screen_shake": true,
   "shake_scale": 1.0,
+  "heavy_step_shake_px": 0.65,
   "hit_flash": true,
   "projectile_trails": true,
   "particle_scale": 1.0

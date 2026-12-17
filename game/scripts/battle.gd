@@ -87,6 +87,9 @@ class Fighter extends RefCounted:
 	var attack_range: float = 0.0
 	var attack_interval: float = 1.0
 	var move_speed: float = 0.0
+	var stride_length: float = 64.0
+	var heavy_steps: bool = false
+	var footstep_x: float = 0.0
 	var projectile: bool = false
 	var projectile_speed: float = 0.0
 	var splash_radius: float = 0.0
@@ -2538,6 +2541,10 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.attack_range = float(row.get("attack_range", 6))
 	f.attack_interval = float(row.get("attack_interval", 1.2))
 	f.move_speed = float(row.get("move_speed", 50))
+	f.stride_length = float(row.get("stride_length",
+		data.balance_number("animation", "walk_stride_length", 64.0)))
+	f.heavy_steps = bool(row.get("heavy_steps", false))
+	f.footstep_x = f.x
 	f.projectile = bool(row.get("projectile", false))
 	f.projectile_speed = float(row.get("projectile_speed", 400))
 	f.splash_radius = float(row.get("splash_radius", 0))
@@ -2563,6 +2570,7 @@ func spawn_unit_at(side: int, unit_id: String, x: float) -> Fighter:
 	_spawn_unit(side, unit_id)
 	var f: Fighter = entities[entities.size() - 1]
 	f.x = x
+	f.footstep_x = x
 	if f.node != null:
 		f.node.position = Vector2(f.x, _ground_y - _unit_height)
 		_assign_unit_depth(f)
@@ -3017,6 +3025,13 @@ func _cycle_speed(unit_id: String, cycle: String, frame_count: int, base_fps: fl
 		var interval := float(data.unit(unit_id).get("attack_interval", 0.0))
 		if interval > 0.0 and frame_count > 0:
 			return float(frame_count) / interval
+	elif cycle == "walk":
+		var row := data.unit(unit_id)
+		var speed := float(row.get("move_speed", 0.0))
+		var stride := float(row.get("stride_length",
+			data.balance_number("animation", "walk_stride_length", 64.0)))
+		if speed > 0.0 and stride > 0.0 and frame_count > 0:
+			return float(frame_count) * speed / stride
 	var scale := data.balance_number("animation", "%s_speed_scale" % cycle, 1.0)
 	return max(base_fps * scale, 0.001)
 
@@ -3679,19 +3694,30 @@ func _contact_shadow(f: Fighter) -> Node2D:
 
 
 func _spawn_footfall(f: Fighter) -> void:
-	## A marching line has to touch the ground. One puff per unit every three quarters of a
-	## second: enough to read as walking, far below the effect budget's ceiling when the whole
-	## lane is moving, and charged against it like any other effect.
-	var last: float = float(_footstep_at.get(f.uid, -10.0))
-	if match_time - last < 0.75:
-		return
+	## Ordinary bodies use a gentle timer. Mega bodies plant one foot every half stride, so
+	## their dust and subtle shake follow the readable step instead of racing ahead of it.
+	var ready := false
+	if f.heavy_steps:
+		ready = absf(f.x - f.footstep_x) + 0.001 >= f.stride_length * 0.5
+		if not ready:
+			return
+		f.footstep_x = f.x
+	else:
+		var last: float = float(_footstep_at.get(f.uid, -10.0))
+		ready = match_time - last >= 0.75
+		if not ready:
+			return
 	_footstep_at[f.uid] = match_time
 	if _audio != null:
 		# The pack's own take for the era's material, and its own cooldown keeps a marching
 		# line from turning into a rattle.
 		_audio.play("footstep", 0.05)
+	if f.heavy_steps and reduced_motion:
+		return
 	var toward: float = -8.0 if f.side == SIDE_PLAYER else 8.0
 	_spawn_effect(FX_FOOTFALL, f.x + toward, _ground_y - 3.0, _dust_colour())
+	if f.heavy_steps:
+		_kick(data.balance_number("visuals", "heavy_step_shake_px", 0.0))
 
 
 func _spawn_structure_hit(target: Fighter) -> void:
@@ -4078,7 +4104,7 @@ func _sync_views() -> void:
 					var phase := minf(f.death_timer / 0.8, 0.99999)
 					if cycle == "walk":
 						var forward := travel if f.side == SIDE_PLAYER else -travel
-						f.walk_phase = fposmod(f.walk_phase + forward / (_unit_height * 0.5), 1.0)
+						f.walk_phase = fposmod(f.walk_phase + forward / f.stride_length, 1.0)
 						phase = f.walk_phase
 					var pose := phase * count
 					f.anim.set_frame_and_progress(floori(pose), fmod(pose, 1.0))
