@@ -1,0 +1,79 @@
+name: Windows test (TTA)
+
+# Real Windows verification for The Twelfth Age:
+# Godot 4.7.2 export -> fresh-folder --selftest inside the shipped .exe
+# -> rendered screenshot -> ZIP + logs + screenshots as artifacts.
+# No publishing, no secrets, read-only token.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "game/**"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/windows-test.yml"
+  push:
+    branches: [master]
+    paths:
+      - "game/**"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/windows-test.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot 4.7.2 + export templates
+        uses: actions/cache@v4
+        with:
+          path: tools/godot
+          key: godot-4.7.2-windows-${{ hashFiles('scripts/bootstrap.ps1', 'scripts/fetch_export_templates.ps1') }}
+
+      - name: Install Godot (project-local, pinned)
+        shell: pwsh
+        run: |
+          ./scripts/bootstrap.ps1 -Step godot
+          ./scripts/fetch_export_templates.ps1
+
+      - name: Build Windows ZIP + fresh-folder selftest
+        shell: pwsh
+        run: |
+          ./scripts/package_windows_zip.ps1 2>&1 | Tee-Object -FilePath package.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Rendered screenshot (real renderer, not headless)
+        shell: pwsh
+        run: |
+          ./scripts/shoot.ps1 -Out ci-battle.png 2>&1 | Tee-Object -FilePath shoot.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path reports/screenshots/ci-battle.png)) {
+            Write-Error "Screenshot was not produced"
+            exit 1
+          }
+
+      - name: Upload build, logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tta-windows-${{ github.sha }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            **/*win64.zip
+            **/*win64.zip.sha256
+            **/*win64.manifest.json
+            reports/screenshots/ci-*.png
+            package.log
+            shoot.log
