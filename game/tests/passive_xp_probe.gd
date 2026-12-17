@@ -91,10 +91,13 @@ func _test_passive_zero_combat_both_sides() -> void:
 
 
 func _test_ai_scale_applies() -> void:
-	# The initiate tier's explicit experience_scale (0.75) controls passive XP;
-	# income_scale remains the separate supply knob (issue #236).
+	# The selected tier's explicit experience_scale controls passive XP;
+	# income_scale remains the separate supply knob (issue #236). Keep the
+	# era special on cooldown so this zero-combat measurement cannot gain
+	# combat XP from an AI-fired special under the current difficulty ladder.
 	var battle = new_battle({"no_hud": true, "enemy_ai": true,
 		"difficulty": "initiate"})
+	battle.economy[Battle.SIDE_ENEMY]["special_cooldown"] = 9999.0
 	var rate := _rate(battle)
 	var scale := float(battle.difficulty().get("experience_scale", 1.0))
 	_step_seconds(battle, 5.0)
