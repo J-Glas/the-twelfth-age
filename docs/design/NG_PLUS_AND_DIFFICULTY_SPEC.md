@@ -411,7 +411,6 @@ the same family) each scripted player wins.
 | --- | --- | --- |
 | Easy | ~100% | ~100% |
 | Normal | majority (most seeds) | ~100% |
-| Normal (default) | hard but winnable | tactics improve the baseline |
 | Harder | loses (near 0%) | spam loses |
 | Nightmare | loses (0%) | a minority |
 | Impossible | ~0% | a low rate |

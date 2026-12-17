@@ -301,13 +301,12 @@ func _test_ladder_is_the_specs() -> void:
 			check(int(tier.get("max_era_lead", _data.era_count())) == 0,
 				"issue #240 Impossible spends its resource lead on armies, not era rushing",
 				str(tier.get("max_era_lead", _data.era_count())))
-		if id in ["tactician", "grandmaster"]:
-			check(String(tier.get("blurb", "")).contains("%.1fx" % float(values[0])),
-				"issue #240 %s states its English resource multiplier" % id,
-				String(tier.get("blurb", "")))
-			check(String(tier.get("blurb_de", "")).contains("%.1fx" % float(values[0])),
-				"issue #240 %s states its German resource multiplier" % id,
-				String(tier.get("blurb_de", "")))
+		check(String(tier.get("blurb", "")).contains("%.1fx" % float(values[0])),
+			"issue #240 %s states its English resource multiplier" % id,
+			String(tier.get("blurb", "")))
+		check(String(tier.get("blurb_de", "")).contains("%.1fx" % float(values[0])),
+			"issue #240 %s states its German resource multiplier" % id,
+			String(tier.get("blurb_de", "")))
 
 
 # --- 2. a tier is a decision -------------------------------------------------------------
@@ -589,24 +588,30 @@ func _record_difficulty(tier_id: String, policy: String, matches: Array, seeds: 
 
 func _test_progression() -> void:
 	var seeds := [11, 23, 37]
-	var initiate := []
-	var grandmaster := []
-	var grandmaster_spam := []
-	var tactician_spam := []
-	var harder_spam := []
-	var normal_tactical := []
+	var initiate: Array = []
+	var grandmaster: Array = []
+	var grandmaster_spam: Array = []
+	var tactician_spam: Array = []
+	var harder_spam: Array = []
+	var normal_basic: Array = []
+	var tactician_basic: Array = []
+	var normal_tactical: Array = []
 	for seed_value in seeds:
 		initiate.append(_play_match("initiate", int(seed_value), "basic"))
 		grandmaster.append(_play_match("grandmaster", int(seed_value), "basic"))
 		grandmaster_spam.append(_play_match("grandmaster", int(seed_value), "spam"))
 		tactician_spam.append(_play_match("tactician", int(seed_value), "spam"))
 		harder_spam.append(_play_match("veteran", int(seed_value), "spam"))
+		normal_basic.append(_play_match("soldier", int(seed_value), "basic"))
+		tactician_basic.append(_play_match("tactician", int(seed_value), "basic"))
 		normal_tactical.append(_play_match("soldier", int(seed_value), "tactical"))
 	_record_difficulty("initiate", "basic", initiate, seeds)
 	_record_difficulty("grandmaster", "basic", grandmaster, seeds)
 	_record_difficulty("grandmaster", "spam", grandmaster_spam, seeds)
 	_record_difficulty("tactician", "spam", tactician_spam, seeds)
 	_record_difficulty("veteran", "spam", harder_spam, seeds)
+	_record_difficulty("soldier", "basic", normal_basic, seeds)
+	_record_difficulty("tactician", "basic", tactician_basic, seeds)
 	_record_difficulty("soldier", "tactical", normal_tactical, seeds)
 	var tactical_wins := 0
 	for match in normal_tactical:
