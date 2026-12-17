@@ -123,10 +123,11 @@ var _attrition_warned: bool = false
 var _gold_flash_timer: float = 0.0
 var _accent_flash_timer: float = 0.0
 ## The event log (REQ-I04): the last few announcements the match made, one line each,
-## newest on top, in a bounded HUD zone below the overview and corner controls. Long
-## lines ellipsize inside that zone instead of growing across the screen or pause sheet.
+## newest on top, in the upper HUD margin below the overview and corner controls. Four
+## compact lines fit in the 58 px zone from y=52 through the open lane's 110 px clearance
+## boundary. Long lines ellipsize inside that zone instead of growing across the screen.
 const EVENT_LOG_LINES := 4
-const EVENT_LOG_HEIGHT := 72.0
+const EVENT_LOG_HEIGHT := 58.0
 var _event_log: VBoxContainer
 var _event_entries: Array = []
 ## The era plate the interface is currently wearing, as the key `UITheme` knows. Empty until
@@ -502,9 +503,7 @@ func _place_corner() -> void:
 		_overview.position = Vector2(overview_left, TOP_EDGE_Y + 4.0)
 		_overview.size = Vector2(maxf(0.0, x - 16.0 - overview_left), 14.0)
 	if _event_log != null and is_instance_valid(_event_log):
-		var log_top := maxf(_overview.position.y + _overview.size.y,
-			_corner.position.y + _corner.size.y) + 8.0
-		_event_log.position = Vector2(overview_left, log_top)
+		_event_log.position = Vector2(overview_left, TOP_EDGE_Y + 26.0)
 		_event_log.size = Vector2(maxf(0.0, view.x - 12.0 - overview_left),
 			EVENT_LOG_HEIGHT)
 
@@ -1291,12 +1290,12 @@ func _build_era_cue() -> Control:
 
 
 func _build_event_log() -> VBoxContainer:
-	## A capped, mouse-transparent HUD zone below the top controls. _place_corner()
-	## owns its responsive rectangle; clipping is only for overlong individual lines,
-	## which end in an ellipsis rather than growing into other HUD elements.
+	## A capped, mouse-transparent HUD zone in the upper margin. _place_corner() owns
+	## its responsive rectangle; clipping is only for overlong individual lines, which
+	## end in an ellipsis rather than growing into other HUD elements.
 	var box := VBoxContainer.new()
 	box.name = "EventLog"
-	box.add_theme_constant_override("separation", 1)
+	box.add_theme_constant_override("separation", 0)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.clip_contents = true
 	box.custom_minimum_size = Vector2(0, EVENT_LOG_HEIGHT)
@@ -1310,7 +1309,7 @@ func _log_event(text: String) -> void:
 	if _event_log == null or not is_instance_valid(_event_log):
 		return
 	var stamped := "%d:%02d  %s" % [int(battle.match_time) / 60, int(battle.match_time) % 60, text]
-	var line := _label(_event_log, stamped, DIM, 12)
+	var line := _label(_event_log, stamped, DIM, 10)
 	line.name = "EventLine"
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.clip_text = true
