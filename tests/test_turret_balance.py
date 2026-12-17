@@ -17,7 +17,7 @@ class TurretBalanceTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.data = balance_sim.load_data()
 
-    def test_turret_dps_stays_below_era_ranged_support(self) -> None:
+    def test_turret_dps_stays_in_support_band(self) -> None:
         for era in self.data["ages"]["eras"]:
             unit_rows = {row["id"]: row for row in self.data["units"]["units"]}
             ranged = next(unit_rows[unit_id] for unit_id in era["units"]
@@ -26,13 +26,18 @@ class TurretBalanceTest(unittest.TestCase):
             for turret_id in era["turrets"]:
                 turret = next(row for row in self.data["structures"]["structures"]
                               if row["id"] == turret_id)
+                dps_ratio = turret["damage"] / turret["attack_interval"] / ranged_dps
                 with self.subTest(turret=turret_id):
-                    self.assertLessEqual(turret["damage"] / turret["attack_interval"],
-                                         ranged_dps * 0.8)
+                    self.assertGreaterEqual(dps_ratio, 0.05)
+                    self.assertLessEqual(dps_ratio, 0.20)
 
-    def test_heavy_turrets_hit_hardest_but_do_not_out_dps_support(self) -> None:
+    def test_heavy_turrets_hit_hardest_in_the_deepest_dps_band(self) -> None:
         structures = {row["id"]: row for row in self.data["structures"]["structures"]}
         for era in self.data["ages"]["eras"]:
+            unit_rows = {row["id"]: row for row in self.data["units"]["units"]}
+            ranged = next(unit_rows[unit_id] for unit_id in era["units"]
+                          if unit_rows[unit_id]["role"] == "ranged")
+            ranged_dps = ranged["damage"] / ranged["attack_interval"]
             rows = [structures[turret_id] for turret_id in era["turrets"]]
             heavy = next(row for row in rows if row["variant"] == "heavy")
             for row in rows:
@@ -40,6 +45,9 @@ class TurretBalanceTest(unittest.TestCase):
                     continue
                 with self.subTest(era=era["id"], turret=row["id"]):
                     self.assertGreaterEqual(heavy["damage"], row["damage"])
+            heavy_dps_ratio = heavy["damage"] / heavy["attack_interval"] / ranged_dps
+            with self.subTest(era=era["id"], turret=heavy["id"]):
+                self.assertLessEqual(heavy_dps_ratio, 0.15)
 
     def test_turret_simulation_uses_effective_range(self) -> None:
         match = balance_sim.BalanceSimulation(self.data, 247, starting_era=0,
