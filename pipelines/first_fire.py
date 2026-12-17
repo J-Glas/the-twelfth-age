@@ -3,14 +3,14 @@
 
 from pathlib import Path
 
-from regenerate_audio import TRACKS, render_music
+from regenerate_audio import TRACKS, render_track
 
 
 def main() -> int:
     output = Path(__file__).resolve().parents[1] / "game" / "score"
     output.mkdir(parents=True, exist_ok=True)
-    for name, bpm, level, bars, ending in TRACKS:
-        payload, metrics = render_music(name, bpm, level, bars, ending)
+    for row in TRACKS:
+        name, (payload, metrics) = render_track(row)
         (output / f"{name}.wav").write_bytes(payload)
         print(f"PASS {name}.wav ({metrics['duration_s']:.2f}s, "
               f"peak {metrics['peak_dbfs']:.2f} dBFS)")

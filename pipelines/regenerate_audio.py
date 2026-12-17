@@ -12,15 +12,21 @@ import hashlib
 import io
 import json
 import math
+import os
+import operator
 import random
 import subprocess
 import sys
 import wave
 from array import array
+from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
+from itertools import islice
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RATE = 44100
+MUSIC_RATE = 22050
 TAU = math.tau
 SCORE_DIR = ROOT / "game" / "score"
 PACK_DIR = ROOT / "assets" / "phase07" / "audio"
@@ -30,29 +36,34 @@ MANIFEST_PATH = PACK_DIR / "SOUND_MANIFEST.json"
 REPORT_PATH = REVIEW_DIR / "report.json"
 TEXT_PAYLOAD_SUFFIXES = frozenset({".json", ".txt"})
 
-TRACKS = (
-    ("menu", 80, 0, 16, False),
-    ("dawn", 104, 1, 24, False),
-    ("empire", 116, 2, 24, False),
-    ("orbit", 128, 3, 24, False),
-    ("victory", 112, 2, 8, True),
-    ("defeat", 84, 2, 8, True),
+MUSIC_DATA = json.loads((ROOT / "game/data/music.json").read_text(encoding="utf-8"))
+TRACKS = tuple(
+    (name, int(row["bpm"]), int(row["level"]), int(row["bars"]), bool(row["ending"]))
+    for name, row in MUSIC_DATA["tracks"].items()
 )
+ERA_TRACK_NAMES = frozenset(MUSIC_DATA["eras"].values())
 SCORE_REVIEW_NAMES = {
-    "menu": "menu.wav",
-    "dawn": "mythic_dawn.wav",
-    "empire": "arcane_empire.wav",
-    "orbit": "orbital.wav",
-    "victory": "victory.wav",
-    "defeat": "defeat.wav",
+    name: (f"eras/{name}_preview.wav" if name in ERA_TRACK_NAMES else f"{name}.wav")
+    for name, *_ in TRACKS
 }
 PACK_MUSIC_SOURCES = {
-    "music_stone_loop": "dawn",
-    "music_classical_loop": "dawn",
-    "music_medieval_loop": "empire",
-    "music_industrial_loop": "empire",
-    "music_futuristic_loop": "orbit",
+    "music_stone_loop": "stone_age",
+    "music_classical_loop": "mythic_dawn",
+    "music_medieval_loop": "arcane_empire",
+    "music_industrial_loop": "industrial_age",
+    "music_futuristic_loop": "cosmic_age",
 }
+COMPAT_SCORE_ALIASES = {
+    "dawn": "stone_age",
+    "empire": "arcane_empire",
+    "orbit": "cosmic_age",
+}
+COMPAT_REVIEW_ALIASES = {
+    "mythic_dawn": "mythic_dawn",
+    "arcane_empire": "arcane_empire",
+    "orbital": "orbital",
+}
+PREVIEW_SECONDS = 30.0
 LEGACY_SOURCES = {
     "ui_click": "sfx/ui/menu_click_01.wav",
     "melee_impact": "sfx/impact/sword_impact_stone_01.wav",
@@ -91,6 +102,20 @@ CHORDS = (
     (-4, 0, 4, 11),
     (-2, 3, 7, 13),
 )
+COUNTER_RIFFS = (
+    (0, 7, 3, 10),
+    (0, 3, 7, 12),
+    (0, 7, 5, 12),
+    (0, 3, 8, 13),
+    (0, 1, 7, 12),
+    (0, 3, 7, 15),
+    (0, 1, 8, 13),
+    (0, 3, 10, 15),
+    (0, 7, 10, 14),
+    (0, 3, 8, 15),
+    (0, 7, 11, 14),
+    (0, 3, 10, 16),
+)
 
 
 def seed_for(label: str) -> int:
@@ -128,6 +153,7 @@ def mix_at(target: list[array], sound: array, at: float, gain: float = 1.0,
             target[1][position] += sample * gain * right
 
 
+@lru_cache(maxsize=256)
 def envelope(size: int, attack: float, release: float, decay: float = 0.0) -> array:
     samples = array("f")
     duration = size / RATE
@@ -139,33 +165,34 @@ def envelope(size: int, attack: float, release: float, decay: float = 0.0) -> ar
     return samples
 
 
+@lru_cache(maxsize=512)
 def tone(size: int, hz: float, kind: str = "sine", attack: float = 0.005,
          release: float = 0.08, decay: float = 0.0, vibrato: float = 0.0,
          phase: float = 0.0) -> array:
     samples = array("f")
     env = envelope(size, attack, release, decay)
+    sin = math.sin
     for index in range(size):
         t = index / RATE
-        p = TAU * hz * t + phase + vibrato * math.sin(TAU * 5.2 * t)
+        p = TAU * hz * t + phase + vibrato * sin(TAU * 5.2 * t)
         if kind == "pluck":
-            value = (math.sin(p) + 0.38 * math.sin(2.0 * p)
-                     + 0.16 * math.sin(3.0 * p) + 0.07 * math.sin(4.01 * p))
+            value = sin(p) + 0.32 * sin(2.0 * p) + 0.12 * sin(3.0 * p)
         elif kind == "pad":
-            value = (math.sin(p * 0.996) + math.sin(p) + math.sin(p * 1.004)) / 3.0
-            value += 0.16 * math.sin(2.002 * p) + 0.07 * math.sin(3.0 * p)
+            value = (sin(p * 0.996) + sin(p) + sin(p * 1.004)) / 3.0
+            value += 0.12 * sin(2.002 * p)
         elif kind == "reed":
-            value = math.sin(p) + 0.22 * math.sin(2.0 * p) + 0.09 * math.sin(3.0 * p)
+            value = sin(p) + 0.22 * sin(2.0 * p) + 0.09 * sin(3.0 * p)
         elif kind == "horn":
-            value = math.tanh(1.25 * math.sin(p) + 0.48 * math.sin(2.0 * p)
-                              + 0.22 * math.sin(3.0 * p))
+            value = math.tanh(1.25 * sin(p) + 0.48 * sin(2.0 * p)
+                              + 0.22 * sin(3.0 * p))
         elif kind == "synth":
-            value = math.sin(p + 0.72 * math.exp(-4.0 * t) * math.sin(1.5 * p))
-            value = 0.72 * value + 0.28 * math.sin(1.006 * p)
+            value = sin(p + 0.72 * math.exp(-4.0 * t) * sin(1.5 * p))
+            value = 0.72 * value + 0.28 * sin(1.006 * p)
         elif kind == "bell":
-            value = (math.sin(p) + 0.34 * math.sin(2.01 * p)
-                     + 0.16 * math.sin(3.98 * p)) * math.exp(-2.8 * t)
+            value = (sin(p) + 0.34 * sin(2.01 * p)
+                     + 0.16 * sin(3.98 * p)) * math.exp(-2.8 * t)
         else:
-            value = math.sin(p)
+            value = sin(p)
         samples.append(value * env[index])
     return samples
 
@@ -239,25 +266,26 @@ def add_shaker(target: list[array], at: float, duration: float, gain: float,
 
 
 def reverb(buffer: list[array], amount: float) -> None:
-    taps = ((0.127, 0.16), (0.239, 0.11), (0.413, 0.075), (0.691, 0.045))
+    taps = ((0.127, 0.16), (0.239, 0.11), (0.413, 0.075))
     size = len(buffer[0])
     for side, channel in enumerate(buffer):
         dry = channel[:]
         for delay, gain in taps:
             offset = round(RATE * (delay + side * 0.017))
             for index in range(size):
-                channel[index] += dry[index - offset] * gain * amount
+                channel[index] += dry[(index - offset) % size] * gain * amount
 
 
-def pcm_metrics(pcm: array, channels: int) -> dict:
+def pcm_metrics(pcm: array, channels: int, rate: int | None = None) -> dict:
     if sys.byteorder == "big":
         pcm.byteswap()
+    rate = RATE if rate is None else rate
     count = len(pcm)
-    peak = max((abs(value) for value in pcm), default=0) / 32768.0
+    peak = max(map(abs, pcm), default=0) / 32768.0
     mean = sum(pcm) / max(1, count) / 32768.0
-    rms = math.sqrt(sum(value * value for value in pcm) / max(1, count)) / 32768.0
-    clipped = sum(1 for value in pcm if abs(value) >= 32767)
-    max_step = max((abs(pcm[i] - pcm[i - 1]) for i in range(1, count)), default=0) / 32768.0
+    rms = math.sqrt(math.sumprod(pcm, pcm) / max(1, count)) / 32768.0
+    clipped = pcm.count(32767) + pcm.count(-32767)
+    max_step = max(map(abs, map(operator.sub, islice(pcm, 1, None), pcm)), default=0) / 32768.0
     return {
         "peak_dbfs": round(20.0 * math.log10(max(peak, 1e-12)), 3),
         "rms_dbfs": round(20.0 * math.log10(max(rms, 1e-12)), 3),
@@ -267,29 +295,28 @@ def pcm_metrics(pcm: array, channels: int) -> dict:
         "max_second_difference": round(max_step, 6),
         "frames": count // channels,
         "channels": channels,
-        "sample_rate": RATE,
-        "duration_s": round(count / channels / RATE, 6),
+        "sample_rate": rate,
+        "duration_s": round(count / channels / rate, 6),
     }
 
 
 def normalize(buffer: list[array], target_rms: float | None, ceiling: float,
               ending: bool = False, target_peak: float | None = None) -> tuple[array, dict]:
     size = len(buffer[0])
+    tanh = math.tanh
+    tanh_norm = tanh(1.08)
     for channel in buffer:
         mean = sum(channel) / size
-        for index in range(size):
-            value = channel[index] - mean
-            channel[index] = math.tanh(1.08 * value) / math.tanh(1.08)
+        channel[:] = array("f", (tanh(1.08 * (value - mean)) / tanh_norm for value in channel))
     peak = max(max(map(abs, channel)) for channel in buffer)
-    rms = math.sqrt(sum(sum(value * value for value in channel)
-                        for channel in buffer) / (size * len(buffer)))
+    rms = math.sqrt(sum(math.sumprod(channel, channel) for channel in buffer)
+                    / (size * len(buffer)))
     peak_target = ceiling if target_peak is None else min(ceiling, target_peak)
     scale = 10.0 ** (peak_target / 20.0) / max(peak, 1e-12)
     if target_rms is not None:
         scale = min(scale, 10.0 ** (target_rms / 20.0) / max(rms, 1e-12))
     for channel in buffer:
-        for index in range(size):
-            channel[index] *= scale
+        channel[:] = array("f", (value * scale for value in channel))
     if ending:
         fade_in = min(round(0.025 * RATE), size // 4)
         fade_out = min(round(0.65 * RATE), size // 3)
@@ -298,21 +325,19 @@ def normalize(buffer: list[array], target_rms: float | None, ceiling: float,
                 channel[index] *= index / max(1, fade_in - 1)
             for index in range(fade_out):
                 channel[size - 1 - index] *= index / max(1, fade_out - 1)
-    pcm = array("h")
-    for values in zip(*buffer):
-        for value in values:
-            pcm.append(max(-32767, min(32767, round(value * 32767.0))))
+    pcm = array("h", (max(-32767, min(32767, round(value * 32767.0)))
+                      for values in zip(*buffer) for value in values))
     metrics = pcm_metrics(pcm, len(buffer))
     metrics["seam_jump"] = round(abs(pcm[0] - pcm[-len(buffer)]) / 32768.0, 8)
     return pcm, metrics
 
 
-def wav_bytes(pcm: array, channels: int) -> bytes:
+def wav_bytes(pcm: array, channels: int, rate: int | None = None) -> bytes:
     output = io.BytesIO()
     with wave.open(output, "wb") as handle:
         handle.setnchannels(channels)
         handle.setsampwidth(2)
-        handle.setframerate(RATE)
+        handle.setframerate(RATE if rate is None else rate)
         handle.writeframes(pcm.tobytes())
     return output.getvalue()
 
@@ -326,14 +351,36 @@ def decode_wav(payload: bytes) -> tuple[array, int]:
     return pcm, channels
 
 
+def upsample_payload(payload: bytes, output_rate: int = RATE, seamless: bool = False) -> tuple[bytes, dict]:
+    with wave.open(io.BytesIO(payload), "rb") as handle:
+        input_rate = handle.getframerate()
+    if output_rate % input_rate:
+        raise ValueError(f"cannot upsample {input_rate} Hz to {output_rate} Hz")
+    pcm, channels = decode_wav(payload)
+    factor = output_rate // input_rate
+    upsampled = array("h", (sample for sample in pcm for _ in range(factor)))
+    if seamless:
+        fade = min(round(0.008 * output_rate), len(upsampled) // channels // 4)
+        for frame in range(fade):
+            gain = frame / max(1, fade - 1)
+            for channel in range(channels):
+                index = (len(upsampled) // channels - fade + frame) * channels + channel
+                upsampled[index] = round(upsampled[index] * (1.0 - gain) + upsampled[channel] * gain)
+    metrics = pcm_metrics(upsampled, channels, output_rate)
+    metrics["seam_jump"] = round(abs(upsampled[0] - upsampled[-channels]) / 32768.0, 8)
+    return wav_bytes(upsampled, channels, output_rate), metrics
+
+
 def render_music(name: str, bpm: int, level: int, bars: int, ending: bool) -> tuple[bytes, dict]:
     beat = 60.0 / bpm
     duration = bars * 4.0 * beat
     mix = buffer_for(duration, 2)
     seed = seed_for("music:" + name)
-    lead = ("pluck", "reed", "horn", "synth")[level]
-    lead_note = (62, 62, 50, 62)[level]
-    pad_gain = (0.12, 0.15, 0.19, 0.23)[level]
+    lead = str(MUSIC_DATA["tracks"][name]["lead"])
+    lead_note = (62, 62, 60, 58, 56, 55, 53, 52, 50, 50, 48, 46)[level]
+    pad_gain = 0.12 + level * 0.01
+    bass_gain = 0.18 + level * 0.008
+    arp_gain = 0.08 + level * 0.004
 
     if ending:
         won = name == "victory"
@@ -357,75 +404,116 @@ def render_music(name: str, bpm: int, level: int, bars: int, ending: bool) -> tu
     for bar in range(bars):
         root = PROGRESSION[bar % len(PROGRESSION)]
         intervals = CHORDS[bar % len(CHORDS)]
-        if level == 2 and bar % 4 == 3:
-            intervals = (0, 1, 5, 8)
-        if level == 3 and bar % 4 == 3:
-            intervals = (0, 3, 6, 9)
+        if level >= 2 and bar % 4 == 3:
+            intervals = (0, 1, 5, 8) if level < 6 else (0, 3, 6, 10)
+        if level >= 8 and bar % 8 == 7:
+            intervals = (0, 3, 7, 10, 15)
         start = bar * 4.0 * beat
+        pad_root = 50 + root - (2 if level >= 8 else 0)
         for voice, interval in enumerate(intervals):
-            add_note(mix, start, 4.35 * beat, 50 + root + interval, "pad", pad_gain,
-                     (-0.62, 0.58, -0.28, 0.3)[voice], True, 0.32, 0.7)
+            add_note(mix, start, 4.35 * beat, pad_root + interval, "pad",
+                     pad_gain * (1.0 + 0.08 * (bar % 4)),
+                     (-0.62, 0.58, -0.28, 0.3, 0.0)[voice], True,
+                     0.28 + 0.02 * level, 0.65)
         if level == 0:
             add_note(mix, start, 3.4 * beat, 50 + root, "pluck", 0.2, 0.32, True,
                      0.004, 0.5, 1.4)
-            continue
-        for at in (0.0, 2.0):
-            add_note(mix, start + at * beat, 1.5 * beat, 38 + root, "synth", 0.24,
-                     0.0, True, 0.01, 0.2, 1.2)
-        if level == 1:
-            add_drum(mix, start, 44.0, 0.5, 0.34, seed + bar * 7, 0.0, True)
-            add_drum(mix, start + 2.0 * beat, 52.0, 0.38, 0.24,
-                     seed + bar * 7 + 1, 0.12, True)
-            for eighth in range(8):
-                add_shaker(mix, start + eighth * 0.5 * beat, 0.09, 0.035,
-                           seed + bar * 17 + eighth, -0.42 if eighth % 2 else 0.38, True)
-        elif level == 2:
-            for at, hz, gain in ((0.0, 42.0, 0.42), (1.5, 55.0, 0.22),
-                                 (2.0, 46.0, 0.34), (3.5, 58.0, 0.2)):
-                add_drum(mix, start + at * beat, hz, 0.48, gain,
-                         seed + bar * 11 + int(at * 2), 0.0, True, 340.0, 0.16)
-            for at in (0.0, 3.0, 4.0, 6.0):
-                add_note(mix, start + at * beat, 0.72 * beat, 38 + root, "horn", 0.16,
-                         0.0, True, 0.025, 0.18, 1.4)
         else:
-            for at in (0.0, 2.0):
-                add_drum(mix, start + at * beat, 40.0, 0.55, 0.44,
-                         seed + bar * 13 + int(at), 0.0, True, 300.0, 0.12)
+            bass_steps = (0, 2) if level < 4 else (0, 1, 2, 3) if level < 8 else range(8)
+            for step in bass_steps:
+                at = step * (0.5 if level >= 8 else 1.0) * beat
+                note = 38 + root + (12 if level >= 8 and step % 4 == 3 else 0)
+                add_note(mix, start + at, (0.42 if level >= 8 else 0.8) * beat,
+                         note, "synth", bass_gain, 0.0, True, 0.006, 0.16, 1.6)
+        add_drum(mix, start, 46.0 - level * 0.45, 0.52, 0.3 + level * 0.009,
+                 seed + bar * 7, 0.0, True, 340.0, 0.14)
+        add_drum(mix, start + 2.0 * beat, 54.0 - level * 0.35, 0.4,
+                 0.22 + level * 0.007, seed + bar * 7 + 1, 0.1, True)
+        if level >= 2:
+            for at, hz, gain in ((1.5, 58.0, 0.18), (3.5, 62.0, 0.16)):
+                add_drum(mix, start + at * beat, hz, 0.34, gain + level * 0.004,
+                         seed + bar * 11 + int(at * 2), -0.08, True, 520.0, 0.2)
+        if level >= 6:
             for at in (1.0, 3.0):
-                add_drum(mix, start + at * beat, 72.0, 0.3, 0.18,
-                         seed + bar * 13 + int(at), 0.08, True, 900.0, 0.32)
-            for sixteenth in range(16):
-                add_shaker(mix, start + sixteenth * 0.25 * beat, 0.055, 0.026,
-                           seed + bar * 31 + sixteenth,
-                           -0.5 if sixteenth % 2 else 0.5, True)
-            for eighth in range(8):
-                interval = intervals[eighth % len(intervals)] + (12 if eighth % 3 == 0 else 0)
-                add_note(mix, start + eighth * 0.5 * beat, 0.42 * beat,
-                         50 + root + interval, "pluck", 0.11,
-                         -0.55 if eighth % 2 else 0.55, True, 0.003, 0.12, 3.2)
+                add_drum(mix, start + at * beat, 78.0, 0.26, 0.15 + level * 0.004,
+                         seed + bar * 13 + int(at), 0.12, True, 1100.0, 0.34)
+        if level >= 9:
+            for at in (2.75, 3.5):
+                add_drum(mix, start + at * beat, 43.0, 0.32, 0.2,
+                         seed + bar * 17 + int(at * 4), 0.0, True, 300.0, 0.1)
+        subdivisions = 8 if level < 3 else 16
+        for hit in range(subdivisions):
+            add_shaker(mix, start + hit * (4.0 / subdivisions) * beat,
+                       0.055 if subdivisions == 16 else 0.09,
+                       0.022 + level * 0.0015,
+                       seed + bar * 31 + hit,
+                       -0.5 if hit % 2 else 0.5, True)
+        if level >= 3:
+            arp_steps = 8 if level < 7 else 16
+            for step in range(arp_steps):
+                interval = intervals[step % len(intervals)] + (12 if step % 3 == 0 else 0)
+                add_note(mix, start + step * (4.0 / arp_steps) * beat,
+                         (0.36 if arp_steps == 16 else 0.48) * beat,
+                         pad_root + interval, "pluck" if level < 8 else "synth",
+                         arp_gain, -0.55 if step % 2 else 0.55, True,
+                         0.003, 0.1, 3.0)
+        if level >= 1 and bar % 4 == 3:
+            for step, interval in enumerate(COUNTER_RIFFS[level]):
+                add_note(mix, start + (0.5 + step * 0.75) * beat, 0.58 * beat,
+                         pad_root + interval, "horn" if level < 8 else "synth",
+                         0.11 + level * 0.004, 0.18, True, 0.015, 0.18, 1.4)
+        if 8 <= bar < 16 and level >= 2:
+            add_note(mix, start + 3.0 * beat, 0.7 * beat, pad_root + 19,
+                     "bell", 0.06 + level * 0.002, -0.25, True, 0.004, 0.2, 2.0)
 
     for phrase in range(bars // 2):
         if level == 0 and phrase % 2:
             continue
         phrase_start = phrase * 8.0 * beat
-        transpose = 0
-        if phrase % 4 == 2:
-            transpose = -2 if level < 3 else 1
+        transpose = -2 if phrase % 4 == 2 and level < 8 else 1 if phrase % 4 == 2 else 0
+        rhythm = max(0.62, 1.0 - level * 0.03)
         for at, interval, length in MOTIF:
-            add_note(mix, phrase_start + at * beat, length * beat,
-                     lead_note + interval + transpose, lead, 0.3 if level else 0.26,
-                     -0.14, True, 0.018 if level else 0.004, 0.28, 0.7,
-                     0.012 if level == 1 else 0.0)
+            add_note(mix, phrase_start + at * beat, length * beat * rhythm,
+                     lead_note + interval + transpose, lead, 0.27 + level * 0.004,
+                     -0.14, True, 0.018 if level else 0.004, 0.24, 0.7,
+                     0.012 + level * 0.001 if level >= 8 else 0.012 if level == 1 else 0.0)
         if phrase % 2 == 1:
-            answer = ((4.0, 7, 0.75), (4.75, 5, 0.75), (5.5, 3, 1.5))
-            for at, interval, length in answer:
-                add_note(mix, phrase_start + at * beat, length * beat,
-                         lead_note + interval + transpose, lead, 0.2,
-                         0.18, True, 0.02, 0.3, 0.9)
+            answer = COUNTER_RIFFS[level]
+            for step, interval in enumerate(answer):
+                add_note(mix, phrase_start + (4.0 + step * 0.65) * beat,
+                         0.5 * beat * rhythm, lead_note + interval + transpose,
+                         lead, 0.18 + level * 0.003, 0.18, True,
+                         0.02, 0.24, 0.9, 0.01 if level >= 8 else 0.0)
+        if level >= 8 and phrase % 2 == 0:
+            add_note(mix, phrase_start, 7.6 * beat, lead_note + 19,
+                     "pad", 0.05 + level * 0.002, 0.35, True, 0.8, 1.2)
 
-    reverb(mix, (0.55, 0.8, 1.0, 1.35)[level])
-    pcm, metrics = normalize(mix, -18.0 if level == 0 else -17.0, -2.0)
+    reverb(mix, min(1.45, 0.55 + level * 0.075))
+    pcm, metrics = normalize(mix, -18.0 + min(1.4, level * 0.12), -2.0)
     return wav_bytes(pcm, 2), metrics
+
+
+def render_track(row: tuple[str, int, int, int, bool]) -> tuple[str, tuple[bytes, dict]]:
+    global RATE
+    name, bpm, level, bars, ending = row
+    delivery_rate = RATE
+    RATE = MUSIC_RATE
+    try:
+        payload, _metrics = render_music(name, bpm, level, bars, ending)
+    finally:
+        RATE = delivery_rate
+        tone.cache_clear()
+        envelope.cache_clear()
+    return name, upsample_payload(payload, delivery_rate, seamless=not ending)
+
+
+def render_sound(row: tuple[dict, dict]) -> tuple[str, bytes, dict]:
+    sound, policy = row
+    if sound["category"] == "ambience":
+        payload, metrics = render_ambience(sound)
+    else:
+        payload, metrics = render_sfx(sound, policy)
+    return sound["file"], payload, metrics
 
 
 def render_ambience(sound: dict) -> tuple[bytes, dict]:
@@ -773,8 +861,28 @@ def build_sfx_sheet(manifest: dict, assets: dict[str, bytes]) -> tuple[bytes, li
     return wav_bytes(pcm, 2), entries
 
 
+def preview_payload(payload: bytes, seconds: float = PREVIEW_SECONDS) -> tuple[bytes, dict]:
+    pcm, channels = decode_wav(payload)
+    frames = min(len(pcm) // channels, round(seconds * RATE))
+    preview = array("h", pcm[:frames * channels])
+    fade = min(round(0.12 * RATE), frames // 4)
+    for frame in range(fade):
+        gain = frame / max(1, fade - 1)
+        for channel in range(channels):
+            head = frame * channels + channel
+            tail = (frames - 1 - frame) * channels + channel
+            preview[head] = round(preview[head] * gain)
+            preview[tail] = round(preview[tail] * gain)
+    return wav_bytes(preview, channels), pcm_metrics(preview, channels)
+
+
 def review_readme() -> bytes:
-    text = """The Twelfth Age audio listening pack - issue #169
+    era_lines = "\n".join(
+        f"  {era}: assets/audio_review/eras/{era}_preview.wav "
+        f"(full loop: game/score/{era}.wav)"
+        for era in MUSIC_DATA["eras"]
+    )
+    text = f"""The Twelfth Age audio listening pack - issues #169 and #248
 
 STATUS: PENDING OWNER APPROVAL. Do not merge before the owner listens and approves.
 
@@ -783,13 +891,14 @@ Regenerate with:
 Verify every generated byte with:
   python3 pipelines/regenerate_audio.py --check
 
-Music masters:
+Era listening previews (30 seconds with short edge fades):
+{era_lines}
+
+Other music masters:
   menu.wav
-  mythic_dawn.wav
-  arcane_empire.wav
-  orbital.wav
   victory.wav
   defeat.wav
+Compatibility full-loop copies remain at mythic_dawn.wav, arcane_empire.wav and orbital.wav.
 
 Effects:
   sfx_sheet.wav
@@ -806,24 +915,56 @@ def build_assets() -> tuple[dict[str, bytes], dict, dict]:
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     assets: dict[str, bytes] = {}
     score_metrics: dict[str, dict] = {}
-    for name, bpm, level, bars, ending in TRACKS:
-        payload, metrics = render_music(name, bpm, level, bars, ending)
+    preview_metrics: dict[str, dict] = {}
+    print(f"rendering {len(TRACKS)} music masters", flush=True)
+    workers = min(2, os.cpu_count() or 1, len(TRACKS))
+    if workers > 1:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            rendered = list(pool.map(render_track, TRACKS))
+    else:
+        rendered = [render_track(row) for row in TRACKS]
+    for index, (name, (payload, metrics)) in enumerate(rendered, 1):
         assets[f"game/score/{name}.wav"] = payload
         score_metrics[name] = metrics
-        assets[f"assets/audio_review/{SCORE_REVIEW_NAMES[name]}"] = payload
-
-    for sound in manifest["sounds"]:
-        category = sound["category"]
-        if category == "music":
-            source = PACK_MUSIC_SOURCES[sound["id"]]
-            payload = assets[f"game/score/{source}.wav"]
-            metrics = dict(score_metrics[source])
-        elif category == "ambience":
-            payload, metrics = render_ambience(sound)
+        if name in ERA_TRACK_NAMES:
+            preview, listening_metrics = preview_payload(payload)
+            preview_metrics[name] = listening_metrics
+            assets[f"assets/audio_review/{SCORE_REVIEW_NAMES[name]}"] = preview
         else:
-            payload, metrics = render_sfx(sound, manifest["mix_policy"][category])
+            assets[f"assets/audio_review/{SCORE_REVIEW_NAMES[name]}"] = payload
+        if index % 3 == 0 or index == len(rendered):
+            print(f"music {index}/{len(rendered)}", flush=True)
+
+    for alias, source in COMPAT_SCORE_ALIASES.items():
+        assets[f"game/score/{alias}.wav"] = assets[f"game/score/{source}.wav"]
+    for alias, source in COMPAT_REVIEW_ALIASES.items():
+        assets[f"assets/audio_review/{alias}.wav"] = assets[f"game/score/{source}.wav"]
+
+    by_file = {sound["file"]: sound for sound in manifest["sounds"]}
+    for sound in manifest["sounds"]:
+        if sound["category"] != "music":
+            continue
+        source = PACK_MUSIC_SOURCES[sound["id"]]
+        payload = assets[f"game/score/{source}.wav"]
+        metrics = dict(score_metrics[source])
         assets["assets/phase07/audio/" + sound["file"]] = payload
         update_sound(sound, payload, metrics)
+
+    sound_rows = [
+        (sound, manifest["mix_policy"][sound["category"]])
+        for sound in manifest["sounds"] if sound["category"] != "music"
+    ]
+    print(f"rendering {len(sound_rows)} ambience/SFX takes", flush=True)
+    if workers > 1:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            sound_results = list(pool.map(render_sound, sound_rows))
+    else:
+        sound_results = [render_sound(row) for row in sound_rows]
+    for index, (relative, payload, metrics) in enumerate(sound_results, 1):
+        assets["assets/phase07/audio/" + relative] = payload
+        update_sound(by_file[relative], payload, metrics)
+        if index % 40 == 0 or index == len(sound_results):
+            print(f"audio {index}/{len(sound_results)}", flush=True)
 
     for name, source in LEGACY_SOURCES.items():
         assets[f"assets/phase05/audio/{name}.wav"] = assets["assets/phase07/audio/" + source]
@@ -853,6 +994,22 @@ def build_assets() -> tuple[dict[str, bytes], dict, dict]:
     })
     assets["assets/audio_review/README.txt"] = review_readme()
 
+    score_rows: dict[str, dict] = {}
+    for name, metrics in score_metrics.items():
+        track = MUSIC_DATA["tracks"][name]
+        row = {
+            **metrics,
+            "bpm": track["bpm"],
+            "arrangement": track["character"],
+            "game_file": f"game/score/{name}.wav",
+            "listening_file": f"assets/audio_review/{SCORE_REVIEW_NAMES[name]}",
+            "listening_kind": "preview" if name in ERA_TRACK_NAMES else "full",
+        }
+        if name in ERA_TRACK_NAMES:
+            row["listening_duration_s"] = preview_metrics[name]["duration_s"]
+            row["listening_peak_dbfs"] = preview_metrics[name]["peak_dbfs"]
+        score_rows[name] = row
+
     pack_metrics = [sound for sound in manifest["sounds"]]
     report = {
         "status": "PENDING_OWNER_APPROVAL",
@@ -861,14 +1018,7 @@ def build_assets() -> tuple[dict[str, bytes], dict, dict]:
         "sample_rate": RATE,
         "format": "RIFF/WAVE PCM 16-bit little-endian",
         "music_default": "enabled in game/scripts/audio_director.gd",
-        "score": {
-            name: {
-                **metrics,
-                "game_file": f"game/score/{name}.wav",
-                "listening_file": f"assets/audio_review/{SCORE_REVIEW_NAMES[name]}",
-            }
-            for name, metrics in score_metrics.items()
-        },
+        "score": score_rows,
         "pack": {
             "files": len(pack_metrics),
             "seconds": round(sum(sound["duration_s"] for sound in pack_metrics), 3),
@@ -879,19 +1029,24 @@ def build_assets() -> tuple[dict[str, bytes], dict, dict]:
             "content_hash": manifest["content_hash"],
         },
         "listening": {
+            "era_previews": len(ERA_TRACK_NAMES),
+            "era_preview_seconds": PREVIEW_SECONDS,
             "sfx_sheet": "assets/audio_review/sfx_sheet.wav",
             "sfx_sheet_index": "assets/audio_review/sfx_sheet.json",
             "sfx_sheet_entries": len(sheet_entries),
             "sfx_sheet_peak_dbfs": pcm_metrics(*decode_wav(sheet))["peak_dbfs"],
         },
     }
+    era_preview_rows = [row for row in score_rows.values() if row["listening_kind"] == "preview"]
     report["checks"] = {
         "no_clipping": report["pack"]["clipped_samples"] == 0
-                       and report["listening"]["sfx_sheet_peak_dbfs"] <= -1.0,
+                       and report["listening"]["sfx_sheet_peak_dbfs"] <= -1.0
+                       and all(row["listening_peak_dbfs"] <= -2.0 for row in era_preview_rows),
         "music_peaks_have_headroom": all(row["peak_dbfs"] <= -2.0
                                          for row in report["score"].values()),
         "loop_seams_are_quiet": all(row["seam_jump"] < 0.02
                                     for row in report["score"].values() if row["duration_s"] > 30.0),
+        "twelve_era_previews": len(era_preview_rows) == 12,
     }
     assets["assets/audio_review/report.json"] = json_bytes(report)
     return assets, manifest, report

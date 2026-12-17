@@ -23,7 +23,7 @@ param(
                   'soak', 'soak_live', 'probe', 'probe_pause', 'probe_turret', 'probe_xp',
                   'acceptance', 'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
                   'difficulty', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n', 'era_roster', 'keyboard_shortcuts',
-                  'hud_crunch', 'issue232_feedback', 'issue232_pixel_candidate', 'duplication', 'roster_fourth_unit')]
+                  'hud_crunch', 'issue232_feedback', 'issue232_pixel_candidate', 'duplication', 'roster_fourth_unit', 'music')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -121,7 +121,7 @@ try {
         @('balance', 'roster_fourth_unit', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'i18n', 'era_roster',
           'guide_playtest', 'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package',
           'export', 'soak', 'class_names', 'keyboard_shortcuts', 'hud_crunch',
-          'issue232_feedback', 'issue232_pixel_candidate', 'duplication')
+          'issue232_feedback', 'issue232_pixel_candidate', 'duplication', 'music')
     } else {
         @($Suite)
     }
@@ -237,6 +237,21 @@ try {
                 $output = @(); $code = 0
                 foreach ($check in @('tests/audio_check.py', 'tests/asset_integrity.py', 'tests/animation_audit_check.py', 'tests/animation_data_check.py', 'tests/crunch_era16_asset_check.py')) {
                     $r = Invoke-Native $python @($check)
+                    $output += $r.Output
+                    if ($r.Code -ne 0) { $code = $r.Code }
+                }
+            }
+            'music' {
+                $output = @(); $code = 0
+                $r = Invoke-Native $python @('tests/music_check.py')
+                $output += $r.Output
+                if ($r.Code -ne 0) { $code = $r.Code }
+                if (-not (Test-Path $godot)) {
+                    $output += "godot not found: $godot"
+                    if ($code -eq 0) { $code = 127 }
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/music_crossfade.gd')
                     $output += $r.Output
                     if ($r.Code -ne 0) { $code = $r.Code }
                 }
