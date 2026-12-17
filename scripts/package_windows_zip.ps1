@@ -145,6 +145,9 @@ try {
     # Stage only the three approved player files in a clean directory.
     $stageFolder = Join-Path $stagingRoot $folderName
     New-Item -ItemType Directory -Path $stageFolder -Force | Out-Null
+    # Normalize: $env:TEMP may contain an 8.3 short path (RUNNER~1) while
+    # Get-ChildItem returns the long form, which breaks Substring() below.
+    $stagingRoot = (Get-Item -LiteralPath $stagingRoot).FullName
 
     $stagedSpecs = @(
         @{ Source = $exeSource;    Rel = "$folderName/TheTwelfthAge.exe" },
@@ -227,6 +230,7 @@ try {
 
     if (-not $SkipFreshTest) {
         New-Item -ItemType Directory -Path $freshRoot -Force | Out-Null
+        $freshRoot = (Get-Item -LiteralPath $freshRoot).FullName
         [System.IO.Compression.ZipFile]::ExtractToDirectory($archivePath, $freshRoot)
 
         # Confirm extracted files match the manifest byte for byte before running the executable.
