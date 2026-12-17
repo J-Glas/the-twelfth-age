@@ -630,7 +630,8 @@ class BalanceSimulation:
         attack_type: str = "",
         attacker: Fighter | None = None,
     ) -> None:
-        if not target.alive:
+        if not target.alive or target.kind == "turret":
+            # Turrets are indestructible defensive support (owner order 2026-12-15).
             return
         scaled = amount * self._attack_multiplier(attack_type, target.armor_class)
         dealt = min(scaled, target.health)
@@ -643,7 +644,8 @@ class BalanceSimulation:
             state.damage_by_unit[attacker.unit_id] += dealt
         if splash > 0.0:
             for other in self.entities.copy():
-                if other is target or not other.alive or other.side == attacker_side:
+                if other is target or not other.alive or other.side == attacker_side \
+                        or other.kind == "turret":
                     continue
                 if abs(other.x - target.x) <= splash + other.radius:
                     secondary = scaled * 0.6
@@ -950,30 +952,36 @@ class BalanceSimulation:
             return {"ok": False, "reason": "match over"}
         return {"ok": True, "reason": ""}
 
-    def _buy_turret(self, side: int) -> bool:
+    def _buy_turret(self, side: int, turret_id: str = "") -> bool:
         if not self._can_buy_turret(side)["ok"]:
             return False
-        row = self._turret_row(side)
+        row = self._turret_row(side) if not turret_id else next(
+            row for row in self.data["structures"]["structures"] if row["id"] == turret_id)
         state = self.sides[side]
         state.supplies -= float(row["cost"])
         state.turrets_bought += 1
         battlefield = self.data["balance"]["battlefield"]
         base_x = float(battlefield["player_base_x" if side == 0 else "enemy_base_x"])
+        enemy_base_x = float(battlefield["enemy_base_x" if side == 0 else "player_base_x"])
         direction = 1.0 if side == 0 else -1.0
         slot = self._free_turret_slot(side)
-        offset = float(battlefield["turret_slot_offset"])
-        spacing = float(battlefield["turret_slot_spacing"])
+        combat_offsets = battlefield["turret_combat_offsets"]
+        turret_x = base_x + direction * float(combat_offsets[slot])
+        base_gap_cap = abs(enemy_base_x - turret_x) \
+            - (float(battlefield["base_radius"]) + float(battlefield["turret_radius"])) - 1.0
         entity = Fighter(
             uid=self.next_uid,
             kind="turret",
             unit_id=str(row["id"]),
             side=side,
-            x=base_x + direction * (offset - spacing * slot),
+            x=turret_x,
             radius=float(battlefield["turret_radius"]),
             health=float(row["health"]),
             max_health=float(row["health"]),
             damage=float(row["damage"]),
-            attack_range=float(row["attack_range"]),
+            attack_range=min(float(row["attack_range"]) * float(
+                self.data["balance"]["combat"]["turret_range_multiplier"]),
+                max(base_gap_cap, 0.0)),
             attack_interval=float(row["attack_interval"]),
             move_speed=0.0,
             projectile=True,
@@ -1065,6 +1073,83 @@ class BalanceSimulation:
             "enemy_era_two_seconds": round(self.era_two_at[1], 2),
             "sides": sides,
         }
+
+
+def run_turret_counterplay(data: dict[str, Any], era_index: int, turret_count: int,
+                           *, turret_id: str = "", seconds: float = 90.0,
+                           full_army: bool = False,
+                           base_retaliation: bool = True) -> dict[str, Any]:
+    """Measure a capped, mixed army spending the same gold on attacking turrets."""
+    era = data["ages"]["eras"][era_index]
+    if turret_id:
+        turret = next(row for row in data["structures"]["structures"] if row["id"] == turret_id)
+    else:
+        turret = next(row for row in data["structures"]["structures"]
+                      if row["id"] == era["turret"])
+    if int(turret["era_index"]) != era_index:
+        raise ValueError("turret and army must belong to the same era")
+    match = BalanceSimulation(data, 247, starting_era=era_index,
+                              player_ai=False, enemy_ai=False)
+    match.sides[1].supplies = float(turret["cost"]) * turret_count
+    if not base_retaliation:
+        match.bases[1].damage = 0.0
+    for _ in range(turret_count):
+        if not match._buy_turret(1, turret["id"]):
+            raise ValueError("could not mount requested turrets")
+    budget = float(turret["cost"]) * turret_count
+    roster = {row["id"]: row for row in data["units"]["units"]}
+    era_units = [roster[unit_id] for unit_id in era["units"]]
+    roles = tuple(dict.fromkeys(row["role"] for row in era_units))
+    by_role = {role: [row for row in era_units if row["role"] == role]
+               for role in roles}
+    army: list[dict[str, Any]] = []
+    spent = 0.0
+    cap = int(data["balance"]["match"]["population_cap"])
+    while len(army) < cap and (full_army or spent < budget):
+        choices = []
+        for role in roles:
+            counts = sum(row["role"] == role for row in army)
+            if counts >= cap // len(roles):
+                continue
+            affordable = [row for row in by_role[role]
+                          if full_army or spent + float(row["cost"]) <= budget]
+            if affordable:
+                choices.append((counts, float(affordable[0]["cost"]), role, affordable[0]))
+        if not choices:
+            break
+        _, _, _, row = min(choices, key=lambda choice: (choice[0], -choice[1], choice[2]))
+        army.append(row)
+        spent += float(row["cost"])
+    start_x = float(data["balance"]["battlefield"]["width"]) * 0.3
+    for row in army:
+        unit = match.spawn_unit_at(0, row["id"], start_x)
+        unit.x += len([entity for entity in match.entities
+                       if entity.kind == "unit" and entity.side == 0]) % 4 * 80.0
+    base = match.bases[1]
+    initial_health = base.max_health
+    while match.time < seconds and any(entity.kind == "unit" and entity.side == 0
+                                       and entity.alive for entity in match.entities):
+        match.step(DT)
+    survivors = [entity for entity in match.entities
+                 if entity.kind == "unit" and entity.side == 0 and entity.alive]
+    return {
+        "era_id": era["id"],
+        "turret_id": turret["id"],
+        "turret_count": turret_count,
+        "army_cost": spent,
+        "turret_cost": float(turret["cost"]) * turret_count,
+        "full_army": full_army,
+        "base_retaliation": base_retaliation,
+        "army_size": len(army),
+        "army_composition": dict(Counter(row["role"] for row in army)),
+        "seconds": round(match.time, 2),
+        "base_damage": round(initial_health - base.health, 3),
+        "army_survivors": len(survivors),
+        "army_health_fraction": round(sum(unit.health for unit in survivors)
+                                      / sum(unit.max_health for unit in survivors), 4)
+        if survivors else 0.0,
+        "turrets_alive": match._turret_count(1),
+    }
 
 
 def load_data() -> dict[str, Any]:

@@ -58,14 +58,14 @@ Everything important can also be clicked in the HUD.
 | Input | Action |
 | --- | --- |
 | Left-click a unit card | Pay for that unit and place it in the training queue |
-| `1`, `2`, `3`, `4` | Train the current era's four unit cards |
+| `1`, `2`, `3`, `4` | Train the current era's four unit cards, weakest/cheapest to strongest/dearest |
 | Left-click a filled queue slot | Cancel that order for a full refund |
 | `A` / `D` or Left / Right arrows | Pan the camera along the lane |
 | Mouse at the left or right window edge | Pan the camera |
 | Drag the battlefield with a mouse button | Pan the camera |
 | Click or drag the overview strip | Move the view along the whole lane |
-| `Q`, `W`, `E` | Buy the current era's three turret choices |
-| Click or tap Sell | Sell a mounted turret for a partial refund |
+| `Q`, `W`, `T` | Buy the current era's three turret choices |
+| `E` or Click/tap Sell | Open the turret sell-choice sheet |
 | `B` | Reinforce the base |
 | `-` / `+` | Decrease / increase playback speed in 0.25 steps (1.00x–4.00x) |
 | `Space` | Pause or resume |
@@ -96,6 +96,11 @@ Each unit belongs to one of four roles:
 - **Ranged** units attack from behind it and are fragile when reached.
 - **Heavy** units are slow, expensive lane-breakers.
 
+Unit cards run weakest/cheapest to strongest/dearest from left to right; their
+shortcut keys follow that same position, so `1` is the weakest card and `3` is
+the strongest. Turret choices are listed by role (primary, rapid, heavy), with
+the heavy turret last.
+
 Turrets mount in stacked slots on your base tower and fire at enemies in range.
 Their reach is long — a mounted turret covers a large stretch of the lane in
 front of your base, not just your own doorstep, so a turret also punishes an
@@ -121,7 +126,7 @@ its health ceiling and restores some of its current health.
   behind the front line. When an enemy closes in, it backs away while still
   firing, so only the fastest melee can actually catch it. Use it to pick off
   enemy light and ranged units, never as the front line.
-- **Defend a pushed-in base.** Mount a turret (`Q`/`W`/`E`) and reinforce (`B`) when
+- **Defend a pushed-in base.** Mount a turret (`Q`/`W`/`T`) and reinforce (`B`) when
   the enemy reaches your tower; your base also shoots back on its own.
 - **Advance on XP, not on gold.** Era advance is experience-only and the
   experience is not deducted, but the roster reset clears earlier-era units.
@@ -177,7 +182,7 @@ Advancing an era:
 - re-dresses your base, turrets, battlefield, and HUD for the new era.
 
 Era advancement replaces the roster: each era offers exactly its
-own 4 units (keys `1`-`4`) and 3 turret choices (keys `Q`/`W`/`E`). Advancing
+own 4 units (keys `1`-`4`) and 3 turret choices (keys `Q`/`W`/`T`). Advancing
 clears earlier-era units still on the field on both sides and drops their
 queued orders for a full refund; turrets already built stay standing with
 their bought stats, but only the new era's turrets can be bought next.

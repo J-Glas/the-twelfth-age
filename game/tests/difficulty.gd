@@ -431,20 +431,17 @@ func _era_save_reserve(battle: Battle) -> float:
 	return 0.0
 
 
-func _train_first_affordable(battle: Battle, cheapest_only: bool, reserve: float = 0.0) -> bool:
-	## The naive player's whole strategy: walk the roster and train the first unit it can pay
-	## for above `reserve`. `cheapest_only` is the spammer: it never looks past the first card,
-	## which is one role with no answer to anything.
+func _train_first_affordable(battle: Battle, spam_one_card: bool, reserve: float = 0.0) -> bool:
+	## The naive player prefers the dearest affordable unit above `reserve`. The spammer
+	## buys only that same strongest card, preserving its one-role policy independently
+	## of the weakest-first display order (issue #242).
 	var roster := battle.data.roster(battle.era_index(Battle.SIDE_PLAYER))
 	if roster.is_empty():
 		return false
 	var order := roster.duplicate()
-	if not cheapest_only:
-		# The basic player prefers the dearest it can pay for, which is what a player does
-		# after reading the cards once. The spammer never gets here.
-		order.sort_custom(func(a, b) -> bool:
-			return float(battle.data.unit(String(a)).get("cost", 0)) \
-				> float(battle.data.unit(String(b)).get("cost", 0)))
+	order.sort_custom(func(a, b) -> bool:
+		return float(battle.data.unit(String(a)).get("cost", 0)) \
+			> float(battle.data.unit(String(b)).get("cost", 0)))
 	for unit_id in order:
 		var cost := float(battle.data.unit(String(unit_id)).get("cost", 0.0))
 		if reserve > 0.0 and battle.supplies(Battle.SIDE_PLAYER) - reserve < cost:
@@ -452,8 +449,7 @@ func _train_first_affordable(battle: Battle, cheapest_only: bool, reserve: float
 		if bool(battle.can_train(Battle.SIDE_PLAYER, String(unit_id))["ok"]):
 			battle.train_unit(Battle.SIDE_PLAYER, String(unit_id))
 			return true
-		if cheapest_only:
-			# One card, every time. If it cannot be paid for, the spammer waits.
+		if spam_one_card:
 			return false
 	return false
 

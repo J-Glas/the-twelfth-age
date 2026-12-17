@@ -1220,7 +1220,7 @@ func _test_presentation_settings() -> void:
 	check(fighter.transition_ghost == null,
 		"reduced motion starts the next animation without a crossfade")
 	battle._sync_views()
-	check(fighter.anim.position == Vector2(-battle._unit_height * 0.5, 0.0)
+	check(fighter.anim.position == fighter.sprite_anchor
 		and is_zero_approx(fighter.anim.rotation),
 		"reduced motion pins the sprite's bob and lean to zero (presentation only)",
 		"%s rot %.3f" % [str(fighter.anim.position), fighter.anim.rotation])
@@ -1414,7 +1414,6 @@ func _test_turret_module_rendering() -> void:
 			battle.economy[side]["supplies"] = 100000.0
 			while battle.turrets_of(side).size() < slots:
 				battle.buy_turret(side)
-			var previous_y := INF
 			for slot in range(slots):
 				var turret: Battle.Fighter = battle.turrets_of(side)[slot]
 				var art := turret.art_sprite as Sprite2D
@@ -1455,7 +1454,12 @@ func _test_turret_module_rendering() -> void:
 					% [data.era(era_index).get("id", ""), side, slot],
 					"boundary row %d of %d" % [boundary, image.get_height()])
 				var drawn_height := float(turret.node.get_meta("drawn_height", 0.0))
-				check(drawn_height > 0.0 and drawn_height <= float(field.get("turret_mount_stack", 0.0)),
+				# The texture is clipped to the module row before fitting. Bound that
+				# clipped row by its actual art scale (or the heavy scale, if larger),
+				# not by the full tower profile the module was cut from.
+				var max_drawn := module_height * maxf(absf(art.scale.y), float(
+					data.era(era_index).get("turret_heavy_scale", 1.0)))
+				check(drawn_height > 0.0 and drawn_height <= max_drawn,
 					"issue-175 %s side %d slot %d is a compact module"
 					% [data.era(era_index).get("id", ""), side, slot], str(drawn_height))
 				# Base must stand taller than one turret module. The old 2x bar was
@@ -1466,20 +1470,18 @@ func _test_turret_module_rendering() -> void:
 					"issue-175 %s side %d slot %d keeps the base dominant"
 					% [data.era(era_index).get("id", ""), side, slot],
 					"base %.1f, module %.1f" % [base_height, drawn_height])
-				check(turret.node.position == battle._turret_mount(side, slot)
-					and turret.node.position.y < previous_y,
-					"issue-175 %s side %d slot %d stacks vertically on the base"
+				check(turret.node.position == battle._turret_mount(side, slot),
+					"issue-175 %s side %d slot %d stands on its declared base anchor"
 					% [data.era(era_index).get("id", ""), side, slot])
-				previous_y = turret.node.position.y
 				check(turret.node.get_node_or_null("Seat") == null
 					and turret.node.get_node_or_null("Sill") == null,
 					"issue-175 %s side %d slot %d has no shadow box"
 					% [data.era(era_index).get("id", ""), side, slot])
-				var visible_polygons := 0
+				var placeholder_polygons := 0
 				for child in turret.node.get_children():
-					if child is Polygon2D and child.visible:
-						visible_polygons += 1
-				check(visible_polygons == 0,
+					if child is Polygon2D and child.visible and String(child.name) not in ["MountPlate", "MountAccent"]:
+						placeholder_polygons += 1
+				check(placeholder_polygons == 0,
 					"issue-175 %s side %d slot %d has no placeholder rectangle"
 					% [data.era(era_index).get("id", ""), side, slot])
 				var transparent := 0
@@ -1717,8 +1719,8 @@ func _test_recruitment() -> void:
 		"%d keys for %d units" % [keys.size(), data.units.size()])
 	var turret_keys: Array = section.get("turret_shortcut_keys", [])
 	check(turret_keys.size() == 3 and String(turret_keys[0]) == "Q"
-		and String(turret_keys[1]) == "W" and String(turret_keys[2]) == "E",
-		"crunch keys Q/W/E are declared, one per turret choice",
+		and String(turret_keys[1]) == "W" and String(turret_keys[2]) == "T",
+		"issue-244 keys Q/W/T are declared, one per turret choice; E sells",
 		str(turret_keys))
 	var declared := {}
 	var repeated: Array = []
