@@ -11,8 +11,9 @@ the GDScript sources and the JSON data and asserts the UI/event code path is wir
   * battle.gd declares `era_advanced` and emits it from `advance_era` only after the
     era index actually moved (the signal means "reached", not "affordable")
   * hud.gd connects the signal to `_on_era_advanced`
-  * `_on_era_advanced` shows the banner (`_era_cue.visible = true`, label text set)
-    and appends a stamped line to the event log - for both sides, player and enemy
+  * `_on_era_advanced` raises the celebration banner for the player and the smaller
+    warning for the enemy (issue #235), sets the era texts/symbol, takes the duration
+    from the data, and appends a stamped line to the event log - for both sides
   * the "era" sound cue is played by the battle itself, exactly once:
     `advance_era()` calls `_spawn_era_change()`, and `_spawn_era_change()` calls
     `_audio.play("era")`; the HUD handler must not duplicate that call
@@ -109,18 +110,46 @@ def main() -> int:
     expect("battle.era_advanced.connect(_on_era_advanced)" in hud,
            "hud.gd never connects battle.era_advanced to _on_era_advanced")
 
-    # --- The banner: shown, labelled, and it takes itself away. ---
+    # --- The banner: shown, labelled, and it takes itself away (issue #235). ---
     handler = func_body(hud, "_on_era_advanced")
     expect(handler != "", "hud.gd has no _on_era_advanced()")
-    expect("_era_cue.visible = true" in handler,
-           "_on_era_advanced does not show the era banner")
-    expect("_era_cue_label.text" in handler,
-           "_on_era_advanced does not set the banner text")
-    expect("era_banner_seconds" in handler,
-           "_on_era_advanced does not take the banner duration from the data")
+    expect("_show_era_banner(" in handler,
+           "_on_era_advanced does not raise the player's celebration banner")
+    expect("_show_era_warning(" in handler,
+           "_on_era_advanced does not raise the enemy warning variant")
+    banner_show = func_body(hud, "_show_era_banner")
+    expect("_era_banner.visible = true" in banner_show,
+           "_show_era_banner never makes the banner visible")
+    expect("_era_banner_title.text" in banner_show and "_era_banner_sub.text" in banner_show,
+           "_show_era_banner does not set the banner's era number/name texts")
+    expect("EraSym.texture(" in banner_show,
+           "_show_era_banner does not put the era's symbol on the banner")
+    expect("era_banner_duration(" in banner_show,
+           "_show_era_banner does not take the banner duration from the data")
+    duration = func_body(hud, "era_banner_duration")
+    expect("era_banner_seconds" in duration and "era_banner_late_seconds" in duration,
+           "era_banner_duration does not read the standard and late-ages durations from the data")
+    warning_show = func_body(hud, "_show_era_warning")
+    expect("_era_warning.visible = true" in warning_show
+           and "_era_warning_label.text" in warning_show
+           and "ENEMY" in warning_show,
+           "_show_era_warning does not show a labelled enemy warning")
     process = func_body(hud, "_process")
-    expect("_era_cue_timer <= 0.0" in process and "_era_cue.visible = false" in process,
-           "the era banner never hides itself when its timer expires")
+    expect("_era_banner_timer <= 0.0" in process and "_era_banner.visible = false" in process,
+           "the celebration banner never hides itself when its timer expires")
+    expect("_era_warning_timer <= 0.0" in process and "_era_warning.visible = false" in process,
+           "the enemy warning never hides itself when its timer expires")
+    banner_build = func_body(hud, "_build_era_banner")
+    expect('name = "EraBanner"' in banner_build and "MOUSE_FILTER_IGNORE" in banner_build,
+           "the banner is not built as a non-blocking EraBanner")
+    warning_build = func_body(hud, "_build_era_warning")
+    expect('name = "EraWarning"' in warning_build and 'set_meta("shape", "triangle")' in warning_build,
+           "the enemy warning is not built as a triangle-marked EraWarning")
+    expect('name = "PlayerEraChip"' in hud and 'name = "EnemyEraChip"' in hud,
+           "the persistent player/enemy era chips are not built")
+    chips = func_body(hud, "_update_era_chips")
+    expect("EraSym.texture(" in chips and "%d/%d" in chips,
+           "the era chips do not follow each side's era symbol and x/12 counter")
 
     # --- The sound cue: the battle itself plays "era" on the era change, once. ---
     spawn_era = func_body(battle, "_spawn_era_change")
@@ -166,8 +195,26 @@ def main() -> int:
     seconds = balance.get("presentation", {}).get("era_banner_seconds")
     expect(isinstance(seconds, (int, float)) and seconds > 0,
            "balance.json presentation.era_banner_seconds is missing or not positive")
+    expect(isinstance(balance.get("presentation", {}).get("era_banner_late_seconds"), (int, float)),
+           "balance.json presentation.era_banner_late_seconds is missing")
+    expect(float(balance.get("presentation", {}).get("era_banner_late_seconds", 0)) > float(seconds or 0),
+           "balance.json late-ages banner time is not longer than the standard one")
+    expect(isinstance(balance.get("presentation", {}).get("era_warning_seconds"), (int, float)),
+           "balance.json presentation.era_warning_seconds is missing")
+    era_symbols = read(ROOT / "game" / "scripts" / "era_symbols.gd")
+    expect('class_name EraSymbols' in era_symbols,
+           "game/scripts/era_symbols.gd does not declare EraSymbols")
     ages = read_json(AGES)
     eras = ages.get("eras", [])
+    symbols = [str(e.get("symbol", "")) for e in eras]
+    accents = [str(e.get("accent", "")).lower() for e in eras]
+    expect(len(eras) == 12 and all(symbols) and len(set(symbols)) == 12,
+           "ages.json does not declare twelve distinct era symbols: %s" % symbols)
+    expect(len(set(accents)) == 12 and all(accents),
+           "ages.json does not declare twelve distinct era accents: %s" % accents)
+    glitter = balance.get("fx", {}).get("era_glitter", {})
+    expect(float(glitter.get("lifetime_seconds", 0)) > 0 and int(glitter.get("particles", 0)) >= 1,
+           "balance.json fx.era_glitter is not declared for the player-base burst")
     expect(len(eras) >= 2, "ages.json has fewer than two eras")
     era1 = next((e for e in eras if e.get("index") == 1), None)
     expect(era1 is not None, "ages.json has no era index 1")

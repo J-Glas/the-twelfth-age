@@ -4,6 +4,7 @@ class_name BattleHud
 const UI := preload("res://scripts/ui_theme.gd")
 const Pixel := preload("res://scripts/pixel_chrome.gd")
 const PREFS := preload("res://scripts/presentation_settings.gd")
+const EraSym := preload("res://scripts/era_symbols.gd")
 
 ## The heads-up display. It reads the battle, never writes to it except through the
 ## battle's own public API, so the HUD cannot invent a rule the simulation does not have.
@@ -116,6 +117,26 @@ var _era_cue_timer: float = 0.0
 var _era_cue_warning: bool = false
 ## True while the cue is showing the first-run hint rather than an era announcement.
 var _first_run_hint_active: bool = false
+## The era-up celebration (issue #235): the player's big centred banner and the
+## smaller enemy warning. Both ignore the mouse, so the match plays on underneath,
+## and both take themselves away when their data-declared timer expires.
+var _era_banner: PanelContainer
+var _era_banner_title: Label
+var _era_banner_sub: Label
+var _era_banner_icon: TextureRect
+var _era_banner_timer: float = 0.0
+var _era_banner_elapsed: float = 0.0
+var _era_banner_era: int = -1
+var _era_warning: PanelContainer
+var _era_warning_label: Label
+var _era_warning_icon: TextureRect
+var _era_warning_timer: float = 0.0
+## The persistent era display: symbol + name + x/12 on each status row, prominent
+## for the player and smaller (but readable) for the enemy (issue #235).
+var _player_era_icon: TextureRect
+var _player_era_chip: Label
+var _enemy_era_icon: TextureRect
+var _enemy_era_chip: Label
 var _notice_timer: float = 0.0
 ## True once the one-shot attrition warning has been shown for this match (issue #17).
 var _attrition_warned: bool = false
@@ -253,6 +274,13 @@ func _build() -> void:
 	player_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	player_stack.add_theme_constant_override("separation", 2)
 	player_row.add_child(player_stack)
+	var player_chip_row := _era_chip_row(player_stack, "PlayerEraChipRow")
+	_player_era_icon = _era_chip_icon(player_chip_row, 28.0)
+	_player_era_chip = _label(player_chip_row, "", BLUE, 17)
+	_player_era_chip.name = "PlayerEraChip"
+	_player_era_chip.tooltip_text = ("Your current era: its symbol, its name and how far "
+		+ "up the twelve-era ladder you have climbed.")
+	_player_era_chip.mouse_filter = Control.MOUSE_FILTER_PASS
 	_player_info = _label(player_stack, "", BLUE, 17 if touch_ui() else 15)
 	_player_info.tooltip_text = ("Your era (current of total), gold, army size and base "
 		+ "health. The thin bar under this line is your experience toward the next era.")
@@ -272,6 +300,12 @@ func _build() -> void:
 	enemy_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	enemy_stack.add_theme_constant_override("separation", 2)
 	enemy_row.add_child(enemy_stack)
+	var enemy_chip_row := _era_chip_row(enemy_stack, "EnemyEraChipRow")
+	_enemy_era_icon = _era_chip_icon(enemy_chip_row, 22.0)
+	_enemy_era_chip = _label(enemy_chip_row, "", ORANGE, 13)
+	_enemy_era_chip.name = "EnemyEraChip"
+	_enemy_era_chip.tooltip_text = "The enemy's current era, shown smaller than yours but readable at a glance."
+	_enemy_era_chip.mouse_filter = Control.MOUSE_FILTER_PASS
 	_enemy_info = _label(enemy_stack, "", ORANGE, 17 if touch_ui() else 15)
 	_enemy_info.tooltip_text = "The enemy's era, gold, experience, army size and base health. The thin bar under this line is the enemy experience toward their next era."
 	_enemy_info.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -362,6 +396,8 @@ func _build() -> void:
 	_pause_sheet = _build_pause_sheet()
 	_end_panel = _build_end_panel()
 	_era_cue = _build_era_cue()
+	_era_banner = _build_era_banner()
+	_era_warning = _build_era_warning()
 	_event_log = _build_event_log()
 	_apply_era_theme()
 	_maybe_show_first_run_hint()
@@ -567,6 +603,12 @@ func _bottom_bar() -> void:
 	actions.add_child(spacer)
 	# Right group: the AoW1 evolve/special corner.
 	_era_button = _button(actions, "Era" if touch_ui() else "Era [R]", _advance_era, "icon_era")
+	# The era symbol is pinned left so the (long) READY/XP face can never push it
+	# off the button; `_refresh_era_button` swaps in the next era's glyph (issue #235).
+	_era_button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_era_button.clip_text = true
+	if not touch_ui():
+		_era_button.custom_minimum_size = Vector2(204, 26)
 	_era_button.tooltip_text = ("Reach the experience threshold to advance to the next era. "
 		+ "Experience comes from fighting, so the bank is not touched. Unlocks that era's "
 		+ "units and turrets, clears earlier-era units on the field (both sides) and "
@@ -1229,6 +1271,226 @@ func _build_era_cue() -> Control:
 	return panel
 
 
+func _era_chip_row(parent: Node, row_name: String) -> HBoxContainer:
+	## One persistent era row: the era's symbol beside its "ERA x/12 · name" chip.
+	var row := HBoxContainer.new()
+	row.name = row_name
+	row.add_theme_constant_override("separation", 6)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(row)
+	return row
+
+
+func _era_chip_icon(parent: Node, pixels: float) -> TextureRect:
+	## The era symbol at chip size: nearest-filtered pixel art, never blocking input.
+	var icon := TextureRect.new()
+	icon.custom_minimum_size = Vector2(pixels, pixels)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(icon)
+	return icon
+
+
+func _build_era_banner() -> PanelContainer:
+	## The player's era-up celebration (issue #235): a big centred plate — large era
+	## symbol, era number and English name, German name and the unlocked special
+	## beneath. It replaces the 20 px cue line for the player's own advance: an era
+	## gained is an achievement, not a footnote. Every control ignores the mouse, so
+	## training, panning and fighting pass straight through it while it is up.
+	var panel := PanelContainer.new()
+	panel.name = "EraBanner"
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_top = 0.5
+	panel.anchor_bottom = 0.5
+	panel.offset_left = -310.0
+	panel.offset_right = 310.0
+	panel.offset_top = -115.0
+	panel.offset_bottom = 35.0
+	panel.custom_minimum_size = Vector2(620, 150)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.visible = false
+	var row := HBoxContainer.new()
+	row.name = "BannerRow"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 18)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(row)
+	_era_banner_icon = TextureRect.new()
+	_era_banner_icon.name = "EraBannerIcon"
+	_era_banner_icon.custom_minimum_size = Vector2(96, 96)
+	_era_banner_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_era_banner_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_era_banner_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_era_banner_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_era_banner_icon)
+	var column := VBoxContainer.new()
+	column.name = "BannerText"
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 6)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(column)
+	_era_banner_title = UI.outline(Label.new(), 30)
+	_era_banner_title.name = "EraBannerTitle"
+	_era_banner_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_era_banner_title)
+	_era_banner_sub = _label(column, "", INK, 16)
+	_era_banner_sub.name = "EraBannerSub"
+	_era_banner_sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(panel)
+	return panel
+
+
+func _build_era_warning() -> PanelContainer:
+	## The enemy era-up warning (issue #235): smaller than the player's banner, marked
+	## by a triangle shape and the word ENEMY — blue/orange only, never a red/green
+	## distinction — under the corner controls where no HUD widget lives.
+	var panel := PanelContainer.new()
+	panel.name = "EraWarning"
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.offset_left = -470.0
+	panel.offset_right = -10.0
+	# Below the corner controls and below the event log (which ends near y=105),
+	# so the warning never sits on another HUD element.
+	panel.offset_top = 118.0
+	panel.offset_bottom = 174.0
+	panel.custom_minimum_size = Vector2(460, 56)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.visible = false
+	panel.set_meta("shape", "triangle")
+	panel.set_meta("accent", ORANGE)
+	var warn_box := Pixel.band("", ORANGE)
+	if warn_box != null:
+		panel.add_theme_stylebox_override("panel", warn_box)
+	var row := HBoxContainer.new()
+	row.name = "WarningRow"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(row)
+	_era_warning_icon = TextureRect.new()
+	_era_warning_icon.name = "EraWarningIcon"
+	_era_warning_icon.custom_minimum_size = Vector2(36, 36)
+	_era_warning_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_era_warning_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_era_warning_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_era_warning_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_era_warning_icon)
+	_era_warning_label = _label(row, "", Color(1.0, 0.97, 0.92), 18)
+	_era_warning_label.name = "EraWarningText"
+	_era_warning_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(panel)
+	return panel
+
+
+func era_banner_duration(era_index: int) -> float:
+	## How long the celebration stays up, from the data: the late-ages spectacle
+	## (ages 10-12) lingers longer than a standard era-up.
+	var pres: Dictionary = battle.data.presentation()
+	if EraSym.is_late(era_index):
+		return float(pres.get("era_banner_late_seconds",
+			pres.get("era_banner_seconds", 3.2)))
+	return float(pres.get("era_banner_seconds", 2.5))
+
+
+func _show_era_banner(era_index: int) -> void:
+	if _era_banner == null or battle == null:
+		return
+	var era: Dictionary = battle.data.era(era_index)
+	if era.is_empty():
+		return
+	var late := EraSym.is_late(era_index)
+	_era_banner_era = era_index
+	_era_banner_title.text = "ERA %d/%d — %s" % [era_index + 1, battle.data.era_count(),
+		String(era.get("name", "")).to_upper()]
+	var sub := EraSym.name_de(era_index)
+	var unlocked := String(battle.special_of(Battle.SIDE_PLAYER).get("name", ""))
+	if unlocked != "":
+		sub = "%s   ·   %s UNLOCKED" % [sub, unlocked.to_upper()]
+	_era_banner_sub.text = sub
+	_era_banner_icon.texture = EraSym.texture(era_index)
+	var icon_px := 128.0 if late else 96.0
+	_era_banner_icon.custom_minimum_size = Vector2(icon_px, icon_px)
+	var width := 700.0 if late else 620.0
+	var height := 190.0 if late else 150.0
+	_era_banner.custom_minimum_size = Vector2(width, height)
+	_era_banner.offset_left = -width * 0.5
+	_era_banner.offset_right = width * 0.5
+	_era_banner.offset_top = -height * 0.5 - 40.0
+	_era_banner.offset_bottom = height * 0.5 - 40.0
+	var plate := Pixel.panel(UI.era_key(era_index))
+	if plate != null:
+		_era_banner.add_theme_stylebox_override("panel", plate)
+	_era_banner_title.add_theme_color_override("font_color",
+		EraSym.accent_color(era_index).lightened(0.35))
+	_era_banner_sub.add_theme_color_override("font_color", INK)
+	_era_banner_timer = era_banner_duration(era_index)
+	_era_banner_elapsed = 0.0
+	_era_banner.pivot_offset = Vector2(width, height) * 0.5
+	if battle.reduced_motion:
+		_era_banner.scale = Vector2.ONE
+		_era_banner_icon.modulate = Color.WHITE
+	else:
+		_era_banner.scale = Vector2.ONE * 0.72
+		_era_banner_icon.modulate = Color(1.35, 1.3, 1.15)
+	_era_banner.visible = true
+
+
+func _show_era_warning(era_index: int) -> void:
+	if _era_warning == null or battle == null:
+		return
+	var era: Dictionary = battle.data.era(era_index)
+	if era.is_empty():
+		return
+	_era_warning_label.text = "ENEMY ERA UP — %d/%d %s" % [era_index + 1,
+		battle.data.era_count(), String(era.get("name", "")).to_upper()]
+	_era_warning_icon.texture = EraSym.warning_texture()
+	_era_warning_timer = float(battle.data.presentation().get("era_warning_seconds", 2.0))
+	_era_warning.visible = true
+
+
+func _update_era_chips(player: Dictionary, enemy: Dictionary) -> void:
+	## Both persistent chips follow their own side's era (issue #235): the glanceable
+	## "which era is each side in" answer, beside the detailed status lines.
+	if _player_era_chip != null:
+		_player_era_chip.text = "ERA %d/%d · %s" % [int(player["era"]) + 1,
+			battle.data.era_count(), String(player["era_name"])]
+	if _player_era_icon != null:
+		_player_era_icon.texture = EraSym.texture(int(player["era"]))
+	if _enemy_era_chip != null:
+		_enemy_era_chip.text = "ERA %d/%d · %s" % [int(enemy["era"]) + 1,
+			battle.data.era_count(), String(enemy["era_name"])]
+	if _enemy_era_icon != null:
+		_enemy_era_icon.texture = EraSym.texture(int(enemy["era"]))
+
+
+func _tick_era_banner(delta: float) -> void:
+	## The celebration's clock: scale-in with a settling overshoot and a glow on the
+	## symbol, stilled completely under reduced motion (issue #235).
+	if _era_banner == null or _era_banner_timer <= 0.0:
+		return
+	_era_banner_elapsed += delta
+	_era_banner.pivot_offset = _era_banner.size * 0.5
+	if battle.reduced_motion:
+		_era_banner.scale = Vector2.ONE
+		if _era_banner_icon != null:
+			_era_banner_icon.modulate = Color.WHITE
+	else:
+		var progress := clampf(_era_banner_elapsed / 0.35, 0.0, 1.0)
+		var factor: float
+		if progress < 0.7:
+			factor = lerpf(0.72, 1.08, progress / 0.7)
+		else:
+			factor = lerpf(1.08, 1.0, (progress - 0.7) / 0.3)
+		_era_banner.scale = Vector2.ONE * factor
+		if _era_banner_icon != null:
+			var glow := 0.5 + 0.5 * sin(_era_banner_elapsed * 6.0)
+			_era_banner_icon.modulate = Color.WHITE.lerp(Color(1.35, 1.3, 1.1), glow)
+
+
 func _build_event_log() -> VBoxContainer:
 	## The running log of the match's own announcements: a few lines in the upper HUD
 	## margin, below the lane overview, so it sits on the HUD's edge and never over the
@@ -1416,6 +1678,20 @@ func _process(delta: float) -> void:
 			_era_cue.modulate.a = 1.0
 			_era_cue_warning = false
 			_dismiss_first_run_hint()
+	if _era_banner_timer > 0.0:
+		_era_banner_timer -= delta
+		_tick_era_banner(delta)
+		if _era_banner_timer <= 0.0:
+			_era_banner.visible = false
+			_era_banner.scale = Vector2.ONE
+			if _era_banner_icon != null:
+				_era_banner_icon.modulate = Color.WHITE
+			_era_banner_timer = 0.0
+	if _era_warning_timer > 0.0:
+		_era_warning_timer -= delta
+		if _era_warning_timer <= 0.0:
+			_era_warning.visible = false
+			_era_warning_timer = 0.0
 	# The announcement is the one moment the interface moves unasked: a slow pulse while the
 	# band is up, stilled under reduced motion like every other pulse in the HUD (issue #17).
 	if _era_cue != null and _era_cue.visible:
@@ -1673,6 +1949,7 @@ func _refresh() -> void:
 		int(player["base_max_health"])]
 	_player_info.add_theme_color_override("font_color",
 		BLUE.lerp(ORANGE, 0.85) if _gold_flash_timer > 0.0 else BLUE)
+	_update_era_chips(player, enemy)
 	var enemy_era_label := "%s %d/%d" % [enemy["era_name"], int(enemy["era"]) + 1,
 		battle.data.era_count()]
 	var enemy_needed := _xp_needed(Battle.SIDE_ENEMY)
@@ -1790,6 +2067,10 @@ func _refresh_era_button() -> void:
 	if _era_button == null:
 		return
 	var needed := battle.era_advance_experience(Battle.SIDE_PLAYER)
+	# The button wears the same symbol language as the banner and the chips
+	# (issue #235): the next era it would buy, or the final era's symbol at MAX.
+	_era_button.icon = EraSym.texture(battle.era_index(Battle.SIDE_PLAYER)
+		+ (0 if needed < 0.0 else 1))
 	if needed < 0.0:
 		_era_button.text = "Era MAX"
 		_era_button.disabled = true
@@ -1953,25 +2234,22 @@ func _on_refused(_side: int, reason: String) -> void:
 
 
 func _on_era_advanced(side: int, era_index: int) -> void:
-	## The era that was reached, in its own name from ages.json, on one line (REQ-I04). Both
-	## sides are cued, because an enemy who has moved up an era is something the player has to
-	## be told before the next wave arrives. The blurb stays in the data and off the field: it
-	## is four lines of text, and four lines of text over the lane is what this replaced.
+	## The era that was reached, celebrated (issue #235, REQ-I04). The player's own
+	## advance raises the big centred banner — era number and name, large symbol,
+	## scale-in and glow, never blocking input — while an enemy advance raises only
+	## the smaller triangle warning. The 20 px cue band now carries just the
+	## first-run hint and incoming-special warnings. The blurb stays in the data and
+	## off the field: four lines of text over the lane is what this replaced.
 	var era := battle.data.era(era_index)
 	if era.is_empty():
 		return
 	var era_title := String(era.get("name", "next era")).to_upper()
-	var reached := "YOU HAVE REACHED THE %s" % era_title
 	if side == Battle.SIDE_PLAYER:
 		_accent_flash_timer = 0.6
-		var unlocked := String(battle.special_of(Battle.SIDE_PLAYER).get("name", ""))
-		if unlocked != "":
-			reached = "%s REACHED — %s UNLOCKED" % [era_title, unlocked.to_upper()]
-	else:
-		reached = "THE ENEMY HAS REACHED THE %s" % era_title
 	_era_cue_warning = false
 	_first_run_hint_active = false
-	_era_cue_label.text = reached
+	_era_cue.visible = false
+	_era_cue_timer = 0.0
 	# The cue wears the plate of the era it announces, so the announcement is also the moment
 	# the interface changes.
 	_theme_era = ""
@@ -1981,8 +2259,10 @@ func _on_era_advanced(side: int, era_index: int) -> void:
 		# the bar is rebuilt now rather than on the next refresh frame: a card from the
 		# previous era must never outlive the advance that retired it.
 		_rebuild_roster()
-	_era_cue.visible = true
-	_era_cue_timer = float(battle.data.presentation().get("era_banner_seconds", 2.0))
+	if side == Battle.SIDE_PLAYER:
+		_show_era_banner(era_index)
+	else:
+		_show_era_warning(era_index)
 	# The same moment in the event log, so a player who looked away from the banner still
 	# has the era on record. The sound cue is not played here: the battle's _spawn_era_change()
 	# already plays the "era" cue - a second call this close would be swallowed by the cue's
