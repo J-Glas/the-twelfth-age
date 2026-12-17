@@ -353,8 +353,8 @@ def audit_wiring() -> None:
     )
     check(
         "sprite.frame = clampi(sprite.frame, 0, maxi(sprite.hframes - 1, 0))" in battle_src
-        and "sprite.position = Vector2(-new_frame.x * factor * 0.5, -new_frame.y * factor)"
-        in battle_src,
+        and "_fit_structure_art(sprite, Vector2(width, height), fit)" in battle_src
+        and "sprite.position = Vector2(-frame.x * scale_factor * 0.5, -drawn_height)" in battle_src,
         "Battle._redress_structures clamps turret frame index and re-seats sprite position",
     )
 

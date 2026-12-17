@@ -58,7 +58,7 @@ def contact_sheet(path: Path) -> None:
 
 def animation_gif(path: Path) -> None:
     entries = rows()
-    cell_w, cell_h, box, label_h = 160, 176, 142, 18
+    cell_w, cell_h, box = 160, 176, 142
     frame_count = 12
     output_size = (cell_w * 4, cell_h * 4)
     frames = []

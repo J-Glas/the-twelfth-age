@@ -1680,7 +1680,6 @@ func _test_training_queue() -> void:
 
 	# A queued body holds a place in the population, so the cap is decided before it arrives.
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
-	var queued := battle.queue_of(Battle.SIDE_PLAYER).size()
 	battle.economy[Battle.SIDE_PLAYER]["queue"] = []
 	var cap := battle.population_cap()
 	while battle.population(Battle.SIDE_PLAYER) + battle.queue_of(Battle.SIDE_PLAYER).size() \

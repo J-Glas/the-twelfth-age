@@ -292,7 +292,10 @@ func _build() -> void:
 	enemy_stack.add_theme_constant_override("separation", 2)
 	enemy_row.add_child(enemy_stack)
 	_enemy_info = _label(enemy_stack, "", ORANGE, 17 if touch_ui() else 15)
-	_enemy_info.tooltip_text = "The enemy's era, gold, experience, army size and base health. The thin bar under this line is the enemy experience toward their next era."
+	_enemy_info.tooltip_text = (
+		"The enemy's era, gold, experience, army size and base health. "
+		+ "The thin bar under this line is the enemy experience toward their next era."
+	)
 	_enemy_info.mouse_filter = Control.MOUSE_FILTER_PASS
 	_enemy_base_bar = _health_bar(enemy_stack, ORANGE)
 	_enemy_xp_bar = _xp_progress_bar(enemy_stack, ORANGE)
@@ -1765,7 +1768,8 @@ func _rebuild_turrets() -> void:
 		var chosen: int = slot
 		var button := _button(_turret_row, "", func() -> void: _buy_turret(chosen))
 		button.name = "TurretChoice_%s" % turret_id
-		button.custom_minimum_size = Vector2(104, RosterCard.TOUCH_CARD_HEIGHT) if touch_ui() else Vector2(150, RosterCard.CARD_HEIGHT)
+		button.custom_minimum_size = Vector2(104, RosterCard.TOUCH_CARD_HEIGHT) \
+			if touch_ui() else Vector2(150, RosterCard.CARD_HEIGHT)
 		RosterCard.apply_badges(button, shortcut, int(row.get("cost", 0)), touch_ui())
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.clip_text = true
@@ -2259,7 +2263,6 @@ func _rebuild_roster() -> void:
 		_roster_row.remove_child(child)
 		child.queue_free()
 	_cards.clear()
-	var section: Dictionary = battle.data.recruitment()
 	var roster := battle.data.roster(_roster_era)
 	# One row, always: the crunch 2026-12-16 era's four cards fit across the bar without
 	# wrapping, without scrolling and without clipping a card at the panel edge

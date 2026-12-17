@@ -65,38 +65,38 @@
    "status": "PROVISIONAL"
   },
   "audio/music/music_classical_loop.wav": {
-   "bytes": 9769892,
+   "bytes": 6773804,
    "origin": "local_generation",
    "phase": "phase07",
-   "sha256": "275be4e430f0e4b4cee4522f4f870bd5f7882b39b796787313d35a6e24e0c8e6",
+   "sha256": "3f0ae5fabcdbfca22bde42d0d698f6e0805bc42a3b0bb9501583a7af0211e705",
    "status": "PROVISIONAL"
   },
   "audio/music/music_futuristic_loop.wav": {
-   "bytes": 7938044,
+   "bytes": 5880044,
    "origin": "local_generation",
    "phase": "phase07",
-   "sha256": "e30d9bcae0425cdda6096d235b03c6364ba8cfe5381d05e4e631d7a7c0e89ae2",
+   "sha256": "04a356a47a2e7e3d2a77b4ec8ddad75dc465f21de680ab82eb70c2d8418db8b7",
    "status": "PROVISIONAL"
   },
   "audio/music/music_industrial_loop.wav": {
-   "bytes": 8759216,
+   "bytes": 5839492,
    "origin": "local_generation",
    "phase": "phase07",
-   "sha256": "9b4bc8fa7a555950df01624c2c037f35a142af7c7284ebaec9db227481645cf1",
+   "sha256": "6a8f0f15eeddbfe516883f4d10921e8b0f9f49540e252b38e98235a084a0dad3",
    "status": "PROVISIONAL"
   },
   "audio/music/music_medieval_loop.wav": {
-   "bytes": 8759216,
+   "bytes": 6272044,
    "origin": "local_generation",
    "phase": "phase07",
-   "sha256": "9b4bc8fa7a555950df01624c2c037f35a142af7c7284ebaec9db227481645cf1",
+   "sha256": "57604aebda7b18a5359c26b03052b4abce0cd71b802e8ab14665b506f028dcc4",
    "status": "PROVISIONAL"
   },
   "audio/music/music_stone_loop.wav": {
-   "bytes": 9769892,
+   "bytes": 7056044,
    "origin": "local_generation",
    "phase": "phase07",
-   "sha256": "275be4e430f0e4b4cee4522f4f870bd5f7882b39b796787313d35a6e24e0c8e6",
+   "sha256": "054934ddd9796425e881976836b0cf92cce2e3e9a0b54fbba932ce4fcc49dfeb",
    "status": "PROVISIONAL"
   },
   "audio/ranged_shot.wav": {

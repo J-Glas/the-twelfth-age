@@ -1,5 +1,7 @@
 extends "res://tests/test_harness.gd"
 
+const BATTLE_SCENE := preload("res://scenes/battle.tscn")
+
 ## Crunch 2026-12-16: an era offers exactly its own 4 units and 3 turret choices,
 ## advancing replaces the roster at once, earlier-era field units are cleared on BOTH
 ## sides, queued earlier-era orders are refunded and dropped, and turrets already built
@@ -422,7 +424,7 @@ func _test_ai_picks_dearest_affordable(data: GameData) -> void:
 	## silently train the cheapest unit instead. The initiate tier is counter_aware=false
 	## and never fires its special, and the lane is empty, so a think can only train, wait
 	## (hesitation) or hold for lack of supplies.
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var battle := scene.instantiate() as Battle
 	battle.setup({"seed": 242, "no_hud": true, "player_ai": false, "enemy_ai": false,
 		"difficulty": "initiate"})
@@ -483,7 +485,7 @@ func _ask_ai_until_it_trains(battle: Battle, side: int, supplies: float) -> void
 
 
 func _new_battle() -> Battle:
-	var scene: PackedScene = load("res://scenes/battle.tscn")
+	var scene: PackedScene = BATTLE_SCENE
 	var battle := scene.instantiate() as Battle
 	battle.setup({"seed": 170, "no_hud": false, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)

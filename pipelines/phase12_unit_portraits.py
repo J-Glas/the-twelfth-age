@@ -45,19 +45,20 @@ CROP_ORIGINS = {
     "orbital_siege": (16, 1),
 }
 
-ERAS = (0, 1, 2)
-ROLES = ("melee", "ranged", "siege")
+PORTRAIT_UNITS = (
+    "mythic_hoplite", "mythic_sun_archer", "mythic_minotaur",
+    "arcane_paladin", "arcane_alchemist", "arcane_automaton",
+    "orbital_blade", "orbital_colossus", "orbital_railgun",
+)
 
 
 def roster() -> list[dict]:
     rows = json.loads(UNITS_DATA.read_text(encoding="utf-8")).get("units", [])
-    seen = {(int(row.get("era_index", -1)), str(row.get("role", ""))) for row in rows}
-    expected = {(era, role) for era in ERAS for role in ROLES}
-    if len(rows) != len(expected) or seen != expected:
-        raise SystemExit(
-            "the portrait generator expects exactly the locked 3 eras x 3 roles roster"
-        )
-    return sorted(rows, key=lambda row: (int(row["era_index"]), ROLES.index(str(row["role"]))))
+    by_id = {str(row.get("id", "")): row for row in rows}
+    missing = [unit_id for unit_id in PORTRAIT_UNITS if unit_id not in by_id]
+    if missing:
+        raise SystemExit("the portrait generator is missing canonical units: " + ", ".join(missing))
+    return [by_id[unit_id] for unit_id in PORTRAIT_UNITS]
 
 
 def crop_box(art_id: str) -> tuple[int, int, int, int]:

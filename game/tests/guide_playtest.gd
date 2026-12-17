@@ -499,12 +499,12 @@ func _test_unit_comparison_and_filtering_ui() -> void:
 	# Filter by search text
 	var search := fg.find_child("Search", true, false) as LineEdit
 	check(search != null, "Units page has Search LineEdit")
-	search.text = "archer"
-	search.text_changed.emit("archer")
+	search.text = "Sun Archer"
+	search.text_changed.emit("Sun Archer")
 	await process_frame
 	var list_node: Node = fg.find_child("List", true, false)
 	check(list_node != null and list_node.get_child_count() == 1,
-		"searching 'archer' narrows unit list to 1", str(list_node.get_child_count() if list_node else -1))
+		"searching 'Sun Archer' narrows unit list to 1", str(list_node.get_child_count() if list_node else -1))
 	# Search nonexistent -> shows Empty message
 	search.text = "zzzz_no_such_unit"
 	search.text_changed.emit(search.text)
@@ -514,7 +514,7 @@ func _test_unit_comparison_and_filtering_ui() -> void:
 	search.text = ""
 	search.text_changed.emit("")
 	var era_opt := fg.find_child("EraFilter", true, false) as OptionButton
-	check(era_opt != null and era_opt.item_count >= 4, "EraFilter has All + 3 eras")
+	check(era_opt != null and era_opt.item_count >= 13, "EraFilter has All + 12 eras")
 	era_opt.select(1)
 	era_opt.item_selected.emit(1)
 	await process_frame
@@ -540,12 +540,12 @@ func _test_unit_comparison_and_filtering_ui() -> void:
 	fg.state["role_filter"] = "siege"
 	fg.show_tab("eras")
 	await process_frame
-	var open_btn := fg.find_child("Open_mythic_hoplite", true, false) as Button
-	check(open_btn != null, "Era 0 renders clickable Open_mythic_hoplite unit card")
+	var open_btn := fg.find_child("Open_club_bearer", true, false) as Button
+	check(open_btn != null, "Era 0 renders clickable Open_club_bearer unit card")
 	if open_btn != null:
 		open_btn.pressed.emit()
 		await process_frame
-		check(String(fg.state["tab"]) == "units" and String(fg.state["unit"]) == "mythic_hoplite"
+		check(String(fg.state["tab"]) == "units" and String(fg.state["unit"]) == "club_bearer"
 			and String(fg.state["role_filter"]) == "",
 			"clicking era unit card switches to Units tab, selects unit, and clears filters")
 
@@ -931,8 +931,8 @@ func _test_localization_completeness() -> void:
 	fg.show_tab("eras")
 	await process_frame
 	var e_name: Label = fg._page.find_child("EraName", true, false)
-	check(e_name != null and e_name.text == "Mythischer Anbruch",
-		"Eras page renders German era name (Mythischer Anbruch)")
+	check(e_name != null and e_name.text == "Steinzeit",
+		"Eras page renders German era name (Steinzeit)")
 	GuideText.set_language("en")
 
 
@@ -978,16 +978,18 @@ func _test_strategy_accuracy_and_altered_balance() -> void:
 			var parsed = JSON.parse_string(raw)
 			if fn == "units.json" and typeof(parsed) == TYPE_DICTIONARY:
 				for u in parsed["units"]:
-					if String(u["id"]) == "mythic_hoplite":
+					if String(u["id"]) == "club_bearer":
 						u["cost"] = 250
 						u["health"] = 600
 						u["damage"] = 40
-					elif String(u["id"]) == "mythic_sun_archer":
+					elif String(u["id"]) == "stone_slinger":
 						u["cost"] = 25
 						u["damage"] = 2
+					elif String(u["id"]) == "bone_runner":
+						u["cost"] = 30
 			elif fn == "ages.json" and typeof(parsed) == TYPE_DICTIONARY:
 				for e in parsed["eras"]:
-					if String(e["id"]) == "arcane_empire":
+					if String(e["id"]) == "mythic_dawn":
 						e["advance_experience"] = 900
 						e["supply_per_second"] = 40
 			var out := FileAccess.open(tmp_dir + "/" + fn, FileAccess.WRITE)
@@ -1000,21 +1002,21 @@ func _test_strategy_accuracy_and_altered_balance() -> void:
 	var alt_cat := GuideCatalog.create(alt_data)
 	check(alt_cat.ok(), "GuideCatalog builds from altered-balance GameData")
 
-	var alt_melee: Dictionary = alt_cat.unit("mythic_hoplite")
-	var alt_ranged: Dictionary = alt_cat.unit("mythic_sun_archer")
+	var alt_melee: Dictionary = alt_cat.unit("club_bearer")
+	var alt_ranged: Dictionary = alt_cat.unit("stone_slinger")
 	check(is_equal_approx(float(alt_melee["cost"]), 250.0) and is_equal_approx(float(alt_melee["health"]), 600.0),
 		"altered-balance catalog reflects mutated cost and health")
 	check(is_equal_approx(float(alt_melee["health_per_supply"]), 600.0 / 250.0),
 		"altered-balance health_per_supply recalculates dynamically")
-	# Comparison winner on cost flips: prehistoric_ranged (25) now beats prehistoric_melee (250)
-	var cmp: Array = alt_cat.compare("mythic_hoplite", "mythic_sun_archer")
+	# Comparison winner on cost flips: stone_slinger (25) now beats club_bearer (250)
+	var cmp: Array = alt_cat.compare("club_bearer", "stone_slinger")
 	var cost_winner := 0
 	for row in cmp:
 		if String(row["key"]) == "cost":
 			cost_winner = int(row["winner"])
 	check(cost_winner == 1, "altered-balance comparison flips cost winner to cheaper ranged unit")
-	# Traits update: prehistoric_melee is now expensive (limitation on cost, not strength)
-	var melee_traits: Dictionary = alt_cat.traits("mythic_hoplite")
+	# Traits update: club_bearer is now expensive (limitation on cost, not strength)
+	var melee_traits: Dictionary = alt_cat.traits("club_bearer")
 	var limit_keys: Array = []
 	for item in melee_traits["limits"]:
 		limit_keys.append(String(item["key"]))
@@ -1024,9 +1026,9 @@ func _test_strategy_accuracy_and_altered_balance() -> void:
 	var melee_count := -1
 	var ranged_count := -1
 	for row in aff:
-		if String(row["id"]) == "mythic_hoplite":
+		if String(row["id"]) == "club_bearer":
 			melee_count = int(row["count"])
-		elif String(row["id"]) == "mythic_sun_archer":
+		elif String(row["id"]) == "stone_slinger":
 			ranged_count = int(row["count"])
 	check(melee_count == 1 and ranged_count == 10,
 		"altered-balance affordability calculator updates unit counts dynamically")

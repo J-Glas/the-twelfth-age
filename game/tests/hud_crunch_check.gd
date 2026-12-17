@@ -1,5 +1,7 @@
 extends "res://tests/test_harness.gd"
 
+const BATTLE_SCENE := preload("res://scenes/battle.tscn")
+
 ## Focused web-HUD regression for the 2026-12-16 crunch.
 ## godot --headless --path game --script res://tests/hud_crunch_check.gd
 
@@ -42,7 +44,7 @@ func _check_resolution(resolution: Vector2i) -> void:
 	canvas.size = resolution
 	root.add_child(canvas)
 	await process_frame
-	var battle = (load("res://scenes/battle.tscn") as PackedScene).instantiate() as Node
+	var battle = (BATTLE_SCENE as PackedScene).instantiate() as Node
 	battle.setup({"seed": 472, "no_hud": false, "player_ai": false, "enemy_ai": false})
 	canvas.add_child(battle)
 	for _frame in range(4):
@@ -145,7 +147,7 @@ func _check_bounds(node: Node, viewport: Rect2) -> void:
 
 
 func _check_card_semantics() -> void:
-	var battle = (load("res://scenes/battle.tscn") as PackedScene).instantiate() as Node
+	var battle = (BATTLE_SCENE as PackedScene).instantiate() as Node
 	battle.setup({"seed": 473, "no_hud": false, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)
 	await process_frame
@@ -169,7 +171,7 @@ func _check_four_card_roster() -> void:
 	var canvas := SubViewport.new()
 	canvas.size = Vector2i(1280, 720)
 	root.add_child(canvas)
-	var battle = (load("res://scenes/battle.tscn") as PackedScene).instantiate() as Node
+	var battle = (BATTLE_SCENE as PackedScene).instantiate() as Node
 	battle.setup({"seed": 475, "no_hud": false, "player_ai": false, "enemy_ai": false})
 	canvas.add_child(battle)
 	await process_frame
@@ -183,7 +185,7 @@ func _check_four_card_roster() -> void:
 
 
 func _check_speed_controls() -> void:
-	var battle = (load("res://scenes/battle.tscn") as PackedScene).instantiate() as Node
+	var battle = (BATTLE_SCENE as PackedScene).instantiate() as Node
 	battle.setup({"seed": 474, "no_hud": false, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)
 	await process_frame
@@ -206,7 +208,7 @@ func _check_speed_controls() -> void:
 
 
 func _check_speed_restart() -> void:
-	var battle := (load("res://scenes/battle.tscn") as PackedScene).instantiate() as Battle
+	var battle := (BATTLE_SCENE as PackedScene).instantiate() as Battle
 	battle.setup({"seed": 476, "no_hud": false, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)
 	battle.hud.set_game_speed(2.5)
@@ -226,7 +228,7 @@ func _check_speed_restart() -> void:
 
 
 func _check_live_key_contract() -> void:
-	var battle := (load("res://scenes/battle.tscn") as PackedScene).instantiate() as Battle
+	var battle := (BATTLE_SCENE as PackedScene).instantiate() as Battle
 	battle.setup({"seed": 477, "no_hud": false, "player_ai": false, "enemy_ai": false})
 	root.add_child(battle)
 	await process_frame

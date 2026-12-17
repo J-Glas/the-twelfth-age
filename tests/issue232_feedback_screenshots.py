@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import shlex
 import shutil
@@ -11,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from release_screenshots import check_png
+from release_screenshots import evidence_records
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "reports" / "screenshots"
@@ -68,24 +67,7 @@ def main() -> int:
                 "--path", "game", "--script", "res://tests/issue232_feedback_capture.gd",
                 "--", f"--state={state}", f"--out={paths[name].relative_to(ROOT).as_posix()}",
             )
-    seen: set[bytes] = set()
-    records = []
-    for name, path in paths.items():
-        check_png(path)
-        data = path.read_bytes()
-        if data in seen:
-            raise ValueError(f"Duplicate evidence frame: {path}")
-        seen.add(data)
-        records.append({
-            "name": name,
-            "state": SHOTS[name],
-            "path": path.relative_to(ROOT).as_posix(),
-            "bytes": len(data),
-            "sha256": hashlib.sha256(data).hexdigest(),
-            "width": 1280,
-            "height": 720,
-        })
-        print(f"PASS {path.relative_to(ROOT)} ({len(data)} bytes, 1280x720)")
+    records = evidence_records(paths, SHOTS)
     if args.capture:
         command = shlex.join([
             sys.executable, str(Path(__file__).relative_to(ROOT)), "-Interactive",

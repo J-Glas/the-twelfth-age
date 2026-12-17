@@ -71,6 +71,8 @@ def run_packager(executable: Path, output_dir: Path, extra_args: list[str] | Non
             str(output_dir),
             "--git-commit",
             "0123456789abcdef0123456789abcdef01234567",
+            "--release-label",
+            "OpenBeta-v0.1",
             *(extra_args or []),
         ],
         cwd=ROOT,

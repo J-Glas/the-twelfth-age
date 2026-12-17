@@ -107,11 +107,11 @@ func _test_economy() -> void:
 	check(after > before, "ECON-01 supplies trickle", "%.2f -> %.2f" % [before, after])
 	var cap = float(battle.data.balance["economy"]["supply_cap"])
 	check(after <= cap + 0.001, "ECON-02 supplies respect the cap")
-	var cost = float(battle.data.unit("mythic_hoplite")["cost"])
+	var cost = float(battle.data.unit("club_bearer")["cost"])
 	battle.economy[0]["supplies"] = cost - 0.01
-	check(not battle.train_unit(0, "mythic_hoplite"), "ECON-03 an unaffordable unit is refused")
+	check(not battle.train_unit(0, "club_bearer"), "ECON-03 an unaffordable unit is refused")
 	battle.economy[0]["supplies"] = cost
-	check(battle.train_unit(0, "mythic_hoplite"), "ECON-04 an affordable unit is accepted")
+	check(battle.train_unit(0, "club_bearer"), "ECON-04 an affordable unit is accepted")
 	battle.free()
 
 
@@ -120,7 +120,7 @@ func _test_recruitment() -> void:
 	battle.economy[0]["supplies"] = 1000000.0
 	var cap = battle.population_cap()
 	var trained := 0
-	while battle.train_unit(0, "mythic_hoplite") and trained < 100:
+	while battle.train_unit(0, "club_bearer") and trained < 100:
 		trained += 1
 		# Each order is built before the next one can be counted against the cap, so the
 		# queue is drained rather than assumed to arrive.
@@ -178,9 +178,9 @@ func _test_era() -> void:
 	check(battle.era_index(0) == 1, "ERA-03 the era index advances")
 	# Issue #170: an advance replaces the roster, so the new era's unit is unlocked and
 	# the previous era's unit is retired in the same step.
-	check(battle.data.roster(battle.era_index(0)).has("arcane_paladin"),
+	check(battle.data.roster(battle.era_index(0)).has("mythic_hoplite"),
 		"ERA-04 the new era's unit is unlocked")
-	check(not battle.data.roster(battle.era_index(0)).has("mythic_hoplite"),
+	check(not battle.data.roster(battle.era_index(0)).has("club_bearer"),
 		"ERA-04b the previous era's unit is retired")
 	var base = battle.base_of(0)
 	check(base.max_health > 1500.0, "ERA-05 the base health pool rises")
@@ -215,7 +215,7 @@ func _test_victory_defeat() -> void:
 func _test_restart() -> void:
 	var battle = new_battle({"enemy_ai": true})
 	battle.economy[0]["supplies"] = 100000.0
-	battle.train_unit(0, "mythic_hoplite")
+	battle.train_unit(0, "club_bearer")
 	run_seconds(battle, 3.0)
 	battle.restart()
 	check(battle.match_time < 0.001, "RESTART-01 the clock resets")
@@ -228,8 +228,9 @@ func _test_restart() -> void:
 
 func _test_ai_vs_passive() -> void:
 	var battle = new_battle({"enemy_ai": true, "player_ai": false})
+	var limit := float(battle.data.balance["match"]["time_limit_seconds"])
 	var guard := 0
-	while not battle.ended and guard < 620 * 60:
+	while not battle.ended and guard < (limit + 30.0) * 60.0:
 		battle.step(DT)
 		guard += 1
 	check(battle.ended, "AI-01 the AI finishes a match against a passive player")
@@ -239,12 +240,12 @@ func _test_ai_vs_passive() -> void:
 
 func _test_ai_does_not_cheat() -> void:
 	var battle = new_battle({"enemy_ai": true})
-	var cost = float(battle.data.unit("mythic_hoplite")["cost"])
+	var cost = float(battle.data.unit("club_bearer")["cost"])
 	battle.economy[0]["supplies"] = cost - 0.01
-	check(not battle.train_unit(0, "mythic_hoplite"),
+	check(not battle.train_unit(0, "club_bearer"),
 		"AI-03 the same cost rule applies to both sides")
 	battle.economy[0]["supplies"] = cost
-	check(battle.train_unit(0, "mythic_hoplite"),
+	check(battle.train_unit(0, "club_bearer"),
 		"AI-04 the same affordability rule accepts at cost")
 	battle.free()
 

@@ -3657,7 +3657,6 @@ func _add_structure_art(node: Node2D, kind: String, side: int, height: float,
 		var era_row := data.era(era_index(side))
 		box.x = minf(width, float(era_row.get("turret_draw_width", width)))
 	_fit_structure_art(sprite, box, fit)
-	var drawn_height := _art_frame_size(sprite).y * sprite.scale.y
 	sprite.flip_h = side == SIDE_ENEMY
 	sprite.set_meta("team_tint", _team_tint(side))
 	sprite.set_meta("base_modulate", _team_tint(side))

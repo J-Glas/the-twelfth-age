@@ -1,6 +1,7 @@
 """Capture release evidence with -Interactive or validate existing PNGs with --check."""
 
 import argparse
+import hashlib
 import struct
 import subprocess
 import zlib
@@ -41,6 +42,30 @@ def check_png(path):
             if len(pixels) in (720 * (1280 * 3 + 1), 720 * (1280 * 4 + 1)):
                 return
     raise ValueError(f"Incomplete or unexpected PNG in {path}")
+
+
+def evidence_records(paths, states=None, duplicate_label="evidence frame"):
+    seen = set()
+    records = []
+    for name, path in paths.items():
+        check_png(path)
+        data = path.read_bytes()
+        if data in seen:
+            raise ValueError(f"Duplicate {duplicate_label}: {path}")
+        seen.add(data)
+        record = {
+            "name": name,
+            "path": path.relative_to(ROOT).as_posix(),
+            "bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "width": 1280,
+            "height": 720,
+        }
+        if states is not None:
+            record["state"] = states[name]
+        records.append(record)
+        print(f"PASS {path.relative_to(ROOT)} ({len(data)} bytes, 1280x720)")
+    return records
 
 
 def run_godot(executable, *args):

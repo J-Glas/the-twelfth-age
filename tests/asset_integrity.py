@@ -472,7 +472,7 @@ def main() -> int:
                       str(exc))
                 faces = {}
             check(len(faces) == 9,
-                  "the portrait set is exactly the locked 3 eras x 3 roles",
+                  "the portrait set is exactly the nine canonical units",
                   f"{len(faces)} portrait(s)")
             stale_faces = []
             for relative, payload in sorted(faces.items()):
