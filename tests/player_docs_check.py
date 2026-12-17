@@ -30,6 +30,7 @@ KNOWN_ISSUES_PATH = ROOT / "docs" / "KNOWN_ISSUES.md"
 README_PATH = ROOT / "README.md"
 PLAYER_README_PATH = ROOT / "docs" / "release" / "PLAYER_README.txt"
 ITCH_BETA_KIT_PATH = ROOT / "docs" / "release" / "ITCH_BETA_KIT.md"
+ITCH_RELEASE_CHECKLIST_PATH = ROOT / "docs" / "release" / "ITCH_IO_RELEASE_CHECKLIST.md"
 ANNOUNCEMENT_PATH = ROOT / "docs" / "release" / "BETA_ANNOUNCEMENT.md"
 GUIDE_STRINGS_PATH = ROOT / "game" / "data" / "guide" / "guide_strings.json"
 
@@ -201,6 +202,7 @@ def main() -> int:
     readme = read(README_PATH)
     player_readme = read(PLAYER_README_PATH)
     itch_beta_kit = read(ITCH_BETA_KIT_PATH)
+    itch_release_checklist = read(ITCH_RELEASE_CHECKLIST_PATH)
     announcement = read(ANNOUNCEMENT_PATH)
     guide_strings = json.loads(read(GUIDE_STRINGS_PATH))
     hud = (ROOT / "game" / "scripts" / "hud.gd").read_text(encoding="utf-8")
@@ -684,6 +686,7 @@ def main() -> int:
                f"PLAYER_README still contains stale control mapping: {stale}")
     stale_markdown = [
         (r"`E`\s*\|\s*Advance", "E/Advance era"),
+        (r"`Q`\s*/\s*`W`\s*/\s*`E`", "Q/W/E turret purchases"),
         (r"`Space`\s*\|\s*Fire", "Space/Fire special"),
         (r"`R`\s*\|\s*Advance", "R/Advance era"),
         (r"`R`\s*\|\s*Restart", "R/Restart"),
@@ -691,6 +694,31 @@ def main() -> int:
     for pattern, label in stale_markdown:
         expect(re.search(pattern, guide, re.MULTILINE) is None,
                f"PLAYER_GUIDE still contains stale control mapping: {label}")
+    active_control_docs = {
+        "PLAYER_GUIDE.md": guide,
+        "KNOWN_ISSUES.md": known_issues,
+        "ITCH_BETA_KIT.md": itch_beta_kit,
+        "ITCH_IO_RELEASE_CHECKLIST.md": itch_release_checklist,
+    }
+    for name, content in active_control_docs.items():
+        expect(re.search(r"`Q`\s*/\s*`W`\s*/\s*`E`", content) is None,
+               f"{name} still maps E to a turret purchase instead of Q/W/T")
+        expect(re.search(r"`E`\s*\|\s*Advance", content, re.MULTILINE) is None,
+               f"{name} still maps E to era advance instead of Enter")
+    expect(re.search(r"^\| Advance Era \|[^|]*\| `Enter` \|$",
+                     itch_release_checklist, re.MULTILINE) is not None,
+            "ITCH_IO_RELEASE_CHECKLIST target controls must map Advance Era to Enter")
+    expect(re.search(r"^\| Turret actions \|[^|]*\| `Q` / `W` / `T` buy; "
+                     r"`E` opens the sell-choice sheet \|$",
+                     itch_release_checklist, re.MULTILINE) is not None,
+            "ITCH_IO_RELEASE_CHECKLIST target controls must map Q/W/T to purchases "
+            "and E to the sell-choice sheet")
+    expect(re.search(r"^\| Advance Era \|[^|]*\| `E` \|$",
+                     itch_release_checklist, re.MULTILINE) is None,
+            "ITCH_IO_RELEASE_CHECKLIST still maps target Advance Era to E")
+    expect(re.search(r"^\| Turret actions \|[^|]*\| `Q` / `W` / `E`",
+                     itch_release_checklist, re.MULTILINE) is None,
+            "ITCH_IO_RELEASE_CHECKLIST still maps target turret purchases to Q/W/E")
 
     expect("docs/PLAYER_GUIDE.md" in readme, "README does not link to PLAYER_GUIDE")
     expect("docs/release/BETA_ANNOUNCEMENT.md" in readme,
