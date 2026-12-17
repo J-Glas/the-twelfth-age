@@ -2493,6 +2493,13 @@
    "sha256": "34ddc3ae0e1ae86610a05c93bf67b67aa511ec4386e7f9eafce92ff05d9fab97",
    "status": "PROVISIONAL"
   },
+  "ui/icons/icon_skirmisher.png": {
+   "bytes": 338,
+   "origin": "external_local_synthesis",
+   "phase": "phase07",
+   "sha256": "529731e3d80a863025cb913c617a3339baefb03c3d11ed97895505ca6f344676",
+   "status": "PROVISIONAL"
+  },
   "ui/icons/icon_supplies.png": {
    "bytes": 276,
    "origin": "external_local_synthesis",
@@ -2508,45 +2515,45 @@
    "status": "PROVISIONAL"
   },
   "ui/portraits/arcane_alchemist.png": {
-   "bytes": 562,
+   "bytes": 667,
    "origin": "local_generation",
    "phase": "phase12",
-   "sha256": "c25ba2356c5d48a58c8ca6cffa7e07ddd3fcd81cb5c4b6a07fb9f411e33c91e0",
+   "sha256": "755e42c47aa6958e34794c39cb8a734764ba311a38b17efb743f544f353698c8",
    "status": "PROVISIONAL"
   },
   "ui/portraits/arcane_automaton.png": {
-   "bytes": 535,
+   "bytes": 620,
    "origin": "local_generation",
    "phase": "phase12",
-   "sha256": "9eafb0484bf252c7034407d8b06e0eaebcd9a4bf66d1eaef2d19572f19e510fd",
+   "sha256": "65e4156d8d561b79ff2b57db9878175b067c6d3061fe6ca0631026b19a143ad3",
    "status": "PROVISIONAL"
   },
   "ui/portraits/arcane_paladin.png": {
-   "bytes": 557,
+   "bytes": 656,
    "origin": "local_generation",
    "phase": "phase12",
-   "sha256": "4c1b752953c087968d5b3e065d9f850ff17b119f1558012532b664a1102f4885",
+   "sha256": "40708e400c46458aa2d7a3578f0e805bb606719a228c6c002d3a4a9fb395c5f6",
    "status": "PROVISIONAL"
   },
   "ui/portraits/mythic_hoplite.png": {
-   "bytes": 555,
-   "origin": "local_generation",
-   "phase": "phase12",
-   "sha256": "5a41e537f35e5cbf78b7e3878d42ea98d0cbbff44a5a96b5f5242c7fdfff40f0",
-   "status": "PROVISIONAL"
-  },
-  "ui/portraits/mythic_minotaur.png": {
-   "bytes": 519,
-   "origin": "local_generation",
-   "phase": "phase12",
-   "sha256": "ce653b8272aed740885fcf99dc7c054e07304ebc13cbde842157045544d04269",
-   "status": "PROVISIONAL"
-  },
-  "ui/portraits/mythic_sun_archer.png": {
    "bytes": 596,
    "origin": "local_generation",
    "phase": "phase12",
-   "sha256": "7825158ea6e23e271b248978808d93c200e220eeda63c9000f1f6831ab673a94",
+   "sha256": "77f3bd739353d8d49826569f99394340b36660ab8daeb1c76be4726437efa4ef",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/mythic_minotaur.png": {
+   "bytes": 586,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "d5bc839d84e1a7cd0fc9888f4855a4a175d7372314c9f8421d2af458f6b605c9",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/mythic_sun_archer.png": {
+   "bytes": 677,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "216f3fdfdf79f97b3722a49c6818a112a1f52503a949d3f433a29a6fd5379b10",
    "status": "PROVISIONAL"
   },
   "ui/portraits/orbital_blade.png": {
@@ -2711,8 +2718,8 @@
   "midground": 8,
   "props": 10,
   "structures": 56,
-  "total": 386,
-  "ui": 70
+  "total": 387,
+  "ui": 71
  },
  "phases": {
   "phase05": {

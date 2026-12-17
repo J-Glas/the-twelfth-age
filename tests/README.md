@@ -87,6 +87,16 @@ push dry-run, in-game visual playtest, gamepad/keyboard input pass — are liste
 `docs/windows-verification.md` and are each marked non-blocking manual QA. If such an item is
 unrun or red at release time, record `BLOCKED` / `NOT VERIFIED`, never `PASS`.
 
+`crunch_contract_check.py` is the 2026-12-16 crunch contract gate (owner acceptance
+2026-12-17): `python3 tests/crunch_contract_check.py` asserts, without Godot, the locked
+contract against `game/data/*.json` and `game/scripts/*.gd` — 4 units per age over 12 ages,
+`set_game_speed(float)` in battle.gd stepping 1.00–4.00 by 0.25 with `+`/`-` routed through
+it, shortcuts `1`-`4` / `Q`/`W`/`E` / Space pause / Enter evolve, a distinct HUD cost badge
+and shortcut keycap, and blue/orange-plus-labels colourblind identity. The base-branch
+run and every remaining failure with its cause are tabulated in
+`docs/qa/CRUNCH_CONTRACT_2026-12-16.md`; a clause stays red there until the game/data and
+game/scripts scopes land it, and this suite is the evidence that names it.
+
 `run_log_check.py` is the issue #25 instrumentation evidence: `python tests/run_log_check.py`
 plays one default match headless through `game/tests/run_log.gd` with the battle's opt-in run
 log on (`{"run_log": true}` in `setup()`, or `--run-log` on the command line), which prints one

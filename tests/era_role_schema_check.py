@@ -71,7 +71,8 @@ def main() -> int:
     for era in eras:
         era_id = era.get("id", "?")
         roster = era.get("units", [])
-        check(len(roster) == 3, f"era {era_id} fields three units", str(roster))
+        # Crunch 2026-12-16: four units per era; turret choices remain three.
+        check(len(roster) == 4, f"era {era_id} fields four units", str(roster))
         era_roles: list[str] = []
         for unit_id in roster:
             row = by_id.get(unit_id)

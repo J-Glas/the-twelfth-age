@@ -57,13 +57,14 @@ Play two or three matches and share your notes here: `[INSERT GOOGLE FORM URL]`
 
 | Input | Current Shipped (`master`) | Target Beta (`T-009`) |
 | --- | --- | --- |
-| Train unit | Click card or card key | Click card or `1` / `2` / `3` |
+| Train unit | Click card or card key | Click card or `1` / `2` / `3` / `4` |
 | Pan camera | `A`/`D`, Left/Right Arrow, mouse edge, overview strip | `A`/`D`, Left/Right Arrow, mouse edge/drag |
-| Era Special | HUD button | `Space` |
-| Advance Era | `E` | `R` |
-| Turret actions | `T` (buy turret) | `Q` / `E` |
-| Base upgrade | `B` | Check `T-008` / `T-009` final state |
-| Pause | `Space` | `Esc` |
+| Era Special | HUD button | HUD button (mouse/touch) |
+| Advance Era | `E` | `Enter` |
+| Turret actions | `T` (buy turret) | `Q` / `W` / `T` buy; `E` opens the sell-choice sheet |
+| Base upgrade | `B` | `B` |
+| Speed | Speed button | `-` / `+`, 1.00x–4.00x in 0.25 steps |
+| Pause | `Space` | `Space` |
 | Restart / Menu | `R` (restart), `Esc` (main menu) | Pause sheet / End screen |
 
 ### Install and SmartScreen Note for Players

@@ -6,7 +6,7 @@ pure function of this file. That is what lets `tests/asset_integrity.py` prove "
 instead of asserting it - the suite re-runs `expected_assets()` and compares hashes, so a
 hand-edited or borrowed PNG is a red suite rather than a sentence in a report.
 
-The set is derived from the game's own data, not from a hard-coded wish list: the three
+The set is derived from the game's own data, not from a hard-coded wish list: the
 unit roles come from `game/data/balance.json -> recruitment.role_glyphs`, so a fourth role
 cannot silently ship without a glyph.
 
@@ -98,6 +98,11 @@ def _melee(draw: ImageDraw.ImageDraw, s: int) -> None:
     draw.ellipse((5, 20, 9, 24), fill=BLOOD)
 
 
+def _skirmisher(draw: ImageDraw.ImageDraw, s: int) -> None:
+    draw.line((7, 9, 13, s // 2, 7, 23), fill=STEEL, width=3)
+    draw.line((16, 9, 22, s // 2, 16, 23), fill=AMBER, width=3)
+
+
 def _ranged(draw: ImageDraw.ImageDraw, s: int) -> None:
     # A bow limb with the arrow already leaving it.
     draw.arc((6, 5, 24, 27), start=300, end=60, fill=STEEL, width=2)
@@ -122,6 +127,7 @@ MARKS = {
     "melee": _melee,
     "ranged": _ranged,
     "siege": _siege,
+    "skirmisher": _skirmisher,
 }
 
 

@@ -49,7 +49,7 @@ one, not to win through hidden tricks.
 
 - Free, offline, single-player 2D lane-war for Windows x64 — no installer, no account, no network connection
 - Three eras — Mythic Dawn, Arcane Empire, Orbital Sci-Fi — with nine units, three turret choices in each era, base reinforcement, and era specials
-- Era advance is XP-only: fighting earns experience, and `R` climbs when the threshold is met — gold is never spent on eras
+- Era advance is XP-only: fighting earns experience, and `Enter` climbs when the threshold is met — gold is never spent on eras
 - Five AI difficulty tiers, from Easy to Impossible; matches default to Harder
 - Victory by base destruction; attrition pressures stalemates, reinforcement can delay it, and the hard limit compares health shares
 - Original heavy-ink pixel art and a pixel HUD, with presentation settings for volume, fullscreen, effects, and reduced motion
@@ -86,32 +86,36 @@ Everything important can also be clicked in the HUD.
 | Input | Action |
 |---|---|
 | Left-click a unit card | Pay for that unit and place it in the training queue |
-| `1`, `2`, `3` | Train the current era's three unit cards |
+| `1`, `2`, `3`, `4` | Train the current era's four unit cards |
 | Left-click a filled queue slot | Cancel that order for a full refund |
 | `A` / `D` or Left / Right arrows | Pan the camera along the lane |
 | Mouse at the left or right window edge | Pan the camera |
 | Drag the battlefield with a mouse button | Pan the camera |
 | Click or drag the overview strip | Move the view along the whole lane |
 | `Q`, `W`, `T` | Buy the current era's three turret choices |
-| `E` | Sell a mounted turret for a partial refund |
+| `E` or Click/tap Sell | Open the turret sell-choice sheet |
 | `B` | Reinforce the base |
-| `R` | Advance to the next era when you have enough experience |
-| `Space` | Fire the era special when it is charged and affordable |
+| `-` / `+` | Decrease / increase playback speed in 0.25 steps (1.00x–4.00x) |
+| `Space` | Pause or resume |
+| `Enter` | Advance to the next era when you have enough experience |
+| Click or tap the era special | Fire the era special when it is charged and affordable |
 | `V` | Toggle combat effects and damage numbers |
-| `Esc` | Pause or resume; after the match, return to the main menu |
+| `Esc` | After the match, return to the main menu |
 | `F11` | Toggle fullscreen |
 | `Enter` | Start a match from the main menu |
 
-The speed button beside the clock switches between normal and double playback speed.
+The speed button beside the clock cycles playback speed; `-` and `+` move in
+0.25 steps from 1.00x to 4.00x, and the button wraps from 4.00x back to 1.00x.
+Speed does not change the simulation rules.
 
 #### Era advance: XP only
 
 Experience (XP, shown in the HUD) is separate from supplies (GOLD). You earn it by
 dealing damage and killing enemy units. Era advancement is an experience threshold
-check, not a purchase: when your total reaches the next threshold, press `R`. **The
+check, not a purchase: when your total reaches the next threshold, press `Enter`. **The
 experience total is not deducted, and GOLD is not spent on era advancement** — save
 gold for units, turrets, base reinforcement, and era specials. Advancing replaces the
-roster with the new era's 3 units and 3 turret choices at once, clears earlier-era field
+roster with the new era's 4 units and 3 turret choices at once, clears earlier-era field
 units on both sides, drops and fully refunds their queued orders, and leaves already-built
 turrets standing. It raises your base health pool without repairing damage already taken
 and increases your supply trickle.

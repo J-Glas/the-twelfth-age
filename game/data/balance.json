@@ -41,11 +41,7 @@
   "camera_edge_px": 64,
   "camera_edge_fraction": 0.045,
   "camera_pan_speed": 900,
-  "turret_slot_offset": 44,
-  "turret_slot_spacing": 28,
-  "turret_mount_height": 16,
-  "turret_mount_stack": 72,
-  "turret_draw_scale": 0.75,
+  "turret_combat_offsets": [44, 16, -12],
   "turret_max_slots": 3,
   "unit_display_height": 128,
   "unit_radius": 40,
@@ -230,6 +226,15 @@
    "spread": 12.0,
    "rise": 30.0,
    "pixel": "spark"
+  },
+  "base_upgrade": {
+   "lifetime_seconds": 0.65,
+   "particles": 1,
+   "radius": 72.0,
+   "spread": 0.0,
+   "rise": 0.0,
+   "brighten": true,
+   "pixel": "target"
   }
  },
  "duel": {
@@ -318,11 +323,12 @@
   "cost_spread_minimum": 2.0
  },
  "recruitment": {
-  "_about": "The recruitment bar explains itself (REQ-I03): each card names its unit, states the cost it costs, draws its role as characters and names the key that trains it. `shortcut_keys` is one declared key per card, read in roster order, so no two cards on the bar can share one; it holds exactly three (issue #170): an era offers exactly its own three units on keys 1-3, so the longest bar the game builds still gives every card its own key. `turret_shortcut_keys` declares one key per turret choice of the current era (Q/W/T), read in `turrets` order. `role_glyphs` maps a unit's role to the characters drawn on its card, so the role reads without an image and without depending on colour. `siege_splash_radius` is what makes a ranged row read as siege: a unit whose splash reaches that radius damages an area, and the card says so instead of calling it ranged. `card_min_width` is the width one card asks for, and `available_text` is what an affordable card says in the place where an unavailable one states its reason.",
+  "_about": "The recruitment bar explains itself (REQ-I03): each card names its unit, states the cost it costs, draws its role as characters and names the key that trains it. `shortcut_keys` is one declared key per card, read in roster order, so no two cards on the bar can share one; it holds exactly four: the crunch contract assigns one key per card (1-4). `turret_shortcut_keys` declares one key per turret choice of the current era (Q/W/T), read in `turrets` order; E opens the turret sell-choice sheet (issue #244). `role_glyphs` maps a unit's role to the characters drawn on its card, so the role reads without an image and without depending on colour. `siege_splash_radius` is what makes a ranged row read as siege: a unit whose splash reaches that radius damages an area, and the card says so instead of calling it ranged. `card_min_width` is the width one card asks for, and `available_text` is what an affordable card says in the place where an unavailable one states its reason.",
   "shortcut_keys": [
    "1",
    "2",
-   "3"
+   "3",
+   "4"
   ],
   "turret_shortcut_keys": [
    "Q",
@@ -330,15 +336,17 @@
    "T"
   ],
   "role_labels": {
-   "_about": "What a role is called on a card and in the status line, in the words docs/GAME_DESIGN_SPEC.md §2 uses (Melee / Ranged / Heavy). The id stays `siege` because it is the data key the combat matrix, the glyph table and the golden match fingerprint read; this table is the display name for that id. The card used to print the raw id, so the interface said 'siege' where the spec says Heavy - the same leak the guide's role labels had.",
+   "_about": "What a role is called on a card and in the status line (Melee / Skirmisher / Ranged / Heavy). The id stays `siege` because it is the data key the combat matrix, the glyph table and the golden match fingerprint read; this table is the display name for that id. The card used to print the raw id, so the interface said 'siege' where the spec says Heavy - the same leak the guide's role labels had.",
    "melee": "Melee",
    "ranged": "Ranged",
-   "siege": "Heavy"
+   "siege": "Heavy",
+   "skirmisher": "Skirmisher"
   },
   "role_glyphs": {
    "melee": "><",
    "ranged": "->",
-   "siege": "*>"
+   "siege": "*>",
+   "skirmisher": ">>"
   },
   "fallback_glyph": "??",
   "siege_splash_radius": 40,
