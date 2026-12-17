@@ -35,6 +35,17 @@
   "first_era_advance_seconds_min": 22.52,
   "first_era_advance_seconds_max": 46.52,
   "acceptance_first_era_at_least_120_seconds": false,
+  "status": "BLOCKED",
+  "owner_decision_required": "The permitted x2 threshold and passive-floor rules cannot delay a combat-driven first era advance. Choose whether to relax the 120-second acceptance or permit a combat-XP/gating change.",
+  "blocking_evidence": {
+    "combat_only_first_era_advance_seconds_by_seed": {
+      "1000": [22.52, 28.52],
+      "1001": [46.52, 22.52]
+    },
+    "passive_only_first_era_seconds_range": [150.0, 190.0],
+    "permitted_passive_rate_range": [0.7368421053, 0.9333333333],
+    "conclusion": "Combat XP alone reaches the fixed doubled first threshold before 120 seconds; positive passive XP can only advance that timestamp."
+  },
   "all_matches_resolved_within_1080_seconds": true,
   "ages_10_to_12_reachable": true,
   "age_numbering": "1-based; era index 9 is age 10",
