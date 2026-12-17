@@ -327,33 +327,69 @@ static func _test_controls_and_drag(suite) -> void:
 		"UX-CTRL zero button mask cancels camera drag without panning")
 	_push_mouse_button(suite.root, field_pos, false)
 
-	# Touchpad two-finger pan gesture (issue #234): the old 2.5x factor (25 px for this
-	# swipe) was far too slow; the default must cross a useful share of the lane, and the
-	# scroll-speed setting must scale it 1:1.
+	# Touchpad two-finger pan gesture (issue #234): Godot already negates raw trackpad
+	# motion into scroll-offset sign, so a positive delta (scroll right / scroll down)
+	# pans camera-positive and a negative delta pans back. The old 2.5x factor (25 px
+	# for this swipe) was far too slow; the default must cross a useful share of the
+	# lane, and the scroll-speed setting must scale it 1:1.
+	battle.set_scroll_speed(1.0)
 	battle.set_camera_x(battle.camera_min() + 100.0)
 	cam_before = battle.camera_x
-	_push_pan_gesture(suite.root, field_pos, Vector2(-10.0, 0.0))
+	_push_pan_gesture(suite.root, field_pos, Vector2(10.0, 0.0))
 	suite.check(battle.camera_x > cam_before + 100.0,
 		"issue #234 pan-gesture default speed pans far more than the old 2.5x factor",
 		"%.1f -> %.1f" % [cam_before, battle.camera_x])
 	battle.set_scroll_speed(2.0)
 	cam_before = battle.camera_x
-	_push_pan_gesture(suite.root, field_pos, Vector2(-10.0, 0.0))
+	_push_pan_gesture(suite.root, field_pos, Vector2(10.0, 0.0))
 	suite.check(battle.camera_x > cam_before + 300.0,
 		"issue #234 scroll-speed multiplier scales the pan gesture",
 		"%.1f -> %.1f" % [cam_before, battle.camera_x])
-	# A vertical two-finger swipe pans the horizontal lane too (dominant axis wins).
+	# A vertical two-finger scroll pans the horizontal lane too (dominant axis wins).
 	cam_before = battle.camera_x
-	_push_pan_gesture(suite.root, field_pos, Vector2(0.0, -10.0))
+	_push_pan_gesture(suite.root, field_pos, Vector2(0.0, 10.0))
 	suite.check(battle.camera_x > cam_before + 300.0,
 		"issue #234 vertical pan gesture pans the lane",
 		"%.1f -> %.1f" % [cam_before, battle.camera_x])
+	# A negative (scroll left) delta pans back the other way.
+	battle.set_camera_x((battle.camera_min() + battle.camera_max()) * 0.5)
+	cam_before = battle.camera_x
+	_push_pan_gesture(suite.root, field_pos, Vector2(-10.0, 0.0))
+	suite.check(battle.camera_x < cam_before - 300.0,
+		"issue #234 negative pan gesture pans the camera back",
+		"%.1f -> %.1f" % [cam_before, battle.camera_x])
 	# Mouse wheel follows the same multiplier (one notch at 200% = 240 px by design).
+	battle.set_camera_x((battle.camera_min() + battle.camera_max()) * 0.5)
 	cam_before = battle.camera_x
 	_push_mouse_button(suite.root, field_pos, true, MOUSE_BUTTON_WHEEL_DOWN, 1.0)
 	suite.check(battle.camera_x > cam_before + 150.0,
 		"issue #234 wheel step pans with the scroll-speed multiplier",
 		"%.1f -> %.1f" % [cam_before, battle.camera_x])
+	# Horizontal wheel (Windows/Linux touchpads, tilt wheels) pans the lane too.
+	battle.set_camera_x((battle.camera_min() + battle.camera_max()) * 0.5)
+	cam_before = battle.camera_x
+	_push_mouse_button(suite.root, field_pos, true, MOUSE_BUTTON_WHEEL_RIGHT, 1.0)
+	suite.check(battle.camera_x > cam_before + 150.0,
+		"issue #234 horizontal wheel right pans with the scroll-speed multiplier",
+		"%.1f -> %.1f" % [cam_before, battle.camera_x])
+	battle.set_camera_x((battle.camera_min() + battle.camera_max()) * 0.5)
+	cam_before = battle.camera_x
+	_push_mouse_button(suite.root, field_pos, true, MOUSE_BUTTON_WHEEL_LEFT, 1.0)
+	suite.check(battle.camera_x < cam_before - 150.0,
+		"issue #234 horizontal wheel left pans with the scroll-speed multiplier",
+		"%.1f -> %.1f" % [cam_before, battle.camera_x])
+	# Edge-panning must not fight an active click-drag: dragging left to pan right
+	# parks the held cursor in the left edge zone, where live edge-pan would pan back.
+	battle.set_camera_x((battle.camera_min() + battle.camera_max()) * 0.5)
+	_push_mouse_motion(suite.root, field_pos)
+	_push_mouse_button(suite.root, field_pos, true)
+	_push_mouse_motion(suite.root, Vector2(20.0, field_pos.y), MOUSE_BUTTON_MASK_LEFT)
+	cam_before = battle.camera_x
+	battle._pan_from_input(0.1)
+	suite.check(battle._dragging_camera and is_equal_approx(battle.camera_x, cam_before),
+		"issue #234 edge pan does not fight an active click-drag",
+		"%.1f -> %.1f" % [cam_before, battle.camera_x])
+	_push_mouse_button(suite.root, Vector2(20.0, field_pos.y), false)
 	# The setting persists through presentation_settings and is restored on setup.
 	battle.set_scroll_speed(2.5)
 	suite.check(battle.save_preferences()
