@@ -69,7 +69,9 @@ def _close(values: set[float], target: float) -> bool:
 
 def extract_function_body(source: str, name: str) -> str:
     """One top-level GDScript function's text (its `func` line to the next `func`)."""
-    match = re.search(rf"^func {re.escape(name)}\b.*?(?=^func |\Z)", source, re.M | re.S)
+    match = re.search(
+        rf"^(?:static\s+)?func {re.escape(name)}\b.*?(?=^(?:static\s+)?func |\Z)",
+        source, re.M | re.S)
     return match.group(0) if match else ""
 
 
@@ -150,17 +152,27 @@ def evaluate_speed(battle_src: str) -> dict:
     body = _strip_gdscript_comments(body)
     if not re.search(r"(?<![\w.])time_scale\s*=(?!=)", body):
         failures.append("set_game_speed never assigns time_scale (the sim speed)")
-    values = {float(v) for v in re.findall(r"(?<![\w.])(\d+\.\d+|\d+)(?![\w])", body)}
+    speed_body = body
+    snap_helper = extract_function_body(battle_src, "_snap_game_speed")
+    property_block = re.search(
+        r"^var\s+time_scale\b.*?(?=^(?:static\s+)?func |\Z)", battle_src, re.M | re.S)
+    uses_snap_helper = "_snap_game_speed" in body or bool(
+        snap_helper and property_block and "_snap_game_speed(" in property_block.group(0))
+    if uses_snap_helper:
+        speed_body = _strip_gdscript_comments(snap_helper)
+        if not speed_body:
+            failures.append("set_game_speed calls a missing _snap_game_speed helper")
+    values = {float(v) for v in re.findall(r"(?<![\w.])(\d+\.\d+|\d+)(?![\w])", speed_body)}
     consts = numeric_consts(battle_src)
     for ident, value in consts.items():
-        if re.search(rf"\b{re.escape(ident)}\b", body):
+        if re.search(rf"\b{re.escape(ident)}\b", speed_body):
             values.add(value)
     for label, target in (("minimum 1.0", SPEED_MIN), ("maximum 4.0", SPEED_MAX),
                           ("step 0.25", SPEED_STEP)):
         if not _close(values, target):
             failures.append(
                 f"set_game_speed effective values lack {label} (saw {sorted(values)})")
-    if not re.search(r"round|floor|ceil|snap", body):
+    if not re.search(r"round|floor|ceil|snap", speed_body):
         failures.append("set_game_speed does not snap/round, so 0.25 steps are not enforced")
     return _result(failures)
 
@@ -289,7 +301,22 @@ def _windows_after(source: str, key_names: list[str], lines: int = 4) -> str:
     return "\n".join(windows)
 
 
-def evaluate_shortcuts(balance: dict, hud_src: str) -> dict:
+def _binding(shortcuts_src: str, action: str) -> str:
+    match = re.search(rf'"{re.escape(action)}"\s*:\s*(KEY_[A-Z0-9_]+)', shortcuts_src)
+    return match.group(1) if match else ""
+
+
+def _action_branch(body: str, action: str) -> str:
+    match = re.search(
+        rf'\bcode\s*==\s*Shortcuts\.BINDINGS\["{re.escape(action)}"\]', body)
+    if not match:
+        return ""
+    tail = body[match.end():]
+    nxt = re.search(r"\bcode\s*==", tail)
+    return tail[:nxt.start()] if nxt else tail[:400]
+
+
+def evaluate_shortcuts(balance: dict, hud_src: str, shortcuts_src: str = "") -> dict:
     failures: list[str] = []
     recruitment = balance.get("recruitment", {}) if isinstance(balance, dict) else {}
     unit_keys = [str(k).upper() for k in recruitment.get("shortcut_keys", [])]
@@ -298,6 +325,47 @@ def evaluate_shortcuts(balance: dict, hud_src: str) -> dict:
         failures.append(f"unit shortcut_keys {unit_keys} != contract {EXPECTED_UNIT_KEYS}")
     if turret_keys != EXPECTED_TURRET_KEYS:
         failures.append(f"turret_shortcut_keys {turret_keys} != contract {EXPECTED_TURRET_KEYS}")
+
+    if shortcuts_src:
+        expected_bindings = {
+            "train_1": "KEY_1", "train_2": "KEY_2", "train_3": "KEY_3", "train_4": "KEY_4",
+            "turret_1": "KEY_Q", "turret_2": "KEY_W", "turret_3": "KEY_E",
+            "pause": "KEY_SPACE", "advance": "KEY_ENTER",
+        }
+        bound_tokens = re.findall(r'"([^"]+)"\s*:\s*(KEY_[A-Z0-9_]+)', shortcuts_src)
+        bindings = dict(bound_tokens)
+        for action, token in expected_bindings.items():
+            if bindings.get(action) != token:
+                failures.append(
+                    f"canonical map binds {action} to {bindings.get(action)!r}, expected {token}")
+        if _binding(shortcuts_src, "speed_up") not in {
+                "KEY_EQUAL", "KEY_PLUS", "KEY_KP_ADD"}:
+            failures.append("canonical map has no + speed-up binding")
+        if _binding(shortcuts_src, "speed_down") not in {
+                "KEY_MINUS", "KEY_KP_SUBTRACT"}:
+            failures.append("canonical map has no - speed-down binding")
+        if len(set(bindings.values())) != len(bindings):
+            failures.append("canonical action keys are not pairwise disjoint")
+
+        body = extract_function_body(hud_src, "handle_key_code")
+        if not body:
+            failures.append("hud.gd has no handle_key_code dispatcher")
+            return _result(failures)
+        pause = _action_branch(body, "pause")
+        if "toggle_pause" not in pause:
+            failures.append("Space action does not call toggle_pause (contract: Space = pause)")
+        advance = _action_branch(body, "advance")
+        if "advance_era" not in advance:
+            failures.append("Enter action does not call advance_era (contract: Enter = evolve)")
+        speed_up = _action_branch(body, "speed_up")
+        if "_adjust_speed(1)" not in speed_up and "set_game_speed" not in speed_up:
+            failures.append("speed-up action does not call the speed API")
+        speed_down = _action_branch(body, "speed_down")
+        if "_adjust_speed(-1)" not in speed_down and "set_game_speed" not in speed_down:
+            failures.append("speed-down action does not call the speed API")
+        if "_sell_turret" in body or re.search(r"\bsell_turret\b", body):
+            failures.append("turret key E shares dispatch with sell_turret")
+        return _result(failures)
 
     space = _windows_after(hud_src, ["KEY_SPACE"])
     if "toggle_pause" not in space:
@@ -514,11 +582,12 @@ def build_matrix(root: Path) -> dict[str, dict]:
 
     battle_src = read("game/scripts/battle.gd")
     hud_src = read("game/scripts/hud.gd")
+    shortcuts_src = read("game/scripts/keyboard_shortcuts.gd")
     card_src = read("game/scripts/roster_card.gd")
     return {
         "speed_steps": evaluate_speed(battle_src),
         "roster_4_per_age": evaluate_roster(ages, units),
-        "shortcuts": evaluate_shortcuts(balance, hud_src),
+        "shortcuts": evaluate_shortcuts(balance, hud_src, shortcuts_src),
         "hud_cost_badge_vs_keycap": evaluate_hud_badges(card_src),
         "hud_layout_bounds": evaluate_hud_layout(
             read("game/project.godot"), hud_src, card_src, balance),

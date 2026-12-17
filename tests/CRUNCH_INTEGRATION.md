@@ -18,7 +18,7 @@ per-area detail line for each failure plus a JSON summary line
 Harness self-tests (synthetic compliant/non-compliant inputs, must stay green):
 
 ```bash
-python3 tests/test_crunch_integration_check.py   # 19 tests, OK
+python3 tests/test_crunch_integration_check.py   # 33 tests, OK
 ```
 
 ## Status matrix on the 2026-12-16 base (verified 2026-12-16)
@@ -36,7 +36,7 @@ python3 tests/test_crunch_integration_check.py   # 19 tests, OK
 Overall check result on base: **FAIL (exit 1)**, by design: the speed and
 roster lanes had not landed when this validation was written (test-first).
 Each area flips to PASS independently as its lane lands; the harness logic
-itself is covered by `test_crunch_integration_check.py` (19 tests, OK).
+itself is covered by `test_crunch_integration_check.py` (33 tests, OK).
 
 Areas are static-source proxies (declared constants and control
 constructions in `battle.gd` / `hud.gd` / `roster_card.gd` / data JSON),

@@ -32,6 +32,24 @@ func _process(delta: float) -> void:
 \tpass
 """
 
+GOOD_BATTLE_HELPER = """
+const GAME_SPEED_MIN := 1.0
+const GAME_SPEED_MAX := 4.0
+const GAME_SPEED_STEP := 0.25
+var _time_scale_value: float = 1.0
+var time_scale: float:
+\tget:
+\t\treturn _time_scale_value
+\tset(value):
+\t\t_time_scale_value = _snap_game_speed(value)
+static func _snap_game_speed(value: float) -> float:
+\treturn clampf(roundf(value / GAME_SPEED_STEP) * GAME_SPEED_STEP,
+\t\tGAME_SPEED_MIN, GAME_SPEED_MAX)
+func set_game_speed(value: float) -> float:
+\ttime_scale = value
+\treturn time_scale
+"""
+
 BAD_BATTLE_NO_API = """
 var time_scale: float = 1.0
 func _process(delta: float) -> void:
@@ -71,6 +89,36 @@ func handle_key_code(code: int) -> bool:
 \tif code == KEY_E:
 \t\t_buy_turret(2)
 \t\treturn true
+\treturn false
+"""
+
+GOOD_SHORTCUTS = """
+const BINDINGS := {
+\t"train_1": KEY_1, "train_2": KEY_2, "train_3": KEY_3, "train_4": KEY_4,
+\t"turret_1": KEY_Q, "turret_2": KEY_W, "turret_3": KEY_E,
+\t"speed_down": KEY_MINUS, "speed_up": KEY_EQUAL,
+\t"pause": KEY_SPACE, "advance": KEY_ENTER,
+}
+"""
+
+GOOD_HUD_ACTIONS = """
+func handle_key_code(code: int) -> bool:
+\tif code == Shortcuts.BINDINGS["pause"]:
+\t\tbattle.toggle_pause()
+\t\treturn true
+\tif code == Shortcuts.BINDINGS["advance"]:
+\t\t_advance_era()
+\t\treturn true
+\tif code == Shortcuts.BINDINGS["speed_down"]:
+\t\t_adjust_speed(-1)
+\t\treturn true
+\tif code == Shortcuts.BINDINGS["speed_up"]:
+\t\t_adjust_speed(1)
+\t\treturn true
+\tfor slot in range(3):
+\t\tif code == Shortcuts.BINDINGS["turret_%d" % (slot + 1)]:
+\t\t\t_buy_turret(slot)
+\t\t\treturn true
 \treturn false
 """
 
@@ -121,6 +169,10 @@ class SpeedStepsTest(unittest.TestCase):
 
     def test_compliant_set_game_speed_passes(self) -> None:
         result = cic.evaluate_speed(GOOD_BATTLE)
+        self.assertEqual(result["status"], "PASS", result["details"])
+
+    def test_speed_helper_path_passes(self) -> None:
+        result = cic.evaluate_speed(GOOD_BATTLE_HELPER)
         self.assertEqual(result["status"], "PASS", result["details"])
 
     def test_missing_api_fails(self) -> None:
@@ -236,6 +288,22 @@ class ShortcutsTest(unittest.TestCase):
     def test_compliant_shortcuts_pass(self) -> None:
         result = cic.evaluate_shortcuts(good_balance(), GOOD_HUD_KEYS)
         self.assertEqual(result["status"], "PASS", result["details"])
+
+    def test_canonical_map_and_dispatcher_pass(self) -> None:
+        result = cic.evaluate_shortcuts(good_balance(), GOOD_HUD_ACTIONS, GOOD_SHORTCUTS)
+        self.assertEqual(result["status"], "PASS", result["details"])
+
+    def test_wrong_canonical_binding_fails(self) -> None:
+        shortcuts = GOOD_SHORTCUTS.replace('"pause": KEY_SPACE', '"pause": KEY_P')
+        result = cic.evaluate_shortcuts(good_balance(), GOOD_HUD_ACTIONS, shortcuts)
+        self.assertEqual(result["status"], "FAIL")
+        self.assertTrue(any("canonical map binds pause" in d for d in result["details"]))
+
+    def test_missing_canonical_action_dispatch_fails(self) -> None:
+        hud = GOOD_HUD_ACTIONS.replace('"speed_up"', '"not_speed_up"')
+        result = cic.evaluate_shortcuts(good_balance(), hud, GOOD_SHORTCUTS)
+        self.assertEqual(result["status"], "FAIL")
+        self.assertTrue(any("speed-up action" in d for d in result["details"]))
 
     def test_space_special_and_e_sell_fail(self) -> None:
         result = cic.evaluate_shortcuts(good_balance(), BAD_HUD_KEYS)
