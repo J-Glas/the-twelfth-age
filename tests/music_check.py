@@ -49,7 +49,8 @@ def main():
         assert (channels, width, rate) == (2, 2, 44100), path
         assert len(pcm) == (len(pcm) // channels) * channels and len(pcm) > rate * 20 * channels, path
         assert 1000 < max(map(abs, pcm)) < 32767, path
-        assert abs(pcm[0] - pcm[-channels]) < 3000, path
+        for channel in (0, 1):
+            assert abs(pcm[channel] - pcm[-channels + channel]) < 3000, (path, channel)
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         assert digest not in hashes, f"duplicate era master: {name}"
         hashes.add(digest)
@@ -84,7 +85,8 @@ def main():
         if name in endings:
             assert pcm[0] == pcm[-channels] == 0, path
         else:
-            assert abs(pcm[0] - pcm[-channels]) < 3000, path
+            for channel in (0, 1):
+                assert abs(pcm[channel] - pcm[-channels + channel]) < 3000, (path, channel)
         print(f"PASS {path.name} ({len(pcm) / channels / rate:.2f}s)")
 
     assert all(report["checks"].values()), report["checks"]

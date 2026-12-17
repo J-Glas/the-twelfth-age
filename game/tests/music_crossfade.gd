@@ -18,11 +18,38 @@ func _run() -> void:
 	sound.set_master_volume(1.0)
 	sound.set_music_volume(0.7)
 	var missing := false
+	var tracks := {}
 	for era in Director.era_order():
-		if not FileAccess.file_exists(sound.score_path(era)):
-			check(false, "era %s score file exists" % era, sound.score_path(era))
+		var path := sound.score_path(era)
+		if not FileAccess.file_exists(path):
+			check(false, "era %s score file exists" % era, path)
 			missing = true
+			continue
+		if not ResourceLoader.exists(path):
+			check(false, "era %s score resource loads" % era, path)
+			missing = true
+			continue
+		var track := load(path) as AudioStream
+		if track == null:
+			check(false, "era %s score resource loads" % era, path)
+			missing = true
+			continue
+		tracks[path] = track
 	if missing:
+		sound.queue_free()
+		print(JSON.stringify(summary("music_crossfade")))
+		quit(1)
+		return
+	var victory_path := "res://score/victory.wav"
+	if not ResourceLoader.exists(victory_path):
+		check(false, "victory score resource loads", victory_path)
+		sound.queue_free()
+		print(JSON.stringify(summary("music_crossfade")))
+		quit(1)
+		return
+	var victory := load(victory_path) as AudioStream
+	if victory == null:
+		check(false, "victory score resource loads", victory_path)
 		sound.queue_free()
 		print(JSON.stringify(summary("music_crossfade")))
 		quit(1)
@@ -39,7 +66,7 @@ func _run() -> void:
 		check(FileAccess.file_exists(path), "era %s score file exists" % era, path)
 		paths[path] = true
 		sound.set_era(era)
-		check(sound._music.playing and sound._music.stream == load(path),
+		check(sound._music.playing and sound._music.stream == tracks[path],
 			"AudioDirector follows %s" % era)
 		if previous != sound._music.stream:
 			check(sound._outgoing.playing and sound._outgoing.stream == previous,
@@ -51,7 +78,7 @@ func _run() -> void:
 
 	check(paths.size() == 12, "all twelve eras resolve to twelve distinct tracks", str(paths.size()))
 	sound.finish_music("victory")
-	check(sound._music.stream == load("res://score/victory.wav")
+	check(sound._music.stream == victory
 		and (sound._music.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_DISABLED,
 		"victory remains a separate one-shot")
 	sound.queue_free()

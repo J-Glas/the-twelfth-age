@@ -77,7 +77,7 @@ try {
     # until Godot has imported it, and a suite that cannot load a frame reads the placeholder
     # instead - which is how a freshly synced roster measured as "no readable face region"
     # until the import ran. The pass is idempotent and cheap when nothing changed.
-    if ((Test-Path $godot) -and ($Suite -eq 'all' -or $Suite -eq 'smoke' -or $Suite -eq 'assets' -or $Suite -eq 'issue232_feedback')) {
+    if ((Test-Path $godot) -and ($Suite -eq 'all' -or $Suite -eq 'smoke' -or $Suite -eq 'assets' -or $Suite -eq 'issue232_feedback' -or $Suite -eq 'music')) {
         Invoke-Native $godot @('--headless', '--path', 'game', '--import') | Out-Null
     }
 
