@@ -5,6 +5,7 @@ const UI := preload("res://scripts/ui_theme.gd")
 const Pixel := preload("res://scripts/pixel_chrome.gd")
 const PREFS := preload("res://scripts/presentation_settings.gd")
 const GuideText := preload("res://scripts/guide/guide_text.gd")
+const Shortcuts := preload("res://scripts/keyboard_shortcuts.gd")
 
 ## The heads-up display. It reads the battle, never writes to it except through the
 ## battle's own public API, so the HUD cannot invent a rule the simulation does not have.
@@ -35,11 +36,11 @@ const DIM := Color(0.62, 0.65, 0.72)
 
 ## The width the bar has inside the panel, the gap between two cards, and the widest a card may
 ## grow. The numbers are geometry, not rules - a card that clips at the panel edge is the defect
-## this exists to remove. A card is an icon and a price, so an era's three of them fit on one row and the
-## cap only stops the three-card bar from stretching each card into a banner.
+## this exists to remove. Crunch 2026-12-16 fits an era's four icon-and-price cards on one row;
+## the cap stops the cards from stretching into banners.
 const ROSTER_WIDTH := 1256.0
 const ROSTER_GAP := 6
-const ROSTER_MAX_COLUMNS := 3
+const ROSTER_MAX_COLUMNS := 4
 const ROSTER_CARD_WIDTH_MAX := 260.0
 
 ## The era cue: one line across the very top edge, 20 px tall, shown for the seconds the data
@@ -54,14 +55,14 @@ const TOP_EDGE_Y := 26.0
 ## controls a new player needs first. It is shown once on a fresh profile and then remembered,
 ## so it reuses the existing one-line band instead of adding a screen or a box over the lane.
 const FIRST_RUN_HINT_SECONDS := 12.0
-const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-3 train  ·  Q/W/T turret  ·  "
-	+ "Space special  ·  R era  ·  A/D pan  ·  Esc pause")
+const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-4 train  ·  Q/W/E turret  ·  "
+	+ "Space pause  ·  Enter era  ·  +/- speed  ·  A/D pan")
 const HINT_SEEN_KEY := "battle_hint_seen"
 
 ## The Sell button's standing explanation, kept in one place so the refresh that appends the
 ## empty state ("no turret mounted") cannot drift from the text the button was built with.
 const SELL_TURRET_TOOLTIP := ("Sell your oldest mounted turret for 50% gold refund "
-	+ "and free its tower slot. Key E.")
+	+ "and free its tower slot. Mouse or tap; E buys the third turret.")
 
 ## Where the lane overview strip starts, and how much room the corner row may take before it
 ## shortens the strip. Both are geometry: the strip reports the camera, so it must neither run
@@ -148,6 +149,7 @@ var _bottom_bar_panel: PanelContainer
 var _era_button: Button
 var _turret_button: Button
 var _sell_turret_button: Button
+var _base_button: Button
 var _player_accent: ColorRect
 var _enemy_accent: ColorRect
 ## The CVD-safe team cue, inline in each base's health header: a blue square/shield for the
@@ -196,6 +198,8 @@ var _enemy_xp_bar: ProgressBar
 ## The match controls in the top-right corner: the speed toggle and the pause button. Both are
 ## presentation, and neither changes a rule.
 var _speed_button: Button
+var _speed_down_button: Button
+var _speed_up_button: Button
 var _pause_button: Button
 ## The era special, with its charge painted across the button.
 var _special_button: Button
@@ -215,6 +219,7 @@ func _ready() -> void:
 	battle.match_ended.connect(_on_match_ended)
 	battle.refused.connect(_on_refused)
 	battle.era_advanced.connect(_on_era_advanced)
+	battle.base_upgraded.connect(_on_base_upgraded)
 	battle.special_telegraphed.connect(_on_special_telegraphed)
 	PREFS.apply_fullscreen(battle.fullscreen)
 
@@ -298,6 +303,7 @@ func _build() -> void:
 	_difficulty_badge.tooltip_text = "The difficulty this match runs at."
 	_difficulty_badge.mouse_filter = Control.MOUSE_FILTER_PASS
 	_root.add_child(top)
+	top.add_theme_stylebox_override("panel", Pixel.hud_panel(_theme_era))
 	top.reset_size()
 	_status_strip = top
 
@@ -336,13 +342,21 @@ func _build() -> void:
 	_timer.mouse_filter = Control.MOUSE_FILTER_PASS
 	_timer.custom_minimum_size = Vector2(52, 0)
 	_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_speed_button = _button(corner, "1x", func() -> void: _cycle_speed(),
+	_speed_down_button = _button(corner, "[-]", func() -> void: _adjust_speed(-1))
+	_speed_down_button.name = "SpeedDown"
+	_speed_down_button.tooltip_text = "Slow down by 0.25x. Minimum 1.00x. Shortcut minus."
+	_speed_button = _button(corner, "1.00x", func() -> void: _cycle_speed(),
 		"icon_attack_speed")
-	_speed_button.tooltip_text = ("Play at normal speed or at double speed. The simulation " \
-		+ "is the same at both; only how fast you watch it changes.")
-	_pause_button = _button(corner, "Pause", func() -> void: battle.toggle_pause())
-	_pause_button.tooltip_text = ("Stop the clock. Nothing moves and nothing is decided while " \
-		+ "the match is paused; the pause sheet opens with the settings. Key Esc.")
+	_speed_button.name = "SpeedReadout"
+	_speed_button.custom_minimum_size = Vector2(58, 0)
+	_speed_button.tooltip_text = ("Change playback speed from 1.00x to 4.00x in 0.25 steps. "
+		+ "Keys - and +. The simulation rules are the same at every speed.")
+	_speed_up_button = _button(corner, "[+]", func() -> void: _adjust_speed(1))
+	_speed_up_button.name = "SpeedUp"
+	_speed_up_button.tooltip_text = "Speed up by 0.25x. Maximum 4.00x. Shortcut plus."
+	_pause_button = _button(corner, "Pause [Space]", func() -> void: battle.toggle_pause())
+	_pause_button.tooltip_text = ("Stop the clock. Nothing moves and nothing is decided while "
+		+ "the match is paused; the pause sheet opens with the settings. Key Space.")
 	_root.add_child(corner)
 	corner.reset_size()
 	_corner = corner
@@ -546,16 +560,17 @@ func _place_bottom_bar() -> void:
 			column.position = Vector2.ZERO
 			column.size = Vector2(view.x, panel_h)
 	if _notice != null and is_instance_valid(_notice):
-		_notice.position = Vector2(0.0, panel_h - 16.0)
-		_notice.size = Vector2(view.x, 16.0)
+		_notice.position = Vector2(0.0, panel_h - 14.0)
+		_notice.size = Vector2(view.x, 14.0)
 
 
 func _bottom_bar() -> void:
 	## Age-of-War-1 bottom bar, edge to edge at any viewport width: queue left, the
 	## era/special/sell/upgrade decisions grouped right, unit cards [1][2][3] and turret
-	## cards [Q][W][T] filling the whole recruitment row with no empty gaps.
+	## cards [Q][W][E] filling the whole recruitment row with no empty gaps.
 	var panel := PanelContainer.new()
 	panel.name = "BottomBar"
+	panel.add_theme_stylebox_override("panel", Pixel.hud_panel(_theme_era))
 	var panel_box := battle.hud_panel_box()
 	var panel_h: float = 104.0 if touch_ui() else panel_box.y
 	# Anchored, not fixed 1280x720 geometry: full width, pinned to the bottom edge, so
@@ -570,7 +585,7 @@ func _bottom_bar() -> void:
 	panel.offset_bottom = 0.0
 	_bottom_bar_panel = panel
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 3)
+	column.add_theme_constant_override("separation", 2)
 	panel.add_child(column)
 
 	var actions := HBoxContainer.new()
@@ -590,25 +605,28 @@ func _bottom_bar() -> void:
 	effects_button.tooltip_text = ("Turn the smoke, dust, sparks and damage numbers on or off. "
 		+ "The fighting itself is unchanged either way. Key V.")
 	var menu_button := _button(actions, "Match menu", func() -> void: battle.toggle_pause())
-	menu_button.tooltip_text = "Pause to restart or leave this match. Esc resumes play."
+	menu_button.tooltip_text = "Pause to restart or leave this match. Space resumes play."
 	var spacer := Control.new()
 	spacer.name = "ActionSpacer"
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	actions.add_child(spacer)
 	# Right group: the AoW1 evolve/special corner.
-	_era_button = _button(actions, "Era" if touch_ui() else "Era [R]", _advance_era, "icon_era")
+	_era_button = _button(actions, "Era" if touch_ui() else "Era [Enter]", _advance_era, "icon_era")
 	_era_button.tooltip_text = ("Reach the experience threshold to advance to the next era. "
 		+ "Experience comes from fighting, so the bank is not touched. Unlocks that era's "
 		+ "units and turrets, clears earlier-era units on the field (both sides) and "
 		+ "refunds their queued orders, and raises your base health pool. "
-		+ "Built turrets stay standing. Key R.")
+		+ "Built turrets stay standing. Key Enter.")
 	if _special_button != null:
 		actions.add_child(_special_button)
-	_sell_turret_button = _button(actions, "Sell" if touch_ui() else "Sell [E]", _sell_turret)
+	_sell_turret_button = _button(actions, "Sell", _sell_turret)
 	_sell_turret_button.tooltip_text = SELL_TURRET_TOOLTIP
-	var base_button := _button(actions, "Reinforce" if touch_ui() else "Reinforce [B]", _upgrade_base, "icon_reinforce")
-	base_button.tooltip_text = ("Raise the base health pool and restore some of the base's "
+	_base_button = _button(actions, "Reinforce", _upgrade_base, "icon_reinforce")
+	_base_button.name = "ReinforceButton"
+	_base_button.custom_minimum_size = Vector2(210, 38)
+	_base_button.add_theme_font_size_override("font_size", 11)
+	_base_button.tooltip_text = ("Raise the base health pool and restore some of the base's "
 		+ "current health. Each reinforcement costs more than the last. Key B.")
 
 	var section: Dictionary = battle.data.recruitment()
@@ -653,16 +671,16 @@ func _bottom_bar() -> void:
 		_queue_caption.visible = false
 		_queue_row.reparent(recruitment_row)
 		recruitment_row.move_child(_queue_row, 0)
-		for btn in [_era_button, _special_button, _sell_turret_button, base_button]:
+		for btn in [_era_button, _special_button, _sell_turret_button, _base_button]:
 			btn.reparent(recruitment_row)
 			btn.custom_minimum_size = Vector2(92, RosterCard.TOUCH_CARD_HEIGHT)
 			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			btn.add_theme_font_size_override("font_size", 15)
 			btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_notice = _label(column, "", Color(1.0, 0.85, 0.4), 13)
+	_notice = _label(column, "", Color(1.0, 0.85, 0.4), 12)
 	_notice.name = "StatusLine"
 	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_notice.custom_minimum_size = Vector2(0, 16)
+	_notice.custom_minimum_size = Vector2(0, 14)
 	_notice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_notice.clip_text = true
 	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -860,13 +878,13 @@ func _refresh_special() -> void:
 	var check := battle.can_use_special(Battle.SIDE_PLAYER)
 	var is_ok := bool(check["ok"])
 	if is_ok:
-		_special_button.text = special_name if touch_ui() else "[Space] %s" % special_name
+		_special_button.text = special_name
 	elif ready >= 1.0:
-		_special_button.text = ("%s (%dg)" % [special_name, int(row.get("cost", 0))]) if touch_ui() else "[Space] %s (%dg)" % [special_name, int(row.get("cost", 0))]
+		_special_button.text = "%s (%dg)" % [special_name, int(row.get("cost", 0))]
 	else:
-		_special_button.text = ("%s %d%%" % [special_name, int(ready * 100.0)]) if touch_ui() else "[Space] %s %d%%" % [special_name, int(ready * 100.0)]
+		_special_button.text = "%s %d%%" % [special_name, int(ready * 100.0)]
 	_special_button.disabled = not is_ok
-	_special_button.tooltip_text = ("%s - %d gold, %.0f second cooldown. %s Key Space." % [
+	_special_button.tooltip_text = ("%s - %d gold, %.0f second cooldown. %s Mouse or tap." % [
 		special_name, int(row.get("cost", 0)), float(row.get("cooldown", 0.0)),
 		String(row.get("blurb", ""))])
 	var fill: ColorRect = _special_button.get_meta("fill")
@@ -880,12 +898,34 @@ func _refresh_special() -> void:
 			fill.color.a = 0.28
 
 
-func _cycle_speed() -> void:
-	## 1x and 2x. The multiplier is applied to how much simulation time a frame consumes, so
-	## it changes how fast the match is watched and nothing about what it decides.
-	battle.time_scale = 2.0 if is_equal_approx(battle.time_scale, 1.0) else 1.0
+func game_speed() -> float:
+	return battle.game_speed()
+
+
+func set_game_speed(value: float) -> void:
+	battle.call("set_game_speed", value)
+	_refresh_speed_controls()
+
+
+func _refresh_speed_controls() -> void:
 	if _speed_button != null:
-		_speed_button.text = "%dx" % int(battle.time_scale)
+		_speed_button.text = "%.2fx" % battle.time_scale
+	if _speed_down_button != null:
+		_speed_down_button.disabled = battle.time_scale <= 1.0
+	if _speed_up_button != null:
+		_speed_up_button.disabled = battle.time_scale >= 4.0
+
+
+func _cycle_speed() -> void:
+	if battle.time_scale >= 4.0:
+		set_game_speed(1.0)
+	else:
+		_adjust_speed(1)
+
+
+func _adjust_speed(direction: int) -> void:
+	## Presentation only: Battle.set_game_speed owns clamping and the 0.25-step ladder.
+	set_game_speed(battle.time_scale + float(direction) * 0.25)
 	_ui_sound("click")
 
 
@@ -925,7 +965,7 @@ func _build_pause_sheet() -> Control:
 	actions.name = "Actions"
 	actions.add_theme_constant_override("separation", 6)
 	column.add_child(actions)
-	_button(actions, "Resume (Esc)", func() -> void:
+	_button(actions, "Resume (Space)", func() -> void:
 		# Closing the sheet is the pack's "a menu is dismissed", and it is the one control that
 		# says so without a word (REQ-L06).
 		_ui_sound("back")
@@ -934,10 +974,10 @@ func _build_pause_sheet() -> Control:
 	_button(actions, "Main menu", func() -> void: _to_menu())
 
 	var keys_hint := _label(column,
-		"Keys: 1-3 Train | Q/W/T Turret | E Sell | Space Special | R Era | A/D Pan | Esc Pause | F11 Full",
+		"Keys: 1-4 Train | Q/W/E Turret | +/- Speed | Space Pause | Enter Era\n"
+		+ "B Reinforce | V Effects | A/D Pan | F11 Full",
 		DIM, 13)
-	# An era offers exactly its own three units and three turrets (issue #170), so the
-	# printed keys are the whole offer in every era: 1-3 train, Q/W/T buy a turret choice.
+	# The pause help mirrors the canonical keyboard map used for dispatch and onboarding.
 	keys_hint.name = "KeysHint"
 
 	var rule := ColorRect.new()
@@ -1507,78 +1547,61 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	# Space is polled below. Keep Godot's ui_accept from also pressing a focused button.
-	if event is InputEventKey and event.keycode == KEY_SPACE and battle != null and not battle.ended:
+	# Space and Enter are polled below. Keep Godot's ui_accept from also pressing a focused button.
+	if event is InputEventKey and battle != null and not battle.ended \
+			and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 		get_viewport().set_input_as_handled()
 
 
 func _handle_keys() -> void:
-	if _just_pressed("escape", KEY_ESCAPE):
-		handle_key_code(KEY_ESCAPE)
-		return
-	if _just_pressed("f11", KEY_F11):
-		handle_key_code(KEY_F11)
-	if _just_pressed("space", KEY_SPACE):
-		handle_key_code(KEY_SPACE)
-	# The shortcuts are the ones the cards print, so the key a player reads on a card is the
-	# key that trains it (REQ-I03): both come from the same declaration in balance.json.
-	for card in _cards:
-		var code := RosterCard.keycode_for(card.shortcut)
-		if code >= 0 and _just_pressed("shortcut_%s" % card.shortcut, code):
+	# One canonical map owns both polling and dispatch: a key cannot answer to two actions.
+	for action in Shortcuts.BINDINGS:
+		var code: int = Shortcuts.BINDINGS[action]
+		if _just_pressed(action, code):
 			handle_key_code(code)
-	# The turret choices' keys (Q/W/T, declared in balance.json) buy their turret the same
-	# way: read from the declaration, so the buttons and the keyboard cannot drift apart.
-	for slot in range(battle.data.turret_shortcut_keys().size()):
-		var turret_key := battle.data.turret_shortcut_for_slot(slot)
-		var turret_code := RosterCard.keycode_for(turret_key)
-		if turret_code >= 0 and _just_pressed("turret_%s" % turret_key, turret_code):
-			handle_key_code(turret_code)
-	for code in [KEY_R, KEY_E, KEY_B, KEY_V]:
-		if _just_pressed("key_%d" % code, code):
-			handle_key_code(code)
+			return
 
 
 func handle_key_code(code: int) -> bool:
 	if battle == null:
 		return false
 	_dismiss_first_run_hint()
-	if code == KEY_ESCAPE:
-		if battle.ended:
-			_to_menu()
-		else:
-			battle.toggle_pause()
-			_ui_sound("click" if battle.paused else "back")
+	if code == KEY_ESCAPE and battle.ended:
+		_to_menu()
 		return true
-	if code == KEY_F11:
-		_toggle_fullscreen()
+	if code == Shortcuts.BINDINGS["pause"]:
+		battle.toggle_pause()
+		_ui_sound("click" if battle.paused else "back")
 		return true
-	if code == KEY_SPACE:
-		_use_special()
-		return true
-	if code == KEY_R:
+	if code == Shortcuts.BINDINGS["advance"]:
 		_advance_era()
 		return true
-	# The primary turret choice keeps its long-standing key: Q buys it exactly as it
-	# always did. The remaining choices follow the declared turret shortcuts (W/T).
-	if code == KEY_Q:
-		_buy_turret(0)
+	if code == Shortcuts.BINDINGS["speed_down"]:
+		_adjust_speed(-1)
 		return true
-	for slot in range(battle.data.turret_shortcut_keys().size()):
-		if RosterCard.keycode_for(battle.data.turret_shortcut_for_slot(slot)) == code:
-			_buy_turret(slot)
-			return true
-	if code == KEY_E:
-		_sell_turret()
+	if code == Shortcuts.BINDINGS["speed_up"]:
+		_adjust_speed(1)
 		return true
-	if code == KEY_B:
+	if code == Shortcuts.BINDINGS["reinforce"]:
 		_upgrade_base()
 		return true
-	if code == KEY_V:
+	if code == Shortcuts.BINDINGS["effects"]:
 		_toggle_effects()
 		return true
-	for card in _cards:
-		if RosterCard.keycode_for(card.shortcut) == code:
-			_train(card.unit_id)
+	if code == Shortcuts.BINDINGS["fullscreen"]:
+		_toggle_fullscreen()
+		return true
+	# Cards print the same 1-4 / Q-W-E declarations used by recruitment data. The map
+	# fixes those keys; checking the live cards catches a data/help drift rather than
+	# silently assigning a different action to a printed key.
+	for slot in range(4):
+		if code == Shortcuts.BINDINGS["train_%d" % (slot + 1)]:
+			if slot < _cards.size():
+				_train(_cards[slot].unit_id)
+			return true
+	for slot in range(3):
+		if code == Shortcuts.BINDINGS["turret_%d" % (slot + 1)]:
+			_buy_turret(slot)
 			return true
 	return false
 
@@ -1624,13 +1647,11 @@ func _rebuild_turrets() -> void:
 		var row: Dictionary = choices[slot]
 		var turret_id := String(row.get("id", ""))
 		var shortcut := battle.data.turret_shortcut_for_slot(slot)
-		var label := String(row.get("short_name", row.get("name", turret_id)))
 		var chosen: int = slot
-		var face := ("%s\n%d" % [label, int(row.get("cost", 0))]) if touch_ui() \
-			else "[%s] %s %d" % [shortcut, label, int(row.get("cost", 0))]
-		var button := _button(_turret_row, face, func() -> void: _buy_turret(chosen))
+		var button := _button(_turret_row, "", func() -> void: _buy_turret(chosen))
 		button.name = "TurretChoice_%s" % turret_id
 		button.custom_minimum_size = Vector2(104, RosterCard.TOUCH_CARD_HEIGHT) if touch_ui() else Vector2(150, RosterCard.CARD_HEIGHT)
+		RosterCard.apply_badges(button, shortcut, int(row.get("cost", 0)), touch_ui())
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.clip_text = true
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1735,6 +1756,7 @@ func _upgrade_base() -> void:
 
 func _refresh() -> void:
 	var snap := battle.snapshot()
+	_refresh_speed_controls()
 	var player: Dictionary = snap["sides"]["player"]
 	var enemy: Dictionary = snap["sides"]["enemy"]
 	# The experience reads as a fraction only while there is a next era to spend it on: at the
@@ -1766,6 +1788,7 @@ func _refresh() -> void:
 		battle.population_cap(), int(enemy["base_health"]),
 		int(enemy["base_max_health"])]
 	_refresh_era_button()
+	_refresh_base_button()
 	var current_turrets := int(player.get("turrets", 0))
 	_refresh_turret_buttons()
 	if _sell_turret_button != null:
@@ -1860,6 +1883,34 @@ func _xp_needed(side: int = Battle.SIDE_PLAYER) -> String:
 	return str(int(needed))
 
 
+func _refresh_base_button() -> void:
+	## The label and tooltip quote the battle's own preview, while the disabled state follows
+	## can_upgrade_base(); the HUD never re-derives affordability or the health formula.
+	if _base_button == null:
+		return
+	var preview := battle.base_upgrade_preview(Battle.SIDE_PLAYER)
+	var check := battle.can_upgrade_base(Battle.SIDE_PLAYER)
+	var ok := bool(check["ok"])
+	var key := "" if touch_ui() else " [B]"
+	var face := "Reinforce%s\n%dg · Lv %d" % [key, int(round(float(preview["cost"]))),
+		int(preview["level"])]
+	var reason := String(check["reason"])
+	if not ok:
+		var short_reason := reason.to_upper()
+		if reason == "not enough supplies":
+			short_reason = "NEED %dg" % ceili(float(preview["cost"])
+				- battle.supplies(Battle.SIDE_PLAYER))
+		face += "\n" + short_reason
+	_base_button.text = face
+	_base_button.disabled = not ok
+	_base_button.tooltip_text = ("Next level: Lv %d\nCost: %d gold\nMax HP gain: +%d\nHeal: +%d" % [
+		int(preview["next_level"]), int(round(float(preview["cost"]))),
+		int(round(float(preview["max_health_gain"]))), int(round(float(preview["heal"])))])
+	if not ok:
+		_base_button.tooltip_text += "\nUnavailable: %s — %s" % [reason,
+			RosterCard.explain_reason(reason)]
+
+
 func _refresh_era_button() -> void:
 	## The button itself answers "can I advance and how close am I", so the state is on the
 	## control and not only in a tooltip: disabled with the XP shortfall on its face while
@@ -1882,15 +1933,15 @@ func _refresh_era_button() -> void:
 		+ "fighting, so the bank is not touched. Unlocks that era's units and turrets, "
 		+ "clears earlier-era units on the field (both sides) and refunds their queued "
 		+ "orders, and raises your base health pool. Built turrets stay standing. "
-		+ "Key R.") % [next_name, int(needed)]
+		+ "Key Enter.") % [next_name, int(needed)]
 	var check := battle.can_advance_era(Battle.SIDE_PLAYER)
 	var xp := int(battle.experience(Battle.SIDE_PLAYER))
 	# The face says how close the experience is; the enabled state follows the battle's
 	# verdict, so a paused or ended match greys a READY button instead of relabelling it.
 	if xp >= int(needed):
-		_era_button.text = "Advance READY" if touch_ui() else "Advance [R] READY"
+		_era_button.text = "Advance READY" if touch_ui() else "Advance [Enter] READY"
 	else:
-		_era_button.text = ("Era %d/%d XP" % [xp, int(needed)]) if touch_ui() else "Era [R] %d/%d XP" % [xp, int(needed)]
+		_era_button.text = ("Era %d/%d XP" % [xp, int(needed)]) if touch_ui() else "Era [Enter] %d/%d XP" % [xp, int(needed)]
 	_era_button.disabled = not bool(check["ok"])
 
 
@@ -1908,16 +1959,16 @@ func _rebuild_roster() -> void:
 	_cards.clear()
 	var section: Dictionary = battle.data.recruitment()
 	var roster := battle.data.roster(_roster_era)
-	# One row, always: an era's three cards (issue #170) fit across the bar without
+	# One row, always: the crunch 2026-12-16 era's four cards fit across the bar without
 	# wrapping, without scrolling and without clipping a card at the panel edge
 	# (BETA_DECISIONS, "Pixel HUD & Cards"). The width is the bar's divided by the roster,
-	# capped so three cards do not stretch into three banners.
+	# capped so the cards do not stretch into banners.
 	var columns: int = clampi(roster.size(), 1, ROSTER_MAX_COLUMNS)
 	var rows: int = int(ceil(float(roster.size()) / float(maxi(columns, 1))))
 	# Unit cards fill the left half of the full-width bar; turret cards fill the right.
 	var card_width: float = 168.0 if touch_ui() else minf(ROSTER_CARD_WIDTH_MAX,
-		(ROSTER_WIDTH * 0.5 - float(columns - 1) * float(ROSTER_GAP))
-		/ float(maxi(columns, 1)))
+		(minf(ROSTER_WIDTH, _viewport_size().x * 0.5) * 0.5
+			- float(columns - 1) * float(ROSTER_GAP)) / float(maxi(columns, 1)))
 	_roster_row.columns = columns
 	var card_height: float = _card_height(false)
 	_roster_scroll.custom_minimum_size = Vector2(0, float(rows) * card_height
@@ -2012,7 +2063,9 @@ func _refresh_cards() -> void:
 	var ready_text := String(battle.data.recruitment().get("available_text", "ready"))
 	for card in _cards:
 		var check := battle.can_train(Battle.SIDE_PLAYER, card.unit_id)
-		card.set_reason(String(check["reason"]), ready_text)
+		card.set_reason(String(check["reason"]), ready_text, battle.supplies(Battle.SIDE_PLAYER),
+			battle.population(Battle.SIDE_PLAYER) + battle.queue_of(Battle.SIDE_PLAYER).size(),
+			battle.population_cap())
 
 
 func _on_refused(_side: int, reason: String) -> void:
@@ -2030,6 +2083,16 @@ func _on_refused(_side: int, reason: String) -> void:
 	var sound: AudioDirector = battle.audio()
 	if sound != null:
 		sound.play("denied", 0.0)
+
+
+func _on_base_upgraded(side: int, max_health_gain: float, heal: float) -> void:
+	if side != Battle.SIDE_PLAYER:
+		return
+	_notice.text = "Base reinforced: +%d max HP, +%d healed." % [
+		int(round(max_health_gain)), int(round(heal))]
+	_notice_timer = 2.0
+	_ui_sound("confirm")
+	_refresh()
 
 
 func _on_era_advanced(side: int, era_index: int) -> void:

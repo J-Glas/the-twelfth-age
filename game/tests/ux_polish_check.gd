@@ -200,15 +200,15 @@ static func _test_controls_and_drag(suite) -> void:
 	suite.check(unit.anim != null and unit.anim.is_playing(),
 		"UX-CTRL unit animation plays before pause")
 
-	# Esc pauses and freezes animation + audio stream.
-	battle.hud.handle_key_code(KEY_ESCAPE)
-	suite.check(battle.paused, "UX-CTRL Esc toggles pause on")
+	# Space pauses and freezes animation + audio stream.
+	battle.hud.handle_key_code(KEY_SPACE)
+	suite.check(battle.paused, "UX-CTRL Space toggles pause on")
 	suite.check(unit.anim != null and not unit.anim.is_playing(),
-		"UX-CTRL Esc pause freezes unit animations")
-	battle.hud.handle_key_code(KEY_ESCAPE)
-	suite.check(not battle.paused, "UX-CTRL Esc toggles pause off")
+		"UX-CTRL Space pause freezes unit animations")
+	battle.hud.handle_key_code(KEY_SPACE)
+	suite.check(not battle.paused, "UX-CTRL Space toggles pause off")
 	suite.check(unit.anim != null and unit.anim.is_playing(),
-		"UX-CTRL Esc resume unfreezes unit animations")
+		"UX-CTRL Space resume unfreezes unit animations")
 
 	# 1 / 2 / 3 unit shortcuts.
 	var queued_before := battle.queue_of(Battle.SIDE_PLAYER).size()
@@ -220,29 +220,29 @@ static func _test_controls_and_drag(suite) -> void:
 		str(battle.queue_of(Battle.SIDE_PLAYER).size()))
 	battle.economy[Battle.SIDE_PLAYER]["queue"].clear()
 
-	# Q buys turret, E sells turret with refund.
+	# Q/W/E buy the three turret choices; selling remains a mouse action.
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 1000.0
+	battle.hud._turret_unlock_ms = 0
 	battle.hud.handle_key_code(KEY_Q)
-	suite.check(battle.turrets_of(Battle.SIDE_PLAYER).size() == 1,
-		"UX-CTRL Q buys a turret")
-	var supplies_before := battle.supplies(Battle.SIDE_PLAYER)
+	battle.hud._turret_unlock_ms = 0
+	battle.hud.handle_key_code(KEY_W)
+	battle.hud._turret_unlock_ms = 0
 	battle.hud.handle_key_code(KEY_E)
-	suite.check(battle.turrets_of(Battle.SIDE_PLAYER).is_empty(),
-		"UX-CTRL E sells a turret")
-	suite.check(battle.supplies(Battle.SIDE_PLAYER) > supplies_before,
-		"UX-CTRL E refunds gold for the sold turret")
+	suite.check(battle.turrets_of(Battle.SIDE_PLAYER).size() == 3,
+		"UX-CTRL Q/W/E buy all three turrets",
+		str(battle.turrets_of(Battle.SIDE_PLAYER)))
 
-	# Space fires Era Special.
+	# The era special is mouse/touch only; Space is pause.
 	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 2300.0)
-	battle.hud.handle_key_code(KEY_SPACE)
+	battle.hud._special_button.pressed.emit()
 	suite.check(battle.special_ready(Battle.SIDE_PLAYER) < 0.05,
-		"UX-CTRL Space fires Era Special")
+		"UX-CTRL the era special button fires the special")
 
-	# R advances Era.
+	# Enter advances Era.
 	var era_before := battle.era_index(Battle.SIDE_PLAYER)
-	battle.hud.handle_key_code(KEY_R)
+	battle.hud.handle_key_code(KEY_ENTER)
 	suite.check(battle.era_index(Battle.SIDE_PLAYER) == era_before + 1,
-		"UX-CTRL R advances Era")
+		"UX-CTRL Enter advances Era")
 
 	# F11 toggles fullscreen flag and saves.
 	var fs_before := battle.fullscreen

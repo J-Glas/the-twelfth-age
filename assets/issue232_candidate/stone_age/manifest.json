@@ -1,0 +1,61 @@
+{
+ "art_pixel_px": 2,
+ "era": "stone_age",
+ "files": [
+  {
+   "filter": "nearest",
+   "kind": "field",
+   "path": "assets/issue232_candidate/stone_age/field_stone_age_2px.png",
+   "render_scale": 2,
+   "sha256": "439df2e806df4abb448552c541261127db3dce67897e57634d2d36269ad2de36",
+   "size": [
+    640,
+    360
+   ],
+   "source": "assets/phase06/battlefield/field_stone.png",
+   "source_sha256": "e183afb2934933df4f4d99e37b8b2cfda761188a406e5b181747316287719afc",
+   "source_size": [
+    1280,
+    720
+   ]
+  },
+  {
+   "filter": "nearest",
+   "kind": "mid",
+   "path": "assets/issue232_candidate/stone_age/mid_stone_age_2px.png",
+   "render_scale": 2,
+   "sha256": "25b8d398f099a8fd47f11af20ad1461e0ca6f247f0b7f54e1c9925df3b833ebe",
+   "size": [
+    640,
+    112
+   ],
+   "source": "assets/phase06/battlefield/mid_stone.png",
+   "source_sha256": "a0c154156a8057c6ab2c92e3770467f3345e2e7d556ca880d5d47764e9197e9d",
+   "source_size": [
+    1280,
+    224
+   ]
+  },
+  {
+   "filter": "nearest",
+   "kind": "ground",
+   "path": "assets/issue232_candidate/stone_age/ground_stone_age_2px.png",
+   "render_scale": 2,
+   "sha256": "7d3d17b87ea495eebb012c7a089e6edd28067994b55603c1d1aeb9f9849cdce7",
+   "size": [
+    256,
+    70
+   ],
+   "source": "assets/phase08/battlefield/ground_stone.png",
+   "source_sha256": "a0845ce3f02f55b51cb693afeafe671e999e4a1a707a66e87099947f0906a8da",
+   "source_size": [
+    512,
+    140
+   ]
+  }
+ ],
+ "issue": 232,
+ "notes": "Candidate only. Mid remains a proportional crop band (640x112), not a full-frame 640x360 plate. No file is synced into game/assets and no unit art is regenerated.",
+ "render_scale": 2,
+ "status": "CANDIDATE_NOT_APPROVED"
+}

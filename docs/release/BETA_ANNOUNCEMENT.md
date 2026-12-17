@@ -12,7 +12,7 @@ orange enemy base before your blue one falls.
 This open beta contains the full twelve-era ladder, starting in the Stone
 Age: **Stone Age**, **Mythic Dawn**, **Iron Empire**, **Arcane Empire**, **Gunpowder Age**, **Industrial Age**, **World War**, **Modern Age**, **Near Future**, **Cyberpunk Age**, **Orbital Sci-Fi**, and **Cosmic Age**. Every era brings its own Melee, Ranged, and Heavy unit, three
 turret choices with long Age-of-War-style reach, and an era special. Fighting
-earns experience (XP); when your total reaches the next threshold, press `R`
+earns experience (XP); when your total reaches the next threshold, press `Enter`
 to advance. Experience is not deducted, and advancement is not a purchase —
 save gold for units, turrets, reinforcement, and devastating specials. The
 HUD shows both bases' gold and experience, the bottom bar uses the full

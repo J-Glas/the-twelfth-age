@@ -24,17 +24,26 @@ class BalanceSimulationTest(unittest.TestCase):
         cls.data = cls.balance_sim.load_data()
 
     def test_canonical_data_shape_and_hashes(self) -> None:
-        self.assertEqual(len(self.data["ages"]["eras"]), 3)
-        self.assertEqual(len(self.data["units"]["units"]), 9)
+        # Counts derive from the shipped tables (12 eras since the 2026-12-14 unify;
+        # the per-era roster length is owned by tests/crunch_contract_check.py and
+        # tests/balance_check.py), so this shape check stays true across a roster
+        # retune instead of pinning the pre-unify 3x3 numbers.
+        eras = self.data["ages"]["eras"]
+        self.assertEqual(len(eras), 12)
+        self.assertEqual(len(self.data["units"]["units"]),
+                         sum(len(era["units"]) for era in eras))
         hashes = self.balance_sim.input_hashes()
         self.assertEqual(len(hashes), 5)
         self.assertTrue(all(len(value) == 64 for value in hashes.values()))
 
     def test_duel_matrix_is_complete_stable_and_lane_symmetric(self) -> None:
         report = self.balance_sim.run_duels(self.data)
-        self.assertEqual(report["pairings"], 81)
-        self.assertEqual(report["runs"], 243)
-        self.assertEqual(report["summary"]["resolved"], 81)
+        # Every ordered pair of roster units, three runs each: derived from the
+        # shipped roster, not the pre-unify 9x9 (81 pairings) the test used to pin.
+        units = len(self.data["units"]["units"])
+        self.assertEqual(report["pairings"], units * units)
+        self.assertEqual(report["runs"], 3 * units * units)
+        self.assertEqual(report["summary"]["resolved"], units * units)
         self.assertEqual(report["summary"]["unresolved"], 0)
         self.assertEqual(report["summary"]["unstable"], 0)
         self.assertEqual(report["lane_swap_contradictions"], [])
@@ -156,7 +165,7 @@ class BalanceSimulationTest(unittest.TestCase):
                     eras[int(era_index)].update(changes)
                 self.assertEqual(self.balance_sim.validate_era_ladder(eras), [])
         invalid = copy.deepcopy(self.data["ages"]["eras"])
-        invalid[2]["advance_experience"] = 90
+        invalid[2]["advance_experience"] = invalid[1]["advance_experience"]
         self.assertTrue(self.balance_sim.validate_era_ladder(invalid))
         invalid[1]["advance_experience"] = 0
         invalid[2]["advance_experience"] = 320

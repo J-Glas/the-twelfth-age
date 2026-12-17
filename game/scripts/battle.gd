@@ -24,6 +24,8 @@ signal refused(side: int, reason: String)
 ## An era was actually reached, and not merely affordable (REQ-I04). The HUD announces this
 ## moment; the simulation itself draws nothing from it.
 signal era_advanced(side: int, era_index: int)
+## A base reinforcement succeeded. The values are the exact transaction the HUD announces.
+signal base_upgraded(side: int, max_health_gain: float, heal: float)
 ## An era special was fired. The HUD paints the cooldown from this rather than from a timer of
 ## its own, so the button cannot show a charge the simulation does not have.
 signal special_fired(side: int, special_id: String)
@@ -1376,7 +1378,25 @@ func base_upgrade_cost(side: int) -> float:
 	return round(base_cost * pow(growth, bought) + era_index(side) * base_cost * 0.5)
 
 
-func _can_upgrade_base(side: int) -> Dictionary:
+func base_upgrade_preview(side: int) -> Dictionary:
+	## The exact next transaction, shared by the button label, tooltip and upgrade itself so
+	## three displays cannot quote three different prices or health amounts (issue #232).
+	var base: Fighter = bases.get(side, null)
+	if base == null:
+		return {"cost": base_upgrade_cost(side), "level": int(economy[side].get("base_upgrades", 0)) + 1,
+			"next_level": int(economy[side].get("base_upgrades", 0)) + 2,
+			"max_health_gain": 0.0, "heal": 0.0}
+	var fraction := float(data.balance.get("base", {}).get("upgrade_health_fraction", 0.15))
+	var repair_fraction := float(data.balance.get("base", {}).get("upgrade_repair_fraction", 2.0))
+	var gained := base.max_health * fraction
+	var max_after := base.max_health + gained
+	var heal := minf(gained * repair_fraction, max_after - base.health)
+	var bought := int(economy[side].get("base_upgrades", 0))
+	return {"cost": base_upgrade_cost(side), "level": bought + 1, "next_level": bought + 2,
+		"max_health_gain": gained, "heal": maxf(heal, 0.0)}
+
+
+func can_upgrade_base(side: int) -> Dictionary:
 	if ended:
 		return {"ok": false, "reason": "match over"}
 	if paused:
@@ -1387,17 +1407,18 @@ func _can_upgrade_base(side: int) -> Dictionary:
 
 
 func upgrade_base(side: int) -> bool:
-	var check := _can_upgrade_base(side)
+	var check := can_upgrade_base(side)
 	if not bool(check["ok"]):
 		refused.emit(side, String(check["reason"]))
 		return false
-	economy[side]["supplies"] = supplies(side) - base_upgrade_cost(side)
+	var preview := base_upgrade_preview(side)
+	economy[side]["supplies"] = supplies(side) - float(preview["cost"])
 	economy[side]["base_upgrades"] = int(economy[side]["base_upgrades"]) + 1
 	var base: Fighter = bases[side]
-	var fraction := float(data.balance.get("base", {}).get("upgrade_health_fraction", 0.15))
-	var gained := base.max_health * fraction
-	base.max_health += gained
-	base.health = min(base.max_health, base.health + gained * 2.0)
+	base.max_health += float(preview["max_health_gain"])
+	base.health = min(base.max_health, base.health + float(preview["heal"]))
+	_fx.spawn_base_upgrade(base, float(preview["max_health_gain"]), TeamBadge.team_colour(side))
+	base_upgraded.emit(side, float(preview["max_health_gain"]), float(preview["heal"]))
 	if _audio != null:
 		_audio.play("build", 0.02)
 	return true
@@ -2883,14 +2904,17 @@ func _ai_unit_score(side: int, unit_id: String) -> float:
 	var their: Dictionary = counts["foe"]
 	var role := data.unit_role(unit_id)
 	var ranged_own := int(own.get("ranged", 0)) + int(own.get("siege", 0))
-	var front_own := int(own.get("melee", 0))
+	# A skirmisher fights at contact reach like a melee body, so it counts as front pressure
+	# on both sides: here in `front_own`, and in `foe_melee` below, so a mostly-skirmisher
+	# enemy still triggers the body-heavy counter branch instead of no branch at all.
+	var front_own := int(own.get("melee", 0)) + int(own.get("skirmisher", 0))
 	if (role == "ranged" or role == "siege") and ranged_own * 2 <= front_own:
 		score += 0.30
 	var foe_total := 0
 	for key in their:
 		foe_total += int(their[key])
 	if foe_total > 0:
-		var foe_melee := int(their.get("melee", 0))
+		var foe_melee := int(their.get("melee", 0)) + int(their.get("skirmisher", 0))
 		var foe_shooting := int(their.get("ranged", 0)) + int(their.get("siege", 0))
 		if foe_melee * 5 >= foe_total * 4:
 			# A player who only pushes bodies is answered from behind the front line, where a
@@ -2898,9 +2922,13 @@ func _ai_unit_score(side: int, unit_id: String) -> float:
 			if role == "ranged" or role == "siege":
 				score += 0.25
 		elif foe_shooting * 5 >= foe_total * 4:
-			# A player who only shoots is answered by bodies that arrive.
+			# A player who only shoots is answered by bodies that arrive. A skirmisher is the
+			# cheapest, fastest such body and its attack type counters the armour shooters
+			# wear, so it earns the larger bonus - it still has to walk into contact reach.
 			if role == "melee":
 				score += 0.25
+			elif role == "skirmisher":
+				score += 0.35
 	return score
 
 
@@ -4080,10 +4108,10 @@ func _apply_unit_motion(f: Fighter) -> void:
 	if f.anim == null or not is_instance_valid(f.anim):
 		return
 	var anchor := f.sprite_anchor
-	# Reduced motion pins every term to zero: the sprite stays exactly where it was placed,
-	# and the unit still moves along the lane because that is simulation, not presentation.
+	# Reduced motion removes bob, lean and lunge, and uses the canonical zero-height
+	# seat rather than an art frame's measured ground row. Simulation placement is unchanged.
 	if reduced_motion:
-		f.anim.position = anchor
+		f.anim.position = Vector2(anchor.x, 0.0)
 		f.anim.rotation = 0.0
 		return
 	var facing: float = 1.0 if f.side == SIDE_PLAYER else -1.0
