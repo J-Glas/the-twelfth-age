@@ -1893,12 +1893,34 @@ func _unhandled_input(event: InputEvent) -> void:
 func _tick_economy(delta: float) -> void:
 	var cap := float(data.balance.get("economy", {}).get("supply_cap", 900))
 	var gold_multiplier := _gold_multiplier()
+	# Issue #236: passive XP accrues in simulation time for both sides, even
+	# without a kill -- a floor under era advancement, never a shortcut (the
+	# rate in balance.json puts a passive-only first era-up at ~3 minutes).
+	# step() already refuses paused/ended matches and _process scales delta by
+	# the game speed, so this tick inherits both stops and the speed rule.
+	var passive_xp := float(data.balance.get("economy", {}).get(
+		"passive_experience_per_second", 0.0))
 	for side in SIDES:
 		var rate := float(data.era(era_index(side)).get("supply_per_second", 5.0))
 		rate *= _income_multiplier(side) * gold_multiplier
 		economy[side]["supplies"] = min(cap, supplies(side) + rate * delta)
+		if passive_xp > 0.0:
+			economy[side]["experience"] = experience(side) \
+				+ passive_xp * _experience_multiplier(side) * delta
 		economy[side]["special_cooldown"] = maxf(0.0,
 			float(economy[side].get("special_cooldown", 0.0)) - delta)
+
+
+func _experience_multiplier(side: int) -> float:
+	## The difficulty scale on XP for a side the tier is playing (issue #236).
+	## No tier in the merged data declares a separate `experience_scale`, so the
+	## tier's one economy knob, `income_scale`, is that scale; a tier that does
+	## declare `experience_scale` wins. A script- or player-driven side gets 1.0,
+	## exactly as `_income_multiplier()` treats supplies.
+	if not bool(ai_controlled.get(side, false)):
+		return 1.0
+	var tier := difficulty()
+	return float(tier.get("experience_scale", tier.get("income_scale", 1.0)))
 
 
 func _gold_multiplier() -> float:

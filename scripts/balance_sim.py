@@ -273,17 +273,26 @@ class BalanceSimulation:
         if float(double.get("multiplier", 1.0)) > 1.0 \
                 and self.time >= float(double.get("starts_after_seconds", math.inf)):
             gold_multiplier = float(double["multiplier"])
+        passive_xp = float(balance["economy"].get("passive_experience_per_second", 0.0))
         for side in (0, 1):
             state = self.sides[side]
             rate = float(self.data["ages"]["eras"][state.era_index]["supply_per_second"])
             state.supplies = min(cap, state.supplies + rate * self._income_multiplier(side)
                                  * gold_multiplier * delta)
+            if passive_xp > 0.0:
+                state.experience += passive_xp * self._experience_multiplier(side) * delta
             state.special_cooldown = max(0.0, state.special_cooldown - delta)
 
     def _income_multiplier(self, side: int) -> float:
         if not self.ai_controlled[side]:
             return 1.0
         return float(self._difficulty_tier().get("income_scale", 1.0))
+
+    def _experience_multiplier(self, side: int) -> float:
+        if not self.ai_controlled[side]:
+            return 1.0
+        tier = self._difficulty_tier()
+        return float(tier.get("experience_scale", tier.get("income_scale", 1.0)))
 
     def _tick_queue(self, delta: float) -> None:
         for side in (0, 1):

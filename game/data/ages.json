@@ -26,7 +26,7 @@
    "id": "mythic_dawn",
    "index": 1,
    "name": "Mythic Dawn",
-   "advance_experience": 70,
+   "advance_experience": 140,
    "base_health": 6900,
    "supply_per_second": 5.5,
    "units": [
@@ -47,7 +47,7 @@
    "id": "iron_empire",
    "index": 2,
    "name": "Iron Empire",
-   "advance_experience": 165,
+   "advance_experience": 330,
    "base_health": 8280,
    "supply_per_second": 6.1,
    "units": [
@@ -68,7 +68,7 @@
    "id": "arcane_empire",
    "index": 3,
    "name": "Arcane Empire",
-   "advance_experience": 285,
+   "advance_experience": 570,
    "base_health": 9660,
    "supply_per_second": 7.0,
    "units": [
@@ -89,7 +89,7 @@
    "id": "gunpowder_age",
    "index": 4,
    "name": "Gunpowder Age",
-   "advance_experience": 445,
+   "advance_experience": 890,
    "base_health": 10350,
    "supply_per_second": 7.6,
    "units": [
@@ -110,7 +110,7 @@
    "id": "industrial_age",
    "index": 5,
    "name": "Industrial Age",
-   "advance_experience": 650,
+   "advance_experience": 1300,
    "base_health": 11040,
    "supply_per_second": 8.2,
    "units": [
@@ -131,7 +131,7 @@
    "id": "world_war",
    "index": 6,
    "name": "World War",
-   "advance_experience": 890,
+   "advance_experience": 1780,
    "base_health": 11730,
    "supply_per_second": 8.8,
    "units": [
@@ -152,7 +152,7 @@
    "id": "modern_age",
    "index": 7,
    "name": "Modern Age",
-   "advance_experience": 1175,
+   "advance_experience": 2350,
    "base_health": 12305,
    "supply_per_second": 9.4,
    "units": [
@@ -173,7 +173,7 @@
    "id": "near_future",
    "index": 8,
    "name": "Near Future",
-   "advance_experience": 1500,
+   "advance_experience": 3000,
    "base_health": 12880,
    "supply_per_second": 10.0,
    "units": [
@@ -194,7 +194,7 @@
    "id": "cyberpunk",
    "index": 9,
    "name": "Cyberpunk Age",
-   "advance_experience": 1865,
+   "advance_experience": 3730,
    "base_health": 13110,
    "supply_per_second": 10.6,
    "units": [
@@ -215,7 +215,7 @@
    "id": "orbital",
    "index": 10,
    "name": "Orbital Sci-Fi",
-   "advance_experience": 2270,
+   "advance_experience": 4540,
    "base_health": 13340,
    "supply_per_second": 11.2,
    "units": [
@@ -236,7 +236,7 @@
    "id": "cosmic_age",
    "index": 11,
    "name": "Cosmic Age",
-   "advance_experience": 2730,
+   "advance_experience": 5460,
    "base_health": 14490,
    "supply_per_second": 12.0,
    "units": [
