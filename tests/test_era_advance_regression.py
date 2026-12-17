@@ -4,7 +4,7 @@
 Two halves, both about the same rule -- advancing an era replaces the roster:
 
 * Data (no engine needed): every era in ``game/data/ages.json`` fields exactly
-  its own 3 units (one per declared role) and exactly its 3 turret choices,
+  its own 4 units (one per declared role) and exactly its 3 turret choices,
   the primary turret is the first choice, rosters/turrets are disjoint across
   eras, and every named unit/turret exists in ``units.json`` /
   ``structures.json`` filed under that era.
@@ -42,7 +42,7 @@ ERA_ROSTER_MIN_CHECKS = 133
 ERA_ROSTER_LABELS = (
     "no earlier-era unit remains on the field on either side",
     "built turrets stay standing",
-    "trainable set is exactly its era's 3 units",
+    "trainable set is exactly its era's 4 units",
 )
 
 
@@ -87,13 +87,14 @@ class EraAdvanceDataTest(unittest.TestCase):
         self.assertEqual([era.get("index") for era in self.ages],
                          list(range(len(self.ages))))
 
-    def test_each_era_fields_exactly_three_units_and_three_turrets(self) -> None:
+    def test_each_era_fields_exactly_four_units_and_three_turrets(self) -> None:
+        # Crunch 2026-12-16: four units per era; turret choices remain three.
         for era in self.ages:
             with self.subTest(era=era.get("id")):
-                self.assertEqual(len(era.get("units", [])), 3, era.get("units"))
+                self.assertEqual(len(era.get("units", [])), 4, era.get("units"))
                 self.assertEqual(len(era.get("turrets", [])), 3, era.get("turrets"))
                 self.assertEqual(era.get("turret"), era["turrets"][0])
-                self.assertEqual(len(set(era["units"])), 3)
+                self.assertEqual(len(set(era["units"])), 4)
                 self.assertEqual(len(set(era["turrets"])), 3)
 
     def test_rosters_and_turrets_are_disjoint_across_eras(self) -> None:
@@ -107,7 +108,8 @@ class EraAdvanceDataTest(unittest.TestCase):
         # The twelve eras together are the whole shipped roster: nothing extra,
         # nothing stranded in an era no ladder rung offers.
         self.assertEqual(seen_units, set(self.units))
-        self.assertEqual(len(self.units), 3 * len(self.ages))
+        # Crunch 2026-12-16: four units per era; turret choices remain three.
+        self.assertEqual(len(self.units), 4 * len(self.ages))
         self.assertEqual(seen_turrets, set(self.structures))
         self.assertEqual(len(self.structures), 3 * len(self.ages))
         self.assertTrue(seen_turrets.issubset(set(self.structures)))
@@ -127,7 +129,8 @@ class EraAdvanceDataTest(unittest.TestCase):
                     self.assertEqual(row.get("era_index"), index)
 
     def test_each_era_fields_one_unit_per_declared_role(self) -> None:
-        self.assertEqual(len(self.roles), 3, self.roles)
+        # Crunch 2026-12-16: four units per era; turret choices remain three.
+        self.assertEqual(len(self.roles), 4, self.roles)
         for era in self.ages:
             with self.subTest(era=era.get("id")):
                 roles = sorted(self.units[u]["role"] for u in era["units"])

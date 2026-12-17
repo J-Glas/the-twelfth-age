@@ -88,6 +88,15 @@ static func panel(era: String) -> StyleBoxTexture:
 	return box if box != null else panel("")
 
 
+static func hud_panel(era: String) -> StyleBoxTexture:
+	## The battle chrome uses the delivered pixel plate with a cool slate wash and a
+	## tighter content inset. This leaves room for four recruitment cards without
+	## letting the bottom bar grow into the battlefield.
+	var box := slice(NEUTRAL_PANEL, "panel_neutral", Vector4(10, 5, 10, 5),
+		Color(0.58, 0.72, 0.82))
+	return box if box != null else panel(era)
+
+
 static func well(era: String) -> StyleBoxTexture:
 	## The inset a bar, a slot or a value sits in: darker than the plate, lit on its bottom
 	## edge, so the strip reads as carved into the panel rather than painted on it.

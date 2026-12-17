@@ -35,19 +35,25 @@ Harder is the default tier and is preselected for a new match.
 Current Controls
 ----------------
 - Left-click a unit card: pay for and queue that unit
-- 1 / 2 / 3: train the current era's three unit cards
+- 1 / 2 / 3 / 4: train the current era's four unit cards
+
+Unit cards run weakest/cheapest to strongest/dearest from left to right, and
+keys 1 / 2 / 3 / 4 follow that order.
 - Left-click a filled queue slot: cancel it for a full refund
 - A / D or Left / Right arrows: pan the camera
 - Mouse at the left or right window edge: pan the camera
 - Drag the battlefield with a mouse button: pan the camera
 - Click or drag the overview strip: move the view along the lane
 - Q / W / T: buy the current era's three turret choices
-- E: sell a mounted turret for a partial refund
+- E or Click/tap Sell: open the turret sell-choice sheet
 - B: reinforce the base
-- R: advance to the next era when you have enough experience
-- Space: fire the era special when charged and affordable
+- - / +: decrease / increase playback speed in 0.25 steps (1.00x-4.00x)
+- Speed button: cycle 1.00x-4.00x and wrap from 4.00x back to 1.00x
+- Space: pause or resume
+- Enter: advance to the next era when you have enough experience
+- Click or tap the era special: fire it when charged and affordable
 - V: toggle combat effects and damage numbers
-- Esc: pause or resume; after a match, return to the main menu
+- Esc: after the match ends, return to the main menu
 - F11: toggle fullscreen
 - Enter: start a match from the main menu
 
@@ -62,7 +68,7 @@ GOLD in the HUD. You earn it by dealing damage and killing enemy units. Era
 advancement is an experience threshold check, not a purchase:
 when your total reaches the next threshold, the experience is not deducted and
 the GOLD resource is not spent. Advancing replaces the roster with the new
-era's three units and three turret choices and unlocks the new special. It
+era's four units and three turret choices and unlocks the new special. It
 clears earlier-era units still on the field on both sides, drops and fully
 refunds their queued orders, and leaves already-built turrets standing. It
 raises your base health pool without repairing damage already taken and

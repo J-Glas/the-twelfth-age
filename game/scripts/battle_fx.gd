@@ -484,6 +484,28 @@ func spawn_reward_popup(target, gold: float, xp: float) -> void:
 	floating.append({"node": label, "t": 0.0, "y": float(label.position.y)})
 
 
+func spawn_base_upgrade(target, gained: float, colour: Color) -> void:
+	## Reinforcement is a transaction the player must see: one guaranteed pixel ring at the
+	## base and one floating label with the exact max-HP gain (issue #232).
+	if not battle.show_effects or _layer == null or not is_instance_valid(_layer) or target == null:
+		return
+	spawn("base_upgrade", target.x, battle.ground_y() - 110.0, colour, true)
+	var label := Label.new()
+	label.name = "BaseUpgradePopup"
+	label.text = "+%d Base HP" % int(round(gained))
+	label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.28))
+	label.add_theme_font_size_override("font_size", 18)
+	label.add_theme_constant_override("outline_size", 4)
+	label.add_theme_color_override("font_outline_color", Color(0.03, 0.03, 0.04, 0.9))
+	_layer.add_child(label)
+	var view: float = battle.view_width()
+	var left: float = battle.camera_x - view * 0.5
+	var popup_width := maxf(label.get_minimum_size().x, 1.0)
+	label.position = Vector2(clampf(target.x - popup_width * 0.5, left + 2.0,
+		left + view - popup_width - 2.0), battle.ground_y() - 250.0)
+	floating.append({"node": label, "t": 0.0, "y": float(label.position.y)})
+
+
 func tick(delta: float) -> void:
 	for i in range(effects.size() - 1, -1, -1):
 		var entry: Dictionary = effects[i]

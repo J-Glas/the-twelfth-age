@@ -1,0 +1,176 @@
+{
+ "bgfx_arcane_empire_arcane_bolt_sheet.png": {
+  "bytes": 6881,
+  "era": "arcane_empire",
+  "key": "arcane_bolt",
+  "sha256": "f2b852f5887219bc95b64328784498cf4111f9f54ea37c85c283b7e763f42f21"
+ },
+ "bgfx_arcane_empire_runes_sheet.png": {
+  "bytes": 11297,
+  "era": "arcane_empire",
+  "key": "runes",
+  "sha256": "37d0e29b1e50ede6604927edd71b49aa7d9394e0acaefe0306443a0fbac6b931"
+ },
+ "bgfx_cosmic_age_rift_sheet.png": {
+  "bytes": 20216,
+  "era": "cosmic_age",
+  "key": "rift",
+  "sha256": "2a595b4eaf1e4d1b7413b21b7c878f1bb17356f790c68cdf22a43ad9d6e7d417"
+ },
+ "bgfx_cosmic_age_shooting_stars_sheet.png": {
+  "bytes": 13143,
+  "era": "cosmic_age",
+  "key": "shooting_stars",
+  "sha256": "850b05f1d60e493603c61583e1f4d4997ef7b4cabfdc454b02925aa3cdcc5ec8"
+ },
+ "bgfx_cosmic_age_singularity_sheet.png": {
+  "bytes": 57168,
+  "era": "cosmic_age",
+  "key": "singularity",
+  "sha256": "e936c0ecc1522f9880b98963fee8b15bd289842382c0684e94ce812268925be6"
+ },
+ "bgfx_cyberpunk_drone_sheet.png": {
+  "bytes": 8155,
+  "era": "cyberpunk",
+  "key": "drone",
+  "sha256": "26df74e0331f8898d80295cb2d3588918259cdb7c7d36ac0bf3bc7203be789f9"
+ },
+ "bgfx_cyberpunk_neon_flicker_sheet.png": {
+  "bytes": 5089,
+  "era": "cyberpunk",
+  "key": "neon_flicker",
+  "sha256": "2dea86f7d82e0ec8b1d76d654db5f694df2e5f9bc3ac98f47e36f2bba084da55"
+ },
+ "bgfx_cyberpunk_neon_rain_sheet.png": {
+  "bytes": 24356,
+  "era": "cyberpunk",
+  "key": "neon_rain",
+  "sha256": "23d133a6d186241221f3f65dfe27e671f2ecf3d2b5b3001a70735eccb046fef1"
+ },
+ "bgfx_gunpowder_age_cannon_flash_sheet.png": {
+  "bytes": 4944,
+  "era": "gunpowder_age",
+  "key": "cannon_flash",
+  "sha256": "1c235909eaded874bee90bcdd55db4bfd3d59ef4e597882467be4ab435460c27"
+ },
+ "bgfx_gunpowder_age_smoke_sheet.png": {
+  "bytes": 9371,
+  "era": "gunpowder_age",
+  "key": "smoke",
+  "sha256": "ee6540c9c647a476ce08e099340c59ccf80df5621da037d08205bf279bc35680"
+ },
+ "bgfx_industrial_age_smoke_stack_sheet.png": {
+  "bytes": 12929,
+  "era": "industrial_age",
+  "key": "smoke_stack",
+  "sha256": "165cd2c78629f36b961c955123b461637747aad34acb3a4d0ce404ae53fc5257"
+ },
+ "bgfx_industrial_age_sparks_sheet.png": {
+  "bytes": 4434,
+  "era": "industrial_age",
+  "key": "sparks",
+  "sha256": "775bdf25c8df7a69a43b8b3a4386cdda0a29631e7c0d523b57fac155e7c3ad45"
+ },
+ "bgfx_iron_empire_smoke_sheet.png": {
+  "bytes": 12266,
+  "era": "iron_empire",
+  "key": "smoke",
+  "sha256": "d3c9446dd1c685fe65ca68d142d8a71bc438434b82343fba8bd5db245201d7d7"
+ },
+ "bgfx_iron_empire_sparks_sheet.png": {
+  "bytes": 17687,
+  "era": "iron_empire",
+  "key": "sparks",
+  "sha256": "8366e4f1e45d8d29588e8f678c7f29bf872a5142009b43231c85a8ad6191e9a6"
+ },
+ "bgfx_modern_age_flare_sheet.png": {
+  "bytes": 8610,
+  "era": "modern_age",
+  "key": "flare",
+  "sha256": "cab4e0f696123d99657deaaf4f0495493f161a84693ce21d5436c2a2efa13538"
+ },
+ "bgfx_modern_age_jet_sheet.png": {
+  "bytes": 4578,
+  "era": "modern_age",
+  "key": "jet",
+  "sha256": "993e01b4b406652d89464465379e23a65bda4ed195c211f741fb7877d80d8a67"
+ },
+ "bgfx_mythic_dawn_lightning_sheet.png": {
+  "bytes": 7869,
+  "era": "mythic_dawn",
+  "key": "lightning",
+  "sha256": "f53d895d463e705c9665b90cc9b50ec84b28fb4d7dfe596ae8909a0bcbc4aa9b"
+ },
+ "bgfx_mythic_dawn_motes_sheet.png": {
+  "bytes": 4897,
+  "era": "mythic_dawn",
+  "key": "motes",
+  "sha256": "c57c39e267c2107ba287eeba3f7561439604343bbe3b4f789e1eec5def7fb315"
+ },
+ "bgfx_mythic_dawn_rays_sheet.png": {
+  "bytes": 11817,
+  "era": "mythic_dawn",
+  "key": "rays",
+  "sha256": "53713ffa246cd295eceae17f19e3135d808405e7b1addc1f897802844392b164"
+ },
+ "bgfx_near_future_drone_sheet.png": {
+  "bytes": 5114,
+  "era": "near_future",
+  "key": "drone",
+  "sha256": "f8a9890463a3dfc55f7cb56235eb0b35167a867d01725ba1136b029ae25c7237"
+ },
+ "bgfx_near_future_holo_ring_sheet.png": {
+  "bytes": 9424,
+  "era": "near_future",
+  "key": "holo_ring",
+  "sha256": "786d1ae88568fc6c1f1f9d5294635058331abe6af488b72561b09c64941a2ab6"
+ },
+ "bgfx_orbital_meteor_sheet.png": {
+  "bytes": 15154,
+  "era": "orbital",
+  "key": "meteor",
+  "sha256": "16d3a433e80beecb4fbb22e1b78b626299f3f735c133490d734d09a9011b80ce"
+ },
+ "bgfx_orbital_orbital_laser_sheet.png": {
+  "bytes": 16664,
+  "era": "orbital",
+  "key": "orbital_laser",
+  "sha256": "5894fe79229a87cc98476d7c13431aa958889d02b10507d8a15f7c47ff96e3d0"
+ },
+ "bgfx_orbital_satellite_sheet.png": {
+  "bytes": 5704,
+  "era": "orbital",
+  "key": "satellite",
+  "sha256": "c4170aa5b061d7f00f025644aeea19de55505ff1b89eb30e01bb5f046ece4f63"
+ },
+ "bgfx_stone_age_ember_sheet.png": {
+  "bytes": 20557,
+  "era": "stone_age",
+  "key": "ember",
+  "sha256": "d088a4b0f97964bc4cd4e4f548305e4874ae64132d6e14eac2fa0d341076671e"
+ },
+ "bgfx_stone_age_meteor_sheet.png": {
+  "bytes": 14059,
+  "era": "stone_age",
+  "key": "meteor",
+  "sha256": "c8c4db0ab64210a6b804beab8db0f68db5e1a87b9c3e601140a8a2898c8dfdf5"
+ },
+ "bgfx_world_war_flak_sheet.png": {
+  "bytes": 8761,
+  "era": "world_war",
+  "key": "flak",
+  "sha256": "1cb463dfb8d11efa4231d55c6212f9366896bd6488b106d98e372121d20d4dd8"
+ },
+ "bgfx_world_war_searchlight_sheet.png": {
+  "bytes": 7654,
+  "era": "world_war",
+  "key": "searchlight",
+  "sha256": "92a7b63d82a06d49fe2ba844016e256c63388545920c16db7e23ba552b249c08"
+ },
+ "bgfx_world_war_tracer_sheet.png": {
+  "bytes": 2847,
+  "era": "world_war",
+  "key": "tracer",
+  "sha256": "62b360b5c6ef826b2502ddfb8b382a662e8903536e538ce0bf2a1bfd82ee8bdf"
+ }
+}

@@ -58,23 +58,28 @@ Everything important can also be clicked in the HUD.
 | Input | Action |
 | --- | --- |
 | Left-click a unit card | Pay for that unit and place it in the training queue |
-| `1`, `2`, `3` | Train the current era's three unit cards |
+| `1`, `2`, `3`, `4` | Train the current era's four unit cards, weakest/cheapest to strongest/dearest |
 | Left-click a filled queue slot | Cancel that order for a full refund |
 | `A` / `D` or Left / Right arrows | Pan the camera along the lane |
 | Mouse at the left or right window edge | Pan the camera |
 | Drag the battlefield with a mouse button | Pan the camera |
 | Click or drag the overview strip | Move the view along the whole lane |
 | `Q`, `W`, `T` | Buy the current era's three turret choices |
-| `E` | Sell a mounted turret for a partial refund |
+| `E` or Click/tap Sell | Open the turret sell-choice sheet |
 | `B` | Reinforce the base |
-| `R` | Advance to the next era when you have enough experience |
-| `Space` | Fire the era special when it is charged and affordable |
+| `-` / `+` | Decrease / increase playback speed in 0.25 steps (1.00x–4.00x) |
+| `Space` | Pause or resume |
+| `Enter` | Advance to the next era when you have enough experience |
+| Click or tap the era special | Fire the era special when it is charged and affordable |
 | `V` | Toggle combat effects and damage numbers |
-| `Esc` | Pause or resume; after the match, return to the main menu |
+| `Esc` | After the match, return to the main menu |
 | `F11` | Toggle fullscreen |
 
-The speed button beside the clock switches between normal and double playback
-speed. It does not change the simulation rules.
+The speed button beside the clock cycles playback speed; `-` and `+` move in
+0.25 steps from 1.00x to 4.00x, and the button wraps from 4.00x back to 1.00x.
+Speed does not change the simulation rules.
+Turret selling and the era special are mouse/touch actions, leaving `E` for the
+third turret and `Space` for pause.
 
 ## Supplies, units, and turrets
 
@@ -84,11 +89,17 @@ with supplies. Unit orders are built one at a time in the queue; the queue is
 limited, and cancelling an order refunds it completely. Your army and mounted
 turrets share a population cap.
 
-Each unit belongs to one of three roles:
+Each unit belongs to one of four roles:
 
 - **Melee** units hold the front line.
+- **Skirmisher** units are cheap, fast, fragile bodies that fight at contact reach; their attack type counters the era's shooters, but they cannot hold the front line.
 - **Ranged** units attack from behind it and are fragile when reached.
 - **Heavy** units are slow, expensive lane-breakers.
+
+Unit cards run weakest/cheapest to strongest/dearest from left to right; their
+shortcut keys follow that same position, so `1` is the weakest card and `3` is
+the strongest. Turret choices are listed by role (primary, rapid, heavy), with
+the heavy turret last.
 
 Turrets mount in stacked slots on your base tower and fire at enemies in range.
 Their reach is long — a mounted turret covers a large stretch of the lane in
@@ -119,7 +130,7 @@ its health ceiling and restores some of its current health.
   the enemy reaches your tower; your base also shoots back on its own.
 - **Advance on XP, not on gold.** Era advance is experience-only and the
   experience is not deducted, but the roster reset clears earlier-era units.
-  Press `R` when you are ready to rebuild with the new era, not automatically
+  Press `Enter` when you are ready to rebuild with the new era, not automatically
   in the middle of a push.
 - **Save the era special for a clump.** Specials cost supplies and recharge
   after use; they are strongest against a grouped enemy push, not a single
@@ -133,23 +144,23 @@ its health ceiling and restores some of its current health.
 
 The beta ladder has twelve eras. Every match starts in the Stone Age, and
 fighting your way up the ladder is the long arc of the game: each era offers
-one Melee, one Ranged, and one Heavy unit, plus three turret choices and an
+one Melee, one Skirmisher, one Ranged, and one Heavy unit, plus three turret choices and an
 era special.
 
-| Era | Melee | Ranged | Heavy | Turret choices | Era special |
-| --- | --- | --- | --- | --- | --- |
-| Stone Age | Club Bearer | Stone Slinger | Cave Brute | Stone Watch, Flint Post, Boulder Drop | Meteor Shower |
-| Mythic Dawn | Temple Guard | Sun Archer | Minotaur | Olympus Ballista, Bronze Spear Tower, Olympus Catapult | Wrath of the Sky |
-| Iron Empire | Shield Legionary | Iron Archer | War Elephant | Iron Ballista, Scorpion Tower, Onager | Arrow Storm |
-| Arcane Empire | Aegis Paladin | Arcane Alchemist | War Automaton | Sunfire Obelisk, Arcane Mortar, Rune Bastion | Solar Cataclysm |
-| Gunpowder Age | Pike Guard | Arquebusier | Bombard Crew | Culverin Tower, Musket Redoubt, Bombard Bastion | Cannon Barrage |
-| Industrial Age | Bayonet Trooper | Rifleman | Steam Tank | Gatling Tower, Rifle Bunker, Howitzer Battery | Artillery Strike |
-| World War | Trench Raider | Machine Gunner | Heavy Tank | MG Nest, Mortar Pit, Anti-Tank Gun | Creeping Barrage |
-| Modern Age | Assault Trooper | Marksman | Battle Tank | Autocannon Turret, Missile Battery, Fortress Gun | Airstrike |
-| Near Future | Exo Trooper | Drone Operator | Mech Walker | Sentry Array, Drone Hive, Coilgun Tower | Drone Swarm |
-| Cyberpunk Age | Street Samurai | Netrunner Gunner | Cyber Brute | Smartgun Turret, Hack Spire, Plasma Bastion | EMP Pulse |
-| Orbital Sci-Fi | Plasma Blade Trooper | Railgun Marksman | Cyber-Colossus | Ion Defense Pod, Plasma Lance Pylon, Orbital Rail Turret | Orbital Strike |
-| Cosmic Age | Void Knight | Star Lancer | Titan Walker | Void Lance, Starfall Battery, Singularity Spire | Singularity Strike |
+| Era | Melee | Skirmisher | Ranged | Heavy | Turret choices | Era special |
+| --- | --- | --- | --- | --- | --- | --- |
+| Stone Age | Club Bearer | Bone Runner | Stone Slinger | Cave Brute | Stone Watch, Flint Post, Boulder Drop | Meteor Shower |
+| Mythic Dawn | Temple Guard | Peltast Harrier | Sun Archer | Minotaur | Olympus Ballista, Bronze Spear Tower, Olympus Catapult | Wrath of the Sky |
+| Iron Empire | Shield Legionary | Velite Scout | Iron Archer | War Elephant | Iron Ballista, Scorpion Tower, Onager | Arrow Storm |
+| Arcane Empire | Aegis Paladin | Hex Duelist | Arcane Alchemist | War Automaton | Sunfire Obelisk, Arcane Mortar, Rune Bastion | Solar Cataclysm |
+| Gunpowder Age | Pike Guard | Dragoon Raider | Arquebusier | Bombard Crew | Culverin Tower, Musket Redoubt, Bombard Bastion | Cannon Barrage |
+| Industrial Age | Bayonet Trooper | Sapper Runner | Rifleman | Steam Tank | Gatling Tower, Rifle Bunker, Howitzer Battery | Artillery Strike |
+| World War | Trench Raider | Recon Scout | Machine Gunner | Heavy Tank | MG Nest, Mortar Pit, Anti-Tank Gun | Creeping Barrage |
+| Modern Age | Assault Trooper | Spec-Ops Infiltrator | Marksman | Battle Tank | Autocannon Turret, Missile Battery, Fortress Gun | Airstrike |
+| Near Future | Exo Trooper | Jump Trooper | Drone Operator | Mech Walker | Sentry Array, Drone Hive, Coilgun Tower | Drone Swarm |
+| Cyberpunk Age | Street Samurai | Chrome Stalker | Netrunner Gunner | Cyber Brute | Smartgun Turret, Hack Spire, Plasma Bastion | EMP Pulse |
+| Orbital Sci-Fi | Plasma Blade Trooper | Orbital Interceptor | Railgun Marksman | Cyber-Colossus | Ion Defense Pod, Plasma Lance Pylon, Orbital Rail Turret | Orbital Strike |
+| Cosmic Age | Void Knight | Astral Phantom | Star Lancer | Titan Walker | Void Lance, Starfall Battery, Singularity Spire | Singularity Strike |
 
 The in-game field guide lists the same ladder with per-era detail. One honest
 beta note: the newest eras do not all have their own finished artwork and
@@ -159,7 +170,7 @@ until era-specific assets ship.
 
 Experience (XP in the HUD) is separate from supplies. You earn it by dealing
 damage and by killing enemy units. Era advancement is an experience threshold
-check, not a purchase: pressing `R` advances the era when the total shown in
+check, not a purchase: pressing `Enter` advances the era when the total shown in
 the HUD reaches the next threshold. **The experience total is not deducted,
 and the GOLD supply resource is not spent on era advancement.**
 
@@ -171,7 +182,7 @@ Advancing an era:
 - re-dresses your base, turrets, battlefield, and HUD for the new era.
 
 Era advancement replaces the roster: each era offers exactly its
-own 3 units (keys `1`-`3`) and 3 turret choices (keys `Q`/`W`/`T`). Advancing
+own 4 units (keys `1`-`4`) and 3 turret choices (keys `Q`/`W`/`T`). Advancing
 clears earlier-era units still on the field on both sides and drops their
 queued orders for a full refund; turrets already built stay standing with
 their bought stats, but only the new era's turrets can be bought next.

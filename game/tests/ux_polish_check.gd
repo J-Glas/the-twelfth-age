@@ -10,6 +10,7 @@ static func run(suite) -> void:
 	_test_difficulty_ladder(suite)
 	_test_main_menu_settings(suite)
 	_test_controls_and_drag(suite)
+	_test_sell_mode_selection(suite)
 	_test_combat_juice(suite)
 	_test_end_screen_stats(suite)
 	_test_first_run_hint(suite)
@@ -199,15 +200,15 @@ static func _test_controls_and_drag(suite) -> void:
 	suite.check(unit.anim != null and unit.anim.is_playing(),
 		"UX-CTRL unit animation plays before pause")
 
-	# Esc pauses and freezes animation + audio stream.
-	battle.hud.handle_key_code(KEY_ESCAPE)
-	suite.check(battle.paused, "UX-CTRL Esc toggles pause on")
+	# Space pauses and freezes animation + audio stream.
+	battle.hud.handle_key_code(KEY_SPACE)
+	suite.check(battle.paused, "UX-CTRL Space toggles pause on")
 	suite.check(unit.anim != null and not unit.anim.is_playing(),
-		"UX-CTRL Esc pause freezes unit animations")
-	battle.hud.handle_key_code(KEY_ESCAPE)
-	suite.check(not battle.paused, "UX-CTRL Esc toggles pause off")
+		"UX-CTRL Space pause freezes unit animations")
+	battle.hud.handle_key_code(KEY_SPACE)
+	suite.check(not battle.paused, "UX-CTRL Space toggles pause off")
 	suite.check(unit.anim != null and unit.anim.is_playing(),
-		"UX-CTRL Esc resume unfreezes unit animations")
+		"UX-CTRL Space resume unfreezes unit animations")
 
 	# 1 / 2 / 3 unit shortcuts.
 	var queued_before := battle.queue_of(Battle.SIDE_PLAYER).size()
@@ -219,29 +220,43 @@ static func _test_controls_and_drag(suite) -> void:
 		str(battle.queue_of(Battle.SIDE_PLAYER).size()))
 	battle.economy[Battle.SIDE_PLAYER]["queue"].clear()
 
-	# Q buys turret, E sells turret with refund.
+	# Q/W/T buy the three turret choices; E opens the sell-choice sheet.
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 1000.0
+	battle.hud._turret_unlock_ms = 0
 	battle.hud.handle_key_code(KEY_Q)
-	suite.check(battle.turrets_of(Battle.SIDE_PLAYER).size() == 1,
-		"UX-CTRL Q buys a turret")
+	battle.hud._turret_unlock_ms = 0
+	battle.hud.handle_key_code(KEY_W)
+	battle.hud._turret_unlock_ms = 0
+	battle.hud.handle_key_code(KEY_T)
+	suite.check(battle.turrets_of(Battle.SIDE_PLAYER).size() == 3,
+		"UX-CTRL Q/W/T buy all three turrets",
+		str(battle.turrets_of(Battle.SIDE_PLAYER)))
 	var supplies_before := battle.supplies(Battle.SIDE_PLAYER)
+	var mounted: Battle.Fighter = battle.turrets_of(Battle.SIDE_PLAYER)[0]
+	var refund: Dictionary = battle.turret_sell_quote(Battle.SIDE_PLAYER, mounted)
 	battle.hud.handle_key_code(KEY_E)
-	suite.check(battle.turrets_of(Battle.SIDE_PLAYER).is_empty(),
-		"UX-CTRL E sells a turret")
-	suite.check(battle.supplies(Battle.SIDE_PLAYER) > supplies_before,
-		"UX-CTRL E refunds gold for the sold turret")
+	suite.check(battle.hud.sell_mode_open()
+		and battle.turrets_of(Battle.SIDE_PLAYER).size() == 3
+		and is_equal_approx(battle.supplies(Battle.SIDE_PLAYER), supplies_before),
+		"UX-CTRL E opens sell mode without selling")
+	battle.hud.handle_key_code(KEY_1)
+	suite.check(battle.turrets_of(Battle.SIDE_PLAYER).size() == 2,
+		"UX-CTRL 1 sells exactly the first mounted turret")
+	suite.check(is_equal_approx(battle.supplies(Battle.SIDE_PLAYER),
+		supplies_before + float(refund["credited"])),
+		"UX-CTRL the targeted sale refunds the quoted gold")
 
-	# Space fires Era Special.
+	# The era special is mouse/touch only; Space is pause.
 	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 2300.0)
-	battle.hud.handle_key_code(KEY_SPACE)
+	battle.hud._special_button.pressed.emit()
 	suite.check(battle.special_ready(Battle.SIDE_PLAYER) < 0.05,
-		"UX-CTRL Space fires Era Special")
+		"UX-CTRL the era special button fires the special")
 
-	# R advances Era.
+	# Enter advances Era.
 	var era_before := battle.era_index(Battle.SIDE_PLAYER)
-	battle.hud.handle_key_code(KEY_R)
+	battle.hud.handle_key_code(KEY_ENTER)
 	suite.check(battle.era_index(Battle.SIDE_PLAYER) == era_before + 1,
-		"UX-CTRL R advances Era")
+		"UX-CTRL Enter advances Era")
 
 	# F11 toggles fullscreen flag and saves.
 	var fs_before := battle.fullscreen
@@ -320,6 +335,134 @@ static func _test_controls_and_drag(suite) -> void:
 	battle.free()
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+static func _test_sell_mode_selection(suite) -> void:
+	var battle := (BATTLE_SCENE as PackedScene).instantiate() as Battle
+	battle.setup({"seed": 244, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	suite.root.add_child(battle)
+	var player := Battle.SIDE_PLAYER
+	battle.economy[player]["supplies"] = 500.0
+	for choice in range(3):
+		suite.check(battle.buy_turret(player, choice),
+			"issue-244 buys turret choice %d for the selection test" % (choice + 1))
+	var turrets := battle.turrets_of(player)
+	var supplies_before := battle.supplies(player)
+	battle.hud.handle_key_code(KEY_E)
+	suite.check(battle.hud.sell_mode_open(),
+		"issue-244 E opens sell mode without selling")
+	suite.check(not battle.is_processing(),
+		"issue-244 sell mode freezes simulation so its quoted refund stays exact")
+	suite.check(battle.turrets_of(player).size() == 3
+		and is_equal_approx(battle.supplies(player), supplies_before),
+		"issue-244 opening sell mode leaves turrets and gold untouched")
+	var entries: Array = battle.hud.sell_mode_entries()
+	suite.check(entries.size() == 3,
+		"issue-244 sell mode lists exactly the mounted turrets", str(entries.size()))
+	if entries.size() == 3:
+		for index in range(entries.size()):
+			var button := entries[index] as Button
+			var turret: Battle.Fighter = turrets[index]
+			var row: Dictionary = battle.data.structures.get(turret.unit_id, {})
+			var era: Dictionary = battle.data.era(int(row.get("era_index", -1)))
+			var quote: Dictionary = battle.turret_sell_quote(player, turret)
+			var refund := String(button.text)
+			suite.check(refund.contains(String(row.get("name", turret.unit_id)))
+				and refund.contains(String(era.get("name", "")))
+				and refund.contains("Slot %d" % (turret.slot + 1)),
+				"issue-244 entry %d names turret, era and slot" % (index + 1), refund)
+			suite.check(refund.contains("+%d gold" % int(quote["credited"])),
+				"issue-244 entry %d shows the exact credited refund" % (index + 1), refund)
+		var second := entries[1] as Button
+		second.mouse_entered.emit()
+		suite.check(battle.hud.highlighted_turret() == turrets[1],
+			"issue-244 hover highlights the matching mounted turret")
+		var before_sale := battle.supplies(player)
+		var displayed: Dictionary = battle.turret_sell_quote(player, turrets[1])
+		battle.hud.handle_key_code(KEY_2)
+		var remaining := battle.turrets_of(player)
+		suite.check(remaining.size() == 2 and not remaining.has(turrets[1])
+			and remaining.has(turrets[0]) and remaining.has(turrets[2]),
+			"issue-244 key 2 sells exactly slot 2 and leaves the others")
+		suite.check(is_equal_approx(battle.supplies(player),
+			before_sale + float(displayed["credited"])),
+			"issue-244 targeted sale credits exactly the displayed refund")
+		suite.check(not battle.hud.sell_mode_open(),
+			"issue-244 a completed sale closes sell mode")
+		suite.check(battle.is_processing(),
+			"issue-244 completing a sale resumes the frozen simulation")
+
+	battle.hud.handle_key_code(KEY_E)
+	suite.check(battle.hud.sell_mode_entries().size() == 2,
+		"issue-244 reopening lists only the remaining turrets")
+	var before_cancel := battle.supplies(player)
+	var before_cancel_turrets := battle.turrets_of(player).duplicate()
+	battle.hud.handle_key_code(KEY_E)
+	suite.check(not battle.hud.sell_mode_open()
+		and is_equal_approx(battle.supplies(player), before_cancel)
+		and battle.turrets_of(player) == before_cancel_turrets,
+		"issue-244 E cancels sell mode without a sale")
+	suite.check(battle.is_processing(),
+		"issue-244 cancelling sell mode resumes the frozen simulation")
+	battle.hud.handle_key_code(KEY_E)
+	battle.hud.handle_key_code(KEY_ESCAPE)
+	suite.check(not battle.hud.sell_mode_open()
+		and is_equal_approx(battle.supplies(player), before_cancel)
+		and battle.turrets_of(player) == before_cancel_turrets,
+		"issue-244 Esc cancels sell mode without pausing or selling")
+
+	var cap := float(battle.data.balance.get("economy", {}).get("supply_cap", 900))
+	battle.economy[player]["supplies"] = cap - 2.0
+	battle.hud.handle_key_code(KEY_E)
+	if battle.hud.sell_mode_entries().size() == 2:
+		var first := battle.hud.sell_mode_entries()[0] as Button
+		var quote: Dictionary = battle.turret_sell_quote(player, before_cancel_turrets[0])
+		suite.check(int(quote["credited"]) == 2 and first.text.contains("+2 gold"),
+			"issue-244 capped refund shows only the gold actually credited", first.text)
+		battle.hud.handle_key_code(KEY_1)
+		suite.check(is_equal_approx(battle.supplies(player), cap),
+			"issue-244 capped sale credits exactly the displayed amount")
+	if battle.hud.sell_mode_open():
+		battle.hud.handle_key_code(KEY_E)
+	battle.hud.set_language("de")
+	battle.hud.handle_key_code(KEY_E)
+	var title := battle.hud._sell_mode.get_node("SellModePanel/Column/Title") as Label
+	var german_entry := battle.hud.sell_mode_entries()[0] as Button
+	suite.check(title.text == "TURM VERKAUFEN" and german_entry.text.contains("Gold"),
+		"issue-244 sell-mode labels and refunds are available in German")
+	battle.hud.set_language("en")
+	if battle.hud.sell_mode_open():
+		battle.hud.handle_key_code(KEY_E)
+	var by_slot := battle.turrets_of(player)
+	if not by_slot.is_empty():
+		var slot_quote: Dictionary = battle.turret_sell_quote(player, by_slot[0].slot)
+		var slot_before := battle.supplies(player)
+		suite.check(battle.sell_turret(player, by_slot[0].slot)
+			and is_equal_approx(battle.supplies(player),
+				slot_before + float(slot_quote["credited"])),
+			"issue-244 targeted API accepts a mounted slot")
+	battle.economy[player]["supplies"] = 500.0
+	battle.buy_turret(player, 1)
+	var by_id := battle.turrets_of(player)
+	if not by_id.is_empty():
+		var id_quote: Dictionary = battle.turret_sell_quote(player, by_id[0].unit_id)
+		var id_before := battle.supplies(player)
+		suite.check(battle.sell_turret(player, by_id[0].unit_id)
+			and is_equal_approx(battle.supplies(player),
+				id_before + float(id_quote["credited"])),
+			"issue-244 targeted API accepts a turret id")
+	battle.free()
+
+	var empty := (BATTLE_SCENE as PackedScene).instantiate() as Battle
+	empty.setup({"seed": 245, "no_hud": false, "player_ai": false, "enemy_ai": false})
+	suite.root.add_child(empty)
+	empty.hud._refresh()
+	empty.hud.handle_key_code(KEY_E)
+	suite.check(not empty.hud.sell_mode_open()
+		and empty.hud._sell_turret_button.disabled
+		and empty.hud._sell_turret_button.tooltip_text.contains("No turret is mounted"),
+		"issue-244 no mounted turret disables Sell and never opens an empty mode")
+	empty.free()
 
 
 static func _test_combat_juice(suite) -> void:

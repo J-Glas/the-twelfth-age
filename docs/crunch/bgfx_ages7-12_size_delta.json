@@ -1,0 +1,145 @@
+{
+ "scoped_eras": [
+  "world_war",
+  "modern_age",
+  "near_future",
+  "cyberpunk",
+  "orbital",
+  "cosmic_age"
+ ],
+ "sheets": [
+  {
+   "after_bytes": 11527,
+   "before_bytes": 8761,
+   "delta_bytes": 2766,
+   "era": "world_war",
+   "file": "bgfx_world_war_flak_sheet.png",
+   "key": "flak"
+  },
+  {
+   "after_bytes": 10369,
+   "before_bytes": 7654,
+   "delta_bytes": 2715,
+   "era": "world_war",
+   "file": "bgfx_world_war_searchlight_sheet.png",
+   "key": "searchlight"
+  },
+  {
+   "after_bytes": 3686,
+   "before_bytes": 2847,
+   "delta_bytes": 839,
+   "era": "world_war",
+   "file": "bgfx_world_war_tracer_sheet.png",
+   "key": "tracer"
+  },
+  {
+   "after_bytes": 5378,
+   "before_bytes": 4578,
+   "delta_bytes": 800,
+   "era": "modern_age",
+   "file": "bgfx_modern_age_jet_sheet.png",
+   "key": "jet"
+  },
+  {
+   "after_bytes": 11110,
+   "before_bytes": 8610,
+   "delta_bytes": 2500,
+   "era": "modern_age",
+   "file": "bgfx_modern_age_flare_sheet.png",
+   "key": "flare"
+  },
+  {
+   "after_bytes": 6715,
+   "before_bytes": 5114,
+   "delta_bytes": 1601,
+   "era": "near_future",
+   "file": "bgfx_near_future_drone_sheet.png",
+   "key": "drone"
+  },
+  {
+   "after_bytes": 12147,
+   "before_bytes": 9424,
+   "delta_bytes": 2723,
+   "era": "near_future",
+   "file": "bgfx_near_future_holo_ring_sheet.png",
+   "key": "holo_ring"
+  },
+  {
+   "after_bytes": 28288,
+   "before_bytes": 24356,
+   "delta_bytes": 3932,
+   "era": "cyberpunk",
+   "file": "bgfx_cyberpunk_neon_rain_sheet.png",
+   "key": "neon_rain"
+  },
+  {
+   "after_bytes": 10428,
+   "before_bytes": 8155,
+   "delta_bytes": 2273,
+   "era": "cyberpunk",
+   "file": "bgfx_cyberpunk_drone_sheet.png",
+   "key": "drone"
+  },
+  {
+   "after_bytes": 6853,
+   "before_bytes": 5089,
+   "delta_bytes": 1764,
+   "era": "cyberpunk",
+   "file": "bgfx_cyberpunk_neon_flicker_sheet.png",
+   "key": "neon_flicker"
+  },
+  {
+   "after_bytes": 21734,
+   "before_bytes": 16664,
+   "delta_bytes": 5070,
+   "era": "orbital",
+   "file": "bgfx_orbital_orbital_laser_sheet.png",
+   "key": "orbital_laser"
+  },
+  {
+   "after_bytes": 23794,
+   "before_bytes": 15154,
+   "delta_bytes": 8640,
+   "era": "orbital",
+   "file": "bgfx_orbital_meteor_sheet.png",
+   "key": "meteor"
+  },
+  {
+   "after_bytes": 6962,
+   "before_bytes": 5704,
+   "delta_bytes": 1258,
+   "era": "orbital",
+   "file": "bgfx_orbital_satellite_sheet.png",
+   "key": "satellite"
+  },
+  {
+   "after_bytes": 63447,
+   "before_bytes": 57168,
+   "delta_bytes": 6279,
+   "era": "cosmic_age",
+   "file": "bgfx_cosmic_age_singularity_sheet.png",
+   "key": "singularity"
+  },
+  {
+   "after_bytes": 22179,
+   "before_bytes": 20216,
+   "delta_bytes": 1963,
+   "era": "cosmic_age",
+   "file": "bgfx_cosmic_age_rift_sheet.png",
+   "key": "rift"
+  },
+  {
+   "after_bytes": 15728,
+   "before_bytes": 13143,
+   "delta_bytes": 2585,
+   "era": "cosmic_age",
+   "file": "bgfx_cosmic_age_shooting_stars_sheet.png",
+   "key": "shooting_stars"
+  }
+ ],
+ "totals": {
+  "after_bytes": 260345,
+  "before_bytes": 212637,
+  "delta_bytes": 47708
+ }
+}

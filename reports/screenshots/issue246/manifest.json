@@ -1,0 +1,26 @@
+{
+  "issue": 246,
+  "base_commit": "00bd4508099f031ad9f870703e2bf4cd20542bb8",
+  "capture_status": "PASS",
+  "visual_review": "PASS",
+  "layout_test": "godot --headless --path game --script res://tests/hud_crunch_check.gd",
+  "capture_environment": "Godot 4.7.2 stable, Linux Xvfb interactive pass, OpenGL3 llvmpipe, Dummy audio",
+  "capture_arguments": "--sim=0 --hud-log=1 --paused={0|1}",
+  "windowed_command": "xvfb-run -a godot --path game --resolution {width}x{height} --windowed --rendering-driver opengl3 --audio-driver Dummy --script res://tests/capture.gd -- --sim=0 --hud-log=1 --paused={0|1} --out=reports/screenshots/issue246/{state}_{width}x{height}.png",
+  "fullscreen_command": "xvfb-run -a -s '-screen 0 {width}x{height}x24' godot --path game --resolution {width}x{height} --fullscreen --rendering-driver opengl3 --audio-driver Dummy --script res://tests/capture.gd -- --sim=0 --hud-log=1 --paused={0|1} --out=reports/screenshots/issue246/fullscreen_{state}_{width}x{height}.png",
+  "notes": [
+    "Each capture populates four event-log entries and holds the era cue visible for 60 seconds.",
+    "Paused captures hide the event log and cue and show the full-viewport dim backdrop and topmost pause sheet.",
+    "The sell control remains in the bottom HUD; issue #244 sell-selection mode is not present on this base."
+  ],
+  "screenshots": [
+    "unpaused_1280x720.png",
+    "paused_1280x720.png",
+    "unpaused_1920x1080.png",
+    "paused_1920x1080.png",
+    "fullscreen_unpaused_1280x720.png",
+    "fullscreen_paused_1280x720.png",
+    "fullscreen_unpaused_1920x1080.png",
+    "fullscreen_paused_1920x1080.png"
+  ]
+}

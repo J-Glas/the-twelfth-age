@@ -279,10 +279,10 @@ func _validate_eras() -> void:
 			elif typeof(row[field]) != TYPE_FLOAT and typeof(row[field]) != TYPE_INT:
 				errors.append("era %s has a non-numeric %s" % [label, field])
 		var roster = row.get("units", [])
-		if typeof(roster) != TYPE_ARRAY or (roster as Array).size() != 3:
-			# Issue #170: an era offers exactly its own three units (Melee/Ranged/Heavy).
-			# A fourth card or a missing one is a broken ladder, not a tuning choice.
-			errors.append("era %s must list exactly 3 units" % label)
+		if typeof(roster) != TYPE_ARRAY or (roster as Array).size() != 4:
+			# Crunch 2026-12-16 adds a Skirmisher alongside Melee/Ranged/Heavy.
+			# The four-card roster is the complete era offer; turrets remain three.
+			errors.append("era %s must list exactly 4 units" % label)
 		else:
 			for unit_id in roster:
 				if not units.has(String(unit_id)):
@@ -364,16 +364,17 @@ func unit(id: String) -> Dictionary:
 
 
 func roster(era_index: int) -> Array:
-	## Unit ids of exactly this era, dearest first (issue #170). An era advance replaces
+	## Unit ids of exactly this era, cheapest first (issue #242). An era advance replaces
 	## the roster instead of adding to it: the previous era's units stop being trainable,
-	## and the new era's three units (Melee/Ranged/Heavy in the data) are the whole offer
-	## from the moment the advance lands. Dearest-first is the order the first era always
-	## used, so era 0's bar and keys are unchanged by making later eras replace as well.
+	## and the new era's four units (Melee/Skirmisher/Ranged/Heavy) are the whole offer.
+	## Crunch 2026-12-16 adds a flanker while keeping one era's offer at a time.
+	## Cards and positional shortcut keys run weakest -> strongest; consumers needing
+	## "best" must compare costs.
 	var ids: Array = []
 	for row in unit_rows:
 		if int(row.get("era_index", 99)) == era_index:
 			ids.append(row["id"])
-	ids.sort_custom(func(a, b): return int(unit(a).get("cost", 0)) > int(unit(b).get("cost", 0)))
+	ids.sort_custom(func(a, b): return int(unit(a).get("cost", 0)) < int(unit(b).get("cost", 0)))
 	return ids
 
 

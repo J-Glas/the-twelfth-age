@@ -47,7 +47,7 @@ def load(name: str) -> dict:
 
 def function_body(script: str, name: str) -> str:
     """The text of one GDScript function, from its `func` line to the next one."""
-    match = re.search(rf"^func {re.escape(name)}\b.*?(?=^func |\Z)", script, re.M | re.S)
+    match = re.search(rf"^(?:static\s+)?func {re.escape(name)}\b.*?(?=^(?:static\s+)?func |\Z)", script, re.M | re.S)
     return match.group(0) if match else ""
 
 

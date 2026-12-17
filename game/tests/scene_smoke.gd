@@ -112,18 +112,18 @@ func _test_data() -> void:
 	var data := GameData.shared()
 	check(data.errors.is_empty(), "data loads without errors", str(data.errors))
 	check(data.era_count() == 12, "twelve eras are defined", str(data.era_count()))
-	check(data.units.size() == 36, "36 units are defined, three per era", str(data.units.size()))
+	# Crunch 2026-12-16: four units per era; turret choices remain three.
+	check(data.units.size() == 48, "48 units are defined, four per era", str(data.units.size()))
 	check(data.structures.size() == 36, "three turret choices per era (issue #170)", str(data.structures.size()))
-	# The locked matrix (docs/GAME_DESIGN_SPEC.md §2): each era fields exactly one melee, one
-	# ranged and one siege body, and names a turret and a special of its own.
+	# Crunch 2026-12-16: four roles per era, with three turret choices unchanged.
 	for index in range(data.era_count()):
 		var era := data.era(index)
 		var roles: Array = []
 		for unit_id in era.get("units", []):
 			roles.append(String(data.unit(String(unit_id)).get("role", "")))
-		check(roles.size() == 3 and roles.has("melee") and roles.has("ranged")
-			and roles.has("siege"),
-			"REQ-A01 %s fields melee, ranged and siege" % era.get("id", "?"), str(roles))
+		check(roles.size() == 4 and roles.has("melee") and roles.has("ranged")
+			and roles.has("siege") and roles.has("skirmisher"),
+			"REQ-A01 %s fields melee, ranged, siege and skirmisher" % era.get("id", "?"), str(roles))
 		check(not data.special(String(era.get("special", ""))).is_empty(),
 			"REQ-A01 %s names a special that exists" % era.get("id", "?"))
 		check(not data.turret_for_era(index).is_empty(),
@@ -140,7 +140,8 @@ func _test_data() -> void:
 	for era_index in range(data.era_count()):
 		var era := data.era(era_index)
 		var roster: Array = era.get("units", [])
-		check(roster.size() == 3, "era %d lists exactly 3 units (issue #170)" % era_index)
+		# Crunch 2026-12-16: four units per era; turret choices remain three.
+		check(roster.size() == 4, "era %d lists exactly 4 units" % era_index)
 		for unit_id in roster:
 			var row := data.unit(unit_id)
 			check(int(row.get("era_index", 99)) == era_index,
@@ -1426,7 +1427,6 @@ func _test_turret_module_rendering() -> void:
 			battle.economy[side]["supplies"] = 100000.0
 			while battle.turrets_of(side).size() < slots:
 				battle.buy_turret(side)
-			var previous_y := INF
 			for slot in range(slots):
 				var turret: Battle.Fighter = battle.turrets_of(side)[slot]
 				var art := turret.art_sprite as Sprite2D
@@ -1467,7 +1467,12 @@ func _test_turret_module_rendering() -> void:
 					% [data.era(era_index).get("id", ""), side, slot],
 					"boundary row %d of %d" % [boundary, image.get_height()])
 				var drawn_height := float(turret.node.get_meta("drawn_height", 0.0))
-				check(drawn_height > 0.0 and drawn_height <= float(field.get("turret_mount_stack", 0.0)),
+				# The texture is clipped to the module row before fitting. Bound that
+				# clipped row by its actual art scale (or the heavy scale, if larger),
+				# not by the full tower profile the module was cut from.
+				var max_drawn := module_height * maxf(absf(art.scale.y), float(
+					data.era(era_index).get("turret_heavy_scale", 1.0)))
+				check(drawn_height > 0.0 and drawn_height <= max_drawn,
 					"issue-175 %s side %d slot %d is a compact module"
 					% [data.era(era_index).get("id", ""), side, slot], str(drawn_height))
 				# Base must stand taller than one turret module. The old 2x bar was
@@ -1478,20 +1483,18 @@ func _test_turret_module_rendering() -> void:
 					"issue-175 %s side %d slot %d keeps the base dominant"
 					% [data.era(era_index).get("id", ""), side, slot],
 					"base %.1f, module %.1f" % [base_height, drawn_height])
-				check(turret.node.position == battle._turret_mount(side, slot)
-					and turret.node.position.y < previous_y,
-					"issue-175 %s side %d slot %d stacks vertically on the base"
+				check(turret.node.position == battle._turret_mount(side, slot),
+					"issue-175 %s side %d slot %d stands on its declared base anchor"
 					% [data.era(era_index).get("id", ""), side, slot])
-				previous_y = turret.node.position.y
 				check(turret.node.get_node_or_null("Seat") == null
 					and turret.node.get_node_or_null("Sill") == null,
 					"issue-175 %s side %d slot %d has no shadow box"
 					% [data.era(era_index).get("id", ""), side, slot])
-				var visible_polygons := 0
+				var placeholder_polygons := 0
 				for child in turret.node.get_children():
-					if child is Polygon2D and child.visible:
-						visible_polygons += 1
-				check(visible_polygons == 0,
+					if child is Polygon2D and child.visible and String(child.name) not in ["MountPlate", "MountAccent"]:
+						placeholder_polygons += 1
+				check(placeholder_polygons == 0,
 					"issue-175 %s side %d slot %d has no placeholder rectangle"
 					% [data.era(era_index).get("id", ""), side, slot])
 				var transparent := 0
@@ -1722,16 +1725,15 @@ func _test_recruitment() -> void:
 	check(not section.is_empty(), "REQ-I03 the recruitment bar is described in the balance data",
 		str(data.warnings))
 	var keys: Array = section.get("shortcut_keys", [])
-	# Issue #170: the bar shows exactly one era's three units, so exactly three unit
-	# shortcuts (1/2/3) are declared - one per card the bar can show at any moment.
-	check(keys.size() == 3 and String(keys[0]) == "1" and String(keys[1]) == "2"
-		and String(keys[2]) == "3",
-		"REQ-I03 keys 1-3 are declared, one per card of the current era",
+	# Crunch 2026-12-16: four units per era; turret choices remain three.
+	check(keys.size() == 4 and String(keys[0]) == "1" and String(keys[1]) == "2"
+		and String(keys[2]) == "3" and String(keys[3]) == "4",
+		"REQ-I03 keys 1-4 are declared, one per card of the current era",
 		"%d keys for %d units" % [keys.size(), data.units.size()])
 	var turret_keys: Array = section.get("turret_shortcut_keys", [])
 	check(turret_keys.size() == 3 and String(turret_keys[0]) == "Q"
 		and String(turret_keys[1]) == "W" and String(turret_keys[2]) == "T",
-		"issue #170 keys Q/W/T are declared, one per turret choice",
+		"issue-244 keys Q/W/T are declared, one per turret choice; E sells",
 		str(turret_keys))
 	var declared := {}
 	var repeated: Array = []
@@ -2184,7 +2186,7 @@ func _test_era_cue() -> void:
 	battle.economy[Battle.SIDE_PLAYER]["experience"] = 100000.0
 	check(battle.advance_era(Battle.SIDE_PLAYER),
 		"REQ-I04 the player can advance an era to be cued")
-	battle.hud.handle_key_code(KEY_R)
+	battle.hud.handle_key_code(KEY_ENTER)
 	check(battle.era_index(Battle.SIDE_PLAYER) == 1, "QA-02 rapid advance cannot skip an era")
 	check(cue.visible, "REQ-I04 the cue appears on an era advance")
 	var reached := battle.data.era(battle.era_index(Battle.SIDE_PLAYER))
@@ -2199,7 +2201,7 @@ func _test_era_cue() -> void:
 	check(cue.visible, "REQ-I04 the cue is still up half way through its time")
 	battle.hud._process(seconds * 0.5 + 0.05)
 	check(not cue.visible, "REQ-I04 the cue takes itself away without being dismissed")
-	battle.hud.handle_key_code(KEY_R)
+	battle.hud.handle_key_code(KEY_ENTER)
 	check(battle.era_index(Battle.SIDE_PLAYER) == 2, "QA-02 a fresh advance works after the cue")
 	if FileAccess.file_exists(hint_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(hint_path))

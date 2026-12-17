@@ -143,8 +143,25 @@ def main() -> int:
            "the event log container is not named EventLog")
     expect("panel_box" not in log_build,
            "the event log is still positioned from the bottom panel edge, inside the open lane")
-    expect("TOP_EDGE_Y" in log_build,
-           "the event log is not placed in the upper HUD margin above the open lane")
+    log_place = func_body(hud, "_place_corner")
+    upper_margin = re.search(
+        r"_event_log\.position\s*=\s*Vector2\(overview_left,\s*"
+        r"TOP_EDGE_Y\s*\+\s*(\d+(?:\.\d+)?)\)",
+        log_place,
+    )
+    expect(upper_margin is not None,
+           "_place_corner does not place the event log in the TOP_EDGE_Y-derived upper HUD margin")
+    expect("_corner.position.y + _corner.size.y" not in log_place,
+           "the event log is still positioned below the corner controls")
+    top_edge = re.search(r"const TOP_EDGE_Y\s*:=\s*(\d+(?:\.\d+)?)", hud)
+    log_height = re.search(r"const EVENT_LOG_HEIGHT\s*:=\s*(\d+(?:\.\d+)?)", hud)
+    expect(top_edge is not None and log_height is not None and upper_margin is not None,
+           "event log upper-margin geometry constants are missing")
+    if top_edge is not None and log_height is not None and upper_margin is not None:
+        log_top = float(top_edge.group(1)) + float(upper_margin.group(1))
+        log_bottom = log_top + float(log_height.group(1))
+        expect(log_bottom <= 110.0,
+               f"event log bottom ({log_bottom:g} px) overlaps the open lane's 110 px clearance boundary")
     log_write = func_body(hud, "_log_event")
     expect("EVENT_LOG_LINES" in log_write and ("pop_back" in log_write or "remove_at" in log_write),
            "the event log is not capped at EVENT_LOG_LINES")

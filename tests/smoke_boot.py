@@ -229,8 +229,9 @@ def check_static_boot_surface(log: SmokeLog) -> dict:
     structure_rows = structures.get("structures", [])
     special_rows = specials.get("specials", [])
     log.check(len(eras) == 12, "ages.json declares 12 locked eras", str(len(eras)))
-    log.check(len(unit_rows) == 3 * len(eras),
-              "units.json declares 3 units per era", str(len(unit_rows)))
+    # Crunch 2026-12-16: four units per era; turret choices remain three.
+    log.check(len(unit_rows) == 4 * len(eras),
+              "units.json declares 4 units per era", str(len(unit_rows)))
     log.check(
         len(structure_rows) == 3 * len(eras),
         "structures.json declares 3 turret choices per era",
