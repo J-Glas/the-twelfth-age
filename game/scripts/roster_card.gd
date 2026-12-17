@@ -5,13 +5,12 @@ const UI := preload("res://scripts/ui_theme.gd")
 const Pixel := preload("res://scripts/pixel_chrome.gd")
 
 ## One entry of the recruitment bar, in the Age of War 1 shape (BETA_DECISIONS, "Pixel HUD &
-## Cards"): a framed face and the price. A player reads who they can buy and what it costs in
-## one glance across the era's three cards; a bar of sentences is a manual, not a bar.
+## Cards"): a framed face, shortcut, price and a concise blocker badge. A player reads who they
+## can buy, what it costs and why it is unavailable in one glance across the era's cards.
 ##
 ## What the card keeps and does not show: the unit's name, its role and the state the battle
 ## reports are all held here and all kept current, because the tooltip, the bar's status line
-## and the accessibility checks read them. They are not printed on the card face - that is what
-## "icon + gold price only, no long text names" means.
+## and the accessibility checks read them. They are not printed on the card face.
 ##
 ## The card holds no rule of its own: the cost comes from `game/data`, and the reason comes from
 ## `Battle.can_train()`, which the HUD passes in on every refresh. A card that decided
@@ -33,6 +32,10 @@ const BLOCKED_COLOUR := Color(1.0, 0.72, 0.36)
 ## The price reads as gold in every era: the coin mark beside it is the same picture, and the
 ## number is the era plate's own ink so it stays legible on all three.
 const PRICE_COLOUR := Color(1.0, 0.88, 0.55)
+## Gold gets a stronger amber only when it is the blocker. Every other blocker keeps the normal
+## price ink and carries a word badge, so colour is never the only signal (issue #232).
+const GOLD_BLOCKED_COLOUR := Color(1.0, 0.66, 0.32)
+const REASON_COLOUR := Color(1.0, 0.82, 0.45)
 
 ## The digits and letters a shortcut may be made of, in the order the keyboard lays them
 ## out: KEY_0..KEY_9 and KEY_A..KEY_Z are consecutive, so an index is a key code.
@@ -63,6 +66,10 @@ var info_row: HBoxContainer
 var _slot: PanelContainer
 var _era: String = ""
 var _slot_painted: bool = false
+var _touch: bool = false
+var _shortcut_badge: Label
+var _price_badge: Label
+var _reason_badge: Label
 
 var _blurb: String = ""
 var _name: String = ""
@@ -76,6 +83,7 @@ func setup(row: Dictionary, shortcut_text: String, role_key: String, glyph: Stri
 	unit_id = String(row.get("id", ""))
 	shortcut = shortcut_text
 	cost = int(row.get("cost", 0))
+	_touch = touch
 	role_id = role_key
 	role_label = role_name if role_name != "" else role_key
 	role_glyph = glyph
@@ -114,21 +122,35 @@ func setup(row: Dictionary, shortcut_text: String, role_key: String, glyph: Stri
 
 	button = Button.new()
 	button.name = "Buy"
-	# The face is the icon and the number is the gold price - nothing else is printed on the
-	# card. The shortcut stays, because the key a player reads here is the key that trains it
-	# and the bar is played from the keyboard as well as the mouse (REQ-B03, REQ-I03).
-	button.text = ("%s\n%d" % [_name, cost]) if touch else "[%s]  %d" % [shortcut, cost]
-	button.add_theme_font_size_override("font_size", 16 if touch else PRICE_FONT_SIZE)
-	button.add_theme_color_override("font_color", PRICE_COLOUR)
+	# Keep the semantic text for assistive reads and existing checks, but draw separate badges
+	# so the price alone can take the gold-blocker highlight (issue #232).
+	button.text = ("%s\n%d" % [_name, cost]) if _touch else "[%s]  %d" % [shortcut, cost]
+	button.add_theme_font_size_override("font_size", 16 if _touch else PRICE_FONT_SIZE)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		button.add_theme_color_override("font_%s_color" % state, Color(0, 0, 0, 0))
+		button.add_theme_color_override("icon_%s_color" % state, Color(0, 0, 0, 0))
 	var coin := "res://assets/ui/icons/icon_cost.png"
 	if ResourceLoader.exists(coin):
 		button.icon = load(coin) as Texture2D
 		button.expand_icon = true
 		button.add_theme_constant_override("icon_max_width", GOLD_ICON_PX)
 	button.tooltip_text = _tooltip("")
-	button.custom_minimum_size = Vector2(0, TOUCH_CARD_HEIGHT if touch else CARD_HEIGHT)
+	button.custom_minimum_size = Vector2(0, TOUCH_CARD_HEIGHT if _touch else CARD_HEIGHT)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(button)
+	_shortcut_badge = _badge(button, "ShortcutKeycap", shortcut, 15 if _touch else 12,
+		Vector2(6, 6 if _touch else 4), Vector2(30, 24) if _touch else Vector2(24, 18))
+	_price_badge = _badge(button, "CostBadge", "%dg" % cost, 16 if _touch else 13,
+		Vector2(42, 6 if _touch else 4), Vector2(62, 24) if _touch else Vector2(58, 18))
+	_price_badge.add_theme_color_override("font_color", PRICE_COLOUR)
+	_reason_badge = _badge(button, "ReasonBadge", "", 15 if _touch else 12,
+		Vector2(6, 38) if _touch else Vector2(6, 28),
+		Vector2(-12, 26) if _touch else Vector2(-12, 20))
+	_reason_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_reason_badge.add_theme_color_override("font_color", REASON_COLOUR)
+	_reason_badge.add_theme_stylebox_override("normal", Pixel.slice("btn_normal_9slice",
+		"btn_neutral", Vector4(5, 1, 5, 1), Color(0.24, 0.19, 0.08)))
+	_reason_badge.visible = false
 
 	# The name, the role and the state stay held and stay current, and stay off the card face:
 	# the bar's tooltip strip prints them for the card under the pointer or the focus.
@@ -154,9 +176,36 @@ func setup(row: Dictionary, shortcut_text: String, role_key: String, glyph: Stri
 	set_era("")
 
 
-func set_reason(reason_text: String, ready_text: String) -> void:
+func _badge(parent: Control, node_name: String, text: String, font_size: int,
+		at: Vector2, badge_size: Vector2) -> Label:
+	var label := Label.new()
+	label.name = node_name
+	label.text = text
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.clip_text = true
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", PRICE_COLOUR)
+	label.add_theme_stylebox_override("normal", Pixel.slice("btn_normal_9slice",
+		"btn_neutral", Vector4(5, 1, 5, 1), Color(0.10, 0.16, 0.25)))
+	if badge_size.x < 0.0:
+		label.anchor_right = 1.0
+		label.offset_left = at.x
+		label.offset_right = badge_size.x
+		label.offset_top = at.y
+		label.offset_bottom = at.y + badge_size.y
+	else:
+		label.position = at
+		label.size = badge_size
+	parent.add_child(label)
+	return label
+
+
+func set_reason(reason_text: String, ready_text: String, available_gold := -1.0,
+		population := -1, population_cap := -1) -> void:
 	## The state the battle reports. Called on every refresh, so it only touches the label and
-	## the tooltip when the wording actually changed.
+	## the tooltip when the wording actually changed. The badge formats the battle's reason; it
+	## never decides whether the purchase is legal.
 	reason = reason_text
 	var state := reason_text if reason_text != "" else ready_text
 	var text := "%s  ·  %s" % [role_label, state]
@@ -166,6 +215,27 @@ func set_reason(reason_text: String, ready_text: String) -> void:
 			BLOCKED_COLOUR if reason_text != "" else READY_COLOUR)
 	button.disabled = reason_text != ""
 	button.tooltip_text = _tooltip(reason_text)
+	var face_reason := ""
+	match reason_text:
+		"not enough supplies":
+			var missing := maxi(1, ceili(cost - maxf(available_gold, 0.0)))
+			face_reason = "-%dg" % missing
+		"queue full":
+			face_reason = "QUEUE FULL"
+		"population full":
+			face_reason = "POP %d/%d" % [population, population_cap]
+		"era locked":
+			face_reason = "ERA LOCKED"
+		"paused":
+			face_reason = "PAUSED"
+		"match over":
+			face_reason = "MATCH OVER"
+		_:
+			face_reason = reason_text.to_upper()
+	_reason_badge.text = face_reason
+	_reason_badge.visible = reason_text != ""
+	_price_badge.add_theme_color_override("font_color",
+		GOLD_BLOCKED_COLOUR if reason_text == "not enough supplies" else PRICE_COLOUR)
 
 
 func _tooltip(reason_text: String) -> String:

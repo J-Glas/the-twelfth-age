@@ -224,6 +224,15 @@
    "spread": 12.0,
    "rise": 30.0,
    "pixel": "spark"
+  },
+  "base_upgrade": {
+   "lifetime_seconds": 0.65,
+   "particles": 1,
+   "radius": 72.0,
+   "spread": 0.0,
+   "rise": 0.0,
+   "brighten": true,
+   "pixel": "target"
   }
  },
  "duel": {

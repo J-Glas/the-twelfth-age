@@ -1,0 +1,82 @@
+{
+ "issue": 232,
+ "commit": "76a4b337a05516e8d24b831efbadb8db377dbba2",
+ "command": "/usr/bin/python3 tests/issue232_feedback_screenshots.py -Interactive --godot /usr/local/bin/godot",
+ "capture_status": "PASS",
+ "visual_review": "NOT VERIFIED",
+ "candidate_status": "CANDIDATE_NOT_APPROVED",
+ "screenshots": [
+  {
+   "name": "issue232_card_gold_short",
+   "state": "gold_short",
+   "path": "reports/screenshots/issue232_card_gold_short.png",
+   "bytes": 1034862,
+   "sha256": "6fae43ddd13b300f0de7282dada8b0ef09ad97ca4ef9e80488ee5f91a8a87113",
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "name": "issue232_card_gold_ready",
+   "state": "gold_ready",
+   "path": "reports/screenshots/issue232_card_gold_ready.png",
+   "bytes": 1033736,
+   "sha256": "89619bf09fc0bbe33ce888a203260d7209c315761c77907170956b41bd4581a1",
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "name": "issue232_card_queue_full",
+   "state": "queue_full",
+   "path": "reports/screenshots/issue232_card_queue_full.png",
+   "bytes": 1033293,
+   "sha256": "c9e723f1e027cfe51ea831214bfc343a0356cd5a5ab9e9fdd98546b2255b61b9",
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "name": "issue232_card_population_full",
+   "state": "population_full",
+   "path": "reports/screenshots/issue232_card_population_full.png",
+   "bytes": 1029874,
+   "sha256": "9fa37bdfd20a895f5dffe8628435aced106639833c26240f53f24686e9b2f9b9",
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "name": "issue232_reinforce_blocked",
+   "state": "reinforce_blocked",
+   "path": "reports/screenshots/issue232_reinforce_blocked.png",
+   "bytes": 1032540,
+   "sha256": "abd0140dc20ffeccbe0b4d16592a039f7c8dd3b8faccc039036f75177def6da7",
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "name": "issue232_reinforce_success",
+   "state": "reinforce_success",
+   "path": "reports/screenshots/issue232_reinforce_success.png",
+   "bytes": 1032771,
+   "sha256": "1b3209743372506c4c65eddadfa2e31ce1f044d29921e51ea3edf3f3df76b2e4",
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "name": "issue232_pixel_ab_before",
+   "state": "ab_original",
+   "path": "reports/screenshots/issue232_pixel_ab_before.png",
+   "bytes": 986827,
+   "sha256": "ec1541f998659f31c8b789af925af8c258c18bb3883b6d053507323f5cebc4dd",
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "name": "issue232_pixel_ab_after",
+   "state": "ab_candidate",
+   "path": "reports/screenshots/issue232_pixel_ab_after.png",
+   "bytes": 375920,
+   "sha256": "9378fbc75cd69419ca3ba0ea0d47fd578ad40a4aaa9a6dc6de849f7e505c27ed",
+   "width": 1280,
+   "height": 720
+  }
+ ]
+}
