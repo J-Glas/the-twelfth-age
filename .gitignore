@@ -20,6 +20,7 @@ tools/*
 !tools/generate_bgfx.py
 !tools/verify_bgfx.py
 !tools/preview_bgfx.py
+!tools/capture_turret_mounts.py
 
 # Godot caches and build output
 game/.godot/
