@@ -1267,7 +1267,9 @@ func _spawn_special_descent_bodies(positions: Array, row: Dictionary, scale: flo
 		if trail != null:
 			trail.name = "SpecialTrail"
 			trail.position = Vector2(float(pos), top.y + descent_height * 0.18)
-			trail.scale = Vector2(maxf(2.0, 2.0 * scale), 26.0 * scale)
+			trail.scale = Vector2(
+				float(maxi(2, int(round(2.0 * scale)))),
+				float(maxi(2, int(round(26.0 * scale)))))
 			trail.modulate.a = 0.3
 			trail.visible = false
 			_effect_layer.add_child(trail)
@@ -1384,18 +1386,20 @@ func _update_special_descent(entry: Dictionary, elapsed: float) -> void:
 	var progress := clampf((elapsed - float(entry["buildup"]))
 		/ maxf(float(entry["descent"]), 0.01), 0.0, 1.0)
 	var eased := pow(progress, 1.4)
-	var scale := float(entry.get("scale", 1.0))
 	var top_y := _ground_y - float(entry.get("descent_height", 560.0))
-	# The 8 px body is centred, so its bottom meets the 24 px-high target marker at impact.
-	var target_y := _ground_y - 24.0 - 4.0 * maxi(2, int(round(6.0 * scale)))
+	# Each body is centred on its texture; its bottom meets the target marker at impact.
+	var target_y := _ground_y - 24.0
 	var y := lerpf(top_y, target_y, eased)
 	var bodies: Array = entry.get("bodies", [])
 	var trails: Array = entry.get("trails", [])
 	for index in range(bodies.size()):
 		var body = bodies[index]
 		if body != null and is_instance_valid(body):
-			(body as Node2D).visible = true
-			(body as Node2D).position.y = y
+			var body_node := body as Sprite2D
+			var texture_height: float = body_node.texture.get_height() if body_node.texture != null else 0.0
+			var body_target_y: float = target_y - texture_height * body_node.scale.y * 0.5
+			body_node.visible = true
+			body_node.position.y = lerpf(top_y, body_target_y, eased)
 		if index < trails.size():
 			var trail = trails[index]
 			if trail != null and is_instance_valid(trail):

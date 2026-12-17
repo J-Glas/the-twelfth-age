@@ -211,6 +211,7 @@ func _ready() -> void:
 	battle.refused.connect(_on_refused)
 	battle.era_advanced.connect(_on_era_advanced)
 	battle.special_telegraphed.connect(_on_special_telegraphed)
+	battle.special_fired.connect(_on_special_fired)
 	PREFS.apply_fullscreen(battle.fullscreen)
 
 
@@ -1409,7 +1410,7 @@ func _process(delta: float) -> void:
 		_gold_flash_timer = maxf(0.0, _gold_flash_timer - delta)
 	if _accent_flash_timer > 0.0:
 		_accent_flash_timer = maxf(0.0, _accent_flash_timer - delta)
-	if _era_cue_timer > 0.0:
+	if _era_cue_timer > 0.0 and not _era_cue_warning:
 		_era_cue_timer -= delta
 		if _era_cue_timer <= 0.0:
 			_era_cue.visible = false
@@ -2009,6 +2010,15 @@ func _on_special_telegraphed(side: int, special_id: String, _positions: Array) -
 	# when the impact lands the damage, not after a fixed beat that left the last seconds
 	# of the descent unannounced.
 	_era_cue_timer = float(battle.special_cinematic_timing(side).get("impact_at", 4.0))
+
+
+func _on_special_fired(side: int, _special_id: String) -> void:
+	if side != Battle.SIDE_ENEMY or not _era_cue_warning:
+		return
+	_era_cue_warning = false
+	_era_cue_timer = 0.0
+	_era_cue.visible = false
+	_era_cue.modulate.a = 1.0
 
 
 func _on_match_ended(result: String) -> void:

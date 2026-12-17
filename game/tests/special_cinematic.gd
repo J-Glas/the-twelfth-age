@@ -30,9 +30,11 @@ func _run_all() -> void:
 	_test_timing_data(timing)
 	_test_player_sequence(data, timing)
 	_test_enemy_sequence(data, timing)
+	_test_hud_warning_clock(timing)
 	_test_reduced_motion(data, timing)
 	_test_effects_off(data, timing)
 	_test_late_era_scale(data, timing)
+	_test_body_targets(data, timing)
 	print(JSON.stringify(summary("special_cinematic")))
 	quit(0 if failures.is_empty() else 1)
 
@@ -252,6 +254,48 @@ func _test_enemy_sequence(data: GameData, timing: Dictionary) -> void:
 	battle.free()
 
 
+func _test_hud_warning_clock(timing: Dictionary) -> void:
+	var battle := _new_battle({"no_hud": false})
+	battle.economy[Battle.SIDE_ENEMY]["supplies"] = 100000.0
+	battle.economy[Battle.SIDE_ENEMY]["special_cooldown"] = 0.0
+	battle.time_scale = Battle.GAME_SPEED_MAX
+	var impact_at := float(timing["buildup_seconds"]) + float(timing["descent_seconds"])
+	check(battle.use_special(Battle.SIDE_ENEMY), "SPEC-CINE HUD clock enemy special activates")
+	battle.hud._process(1.0)
+	check(battle.hud._era_cue.visible and battle.hud._era_cue_warning
+		and battle.hud._era_cue_timer >= impact_at - 0.01,
+		"SPEC-CINE HUD warning does not expire early at 4x")
+	var wall_time := impact_at / battle.time_scale + 0.1
+	while wall_time > 0.0 and not battle.ended:
+		var delta := minf(0.05, wall_time)
+		battle.hud._process(delta)
+		battle.step(delta * battle.time_scale)
+		wall_time -= delta
+	check(not battle.hud._era_cue.visible and not battle.hud._era_cue_warning
+		and is_equal_approx(battle.hud._era_cue_timer, 0.0),
+		"SPEC-CINE HUD warning clears at the 4x impact")
+	battle.free()
+
+	battle = _new_battle({"no_hud": false})
+	battle.economy[Battle.SIDE_ENEMY]["supplies"] = 100000.0
+	battle.economy[Battle.SIDE_ENEMY]["special_cooldown"] = 0.0
+	check(battle.use_special(Battle.SIDE_ENEMY), "SPEC-CINE HUD pause enemy special activates")
+	battle.paused = true
+	battle.hud._process(impact_at * 2.0)
+	check(battle.hud._era_cue.visible and battle.hud._era_cue_warning
+		and battle.hud._era_cue_timer >= impact_at - 0.01,
+		"SPEC-CINE HUD warning does not expire while paused")
+	battle.paused = false
+	battle.step(impact_at - 0.05)
+	battle.hud._process(0.1)
+	check(battle.hud._era_cue.visible, "SPEC-CINE HUD warning remains before impact")
+	battle.step(0.1)
+	battle.hud._process(0.1)
+	check(not battle.hud._era_cue.visible and not battle.hud._era_cue_warning,
+		"SPEC-CINE HUD warning clears at impact after pause")
+	battle.free()
+
+
 func _test_reduced_motion(data: GameData, timing: Dictionary) -> void:
 	var battle := _new_battle({"reduced_motion": true})
 	var victim = battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 1700.0)
@@ -364,4 +408,41 @@ func _test_late_era_scale(data: GameData, timing: Dictionary) -> void:
 	check(late_body_scale > _early_body_scale and _early_body_scale > 0.0,
 		"SPEC-CINE the late-era descending body is drawn bigger",
 		"%.1f vs %.1f" % [late_body_scale, _early_body_scale])
+	var trails: Array = _entry(battle).get("trails", [])
+	var integer_trails := not trails.is_empty()
+	for trail in trails:
+		if trail == null or not is_instance_valid(trail):
+			integer_trails = false
+			break
+		var trail_scale: Vector2 = (trail as Node2D).scale
+		integer_trails = integer_trails and trail_scale.x > 0.0 and trail_scale.y > 0.0 \
+			and is_equal_approx(trail_scale.x, roundf(trail_scale.x)) \
+			and is_equal_approx(trail_scale.y, roundf(trail_scale.y))
+	check(integer_trails, "SPEC-CINE late-era trail scale axes are positive integers",
+		str(trails[0].scale if not trails.is_empty() and is_instance_valid(trails[0]) else Vector2.ZERO))
+	battle.free()
+
+
+func _test_body_targets(data: GameData, timing: Dictionary) -> void:
+	var battle := _new_battle()
+	var buildup := float(timing["buildup_seconds"])
+	var descent := float(timing["descent_seconds"])
+	for era_scale in [_early_scale, float(timing["late_scale"])]:
+		for id in ["meteor_shower", "solar_cataclysm", "orbital_strike"]:
+			var row := data.special(id)
+			var spawned := battle._spawn_special_descent_bodies([800.0], row, era_scale,
+				float(timing["descent_height"]), false)
+			var entry := {
+				"bodies": spawned["bodies"], "trails": spawned["trails"],
+				"nodes": [], "glows": [], "reduced": false,
+				"buildup": buildup, "descent": descent,
+				"descent_height": float(timing["descent_height"]),
+			}
+			battle._update_special_descent(entry, buildup + descent)
+			var body: Sprite2D = spawned["bodies"][0]
+			var expected_y := battle.ground_y() - 24.0 - body.texture.get_height() * body.scale.y * 0.5
+			var label := "early" if era_scale == _early_scale else "late"
+			check(is_equal_approx(body.position.y, expected_y),
+				"SPEC-CINE %s %s body bottom meets the marker anchor" % [label, id],
+				"%.3f vs %.3f" % [body.position.y, expected_y])
 	battle.free()
