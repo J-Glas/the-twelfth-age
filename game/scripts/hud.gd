@@ -192,6 +192,8 @@ var _enemy_xp_bar: ProgressBar
 ## The match controls in the top-right corner: the speed toggle and the pause button. Both are
 ## presentation, and neither changes a rule.
 var _speed_button: Button
+var _speed_down_button: Button
+var _speed_up_button: Button
 var _pause_button: Button
 ## The era special, with its charge painted across the button.
 var _special_button: Button
@@ -294,6 +296,7 @@ func _build() -> void:
 	_difficulty_badge.tooltip_text = "The difficulty this match runs at."
 	_difficulty_badge.mouse_filter = Control.MOUSE_FILTER_PASS
 	_root.add_child(top)
+	top.add_theme_stylebox_override("panel", Pixel.hud_panel(_theme_era))
 	top.reset_size()
 	_status_strip = top
 
@@ -332,10 +335,18 @@ func _build() -> void:
 	_timer.mouse_filter = Control.MOUSE_FILTER_PASS
 	_timer.custom_minimum_size = Vector2(52, 0)
 	_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_speed_down_button = _button(corner, "[-]", func() -> void: _adjust_speed(-1))
+	_speed_down_button.name = "SpeedDown"
+	_speed_down_button.tooltip_text = "Slow down by 0.25x. Minimum 1.00x. Shortcut minus."
 	_speed_button = _button(corner, "1.00x", func() -> void: _cycle_speed(),
 		"icon_attack_speed")
+	_speed_button.name = "SpeedReadout"
+	_speed_button.custom_minimum_size = Vector2(58, 0)
 	_speed_button.tooltip_text = ("Change playback speed from 1.00x to 4.00x in 0.25 steps. "
 		+ "Keys - and +. The simulation rules are the same at every speed.")
+	_speed_up_button = _button(corner, "[+]", func() -> void: _adjust_speed(1))
+	_speed_up_button.name = "SpeedUp"
+	_speed_up_button.tooltip_text = "Speed up by 0.25x. Maximum 4.00x. Shortcut plus."
 	_pause_button = _button(corner, "Pause [Space]", func() -> void: battle.toggle_pause())
 	_pause_button.tooltip_text = ("Stop the clock. Nothing moves and nothing is decided while "
 		+ "the match is paused; the pause sheet opens with the settings. Key Space.")
@@ -516,8 +527,8 @@ func _place_bottom_bar() -> void:
 			column.position = Vector2.ZERO
 			column.size = Vector2(view.x, panel_h)
 	if _notice != null and is_instance_valid(_notice):
-		_notice.position = Vector2(0.0, panel_h - 16.0)
-		_notice.size = Vector2(view.x, 16.0)
+		_notice.position = Vector2(0.0, panel_h - 14.0)
+		_notice.size = Vector2(view.x, 14.0)
 
 
 func _bottom_bar() -> void:
@@ -526,6 +537,7 @@ func _bottom_bar() -> void:
 	## cards [Q][W][E] filling the whole recruitment row with no empty gaps.
 	var panel := PanelContainer.new()
 	panel.name = "BottomBar"
+	panel.add_theme_stylebox_override("panel", Pixel.hud_panel(_theme_era))
 	var panel_box := battle.hud_panel_box()
 	var panel_h: float = 104.0 if touch_ui() else panel_box.y
 	# Anchored, not fixed 1280x720 geometry: full width, pinned to the bottom edge, so
@@ -540,7 +552,7 @@ func _bottom_bar() -> void:
 	panel.offset_bottom = 0.0
 	_bottom_bar_panel = panel
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 3)
+	column.add_theme_constant_override("separation", 2)
 	panel.add_child(column)
 
 	var actions := HBoxContainer.new()
@@ -629,10 +641,10 @@ func _bottom_bar() -> void:
 			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			btn.add_theme_font_size_override("font_size", 15)
 			btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_notice = _label(column, "", Color(1.0, 0.85, 0.4), 13)
+	_notice = _label(column, "", Color(1.0, 0.85, 0.4), 12)
 	_notice.name = "StatusLine"
 	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_notice.custom_minimum_size = Vector2(0, 16)
+	_notice.custom_minimum_size = Vector2(0, 14)
 	_notice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_notice.clip_text = true
 	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -850,19 +862,34 @@ func _refresh_special() -> void:
 			fill.color.a = 0.28
 
 
+func game_speed() -> float:
+	return battle.game_speed()
+
+
+func set_game_speed(value: float) -> void:
+	battle.call("set_game_speed", value)
+	_refresh_speed_controls()
+
+
+func _refresh_speed_controls() -> void:
+	if _speed_button != null:
+		_speed_button.text = "%.2fx" % battle.time_scale
+	if _speed_down_button != null:
+		_speed_down_button.disabled = battle.time_scale <= 1.0
+	if _speed_up_button != null:
+		_speed_up_button.disabled = battle.time_scale >= 4.0
+
+
 func _cycle_speed() -> void:
 	if battle.time_scale >= 4.0:
-		_adjust_speed(-12)
+		set_game_speed(1.0)
 	else:
 		_adjust_speed(1)
 
 
 func _adjust_speed(direction: int) -> void:
 	## Presentation only: Battle.set_game_speed owns clamping and the 0.25-step ladder.
-	var next_speed := snappedf(battle.time_scale + float(direction) * 0.25, 0.25)
-	battle.call("set_game_speed", next_speed)
-	if _speed_button != null:
-		_speed_button.text = "%.2fx" % battle.time_scale
+	set_game_speed(battle.time_scale + float(direction) * 0.25)
 	_ui_sound("click")
 
 
@@ -1435,8 +1462,9 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	# Space is polled below. Keep Godot's ui_accept from also pressing a focused button.
-	if event is InputEventKey and event.keycode == KEY_SPACE and battle != null and not battle.ended:
+	# Space and Enter are polled below. Keep Godot's ui_accept from also pressing a focused button.
+	if event is InputEventKey and battle != null and not battle.ended \
+			and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 		get_viewport().set_input_as_handled()
 
 
@@ -1534,13 +1562,11 @@ func _rebuild_turrets() -> void:
 		var row: Dictionary = choices[slot]
 		var turret_id := String(row.get("id", ""))
 		var shortcut := battle.data.turret_shortcut_for_slot(slot)
-		var label := String(row.get("short_name", row.get("name", turret_id)))
 		var chosen: int = slot
-		var face := ("%s\n%d" % [label, int(row.get("cost", 0))]) if touch_ui() \
-			else "[%s] %s %d" % [shortcut, label, int(row.get("cost", 0))]
-		var button := _button(_turret_row, face, func() -> void: _buy_turret(chosen))
+		var button := _button(_turret_row, "", func() -> void: _buy_turret(chosen))
 		button.name = "TurretChoice_%s" % turret_id
 		button.custom_minimum_size = Vector2(104, RosterCard.TOUCH_CARD_HEIGHT) if touch_ui() else Vector2(150, RosterCard.CARD_HEIGHT)
+		RosterCard.apply_badges(button, shortcut, int(row.get("cost", 0)), touch_ui())
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.clip_text = true
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1645,6 +1671,7 @@ func _upgrade_base() -> void:
 
 func _refresh() -> void:
 	var snap := battle.snapshot()
+	_refresh_speed_controls()
 	var player: Dictionary = snap["sides"]["player"]
 	var enemy: Dictionary = snap["sides"]["enemy"]
 	# The experience reads as a fraction only while there is a next era to spend it on: at the
@@ -1826,8 +1853,8 @@ func _rebuild_roster() -> void:
 	var rows: int = int(ceil(float(roster.size()) / float(maxi(columns, 1))))
 	# Unit cards fill the left half of the full-width bar; turret cards fill the right.
 	var card_width: float = 168.0 if touch_ui() else minf(ROSTER_CARD_WIDTH_MAX,
-		(ROSTER_WIDTH * 0.5 - float(columns - 1) * float(ROSTER_GAP))
-		/ float(maxi(columns, 1)))
+		(minf(ROSTER_WIDTH, _viewport_size().x * 0.5) * 0.5
+			- float(columns - 1) * float(ROSTER_GAP)) / float(maxi(columns, 1)))
 	_roster_row.columns = columns
 	var card_height: float = _card_height(false)
 	_roster_scroll.custom_minimum_size = Vector2(0, float(rows) * card_height
