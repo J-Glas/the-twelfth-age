@@ -4,6 +4,7 @@ class_name BattleHud
 const UI := preload("res://scripts/ui_theme.gd")
 const Pixel := preload("res://scripts/pixel_chrome.gd")
 const PREFS := preload("res://scripts/presentation_settings.gd")
+const GuideText := preload("res://scripts/guide/guide_text.gd")
 const Shortcuts := preload("res://scripts/keyboard_shortcuts.gd")
 const HudText := preload("res://scripts/hud_text.gd")
 const GuideText := preload("res://scripts/guide/guide_text.gd")

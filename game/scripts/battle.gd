@@ -4282,10 +4282,10 @@ func _apply_unit_motion(f: Fighter) -> void:
 	if f.anim == null or not is_instance_valid(f.anim):
 		return
 	var anchor := f.sprite_anchor
-	# Reduced motion pins every term to zero: the sprite stays exactly where it was placed,
-	# and the unit still moves along the lane because that is simulation, not presentation.
+	# Reduced motion removes bob, lean and lunge, and uses the canonical zero-height
+	# seat rather than an art frame's measured ground row. Simulation placement is unchanged.
 	if reduced_motion:
-		f.anim.position = anchor
+		f.anim.position = Vector2(anchor.x, 0.0)
 		f.anim.rotation = 0.0
 		return
 	var facing: float = 1.0 if f.side == SIDE_PLAYER else -1.0
