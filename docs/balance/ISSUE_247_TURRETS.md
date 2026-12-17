@@ -56,7 +56,7 @@ Range remains data-driven at the already-merged x4 multiplier in `balance.json`;
 | Stone Age | 3 | 196 / 204 | 8 ({'siege': 2, 'ranged': 2, 'skirmisher': 2, 'melee': 2}) | 0 → 1520 | 0 → 8 |
 | Arcane Empire | 1 | 178 / 178 | 2 ({'siege': 1, 'melee': 1}) | 0 → 0 | 0 → 2 |
 | Arcane Empire | 2 | 321 / 356 | 4 ({'siege': 1, 'ranged': 1, 'skirmisher': 1, 'melee': 1}) | 0 → 1407 | 0 → 4 |
-| Arcane Empire | 3 | 517 / 534 | 6 ({'siege': 2, 'ranged': 2, 'skirmisher': 1, 'melee': 1}) | 0 → 2677 | 0 → 5 |
+| Arcane Empire | 3 | 517 / 534 | 6 ({'siege': 2, 'ranged': 2, 'skirmisher': 1, 'melee': 1}) | 0 → 1992 | 0 → 5 |
 | Orbital Sci-Fi | 1 | 196 / 288 | 1 ({'siege': 1}) | 0 → 0 | 0 → 1 |
 | Orbital Sci-Fi | 2 | 562 / 576 | 4 ({'siege': 1, 'ranged': 1, 'skirmisher': 1, 'melee': 1}) | 0 → 2242 | 0 → 4 |
 | Orbital Sci-Fi | 3 | 758 / 864 | 5 ({'siege': 2, 'ranged': 1, 'skirmisher': 1, 'melee': 1}) | 0 → 2306 | 0 → 4 |
@@ -73,8 +73,8 @@ A one-turret budget can field only a small early army, which cannot destroy an i
 | Stone Age | 1 | 340 → 644 | 0 → 1 |
 | Stone Age | 2 | 80 → 652 | 0 → 1 |
 | Stone Age | 3 | 0 → 888 | 0 → 0 |
-| Arcane Empire | 1 | 2118 → 3759 | 4 → 7 |
-| Arcane Empire | 2 | 1419 → 3775 | 0 → 7 |
+| Arcane Empire | 1 | 2118 → 3276 | 4 → 7 |
+| Arcane Empire | 2 | 1419 → 3247 | 0 → 7 |
 | Arcane Empire | 3 | 264 → 2606 | 0 → 6 |
 | Orbital Sci-Fi | 1 | 2448 → 3831 | 0 → 7 |
 | Orbital Sci-Fi | 2 | 768 → 4044 | 0 → 7 |

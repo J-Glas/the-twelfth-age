@@ -2360,7 +2360,8 @@ func _clear_fading_trails() -> void:
 
 func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 		splash: float = 0.0, attack_type: String = "") -> void:
-	if target == null or not target.alive:
+	if target == null or not target.alive or target.kind == "turret":
+		# Mounted turrets are indestructible defensive support (owner order 2026-12-15).
 		return
 	# What this blow counts as against what the target's body counts as (REQ-H07). The
 	# multiplier is data, and on the delivered roster it is the identity for every pair, so
@@ -2394,7 +2395,7 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 			# hits the attacker's own line: a grenadier that damages its own units is a
 			# defect, and it is also how the splash experience came to count damage that
 			# was never dealt to an opponent (REQ-H01).
-			if e == target or not e.alive or e.side == attacker_side:
+			if e == target or not e.alive or e.side == attacker_side or e.kind == "turret":
 				continue
 			if abs(e.x - target.x) <= splash + e.radius:
 				# Splash is a fraction of the direct hit: it clears a clump without

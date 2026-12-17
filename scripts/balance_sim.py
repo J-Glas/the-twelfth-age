@@ -644,7 +644,8 @@ class BalanceSimulation:
             state.damage_by_unit[attacker.unit_id] += dealt
         if splash > 0.0:
             for other in self.entities.copy():
-                if other is target or not other.alive or other.side == attacker_side:
+                if other is target or not other.alive or other.side == attacker_side \
+                        or other.kind == "turret":
                     continue
                 if abs(other.x - target.x) <= splash + other.radius:
                     secondary = scaled * 0.6

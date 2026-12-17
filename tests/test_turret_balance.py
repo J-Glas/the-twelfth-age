@@ -63,9 +63,39 @@ class TurretBalanceTest(unittest.TestCase):
                                               player_ai=False, enemy_ai=False)
         match._buy_turret(1)
         turret = match.entities[-1]
-        match._apply_damage(0, turret, turret.health * 10)
+        nearby = match.spawn_unit_at(1, self.data["ages"]["eras"][0]["units"][0],
+                                     turret.x)
+        nearby_health = nearby.health
+        experience_before = match.sides[0].experience
+        damage_before = match.sides[0].damage_dealt
+        match._apply_damage(0, turret, turret.health * 10, splash=100.0)
         self.assertTrue(turret.alive)
         self.assertEqual(turret.health, turret.max_health)
+        self.assertTrue(nearby.alive)
+        self.assertEqual(nearby.health, nearby_health)
+        self.assertEqual(match.sides[0].experience, experience_before)
+        self.assertEqual(match.sides[0].damage_dealt, damage_before)
+
+    def test_secondary_splash_does_not_damage_turrets(self) -> None:
+        match = balance_sim.BalanceSimulation(self.data, 247, starting_era=0,
+                                              player_ai=False, enemy_ai=False)
+        match._buy_turret(1)
+        turret = match.entities[-1]
+        turret.x = self.data["balance"]["battlefield"]["width"] / 2.0
+        unit_id = self.data["ages"]["eras"][0]["units"][0]
+        target = match.spawn_unit_at(1, unit_id, turret.x)
+        secondary = match.spawn_unit_at(1, unit_id, turret.x)
+        target_health = target.health
+        secondary_health = secondary.health
+        turret_health = turret.health
+        match._apply_damage(0, target, 10.0, splash=50.0)
+        self.assertLess(target.health, target_health)
+        self.assertLess(secondary.health, secondary_health)
+        self.assertTrue(turret.alive)
+        self.assertEqual(turret.health, turret_health)
+        expected_damage_taken = ((target_health - target.health)
+                                 + (secondary_health - secondary.health))
+        self.assertAlmostEqual(match.sides[1].damage_taken, expected_damage_taken)
 
     def test_equivalent_cost_armies_can_damage_base_through_two_or_three_turrets(self) -> None:
         for era_index in (0, 3, 10, 11):
