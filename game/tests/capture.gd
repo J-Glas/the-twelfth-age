@@ -46,6 +46,7 @@ var _supplies: float = -1.0
 ## tower and a mounted turret firing. 0 builds none.
 var _turrets: int = 0
 var _paused: bool = false
+var _hud_log: bool = false
 var _end: String = ""
 var _settings: bool = false
 var _battle: Battle = null
@@ -76,6 +77,8 @@ func _initialize() -> void:
 			_turrets = int(arg.split("=")[1])
 		elif arg.begins_with("--paused="):
 			_paused = int(arg.split("=")[1]) != 0
+		elif arg.begins_with("--hud-log="):
+			_hud_log = int(arg.split("=")[1]) != 0
 		elif arg.begins_with("--end="):
 			_end = arg.split("=")[1]
 		elif arg.begins_with("--settings="):
@@ -287,6 +290,15 @@ func _build() -> void:
 		battle.set_camera_x(battle.camera_min()
 			+ (battle.camera_max() - battle.camera_min()) * clampf(_camera, 0.0, 1.0))
 		battle._apply_camera()
+	if _hud_log and battle.hud != null:
+		# Issue #246: deterministic HUD evidence with the log populated in both states.
+		battle.hud._dismiss_first_run_hint()
+		for index in range(BattleHud.EVENT_LOG_LINES):
+			battle.hud._log_event("Era reached: Evidence Age %d" % (index + 1))
+		battle.hud._era_cue_label.text = "EVIDENCE AGE REACHED — SPECIAL UNLOCKED"
+		battle.hud._era_cue_timer = 60.0
+		battle.hud._era_cue.visible = true
+		battle.hud._refresh()
 	if _end != "":
 		var target_side := Battle.SIDE_ENEMY if _end == "victory" else Battle.SIDE_PLAYER
 		var target_base := battle.base_of(target_side)
