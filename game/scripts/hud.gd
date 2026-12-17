@@ -34,11 +34,11 @@ const DIM := Color(0.62, 0.65, 0.72)
 
 ## The width the bar has inside the panel, the gap between two cards, and the widest a card may
 ## grow. The numbers are geometry, not rules - a card that clips at the panel edge is the defect
-## this exists to remove. A card is an icon and a price, so an era's three of them fit on one row and the
-## cap only stops the three-card bar from stretching each card into a banner.
+## this exists to remove. Crunch 2026-12-16 fits an era's four icon-and-price cards on one row;
+## the cap stops the cards from stretching into banners.
 const ROSTER_WIDTH := 1256.0
 const ROSTER_GAP := 6
-const ROSTER_MAX_COLUMNS := 3
+const ROSTER_MAX_COLUMNS := 4
 const ROSTER_CARD_WIDTH_MAX := 260.0
 
 ## The era cue: one line across the very top edge, 20 px tall, shown for the seconds the data
@@ -1828,10 +1828,10 @@ func _rebuild_roster() -> void:
 	_cards.clear()
 	var section: Dictionary = battle.data.recruitment()
 	var roster := battle.data.roster(_roster_era)
-	# One row, always: an era's three cards (issue #170) fit across the bar without
+	# One row, always: the crunch 2026-12-16 era's four cards fit across the bar without
 	# wrapping, without scrolling and without clipping a card at the panel edge
 	# (BETA_DECISIONS, "Pixel HUD & Cards"). The width is the bar's divided by the roster,
-	# capped so three cards do not stretch into three banners.
+	# capped so the cards do not stretch into banners.
 	var columns: int = clampi(roster.size(), 1, ROSTER_MAX_COLUMNS)
 	var rows: int = int(ceil(float(roster.size()) / float(maxi(columns, 1))))
 	# Unit cards fill the left half of the full-width bar; turret cards fill the right.

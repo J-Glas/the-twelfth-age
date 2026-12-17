@@ -2777,14 +2777,17 @@ func _ai_unit_score(side: int, unit_id: String) -> float:
 	var their: Dictionary = counts["foe"]
 	var role := data.unit_role(unit_id)
 	var ranged_own := int(own.get("ranged", 0)) + int(own.get("siege", 0))
-	var front_own := int(own.get("melee", 0))
+	# A skirmisher fights at contact reach like a melee body, so it counts as front pressure
+	# on both sides: here in `front_own`, and in `foe_melee` below, so a mostly-skirmisher
+	# enemy still triggers the body-heavy counter branch instead of no branch at all.
+	var front_own := int(own.get("melee", 0)) + int(own.get("skirmisher", 0))
 	if (role == "ranged" or role == "siege") and ranged_own * 2 <= front_own:
 		score += 0.30
 	var foe_total := 0
 	for key in their:
 		foe_total += int(their[key])
 	if foe_total > 0:
-		var foe_melee := int(their.get("melee", 0))
+		var foe_melee := int(their.get("melee", 0)) + int(their.get("skirmisher", 0))
 		var foe_shooting := int(their.get("ranged", 0)) + int(their.get("siege", 0))
 		if foe_melee * 5 >= foe_total * 4:
 			# A player who only pushes bodies is answered from behind the front line, where a
@@ -2792,9 +2795,13 @@ func _ai_unit_score(side: int, unit_id: String) -> float:
 			if role == "ranged" or role == "siege":
 				score += 0.25
 		elif foe_shooting * 5 >= foe_total * 4:
-			# A player who only shoots is answered by bodies that arrive.
+			# A player who only shoots is answered by bodies that arrive. A skirmisher is the
+			# cheapest, fastest such body and its attack type counters the armour shooters
+			# wear, so it earns the larger bonus - it still has to walk into contact reach.
 			if role == "melee":
 				score += 0.25
+			elif role == "skirmisher":
+				score += 0.35
 	return score
 
 

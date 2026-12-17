@@ -56,7 +56,8 @@ def main() -> int:
         era_id = str(era["id"])
         era_index = int(era.get("index", -1))
         roster = era.get("units", [])
-        check(len(roster) == 3, f"era {era_id} fields a roster of three units",
+        # Crunch 2026-12-16: four units per era; turret choices remain three.
+        check(len(roster) == 4, f"era {era_id} fields a roster of four units",
               str(len(roster)))
         for unit_id in roster:
             unit_id = str(unit_id)
@@ -99,8 +100,9 @@ def main() -> int:
                               f"{label}/{state}/{team} frame {index:02d} exists",
                               frame_path.name)
 
-    check(len(seen_units) == 3 * len(eras),
-          "the twelve eras cover the whole roster, three units per era",
+    # Crunch 2026-12-16: four units per era; turret choices remain three.
+    check(len(seen_units) == 4 * len(eras),
+          "the twelve eras cover the whole roster, four units per era",
           str(len(seen_units)))
 
     return finish("animation_data")
