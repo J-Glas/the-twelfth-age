@@ -24,6 +24,8 @@ func _run_all() -> void:
 	var data := GameData.shared()
 	check(data.ok(), "issue-170 data loads without errors", str(data.errors))
 	_test_data_tables(data)
+	_test_turret_direct_damage_rejected(data)
+	_test_turret_splash_damage_rejected(data)
 	_test_match_walk(data)
 	_test_enemy_advance_mirror(data)
 	_test_ai_picks_dearest_affordable(data)
@@ -112,6 +114,53 @@ func _test_data_tables(data: GameData) -> void:
 	check(turret_keys.size() == 3 and String(turret_keys[0]) == "Q"
 		and String(turret_keys[1]) == "W" and String(turret_keys[2]) == "T",
 		"issue-244 turret shortcuts are exactly Q/W/T; E sells", str(turret_keys))
+
+
+func _test_turret_direct_damage_rejected(data: GameData) -> void:
+	var battle := _new_battle()
+	var player := Battle.SIDE_PLAYER
+	var enemy := Battle.SIDE_ENEMY
+	battle.economy[enemy]["supplies"] = 100000.0
+	check(battle.buy_turret(enemy, 0), "issue-247 enemy mounts a turret")
+	var turret: Battle.Fighter = battle.turrets_of(enemy)[0]
+	var nearby: Battle.Fighter = battle.spawn_unit_at(enemy,
+		String(data.roster(0)[0]), turret.x)
+	var nearby_health := nearby.health
+	var experience_before := battle.experience(player)
+	battle._apply_damage(player, turret, turret.max_health * 10.0, 100.0)
+	check(turret.alive and is_equal_approx(turret.health, turret.max_health),
+		"issue-247 direct damage cannot hurt a mounted turret",
+		"alive %s health %.2f/%.2f" % [turret.alive, turret.health, turret.max_health])
+	check(nearby.alive and is_equal_approx(nearby.health, nearby_health),
+		"issue-247 a rejected turret hit does not start splash damage",
+		"alive %s health %.2f/%.2f" % [nearby.alive, nearby.health, nearby_health])
+	check(is_equal_approx(battle.experience(player), experience_before),
+		"issue-247 a rejected turret hit grants no experience",
+		"%.2f vs %.2f" % [battle.experience(player), experience_before])
+	battle.free()
+
+
+func _test_turret_splash_damage_rejected(data: GameData) -> void:
+	var battle := _new_battle()
+	var player := Battle.SIDE_PLAYER
+	var enemy := Battle.SIDE_ENEMY
+	battle.economy[enemy]["supplies"] = 100000.0
+	check(battle.buy_turret(enemy, 0), "issue-247 splash enemy mounts a turret")
+	var turret: Battle.Fighter = battle.turrets_of(enemy)[0]
+	var unit_id := String(data.roster(0)[0])
+	var target: Battle.Fighter = battle.spawn_unit_at(enemy, unit_id, turret.x)
+	var secondary: Battle.Fighter = battle.spawn_unit_at(enemy, unit_id, turret.x)
+	var target_health := target.health
+	var secondary_health := secondary.health
+	var turret_health := turret.health
+	battle._apply_damage(player, target, 10.0, 50.0)
+	check(target.health < target_health, "issue-247 splash direct target still takes damage")
+	check(secondary.health < secondary_health,
+		"issue-247 splash still damages nearby units")
+	check(turret.alive and is_equal_approx(turret.health, turret_health),
+		"issue-247 secondary splash cannot hurt a mounted turret",
+		"alive %s health %.2f/%.2f" % [turret.alive, turret.health, turret_health])
+	battle.free()
 
 
 func _test_match_walk(data: GameData) -> void:

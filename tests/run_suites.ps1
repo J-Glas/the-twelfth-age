@@ -24,7 +24,7 @@ param(
                   'acceptance', 'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
                   'difficulty', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n', 'era_roster', 'keyboard_shortcuts',
                   'hud_crunch', 'issue232_feedback', 'issue232_pixel_candidate', 'duplication', 'roster_fourth_unit',
-                  'turret_mounts')]
+                  'turret_mounts', 'turret_balance')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -122,7 +122,7 @@ try {
         @('balance', 'roster_fourth_unit', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'i18n', 'era_roster',
           'turret_mounts', 'guide_playtest', 'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package',
           'export', 'soak', 'class_names', 'keyboard_shortcuts', 'hud_crunch',
-          'issue232_feedback', 'issue232_pixel_candidate', 'duplication')
+          'issue232_feedback', 'issue232_pixel_candidate', 'duplication', 'turret_balance')
     } else {
         @($Suite)
     }
@@ -205,6 +205,10 @@ try {
             }
             'balance' {
                 $r = Invoke-Native $python @('tests/balance_check.py')
+                $output = $r.Output; $code = $r.Code
+            }
+            'turret_balance' {
+                $r = Invoke-Native $python @('-m', 'unittest', 'tests.test_turret_balance')
                 $output = $r.Output; $code = $r.Code
             }
             'roster_fourth_unit' {
