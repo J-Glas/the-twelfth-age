@@ -64,17 +64,22 @@ Everything important can also be clicked in the HUD.
 | Mouse at the left or right window edge | Pan the camera |
 | Drag the battlefield with a mouse button | Pan the camera |
 | Click or drag the overview strip | Move the view along the whole lane |
-| `Q`, `W`, `T` | Buy the current era's three turret choices |
-| `E` | Sell a mounted turret for a partial refund |
+| `Q`, `W`, `E` | Buy the current era's three turret choices |
+| Click or tap Sell | Sell a mounted turret for a partial refund |
 | `B` | Reinforce the base |
-| `R` | Advance to the next era when you have enough experience |
-| `Space` | Fire the era special when it is charged and affordable |
+| `-` / `+` | Decrease / increase playback speed in 0.25 steps (1.00x–4.00x) |
+| `Space` | Pause or resume |
+| `Enter` | Advance to the next era when you have enough experience |
+| Click or tap the era special | Fire the era special when it is charged and affordable |
 | `V` | Toggle combat effects and damage numbers |
-| `Esc` | Pause or resume; after the match, return to the main menu |
+| `Esc` | After the match, return to the main menu |
 | `F11` | Toggle fullscreen |
 
-The speed button beside the clock switches between normal and double playback
-speed. It does not change the simulation rules.
+The speed button beside the clock cycles playback speed; `-` and `+` move in
+0.25 steps from 1.00x to 4.00x, and the button wraps from 4.00x back to 1.00x.
+Speed does not change the simulation rules.
+Turret selling and the era special are mouse/touch actions, leaving `E` for the
+third turret and `Space` for pause.
 
 ## Supplies, units, and turrets
 
@@ -116,11 +121,11 @@ its health ceiling and restores some of its current health.
   behind the front line. When an enemy closes in, it backs away while still
   firing, so only the fastest melee can actually catch it. Use it to pick off
   enemy light and ranged units, never as the front line.
-- **Defend a pushed-in base.** Mount a turret (`Q`/`W`/`T`) and reinforce (`B`) when
+- **Defend a pushed-in base.** Mount a turret (`Q`/`W`/`E`) and reinforce (`B`) when
   the enemy reaches your tower; your base also shoots back on its own.
 - **Advance on XP, not on gold.** Era advance is experience-only and the
   experience is not deducted, but the roster reset clears earlier-era units.
-  Press `R` when you are ready to rebuild with the new era, not automatically
+  Press `Enter` when you are ready to rebuild with the new era, not automatically
   in the middle of a push.
 - **Save the era special for a clump.** Specials cost supplies and recharge
   after use; they are strongest against a grouped enemy push, not a single
@@ -160,7 +165,7 @@ until era-specific assets ship.
 
 Experience (XP in the HUD) is separate from supplies. You earn it by dealing
 damage and by killing enemy units. Era advancement is an experience threshold
-check, not a purchase: pressing `R` advances the era when the total shown in
+check, not a purchase: pressing `Enter` advances the era when the total shown in
 the HUD reaches the next threshold. **The experience total is not deducted,
 and the GOLD supply resource is not spent on era advancement.**
 
@@ -172,7 +177,7 @@ Advancing an era:
 - re-dresses your base, turrets, battlefield, and HUD for the new era.
 
 Era advancement replaces the roster: each era offers exactly its
-own 4 units (keys `1`-`4`) and 3 turret choices (keys `Q`/`W`/`T`). Advancing
+own 4 units (keys `1`-`4`) and 3 turret choices (keys `Q`/`W`/`E`). Advancing
 clears earlier-era units still on the field on both sides and drops their
 queued orders for a full refund; turrets already built stay standing with
 their bought stats, but only the new era's turrets can be bought next.

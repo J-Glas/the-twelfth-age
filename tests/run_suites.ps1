@@ -22,7 +22,7 @@ param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'package', 'duel', 'perf',
                   'soak', 'soak_live', 'probe', 'probe_pause', 'probe_turret', 'probe_xp',
                   'acceptance', 'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n', 'era_roster',
+                  'difficulty', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n', 'era_roster', 'keyboard_shortcuts',
                   'duplication', 'roster_fourth_unit')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
@@ -120,7 +120,7 @@ try {
     $suites = if ($Suite -eq 'all') {
         @('balance', 'roster_fourth_unit', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'i18n', 'era_roster',
           'guide_playtest', 'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package',
-          'export', 'soak', 'class_names', 'duplication')
+          'export', 'soak', 'class_names', 'keyboard_shortcuts', 'duplication')
     } else {
         @($Suite)
     }
@@ -140,6 +140,10 @@ try {
                     $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/scene_smoke.gd')
                     $output = $r.Output; $code = $r.Code
                 }
+            }
+            'keyboard_shortcuts' {
+                $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/keyboard_shortcuts.gd')
+                $output = $r.Output; $code = $r.Code
             }
             'sim' {
                 if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }

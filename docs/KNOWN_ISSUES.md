@@ -43,14 +43,15 @@ in `docs/release/RELEASE_BLOCKERS.md`.
 | Mouse at the left/right screen edge | Pan the camera |
 | Drag the battlefield with a mouse button | Pan the camera |
 | Click or drag on the lane overview strip | Jump the camera along the lane |
-| `Q`, `W`, `T` | Buy the current era's three turret choices |
-| `E` | Sell a turret for a partial refund |
-| `Space` | Fire the era special |
-| `R` | Advance to the next era |
+| `Q`, `W`, `E` | Buy the current era's three turret choices |
+| Click or tap Sell | Sell a turret for a partial refund |
+| `Space` | Pause/resume |
+| `-` / `+` | Decrease / increase playback speed in 0.25 steps (1.00x–4.00x) |
+| `Enter` | Advance to the next era |
 | `B` | Reinforce the base |
 | `V` | Toggle dust, debris, and damage-number effects |
-| Click `1x` / `2x` | Toggle normal or double playback speed |
-| `Esc` or Pause button | Pause/resume; after a match ends, `Esc` opens the main menu |
+| Click or tap the era special | Fire the era special |
+| `Esc` | After a match ends, open the main menu |
 | `F11` | Toggle fullscreen |
 
 ## Known issues and rough edges
@@ -119,7 +120,7 @@ turret, when to fire the era special, and when to advance the era.
 
 ### How do I advance to the next era?
 
-Fight to earn experience, then press `R` or click the era button when enough experience
+Fight to earn experience, then press `Enter` or click the era button when enough experience
 is available. Gold is not the era price. Reaching the experience threshold unlocks the
 advance; the current implementation does not subtract that XP.
 
@@ -127,7 +128,7 @@ advance; the current implementation does not subtract that XP.
 
 Advancing clears earlier-era units on both sides and fully refunds their queued
 orders. The advancing side immediately unlocks the new era's four units and
-three turret choices. Built turrets stay in place with their original stats.
+three turret choices. Built turrets stay standing with their original stats.
 
 ### Does the game save my progress?
 

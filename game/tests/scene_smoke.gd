@@ -1717,8 +1717,8 @@ func _test_recruitment() -> void:
 		"%d keys for %d units" % [keys.size(), data.units.size()])
 	var turret_keys: Array = section.get("turret_shortcut_keys", [])
 	check(turret_keys.size() == 3 and String(turret_keys[0]) == "Q"
-		and String(turret_keys[1]) == "W" and String(turret_keys[2]) == "T",
-		"issue #170 keys Q/W/T are declared, one per turret choice",
+		and String(turret_keys[1]) == "W" and String(turret_keys[2]) == "E",
+		"crunch keys Q/W/E are declared, one per turret choice",
 		str(turret_keys))
 	var declared := {}
 	var repeated: Array = []
@@ -2171,7 +2171,7 @@ func _test_era_cue() -> void:
 	battle.economy[Battle.SIDE_PLAYER]["experience"] = 100000.0
 	check(battle.advance_era(Battle.SIDE_PLAYER),
 		"REQ-I04 the player can advance an era to be cued")
-	battle.hud.handle_key_code(KEY_R)
+	battle.hud.handle_key_code(KEY_ENTER)
 	check(battle.era_index(Battle.SIDE_PLAYER) == 1, "QA-02 rapid advance cannot skip an era")
 	check(cue.visible, "REQ-I04 the cue appears on an era advance")
 	var reached := battle.data.era(battle.era_index(Battle.SIDE_PLAYER))
@@ -2186,7 +2186,7 @@ func _test_era_cue() -> void:
 	check(cue.visible, "REQ-I04 the cue is still up half way through its time")
 	battle.hud._process(seconds * 0.5 + 0.05)
 	check(not cue.visible, "REQ-I04 the cue takes itself away without being dismissed")
-	battle.hud.handle_key_code(KEY_R)
+	battle.hud.handle_key_code(KEY_ENTER)
 	check(battle.era_index(Battle.SIDE_PLAYER) == 2, "QA-02 a fresh advance works after the cue")
 	if FileAccess.file_exists(hint_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(hint_path))
