@@ -8,8 +8,8 @@ shipped data (`game/data/*.json`) and scripts (`game/scripts/*.gd`):
   * game speed 1.00-4.00 in 0.25 steps through `set_game_speed(float)` in
     battle.gd, with +/- keys routed through it from hud.gd (no direct writes to
     `battle.time_scale` from the HUD);
-  * shortcuts: units `1`-`4`, turrets `Q`/`W`/`E`, Space pause, Enter evolve,
-    `+`/`-` speed - all keys pairwise disjoint;
+  * shortcuts: units `1`-`4`, turrets `Q`/`W`/`T`, `E` sell, Space pause,
+    Enter evolve, `+`/`-` speed - all keys pairwise disjoint;
   * HUD: the cost badge and the shortcut keycap are distinct widgets, not one
     combined button text;
   * colourblind-safe identity: blue/orange teams plus text/shape labels, never
@@ -36,7 +36,7 @@ from checklib import SCRIPTS, check, failures, finish, function_body, load
 UNITS_PER_AGE = 4
 EXPECTED_ERAS = 12
 EXPECTED_UNIT_KEYS = ["1", "2", "3", "4"]
-EXPECTED_TURRET_KEYS = ["Q", "W", "E"]
+EXPECTED_TURRET_KEYS = ["Q", "W", "T"]
 SPEED_MIN = 1.0
 SPEED_MAX = 4.0
 SPEED_STEP = 0.25
@@ -202,11 +202,11 @@ def check_shortcuts(hud_src: str, shortcuts_src: str, balance: dict) -> None:
     check(unit_keys == EXPECTED_UNIT_KEYS,
           "crunch contract: unit shortcuts are 1-4", str(unit_keys))
     check(turret_keys == EXPECTED_TURRET_KEYS,
-          "crunch contract: turret shortcuts are Q/W/E", str(turret_keys))
+          "crunch contract: turret shortcuts are Q/W/T", str(turret_keys))
     expected_bindings = {
         "train_1": "KEY_1", "train_2": "KEY_2", "train_3": "KEY_3", "train_4": "KEY_4",
-        "turret_1": "KEY_Q", "turret_2": "KEY_W", "turret_3": "KEY_E",
-        "pause": "KEY_SPACE", "advance": "KEY_ENTER",
+        "turret_1": "KEY_Q", "turret_2": "KEY_W", "turret_3": "KEY_T",
+        "sell": "KEY_E", "pause": "KEY_SPACE", "advance": "KEY_ENTER",
     }
     for action, key_token in expected_bindings.items():
         check(_binding(shortcuts_src, action) == key_token,
@@ -221,7 +221,10 @@ def check_shortcuts(hud_src: str, shortcuts_src: str, balance: dict) -> None:
     check("_advance_era" in enter or "advance_era" in enter,
           "crunch contract: Enter evolves (advance era)", enter[:120].replace("\n", " "))
     check("turret_%d" in body and "_buy_turret(slot)" in body,
-          "crunch contract: E buys the third turret choice", body[:120].replace("\n", " "))
+          "crunch contract: T buys the third turret choice", body[:120].replace("\n", " "))
+    sell = _action_branch(body, "sell")
+    check("_sell_turret" in sell,
+          "crunch contract: E opens the turret sell-choice sheet", sell[:120].replace("\n", " "))
     bound_tokens = re.findall(r'"([^"]+)"\s*:\s*(KEY_[A-Z0-9_]+)', shortcuts_src)
     action_keys = {action: key for action, key in bound_tokens}
     check(len(set(action_keys.values())) == len(action_keys),

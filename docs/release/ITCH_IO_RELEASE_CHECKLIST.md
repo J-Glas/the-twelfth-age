@@ -61,7 +61,7 @@ Play two or three matches and share your notes here: `[INSERT GOOGLE FORM URL]`
 | Pan camera | `A`/`D`, Left/Right Arrow, mouse edge, overview strip | `A`/`D`, Left/Right Arrow, mouse edge/drag |
 | Era Special | HUD button | HUD button (mouse/touch) |
 | Advance Era | `E` | `Enter` |
-| Turret actions | `T` (buy turret) | `Q` / `W` / `E` buy; Sell button sells |
+| Turret actions | `T` (buy turret) | `Q` / `W` / `T` buy; `E` opens the sell-choice sheet |
 | Base upgrade | `B` | `B` |
 | Speed | Speed button | `-` / `+`, 1.00x–4.00x in 0.25 steps |
 | Pause | `Space` | `Space` |
