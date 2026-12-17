@@ -58,7 +58,7 @@ Everything important can also be clicked in the HUD.
 | Input | Action |
 | --- | --- |
 | Left-click a unit card | Pay for that unit and place it in the training queue |
-| `1`, `2`, `3` | Train the current era's three unit cards |
+| `1`, `2`, `3` | Train the current era's three unit cards (weakest/cheapest to strongest/dearest) |
 | Left-click a filled queue slot | Cancel that order for a full refund |
 | `A` / `D` or Left / Right arrows | Pan the camera along the lane |
 | Mouse at the left or right window edge | Pan the camera |
@@ -89,6 +89,11 @@ Each unit belongs to one of three roles:
 - **Melee** units hold the front line.
 - **Ranged** units attack from behind it and are fragile when reached.
 - **Heavy** units are slow, expensive lane-breakers.
+
+Unit cards run weakest/cheapest to strongest/dearest from left to right; their
+shortcut keys follow that same position, so `1` is the weakest card and `3` is
+the strongest. Turret choices are listed by role (primary, rapid, heavy), with
+the heavy turret last.
 
 Turrets mount in stacked slots on your base tower and fire at enemies in range.
 Their reach is long — a mounted turret covers a large stretch of the lane in

@@ -79,7 +79,7 @@ func _test_data_tables(data: GameData) -> void:
 			"issue-242 era %d first card is weakest and last card is strongest" % era_index,
 			"%s cheapest=%s dearest=%s" % [str(roster), cheapest_id, dearest_id])
 		check(data.shortcut_for_slot(0) == "1"
-			and data.shortcut_for_slot(roster.size() - 1) == String(roster.size()),
+			and data.shortcut_for_slot(roster.size() - 1) == str(roster.size()),
 			"issue-242 era %d key 1 maps to the weakest card and the last key to the strongest" % era_index,
 			"%s..%s" % [data.shortcut_for_slot(0), data.shortcut_for_slot(roster.size() - 1)])
 		var turret_ids: Array = data.turret_ids_for_era(era_index)
@@ -100,7 +100,7 @@ func _test_data_tables(data: GameData) -> void:
 		for turret_row in turret_rows:
 			turret_max = maxf(turret_max, float((turret_row as Dictionary).get("cost", 0)))
 		check(not turret_rows.is_empty()
-			and is_equal_approx(float((turret_rows[turrets_rows.size() - 1] as Dictionary).get("cost", 0)), turret_max),
+			and is_equal_approx(float((turret_rows[turret_rows.size() - 1] as Dictionary).get("cost", 0)), turret_max),
 			"issue-242 era %d turret choices are not reversed (dearest turret last)" % era_index,
 			str(turret_ids))
 	var keys: Array = data.recruitment().get("shortcut_keys", [])

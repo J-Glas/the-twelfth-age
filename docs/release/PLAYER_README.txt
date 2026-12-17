@@ -36,6 +36,9 @@ Current Controls
 ----------------
 - Left-click a unit card: pay for and queue that unit
 - 1 / 2 / 3: train the current era's three unit cards
+
+Unit cards run weakest/cheapest to strongest/dearest from left to right, and
+keys 1 / 2 / 3 follow that order.
 - Left-click a filled queue slot: cancel it for a full refund
 - A / D or Left / Right arrows: pan the camera
 - Mouse at the left or right window edge: pan the camera

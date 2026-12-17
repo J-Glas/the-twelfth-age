@@ -364,16 +364,16 @@ func unit(id: String) -> Dictionary:
 
 
 func roster(era_index: int) -> Array:
-	## Unit ids of exactly this era, dearest first (issue #170). An era advance replaces
+	## Unit ids of exactly this era, cheapest first (issue #242). An era advance replaces
 	## the roster instead of adding to it: the previous era's units stop being trainable,
 	## and the new era's three units (Melee/Ranged/Heavy in the data) are the whole offer
-	## from the moment the advance lands. Dearest-first is the order the first era always
-	## used, so era 0's bar and keys are unchanged by making later eras replace as well.
+	## from the moment the advance lands. Cards and their positional shortcut keys run
+	## weakest -> strongest left to right; consumers needing "best" must compare costs.
 	var ids: Array = []
 	for row in unit_rows:
 		if int(row.get("era_index", 99)) == era_index:
 			ids.append(row["id"])
-	ids.sort_custom(func(a, b): return int(unit(a).get("cost", 0)) > int(unit(b).get("cost", 0)))
+	ids.sort_custom(func(a, b): return int(unit(a).get("cost", 0)) < int(unit(b).get("cost", 0)))
 	return ids
 
 
