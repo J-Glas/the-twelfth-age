@@ -23,7 +23,8 @@ param(
                   'soak', 'soak_live', 'probe', 'probe_pause', 'probe_turret', 'probe_xp',
                   'acceptance', 'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
                   'difficulty', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n', 'era_roster',
-                  'era_up', 'duplication')]
+                  'era_up', 'keyboard_shortcuts', 'hud_crunch', 'issue232_feedback',
+                  'issue232_pixel_candidate', 'duplication', 'roster_fourth_unit')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -77,7 +78,7 @@ try {
     # until Godot has imported it, and a suite that cannot load a frame reads the placeholder
     # instead - which is how a freshly synced roster measured as "no readable face region"
     # until the import ran. The pass is idempotent and cheap when nothing changed.
-    if ((Test-Path $godot) -and ($Suite -eq 'all' -or $Suite -eq 'smoke' -or $Suite -eq 'assets')) {
+    if ((Test-Path $godot) -and ($Suite -eq 'all' -or $Suite -eq 'smoke' -or $Suite -eq 'assets' -or $Suite -eq 'issue232_feedback')) {
         Invoke-Native $godot @('--headless', '--path', 'game', '--import') | Out-Null
     }
 
@@ -118,9 +119,10 @@ try {
     }
 
     $suites = if ($Suite -eq 'all') {
-        @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'i18n', 'era_roster',
+        @('balance', 'roster_fourth_unit', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'i18n', 'era_roster',
           'era_up', 'guide_playtest', 'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package',
-          'export', 'soak', 'class_names', 'duplication')
+          'export', 'soak', 'class_names', 'keyboard_shortcuts', 'hud_crunch',
+          'issue232_feedback', 'issue232_pixel_candidate', 'duplication')
     } else {
         @($Suite)
     }
@@ -140,6 +142,30 @@ try {
                     $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/scene_smoke.gd')
                     $output = $r.Output; $code = $r.Code
                 }
+            }
+            'keyboard_shortcuts' {
+                $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/keyboard_shortcuts.gd')
+                $output = $r.Output; $code = $r.Code
+            }
+            'hud_crunch' {
+                $harness = Join-Path $root 'game/tests/hud_crunch_check.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"hud_crunch","status":"BLOCKED","checks":1,"detail":"game/tests/hud_crunch_check.gd does not exist"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/hud_crunch_check.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'issue232_feedback' {
+                $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/issue232_feedback.gd')
+                $output = $r.Output; $code = $r.Code
+            }
+            'issue232_pixel_candidate' {
+                $r = Invoke-Native $python @('pipelines/issue232_pixel_grid_candidate.py', '--check')
+                $output = $r.Output; $code = $r.Code
             }
             'sim' {
                 if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
@@ -180,6 +206,10 @@ try {
                 $r = Invoke-Native $python @('tests/balance_check.py')
                 $output = $r.Output; $code = $r.Code
             }
+            'roster_fourth_unit' {
+                $r = Invoke-Native $python @('tests/roster_fourth_unit_check.py')
+                $output = $r.Output; $code = $r.Code
+            }
             'i18n' {
                 # Issue #77: DE/EN localization parity (same keys, same {placeholders}, no
                 # empty strings, no duplicate keys). Pure Python, no Godot.
@@ -205,7 +235,7 @@ try {
                 # (tests/animation_data_check.py) must run with the assets suite, so a
                 # frozen or unwired cycle is a red suite and not a silent one.
                 $output = @(); $code = 0
-                foreach ($check in @('tests/audio_check.py', 'tests/asset_integrity.py', 'tests/animation_audit_check.py', 'tests/animation_data_check.py')) {
+                foreach ($check in @('tests/audio_check.py', 'tests/asset_integrity.py', 'tests/animation_audit_check.py', 'tests/animation_data_check.py', 'tests/crunch_era16_asset_check.py')) {
                     $r = Invoke-Native $python @($check)
                     $output += $r.Output
                     if ($r.Code -ne 0) { $code = $r.Code }
@@ -360,7 +390,7 @@ try {
                 }
             }
             'era_roster' {
-                # Issue #170: exactly 3 units + 3 turrets per era, old-era field units
+                # Crunch 2026-12-16: 4 units + 3 turrets per era, old-era field units
                 # cleared on advance (both sides), turrets stay standing.
                 $harness = Join-Path $root 'game/tests/era_roster.gd'
                 if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }

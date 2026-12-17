@@ -12,6 +12,11 @@ The movement half of the role is asserted too: the Sun Archer declares a
 `kite_radius` inside its own firing range (as do the other first-three-era ranged units), `_kite_threat` reads it,
 and `_unit_think` retreats from a closing enemy through it.
 
+The fourth role per era (the skirmisher, added 2026-12-16) also declares a `preferred_target`,
+so the scoping assertion moves from exactly one row in the roster to exactly one *ranged* row,
+plus the rule that every other declaring row is a skirmisher whose preference is a real counter
+in the combat matrix.
+
 Run:
     tools/venv/Scripts/python.exe tests/sun_archer_role_check.py
 Exit code 0 means every check passed; 1 means at least one failed.
@@ -83,16 +88,36 @@ def main() -> int:
           f"bonus {bonus} vs max range {max_range} + radii {2 * unit_radius}")
 
     # --- scoping and differentiation from the other ranged units -----------------------
-    declaring = [r["id"] for r in unit_rows if str(r.get("preferred_target", "")) != ""]
-    check(declaring == ["mythic_sun_archer"],
-          "exactly the Sun Archer declares a preferred target", str(declaring))
     ranged = [r for r in unit_rows if r.get("role") == "ranged"]
+    ranged_declaring = [r["id"] for r in ranged if str(r.get("preferred_target", "")) != ""]
+    check(ranged_declaring == ["mythic_sun_archer"],
+          "among the ranged units exactly the Sun Archer declares a preferred target",
+          str(ranged_declaring))
     check(len(ranged) == len(ages) == 12,
           "one ranged unit in each of the twelve eras", str(len(ranged)))
     others = [r for r in ranged if r["id"] != "mythic_sun_archer"]
     for other in others:
         check(str(other.get("preferred_target", "")) != preferred,
               f"{other['id']} does not share the Sun Archer's preference")
+    # Every other row that declares a preference is its era's skirmisher, and that
+    # preference has to be a real counter in the matrix as well: the field stays a counter
+    # declaration and never leaks into a melee, siege or second ranged row.
+    for row in unit_rows:
+        if row.get("role") == "ranged" or str(row.get("preferred_target", "")) == "":
+            continue
+        other_pref = str(row["preferred_target"])
+        other_attack = str(row.get("attack_type", ""))
+        other_mult = multipliers.get(other_attack, {})
+        check(row.get("role") == "skirmisher",
+              f"{row['id']} declares a preference only because it is a skirmisher",
+              str(row.get("role")))
+        check(other_pref in armor_classes,
+              f"{row['id']} prefers a declared armour class", other_pref)
+        check(float(other_mult.get(other_pref, 0.0)) > 1.0,
+              f"{other_attack} beats {row['id']}'s preferred armour class {other_pref}",
+              f"multiplier {other_mult.get(other_pref)}")
+        check(any(float(value) < 1.0 for value in other_mult.values()),
+              f"{row['id']}'s attack type is resisted somewhere, so its counter has a cost")
     by_role = {r["id"]: r for r in ranged}
     alchemist = by_role.get("arcane_alchemist", {})
     siege_radius = float(balance.get("recruitment", {}).get("siege_splash_radius", 40))

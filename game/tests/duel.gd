@@ -9,7 +9,7 @@ extends "res://tests/test_harness.gd"
 ##
 ## It plays the real `Battle` with both AIs switched off and one unit on each side, so what
 ## it measures is the combat rules a player sees, not a model of them. The twelve-era
-## roster (36 units) is sampled, not crossed in full (1296 pairings overflowed the
+## roster (48 units) is sampled, not crossed in full (1296 pairings overflowed the
 ## engine message queue): every unordered pair inside an era plus every same-role
 ## pair across adjacent eras, each played in both lane orders, three seeds. That
 ## covers every unit against melee, ranged and siege opponents of its own era and
@@ -137,7 +137,8 @@ func _run_all() -> void:
 	var digest := _write_matrix(matrix)
 
 	# --- the instrument ------------------------------------------------------------------
-	check(units.size() == 36, "REQ-G02 the twelve-era roster is loaded",
+	# Crunch 2026-12-16: four units per era; turret choices remain three.
+	check(units.size() == 48, "REQ-G02 the twelve-era roster is loaded",
 		str(units.size()))
 	check(duels.size() == pairing_count, "REQ-G02 every sampled pairing was played",
 		"%d of %d" % [duels.size(), pairing_count])
@@ -530,7 +531,7 @@ func _build_matrix(units: Array, duels: Array) -> Dictionary:
 			"note": "One unit per side, both AIs off, no turrets, both bases out of reach.",
 		"sampling": "All unordered pairs within an era plus same-role pairs across "
 			+ "adjacent eras, each in both lane orders, plus every unit against the "
-			+ "first era melee/ranged anchors (36-unit roster).",
+			+ "first era melee/ranged anchors (48-unit roster).",
 		},
 		"units": roster,
 		"pairings": duels.size(),
@@ -930,4 +931,3 @@ func _replay_probes(units: Array) -> Array:
 
 
 # --- helpers ----------------------------------------------------------------------------
-

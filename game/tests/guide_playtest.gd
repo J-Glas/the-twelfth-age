@@ -499,12 +499,12 @@ func _test_unit_comparison_and_filtering_ui() -> void:
 	# Filter by search text
 	var search := fg.find_child("Search", true, false) as LineEdit
 	check(search != null, "Units page has Search LineEdit")
-	search.text = "archer"
-	search.text_changed.emit("archer")
+	search.text = "Sun Archer"
+	search.text_changed.emit("Sun Archer")
 	await process_frame
 	var list_node: Node = fg.find_child("List", true, false)
 	check(list_node != null and list_node.get_child_count() == 1,
-		"searching 'archer' narrows unit list to 1", str(list_node.get_child_count() if list_node else -1))
+		"searching 'Sun Archer' narrows unit list to 1", str(list_node.get_child_count() if list_node else -1))
 	# Search nonexistent -> shows Empty message
 	search.text = "zzzz_no_such_unit"
 	search.text_changed.emit(search.text)
@@ -540,12 +540,12 @@ func _test_unit_comparison_and_filtering_ui() -> void:
 	fg.state["role_filter"] = "siege"
 	fg.show_tab("eras")
 	await process_frame
-	var open_btn := fg.find_child("Open_mythic_hoplite", true, false) as Button
-	check(open_btn != null, "Era 0 renders clickable Open_mythic_hoplite unit card")
+	var open_btn := fg.find_child("Open_club_bearer", true, false) as Button
+	check(open_btn != null, "Era 0 renders clickable Open_club_bearer unit card")
 	if open_btn != null:
 		open_btn.pressed.emit()
 		await process_frame
-		check(String(fg.state["tab"]) == "units" and String(fg.state["unit"]) == "mythic_hoplite"
+		check(String(fg.state["tab"]) == "units" and String(fg.state["unit"]) == "club_bearer"
 			and String(fg.state["role_filter"]) == "",
 			"clicking era unit card switches to Units tab, selects unit, and clears filters")
 
@@ -931,8 +931,8 @@ func _test_localization_completeness() -> void:
 	fg.show_tab("eras")
 	await process_frame
 	var e_name: Label = fg._page.find_child("EraName", true, false)
-	check(e_name != null and e_name.text == "Mythischer Anbruch",
-		"Eras page renders German era name (Mythischer Anbruch)")
+	check(e_name != null and e_name.text == "Steinzeit",
+		"Eras page renders German era name (Steinzeit)")
 	GuideText.set_language("en")
 
 
@@ -978,7 +978,14 @@ func _test_strategy_accuracy_and_altered_balance() -> void:
 			var parsed = JSON.parse_string(raw)
 			if fn == "units.json" and typeof(parsed) == TYPE_DICTIONARY:
 				for u in parsed["units"]:
-					if String(u["id"]) == "mythic_hoplite":
+					if String(u["id"]) == "club_bearer":
+						u["cost"] = 250
+					elif String(u["id"]) == "bone_runner":
+						u["cost"] = 250
+					elif String(u["id"]) == "stone_slinger":
+						u["cost"] = 25
+						u["damage"] = 2
+					elif String(u["id"]) == "mythic_hoplite":
 						u["cost"] = 250
 						u["health"] = 600
 						u["damage"] = 40
@@ -987,7 +994,7 @@ func _test_strategy_accuracy_and_altered_balance() -> void:
 						u["damage"] = 2
 			elif fn == "ages.json" and typeof(parsed) == TYPE_DICTIONARY:
 				for e in parsed["eras"]:
-					if String(e["id"]) == "arcane_empire":
+					if String(e["id"]) == "mythic_dawn":
 						e["advance_experience"] = 900
 						e["supply_per_second"] = 40
 			var out := FileAccess.open(tmp_dir + "/" + fn, FileAccess.WRITE)
@@ -1020,7 +1027,7 @@ func _test_strategy_accuracy_and_altered_balance() -> void:
 		limit_keys.append(String(item["key"]))
 	check(limit_keys.has("cost"), "altered-balance traits flag mutated expensive melee unit as cost limitation")
 	# Affordable counts reflect altered prices
-	var aff: Array = alt_cat.affordable(0, 250.0)
+	var aff: Array = alt_cat.affordable(1, 250.0)
 	var melee_count := -1
 	var ranged_count := -1
 	for row in aff:
@@ -1043,8 +1050,8 @@ func _test_strategy_accuracy_and_altered_balance() -> void:
 		str(alt_era1["income_gain"]))
 	check(not alt_era1.has("advance_cost") and not alt_era1.has("payback_seconds"),
 		"the era catalog states no gold price for the advance", str(alt_era1.keys()))
-	# Live facts cheapest_unit updates
-	check(String(alt_cat.facts()["cheapest_unit"]) == String(alt_ranged["name"]),
+	# Live facts cheapest_unit updates from the altered first-era roster.
+	check(String(alt_cat.facts()["cheapest_unit"]) == String(alt_cat.unit("stone_slinger")["name"]),
 		"altered-balance facts update cheapest_unit dynamically")
 
 	# Clean up temporary fixture files
