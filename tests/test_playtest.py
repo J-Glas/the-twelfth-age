@@ -84,6 +84,8 @@ class PlaytestChecks(unittest.TestCase):
         self.assertIn("Pixel.focus_ring", card)
         self.assertIn("1-4 Train", hud)
         self.assertNotIn("1-3 Train", hud)
+        self.assertIn("Q/W/T Turret", hud)
+        self.assertNotIn("1-9 Train", hud)
         self.assertIn("No turret is mounted right now.", refresh)
 
     def test_terminal_combat(self):

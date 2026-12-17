@@ -5,7 +5,9 @@ const UI := preload("res://scripts/ui_theme.gd")
 const Pixel := preload("res://scripts/pixel_chrome.gd")
 const PREFS := preload("res://scripts/presentation_settings.gd")
 const EraSym := preload("res://scripts/era_symbols.gd")
+const GuideText := preload("res://scripts/guide/guide_text.gd")
 const Shortcuts := preload("res://scripts/keyboard_shortcuts.gd")
+const HudText := preload("res://scripts/hud_text.gd")
 
 ## The heads-up display. It reads the battle, never writes to it except through the
 ## battle's own public API, so the HUD cannot invent a rule the simulation does not have.
@@ -55,14 +57,15 @@ const TOP_EDGE_Y := 26.0
 ## controls a new player needs first. It is shown once on a fresh profile and then remembered,
 ## so it reuses the existing one-line band instead of adding a screen or a box over the lane.
 const FIRST_RUN_HINT_SECONDS := 12.0
-const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-4 train  ·  Q/W/E turret  ·  "
-	+ "Space pause  ·  Enter era  ·  +/- speed  ·  A/D pan")
+const FIRST_RUN_HINT := ("GOAL: destroy the enemy base  ·  1-4 train  ·  Q/W/T turret  ·  "
+	+ "E sell  ·  Space pause  ·  Enter era  ·  +/- speed  ·  A/D pan")
 const HINT_SEEN_KEY := "battle_hint_seen"
 
-## The Sell button's standing explanation, kept in one place so the refresh that appends the
-## empty state ("no turret mounted") cannot drift from the text the button was built with.
-const SELL_TURRET_TOOLTIP := ("Sell your oldest mounted turret for 50% gold refund "
-	+ "and free its tower slot. Mouse or tap; E buys the third turret.")
+## English fallbacks stay beside the calls so a missing localization still reads as a
+## sentence rather than a key. The JSON table supplies the same copy in German.
+const SELL_TURRET_TOOLTIP := ("Choose a mounted turret to sell for a 50% gold refund. "
+	+ "Key E.")
+const SELL_NO_TURRET := "No turret is mounted right now."
 
 ## Where the lane overview strip starts, and how much room the corner row may take before it
 ## shortens the strip. Both are geometry: the strip reports the camera, so it must neither run
@@ -144,11 +147,11 @@ var _attrition_warned: bool = false
 var _gold_flash_timer: float = 0.0
 var _accent_flash_timer: float = 0.0
 ## The event log (REQ-I04): the last few announcements the match made, one line each,
-## newest on top, in the upper HUD margin below the lane overview so the field is never
-## covered. The cap keeps the log inside that margin: four 13 px lines with 1 px
-## separations take 55 px from y=50, so the last line ends by y=105, above the open
-## lane's 110 px mark (REQ-L01, REQ-L05).
+## newest on top, in the upper HUD margin below the overview and corner controls. Four
+## compact lines fit in the 58 px zone from y=52 through the open lane's 110 px clearance
+## boundary. Long lines ellipsize inside that zone instead of growing across the screen.
 const EVENT_LOG_LINES := 4
+const EVENT_LOG_HEIGHT := 58.0
 var _event_log: VBoxContainer
 var _event_entries: Array = []
 ## The era plate the interface is currently wearing, as the key `UITheme` knows. Empty until
@@ -157,15 +160,26 @@ var _theme_era: String = ""
 ## The pause sheet: the one place a player can slow the presentation down. It is a display
 ## panel, not a rule, so it offers the visual settings and nothing that changes the match.
 var _pause_sheet: Control
+var _pause_backdrop: Control
 var _pause_buttons: Dictionary = {}
 var _master_slider: HSlider
 var _volume_sliders: Dictionary = {}
 var _volume_labels: Dictionary = {}
+## The scroll-speed slider (issue #234), built beside the volume sliders in the pause sheet.
+var _scroll_speed_slider: HSlider
+var _scroll_speed_label: Label
+var _scroll_speed_name: Label
 var _bottom_bar_panel: PanelContainer
 var _era_button: Button
 var _turret_button: Button
 var _sell_turret_button: Button
 var _base_button: Button
+var _sell_mode: Control
+var _sell_mode_list: VBoxContainer
+var _sell_mode_buttons: Array = []
+var _sell_mode_open: bool = false
+var _sell_mode_resume_processing: bool = true
+var _sell_mode_highlight: Battle.Fighter = null
 var _player_accent: ColorRect
 var _enemy_accent: ColorRect
 ## The CVD-safe team cue, inline in each base's health header: a blue square/shield for the
@@ -407,12 +421,16 @@ func _build() -> void:
 	_root.add_child(_overview)
 
 	_bottom_bar()
-	_pause_sheet = _build_pause_sheet()
-	_end_panel = _build_end_panel()
+	_sell_mode = _build_sell_mode()
+	# Transient announcements sit below the modal layers, so pause can remove their
+	# pixels completely rather than merely covering them with a translucent panel.
 	_era_cue = _build_era_cue()
 	_era_banner = _build_era_banner()
 	_era_warning = _build_era_warning()
 	_event_log = _build_event_log()
+	_pause_backdrop = _build_pause_backdrop()
+	_pause_sheet = _build_pause_sheet()
+	_end_panel = _build_end_panel()
 	_apply_era_theme()
 	_maybe_show_first_run_hint()
 	if get_tree() != null and get_tree().root != null:
@@ -516,6 +534,32 @@ func _viewport_size() -> Vector2:
 	return Vector2(1280, 720)
 
 
+func contains_screen_point(pos: Vector2) -> bool:
+	## True when `pos` (viewport coordinates) is over a placed HUD region that owns the
+	## pointer (issue #234): the bottom bar, the status strip, the corner controls and the
+	## lane overview, plus the pause and end sheets while they are visible. The battle asks
+	## this before a click-drag may start, so a press on any of these trains, clicks or
+	## slides instead of panning. Panel-level rectangles only: they are placed explicitly
+	## by _place_bottom_bar/_place_corner, so they answer even before container layout.
+	var rects: Array[Rect2] = []
+	if _bottom_bar_panel != null and is_instance_valid(_bottom_bar_panel):
+		rects.append(_bottom_bar_panel.get_global_rect())
+	if _status_strip != null and is_instance_valid(_status_strip):
+		rects.append(_status_strip.get_global_rect())
+	if _corner != null and is_instance_valid(_corner):
+		rects.append(_corner.get_global_rect())
+	if _overview != null and is_instance_valid(_overview):
+		rects.append(_overview.get_global_rect())
+	if _pause_sheet != null and is_instance_valid(_pause_sheet) and _pause_sheet.visible:
+		rects.append(_pause_sheet.get_global_rect())
+	if _end_panel != null and is_instance_valid(_end_panel) and _end_panel.visible:
+		rects.append(_end_panel.get_global_rect())
+	for rect in rects:
+		if rect.has_point(pos):
+			return true
+	return false
+
+
 func _place_corner() -> void:
 	## Right-align the match controls against the actual right edge; the overview strip
 	## fills the gap between the status strip and the corner, at any viewport width.
@@ -535,7 +579,9 @@ func _place_corner() -> void:
 		_overview.position = Vector2(overview_left, TOP_EDGE_Y + 4.0)
 		_overview.size = Vector2(maxf(0.0, x - 16.0 - overview_left), 14.0)
 	if _event_log != null and is_instance_valid(_event_log):
-		_event_log.position = Vector2(overview_left, TOP_EDGE_Y + 24.0)
+		_event_log.position = Vector2(overview_left, TOP_EDGE_Y + 26.0)
+		_event_log.size = Vector2(maxf(0.0, view.x - 12.0 - overview_left),
+			EVENT_LOG_HEIGHT)
 
 
 func _on_viewport_resized() -> void:
@@ -631,8 +677,9 @@ func _bottom_bar() -> void:
 		+ "Built turrets stay standing. Key Enter.")
 	if _special_button != null:
 		actions.add_child(_special_button)
-	_sell_turret_button = _button(actions, "Sell", _sell_turret)
-	_sell_turret_button.tooltip_text = SELL_TURRET_TOOLTIP
+	_sell_turret_button = _button(actions,
+		HudText.t("sell.button_touch" if touch_ui() else "sell.button"), _sell_turret)
+	_sell_turret_button.tooltip_text = HudText.t_or("sell.tooltip", SELL_TURRET_TOOLTIP)
 	_base_button = _button(actions, "Reinforce", _upgrade_base, "icon_reinforce")
 	_base_button.name = "ReinforceButton"
 	_base_button.custom_minimum_size = Vector2(210, 38)
@@ -697,6 +744,62 @@ func _bottom_bar() -> void:
 	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(panel)
 	_place_bottom_bar()
+
+
+func _build_sell_mode() -> Control:
+	## A modal choice sheet. It never owns a refund rule: every row asks the battle
+	## for its quote, and pressing a row sells that exact mounted turret.
+	var layer := Control.new()
+	layer.name = "SellMode"
+	layer.anchor_left = 0.0
+	layer.anchor_top = 0.0
+	layer.anchor_right = 1.0
+	layer.anchor_bottom = 1.0
+	layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.visible = false
+	var shade := ColorRect.new()
+	shade.name = "Shade"
+	shade.anchor_right = 1.0
+	shade.anchor_bottom = 1.0
+	shade.color = Color(0.015, 0.02, 0.03, 0.62)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(shade)
+	var panel := PanelContainer.new()
+	panel.name = "SellModePanel"
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_top = 0.5
+	panel.anchor_bottom = 0.5
+	panel.offset_left = -330.0
+	panel.offset_right = 330.0
+	panel.offset_top = -225.0
+	panel.offset_bottom = 225.0
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(panel)
+	var column := VBoxContainer.new()
+	column.name = "Column"
+	column.add_theme_constant_override("separation", 8)
+	panel.add_child(column)
+	var title := UI.outline(Label.new(), 26)
+	title.name = "Title"
+	title.text = HudText.t("sell.title")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var rule := _label(column, HudText.t("sell.rule"), DIM, 14)
+	rule.name = "Rule"
+	rule.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var choose := _label(column, HudText.t("sell.choose"), DIM, 13)
+	choose.name = "Choose"
+	choose.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sell_mode_list = VBoxContainer.new()
+	_sell_mode_list.name = "Entries"
+	_sell_mode_list.add_theme_constant_override("separation", 8)
+	column.add_child(_sell_mode_list)
+	var cancel := _button(column, HudText.t("sell.cancel"), _close_sell_mode)
+	cancel.name = "CancelButton"
+	cancel.custom_minimum_size = Vector2(0, 34)
+	_root.add_child(layer)
+	return layer
 
 
 ## The lane overview strip. It draws the field as one bar, the two bases as marks, and the
@@ -940,6 +1043,20 @@ func _adjust_speed(direction: int) -> void:
 	_ui_sound("click")
 
 
+func _build_pause_backdrop() -> Control:
+	## A modal layer between the match HUD and pause sheet. The event log and cue are
+	## hidden while paused, so even translucent text cannot bleed through the sheet.
+	var backdrop := ColorRect.new()
+	backdrop.name = "PauseBackdrop"
+	backdrop.color = Color(0.015, 0.02, 0.03, 0.88)
+	backdrop.anchor_right = 1.0
+	backdrop.anchor_bottom = 1.0
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	backdrop.visible = false
+	_root.add_child(backdrop)
+	return backdrop
+
+
 func _build_pause_sheet() -> Control:
 	## Paused is a screen, not a word appended to the clock. It carries the way back into the
 	## match, the two ways out, and the settings a player might want (REQ-L04, REQ-L06).
@@ -985,7 +1102,7 @@ func _build_pause_sheet() -> Control:
 	_button(actions, "Main menu", func() -> void: _to_menu())
 
 	var keys_hint := _label(column,
-		"Keys: 1-4 Train | Q/W/E Turret | +/- Speed | Space Pause | Enter Era\n"
+		"Keys: 1-4 Train | Q/W/T Turret | E Sell | +/- Speed | Space Pause | Enter Era\n"
 		+ "B Reinforce | V Effects | A/D Pan | F11 Full",
 		DIM, 13)
 	# The pause help mirrors the canonical keyboard map used for dispatch and onboarding.
@@ -1032,6 +1149,36 @@ func _build_pause_sheet() -> Control:
 	mute_row.name = "MuteRow"
 	column.add_child(mute_row)
 	_pause_buttons["mute"] = _button(mute_row, "", _toggle_mute)
+
+	# Camera scroll speed (issue #234), next to the volume sliders: 25%-400%, live-applied
+	# to the touchpad pan gesture and the wheel, percent label, persisted through the same
+	# preference path as the volumes. The name is the guide's DE/EN word for the setting.
+	var scroll_row := HBoxContainer.new()
+	scroll_row.name = "ScrollRow"
+	scroll_row.add_theme_constant_override("separation", 6)
+	column.add_child(scroll_row)
+	_scroll_speed_name = _label(scroll_row, _scroll_speed_name_text(), INK, 14)
+	_scroll_speed_name.name = "ScrollSpeedName"
+	_scroll_speed_name.custom_minimum_size = Vector2(170, 0)
+	_scroll_speed_slider = HSlider.new()
+	_scroll_speed_slider.name = "ScrollSpeedSlider"
+	_scroll_speed_slider.min_value = PREFS.SCROLL_SPEED_MIN
+	_scroll_speed_slider.max_value = PREFS.SCROLL_SPEED_MAX
+	_scroll_speed_slider.step = 0.05
+	_scroll_speed_slider.custom_minimum_size = Vector2(120, 0)
+	_scroll_speed_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll_row.add_child(_scroll_speed_slider)
+	_scroll_speed_label = _label(scroll_row, "", INK, 14)
+	_scroll_speed_label.name = "ScrollSpeedValue"
+	_scroll_speed_label.custom_minimum_size = Vector2(48, 0)
+	_scroll_speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_scroll_speed_slider.value_changed.connect(func(val: float) -> void:
+		battle.set_scroll_speed(val)
+		_refresh_scroll_speed_label()
+		_persist_preferences())
+	_scroll_speed_slider.drag_ended.connect(func(_changed: bool) -> void:
+		_ui_sound("click")
+		_persist_preferences())
 
 	# The provisional-art stamp is gone from the running game. Provenance did not disappear:
 	# it lives where it is authoritative (game/assets/art_manifest.json, units_manifest.json)
@@ -1087,6 +1234,20 @@ func _add_volume_slider(parent: Node, key: String, title: String) -> void:
 		_persist_preferences())
 
 
+func _scroll_speed_name_text() -> String:
+	## The slider's name in the guide's current language (issue #234): the guide strings are
+	## the project's one DE/EN table, and ensure_loaded() picks the OS language on first use.
+	GuideText.ensure_loaded()
+	return GuideText.t_or("settings.scroll_speed", "Scroll speed")
+
+
+func _refresh_scroll_speed_label() -> void:
+	if _scroll_speed_label == null or battle == null or not is_instance_valid(battle):
+		return
+	GuideText.ensure_loaded()
+	_scroll_speed_label.text = GuideText.pct(battle.scroll_speed)
+
+
 func _refresh_volume_labels() -> void:
 	var sound: AudioDirector = battle.audio()
 	if sound == null:
@@ -1125,6 +1286,11 @@ func _refresh_pause_buttons() -> void:
 				(_volume_sliders[key] as HSlider).set_value_no_signal(float(values[key]))
 		_refresh_volume_labels()
 		_pause_buttons["mute"].text = "Mute: %s" % ("on" if sound.is_muted() else "off")
+	if _scroll_speed_slider != null:
+		_scroll_speed_slider.set_value_no_signal(battle.scroll_speed)
+	if _scroll_speed_name != null:
+		_scroll_speed_name.text = _scroll_speed_name_text()
+	_refresh_scroll_speed_label()
 
 
 func _toggle_shake() -> void:
@@ -1532,18 +1698,15 @@ func _tick_era_banner(delta: float) -> void:
 
 
 func _build_event_log() -> VBoxContainer:
-	## The running log of the match's own announcements: a few lines in the upper HUD
-	## margin, below the lane overview, so it sits on the HUD's edge and never over the
-	## lane or the fighting band (REQ-L01, REQ-L05, spec §4). Anchored to the top edge
-	## rather than to the bottom panel: the bottom panel's top edge is 592 and the ground
-	## line is 580, so anything measured up from it lands in the open lane. From y=50
-	## the four capped lines end by y=105, above the lane's 110 px mark.
-	## It ignores the mouse; there is nothing to click, it only records.
+	## A capped, mouse-transparent HUD zone in the upper margin. _place_corner() owns
+	## its responsive rectangle; clipping is only for overlong individual lines, which
+	## end in an ellipsis rather than growing into other HUD elements.
 	var box := VBoxContainer.new()
 	box.name = "EventLog"
-	box.add_theme_constant_override("separation", 1)
+	box.add_theme_constant_override("separation", 0)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.position = Vector2(OVERVIEW_LEFT, TOP_EDGE_Y + 24.0)
+	box.clip_contents = true
+	box.custom_minimum_size = Vector2(0, EVENT_LOG_HEIGHT)
 	_root.add_child(box)
 	return box
 
@@ -1554,8 +1717,11 @@ func _log_event(text: String) -> void:
 	if _event_log == null or not is_instance_valid(_event_log):
 		return
 	var stamped := "%d:%02d  %s" % [int(battle.match_time) / 60, int(battle.match_time) % 60, text]
-	var line := _label(_event_log, stamped, DIM, 12)
+	var line := _label(_event_log, stamped, DIM, 10)
 	line.name = "EventLine"
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.clip_text = true
+	line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	# Newest on top in the container's visual order too, so what is drawn matches
 	# _event_entries and the docstring.
 	_event_log.move_child(line, 0)
@@ -1750,6 +1916,19 @@ func _input(event: InputEvent) -> void:
 
 
 func _handle_keys() -> void:
+	if _sell_mode_open:
+		if _just_pressed("escape", KEY_ESCAPE):
+			handle_key_code(KEY_ESCAPE)
+			return
+		if _just_pressed("sell", Shortcuts.BINDINGS["sell"]):
+			handle_key_code(Shortcuts.BINDINGS["sell"])
+			return
+		for slot in range(3):
+			var action := "train_%d" % (slot + 1)
+			if _just_pressed(action, Shortcuts.BINDINGS[action]):
+				handle_key_code(Shortcuts.BINDINGS[action])
+				return
+		return
 	# One canonical map owns both polling and dispatch: a key cannot answer to two actions.
 	for action in Shortcuts.BINDINGS:
 		var code: int = Shortcuts.BINDINGS[action]
@@ -1762,6 +1941,8 @@ func handle_key_code(code: int) -> bool:
 	if battle == null:
 		return false
 	_dismiss_first_run_hint()
+	if _sell_mode_open:
+		return _handle_sell_mode_key(code)
 	if code == KEY_ESCAPE and battle.ended:
 		_to_menu()
 		return true
@@ -1787,7 +1968,10 @@ func handle_key_code(code: int) -> bool:
 	if code == Shortcuts.BINDINGS["fullscreen"]:
 		_toggle_fullscreen()
 		return true
-	# Cards print the same 1-4 / Q-W-E declarations used by recruitment data. The map
+	if code == Shortcuts.BINDINGS["sell"]:
+		_sell_turret()
+		return true
+	# Cards print the same 1-4 / Q-W-T declarations used by recruitment data. The map
 	# fixes those keys; checking the live cards catches a data/help drift rather than
 	# silently assigning a different action to a printed key.
 	for slot in range(4):
@@ -1800,6 +1984,17 @@ func handle_key_code(code: int) -> bool:
 			_buy_turret(slot)
 			return true
 	return false
+
+
+func _handle_sell_mode_key(code: int) -> bool:
+	if code == KEY_ESCAPE or code == Shortcuts.BINDINGS["sell"]:
+		_close_sell_mode()
+		return true
+	for slot in range(3):
+		if code == Shortcuts.BINDINGS["train_%d" % (slot + 1)]:
+			_sell_slot(slot)
+			return true
+	return true
 
 
 var _key_state: Dictionary = {}
@@ -1938,10 +2133,185 @@ func _buy_turret(choice: int = 0) -> void:
 		_turret_unlock_ms = now + REPEAT_GUARD_MS
 
 
+func sell_mode_open() -> bool:
+	return _sell_mode_open
+
+
+func sell_mode_entries() -> Array:
+	return _sell_mode_buttons
+
+
+func highlighted_turret() -> Battle.Fighter:
+	return _sell_mode_highlight
+
+
+func set_language(code: String) -> void:
+	HudText.set_language(code)
+	if _sell_mode != null:
+		_sell_mode.get_node("SellModePanel/Column/Title").text = HudText.t("sell.title")
+		_sell_mode.get_node("SellModePanel/Column/Rule").text = HudText.t("sell.rule")
+		_sell_mode.get_node("SellModePanel/Column/Choose").text = HudText.t("sell.choose")
+		_sell_mode.get_node("SellModePanel/Column/CancelButton").text = HudText.t("sell.cancel")
+	if _sell_mode_open:
+		_rebuild_sell_entries()
+	_refresh()
+
+
 func _sell_turret() -> void:
+	if _sell_mode_open:
+		_close_sell_mode()
+	else:
+		_open_sell_mode()
+
+
+func _open_sell_mode() -> void:
 	if _blocked_by_pause():
 		return
-	battle.sell_turret(Battle.SIDE_PLAYER)
+	if battle.ended:
+		_notice.text = "The match is over."
+		_notice_timer = 2.0
+		return
+	var turrets := battle.turrets_of(Battle.SIDE_PLAYER)
+	if turrets.is_empty():
+		_notice.text = HudText.t_or("sell.no_turret", SELL_NO_TURRET)
+		_notice_timer = 2.0
+		return
+	_sell_mode_open = true
+	_sell_mode_resume_processing = battle.is_processing()
+	battle.set_process(false)
+	_sell_mode.visible = true
+	_rebuild_sell_entries()
+	if not _sell_mode_buttons.is_empty():
+		_sell_mode_buttons[0].grab_focus()
+	_ui_sound("click")
+
+
+func _close_sell_mode() -> void:
+	if not _sell_mode_open:
+		return
+	_sell_mode_open = false
+	_sell_mode.visible = false
+	battle.set_process(_sell_mode_resume_processing)
+	_set_sell_highlight(null)
+	_ui_sound("back")
+
+
+func _sell_slot(slot: int) -> void:
+	for button in _sell_mode_buttons:
+		if int(button.get_meta("slot", -1)) == slot:
+			_sell_entry(button)
+			return
+
+
+func _sell_entry(button: Button) -> void:
+	var turret := button.get_meta("turret", null) as Battle.Fighter
+	if turret == null:
+		return
+	var quote := battle.turret_sell_quote(Battle.SIDE_PLAYER, turret)
+	if not bool(quote["ok"]):
+		_notice.text = String(quote["reason"])
+		_notice_timer = 2.0
+		return
+	var credited := float(quote["credited"])
+	if battle.sell_turret(Battle.SIDE_PLAYER, turret):
+		var row: Dictionary = battle.data.structures.get(turret.unit_id, {})
+		_notice.text = HudText.t("sell.sold", {
+			"name": String(row.get("name", turret.unit_id)), "gold": credited})
+		_notice_timer = 2.0
+		_close_sell_mode()
+		_refresh()
+
+
+func _set_sell_highlight(turret: Battle.Fighter) -> void:
+	if _sell_mode_highlight == turret:
+		return
+	if _sell_mode_highlight != null and _sell_mode_highlight.sell_highlight != null \
+			and is_instance_valid(_sell_mode_highlight.sell_highlight):
+		_sell_mode_highlight.sell_highlight.visible = false
+	_sell_mode_highlight = turret
+	if turret != null and turret.sell_highlight != null \
+			and is_instance_valid(turret.sell_highlight):
+		turret.sell_highlight.visible = true
+
+
+func _rebuild_sell_entries() -> void:
+	for child in _sell_mode_list.get_children():
+		_sell_mode_list.remove_child(child)
+		child.queue_free()
+	_sell_mode_buttons.clear()
+	var turrets := battle.turrets_of(Battle.SIDE_PLAYER)
+	turrets.sort_custom(func(a: Battle.Fighter, b: Battle.Fighter) -> bool: return a.slot < b.slot)
+	for turret in turrets:
+		var button := Button.new()
+		button.name = "SellEntry%d" % (turret.slot + 1)
+		button.custom_minimum_size = Vector2(0, 82)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.add_theme_font_size_override("font_size", 16)
+		button.icon = _sell_turret_icon(turret)
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width", 52)
+		button.set_meta("turret", turret)
+		button.set_meta("slot", turret.slot)
+		button.pressed.connect(_sell_entry.bind(button))
+		button.mouse_entered.connect(_set_sell_highlight.bind(turret))
+		button.mouse_exited.connect(_clear_sell_highlight.bind(turret))
+		button.focus_entered.connect(_set_sell_highlight.bind(turret))
+		button.focus_exited.connect(_clear_sell_highlight.bind(turret))
+		_sell_mode_list.add_child(button)
+		_sell_mode_buttons.append(button)
+	_refresh_sell_mode()
+
+
+func _refresh_sell_mode() -> void:
+	if not _sell_mode_open:
+		return
+	var turrets := battle.turrets_of(Battle.SIDE_PLAYER)
+	turrets.sort_custom(func(a: Battle.Fighter, b: Battle.Fighter) -> bool: return a.slot < b.slot)
+	if turrets.is_empty():
+		_close_sell_mode()
+		return
+	if _sell_mode_highlight != null and not turrets.has(_sell_mode_highlight):
+		_set_sell_highlight(null)
+	var changed := turrets.size() != _sell_mode_buttons.size()
+	if not changed:
+		for index in range(turrets.size()):
+			if _sell_mode_buttons[index].get_meta("turret", null) != turrets[index]:
+				changed = true
+				break
+	if changed:
+		_rebuild_sell_entries()
+		return
+	for button in _sell_mode_buttons:
+		var turret := button.get_meta("turret", null) as Battle.Fighter
+		button.text = _sell_entry_text(turret)
+
+
+func _clear_sell_highlight(turret: Battle.Fighter) -> void:
+	if _sell_mode_highlight == turret:
+		_set_sell_highlight(null)
+
+
+func _sell_entry_text(turret: Battle.Fighter) -> String:
+	var row: Dictionary = battle.data.structures.get(turret.unit_id, {})
+	var era_index := int(row.get("era_index", -1))
+	var era: Dictionary = battle.data.era(era_index) if era_index >= 0 else {}
+	var quote := battle.turret_sell_quote(Battle.SIDE_PLAYER, turret)
+	var refund := HudText.t("sell.refund", {"gold": float(quote["credited"])})
+	if float(quote["credited"]) < float(quote["refund"]):
+		refund += " (%s)" % HudText.t("sell.capped")
+	return "[%d] %s\n%s · %s\n%s" % [turret.slot + 1,
+		String(row.get("name", turret.unit_id)), String(era.get("name", "")),
+		HudText.t("sell.slot", {"slot": turret.slot + 1}), refund]
+
+
+func _sell_turret_icon(turret: Battle.Fighter) -> Texture2D:
+	var row: Dictionary = battle.data.structures.get(turret.unit_id, {})
+	var art_era := String(row.get("art_era", ""))
+	var path := "res://assets/structures/turret_%s.png" % art_era
+	if art_era != "" and ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	return null
 
 
 func _upgrade_base() -> void:
@@ -1988,12 +2358,14 @@ func _refresh() -> void:
 	_refresh_base_button()
 	var current_turrets := int(player.get("turrets", 0))
 	_refresh_turret_buttons()
+	_refresh_sell_mode()
 	if _sell_turret_button != null:
-		_sell_turret_button.disabled = current_turrets <= 0
-		# A greyed button that says nothing leaves the player guessing; when no turret is
-		# mounted the tooltip says so instead of only the standing explanation.
-		_sell_turret_button.tooltip_text = SELL_TURRET_TOOLTIP + (
-			" No turret is mounted right now." if current_turrets <= 0 else "")
+		_sell_turret_button.disabled = current_turrets <= 0 and not _sell_mode_open
+		_sell_turret_button.text = HudText.t("sell.button_open") if _sell_mode_open \
+			else HudText.t("sell.button_touch" if touch_ui() else "sell.button")
+		var tip := HudText.t_or("sell.tooltip", SELL_TURRET_TOOLTIP)
+		_sell_turret_button.tooltip_text = tip + ("" if current_turrets > 0 else " "
+			+ HudText.t_or("sell.no_turret", "No turret is mounted right now."))
 	if _player_accent != null:
 		_player_accent.custom_minimum_size = Vector2(
 			8.0 if _accent_flash_timer > 0.0 else 4.0, 0.0)
@@ -2034,7 +2406,17 @@ func _refresh() -> void:
 			_enemy_xp_bar.tooltip_text = "Enemy experience toward the next era: %d/%d XP." % [
 				int(enemy_xp_now), int(enemy_needed_xp)]
 	if _pause_sheet != null:
-		_pause_sheet.visible = snap["paused"] and not _end_panel.visible
+		var modal_pause: bool = snap["paused"] and not _end_panel.visible
+		_pause_sheet.visible = modal_pause
+		_pause_backdrop.visible = modal_pause
+		_event_log.visible = not modal_pause and not _end_panel.visible
+		_era_cue.visible = not modal_pause and not _end_panel.visible \
+			and (_era_cue_timer > 0.0 or _first_run_hint_active)
+		# The opaque sheet crosses the top strip at 720p. Dimming alone would leave
+		# half a status line at its edge, so the top clusters are removed in pause.
+		_status_strip.visible = not modal_pause
+		_overview.visible = not modal_pause
+		_corner.visible = not modal_pause
 		_pause_button.text = "Resume" if snap["paused"] else "Pause"
 	if snap["paused"]:
 		_timer.text += "  PAUSED"
@@ -2352,6 +2734,7 @@ func _on_special_telegraphed(side: int, special_id: String, _positions: Array) -
 
 
 func _on_match_ended(result: String) -> void:
+	_close_sell_mode()
 	_end_panel.visible = true
 	var snap := battle.snapshot()
 	var player: Dictionary = snap["sides"]["player"]

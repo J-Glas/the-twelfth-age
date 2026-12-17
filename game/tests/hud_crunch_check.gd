@@ -63,10 +63,72 @@ func _check_resolution(resolution: Vector2i) -> void:
 		var node := battle.hud.find_child(name, true, false) as Control
 		check(node != null and node.get_global_rect().end.x <= resolution.x,
 			"HUD %s %s stays in viewport" % [resolution, name])
+	await _check_hud_overlap_regression(battle)
 	battle.free()
 	canvas.free()
 	await process_frame
 
+
+func _check_hud_overlap_regression(battle) -> void:
+	# Issue #246: populate the real log, then exercise both states at each canvas size.
+	battle.hud._dismiss_first_run_hint()
+	for index in range(BattleHud.EVENT_LOG_LINES + 2):
+		battle.hud._log_event("Era reached: Test Age %d" % index)
+	battle.hud._era_cue.visible = true
+	battle.hud._era_cue_label.text = "TEST AGE REACHED — SPECIAL UNLOCKED"
+	battle.hud._era_cue_timer = 60.0
+	battle.hud._refresh()
+	await process_frame
+	var log: Control = battle.hud._event_log
+	var cue: Control = battle.hud._era_cue
+	check(log.get_child_count() == BattleHud.EVENT_LOG_LINES,
+		"HUD %s log caps its line count" % _resolution)
+	check(log.clip_contents and log.size.x > 0.0 and log.size.x < _resolution.x,
+		"HUD %s log has a bounded HUD zone" % _resolution, str(log.get_global_rect()))
+	for name in ["StatusStrip", "Overview", "CornerControls", "BottomBar"]:
+		var control := battle.hud.find_child(name, true, false) as Control
+		check(control != null and not log.get_global_rect().intersects(control.get_global_rect()),
+			"HUD %s log does not overlap %s" % [_resolution, name], str(log.get_global_rect()))
+	check(cue.get_global_rect().end.y <= battle.hud._status_strip.get_global_rect().position.y,
+		"HUD %s cue stays above the status strip" % _resolution)
+	var sell: Button = battle.hud._sell_turret_button
+	check(sell != null and sell.get_global_rect().position.y >= log.get_global_rect().end.y,
+		"HUD %s sell control stays below the event log" % _resolution)
+
+	battle.toggle_pause()
+	battle.hud._refresh()
+	await process_frame
+	var pause: Control = battle.hud._pause_sheet
+	var backdrop := battle.hud._root.get_node_or_null("PauseBackdrop") as Control
+	check(pause.visible and backdrop != null and backdrop.visible,
+		"HUD %s pause shows a topmost dim backdrop" % _resolution)
+	check(backdrop != null and backdrop.get_global_rect() == Rect2(Vector2.ZERO, Vector2(_resolution)),
+		"HUD %s pause backdrop covers the viewport" % _resolution)
+	check(backdrop != null and backdrop.get_index() > battle.hud._event_log.get_index()
+		and backdrop.get_index() > cue.get_index() and pause.get_index() > backdrop.get_index(),
+		"HUD %s pause sheet renders above backdrop, log and cue" % _resolution)
+	check(not log.is_visible_in_tree() and not cue.is_visible_in_tree(),
+		"HUD %s pause hides log and cue pixels" % _resolution)
+	check(not battle.hud._status_strip.is_visible_in_tree()
+		and not battle.hud._overview.is_visible_in_tree()
+		and not battle.hud._corner.is_visible_in_tree(),
+		"HUD %s pause removes top HUD text at sheet edges" % _resolution)
+	var pause_labels := pause.find_children("*", "Label", true, false)
+	var unclipped := true
+	for label in pause_labels:
+		var control := label as Control
+		unclipped = unclipped and pause.get_global_rect().encloses(control.get_global_rect())
+	check(unclipped, "HUD %s pause text stays inside the topmost sheet" % _resolution)
+
+	battle.toggle_pause()
+	battle.hud._refresh()
+	await process_frame
+	check(backdrop != null and not backdrop.visible and not pause.visible
+		and log.is_visible_in_tree() and cue.is_visible_in_tree()
+		and battle.hud._status_strip.is_visible_in_tree()
+		and battle.hud._overview.is_visible_in_tree()
+		and battle.hud._corner.is_visible_in_tree(),
+		"HUD %s resume restores the log and cue without the backdrop" % _resolution)
 
 func _check_bounds(node: Node, viewport: Rect2) -> void:
 	if node is Control:
@@ -171,13 +233,14 @@ func _check_live_key_contract() -> void:
 	battle.set_process(false)
 	battle.hud.set_process(false)
 	check(BattleHud.FIRST_RUN_HINT.contains("1-4 train")
-		and BattleHud.FIRST_RUN_HINT.contains("Q/W/E turret")
+		and BattleHud.FIRST_RUN_HINT.contains("Q/W/T turret")
+		and BattleHud.FIRST_RUN_HINT.contains("E sell")
 		and BattleHud.FIRST_RUN_HINT.contains("Space pause")
 		and BattleHud.FIRST_RUN_HINT.contains("Enter era"), "first-run hint uses canonical controls")
 	var keys_hint := battle.hud.find_child("KeysHint", true, false) as Label
 	check(keys_hint != null and keys_hint.text.contains("1-4 Train")
-		and keys_hint.text.contains("Q/W/E Turret") and keys_hint.text.contains("Space Pause")
-		and keys_hint.text.contains("Enter Era"),
+		and keys_hint.text.contains("Q/W/T Turret") and keys_hint.text.contains("E Sell")
+		and keys_hint.text.contains("Space Pause") and keys_hint.text.contains("Enter Era"),
 		"pause-sheet key hint uses canonical controls")
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 10000.0
 	battle.economy[Battle.SIDE_PLAYER]["experience"] = 10000.0
@@ -191,16 +254,20 @@ func _check_live_key_contract() -> void:
 
 	for slot in range(3):
 		battle.hud._turret_unlock_ms = 0
-		await _press_key(battle.hud, [KEY_Q, KEY_W, KEY_E][slot])
+		await _press_key(battle.hud, [KEY_Q, KEY_W, KEY_T][slot])
 		check(battle.turrets_of(Battle.SIDE_PLAYER).size() == slot + 1,
-			"live key %s buys turret choice %d" % [["Q", "W", "E"][slot], slot])
+			"live key %s buys turret choice %d" % [["Q", "W", "T"][slot], slot])
 
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 200.0
 	var supplies_before := battle.supplies(Battle.SIDE_PLAYER)
-	battle.hud._sell_turret()
+	await _press_key(battle.hud, KEY_E)
+	check(battle.hud.sell_mode_open() and battle.turrets_of(Battle.SIDE_PLAYER).size() == 3
+		and is_equal_approx(battle.supplies(Battle.SIDE_PLAYER), supplies_before),
+		"live E opens sell mode without selling")
+	await _press_key(battle.hud, KEY_1)
 	check(battle.turrets_of(Battle.SIDE_PLAYER).size() == 2,
-		"sell action removes the oldest mounted turret")
-	check(battle.supplies(Battle.SIDE_PLAYER) > supplies_before, "sell action refunds turret gold")
+		"live 1 sells exactly the first mounted turret")
+	check(battle.supplies(Battle.SIDE_PLAYER) > supplies_before, "targeted sale refunds turret gold")
 
 	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 2300.0)
 	battle.economy[Battle.SIDE_PLAYER]["special_cooldown"] = 0.0

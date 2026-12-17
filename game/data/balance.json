@@ -40,11 +40,7 @@
   "camera_edge_px": 64,
   "camera_edge_fraction": 0.045,
   "camera_pan_speed": 900,
-  "turret_slot_offset": 44,
-  "turret_slot_spacing": 28,
-  "turret_mount_height": 16,
-  "turret_mount_stack": 72,
-  "turret_draw_scale": 0.75,
+  "turret_combat_offsets": [44, 16, -12],
   "turret_max_slots": 3,
   "unit_display_height": 128,
   "unit_radius": 40,
@@ -140,10 +136,10 @@
   "_about": "AI tuning. The AI uses the same purchase and era rules as the player (D52); only this policy differs. `hesitation_chance` makes two otherwise identical AIs diverge instead of trading units at the exact midpoint until the time limit."
  },
  "animation": {
-  "_about": "Playback speeds for the cycles whose timing is a free choice, as multiples of the manifest's frames_per_second. The attack cycle is deliberately absent: its duration is the unit's own attack_interval, so the swing ends exactly when the unit may strike again (REQ-G05). blend_seconds only fades the outgoing visual frame; it never changes cycle speed or combat timing.",
+  "_about": "Playback speeds for free-timed cycles use multiples of the manifest's frames_per_second. Walk frame rate is derived from move_speed / walk_stride_length so the feet track the ground. The attack cycle is deliberately absent: its duration is the unit's own attack_interval, so the swing ends exactly when the unit may strike again (REQ-G05). blend_seconds only fades the outgoing visual frame; it never changes cycle speed or combat timing.",
   "blend_seconds": 0.12,
   "idle_speed_scale": 0.6,
-  "walk_speed_scale": 1.2,
+  "walk_stride_length": 64,
   "hit_speed_scale": 1.0,
   "death_speed_scale": 0.8
  },
@@ -339,7 +335,7 @@
   "cost_spread_minimum": 2.0
  },
  "recruitment": {
-  "_about": "The recruitment bar explains itself (REQ-I03): each card names its unit, states the cost it costs, draws its role as characters and names the key that trains it. `shortcut_keys` is one declared key per card, read in roster order, so no two cards on the bar can share one; it holds exactly four: the crunch contract assigns one key per card (1-4). `turret_shortcut_keys` declares one key per turret choice of the current era (Q/W/E), read in `turrets` order. `role_glyphs` maps a unit's role to the characters drawn on its card, so the role reads without an image and without depending on colour. `siege_splash_radius` is what makes a ranged row read as siege: a unit whose splash reaches that radius damages an area, and the card says so instead of calling it ranged. `card_min_width` is the width one card asks for, and `available_text` is what an affordable card says in the place where an unavailable one states its reason.",
+  "_about": "The recruitment bar explains itself (REQ-I03): each card names its unit, states the cost it costs, draws its role as characters and names the key that trains it. `shortcut_keys` is one declared key per card, read in roster order, so no two cards on the bar can share one; it holds exactly four: the crunch contract assigns one key per card (1-4). `turret_shortcut_keys` declares one key per turret choice of the current era (Q/W/T), read in `turrets` order; E opens the turret sell-choice sheet (issue #244). `role_glyphs` maps a unit's role to the characters drawn on its card, so the role reads without an image and without depending on colour. `siege_splash_radius` is what makes a ranged row read as siege: a unit whose splash reaches that radius damages an area, and the card says so instead of calling it ranged. `card_min_width` is the width one card asks for, and `available_text` is what an affordable card says in the place where an unavailable one states its reason.",
   "shortcut_keys": [
    "1",
    "2",
@@ -349,7 +345,7 @@
   "turret_shortcut_keys": [
    "Q",
    "W",
-   "E"
+   "T"
   ],
   "role_labels": {
    "_about": "What a role is called on a card and in the status line (Melee / Skirmisher / Ranged / Heavy). The id stays `siege` because it is the data key the combat matrix, the glyph table and the golden match fingerprint read; this table is the display name for that id. The card used to print the raw id, so the interface said 'siege' where the spec says Heavy - the same leak the guide's role labels had.",
@@ -385,9 +381,10 @@
   "era_warning_seconds": 2.0
  },
  "visuals": {
-  "_about": "The visual settings a match starts with. They are options, not rules: the field shakes, flashes and throws dust because these say so, and turning one off changes nothing a hit box, a roll or a health pool depends on (REQ-L04). screen_shake, hit_flash and projectile_trails are on/off; shake_scale and particle_scale multiply, so a player who wants a calmer field can turn the motion down without losing what a hit tells them.",
+  "_about": "The visual settings a match starts with. They are options, not rules: the field shakes, flashes and throws dust because these say so, and turning one off changes nothing a hit box, a roll or a health pool depends on (REQ-L04). screen_shake, hit_flash and projectile_trails are on/off; shake_scale and particle_scale multiply, and heavy_step_shake_px is the subtle mega-footfall impulse, so a player who wants a calmer field can turn the motion down without losing what a hit tells them.",
   "screen_shake": true,
   "shake_scale": 1.0,
+  "heavy_step_shake_px": 0.65,
   "hit_flash": true,
   "projectile_trails": true,
   "particle_scale": 1.0

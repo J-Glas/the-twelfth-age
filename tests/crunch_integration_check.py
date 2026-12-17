@@ -16,7 +16,7 @@ Contract checked (order given for owner acceptance 2026-12-17):
 
 * speed steps 1.00-4.00 in 0.25 via ``set_game_speed(float)`` in battle.gd;
 * 4 units per age across all 12 ages;
-* shortcuts: 1-4 units, Q/W/E turrets, +/- speed, Space pause, Enter evolve;
+* shortcuts: 1-4 units, Q/W/T turrets, E sell, +/- speed, Space pause, Enter evolve;
 * HUD cost badge vs shortcut keycap are visually distinct elements;
 * HUD layout bounds: the contract (4-card) roster fits the bottom panel at
   the declared viewport without dropping below the card minimum width;
@@ -54,7 +54,7 @@ SPEED_MIN = 1.0
 SPEED_MAX = 4.0
 SPEED_STEP = 0.25
 EXPECTED_UNIT_KEYS = ["1", "2", "3", "4"]
-EXPECTED_TURRET_KEYS = ["Q", "W", "E"]
+EXPECTED_TURRET_KEYS = ["Q", "W", "T"]
 
 
 def expected_speed_steps() -> list[float]:
@@ -329,8 +329,8 @@ def evaluate_shortcuts(balance: dict, hud_src: str, shortcuts_src: str = "") -> 
     if shortcuts_src:
         expected_bindings = {
             "train_1": "KEY_1", "train_2": "KEY_2", "train_3": "KEY_3", "train_4": "KEY_4",
-            "turret_1": "KEY_Q", "turret_2": "KEY_W", "turret_3": "KEY_E",
-            "pause": "KEY_SPACE", "advance": "KEY_ENTER",
+            "turret_1": "KEY_Q", "turret_2": "KEY_W", "turret_3": "KEY_T",
+            "sell": "KEY_E", "pause": "KEY_SPACE", "advance": "KEY_ENTER",
         }
         bound_tokens = re.findall(r'"([^"]+)"\s*:\s*(KEY_[A-Z0-9_]+)', shortcuts_src)
         bindings = dict(bound_tokens)
@@ -363,8 +363,9 @@ def evaluate_shortcuts(balance: dict, hud_src: str, shortcuts_src: str = "") -> 
         speed_down = _action_branch(body, "speed_down")
         if "_adjust_speed(-1)" not in speed_down and "set_game_speed" not in speed_down:
             failures.append("speed-down action does not call the speed API")
-        if "_sell_turret" in body or re.search(r"\bsell_turret\b", body):
-            failures.append("turret key E shares dispatch with sell_turret")
+        sell = _action_branch(body, "sell")
+        if "_sell_turret" not in sell:
+            failures.append("E action does not open the turret sell-choice sheet")
         return _result(failures)
 
     space = _windows_after(hud_src, ["KEY_SPACE"])
@@ -390,10 +391,13 @@ def evaluate_shortcuts(balance: dict, hud_src: str, shortcuts_src: str = "") -> 
     elif "set_game_speed" not in minus:
         failures.append("speed-down key does not call set_game_speed")
 
-    if "E" in turret_keys:
-        e_window = _windows_after(hud_src, ["KEY_E"])
-        if "_sell_turret" in e_window or re.search(r"\bsell_turret\b", e_window):
-            failures.append("KEY_E also sells a turret, conflicting with turret key E")
+    if "T" in turret_keys:
+        t_window = _windows_after(hud_src, ["KEY_T"])
+        if "_buy_turret" not in t_window:
+            failures.append("KEY_T does not buy the third turret choice")
+    e_window = _windows_after(hud_src, ["KEY_E"])
+    if "_sell_turret" not in e_window:
+        failures.append("KEY_E does not open the turret sell-choice sheet")
     return _result(failures)
 
 

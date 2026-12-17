@@ -43,8 +43,8 @@ in `docs/release/RELEASE_BLOCKERS.md`.
 | Mouse at the left/right screen edge | Pan the camera |
 | Drag the battlefield with a mouse button | Pan the camera |
 | Click or drag on the lane overview strip | Jump the camera along the lane |
-| `Q`, `W`, `E` | Buy the current era's three turret choices |
-| Click or tap Sell | Sell a turret for a partial refund |
+| `Q`, `W`, `T` | Buy the current era's three turret choices |
+| `E` or Click/tap Sell | Open the turret sell-choice sheet |
 | `Space` | Pause/resume |
 | `-` / `+` | Decrease / increase playback speed in 0.25 steps (1.00x–4.00x) |
 | `Enter` | Advance to the next era |

@@ -91,6 +91,9 @@ class Fighter extends RefCounted:
 	var attack_range: float = 0.0
 	var attack_interval: float = 1.0
 	var move_speed: float = 0.0
+	var stride_length: float = 64.0
+	var heavy_steps: bool = false
+	var footstep_x: float = 0.0
 	var projectile: bool = false
 	var projectile_speed: float = 0.0
 	var splash_radius: float = 0.0
@@ -163,6 +166,7 @@ class Fighter extends RefCounted:
 	var hp_full_width: float = 0.0
 	var hp_hide_when_full: bool = false
 	var art_sprite: Sprite2D = null
+	var sell_highlight: Line2D = null
 	var body_poly: Polygon2D = null
 	var damage_overlay: Polygon2D = null
 	var base_label: Label = null
@@ -335,6 +339,16 @@ var flash_enabled: bool = true
 var trail_enabled: bool = true
 var particle_scale: float = 1.0
 var fullscreen: bool = false
+## Camera scrolling by touchpad gesture and wheel (issue #234). A pan-gesture delta unit
+## moves the camera PAN_GESTURE_PX_PER_UNIT px at 100% speed: the pre-fix build used a bare
+## 2.5 px per unit, which the owner measured as far too slow for a two-finger swipe, so the
+## new base is eight times that and the persisted scroll_speed (25%-400%, default 100%)
+## scales it. Dragging stays 1:1 on purpose: a grabbed field follows the cursor exactly,
+## and a multiplier there would make the world outrun the pointer. Wheel steps use
+## WHEEL_PX_PER_STEP at 100%, under the same multiplier.
+const PAN_GESTURE_PX_PER_UNIT := 20.0
+const WHEEL_PX_PER_STEP := 120.0
+var scroll_speed: float = 1.0
 var _dragging_camera: bool = false
 var _drag_last_x: float = 0.0
 var pending_specials: Array = []
@@ -471,6 +485,8 @@ func setup(options: Dictionary = {}) -> void:
 		"trail_enabled", visuals.get("projectile_trails", true))))
 	particle_scale = float(options.get("particles", visuals.get("particle_scale", 1.0)))
 	fullscreen = bool(options.get("fullscreen", _loaded_settings.get("fullscreen", false)))
+	scroll_speed = PresentationSettings.clamp_scroll_speed(float(options.get("scroll_speed",
+		_loaded_settings.get("scroll_speed", PresentationSettings.DEFAULT_SCROLL_SPEED))))
 	_dragging_camera = false
 	_clear_pending_specials()
 	_clear_fading_trails()
@@ -740,8 +756,10 @@ func _pan_from_input(delta: float, mouse_override: Vector2 = Vector2(-9999.0, -9
 		view_override: Vector2 = Vector2.ZERO) -> void:
 	## Three ways to move the view, because a lane twice the window's width is only usable if
 	## looking down it costs nothing: A/D and the arrow keys, the mouse held at an edge, and the
-	## overview strip in the HUD (which calls set_camera_x directly). The overrides exist for
-	## the headless camera suite, which cannot move a real pointer; production calls pass none.
+	## overview strip in the HUD (which calls set_camera_x directly). Live edge-panning is
+	## suppressed while a click-drag is active, so a held cursor dragged into an edge zone
+	## cannot pan against the drag. The overrides exist for the headless camera suite, which
+	## cannot move a real pointer; production calls pass none.
 	if paused or ended:
 		return
 	var speed := float(_bounds.get("camera_pan_speed", 900.0))
@@ -755,7 +773,7 @@ func _pan_from_input(delta: float, mouse_override: Vector2 = Vector2(-9999.0, -9
 		if view == Vector2.ZERO and is_inside_tree():
 			view = get_viewport().get_visible_rect().size
 		direction += edge_pan_direction(mouse_override, view)
-	elif is_inside_tree():
+	elif not _dragging_camera and is_inside_tree():
 		direction += edge_pan_direction(get_viewport().get_mouse_position(),
 			get_viewport().get_visible_rect().size)
 	direction = clampf(direction, -1.0, 1.0)
@@ -1472,20 +1490,24 @@ func _free_turret_slot(side: int) -> int:
 
 
 func _turret_mount(side: int, slot: int) -> Vector2:
-	## Where a turret stands: on a slot of its own base tower, never on the lane in front of
-	## it (BETA_DECISIONS.md, Bases & Turrets). The slots stack up the tower and step back
-	## toward it, so a second turret stands above and behind the first instead of beside it.
-	## `x` is the body's place on the lane and decides what it can reach; `y` is the drawing
-	## only. Both numbers are data, so the stack can move without a rule moving with it.
+	## Presentation only: the era declares three feet on its base artwork in local pixels.
+	## The enemy uses the same slots with x mirrored around its base; combat reach keeps its
+	## own legacy lane offsets in `_turret_combat_x`, so moving the art cannot retune a match.
+	var mounts: Array = data.era(era_index(side)).get("turret_mounts", [])
+	var point: Array = mounts[clampi(slot, 0, mounts.size() - 1)]
 	var base_x: float = float(_bounds.get("player_base_x" if side == SIDE_PLAYER
 		else "enemy_base_x", 92))
 	var direction := 1.0 if side == SIDE_PLAYER else -1.0
-	var offset := float(_bounds.get("turret_slot_offset", 44))
-	var spacing := float(_bounds.get("turret_slot_spacing", 28))
-	var ground := float(_bounds.get("turret_mount_height", 44))
-	var stack := float(_bounds.get("turret_mount_stack", 58))
-	return Vector2(base_x + direction * (offset - spacing * float(slot)),
-		_ground_y - ground - stack * float(slot))
+	return Vector2(base_x + direction * float(point[0]), _ground_y + float(point[1]))
+
+
+func _turret_combat_x(side: int, slot: int) -> float:
+	## The original lane positions are gameplay data, independent of where the turret is drawn.
+	var offsets: Array = _bounds.get("turret_combat_offsets", [44, 16, -12])
+	var base_x: float = float(_bounds.get("player_base_x" if side == SIDE_PLAYER
+		else "enemy_base_x", 92))
+	var direction := 1.0 if side == SIDE_PLAYER else -1.0
+	return base_x + direction * float(offsets[clampi(slot, 0, offsets.size() - 1)])
 
 
 func buy_turret(side: int, choice: int = 0) -> bool:
@@ -1502,35 +1524,79 @@ func buy_turret(side: int, choice: int = 0) -> bool:
 	return true
 
 
-func _can_sell_turret(side: int) -> Dictionary:
-	if ended:
-		return {"ok": false, "reason": "match over"}
-	if paused:
-		return {"ok": false, "reason": "paused"}
-	if turrets_of(side).is_empty():
-		return {"ok": false, "reason": "no turret to sell"}
-	return {"ok": true, "reason": ""}
-
-
-func sell_turret(side: int) -> bool:
-	var check := _can_sell_turret(side)
-	if not bool(check["ok"]):
-		refused.emit(side, String(check["reason"]))
-		return false
+func _oldest_turret(side: int) -> Fighter:
+	## The legacy no-target choice: oldest era first, then the highest occupied slot,
+	## which is the oldest purchase inside that era. The HUD always passes a target;
+	## this remains for scripted callers and preserves the former AI/smoke behaviour.
 	var living := turrets_of(side)
-	var chosen: Fighter = living[living.size() - 1]
-	var chosen_era := int(data.structures.get(chosen.unit_id, {}).get("era_index", 0))
-	for t in living:
-		var era_idx := int(data.structures.get(t.unit_id, {}).get("era_index", 0))
-		if era_idx < chosen_era or (era_idx == chosen_era and t.slot > chosen.slot):
-			chosen = t
+	var chosen: Fighter = null
+	var chosen_era := 0
+	for turret in living:
+		var era_idx := int(data.structures.get(turret.unit_id, {}).get("era_index", 0))
+		if chosen == null or era_idx < chosen_era \
+				or (era_idx == chosen_era and turret.slot > chosen.slot):
+			chosen = turret
 			chosen_era = era_idx
+	return chosen
+
+
+func _turret_for_ref(side: int, turret_ref) -> Fighter:
+	## Resolve the public targeted-sell handle. A Fighter is exact; an integer is
+	## the mounted slot; a string accepts the turret id, uid, or numeric slot.
+	for turret in turrets_of(side):
+		if turret_ref is Fighter:
+			if turret == turret_ref:
+				return turret
+		elif typeof(turret_ref) == TYPE_INT or typeof(turret_ref) == TYPE_FLOAT:
+			if turret.slot == int(turret_ref):
+				return turret
+		elif turret_ref is String:
+			var ref := String(turret_ref)
+			if ref == turret.unit_id or ref == str(turret.uid):
+				return turret
+			if ref.is_valid_int() and turret.slot == int(ref):
+				return turret
+	return null
+
+
+func turret_sell_quote(side: int, turret_ref = null) -> Dictionary:
+	## The one refund calculation used by both the HUD and the sale. `refund` is
+	## the 50% rule; `credited` is the whole gold that can still fit under the cap.
+	## Returning both lets the HUD explain a cap-limited sale without re-deciding it.
+	if ended:
+		return {"ok": false, "reason": "match over", "turret": null,
+			"refund": 0.0, "credited": 0.0}
+	if paused:
+		return {"ok": false, "reason": "paused", "turret": null,
+			"refund": 0.0, "credited": 0.0}
+	var chosen := _turret_for_ref(side, turret_ref) if turret_ref != null \
+		else _oldest_turret(side)
+	if chosen == null:
+		return {"ok": false, "reason": "no turret to sell", "turret": null,
+			"refund": 0.0, "credited": 0.0}
 	var cost := float(data.structures.get(chosen.unit_id, {}).get("cost", 0.0))
 	var refund := roundf(cost * 0.5)
 	var cap := float(data.balance.get("economy", {}).get("supply_cap", 900))
-	economy[side]["supplies"] = minf(cap, supplies(side) + refund)
-	if side == SIDE_PLAYER and refund > 0.0:
-		_fx.spawn_reward_popup(chosen, refund, 0.0)
+	var room := maxf(0.0, floorf(cap - supplies(side) + 0.0001))
+	return {"ok": true, "reason": "", "turret": chosen, "refund": refund,
+		"credited": minf(refund, room)}
+
+
+func _can_sell_turret(side: int, turret_ref = null) -> Dictionary:
+	var quote := turret_sell_quote(side, turret_ref)
+	return {"ok": bool(quote["ok"]), "reason": String(quote["reason"])}
+
+
+func sell_turret(side: int, turret_ref = null) -> bool:
+	var quote := turret_sell_quote(side, turret_ref)
+	if not bool(quote["ok"]):
+		refused.emit(side, String(quote["reason"]))
+		return false
+	var chosen: Fighter = quote["turret"]
+	var credited := float(quote["credited"])
+	economy[side]["supplies"] = supplies(side) + credited
+	if side == SIDE_PLAYER and credited > 0.0:
+		_fx.spawn_reward_popup(chosen, credited, 0.0)
 	_remove(chosen)
 	if _audio != null:
 		_audio.play("collect", 0.02)
@@ -1579,8 +1645,15 @@ func save_preferences() -> bool:
 		"sfx_volume": _audio.sfx_volume,
 		"ambience_volume": _audio.ambience_volume,
 		"music_volume": _audio.music_volume,
+		"scroll_speed": scroll_speed,
 	}, true)
 	return PresentationSettings.write(prefs, _settings_path)
+
+
+func set_scroll_speed(value: float) -> void:
+	## The pause-sheet slider's one entry point (issue #234): clamps to the 25%-400% range
+	## PresentationSettings owns, so the slider, the profile file and this field agree.
+	scroll_speed = PresentationSettings.clamp_scroll_speed(value)
 
 
 func set_reduced_motion(value: bool) -> void:
@@ -1897,15 +1970,60 @@ func _unhandled_input(event: InputEvent) -> void:
 				if is_inside_tree():
 					get_viewport().set_input_as_handled()
 				return
+	# Click-drag panning is NOT handled here: it lives in _input (below), which runs before
+	# the GUI, so a battlefield press starts a drag even if a Control later consumes the
+	# event. Handling it in both places would let the second delivery re-decide the HUD
+	# gate with post-GUI hover state and cancel a drag _input had correctly started.
+
+
+func _input(event: InputEvent) -> void:
+	## Camera input that must survive GUI consumption (issue #234): on the owner's macOS
+	## playtest the press never reached _unhandled_input, so click-drag did nothing while
+	## the old direct-call test passed. _input runs before every Control, so a battlefield
+	## press always starts a drag here; a press starting on the HUD or an interactive
+	## control is refused by _drag_start_on_hud and the GUI still receives the event
+	## untouched, so cards and buttons keep working. The pan gesture and the wheel live
+	## here only (not also in _unhandled_input) so one event cannot pan twice.
+	if paused or ended:
+		_dragging_camera = false
+		return
+	_handle_camera_drag(event)
+	if event is InputEventPanGesture:
+		var gesture := event as InputEventPanGesture
+		# The lane scrolls horizontally, so the dominant axis wins: a horizontal swipe
+		# pans by delta.x, a vertical two-finger scroll by delta.y. Godot's
+		# DisplayServers already negate raw trackpad motion into scroll-offset sign
+		# (+delta.x = scroll right / swipe fingers left under Natural Scrolling,
+		# +delta.y = scroll down / swipe fingers up), matching ScrollContainer and
+		# MOUSE_BUTTON_WHEEL_DOWN, so the dominant axis pans camera-positive as-is.
+		var amount := gesture.delta.x if absf(gesture.delta.x) >= absf(gesture.delta.y) \
+			else gesture.delta.y
+		pan_camera(amount * PAN_GESTURE_PX_PER_UNIT * scroll_speed)
+	elif event is InputEventMouseButton:
+		var wheel := event as InputEventMouseButton
+		if wheel.pressed and wheel.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN,
+				MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+			var step := absf(wheel.factor) if wheel.factor != 0.0 else 1.0
+			var direction := 1.0 if wheel.button_index in [MOUSE_BUTTON_WHEEL_DOWN,
+				MOUSE_BUTTON_WHEEL_RIGHT] else -1.0
+			pan_camera(direction * step * WHEEL_PX_PER_STEP * scroll_speed)
+
+
+func _handle_camera_drag(event: InputEvent) -> void:
+	## The drag state machine, called only from _input (issue #234): the press decides the
+	## HUD gate once, with the hover state the pointer actually arrived with.
 	if paused or ended:
 		_dragging_camera = false
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_RIGHT]:
-			_dragging_camera = mb.pressed
 			if mb.pressed:
-				_drag_last_x = mb.position.x
+				_dragging_camera = not _drag_start_on_hud(mb.position)
+				if _dragging_camera:
+					_drag_last_x = mb.position.x
+			else:
+				_dragging_camera = false
 	elif event is InputEventMouseMotion and _dragging_camera:
 		var mm := event as InputEventMouseMotion
 		var drag_mask := MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_MIDDLE | MOUSE_BUTTON_MASK_RIGHT
@@ -1914,7 +2032,47 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		var dx := mm.position.x - _drag_last_x
 		_drag_last_x = mm.position.x
-		pan_camera(-dx)
+		if dx != 0.0:
+			pan_camera(-dx)
+
+
+func _drag_start_on_hud(pos: Vector2) -> bool:
+	## True when a press at `pos` belongs to the HUD, so it must train/click instead of
+	## starting a camera drag (issue #234). Three layers, cheapest last: the HUD's own
+	## placed rectangles (bottom bar, status strip, corner controls, overview, and the
+	## pause/end sheets while visible); the viewport's hovered control, which catches any
+	## interactive widget anywhere (a card, a slider, a passive container such as the
+	## corner row that used to let the press fall through and pan); and authored geometry
+	## scaled to the real view, which still answers on the first frame before layout has
+	## settled and when there is no HUD at all. The battlefield itself is none of these.
+	if hud != null and is_instance_valid(hud) and hud.contains_screen_point(pos):
+		return true
+	if is_inside_tree():
+		var hovered := get_viewport().gui_get_hovered_control()
+		if hovered != null and hovered.is_visible_in_tree() \
+				and hovered.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			return true
+	var view := Vector2(float(ProjectSettings.get_setting("display/window/size/viewport_width", 1280)),
+		float(ProjectSettings.get_setting("display/window/size/viewport_height", 720)))
+	if is_inside_tree():
+		var measured := get_viewport().get_visible_rect().size
+		if measured.x > 0.0 and measured.y > 0.0:
+			view = measured
+	if view.x <= 0.0 or view.y <= 0.0:
+		return false
+	var design_height := maxf(float(_bounds.get("height", 720)), 1.0)
+	var design_width := maxf(float(ProjectSettings.get_setting(
+		"display/window/size/viewport_width", 1280)), 1.0)
+	# Bottom panel zone: the same scaling edge_pan_direction uses for the HUD panel.
+	if pos.y >= view.y * hud_panel_box().x / design_height:
+		return true
+	# Top band: status strip (authored x 10..670, y 26..145) plus the full-width strip of
+	# overview/corner controls above it (authored y <= 70).
+	if pos.y <= view.y * 70.0 / design_height:
+		return true
+	if pos.x <= view.x * 670.0 / design_width and pos.y <= view.y * 145.0 / design_height:
+		return true
+	return false
 
 
 func _tick_economy(delta: float) -> void:
@@ -2169,10 +2327,13 @@ func _release_attack(attacker: Fighter) -> void:
 			attacker.base_followup_multiplier > 1.0 and target.kind == "base" and not charged
 		)
 		var multiplier := attacker.base_followup_multiplier if charged else 1.0
+		var origin := _shot_origin(attacker)
 		projectiles.append({
 			"side": attacker.side,
 			"x": attacker.x,
-			"y": _shot_height(attacker),
+			"draw_x": origin.x,
+			"origin_x": attacker.x,
+			"y": origin.y,
 			"target": target,
 			"attacker": attacker,
 			"speed": attacker.projectile_speed,
@@ -2202,6 +2363,14 @@ func _projectile_height() -> float:
 	## A shot leaves the hand at one height for every body: the lane is level, so a per-side
 	## value would be a constant that lies about being a calculation.
 	return _ground_y - 78.0
+
+
+func _shot_origin(attacker: Fighter) -> Vector2:
+	## Visual launch point only. Combat keeps the turret's legacy lane position in `x`, while
+	## the projectile and muzzle leave the barrel drawn on the era's mount anchor.
+	if attacker.kind == "turret":
+		return Vector2(_turret_mount(attacker.side, attacker.slot).x, _shot_height(attacker))
+	return Vector2(attacker.x, _shot_height(attacker))
 
 
 func _shot_height(attacker: Fighter) -> float:
@@ -2291,7 +2460,7 @@ func _build_projectile_view(attacker: Fighter) -> Node2D:
 		trail.points = PackedVector2Array()
 		_projectile_layer.add_child(trail)
 		arrow.set_meta("trail", trail)
-	arrow.position = Vector2(attacker.x, _shot_height(attacker))
+	arrow.position = _shot_origin(attacker)
 	_projectile_layer.add_child(arrow)
 	return arrow
 
@@ -2322,13 +2491,21 @@ func _tick_projectiles(delta: float) -> void:
 				break
 			continue
 		if p["node"] != null:
-			p["node"].position = Vector2(p["x"], float(p["y"]))
+			# The barrel can sit off the legacy combat lane. Keep that presentation
+			# offset at launch, then decay it with the remaining flight distance so
+			# the visible shot meets the target when the simulation hit occurs.
+			var travel := absf(float(target.x) - float(p.get("origin_x", p["x"])))
+			var remaining := absf(float(target.x) - float(p["x"]))
+			var offset := float(p.get("draw_x", p["x"])) - float(p.get("origin_x", p["x"]))
+			var drawn_x := float(p["x"]) + offset * clampf(
+				remaining / maxf(travel, 0.001), 0.0, 1.0)
+			p["node"].position = Vector2(drawn_x, float(p["y"]))
 			var trail = p["node"].get_meta("trail", null)
 			if trail != null and is_instance_valid(trail):
 				# add_point/remove_point mutate the Line2D in place; reading `points` first
 				# would copy the whole PackedVector2Array once per projectile per frame.
 				var line := trail as Line2D
-				line.add_point(Vector2(p["x"], float(p["y"])))
+				line.add_point(Vector2(drawn_x, float(p["y"])))
 				while line.get_point_count() > 10:
 					line.remove_point(0)
 	for p in done:
@@ -2366,7 +2543,8 @@ func _clear_fading_trails() -> void:
 
 func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 		splash: float = 0.0, attack_type: String = "") -> void:
-	if target == null or not target.alive:
+	if target == null or not target.alive or target.kind == "turret":
+		# Mounted turrets are indestructible defensive support (owner order 2026-12-15).
 		return
 	# What this blow counts as against what the target's body counts as (REQ-H07). The
 	# multiplier is data, and on the delivered roster it is the identity for every pair, so
@@ -2400,7 +2578,7 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 			# hits the attacker's own line: a grenadier that damages its own units is a
 			# defect, and it is also how the splash experience came to count damage that
 			# was never dealt to an opponent (REQ-H01).
-			if e == target or not e.alive or e.side == attacker_side:
+			if e == target or not e.alive or e.side == attacker_side or e.kind == "turret":
 				continue
 			if abs(e.x - target.x) <= splash + e.radius:
 				# Splash is a fraction of the direct hit: it clears a clump without
@@ -2544,6 +2722,10 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.attack_range = float(row.get("attack_range", 6))
 	f.attack_interval = float(row.get("attack_interval", 1.2))
 	f.move_speed = float(row.get("move_speed", 50))
+	f.stride_length = float(row.get("stride_length",
+		data.balance_number("animation", "walk_stride_length", 64.0)))
+	f.heavy_steps = bool(row.get("heavy_steps", false))
+	f.footstep_x = f.x
 	f.projectile = bool(row.get("projectile", false))
 	f.projectile_speed = float(row.get("projectile_speed", 400))
 	f.splash_radius = float(row.get("splash_radius", 0))
@@ -2569,6 +2751,7 @@ func spawn_unit_at(side: int, unit_id: String, x: float) -> Fighter:
 	_spawn_unit(side, unit_id)
 	var f: Fighter = entities[entities.size() - 1]
 	f.x = x
+	f.footstep_x = x
 	if f.node != null:
 		f.node.position = Vector2(f.x, _ground_y - _unit_height)
 		_assign_unit_depth(f)
@@ -2592,10 +2775,9 @@ func _spawn_turret(side: int, row: Dictionary) -> void:
 	_next_uid += 1
 	var slot := _free_turret_slot(side)
 	f.slot = slot
-	# The mount decides the turret's place: it stands in a slot on its own base tower
-	# (BETA_DECISIONS.md), so the tower it is drawn on and the position the combat model
-	# measures are the same point.
-	f.x = _turret_mount(side, slot).x
+	# Art anchors move the drawing, not the combat model: reach and target selection keep the
+	# original lane offsets so issue #241 cannot change a single damage or range outcome.
+	f.x = _turret_combat_x(side, slot)
 	f.radius = float(_bounds.get("turret_radius", 30))
 	f.max_health = float(row.get("health", 200))
 	f.health = f.max_health
@@ -2905,8 +3087,11 @@ func _ai_decide(side: int) -> void:
 		if not bool(can_train(side, unit_id)["ok"]):
 			continue
 		if not counter_aware:
-			best_id = String(unit_id)
-			break
+			var cost := float(row.get("cost", 0))
+			if cost > best_score:
+				best_score = cost
+				best_id = String(unit_id)
+			continue
 		var score := _ai_unit_score(side, String(unit_id))
 		# Affordability is a tie-break, not a goal: among answers that score the same, the
 		# dearest one is the one still standing in ten seconds. The weight is deliberately
@@ -3023,6 +3208,13 @@ func _cycle_speed(unit_id: String, cycle: String, frame_count: int, base_fps: fl
 		var interval := float(data.unit(unit_id).get("attack_interval", 0.0))
 		if interval > 0.0 and frame_count > 0:
 			return float(frame_count) / interval
+	elif cycle == "walk":
+		var row := data.unit(unit_id)
+		var speed := float(row.get("move_speed", 0.0))
+		var stride := float(row.get("stride_length",
+			data.balance_number("animation", "walk_stride_length", 64.0)))
+		if speed > 0.0 and stride > 0.0 and frame_count > 0:
+			return float(frame_count) * speed / stride
 	var scale := data.balance_number("animation", "%s_speed_scale" % cycle, 1.0)
 	return max(base_fps * scale, 0.001)
 
@@ -3135,6 +3327,50 @@ func _damage_state(fraction: float) -> String:
 	return state
 
 
+func _add_turret_mount_plate(node: Node2D, side: int, draw_width: float) -> void:
+	## A deliberate high-contrast sill separates each mounted module from detailed base art.
+	var plate := Polygon2D.new()
+	plate.name = "MountPlate"
+	var half := minf(draw_width * 0.42, 38.0)
+	plate.polygon = PackedVector2Array([Vector2(-half, 0), Vector2(half, 0),
+		Vector2(half, -6), Vector2(-half, -6)])
+	plate.color = Color(0.04, 0.05, 0.07)
+	node.add_child(plate)
+	var accent := Polygon2D.new()
+	accent.name = "MountAccent"
+	accent.polygon = PackedVector2Array([Vector2(-half + 3, -3), Vector2(half - 3, -3),
+		Vector2(half - 3, -5), Vector2(-half + 3, -5)])
+	accent.color = TeamBadge.team_colour(side).lightened(0.35)
+	node.add_child(accent)
+
+
+func _add_turret_module_outline(node: Node2D, side: int) -> void:
+	## A team-coloured outline keeps the transparent module legible without hiding the base.
+	var art := node.get_node_or_null("Art") as Sprite2D
+	if art == null or art.texture == null:
+		return
+	var frame := _art_frame_size(art) * art.scale
+	var outline := Line2D.new()
+	outline.name = "ModuleOutline"
+	var half := frame.x * 0.5 + 3.0
+	var top := -frame.y - 3.0
+	outline.points = PackedVector2Array([Vector2(-half, 0), Vector2(half, 0),
+		Vector2(half, top), Vector2(-half, top), Vector2(-half, 0)])
+	outline.width = 3.0
+	outline.default_color = TeamBadge.team_colour(side).darkened(0.62)
+	outline.antialiased = false
+	node.add_child(outline)
+	node.move_child(outline, art.get_index())
+
+
+func _turret_draw_fit(side: int, unit_id: String) -> float:
+	var era := data.era(era_index(side))
+	var fit := float(era.get("turret_scale", 0.9))
+	if String(data.structures.get(unit_id, {}).get("variant", "")) == "heavy":
+		fit *= float(era.get("turret_heavy_scale", 1.05)) / fit
+	return fit
+
+
 func _build_turret_view(f: Fighter) -> void:
 	var node := Node2D.new()
 	node.name = "Turret%d" % f.uid
@@ -3155,17 +3391,19 @@ func _build_turret_view(f: Fighter) -> void:
 		detail.polygon = _silhouette(profile["detail"], width, height)
 		detail.color = TeamBadge.team_colour(f.side)
 		node.add_child(detail)
-	# A mounted turret is drawn smaller than a free-standing one: it has to fit the slot on
-	# the tower it stands in, and three of them stack up that tower. The share is data, so a
-	# new pack's turret art can be given a different one without touching this function.
-	var fit := float(_bounds.get("turret_draw_scale", 0.75))
+	# A readable mounted module, with the late-era heavy ("mega") choices visibly larger.
+	# These are presentation shares of the era footprint; combat statistics stay in structures.
+	var era := data.era(era_index(f.side))
+	var fit := _turret_draw_fit(f.side, f.unit_id)
 	# The era is exposed on the node so a test can read which shape was drawn without a pixel.
 	node.set_meta("era_visual", String(profile.get("name", "")))
 	node.set_meta("damage", "sound")
+	_add_turret_mount_plate(node, f.side, float(era.get("turret_draw_width", width)))
 	var art_added := _add_structure_art(node, "turret", f.side, height, width, fit)
 	if not art_added:
 		TeamBadge.add_fallback(node, f.side, height * fit, width * fit)
 	node.set_meta("art", art_added)
+	_add_turret_module_outline(node, f.side)
 	f.art_sprite = node.get_node_or_null("Art") as Sprite2D
 	node.modulate.a = 1.0 if reduced_motion else 0.0
 	if f.art_sprite != null:
@@ -3183,6 +3421,22 @@ func _build_turret_view(f: Fighter) -> void:
 	# slots read as a panel over the tower, and the base's own bar already carries the fight
 	# (the same rule a unit's bar follows). A damaged mount shows it.
 	f.health_fill = _add_health_bar(node, f, -drawn_height - 12.0, 44.0, true)
+	var highlight := Line2D.new()
+	highlight.name = "SellHighlight"
+	var drawn_width := width * fit
+	if f.art_sprite != null:
+		drawn_width = _art_frame_size(f.art_sprite).x * absf(f.art_sprite.scale.x)
+	var left := -drawn_width * 0.5 - 5.0
+	var right := drawn_width * 0.5 + 5.0
+	var top := -drawn_height - 5.0
+	highlight.points = PackedVector2Array([Vector2(left, 0.0), Vector2(left, top),
+		Vector2(right, top), Vector2(right, 0.0)])
+	highlight.width = 3.0
+	highlight.default_color = Color(1.0, 0.82, 0.32)
+	highlight.antialiased = false
+	highlight.visible = false
+	node.add_child(highlight)
+	f.sell_highlight = highlight
 	node.position = mount
 	node.z_index = _lane_z(f.x)
 	_unit_layer.add_child(node)
@@ -3325,24 +3579,23 @@ func _redress_structures(side: int) -> void:
 	##
 	## Found by looking at a frame instead of at the code: reports/screenshots/overhaul_era1.png
 	## showed the Arcane Empire with the Mythic Dawn gate, because a base's art was chosen once
-	## in `_add_structure_art` and an advance only re-dressed the background. The box the sprite
-	## occupies is kept exactly - the new texture is fitted into the same drawn rectangle - so an
-	## advance cannot move a building the rules measure against.
+	## in `_add_structure_art` and an advance only re-dressed the background. Each advance
+	## refits the new texture to the current era's declared footprint, rather than shrinking a
+	## base to the previous texture's aspect ratio and leaving its turret anchors floating.
 	var era := String(data.era(era_index(side)).get("id", ""))
 	var nodes: Array = []
 	var base: Fighter = bases[side]
 	if base != null and base.node != null:
-		nodes.append([base.node, "base"])
+		nodes.append([base.node, "base", base])
 	for turret in turrets_of(side):
 		if turret != null and turret.node != null:
-			nodes.append([turret.node, "turret"])
+			nodes.append([turret.node, "turret", turret])
 	for entry in nodes:
 		var node: Node2D = entry[0]
 		var kind: String = entry[1]
 		var sprite := node.get_node_or_null("Art") as Sprite2D
 		if sprite == null or sprite.texture == null:
 			continue
-		var drawn := _art_frame_size(sprite) * sprite.scale
 		var art := _structure_art(kind, era, String(node.get_meta("damage", "sound")), side)
 		var texture: Texture2D = art.get("texture")
 		if texture == null:
@@ -3359,12 +3612,24 @@ func _redress_structures(side: int) -> void:
 		sprite.frame = clampi(sprite.frame, 0, maxi(sprite.hframes - 1, 0))
 		if kind == "turret":
 			_set_turret_module_region(sprite, era)
-		var new_frame := _art_frame_size(sprite)
-		var factor: float = minf(drawn.y / maxf(new_frame.y, 1.0),
-			drawn.x / maxf(new_frame.x, 1.0))
-		sprite.scale = Vector2(factor, factor)
-		sprite.position = Vector2(-new_frame.x * factor * 0.5, -new_frame.y * factor)
-		node.set_meta("drawn_height", new_frame.y * factor)
+		var profile: Dictionary = _era_visual_for(side).get(kind, {})
+		var height := float(profile.get("height", 230.0))
+		var width := float(profile.get("width", 140.0))
+		var fit := 1.0
+		if kind == "turret":
+			var era_row := data.era(era_index(side))
+			width = minf(width, float(era_row.get("turret_draw_width", width)))
+			fit = _turret_draw_fit(side, entry[2].unit_id)
+		_fit_structure_art(sprite, Vector2(width, height), fit)
+		node.set_meta("drawn_height", _art_frame_size(sprite).y * sprite.scale.y)
+		if kind == "turret":
+			var old_outline := node.get_node_or_null("ModuleOutline")
+			if old_outline != null:
+				old_outline.free()
+			_add_turret_module_outline(node, side)
+			var mount := _turret_mount(side, entry[2].slot)
+			node.position = mount
+			entry[2].fire_y = mount.y - float(node.get_meta("drawn_height")) * 0.62
 
 
 func _add_structure_art(node: Node2D, kind: String, side: int, height: float,
@@ -3394,6 +3659,9 @@ func _add_structure_art(node: Node2D, kind: String, side: int, height: float,
 	# the hit box the rules give it. The smaller of the two scales wins, which keeps the
 	# picture's proportions and its place on the field.
 	var box := Vector2(width, height)
+	if kind == "turret":
+		var era_row := data.era(era_index(side))
+		box.x = minf(width, float(era_row.get("turret_draw_width", width)))
 	_fit_structure_art(sprite, box, fit)
 	var drawn_height := _art_frame_size(sprite).y * sprite.scale.y
 	sprite.flip_h = side == SIDE_ENEMY
@@ -3688,19 +3956,30 @@ func _contact_shadow(f: Fighter) -> Node2D:
 
 
 func _spawn_footfall(f: Fighter) -> void:
-	## A marching line has to touch the ground. One puff per unit every three quarters of a
-	## second: enough to read as walking, far below the effect budget's ceiling when the whole
-	## lane is moving, and charged against it like any other effect.
-	var last: float = float(_footstep_at.get(f.uid, -10.0))
-	if match_time - last < 0.75:
-		return
+	## Ordinary bodies use a gentle timer. Mega bodies plant one foot every half stride, so
+	## their dust and subtle shake follow the readable step instead of racing ahead of it.
+	var ready := false
+	if f.heavy_steps:
+		ready = absf(f.x - f.footstep_x) + 0.001 >= f.stride_length * 0.5
+		if not ready:
+			return
+		f.footstep_x = f.x
+	else:
+		var last: float = float(_footstep_at.get(f.uid, -10.0))
+		ready = match_time - last >= 0.75
+		if not ready:
+			return
 	_footstep_at[f.uid] = match_time
 	if _audio != null:
 		# The pack's own take for the era's material, and its own cooldown keeps a marching
 		# line from turning into a rattle.
 		_audio.play("footstep", 0.05)
+	if f.heavy_steps and reduced_motion:
+		return
 	var toward: float = -8.0 if f.side == SIDE_PLAYER else 8.0
 	_spawn_effect(FX_FOOTFALL, f.x + toward, _ground_y - 3.0, _dust_colour())
+	if f.heavy_steps:
+		_kick(data.balance_number("visuals", "heavy_step_shake_px", 0.0))
 
 
 func _spawn_structure_hit(target: Fighter) -> void:
@@ -3805,8 +4084,9 @@ func _era_id() -> String:
 
 func _spawn_muzzle_flash(attacker: Fighter) -> void:
 	var direction: float = 1.0 if attacker.side == SIDE_PLAYER else -1.0
-	_spawn_effect(FX_MUZZLE, attacker.x + direction * attacker.radius * 0.9,
-		_shot_height(attacker), TeamBadge.team_colour(attacker.side).lightened(0.55))
+	var origin := _shot_origin(attacker)
+	_spawn_effect(FX_MUZZLE, origin.x + direction * attacker.radius * 0.9,
+		origin.y, TeamBadge.team_colour(attacker.side).lightened(0.55))
 	if _audio != null:
 		_audio.play(_shot_cue(attacker))
 
@@ -4104,7 +4384,7 @@ func _sync_views() -> void:
 					var phase := minf(f.death_timer / 0.8, 0.99999)
 					if cycle == "walk":
 						var forward := travel if f.side == SIDE_PLAYER else -travel
-						f.walk_phase = fposmod(f.walk_phase + forward / (_unit_height * 0.5), 1.0)
+						f.walk_phase = fposmod(f.walk_phase + forward / f.stride_length, 1.0)
 						phase = f.walk_phase
 					var pose := phase * count
 					f.anim.set_frame_and_progress(floori(pose), fmod(pose, 1.0))

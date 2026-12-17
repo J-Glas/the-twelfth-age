@@ -5301,7 +5301,7 @@
           "b_max_health": 416.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 8.37,
+          "seconds": 8.87,
           "seed": 1000
         },
         {
@@ -5311,7 +5311,7 @@
           "b_max_health": 416.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 8.37,
+          "seconds": 8.87,
           "seed": 1001
         },
         {
@@ -5321,7 +5321,7 @@
           "b_max_health": 416.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 8.37,
+          "seconds": 8.87,
           "seed": 1002
         }
       ],
@@ -5349,7 +5349,7 @@
           "b_max_health": 236.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 8.38,
+          "seconds": 8.88,
           "seed": 1000
         },
         {
@@ -5359,7 +5359,7 @@
           "b_max_health": 236.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 8.38,
+          "seconds": 8.88,
           "seed": 1001
         },
         {
@@ -5369,7 +5369,7 @@
           "b_max_health": 236.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 8.38,
+          "seconds": 8.88,
           "seed": 1002
         }
       ],
@@ -5489,31 +5489,31 @@
         {
           "a_health": 0.0,
           "a_max_health": 142.0,
-          "b_health": 214.8,
+          "b_health": 13.5,
           "b_max_health": 416.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 11.03,
+          "seconds": 20.1,
           "seed": 1000
         },
         {
           "a_health": 0.0,
           "a_max_health": 142.0,
-          "b_health": 214.8,
+          "b_health": 13.5,
           "b_max_health": 416.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 11.03,
+          "seconds": 20.1,
           "seed": 1001
         },
         {
           "a_health": 0.0,
           "a_max_health": 142.0,
-          "b_health": 214.8,
+          "b_health": 13.5,
           "b_max_health": 416.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 11.03,
+          "seconds": 20.1,
           "seed": 1002
         }
       ],
@@ -5535,33 +5535,33 @@
       ],
       "seeds": [
         {
-          "a_health": 214.8,
+          "a_health": 13.5,
           "a_max_health": 416.0,
           "b_health": 0.0,
           "b_max_health": 142.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 11.03,
+          "seconds": 20.1,
           "seed": 1000
         },
         {
-          "a_health": 214.8,
+          "a_health": 13.5,
           "a_max_health": 416.0,
           "b_health": 0.0,
           "b_max_health": 142.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 11.03,
+          "seconds": 20.1,
           "seed": 1001
         },
         {
-          "a_health": 214.8,
+          "a_health": 13.5,
           "a_max_health": 416.0,
           "b_health": 0.0,
           "b_max_health": 142.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 11.03,
+          "seconds": 20.1,
           "seed": 1002
         }
       ],
@@ -5685,7 +5685,7 @@
           "b_max_health": 130.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 6.13,
+          "seconds": 6.4,
           "seed": 1000
         },
         {
@@ -5695,7 +5695,7 @@
           "b_max_health": 130.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 6.13,
+          "seconds": 6.4,
           "seed": 1001
         },
         {
@@ -5705,7 +5705,7 @@
           "b_max_health": 130.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 6.13,
+          "seconds": 6.4,
           "seed": 1002
         }
       ],
@@ -5733,7 +5733,7 @@
           "b_max_health": 416.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 6.13,
+          "seconds": 6.4,
           "seed": 1000
         },
         {
@@ -5743,7 +5743,7 @@
           "b_max_health": 416.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 6.13,
+          "seconds": 6.4,
           "seed": 1001
         },
         {
@@ -5753,7 +5753,7 @@
           "b_max_health": 416.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 6.13,
+          "seconds": 6.4,
           "seed": 1002
         }
       ],
@@ -5877,7 +5877,7 @@
           "b_max_health": 430.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 8.38,
+          "seconds": 8.83,
           "seed": 1000
         },
         {
@@ -5887,7 +5887,7 @@
           "b_max_health": 430.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 8.38,
+          "seconds": 8.83,
           "seed": 1001
         },
         {
@@ -5897,7 +5897,7 @@
           "b_max_health": 430.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 8.38,
+          "seconds": 8.83,
           "seed": 1002
         }
       ],
@@ -5925,7 +5925,7 @@
           "b_max_health": 244.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 8.4,
+          "seconds": 8.85,
           "seed": 1000
         },
         {
@@ -5935,7 +5935,7 @@
           "b_max_health": 244.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 8.4,
+          "seconds": 8.85,
           "seed": 1001
         },
         {
@@ -5945,7 +5945,7 @@
           "b_max_health": 244.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 8.4,
+          "seconds": 8.85,
           "seed": 1002
         }
       ],
@@ -6065,31 +6065,31 @@
         {
           "a_health": 0.0,
           "a_max_health": 148.0,
-          "b_health": 217.2,
+          "b_health": 4.5,
           "b_max_health": 430.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 11.25,
+          "seconds": 20.07,
           "seed": 1000
         },
         {
           "a_health": 0.0,
           "a_max_health": 148.0,
-          "b_health": 217.2,
+          "b_health": 4.5,
           "b_max_health": 430.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 11.25,
+          "seconds": 20.07,
           "seed": 1001
         },
         {
           "a_health": 0.0,
           "a_max_health": 148.0,
-          "b_health": 217.2,
+          "b_health": 4.5,
           "b_max_health": 430.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 11.25,
+          "seconds": 20.07,
           "seed": 1002
         }
       ],
@@ -6111,33 +6111,33 @@
       ],
       "seeds": [
         {
-          "a_health": 217.2,
+          "a_health": 4.5,
           "a_max_health": 430.0,
           "b_health": 0.0,
           "b_max_health": 148.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 11.25,
+          "seconds": 20.07,
           "seed": 1000
         },
         {
-          "a_health": 217.2,
+          "a_health": 4.5,
           "a_max_health": 430.0,
           "b_health": 0.0,
           "b_max_health": 148.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 11.25,
+          "seconds": 20.07,
           "seed": 1001
         },
         {
-          "a_health": 217.2,
+          "a_health": 4.5,
           "a_max_health": 430.0,
           "b_health": 0.0,
           "b_max_health": 148.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 11.25,
+          "seconds": 20.07,
           "seed": 1002
         }
       ],
@@ -6261,7 +6261,7 @@
           "b_max_health": 134.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 6.13,
+          "seconds": 6.38,
           "seed": 1000
         },
         {
@@ -6271,7 +6271,7 @@
           "b_max_health": 134.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 6.13,
+          "seconds": 6.38,
           "seed": 1001
         },
         {
@@ -6281,7 +6281,7 @@
           "b_max_health": 134.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 6.13,
+          "seconds": 6.38,
           "seed": 1002
         }
       ],
@@ -6309,7 +6309,7 @@
           "b_max_health": 430.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 6.12,
+          "seconds": 6.37,
           "seed": 1000
         },
         {
@@ -6319,7 +6319,7 @@
           "b_max_health": 430.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 6.12,
+          "seconds": 6.37,
           "seed": 1001
         },
         {
@@ -6329,7 +6329,7 @@
           "b_max_health": 430.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 6.12,
+          "seconds": 6.37,
           "seed": 1002
         }
       ],
@@ -6453,7 +6453,7 @@
           "b_max_health": 445.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 8.35,
+          "seconds": 8.82,
           "seed": 1000
         },
         {
@@ -6463,7 +6463,7 @@
           "b_max_health": 445.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 8.35,
+          "seconds": 8.82,
           "seed": 1001
         },
         {
@@ -6473,7 +6473,7 @@
           "b_max_health": 445.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 8.35,
+          "seconds": 8.82,
           "seed": 1002
         }
       ],
@@ -6501,7 +6501,7 @@
           "b_max_health": 250.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 8.37,
+          "seconds": 8.83,
           "seed": 1000
         },
         {
@@ -6511,7 +6511,7 @@
           "b_max_health": 250.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 8.37,
+          "seconds": 8.83,
           "seed": 1001
         },
         {
@@ -6521,7 +6521,7 @@
           "b_max_health": 250.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 8.37,
+          "seconds": 8.83,
           "seed": 1002
         }
       ],
@@ -6628,7 +6628,55 @@
     {
       "a": "star_lancer",
       "b": "titan_walker",
-      "loser": "star_lancer",
+      "loser": "titan_walker",
+      "outcome": "a",
+      "runs": 3,
+      "runs_with_base_damage": 0,
+      "seed_outcomes": [
+        "a",
+        "a",
+        "a"
+      ],
+      "seeds": [
+        {
+          "a_health": 17.0,
+          "a_max_health": 152.0,
+          "b_health": 0.0,
+          "b_max_health": 445.0,
+          "base_damage": false,
+          "outcome": "a",
+          "seconds": 20.0,
+          "seed": 1000
+        },
+        {
+          "a_health": 17.0,
+          "a_max_health": 152.0,
+          "b_health": 0.0,
+          "b_max_health": 445.0,
+          "base_damage": false,
+          "outcome": "a",
+          "seconds": 20.0,
+          "seed": 1001
+        },
+        {
+          "a_health": 17.0,
+          "a_max_health": 152.0,
+          "b_health": 0.0,
+          "b_max_health": 445.0,
+          "base_damage": false,
+          "outcome": "a",
+          "seconds": 20.0,
+          "seed": 1002
+        }
+      ],
+      "stable": true,
+      "timeouts": 0,
+      "winner": "star_lancer"
+    },
+    {
+      "a": "titan_walker",
+      "b": "star_lancer",
+      "loser": "titan_walker",
       "outcome": "b",
       "runs": 3,
       "runs_with_base_damage": 0,
@@ -6640,86 +6688,38 @@
       "seeds": [
         {
           "a_health": 0.0,
-          "a_max_health": 152.0,
-          "b_health": 220.7,
-          "b_max_health": 445.0,
+          "a_max_health": 445.0,
+          "b_health": 17.0,
+          "b_max_health": 152.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 11.27,
+          "seconds": 20.0,
           "seed": 1000
         },
         {
           "a_health": 0.0,
-          "a_max_health": 152.0,
-          "b_health": 220.7,
-          "b_max_health": 445.0,
+          "a_max_health": 445.0,
+          "b_health": 17.0,
+          "b_max_health": 152.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 11.27,
+          "seconds": 20.0,
           "seed": 1001
         },
         {
           "a_health": 0.0,
-          "a_max_health": 152.0,
-          "b_health": 220.7,
-          "b_max_health": 445.0,
+          "a_max_health": 445.0,
+          "b_health": 17.0,
+          "b_max_health": 152.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 11.27,
+          "seconds": 20.0,
           "seed": 1002
         }
       ],
       "stable": true,
       "timeouts": 0,
-      "winner": "titan_walker"
-    },
-    {
-      "a": "titan_walker",
-      "b": "star_lancer",
-      "loser": "star_lancer",
-      "outcome": "a",
-      "runs": 3,
-      "runs_with_base_damage": 0,
-      "seed_outcomes": [
-        "a",
-        "a",
-        "a"
-      ],
-      "seeds": [
-        {
-          "a_health": 220.7,
-          "a_max_health": 445.0,
-          "b_health": 0.0,
-          "b_max_health": 152.0,
-          "base_damage": false,
-          "outcome": "a",
-          "seconds": 11.27,
-          "seed": 1000
-        },
-        {
-          "a_health": 220.7,
-          "a_max_health": 445.0,
-          "b_health": 0.0,
-          "b_max_health": 152.0,
-          "base_damage": false,
-          "outcome": "a",
-          "seconds": 11.27,
-          "seed": 1001
-        },
-        {
-          "a_health": 220.7,
-          "a_max_health": 445.0,
-          "b_health": 0.0,
-          "b_max_health": 152.0,
-          "base_damage": false,
-          "outcome": "a",
-          "seconds": 11.27,
-          "seed": 1002
-        }
-      ],
-      "stable": true,
-      "timeouts": 0,
-      "winner": "titan_walker"
+      "winner": "star_lancer"
     },
     {
       "a": "star_lancer",
@@ -6837,7 +6837,7 @@
           "b_max_health": 138.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 6.1,
+          "seconds": 6.37,
           "seed": 1000
         },
         {
@@ -6847,7 +6847,7 @@
           "b_max_health": 138.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 6.1,
+          "seconds": 6.37,
           "seed": 1001
         },
         {
@@ -6857,7 +6857,7 @@
           "b_max_health": 138.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 6.1,
+          "seconds": 6.37,
           "seed": 1002
         }
       ],
@@ -6885,7 +6885,7 @@
           "b_max_health": 445.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 6.1,
+          "seconds": 6.35,
           "seed": 1000
         },
         {
@@ -6895,7 +6895,7 @@
           "b_max_health": 445.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 6.1,
+          "seconds": 6.35,
           "seed": 1001
         },
         {
@@ -6905,7 +6905,7 @@
           "b_max_health": 445.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 6.1,
+          "seconds": 6.35,
           "seed": 1002
         }
       ],
@@ -10197,7 +10197,7 @@
           "b_max_health": 416.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 16.45,
+          "seconds": 17.73,
           "seed": 1000
         },
         {
@@ -10207,7 +10207,7 @@
           "b_max_health": 416.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 16.45,
+          "seconds": 17.73,
           "seed": 1001
         },
         {
@@ -10217,7 +10217,7 @@
           "b_max_health": 416.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 16.45,
+          "seconds": 17.73,
           "seed": 1002
         }
       ],
@@ -10245,7 +10245,7 @@
           "b_max_health": 402.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 16.47,
+          "seconds": 17.75,
           "seed": 1000
         },
         {
@@ -10255,7 +10255,7 @@
           "b_max_health": 402.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 16.47,
+          "seconds": 17.75,
           "seed": 1001
         },
         {
@@ -10265,7 +10265,7 @@
           "b_max_health": 402.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 16.47,
+          "seconds": 17.75,
           "seed": 1002
         }
       ],
@@ -10581,7 +10581,7 @@
           "b_max_health": 430.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 16.67,
+          "seconds": 21.12,
           "seed": 1000
         },
         {
@@ -10591,7 +10591,7 @@
           "b_max_health": 430.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 16.67,
+          "seconds": 21.12,
           "seed": 1001
         },
         {
@@ -10601,7 +10601,7 @@
           "b_max_health": 430.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 16.67,
+          "seconds": 21.12,
           "seed": 1002
         }
       ],
@@ -10629,7 +10629,7 @@
           "b_max_health": 416.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 16.67,
+          "seconds": 21.13,
           "seed": 1000
         },
         {
@@ -10639,7 +10639,7 @@
           "b_max_health": 416.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 16.67,
+          "seconds": 21.13,
           "seed": 1001
         },
         {
@@ -10649,7 +10649,7 @@
           "b_max_health": 416.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 16.67,
+          "seconds": 21.13,
           "seed": 1002
         }
       ],
@@ -10965,7 +10965,7 @@
           "b_max_health": 445.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 16.73,
+          "seconds": 21.45,
           "seed": 1000
         },
         {
@@ -10975,7 +10975,7 @@
           "b_max_health": 445.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 16.73,
+          "seconds": 21.45,
           "seed": 1001
         },
         {
@@ -10985,7 +10985,7 @@
           "b_max_health": 445.0,
           "base_damage": false,
           "outcome": "b",
-          "seconds": 16.73,
+          "seconds": 21.45,
           "seed": 1002
         }
       ],
@@ -11013,7 +11013,7 @@
           "b_max_health": 430.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 16.73,
+          "seconds": 21.45,
           "seed": 1000
         },
         {
@@ -11023,7 +11023,7 @@
           "b_max_health": 430.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 16.73,
+          "seconds": 21.45,
           "seed": 1001
         },
         {
@@ -11033,7 +11033,7 @@
           "b_max_health": 430.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 16.73,
+          "seconds": 21.45,
           "seed": 1002
         }
       ],
@@ -12741,7 +12741,7 @@
           "b_max_health": 75.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 5.15,
+          "seconds": 5.82,
           "seed": 1000
         },
         {
@@ -12751,7 +12751,7 @@
           "b_max_health": 75.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 5.15,
+          "seconds": 5.82,
           "seed": 1001
         },
         {
@@ -12761,7 +12761,7 @@
           "b_max_health": 75.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 5.15,
+          "seconds": 5.82,
           "seed": 1002
         }
       ],
@@ -12933,7 +12933,7 @@
           "b_max_health": 75.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 5.2,
+          "seconds": 5.82,
           "seed": 1000
         },
         {
@@ -12943,7 +12943,7 @@
           "b_max_health": 75.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 5.2,
+          "seconds": 5.82,
           "seed": 1001
         },
         {
@@ -12953,7 +12953,7 @@
           "b_max_health": 75.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 5.2,
+          "seconds": 5.82,
           "seed": 1002
         }
       ],
@@ -13125,7 +13125,7 @@
           "b_max_health": 75.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 5.22,
+          "seconds": 5.88,
           "seed": 1000
         },
         {
@@ -13135,7 +13135,7 @@
           "b_max_health": 75.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 5.22,
+          "seconds": 5.88,
           "seed": 1001
         },
         {
@@ -13145,7 +13145,7 @@
           "b_max_health": 75.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 5.22,
+          "seconds": 5.88,
           "seed": 1002
         }
       ],
@@ -14788,50 +14788,50 @@
     {
       "a": "cyber_brute",
       "b": "stone_slinger",
-      "loser": "stone_slinger",
-      "outcome": "a",
+      "loser": "cyber_brute",
+      "outcome": "b",
       "runs": 3,
       "runs_with_base_damage": 0,
       "seed_outcomes": [
-        "a",
-        "a",
-        "a"
+        "b",
+        "b",
+        "b"
       ],
       "seeds": [
         {
-          "a_health": 236.0,
+          "a_health": 0.0,
           "a_max_health": 416.0,
-          "b_health": 0.0,
+          "b_health": 50.0,
           "b_max_health": 50.0,
           "base_damage": false,
-          "outcome": "a",
-          "seconds": 42.38,
+          "outcome": "b",
+          "seconds": 98.58,
           "seed": 1000
         },
         {
-          "a_health": 236.0,
+          "a_health": 0.0,
           "a_max_health": 416.0,
-          "b_health": 0.0,
+          "b_health": 50.0,
           "b_max_health": 50.0,
           "base_damage": false,
-          "outcome": "a",
-          "seconds": 42.38,
+          "outcome": "b",
+          "seconds": 98.58,
           "seed": 1001
         },
         {
-          "a_health": 236.0,
+          "a_health": 0.0,
           "a_max_health": 416.0,
-          "b_health": 0.0,
+          "b_health": 50.0,
           "b_max_health": 50.0,
           "base_damage": false,
-          "outcome": "a",
-          "seconds": 42.38,
+          "outcome": "b",
+          "seconds": 98.58,
           "seed": 1002
         }
       ],
       "stable": true,
       "timeouts": 0,
-      "winner": "cyber_brute"
+      "winner": "stone_slinger"
     },
     {
       "a": "chrome_stalker",
@@ -14991,33 +14991,33 @@
       ],
       "seeds": [
         {
-          "a_health": 250.0,
+          "a_health": 10.0,
           "a_max_health": 430.0,
           "b_health": 0.0,
           "b_max_health": 50.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 43.72,
+          "seconds": 99.6,
           "seed": 1000
         },
         {
-          "a_health": 250.0,
+          "a_health": 10.0,
           "a_max_health": 430.0,
           "b_health": 0.0,
           "b_max_health": 50.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 43.72,
+          "seconds": 99.6,
           "seed": 1001
         },
         {
-          "a_health": 250.0,
+          "a_health": 10.0,
           "a_max_health": 430.0,
           "b_health": 0.0,
           "b_max_health": 50.0,
           "base_damage": false,
           "outcome": "a",
-          "seconds": 43.72,
+          "seconds": 99.6,
           "seed": 1002
         }
       ],
@@ -15172,50 +15172,50 @@
     {
       "a": "titan_walker",
       "b": "stone_slinger",
-      "loser": "stone_slinger",
-      "outcome": "a",
+      "loser": "titan_walker",
+      "outcome": "b",
       "runs": 3,
       "runs_with_base_damage": 0,
       "seed_outcomes": [
-        "a",
-        "a",
-        "a"
+        "b",
+        "b",
+        "b"
       ],
       "seeds": [
         {
-          "a_health": 265.0,
+          "a_health": 0.0,
           "a_max_health": 445.0,
-          "b_health": 0.0,
+          "b_health": 50.0,
           "b_max_health": 50.0,
           "base_damage": false,
-          "outcome": "a",
-          "seconds": 43.73,
+          "outcome": "b",
+          "seconds": 105.63,
           "seed": 1000
         },
         {
-          "a_health": 265.0,
+          "a_health": 0.0,
           "a_max_health": 445.0,
-          "b_health": 0.0,
+          "b_health": 50.0,
           "b_max_health": 50.0,
           "base_damage": false,
-          "outcome": "a",
-          "seconds": 43.73,
+          "outcome": "b",
+          "seconds": 105.63,
           "seed": 1001
         },
         {
-          "a_health": 265.0,
+          "a_health": 0.0,
           "a_max_health": 445.0,
-          "b_health": 0.0,
+          "b_health": 50.0,
           "b_max_health": 50.0,
           "base_damage": false,
-          "outcome": "a",
-          "seconds": 43.73,
+          "outcome": "b",
+          "seconds": 105.63,
           "seed": 1002
         }
       ],
       "stable": true,
       "timeouts": 0,
-      "winner": "titan_walker"
+      "winner": "stone_slinger"
     },
     {
       "a": "cosmic_phantom",
@@ -15271,6 +15271,7 @@
   "rules": {
     "approach_offset_pixels": 150.0,
     "duel_seconds": 90.0,
+    "heavy_duel_seconds": 180.0,
     "note": "One unit per side, both AIs off, no turrets, both bases out of reach.",
     "sampling": "All unordered pairs within an era plus same-role pairs across adjacent eras, each in both lane orders, plus every unit against the first era melee/ranged anchors (48-unit roster).",
     "seeds": [
@@ -15282,7 +15283,7 @@
   },
   "runs": 954,
   "summary": {
-    "cheaper_beats_dearer": 31,
+    "cheaper_beats_dearer": 34,
     "counter": [
       {
         "cost_ratio": 1.31,
@@ -15321,19 +15322,19 @@
         "winner_era": 7
       },
       {
-        "cost_ratio": 1.14,
-        "loser": "industrial_sapper",
-        "loser_cost": 82.0,
-        "seconds": 6.03,
+        "cost_ratio": 1.29,
+        "loser": "rifleman",
+        "loser_cost": 93.0,
+        "seconds": 8.02,
         "winner": "bayonet_trooper",
         "winner_cost": 72.0,
         "winner_era": 5
       },
       {
-        "cost_ratio": 1.29,
-        "loser": "rifleman",
-        "loser_cost": 93.0,
-        "seconds": 8.02,
+        "cost_ratio": 1.14,
+        "loser": "industrial_sapper",
+        "loser_cost": 82.0,
+        "seconds": 6.03,
         "winner": "bayonet_trooper",
         "winner_cost": 72.0,
         "winner_era": 5
@@ -15348,19 +15349,19 @@
         "winner_era": 9
       },
       {
-        "cost_ratio": 2.0,
-        "loser": "mythic_peltast",
-        "loser_cost": 28.0,
-        "seconds": 7.73,
+        "cost_ratio": 1.29,
+        "loser": "bone_runner",
+        "loser_cost": 18.0,
+        "seconds": 5.57,
         "winner": "club_bearer",
         "winner_cost": 14.0,
         "winner_era": 0
       },
       {
-        "cost_ratio": 1.29,
-        "loser": "bone_runner",
-        "loser_cost": 18.0,
-        "seconds": 5.57,
+        "cost_ratio": 2.0,
+        "loser": "mythic_peltast",
+        "loser_cost": 28.0,
+        "seconds": 7.73,
         "winner": "club_bearer",
         "winner_cost": 14.0,
         "winner_era": 0
@@ -15375,19 +15376,19 @@
         "winner_era": 11
       },
       {
-        "cost_ratio": 1.27,
-        "loser": "drone_operator",
-        "loser_cost": 119.0,
-        "seconds": 7.47,
+        "cost_ratio": 1.13,
+        "loser": "jump_trooper",
+        "loser_cost": 106.0,
+        "seconds": 5.5,
         "winner": "exo_trooper",
         "winner_cost": 94.0,
         "winner_era": 8
       },
       {
-        "cost_ratio": 1.13,
-        "loser": "jump_trooper",
-        "loser_cost": 106.0,
-        "seconds": 5.5,
+        "cost_ratio": 1.27,
+        "loser": "drone_operator",
+        "loser_cost": 119.0,
+        "seconds": 7.47,
         "winner": "exo_trooper",
         "winner_cost": 94.0,
         "winner_era": 8
@@ -15465,19 +15466,19 @@
         "winner_era": 10
       },
       {
-        "cost_ratio": 1.31,
-        "loser": "arquebusier",
-        "loser_cost": 85.0,
-        "seconds": 8.27,
+        "cost_ratio": 1.15,
+        "loser": "dragoon_raider",
+        "loser_cost": 75.0,
+        "seconds": 6.25,
         "winner": "pike_guard",
         "winner_cost": 65.0,
         "winner_era": 4
       },
       {
-        "cost_ratio": 1.15,
-        "loser": "dragoon_raider",
-        "loser_cost": 75.0,
-        "seconds": 6.25,
+        "cost_ratio": 1.31,
+        "loser": "arquebusier",
+        "loser_cost": 85.0,
+        "seconds": 8.27,
         "winner": "pike_guard",
         "winner_cost": 65.0,
         "winner_era": 4
@@ -15490,6 +15491,33 @@
         "winner": "shield_legionary",
         "winner_cost": 40.0,
         "winner_era": 2
+      },
+      {
+        "cost_ratio": 1.44,
+        "loser": "titan_walker",
+        "loser_cost": 204.0,
+        "seconds": 20.0,
+        "winner": "star_lancer",
+        "winner_cost": 142.0,
+        "winner_era": 11
+      },
+      {
+        "cost_ratio": 9.27,
+        "loser": "titan_walker",
+        "loser_cost": 204.0,
+        "seconds": 105.63,
+        "winner": "stone_slinger",
+        "winner_cost": 22.0,
+        "winner_era": 0
+      },
+      {
+        "cost_ratio": 8.41,
+        "loser": "cyber_brute",
+        "loser_cost": 185.0,
+        "seconds": 98.58,
+        "winner": "stone_slinger",
+        "winner_cost": 22.0,
+        "winner_era": 0
       },
       {
         "cost_ratio": 1.82,
@@ -15546,19 +15574,19 @@
         "winner_era": 6
       },
       {
-        "cost_ratio": 1.26,
-        "loser": "star_lancer",
-        "loser_cost": 142.0,
-        "seconds": 6.75,
+        "cost_ratio": 1.13,
+        "loser": "cosmic_phantom",
+        "loser_cost": 128.0,
+        "seconds": 4.98,
         "winner": "void_knight",
         "winner_cost": 113.0,
         "winner_era": 11
       },
       {
-        "cost_ratio": 1.13,
-        "loser": "cosmic_phantom",
-        "loser_cost": 128.0,
-        "seconds": 4.98,
+        "cost_ratio": 1.26,
+        "loser": "star_lancer",
+        "loser_cost": 142.0,
+        "seconds": 6.75,
         "winner": "void_knight",
         "winner_cost": 113.0,
         "winner_era": 11
@@ -15626,7 +15654,7 @@
         },
         "cyber_brute": {
           "melee": 0.311,
-          "ranged": 0.403
+          "ranged": 0.343
         },
         "dragoon_raider": {
           "melee": 0.093,
@@ -15750,7 +15778,7 @@
         },
         "titan_walker": {
           "melee": 0.311,
-          "ranged": 0.402
+          "ranged": 0.0
         },
         "trench_raider": {
           "melee": 0.363,
@@ -15776,7 +15804,7 @@
       }
     },
     "lane_swap_contradictions": 0,
-    "longest_seconds": 43.73,
+    "longest_seconds": 105.63,
     "mutual_destruction": 0,
     "pairings": 318,
     "resolved": 318,
@@ -15848,8 +15876,8 @@
       },
       "cyber_brute": {
         "draws": 0,
-        "losses": 2,
-        "wins": 10
+        "losses": 3,
+        "wins": 9
       },
       "dragoon_raider": {
         "draws": 0,
@@ -15983,8 +16011,8 @@
       },
       "star_lancer": {
         "draws": 0,
-        "losses": 6,
-        "wins": 4
+        "losses": 4,
+        "wins": 6
       },
       "steam_tank": {
         "draws": 0,
@@ -15993,8 +16021,8 @@
       },
       "stone_slinger": {
         "draws": 0,
-        "losses": 43,
-        "wins": 8
+        "losses": 41,
+        "wins": 10
       },
       "street_samurai": {
         "draws": 0,
@@ -16003,8 +16031,8 @@
       },
       "titan_walker": {
         "draws": 0,
-        "losses": 0,
-        "wins": 10
+        "losses": 3,
+        "wins": 7
       },
       "trench_raider": {
         "draws": 0,
@@ -16529,7 +16557,7 @@
       "era_index": 9,
       "health": 416.0,
       "id": "cyber_brute",
-      "move_speed": 31.0,
+      "move_speed": 13.0,
       "name": "Cyber Brute",
       "projectile": false,
       "role": "siege"
@@ -16581,7 +16609,7 @@
       "era_index": 10,
       "health": 430.0,
       "id": "orbital_colossus",
-      "move_speed": 30.0,
+      "move_speed": 13.0,
       "name": "Cyber-Colossus",
       "projectile": false,
       "role": "siege"
@@ -16633,7 +16661,7 @@
       "era_index": 11,
       "health": 445.0,
       "id": "titan_walker",
-      "move_speed": 30.0,
+      "move_speed": 12.0,
       "name": "Titan Walker",
       "projectile": false,
       "role": "siege"
@@ -16652,6 +16680,6 @@
       "role": "skirmisher"
     }
   ],
-  "units_sha256": "e760ce8d76ac8ec2a9aa7a78fc453ca44a09267b7fadace356b1121f238b6ae6",
+  "units_sha256": "107f6cde419db40ec4e58749a5b2fc468ca52e5bd45a6f48f550b586d17e9a0d",
   "units_source": "res://data/units.json"
 }
