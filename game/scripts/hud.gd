@@ -2005,7 +2005,10 @@ func _on_special_telegraphed(side: int, special_id: String, _positions: Array) -
 		_era_cue.add_theme_stylebox_override("panel", warn_box)
 	_era_cue_label.text = "INCOMING ENEMY SPECIAL: %s" % special_name
 	_era_cue.visible = true
-	_era_cue_timer = 1.2
+	# The warning stays up for the whole build-up and descent (issue #237): it comes down
+	# when the impact lands the damage, not after a fixed beat that left the last seconds
+	# of the descent unannounced.
+	_era_cue_timer = float(battle.special_cinematic_timing(side).get("impact_at", 4.0))
 
 
 func _on_match_ended(result: String) -> void:

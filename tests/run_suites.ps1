@@ -23,7 +23,7 @@ param(
                   'soak', 'soak_live', 'probe', 'probe_pause', 'probe_turret', 'probe_xp',
                   'acceptance', 'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
                   'difficulty', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n', 'era_roster',
-                  'duplication')]
+                  'duplication', 'special_cinematic')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -120,7 +120,7 @@ try {
     $suites = if ($Suite -eq 'all') {
         @('balance', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'i18n', 'era_roster',
           'guide_playtest', 'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package',
-          'export', 'soak', 'class_names', 'duplication')
+          'export', 'soak', 'class_names', 'duplication', 'special_cinematic')
     } else {
         @($Suite)
     }
@@ -370,6 +370,20 @@ try {
                 }
                 else {
                     $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/era_roster.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'special_cinematic' {
+                # Issue #237: the era special cinematic (build-up -> descent -> impact ->
+                # aftermath, 5-10 s at 1x, damage at impact only, both sides).
+                $harness = Join-Path $root 'game/tests/special_cinematic.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"special_cinematic","status":"BLOCKED","checks":1,"detail":"game/tests/special_cinematic.gd does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/special_cinematic.gd')
                     $output = $r.Output; $code = $r.Code
                 }
             }

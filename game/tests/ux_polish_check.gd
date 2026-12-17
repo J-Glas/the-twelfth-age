@@ -462,17 +462,21 @@ static func _test_combat_juice(suite) -> void:
 		and battle.hud._era_cue_label.text.contains("INCOMING ENEMY SPECIAL"),
 		"UX-JUICE HUD shows incoming enemy special warning")
 	# Strikes are spread across the lane from the units on it; stand the victim
-	# on a telegraphed position so the resolve must hit it.
+	# on a telegraphed position so the resolve must hit it. Issue #237 stretches the old
+	# 0.65 s telegraph into the whole cinematic (6 s as shipped), so the loop steps the
+	# full sequence, re-pinning the victim to the locked position as it walks.
 	if not battle.pending_specials.is_empty():
 		victim.x = float(battle.pending_specials[0]["positions"][0])
-	for _i in range(100):
+	for _i in range(300):
 		if battle.pending_specials.is_empty():
 			break
-		battle.step(0.01)
+		if not battle.pending_specials.is_empty():
+			victim.x = float(battle.pending_specials[0]["positions"][0])
+		battle.step(0.05)
 	suite.check(battle.pending_specials.is_empty(),
-		"UX-JUICE enemy special resolves after telegraph duration")
+		"UX-JUICE enemy special resolves after the cinematic sequence")
 	suite.check(victim.health < hp_before,
-		"UX-JUICE enemy special deals damage after telegraph resolves")
+		"UX-JUICE enemy special deals damage at impact, after the descent")
 	battle.free()
 
 

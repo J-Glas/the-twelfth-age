@@ -37,9 +37,12 @@ var _lineup: int = 0
 ## must therefore re-apply it last, and 0.0 is a real position (the left limit), not "unset".
 var _camera: float = -1.0
 var _frames: int = 0
-## Fire the player's era special immediately before the frame is taken, so one screenshot can
-## show the ability actually resolving on the field instead of a button that is charged.
-var _special: bool = false
+## Fire the player's era special before the frame is taken and advance that many simulation
+## seconds into its cinematic (issue #237: 0.7 build-up, ~2.8 mid-descent, ~4.05 impact,
+## ~5.0 aftermath at the shipped phase lengths), so one screenshot can show the ability at
+## the phase being checked instead of a button that is charged. -1 does not fire it.
+## `--special=1` keeps the old shoot.ps1 spelling working, now meaning one second in.
+var _special_after: float = -1.0
 ## The player's gold just before the capture; -1 leaves the match's own economy alone.
 var _supplies: float = -1.0
 ## Turrets to build on each side before the capture, so a frame can show the slots on the base
@@ -69,7 +72,7 @@ func _initialize() -> void:
 		elif arg.begins_with("--camera="):
 			_camera = float(arg.split("=")[1])
 		elif arg.begins_with("--special="):
-			_special = int(arg.split("=")[1]) != 0
+			_special_after = float(arg.split("=")[1])
 		elif arg.begins_with("--supplies="):
 			_supplies = float(arg.split("=")[1])
 		elif arg.begins_with("--turrets="):
@@ -269,20 +272,38 @@ func _build() -> void:
 		if battle.hud != null:
 			battle.hud._refresh()
 		print("gold topped up to %0.0f" % _supplies)
-	if _special:
+	if _special_after >= 0.0:
+		# Stage the shot deterministically (issue #237): clear any special the AI started
+		# during the simulated seconds and park the enemy's charge, then seed enemy victims
+		# mid-lane so the locked strike positions land where the camera is pointed instead
+		# of wherever the AI's economy left the armies.
+		battle._clear_pending_specials()
+		battle.economy[Battle.SIDE_ENEMY]["supplies"] = 0.0
+		battle.economy[Battle.SIDE_ENEMY]["special_cooldown"] = 9999.0
+		var victim_roster: Array = battle.data.roster(battle.era_index(Battle.SIDE_ENEMY))
+		var victim_center := battle.lane_width() * 0.72
+		for index in range(mini(3, victim_roster.size())):
+			battle.spawn_unit_at(Battle.SIDE_ENEMY, String(victim_roster[index]),
+				victim_center + float(index - 1) * 170.0)
 		# Give the player's side what an ability costs and what it needs charged, then fire it
-		# through the public call the button uses. The frames are captured a few ticks later, so
-		# the strikes are still on the field: an ability is a moment, and a screenshot of the
-		# moment after it is a screenshot of nothing.
+		# through the public call the button uses and advance into the cinematic phase the
+		# caller asked for. The frame is frozen right after, so the phase on screen is the
+		# phase that was stepped to.
 		battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
 		battle.economy[Battle.SIDE_PLAYER]["special_cooldown"] = 0.0
 		var fired: bool = battle.use_special(Battle.SIDE_PLAYER)
 		print("special fired: %s" % str(fired))
-		# Four ticks, not twelve: the debris and smoke the strike raises live for a fraction of
-		# a second, and a frame taken 0.2 s later is a frame of the empty lane the ability
-		# already cleared.
-		for i in range(4):
+		var special_elapsed := 0.0
+		while special_elapsed < _special_after and not battle.ended:
 			battle._process(step)
+			special_elapsed += step
+			# Hold the captured era through the special too: the impact's own XP must not
+			# advance a side mid-sequence and era-clear the victims the frame is about.
+			if _era >= 0:
+				for side in [Battle.SIDE_PLAYER, Battle.SIDE_ENEMY]:
+					if battle.era_index(side) >= _era:
+						battle.economy[side]["experience"] = 0.0
+		print("special phase advanced %.2fs" % special_elapsed)
 	if _camera >= 0.0:
 		battle.set_camera_x(battle.camera_min()
 			+ (battle.camera_max() - battle.camera_min()) * clampf(_camera, 0.0, 1.0))

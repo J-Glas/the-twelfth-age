@@ -363,6 +363,14 @@ func _pixel_texture(name: String, tint: Color) -> Texture2D:
 	return texture
 
 
+func make_special_body(kind: String, tint: Color, scale_int: int = 4) -> Sprite2D:
+	## The descending body of an era special in its own shape (bolt, lance or plasma per the
+	## ability's `kind`), for the cinematic's descent phase (issue #237). A kind with no entry
+	## draws the bolt, so a new era degrades instead of disappearing.
+	var sprite_name := String(SPECIAL_BODIES.get(kind, "bolt"))
+	return make_pixel_sprite(sprite_name, tint, scale_int)
+
+
 func make_pixel_sprite(sprite_name: String, tint: Color, scale_int: int = 2) -> Sprite2D:
 	var texture := _pixel_texture(sprite_name, tint)
 	if texture == null:

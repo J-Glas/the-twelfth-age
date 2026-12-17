@@ -1306,6 +1306,19 @@ func _test_era_specials() -> void:
 	check(victim.alive, "REQ-A02 the strike does not have to be lethal to be a strike")
 	check(battle.special_ready(Battle.SIDE_PLAYER) < 0.05,
 		"REQ-A02 firing starts the cooldown", str(battle.special_ready(Battle.SIDE_PLAYER)))
+	# Issue #237: activation only opens the cinematic - the strike positions lock and the
+	# damage waits for the impact moment (build-up + descent). The victim is held in place
+	# so this check measures the impact, not the walking-away counterplay the long telegraph
+	# buys (special_cinematic.gd proves a moved-out unit is not hit).
+	check(victim.health == before_health and battle.pending_specials.size() == 1,
+		"REQ-A02 firing deals no damage before the impact moment",
+		"%.1f -> %.1f" % [before_health, victim.health])
+	var impact_at := float(battle.special_cinematic_timing(Battle.SIDE_PLAYER).get("impact_at", 4.0))
+	var elapsed := 0.0
+	while elapsed < impact_at + 0.05 and not battle.ended:
+		victim.x = 2300.0
+		battle.step(0.05)
+		elapsed += 0.05
 	check(victim.health < before_health,
 		"REQ-A02 the strike damages what stands where it lands",
 		"%.1f -> %.1f" % [before_health, victim.health])
