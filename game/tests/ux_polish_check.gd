@@ -107,8 +107,8 @@ static func _test_difficulty_ladder(suite) -> void:
 	var note := menu.find_child("DifficultyNote", true, false) as Label
 	suite.check(note != null, "REQ-G04 the menu states the selected difficulty in words")
 	if note != null:
-		suite.check(String(note.text).begins_with("Harder: "),
-			"REQ-G04 the difficulty description names Harder as the default",
+		suite.check(String(note.text).begins_with("Normal: "),
+			"REQ-G04 the difficulty description names Normal as the default",
 			String(note.text))
 	menu.free()
 

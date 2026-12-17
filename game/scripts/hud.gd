@@ -1984,7 +1984,7 @@ func _refresh_cards() -> void:
 	for card in _cards:
 		var check := battle.can_train(Battle.SIDE_PLAYER, card.unit_id)
 		card.set_reason(String(check["reason"]), ready_text, battle.supplies(Battle.SIDE_PLAYER),
-			battle.population(Battle.SIDE_PLAYER) + battle.queue_of(Battle.SIDE_PLAYER).size(),
+			battle.population(Battle.SIDE_PLAYER) + battle.queued_population(Battle.SIDE_PLAYER),
 			battle.population_cap())
 
 

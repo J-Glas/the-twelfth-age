@@ -308,7 +308,7 @@ func _build_difficulty_row(parent: Control) -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.toggle_mode = true
 		button.button_pressed = id == Battle.selected_difficulty
-		button.tooltip_text = String(tier.get("blurb", ""))
+		button.tooltip_text = _difficulty_blurb(tier)
 		button.pressed.connect(func() -> void:
 			_choose_difficulty(id, buttons)
 			_ui("click"))
@@ -340,11 +340,19 @@ func _state_difficulty_note() -> void:
 	if _difficulty_note == null:
 		return
 	var tier := GameData.shared().difficulty_tier(Battle.selected_difficulty)
+	var blurb := _difficulty_blurb(tier)
 	var hazard := ""
 	if float(tier.get("hesitation_chance", 0.0)) <= 0.05:
-		hazard = " Nothing about it is left to chance."
+		hazard = " Nothing about it is left to chance." if OS.get_locale_language() != "de" \
+			else " Hier bleibt nichts dem Zufall überlassen."
 	_difficulty_note.text = "%s: %s%s" % [String(tier.get("name", "")),
-		String(tier.get("blurb", "")), hazard]
+		blurb, hazard]
+
+
+func _difficulty_blurb(tier: Dictionary) -> String:
+	if OS.get_locale_language() == "de" and not String(tier.get("blurb_de", "")).is_empty():
+		return String(tier["blurb_de"])
+	return String(tier.get("blurb", ""))
 
 
 func _art_summary() -> String:

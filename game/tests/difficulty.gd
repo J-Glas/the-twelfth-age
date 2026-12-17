@@ -75,6 +75,9 @@ var _data: GameData
 ## The default-tier measurement of issue #25, published in this suite's JSON line so the table
 ## in a pull request is a reading of a committed run rather than a number typed by hand.
 var default_tier: Dictionary = {}
+## Issue #240 evidence: baseline scripted player win rate and match length on every rung.
+var difficulty_table: Array = []
+var _match_cache: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -93,11 +96,11 @@ func _run() -> void:
 	_test_default_tier_is_fun()
 	_report()
 
-
 func _report() -> void:
 	var summary := summary("difficulty")
 	if not default_tier.is_empty():
 		summary["default_tier"] = default_tier
+	summary["difficulty_table"] = difficulty_table
 	print(JSON.stringify(summary))
 	quit(0 if failures.is_empty() else 1)
 
@@ -267,6 +270,45 @@ func _test_ladder_is_the_specs() -> void:
 	check(tiers.size() == 5 and float(tiers[4].get("hesitation_chance", 1.0)) == 0.0,
 		"REQ-G04 Impossible leaves nothing to chance")
 
+	# Issue #240: stable ids, restaggered owner values. Easy is the old Normal and Normal is
+	# the old Harder; the upper rungs must not hide their resource advantage.
+	check(_data.difficulty_default() == "soldier",
+		"issue #240 Normal is the new default", _data.difficulty_default())
+	var expected := {
+		"initiate": [0.9, 1, "ready", 1.0],
+		"soldier": [1.1, 2, "clustered", 1.0],
+		"veteran": [1.5, 2, "clustered", 1.0],
+		"tactician": [2.0, 2, "clustered", 2.0],
+		"grandmaster": [4.0, 3, "clustered", 4.0],
+	}
+	for tier in tiers:
+		var id := String(tier["id"])
+		var values: Array = expected[id]
+		check(is_equal_approx(float(tier.get("income_scale", 0.0)), float(values[0])),
+			"issue #240 %s has the ordered income" % id, str(tier.get("income_scale")))
+		check(int(tier.get("max_turrets", 0)) == int(values[1]),
+			"issue #240 %s has the ordered turret allowance" % id,
+			str(tier.get("max_turrets")))
+		check(String(tier.get("special_policy", "")) == String(values[2]),
+			"issue #240 %s has the ordered special policy" % id,
+			str(tier.get("special_policy")))
+		check(is_equal_approx(float(tier.get("experience_scale", 1.0)), float(values[3])),
+			"issue #240 %s has the ordered experience scale" % id,
+			str(tier.get("experience_scale", 1.0)))
+		check(not String(tier.get("blurb_de", "")).is_empty(),
+			"issue #240 %s has an honest German blurb" % id)
+		if id == "grandmaster":
+			check(int(tier.get("max_era_lead", _data.era_count())) == 0,
+				"issue #240 Impossible spends its resource lead on armies, not era rushing",
+				str(tier.get("max_era_lead", _data.era_count())))
+		if id in ["tactician", "grandmaster"]:
+			check(String(tier.get("blurb", "")).contains("%.1fx" % float(values[0])),
+				"issue #240 %s states its English resource multiplier" % id,
+				String(tier.get("blurb", "")))
+			check(String(tier.get("blurb_de", "")).contains("%.1fx" % float(values[0])),
+				"issue #240 %s states its German resource multiplier" % id,
+				String(tier.get("blurb_de", "")))
+
 
 # --- 2. a tier is a decision -------------------------------------------------------------
 
@@ -335,17 +377,42 @@ func _test_tiers_are_decisions() -> void:
 		"REQ-G04 the ladder moves the AI's economy",
 		"%.1f vs %.1f" % [cold_enemy, warm_enemy])
 
+	var easy_xp := _new_battle("initiate", 99)
+	var hard_xp := _new_battle("grandmaster", 99)
+	var easy_victim := easy_xp.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 500.0)
+	var hard_victim := hard_xp.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 500.0)
+	easy_xp.force_damage(easy_victim, 10.0, Battle.SIDE_ENEMY)
+	hard_xp.force_damage(hard_victim, 10.0, Battle.SIDE_ENEMY)
+	check(hard_xp.experience(Battle.SIDE_ENEMY) > easy_xp.experience(Battle.SIDE_ENEMY),
+		"issue #240 Impossible has an experience advantage without a player handicap",
+		"%.1f vs %.1f" % [hard_xp.experience(Battle.SIDE_ENEMY),
+			easy_xp.experience(Battle.SIDE_ENEMY)])
+	var easy_kill_victim := easy_xp.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 600.0)
+	var hard_kill_victim := hard_xp.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 600.0)
+	var easy_before_kill := easy_xp.experience(Battle.SIDE_ENEMY)
+	var hard_before_kill := hard_xp.experience(Battle.SIDE_ENEMY)
+	easy_xp._kill(easy_kill_victim, Battle.SIDE_ENEMY)
+	hard_xp._kill(hard_kill_victim, Battle.SIDE_ENEMY)
+	check(hard_xp.experience(Battle.SIDE_ENEMY) - hard_before_kill \
+			> easy_xp.experience(Battle.SIDE_ENEMY) - easy_before_kill,
+		"issue #240 Impossible's experience advantage also scales kill XP",
+		"%.1f vs %.1f" % [hard_xp.experience(Battle.SIDE_ENEMY) - hard_before_kill,
+			easy_xp.experience(Battle.SIDE_ENEMY) - easy_before_kill])
+	easy_xp.free()
+	hard_xp.free()
+
 
 # --- 3. the ladder is a progression ------------------------------------------------------
 
 func _play_match(tier_id: String, seed_value: int, policy: String) -> Dictionary:
 	## Play one whole match against `tier_id` with the player driven by `policy`, and return
 	## what happened. `basic` is a floor-of-human-play script: train what it can afford, advance
-	## when it may, fire the special when it is ready. `saving` reserves supplies for the next
-	## era once experience is met and a small front line exists, matching how a human or the AI
-	## reaches Era 1 under the supply+XP rule (and reducing to `basic` when Era Advance is
-	## XP-only). `spam` trains one unit and nothing else, which is the behaviour the top of the
-	## ladder is meant to punish.
+	## when it may, fire the special when it is ready. `tactical` adds counters, a turret and
+	## clustered specials. `spam` trains one unit and nothing else, which is the behaviour the
+	## top of the ladder is meant to punish.
+	var cache_key := "%s|%d|%s" % [tier_id, seed_value, policy]
+	if _match_cache.has(cache_key):
+		return _match_cache[cache_key]
 	var battle := _new_battle(tier_id, seed_value)
 	var timer := 0.0
 	var era_one_seconds := -1.0
@@ -386,15 +453,25 @@ func _play_match(tier_id: String, seed_value: int, policy: String) -> Dictionary
 		"enemy_lost": int(battle.economy[Battle.SIDE_ENEMY].get("units_lost", 0)),
 		"player_specials": int(battle.economy[Battle.SIDE_PLAYER].get("specials_fired", 0)),
 		"enemy_specials": int(battle.economy[Battle.SIDE_ENEMY].get("specials_fired", 0)),
+		"player_units": battle.units_of(Battle.SIDE_PLAYER).size(),
+		"enemy_units": battle.units_of(Battle.SIDE_ENEMY).size(),
+		"player_turrets": battle.turrets_of(Battle.SIDE_PLAYER).size(),
+		"enemy_turrets": battle.turrets_of(Battle.SIDE_ENEMY).size(),
+		"player_supplies": snappedf(battle.supplies(Battle.SIDE_PLAYER), 0.1),
+		"enemy_supplies": snappedf(battle.supplies(Battle.SIDE_ENEMY), 0.1),
 		"fingerprint": battle.state_fingerprint(),
 	}
 	battle.free()
+	_match_cache[cache_key] = result
 	return result
 
 
 func _step_player_policy(battle: Battle, policy: String) -> void:
 	if policy == "spam":
 		_train_first_affordable(battle, true)
+		return
+	if policy == "tactical":
+		_step_tactical_policy(battle)
 		return
 	if policy == "saving":
 		if bool(battle.can_advance_era(Battle.SIDE_PLAYER)["ok"]):
@@ -414,6 +491,45 @@ func _step_player_policy(battle: Battle, policy: String) -> void:
 		battle.advance_era(Battle.SIDE_PLAYER)
 		return
 	_train_first_affordable(battle, false)
+
+
+func _step_tactical_policy(battle: Battle) -> void:
+	## A scripted human tactic: answer the visible composition, keep a shooting unit, buy
+	## defence, cluster the special and never advance while the own half is under pressure.
+	var side := Battle.SIDE_PLAYER
+	if battle._ai_pressure(side) < 2 and bool(battle.can_advance_era(side)["ok"]):
+		battle.advance_era(side)
+		return
+	if battle.turrets_of(side).size() < 1 and battle.match_time > 60.0:
+		var turret_check := battle.can_buy_turret(side)
+		var turret_cost := float(battle.turret_row(side).get("cost", 0.0))
+		if bool(turret_check["ok"]):
+			if battle.supplies(side) >= turret_cost * 1.6:
+				battle.buy_turret(side)
+			return
+		elif String(turret_check.get("reason", "")) == "not enough supplies":
+			return
+		if battle.population(side) + battle.queued_population(side) >= battle.population_cap() - 1:
+			return
+	var special := battle.special_of(side)
+	if not special.is_empty() and float(special.get("radius", 150.0)) > 0.0 \
+			and battle._ai_cluster(side, float(special["radius"])) >= 2:
+		if bool(battle.can_use_special(side)["ok"]):
+			battle.use_special(side)
+		elif String(battle.can_use_special(side).get("reason", "")) == "not enough supplies":
+			return
+	var best_id := ""
+	var best_score := -1.0
+	for unit_id in battle.data.roster(battle.era_index(side)):
+		if not bool(battle.can_train(side, String(unit_id))["ok"]):
+			continue
+		var score := battle._ai_unit_score(side, String(unit_id)) \
+			+ float(battle.data.unit(String(unit_id)).get("cost", 0.0)) * 0.0001
+		if score > best_score:
+			best_score = score
+			best_id = String(unit_id)
+	if best_id != "":
+		battle.train_unit(side, best_id)
 
 
 func _era_save_reserve(battle: Battle) -> float:
@@ -458,17 +574,47 @@ func _train_first_affordable(battle: Battle, cheapest_only: bool, reserve: float
 	return false
 
 
+func _record_difficulty(tier_id: String, policy: String, matches: Array, seeds: Array) -> void:
+	var wins := 0
+	var duration := 0.0
+	for match in matches:
+		wins += int(String(match["result"]) == "victory")
+		duration += float(match["seconds"])
+	difficulty_table.append({
+		"tier": tier_id, "policy": policy, "seeds": seeds,
+		"player_wins": wins, "win_rate": float(wins) / seeds.size(),
+		"mean_seconds": snappedf(duration / seeds.size(), 0.01),
+	})
+
+
 func _test_progression() -> void:
 	var seeds := [11, 23, 37]
 	var initiate := []
 	var grandmaster := []
-	var spam := []
+	var grandmaster_spam := []
 	var tactician_spam := []
+	var harder_spam := []
+	var normal_tactical := []
 	for seed_value in seeds:
 		initiate.append(_play_match("initiate", int(seed_value), "basic"))
 		grandmaster.append(_play_match("grandmaster", int(seed_value), "basic"))
-		spam.append(_play_match("grandmaster", int(seed_value), "spam"))
+		grandmaster_spam.append(_play_match("grandmaster", int(seed_value), "spam"))
 		tactician_spam.append(_play_match("tactician", int(seed_value), "spam"))
+		harder_spam.append(_play_match("veteran", int(seed_value), "spam"))
+		normal_tactical.append(_play_match("soldier", int(seed_value), "tactical"))
+	_record_difficulty("initiate", "basic", initiate, seeds)
+	_record_difficulty("grandmaster", "basic", grandmaster, seeds)
+	_record_difficulty("grandmaster", "spam", grandmaster_spam, seeds)
+	_record_difficulty("tactician", "spam", tactician_spam, seeds)
+	_record_difficulty("veteran", "spam", harder_spam, seeds)
+	_record_difficulty("soldier", "tactical", normal_tactical, seeds)
+	var tactical_wins := 0
+	for match in normal_tactical:
+		tactical_wins += int(String(match["result"]) == "victory")
+	check(tactical_wins > 0,
+		"issue #240 Normal is hard but winnable with tactics",
+		"%d of %d" % [tactical_wins, seeds.size()])
+	var spam := grandmaster_spam
 
 	var initiate_wins := 0
 	for match in initiate:
@@ -501,6 +647,12 @@ func _test_progression() -> void:
 	check(tactician_spam_wins == 0,
 		"REQ-G04 one-role spam does not beat Nightmare either",
 		"%d of %d" % [tactician_spam_wins, seeds.size()])
+	var harder_spam_wins := 0
+	for match in harder_spam:
+		harder_spam_wins += int(String(match["result"]) == "victory")
+	check(harder_spam_wins == 0,
+		"issue #240 one-role spam loses on tactic-required Harder",
+		"%d of %d" % [harder_spam_wins, seeds.size()])
 
 	# The same script ends in a different place on the two ends of the ladder. The measure is
 	# the two bases, because a body count is not comparable between a grind the player wins slowly
@@ -523,15 +675,15 @@ func _test_progression() -> void:
 		"REQ-G04 the same play leaves the AI's base standing on Impossible and not on Easy",
 		"%.0f vs %.0f" % [grandmaster_enemy_base, initiate_enemy_base])
 
-	# The specials are actually fired by the tiers that declare one and never by Easy.
+	# The specials are actually fired by the tiers that declare one.
 	var initiate_specials := 0
 	for match in initiate:
 		initiate_specials += int(match["enemy_specials"])
 	var grandmaster_specials := 0
 	for match in grandmaster:
 		grandmaster_specials += int(match["enemy_specials"])
-	check(initiate_specials == 0,
-		"REQ-G04 Easy never fires an era special", str(initiate_specials))
+	check(initiate_specials > 0,
+		"issue #240 Easy fires the special it inherits from old Normal", str(initiate_specials))
 	check(grandmaster_specials > 0,
 		"REQ-G04 Impossible fires the era special it is given", str(grandmaster_specials))
 
@@ -551,7 +703,7 @@ func _test_progression() -> void:
 func _test_default_tier_is_fun() -> void:
 	## The Spass-Check of issue #18 and pacing gate of issue #25: the tier a new match starts on
 	## has to behave like a game inside the owner's 10-15 minute (600-900 s) target band.
-	## An era-saving script plays the default tier across five seeds, and the match must resolve
+	## A tactical script plays the default tier across five seeds, and the match must resolve
 	## on a destroyed base inside 600-900 s, with the player reaching Era 1 partway through and
 	## both sides fighting actively. The rows are published in the suite's JSON line under
 	## `default_tier`, so the table in the pull request is a reading of a committed run and not
@@ -561,7 +713,7 @@ func _test_default_tier_is_fun() -> void:
 	var tier_id := _data.difficulty_default()
 	var matches: Array = []
 	for seed_value in DEFAULT_TIER_SEEDS:
-		matches.append(_play_match(tier_id, int(seed_value), "saving"))
+		matches.append(_play_match(tier_id, int(seed_value), "tactical"))
 
 	var decided := 0
 	var decided_on_a_base := 0
@@ -572,8 +724,12 @@ func _test_default_tier_is_fun() -> void:
 	var era1_times := PackedStringArray()
 	var climbed := 0
 	var on_the_clock := 0
+	var tactical_wins := 0
+	var tactical_seconds := 0.0
 	for row in matches:
 		var seconds := float(row["seconds"])
+		tactical_wins += int(String(row["result"]) == "victory")
+		tactical_seconds += seconds
 		shortest = seconds if shortest < 0.0 else minf(shortest, seconds)
 		longest = maxf(longest, seconds)
 		if mini(int(row["player_lost"]), int(row["enemy_lost"])) < FUN_MINIMUM_LOSSES:
@@ -630,7 +786,7 @@ func _test_default_tier_is_fun() -> void:
 			"decided_by_the_time_limit": bool(row["decided_by_the_time_limit"]),
 		})
 	default_tier = {
-		"what": "a whole match on the default tier, naive script, in simulated seconds",
+		"what": "a whole match on the default tier, tactical script, in simulated seconds",
 		"tier": tier_id,
 		"seeds": DEFAULT_TIER_SEEDS,
 		"rows": rows,
@@ -640,3 +796,9 @@ func _test_default_tier_is_fun() -> void:
 		"time_limit_seconds": float(matches[0]["time_limit_seconds"]) if not matches.is_empty() else 0.0,
 		"pacing_target_seconds": [600.0, 900.0],
 	}
+	difficulty_table.append({
+		"tier": tier_id, "policy": "tactical", "seeds": DEFAULT_TIER_SEEDS,
+		"player_wins": tactical_wins,
+		"win_rate": float(tactical_wins) / matches.size(),
+		"mean_seconds": snappedf(tactical_seconds / matches.size(), 0.01),
+	})

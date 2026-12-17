@@ -23,7 +23,7 @@ in `docs/release/RELEASE_BLOCKERS.md`.
   base reinforcement, and era specials.
 - Turrets mount in slots on the base tower and fight for their side.
 - Five AI difficulty tiers are available: Easy, Normal, Harder, Nightmare, and
-  Impossible. New matches default to Harder.
+  Impossible. New matches default to Normal.
 - Mouse-first play is supported, with keyboard shortcuts for every major battle action.
 - Music and sound effects (SFX) are on by default.
 - Settings for volume, mute, fullscreen, hit effects, screen shake, shot trails, and
