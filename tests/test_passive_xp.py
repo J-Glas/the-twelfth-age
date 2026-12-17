@@ -78,6 +78,12 @@ class ThresholdDataTest(unittest.TestCase):
         self.assertLessEqual(passive_only_first_era, 190.0,
                              f"passive-only first era-up at {passive_only_first_era:.1f}s > ~3 min")
 
+    def test_ai_experience_scale_is_explicit_and_monotone(self) -> None:
+        tiers = self.balance["difficulty"]["tiers"]
+        scales = [tier.get("experience_scale") for tier in tiers]
+        self.assertNotIn(None, scales, "each AI tier must declare experience_scale")
+        self.assertEqual(scales, sorted(scales))
+
     def test_passive_rate_is_a_floor_not_a_shortcut_over_the_ladder(self) -> None:
         # Passive income alone over the whole 1080 s limit must not climb the
         # ladder: combat stays the main accelerator.

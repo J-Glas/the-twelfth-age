@@ -42,13 +42,15 @@ def simulate():
         gold[side] += unit["bounty"] * economy["kill_bounty_multiplier"]
 
     for second in range(1, match["time_limit_seconds"] + 1):
-        for side, scale in enumerate((1, tier["income_scale"])):
+        for side in (0, 1):
+            scale = 1.0 if side == 0 else tier["income_scale"]
+            xp_scale = 1.0 if side == 0 else tier.get("experience_scale", scale)
             if age[side] + 1 < len(eras) and xp[side] >= eras[age[side] + 1]["advance_experience"]:
                 age[side] += 1
                 if side == 0 and age[side] == 1:
                     first = second
             era = eras[age[side]]
-            xp[side] += economy.get("passive_experience_per_second", 0.0) * scale
+            xp[side] += economy.get("passive_experience_per_second", 0.0) * xp_scale
             if second >= decay["starts_after_seconds"]:
                 hp[side] -= era["base_health"] * decay["base_decay_fraction_per_second"]
             gold[side] += era["supply_per_second"] * scale

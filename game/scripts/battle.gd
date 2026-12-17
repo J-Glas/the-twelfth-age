@@ -1985,11 +1985,8 @@ func _tick_economy(delta: float) -> void:
 
 
 func _experience_multiplier(side: int) -> float:
-	## The difficulty scale on XP for a side the tier is playing (issue #236).
-	## No tier in the merged data declares a separate `experience_scale`, so the
-	## tier's one economy knob, `income_scale`, is that scale; a tier that does
-	## declare `experience_scale` wins. A script- or player-driven side gets 1.0,
-	## exactly as `_income_multiplier()` treats supplies.
+	## The tier's explicit XP scale; income_scale is a compatibility fallback.
+	## A script- or player-driven side gets 1.0, like _income_multiplier().
 	if not bool(ai_controlled.get(side, false)):
 		return 1.0
 	var tier := difficulty()

@@ -1,0 +1,42 @@
+{
+  "issue": 236,
+  "source": "scripts/balance_sim.py",
+  "scenario": "veteran_ai_mirror",
+  "seeds": [
+    1000,
+    1001
+  ],
+  "rows": [
+    {
+      "seed": 1000,
+      "result": "victory",
+      "end_reason": "attrition",
+      "seconds": 787.15,
+      "player_era_one_seconds": 22.52,
+      "enemy_era_one_seconds": 28.52,
+      "player_era_two_seconds": 75.77,
+      "enemy_era_two_seconds": 63.77,
+      "player_final_era_index": 9,
+      "enemy_final_era_index": 11
+    },
+    {
+      "seed": 1001,
+      "result": "defeat",
+      "end_reason": "attrition",
+      "seconds": 783.83,
+      "player_era_one_seconds": 46.52,
+      "enemy_era_one_seconds": 22.52,
+      "player_era_two_seconds": 68.27,
+      "enemy_era_two_seconds": 130.52,
+      "player_final_era_index": 11,
+      "enemy_final_era_index": 11
+    }
+  ],
+  "first_era_advance_seconds_min": 22.52,
+  "first_era_advance_seconds_max": 46.52,
+  "acceptance_first_era_at_least_120_seconds": false,
+  "all_matches_resolved_within_1080_seconds": true,
+  "ages_10_to_12_reachable": true,
+  "age_numbering": "1-based; era index 9 is age 10",
+  "note": "Combat XP rates were left unchanged because the task restricts tuning to doubled thresholds and the passive floor."
+}

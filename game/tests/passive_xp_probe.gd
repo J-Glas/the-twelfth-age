@@ -81,16 +81,22 @@ func _test_passive_zero_combat_both_sides() -> void:
 	check(is_equal_approx(battle.experience(1), rate * 10.0),
 		"PX-04 enemy passive XP is rate*seconds with zero combat (scale 1, not AI)",
 		"xp=%.3f want %.3f" % [battle.experience(1), rate * 10.0])
+	_step_seconds(battle, 165.0)
+	for side in [0, 1]:
+		check(bool(battle.can_advance_era(side)["ok"]),
+			"PX-14 passive-only first era-up is reachable (side %d)" % side,
+			"xp=%.3f required=%.3f" % [battle.experience(side),
+				battle.era_advance_experience(side)])
 	battle.free()
 
 
 func _test_ai_scale_applies() -> void:
-	# The initiate tier's income_scale (0.75) is the difficulty economy scale the
-	# merged crunch applies to an AI side; passive XP must use the same scale.
+	# The initiate tier's explicit experience_scale (0.75) controls passive XP;
+	# income_scale remains the separate supply knob (issue #236).
 	var battle = new_battle({"no_hud": true, "enemy_ai": true,
 		"difficulty": "initiate"})
 	var rate := _rate(battle)
-	var scale := float(battle.difficulty().get("income_scale", 1.0))
+	var scale := float(battle.difficulty().get("experience_scale", 1.0))
 	_step_seconds(battle, 5.0)
 	check(is_equal_approx(battle.experience(1), rate * scale * 5.0),
 		"PX-05 AI passive XP carries the difficulty scale",
@@ -99,29 +105,38 @@ func _test_ai_scale_applies() -> void:
 	check(is_equal_approx(battle.experience(0), rate * 5.0),
 		"PX-06 player passive XP is not scaled by the AI tier",
 		"xp=%.3f want %.3f" % [battle.experience(0), rate * 5.0])
+	battle.difficulty()["experience_scale"] = 0.5
+	var before: float = battle.experience(1)
+	_step_seconds(battle, 1.0)
+	check(is_equal_approx(battle.experience(1) - before, rate * 0.5),
+		"PX-13 explicit experience_scale wins over income_scale",
+		"delta=%.3f want %.3f" % [battle.experience(1) - before, rate * 0.5])
 	battle.free()
 
 
 func _test_pause_and_end_stop() -> void:
 	var battle = new_battle({"no_hud": true})
 	_step_seconds(battle, 2.0)
-	var paused_at: float = battle.experience(0)
+	var paused_at := [battle.experience(0), battle.experience(1)]
 	battle.paused = true
 	_step_seconds(battle, 5.0)
-	check(is_equal_approx(battle.experience(0), paused_at),
-		"PX-07 passive XP stops while paused",
-		"xp %.3f -> %.3f" % [paused_at, battle.experience(0)])
+	for side in [0, 1]:
+		check(is_equal_approx(battle.experience(side), paused_at[side]),
+			"PX-07 passive XP stops while paused (side %d)" % side,
+			"xp %.3f -> %.3f" % [paused_at[side], battle.experience(side)])
 	battle.paused = false
 	_step_seconds(battle, 1.0)
-	check(battle.experience(0) > paused_at,
-		"PX-08 passive XP resumes after unpause",
-		"xp %.3f -> %.3f" % [paused_at, battle.experience(0)])
-	var ended_at: float = battle.experience(0)
+	for side in [0, 1]:
+		check(battle.experience(side) > paused_at[side],
+			"PX-08 passive XP resumes after unpause (side %d)" % side,
+			"xp %.3f -> %.3f" % [paused_at[side], battle.experience(side)])
+	var ended_at := [battle.experience(0), battle.experience(1)]
 	battle._finalize_match("victory", "base_fell")
 	_step_seconds(battle, 5.0)
-	check(is_equal_approx(battle.experience(0), ended_at),
-		"PX-09 passive XP stops when the match has ended",
-		"xp %.3f -> %.3f" % [ended_at, battle.experience(0)])
+	for side in [0, 1]:
+		check(is_equal_approx(battle.experience(side), ended_at[side]),
+			"PX-09 passive XP stops when the match has ended (side %d)" % side,
+			"xp %.3f -> %.3f" % [ended_at[side], battle.experience(side)])
 	battle.free()
 
 
