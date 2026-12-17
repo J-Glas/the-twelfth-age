@@ -124,6 +124,36 @@ func _test_runtime(data: GameData, era_index: int) -> void:
 				turret.node.position.x, turret.fire_y)),
 				"issue-241 era %d launches the visible shot from the mount barrel" % era_index,
 				str(shot["node"].position))
+			# The mount is off the legacy combat lane, but that visual correction must
+			# vanish by contact rather than shifting where and when the shot hits.
+			var target: Battle.Fighter = battle.bases[Battle.SIDE_ENEMY]
+			var target_health := target.health
+			var speed := float(shot["speed"])
+			var distance := float(target.x) - float(shot["x"])
+			var pre_impact_gap := 11.0
+			battle._tick_projectiles((distance - pre_impact_gap) / speed)
+			check(battle.projectiles.size() == 1 and target.health == target_health,
+				"issue-241 era %d projectile stays in flight before impact" % era_index,
+				"projectiles %d, health %.3f / %.3f" % [battle.projectiles.size(),
+					target.health, target_health])
+			var near: Dictionary = battle.projectiles[0]
+			var expected_x := float(turret.x) + distance - pre_impact_gap
+			check(absf(float(near["x"]) - expected_x) < 0.01,
+				"issue-241 era %d decay does not alter simulation position" % era_index,
+				str(near["x"]))
+			check(absf(float(near["node"].position.x) - float(target.x))
+					< pre_impact_gap + 1.0
+					and absf(float(near["node"].position.x) - float(near["x"])) < 1.0,
+				"issue-241 era %d visible projectile converges on target.x" % era_index,
+				str(near["node"].position.x))
+			var trail := near["node"].get_meta("trail", null) as Line2D
+			check(trail != null and trail.get_point_count() > 0
+				and trail.get_point_position(trail.get_point_count() - 1).is_equal_approx(
+					near["node"].position),
+				"issue-241 era %d trail shares the converged projectile position" % era_index)
+			battle._tick_projectiles(pre_impact_gap / speed)
+			check(battle.projectiles.is_empty() and target.health < target_health,
+				"issue-241 era %d projectile impact timing is unchanged" % era_index)
 	battle.free()
 
 

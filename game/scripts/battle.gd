@@ -2310,8 +2310,14 @@ func _tick_projectiles(delta: float) -> void:
 				break
 			continue
 		if p["node"] != null:
-			var drawn_x := float(p["x"]) + float(p.get("draw_x", p["x"])) - float(
-				p.get("origin_x", p["x"]))
+			# The barrel can sit off the legacy combat lane. Keep that presentation
+			# offset at launch, then decay it with the remaining flight distance so
+			# the visible shot meets the target when the simulation hit occurs.
+			var travel := absf(float(target.x) - float(p.get("origin_x", p["x"])))
+			var remaining := absf(float(target.x) - float(p["x"]))
+			var offset := float(p.get("draw_x", p["x"])) - float(p.get("origin_x", p["x"]))
+			var drawn_x := float(p["x"]) + offset * clampf(
+				remaining / maxf(travel, 0.001), 0.0, 1.0)
 			p["node"].position = Vector2(drawn_x, float(p["y"]))
 			var trail = p["node"].get_meta("trail", null)
 			if trail != null and is_instance_valid(trail):

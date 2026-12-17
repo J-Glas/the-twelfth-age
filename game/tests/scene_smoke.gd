@@ -1453,9 +1453,11 @@ func _test_turret_module_rendering() -> void:
 					% [data.era(era_index).get("id", ""), side, slot],
 					"boundary row %d of %d" % [boundary, image.get_height()])
 				var drawn_height := float(turret.node.get_meta("drawn_height", 0.0))
-				var turret_profile: Dictionary = data.visuals_for_era(era_index).get("turret", {})
-				var max_drawn := float(turret_profile.get("height", 0.0)) * float(
-					data.era(era_index).get("turret_heavy_scale", 1.0))
+				# The texture is clipped to the module row before fitting. Bound that
+				# clipped row by its actual art scale (or the heavy scale, if larger),
+				# not by the full tower profile the module was cut from.
+				var max_drawn := module_height * maxf(absf(art.scale.y), float(
+					data.era(era_index).get("turret_heavy_scale", 1.0)))
 				check(drawn_height > 0.0 and drawn_height <= max_drawn,
 					"issue-175 %s side %d slot %d is a compact module"
 					% [data.era(era_index).get("id", ""), side, slot], str(drawn_height))
