@@ -123,11 +123,11 @@ var _attrition_warned: bool = false
 var _gold_flash_timer: float = 0.0
 var _accent_flash_timer: float = 0.0
 ## The event log (REQ-I04): the last few announcements the match made, one line each,
-## newest on top, in the upper HUD margin below the lane overview so the field is never
-## covered. The cap keeps the log inside that margin: four 13 px lines with 1 px
-## separations take 55 px from y=50, so the last line ends by y=105, above the open
-## lane's 110 px mark (REQ-L01, REQ-L05).
+## newest on top, in the upper HUD margin below the overview and corner controls. Four
+## compact lines fit in the 58 px zone from y=52 through the open lane's 110 px clearance
+## boundary. Long lines ellipsize inside that zone instead of growing across the screen.
 const EVENT_LOG_LINES := 4
+const EVENT_LOG_HEIGHT := 58.0
 var _event_log: VBoxContainer
 var _event_entries: Array = []
 ## The era plate the interface is currently wearing, as the key `UITheme` knows. Empty until
@@ -136,6 +136,7 @@ var _theme_era: String = ""
 ## The pause sheet: the one place a player can slow the presentation down. It is a display
 ## panel, not a rule, so it offers the visual settings and nothing that changes the match.
 var _pause_sheet: Control
+var _pause_backdrop: Control
 var _pause_buttons: Dictionary = {}
 var _master_slider: HSlider
 var _volume_sliders: Dictionary = {}
@@ -373,10 +374,13 @@ func _build() -> void:
 	_root.add_child(_overview)
 
 	_bottom_bar()
-	_pause_sheet = _build_pause_sheet()
-	_end_panel = _build_end_panel()
+	# Transient announcements sit below the modal layers, so pause can remove their
+	# pixels completely rather than merely covering them with a translucent panel.
 	_era_cue = _build_era_cue()
 	_event_log = _build_event_log()
+	_pause_backdrop = _build_pause_backdrop()
+	_pause_sheet = _build_pause_sheet()
+	_end_panel = _build_end_panel()
 	_apply_era_theme()
 	_maybe_show_first_run_hint()
 	if get_tree() != null and get_tree().root != null:
@@ -499,7 +503,9 @@ func _place_corner() -> void:
 		_overview.position = Vector2(overview_left, TOP_EDGE_Y + 4.0)
 		_overview.size = Vector2(maxf(0.0, x - 16.0 - overview_left), 14.0)
 	if _event_log != null and is_instance_valid(_event_log):
-		_event_log.position = Vector2(overview_left, TOP_EDGE_Y + 24.0)
+		_event_log.position = Vector2(overview_left, TOP_EDGE_Y + 26.0)
+		_event_log.size = Vector2(maxf(0.0, view.x - 12.0 - overview_left),
+			EVENT_LOG_HEIGHT)
 
 
 func _on_viewport_resized() -> void:
@@ -898,6 +904,20 @@ func _adjust_speed(direction: int) -> void:
 	_ui_sound("click")
 
 
+func _build_pause_backdrop() -> Control:
+	## A modal layer between the match HUD and pause sheet. The event log and cue are
+	## hidden while paused, so even translucent text cannot bleed through the sheet.
+	var backdrop := ColorRect.new()
+	backdrop.name = "PauseBackdrop"
+	backdrop.color = Color(0.015, 0.02, 0.03, 0.88)
+	backdrop.anchor_right = 1.0
+	backdrop.anchor_bottom = 1.0
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	backdrop.visible = false
+	_root.add_child(backdrop)
+	return backdrop
+
+
 func _build_pause_sheet() -> Control:
 	## Paused is a screen, not a word appended to the clock. It carries the way back into the
 	## match, the two ways out, and the settings a player might want (REQ-L04, REQ-L06).
@@ -1270,18 +1290,15 @@ func _build_era_cue() -> Control:
 
 
 func _build_event_log() -> VBoxContainer:
-	## The running log of the match's own announcements: a few lines in the upper HUD
-	## margin, below the lane overview, so it sits on the HUD's edge and never over the
-	## lane or the fighting band (REQ-L01, REQ-L05, spec §4). Anchored to the top edge
-	## rather than to the bottom panel: the bottom panel's top edge is 592 and the ground
-	## line is 580, so anything measured up from it lands in the open lane. From y=50
-	## the four capped lines end by y=105, above the lane's 110 px mark.
-	## It ignores the mouse; there is nothing to click, it only records.
+	## A capped, mouse-transparent HUD zone in the upper margin. _place_corner() owns
+	## its responsive rectangle; clipping is only for overlong individual lines, which
+	## end in an ellipsis rather than growing into other HUD elements.
 	var box := VBoxContainer.new()
 	box.name = "EventLog"
-	box.add_theme_constant_override("separation", 1)
+	box.add_theme_constant_override("separation", 0)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.position = Vector2(OVERVIEW_LEFT, TOP_EDGE_Y + 24.0)
+	box.clip_contents = true
+	box.custom_minimum_size = Vector2(0, EVENT_LOG_HEIGHT)
 	_root.add_child(box)
 	return box
 
@@ -1292,8 +1309,11 @@ func _log_event(text: String) -> void:
 	if _event_log == null or not is_instance_valid(_event_log):
 		return
 	var stamped := "%d:%02d  %s" % [int(battle.match_time) / 60, int(battle.match_time) % 60, text]
-	var line := _label(_event_log, stamped, DIM, 12)
+	var line := _label(_event_log, stamped, DIM, 10)
 	line.name = "EventLine"
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.clip_text = true
+	line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	# Newest on top in the container's visual order too, so what is drawn matches
 	# _event_entries and the docstring.
 	_event_log.move_child(line, 0)
@@ -1757,7 +1777,17 @@ func _refresh() -> void:
 			_enemy_xp_bar.tooltip_text = "Enemy experience toward the next era: %d/%d XP." % [
 				int(enemy_xp_now), int(enemy_needed_xp)]
 	if _pause_sheet != null:
-		_pause_sheet.visible = snap["paused"] and not _end_panel.visible
+		var modal_pause: bool = snap["paused"] and not _end_panel.visible
+		_pause_sheet.visible = modal_pause
+		_pause_backdrop.visible = modal_pause
+		_event_log.visible = not modal_pause and not _end_panel.visible
+		_era_cue.visible = not modal_pause and not _end_panel.visible \
+			and (_era_cue_timer > 0.0 or _first_run_hint_active)
+		# The opaque sheet crosses the top strip at 720p. Dimming alone would leave
+		# half a status line at its edge, so the top clusters are removed in pause.
+		_status_strip.visible = not modal_pause
+		_overview.visible = not modal_pause
+		_corner.visible = not modal_pause
 		_pause_button.text = "Resume" if snap["paused"] else "Pause"
 	if snap["paused"]:
 		_timer.text += "  PAUSED"
