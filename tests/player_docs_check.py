@@ -376,22 +376,22 @@ def main() -> int:
            "balance.json no longer names the renamed difficulty tiers in order")
     expect([str(tier.get("id", "")) for tier in tiers] == CURRENT_DIFFICULTY_IDS,
            "the internal difficulty ids changed; saved or scripted tier choices would break")
-    expect(balance.get("difficulty", {}).get("default") == "veteran"
-           and len(tiers) >= 3 and tiers[2].get("name") == "Harder",
-           "the default tier is not the stable third internal tier displayed as Harder")
+    expect(balance.get("difficulty", {}).get("default") == "soldier"
+           and len(tiers) >= 2 and tiers[1].get("name") == "Normal",
+           "the default tier is not the stable second internal tier displayed as Normal")
     expect(all("hint" not in tier for tier in tiers),
            "a difficulty tier still carries a parenthesised hint")
 
     difficulty_series = "Easy, Normal, Harder, Nightmare, and Impossible"
     expect(difficulty_series in guide_flat,
            "PLAYER_GUIDE does not enumerate the renamed difficulty tiers")
-    expect("Harder is the default" in guide_flat,
-           "PLAYER_GUIDE does not name Harder as the default difficulty")
+    expect("Normal is the default" in guide_flat,
+           "PLAYER_GUIDE does not name Normal as the default difficulty")
     itch_flat = collapse_ws(itch_beta_kit)
     expect(difficulty_series in itch_flat,
            "ITCH_BETA_KIT does not enumerate the renamed difficulty tiers")
-    expect("new matches default to Harder" in itch_flat,
-           "ITCH_BETA_KIT does not name Harder as the default difficulty")
+    expect("new matches default to Normal" in itch_flat,
+           "ITCH_BETA_KIT does not name Normal as the default difficulty")
 
     player_facing_text = {
         "PLAYER_GUIDE.md": guide,

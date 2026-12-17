@@ -97,6 +97,12 @@ run and every remaining failure with its cause are tabulated in
 `docs/qa/CRUNCH_CONTRACT_2026-12-16.md`; a clause stays red there until the game/data and
 game/scripts scopes land it, and this suite is the evidence that names it.
 
+`music_check.py` is the issue #248 score gate: it proves the twelve era keys resolve to twelve
+distinct full-loop masters with sane seams and twelve 30-second listening previews.
+`game/tests/music_crossfade.gd` proves `AudioDirector` crossfades every era change. Run both with
+`powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite music`; the `all` sweep
+includes the same gate.
+
 `run_log_check.py` is the issue #25 instrumentation evidence: `python tests/run_log_check.py`
 plays one default match headless through `game/tests/run_log.gd` with the battle's opt-in run
 log on (`{"run_log": true}` in `setup()`, or `--run-log` on the command line), which prints one

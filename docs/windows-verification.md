@@ -75,7 +75,7 @@ publishes anything.
    `PASS` / `FAIL` / `BLOCKED` per timed step — menu, difficulty select, battle load, queue
    and gold, turrets, pause, era special, advance era, window resize, end screen, restart,
    settings persistence.
-3. Default-match pacing feel: play one full match on the default difficulty (Harder, see
+3. Default-match pacing feel: play one full match on the default difficulty (Normal, see
    `game/data/balance.json` `difficulty.default`). Record wall-clock start and end, confirm
    the match reaches **era 1** mid-match, and confirm it ends inside the **10–15 minute
    (600–900 s)** band configured in `game/data/balance.json` `match`. This is the human

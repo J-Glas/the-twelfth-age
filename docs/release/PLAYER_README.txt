@@ -30,12 +30,15 @@ the larger share of its health wins; nearly equal shares draw.
 Difficulty
 ----------
 The main menu offers Easy, Normal, Harder, Nightmare, and Impossible.
-Harder is the default tier and is preselected for a new match.
+Normal is the default tier and is preselected for a new match.
 
 Current Controls
 ----------------
 - Left-click a unit card: pay for and queue that unit
 - 1 / 2 / 3 / 4: train the current era's four unit cards
+
+Unit cards run weakest/cheapest to strongest/dearest from left to right, and
+keys 1 / 2 / 3 / 4 follow that order.
 - Left-click a filled queue slot: cancel it for a full refund
 - A / D or Left / Right arrows: pan the camera
 - Mouse at the left or right window edge: pan the camera

@@ -24,6 +24,10 @@ extends SceneTree
 ##                         the disabled plate a spent-out AI leaves behind
 ##   --turrets=N           build N turrets on each side's base tower and hold the frame while one
 ##                         of them is firing, so the mounted slots and their shots are visible
+##   --eraup=INDEX         advance the PLAYER to this era index at the very end of the
+##                         build, so the frame catches the era-up celebration banner
+##                         (issue #235) still up; --enemyup=INDEX does the same for the
+##                         enemy warning variant
 ##   --sell-mode=1        open the turret sell-choice sheet; with --turrets=3 it buys the three
 ##                         distinct choices for the selection screenshot
 
@@ -52,6 +56,8 @@ var _paused: bool = false
 var _hud_log: bool = false
 var _end: String = ""
 var _settings: bool = false
+var _eraup: int = -1
+var _enemyup: int = -1
 var _battle: Battle = null
 
 
@@ -88,6 +94,10 @@ func _initialize() -> void:
 			_end = arg.split("=")[1]
 		elif arg.begins_with("--settings="):
 			_settings = int(arg.split("=")[1]) != 0
+		elif arg.begins_with("--eraup="):
+			_eraup = int(arg.split("=")[1])
+		elif arg.begins_with("--enemyup="):
+			_enemyup = int(arg.split("=")[1])
 
 
 func _process(_delta: float) -> bool:
@@ -323,6 +333,25 @@ func _build() -> void:
 			battle.toggle_pause()
 		if battle.hud != null:
 			battle.hud._refresh()
+	# The era-up moment (issue #235) goes last, after the simulated time, so the
+	# celebration banner / enemy warning is still up when the frame is grabbed a
+	# couple of engine frames later. The advance goes through the battle's own API.
+	if _eraup >= 0:
+		battle.economy[Battle.SIDE_PLAYER]["experience"] = 1000000.0
+		while battle.era_index(Battle.SIDE_PLAYER) < _eraup:
+			if not battle.advance_era(Battle.SIDE_PLAYER):
+				break
+		print("eraup: player at era %d, banner visible %s" % [
+			battle.era_index(Battle.SIDE_PLAYER),
+			str(battle.hud != null and battle.hud._era_banner.visible)])
+	if _enemyup >= 0:
+		battle.economy[Battle.SIDE_ENEMY]["experience"] = 1000000.0
+		while battle.era_index(Battle.SIDE_ENEMY) < _enemyup:
+			if not battle.advance_era(Battle.SIDE_ENEMY):
+				break
+		print("enemyup: enemy at era %d, warning visible %s" % [
+			battle.era_index(Battle.SIDE_ENEMY),
+			str(battle.hud != null and battle.hud._era_warning.visible)])
 	# Freeze the match for the grab. A capture is a still, and a node that keeps processing
 	# between the build and the grab pans the view from wherever the mouse happens to sit and
 	# advances the fight past the moment the frame exists to show.

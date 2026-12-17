@@ -501,7 +501,7 @@ func _test_onboarding() -> void:
 	var start: float = ob.demo_supplies()
 	var cheapest := String(ob.facts.get("cheapest_id", ""))
 	if cheapest == "":
-		cheapest = String(GameData.shared().roster(0)[GameData.shared().roster(0).size() - 1])
+		cheapest = String(GameData.shared().roster(0)[0])
 	var cost := float(GameData.shared().unit(cheapest).get("cost", 0.0))
 	check(ob.demo_train(cheapest) and is_equal_approx(ob.demo_supplies(), start - cost),
 		"a demo purchase costs the real price")

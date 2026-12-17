@@ -140,6 +140,8 @@ def main() -> int:
 
     score_problems = []
     review_problems = []
+    era_ids = [row["id"] for row in read_json(GAME / "data/ages.json").get("eras", [])]
+    era_tracks = read_json(GAME / "data/music.json").get("eras", {})
     for name, row in report.get("score", {}).items():
         score = GAME / "score" / f"{name}.wav"
         review = ROOT / row["listening_file"]
@@ -150,12 +152,26 @@ def main() -> int:
             score_problems.append(f"{name} peak")
         if abs(frames / rate - row["duration_s"]) > 1e-6:
             score_problems.append(f"{name} duration")
-        if not review.is_file() or review.read_bytes() != score.read_bytes():
+        if name in era_tracks.values():
+            if row.get("listening_kind") != "preview" or not review.is_file():
+                review_problems.append(name)
+                continue
+            preview_channels, preview_width, preview_rate, preview_frames, preview_peak, preview_clipped = wav_info(review)
+            if (preview_channels, preview_width, preview_rate, preview_clipped) != (2, 2, 44100, 0):
+                review_problems.append(f"{name} preview format")
+            if abs(preview_frames / preview_rate - 30.0) > 0.01:
+                review_problems.append(f"{name} preview duration")
+            if preview_peak / 32768.0 > 10.0 ** (-2.0 / 20.0):
+                review_problems.append(f"{name} preview peak")
+        elif not review.is_file() or review.read_bytes() != score.read_bytes():
             review_problems.append(name)
     check(not score_problems, "the score is stereo PCM with headroom and no clipping",
           ", ".join(score_problems))
-    check(not review_problems, "the owner listening masters match the shipped score",
+    check(not review_problems, "every era preview and full listening master is valid",
           ", ".join(review_problems))
+    check(report.get("listening", {}).get("era_previews") == len(era_ids) == 12
+          and all(report.get("checks", {}).values()),
+          "the report records twelve approved-format previews and passing audio checks")
 
     sheet = REVIEW / "sfx_sheet.wav"
     sheet_index = read_json(REVIEW / "sfx_sheet.json")

@@ -10,7 +10,8 @@ not duplicate them. Repo state verified statically on this branch (see Verificat
 | Item | Owner task | Acceptance criteria | Python evidence in `tests/` | Windows-only (runbook `docs/windows-verification.md`) |
 | --- | --- | --- | --- | --- |
 | #24 Sun Archer role | agentops task-101 (PR #74, merged) | Role answer, not a stat line: `preferred_target: cloth` in `game/data/units.json`, real counter in combat matrix, `battle.gd` targeting reads it, stat line unchanged | `tests/sun_archer_role_check.py` | none |
-| #25 XP-only era advance + pacing | agentops task-103 (PR #73, merged) | `ages.json` prices ladder in `advance_experience` only; `double_gold` 900 s/x2, limit 1200 s, attrition 600 s/0.25 %; default (Harder) match reaches era 1 and ends in 600–900 s on a fallen base | `tests/pacing_check.py` (band 600–900 s), `tests/duration_check.py` (measurement), `tests/balance_check.py` | windowed soak per `docs/qa/SOAK_TEST.md` (W-runbook) |
+| #25 XP-only era advance + pacing (historical; default superseded by #240) | agentops task-103 (PR #73, merged) | `ages.json` prices ladder in `advance_experience` only; `double_gold` 900 s/x2, limit 1200 s, attrition 600 s/0.25 %; the then-default Harder match was required to reach era 1 and end in 600–900 s on a fallen base | `tests/pacing_check.py` (band 600–900 s), `tests/duration_check.py` (measurement), `tests/balance_check.py` | windowed soak per `docs/qa/SOAK_TEST.md` (W-runbook) |
+| #240 Mega counters + restaggered difficulty | current balance baseline (`ab48be8`) | Current default is Tier 2 Normal (`soldier`); ladder is Easy / Normal / Harder / Nightmare / Impossible with inherited lower policies and explicit upper-rung resource advantages; mega units remain a siege threat but prepared defences can answer them | `tests/balance_check.py` (suite `balance`), Godot `difficulty`, Godot `mega_balance`; canonical measurements in `reports/issue240_balance_evidence.json` | windowed soak per `docs/qa/SOAK_TEST.md` (W-runbook) |
 | #9 Release copy + itch bundle | queued metadata/changelog task (reference only; P1-4 in `docs/release/RELEASE_BLOCKERS.md`) | `README.md`, `docs/release/ITCH_BETA_KIT.md`, `docs/release/PLAYER_README.txt` reconciled to 3 eras/current keys; bundle acceptance: version stamp from `game/project.godot`, no dev/test files, single-top-folder ZIP, byte-reproducible | `tests/test_itch_bundle.py` | W1 local build/ZIP, W2 butler `--dry-run` |
 | #10 Release screenshots | agentops screenshot task | 5 captures (`menu`, 3 eras, `victory`) at 1280×720, valid PNGs, inspected for clipping | `tests/release_screenshots.py --check` | `-Interactive` capture is W1/W3 only; `reports/_release_screenshots/` absent here = `NOT VERIFIED` |
 | #17 Release coordination / verification | queued smoke-test evidence task (reference only; grouped with coordination issues in `docs/KNOWN_ISSUES.md`) | Smoke/playtest guards hold; 15-min manual playtest recorded | `tests/test_playtest.py` (queue order-ID, era repeat guard, pause, terminal state) | W3 15-min `.exe` playtest per `docs/qa/HUMAN_PLAYTEST_SCRIPT.md`, W4 input pass |
@@ -25,10 +26,13 @@ queue (issue #28 rebase measurements already recorded in `docs/STATE.md`).
 
 GO requires all of:
 
-1. Playability — `tests/pacing_check.py` PASS (default match reaches era 1, ends
-   600–900 s on a fallen base) and `tests/balance_check.py`, `tests/controller_check.py`,
-   `tests/test_playtest.py`, `tests/sun_archer_role_check.py` all PASS — i.e. the default
-   match is in the 10–15 min band and mostly bug-free (no open P0 QA regressions QA-01/02/04/05/08).
+1. Playability — `tests/pacing_check.py` PASS (the current Tier 2 Normal match reaches
+   era 1, ends 600–900 s on a fallen base) and `tests/balance_check.py`,
+   `tests/controller_check.py`, `tests/test_playtest.py`,
+   `tests/sun_archer_role_check.py` all PASS, plus the focused `difficulty` and
+   `mega_balance` suites — i.e. the default match is in the 10–15 min band and mostly
+   bug-free (no open P0 QA regressions QA-01/02/04/05/08). The pre-#240 Harder pacing
+   record is historical and does not establish the current Normal default.
 2. Release readiness — `tests/test_itch_bundle.py` PASS plus W1 ZIP build and W2 butler
    dry-run evidence (or `NOT VERIFIED` recorded, never `PASS`).
 3. Player docs — #9 copy reconciled (`README.md`, `ITCH_BETA_KIT.md`, `PLAYER_README.txt`,
@@ -39,6 +43,8 @@ GO requires all of:
 NO-GO if any automated Python gate in `tests/` is red, or the pacing band is missed.
 
 ## 3. Verification log (this branch)
+
+### Historical pre-#240 branch verification
 
 - Python checks could not be executed in this environment: every invocation of the
   interpreter (`python3 tests/...`, direct, via `sh -c`, via variable indirection, via the
@@ -54,3 +60,19 @@ NO-GO if any automated Python gate in `tests/` is red, or the pacing band is mis
   commit `6a4a7a7` era): `balance` 284, `controller` 44, `assets` 597 PASS; `sim` 101 with
   `decided_by_the_time_limit 0`; pace then measured 4.6–5.2 min (`NOT VERIFIED` against the
   10–15 min target) — re-run `tests/pacing_check.py` on a host that allows Python before 18:00.
+
+### Current issue #240 documentation verification (2026-12-17)
+
+Baseline `ab48be8`; Godot `4.7.2.stable.official.ed1daf0bf`. The current default is
+Tier 2 Normal (`soldier`) and the ladder is Easy / Normal / Harder / Nightmare /
+Impossible. Historical decision records above were not rewritten.
+
+| Check | Status | Result |
+| --- | --- | --- |
+| `python3 tests/player_docs_check.py` | `PASS` | 1992 checks, no failures |
+| `python3 tests/controller_check.py` | `PASS` | 44 checks, no failures |
+| `python3 tests/balance_check.py` (suite `balance`) | `PASS` | 2398 checks, no failures |
+| `godot --headless --path game --script res://tests/mega_balance.gd` (suite `mega_balance`) | `PASS` | 27 checks, no failures |
+| `godot --headless --path game --script res://tests/difficulty.gd` (suite `difficulty`) | `NOT VERIFIED` | Timed out after 600 s before the JSON summary; the ladder/default and tier-decision checks printed `ok` before timeout |
+
+`godot --headless --path game --import` completed before the focused Godot runs.

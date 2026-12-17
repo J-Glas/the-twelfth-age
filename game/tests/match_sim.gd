@@ -417,8 +417,8 @@ func _step_budget(battle: Battle) -> int:
 	## Steps a full match may take before the harness gives up on it. Derived from the
 	## data's time limit plus the same margin `_test_ai_vs_ai_is_decided_by_play` uses,
 	## because a hard-coded 620 s guard went stale when the pacing moved to a 1080 s
-	## limit with attrition from 720 s: ordinary AI-vs-AI matches run 766-823 s, so the
-	## old guard reported a still-running match as "does not terminate" (seed 23).
+	## limit with attrition from 720 s. The budget follows the canonical data so a
+	## later pacing tune cannot make a healthy match look like a hung harness.
 	var limit := float(battle.data.balance.get("match", {}).get("time_limit_seconds", 1080))
 	return int((limit + 120.0) * 60.0)
 

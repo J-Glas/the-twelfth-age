@@ -211,7 +211,7 @@ class SimBattle:
     def _resolve_difficulty(self, requested: str) -> None:
         diff_section = self.balance.get("difficulty", {})
         tiers = {t["id"]: t for t in diff_section.get("tiers", [])}
-        chosen = requested if requested in tiers else diff_section.get("default", "veteran")
+        chosen = requested if requested in tiers else diff_section.get("default", "soldier")
         if chosen not in tiers and tiers:
             chosen = next(iter(tiers))
         self.difficulty_id = chosen
@@ -989,8 +989,11 @@ class SimBattle:
             if not self.can_train(side, unit_id):
                 continue
             if not counter_aware:
-                best_id = unit_id
-                break
+                cost = float(self.units_by_id[unit_id].get("cost", 0))
+                if cost > best_score:
+                    best_score = cost
+                    best_id = unit_id
+                continue
             score = self._ai_unit_score(side, unit_id) + float(
                 self.units_by_id[unit_id].get("cost", 0)
             ) * 0.0001

@@ -2431,10 +2431,10 @@
    "status": "PROVISIONAL"
   },
   "ui/icons/icon_experience.png": {
-   "bytes": 285,
+   "bytes": 300,
    "origin": "external_local_synthesis",
    "phase": "phase07",
-   "sha256": "05ea1214a80d2f79a88267d451863f493e8cf801acd55259e9e2e5a3fc46e05f",
+   "sha256": "f83367eff3e2be1988470535bf7bbbdde3058468c050fb67c5f9445b4cea9391",
    "status": "PROVISIONAL"
   },
   "ui/icons/icon_keyboard_focus.png": {
@@ -2528,11 +2528,172 @@
    "sha256": "65e4156d8d561b79ff2b57db9878175b067c6d3061fe6ca0631026b19a143ad3",
    "status": "PROVISIONAL"
   },
+  "ui/portraits/arcane_duelist.png": {
+   "bytes": 656,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "40708e400c46458aa2d7a3578f0e805bb606719a228c6c002d3a4a9fb395c5f6",
+   "status": "PROVISIONAL"
+  },
   "ui/portraits/arcane_paladin.png": {
    "bytes": 656,
    "origin": "local_generation",
    "phase": "phase12",
    "sha256": "40708e400c46458aa2d7a3578f0e805bb606719a228c6c002d3a4a9fb395c5f6",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/arquebusier.png": {
+   "bytes": 667,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "755e42c47aa6958e34794c39cb8a734764ba311a38b17efb743f544f353698c8",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/assault_trooper.png": {
+   "bytes": 526,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "39654be3d5ba89b7b8e5383c80b500db9a04f44c5fb41e2839ffc036fd67b981",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/bayonet_trooper.png": {
+   "bytes": 656,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "40708e400c46458aa2d7a3578f0e805bb606719a228c6c002d3a4a9fb395c5f6",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/bombard_crew.png": {
+   "bytes": 620,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "65e4156d8d561b79ff2b57db9878175b067c6d3061fe6ca0631026b19a143ad3",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/bone_runner.png": {
+   "bytes": 596,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "77f3bd739353d8d49826569f99394340b36660ab8daeb1c76be4726437efa4ef",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/cave_brute.png": {
+   "bytes": 586,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "d5bc839d84e1a7cd0fc9888f4855a4a175d7372314c9f8421d2af458f6b605c9",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/chrome_stalker.png": {
+   "bytes": 526,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "39654be3d5ba89b7b8e5383c80b500db9a04f44c5fb41e2839ffc036fd67b981",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/club_bearer.png": {
+   "bytes": 596,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "77f3bd739353d8d49826569f99394340b36660ab8daeb1c76be4726437efa4ef",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/cosmic_phantom.png": {
+   "bytes": 526,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "39654be3d5ba89b7b8e5383c80b500db9a04f44c5fb41e2839ffc036fd67b981",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/cyber_brute.png": {
+   "bytes": 531,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "7901a02656608510b692d79469806869d7718bb44a8b4ed04383e362ee3c9661",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/dragoon_raider.png": {
+   "bytes": 656,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "40708e400c46458aa2d7a3578f0e805bb606719a228c6c002d3a4a9fb395c5f6",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/drone_operator.png": {
+   "bytes": 434,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "cb33252f32911c682f65912b50efa8ac67e124b0c22fdeb46de94f817b0ffde7",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/exo_trooper.png": {
+   "bytes": 526,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "39654be3d5ba89b7b8e5383c80b500db9a04f44c5fb41e2839ffc036fd67b981",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/heavy_tank.png": {
+   "bytes": 620,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "65e4156d8d561b79ff2b57db9878175b067c6d3061fe6ca0631026b19a143ad3",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/industrial_sapper.png": {
+   "bytes": 656,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "40708e400c46458aa2d7a3578f0e805bb606719a228c6c002d3a4a9fb395c5f6",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/iron_archer.png": {
+   "bytes": 677,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "216f3fdfdf79f97b3722a49c6818a112a1f52503a949d3f433a29a6fd5379b10",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/iron_velite.png": {
+   "bytes": 596,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "77f3bd739353d8d49826569f99394340b36660ab8daeb1c76be4726437efa4ef",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/jump_trooper.png": {
+   "bytes": 526,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "39654be3d5ba89b7b8e5383c80b500db9a04f44c5fb41e2839ffc036fd67b981",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/machine_gunner.png": {
+   "bytes": 667,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "755e42c47aa6958e34794c39cb8a734764ba311a38b17efb743f544f353698c8",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/main_battle_tank.png": {
+   "bytes": 531,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "7901a02656608510b692d79469806869d7718bb44a8b4ed04383e362ee3c9661",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/marksman.png": {
+   "bytes": 434,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "cb33252f32911c682f65912b50efa8ac67e124b0c22fdeb46de94f817b0ffde7",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/mech_walker.png": {
+   "bytes": 531,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "7901a02656608510b692d79469806869d7718bb44a8b4ed04383e362ee3c9661",
    "status": "PROVISIONAL"
   },
   "ui/portraits/mythic_hoplite.png": {
@@ -2549,11 +2710,25 @@
    "sha256": "d5bc839d84e1a7cd0fc9888f4855a4a175d7372314c9f8421d2af458f6b605c9",
    "status": "PROVISIONAL"
   },
+  "ui/portraits/mythic_peltast.png": {
+   "bytes": 596,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "77f3bd739353d8d49826569f99394340b36660ab8daeb1c76be4726437efa4ef",
+   "status": "PROVISIONAL"
+  },
   "ui/portraits/mythic_sun_archer.png": {
    "bytes": 677,
    "origin": "local_generation",
    "phase": "phase12",
    "sha256": "216f3fdfdf79f97b3722a49c6818a112a1f52503a949d3f433a29a6fd5379b10",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/netrunner_gunner.png": {
+   "bytes": 434,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "cb33252f32911c682f65912b50efa8ac67e124b0c22fdeb46de94f817b0ffde7",
    "status": "PROVISIONAL"
   },
   "ui/portraits/orbital_blade.png": {
@@ -2570,11 +2745,109 @@
    "sha256": "7901a02656608510b692d79469806869d7718bb44a8b4ed04383e362ee3c9661",
    "status": "PROVISIONAL"
   },
+  "ui/portraits/orbital_interceptor.png": {
+   "bytes": 526,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "39654be3d5ba89b7b8e5383c80b500db9a04f44c5fb41e2839ffc036fd67b981",
+   "status": "PROVISIONAL"
+  },
   "ui/portraits/orbital_railgun.png": {
    "bytes": 434,
    "origin": "local_generation",
    "phase": "phase12",
    "sha256": "cb33252f32911c682f65912b50efa8ac67e124b0c22fdeb46de94f817b0ffde7",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/pike_guard.png": {
+   "bytes": 656,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "40708e400c46458aa2d7a3578f0e805bb606719a228c6c002d3a4a9fb395c5f6",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/recon_scout.png": {
+   "bytes": 656,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "40708e400c46458aa2d7a3578f0e805bb606719a228c6c002d3a4a9fb395c5f6",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/rifleman.png": {
+   "bytes": 667,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "755e42c47aa6958e34794c39cb8a734764ba311a38b17efb743f544f353698c8",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/shield_legionary.png": {
+   "bytes": 596,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "77f3bd739353d8d49826569f99394340b36660ab8daeb1c76be4726437efa4ef",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/spec_ops_infiltrator.png": {
+   "bytes": 526,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "39654be3d5ba89b7b8e5383c80b500db9a04f44c5fb41e2839ffc036fd67b981",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/star_lancer.png": {
+   "bytes": 434,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "cb33252f32911c682f65912b50efa8ac67e124b0c22fdeb46de94f817b0ffde7",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/steam_tank.png": {
+   "bytes": 620,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "65e4156d8d561b79ff2b57db9878175b067c6d3061fe6ca0631026b19a143ad3",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/stone_slinger.png": {
+   "bytes": 677,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "216f3fdfdf79f97b3722a49c6818a112a1f52503a949d3f433a29a6fd5379b10",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/street_samurai.png": {
+   "bytes": 526,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "39654be3d5ba89b7b8e5383c80b500db9a04f44c5fb41e2839ffc036fd67b981",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/titan_walker.png": {
+   "bytes": 531,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "7901a02656608510b692d79469806869d7718bb44a8b4ed04383e362ee3c9661",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/trench_raider.png": {
+   "bytes": 656,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "40708e400c46458aa2d7a3578f0e805bb606719a228c6c002d3a4a9fb395c5f6",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/void_knight.png": {
+   "bytes": 526,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "39654be3d5ba89b7b8e5383c80b500db9a04f44c5fb41e2839ffc036fd67b981",
+   "status": "PROVISIONAL"
+  },
+  "ui/portraits/war_elephant.png": {
+   "bytes": 586,
+   "origin": "local_generation",
+   "phase": "phase12",
+   "sha256": "d5bc839d84e1a7cd0fc9888f4855a4a175d7372314c9f8421d2af458f6b605c9",
    "status": "PROVISIONAL"
   },
   "vfx/fx_debris_burst.png": {
@@ -2718,8 +2991,8 @@
   "midground": 8,
   "props": 10,
   "structures": 56,
-  "total": 387,
-  "ui": 71
+  "total": 426,
+  "ui": 110
  },
  "phases": {
   "phase05": {

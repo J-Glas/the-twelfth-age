@@ -67,8 +67,12 @@ const FX_SMOKE := "smoke"
 ## The era special's own effect. Not a bigger `debris`: an ability that reads as a hard hit is
 ## a hit, and the one moment a match has must be legible as itself (spec §4, REQ-I04).
 const FX_SPECIAL := "era_special"
+## The player era-up celebration burst (issue #235): glitter and a shockwave ring at
+## the player's own base, in the new era's accent. Presentation only.
+const FX_GLITTER := "era_glitter"
+const FX_SHOCKWAVE := "era_shockwave"
 const FX_KINDS := [FX_DUST, FX_DEBRIS, FX_MUZZLE, FX_FOOTFALL, FX_STRUCTURE, FX_RECRUIT,
-	FX_SMOKE, FX_SPECIAL]
+	FX_SMOKE, FX_SPECIAL, FX_GLITTER, FX_SHOCKWAVE]
 
 
 class Fighter extends RefCounted:
@@ -87,6 +91,9 @@ class Fighter extends RefCounted:
 	var attack_range: float = 0.0
 	var attack_interval: float = 1.0
 	var move_speed: float = 0.0
+	var stride_length: float = 64.0
+	var heavy_steps: bool = false
+	var footstep_x: float = 0.0
 	var projectile: bool = false
 	var projectile_speed: float = 0.0
 	var splash_radius: float = 0.0
@@ -332,6 +339,16 @@ var flash_enabled: bool = true
 var trail_enabled: bool = true
 var particle_scale: float = 1.0
 var fullscreen: bool = false
+## Camera scrolling by touchpad gesture and wheel (issue #234). A pan-gesture delta unit
+## moves the camera PAN_GESTURE_PX_PER_UNIT px at 100% speed: the pre-fix build used a bare
+## 2.5 px per unit, which the owner measured as far too slow for a two-finger swipe, so the
+## new base is eight times that and the persisted scroll_speed (25%-400%, default 100%)
+## scales it. Dragging stays 1:1 on purpose: a grabbed field follows the cursor exactly,
+## and a multiplier there would make the world outrun the pointer. Wheel steps use
+## WHEEL_PX_PER_STEP at 100%, under the same multiplier.
+const PAN_GESTURE_PX_PER_UNIT := 20.0
+const WHEEL_PX_PER_STEP := 120.0
+var scroll_speed: float = 1.0
 var _dragging_camera: bool = false
 var _drag_last_x: float = 0.0
 var pending_specials: Array = []
@@ -468,6 +485,8 @@ func setup(options: Dictionary = {}) -> void:
 		"trail_enabled", visuals.get("projectile_trails", true))))
 	particle_scale = float(options.get("particles", visuals.get("particle_scale", 1.0)))
 	fullscreen = bool(options.get("fullscreen", _loaded_settings.get("fullscreen", false)))
+	scroll_speed = PresentationSettings.clamp_scroll_speed(float(options.get("scroll_speed",
+		_loaded_settings.get("scroll_speed", PresentationSettings.DEFAULT_SCROLL_SPEED))))
 	_dragging_camera = false
 	_clear_pending_specials()
 	_clear_fading_trails()
@@ -737,8 +756,10 @@ func _pan_from_input(delta: float, mouse_override: Vector2 = Vector2(-9999.0, -9
 		view_override: Vector2 = Vector2.ZERO) -> void:
 	## Three ways to move the view, because a lane twice the window's width is only usable if
 	## looking down it costs nothing: A/D and the arrow keys, the mouse held at an edge, and the
-	## overview strip in the HUD (which calls set_camera_x directly). The overrides exist for
-	## the headless camera suite, which cannot move a real pointer; production calls pass none.
+	## overview strip in the HUD (which calls set_camera_x directly). Live edge-panning is
+	## suppressed while a click-drag is active, so a held cursor dragged into an edge zone
+	## cannot pan against the drag. The overrides exist for the headless camera suite, which
+	## cannot move a real pointer; production calls pass none.
 	if paused or ended:
 		return
 	var speed := float(_bounds.get("camera_pan_speed", 900.0))
@@ -752,7 +773,7 @@ func _pan_from_input(delta: float, mouse_override: Vector2 = Vector2(-9999.0, -9
 		if view == Vector2.ZERO and is_inside_tree():
 			view = get_viewport().get_visible_rect().size
 		direction += edge_pan_direction(mouse_override, view)
-	elif is_inside_tree():
+	elif not _dragging_camera and is_inside_tree():
 		direction += edge_pan_direction(get_viewport().get_mouse_position(),
 			get_viewport().get_visible_rect().size)
 	direction = clampf(direction, -1.0, 1.0)
@@ -878,7 +899,20 @@ func turrets_of(side: int) -> Array:
 
 
 func population(side: int) -> int:
-	return units_of(side).size() + turrets_of(side).size()
+	var out := 0
+	for e in entities:
+		if not e.alive or e.side != side or e.kind == "base":
+			continue
+		out += int(data.unit(e.unit_id).get("population_weight", 1)) if e.kind == "unit" else 1
+	return out
+
+
+func queued_population(side: int) -> int:
+	## Population slots already reserved by orders waiting to spawn.
+	var out := 0
+	for order in queue_of(side):
+		out += int(data.unit(String(order.get("unit_id", ""))).get("population_weight", 1))
+	return out
 
 
 func population_cap() -> int:
@@ -915,10 +949,9 @@ func can_train(side: int, unit_id: String) -> Dictionary:
 		return {"ok": false, "reason": "not enough supplies"}
 	if queue_of(side).size() >= queue_capacity():
 		return {"ok": false, "reason": "queue full"}
-	# A body being built is a body that is coming, so it counts against the cap. Without this
-	# a player could queue five units at a full population and only learn about it when they
-	# arrived one by one.
-	if population(side) + queue_of(side).size() >= population_cap():
+	# Queued units reserve their population weight until they spawn (issue #240).
+	if population(side) + queued_population(side) \
+			+ int(row.get("population_weight", 1)) > population_cap():
 		return {"ok": false, "reason": "population full"}
 	if ended:
 		return {"ok": false, "reason": "match over"}
@@ -1443,10 +1476,9 @@ func can_buy_turret(side: int, choice: int = 0) -> Dictionary:
 		return {"ok": false, "reason": "turret slots full"}
 	if queue_of(side).size() >= queue_capacity():
 		return {"ok": false, "reason": "queue full"}
-	# A body being built is a body that is coming, so it counts against the cap. Without this
-	# a player could queue five units at a full population and only learn about it when they
-	# arrived one by one.
-	if population(side) + queue_of(side).size() >= population_cap():
+	# Queued units reserve their population weight until they spawn (issue #240).
+	if population(side) + queued_population(side) \
+			+ int(row.get("population_weight", 1)) > population_cap():
 		return {"ok": false, "reason": "population full"}
 	if supplies(side) < float(row.get("cost", 0)):
 		return {"ok": false, "reason": "not enough supplies"}
@@ -1624,12 +1656,19 @@ func save_preferences() -> bool:
 		"sfx_volume": _audio.sfx_volume,
 		"ambience_volume": _audio.ambience_volume,
 		"music_volume": _audio.music_volume,
+		"scroll_speed": scroll_speed,
 	}, true)
 	return PresentationSettings.write(prefs, _settings_path)
 
 
+func set_scroll_speed(value: float) -> void:
+	## The pause-sheet slider's one entry point (issue #234): clamps to the 25%-400% range
+	## PresentationSettings owns, so the slider, the profile file and this field agree.
+	scroll_speed = PresentationSettings.clamp_scroll_speed(value)
+
+
 func set_reduced_motion(value: bool) -> void:
-	if reduced_motion == value:
+	if reduced_motion == value and not value:
 		return
 	reduced_motion = value
 	if is_instance_valid(_background):
@@ -1647,6 +1686,8 @@ func set_reduced_motion(value: bool) -> void:
 		if f.anim != null and is_instance_valid(f.anim):
 			f.anim.self_modulate.a = 1.0
 			f.anim.material = null
+			f.anim.position = f.sprite_anchor
+			f.anim.rotation = 0.0
 
 
 # --- the simulation step ---------------------------------------------------------------
@@ -1940,15 +1981,60 @@ func _unhandled_input(event: InputEvent) -> void:
 				if is_inside_tree():
 					get_viewport().set_input_as_handled()
 				return
+	# Click-drag panning is NOT handled here: it lives in _input (below), which runs before
+	# the GUI, so a battlefield press starts a drag even if a Control later consumes the
+	# event. Handling it in both places would let the second delivery re-decide the HUD
+	# gate with post-GUI hover state and cancel a drag _input had correctly started.
+
+
+func _input(event: InputEvent) -> void:
+	## Camera input that must survive GUI consumption (issue #234): on the owner's macOS
+	## playtest the press never reached _unhandled_input, so click-drag did nothing while
+	## the old direct-call test passed. _input runs before every Control, so a battlefield
+	## press always starts a drag here; a press starting on the HUD or an interactive
+	## control is refused by _drag_start_on_hud and the GUI still receives the event
+	## untouched, so cards and buttons keep working. The pan gesture and the wheel live
+	## here only (not also in _unhandled_input) so one event cannot pan twice.
+	if paused or ended:
+		_dragging_camera = false
+		return
+	_handle_camera_drag(event)
+	if event is InputEventPanGesture:
+		var gesture := event as InputEventPanGesture
+		# The lane scrolls horizontally, so the dominant axis wins: a horizontal swipe
+		# pans by delta.x, a vertical two-finger scroll by delta.y. Godot's
+		# DisplayServers already negate raw trackpad motion into scroll-offset sign
+		# (+delta.x = scroll right / swipe fingers left under Natural Scrolling,
+		# +delta.y = scroll down / swipe fingers up), matching ScrollContainer and
+		# MOUSE_BUTTON_WHEEL_DOWN, so the dominant axis pans camera-positive as-is.
+		var amount := gesture.delta.x if absf(gesture.delta.x) >= absf(gesture.delta.y) \
+			else gesture.delta.y
+		pan_camera(amount * PAN_GESTURE_PX_PER_UNIT * scroll_speed)
+	elif event is InputEventMouseButton:
+		var wheel := event as InputEventMouseButton
+		if wheel.pressed and wheel.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN,
+				MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+			var step := absf(wheel.factor) if wheel.factor != 0.0 else 1.0
+			var direction := 1.0 if wheel.button_index in [MOUSE_BUTTON_WHEEL_DOWN,
+				MOUSE_BUTTON_WHEEL_RIGHT] else -1.0
+			pan_camera(direction * step * WHEEL_PX_PER_STEP * scroll_speed)
+
+
+func _handle_camera_drag(event: InputEvent) -> void:
+	## The drag state machine, called only from _input (issue #234): the press decides the
+	## HUD gate once, with the hover state the pointer actually arrived with.
 	if paused or ended:
 		_dragging_camera = false
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_RIGHT]:
-			_dragging_camera = mb.pressed
 			if mb.pressed:
-				_drag_last_x = mb.position.x
+				_dragging_camera = not _drag_start_on_hud(mb.position)
+				if _dragging_camera:
+					_drag_last_x = mb.position.x
+			else:
+				_dragging_camera = false
 	elif event is InputEventMouseMotion and _dragging_camera:
 		var mm := event as InputEventMouseMotion
 		var drag_mask := MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_MIDDLE | MOUSE_BUTTON_MASK_RIGHT
@@ -1957,7 +2043,47 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		var dx := mm.position.x - _drag_last_x
 		_drag_last_x = mm.position.x
-		pan_camera(-dx)
+		if dx != 0.0:
+			pan_camera(-dx)
+
+
+func _drag_start_on_hud(pos: Vector2) -> bool:
+	## True when a press at `pos` belongs to the HUD, so it must train/click instead of
+	## starting a camera drag (issue #234). Three layers, cheapest last: the HUD's own
+	## placed rectangles (bottom bar, status strip, corner controls, overview, and the
+	## pause/end sheets while visible); the viewport's hovered control, which catches any
+	## interactive widget anywhere (a card, a slider, a passive container such as the
+	## corner row that used to let the press fall through and pan); and authored geometry
+	## scaled to the real view, which still answers on the first frame before layout has
+	## settled and when there is no HUD at all. The battlefield itself is none of these.
+	if hud != null and is_instance_valid(hud) and hud.contains_screen_point(pos):
+		return true
+	if is_inside_tree():
+		var hovered := get_viewport().gui_get_hovered_control()
+		if hovered != null and hovered.is_visible_in_tree() \
+				and hovered.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			return true
+	var view := Vector2(float(ProjectSettings.get_setting("display/window/size/viewport_width", 1280)),
+		float(ProjectSettings.get_setting("display/window/size/viewport_height", 720)))
+	if is_inside_tree():
+		var measured := get_viewport().get_visible_rect().size
+		if measured.x > 0.0 and measured.y > 0.0:
+			view = measured
+	if view.x <= 0.0 or view.y <= 0.0:
+		return false
+	var design_height := maxf(float(_bounds.get("height", 720)), 1.0)
+	var design_width := maxf(float(ProjectSettings.get_setting(
+		"display/window/size/viewport_width", 1280)), 1.0)
+	# Bottom panel zone: the same scaling edge_pan_direction uses for the HUD panel.
+	if pos.y >= view.y * hud_panel_box().x / design_height:
+		return true
+	# Top band: status strip (authored x 10..670, y 26..145) plus the full-width strip of
+	# overview/corner controls above it (authored y <= 70).
+	if pos.y <= view.y * 70.0 / design_height:
+		return true
+	if pos.x <= view.x * 670.0 / design_width and pos.y <= view.y * 145.0 / design_height:
+		return true
+	return false
 
 
 func _tick_economy(delta: float) -> void:
@@ -1982,7 +2108,7 @@ func _tick_economy(delta: float) -> void:
 
 
 func _experience_multiplier(side: int) -> float:
-	## The tier's explicit XP scale; income_scale is a compatibility fallback.
+	## The tier's explicit AI-only XP scale; income_scale is a compatibility fallback.
 	## A script- or player-driven side gets 1.0, like _income_multiplier().
 	if not bool(ai_controlled.get(side, false)):
 		return 1.0
@@ -2447,7 +2573,8 @@ func _clear_fading_trails() -> void:
 
 func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 		splash: float = 0.0, attack_type: String = "") -> void:
-	if target == null or not target.alive:
+	if target == null or not target.alive or target.kind == "turret":
+		# Mounted turrets are indestructible defensive support (owner order 2026-12-15).
 		return
 	# What this blow counts as against what the target's body counts as (REQ-H07). The
 	# multiplier is data, and on the delivered roster it is the identity for every pair, so
@@ -2458,7 +2585,8 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 	var xp_per_point := float(data.balance.get("economy", {}).get(
 		"damage_experience_per_point", 0.5))
 	if economy.has(attacker_side):
-		economy[attacker_side]["experience"] = experience(attacker_side) + dealt * xp_per_point
+		economy[attacker_side]["experience"] = experience(attacker_side) \
+			+ dealt * xp_per_point * _experience_multiplier(attacker_side)
 		economy[attacker_side]["damage_dealt"] = float(
 			economy[attacker_side]["damage_dealt"]) + dealt
 	if target.kind == "unit":
@@ -2481,7 +2609,7 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 			# hits the attacker's own line: a grenadier that damages its own units is a
 			# defect, and it is also how the splash experience came to count damage that
 			# was never dealt to an opponent (REQ-H01).
-			if e == target or not e.alive or e.side == attacker_side:
+			if e == target or not e.alive or e.side == attacker_side or e.kind == "turret":
 				continue
 			if abs(e.x - target.x) <= splash + e.radius:
 				# Splash is a fraction of the direct hit: it clears a clump without
@@ -2493,7 +2621,7 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 				e.health -= secondary
 				if economy.has(attacker_side):
 					economy[attacker_side]["experience"] = experience(attacker_side) \
-						+ secondary_dealt * xp_per_point
+						+ secondary_dealt * xp_per_point * _experience_multiplier(attacker_side)
 				if e.health <= 0.0:
 					_kill(e, attacker_side)
 					if ended:
@@ -2520,7 +2648,8 @@ func _kill(target: Fighter, killer_side: int) -> void:
 		economy[killer_side]["supplies"] = min(cap, supplies(killer_side) + bounty)
 		var fraction := float(data.balance.get("economy", {}).get(
 			"kill_experience_fraction", 0.6))
-		var kill_xp: float = float(target.bounty) * fraction
+		var kill_xp: float = float(target.bounty) * fraction \
+			* _experience_multiplier(killer_side)
 		economy[killer_side]["experience"] = experience(killer_side) + kill_xp
 		economy[killer_side]["kills"] = int(economy[killer_side]["kills"]) + 1
 		if killer_side == SIDE_PLAYER:
@@ -2625,6 +2754,10 @@ func _spawn_unit(side: int, unit_id: String) -> void:
 	f.attack_range = float(row.get("attack_range", 6))
 	f.attack_interval = float(row.get("attack_interval", 1.2))
 	f.move_speed = float(row.get("move_speed", 50))
+	f.stride_length = float(row.get("stride_length",
+		data.balance_number("animation", "walk_stride_length", 64.0)))
+	f.heavy_steps = bool(row.get("heavy_steps", false))
+	f.footstep_x = f.x
 	f.projectile = bool(row.get("projectile", false))
 	f.projectile_speed = float(row.get("projectile_speed", 400))
 	f.splash_radius = float(row.get("splash_radius", 0))
@@ -2650,6 +2783,7 @@ func spawn_unit_at(side: int, unit_id: String, x: float) -> Fighter:
 	_spawn_unit(side, unit_id)
 	var f: Fighter = entities[entities.size() - 1]
 	f.x = x
+	f.footstep_x = x
 	if f.node != null:
 		f.node.position = Vector2(f.x, _ground_y - _unit_height)
 		_assign_unit_depth(f)
@@ -2951,8 +3085,12 @@ func _ai_decide(side: int) -> void:
 		return
 
 	# 2. Era advance, as soon as the experience is there and there is an army to survive the
-	#    delay. The tier decides only how small that army may be.
-	if era_advance_experience(side) >= 0.0 and not threatened:
+	#    delay. The tier decides how small that army may be and how far it may run ahead of
+	#    the player. Without a lead cap, a rich top-tier AI races to the final era, repeatedly
+	#    clears its own army and loses to a cheap one-era spammer.
+	var foe := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
+	var max_era_lead := int(cfg.get("max_era_lead", data.era_count()))
+	if era_index(side) - era_index(foe) < max_era_lead and not threatened:
 		if bool(can_advance_era(side)["ok"]) and army >= min_army:
 			advance_era(side)
 			return
@@ -2985,8 +3123,11 @@ func _ai_decide(side: int) -> void:
 		if not bool(can_train(side, unit_id)["ok"]):
 			continue
 		if not counter_aware:
-			best_id = String(unit_id)
-			break
+			var cost := float(row.get("cost", 0))
+			if cost > best_score:
+				best_score = cost
+				best_id = String(unit_id)
+			continue
 		var score := _ai_unit_score(side, String(unit_id))
 		# Affordability is a tie-break, not a goal: among answers that score the same, the
 		# dearest one is the one still standing in ten seconds. The weight is deliberately
@@ -3103,6 +3244,13 @@ func _cycle_speed(unit_id: String, cycle: String, frame_count: int, base_fps: fl
 		var interval := float(data.unit(unit_id).get("attack_interval", 0.0))
 		if interval > 0.0 and frame_count > 0:
 			return float(frame_count) / interval
+	elif cycle == "walk":
+		var row := data.unit(unit_id)
+		var speed := float(row.get("move_speed", 0.0))
+		var stride := float(row.get("stride_length",
+			data.balance_number("animation", "walk_stride_length", 64.0)))
+		if speed > 0.0 and stride > 0.0 and frame_count > 0:
+			return float(frame_count) * speed / stride
 	var scale := data.balance_number("animation", "%s_speed_scale" % cycle, 1.0)
 	return max(base_fps * scale, 0.001)
 
@@ -3766,10 +3914,13 @@ func tick_effects(delta: float) -> void:
 
 
 
-func _spawn_effect(kind: String, x: float, y: float, colour: Color) -> Node2D:
+func _spawn_effect(kind: String, x: float, y: float, colour: Color,
+		guaranteed := false) -> Node2D:
 	## Where and in what colour an effect appears is a rule about the match; how long it lives and
 	## whether the field may afford it is the layer's business (game/scripts/battle_fx.gd).
-	return _fx.spawn(kind, x, y, colour)
+	## `guaranteed` marks the rare moment (an era-up) that must not be crowded out by the
+	## per-second spawn budget a crowded lane spends on footsteps.
+	return _fx.spawn(kind, x, y, colour, guaranteed)
 
 
 
@@ -3841,19 +3992,30 @@ func _contact_shadow(f: Fighter) -> Node2D:
 
 
 func _spawn_footfall(f: Fighter) -> void:
-	## A marching line has to touch the ground. One puff per unit every three quarters of a
-	## second: enough to read as walking, far below the effect budget's ceiling when the whole
-	## lane is moving, and charged against it like any other effect.
-	var last: float = float(_footstep_at.get(f.uid, -10.0))
-	if match_time - last < 0.75:
-		return
+	## Ordinary bodies use a gentle timer. Mega bodies plant one foot every half stride, so
+	## their dust and subtle shake follow the readable step instead of racing ahead of it.
+	var ready := false
+	if f.heavy_steps:
+		ready = absf(f.x - f.footstep_x) + 0.001 >= f.stride_length * 0.5
+		if not ready:
+			return
+		f.footstep_x = f.x
+	else:
+		var last: float = float(_footstep_at.get(f.uid, -10.0))
+		ready = match_time - last >= 0.75
+		if not ready:
+			return
 	_footstep_at[f.uid] = match_time
 	if _audio != null:
 		# The pack's own take for the era's material, and its own cooldown keeps a marching
 		# line from turning into a rattle.
 		_audio.play("footstep", 0.05)
+	if f.heavy_steps and reduced_motion:
+		return
 	var toward: float = -8.0 if f.side == SIDE_PLAYER else 8.0
 	_spawn_effect(FX_FOOTFALL, f.x + toward, _ground_y - 3.0, _dust_colour())
+	if f.heavy_steps:
+		_kick(data.balance_number("visuals", "heavy_step_shake_px", 0.0))
 
 
 func _spawn_structure_hit(target: Fighter) -> void:
@@ -3887,6 +4049,23 @@ func _spawn_era_change(side: int) -> void:
 	for i in range(3):
 		_spawn_effect(FX_DUST, x + (92.0 if side == SIDE_PLAYER else -92.0) * float(i + 1),
 			_ground_y - 6.0, _dust_colour())
+	# The player's own era-up is a celebration (issue #235): a glitter burst and a
+	# shockwave ring around the player's base in the new era's accent, bigger for
+	# ages 10-12. Reduced motion and effects-off suppress both, exactly like every
+	# other piece of field dressing — the banner's words still arrive either way.
+	if side == SIDE_PLAYER and show_effects and not reduced_motion:
+		var accent := EraSymbols.accent_color(era_index(side))
+		var spectacle := EraSymbols.spectacle(era_index(side))
+		var bursts := 12 if spectacle >= 2 else 5
+		for i in range(bursts):
+			var off_x := _fx.jitter(-70.0, 70.0)
+			var off_y := _fx.jitter(20.0, 130.0)
+			_spawn_effect(FX_GLITTER, x + off_x, _ground_y - off_y,
+				accent.lightened(_fx.jitter(0.0, 0.3)), true)
+		_spawn_effect(FX_SHOCKWAVE, x, _ground_y - 46.0, accent, true)
+		if spectacle >= 2:
+			_spawn_effect(FX_SHOCKWAVE, x + 90.0, _ground_y - 46.0,
+				accent.lightened(0.2), true)
 
 
 func _spawn_impact_dust(attacker: Fighter, target: Fighter, play_cue: bool = true) -> void:
@@ -4241,7 +4420,7 @@ func _sync_views() -> void:
 					var phase := minf(f.death_timer / 0.8, 0.99999)
 					if cycle == "walk":
 						var forward := travel if f.side == SIDE_PLAYER else -travel
-						f.walk_phase = fposmod(f.walk_phase + forward / (_unit_height * 0.5), 1.0)
+						f.walk_phase = fposmod(f.walk_phase + forward / f.stride_length, 1.0)
 						phase = f.walk_phase
 					var pose := phase * count
 					f.anim.set_frame_and_progress(floori(pose), fmod(pose, 1.0))
