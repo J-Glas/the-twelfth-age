@@ -746,8 +746,10 @@ func _pan_from_input(delta: float, mouse_override: Vector2 = Vector2(-9999.0, -9
 		view_override: Vector2 = Vector2.ZERO) -> void:
 	## Three ways to move the view, because a lane twice the window's width is only usable if
 	## looking down it costs nothing: A/D and the arrow keys, the mouse held at an edge, and the
-	## overview strip in the HUD (which calls set_camera_x directly). The overrides exist for
-	## the headless camera suite, which cannot move a real pointer; production calls pass none.
+	## overview strip in the HUD (which calls set_camera_x directly). Live edge-panning is
+	## suppressed while a click-drag is active, so a held cursor dragged into an edge zone
+	## cannot pan against the drag. The overrides exist for the headless camera suite, which
+	## cannot move a real pointer; production calls pass none.
 	if paused or ended:
 		return
 	var speed := float(_bounds.get("camera_pan_speed", 900.0))
@@ -761,7 +763,7 @@ func _pan_from_input(delta: float, mouse_override: Vector2 = Vector2(-9999.0, -9
 		if view == Vector2.ZERO and is_inside_tree():
 			view = get_viewport().get_visible_rect().size
 		direction += edge_pan_direction(mouse_override, view)
-	elif is_inside_tree():
+	elif not _dragging_camera and is_inside_tree():
 		direction += edge_pan_direction(get_viewport().get_mouse_position(),
 			get_viewport().get_visible_rect().size)
 	direction = clampf(direction, -1.0, 1.0)
@@ -1910,16 +1912,21 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventPanGesture:
 		var gesture := event as InputEventPanGesture
 		# The lane scrolls horizontally, so the dominant axis wins: a horizontal swipe
-		# pans by delta.x, a vertical two-finger scroll by delta.y. The sign follows the
-		# drag metaphor above (grabbed world follows the fingers: swipe left, view right).
+		# pans by delta.x, a vertical two-finger scroll by delta.y. Godot's
+		# DisplayServers already negate raw trackpad motion into scroll-offset sign
+		# (+delta.x = scroll right / swipe fingers left under Natural Scrolling,
+		# +delta.y = scroll down / swipe fingers up), matching ScrollContainer and
+		# MOUSE_BUTTON_WHEEL_DOWN, so the dominant axis pans camera-positive as-is.
 		var amount := gesture.delta.x if absf(gesture.delta.x) >= absf(gesture.delta.y) \
 			else gesture.delta.y
-		pan_camera(-amount * PAN_GESTURE_PX_PER_UNIT * scroll_speed)
+		pan_camera(amount * PAN_GESTURE_PX_PER_UNIT * scroll_speed)
 	elif event is InputEventMouseButton:
 		var wheel := event as InputEventMouseButton
-		if wheel.pressed and wheel.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		if wheel.pressed and wheel.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN,
+				MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
 			var step := absf(wheel.factor) if wheel.factor != 0.0 else 1.0
-			var direction := 1.0 if wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1.0
+			var direction := 1.0 if wheel.button_index in [MOUSE_BUTTON_WHEEL_DOWN,
+				MOUSE_BUTTON_WHEEL_RIGHT] else -1.0
 			pan_camera(direction * step * WHEEL_PX_PER_STEP * scroll_speed)
 
 
