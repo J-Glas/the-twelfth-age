@@ -10,10 +10,10 @@ in `docs/release/RELEASE_BLOCKERS.md`.
 
 - Offline single-player lane warfare against the AI: train units, fight down one lane,
   destroy the enemy base, and restart or return to the menu after victory or defeat.
-- 12 eras, each offering exactly three units (Melee, Ranged, Heavy), three turret
+- 12 eras, each offering exactly four units (Melee, Skirmisher, Ranged, Heavy), three turret
   choices and an era special, listed in the menus and field guide.
 - Age-of-War-1-style HUD: full-width bottom bar, icon + gold-price unit cards with
-  `1`/`2`/`3` hotkey badges, and the enemy's gold and experience shown at the top.
+  `1`/`2`/`3`/`4` hotkey badges, and the enemy's gold and experience shown at the top.
 - True fullscreen without black side bars; Master/SFX/Ambience/Music volume sliders
   each go from 0 to 100% in the menu and pause settings.
 - The pixel-art pass is integrated for the battlefield: unit sprite sheets, era
@@ -37,20 +37,21 @@ in `docs/release/RELEASE_BLOCKERS.md`.
 | Input | Action |
 | --- | --- |
 | Left-click a unit card | Train that unit |
-| `1`, `2`, `3` | Train the current era's three unit cards |
+| `1`, `2`, `3`, `4` | Train the current era's four unit cards |
 | Click a filled queue slot | Cancel the order for a full refund |
 | `A` / `D` or Left / Right Arrow | Pan the camera |
 | Mouse at the left/right screen edge | Pan the camera |
 | Drag the battlefield with a mouse button | Pan the camera |
 | Click or drag on the lane overview strip | Jump the camera along the lane |
-| `Q`, `W`, `T` | Buy the current era's three turret choices |
-| `E` | Sell a turret for a partial refund |
-| `Space` | Fire the era special |
-| `R` | Advance to the next era |
+| `Q`, `W`, `E` | Buy the current era's three turret choices |
+| Click or tap Sell | Sell a turret for a partial refund |
+| `Space` | Pause/resume |
+| `-` / `+` | Decrease / increase playback speed in 0.25 steps (1.00x–4.00x) |
+| `Enter` | Advance to the next era |
 | `B` | Reinforce the base |
 | `V` | Toggle dust, debris, and damage-number effects |
-| Click `1x` / `2x` | Toggle normal or double playback speed |
-| `Esc` or Pause button | Pause/resume; after a match ends, `Esc` opens the main menu |
+| Click or tap the era special | Fire the era special |
+| `Esc` | After a match ends, open the main menu |
 | `F11` | Toggle fullscreen |
 
 ## Known issues and rough edges
@@ -119,15 +120,15 @@ turret, when to fire the era special, and when to advance the era.
 
 ### How do I advance to the next era?
 
-Fight to earn experience, then press `R` or click the era button when enough experience
+Fight to earn experience, then press `Enter` or click the era button when enough experience
 is available. Gold is not the era price. Reaching the experience threshold unlocks the
 advance; the current implementation does not subtract that XP.
 
 ### Why did my old units disappear after I advanced?
 
 Advancing clears earlier-era units on both sides and fully refunds their queued
-orders. The advancing side immediately unlocks the new era's three units and
-three turret choices. Built turrets stay in place with their original stats.
+orders. The advancing side immediately unlocks the new era's four units and
+three turret choices. Built turrets stay standing with their original stats.
 
 ### Does the game save my progress?
 

@@ -307,7 +307,8 @@ class AnimationDataWiringTest(unittest.TestCase):
         self.assertEqual(set(ERA_ART), {era["id"] for era in ERAS})
         self.assertTrue(SHEET_ERAS.issubset(ERA_ART))
         for era in ERAS:
-            self.assertEqual(len(set(era["units"])), 3)
+            # Crunch 2026-12-16: four units per era; turret choices remain three.
+            self.assertEqual(len(set(era["units"])), 4)
             self.assertEqual(len(set(era["turrets"])), 3)
         self.assertEqual(sorted(rostered), sorted(UNITS.keys()))
         for era in ERAS:

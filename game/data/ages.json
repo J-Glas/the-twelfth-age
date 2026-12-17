@@ -1,5 +1,5 @@
 {
- "_about": "The twelve playable eras of The Twelfth Age (owner order 2026-12-14), stone age to cosmic age. Each era names exactly its own 3 units (melee/ranged/siege), its 3 turret choices (`turrets`; `turret` is the balanced primary) and its era special. Mythic Dawn, Arcane Empire and Orbital keep their original ids and stats; the nine added eras reuse delivered art via the `art`/`art_era` alias fields and the five music loops - declared placeholders, not era-specific art. `turret_mounts` are three local-pixel feet on the base artwork (x mirrored for the enemy); `turret_scale` and `turret_heavy_scale` are presentation-only sizes.",
+ "_about": "The twelve playable eras of The Twelfth Age (owner order 2026-12-14), stone age to cosmic age. Each era names exactly its own 4 units (melee/skirmisher/ranged/siege), its 3 turret choices (`turrets`; `turret` is the balanced primary) and its era special. Mythic Dawn, Arcane Empire and Orbital keep their original ids and stats; the nine added eras reuse delivered art via the `art`/`art_era` alias fields and the five music loops - declared placeholders, not era-specific art. `turret_mounts` are three local-pixel feet on the base artwork (x mirrored for the enemy); `turret_scale` and `turret_heavy_scale` are presentation-only sizes.",
  "eras": [
   {
    "id": "stone_age",
@@ -15,7 +15,8 @@
    "units": [
     "club_bearer",
     "stone_slinger",
-    "cave_brute"
+    "cave_brute",
+    "bone_runner"
    ],
    "turret": "stone_watch",
    "turrets": [
@@ -40,7 +41,8 @@
    "units": [
     "mythic_hoplite",
     "mythic_sun_archer",
-    "mythic_minotaur"
+    "mythic_minotaur",
+    "mythic_peltast"
    ],
    "turret": "olympus_ballista",
    "turrets": [
@@ -65,7 +67,8 @@
    "units": [
     "shield_legionary",
     "iron_archer",
-    "war_elephant"
+    "war_elephant",
+    "iron_velite"
    ],
    "turret": "iron_ballista",
    "turrets": [
@@ -90,7 +93,8 @@
    "units": [
     "arcane_paladin",
     "arcane_alchemist",
-    "arcane_automaton"
+    "arcane_automaton",
+    "arcane_duelist"
    ],
    "turret": "sunfire_obelisk",
    "turrets": [
@@ -115,7 +119,8 @@
    "units": [
     "pike_guard",
     "arquebusier",
-    "bombard_crew"
+    "bombard_crew",
+    "dragoon_raider"
    ],
    "turret": "culverin_tower",
    "turrets": [
@@ -140,7 +145,8 @@
    "units": [
     "bayonet_trooper",
     "rifleman",
-    "steam_tank"
+    "steam_tank",
+    "industrial_sapper"
    ],
    "turret": "gatling_tower",
    "turrets": [
@@ -165,7 +171,8 @@
    "units": [
     "trench_raider",
     "machine_gunner",
-    "heavy_tank"
+    "heavy_tank",
+    "recon_scout"
    ],
    "turret": "mg_nest",
    "turrets": [
@@ -190,7 +197,8 @@
    "units": [
     "assault_trooper",
     "marksman",
-    "main_battle_tank"
+    "main_battle_tank",
+    "spec_ops_infiltrator"
    ],
    "turret": "autocannon_turret",
    "turrets": [
@@ -215,7 +223,8 @@
    "units": [
     "exo_trooper",
     "drone_operator",
-    "mech_walker"
+    "mech_walker",
+    "jump_trooper"
    ],
    "turret": "sentry_array",
    "turrets": [
@@ -240,7 +249,8 @@
    "units": [
     "street_samurai",
     "netrunner_gunner",
-    "cyber_brute"
+    "cyber_brute",
+    "chrome_stalker"
    ],
    "turret": "smartgun_turret",
    "turrets": [
@@ -265,7 +275,8 @@
    "units": [
     "orbital_blade",
     "orbital_railgun",
-    "orbital_colossus"
+    "orbital_colossus",
+    "orbital_interceptor"
    ],
    "turret": "ion_pod",
    "turrets": [
@@ -290,7 +301,8 @@
    "units": [
     "void_knight",
     "star_lancer",
-    "titan_walker"
+    "titan_walker",
+    "cosmic_phantom"
    ],
    "turret": "void_lance",
    "turrets": [

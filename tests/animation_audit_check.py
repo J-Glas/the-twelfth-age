@@ -124,7 +124,8 @@ def audit_units() -> None:
     manifest = json.loads((UNITS_DIR / "units_manifest.json").read_text(encoding="utf-8"))
     manifest_units = manifest.get("units", {})
 
-    check(len(units) == 36, "units.json declares all 36 units across the twelve eras", str(len(units)))
+    # Crunch 2026-12-16: four units per era; turret choices remain three.
+    check(len(units) == 48, "units.json declares all 48 units across the twelve eras", str(len(units)))
     for row in units:
         unit_id = str(row["id"])
         art = str(row.get("art", unit_id))
