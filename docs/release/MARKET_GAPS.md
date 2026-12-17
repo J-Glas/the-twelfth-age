@@ -83,8 +83,8 @@ This is the recommended low-cost replay mode because it reuses the existing lane
 | Tier | Name | Intended player | Baseline pressure |
 |---:|---|---|---|
 | 1 | Easy | First-time or younger player | Enemy starts one pressure step below standard and advances more cautiously. |
-| 2 | Normal | Casual player | Slightly slower opening, standard mid-run pressure. |
-| 3 | Harder | Intended default | Current tuned AI behaviour and standard opening. |
+| 2 | Normal | Intended default | Old Harder behaviour: counters, two turrets and clustered specials. |
+| 3 | Harder | Returning player | 1.5x resources; sharp counters punish one-role spam. |
 | 4 | Nightmare | Returning player | Faster opening pressure and earlier era escalation. |
 | 5 | Impossible | Score chaser | Maximum opening pressure; mistakes are punished quickly. |
 

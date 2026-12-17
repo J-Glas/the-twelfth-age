@@ -39,7 +39,7 @@ reporting steps below.
 ## Starting a match
 
 The main menu offers five difficulty tiers: Easy, Normal, Harder, Nightmare,
-and Impossible. Harder is the default. Choose a tier, then press
+and Impossible. Normal is the default. Choose a tier, then press
 **Play** or `Enter`. **How to play** opens the interactive briefing; **Field
 guide** opens the unit and era reference.
 
@@ -137,8 +137,8 @@ its health ceiling and restores some of its current health.
   unit.
 - **Watch the whole lane.** Use the overview strip to jump between your base
   and the fighting, so a counter-push does not surprise you.
-- **Pick a tier that teaches.** Harder is the default; drop to Easy or
-  Normal for a gentler first match, then climb.
+- **Pick a tier that teaches.** Normal is the default; drop to Easy
+  for a gentler first match, then climb.
 
 ## Eras and era advance
 

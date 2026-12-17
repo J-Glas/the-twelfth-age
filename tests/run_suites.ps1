@@ -22,7 +22,7 @@ param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'package', 'duel', 'perf',
                   'soak', 'soak_live', 'probe', 'probe_pause', 'probe_turret', 'probe_xp',
                   'acceptance', 'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n', 'era_roster',
+                  'difficulty', 'mega_balance', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n', 'era_roster',
                   'era_up', 'keyboard_shortcuts', 'hud_crunch', 'issue232_feedback',
                   'issue232_pixel_candidate', 'duplication', 'roster_fourth_unit', 'turret_mounts',
                   'turret_balance', 'music')]
@@ -121,7 +121,7 @@ try {
 
     $suites = if ($Suite -eq 'all') {
         @('balance', 'roster_fourth_unit', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'i18n', 'era_roster',
-          'era_up', 'turret_mounts', 'guide_playtest', 'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package',
+          'era_up', 'turret_mounts', 'guide_playtest', 'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'mega_balance', 'package',
           'export', 'soak', 'class_names', 'keyboard_shortcuts', 'hud_crunch',
           'issue232_feedback', 'issue232_pixel_candidate', 'duplication', 'turret_balance', 'music')
     } else {
@@ -287,7 +287,7 @@ try {
             'difficulty' {
                 # The five-tier ladder (docs/GAME_DESIGN_SPEC.md §3, WP3). Deterministic and
                 # headless: it plays whole scripted matches on every rung and compares the
-                # results, so it is slow by design (four tiers x three seeds x one AI).
+                # results, so it is slow by design (whole matches across five tiers and policies).
                 $harness = Join-Path $root 'game/tests/difficulty.gd'
                 if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
                 elseif (-not (Test-Path $harness)) {
@@ -296,6 +296,18 @@ try {
                 }
                 else {
                     $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/difficulty.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'mega_balance' {
+                $harness = Join-Path $root 'game/tests/mega_balance.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"mega_balance","status":"BLOCKED","checks":1,"detail":"game/tests/mega_balance.gd does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/mega_balance.gd')
                     $output = $r.Output; $code = $r.Code
                 }
             }

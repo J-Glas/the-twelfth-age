@@ -41,7 +41,7 @@ plus three turret choices and an era special:
 | **Orbital Sci-Fi** | Plasma Blade Trooper | Railgun Marksman | Cyber-Colossus | Orbital Strike |
 
 Five AI difficulty tiers are available — Easy, Normal, Harder, Nightmare, and
-Impossible — and new matches default to Harder. The enemy plays by the same economy
+Impossible — and new matches default to Normal. The enemy plays by the same economy
 and era rules as you: it is meant to threaten a passive player and lose to an active
 one, not to win through hidden tricks.
 
@@ -50,7 +50,7 @@ one, not to win through hidden tricks.
 - Free, offline, single-player 2D lane-war for Windows x64 — no installer, no account, no network connection
 - Three eras — Mythic Dawn, Arcane Empire, Orbital Sci-Fi — with nine units, three turret choices in each era, base reinforcement, and era specials
 - Era advance is XP-only: fighting earns experience, and `Enter` climbs when the threshold is met — gold is never spent on eras
-- Five AI difficulty tiers, from Easy to Impossible; matches default to Harder
+- Five AI difficulty tiers, from Easy to Impossible; matches default to Normal
 - Victory by base destruction; attrition pressures stalemates, reinforcement can delay it, and the hard limit compares health shares
 - Original heavy-ink pixel art and a pixel HUD, with presentation settings for volume, fullscreen, effects, and reduced motion
 

@@ -1687,7 +1687,7 @@ func _test_training_queue() -> void:
 	var queued := battle.queue_of(Battle.SIDE_PLAYER).size()
 	battle.economy[Battle.SIDE_PLAYER]["queue"] = []
 	var cap := battle.population_cap()
-	while battle.population(Battle.SIDE_PLAYER) + battle.queue_of(Battle.SIDE_PLAYER).size() \
+	while battle.population(Battle.SIDE_PLAYER) + battle.queued_population(Battle.SIDE_PLAYER) \
 			< cap - 1:
 		if not battle.train_unit(Battle.SIDE_PLAYER, unit_id):
 			break
@@ -1923,10 +1923,11 @@ func _test_card_press(battle: Battle) -> void:
 		"REQ-I03 pressing a card deducts the cost it printed and queues the unit",
 		"%0.1f vs %0.1f, queue %d" % [battle.supplies(Battle.SIDE_PLAYER), supplies_before,
 			battle.queue_of(Battle.SIDE_PLAYER).size()])
+	var weight := int(battle.data.unit(String(first.unit_id)).get("population_weight", 1))
 	battle.step(battle.build_seconds(String(first.unit_id)) + 0.05)
-	check(battle.population(Battle.SIDE_PLAYER) == units_before + 1,
+	check(battle.population(Battle.SIDE_PLAYER) == units_before + weight,
 		"REQ-I03 the queued unit walks onto the field when its build is done",
-		"%d vs %d" % [battle.population(Battle.SIDE_PLAYER), units_before])
+		"%d vs %d" % [battle.population(Battle.SIDE_PLAYER), units_before + weight])
 
 func _test_unavailable_reasons(battle: Battle) -> void:
 	## What an unavailable card says: the battle's own reason, in words, not only a grey
