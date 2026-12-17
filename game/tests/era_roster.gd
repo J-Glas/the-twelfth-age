@@ -66,8 +66,8 @@ func _test_data_tables(data: GameData) -> void:
 		"issue-170 unit shortcuts are exactly 1/2/3/4", str(keys))
 	var turret_keys: Array = data.turret_shortcut_keys()
 	check(turret_keys.size() == 3 and String(turret_keys[0]) == "Q"
-		and String(turret_keys[1]) == "W" and String(turret_keys[2]) == "E",
-		"crunch turret shortcuts are exactly Q/W/E", str(turret_keys))
+		and String(turret_keys[1]) == "W" and String(turret_keys[2]) == "T",
+		"issue-244 turret shortcuts are exactly Q/W/T; E sells", str(turret_keys))
 
 
 func _test_match_walk(data: GameData) -> void:
@@ -258,8 +258,8 @@ func _assert_era_offer(battle: Battle, data: GameData, era_index: int, tag: Stri
 		check(button_ids == turret_ids,
 			"%s HUD shows exactly the current era's 3 turret choices" % tag,
 			str(button_ids))
-		check(button_keys == ["Q", "W", "E"],
-			"%s HUD turret keys are Q/W/E" % tag, str(button_keys))
+		check(button_keys == ["Q", "W", "T"],
+			"%s HUD turret keys are Q/W/T" % tag, str(button_keys))
 	if hud_built:
 		# _assert_advance_clears already paid for the immediate-train check; the HUD
 		# asserts above ran on the signal rebuild plus this refresh.

@@ -40,7 +40,7 @@ func _labels_text(node: Node) -> String:
 func _test_bindings() -> void:
 	var expected := {
 		"train_1": KEY_1, "train_2": KEY_2, "train_3": KEY_3, "train_4": KEY_4,
-		"turret_1": KEY_Q, "turret_2": KEY_W, "turret_3": KEY_E,
+		"turret_1": KEY_Q, "turret_2": KEY_W, "turret_3": KEY_T, "sell": KEY_E,
 		"speed_down": KEY_MINUS, "speed_up": KEY_EQUAL,
 		"pause": KEY_SPACE, "advance": KEY_ENTER,
 		"reinforce": KEY_B, "effects": KEY_V, "fullscreen": KEY_F11,
@@ -50,7 +50,7 @@ func _test_bindings() -> void:
 	var data := GameData.shared()
 	check(Array(data.recruitment().get("shortcut_keys", [])) == ["1", "2", "3", "4"],
 		"crunch recruitment data declares the four unit keys")
-	check(Array(data.recruitment().get("turret_shortcut_keys", [])) == ["Q", "W", "E"],
+	check(Array(data.recruitment().get("turret_shortcut_keys", [])) == ["Q", "W", "T"],
 		"crunch recruitment data declares the three turret keys")
 	var owners := {}
 	for action in bindings:
@@ -58,7 +58,7 @@ func _test_bindings() -> void:
 		check(not owners.has(code), "crunch action %s has a key no other action uses" % action,
 			"shared with %s" % str(owners.get(code, "")))
 		owners[code] = action
-	for removed in [KEY_R, KEY_T]:
+	for removed in [KEY_R]:
 		check(not owners.has(removed), "crunch obsolete key %s has no action" % removed, str(owners))
 
 
@@ -71,14 +71,24 @@ func _test_hud_dispatch() -> void:
 	var bindings: Dictionary = Shortcuts.bindings()
 	for action in bindings:
 		# The separate speed-core suite owns the ladder; this suite owns key dispatch.
-		if action == "speed_down" or action == "speed_up":
+		if action == "speed_down" or action == "speed_up" or action == "sell":
 			continue
 		if action.begins_with("turret_"):
 			battle.hud._turret_unlock_ms = 0
 		check(battle.hud.handle_key_code(int(bindings[action])),
 			"crunch HUD accepts %s" % action)
 	check(battle.turrets_of(Battle.SIDE_PLAYER).size() == 3,
-		"crunch Q/W/E buy the three declared turrets", str(battle.turrets_of(Battle.SIDE_PLAYER)))
+		"crunch Q/W/T buy the three declared turrets", str(battle.turrets_of(Battle.SIDE_PLAYER)))
+	if battle.paused:
+		battle.toggle_pause()
+	var supplies_before := battle.supplies(Battle.SIDE_PLAYER)
+	battle.hud.handle_key_code(KEY_E)
+	check(battle.hud.sell_mode_open()
+		and battle.turrets_of(Battle.SIDE_PLAYER).size() == 3
+		and is_equal_approx(battle.supplies(Battle.SIDE_PLAYER), supplies_before),
+		"issue-244 E opens sell mode without selling")
+	battle.hud.handle_key_code(KEY_E)
+	check(not battle.hud.sell_mode_open(), "issue-244 E cancels sell mode")
 	battle.hud.handle_key_code(KEY_ENTER)
 	battle.free()
 
@@ -126,7 +136,7 @@ func _test_help_matches_bindings() -> void:
 			check(not listed.has(action), "crunch help lists %s once" % action)
 			listed[action] = row["key"]
 	for action in ["train_1", "train_2", "train_3", "train_4", "turret_1", "turret_2",
-			"turret_3", "speed_down", "speed_up", "pause", "advance"]:
+			"turret_3", "sell", "speed_down", "speed_up", "pause", "advance"]:
 		check(listed.has(action), "crunch help lists action %s" % action, str(listed))
 
 	GuideText.set_language("en")

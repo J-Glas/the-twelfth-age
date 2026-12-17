@@ -159,6 +159,7 @@ class Fighter extends RefCounted:
 	var hp_full_width: float = 0.0
 	var hp_hide_when_full: bool = false
 	var art_sprite: Sprite2D = null
+	var sell_highlight: Line2D = null
 	var body_poly: Polygon2D = null
 	var damage_overlay: Polygon2D = null
 	var base_label: Label = null
@@ -1498,35 +1499,79 @@ func buy_turret(side: int, choice: int = 0) -> bool:
 	return true
 
 
-func _can_sell_turret(side: int) -> Dictionary:
-	if ended:
-		return {"ok": false, "reason": "match over"}
-	if paused:
-		return {"ok": false, "reason": "paused"}
-	if turrets_of(side).is_empty():
-		return {"ok": false, "reason": "no turret to sell"}
-	return {"ok": true, "reason": ""}
-
-
-func sell_turret(side: int) -> bool:
-	var check := _can_sell_turret(side)
-	if not bool(check["ok"]):
-		refused.emit(side, String(check["reason"]))
-		return false
+func _oldest_turret(side: int) -> Fighter:
+	## The legacy no-target choice: oldest era first, then the highest occupied slot,
+	## which is the oldest purchase inside that era. The HUD always passes a target;
+	## this remains for scripted callers and preserves the former AI/smoke behaviour.
 	var living := turrets_of(side)
-	var chosen: Fighter = living[living.size() - 1]
-	var chosen_era := int(data.structures.get(chosen.unit_id, {}).get("era_index", 0))
-	for t in living:
-		var era_idx := int(data.structures.get(t.unit_id, {}).get("era_index", 0))
-		if era_idx < chosen_era or (era_idx == chosen_era and t.slot > chosen.slot):
-			chosen = t
+	var chosen: Fighter = null
+	var chosen_era := 0
+	for turret in living:
+		var era_idx := int(data.structures.get(turret.unit_id, {}).get("era_index", 0))
+		if chosen == null or era_idx < chosen_era \
+				or (era_idx == chosen_era and turret.slot > chosen.slot):
+			chosen = turret
 			chosen_era = era_idx
+	return chosen
+
+
+func _turret_for_ref(side: int, turret_ref) -> Fighter:
+	## Resolve the public targeted-sell handle. A Fighter is exact; an integer is
+	## the mounted slot; a string accepts the turret id, uid, or numeric slot.
+	for turret in turrets_of(side):
+		if turret_ref is Fighter:
+			if turret == turret_ref:
+				return turret
+		elif typeof(turret_ref) == TYPE_INT or typeof(turret_ref) == TYPE_FLOAT:
+			if turret.slot == int(turret_ref):
+				return turret
+		elif turret_ref is String:
+			var ref := String(turret_ref)
+			if ref == turret.unit_id or ref == str(turret.uid):
+				return turret
+			if ref.is_valid_int() and turret.slot == int(ref):
+				return turret
+	return null
+
+
+func turret_sell_quote(side: int, turret_ref = null) -> Dictionary:
+	## The one refund calculation used by both the HUD and the sale. `refund` is
+	## the 50% rule; `credited` is the whole gold that can still fit under the cap.
+	## Returning both lets the HUD explain a cap-limited sale without re-deciding it.
+	if ended:
+		return {"ok": false, "reason": "match over", "turret": null,
+			"refund": 0.0, "credited": 0.0}
+	if paused:
+		return {"ok": false, "reason": "paused", "turret": null,
+			"refund": 0.0, "credited": 0.0}
+	var chosen := _turret_for_ref(side, turret_ref) if turret_ref != null \
+		else _oldest_turret(side)
+	if chosen == null:
+		return {"ok": false, "reason": "no turret to sell", "turret": null,
+			"refund": 0.0, "credited": 0.0}
 	var cost := float(data.structures.get(chosen.unit_id, {}).get("cost", 0.0))
 	var refund := roundf(cost * 0.5)
 	var cap := float(data.balance.get("economy", {}).get("supply_cap", 900))
-	economy[side]["supplies"] = minf(cap, supplies(side) + refund)
-	if side == SIDE_PLAYER and refund > 0.0:
-		_fx.spawn_reward_popup(chosen, refund, 0.0)
+	var room := maxf(0.0, floorf(cap - supplies(side) + 0.0001))
+	return {"ok": true, "reason": "", "turret": chosen, "refund": refund,
+		"credited": minf(refund, room)}
+
+
+func _can_sell_turret(side: int, turret_ref = null) -> Dictionary:
+	var quote := turret_sell_quote(side, turret_ref)
+	return {"ok": bool(quote["ok"]), "reason": String(quote["reason"])}
+
+
+func sell_turret(side: int, turret_ref = null) -> bool:
+	var quote := turret_sell_quote(side, turret_ref)
+	if not bool(quote["ok"]):
+		refused.emit(side, String(quote["reason"]))
+		return false
+	var chosen: Fighter = quote["turret"]
+	var credited := float(quote["credited"])
+	economy[side]["supplies"] = supplies(side) + credited
+	if side == SIDE_PLAYER and credited > 0.0:
+		_fx.spawn_reward_popup(chosen, credited, 0.0)
 	_remove(chosen)
 	if _audio != null:
 		_audio.play("collect", 0.02)
@@ -3177,6 +3222,22 @@ func _build_turret_view(f: Fighter) -> void:
 	# slots read as a panel over the tower, and the base's own bar already carries the fight
 	# (the same rule a unit's bar follows). A damaged mount shows it.
 	f.health_fill = _add_health_bar(node, f, -drawn_height - 12.0, 44.0, true)
+	var highlight := Line2D.new()
+	highlight.name = "SellHighlight"
+	var drawn_width := width * fit
+	if f.art_sprite != null:
+		drawn_width = _art_frame_size(f.art_sprite).x * absf(f.art_sprite.scale.x)
+	var left := -drawn_width * 0.5 - 5.0
+	var right := drawn_width * 0.5 + 5.0
+	var top := -drawn_height - 5.0
+	highlight.points = PackedVector2Array([Vector2(left, 0.0), Vector2(left, top),
+		Vector2(right, top), Vector2(right, 0.0)])
+	highlight.width = 3.0
+	highlight.default_color = Color(1.0, 0.82, 0.32)
+	highlight.antialiased = false
+	highlight.visible = false
+	node.add_child(highlight)
+	f.sell_highlight = highlight
 	node.position = mount
 	node.z_index = _lane_z(f.x)
 	_unit_layer.add_child(node)

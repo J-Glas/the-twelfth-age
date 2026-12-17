@@ -1220,7 +1220,7 @@ func _test_presentation_settings() -> void:
 	check(fighter.transition_ghost == null,
 		"reduced motion starts the next animation without a crossfade")
 	battle._sync_views()
-	check(fighter.anim.position == Vector2(-battle._unit_height * 0.5, 0.0)
+	check(fighter.anim.position == fighter.sprite_anchor
 		and is_zero_approx(fighter.anim.rotation),
 		"reduced motion pins the sprite's bob and lean to zero (presentation only)",
 		"%s rot %.3f" % [str(fighter.anim.position), fighter.anim.rotation])
@@ -1717,8 +1717,8 @@ func _test_recruitment() -> void:
 		"%d keys for %d units" % [keys.size(), data.units.size()])
 	var turret_keys: Array = section.get("turret_shortcut_keys", [])
 	check(turret_keys.size() == 3 and String(turret_keys[0]) == "Q"
-		and String(turret_keys[1]) == "W" and String(turret_keys[2]) == "E",
-		"crunch keys Q/W/E are declared, one per turret choice",
+		and String(turret_keys[1]) == "W" and String(turret_keys[2]) == "T",
+		"issue-244 keys Q/W/T are declared, one per turret choice; E sells",
 		str(turret_keys))
 	var declared := {}
 	var repeated: Array = []

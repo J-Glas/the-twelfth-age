@@ -171,13 +171,14 @@ func _check_live_key_contract() -> void:
 	battle.set_process(false)
 	battle.hud.set_process(false)
 	check(BattleHud.FIRST_RUN_HINT.contains("1-4 train")
-		and BattleHud.FIRST_RUN_HINT.contains("Q/W/E turret")
+		and BattleHud.FIRST_RUN_HINT.contains("Q/W/T turret")
+		and BattleHud.FIRST_RUN_HINT.contains("E sell")
 		and BattleHud.FIRST_RUN_HINT.contains("Space pause")
 		and BattleHud.FIRST_RUN_HINT.contains("Enter era"), "first-run hint uses canonical controls")
 	var keys_hint := battle.hud.find_child("KeysHint", true, false) as Label
 	check(keys_hint != null and keys_hint.text.contains("1-4 Train")
-		and keys_hint.text.contains("Q/W/E Turret") and keys_hint.text.contains("Space Pause")
-		and keys_hint.text.contains("Enter Era"),
+		and keys_hint.text.contains("Q/W/T Turret") and keys_hint.text.contains("E Sell")
+		and keys_hint.text.contains("Space Pause") and keys_hint.text.contains("Enter Era"),
 		"pause-sheet key hint uses canonical controls")
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 10000.0
 	battle.economy[Battle.SIDE_PLAYER]["experience"] = 10000.0
@@ -191,16 +192,20 @@ func _check_live_key_contract() -> void:
 
 	for slot in range(3):
 		battle.hud._turret_unlock_ms = 0
-		await _press_key(battle.hud, [KEY_Q, KEY_W, KEY_E][slot])
+		await _press_key(battle.hud, [KEY_Q, KEY_W, KEY_T][slot])
 		check(battle.turrets_of(Battle.SIDE_PLAYER).size() == slot + 1,
-			"live key %s buys turret choice %d" % [["Q", "W", "E"][slot], slot])
+			"live key %s buys turret choice %d" % [["Q", "W", "T"][slot], slot])
 
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 200.0
 	var supplies_before := battle.supplies(Battle.SIDE_PLAYER)
-	battle.hud._sell_turret()
+	await _press_key(battle.hud, KEY_E)
+	check(battle.hud.sell_mode_open() and battle.turrets_of(Battle.SIDE_PLAYER).size() == 3
+		and is_equal_approx(battle.supplies(Battle.SIDE_PLAYER), supplies_before),
+		"live E opens sell mode without selling")
+	await _press_key(battle.hud, KEY_1)
 	check(battle.turrets_of(Battle.SIDE_PLAYER).size() == 2,
-		"sell action removes the oldest mounted turret")
-	check(battle.supplies(Battle.SIDE_PLAYER) > supplies_before, "sell action refunds turret gold")
+		"live 1 sells exactly the first mounted turret")
+	check(battle.supplies(Battle.SIDE_PLAYER) > supplies_before, "targeted sale refunds turret gold")
 
 	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 2300.0)
 	battle.economy[Battle.SIDE_PLAYER]["special_cooldown"] = 0.0
