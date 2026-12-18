@@ -424,12 +424,14 @@ class SimBattle:
             width * 0.55,
         )
         positions = [self.rng.uniform(low, high) for _ in range(strikes)]
-        if side == SIDE_ENEMY:
-            self.pending_specials.append(
-                PendingSpecial(side=side, timer=1.2, row=row, positions=positions)
-            )
-        else:
-            self._resolve_special_strikes(side, row, positions)
+        # Issue #237 mirror: both sides queue the cinematic; damage lands at the impact
+        # moment (build-up + descent from balance.json), at these locked positions.
+        special_fx = self.balance.get("fx", {}).get("era_special", {})
+        impact_at = float(special_fx.get("buildup_seconds", 1.5)) \
+            + float(special_fx.get("descent_seconds", 2.5))
+        self.pending_specials.append(
+            PendingSpecial(side=side, timer=impact_at, row=row, positions=positions)
+        )
         return True
 
     def _resolve_special_strikes(self, side: int, row: dict, positions: list[float]) -> None:

@@ -74,6 +74,16 @@ const FX_SHOCKWAVE := "era_shockwave"
 const FX_KINDS := [FX_DUST, FX_DEBRIS, FX_MUZZLE, FX_FOOTFALL, FX_STRUCTURE, FX_RECRUIT,
 	FX_SMOKE, FX_SPECIAL, FX_GLITTER, FX_SHOCKWAVE]
 
+## The era special cinematic's phases (issue #237), in simulation seconds from
+## `balance.json` -> `fx.era_special`: build-up (glow + telegraph markers at strike positions
+## locked when the special is activated) -> descent (the special's body falls from the top of
+## the screen to those positions) -> impact (the only moment damage lands) -> aftermath
+## (shockwave and lingering smoke, no further damage). The pending entry carries its phase so
+## a suite can read the sequence a player watches; the strings are the contract.
+const SPECIAL_PHASE_BUILDUP := "buildup"
+const SPECIAL_PHASE_DESCENT := "descent"
+const SPECIAL_PHASE_AFTERMATH := "aftermath"
+
 
 class Fighter extends RefCounted:
 	## One thing on the battlefield: a unit, a turret, or a base. They share a shape
@@ -1085,11 +1095,59 @@ func can_use_special(side: int) -> Dictionary:
 	return {"ok": true, "reason": ""}
 
 
+func special_cinematic_timing(for_side: int = -1) -> Dictionary:
+	## The era special sequence's data (issue #237): phase lengths in simulation seconds from
+	## `balance.json` -> `fx.era_special`, plus the spectacle scale for this side's era.
+	## `impact_at` is build-up + descent: damage lands exactly there, never at activation.
+	## Game speed (the 1.00-4.00x ladder) multiplies the frame delta before `step()`, so these
+	## are simulation seconds throughout: at 1x the total is real seconds (6 s as shipped),
+	## at 4x the same sequence takes a quarter of that in wall-clock, and a speed change
+	## mid-sequence cannot move the impact relative to any other rule.
+	var row: Dictionary = data.balance.get(FX_SECTION, {}).get(FX_SPECIAL, {})
+	var buildup := _positive_seconds(row, "buildup_seconds", 1.5)
+	var descent := _positive_seconds(row, "descent_seconds", 2.5)
+	var aftermath := _positive_seconds(row, "aftermath_seconds", 2.0)
+	var reduced_aftermath := _positive_seconds(row, "reduced_aftermath_seconds", 0.8)
+	var era := era_index(for_side) if for_side >= 0 else 0
+	var late := era >= int(row.get("late_era_index", 9))
+	var scale := maxf(float(row.get("late_scale", 1.6)), 1.0) if late else 1.0
+	return {
+		"buildup": buildup,
+		"descent": descent,
+		"aftermath": aftermath,
+		"reduced_aftermath": reduced_aftermath,
+		"impact_at": buildup + descent,
+		"total": buildup + descent + aftermath,
+		"reduced_total": buildup + descent + reduced_aftermath,
+		"descent_height": _positive_seconds(row, "descent_height", 560.0),
+		"impact_flash": _positive_seconds(row, "impact_flash_seconds", 0.18),
+		"scale": scale,
+		"late": late,
+	}
+
+
+static func _positive_seconds(row: Dictionary, key: String, fallback: float) -> float:
+	var value := float(row.get(key, fallback))
+	return value if value > 0.0 else fallback
+
+
+func _special_reduced_variant() -> bool:
+	## The shortened static-marker variant (issue #237): reduced motion, or effects off, at
+	## the moment the special is activated. Decided once per sequence so the impact moment
+	## and the total the entry promises cannot change under a live toggle; the impact shake
+	## still reads the live settings in `_kick`, as every shake does.
+	return reduced_motion or not show_effects
+
+
 func use_special(side: int) -> bool:
-	## Fire this side's era special. The damage goes through `_apply_damage`, the same path a
-	## projectile takes, so an ability can never resolve a hit the combat model would not: the
-	## multiplier for the special's attack type against the target's armour class applies, and
-	## the kills it makes are credited to the side that fired it.
+	## Fire this side's era special. Cost and cooldown are consumed once, here; the damage is
+	## not dealt here. Both sides queue the same cinematic (build-up -> descent -> impact ->
+	## aftermath, `_queue_special_telegraph`), the strike positions lock at activation, and
+	## units keep moving until the impact moment - that movement is the counterplay the long
+	## telegraph buys. When the impact lands, the damage goes through `_apply_damage`, the
+	## same path a projectile takes, so an ability can never resolve a hit the combat model
+	## would not: the multiplier for the special's attack type against the target's armour
+	## class applies, and the kills it makes are credited to the side that fired it.
 	var check := can_use_special(side)
 	if not bool(check["ok"]):
 		refused.emit(side, String(check["reason"]))
@@ -1098,15 +1156,7 @@ func use_special(side: int) -> bool:
 	economy[side]["supplies"] = supplies(side) - float(row.get("cost", 0.0))
 	economy[side]["special_cooldown"] = float(row.get("cooldown", 0.0))
 	economy[side]["specials_fired"] = int(economy[side].get("specials_fired", 0)) + 1
-	if side == SIDE_ENEMY:
-		_queue_special_telegraph(side, row)
-		return true
-	var positions := _compute_special_positions(side, row)
-	_resolve_special_strikes(side, row, positions)
-	if ended:
-		return true
-	_kick(2.2)
-	special_fired.emit(side, String(row.get("id", "")))
+	_queue_special_telegraph(side, row)
 	return true
 
 
@@ -1152,65 +1202,359 @@ func _resolve_special_strikes(side: int, row: Dictionary, positions: Array) -> v
 
 
 func _queue_special_telegraph(side: int, row: Dictionary) -> void:
+	## Open the cinematic (issue #237): positions lock now, damage waits for the impact
+	## moment. The name stays from the 0.65 s enemy telegraph this sequence replaces; both
+	## sides queue through here, so the enemy's warning and the player's own strike are the
+	## same readable sequence. `timer` remains the seconds until impact and `duration` the
+	## whole sequence, for the suites that read them by those names.
 	var positions := _compute_special_positions(side, row)
-	var markers := _spawn_special_telegraph_markers(positions, row)
+	var timing := special_cinematic_timing(side)
+	var reduced_variant := _special_reduced_variant()
+	var aftermath := float(timing["reduced_aftermath"]) if reduced_variant \
+		else float(timing["aftermath"])
+	var impact_at := float(timing["impact_at"])
+	var total := impact_at + aftermath
+	var scale := float(timing["scale"])
+	var marks := _spawn_special_telegraph_markers(positions, row, scale, reduced_variant)
+	var descent := _spawn_special_descent_bodies(positions, row, scale,
+		float(timing["descent_height"]), reduced_variant)
 	if _audio != null:
-		_audio.play("denied", 0.0)
+		_audio.play("era", 0.0)
 	pending_specials.append({
 		"side": side,
 		"row": row,
 		"positions": positions,
-		"timer": 0.65,
-		"duration": 0.65,
-		"nodes": markers,
+		"timer": impact_at,
+		"duration": total,
+		"nodes": marks["markers"],
+		"glows": marks["glows"],
+		"bodies": descent["bodies"],
+		"trails": descent["trails"],
+		"shockwaves": [],
+		"flashes": [],
+		"phase": SPECIAL_PHASE_BUILDUP,
+		"elapsed": 0.0,
+		"buildup": float(timing["buildup"]),
+		"descent": float(timing["descent"]),
+		"aftermath": aftermath,
+		"impact_at": impact_at,
+		"total": total,
+		"descent_height": float(timing["descent_height"]),
+		"impact_flash": float(timing["impact_flash"]),
+		"scale": scale,
+		"reduced": reduced_variant,
+		"impact_done": false,
+		"next_aftermath": impact_at + 0.6,
 	})
 	special_telegraphed.emit(side, String(row.get("id", "")), positions)
 
 
-func _spawn_special_telegraph_markers(positions: Array, row: Dictionary) -> Array:
+func _spawn_special_telegraph_markers(positions: Array, row: Dictionary, scale: float,
+		reduced_variant: bool) -> Dictionary:
+	## One marker per locked strike position, plus a soft glow behind it during build-up.
+	## Colourblind-safe by construction: the marker is the rimmed target shape, it grows and
+	## pulses, and the enemy warning is also written as HUD text - the era tint is the third
+	## cue, never the only one. The reduced variant is the static marker alone: no glow, no
+	## pulse, no growth.
 	var markers: Array = []
+	var glows: Array = []
 	if not show_effects or _effect_layer == null or not is_instance_valid(_effect_layer):
-		return markers
+		return {"markers": markers, "glows": glows}
 	var tint := Color.from_string(String(row.get("fx_colour", "")), Color(1.0, 0.55, 0.25))
 	for pos in positions:
+		var at := Vector2(float(pos), _ground_y - 24.0)
+		if not reduced_variant:
+			var glow: Sprite2D = _fx.make_pixel_sprite("target", tint.lightened(0.35),
+				maxi(2, int(round(8.0 * scale))))
+			if glow != null:
+				glow.name = "TelegraphGlow"
+				glow.position = at
+				glow.modulate.a = 0.12
+				_effect_layer.add_child(glow)
+				glows.append(glow)
 		var sprite: Sprite2D = _fx.make_pixel_sprite("target", tint, 4)
 		if sprite == null:
 			continue
 		sprite.name = "TelegraphMarker"
-		sprite.position = Vector2(float(pos), _ground_y - 24.0)
+		sprite.position = at
+		if reduced_variant:
+			sprite.modulate.a = 0.85
 		_effect_layer.add_child(sprite)
 		markers.append(sprite)
-	return markers
+	return {"markers": markers, "glows": glows}
+
+
+func _spawn_special_descent_bodies(positions: Array, row: Dictionary, scale: float,
+		descent_height: float, reduced_variant: bool) -> Dictionary:
+	## The special's own body per strike, parked above the top of the screen and hidden until
+	## the descent phase, with a stretched shard trail behind it. Ages 10-12 draw it bigger
+	## (`scale` from the data). The reduced variant has no bodies at all: static markers only.
+	var bodies: Array = []
+	var trails: Array = []
+	if reduced_variant or not show_effects or _effect_layer == null \
+			or not is_instance_valid(_effect_layer):
+		return {"bodies": bodies, "trails": trails}
+	var tint := Color.from_string(String(row.get("fx_colour", "")), Color(1.0, 0.55, 0.25))
+	var kind := String(row.get("kind", ""))
+	var body_scale := maxi(2, int(round(6.0 * scale)))
+	for pos in positions:
+		var top := Vector2(float(pos), _ground_y - descent_height)
+		var trail: Sprite2D = _fx.make_pixel_sprite("shard", tint.lightened(0.25), 2)
+		if trail != null:
+			trail.name = "SpecialTrail"
+			trail.position = Vector2(float(pos), top.y + descent_height * 0.18)
+			trail.scale = Vector2(
+				float(maxi(2, int(round(2.0 * scale)))),
+				float(maxi(2, int(round(26.0 * scale)))))
+			trail.modulate.a = 0.3
+			trail.visible = false
+			_effect_layer.add_child(trail)
+			trails.append(trail)
+		var body := _fx.make_special_body(kind, tint, body_scale)
+		if body == null:
+			continue
+		body.name = "SpecialBody"
+		body.position = top
+		body.visible = false
+		_effect_layer.add_child(body)
+		bodies.append(body)
+	return {"bodies": bodies, "trails": trails}
+
+
+func _prepare_special_entry(entry: Dictionary) -> void:
+	## Fill a pending entry that carries no cinematic fields (a suite handing one in by the
+	## old timer-only shape): its `timer` was seconds until impact, so elapsed starts where
+	## that countdown already reached and the impact lands on the next tick it crosses.
+	if entry.has("impact_at"):
+		return
+	var timing := special_cinematic_timing(int(entry.get("side", SIDE_PLAYER)))
+	var reduced_variant := _special_reduced_variant()
+	var aftermath := float(timing["reduced_aftermath"]) if reduced_variant \
+		else float(timing["aftermath"])
+	entry["buildup"] = float(timing["buildup"])
+	entry["descent"] = float(timing["descent"])
+	entry["aftermath"] = aftermath
+	entry["impact_at"] = float(timing["impact_at"])
+	entry["total"] = float(timing["impact_at"]) + aftermath
+	entry["duration"] = entry["total"]
+	entry["descent_height"] = float(timing["descent_height"])
+	entry["impact_flash"] = float(timing["impact_flash"])
+	entry["scale"] = float(timing["scale"])
+	entry["reduced"] = reduced_variant
+	entry["elapsed"] = maxf(0.0, float(timing["impact_at"]) - float(entry.get("timer", 0.0)))
+	entry["phase"] = SPECIAL_PHASE_BUILDUP
+	entry["impact_done"] = false
+	entry["glows"] = []
+	entry["bodies"] = []
+	entry["trails"] = []
+	entry["shockwaves"] = []
+	entry["flashes"] = []
+	entry["next_aftermath"] = float(timing["impact_at"]) + 0.6
 
 
 func _tick_pending_specials(delta: float) -> void:
 	for entry in pending_specials.duplicate():
-		entry["timer"] = float(entry["timer"]) - delta
-		var remaining := float(entry["timer"])
-		var pulse := 0.85 if reduced_motion else (0.55 + 0.45 * absf(sin(remaining * 18.0)))
-		for node in (entry.get("nodes", []) as Array):
+		_prepare_special_entry(entry)
+		entry["elapsed"] = float(entry["elapsed"]) + delta
+		var elapsed := float(entry["elapsed"])
+		var impact_at := float(entry["impact_at"])
+		if not bool(entry["impact_done"]):
+			_update_special_atmosphere(entry, elapsed)
+			if elapsed < float(entry["buildup"]):
+				entry["phase"] = SPECIAL_PHASE_BUILDUP
+				_update_special_buildup(entry, elapsed)
+			elif elapsed < impact_at:
+				entry["phase"] = SPECIAL_PHASE_DESCENT
+				_update_special_descent(entry, elapsed)
+			else:
+				_impact_special(entry)
+				if ended:
+					return
+		if bool(entry["impact_done"]):
+			entry["phase"] = SPECIAL_PHASE_AFTERMATH
+			_update_special_aftermath(entry, elapsed)
+			if elapsed >= float(entry["total"]):
+				_free_special_nodes(entry)
+				pending_specials.erase(entry)
+				continue
+		entry["timer"] = maxf(0.0, impact_at - elapsed) if not bool(entry["impact_done"]) else 0.0
+
+
+func _update_special_atmosphere(entry: Dictionary, elapsed: float) -> void:
+	## A broad sky tint builds with the telegraph; shape and HUD text carry the warning, so
+	## the era colour is atmosphere rather than the only colourblind-safe cue.
+	if bool(entry.get("reduced", false)) or not show_effects \
+			or _background == null or not is_instance_valid(_background):
+		return
+	var row: Dictionary = entry["row"]
+	var tint := Color.from_string(String(row.get("fx_colour", "")), Color(1.0, 0.55, 0.25))
+	var progress := clampf(elapsed / maxf(float(entry["impact_at"]), 0.01), 0.0, 1.0)
+	_background.modulate = Color.WHITE.lerp(tint.lightened(0.35), 0.28 * progress)
+
+
+func _update_special_buildup(entry: Dictionary, elapsed: float) -> void:
+	## Glow and markers grow and pulse where the strike will land, so the player can read the
+	## locked positions for the whole build-up. Integer scales only, like every pixel mark.
+	var progress := clampf(elapsed / maxf(float(entry["buildup"]), 0.01), 0.0, 1.0)
+	var reduced_variant := bool(entry.get("reduced", false))
+	var scale := float(entry.get("scale", 1.0))
+	var pulse := 0.85 if reduced_variant else 0.6 + 0.4 * absf(sin(elapsed * 6.0))
+	for node in (entry.get("nodes", []) as Array):
+		if node != null and is_instance_valid(node):
+			var marker := node as Node2D
+			if not reduced_variant:
+				marker.scale = Vector2.ONE * float(maxi(2, int(round((2.0 + 3.0 * progress) * scale))))
+				marker.modulate.a = pulse
+	for node in (entry.get("glows", []) as Array):
+		if node != null and is_instance_valid(node):
+			var glow := node as Node2D
+			glow.modulate.a = 0.14 + 0.22 * progress
+			glow.scale = Vector2.ONE * float(maxi(2, int(round((7.0 + 4.0 * progress) * scale))))
+
+
+func _update_special_descent(entry: Dictionary, elapsed: float) -> void:
+	## The body falls from the top of the screen to its locked strike position, trail first.
+	## X never moves: the position was locked at telegraph, the fall is purely vertical.
+	if bool(entry.get("reduced", false)):
+		# Static-marker variant: the descent seconds pass with the markers exactly as they
+		# stood, so the impact moment is unchanged but nothing on screen moves.
+		return
+	var progress := clampf((elapsed - float(entry["buildup"]))
+		/ maxf(float(entry["descent"]), 0.01), 0.0, 1.0)
+	var eased := pow(progress, 1.4)
+	var top_y := _ground_y - float(entry.get("descent_height", 560.0))
+	# Each body is centred on its texture; its bottom meets the target marker at impact.
+	var target_y := _ground_y - 24.0
+	var y := lerpf(top_y, target_y, eased)
+	var bodies: Array = entry.get("bodies", [])
+	var trails: Array = entry.get("trails", [])
+	for index in range(bodies.size()):
+		var body = bodies[index]
+		if body != null and is_instance_valid(body):
+			var body_node := body as Sprite2D
+			var texture_height: float = body_node.texture.get_height() if body_node.texture != null else 0.0
+			var body_target_y: float = target_y - texture_height * body_node.scale.y * 0.5
+			body_node.visible = true
+			body_node.position.y = lerpf(top_y, body_target_y, eased)
+		if index < trails.size():
+			var trail = trails[index]
+			if trail != null and is_instance_valid(trail):
+				(trail as Node2D).visible = true
+				(trail as Node2D).position.y = y - float(entry.get("descent_height", 560.0)) * 0.16
+				(trail as Node2D).modulate.a = 0.1 + 0.25 * (1.0 - progress)
+	for node in (entry.get("nodes", []) as Array):
+		if node != null and is_instance_valid(node):
+			(node as Node2D).modulate.a = lerpf(0.9, 0.5, progress)
+	for node in (entry.get("glows", []) as Array):
+		if node != null and is_instance_valid(node):
+			(node as Node2D).modulate.a = 0.24 * (1.0 - progress)
+
+
+func _impact_special(entry: Dictionary) -> void:
+	## The impact moment: telegraph, bodies and trails clear, damage resolves at the locked
+	## positions, the field kicks (respecting reduced motion and the shake setting inside
+	## `_kick`), a shockwave and lingering smoke open the aftermath, and `special_fired`
+	## fires - once, here, so listeners paint the moment the damage actually lands.
+	_free_special_nodes(entry)
+	var row: Dictionary = entry["row"]
+	var side := int(entry["side"])
+	_resolve_special_strikes(side, row, entry["positions"])
+	if ended:
+		return
+	entry["impact_done"] = true
+	entry["phase"] = SPECIAL_PHASE_AFTERMATH
+	entry["next_aftermath"] = float(entry["elapsed"]) + 0.6
+	if _background != null and is_instance_valid(_background):
+		_background.modulate = Color.WHITE
+	_kick(2.2 * float(entry.get("scale", 1.0)))
+	if show_effects and not bool(entry.get("reduced", false)) \
+			and _effect_layer != null and is_instance_valid(_effect_layer):
+		var tint := Color.from_string(String(row.get("fx_colour", "")), Color(1.0, 0.55, 0.25))
+		if flash_enabled:
+			var flash := ColorRect.new()
+			flash.name = "SpecialImpactFlash"
+			flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			flash.z_index = 300
+			flash.size = Vector2(view_width(), float(_bounds.get("height", 720.0)))
+			flash.position = Vector2(camera_x - flash.size.x * 0.5, 0.0)
+			flash.color = Color(tint.lightened(0.75), 0.65)
+			_effect_layer.add_child(flash)
+			(entry["flashes"] as Array).append(flash)
+		for pos in (entry["positions"] as Array):
+			var wave: Sprite2D = _fx.make_pixel_sprite("spark", tint.lightened(0.4), 6)
+			if wave == null:
+				continue
+			wave.name = "SpecialShockwave"
+			wave.position = Vector2(float(pos), _ground_y - 30.0)
+			_effect_layer.add_child(wave)
+			(entry["shockwaves"] as Array).append(wave)
+			_spawn_effect(FX_SMOKE, float(pos), _ground_y - 30.0, tint.darkened(0.2))
+	special_fired.emit(side, String(row.get("id", "")))
+
+
+func _update_special_aftermath(entry: Dictionary, elapsed: float) -> void:
+	## Lingering smoke over the remaining seconds and the shockwave's expansion; no damage,
+	## ever - the impact already dealt it. The reduced variant puffs nothing new: its
+	## aftermath is only the impact column's own short life, which is why it may end sooner.
+	var age := elapsed - float(entry["impact_at"])
+	var scale := float(entry.get("scale", 1.0))
+	var flashes: Array = entry.get("flashes", [])
+	for index in range(flashes.size() - 1, -1, -1):
+		var flash = flashes[index]
+		if flash == null or not is_instance_valid(flash):
+			flashes.remove_at(index)
+			continue
+		var flash_left := float(entry.get("impact_flash", 0.18)) - age
+		if flash_left <= 0.0:
+			(flash as Node).queue_free()
+			flashes.remove_at(index)
+			continue
+		var panel := flash as ColorRect
+		panel.position.x = camera_x - panel.size.x * 0.5
+		panel.color.a = 0.65 * flash_left / float(entry.get("impact_flash", 0.18))
+	var waves: Array = entry.get("shockwaves", [])
+	for index in range(waves.size() - 1, -1, -1):
+		var wave = waves[index]
+		if wave == null or not is_instance_valid(wave):
+			waves.remove_at(index)
+			continue
+		if age >= 0.6:
+			(wave as Node).queue_free()
+			waves.remove_at(index)
+			continue
+		var node := wave as Node2D
+		node.scale = Vector2.ONE * float(maxi(6, int(round((6.0 + 30.0 * age / 0.6) * scale))))
+		node.modulate.a = clampf(1.0 - age / 0.6, 0.0, 1.0)
+	if bool(entry.get("reduced", false)) or not show_effects:
+		return
+	if elapsed >= float(entry.get("next_aftermath", INF)):
+		entry["next_aftermath"] = elapsed + 0.7
+		var row: Dictionary = entry["row"]
+		var tint := Color.from_string(String(row.get("fx_colour", "")), Color(1.0, 0.55, 0.25))
+		for pos in (entry["positions"] as Array):
+			# Guaranteed embers, not budgeted smoke: the aftermath is the ability's own
+			# lingering mark and must still be readable over a crowded lane.
+			_fx.spawn(FX_SPECIAL, float(pos) + _fx.jitter(-14.0, 14.0),
+				_ground_y - 36.0, tint.lightened(0.15), true)
+			_spawn_effect(FX_SMOKE, float(pos) + _fx.jitter(-14.0, 14.0),
+				_ground_y - 36.0, tint.darkened(0.2))
+
+
+func _free_special_nodes(entry: Dictionary) -> void:
+	for key in ["nodes", "glows", "bodies", "trails", "shockwaves", "flashes"]:
+		var list: Array = entry.get(key, [])
+		for node in list:
 			if node != null and is_instance_valid(node):
-				(node as Node2D).modulate.a = pulse
-		if remaining <= 0.0:
-			for node in (entry.get("nodes", []) as Array):
-				if node != null and is_instance_valid(node):
-					(node as Node).queue_free()
-			var row: Dictionary = entry["row"]
-			var side := int(entry["side"])
-			_resolve_special_strikes(side, row, entry["positions"])
-			if ended:
-				return
-			_kick(2.2)
-			special_fired.emit(side, String(row.get("id", "")))
-			pending_specials.erase(entry)
+				(node as Node).queue_free()
+		list.clear()
 
 
 func _clear_pending_specials() -> void:
 	for entry in pending_specials:
-		for node in (entry.get("nodes", []) as Array):
-			if node != null and is_instance_valid(node):
-				(node as Node).queue_free()
+		_free_special_nodes(entry)
 	pending_specials.clear()
+	if _background != null and is_instance_valid(_background):
+		_background.modulate = Color.WHITE
 
 
 func _spawn_special_column(at: float, row: Dictionary) -> void:
