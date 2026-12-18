@@ -1,4 +1,12 @@
-"""Export and package the Windows itch.io release. Use --executable for an existing export.
+"""Export and package the Windows itch.io release in one command.
+
+On Linux this finds the Godot 4.7.2 binary (env THE_TWELFTH_AGE_GODOT, then
+~/workspace/tools/godot-4.7.2/, then PATH), imports the project headless,
+exports the "Windows Desktop" preset, and packages that exact executable with
+scripts/package_release.py, so the Windows ZIP and the itch.io bundle are the
+same build. On Windows without a Godot binary it falls back to
+scripts/export_windows.ps1. Use --executable to package an existing export.
+Nothing is uploaded; butler is never run.
 
 The legacy build_bundle API produces a source snapshot for tooling only.
 """
@@ -9,6 +17,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -168,6 +177,61 @@ def build_bundle(root: Path = ROOT, output_dir: Path | None = None) -> dict:
     }
 
 
+def find_godot() -> Path | None:
+    """Locate a Godot binary usable for the Windows export on this host."""
+    candidates: list[Path] = []
+    env = os.environ.get("THE_TWELFTH_AGE_GODOT", "")
+    if env:
+        candidates.append(Path(env))
+    candidates.append(Path.home() / "workspace/tools/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64")
+    candidates.append(ROOT / "tools/godot/Godot_v4.7.2-stable_win64_console.exe")
+    for name in ("godot", "godot4", "Godot_v4.7.2-stable_linux.x86_64"):
+        found = shutil.which(name)
+        if found:
+            candidates.append(Path(found))
+    for candidate in candidates:
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return candidate
+    return None
+
+
+def export_windows(godot: Path) -> Path:
+    """Import headless, then export the Windows preset; return the .exe path."""
+    exe = ROOT / "game" / "export" / "windows" / "TheTwelfthAge.exe"
+    exe.parent.mkdir(parents=True, exist_ok=True)
+    steps = [
+        [str(godot), "--headless", "--path", str(ROOT / "game"), "--import"],
+        [str(godot), "--headless", "--path", str(ROOT / "game"),
+         "--export-release", "Windows Desktop", str(exe)],
+    ]
+    for step in steps:
+        print("+", " ".join(step), file=sys.stderr)
+        run = subprocess.run(step, cwd=ROOT, check=False)
+        if run.returncode:
+            raise RuntimeError(f"command failed ({run.returncode}): {' '.join(step)}")
+    if not exe.is_file() or exe.stat().st_size < 1_000_000:
+        raise RuntimeError(f"export produced no usable executable: {exe}")
+    with exe.open("rb") as handle:
+        if handle.read(2) != b"MZ":
+            raise RuntimeError(f"export is not a Windows PE executable: {exe}")
+    return exe
+
+
+def verify_package(result: dict) -> None:
+    """The ZIP must hold exactly the manifest files, incl. the itch play action."""
+    manifest = json.loads(Path(result["manifest"]).read_text(encoding="utf-8"))
+    expected = {entry["path"] for entry in manifest["files"]}
+    with zipfile.ZipFile(result["archive"]) as archive:
+        names = set(archive.namelist())
+        itch = archive.read(".itch.toml").decode("utf-8")
+    if names != expected:
+        raise RuntimeError(f"ZIP/manifest mismatch: zip={sorted(names)} manifest={sorted(expected)}")
+    if 'path = "TheTwelfthAge.exe"' not in itch:
+        raise RuntimeError(".itch.toml does not mark TheTwelfthAge.exe as the play action")
+    if sha256_of(Path(result["archive"])) != manifest["archiveSha256"]:
+        raise RuntimeError("archive SHA256 does not match the manifest")
+
+
 def main(argv: list[str] | None = None) -> int:
     spec = importlib.util.spec_from_file_location(
         "package_release", Path(__file__).with_name("package_release.py")
@@ -179,25 +243,75 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--channel", default="windows")
     parser.add_argument("--executable", type=Path, help="reuse a self-contained Windows export")
+    parser.add_argument("--godot", type=Path, help="Godot binary for the export step")
+    parser.add_argument("--build-name", default="", help="build directory / archive base name")
+    parser.add_argument("--release-label", default="", help="release label, e.g. OpenBeta-v0.2")
+    parser.add_argument("--git-commit", default="", help="commit recorded in VERSION.txt/manifest")
+    parser.add_argument("--include-beta-docs", action="store_true",
+                        help="include CHANGELOG.md, PLAYER_GUIDE.md, KNOWN_ISSUES.md")
+    parser.add_argument("--standalone-exe-name", default="",
+                        help="also copy the .exe to the output dir under this name")
     args = parser.parse_args(argv)
-    options = ["--output-dir", str(args.output_dir), "--channel", args.channel]
-    if args.executable:
-        options.extend(["--executable", str(args.executable)])
-    else:
-        try:
-            export = subprocess.run(
-                ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
-                 "-File", str(ROOT / "scripts" / "export_windows.ps1")],
-                cwd=ROOT, check=False, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                stdout=sys.stderr,
-            )
-        except OSError as exc:
-            print(f"Windows PowerShell export unavailable ({exc}). "
-                  "Use --executable with an existing Windows export.", file=sys.stderr)
-            return 1
-        if export.returncode:
-            return export.returncode
-    return package_release.main(options)
+
+    executable = args.executable
+    if executable is None:
+        godot = args.godot or find_godot()
+        if godot is not None:
+            try:
+                executable = export_windows(godot)
+            except RuntimeError as exc:
+                print(f"build_itch_bundle: error: {exc}", file=sys.stderr)
+                return 1
+        else:
+            try:
+                export = subprocess.run(
+                    ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                     "-File", str(ROOT / "scripts" / "export_windows.ps1")],
+                    cwd=ROOT, check=False, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                    stdout=sys.stderr,
+                )
+            except OSError as exc:
+                print(f"No Godot binary found and Windows PowerShell export unavailable ({exc}). "
+                      "Set THE_TWELFTH_AGE_GODOT or use --executable.", file=sys.stderr)
+                return 1
+            if export.returncode:
+                return export.returncode
+            executable = ROOT / "game" / "export" / "windows" / "TheTwelfthAge.exe"
+
+    options = ["--output-dir", str(args.output_dir), "--channel", args.channel,
+               "--executable", str(executable)]
+    if args.build_name:
+        options.extend(["--build-name", args.build_name])
+    if args.release_label:
+        options.extend(["--release-label", args.release_label])
+    if args.git_commit:
+        options.extend(["--git-commit", args.git_commit])
+    if args.include_beta_docs:
+        options.append("--include-beta-docs")
+    # package_release.main prints its JSON result; capture it so this script can
+    # verify the package and print one final JSON line of its own.
+    import contextlib
+    import io
+    buffer = io.StringIO()
+    with contextlib.redirect_stdout(buffer):
+        code = package_release.main(options)
+    if code:
+        print(buffer.getvalue(), end="")
+        return code
+    result = json.loads(buffer.getvalue().strip().splitlines()[-1])
+    try:
+        verify_package(result)
+    except (RuntimeError, KeyError, OSError) as exc:
+        print(f"build_itch_bundle: error: package verification failed: {exc}", file=sys.stderr)
+        return 1
+    result["verified"] = True
+    if args.standalone_exe_name:
+        standalone = Path(args.output_dir) / args.standalone_exe_name
+        shutil.copyfile(executable, standalone)
+        result["standaloneExe"] = str(standalone)
+        result["standaloneExeSha256"] = sha256_of(standalone)
+    print(json.dumps(result, sort_keys=True))
+    return 0
 
 
 if __name__ == "__main__":

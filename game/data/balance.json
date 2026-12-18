@@ -37,7 +37,8 @@
   "enemy_base_x": 2440,
   "player_spawn_x": 200,
   "enemy_spawn_x": 2360,
-  "camera_edge_px": 28,
+  "camera_edge_px": 64,
+  "camera_edge_fraction": 0.045,
   "camera_pan_speed": 900,
   "turret_slot_offset": 44,
   "turret_slot_spacing": 28,
@@ -251,6 +252,9 @@
   "default_attack_type": "neutral",
   "default_armor_class": "neutral",
   "target_preference_bonus": 1000.0,
+  "attack_release_fraction": 0.55,
+  "turret_range_multiplier": 4.0,
+  "melee_release_tolerance_px": 36.0,
   "multipliers": {
    "neutral": {
     "neutral": 1.0,

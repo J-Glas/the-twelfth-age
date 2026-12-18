@@ -127,8 +127,8 @@ func _test_economy_trickle() -> void:
 func _test_training_costs_and_refusal() -> void:
 	var battle := new_battle()
 	var before := battle.supplies(Battle.SIDE_PLAYER)
-	var cost := float(battle.data.unit("mythic_hoplite")["cost"])
-	var ok := battle.train_unit(Battle.SIDE_PLAYER, "mythic_hoplite")
+	var cost := float(battle.data.unit("club_bearer")["cost"])
+	var ok := battle.train_unit(Battle.SIDE_PLAYER, "club_bearer")
 	check(ok, "REQ-A03 training a unit succeeds")
 	# An order goes into the queue and is built before it walks (spec §3), so the body appears
 	# when the build finishes rather than in the frame it was ordered.
@@ -137,7 +137,7 @@ func _test_training_costs_and_refusal() -> void:
 	check(abs((before - battle.supplies(Battle.SIDE_PLAYER)) - cost) < 0.001,
 		"REQ-B02 the cost is debited")
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 0.0
-	var refused := battle.train_unit(Battle.SIDE_PLAYER, "mythic_hoplite")
+	var refused := battle.train_unit(Battle.SIDE_PLAYER, "club_bearer")
 	check(not refused, "REQ-B02 training without supplies is refused")
 	check(battle.units_of(Battle.SIDE_PLAYER).size() == 1,
 		"REQ-B02 a refused purchase changes nothing")
@@ -149,11 +149,11 @@ func _test_population_cap() -> void:
 	var cap := battle.population_cap()
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
 	for i in range(cap):
-		battle.train_unit(Battle.SIDE_PLAYER, "mythic_hoplite")
+		battle.train_unit(Battle.SIDE_PLAYER, "club_bearer")
 		battle.complete_builds(Battle.SIDE_PLAYER)
 	check(battle.population(Battle.SIDE_PLAYER) == cap, "REQ-B10 the cap is reached",
 		str(battle.population(Battle.SIDE_PLAYER)))
-	var beyond := battle.train_unit(Battle.SIDE_PLAYER, "mythic_hoplite")
+	var beyond := battle.train_unit(Battle.SIDE_PLAYER, "club_bearer")
 	check(not beyond, "REQ-B10 training beyond the cap is refused")
 	battle.free()
 
@@ -217,8 +217,9 @@ func _test_preferred_target() -> void:
 	check(archer.target == cloth,
 		"preferred_target the archer picks the cloth body over the closer bronze one",
 		"target %s" % str(archer.target))
-	# One arrow (speed 420) crosses the 220 px to the cloth body in about 0.5 s.
-	run(battle, 0.8)
+	# Attack windup is 55% of the 1.55 s interval (~0.85 s) before the arrow leaves,
+	# then it crosses the 220 px to the cloth body in about 0.5 s.
+	run(battle, 1.8)
 	check(cloth.health < cloth_hp, "preferred_target the cloth body is damaged first",
 		"%f -> %f" % [cloth_hp, cloth.health])
 	check(hoplite.health == hoplite_hp,
@@ -239,7 +240,7 @@ func _test_preferred_target() -> void:
 	check(archer2.target == hoplite2,
 		"preferred_target an out-of-range cloth body does not outrank an in-range bronze one",
 		"target %s" % str(archer2.target))
-	run(second, 1.2)
+	run(second, 1.6)
 	check(hoplite2.health < hoplite2_hp,
 		"preferred_target the archer still shoots the in-range non-cloth body",
 		"%f -> %f" % [hoplite2_hp, hoplite2.health])
@@ -385,7 +386,7 @@ func _test_turret() -> void:
 func _test_restart() -> void:
 	var battle := new_battle({"enemy_ai": true})
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 5000.0
-	battle.train_unit(Battle.SIDE_PLAYER, "mythic_hoplite")
+	battle.train_unit(Battle.SIDE_PLAYER, "club_bearer")
 	run(battle, 3.0)
 	var units_before := battle.entities.size()
 	battle.restart()

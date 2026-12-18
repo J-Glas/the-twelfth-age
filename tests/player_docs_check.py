@@ -278,8 +278,9 @@ def main() -> int:
     guide_flat = collapse_ws(guide)
     announcement_flat = collapse_ws(announcement)
     era_rows = ages.get("eras", [])
-    expect([row.get("id") for row in era_rows] == ["mythic_dawn", "arcane_empire", "orbital"],
-           "the beta era ladder is no longer the documented three eras")
+    expect(len(era_rows) == 12
+           and [row.get("index") for row in era_rows] == list(range(12)),
+           "the era ladder is no longer the documented twelve eras")
     for row in era_rows:
         name = str(row.get("name", ""))
         expect(name in guide_flat, f"PLAYER_GUIDE omits era {name}")
@@ -627,7 +628,10 @@ def main() -> int:
     for value in canonical_tuning_numbers():
         pattern = number_pattern(value)
         for name, content in player_docs.items():
-            expect(re.search(pattern, content) is None,
+            # A PR/issue reference ("PR #29") is not a copied tuning value; with 36
+            # units/36 turrets the tuning set now collides with small PR numbers.
+            scrubbed = re.sub(r"(?i)\b(?:pr|issue)\s*#\s*\d+", "", content)
+            expect(re.search(pattern, scrubbed) is None,
                    f"{name} copies canonical tuning value {value:g} from game/data")
 
     status = "PASS" if not FAILED else "FAIL"

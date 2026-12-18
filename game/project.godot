@@ -9,7 +9,7 @@ config/name="The Twelfth Age"
 ; Keep the original Windows user:// location for settings and guide progress.
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/Age Evolution"
-config/version="0.3.0"
+config/version="0.4.0"
 config/copyright="The Twelfth Age - Copyright (c) 2026 Jens Glasbrenner. All rights reserved."
 config/description="Original spiritual successor to classic early-2000s browser 2D strategy games. Fully offline, data-driven."
 run/main_scene="res://scenes/main_menu.tscn"
@@ -20,17 +20,18 @@ config/features=PackedStringArray("4.7", "Mobile")
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
+; Expand, not keep: a wider/taller screen shows more field and HUD instead of black bars.
+window/stretch/aspect="expand"
 
 [gui]
 
-; Crisp type (REQ-L05). The interface is authored for a 1280x720 canvas and read at integer
-; scale, so the font is never resampled smoothly: no antialiasing, no hinting, no subpixel
-; placement, no mipmaps. A blurred glyph belongs to a different art style than a hard pixel.
-theme/default_font_antialiasing=0
-theme/default_font_hinting=0
-theme/default_font_subpixel_positioning=0
-theme/default_font_multichannel_signed_distance_field=false
-theme/default_font_generate_mipmaps=false
+; Sharp type: UI text is antialiased, hinted and MSDF-rendered so it stays crisp at any
+; fullscreen scale. Pixel-art textures stay NEAREST (see [rendering] below); text is not art.
+theme/default_font_antialiasing=1
+theme/default_font_hinting=2
+theme/default_font_subpixel_positioning=1
+theme/default_font_multichannel_signed_distance_field=true
+theme/default_font_generate_mipmaps=true
 
 [importer_defaults]
 

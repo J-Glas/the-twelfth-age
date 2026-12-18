@@ -7,9 +7,9 @@ matrix (strong against the preferred class, weak against the armoured ones), the
 rule in battle.gd actually reads the preference, and the other ranged units keep their
 different answers. The shape of the role is asserted as well: no splash radius (it cannot
 siege), a firing range past every melee body (it fires over the front line), and the lowest
-sustained DPS of the three ranged units (it trades damage for the counter and the kite).
-The movement half of the role is asserted too: the Sun Archer is the
-only unit declaring a `kite_radius` inside its own firing range, `_kite_threat` reads it,
+sustained DPS of its era (it trades damage for the counter and the kite).
+The movement half of the role is asserted too: the Sun Archer declares a
+`kite_radius` inside its own firing range (as do the other first-three-era ranged units), `_kite_threat` reads it,
 and `_unit_think` retreats from a closing enemy through it.
 
 Run:
@@ -37,9 +37,11 @@ def main() -> int:
     check(bool(archer), "the Sun Archer row exists")
     if not archer:
         return finish("sun_archer_role", status="FAIL")
-    check(archer.get("role") == "ranged" and int(archer.get("era_index", -1)) == 0,
-          "the Sun Archer is the era 0 ranged unit",
-          f"{archer.get('role')} era {archer.get('era_index')}")
+    ages = load("ages.json").get("eras", [])
+    mythic_index = next((int(e["index"]) for e in ages if e.get("id") == "mythic_dawn"), -1)
+    check(archer.get("role") == "ranged" and int(archer.get("era_index", -1)) == mythic_index,
+          "the Sun Archer is the Mythic Dawn ranged unit",
+          f"{archer.get('role')} era {archer.get('era_index')} vs mythic_dawn {mythic_index}")
 
     # --- the declared role: a preferred target that is a real armour class ------------
     preferred = str(archer.get("preferred_target", ""))
@@ -85,7 +87,8 @@ def main() -> int:
     check(declaring == ["mythic_sun_archer"],
           "exactly the Sun Archer declares a preferred target", str(declaring))
     ranged = [r for r in unit_rows if r.get("role") == "ranged"]
-    check(len(ranged) == 3, "three ranged units across the eras", str(len(ranged)))
+    check(len(ranged) == len(ages) == 12,
+          "one ranged unit in each of the twelve eras", str(len(ranged)))
     others = [r for r in ranged if r["id"] != "mythic_sun_archer"]
     for other in others:
         check(str(other.get("preferred_target", "")) != preferred,
@@ -109,9 +112,20 @@ def main() -> int:
           f"range {archer.get('attack_range')} vs melee {max(melee_ranges)}")
     dps = {r["id"]: float(r.get("damage", 0)) / float(r.get("attack_interval", 1))
            for r in ranged}
-    check(0.0 < dps["mythic_sun_archer"] < min(dps[o] for o in dps if o != "mythic_sun_archer"),
-          "the Sun Archer is the fragile one: lowest sustained DPS of the ranged units, "
-          "it trades damage for the counter and the kite",
+    # Ranged DPS scales up the twelve-era ladder, so "fragile" is era-relative: below
+    # every ranged unit of its own and later eras, lowest DPS inside its own era, and
+    # the ladder itself strictly rising (only the earlier Stone Slinger sits below it).
+    later = [r for r in ranged if int(r["era_index"]) >= mythic_index
+             and r["id"] != "mythic_sun_archer"]
+    era_peers = [r for r in unit_rows if int(r["era_index"]) == mythic_index
+                 and r["id"] != "mythic_sun_archer"]
+    peer_dps = [float(r["damage"]) / float(r["attack_interval"]) for r in era_peers]
+    ladder = [dps[r["id"]] for r in sorted(ranged, key=lambda r: int(r["era_index"]))]
+    check(0.0 < dps["mythic_sun_archer"] < min(dps[r["id"]] for r in later)
+          and dps["mythic_sun_archer"] < min(peer_dps)
+          and all(b > a for a, b in zip(ladder, ladder[1:])),
+          "the Sun Archer is the fragile one: lowest sustained DPS of its era and of "
+          "every ranged unit from its era on, it trades damage for the counter and the kite",
           str({k: round(v, 2) for k, v in dps.items()}))
 
     # --- the movement trait: the skirmisher keeps its distance from closing melee --------
@@ -119,8 +133,15 @@ def main() -> int:
     check(0.0 < kite < float(archer.get("attack_range", 0)),
           "the Sun Archer declares a kite radius inside its own firing range", str(kite))
     kiting = [r["id"] for r in unit_rows if float(r.get("kite_radius", 0.0)) > 0.0]
-    check(kiting == ["mythic_sun_archer"],
-          "exactly the Sun Archer kites", str(kiting))
+    # The twelve-era data declares the kite for the first three eras' ranged units and
+    # for nobody later; hold exactly that set, each radius inside its firing range.
+    early_ranged = [r["id"] for r in sorted(ranged, key=lambda r: int(r["era_index"]))
+                    if int(r["era_index"]) <= mythic_index + 1]
+    check(kiting == early_ranged and "mythic_sun_archer" in kiting
+          and all(0.0 < float(by_id[k]["kite_radius"]) < float(by_id[k]["attack_range"])
+                  for k in kiting),
+          "exactly the first three eras' ranged units kite, radius inside range",
+          str(kiting))
     think = function_body(battle_gd, "_unit_think")
     check("_kite_threat" in think,
           "_unit_think retreats from a closing enemy via _kite_threat")

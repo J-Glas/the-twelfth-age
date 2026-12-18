@@ -91,6 +91,9 @@ Each unit belongs to one of three roles:
 - **Heavy** units are slow, expensive lane-breakers.
 
 Turrets mount in stacked slots on your base tower and fire at enemies in range.
+Their reach is long — a mounted turret covers a large stretch of the lane in
+front of your base, not just your own doorstep, so a turret also punishes an
+enemy push long before it arrives.
 Bases also retaliate against enemies that come close. Reinforcing a base raises
 its health ceiling and restores some of its current health.
 
@@ -128,14 +131,31 @@ its health ceiling and restores some of its current health.
 
 ## Eras and era advance
 
-The beta ladder has three eras. Each era offers one Melee, one Ranged, and one
-Heavy unit, plus three turret choices and an era special.
+The beta ladder has twelve eras. Every match starts in the Stone Age, and
+fighting your way up the ladder is the long arc of the game: each era offers
+one Melee, one Ranged, and one Heavy unit, plus three turret choices and an
+era special.
 
-| Era | Melee | Ranged | Heavy | Era special |
-| --- | --- | --- | --- | --- |
-| Mythic Dawn | Temple Guard | Sun Archer | Minotaur | Wrath of the Sky |
-| Arcane Empire | Aegis Paladin | Arcane Alchemist | War Automaton | Solar Cataclysm |
-| Orbital Sci-Fi | Plasma Blade Trooper | Railgun Marksman | Cyber-Colossus | Orbital Strike |
+| Era | Melee | Ranged | Heavy | Turret choices | Era special |
+| --- | --- | --- | --- | --- | --- |
+| Stone Age | Club Bearer | Stone Slinger | Cave Brute | Stone Watch, Flint Post, Boulder Drop | Meteor Shower |
+| Mythic Dawn | Temple Guard | Sun Archer | Minotaur | Olympus Ballista, Bronze Spear Tower, Olympus Catapult | Wrath of the Sky |
+| Iron Empire | Shield Legionary | Iron Archer | War Elephant | Iron Ballista, Scorpion Tower, Onager | Arrow Storm |
+| Arcane Empire | Aegis Paladin | Arcane Alchemist | War Automaton | Sunfire Obelisk, Arcane Mortar, Rune Bastion | Solar Cataclysm |
+| Gunpowder Age | Pike Guard | Arquebusier | Bombard Crew | Culverin Tower, Musket Redoubt, Bombard Bastion | Cannon Barrage |
+| Industrial Age | Bayonet Trooper | Rifleman | Steam Tank | Gatling Tower, Rifle Bunker, Howitzer Battery | Artillery Strike |
+| World War | Trench Raider | Machine Gunner | Heavy Tank | MG Nest, Mortar Pit, Anti-Tank Gun | Creeping Barrage |
+| Modern Age | Assault Trooper | Marksman | Battle Tank | Autocannon Turret, Missile Battery, Fortress Gun | Airstrike |
+| Near Future | Exo Trooper | Drone Operator | Mech Walker | Sentry Array, Drone Hive, Coilgun Tower | Drone Swarm |
+| Cyberpunk Age | Street Samurai | Netrunner Gunner | Cyber Brute | Smartgun Turret, Hack Spire, Plasma Bastion | EMP Pulse |
+| Orbital Sci-Fi | Plasma Blade Trooper | Railgun Marksman | Cyber-Colossus | Ion Defense Pod, Plasma Lance Pylon, Orbital Rail Turret | Orbital Strike |
+| Cosmic Age | Void Knight | Star Lancer | Titan Walker | Void Lance, Starfall Battery, Singularity Spire | Singularity Strike |
+
+The in-game field guide lists the same ladder with per-era detail. One honest
+beta note: the newest eras do not all have their own finished artwork and
+music yet. Their names, rosters, and stats are final for this beta, but some
+pictures and tracks reuse (alias) the nearest finished era's art and loops
+until era-specific assets ship.
 
 Experience (XP in the HUD) is separate from supplies. You earn it by dealing
 damage and by killing enemy units. Era advancement is an experience threshold
@@ -169,8 +189,10 @@ menu** to choose another tier.
 ## Settings and readability
 
 Music and sound effects (SFX) are on by default. Your settings are saved locally.
-The pause sheet and main-menu settings expose master volume, mute, and
-fullscreen. The pause sheet also offers switches for screen shake, hit flashes,
+The pause sheet and main-menu settings expose four volume sliders — Master,
+SFX, Ambience, and Music — each covering the full 0-100% range, plus mute and
+fullscreen. Fullscreen uses the whole screen without black side bars, including
+on wider-than-usual displays. The pause sheet also offers switches for screen shake, hit flashes,
 projectile trails, combat effects, and reduced motion. These presentation
 settings do not change combat outcomes.
 
@@ -180,15 +202,17 @@ settings do not change combat outcomes.
   to be devastating to units only.
 - Art, animation, audio, balance, and interface details are still under active
   beta revision.
-- There is no multiplayer, campaign, endless mode, fourth era, achievement
-  system, mid-match save/load, or Steam build in this open beta.
+- The newest eras reuse (alias) the nearest finished era's artwork and music
+  loops; era-specific pictures and tracks are still to come.
+- There is no multiplayer, campaign, endless mode, achievement system,
+  mid-match save/load, or Steam build in this open beta.
 
 ## Reporting bugs
 
 A public feedback or bug-report link is pending owner decision. Report bugs
 through the channel where you received the build. Include the following details.
 
-- `Open Beta v0.1` and your Windows version;
+- `Open Beta v0.2` and your Windows version;
 - the difficulty tier and what you were doing when the problem appeared;
 - what you expected, what happened instead, and whether it repeats;
 - a screenshot or short video when possible.

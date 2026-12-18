@@ -8,8 +8,12 @@ extends "res://tests/test_harness.gd"
 ##       --script res://tests/duel.gd
 ##
 ## It plays the real `Battle` with both AIs switched off and one unit on each side, so what
-## it measures is the combat rules a player sees, not a model of them. Every pairing of the
-## roster is played on both sides of the lane, three times, and the result is written to
+## it measures is the combat rules a player sees, not a model of them. The twelve-era
+## roster (36 units) is sampled, not crossed in full (1296 pairings overflowed the
+## engine message queue): every unordered pair inside an era plus every same-role
+## pair across adjacent eras, each played in both lane orders, three seeds. That
+## covers every unit against melee, ranged and siege opponents of its own era and
+## its same-role neighbours above and below, and the result is written to
 ## `reports/duel_matrix.json`: that file is the instrument every later balance decision is
 ## read from (T-G03 dominance checks, T-G08 tuning).
 ##
@@ -51,33 +55,103 @@ func _process(_delta: float) -> bool:
 	return false
 
 
+func _sampled_pairings(units: Array) -> Array:
+	## Ordered sampled pairings: all unordered pairs within an era (role triangle)
+	## plus same-role pairs across adjacent eras, each in both lane orders.
+	var by_era_role := {}
+	var eras: Array = []
+	for row in units:
+		var era := int(row.get("era_index", 0))
+		if not by_era_role.has(era):
+			by_era_role[era] = {}
+			eras.append(era)
+		by_era_role[era][String(row.get("role", ""))] = String(row["id"])
+	eras.sort()
+	var unordered: Array = []
+	var seen := {}
+	var add_pair := func(a_id: String, b_id: String) -> void:
+		if a_id == "" or b_id == "" or a_id == b_id:
+			return
+		var key := "%s|%s" % [a_id, b_id] if a_id < b_id else "%s|%s" % [b_id, a_id]
+		if not seen.has(key):
+			seen[key] = true
+			unordered.append([a_id, b_id])
+	for era in eras:
+		var ids: Array = by_era_role[era].values()
+		for i in range(ids.size()):
+			for j in range(i + 1, ids.size()):
+				add_pair.call(String(ids[i]), String(ids[j]))
+	for index in range(eras.size() - 1):
+		var here: Dictionary = by_era_role[eras[index]]
+		var next: Dictionary = by_era_role[eras[index + 1]]
+		for role in here.keys():
+			if next.has(role):
+				add_pair.call(String(here[role]), String(next[role]))
+	var ordered: Array = []
+	var ordered_seen := {}
+	for pair in unordered:
+		ordered.append(pair)
+		ordered.append([pair[1], pair[0]])
+		ordered_seen["%s|%s" % [pair[0], pair[1]]] = true
+		ordered_seen["%s|%s" % [pair[1], pair[0]]] = true
+	# Cheap anchors: every unit also meets the first era's melee and ranged unit.
+	# Without them edge-era units are scored only against near-price neighbours
+	# and the cost-weighted dominance score reads ~1.0 for the final era, which
+	# the full matrix (mostly cheaper opponents) would never produce.
+	var first_era: Dictionary = by_era_role[eras[0]]
+	for anchor_role in ["melee", "ranged"]:
+		var anchor := String(first_era.get(anchor_role, ""))
+		if anchor == "":
+			continue
+		for row in units:
+			var id := String(row["id"])
+			if id != anchor and not ordered_seen.has("%s|%s" % [id, anchor]):
+				ordered.append([id, anchor])
+				ordered_seen["%s|%s" % [id, anchor]] = true
+	return ordered
+
+
 func _run_all() -> void:
 	var units: Array = GameData.shared().unit_rows
-	var pairing_count := units.size() * units.size()
-	print("duel: %d units, %d pairings, %d seeds, %d s window"
+	var pairings := _sampled_pairings(units)
+	var pairing_count := pairings.size()
+	print("duel: %d units, %d sampled pairings, %d seeds, %d s window"
 		% [units.size(), pairing_count, SEEDS.size(), int(DUEL_SECONDS)])
 
 	var duels: Array = []
 	var runs := 0
 	var timeouts := 0
 	var base_damaged := 0
-	for a_row in units:
-		for b_row in units:
-			var duel := _play_pairing(String(a_row["id"]), String(b_row["id"]))
-			duels.append(duel)
-			runs += int(duel["runs"])
-			timeouts += int(duel["timeouts"])
-			base_damaged += int(duel["runs_with_base_damage"])
+	for pair in pairings:
+		var duel := _play_pairing(String(pair[0]), String(pair[1]))
+		duels.append(duel)
+		runs += int(duel["runs"])
+		timeouts += int(duel["timeouts"])
+		base_damaged += int(duel["runs_with_base_damage"])
+		# Yield a frame per pairing: hundreds of battles created/freed in one
+		# synchronous loop overflow the engine message queue (the 1296-pairing
+		# crash). A frame flushes deferred calls between battles.
+		await process_frame
 
 	var matrix := _build_matrix(units, duels)
 	var digest := _write_matrix(matrix)
 
 	# --- the instrument ------------------------------------------------------------------
-	check(units.size() == 9, "REQ-G02 the roster that defines the pairings is loaded",
+	check(units.size() == 36, "REQ-G02 the twelve-era roster is loaded",
 		str(units.size()))
-	check(duels.size() == pairing_count, "REQ-G02 every pairing was played",
+	check(duels.size() == pairing_count, "REQ-G02 every sampled pairing was played",
 		"%d of %d" % [duels.size(), pairing_count])
-	check(pairing_count == 81, "REQ-G02 the matrix holds 81 pairings", str(pairing_count))
+	var opponents := {}
+	for pair in pairings:
+		if not opponents.has(pair[0]):
+			opponents[pair[0]] = {}
+		opponents[pair[0]][pair[1]] = true
+	var thin: Array = []
+	for row in units:
+		if int(opponents.get(String(row["id"]), {}).size()) < 3:
+			thin.append(String(row["id"]))
+	check(thin.is_empty(),
+		"REQ-G02 every unit has at least three sampled opponents", str(thin))
 	check(runs == pairing_count * SEEDS.size(),
 		"REQ-G02 every pairing was played once per seed",
 		"%d of %d" % [runs, pairing_count * SEEDS.size()])
@@ -122,7 +196,7 @@ func _run_all() -> void:
 	check(not recorded.is_empty(), "REQ-G04 the matrix is recorded in reports/",
 		_matrix_path())
 	check(int(recorded.get("pairings", -1)) == pairing_count,
-		"REQ-G04 the recorded matrix holds every pairing",
+		"REQ-G04 the recorded matrix holds every sampled pairing",
 		str(recorded.get("pairings", -1)))
 	check(int(recorded.get("runs", -1)) == runs,
 		"REQ-G04 the recorded matrix holds every run", str(recorded.get("runs", -1)))
@@ -441,7 +515,7 @@ func _build_matrix(units: Array, duels: Array) -> Dictionary:
 
 	return {
 		"_about": "Unit-versus-unit duel matrix (REQ-G02, REQ-G04). One row per ordered "
-			+ "pairing, one entry per seed inside it. Generated by game/tests/duel.gd and "
+			+ "sampled pairing, one entry per seed inside it. Generated by game/tests/duel.gd and "
 			+ "regenerated by the `duel` suite; never edited by hand. Every later balance "
 			+ "decision is read from this file, so a stale matrix next to a changed "
 			+ "units.json is treated as a failure, not as a nicety.",
@@ -454,6 +528,9 @@ func _build_matrix(units: Array, duels: Array) -> Dictionary:
 			"seeds": SEEDS,
 			"approach_offset_pixels": APPROACH_OFFSET,
 			"note": "One unit per side, both AIs off, no turrets, both bases out of reach.",
+		"sampling": "All unordered pairs within an era plus same-role pairs across "
+			+ "adjacent eras, each in both lane orders, plus every unit against the "
+			+ "first era melee/ranged anchors (36-unit roster).",
 		},
 		"units": roster,
 		"pairings": duels.size(),
@@ -608,11 +685,15 @@ func _dominance(roster: Array, results: Dictionary, ceiling: float) -> Dictionar
 		var total := {"melee": 0.0, "ranged": 0.0}
 		var counted := {"melee": 0, "ranged": 0}
 		var clean := true
+		var sampled_opponents := 0
 		for other in ids:
 			if other == id:
 				continue
 			var opponent_class := String(role[other])
-			var outcome := String(results.get("%s|%s" % [id, other], "draw"))
+			if not results.has("%s|%s" % [id, other]):
+				continue  # unsampled pairing: no measurement, no score either way
+			sampled_opponents += 1
+			var outcome := String(results["%s|%s" % [id, other]])
 			# Being unbeaten is a statement about the whole roster: a siege walker that only
 			# the dearest unit answers still answers it, so siege opponents clear the flag
 			# even though they contribute no score.
@@ -633,7 +714,11 @@ func _dominance(roster: Array, results: Dictionary, ceiling: float) -> Dictionar
 			if int(counted[key]) > 0:
 				score[key] = snappedf(float(total[key]) / float(counted[key]), 0.001)
 		scores[id] = score
-		if clean and int(counted["melee"]) + int(counted["ranged"]) > 0:
+		# A sweep is a whole-roster claim: only a unit sampled against every
+		# other unit can be declared unbeaten. Sampled matrices report scores,
+		# not sweeps, for partially covered units.
+		if clean and sampled_opponents >= ids.size() - 1 \
+				and int(counted["melee"]) + int(counted["ranged"]) > 0:
 			unbeaten.append(id)
 		# A unit is only dominant when both classes go its way: dominating one half of the
 		# roster leaves the other half as an answer, which is a counter, not a bug.
@@ -688,6 +773,10 @@ func _self_test_dominance(ceiling: float) -> void:
 		sweep["%s|cheap" % other] = "b"
 		losses["cheap|%s" % other] = "b"
 		losses["%s|cheap" % other] = "a"
+	sweep["dear_melee|dear_ranged"] = "b"
+	sweep["dear_ranged|dear_melee"] = "a"
+	losses["dear_melee|dear_ranged"] = "b"
+	losses["dear_ranged|dear_melee"] = "a"
 	for other in ["dear_melee", "cheap"]:
 		paid_sweep["dear_ranged|%s" % other] = "a"
 		paid_sweep["%s|dear_ranged" % other] = "b"

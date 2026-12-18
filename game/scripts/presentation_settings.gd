@@ -9,12 +9,22 @@ const VERSION := 1
 const FLAGS := ["show_effects", "shake_enabled", "flash_enabled", "trail_enabled",
 	"reduced_motion", "fullscreen", "muted", "battle_hint_seen"]
 const VOLUMES := ["master_volume", "sfx_volume", "ambience_volume", "music_volume"]
+## Fresh-install levels for a profile that names no volume. These mirror the AudioDirector
+## defaults; a saved value always wins, and every channel can be raised to a full 1.0.
+const DEFAULT_VOLUMES := {
+	"master_volume": 1.0,
+	"sfx_volume": 0.8,
+	"ambience_volume": 0.5,
+	"music_volume": 0.7,
+}
 
 
 static func apply_fullscreen(enabled: bool) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if enabled \
+# Android/iOS always immersive fullscreen: a windowed preference must not
+	# bring the system status bar back over the HUD (owner feedback 2026-12-15).
+	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if enabled or OS.has_feature("android") or OS.has_feature("ios") \
 		else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() != mode:
 		DisplayServer.window_set_mode(mode)
@@ -27,13 +37,25 @@ static func is_fullscreen() -> bool:
 
 
 static func apply_audio(audio: AudioDirector, prefs: Dictionary) -> void:
+	## One restore path for menu, battle and credits, so a level set in one place is the
+	## level every screen plays at. Missing or wrong-typed keys keep the director's current
+	## value (the fresh-install default on a new director); numeric values are clamped to
+	## 0.0-1.0 by the setters, never capped below full scale. Mute is applied last so a
+	## muted profile cannot restart a bed while its levels are being restored.
 	if audio == null:
 		return
-	audio.set_master_volume(float(prefs.get("master_volume", audio.master_volume)))
-	audio.set_sfx_volume(float(prefs.get("sfx_volume", audio.sfx_volume)))
-	audio.set_ambience_volume(float(prefs.get("ambience_volume", audio.ambience_volume)))
-	audio.set_music_volume(float(prefs.get("music_volume", audio.music_volume)))
-	audio.set_muted(bool(prefs.get("muted", false)))
+	var current := {
+		"master_volume": audio.master_volume,
+		"sfx_volume": audio.sfx_volume,
+		"ambience_volume": audio.ambience_volume,
+		"music_volume": audio.music_volume,
+	}
+	for key in VOLUMES:
+		var value: Variant = prefs.get(key, current[key])
+		if typeof(value) in [TYPE_FLOAT, TYPE_INT]:
+			audio.call("set_" + key, clampf(float(value), 0.0, 1.0))
+	var muted: Variant = prefs.get("muted", false)
+	audio.set_muted(muted if typeof(muted) == TYPE_BOOL else false)
 
 
 static func read(path: String = FILE_PATH) -> Dictionary:

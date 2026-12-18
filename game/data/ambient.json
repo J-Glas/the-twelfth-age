@@ -1,0 +1,526 @@
+{
+  "cyberpunk": {
+    "neon_rain": {
+      "file": "bgfx_cyberpunk_neon_rain_sheet.png",
+      "size": 512,
+      "frames": 8,
+      "band": [
+        0,
+        580
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 3,
+      "parallax": 0.55,
+      "alpha": 0.55,
+      "fps": 12,
+      "tile": true
+    },
+    "drone": {
+      "file": "bgfx_cyberpunk_drone_sheet.png",
+      "size": 256,
+      "frames": 12,
+      "band": [
+        60,
+        360
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 2,
+      "parallax": 0.5,
+      "alpha": 0.8,
+      "fps": 10,
+      "speed": 32
+    },
+    "neon_flicker": {
+      "file": "bgfx_cyberpunk_neon_flicker_sheet.png",
+      "size": 256,
+      "frames": 10,
+      "band": [
+        140,
+        440
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 3,
+      "parallax": 0.6,
+      "alpha": 0.65,
+      "fps": 11
+    }
+  },
+  "orbital": {
+    "orbital_laser": {
+      "file": "bgfx_orbital_orbital_laser_sheet.png",
+      "size": 384,
+      "frames": 12,
+      "band": [
+        0,
+        520
+      ],
+      "interval": [
+        6,
+        12
+      ],
+      "copies": 0,
+      "parallax": 0.4,
+      "alpha": 0.68,
+      "fps": 12
+    },
+    "meteor": {
+      "file": "bgfx_orbital_meteor_sheet.png",
+      "size": 384,
+      "frames": 12,
+      "band": [
+        0,
+        440
+      ],
+      "interval": [
+        10,
+        18
+      ],
+      "copies": 0,
+      "parallax": 0.5,
+      "alpha": 0.72,
+      "fps": 11
+    },
+    "satellite": {
+      "file": "bgfx_orbital_satellite_sheet.png",
+      "size": 256,
+      "frames": 12,
+      "band": [
+        30,
+        200
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 2,
+      "parallax": 0.3,
+      "alpha": 0.8,
+      "fps": 10,
+      "speed": 18
+    }
+  },
+  "cosmic_age": {
+    "singularity": {
+      "file": "bgfx_cosmic_age_singularity_sheet.png",
+      "size": 384,
+      "frames": 16,
+      "band": [
+        40,
+        420
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 1,
+      "parallax": 0.3,
+      "alpha": 0.8,
+      "fps": 10
+    },
+    "rift": {
+      "file": "bgfx_cosmic_age_rift_sheet.png",
+      "size": 256,
+      "frames": 12,
+      "band": [
+        80,
+        460
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 2,
+      "parallax": 0.52,
+      "alpha": 0.72,
+      "fps": 11
+    },
+    "shooting_stars": {
+      "file": "bgfx_cosmic_age_shooting_stars_sheet.png",
+      "size": 256,
+      "frames": 12,
+      "band": [
+        0,
+        400
+      ],
+      "interval": [
+        4,
+        9
+      ],
+      "copies": 0,
+      "parallax": 0.4,
+      "alpha": 0.76,
+      "fps": 12
+    }
+  },
+  "mythic_dawn": {
+    "lightning": {
+      "file": "bgfx_mythic_dawn_lightning_sheet.png",
+      "size": 256,
+      "frames": 8,
+      "band": [
+        0,
+        380
+      ],
+      "interval": [
+        12,
+        25
+      ],
+      "copies": 0,
+      "parallax": 0.45,
+      "alpha": 0.75,
+      "fps": 12
+    },
+    "rays": {
+      "file": "bgfx_mythic_dawn_rays_sheet.png",
+      "size": 256,
+      "frames": 12,
+      "band": [
+        0,
+        256
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 2,
+      "parallax": 0.42,
+      "alpha": 0.5,
+      "fps": 10
+    },
+    "motes": {
+      "file": "bgfx_mythic_dawn_motes_sheet.png",
+      "size": 256,
+      "frames": 12,
+      "band": [
+        55,
+        340
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 2,
+      "parallax": 0.5,
+      "alpha": 0.52,
+      "fps": 10
+    }
+  },
+  "arcane_empire": {
+    "runes": {
+      "file": "bgfx_arcane_empire_runes_sheet.png",
+      "size": 256,
+      "frames": 12,
+      "band": [
+        120,
+        460
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 3,
+      "parallax": 0.4,
+      "alpha": 0.75,
+      "fps": 10
+    },
+    "arcane_bolt": {
+      "file": "bgfx_arcane_empire_arcane_bolt_sheet.png",
+      "size": 256,
+      "frames": 8,
+      "band": [
+        0,
+        295
+      ],
+      "interval": [
+        18,
+        32
+      ],
+      "copies": 0,
+      "parallax": 0.42,
+      "alpha": 0.58,
+      "fps": 11
+    }
+  },
+  "world_war": {
+    "flak": {
+      "file": "bgfx_world_war_flak_sheet.png",
+      "size": 256,
+      "frames": 10,
+      "band": [
+        40,
+        340
+      ],
+      "interval": [
+        5,
+        10
+      ],
+      "copies": 0,
+      "parallax": 0.55,
+      "alpha": 0.78,
+      "fps": 11
+    },
+    "searchlight": {
+      "file": "bgfx_world_war_searchlight_sheet.png",
+      "size": 256,
+      "frames": 12,
+      "band": [
+        62,
+        336
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 2,
+      "parallax": 0.42,
+      "alpha": 0.52,
+      "fps": 10
+    },
+    "tracer": {
+      "file": "bgfx_world_war_tracer_sheet.png",
+      "size": 256,
+      "frames": 8,
+      "band": [
+        0,
+        300
+      ],
+      "interval": [
+        16,
+        27
+      ],
+      "copies": 0,
+      "parallax": 0.42,
+      "alpha": 0.58,
+      "fps": 11
+    }
+  },
+  "stone_age": {
+    "ember": {
+      "file": "bgfx_stone_age_ember_sheet.png",
+      "size": 512,
+      "frames": 12,
+      "band": [
+        0,
+        420
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 3,
+      "parallax": 0.42,
+      "alpha": 0.5,
+      "fps": 10,
+      "tile": true
+    },
+    "meteor": {
+      "file": "bgfx_stone_age_meteor_sheet.png",
+      "size": 384,
+      "frames": 12,
+      "band": [
+        0,
+        410
+      ],
+      "interval": [
+        21,
+        38
+      ],
+      "copies": 0,
+      "parallax": 0.35,
+      "alpha": 0.58,
+      "fps": 11
+    }
+  },
+  "iron_empire": {
+    "smoke": {
+      "file": "bgfx_iron_empire_smoke_sheet.png",
+      "size": 256,
+      "frames": 12,
+      "band": [
+        100,
+        390
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 2,
+      "parallax": 0.42,
+      "alpha": 0.54,
+      "fps": 10
+    },
+    "sparks": {
+      "file": "bgfx_iron_empire_sparks_sheet.png",
+      "size": 512,
+      "frames": 10,
+      "band": [
+        0,
+        420
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 3,
+      "parallax": 0.42,
+      "alpha": 0.52,
+      "fps": 10,
+      "tile": true
+    }
+  },
+  "gunpowder_age": {
+    "cannon_flash": {
+      "file": "bgfx_gunpowder_age_cannon_flash_sheet.png",
+      "size": 256,
+      "frames": 10,
+      "band": [
+        75,
+        365
+      ],
+      "interval": [
+        16,
+        29
+      ],
+      "copies": 0,
+      "parallax": 0.42,
+      "alpha": 0.58,
+      "fps": 11
+    },
+    "smoke": {
+      "file": "bgfx_gunpowder_age_smoke_sheet.png",
+      "size": 256,
+      "frames": 12,
+      "band": [
+        100,
+        380
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 2,
+      "parallax": 0.42,
+      "alpha": 0.5,
+      "fps": 10,
+      "speed": 12
+    }
+  },
+  "industrial_age": {
+    "smoke_stack": {
+      "file": "bgfx_industrial_age_smoke_stack_sheet.png",
+      "size": 256,
+      "frames": 12,
+      "band": [
+        95,
+        375
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 2,
+      "parallax": 0.42,
+      "alpha": 0.53,
+      "fps": 10
+    },
+    "sparks": {
+      "file": "bgfx_industrial_age_sparks_sheet.png",
+      "size": 256,
+      "frames": 8,
+      "band": [
+        65,
+        342
+      ],
+      "interval": [
+        15,
+        30
+      ],
+      "copies": 0,
+      "parallax": 0.51,
+      "alpha": 0.58,
+      "fps": 11
+    }
+  },
+  "modern_age": {
+    "jet": {
+      "file": "bgfx_modern_age_jet_sheet.png",
+      "size": 256,
+      "frames": 12,
+      "band": [
+        0,
+        266
+      ],
+      "interval": [
+        14,
+        28
+      ],
+      "copies": 0,
+      "parallax": 0.35,
+      "alpha": 0.58,
+      "fps": 11
+    },
+    "flare": {
+      "file": "bgfx_modern_age_flare_sheet.png",
+      "size": 256,
+      "frames": 12,
+      "band": [
+        0,
+        300
+      ],
+      "interval": [
+        19,
+        33
+      ],
+      "copies": 0,
+      "parallax": 0.46,
+      "alpha": 0.58,
+      "fps": 11
+    }
+  },
+  "near_future": {
+    "drone": {
+      "file": "bgfx_near_future_drone_sheet.png",
+      "size": 256,
+      "frames": 12,
+      "band": [
+        20,
+        330
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 2,
+      "parallax": 0.5,
+      "alpha": 0.64,
+      "fps": 10,
+      "speed": 38
+    },
+    "holo_ring": {
+      "file": "bgfx_near_future_holo_ring_sheet.png",
+      "size": 256,
+      "frames": 12,
+      "band": [
+        0,
+        290
+      ],
+      "interval": [
+        0,
+        0
+      ],
+      "copies": 2,
+      "parallax": 0.36,
+      "alpha": 0.58,
+      "fps": 10
+    }
+  }
+}

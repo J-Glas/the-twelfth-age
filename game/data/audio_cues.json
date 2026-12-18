@@ -55,12 +55,21 @@
       "cooldown_ms": 25,
       "selector": "era",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/impact/sword_impact_classical_01.wav",
@@ -164,12 +173,21 @@
       "cooldown_ms": 20,
       "selector": "era",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/projectile/bow_release_medieval_01.wav",
@@ -255,12 +273,21 @@
       "cooldown_ms": 120,
       "selector": "era",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/battle/base_damage_classical_01.wav",
@@ -334,12 +361,21 @@
       "cooldown_ms": 250,
       "selector": "era",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/recruit/recruit_classical_01.wav",
@@ -413,12 +449,21 @@
       "cooldown_ms": 500,
       "selector": "era",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/progression/era_advance_classical_01.wav",
@@ -456,12 +501,21 @@
       "cooldown_ms": 500,
       "selector": "era",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/progression/era_special_futuristic_01.wav",
@@ -547,12 +601,21 @@
       "cooldown_ms": 90,
       "selector": "era",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/footstep/footstep_classical_01.wav",
@@ -656,12 +719,21 @@
       "cooldown_ms": 60,
       "selector": "era",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/death/unit_death_classical_01.wav",
@@ -735,12 +807,21 @@
       "cooldown_ms": 120,
       "selector": "era",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/battle/turret_fire_classical_01.wav",
@@ -814,12 +895,21 @@
       "cooldown_ms": 120,
       "selector": "era",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/battle/structure_destroy_classical_01.wav",
@@ -893,12 +983,21 @@
       "cooldown_ms": 200,
       "selector": "era",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/build/structure_build_classical_01.wav",
@@ -972,12 +1071,21 @@
       "cooldown_ms": 20,
       "selector": "era",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/projectile/arrow_impact_classical_01.wav",
@@ -1079,7 +1187,7 @@
         "orbital"
       ],
       "era_scoped": true,
-      "era_note": "Only eras 3 and 4 have firearms; the selector returns an empty list for earlier eras on purpose.",
+      "era_note": "Firearms takes ship for arcane_empire/orbital; other eras resolve to the nearest delivered firearms take so the cue never falls silent.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/weapon/heavy_gun_shot_01.wav",
@@ -1138,7 +1246,7 @@
         "orbital"
       ],
       "era_scoped": true,
-      "era_note": "Futuristic Age only.",
+      "era_note": "Energy-weapon takes ship for orbital; other eras resolve to the nearest delivered take so the cue never falls silent.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/weapon/charge_01.wav",
@@ -1194,12 +1302,21 @@
       "cooldown_ms": 0,
       "selector": "era",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/ambience/ambience_classical_loop.wav",
@@ -1243,12 +1360,21 @@
       "cooldown_ms": 0,
       "selector": "era",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/music/music_classical_loop.wav",
@@ -1292,12 +1418,21 @@
       "cooldown_ms": 25,
       "selector": "era",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/impact/club_impact_classical_01.wav",
@@ -1401,12 +1536,21 @@
       "cooldown_ms": 500,
       "selector": "era",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/basedeath/base_destroy_classical_01.wav",
@@ -1480,12 +1624,21 @@
       "cooldown_ms": 40,
       "selector": "resource",
       "eras": [
-        "arcane_empire",
+        "stone_age",
         "mythic_dawn",
-        "orbital"
+        "iron_empire",
+        "arcane_empire",
+        "gunpowder_age",
+        "industrial_age",
+        "world_war",
+        "modern_age",
+        "near_future",
+        "cyberpunk",
+        "orbital",
+        "cosmic_age"
       ],
       "era_scoped": false,
-      "era_note": "",
+      "era_note": "Twelve eras, three delivered take sets (mythic_dawn/arcane_empire/orbital): eras without their own takes resolve to the nearest delivered age's take (AudioDirector._pick), so every era makes a sound.",
       "variants": [
         {
           "file": "res://assets/audio/sfx/economy/resource_collect_coin_classical_01.wav",

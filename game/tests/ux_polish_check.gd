@@ -278,6 +278,32 @@ static func _test_controls_and_drag(suite) -> void:
 	suite.check(not battle._dragging_camera and is_equal_approx(battle.camera_x, cam_before_release),
 		"UX-CTRL zero button mask cancels camera drag without panning")
 
+	# Mouse edge scrolling (crunch 2026-12-14): simulated pointer at the extreme
+	# pixels, at the authored width and at a wider fullscreen (aspect expand) width.
+	var mid_x := (battle.camera_min() + battle.camera_max()) * 0.5
+	battle.set_camera_x(mid_x)
+	battle._pan_from_input(0.1, Vector2(1279.0, 300.0), Vector2(1280.0, 720.0))
+	suite.check(battle.camera_x > mid_x,
+		"UX-CTRL mouse at extreme right edge pans camera right",
+		"%.1f -> %.1f" % [mid_x, battle.camera_x])
+	battle.set_camera_x(mid_x)
+	battle._pan_from_input(0.1, Vector2(1.0, 300.0), Vector2(1280.0, 720.0))
+	suite.check(battle.camera_x < mid_x,
+		"UX-CTRL mouse at extreme left edge pans camera left",
+		"%.1f -> %.1f" % [mid_x, battle.camera_x])
+	battle.set_camera_x(mid_x)
+	battle._pan_from_input(0.1, Vector2(1919.0, 300.0), Vector2(1920.0, 720.0))
+	suite.check(battle.camera_x > mid_x,
+		"UX-CTRL mouse at right edge of a wider fullscreen view pans right",
+		"%.1f -> %.1f" % [mid_x, battle.camera_x])
+	battle.set_camera_x(mid_x)
+	battle._pan_from_input(0.1, Vector2(1279.0, 300.0), Vector2(1920.0, 720.0))
+	suite.check(is_equal_approx(battle.camera_x, mid_x),
+		"UX-CTRL authored-width x is not an edge in a wider fullscreen view")
+	battle._pan_from_input(0.1, Vector2(1279.0, 700.0), Vector2(1280.0, 720.0))
+	suite.check(is_equal_approx(battle.camera_x, mid_x),
+		"UX-CTRL mouse over the bottom HUD does not edge-pan the camera")
+
 	# Pause/unpause does not replay finished death animations or pause an ended match.
 	var dead_unit := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 900.0)
 	battle.force_damage(dead_unit, dead_unit.health, Battle.SIDE_PLAYER)
@@ -352,12 +378,36 @@ static func _test_combat_juice(suite) -> void:
 	suite.check(turret_art != null and turret_art.modulate.r > 1.0,
 		"UX-JUICE turret flashes on hit")
 
-	# 4. Tapered projectile trail and fading detachment.
-	var archer := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", 400.0)
-	var target := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 520.0)
+	# Turret reach is the declared range times the balance multiplier (x4, AoW1),
+	# capped below shelling the enemy base from home.
+	var turret_row: Dictionary = battle.data.structures.get(turret.unit_id, {})
+	var range_mult := battle.data.balance_number("combat", "turret_range_multiplier", 1.0)
+	suite.check(range_mult >= 4.0
+		and is_equal_approx(turret.attack_range,
+			float(turret_row.get("attack_range", 0.0)) * range_mult),
+		"UX-COMBAT turret range is the declared range times the x4 multiplier",
+		"%.0f declared -> %.0f effective" % [float(turret_row.get("attack_range", 0.0)),
+			turret.attack_range])
+	suite.check(turret.attack_range < abs(battle.base_of(Battle.SIDE_ENEMY).x - turret.x)
+		- battle.base_of(Battle.SIDE_ENEMY).radius - turret.radius,
+		"UX-COMBAT home turret cannot shell the enemy base")
+
+	# 4. Attack sync + tapered projectile trail: no projectile during the windup,
+	# exactly one at the release frame. Placed beyond the turret's new reach so
+	# only the archer's shot is on the field.
+	var archer := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", 1500.0)
+	var target := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 1620.0)
 	archer.cooldown = 0.0
 	battle.step(0.02)
-	suite.check(battle.projectiles.size() == 1, "UX-JUICE ranged shot spawns projectile")
+	suite.check(battle.projectiles.is_empty() and archer.pending_timer > 0.0,
+		"UX-COMBAT ranged attack winds up before any projectile exists")
+	for _i in range(200):
+		if not battle.projectiles.is_empty():
+			break
+		battle.step(0.01)
+	suite.check(battle.projectiles.size() == 1,
+		"UX-JUICE ranged shot spawns projectile at the release frame",
+		str(battle.projectiles.size()))
 	if battle.projectiles.size() == 1:
 		var proj_node: Node2D = battle.projectiles[0]["node"]
 		var trail := proj_node.get_node_or_null("Trail") as Line2D
@@ -370,6 +420,31 @@ static func _test_combat_juice(suite) -> void:
 			"UX-JUICE detached projectile trail fades and frees cleanly")
 	if target.alive:
 		battle.force_damage(target, target.health, Battle.SIDE_PLAYER)
+
+	# Melee sync: damage lands at the impact frame, not when the swing starts,
+	# and a target that dies during the windup is not hit a second time.
+	var swordsman := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 1900.0)
+	var victim2 := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 1980.0)
+	swordsman.cooldown = 0.0
+	victim2.cooldown = 999.0
+	var victim_hp := victim2.health
+	battle.step(0.02)
+	suite.check(is_equal_approx(victim2.health, victim_hp)
+		and swordsman.pending_timer > 0.0,
+		"UX-COMBAT melee swing deals no damage during windup")
+	for _i in range(200):
+		if victim2.health < victim_hp:
+			break
+		battle.step(0.01)
+	suite.check(victim2.health < victim_hp,
+		"UX-COMBAT melee damage lands at the impact frame",
+		"%.1f -> %.1f" % [victim_hp, victim2.health])
+	swordsman.cooldown = 0.0
+	battle.step(0.02)
+	battle.force_damage(victim2, victim2.health, Battle.SIDE_PLAYER)
+	battle.step(swordsman.attack_interval)
+	suite.check(not victim2.alive and swordsman.pending_timer < 0.0,
+		"UX-COMBAT pending swing fizzles when its target dies in the windup")
 
 	# 5. Enemy Era Special telegraph before impact.
 	var victim := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 300.0)
@@ -386,7 +461,14 @@ static func _test_combat_juice(suite) -> void:
 	suite.check(battle.hud._era_cue.visible
 		and battle.hud._era_cue_label.text.contains("INCOMING ENEMY SPECIAL"),
 		"UX-JUICE HUD shows incoming enemy special warning")
-	battle.step(0.70)
+	# Strikes are spread across the lane from the units on it; stand the victim
+	# on a telegraphed position so the resolve must hit it.
+	if not battle.pending_specials.is_empty():
+		victim.x = float(battle.pending_specials[0]["positions"][0])
+	for _i in range(100):
+		if battle.pending_specials.is_empty():
+			break
+		battle.step(0.01)
 	suite.check(battle.pending_specials.is_empty(),
 		"UX-JUICE enemy special resolves after telegraph duration")
 	suite.check(victim.health < hp_before,
@@ -462,8 +544,12 @@ static func _test_card_hover_feedback(suite) -> void:
 	var card: RosterCard = battle.hud.roster_cards()[0]
 	var face := card.get_node_or_null("Line/PortraitSlot/Face") as TextureRect
 	var first_portrait := "res://assets/ui/portraits/%s.png" % card.unit_id
-	suite.check(face != null and face.texture != null and face.texture.resource_path == first_portrait,
-		"issue #168 the first card shows the generated portrait of the unit it trains",
+	# Units with a staged portrait show it; aliased-era units without one show
+	# the declared role-mark fallback, never another unit's portrait.
+	var wanted_face := first_portrait if ResourceLoader.exists(first_portrait) \
+		else "res://assets/ui/icons/icon_%s.png" % card.role_id
+	suite.check(face != null and face.texture != null and face.texture.resource_path == wanted_face,
+		"issue #168 the first card shows its portrait or declared role fallback",
 		"none" if face == null or face.texture == null else face.texture.resource_path)
 	var missing := RosterCard.new()
 	missing.setup({"id": "no_such_unit", "cost": 1}, "1", "melee", "M", "Melee")
@@ -510,9 +596,9 @@ static func _test_hud_tooltips_and_era_copy(suite) -> void:
 			"UX-HUD %s label carries a tooltip" % label_name)
 		suite.check(label.mouse_filter != Control.MOUSE_FILTER_IGNORE,
 			"UX-HUD %s label receives the mouse for its tooltip" % label_name)
-	suite.check(battle.hud._player_info.text.contains("1/3")
-		and battle.hud._enemy_info.text.contains("1/3"),
-		"UX-HUD both status rows show the 1/3 era progress counter",
+	suite.check(battle.hud._player_info.text.contains("1/12")
+		and battle.hud._enemy_info.text.contains("1/12"),
+		"UX-HUD both status rows show the 1/12 era progress counter",
 		"%s | %s" % [battle.hud._player_info.text, battle.hud._enemy_info.text])
 
 	var next_era := battle.data.era(battle.era_index(Battle.SIDE_PLAYER) + 1)
@@ -555,9 +641,38 @@ static func _test_hud_tooltips_and_era_copy(suite) -> void:
 			"overview end %.1f corner %.1f" % [
 				overview.position.x + overview.size.x, corner.position.x])
 
+	# Crunch HUD: enemy gold/XP are shown, pause volume sliders reach 100%, the bottom
+	# bar is anchored edge to edge, and card hotkeys read as bracketed keys.
+	battle.economy[Battle.SIDE_ENEMY]["supplies"] = 321.0
+	battle.economy[Battle.SIDE_ENEMY]["experience"] = 7.0
+	battle.hud._refresh()
+	suite.check(battle.hud._enemy_info.text.contains("GOLD 321")
+		and battle.hud._enemy_info.text.contains("XP 7"),
+		"UX-HUD enemy row shows real enemy gold and XP", battle.hud._enemy_info.text)
+	suite.check(battle.hud._enemy_xp_bar != null,
+		"UX-HUD enemy XP bar mirrors the player XP bar")
+	for slider_name in ["MasterSlider", "SFXSlider", "AmbienceSlider", "MusicSlider"]:
+		var vol := battle.hud.find_child(slider_name, true, false) as HSlider
+		suite.check(vol != null and is_equal_approx(vol.max_value, 1.0),
+			"UX-HUD pause %s reaches 100%%" % slider_name)
+	var music_slider := battle.hud.find_child("MusicSlider", true, false) as HSlider
+	if music_slider != null:
+		music_slider.value = 1.0
+		suite.check(is_equal_approx(battle.audio().music_volume, 1.0)
+			and is_equal_approx(float(PREFS.read(path).get("music_volume", 0.0)), 1.0),
+			"UX-HUD music slider at 100% applies and persists")
+	var bottom_bar := battle.hud.find_child("BottomBar", true, false) as Control
+	suite.check(bottom_bar != null and is_equal_approx(bottom_bar.anchor_right, 1.0)
+		and is_equal_approx(bottom_bar.anchor_bottom, 1.0),
+		"UX-HUD bottom bar is anchored full width to the bottom edge")
+	var first_card: RosterCard = battle.hud.roster_cards()[0]
+	suite.check(String(first_card.button.text).begins_with("["),
+		"UX-HUD unit card hotkey reads as a bracketed key", String(first_card.button.text))
+
 	battle.economy[Battle.SIDE_PLAYER]["experience"] = 1000000.0
-	battle.advance_era(Battle.SIDE_PLAYER)
-	battle.advance_era(Battle.SIDE_PLAYER)
+	while battle.era_index(Battle.SIDE_PLAYER) < battle.data.era_count() - 1:
+		if not battle.advance_era(Battle.SIDE_PLAYER):
+			break
 	battle.hud._refresh()
 	suite.check(battle.era_index(Battle.SIDE_PLAYER) == battle.data.era_count() - 1,
 		"UX-HUD reached the final era for the tooltip check")
@@ -571,12 +686,14 @@ static func _test_hud_tooltips_and_era_copy(suite) -> void:
 	var portrait_mismatches: Array = []
 	for roster_card in battle.hud.roster_cards():
 		var portrait := roster_card.get_node_or_null("Line/PortraitSlot/Face") as TextureRect
-		var wanted := "res://assets/ui/portraits/%s.png" % roster_card.unit_id
+		var own := "res://assets/ui/portraits/%s.png" % roster_card.unit_id
+		var wanted := own if ResourceLoader.exists(own) \
+			else "res://assets/ui/icons/icon_%s.png" % roster_card.role_id
 		if portrait == null or portrait.texture == null or portrait.texture.resource_path != wanted:
 			portrait_mismatches.append("%s=%s" % [roster_card.unit_id,
 				"none" if portrait == null or portrait.texture == null else portrait.texture.resource_path])
 	suite.check(portrait_mismatches.is_empty(),
-		"issue #168 every recruitment card icon is the generated portrait of the unit it trains",
+		"issue #168 every card icon is its portrait or declared role fallback",
 		"; ".join(portrait_mismatches))
 	battle.free()
 	if FileAccess.file_exists(path):

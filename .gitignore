@@ -14,9 +14,12 @@ tools/*
 # Committed project source that lives under tools/ (the issue #77 localization checker is a
 # standalone stdlib tool, not an installed binary): keep it tracked despite the rule above.
 # A directory cannot be re-included once excluded, so tools/ is ignored by its contents
-# (tools/*) and the two source files are whitelisted individually.
+# (tools/*) and the source files are whitelisted individually.
 !tools/i18n_check.py
 !tools/i18n_check_selftest.py
+!tools/generate_bgfx.py
+!tools/verify_bgfx.py
+!tools/preview_bgfx.py
 
 # Godot caches and build output
 game/.godot/

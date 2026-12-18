@@ -39,7 +39,7 @@ const DIM := Color(0.62, 0.65, 0.72)
 const ROSTER_WIDTH := 1256.0
 const ROSTER_GAP := 6
 const ROSTER_MAX_COLUMNS := 3
-const ROSTER_CARD_WIDTH_MAX := 150.0
+const ROSTER_CARD_WIDTH_MAX := 260.0
 
 ## The era cue: one line across the very top edge, 20 px tall, shown for the seconds the data
 ## declares. The 68 px box it replaces stood in the upper lane and carried the era's blurb; a
@@ -66,6 +66,13 @@ const SELL_TURRET_TOOLTIP := ("Sell your oldest mounted turret for 50% gold refu
 ## shortens the strip. Both are geometry: the strip reports the camera, so it must neither run
 ## under the match controls nor disappear when an ability is named at length.
 const OVERVIEW_LEFT := 600.0
+
+## Touch/Android HUD variant (owner feedback 2026-12-15): no keyboard hotkey labels,
+## bigger cards and targets, compact status strip. Desktop keeps hotkeys. The
+## --touch-hud user arg lets the capture harness render this variant on desktop.
+static func touch_ui() -> bool:
+	return OS.has_feature("android") or OS.has_feature("ios") \
+		or "--touch-hud" in OS.get_cmdline_user_args()
 
 var battle: Battle = null
 
@@ -130,6 +137,9 @@ var _theme_era: String = ""
 var _pause_sheet: Control
 var _pause_buttons: Dictionary = {}
 var _master_slider: HSlider
+var _volume_sliders: Dictionary = {}
+var _volume_labels: Dictionary = {}
+var _bottom_bar_panel: PanelContainer
 var _era_button: Button
 var _turret_button: Button
 var _sell_turret_button: Button
@@ -177,6 +187,7 @@ var _enemy_base_bar: ProgressBar
 ## already banked, so era progress reads at a glance instead of only as the "XP x/y" text
 ## (issue #17). It wears the era's accent, the same plate language as the health bars.
 var _xp_bar: ProgressBar
+var _enemy_xp_bar: ProgressBar
 ## The match controls in the top-right corner: the speed toggle and the pause button. Both are
 ## presentation, and neither changes a rule.
 var _speed_button: Button
@@ -227,8 +238,8 @@ func _build() -> void:
 	# belongs at its edge and never on it.
 	var top := PanelContainer.new()
 	top.name = "StatusStrip"
-	top.position = Vector2(10, TOP_EDGE_Y)
-	top.custom_minimum_size = Vector2(560, 0)
+	top.position = Vector2(10, 8.0 if touch_ui() else TOP_EDGE_Y)
+	top.custom_minimum_size = Vector2(560 if touch_ui() else 660, 0)
 	var top_box := VBoxContainer.new()
 	top_box.add_theme_constant_override("separation", 2)
 	top.add_child(top_box)
@@ -239,9 +250,10 @@ func _build() -> void:
 	_player_badge = _team_badge(player_row, Battle.SIDE_PLAYER, BLUE)
 	_player_accent = _accent_bar(player_row, BLUE)
 	var player_stack := VBoxContainer.new()
+	player_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	player_stack.add_theme_constant_override("separation", 2)
 	player_row.add_child(player_stack)
-	_player_info = _label(player_stack, "", BLUE, 13)
+	_player_info = _label(player_stack, "", BLUE, 17 if touch_ui() else 15)
 	_player_info.tooltip_text = ("Your era (current of total), gold, army size and base "
 		+ "health. The thin bar under this line is your experience toward the next era.")
 	# Godot 4 Labels default to MOUSE_FILTER_IGNORE and never answer a hover, so a tooltip
@@ -257,12 +269,15 @@ func _build() -> void:
 	_enemy_badge = _team_badge(enemy_row, Battle.SIDE_ENEMY, ORANGE)
 	_enemy_accent = _accent_bar(enemy_row, ORANGE)
 	var enemy_stack := VBoxContainer.new()
+	enemy_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	enemy_stack.add_theme_constant_override("separation", 2)
 	enemy_row.add_child(enemy_stack)
-	_enemy_info = _label(enemy_stack, "", ORANGE, 13)
-	_enemy_info.tooltip_text = "The enemy's era, army size and base health."
+	_enemy_info = _label(enemy_stack, "", ORANGE, 17 if touch_ui() else 15)
+	_enemy_info.tooltip_text = "The enemy's era, gold, experience, army size and base health. The thin bar under this line is the enemy experience toward their next era."
 	_enemy_info.mouse_filter = Control.MOUSE_FILTER_PASS
 	_enemy_base_bar = _health_bar(enemy_stack, ORANGE)
+	_enemy_xp_bar = _xp_progress_bar(enemy_stack, ORANGE)
+	_enemy_xp_bar.name = "EnemyXpBar"
 	# The team cue is the words "YOU" and "ENEMY" on the two rows plus the square and the
 	# triangle beside them (REQ-I02, REQ-L01). A separate legend sentence under the strip said
 	# the same thing a second time and took a line of the field to say it; it is gone, and the
@@ -272,7 +287,8 @@ func _build() -> void:
 	# the tier's own name from the data (spec §3, REQ-L05). It lives here because the corner is
 	# a measured row of controls and a badge with a variable-width name pushed the Pause button
 	# past the right edge of the screen.
-	_difficulty_badge = _label(top_box, "", DIM, 11)
+	_difficulty_badge = _label(top_box, "", DIM, 13)
+	_difficulty_badge.visible = not touch_ui()
 	_difficulty_badge.name = "DifficultyBadge"
 	_difficulty_badge.tooltip_text = "The difficulty this match runs at."
 	_difficulty_badge.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -297,8 +313,8 @@ func _build() -> void:
 	# A fixed width with clipping text: the button names an ability the data file chose
 	# ("Solar Cataclysm" is the longest), and a name that widens the button widens the whole
 	# corner row into the Pause button. Clipping keeps the row's width a property of the HUD.
-	_special_button.custom_minimum_size = Vector2(184, 26)
-	_special_button.clip_text = true
+	_special_button.custom_minimum_size = Vector2(260, 44) if touch_ui() else Vector2(184, 26)
+	_special_button.clip_text = not touch_ui()
 	_special_button.focus_mode = Control.FOCUS_NONE
 	_special_button.pressed.connect(func() -> void: _use_special())
 	var special_fill := ColorRect.new()
@@ -306,11 +322,11 @@ func _build() -> void:
 	special_fill.color = Color(0.42, 0.64, 1.0, 0.28)
 	special_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	special_fill.position = Vector2(2, 2)
-	special_fill.size = Vector2(0, 22)
+	special_fill.size = Vector2(0, 26)
 	_special_button.add_child(special_fill)
 	_special_button.set_meta("fill", special_fill)
-	corner.add_child(_special_button)
-	_timer = _label(corner, "", INK, 15)
+	# Added in _bottom_bar(): era/special/sell/upgrade group at the bottom right (AoW1).
+	_timer = _label(corner, "", INK, 16)
 	_timer.tooltip_text = "Match time. Pauses do not run the clock."
 	_timer.mouse_filter = Control.MOUSE_FILTER_PASS
 	_timer.custom_minimum_size = Vector2(52, 0)
@@ -349,6 +365,8 @@ func _build() -> void:
 	_event_log = _build_event_log()
 	_apply_era_theme()
 	_maybe_show_first_run_hint()
+	if get_tree() != null and get_tree().root != null:
+		get_tree().root.size_changed.connect(_on_viewport_resized)
 
 
 func _team_badge(parent: Node, side: int, colour: Color) -> Control:
@@ -399,7 +417,8 @@ func _health_bar(parent: Node, colour: Color) -> ProgressBar:
 	## to the team's colour in front. No flat box anywhere - a smooth rounded sliver beside
 	## hand-drawn pixel art is the thing this whole surface was rebuilt to remove (T-005).
 	var bar := ProgressBar.new()
-	bar.custom_minimum_size = Vector2(300, 8)
+	bar.custom_minimum_size = Vector2(420, 6 if touch_ui() else 9)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.show_percentage = false
 	bar.max_value = 100.0
 	bar.value = 100.0
@@ -413,14 +432,15 @@ func _health_bar(parent: Node, colour: Color) -> ProgressBar:
 	return bar
 
 
-func _xp_progress_bar(parent: Node) -> ProgressBar:
+func _xp_progress_bar(parent: Node, colour: Color = Color(0, 0, 0, 0)) -> ProgressBar:
 	## The experience-toward-next-era bar: a slimmer sibling of the base health bar, in the
 	## era's accent, so the XP threshold of PR #29's XP-only advance reads as a fill and not
 	## only as the "XP x/y" text on the info line. It reads the battle's own
 	## era_advance_experience() and never re-decides the rule.
 	var bar := ProgressBar.new()
 	bar.name = "XpBar"
-	bar.custom_minimum_size = Vector2(300, 5)
+	bar.custom_minimum_size = Vector2(420, 4 if touch_ui() else 6)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.show_percentage = false
 	bar.max_value = 100.0
 	bar.value = 0.0
@@ -428,93 +448,106 @@ func _xp_progress_bar(parent: Node) -> ProgressBar:
 	var back := Pixel.well(_theme_era)
 	if back != null:
 		bar.add_theme_stylebox_override("background", back)
-	var fill := Pixel.bar_fill(Color(UI.palette(_theme_era)["accent"]))
+	var fill_colour := colour if colour.a > 0.0 else Color(UI.palette(_theme_era)["accent"])
+	var fill := Pixel.bar_fill(fill_colour)
 	if fill != null:
 		bar.add_theme_stylebox_override("fill", fill)
 	parent.add_child(bar)
 	return bar
 
 
+func _viewport_size() -> Vector2:
+	## Actual canvas size under stretch aspect "expand": wider/taller than 1280x720 in
+	## fullscreen, never letterboxed. All chrome placement reads this, not a fixed 1280.
+	if is_inside_tree():
+		var measured := get_viewport().get_visible_rect().size
+		if measured.x > 0.0 and measured.y > 0.0:
+			return measured
+	return Vector2(1280, 720)
+
+
 func _place_corner() -> void:
-	## Right-align the match controls against the screen edge. The right edge is 1272 px, and the
-	## row is placed from its own measured width: pinning it at a fixed x is what drew the Pause
-	## button past the edge (REQ-L05). Called at build time and again on refresh, because the
-	## clock's text changes width as the match runs.
+	## Right-align the match controls against the actual right edge; the overview strip
+	## fills the gap between the status strip and the corner, at any viewport width.
 	if _corner == null or not is_instance_valid(_corner):
 		return
 	_corner.reset_size()
-	# 24 px of margin: a Button reports its minimum width from its text, and the theme's padding
-	# is drawn outside that. Pinning the row at the screen edge put half a letter of "Pause"
-	# past it. The row also grows leftwards now that the era special sits in it: a special with a
-	# long name ("Solar Cataclysm") is wider than the gap that used to be there, and a floor of
-	# 940 px pushed "Pause" off the right edge again (REQ-L05). The floor is the overview strip's
-	# left edge, and the strip is shortened to end where the row begins, so the two can never
-	# overlap however wide the ability's name is.
-	# Era progress ("2/3", "3/3") widens the status strip past OVERVIEW_LEFT, so the
-	# overview starts after the strip's measured width rather than under it. The corner row
-	# also starts after the overview, so neither strip can ever overlap the other.
+	var view := _viewport_size()
 	var overview_left := OVERVIEW_LEFT
 	if _status_strip != null and is_instance_valid(_status_strip):
-		# Measure the strip first: the era counter's text is what widens it, and a size left
-		# over from the previous era would put the overview back under the new text.
 		_status_strip.reset_size()
 		overview_left = maxf(OVERVIEW_LEFT,
 			_status_strip.position.x + _status_strip.size.x + 12.0)
-	var x := maxf(overview_left + 80.0, minf(1256.0, 1256.0 - _corner.size.x))
-	_corner.position = Vector2(x, TOP_EDGE_Y)
+	var right := view.x - 10.0
+	var x := maxf(overview_left + 40.0, right - _corner.size.x)
+	_corner.position = Vector2(x, 8.0 if touch_ui() else TOP_EDGE_Y)
 	if _overview != null and is_instance_valid(_overview):
 		_overview.position = Vector2(overview_left, TOP_EDGE_Y + 4.0)
 		_overview.size = Vector2(maxf(0.0, x - 16.0 - overview_left), 14.0)
+	if _event_log != null and is_instance_valid(_event_log):
+		_event_log.position = Vector2(overview_left, TOP_EDGE_Y + 24.0)
+
+
+func _on_viewport_resized() -> void:
+	_place_corner()
+	_place_bottom_bar()
+
+
+func _place_bottom_bar() -> void:
+	## Pin the bottom bar to the actual viewport bottom, full width, right now.
+	## Anchors alone only resolve on the next container/layout pass, so a bar
+	## built or resized this frame could still read (and briefly draw) at stale
+	## geometry; stating position/size explicitly keeps the status line inside
+	## the bar at any fullscreen size.
+	if _bottom_bar_panel == null or not is_instance_valid(_bottom_bar_panel):
+		return
+	var view := _viewport_size()
+	var panel_h := -_bottom_bar_panel.offset_top
+	if panel_h <= 0.0:
+		panel_h = battle.hud_panel_box().y
+	_bottom_bar_panel.offset_left = 0.0
+	_bottom_bar_panel.offset_right = 0.0
+	_bottom_bar_panel.offset_top = -panel_h
+	_bottom_bar_panel.offset_bottom = 0.0
+	if _bottom_bar_panel.get_child_count() > 0:
+		var column := _bottom_bar_panel.get_child(0) as Control
+		if column != null:
+			column.position = Vector2.ZERO
+			column.size = Vector2(view.x, panel_h)
+	if _notice != null and is_instance_valid(_notice):
+		_notice.position = Vector2(0.0, panel_h - 16.0)
+		_notice.size = Vector2(view.x, 16.0)
 
 
 func _bottom_bar() -> void:
+	## Age-of-War-1 bottom bar, edge to edge at any viewport width: queue left, the
+	## era/special/sell/upgrade decisions grouped right, unit cards [1][2][3] and turret
+	## cards [Q][W][T] filling the whole recruitment row with no empty gaps.
 	var panel := PanelContainer.new()
+	panel.name = "BottomBar"
 	var panel_box := battle.hud_panel_box()
-	var panel_y: float = panel_box.x
-	var panel_h: float = panel_box.y
-	panel.position = Vector2(0, panel_y)
-	panel.size = Vector2(1280, panel_h)
+	var panel_h: float = 104.0 if touch_ui() else panel_box.y
+	# Anchored, not fixed 1280x720 geometry: full width, pinned to the bottom edge, so
+	# fullscreen expand shows no side gaps and the bar never floats off the bottom.
+	panel.anchor_left = 0.0
+	panel.anchor_right = 1.0
+	panel.anchor_top = 1.0
+	panel.anchor_bottom = 1.0
+	panel.offset_left = 0.0
+	panel.offset_right = 0.0
+	panel.offset_top = -panel_h
+	panel.offset_bottom = 0.0
+	_bottom_bar_panel = panel
 	var column := VBoxContainer.new()
-	# Tight rows: the status line is the third row and the panel is only
-	# hud_bottom_panel_height tall, so the separation is trimmed rather than letting the bar
-	# grow past the bottom of the screen and cover the lane it must not cover (REQ-L05).
-	column.add_theme_constant_override("separation", 2)
+	column.add_theme_constant_override("separation", 3)
 	panel.add_child(column)
 
-	# The action row: the four decisions a match is made of, then the platform buttons, then
-	# the queue at the right edge where a player who has just ordered something looks. The
-	# verbose labels the playtest saw ("Advance era (E)", "Reinforce base (B)") became the
-	# tooltip: a bar of eight sentences is a manual, not a bar.
 	var actions := HBoxContainer.new()
 	actions.name = "Actions"
-	actions.add_theme_constant_override("separation", 4)
+	actions.add_theme_constant_override("separation", 6)
 	column.add_child(actions)
-	_era_button = _button(actions, "Era [R]", _advance_era, "icon_era")
-	_era_button.tooltip_text = ("Reach the experience threshold to advance to the next era. "
-		+ "Experience comes from fighting, so the bank is not touched. Unlocks that era's "
-		+ "units and turrets, clears earlier-era units on the field (both sides) and "
-		+ "refunds their queued orders, and raises your base health pool. "
-		+ "Built turrets stay standing. Key R.")
-	# No single Turret button any more (issue #170): the three turret choices of the
-	# current era stand beside the unit cards in the recruitment row below, one button
-	# per choice. Q/W/T buy them from the keyboard; E still sells the oldest turret.
-	_sell_turret_button = _button(actions, "Sell [E]", _sell_turret)
-	_sell_turret_button.tooltip_text = SELL_TURRET_TOOLTIP
-	var base_button := _button(actions, "Reinforce [B]", _upgrade_base, "icon_reinforce")
-	base_button.tooltip_text = ("Raise the base health pool and restore some of the base's "
-		+ "current health. Each reinforcement costs more than the last. Key B.")
-	var effects_button := _button(actions, "Effects [V]", func() -> void: _toggle_effects())
-	effects_button.tooltip_text = ("Turn the smoke, dust, sparks and damage numbers on or off. "
-		+ "The fighting itself is unchanged either way. Key V.")
-	var menu_button := _button(actions, "Match menu", func() -> void: battle.toggle_pause())
-	menu_button.tooltip_text = "Pause to restart or leave this match. Esc resumes play."
-
-	var spacer := Control.new()
-	spacer.name = "ActionSpacer"
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	actions.add_child(spacer)
-	_queue_caption = _label(actions, "QUEUE", DIM, 10)
+	_queue_caption = _label(actions, "QUEUE", DIM, 12)
+	_queue_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_queue_row = HBoxContainer.new()
 	_queue_row.name = "QueueRow"
 	_queue_row.add_theme_constant_override("separation", 3)
@@ -522,55 +555,88 @@ func _bottom_bar() -> void:
 	_queue_slots.clear()
 	for slot in range(battle.queue_capacity()):
 		_queue_slots.append(_build_queue_slot(slot))
+	var effects_button := _button(actions, "Effects" if touch_ui() else "Effects [V]", func() -> void: _toggle_effects())
+	effects_button.tooltip_text = ("Turn the smoke, dust, sparks and damage numbers on or off. "
+		+ "The fighting itself is unchanged either way. Key V.")
+	var menu_button := _button(actions, "Match menu", func() -> void: battle.toggle_pause())
+	menu_button.tooltip_text = "Pause to restart or leave this match. Esc resumes play."
+	var spacer := Control.new()
+	spacer.name = "ActionSpacer"
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	actions.add_child(spacer)
+	# Right group: the AoW1 evolve/special corner.
+	_era_button = _button(actions, "Era" if touch_ui() else "Era [R]", _advance_era, "icon_era")
+	_era_button.tooltip_text = ("Reach the experience threshold to advance to the next era. "
+		+ "Experience comes from fighting, so the bank is not touched. Unlocks that era's "
+		+ "units and turrets, clears earlier-era units on the field (both sides) and "
+		+ "refunds their queued orders, and raises your base health pool. "
+		+ "Built turrets stay standing. Key R.")
+	if _special_button != null:
+		actions.add_child(_special_button)
+	_sell_turret_button = _button(actions, "Sell" if touch_ui() else "Sell [E]", _sell_turret)
+	_sell_turret_button.tooltip_text = SELL_TURRET_TOOLTIP
+	var base_button := _button(actions, "Reinforce" if touch_ui() else "Reinforce [B]", _upgrade_base, "icon_reinforce")
+	base_button.tooltip_text = ("Raise the base health pool and restore some of the base's "
+		+ "current health. Each reinforcement costs more than the last. Key B.")
 
-	# The recruitment row (issue #170): exactly three unit cards of the current era on
-	# keys 1-3, and beside them the current era's three turret choices - the whole offer
-	# of the era in one row, rebuilt the moment the era changes. The row that used to grow
-	# to nine cards by the final era is gone with the cumulative roster that grew it.
 	var section: Dictionary = battle.data.recruitment()
-	var card_height: float = float(section.get("card_min_height", 52))
+	var card_height: float = maxf(float(section.get("card_min_height", 52)),
+		RosterCard.CARD_HEIGHT)
+	if touch_ui():
+		card_height = RosterCard.TOUCH_CARD_HEIGHT
 	_roster_scroll = ScrollContainer.new()
 	_roster_scroll.name = "RosterScroll"
-	# Kept as the row's container because the focus rule below is about a row that can scroll;
-	# with the wrap it no longer does, and the container now only guarantees that a bar which
-	# somehow overflowed still could not paint outside the panel.
 	_roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_roster_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_roster_scroll.custom_minimum_size = Vector2(0, card_height)
-	# The row still follows keyboard focus. Without this a player who recruits from the
-	# keyboard cannot see which card the next Enter fires (REQ-B03, REQ-I03). Found by reading
-	# the Codex UI studio's seven-viewport geometry suite, the only place it was read.
 	_roster_scroll.follow_focus = true
 	_roster_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_roster_scroll.size_flags_stretch_ratio = 1.0
 	var recruitment_row := HBoxContainer.new()
 	recruitment_row.name = "RecruitmentRow"
-	recruitment_row.add_theme_constant_override("separation", 12)
+	recruitment_row.add_theme_constant_override("separation", 10)
+	recruitment_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(recruitment_row)
 	recruitment_row.add_child(_roster_scroll)
 	_turret_row = HBoxContainer.new()
 	_turret_row.name = "TurretRow"
-	_turret_row.add_theme_constant_override("separation", 4)
-	_turret_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_turret_row.add_theme_constant_override("separation", 6)
+	_turret_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_turret_row.size_flags_stretch_ratio = 1.0
 	recruitment_row.add_child(_turret_row)
-
 	_roster_row = GridContainer.new()
 	_roster_row.name = "RosterRow"
 	_roster_row.add_theme_constant_override("h_separation", ROSTER_GAP)
 	_roster_row.add_theme_constant_override("v_separation", 2)
-	_roster_row.columns = 1
+	_roster_row.columns = 3
+	_roster_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_roster_scroll.add_child(_roster_row)
 
-	# The tooltip strip: the one fixed line inside the frame that answers "what am I pointing
-	# at" and "why was that refused". It is bounded inside this panel, so it can never draw
-	# raw text over the units it describes, and it is one line, so it can never grow into the
-	# lane as the copy changes (spec §4, REQ-L01).
-	_notice = _label(column, "", Color(1.0, 0.85, 0.4), 11)
+	if touch_ui():
+		# Age-of-War-1 shape on touch: one compact bottom row. Queue, unit cards,
+		# turret choices, era, special, sell and reinforce sit side by side as
+		# near-square buttons with the cost on the button; the desktop actions
+		# row (Effects/Match menu) folds into the pause sheet.
+		actions.visible = false
+		_queue_caption.visible = false
+		_queue_row.reparent(recruitment_row)
+		recruitment_row.move_child(_queue_row, 0)
+		for btn in [_era_button, _special_button, _sell_turret_button, base_button]:
+			btn.reparent(recruitment_row)
+			btn.custom_minimum_size = Vector2(92, RosterCard.TOUCH_CARD_HEIGHT)
+			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			btn.add_theme_font_size_override("font_size", 15)
+			btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_notice = _label(column, "", Color(1.0, 0.85, 0.4), 13)
 	_notice.name = "StatusLine"
 	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_notice.custom_minimum_size = Vector2(1256, 14)
+	_notice.custom_minimum_size = Vector2(0, 16)
+	_notice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_notice.clip_text = true
 	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(panel)
+	_place_bottom_bar()
 
 
 ## The lane overview strip. It draws the field as one bar, the two bases as marks, and the
@@ -763,11 +829,11 @@ func _refresh_special() -> void:
 	var check := battle.can_use_special(Battle.SIDE_PLAYER)
 	var is_ok := bool(check["ok"])
 	if is_ok:
-		_special_button.text = "[Space] %s" % special_name
+		_special_button.text = special_name if touch_ui() else "[Space] %s" % special_name
 	elif ready >= 1.0:
-		_special_button.text = "[Space] %s (%dg)" % [special_name, int(row.get("cost", 0))]
+		_special_button.text = ("%s (%dg)" % [special_name, int(row.get("cost", 0))]) if touch_ui() else "[Space] %s (%dg)" % [special_name, int(row.get("cost", 0))]
 	else:
-		_special_button.text = "[Space] %s %d%%" % [special_name, int(ready * 100.0)]
+		_special_button.text = ("%s %d%%" % [special_name, int(ready * 100.0)]) if touch_ui() else "[Space] %s %d%%" % [special_name, int(ready * 100.0)]
 	_special_button.disabled = not is_ok
 	_special_button.tooltip_text = ("%s - %d gold, %.0f second cooldown. %s Key Space." % [
 		special_name, int(row.get("cost", 0)), float(row.get("cooldown", 0.0)),
@@ -802,22 +868,27 @@ func _build_pause_sheet() -> Control:
 	## controls it is describing is not a sheet.
 	var panel := PanelContainer.new()
 	panel.name = "PauseSheet"
-	panel.position = Vector2(356, 114)
-	panel.custom_minimum_size = Vector2(568, 0)
+	# Centred horizontally at any viewport width; top-anchored so it clears the bottom bar.
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.offset_left = -320.0
+	panel.offset_right = 320.0
+	panel.offset_top = 44.0
+	panel.custom_minimum_size = Vector2(640, 0)
 	panel.visible = false
 	var column := VBoxContainer.new()
 	column.name = "Column"
 	column.add_theme_constant_override("separation", 5)
 	panel.add_child(column)
 
-	var title := UI.outline(Label.new(), 30)
+	var title := UI.outline(Label.new(), 28)
 	title.text = "PAUSED"
 	column.add_child(title)
-	var note := _label(column, "The clock is stopped. Nothing is spent while it is.", DIM, 12)
+	var note := _label(column, "The clock is stopped. Nothing is spent while it is.", DIM, 14)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# A wrapping label with no width wraps to one character per line: the panel then measures
 	# 1300 px tall and hangs off the screen. The width is the sheet's own.
-	note.custom_minimum_size = Vector2(536, 0)
+	note.custom_minimum_size = Vector2(600, 0)
 
 	var actions := HBoxContainer.new()
 	actions.name = "Actions"
@@ -833,7 +904,7 @@ func _build_pause_sheet() -> Control:
 
 	var keys_hint := _label(column,
 		"Keys: 1-3 Train | Q/W/T Turret | E Sell | Space Special | R Era | A/D Pan | Esc Pause | F11 Full",
-		DIM, 11)
+		DIM, 13)
 	# An era offers exactly its own three units and three turrets (issue #170), so the
 	# printed keys are the whole offer in every era: 1-3 train, Q/W/T buy a turret choice.
 	keys_hint.name = "KeysHint"
@@ -843,11 +914,11 @@ func _build_pause_sheet() -> Control:
 	rule.custom_minimum_size = Vector2(0, 2)
 	column.add_child(rule)
 
-	var presentation := _label(column, "PRESENTATION", DIM, 12)
+	var presentation := _label(column, "PRESENTATION", DIM, 13)
 	presentation.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
 	var toggles := GridContainer.new()
 	toggles.name = "Toggles"
-	toggles.columns = 2
+	toggles.columns = 3
 	toggles.add_theme_constant_override("h_separation", 6)
 	toggles.add_theme_constant_override("v_separation", 5)
 	column.add_child(toggles)
@@ -860,39 +931,25 @@ func _build_pause_sheet() -> Control:
 		"Stops camera shake and animation blending. Unit movement remains visible.")
 	_pause_buttons["fullscreen"] = _button(toggles, "", _toggle_fullscreen)
 
-	var sounds := _label(column, "SOUND", DIM, 12)
+	var sounds := _label(column, "SOUND", DIM, 13)
 	sounds.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
-	var master_row := HBoxContainer.new()
-	master_row.name = "MasterRow"
-	master_row.add_theme_constant_override("separation", 6)
-	column.add_child(master_row)
-	_pause_buttons["master"] = _button(master_row, "", _cycle_master, "icon_audio_mute")
-	_master_slider = HSlider.new()
-	_master_slider.name = "MasterSlider"
-	_master_slider.min_value = 0.0
-	_master_slider.max_value = 1.0
-	_master_slider.step = 0.05
-	_master_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_master_slider.value_changed.connect(func(val: float) -> void:
-		var sound: AudioDirector = battle.audio()
-		if sound != null:
-			sound.set_master_volume(clampf(val, 0.0, 1.0))
-			_refresh_pause_buttons())
-	_master_slider.drag_ended.connect(func(_changed: bool) -> void:
-		_ui_sound("click")
-		_persist_preferences())
-	master_row.add_child(_master_slider)
-	_pause_buttons["mute"] = _button(master_row, "", _toggle_mute)
-
+	# Four real sliders, each 0-100%. The old cycle buttons capped music at 50% and
+	# ambience at 60%; a slider states its full range on its face.
 	var volumes := GridContainer.new()
 	volumes.name = "Volumes"
-	volumes.columns = 3
-	volumes.add_theme_constant_override("h_separation", 6)
-	volumes.add_theme_constant_override("v_separation", 5)
+	volumes.columns = 2
+	volumes.add_theme_constant_override("h_separation", 14)
+	volumes.add_theme_constant_override("v_separation", 6)
 	column.add_child(volumes)
-	_pause_buttons["sfx"] = _button(volumes, "", _cycle_sfx)
-	_pause_buttons["ambience"] = _button(volumes, "", _cycle_ambience)
-	_pause_buttons["music"] = _button(volumes, "", _cycle_music)
+	_add_volume_slider(volumes, "master", "Master")
+	_add_volume_slider(volumes, "sfx", "SFX")
+	_add_volume_slider(volumes, "ambience", "Ambience")
+	_add_volume_slider(volumes, "music", "Music")
+	_master_slider = _volume_sliders.get("master") as HSlider
+	var mute_row := HBoxContainer.new()
+	mute_row.name = "MuteRow"
+	column.add_child(mute_row)
+	_pause_buttons["mute"] = _button(mute_row, "", _toggle_mute)
 
 	# The provisional-art stamp is gone from the running game. Provenance did not disappear:
 	# it lives where it is authoritative (game/assets/art_manifest.json, units_manifest.json)
@@ -900,6 +957,66 @@ func _build_pause_sheet() -> Control:
 	_refresh_pause_buttons()
 	_root.add_child(panel)
 	return panel
+
+
+func _add_volume_slider(parent: Node, key: String, title: String) -> void:
+	## One labelled 0-100% volume slider: live apply, live percent label, persisted
+	## through the existing preference path on every change.
+	var row := HBoxContainer.new()
+	row.name = "%sRow" % title
+	row.add_theme_constant_override("separation", 6)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(row)
+	var name_label := _label(row, title, INK, 14)
+	name_label.custom_minimum_size = Vector2(78, 0)
+	var slider := HSlider.new()
+	slider.name = "%sSlider" % title
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.01
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.custom_minimum_size = Vector2(120, 0)
+	row.add_child(slider)
+	var value_label := _label(row, "0%", INK, 14)
+	value_label.name = "%sValue" % title
+	value_label.custom_minimum_size = Vector2(48, 0)
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_volume_sliders[key] = slider
+	_volume_labels[key] = value_label
+	_pause_buttons[key] = value_label
+	var channel := key
+	slider.value_changed.connect(func(val: float) -> void:
+		var sound: AudioDirector = battle.audio()
+		if sound == null:
+			return
+		match channel:
+			"master":
+				sound.set_master_volume(clampf(val, 0.0, 1.0))
+			"sfx":
+				sound.set_sfx_volume(clampf(val, 0.0, 1.0))
+			"ambience":
+				sound.set_ambience_volume(clampf(val, 0.0, 1.0))
+			"music":
+				sound.set_music_volume(clampf(val, 0.0, 1.0))
+		_refresh_volume_labels()
+		_persist_preferences())
+	slider.drag_ended.connect(func(_changed: bool) -> void:
+		_ui_sound("click")
+		_persist_preferences())
+
+
+func _refresh_volume_labels() -> void:
+	var sound: AudioDirector = battle.audio()
+	if sound == null:
+		return
+	var values := {
+		"master": sound.master_volume, "sfx": sound.sfx_volume,
+		"ambience": sound.ambience_volume, "music": sound.music_volume,
+	}
+	for key in values:
+		if _volume_labels.has(key):
+			(_volume_labels[key] as Label).text = "%d%%" % int(round(float(values[key]) * 100.0))
+
 
 
 func _refresh_pause_buttons() -> void:
@@ -917,15 +1034,15 @@ func _refresh_pause_buttons() -> void:
 		"on" if battle.fullscreen else "off")
 	var sound: AudioDirector = battle.audio()
 	if sound != null:
-		_pause_buttons["master"].text = "Master volume: %d%%" % int(
-			round(sound.master_volume * 100.0))
-		if _master_slider != null:
-			_master_slider.set_value_no_signal(sound.master_volume)
+		var values := {
+			"master": sound.master_volume, "sfx": sound.sfx_volume,
+			"ambience": sound.ambience_volume, "music": sound.music_volume,
+		}
+		for key in values:
+			if _volume_sliders.has(key):
+				(_volume_sliders[key] as HSlider).set_value_no_signal(float(values[key]))
+		_refresh_volume_labels()
 		_pause_buttons["mute"].text = "Mute: %s" % ("on" if sound.is_muted() else "off")
-		_pause_buttons["sfx"].text = "SFX: %d%%" % int(round(sound.sfx_volume * 100.0))
-		_pause_buttons["ambience"].text = "Ambience: %d%%" % int(
-			round(sound.ambience_volume * 100.0))
-		_pause_buttons["music"].text = "Music: %d%%" % int(round(sound.music_volume * 100.0))
 
 
 func _toggle_shake() -> void:
@@ -967,7 +1084,7 @@ func _cycle_sfx() -> void:
 	var sound: AudioDirector = battle.audio()
 	if sound == null:
 		return
-	var steps := [0.0, 0.35, 0.7, 1.0]
+	var steps := [0.0, 0.25, 0.5, 0.75, 1.0]
 	var current := sound.sfx_volume
 	var next: float = float(steps[0])
 	for step in steps:
@@ -984,7 +1101,7 @@ func _cycle_ambience() -> void:
 	var sound: AudioDirector = battle.audio()
 	if sound == null:
 		return
-	var steps := [0.0, 0.2, 0.35, 0.6]
+	var steps := [0.0, 0.25, 0.5, 0.75, 1.0]
 	var current := sound.ambience_volume
 	var next: float = float(steps[0])
 	for step in steps:
@@ -1000,7 +1117,7 @@ func _cycle_music() -> void:
 	var sound: AudioDirector = battle.audio()
 	if sound == null:
 		return
-	var steps := [0.0, 0.15, 0.3, 0.5]
+	var steps := [0.0, 0.25, 0.5, 0.75, 1.0]
 	var current := sound.music_volume
 	var next: float = float(steps[0])
 	for step in steps:
@@ -1053,7 +1170,14 @@ func _build_end_panel() -> Control:
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	var sheet := PanelContainer.new()
 	sheet.name = "EndSheet"
-	sheet.position = Vector2(330, 196)
+	sheet.anchor_left = 0.5
+	sheet.anchor_right = 0.5
+	sheet.anchor_top = 0.5
+	sheet.anchor_bottom = 0.5
+	sheet.offset_left = -310.0
+	sheet.offset_right = 310.0
+	sheet.offset_top = -170.0
+	sheet.offset_bottom = 170.0
 	sheet.custom_minimum_size = Vector2(620, 0)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
@@ -1077,9 +1201,13 @@ func _build_era_cue() -> Control:
 	## frame of the match it covers.
 	var panel := PanelContainer.new()
 	panel.name = "EraCue"
-	panel.position = Vector2(0, 0)
-	panel.custom_minimum_size = Vector2(1280, ERA_CUE_HEIGHT)
-	panel.size = Vector2(1280, ERA_CUE_HEIGHT)
+	panel.anchor_left = 0.0
+	panel.anchor_right = 1.0
+	panel.offset_left = 0.0
+	panel.offset_right = 0.0
+	panel.offset_top = 0.0
+	panel.offset_bottom = ERA_CUE_HEIGHT
+	panel.custom_minimum_size = Vector2(0, ERA_CUE_HEIGHT)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.visible = false
 	# Its own plate rather than the panel theme's: the interface plate carries 8 px of padding
@@ -1094,7 +1222,7 @@ func _build_era_cue() -> Control:
 	strip.alignment = BoxContainer.ALIGNMENT_CENTER
 	strip.add_theme_constant_override("separation", 8)
 	panel.add_child(strip)
-	_era_cue_label = _label(strip, "", INK, 11)
+	_era_cue_label = _label(strip, "", INK, 13)
 	_era_cue_label.name = "EraCueText"
 	_era_cue_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_root.add_child(panel)
@@ -1124,7 +1252,7 @@ func _log_event(text: String) -> void:
 	if _event_log == null or not is_instance_valid(_event_log):
 		return
 	var stamped := "%d:%02d  %s" % [int(battle.match_time) / 60, int(battle.match_time) % 60, text]
-	var line := _label(_event_log, stamped, DIM, 10)
+	var line := _label(_event_log, stamped, DIM, 12)
 	line.name = "EventLine"
 	# Newest on top in the container's visual order too, so what is drawn matches
 	# _event_entries and the docstring.
@@ -1181,7 +1309,10 @@ func _apply_era_theme() -> void:
 	## change and one does not: the panel plates, the borders and the accent colour follow the
 	## era; the team colours stay blue for the player and orange for the enemy, because that is
 	## a rule the player learned in the first minute.
-	var key := UI.era_key(battle.era_index(Battle.SIDE_PLAYER))
+	var era_total := maxi(battle.data.era_count(), 1)
+	var theme_index := clampi(int(floor(3.0 * float(battle.era_index(Battle.SIDE_PLAYER))
+		/ float(era_total))), 0, 2)
+	var key := UI.era_key(theme_index)
 	if key == _theme_era:
 		return
 	_theme_era = key
@@ -1205,7 +1336,7 @@ func _apply_era_theme() -> void:
 	# as part of the same plate instead of as a bar from a previous age. The XP bar takes the
 	# era's accent as its fill, so era progress wears the same plate language as everything else.
 	var back := Pixel.well(key)
-	for bar in [_player_base_bar, _enemy_base_bar, _xp_bar]:
+	for bar in [_player_base_bar, _enemy_base_bar, _xp_bar, _enemy_xp_bar]:
 		if bar == null or back == null:
 			continue
 		bar.add_theme_stylebox_override("background", back)
@@ -1241,6 +1372,9 @@ func _label(parent: Node, text: String, colour: Color, size: int) -> Label:
 func _button(parent: Node, text: String, action: Callable, icon_name: String = "") -> Button:
 	var button := Button.new()
 	button.text = text
+	if touch_ui():
+		button.custom_minimum_size = Vector2(0, 44)
+		button.add_theme_font_size_override("font_size", 17)
 	# An icon where one exists, never instead of the word: the label still says what the action
 	# does, so the icon is a faster read and not the only read (REQ-L05).
 	if icon_name != "":
@@ -1412,10 +1546,13 @@ func _rebuild_turrets() -> void:
 		var shortcut := battle.data.turret_shortcut_for_slot(slot)
 		var label := String(row.get("short_name", row.get("name", turret_id)))
 		var chosen: int = slot
-		var button := _button(_turret_row, "%s %s %d" % [shortcut, label,
-			int(row.get("cost", 0))], func() -> void: _buy_turret(chosen))
+		var face := ("%s\n%d" % [label, int(row.get("cost", 0))]) if touch_ui() \
+			else "[%s] %s %d" % [shortcut, label, int(row.get("cost", 0))]
+		var button := _button(_turret_row, face, func() -> void: _buy_turret(chosen))
 		button.name = "TurretChoice_%s" % turret_id
-		button.custom_minimum_size = Vector2(152, 32)
+		button.custom_minimum_size = Vector2(104, RosterCard.TOUCH_CARD_HEIGHT) if touch_ui() else Vector2(150, RosterCard.CARD_HEIGHT)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.clip_text = true
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		button.focus_mode = Control.FOCUS_NONE
 		button.set_meta("turret_id", turret_id)
@@ -1527,7 +1664,10 @@ func _refresh() -> void:
 		else "XP %d/%s" % [int(player["experience"]), needed]
 	var era_label := "%s %d/%d" % [player["era_name"], int(player["era"]) + 1,
 		battle.data.era_count()]
-	_player_info.text = "YOU  %s    GOLD %d    %s    ARMY %d/%d    BASE %d/%d" % [
+	_player_info.text = ("YOU  %s   GOLD %d   %s   BASE %d/%d" % [
+		era_label, int(player["supplies"]), xp, int(player["base_health"]),
+		int(player["base_max_health"])]) if touch_ui() else \
+		"YOU  %s    GOLD %d    %s    ARMY %d/%d    BASE %d/%d" % [
 		era_label, int(player["supplies"]), xp, int(player["units"]),
 		battle.population_cap(), int(player["base_health"]),
 		int(player["base_max_health"])]
@@ -1535,9 +1675,16 @@ func _refresh() -> void:
 		BLUE.lerp(ORANGE, 0.85) if _gold_flash_timer > 0.0 else BLUE)
 	var enemy_era_label := "%s %d/%d" % [enemy["era_name"], int(enemy["era"]) + 1,
 		battle.data.era_count()]
-	_enemy_info.text = "ENEMY  %s    GOLD -    ARMY %d/%d    BASE %d/%d" % [
-		enemy_era_label, int(enemy["units"]), battle.population_cap(),
-		int(enemy["base_health"]), int(enemy["base_max_health"])]
+	var enemy_needed := _xp_needed(Battle.SIDE_ENEMY)
+	var enemy_xp := "XP %d" % int(enemy["experience"]) if enemy_needed == "" \
+		else "XP %d/%s" % [int(enemy["experience"]), enemy_needed]
+	_enemy_info.text = ("ENEMY  %s   GOLD %d   %s   BASE %d/%d" % [
+		enemy_era_label, int(enemy["supplies"]), enemy_xp, int(enemy["base_health"]),
+		int(enemy["base_max_health"])]) if touch_ui() else \
+		"ENEMY  %s    GOLD %d    %s    ARMY %d/%d    BASE %d/%d" % [
+		enemy_era_label, int(enemy["supplies"]), enemy_xp, int(enemy["units"]),
+		battle.population_cap(), int(enemy["base_health"]),
+		int(enemy["base_max_health"])]
 	_refresh_era_button()
 	var current_turrets := int(player.get("turrets", 0))
 	_refresh_turret_buttons()
@@ -1575,6 +1722,17 @@ func _refresh() -> void:
 	if _enemy_base_bar != null:
 		_enemy_base_bar.value = 100.0 * clampf(
 			float(enemy["base_health"]) / maxf(float(enemy["base_max_health"]), 0.001), 0.0, 1.0)
+	if _enemy_xp_bar != null:
+		var enemy_needed_xp := battle.era_advance_experience(Battle.SIDE_ENEMY)
+		var enemy_xp_now := float(enemy["experience"])
+		if enemy_needed_xp < 0.0:
+			_enemy_xp_bar.value = 100.0
+			_enemy_xp_bar.tooltip_text = "Enemy is in the final era."
+		else:
+			_enemy_xp_bar.value = 100.0 * clampf(
+				enemy_xp_now / maxf(enemy_needed_xp, 0.001), 0.0, 1.0)
+			_enemy_xp_bar.tooltip_text = "Enemy experience toward the next era: %d/%d XP." % [
+				int(enemy_xp_now), int(enemy_needed_xp)]
 	if _pause_sheet != null:
 		_pause_sheet.visible = snap["paused"] and not _end_panel.visible
 		_pause_button.text = "Resume" if snap["paused"] else "Pause"
@@ -1614,9 +1772,9 @@ func _maybe_warn_attrition() -> void:
 	_notice_timer = 5.0
 
 
-func _xp_needed() -> String:
+func _xp_needed(side: int = Battle.SIDE_PLAYER) -> String:
 	## Empty at the final era, where there is no threshold left to name.
-	var needed := battle.era_advance_experience(Battle.SIDE_PLAYER)
+	var needed := battle.era_advance_experience(side)
 	if needed < 0.0:
 		return ""
 	return str(int(needed))
@@ -1650,9 +1808,9 @@ func _refresh_era_button() -> void:
 	# The face says how close the experience is; the enabled state follows the battle's
 	# verdict, so a paused or ended match greys a READY button instead of relabelling it.
 	if xp >= int(needed):
-		_era_button.text = "Advance [R] READY"
+		_era_button.text = "Advance READY" if touch_ui() else "Advance [R] READY"
 	else:
-		_era_button.text = "Era [R] %d/%d XP" % [xp, int(needed)]
+		_era_button.text = ("Era %d/%d XP" % [xp, int(needed)]) if touch_ui() else "Era [R] %d/%d XP" % [xp, int(needed)]
 	_era_button.disabled = not bool(check["ok"])
 
 
@@ -1676,8 +1834,10 @@ func _rebuild_roster() -> void:
 	# capped so three cards do not stretch into three banners.
 	var columns: int = clampi(roster.size(), 1, ROSTER_MAX_COLUMNS)
 	var rows: int = int(ceil(float(roster.size()) / float(maxi(columns, 1))))
-	var card_width: float = minf(ROSTER_CARD_WIDTH_MAX,
-		(ROSTER_WIDTH - float(columns - 1) * float(ROSTER_GAP)) / float(maxi(columns, 1)))
+	# Unit cards fill the left half of the full-width bar; turret cards fill the right.
+	var card_width: float = 168.0 if touch_ui() else minf(ROSTER_CARD_WIDTH_MAX,
+		(ROSTER_WIDTH * 0.5 - float(columns - 1) * float(ROSTER_GAP))
+		/ float(maxi(columns, 1)))
 	_roster_row.columns = columns
 	var card_height: float = _card_height(false)
 	_roster_scroll.custom_minimum_size = Vector2(0, float(rows) * card_height
@@ -1688,8 +1848,9 @@ func _rebuild_roster() -> void:
 		var role_id := battle.data.unit_role(unit_id)
 		var card := RosterCard.new()
 		card.custom_minimum_size = Vector2(card_width, 0)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.setup(row, battle.data.shortcut_for_slot(slot), role_id,
-			battle.data.role_glyph(role_id), battle.data.role_label(role_id))
+			battle.data.role_glyph(role_id), battle.data.role_label(role_id), touch_ui())
 		card.set_era(_theme_era)
 		var chosen: String = unit_id
 		card.button.pressed.connect(func() -> void: _train(chosen))
@@ -1709,7 +1870,7 @@ func _rebuild_roster() -> void:
 func _card_height(_compact: bool) -> float:
 	## The height one row of cards takes. A card is one shape now - a face and a price - so the
 	## row is as tall as a card and not as tall as the longest sentence a card used to print.
-	return RosterCard.CARD_HEIGHT
+	return RosterCard.TOUCH_CARD_HEIGHT if touch_ui() else RosterCard.CARD_HEIGHT
 
 
 func _set_focused_card(card: RosterCard) -> void:

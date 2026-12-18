@@ -3,7 +3,7 @@ extends "res://tests/test_harness.gd"
 ## Issue #170 regression: an era offers exactly its own 3 units and 3 turret choices,
 ## advancing replaces the roster at once, earlier-era field units are cleared on BOTH
 ## sides, queued earlier-era orders are refunded and dropped, and turrets already built
-## stay standing. Played through all three eras in one match, plus the enemy-advance
+## stay standing. Played through all twelve eras in one match, plus the enemy-advance
 ## mirror (the same rule for player and AI).
 ##
 ## Run:
@@ -38,6 +38,7 @@ func _run_all() -> void:
 
 
 func _test_data_tables(data: GameData) -> void:
+	check(data.era_count() == 12, "issue-170 twelve eras are declared", str(data.era_count()))
 	for era_index in range(data.era_count()):
 		var era := data.era(era_index)
 		var roster: Array = data.roster(era_index)
@@ -104,7 +105,9 @@ func _test_match_walk(data: GameData) -> void:
 			standing_player.append(String(data.turret_ids_for_era(1)[2]))
 			check(battle.buy_turret(enemy, 0), "issue-170 enemy buys turret choice 0")
 			standing_enemy.append(String(data.turret_ids_for_era(0)[0]))
-		else:
+		elif bool(battle.can_buy_turret(enemy, 2)["ok"]):
+			# Twelve eras outnumber the turret slots: buy only while a slot is free,
+			# the standing set must still survive every later advance unchanged.
 			check(battle.buy_turret(enemy, 2), "issue-170 enemy buys turret choice 2")
 			standing_enemy.append(String(data.turret_ids_for_era(0)[2]))
 		check(_turret_ids(battle, player) == standing_player,

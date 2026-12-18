@@ -121,10 +121,30 @@ class Fighter extends RefCounted:
 	## How long the turret's sheet still plays its shot. Presentation only: `_fire` sets it and
 	## the frame picker reads it, and no rule asks what frame a weapon is drawn on.
 	var turret_fire: float = 0.0
+	## A started attack waiting for its release/impact frame (crunch 2026-12-14): the
+	## animation starts in `_fire`, but the projectile, melee damage, muzzle flash and shot
+	## sound only happen when `pending_timer` runs out in `_release_attack`, at the
+	## data-driven share of the attack cycle the swing/shoot pose actually releases.
+	## -1 means no attack is winding up. Cleared on death, era-clear and removal, so a
+	## body that leaves the field mid-swing never lands a hit from off-screen.
+	var pending_timer: float = -1.0
+	var pending_target = null
+	var pending_charged: bool = false
 	var node: Node2D = null
 	var anim: AnimatedSprite2D = null
 	var transition_ghost: Sprite2D = null
 	var transition_elapsed: float = 0.0
+	var blend_duration := 0.0
+	var walk_phase := 0.0
+	var sprite_anchor := Vector2.ZERO
+	var pose_mix: ShaderMaterial
+	var spawn_elapsed := 0.0
+	var impact_frame := 0
+	var windup := 0.0
+	var recovery := 0.0
+	var released := false
+	var turret_previous: Sprite2D
+	var turret_blend := 0.0
 	var health_fill: ColorRect = null
 	## Cached child nodes of `node`, resolved once when the view is built: `_sync_views` and
 	## the frame tickers run per entity per frame, and a get_node_or_null per body per frame
@@ -261,6 +281,8 @@ var _smoke_at: Dictionary = {}
 var _unit_layer: Node2D
 var _projectile_layer: Node2D
 var _effect_layer: Node2D
+var _era_overlays: Array[Node2D] = []
+var _era_elapsed := 0.0
 var _background: BattlefieldBackground
 var _props: BattlefieldProps
 ## The soundscape. Every cue is synthesised in this repository; the director fires them from
@@ -334,11 +356,17 @@ func _refresh_background() -> void:
 		return
 	var era_of_field := _field_era()
 	var era_row := data.visuals_for_era(era_of_field)
+	var incoming := String(data.era(era_of_field).get("id", ""))
+	if not reduced_motion and _background.art_active and _background.era_id != incoming:
+		var outgoing := _background.take_outgoing_art()
+		outgoing.z_index = 1
+		_era_overlays.append(outgoing)
+		_era_elapsed = 0.0
 	if _props != null and is_instance_valid(_props):
 		_props.build(_bounds, String(data.era(era_of_field).get("id", "")))
 	_background.build(_bounds, String(data.era(era_of_field).get("id", "")),
 		data.palette_for_era(era_of_field), data.palette_composition(),
-		(era_row.get("scenery", []) as Array))
+		(era_row.get("scenery", []) as Array), reduced_motion)
 
 
 # --- setup ------------------------------------------------------------------------------
@@ -451,6 +479,7 @@ func _clear_world() -> void:
 	_fx.clear()
 	_clear_pending_specials()
 	_clear_fading_trails()
+	_era_overlays.clear()
 	_background = null
 	_props = null
 	hud = null
@@ -604,10 +633,47 @@ func _apply_camera() -> void:
 		_props.set_parallax(Vector2(-travelled, 0.0))
 
 
-func _pan_from_input(delta: float) -> void:
+func edge_pan_direction(mouse: Vector2, view: Vector2) -> float:
+	## Which way the mouse alone asks the camera to pan: -1 at the left edge, +1 at the
+	## right edge, 0 anywhere else. Pure and public so a headless suite can simulate the
+	## pointer at the extreme pixels of any viewport size.
+	##
+	## Both coordinates are viewport (canvas) coordinates, the same space
+	## `get_mouse_position()` and `get_visible_rect()` speak. Under stretch aspect
+	## "expand" (true fullscreen, no side bars) the visible rect grows past the authored
+	## 1280 width, so the right edge is `view.x`, not 1280: measuring against the design
+	## width is what made right-edge scrolling stop working in fullscreen. The edge zone
+	## is the larger of the declared pixels and a share of the actual width, so it stays
+	## hittable on wide screens instead of shrinking to a sliver. A couple of pixels of
+	## slack outside the rect count as "at the edge", because a fullscreen cursor is
+	## clamped to the last pixel and some drivers report it a hair past it.
+	if view.x <= 0.0 or view.y <= 0.0:
+		return 0.0
+	if mouse.x < -2.0 or mouse.x > view.x + 2.0 or mouse.y < -2.0 or mouse.y > view.y + 2.0:
+		return 0.0
+	# The bottom HUD panel owns the pointer there (cards, turret buttons): holding the
+	# mouse over a card at the right end of the bar must not drag the camera away.
+	# The panel's share of the authored 720 height scales to whatever height is shown.
+	var panel := hud_panel_box()
+	var design_height := float(_bounds.get("height", 720))
+	if design_height > 0.0 and mouse.y >= view.y * panel.x / design_height:
+		return 0.0
+	var edge := maxf(float(_bounds.get("camera_edge_px", 64.0)),
+		view.x * float(_bounds.get("camera_edge_fraction", 0.045)))
+	edge = minf(edge, view.x * 0.25)
+	if mouse.x <= edge:
+		return -1.0
+	if mouse.x >= view.x - edge:
+		return 1.0
+	return 0.0
+
+
+func _pan_from_input(delta: float, mouse_override: Vector2 = Vector2(-9999.0, -9999.0),
+		view_override: Vector2 = Vector2.ZERO) -> void:
 	## Three ways to move the view, because a lane twice the window's width is only usable if
 	## looking down it costs nothing: A/D and the arrow keys, the mouse held at an edge, and the
-	## overview strip in the HUD (which calls set_camera_x directly).
+	## overview strip in the HUD (which calls set_camera_x directly). The overrides exist for
+	## the headless camera suite, which cannot move a real pointer; production calls pass none.
 	if paused or ended:
 		return
 	var speed := float(_bounds.get("camera_pan_speed", 900.0))
@@ -616,15 +682,15 @@ func _pan_from_input(delta: float) -> void:
 		direction += 1.0
 	if Input.is_action_pressed("ui_left") or Input.is_physical_key_pressed(KEY_A):
 		direction -= 1.0
-	var edge := float(_bounds.get("camera_edge_px", 28.0))
-	if is_inside_tree():
-		var mouse := get_viewport().get_mouse_position()
-		var view := get_viewport().get_visible_rect().size
-		if mouse.x >= 0.0 and mouse.x <= view.x and mouse.y >= 0.0 and mouse.y <= view.y:
-			if mouse.x <= edge:
-				direction -= 1.0
-			elif mouse.x >= view.x - edge:
-				direction += 1.0
+	if mouse_override.x > -9000.0:
+		var view := view_override
+		if view == Vector2.ZERO and is_inside_tree():
+			view = get_viewport().get_visible_rect().size
+		direction += edge_pan_direction(mouse_override, view)
+	elif is_inside_tree():
+		direction += edge_pan_direction(get_viewport().get_mouse_position(),
+			get_viewport().get_visible_rect().size)
+	direction = clampf(direction, -1.0, 1.0)
 	if direction != 0.0:
 		pan_camera(direction * speed * delta)
 
@@ -1188,6 +1254,7 @@ func _clear_previous_era_units(new_era: int) -> int:
 		f.alive = false
 		f.health = 0.0
 		f.target = null
+		_clear_pending_attack(f)
 		if economy.has(f.side):
 			economy[f.side]["units_lost"] = int(economy[f.side]["units_lost"]) + 1
 		_spawn_effect(FX_DEBRIS, f.x, _ground_y - _unit_height * 0.35,
@@ -1433,6 +1500,8 @@ func set_reduced_motion(value: bool) -> void:
 	if reduced_motion == value:
 		return
 	reduced_motion = value
+	if is_instance_valid(_background):
+		_background.set_ambient_enabled(not value)
 	if not reduced_motion:
 		return
 	_shake = 0.0
@@ -1445,6 +1514,7 @@ func set_reduced_motion(value: bool) -> void:
 			f.transition_ghost = null
 		if f.anim != null and is_instance_valid(f.anim):
 			f.anim.self_modulate.a = 1.0
+			f.anim.material = null
 
 
 # --- the simulation step ---------------------------------------------------------------
@@ -1514,11 +1584,14 @@ func _process(delta: float) -> void:
 	if paused:
 		return
 	_pan_from_input(delta)
-	step(delta * maxf(time_scale, 0.0))
+	var elapsed := delta * maxf(time_scale, 0.0)
+	step(elapsed)
 	_sync_views()
-	_tick_animation_blends(delta)
+	if not ended and _background != null and _background.ambient != null:
+		_background.ambient.advance(elapsed)
+	_tick_animation_blends(elapsed)
 	_refresh_structure_damage()
-	_tick_turret_frames(delta)
+	_tick_turret_frames(elapsed)
 	_tick_shake(delta)
 
 
@@ -1781,6 +1854,12 @@ func _tick_fighters(delta: float) -> void:
 		else:
 			f.cooldown = max(0.0, f.cooldown - delta)
 			f.hurt_timer = max(0.0, f.hurt_timer - delta)
+			# A winding-up attack releases before this body thinks again, so a step
+			# longer than the whole interval can never overwrite a pending strike
+			# with the next one or land two hits for one swing.
+			_tick_pending_attack(f, delta)
+			if ended:
+				return
 			if f.movable:
 				_unit_think(f, delta)
 			else:
@@ -1795,7 +1874,7 @@ func _tick_fighters(delta: float) -> void:
 
 func _unit_think(f: Fighter, delta: float) -> void:
 	var target = _acquire_target(f)
-	if target != f.target:
+	if target != f.target and f.pending_timer < 0.0:
 		f.charging_base_shot = false
 	f.target = target
 	# A body with a kite radius answers a closing enemy with distance, not a stand:
@@ -1903,9 +1982,75 @@ func _acquire_target(self_ref: Fighter):
 	return best if best != null else fallback_base
 
 
+func _attack_release_fraction() -> float:
+	## The share of the attack cycle at which the blow actually leaves: the swing's
+	## impact frame / the shot's release frame, declared in balance.json under
+	## `combat`. The attack animation lasts exactly one attack interval
+	## (`_cycle_speed`), so this fraction is also the frame the player sees release.
+	return clampf(data.balance_number("combat", "attack_release_fraction", 0.55), 0.1, 0.9)
+
+
+func _clear_pending_attack(f: Fighter) -> void:
+	f.pending_timer = -1.0
+	f.pending_target = null
+	f.pending_charged = false
+
+
 func _fire(attacker: Fighter, target: Fighter) -> void:
+	## Start an attack: cooldown and animation begin now, the hit itself lands at the
+	## release frame in `_release_attack`. Cooldown still runs start-to-start over the
+	## full attack interval, so DPS and pacing are unchanged - only the moment the
+	## projectile/damage appears moves from frame 0 to where the pose releases it,
+	## which is the desync the owner reported (damage first, shooting animation after).
+	if attacker.pending_timer >= 0.0 or not attacker.alive or target == null:
+		return
 	attacker.cooldown = attacker.attack_interval
 	var charged := attacker.charging_base_shot and target.kind == "base"
+	attacker.pending_target = target
+	attacker.pending_charged = charged
+	# A charged follow-up was already drawn during the previous reload (the held
+	# pose in `_sync_views`), so its windup is only the last part of the swing:
+	# the animation starts partway through the cycle and releases 20% later.
+	attacker.pending_timer = attacker.attack_interval * (0.2 if charged
+		else _attack_release_fraction())
+	if attacker.anim != null and attacker.kind == "unit":
+		_play(attacker, "attack", true)
+		var count := attacker.anim.sprite_frames.get_frame_count("attack")
+		attacker.windup = attacker.pending_timer
+		attacker.recovery = attacker.attack_interval - attacker.windup
+		attacker.impact_frame = mini(count - 1, floori(count * _attack_release_fraction()))
+		attacker.released = false
+		_sync_swing(attacker)
+	# A turret shows its aim frame while the pending shot winds up (`_tick_turret_frames`
+	# reads the held target); the fire/recoil frames start at release, not here.
+
+
+func _tick_pending_attack(f: Fighter, delta: float) -> void:
+	if f.pending_timer < 0.0:
+		return
+	f.pending_timer -= delta
+	if f.pending_timer <= 0.0:
+		_release_attack(f)
+
+
+func _release_attack(attacker: Fighter) -> void:
+	## The release/impact frame: projectile, muzzle flash and shot sound for a ranged
+	## body, damage and impact dust for a melee body, fire frame for a turret - all in
+	## the same step the animation reaches its release pose.
+	var target = attacker.pending_target
+	var charged: bool = attacker.pending_charged
+	if attacker.anim != null and attacker.kind == "unit":
+		attacker.released = true
+		attacker.anim.frame = attacker.impact_frame
+	# Clear first: whatever happens below, this swing can only ever land once.
+	_clear_pending_attack(attacker)
+	if ended or not attacker.alive:
+		return
+	if target == null or not target.alive:
+		# The target died (or was era-cleared) during the windup: the blow fizzles
+		# instead of retargeting, the same rule a projectile in flight already had.
+		attacker.charging_base_shot = false
+		return
 	if attacker.projectile:
 		# Draw the follow-up during a normal reload. Releasing it consumes the charge.
 		attacker.charging_base_shot = (
@@ -1917,6 +2062,7 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 			"x": attacker.x,
 			"y": _shot_height(attacker),
 			"target": target,
+			"attacker": attacker,
 			"speed": attacker.projectile_speed,
 			"damage": attacker.damage * multiplier,
 			"attack_type": attacker.attack_type,
@@ -1924,18 +2070,20 @@ func _fire(attacker: Fighter, target: Fighter) -> void:
 			"node": _build_projectile_view(attacker),
 		})
 		_spawn_muzzle_flash(attacker)
+		if attacker.kind == "turret":
+			attacker.turret_fire = TURRET_FIRE_SECONDS
+			attacker.released = true
 	else:
+		# A melee target that stepped out of reach during the windup is whiffed, with
+		# a small tolerance so ordinary separation jitter does not eat honest blows.
+		var gap: float = abs(target.x - attacker.x) - (target.radius + attacker.radius)
+		var tolerance := data.balance_number("combat", "melee_release_tolerance_px", 36.0)
+		if gap > attacker.attack_range + tolerance:
+			return
 		_apply_damage(attacker.side, target, attacker.damage, 0.0, attacker.attack_type)
 		if ended:
 			return
 		_spawn_impact_dust(attacker, target)
-	if attacker.anim != null and attacker.kind == "unit":
-		_play(attacker, "attack", true)
-		if charged:
-			# Skip the draw frames on release.
-			attacker.anim.frame = floori(attacker.anim.sprite_frames.get_frame_count("attack") * 0.5)
-	if attacker.kind == "turret":
-		attacker.turret_fire = TURRET_FIRE_SECONDS
 
 
 func _projectile_height() -> float:
@@ -2050,6 +2198,11 @@ func _tick_projectiles(delta: float) -> void:
 		if abs(target.x - float(p["x"])) <= 10.0 or direction * (p["x"] - target.x) > 0.0:
 			if _audio != null:
 				_audio.play("impact", 0.02)
+			# Contact dust on the body the shot actually struck, in the same step as
+			# the damage; structures throw their own rubble in `_apply_damage`.
+			var shooter = p.get("attacker", null)
+			if shooter != null and target.kind == "unit":
+				_spawn_impact_dust(shooter, target, false)
 			_apply_damage(int(p["side"]), target, float(p["damage"]),
 				float(p["splash"]), String(p["attack_type"]))
 			done.append(p)
@@ -2117,7 +2270,7 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 			economy[attacker_side]["damage_dealt"]) + dealt
 	if target.kind == "unit":
 		target.hurt_timer = 0.28
-		if target.health > 0.0 and target.anim != null \
+		if target.health > 0.0 and target.anim != null and target.anim.animation != "hit" \
 				and not (target.anim.animation == "attack" and target.anim.is_playing()):
 			_play(target, "hit", true)
 		_fx.spawn_damage_number(target, round(dealt))
@@ -2160,6 +2313,7 @@ func _kill(target: Fighter, killer_side: int) -> void:
 	if not target.alive:
 		return
 	target.alive = false
+	_clear_pending_attack(target)
 	target.health = 0.0
 	if target.kind == "base":
 		if _audio != null:
@@ -2334,7 +2488,19 @@ func _spawn_turret(side: int, row: Dictionary) -> void:
 	f.max_health = float(row.get("health", 200))
 	f.health = f.max_health
 	f.damage = float(row.get("damage", 10))
-	f.attack_range = float(row.get("attack_range", 160))
+	# Age-of-War-1 turret reach (owner order 2026-12-14): the declared ranges
+	# (125-262) barely covered the base front on a 2560 lane, so balance.json
+	# multiplies them (x4 = 500-1048). The cap keeps even a future larger
+	# multiplier from letting a home turret shell the enemy base: range may
+	# reach up to, never into, the enemy base's gap from this mount.
+	var range_multiplier := maxf(
+		data.balance_number("combat", "turret_range_multiplier", 1.0), 0.0)
+	var enemy_base_x := float(_bounds.get(
+		"enemy_base_x" if side == SIDE_PLAYER else "player_base_x", 2440))
+	var base_gap_cap: float = abs(enemy_base_x - f.x) \
+		- (float(_bounds.get("base_radius", 70)) + f.radius) - 1.0
+	f.attack_range = minf(float(row.get("attack_range", 160)) * range_multiplier,
+		maxf(base_gap_cap, 0.0))
 	f.attack_interval = float(row.get("attack_interval", 1.5))
 	f.projectile = true
 	f.projectile_speed = float(row.get("projectile_speed", 420))
@@ -2347,6 +2513,7 @@ func _spawn_turret(side: int, row: Dictionary) -> void:
 
 
 func _remove(f: Fighter) -> void:
+	_clear_pending_attack(f)
 	if f.node != null:
 		f.node.queue_free()
 		f.node = null
@@ -2809,6 +2976,8 @@ func _build_unit_view(f: Fighter) -> void:
 	_unit_layer.add_child(node)
 	f.node = node
 	f.anim = anim
+	f.sprite_anchor = anim.position
+	node.modulate.a = 1.0 if reduced_motion else 0.0
 	anim.play("walk")
 
 
@@ -2879,6 +3048,12 @@ func _build_turret_view(f: Fighter) -> void:
 		TeamBadge.add_fallback(node, f.side, height * fit, width * fit)
 	node.set_meta("art", art_added)
 	f.art_sprite = node.get_node_or_null("Art") as Sprite2D
+	node.modulate.a = 1.0 if reduced_motion else 0.0
+	if f.art_sprite != null:
+		f.turret_previous = f.art_sprite.duplicate() as Sprite2D
+		f.turret_previous.name = "PreviousPose"
+		f.turret_previous.hide()
+		node.add_child(f.turret_previous)
 	var drawn_height := _structure_drawn_height(node, height * fit)
 	var mount := _turret_mount(f.side, f.slot)
 	# The shot leaves the barrel on the slot, not the lane: a projectile that starts at the
@@ -3053,6 +3228,13 @@ func _redress_structures(side: int) -> void:
 		var texture: Texture2D = art.get("texture")
 		if texture == null:
 			continue
+		if not reduced_motion and sprite.texture != texture:
+			var overlay := sprite.duplicate() as Sprite2D
+			overlay.name = "PreviousEra"
+			node.add_child(overlay)
+			node.move_child(overlay, sprite.get_index() + 1)
+			_era_overlays.append(overlay)
+			_era_elapsed = 0.0
 		sprite.texture = texture
 		sprite.hframes = int(art.get("frames", 1))
 		sprite.frame = clampi(sprite.frame, 0, maxi(sprite.hframes - 1, 0))
@@ -3432,12 +3614,12 @@ func _spawn_era_change(side: int) -> void:
 			_ground_y - 6.0, _dust_colour())
 
 
-func _spawn_impact_dust(attacker: Fighter, target: Fighter) -> void:
+func _spawn_impact_dust(attacker: Fighter, target: Fighter, play_cue: bool = true) -> void:
 	## Where the blow lands, not where the target stands: the puff appears on the side the
 	## attacker came from, so a hit reads as contact rather than as an aura around a body.
 	if attacker == null or target == null:
 		return
-	if _audio != null:
+	if play_cue and _audio != null:
 		_audio.play(_melee_cue(attacker))
 	var direction: float = signf(attacker.x - target.x)
 	if is_zero_approx(direction):
@@ -3508,7 +3690,8 @@ func _play(f: Fighter, animation: String, force: bool = false) -> void:
 	if force or f.anim.animation != animation:
 		if f.anim.animation != animation and not reduced_motion and _animation_blend_seconds > 0.0 \
 				and f.node != null and is_instance_valid(f.node):
-			if f.transition_ghost != null and is_instance_valid(f.transition_ghost):
+			var previous := f.transition_ghost
+			if previous != null and is_instance_valid(previous):
 				f.node.remove_child(f.transition_ghost)
 				f.transition_ghost.queue_free()
 				f.transition_ghost = null
@@ -3519,13 +3702,27 @@ func _play(f: Fighter, animation: String, force: bool = false) -> void:
 				ghost.name = "StateBlend"
 				ghost.texture = outgoing
 				ghost.centered = f.anim.centered
-				ghost.position = f.anim.position
-				ghost.scale = f.anim.scale
+				ghost.transform = f.anim.transform
+				ghost.modulate = f.anim.modulate
 				ghost.flip_h = f.anim.flip_h
+				# A second change can arrive before the intermediate pose becomes visible.
+				if is_instance_valid(previous) and previous.modulate.a > 0.5:
+					ghost.texture = previous.texture
+					ghost.transform = previous.transform
+					ghost.flip_h = previous.flip_h
+					ghost.modulate = previous.modulate
+					ghost.modulate.a = 1.0
 				f.node.add_child(ghost)
 				f.node.move_child(ghost, f.anim.get_index())
 				f.transition_ghost = ghost
 				f.transition_elapsed = 0.0
+				f.blend_duration = _animation_blend_seconds
+				if animation == "hit" or animation == "death":
+					f.blend_duration *= 0.4
+				elif f.anim.animation == "hit" or f.anim.animation == "attack":
+					f.blend_duration *= 0.7
+				elif animation == "idle":
+					f.blend_duration *= 1.25
 				f.anim.self_modulate.a = 0.0
 			else:
 				f.anim.self_modulate.a = 1.0
@@ -3539,34 +3736,74 @@ func _tick_turret_frames(delta: float) -> void:
 	## Which of a turret sheet's four frames is drawn: idle while nothing is in range, aim while
 	## a target is held, fire on the frame of the shot and recoil while the weapon comes back.
 	##
-	## It reads the wall clock and the cooldown the rules already keep, so nothing here can move
+	## It reads the simulation clock and the cooldown the rules already keep, so nothing here can move
 	## a shot or a hit: `_fire` decides what happens, this decides what it looks like. A turret
 	## drawn from a still keeps frame 0 and costs one comparison a frame.
-	for side in SIDES:
-		for turret: Fighter in turrets_of(side):
-			if turret.node == null or not is_instance_valid(turret.node):
-				continue
-			var art: Sprite2D = turret.art_sprite
-			if art == null or not is_instance_valid(art) or art.hframes < 2:
-				continue
+	for turret: Fighter in entities:
+		if turret.kind != "turret":
+			continue
+		if turret.node == null or not is_instance_valid(turret.node):
+			continue
+		var art: Sprite2D = turret.art_sprite
+		if turret.turret_previous != null and turret.turret_previous.visible \
+				and is_instance_valid(art) and (reduced_motion or art.hframes < 2):
+			turret.turret_previous.hide()
+			art.self_modulate.a = 1.0
+		if art == null or not is_instance_valid(art) or art.hframes < 2:
+			continue
+		# The elapsed step preceded release. Even a long step must show the flash.
+		if turret.released:
+			turret.released = false
+		else:
 			turret.turret_fire = maxf(0.0, turret.turret_fire - delta)
-			var frame := 0
-			if turret.turret_fire > 0.0:
-				# The shot is the flash; the rest of the hold is the recoil, so the mount is
-				# never drawn mid-flash for the whole interval between two shots.
-				frame = 2 if turret.turret_fire > TURRET_FIRE_SECONDS * 0.5 else 3
-			elif turret.target != null and is_instance_valid(turret.target) and turret.target.alive:
-				frame = 1
-			if art.frame != frame:
-				art.frame = frame
+		var frame := 0
+		if turret.turret_fire > 0.0:
+			# The shot is the flash; the rest of the hold is the recoil, so the mount is
+			# never drawn mid-flash for the whole interval between two shots.
+			frame = 2 if turret.turret_fire > TURRET_FIRE_SECONDS * 0.5 else 3
+		elif turret.target != null and is_instance_valid(turret.target) and turret.target.alive:
+			frame = 1
+		var previous := turret.turret_previous
+		if art.frame != frame:
+			if previous != null and not reduced_motion and frame != 2:
+				previous.texture = art.texture
+				previous.hframes = art.hframes
+				previous.region_enabled = art.region_enabled
+				previous.region_rect = art.region_rect
+				previous.transform = art.transform
+				previous.frame = art.frame
+				previous.show()
+				turret.turret_blend = 0.055
+			else:
+				turret.turret_blend = 0.0
+			art.frame = frame
+		if previous != null and previous.visible:
+			turret.turret_blend = maxf(0.0, turret.turret_blend - delta)
+			var weight := smoothstep(0.0, 0.055, turret.turret_blend)
+			previous.self_modulate.a = weight
+			art.self_modulate.a = 1.0 - weight
+			previous.visible = weight > 0.0
 
 
 func _tick_animation_blends(delta: float) -> void:
+	if not _era_overlays.is_empty():
+		_era_elapsed += delta
+		var opacity := 0.0 if reduced_motion else 1.0 - smoothstep(0.0, 0.24, _era_elapsed)
+		for overlay in _era_overlays:
+			if is_instance_valid(overlay):
+				overlay.modulate.a = minf(overlay.modulate.a, opacity)
+				if opacity <= 0.0:
+					overlay.queue_free()
+		if opacity <= 0.0:
+			_era_overlays.clear()
 	for f in entities:
+		if f.kind != "base" and f.spawn_elapsed < 0.16 and is_instance_valid(f.node):
+			f.spawn_elapsed += delta
+			f.node.modulate.a = 1.0 if reduced_motion else smoothstep(0.0, 0.16, f.spawn_elapsed)
 		if f.transition_ghost == null or not is_instance_valid(f.transition_ghost):
 			continue
 		f.transition_elapsed += delta
-		var progress := minf(1.0, f.transition_elapsed / _animation_blend_seconds)
+		var progress := smoothstep(0.0, f.blend_duration, f.transition_elapsed)
 		f.anim.self_modulate.a = progress
 		f.transition_ghost.modulate.a = 1.0 - progress
 		if progress >= 1.0:
@@ -3574,12 +3811,74 @@ func _tick_animation_blends(delta: float) -> void:
 			f.transition_ghost = null
 
 
-## Four-to-eight drawn frames a second read as a slideshow. These are the terms of the
-## procedural motion laid on top of them: a walk bob and lean, an attack lunge at the swing's
-## midpoint, a knockback nudge on a hit and a settled corpse. Every term is a pure function of
-## `match_time` and the fighter's own phase (uid), never of `_rng`, so the simulation and the
-## golden match fingerprint are untouched (REQ-H01, REQ-L04).
-const MOTION_WALK_HZ := 1.6
+# Drive these poses from simulation clocks so a slow render cannot release early.
+func _sync_swing(f: Fighter) -> void:
+	var count := f.anim.sprite_frames.get_frame_count("attack")
+	var pose: float
+	if f.pending_timer >= 0.0:
+		var start := maxi(0, f.impact_frame - 1) if f.pending_charged else 0
+		pose = lerpf(start, f.impact_frame, 1.0 - f.pending_timer / f.windup)
+		pose = minf(pose, maxf(0.0, f.impact_frame - 0.001))
+	elif f.released:
+		pose = f.impact_frame
+		f.released = false
+	elif f.charging_base_shot:
+		# Ease back one pose before holding the drawn follow-up.
+		var settle := smoothstep(f.recovery * 0.5, f.recovery, f.cooldown)
+		pose = maxf(0.0, f.impact_frame - 1.0 + settle)
+	else:
+		pose = lerpf(f.impact_frame, count, 1.0 - f.cooldown / maxf(f.recovery, 0.001))
+	pose = clampf(pose, 0.0, count - 0.001)
+	f.anim.set_frame_and_progress(floori(pose), fmod(pose, 1.0))
+
+
+# AnimatedSprite2D stores fractional progress but only draws the integer frame.
+# Blend the last part of each pose in premultiplied colour to avoid dark outlines.
+var _pose_shader: Shader
+
+
+func _mix_pose(f: Fighter) -> void:
+	var cycle := f.anim.animation
+	if reduced_motion or cycle not in ["walk", "attack", "hit"]:
+		f.anim.material = null
+		return
+	var current := f.anim.frame
+	var count := f.anim.sprite_frames.get_frame_count(cycle)
+	var following := (current + 1) % count
+	var weight := smoothstep(0.55, 1.0, f.anim.frame_progress)
+	if cycle != "walk" and following == 0:
+		weight = 0.0
+	# Never show contact before the simulation releases damage or the projectile.
+	if cycle == "attack" and following == f.impact_frame:
+		# A charged follow-up draws back from contact during recovery.
+		weight = f.anim.frame_progress if f.charging_base_shot and f.pending_timer < 0.0 else 0.0
+	if f.pose_mix == null:
+		if _pose_shader == null:
+			_pose_shader = Shader.new()
+			_pose_shader.code = """
+shader_type canvas_item;
+uniform sampler2D next_pose : source_color, filter_nearest, repeat_disable;
+uniform float weight;
+varying vec4 tint;
+void vertex() {
+	tint = COLOR;
+}
+void fragment() {
+	vec4 a = texture(TEXTURE, UV);
+	vec4 b = texture(next_pose, UV);
+	float alpha = mix(a.a, b.a, weight);
+	vec3 rgb = mix(a.rgb * a.a, b.rgb * b.a, weight);
+	COLOR = tint * vec4(rgb / max(alpha, 0.00001), alpha);
+}
+"""
+		f.pose_mix = ShaderMaterial.new()
+		f.pose_mix.shader = _pose_shader
+	f.pose_mix.set_shader_parameter("next_pose", f.anim.sprite_frames.get_frame_texture(
+		cycle, following))
+	f.pose_mix.set_shader_parameter("weight", weight)
+	f.anim.material = f.pose_mix
+
+
 const MOTION_BOB_PX := 2.4
 const MOTION_LEAN_RAD := 0.035
 const MOTION_LUNGE_PX := 6.0
@@ -3589,7 +3888,7 @@ const MOTION_KNOCKBACK_PX := 4.0
 func _apply_unit_motion(f: Fighter) -> void:
 	if f.anim == null or not is_instance_valid(f.anim):
 		return
-	var anchor := Vector2(-_unit_height * 0.5, 0.0)
+	var anchor := f.sprite_anchor
 	# Reduced motion pins every term to zero: the sprite stays exactly where it was placed,
 	# and the unit still moves along the lane because that is simulation, not presentation.
 	if reduced_motion:
@@ -3597,76 +3896,99 @@ func _apply_unit_motion(f: Fighter) -> void:
 		f.anim.rotation = 0.0
 		return
 	var facing: float = 1.0 if f.side == SIDE_PLAYER else -1.0
-	var phase: float = float(f.uid) * 0.9
 	var bob := 0.0
 	var lean := 0.0
 	var nudge := 0.0
 	if not f.alive:
-		f.anim.position = anchor + Vector2(-6.0 * facing, 2.0)
+		f.anim.position = anchor + Vector2(-6.0 * facing, 2.0) * smoothstep(0.0, 0.3, f.death_timer)
 		f.anim.rotation = 0.0
 		return
-	if f.state == "advance":
-		var stride := sin(match_time * TAU * MOTION_WALK_HZ + phase)
-		bob = -absf(stride) * MOTION_BOB_PX
+	if f.anim.animation == "walk":
+		var stride := sin(f.walk_phase * TAU)
+		bob = -stride * stride * MOTION_BOB_PX
 		lean = -MOTION_LEAN_RAD * facing
 	elif f.anim.animation == "attack" and f.anim.is_playing():
-		var frames := maxi(f.anim.sprite_frames.get_frame_count("attack"), 1)
-		var t := float(f.anim.frame) / float(maxi(frames - 1, 1))
-		# Strongest at the middle of the swing: a punch out and a settle back, not a twitch.
-		var punch := sin(clampf(t, 0.0, 1.0) * PI)
+		var punch := 0.0
+		if f.pending_timer >= 0.0:
+			punch = 1.0 - smoothstep(0.0, f.windup, f.pending_timer)
+		else:
+			var rest := f.recovery * 0.5 if f.charging_base_shot else 0.0
+			punch = smoothstep(rest, f.recovery, f.cooldown)
 		nudge = punch * MOTION_LUNGE_PX * facing
 		lean = -punch * (MOTION_LEAN_RAD * 1.6) * facing
-	if f.hurt_timer > 0.0:
-		nudge -= MOTION_KNOCKBACK_PX * facing
+	if f.anim.animation == "hit":
+		nudge -= MOTION_KNOCKBACK_PX * facing * smoothstep(0.14, 0.28, f.hurt_timer)
 	f.anim.position = anchor + Vector2(nudge, bob)
 	f.anim.rotation = lean
 
 
 func _sync_views() -> void:
-	for f in entities:
+	for f: Fighter in entities:
 		if f.node == null or not is_instance_valid(f.node):
 			continue
 		if f.kind == "base":
 			continue
 		if f.kind == "unit":
-			f.node.position = Vector2(f.x, _ground_y - _unit_height)
-			# A unit that walks past a neighbour has to change places with it (REQ-G06).
+			var next_position := Vector2(f.x, _ground_y - _unit_height)
+			var travel := next_position.x - f.node.position.x
+			f.node.position = next_position
 			_assign_unit_depth(f)
+			if not is_instance_valid(f.anim):
+				continue
 			if not f.alive:
 				_play(f, "death")
-			elif f.charging_base_shot and f.cooldown <= f.attack_interval * 0.5 and f.anim != null:
+			elif f.pending_timer >= 0.0 or f.released:
 				_play(f, "attack")
-				var release := floori(f.anim.sprite_frames.get_frame_count("attack") * 0.5)
-				f.anim.frame = maxi(0, release - 1)
-			elif f.state == "attack":
-				_play(f, "attack")
-			# A kiting Sun Archer moves while still firing at its target.
-			elif f.state == "advance" and f.target == null:
-				if f.hurt_timer > 0.0:
-					_play(f, "hit")
-				else:
-					_play(f, "walk")
+			# After the release frame, a unit with nothing left to fight walks on
+			# during its cooldown instead of finishing the swing in place. A held
+			# target (including a kiting archer backing away) keeps the recovery.
+			elif f.anim.animation == "attack" and f.state == "advance" \
+					and (f.target == null or not f.target.alive) \
+					and not is_zero_approx(travel):
+				_play(f, "walk")
 			elif f.anim != null and f.anim.animation == "attack" and f.anim.is_playing():
-				pass
-			elif f.hurt_timer > 0.0:
+				if f.cooldown <= 0.0:
+					_play(f, "idle")
+			elif f.hurt_timer > 0.14:
 				_play(f, "hit")
-			elif f.state == "advance":
+			elif f.state == "advance" and not is_zero_approx(travel):
 				_play(f, "walk")
 			else:
 				_play(f, "idle")
-			if f.anim != null and is_instance_valid(f.anim):
-				f.anim.speed_scale = maxf(time_scale, 0.0)
-				if flash_enabled and not reduced_motion and f.hurt_timer > 0.0 and f.alive:
-					var weight := 1.0 if f.hurt_timer > 0.18 else clampf(f.hurt_timer / 0.18, 0.0, 1.0)
-					f.anim.modulate = Color.WHITE.lerp(HIT_FLASH_COLOUR, weight)
-				elif not f.alive:
-					var fade := 1.0 if f.death_timer <= 0.8 \
-						else clampf(1.0 - (f.death_timer - 0.8) / 0.6, 0.0, 1.0)
-					f.anim.modulate = Color(1.0, 1.0, 1.0, fade)
-					if f.shadow != null and is_instance_valid(f.shadow):
-						f.shadow.modulate.a = fade * 0.55
+			var cycle := f.anim.animation
+			if cycle == "walk" or cycle == "attack" or cycle == "death":
+				f.anim.speed_scale = 0.0
+				if cycle == "attack":
+					_sync_swing(f)
 				else:
-					f.anim.modulate = Color.WHITE
+					var count := f.anim.sprite_frames.get_frame_count(cycle)
+					var phase := minf(f.death_timer / 0.8, 0.99999)
+					if cycle == "walk":
+						var forward := travel if f.side == SIDE_PLAYER else -travel
+						f.walk_phase = fposmod(f.walk_phase + forward / (_unit_height * 0.5), 1.0)
+						phase = f.walk_phase
+					var pose := phase * count
+					f.anim.set_frame_and_progress(floori(pose), fmod(pose, 1.0))
+					if cycle == "death" and f.death_timer >= 0.8 and f.anim.is_playing():
+						f.anim.pause()
+			elif cycle == "hit":
+				f.anim.speed_scale = 0.0
+				var hit_count := f.anim.sprite_frames.get_frame_count(cycle)
+				var hit_pose := clampf((0.28 - f.hurt_timer) / 0.14, 0.0, 0.99999) * hit_count
+				f.anim.set_frame_and_progress(floori(hit_pose), fmod(hit_pose, 1.0))
+			else:
+				f.anim.speed_scale = maxf(time_scale, 0.0)
+			if flash_enabled and not reduced_motion and f.hurt_timer > 0.0 and f.alive:
+				var weight := 1.0 if f.hurt_timer > 0.18 else clampf(f.hurt_timer / 0.18, 0.0, 1.0)
+				f.anim.modulate = Color.WHITE.lerp(HIT_FLASH_COLOUR, weight)
+			elif not f.alive:
+				var fade := 1.0 - smoothstep(0.8, 1.4, f.death_timer)
+				f.anim.modulate = Color(1.0, 1.0, 1.0, fade)
+				if f.shadow != null and is_instance_valid(f.shadow):
+					f.shadow.modulate.a = fade * 0.55
+			else:
+				f.anim.modulate = Color.WHITE
+			_mix_pose(f)
 			_apply_unit_motion(f)
 		elif f.kind == "turret":
 			_sync_structure_flash(f)

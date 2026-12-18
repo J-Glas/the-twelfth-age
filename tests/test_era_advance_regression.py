@@ -9,7 +9,7 @@ Two halves, both about the same rule -- advancing an era replaces the roster:
   eras, and every named unit/turret exists in ``units.json`` /
   ``structures.json`` filed under that era.
 * Behaviour (engine needed, skipped -- not passed -- without one): the
-  headless ``game/tests/era_roster.gd`` suite plays through all three eras
+  headless ``game/tests/era_roster.gd`` suite plays through all twelve eras
   plus the enemy-advance mirror and asserts that earlier-era field units and
   queued orders are cleared on BOTH sides (refunded), built turrets stay
   standing, and the new era is trainable immediately. This test runs that
@@ -82,8 +82,10 @@ class EraAdvanceDataTest(unittest.TestCase):
             if not key.startswith("_")
         )
 
-    def test_three_eras_in_order(self) -> None:
-        self.assertEqual([era.get("index") for era in self.ages], [0, 1, 2])
+    def test_twelve_eras_in_order(self) -> None:
+        self.assertEqual(len(self.ages), 12)
+        self.assertEqual([era.get("index") for era in self.ages],
+                         list(range(len(self.ages))))
 
     def test_each_era_fields_exactly_three_units_and_three_turrets(self) -> None:
         for era in self.ages:
@@ -102,10 +104,12 @@ class EraAdvanceDataTest(unittest.TestCase):
             self.assertTrue(seen_turrets.isdisjoint(era["turrets"]), era["turrets"])
             seen_units.update(era["units"])
             seen_turrets.update(era["turrets"])
-        # The three eras together are the whole shipped roster: nothing extra,
+        # The twelve eras together are the whole shipped roster: nothing extra,
         # nothing stranded in an era no ladder rung offers.
         self.assertEqual(seen_units, set(self.units))
-        self.assertEqual(len(self.units), 9)
+        self.assertEqual(len(self.units), 3 * len(self.ages))
+        self.assertEqual(seen_turrets, set(self.structures))
+        self.assertEqual(len(self.structures), 3 * len(self.ages))
         self.assertTrue(seen_turrets.issubset(set(self.structures)))
 
     def test_every_unit_and_turret_is_filed_under_its_era(self) -> None:

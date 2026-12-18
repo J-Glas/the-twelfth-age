@@ -6,16 +6,16 @@
   "REQ-G08"
  ],
  "scenario": "game/data/golden_match_scenario.json",
- "scenario_sha256": "9b0ee0b69e1193f5a70ae52cc5f51f894bfee307f403ddd66ad9aba6cc8a3df4",
+ "scenario_sha256": "8b3c7d50335d9e34d5b048e23a0302f6db9de02a47d1ff2a35722f06366cf2fe",
  "seed": 20260101,
  "steps": 3600,
  "steps_folded": 3600,
  "step_seconds": 0.0166666666666667,
- "simulated_seconds": 60.0,
- "fingerprint": "e77c074a2b77732dd1123767c8cb01e9cc37cac982188557c02da7ad6c7f42af",
- "final_state_fingerprint": "057ed65fadcaaf64ed5002668cef95858f4ce5ef17c7a34d0b17b346aa6db20c",
+ "simulated_seconds": 60.00000000000012,
+ "fingerprint": "96efbe961259dd04218720b7f4cbed51e23e0aa04b1b088be3adc0b53da0c1c4",
+ "final_state_fingerprint": "0cdfe519acd15695206db003b1423cafe6cc9b9625171427cd4cb929e7a25720",
  "engine": "4.7.2.stable.official.ed1daf0bf",
- "recorded_with": "tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path game --script res://tests/match_fingerprint.gd",
+ "recorded_with": "Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/match_fingerprint.gd",
  "recorded_outcome": {
   "durations": {
    "ended": false,
@@ -37,41 +37,12 @@
   "result": "",
   "sides": {
    "enemy": {
-    "base_health": 6000,
-    "base_max_health": 8400,
-    "era": 1,
-    "era_name": "Arcane Empire",
-    "experience": 175.0,
-    "kills": 3,
-    "lost": 4,
-    "queue": [],
-    "special": "solar_cataclysm",
-    "special_cost": 180.0,
-    "special_name": "Solar Cataclysm",
-    "special_ready": 1.0,
-    "specials_fired": 0,
-    "supplies": 334.0,
-    "trainable_units": [
-     "arcane_automaton",
-     "arcane_alchemist",
-     "arcane_paladin"
-    ],
-    "trained": 4,
-    "turret_choices": [
-     "sunfire_obelisk",
-     "arcane_mortar",
-     "rune_bastion"
-    ],
-    "turrets": 1,
-    "units": 0
-   },
-   "player": {
-    "base_health": 6900,
+    "base_health": 5520,
     "base_max_health": 6900,
-    "era": 0,
+    "era": 1,
     "era_name": "Mythic Dawn",
-    "experience": 124.0,
-    "kills": 2,
+    "experience": 120.6,
+    "kills": 3,
     "lost": 4,
     "queue": [],
     "special": "wrath_of_the_sky",
@@ -79,7 +50,7 @@
     "special_name": "Wrath of the Sky",
     "special_ready": 1.0,
     "specials_fired": 0,
-    "supplies": 238.0,
+    "supplies": 346.2,
     "trainable_units": [
      "mythic_minotaur",
      "mythic_sun_archer",
@@ -90,6 +61,35 @@
      "olympus_ballista",
      "bronze_spear_tower",
      "olympus_catapult"
+    ],
+    "turrets": 1,
+    "units": 0
+   },
+   "player": {
+    "base_health": 6348,
+    "base_max_health": 6348,
+    "era": 0,
+    "era_name": "Stone Age",
+    "experience": 93.1,
+    "kills": 2,
+    "lost": 4,
+    "queue": [],
+    "special": "meteor_shower",
+    "special_cost": 90.0,
+    "special_name": "Meteor Shower",
+    "special_ready": 1.0,
+    "specials_fired": 0,
+    "supplies": 254.0,
+    "trainable_units": [
+     "cave_brute",
+     "stone_slinger",
+     "club_bearer"
+    ],
+    "trained": 4,
+    "turret_choices": [
+     "stone_watch",
+     "flint_post",
+     "boulder_drop"
     ],
     "turrets": 1,
     "units": 0
@@ -104,7 +104,7 @@
    "ok": true,
    "side": "player",
    "step": 0,
-   "unit": "mythic_hoplite"
+   "unit": "club_bearer"
   },
   {
    "action": "train",
@@ -112,7 +112,7 @@
    "ok": true,
    "side": "enemy",
    "step": 0,
-   "unit": "mythic_hoplite"
+   "unit": "club_bearer"
   },
   {
    "action": "train",
@@ -120,7 +120,7 @@
    "ok": true,
    "side": "player",
    "step": 0,
-   "unit": "mythic_sun_archer"
+   "unit": "stone_slinger"
   },
   {
    "action": "train",
@@ -128,7 +128,7 @@
    "ok": true,
    "side": "enemy",
    "step": 0,
-   "unit": "mythic_sun_archer"
+   "unit": "stone_slinger"
   },
   {
    "action": "train",
@@ -136,7 +136,7 @@
    "ok": true,
    "side": "player",
    "step": 360,
-   "unit": "mythic_hoplite"
+   "unit": "club_bearer"
   },
   {
    "action": "train",
@@ -144,7 +144,7 @@
    "ok": true,
    "side": "enemy",
    "step": 360,
-   "unit": "mythic_sun_archer"
+   "unit": "stone_slinger"
   },
   {
    "action": "upgrade_base",
@@ -173,7 +173,7 @@
    "ok": true,
    "side": "player",
    "step": 1800,
-   "unit": "mythic_hoplite"
+   "unit": "club_bearer"
   },
   {
    "action": "train",
@@ -181,7 +181,7 @@
    "ok": true,
    "side": "enemy",
    "step": 1800,
-   "unit": "mythic_hoplite"
+   "unit": "club_bearer"
   },
   {
    "action": "advance_era",
@@ -192,5 +192,5 @@
   }
  ],
  "verify_with": "powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite sim",
- "_reason": "Re-recorded for issue #170 (era roster replacement): advancing now clears earlier-era field units on both sides and refunds their queued orders, and the era's primary turret remains buy_turret's default choice. The golden scenario is unmodified (scenario_sha256 unchanged); the enemy advance at step 3240 now clears the remaining Mythic units instead of leaving them fighting beside Arcane ones, which moves the trajectory. Determinism is intact: the sim suite replays the match in-process and in a second process and compares all three values. Gate unchanged: any future drift still fails the sim suite."
+ "_reason": "Re-recorded 2026-12-14 crunch (12-era expansion): scenario now trains the Stone Age era-0 roster (club_bearer/stone_slinger) at the same steps, turret range x4 and 55% attack windup are in, and pacing tuning raised base health x1.15 and XP thresholds x~1.35. All 12 scripted actions succeed, enemy advances to era 1 at step 3240, kills 2/3. Determinism intact: sim suite replays in-process and in a second process. Gate unchanged."
 }

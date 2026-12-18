@@ -82,12 +82,26 @@ def check_animations(eras: list, units: list, structures: list) -> None:
                 check(team in info.get("teams", []) and not missing,
                       f"{key} has all frames for {sheet}/{cycle}/{team}", f"missing indices {missing}")
 
+    # ArtLibrary resolves a turret by the era's own name first, then the delivered age
+    # ERA_ART borrows from, sheet before still (art_library.gd art_names/turret_sheet/
+    # structure_take). Mirror that chain here, parsed from the shipped script, so an era
+    # without its own sheet is held to the borrowed drawing it actually renders - and a
+    # missing borrowed file still fails.
+    art_src = (ROOT / "game" / "scripts" / "art_library.gd").read_text(encoding="utf-8")
+    era_art = dict(re.findall(r'"(\w+)":\s*"(\w+)"', art_src.split("const ERA_ART", 1)[1].split("}", 1)[0])) \
+        if "const ERA_ART" in art_src else {}
     for row in structures:
-        # The legacy still uses art_era. ArtLibrary loads animated sheets by playable era.
         era = eras[row["era_index"]]["id"]
-        for suffix in ("", "_orange"):
-            path = assets / "structures" / f"turret_{era}{suffix}_sheet.png"
-            check(path.is_file(), f"{row['id']} resolves to {path.name}")
+        names = [era] + ([era_art[era]] if era_art.get(era, era) != era else [])
+        for team_suffix in ("", "_orange"):
+            candidates = [assets / "structures" / f"turret_{name}{tail}_sheet.png"
+                          for name in names for tail in ((team_suffix, "") if team_suffix else ("",))]
+            candidates += [assets / "structures" / f"turret_{name}{tail}.png"
+                           for name in names for tail in ((team_suffix, "") if team_suffix else ("",))]
+            resolved = next((path for path in candidates if path.is_file()), None)
+            check(resolved is not None,
+                  f"{row['id']} resolves to turret art for team '{team_suffix or 'blue'}'",
+                  resolved.name if resolved else "tried " + ", ".join(p.name for p in candidates))
         alias = row.get("art_era", "")
         check((assets / "structures" / f"turret_{alias}.png").is_file(),
               f"{row['id']} has a valid art_era", str(alias))
@@ -112,9 +126,31 @@ def main() -> int:
     # --- shape -------------------------------------------------------------------------
     for section in ("economy", "match", "battlefield", "ai", "base", "combat"):
         check(section in balance, f"balance has a {section} section")
-    # The prototype matrix the owner locked: 3 eras x 3 roles (docs/GAME_DESIGN_SPEC.md §2).
-    check(len(eras) == 3, "three playable prototype eras", str(len(eras)))
-    check(len(unit_rows) == 9, "nine units, three roles in each era", str(len(unit_rows)))
+    # The Twelfth Age matrix the owner locked 2026-12-14: 12 eras x 3 roles, 3 turret
+    # choices and one special per era. Counts derive from the era table so a future
+    # ladder change is a data edit plus this one number, not a scatter of magic counts.
+    check(len(eras) == 12, "twelve playable eras", str(len(eras)))
+    check(len(unit_rows) == 3 * len(eras),
+          "three units (one per role) in each era", str(len(unit_rows)))
+    check(len(structure_rows) == 3 * len(eras),
+          "three turret choices in each era", str(len(structure_rows)))
+    # Turret reach (owner order 2026-12-14, Age-of-War-1 length): the data ranges are
+    # multiplied in battle.gd, so hold the multiplier and the effective reach, not the
+    # raw row alone. A turret must outrange its own era's ranged unit yet stay well
+    # short of sniping the far base across the lane.
+    multiplier = float(balance.get("combat", {}).get("turret_range_multiplier", 0.0))
+    check(multiplier == 4.0, "turret range multiplier is the locked x4", str(multiplier))
+    lane_width = float(balance.get("battlefield", {}).get("width", 0.0))
+    ranged_by_era = {row["era_index"]: float(row["attack_range"])
+                     for row in unit_rows if row.get("role") == "ranged"}
+    for row in structure_rows:
+        effective = float(row["attack_range"]) * multiplier
+        check(effective > ranged_by_era.get(row["era_index"], 0.0),
+              f"{row['id']} effective turret range outranges its era's ranged unit",
+              f"{effective:g} vs {ranged_by_era.get(row['era_index'])}")
+        check(0.0 < effective < lane_width / 2.0,
+              f"{row['id']} effective turret range stays inside half the lane",
+              f"{effective:g} of {lane_width:g}")
     for era in eras:
         roles = sorted(unit_rows[i].get("role", "") for i, row in enumerate(unit_rows)
                        if row.get("era_index") == era.get("index"))

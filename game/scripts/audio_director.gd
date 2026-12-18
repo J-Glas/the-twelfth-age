@@ -68,13 +68,20 @@ static func era_order() -> Array[String]:
 ## Players held for one-shots. A lane can land several hits in one frame and a turret can fire
 ## into the same frame as a melee blow; one player would cut the previous hit off.
 const POOL := 10
-const DEFAULT_MUSIC_VOLUME := 0.3
+## Fresh-install levels, each 0.0-1.0 and each reachable in full from the menu and pause
+## sliders. There is no hidden cap below 1.0 on any channel: the effective gain of a channel
+## is exactly master x channel, so 100% master and 100% music is full scale (0 dB). The old
+## defaults (music 0.30, ambience 0.35) multiplied by a lowered master felt capped at half.
+const DEFAULT_MASTER_VOLUME := 1.0
+const DEFAULT_SFX_VOLUME := 0.8
+const DEFAULT_AMBIENCE_VOLUME := 0.5
+const DEFAULT_MUSIC_VOLUME := 0.7
 
-## 0.0-1.0, set by the pause sheet. Three settings, three kinds of sound: a player who wants
-## the game quiet but still wants to hear a hit can have that.
-var sfx_volume: float = 0.7
-var ambience_volume: float = 0.35
-var master_volume: float = 1.0
+## 0.0-1.0, set by the menu settings and pause sliders. Three settings, three kinds of
+## sound: a player who wants the game quiet but still wants to hear a hit can have that.
+var sfx_volume: float = DEFAULT_SFX_VOLUME
+var ambience_volume: float = DEFAULT_AMBIENCE_VOLUME
+var master_volume: float = DEFAULT_MASTER_VOLUME
 var music_volume: float = DEFAULT_MUSIC_VOLUME
 var _score: Dictionary = {}
 var _mode := ""
@@ -295,7 +302,7 @@ func start_ambience() -> void:
 		return
 	_ambience.stream = _loop(stream)
 	_ambience.volume_db = linear_to_db(maxf(
-		ambience_volume * master_volume * enabled_factor(), 0.001))
+		ambience_volume * master_volume, 0.001))
 	_ambience.play()
 
 
@@ -350,9 +357,12 @@ func _process(delta: float) -> void:
 
 
 func _mix_music() -> void:
+	# Exactly master x music, crossfade aside: no extra factor caps the slider below 100%.
 	var gain := music_volume * master_volume
-	_music.volume_db = linear_to_db(maxf(0.00001, gain * sqrt(_blend)))
-	_outgoing.volume_db = linear_to_db(maxf(0.00001, gain * sqrt(1.0 - _blend)))
+	if _music != null:
+		_music.volume_db = linear_to_db(maxf(0.00001, gain * sqrt(_blend)))
+	if _outgoing != null:
+		_outgoing.volume_db = linear_to_db(maxf(0.00001, gain * sqrt(1.0 - _blend)))
 
 
 func stop_ambience() -> void:
@@ -363,8 +373,9 @@ func stop_ambience() -> void:
 func stop_music() -> void:
 	if _music != null:
 		_music.stop()
+	if _outgoing != null:
 		_outgoing.stop()
-		_blend = 1.0
+	_blend = 1.0
 
 
 func set_sfx_volume(value: float) -> void:
@@ -376,18 +387,19 @@ func set_sfx_volume(value: float) -> void:
 
 func set_master_volume(value: float) -> void:
 	master_volume = clampf(value, 0.0, 1.0)
-	# A level change also stops a cue already in flight; otherwise mute would leave its
-	# previous volume audible until that sample ended.
-	for player in _players:
-		player.stop()
 	if master_volume <= 0.0:
+		# Silence is immediate: a cue already in flight must not finish at its old level.
+		# A mere level change keeps short in-flight cues instead of chopping every slider
+		# step; the next cue reads the new master level.
+		for player in _players:
+			player.stop()
 		stop_ambience()
 		stop_music()
 		return
 	if _ambience != null:
 		if _ambience.playing:
 			_ambience.volume_db = linear_to_db(maxf(
-				ambience_volume * master_volume * enabled_factor(), 0.001))
+				ambience_volume * master_volume, 0.001))
 		else:
 			start_ambience()
 	if _music != null:
@@ -404,7 +416,7 @@ func set_ambience_volume(value: float) -> void:
 	elif _ambience != null:
 		if _ambience.playing:
 			_ambience.volume_db = linear_to_db(maxf(
-				ambience_volume * master_volume * enabled_factor(), 0.001))
+				ambience_volume * master_volume, 0.001))
 		else:
 			start_ambience()
 
@@ -474,6 +486,7 @@ func set_stream_paused(paused_state: bool) -> void:
 		_ambience.stream_paused = paused_state
 	if _music != null:
 		_music.stream_paused = paused_state
+	if _outgoing != null:
 		_outgoing.stream_paused = paused_state
 
 

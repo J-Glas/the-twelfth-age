@@ -1,5 +1,5 @@
 {
- "_about": "The fixed-seed match a fingerprint is taken from (REQ-G01, REQ-G08). Both sides are driven by this input script rather than by the AI, so the outcome depends only on the seed, the data files and the rules. `step` counts simulation steps at `step_seconds` each; actions listed for a step are applied before that step runs. Editing this file changes the match, so docs/GOLDEN_MATCH.json has to be re-recorded with it - the sim suite compares the hash of this file as well as the fingerprint. The unit names are the three-era roster's (M3): the scenario keeps its shape and its timings, so a re-recorded fingerprint is a rules change and not a new match.",
+ "_about": "The fixed-seed match a fingerprint is taken from (REQ-G01, REQ-G08). Both sides are driven by this input script rather than by the AI, so the outcome depends only on the seed, the data files and the rules. `step` counts simulation steps at `step_seconds` each; actions listed for a step are applied before that step runs. Editing this file changes the match, so docs/GOLDEN_MATCH.json has to be re-recorded with it - the sim suite compares the hash of this file as well as the fingerprint. The unit names are the Stone Age (era 0) roster's since the 12-era expansion: the scenario keeps its shape and its timings, so a re-recorded fingerprint is a rules change and not a new match.",
  "schema": 1,
  "seed": 20260101,
  "steps": 3600,
@@ -9,37 +9,37 @@
    "step": 0,
    "action": "train",
    "side": "player",
-   "unit": "mythic_hoplite"
+   "unit": "club_bearer"
   },
   {
    "step": 0,
    "action": "train",
    "side": "enemy",
-   "unit": "mythic_hoplite"
+   "unit": "club_bearer"
   },
   {
    "step": 0,
    "action": "train",
    "side": "player",
-   "unit": "mythic_sun_archer"
+   "unit": "stone_slinger"
   },
   {
    "step": 0,
    "action": "train",
    "side": "enemy",
-   "unit": "mythic_sun_archer"
+   "unit": "stone_slinger"
   },
   {
    "step": 360,
    "action": "train",
    "side": "player",
-   "unit": "mythic_hoplite"
+   "unit": "club_bearer"
   },
   {
    "step": 360,
    "action": "train",
    "side": "enemy",
-   "unit": "mythic_sun_archer"
+   "unit": "stone_slinger"
   },
   {
    "step": 720,
@@ -65,13 +65,13 @@
    "step": 1800,
    "action": "train",
    "side": "player",
-   "unit": "mythic_hoplite"
+   "unit": "club_bearer"
   },
   {
    "step": 1800,
    "action": "train",
    "side": "enemy",
-   "unit": "mythic_hoplite"
+   "unit": "club_bearer"
   }
  ]
 }

@@ -1,7 +1,67 @@
 {
  "_about": "Where the midground props stand. `x` is a fraction of the battlefield width, `prop` names a staged sprite in game/assets/props/, and `behind` says whether it is drawn behind the lane (always true for these: a prop in front of a unit would hide the unit a player is ordering). Every value is presentation: nothing here is read by the simulation, and removing a row removes a picture and nothing else.",
  "eras": {
+  "stone_age": {
+   "props": [
+    {
+     "prop": "prop_classical_cypress",
+     "x": 0.083,
+     "scale": 0.62,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_classical_column",
+     "x": 0.209,
+     "scale": 0.558,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_classical_cypress",
+     "x": 0.802,
+     "scale": 0.527,
+     "flip": true,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_classical_column",
+     "x": 0.917,
+     "scale": 0.62,
+     "flip": true,
+     "contrast": 0.82
+    }
+   ]
+  },
   "mythic_dawn": {
+   "props": [
+    {
+     "prop": "prop_classical_cypress",
+     "x": 0.083,
+     "scale": 0.62,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_classical_column",
+     "x": 0.209,
+     "scale": 0.558,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_classical_cypress",
+     "x": 0.802,
+     "scale": 0.527,
+     "flip": true,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_classical_column",
+     "x": 0.917,
+     "scale": 0.62,
+     "flip": true,
+     "contrast": 0.82
+    }
+   ]
+  },
+  "iron_empire": {
    "props": [
     {
      "prop": "prop_classical_cypress",
@@ -61,7 +121,217 @@
     }
    ]
   },
+  "gunpowder_age": {
+   "props": [
+    {
+     "prop": "prop_medieval_oak",
+     "x": 0.088,
+     "scale": 0.62,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_medieval_fence",
+     "x": 0.231,
+     "scale": 0.496,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_medieval_oak",
+     "x": 0.813,
+     "scale": 0.558,
+     "flip": true,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_medieval_fence",
+     "x": 0.928,
+     "scale": 0.527,
+     "flip": true,
+     "contrast": 0.82
+    }
+   ]
+  },
+  "industrial_age": {
+   "props": [
+    {
+     "prop": "prop_medieval_oak",
+     "x": 0.088,
+     "scale": 0.62,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_medieval_fence",
+     "x": 0.231,
+     "scale": 0.496,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_medieval_oak",
+     "x": 0.813,
+     "scale": 0.558,
+     "flip": true,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_medieval_fence",
+     "x": 0.928,
+     "scale": 0.527,
+     "flip": true,
+     "contrast": 0.82
+    }
+   ]
+  },
+  "world_war": {
+   "props": [
+    {
+     "prop": "prop_medieval_oak",
+     "x": 0.088,
+     "scale": 0.62,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_medieval_fence",
+     "x": 0.231,
+     "scale": 0.496,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_medieval_oak",
+     "x": 0.813,
+     "scale": 0.558,
+     "flip": true,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_medieval_fence",
+     "x": 0.928,
+     "scale": 0.527,
+     "flip": true,
+     "contrast": 0.82
+    }
+   ]
+  },
+  "modern_age": {
+   "props": [
+    {
+     "prop": "prop_futuristic_pylon",
+     "x": 0.083,
+     "scale": 0.62,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_futuristic_crate",
+     "x": 0.226,
+     "scale": 0.527,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_futuristic_pylon",
+     "x": 0.819,
+     "scale": 0.558,
+     "flip": true,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_futuristic_crate",
+     "x": 0.923,
+     "scale": 0.496,
+     "flip": true,
+     "contrast": 0.82
+    }
+   ]
+  },
+  "near_future": {
+   "props": [
+    {
+     "prop": "prop_futuristic_pylon",
+     "x": 0.083,
+     "scale": 0.62,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_futuristic_crate",
+     "x": 0.226,
+     "scale": 0.527,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_futuristic_pylon",
+     "x": 0.819,
+     "scale": 0.558,
+     "flip": true,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_futuristic_crate",
+     "x": 0.923,
+     "scale": 0.496,
+     "flip": true,
+     "contrast": 0.82
+    }
+   ]
+  },
+  "cyberpunk": {
+   "props": [
+    {
+     "prop": "prop_futuristic_pylon",
+     "x": 0.083,
+     "scale": 0.62,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_futuristic_crate",
+     "x": 0.226,
+     "scale": 0.527,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_futuristic_pylon",
+     "x": 0.819,
+     "scale": 0.558,
+     "flip": true,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_futuristic_crate",
+     "x": 0.923,
+     "scale": 0.496,
+     "flip": true,
+     "contrast": 0.82
+    }
+   ]
+  },
   "orbital": {
+   "props": [
+    {
+     "prop": "prop_futuristic_pylon",
+     "x": 0.083,
+     "scale": 0.62,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_futuristic_crate",
+     "x": 0.226,
+     "scale": 0.527,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_futuristic_pylon",
+     "x": 0.819,
+     "scale": 0.558,
+     "flip": true,
+     "contrast": 0.82
+    },
+    {
+     "prop": "prop_futuristic_crate",
+     "x": 0.923,
+     "scale": 0.496,
+     "flip": true,
+     "contrast": 0.82
+    }
+   ]
+  },
+  "cosmic_age": {
    "props": [
     {
      "prop": "prop_futuristic_pylon",

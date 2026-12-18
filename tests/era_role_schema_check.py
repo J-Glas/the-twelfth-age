@@ -64,8 +64,9 @@ def main() -> int:
           str(role_vocabulary))
 
     eras = ages.get("eras", [])
-    check(len(eras) == 3, "three eras are declared", str(len(eras)))
-    check([e.get("index") for e in eras] == [0, 1, 2], "era indexes are 0, 1, 2")
+    check(len(eras) == 12, "twelve eras are declared", str(len(eras)))
+    check([e.get("index") for e in eras] == list(range(len(eras))),
+          "era indexes are 0..n-1 in ladder order")
 
     for era in eras:
         era_id = era.get("id", "?")

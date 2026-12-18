@@ -470,7 +470,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="Godot project file used to read the product version")
     parser.add_argument("--export-preset", type=Path, default=EXPORT_PRESET,
                         help="Windows export preset whose version fields must match the project")
-    parser.add_argument("--release-label", default="OpenBeta-v0.1",
+    parser.add_argument("--release-label", default="OpenBeta-v0.2",
                         help="release label used in output names")
     parser.add_argument("--date-stamp", default="",
                         help="optional YYYYMMDD date stamp to name outputs the-twelfth-age-beta-YYYYMMDD")

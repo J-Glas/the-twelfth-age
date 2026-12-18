@@ -20,9 +20,18 @@ class_name ArtLibrary
 ## is the placeholder the art direction exists to avoid. An entry here is a declared
 ## borrowing, and `tests/asset_integrity.py` still holds the file it borrows to be present.
 const ERA_ART := {
+	"stone_age": "stone",
 	"mythic_dawn": "classical",
+	"iron_empire": "classical",
 	"arcane_empire": "medieval",
+	"gunpowder_age": "medieval",
+	"industrial_age": "industrial",
+	"world_war": "industrial",
+	"modern_age": "futuristic",
+	"near_future": "futuristic",
+	"cyberpunk": "futuristic",
 	"orbital": "futuristic",
+	"cosmic_age": "futuristic",
 }
 
 
