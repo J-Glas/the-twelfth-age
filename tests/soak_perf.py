@@ -252,6 +252,9 @@ class SimBattle:
             self.economy[side] = {
                 "supplies": start_supplies,
                 "experience": 0.0,
+                # Issue #236 gate: combat-sourced XP tracked separately so the era
+                # advance can cap its contribution (see can_advance_era).
+                "combat_experience": 0.0,
                 "era": start_era,
                 "queue": [],
                 "kills": 0,
@@ -351,6 +354,18 @@ class SimBattle:
         self._spawn_fx("recruit")
         return True
 
+    def _gated_experience(self, side: int, needed: float) -> float:
+        # Issue #236 gate (owner fix 2026-12-18): combat XP counts toward the next era
+        # advance only up to `economy.combat_experience_cap_fraction` of the threshold;
+        # the rest must come from passive XP, so the first era cannot be rushed by combat.
+        econ = self.economy[side]
+        cap_fraction = float(self.balance.get("economy", {}).get(
+            "combat_experience_cap_fraction", 1.0))
+        xp = float(econ["experience"])
+        if cap_fraction < 1.0:
+            xp -= max(0.0, float(econ.get("combat_experience", 0.0)) - cap_fraction * needed)
+        return xp
+
     def can_advance_era(self, side: int) -> bool:
         if self.ended:
             return False
@@ -358,7 +373,7 @@ class SimBattle:
         if nxt >= len(self.eras):
             return False
         needed = float(self.eras[nxt].get("advance_experience", 0))
-        return float(self.economy[side]["experience"]) >= needed
+        return self._gated_experience(side, needed) >= needed
 
     def advance_era(self, side: int) -> bool:
         if not self.can_advance_era(side):
@@ -766,7 +781,9 @@ class SimBattle:
             self.balance.get("economy", {}).get("damage_experience_per_point", 0.5)
         )
         econ = self.economy[attacker_side]
-        econ["experience"] += dealt * xp_per_pt
+        dealt_xp = dealt * xp_per_pt
+        econ["experience"] += dealt_xp
+        econ["combat_experience"] = float(econ.get("combat_experience", 0.0)) + dealt_xp
         econ["damage_dealt"] += dealt
         if target.kind == "unit":
             target.hurt_timer = 0.28
@@ -782,7 +799,9 @@ class SimBattle:
                     sec = scaled * 0.6
                     sec_dealt = min(sec, e.health)
                     e.health -= sec
-                    econ["experience"] += sec_dealt * xp_per_pt
+                    sec_xp = sec_dealt * xp_per_pt
+                    econ["experience"] += sec_xp
+                    econ["combat_experience"] = float(econ.get("combat_experience", 0.0)) + sec_xp
                     if e.health <= 0.0:
                         self._kill(e, attacker_side)
         if target.health <= 0.0:
@@ -803,6 +822,8 @@ class SimBattle:
         killer_econ["supplies"] = min(cap, float(killer_econ["supplies"]) + bounty)
         kill_xp = target.bounty * float(econ_cfg.get("kill_experience_fraction", 0.6))
         killer_econ["experience"] += kill_xp
+        killer_econ["combat_experience"] = float(
+            killer_econ.get("combat_experience", 0.0)) + kill_xp
         killer_econ["kills"] += 1
         if killer_side == SIDE_PLAYER and (bounty > 0 or kill_xp > 0):
             self.floating.append({"t": 0.0, "kind": "reward"})
