@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Could not find type "AudioDirector" in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:19)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:59)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "apply_audio".
+          at: GDScript::reload (res://scenes/main_menu.gd:65)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:285)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scenes/main_menu.gd:285)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:298)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:299)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:310)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:332)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:342)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:342)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "tier" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scenes/main_menu.gd:342)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:351)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "data" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scenes/main_menu.gd:351)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "status" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scenes/main_menu.gd:356)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:581)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:586)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:591)
+SCRIPT ERROR: Parse Error: Identifier "GameData" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:592)
+SCRIPT ERROR: Parse Error: Identifier "Battle" not declared in the current scope.
+          at: GDScript::reload (res://scenes/main_menu.gd:592)
+ERROR: Failed to load script "res://scenes/main_menu.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)

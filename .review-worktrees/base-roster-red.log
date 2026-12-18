@@ -1,0 +1,58 @@
+FAIL  four unit rows per era  36
+ok    unit row ids are distinct
+ok    every unit row is reachable from exactly one era roster
+FAIL  four declared roles include skirmisher  ['melee', 'ranged', 'siege']
+ok    every role has a glyph
+FAIL  four recruitment shortcut keys  
+FAIL  era stone_age lists four distinct units  ['club_bearer', 'stone_slinger', 'cave_brute']
+ok    era stone_age fields one unit per declared role
+FAIL  era stone_age costs increase melee to siege  
+FAIL  era stone_age has a skirmisher to validate  
+FAIL  era mythic_dawn lists four distinct units  ['mythic_hoplite', 'mythic_sun_archer', 'mythic_minotaur']
+ok    era mythic_dawn fields one unit per declared role
+FAIL  era mythic_dawn costs increase melee to siege  
+FAIL  era mythic_dawn has a skirmisher to validate  
+FAIL  era iron_empire lists four distinct units  ['shield_legionary', 'iron_archer', 'war_elephant']
+ok    era iron_empire fields one unit per declared role
+FAIL  era iron_empire costs increase melee to siege  
+FAIL  era iron_empire has a skirmisher to validate  
+FAIL  era arcane_empire lists four distinct units  ['arcane_paladin', 'arcane_alchemist', 'arcane_automaton']
+ok    era arcane_empire fields one unit per declared role
+FAIL  era arcane_empire costs increase melee to siege  
+FAIL  era arcane_empire has a skirmisher to validate  
+FAIL  era gunpowder_age lists four distinct units  ['pike_guard', 'arquebusier', 'bombard_crew']
+ok    era gunpowder_age fields one unit per declared role
+FAIL  era gunpowder_age costs increase melee to siege  
+FAIL  era gunpowder_age has a skirmisher to validate  
+FAIL  era industrial_age lists four distinct units  ['bayonet_trooper', 'rifleman', 'steam_tank']
+ok    era industrial_age fields one unit per declared role
+FAIL  era industrial_age costs increase melee to siege  
+FAIL  era industrial_age has a skirmisher to validate  
+FAIL  era world_war lists four distinct units  ['trench_raider', 'machine_gunner', 'heavy_tank']
+ok    era world_war fields one unit per declared role
+FAIL  era world_war costs increase melee to siege  
+FAIL  era world_war has a skirmisher to validate  
+FAIL  era modern_age lists four distinct units  ['assault_trooper', 'marksman', 'main_battle_tank']
+ok    era modern_age fields one unit per declared role
+FAIL  era modern_age costs increase melee to siege  
+FAIL  era modern_age has a skirmisher to validate  
+FAIL  era near_future lists four distinct units  ['exo_trooper', 'drone_operator', 'mech_walker']
+ok    era near_future fields one unit per declared role
+FAIL  era near_future costs increase melee to siege  
+FAIL  era near_future has a skirmisher to validate  
+FAIL  era cyberpunk lists four distinct units  ['street_samurai', 'netrunner_gunner', 'cyber_brute']
+ok    era cyberpunk fields one unit per declared role
+FAIL  era cyberpunk costs increase melee to siege  
+FAIL  era cyberpunk has a skirmisher to validate  
+FAIL  era orbital lists four distinct units  ['orbital_blade', 'orbital_railgun', 'orbital_colossus']
+ok    era orbital fields one unit per declared role
+FAIL  era orbital costs increase melee to siege  
+FAIL  era orbital has a skirmisher to validate  
+FAIL  era cosmic_age lists four distinct units  ['void_knight', 'star_lancer', 'titan_walker']
+ok    era cosmic_age fields one unit per declared role
+FAIL  era cosmic_age costs increase melee to siege  
+FAIL  era cosmic_age has a skirmisher to validate  
+ok    melee costs increase strictly along the era ladder
+ok    ranged costs increase strictly along the era ladder
+ok    siege costs increase strictly along the era ladder
+{"suite": "roster_fourth_unit", "checks": 57, "failures": 39, "failed": ["four unit rows per era (36)", "four declared roles include skirmisher (['melee', 'ranged', 'siege'])", "four recruitment shortcut keys", "era stone_age lists four distinct units (['club_bearer', 'stone_slinger', 'cave_brute'])", "era stone_age costs increase melee to siege", "era stone_age has a skirmisher to validate", "era mythic_dawn lists four distinct units (['mythic_hoplite', 'mythic_sun_archer', 'mythic_minotaur'])", "era mythic_dawn costs increase melee to siege", "era mythic_dawn has a skirmisher to validate", "era iron_empire lists four distinct units (['shield_legionary', 'iron_archer', 'war_elephant'])", "era iron_empire costs increase melee to siege", "era iron_empire has a skirmisher to validate", "era arcane_empire lists four distinct units (['arcane_paladin', 'arcane_alchemist', 'arcane_automaton'])", "era arcane_empire costs increase melee to siege", "era arcane_empire has a skirmisher to validate", "era gunpowder_age lists four distinct units (['pike_guard', 'arquebusier', 'bombard_crew'])", "era gunpowder_age costs increase melee to siege", "era gunpowder_age has a skirmisher to validate", "era industrial_age lists four distinct units (['bayonet_trooper', 'rifleman', 'steam_tank'])", "era industrial_age costs increase melee to siege", "era industrial_age has a skirmisher to validate", "era world_war lists four distinct units (['trench_raider', 'machine_gunner', 'heavy_tank'])", "era world_war costs increase melee to siege", "era world_war has a skirmisher to validate", "era modern_age lists four distinct units (['assault_trooper', 'marksman', 'main_battle_tank'])", "era modern_age costs increase melee to siege", "era modern_age has a skirmisher to validate", "era near_future lists four distinct units (['exo_trooper', 'drone_operator', 'mech_walker'])", "era near_future costs increase melee to siege", "era near_future has a skirmisher to validate", "era cyberpunk lists four distinct units (['street_samurai', 'netrunner_gunner', 'cyber_brute'])", "era cyberpunk costs increase melee to siege", "era cyberpunk has a skirmisher to validate", "era orbital lists four distinct units (['orbital_blade', 'orbital_railgun', 'orbital_colossus'])", "era orbital costs increase melee to siege", "era orbital has a skirmisher to validate", "era cosmic_age lists four distinct units (['void_knight', 'star_lancer', 'titan_walker'])", "era cosmic_age costs increase melee to siege", "era cosmic_age has a skirmisher to validate"], "status": "FAIL"}

@@ -1,0 +1,546 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ok    issue-170 data loads without errors
+ok    issue-170 twelve eras are declared
+ok    issue-170 era 0 roster is exactly 4 units
+ok    issue-170 era 0 roster is the era's declared units
+ok    issue-170 era 0 roster holds no earlier-era unit
+ok    issue-170 era 0 offers exactly 3 turret choices
+ok    issue-170 era 0 turret choices are the era's declared turrets
+ok    issue-170 era 0 primary turret is its first choice
+ok    issue-170 era 1 roster is exactly 4 units
+ok    issue-170 era 1 roster is the era's declared units
+ok    issue-170 era 1 roster holds no earlier-era unit
+ok    issue-170 era 1 offers exactly 3 turret choices
+ok    issue-170 era 1 turret choices are the era's declared turrets
+ok    issue-170 era 1 primary turret is its first choice
+ok    issue-170 era 2 roster is exactly 4 units
+ok    issue-170 era 2 roster is the era's declared units
+ok    issue-170 era 2 roster holds no earlier-era unit
+ok    issue-170 era 2 offers exactly 3 turret choices
+ok    issue-170 era 2 turret choices are the era's declared turrets
+ok    issue-170 era 2 primary turret is its first choice
+ok    issue-170 era 3 roster is exactly 4 units
+ok    issue-170 era 3 roster is the era's declared units
+ok    issue-170 era 3 roster holds no earlier-era unit
+ok    issue-170 era 3 offers exactly 3 turret choices
+ok    issue-170 era 3 turret choices are the era's declared turrets
+ok    issue-170 era 3 primary turret is its first choice
+ok    issue-170 era 4 roster is exactly 4 units
+ok    issue-170 era 4 roster is the era's declared units
+ok    issue-170 era 4 roster holds no earlier-era unit
+ok    issue-170 era 4 offers exactly 3 turret choices
+ok    issue-170 era 4 turret choices are the era's declared turrets
+ok    issue-170 era 4 primary turret is its first choice
+ok    issue-170 era 5 roster is exactly 4 units
+ok    issue-170 era 5 roster is the era's declared units
+ok    issue-170 era 5 roster holds no earlier-era unit
+ok    issue-170 era 5 offers exactly 3 turret choices
+ok    issue-170 era 5 turret choices are the era's declared turrets
+ok    issue-170 era 5 primary turret is its first choice
+ok    issue-170 era 6 roster is exactly 4 units
+ok    issue-170 era 6 roster is the era's declared units
+ok    issue-170 era 6 roster holds no earlier-era unit
+ok    issue-170 era 6 offers exactly 3 turret choices
+ok    issue-170 era 6 turret choices are the era's declared turrets
+ok    issue-170 era 6 primary turret is its first choice
+ok    issue-170 era 7 roster is exactly 4 units
+ok    issue-170 era 7 roster is the era's declared units
+ok    issue-170 era 7 roster holds no earlier-era unit
+ok    issue-170 era 7 offers exactly 3 turret choices
+ok    issue-170 era 7 turret choices are the era's declared turrets
+ok    issue-170 era 7 primary turret is its first choice
+ok    issue-170 era 8 roster is exactly 4 units
+ok    issue-170 era 8 roster is the era's declared units
+ok    issue-170 era 8 roster holds no earlier-era unit
+ok    issue-170 era 8 offers exactly 3 turret choices
+ok    issue-170 era 8 turret choices are the era's declared turrets
+ok    issue-170 era 8 primary turret is its first choice
+ok    issue-170 era 9 roster is exactly 4 units
+ok    issue-170 era 9 roster is the era's declared units
+ok    issue-170 era 9 roster holds no earlier-era unit
+ok    issue-170 era 9 offers exactly 3 turret choices
+ok    issue-170 era 9 turret choices are the era's declared turrets
+ok    issue-170 era 9 primary turret is its first choice
+ok    issue-170 era 10 roster is exactly 4 units
+ok    issue-170 era 10 roster is the era's declared units
+ok    issue-170 era 10 roster holds no earlier-era unit
+ok    issue-170 era 10 offers exactly 3 turret choices
+ok    issue-170 era 10 turret choices are the era's declared turrets
+ok    issue-170 era 10 primary turret is its first choice
+ok    issue-170 era 11 roster is exactly 4 units
+ok    issue-170 era 11 roster is the era's declared units
+ok    issue-170 era 11 roster holds no earlier-era unit
+ok    issue-170 era 11 offers exactly 3 turret choices
+ok    issue-170 era 11 turret choices are the era's declared turrets
+ok    issue-170 era 11 primary turret is its first choice
+ok    issue-170 unit shortcuts are exactly 1/2/3/4
+ok    issue-170 turret shortcuts are exactly Q/W/T
+ok    walk era 0 side 0 trainable set is exactly its era's 4 units
+ok    walk era 0 side 0 turret choices are exactly its era's 3 turrets
+ok    walk era 0 side 0 offer is 4 units + 3 turrets
+ok    walk era 0 side 1 trainable set is exactly its era's 4 units
+ok    walk era 0 side 1 turret choices are exactly its era's 3 turrets
+ok    walk era 0 side 1 offer is 4 units + 3 turrets
+ok    walk era 0 HUD shows exactly the current era's 4 unit cards
+ok    walk era 0 HUD card keys are 1/2/3/4
+ok    walk era 0 HUD shows exactly the current era's 3 turret choices
+ok    walk era 0 HUD turret keys are Q/W/T
+ok    walk era 0 snapshot reports the exact-era offer
+ok    issue-170 keys 1/2/3/4 train the era's four cards in bar order
+ok    issue-170 key Q buys the primary turret choice
+ok    issue-170 key W buys the second turret choice
+ok    issue-170 walk era 0 player queues a current-era unit
+ok    issue-170 walk era 0 enemy queues a current-era unit
+ok    issue-170 enemy buys turret choice 1
+ok    issue-170 walk era 0 player turrets standing before advance
+ok    issue-170 walk era 0 enemy turrets standing before advance
+ok    issue-170 advance from era 0 succeeds
+ok    issue-170 advance 0->1 advancing side is in the new era
+ok    issue-170 advance 0->1 no earlier-era unit remains on the field on either side
+ok    issue-170 advance 0->1 queued earlier-era orders are gone on both sides
+ok    issue-170 advance 0->1 side 0 queued orders refunded in full
+ok    issue-170 advance 0->1 side 1 queued orders refunded in full
+ok    issue-170 advance 0->1 era-clear removed both field units
+ok    issue-170 advance 0->1 era-clear dropped every queued earlier-era order
+ok    issue-170 advance 0->1 built turrets stay standing on both sides
+ok    issue-170 advance 0->1 standing turrets are exactly the earlier purchases
+ok    issue-170 advance 0->1 new era unit is trainable immediately after advance
+ok    issue-170 advance 0->1 previous era unit is no longer trainable
+ok    issue-170 advance 0->1 non-advancing side keeps its era and can retrain it
+ok    issue-170 advance 0->1 offer side 0 trainable set is exactly its era's 4 units
+ok    issue-170 advance 0->1 offer side 0 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 0->1 offer side 0 offer is 4 units + 3 turrets
+ok    issue-170 advance 0->1 offer side 1 trainable set is exactly its era's 4 units
+ok    issue-170 advance 0->1 offer side 1 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 0->1 offer side 1 offer is 4 units + 3 turrets
+ok    issue-170 advance 0->1 offer HUD shows exactly the current era's 4 unit cards
+ok    issue-170 advance 0->1 offer HUD card keys are 1/2/3/4
+ok    issue-170 advance 0->1 offer HUD shows exactly the current era's 3 turret choices
+ok    issue-170 advance 0->1 offer HUD turret keys are Q/W/T
+ok    issue-170 advance 0->1 offer snapshot reports the exact-era offer
+ok    walk era 1 side 0 trainable set is exactly its era's 4 units
+ok    walk era 1 side 0 turret choices are exactly its era's 3 turrets
+ok    walk era 1 side 0 offer is 4 units + 3 turrets
+ok    walk era 1 side 1 trainable set is exactly its era's 4 units
+ok    walk era 1 side 1 turret choices are exactly its era's 3 turrets
+ok    walk era 1 side 1 offer is 4 units + 3 turrets
+ok    walk era 1 HUD shows exactly the current era's 4 unit cards
+ok    walk era 1 HUD card keys are 1/2/3/4
+ok    walk era 1 HUD shows exactly the current era's 3 turret choices
+ok    walk era 1 HUD turret keys are Q/W/T
+ok    walk era 1 snapshot reports the exact-era offer
+ok    issue-170 walk era 1 player queues a current-era unit
+ok    issue-170 walk era 1 enemy queues a current-era unit
+ok    issue-170 player buys turret choice 2
+ok    issue-170 enemy buys turret choice 0
+ok    issue-170 walk era 1 player turrets standing before advance
+ok    issue-170 walk era 1 enemy turrets standing before advance
+ok    issue-170 advance from era 1 succeeds
+ok    issue-170 advance 1->2 advancing side is in the new era
+ok    issue-170 advance 1->2 no earlier-era unit remains on the field on either side
+ok    issue-170 advance 1->2 queued earlier-era orders are gone on both sides
+ok    issue-170 advance 1->2 side 0 queued orders refunded in full
+ok    issue-170 advance 1->2 side 1 queued orders refunded in full
+ok    issue-170 advance 1->2 era-clear removed both field units
+ok    issue-170 advance 1->2 era-clear dropped every queued earlier-era order
+ok    issue-170 advance 1->2 built turrets stay standing on both sides
+ok    issue-170 advance 1->2 standing turrets are exactly the earlier purchases
+ok    issue-170 advance 1->2 new era unit is trainable immediately after advance
+ok    issue-170 advance 1->2 previous era unit is no longer trainable
+ok    issue-170 advance 1->2 non-advancing side keeps its era and can retrain it
+ok    issue-170 advance 1->2 offer side 0 trainable set is exactly its era's 4 units
+ok    issue-170 advance 1->2 offer side 0 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 1->2 offer side 0 offer is 4 units + 3 turrets
+ok    issue-170 advance 1->2 offer side 1 trainable set is exactly its era's 4 units
+ok    issue-170 advance 1->2 offer side 1 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 1->2 offer side 1 offer is 4 units + 3 turrets
+ok    issue-170 advance 1->2 offer HUD shows exactly the current era's 4 unit cards
+ok    issue-170 advance 1->2 offer HUD card keys are 1/2/3/4
+ok    issue-170 advance 1->2 offer HUD shows exactly the current era's 3 turret choices
+ok    issue-170 advance 1->2 offer HUD turret keys are Q/W/T
+ok    issue-170 advance 1->2 offer snapshot reports the exact-era offer
+ok    walk era 2 side 0 trainable set is exactly its era's 4 units
+ok    walk era 2 side 0 turret choices are exactly its era's 3 turrets
+ok    walk era 2 side 0 offer is 4 units + 3 turrets
+ok    walk era 2 side 1 trainable set is exactly its era's 4 units
+ok    walk era 2 side 1 turret choices are exactly its era's 3 turrets
+ok    walk era 2 side 1 offer is 4 units + 3 turrets
+ok    walk era 2 HUD shows exactly the current era's 4 unit cards
+ok    walk era 2 HUD card keys are 1/2/3/4
+ok    walk era 2 HUD shows exactly the current era's 3 turret choices
+ok    walk era 2 HUD turret keys are Q/W/T
+ok    walk era 2 snapshot reports the exact-era offer
+ok    issue-170 walk era 2 player queues a current-era unit
+ok    issue-170 walk era 2 enemy queues a current-era unit
+ok    issue-170 enemy buys turret choice 2
+ok    issue-170 walk era 2 player turrets standing before advance
+ok    issue-170 walk era 2 enemy turrets standing before advance
+ok    issue-170 advance from era 2 succeeds
+ok    issue-170 advance 2->3 advancing side is in the new era
+ok    issue-170 advance 2->3 no earlier-era unit remains on the field on either side
+ok    issue-170 advance 2->3 queued earlier-era orders are gone on both sides
+ok    issue-170 advance 2->3 side 0 queued orders refunded in full
+ok    issue-170 advance 2->3 side 1 queued orders refunded in full
+ok    issue-170 advance 2->3 era-clear removed both field units
+ok    issue-170 advance 2->3 era-clear dropped every queued earlier-era order
+ok    issue-170 advance 2->3 built turrets stay standing on both sides
+ok    issue-170 advance 2->3 standing turrets are exactly the earlier purchases
+ok    issue-170 advance 2->3 new era unit is trainable immediately after advance
+ok    issue-170 advance 2->3 previous era unit is no longer trainable
+ok    issue-170 advance 2->3 non-advancing side keeps its era and can retrain it
+ok    issue-170 advance 2->3 offer side 0 trainable set is exactly its era's 4 units
+ok    issue-170 advance 2->3 offer side 0 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 2->3 offer side 0 offer is 4 units + 3 turrets
+ok    issue-170 advance 2->3 offer side 1 trainable set is exactly its era's 4 units
+ok    issue-170 advance 2->3 offer side 1 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 2->3 offer side 1 offer is 4 units + 3 turrets
+ok    issue-170 advance 2->3 offer HUD shows exactly the current era's 4 unit cards
+ok    issue-170 advance 2->3 offer HUD card keys are 1/2/3/4
+ok    issue-170 advance 2->3 offer HUD shows exactly the current era's 3 turret choices
+ok    issue-170 advance 2->3 offer HUD turret keys are Q/W/T
+ok    issue-170 advance 2->3 offer snapshot reports the exact-era offer
+ok    walk era 3 side 0 trainable set is exactly its era's 4 units
+ok    walk era 3 side 0 turret choices are exactly its era's 3 turrets
+ok    walk era 3 side 0 offer is 4 units + 3 turrets
+ok    walk era 3 side 1 trainable set is exactly its era's 4 units
+ok    walk era 3 side 1 turret choices are exactly its era's 3 turrets
+ok    walk era 3 side 1 offer is 4 units + 3 turrets
+ok    walk era 3 HUD shows exactly the current era's 4 unit cards
+ok    walk era 3 HUD card keys are 1/2/3/4
+ok    walk era 3 HUD shows exactly the current era's 3 turret choices
+ok    walk era 3 HUD turret keys are Q/W/T
+ok    walk era 3 snapshot reports the exact-era offer
+ok    issue-170 walk era 3 player queues a current-era unit
+ok    issue-170 walk era 3 enemy queues a current-era unit
+ok    issue-170 walk era 3 player turrets standing before advance
+ok    issue-170 walk era 3 enemy turrets standing before advance
+ok    issue-170 advance from era 3 succeeds
+ok    issue-170 advance 3->4 advancing side is in the new era
+ok    issue-170 advance 3->4 no earlier-era unit remains on the field on either side
+ok    issue-170 advance 3->4 queued earlier-era orders are gone on both sides
+ok    issue-170 advance 3->4 side 0 queued orders refunded in full
+ok    issue-170 advance 3->4 side 1 queued orders refunded in full
+ok    issue-170 advance 3->4 era-clear removed both field units
+ok    issue-170 advance 3->4 era-clear dropped every queued earlier-era order
+ok    issue-170 advance 3->4 built turrets stay standing on both sides
+ok    issue-170 advance 3->4 standing turrets are exactly the earlier purchases
+ok    issue-170 advance 3->4 new era unit is trainable immediately after advance
+ok    issue-170 advance 3->4 previous era unit is no longer trainable
+ok    issue-170 advance 3->4 non-advancing side keeps its era and can retrain it
+ok    issue-170 advance 3->4 offer side 0 trainable set is exactly its era's 4 units
+ok    issue-170 advance 3->4 offer side 0 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 3->4 offer side 0 offer is 4 units + 3 turrets
+ok    issue-170 advance 3->4 offer side 1 trainable set is exactly its era's 4 units
+ok    issue-170 advance 3->4 offer side 1 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 3->4 offer side 1 offer is 4 units + 3 turrets
+ok    issue-170 advance 3->4 offer HUD shows exactly the current era's 4 unit cards
+ok    issue-170 advance 3->4 offer HUD card keys are 1/2/3/4
+ok    issue-170 advance 3->4 offer HUD shows exactly the current era's 3 turret choices
+ok    issue-170 advance 3->4 offer HUD turret keys are Q/W/T
+ok    issue-170 advance 3->4 offer snapshot reports the exact-era offer
+ok    walk era 4 side 0 trainable set is exactly its era's 4 units
+ok    walk era 4 side 0 turret choices are exactly its era's 3 turrets
+ok    walk era 4 side 0 offer is 4 units + 3 turrets
+ok    walk era 4 side 1 trainable set is exactly its era's 4 units
+ok    walk era 4 side 1 turret choices are exactly its era's 3 turrets
+ok    walk era 4 side 1 offer is 4 units + 3 turrets
+ok    walk era 4 HUD shows exactly the current era's 4 unit cards
+ok    walk era 4 HUD card keys are 1/2/3/4
+ok    walk era 4 HUD shows exactly the current era's 3 turret choices
+ok    walk era 4 HUD turret keys are Q/W/T
+ok    walk era 4 snapshot reports the exact-era offer
+ok    issue-170 walk era 4 player queues a current-era unit
+ok    issue-170 walk era 4 enemy queues a current-era unit
+ok    issue-170 walk era 4 player turrets standing before advance
+ok    issue-170 walk era 4 enemy turrets standing before advance
+ok    issue-170 advance from era 4 succeeds
+ok    issue-170 advance 4->5 advancing side is in the new era
+ok    issue-170 advance 4->5 no earlier-era unit remains on the field on either side
+ok    issue-170 advance 4->5 queued earlier-era orders are gone on both sides
+ok    issue-170 advance 4->5 side 0 queued orders refunded in full
+ok    issue-170 advance 4->5 side 1 queued orders refunded in full
+ok    issue-170 advance 4->5 era-clear removed both field units
+ok    issue-170 advance 4->5 era-clear dropped every queued earlier-era order
+ok    issue-170 advance 4->5 built turrets stay standing on both sides
+ok    issue-170 advance 4->5 standing turrets are exactly the earlier purchases
+ok    issue-170 advance 4->5 new era unit is trainable immediately after advance
+ok    issue-170 advance 4->5 previous era unit is no longer trainable
+ok    issue-170 advance 4->5 non-advancing side keeps its era and can retrain it
+ok    issue-170 advance 4->5 offer side 0 trainable set is exactly its era's 4 units
+ok    issue-170 advance 4->5 offer side 0 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 4->5 offer side 0 offer is 4 units + 3 turrets
+ok    issue-170 advance 4->5 offer side 1 trainable set is exactly its era's 4 units
+ok    issue-170 advance 4->5 offer side 1 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 4->5 offer side 1 offer is 4 units + 3 turrets
+ok    issue-170 advance 4->5 offer HUD shows exactly the current era's 4 unit cards
+ok    issue-170 advance 4->5 offer HUD card keys are 1/2/3/4
+ok    issue-170 advance 4->5 offer HUD shows exactly the current era's 3 turret choices
+ok    issue-170 advance 4->5 offer HUD turret keys are Q/W/T
+ok    issue-170 advance 4->5 offer snapshot reports the exact-era offer
+ok    walk era 5 side 0 trainable set is exactly its era's 4 units
+ok    walk era 5 side 0 turret choices are exactly its era's 3 turrets
+ok    walk era 5 side 0 offer is 4 units + 3 turrets
+ok    walk era 5 side 1 trainable set is exactly its era's 4 units
+ok    walk era 5 side 1 turret choices are exactly its era's 3 turrets
+ok    walk era 5 side 1 offer is 4 units + 3 turrets
+ok    walk era 5 HUD shows exactly the current era's 4 unit cards
+ok    walk era 5 HUD card keys are 1/2/3/4
+ok    walk era 5 HUD shows exactly the current era's 3 turret choices
+ok    walk era 5 HUD turret keys are Q/W/T
+ok    walk era 5 snapshot reports the exact-era offer
+ok    issue-170 walk era 5 player queues a current-era unit
+ok    issue-170 walk era 5 enemy queues a current-era unit
+ok    issue-170 walk era 5 player turrets standing before advance
+ok    issue-170 walk era 5 enemy turrets standing before advance
+ok    issue-170 advance from era 5 succeeds
+ok    issue-170 advance 5->6 advancing side is in the new era
+ok    issue-170 advance 5->6 no earlier-era unit remains on the field on either side
+ok    issue-170 advance 5->6 queued earlier-era orders are gone on both sides
+ok    issue-170 advance 5->6 side 0 queued orders refunded in full
+ok    issue-170 advance 5->6 side 1 queued orders refunded in full
+ok    issue-170 advance 5->6 era-clear removed both field units
+ok    issue-170 advance 5->6 era-clear dropped every queued earlier-era order
+ok    issue-170 advance 5->6 built turrets stay standing on both sides
+ok    issue-170 advance 5->6 standing turrets are exactly the earlier purchases
+ok    issue-170 advance 5->6 new era unit is trainable immediately after advance
+ok    issue-170 advance 5->6 previous era unit is no longer trainable
+ok    issue-170 advance 5->6 non-advancing side keeps its era and can retrain it
+ok    issue-170 advance 5->6 offer side 0 trainable set is exactly its era's 4 units
+ok    issue-170 advance 5->6 offer side 0 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 5->6 offer side 0 offer is 4 units + 3 turrets
+ok    issue-170 advance 5->6 offer side 1 trainable set is exactly its era's 4 units
+ok    issue-170 advance 5->6 offer side 1 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 5->6 offer side 1 offer is 4 units + 3 turrets
+ok    issue-170 advance 5->6 offer HUD shows exactly the current era's 4 unit cards
+ok    issue-170 advance 5->6 offer HUD card keys are 1/2/3/4
+ok    issue-170 advance 5->6 offer HUD shows exactly the current era's 3 turret choices
+ok    issue-170 advance 5->6 offer HUD turret keys are Q/W/T
+ok    issue-170 advance 5->6 offer snapshot reports the exact-era offer
+ok    walk era 6 side 0 trainable set is exactly its era's 4 units
+ok    walk era 6 side 0 turret choices are exactly its era's 3 turrets
+ok    walk era 6 side 0 offer is 4 units + 3 turrets
+ok    walk era 6 side 1 trainable set is exactly its era's 4 units
+ok    walk era 6 side 1 turret choices are exactly its era's 3 turrets
+ok    walk era 6 side 1 offer is 4 units + 3 turrets
+ok    walk era 6 HUD shows exactly the current era's 4 unit cards
+ok    walk era 6 HUD card keys are 1/2/3/4
+ok    walk era 6 HUD shows exactly the current era's 3 turret choices
+ok    walk era 6 HUD turret keys are Q/W/T
+ok    walk era 6 snapshot reports the exact-era offer
+ok    issue-170 walk era 6 player queues a current-era unit
+ok    issue-170 walk era 6 enemy queues a current-era unit
+ok    issue-170 walk era 6 player turrets standing before advance
+ok    issue-170 walk era 6 enemy turrets standing before advance
+ok    issue-170 advance from era 6 succeeds
+ok    issue-170 advance 6->7 advancing side is in the new era
+ok    issue-170 advance 6->7 no earlier-era unit remains on the field on either side
+ok    issue-170 advance 6->7 queued earlier-era orders are gone on both sides
+ok    issue-170 advance 6->7 side 0 queued orders refunded in full
+ok    issue-170 advance 6->7 side 1 queued orders refunded in full
+ok    issue-170 advance 6->7 era-clear removed both field units
+ok    issue-170 advance 6->7 era-clear dropped every queued earlier-era order
+ok    issue-170 advance 6->7 built turrets stay standing on both sides
+ok    issue-170 advance 6->7 standing turrets are exactly the earlier purchases
+ok    issue-170 advance 6->7 new era unit is trainable immediately after advance
+ok    issue-170 advance 6->7 previous era unit is no longer trainable
+ok    issue-170 advance 6->7 non-advancing side keeps its era and can retrain it
+ok    issue-170 advance 6->7 offer side 0 trainable set is exactly its era's 4 units
+ok    issue-170 advance 6->7 offer side 0 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 6->7 offer side 0 offer is 4 units + 3 turrets
+ok    issue-170 advance 6->7 offer side 1 trainable set is exactly its era's 4 units
+ok    issue-170 advance 6->7 offer side 1 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 6->7 offer side 1 offer is 4 units + 3 turrets
+ok    issue-170 advance 6->7 offer HUD shows exactly the current era's 4 unit cards
+ok    issue-170 advance 6->7 offer HUD card keys are 1/2/3/4
+ok    issue-170 advance 6->7 offer HUD shows exactly the current era's 3 turret choices
+ok    issue-170 advance 6->7 offer HUD turret keys are Q/W/T
+ok    issue-170 advance 6->7 offer snapshot reports the exact-era offer
+ok    walk era 7 side 0 trainable set is exactly its era's 4 units
+ok    walk era 7 side 0 turret choices are exactly its era's 3 turrets
+ok    walk era 7 side 0 offer is 4 units + 3 turrets
+ok    walk era 7 side 1 trainable set is exactly its era's 4 units
+ok    walk era 7 side 1 turret choices are exactly its era's 3 turrets
+ok    walk era 7 side 1 offer is 4 units + 3 turrets
+ok    walk era 7 HUD shows exactly the current era's 4 unit cards
+ok    walk era 7 HUD card keys are 1/2/3/4
+ok    walk era 7 HUD shows exactly the current era's 3 turret choices
+ok    walk era 7 HUD turret keys are Q/W/T
+ok    walk era 7 snapshot reports the exact-era offer
+ok    issue-170 walk era 7 player queues a current-era unit
+ok    issue-170 walk era 7 enemy queues a current-era unit
+ok    issue-170 walk era 7 player turrets standing before advance
+ok    issue-170 walk era 7 enemy turrets standing before advance
+ok    issue-170 advance from era 7 succeeds
+ok    issue-170 advance 7->8 advancing side is in the new era
+ok    issue-170 advance 7->8 no earlier-era unit remains on the field on either side
+ok    issue-170 advance 7->8 queued earlier-era orders are gone on both sides
+ok    issue-170 advance 7->8 side 0 queued orders refunded in full
+ok    issue-170 advance 7->8 side 1 queued orders refunded in full
+ok    issue-170 advance 7->8 era-clear removed both field units
+ok    issue-170 advance 7->8 era-clear dropped every queued earlier-era order
+ok    issue-170 advance 7->8 built turrets stay standing on both sides
+ok    issue-170 advance 7->8 standing turrets are exactly the earlier purchases
+ok    issue-170 advance 7->8 new era unit is trainable immediately after advance
+ok    issue-170 advance 7->8 previous era unit is no longer trainable
+ok    issue-170 advance 7->8 non-advancing side keeps its era and can retrain it
+ok    issue-170 advance 7->8 offer side 0 trainable set is exactly its era's 4 units
+ok    issue-170 advance 7->8 offer side 0 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 7->8 offer side 0 offer is 4 units + 3 turrets
+ok    issue-170 advance 7->8 offer side 1 trainable set is exactly its era's 4 units
+ok    issue-170 advance 7->8 offer side 1 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 7->8 offer side 1 offer is 4 units + 3 turrets
+ok    issue-170 advance 7->8 offer HUD shows exactly the current era's 4 unit cards
+ok    issue-170 advance 7->8 offer HUD card keys are 1/2/3/4
+ok    issue-170 advance 7->8 offer HUD shows exactly the current era's 3 turret choices
+ok    issue-170 advance 7->8 offer HUD turret keys are Q/W/T
+ok    issue-170 advance 7->8 offer snapshot reports the exact-era offer
+ok    walk era 8 side 0 trainable set is exactly its era's 4 units
+ok    walk era 8 side 0 turret choices are exactly its era's 3 turrets
+ok    walk era 8 side 0 offer is 4 units + 3 turrets
+ok    walk era 8 side 1 trainable set is exactly its era's 4 units
+ok    walk era 8 side 1 turret choices are exactly its era's 3 turrets
+ok    walk era 8 side 1 offer is 4 units + 3 turrets
+ok    walk era 8 HUD shows exactly the current era's 4 unit cards
+ok    walk era 8 HUD card keys are 1/2/3/4
+ok    walk era 8 HUD shows exactly the current era's 3 turret choices
+ok    walk era 8 HUD turret keys are Q/W/T
+ok    walk era 8 snapshot reports the exact-era offer
+ok    issue-170 walk era 8 player queues a current-era unit
+ok    issue-170 walk era 8 enemy queues a current-era unit
+ok    issue-170 walk era 8 player turrets standing before advance
+ok    issue-170 walk era 8 enemy turrets standing before advance
+ok    issue-170 advance from era 8 succeeds
+ok    issue-170 advance 8->9 advancing side is in the new era
+ok    issue-170 advance 8->9 no earlier-era unit remains on the field on either side
+ok    issue-170 advance 8->9 queued earlier-era orders are gone on both sides
+ok    issue-170 advance 8->9 side 0 queued orders refunded in full
+ok    issue-170 advance 8->9 side 1 queued orders refunded in full
+ok    issue-170 advance 8->9 era-clear removed both field units
+ok    issue-170 advance 8->9 era-clear dropped every queued earlier-era order
+ok    issue-170 advance 8->9 built turrets stay standing on both sides
+ok    issue-170 advance 8->9 standing turrets are exactly the earlier purchases
+ok    issue-170 advance 8->9 new era unit is trainable immediately after advance
+ok    issue-170 advance 8->9 previous era unit is no longer trainable
+ok    issue-170 advance 8->9 non-advancing side keeps its era and can retrain it
+ok    issue-170 advance 8->9 offer side 0 trainable set is exactly its era's 4 units
+ok    issue-170 advance 8->9 offer side 0 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 8->9 offer side 0 offer is 4 units + 3 turrets
+ok    issue-170 advance 8->9 offer side 1 trainable set is exactly its era's 4 units
+ok    issue-170 advance 8->9 offer side 1 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 8->9 offer side 1 offer is 4 units + 3 turrets
+ok    issue-170 advance 8->9 offer HUD shows exactly the current era's 4 unit cards
+ok    issue-170 advance 8->9 offer HUD card keys are 1/2/3/4
+ok    issue-170 advance 8->9 offer HUD shows exactly the current era's 3 turret choices
+ok    issue-170 advance 8->9 offer HUD turret keys are Q/W/T
+ok    issue-170 advance 8->9 offer snapshot reports the exact-era offer
+ok    walk era 9 side 0 trainable set is exactly its era's 4 units
+ok    walk era 9 side 0 turret choices are exactly its era's 3 turrets
+ok    walk era 9 side 0 offer is 4 units + 3 turrets
+ok    walk era 9 side 1 trainable set is exactly its era's 4 units
+ok    walk era 9 side 1 turret choices are exactly its era's 3 turrets
+ok    walk era 9 side 1 offer is 4 units + 3 turrets
+ok    walk era 9 HUD shows exactly the current era's 4 unit cards
+ok    walk era 9 HUD card keys are 1/2/3/4
+ok    walk era 9 HUD shows exactly the current era's 3 turret choices
+ok    walk era 9 HUD turret keys are Q/W/T
+ok    walk era 9 snapshot reports the exact-era offer
+ok    issue-170 walk era 9 player queues a current-era unit
+ok    issue-170 walk era 9 enemy queues a current-era unit
+ok    issue-170 walk era 9 player turrets standing before advance
+ok    issue-170 walk era 9 enemy turrets standing before advance
+ok    issue-170 advance from era 9 succeeds
+ok    issue-170 advance 9->10 advancing side is in the new era
+ok    issue-170 advance 9->10 no earlier-era unit remains on the field on either side
+ok    issue-170 advance 9->10 queued earlier-era orders are gone on both sides
+ok    issue-170 advance 9->10 side 0 queued orders refunded in full
+ok    issue-170 advance 9->10 side 1 queued orders refunded in full
+ok    issue-170 advance 9->10 era-clear removed both field units
+ok    issue-170 advance 9->10 era-clear dropped every queued earlier-era order
+ok    issue-170 advance 9->10 built turrets stay standing on both sides
+ok    issue-170 advance 9->10 standing turrets are exactly the earlier purchases
+ok    issue-170 advance 9->10 new era unit is trainable immediately after advance
+ok    issue-170 advance 9->10 previous era unit is no longer trainable
+ok    issue-170 advance 9->10 non-advancing side keeps its era and can retrain it
+ok    issue-170 advance 9->10 offer side 0 trainable set is exactly its era's 4 units
+ok    issue-170 advance 9->10 offer side 0 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 9->10 offer side 0 offer is 4 units + 3 turrets
+ok    issue-170 advance 9->10 offer side 1 trainable set is exactly its era's 4 units
+ok    issue-170 advance 9->10 offer side 1 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 9->10 offer side 1 offer is 4 units + 3 turrets
+ok    issue-170 advance 9->10 offer HUD shows exactly the current era's 4 unit cards
+ok    issue-170 advance 9->10 offer HUD card keys are 1/2/3/4
+ok    issue-170 advance 9->10 offer HUD shows exactly the current era's 3 turret choices
+ok    issue-170 advance 9->10 offer HUD turret keys are Q/W/T
+ok    issue-170 advance 9->10 offer snapshot reports the exact-era offer
+ok    walk era 10 side 0 trainable set is exactly its era's 4 units
+ok    walk era 10 side 0 turret choices are exactly its era's 3 turrets
+ok    walk era 10 side 0 offer is 4 units + 3 turrets
+ok    walk era 10 side 1 trainable set is exactly its era's 4 units
+ok    walk era 10 side 1 turret choices are exactly its era's 3 turrets
+ok    walk era 10 side 1 offer is 4 units + 3 turrets
+ok    walk era 10 HUD shows exactly the current era's 4 unit cards
+ok    walk era 10 HUD card keys are 1/2/3/4
+ok    walk era 10 HUD shows exactly the current era's 3 turret choices
+ok    walk era 10 HUD turret keys are Q/W/T
+ok    walk era 10 snapshot reports the exact-era offer
+ok    issue-170 walk era 10 player queues a current-era unit
+ok    issue-170 walk era 10 enemy queues a current-era unit
+ok    issue-170 walk era 10 player turrets standing before advance
+ok    issue-170 walk era 10 enemy turrets standing before advance
+ok    issue-170 advance from era 10 succeeds
+ok    issue-170 advance 10->11 advancing side is in the new era
+ok    issue-170 advance 10->11 no earlier-era unit remains on the field on either side
+ok    issue-170 advance 10->11 queued earlier-era orders are gone on both sides
+ok    issue-170 advance 10->11 side 0 queued orders refunded in full
+ok    issue-170 advance 10->11 side 1 queued orders refunded in full
+ok    issue-170 advance 10->11 era-clear removed both field units
+ok    issue-170 advance 10->11 era-clear dropped every queued earlier-era order
+ok    issue-170 advance 10->11 built turrets stay standing on both sides
+ok    issue-170 advance 10->11 standing turrets are exactly the earlier purchases
+ok    issue-170 advance 10->11 new era unit is trainable immediately after advance
+ok    issue-170 advance 10->11 previous era unit is no longer trainable
+ok    issue-170 advance 10->11 non-advancing side keeps its era and can retrain it
+ok    issue-170 advance 10->11 offer side 0 trainable set is exactly its era's 4 units
+ok    issue-170 advance 10->11 offer side 0 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 10->11 offer side 0 offer is 4 units + 3 turrets
+ok    issue-170 advance 10->11 offer side 1 trainable set is exactly its era's 4 units
+ok    issue-170 advance 10->11 offer side 1 turret choices are exactly its era's 3 turrets
+ok    issue-170 advance 10->11 offer side 1 offer is 4 units + 3 turrets
+ok    issue-170 advance 10->11 offer HUD shows exactly the current era's 4 unit cards
+ok    issue-170 advance 10->11 offer HUD card keys are 1/2/3/4
+ok    issue-170 advance 10->11 offer HUD shows exactly the current era's 3 turret choices
+ok    issue-170 advance 10->11 offer HUD turret keys are Q/W/T
+ok    issue-170 advance 10->11 offer snapshot reports the exact-era offer
+ok    walk era 11 side 0 trainable set is exactly its era's 4 units
+ok    walk era 11 side 0 turret choices are exactly its era's 3 turrets
+ok    walk era 11 side 0 offer is 4 units + 3 turrets
+ok    walk era 11 side 1 trainable set is exactly its era's 4 units
+ok    walk era 11 side 1 turret choices are exactly its era's 3 turrets
+ok    walk era 11 side 1 offer is 4 units + 3 turrets
+ok    walk era 11 HUD shows exactly the current era's 4 unit cards
+ok    walk era 11 HUD card keys are 1/2/3/4
+ok    walk era 11 HUD shows exactly the current era's 3 turret choices
+ok    walk era 11 HUD turret keys are Q/W/T
+ok    walk era 11 snapshot reports the exact-era offer
+ok    issue-170 walk era 11 player queues a current-era unit
+ok    issue-170 walk era 11 enemy queues a current-era unit
+ok    issue-170 walk era 11 player turrets standing before advance
+ok    issue-170 walk era 11 enemy turrets standing before advance
+ok    issue-170 mirror queues
+ok    issue-170 mirror queues
+ok    issue-170 mirror player buys turret choice 2
+ok    issue-170 mirror enemy buys turret choice 0
+ok    issue-170 mirror enemy advance succeeds
+ok    issue-170 mirror (enemy advances 0->1) clears both sides' earlier-era field units
+ok    issue-170 mirror (enemy advances 0->1) clears both sides' earlier-era queues
+ok    issue-170 mirror (enemy advances 0->1) both queues refunded in full
+ok    issue-170 mirror (enemy advances 0->1) built turrets stay standing
+ok    issue-170 mirror (enemy advances 0->1) enemy's new era units trainable immediately
+ok    issue-170 mirror (enemy advances 0->1) player keeps era 0 offer until it advances
+ok    issue-170 mirror (enemy advances 0->1) stale queued order is refunded, never spawned
+{"checks":539,"failed":[],"failures":0,"status":"PASS","suite":"era_roster"}
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

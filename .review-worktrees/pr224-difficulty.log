@@ -1,0 +1,65 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ok    the game data loads
+ok    REQ-G04 the ladder has five tiers
+ok    REQ-G04 docs/GAME_DESIGN_SPEC.md §3 states five tiers
+ok    REQ-G04 the spec's five names are the five this suite expects
+ok    REQ-G04 every tier has its own id
+ok    REQ-G04 Easy says what it is
+ok    REQ-G04 Easy carries no parenthesised hint
+ok    REQ-G04 every tier has its own id
+ok    REQ-G04 Normal says what it is
+ok    REQ-G04 Normal carries no parenthesised hint
+ok    REQ-G04 every tier has its own id
+ok    REQ-G04 Harder says what it is
+ok    REQ-G04 Harder carries no parenthesised hint
+ok    REQ-G04 every tier has its own id
+ok    REQ-G04 Nightmare says what it is
+ok    REQ-G04 Nightmare carries no parenthesised hint
+ok    REQ-G04 every tier has its own id
+ok    REQ-G04 Impossible says what it is
+ok    REQ-G04 Impossible carries no parenthesised hint
+ok    REQ-G04 the data names the tiers in the spec's order
+ok    REQ-G04 the internal tier ids survive the display rename
+ok    REQ-G04 the declared default tier exists
+ok    REQ-G04 docs/factory/BETA_DECISIONS.md states the locked default tier
+ok    REQ-G04 the locked tier number and the locked tier name agree
+ok    REQ-G04 a new match starts on the locked Tier 3
+ok    REQ-G04 the ladder gets harder rung by rung, not sideways
+ok    REQ-G04 Nightmare and Impossible read the player, defend and spend their special
+ok    REQ-G04 Easy does not counter, so the bottom of the ladder is a real floor
+ok    REQ-G04 Impossible leaves nothing to chance
+ok    REQ-G04 a match runs at Easy and says so
+ok    REQ-G04 the tier id is the one that was asked for
+ok    REQ-G04 a match runs at Normal and says so
+ok    REQ-G04 the tier id is the one that was asked for
+ok    REQ-G04 a match runs at Harder and says so
+ok    REQ-G04 the tier id is the one that was asked for
+ok    REQ-G04 a match runs at Nightmare and says so
+ok    REQ-G04 the tier id is the one that was asked for
+ok    REQ-G04 a match runs at Impossible and says so
+ok    REQ-G04 the tier id is the one that was asked for
+ok    REQ-G04 an unknown tier falls back to the declared default
+ok    REQ-G02 a tier replays exactly
+ok    REQ-G04 two tiers do not play the same match
+ok    REQ-G04 the ladder does not touch the player's income
+ok    REQ-G04 the ladder moves the AI's economy
+ok    REQ-G04 Easy is beatable by basic play
+ok    REQ-G04 Impossible is not beaten by the same basic play
+ok    REQ-G04 one-role spam does not beat Impossible
+ok    REQ-G04 one-role spam does not beat Nightmare either
+ok    REQ-G04 the same play keeps its own base healthier on Easy than on Impossible
+ok    REQ-G04 the same play leaves the AI's base standing on Impossible and not on Easy
+ok    REQ-G04 Easy never fires an era special
+ok    REQ-G04 Impossible fires the era special it is given
+ok    REQ-G04 every scripted match reaches its own ending
+ok    REQ-G04 a match on the default tier reaches its own ending
+ok    REQ-G04 the default tier is decided by a base falling, not by the clock
+ok    REQ-G04 no match on the default tier is decided by the time limit alone
+ok    REQ-G04 the default tier resolves inside the 10-15 minute (600-900 s) target band
+ok    REQ-G04 the player reaches Era 1 partway through a default-tier match
+ok    REQ-G04 both sides fight on the default tier instead of walking past each other
+ok    REQ-G04 both sides climb the era ladder on the default tier (issue #25)
+{"checks":60,"default_tier":{"decided_by_the_time_limit":0,"pacing_target_seconds":[600.0,900.0],"rows":[{"decided_by_the_time_limit":false,"enemy_base":5317,"enemy_era":11,"era_one_seconds":0.77,"player_base":0,"player_era":9,"result":"defeat","seconds":687.97,"seed":11},{"decided_by_the_time_limit":false,"enemy_base":5317,"enemy_era":11,"era_one_seconds":0.77,"player_base":0,"player_era":9,"result":"defeat","seconds":657.98,"seed":23},{"decided_by_the_time_limit":false,"enemy_base":5317,"enemy_era":11,"era_one_seconds":0.77,"player_base":0,"player_era":9,"result":"defeat","seconds":677.63,"seed":37},{"decided_by_the_time_limit":false,"enemy_base":5317,"enemy_era":11,"era_one_seconds":0.77,"player_base":0,"player_era":9,"result":"defeat","seconds":648.08,"seed":41},{"decided_by_the_time_limit":false,"enemy_base":3199,"enemy_era":11,"era_one_seconds":0.77,"player_base":0,"player_era":11,"result":"defeat","seconds":749.25,"seed":59}],"seconds_max":749.25,"seconds_min":648.08,"seeds":[11,23,37,41,59],"tier":"veteran","time_limit_seconds":1080.0,"what":"a whole match on the default tier, naive script, in simulated seconds"},"failed":[],"failures":0,"status":"PASS","suite":"difficulty"}
+WARNING: 16 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

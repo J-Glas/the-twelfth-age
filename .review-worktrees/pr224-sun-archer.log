@@ -1,0 +1,84 @@
+ok    the Sun Archer row exists
+ok    the Sun Archer is the Mythic Dawn ranged unit
+ok    the Sun Archer declares a preferred_target
+ok    the preferred target is a declared armour class
+ok    fire beats the preferred armour class cloth
+ok    fire is wasted on plate, so the counter has a cost
+ok    fire is wasted on shielded, so the counter has a cost
+ok    _acquire_target reads the declared preferred_target
+ok    _acquire_target reads the preference bonus from the data
+ok    _spawn_unit copies preferred_target from the unit row
+ok    no unit id is hard-coded in battle.gd; the role lives in data
+ok    the preference bonus outranks any in-range gap but not reach itself
+ok    among the ranged units exactly the Sun Archer declares a preferred target
+ok    one ranged unit in each of the twelve eras
+ok    stone_slinger does not share the Sun Archer's preference
+ok    iron_archer does not share the Sun Archer's preference
+ok    arcane_alchemist does not share the Sun Archer's preference
+ok    arquebusier does not share the Sun Archer's preference
+ok    rifleman does not share the Sun Archer's preference
+ok    machine_gunner does not share the Sun Archer's preference
+ok    marksman does not share the Sun Archer's preference
+ok    drone_operator does not share the Sun Archer's preference
+ok    netrunner_gunner does not share the Sun Archer's preference
+ok    orbital_railgun does not share the Sun Archer's preference
+ok    star_lancer does not share the Sun Archer's preference
+ok    bone_runner declares a preference only because it is a skirmisher
+ok    bone_runner prefers a declared armour class
+ok    pierce beats bone_runner's preferred armour class cloth
+ok    bone_runner's attack type is resisted somewhere, so its counter has a cost
+ok    mythic_peltast declares a preference only because it is a skirmisher
+ok    mythic_peltast prefers a declared armour class
+ok    pierce beats mythic_peltast's preferred armour class cloth
+ok    mythic_peltast's attack type is resisted somewhere, so its counter has a cost
+ok    iron_velite declares a preference only because it is a skirmisher
+ok    iron_velite prefers a declared armour class
+ok    pierce beats iron_velite's preferred armour class cloth
+ok    iron_velite's attack type is resisted somewhere, so its counter has a cost
+ok    arcane_duelist declares a preference only because it is a skirmisher
+ok    arcane_duelist prefers a declared armour class
+ok    pierce beats arcane_duelist's preferred armour class cloth
+ok    arcane_duelist's attack type is resisted somewhere, so its counter has a cost
+ok    dragoon_raider declares a preference only because it is a skirmisher
+ok    dragoon_raider prefers a declared armour class
+ok    pierce beats dragoon_raider's preferred armour class cloth
+ok    dragoon_raider's attack type is resisted somewhere, so its counter has a cost
+ok    industrial_sapper declares a preference only because it is a skirmisher
+ok    industrial_sapper prefers a declared armour class
+ok    pierce beats industrial_sapper's preferred armour class cloth
+ok    industrial_sapper's attack type is resisted somewhere, so its counter has a cost
+ok    recon_scout declares a preference only because it is a skirmisher
+ok    recon_scout prefers a declared armour class
+ok    pierce beats recon_scout's preferred armour class cloth
+ok    recon_scout's attack type is resisted somewhere, so its counter has a cost
+ok    spec_ops_infiltrator declares a preference only because it is a skirmisher
+ok    spec_ops_infiltrator prefers a declared armour class
+ok    pierce beats spec_ops_infiltrator's preferred armour class cloth
+ok    spec_ops_infiltrator's attack type is resisted somewhere, so its counter has a cost
+ok    jump_trooper declares a preference only because it is a skirmisher
+ok    jump_trooper prefers a declared armour class
+ok    energy beats jump_trooper's preferred armour class shielded
+ok    jump_trooper's attack type is resisted somewhere, so its counter has a cost
+ok    chrome_stalker declares a preference only because it is a skirmisher
+ok    chrome_stalker prefers a declared armour class
+ok    energy beats chrome_stalker's preferred armour class shielded
+ok    chrome_stalker's attack type is resisted somewhere, so its counter has a cost
+ok    orbital_interceptor declares a preference only because it is a skirmisher
+ok    orbital_interceptor prefers a declared armour class
+ok    energy beats orbital_interceptor's preferred armour class shielded
+ok    orbital_interceptor's attack type is resisted somewhere, so its counter has a cost
+ok    cosmic_phantom declares a preference only because it is a skirmisher
+ok    cosmic_phantom prefers a declared armour class
+ok    energy beats cosmic_phantom's preferred armour class shielded
+ok    cosmic_phantom's attack type is resisted somewhere, so its counter has a cost
+ok    the Alchemist stays the anti-pack splash answer
+ok    the Railgun stays the extreme-reach single-target answer
+ok    the Sun Archer cannot siege: its splash radius is zero
+ok    the Sun Archer fires over the melee front line
+ok    the Sun Archer is the fragile one: lowest sustained DPS of its era and of every ranged unit from its era on, it trades damage for the counter and the kite
+ok    the Sun Archer declares a kite radius inside its own firing range
+ok    exactly the first three eras' ranged units kite, radius inside range
+ok    _unit_think retreats from a closing enemy via _kite_threat
+ok    _kite_threat reads the declared kite radius, so the trait is a data edit
+ok    _spawn_unit copies kite_radius from the unit row
+{"suite": "sun_archer_role", "checks": 83, "failures": 0, "failed": [], "status": "PASS"}

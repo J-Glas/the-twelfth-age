@@ -1,0 +1,72 @@
+ok    game/project.godot exists
+ok    project.godot sets main_menu.tscn as the boot entry scene
+ok    project.godot declares a build version
+ok    game/scenes/main_menu.tscn exists
+ok    game/scenes/battle.tscn exists
+ok    game/scenes/credits.tscn exists
+ok    main_menu.gd dispatches --smoke to SelfTest.run_smoke
+ok    selftest.gd wires --smoke flag parsed
+ok    selftest.gd wires --smoke-seconds option parsed
+ok    selftest.gd wires --smoke-seed option parsed
+ok    selftest.gd wires --smoke-out option parsed
+ok    selftest.gd wires run_smoke entry point defined
+ok    selftest.gd wires default difficulty tier loaded
+ok    battle.gd defines command/lifecycle method setup()
+ok    battle.gd defines command/lifecycle method step()
+ok    battle.gd defines command/lifecycle method pan_camera()
+ok    battle.gd defines command/lifecycle method train_unit()
+ok    battle.gd defines command/lifecycle method cancel_queued()
+ok    battle.gd defines command/lifecycle method buy_turret()
+ok    battle.gd defines command/lifecycle method sell_turret()
+ok    battle.gd defines command/lifecycle method upgrade_base()
+ok    battle.gd defines command/lifecycle method use_special()
+ok    battle.gd defines command/lifecycle method can_advance_era()
+ok    battle.gd defines command/lifecycle method advance_era()
+ok    battle.gd defines command/lifecycle method toggle_pause()
+ok    battle.gd defines command/lifecycle method restart()
+ok    battle.gd defines command/lifecycle method snapshot()
+ok    game/data/balance.json loads as a JSON object
+ok    game/data/ages.json loads as a JSON object
+ok    game/data/units.json loads as a JSON object
+ok    game/data/structures.json loads as a JSON object
+ok    game/data/specials.json loads as a JSON object
+ok    balance.json declares a valid default difficulty tier
+ok    ages.json declares 12 locked eras
+ok    units.json declares 4 units per era
+ok    structures.json declares 3 turret choices per era
+ok    ages.json era stone_age declares 3 turret choices
+ok    ages.json era mythic_dawn declares 3 turret choices
+ok    ages.json era iron_empire declares 3 turret choices
+ok    ages.json era arcane_empire declares 3 turret choices
+ok    ages.json era gunpowder_age declares 3 turret choices
+ok    ages.json era industrial_age declares 3 turret choices
+ok    ages.json era world_war declares 3 turret choices
+ok    ages.json era modern_age declares 3 turret choices
+ok    ages.json era near_future declares 3 turret choices
+ok    ages.json era cyberpunk declares 3 turret choices
+ok    ages.json era orbital declares 3 turret choices
+ok    ages.json era cosmic_age declares 3 turret choices
+ok    specials.json declares one special per era
+ok    starting supplies fund an opening unit and turret
+ok    headless --import exits 0
+ok    headless --import log carries no error entries
+exec  /usr/local/bin/godot --headless --path game -- --smoke --smoke-seconds=45.0 --smoke-seed=20261209 --smoke-out=/opt/agentops/work/trees/task-473/.review-worktrees/pr224/reports/_smoke_boot/20261216T231450Z/engine_verdict.json
+ok    headless --smoke exits 0 (no crash)
+FAIL  live --smoke log carries no ERROR/FATAL/SCRIPT ERROR entries  ERROR: art: res://assets/structures/base_stone_age.png is missing; the field or HUD falls back to a drawn shape; ERROR: art: res://assets/structures/base_stone_age_orange.png is missing; the field or HUD falls back to a drawn shape; ERROR: art: res://assets/structures/base_stone_orange.png is missing; the field or HUD falls back to a drawn shape; ERROR: art: res://assets/battlefield/field_stone_age.png is missing; the field or HUD falls back to a drawn shape; ERROR: art: res://assets/battlefield/mid_stone_age.png is missing; the field or HUD falls back to a drawn shape
+ok    live --smoke emitted structured SMOKE trace lines
+ok    live --smoke reported smoke_boot PASS
+ok    live --smoke simulated time advanced
+ok    live --smoke executed simulation ticks
+ok    live --smoke trained at least one player unit
+ok    live --smoke exercised command pan_camera
+ok    live --smoke exercised command train_unit
+ok    live --smoke exercised command cancel_queued
+ok    live --smoke exercised command buy_turret
+ok    live --smoke exercised command toggle_pause
+ok    live --smoke exercised command restart
+ok    live --smoke exercised command sell_turret
+ok    live --smoke exercised command use_special
+ok    live --smoke exercised command upgrade_base
+ok    live --smoke exercised era-advance check or advance
+log artifact: reports/_smoke_boot/20261216T231450Z/smoke_boot.log
+{"suite": "smoke_boot", "issue": 10, "timestamp_utc": "2026-12-16T23:14:50.667461+00:00", "platform": "Linux-6.12.121+deb13-amd64-x86_64-with-glibc2.41", "mode": "live", "engine": "/usr/local/bin/godot", "engine_boot_status": "FAIL", "seconds_limit": 45.0, "seed": 20261209, "wall_seconds": 39.029, "checks": 69, "failures": 1, "failed": ["live --smoke log carries no ERROR/FATAL/SCRIPT ERROR entries (ERROR: art: res://assets/structures/base_stone_age.png is missing; the field or HUD falls back to a drawn shape; ERROR: art: res://assets/structures/base_stone_age_orange.png is missing; the field or HUD falls back to a drawn shape; ERROR: art: res://assets/structures/base_stone_orange.png is missing; the field or HUD falls back to a drawn shape; ERROR: art: res://assets/battlefield/field_stone_age.png is missing; the field or HUD falls back to a drawn shape; ERROR: art: res://assets/battlefield/mid_stone_age.png is missing; the field or HUD falls back to a drawn shape)"], "static": {"default_difficulty": "veteran", "eras": 12, "units": 48, "structures": 36, "specials": 12, "starting_supplies": 150.0}, "command": ["/usr/local/bin/godot", "--headless", "--path", "game", "--", "--smoke", "--smoke-seconds=45.0", "--smoke-seed=20261209", "--smoke-out=/opt/agentops/work/trees/task-473/.review-worktrees/pr224/reports/_smoke_boot/20261216T231450Z/engine_verdict.json"], "trace": ["SMOKE boot entry=main_menu seed=20261209 seconds_limit=45.0", "SMOKE match_start difficulty=veteran era=0 supplies=150", "SMOKE cmd pan_camera before=640.0 mid=760.0 after=640.0", "SMOKE cmd train_unit unit=cave_brute", "SMOKE cmd cancel_queued order_id=2", "SMOKE cmd buy_turret turrets=1", "SMOKE cmd toggle_pause verified=true", "SMOKE cmd advance_era_check ok=false reason=not enough experience t=2.27", "SMOKE cmd sell_turret t=4.52", "SMOKE cmd use_special t=4.52", "SMOKE cmd advance_era ok=true era=1 t=4.52", "SMOKE cmd advance_era ok=true era=2 t=5.27", "SMOKE tick t=10.00 era=2 supplies=63 xp=187.7 units=0 enemy_units=1", "SMOKE tick t=20.00 era=2 supplies=124 xp=187.7 units=0 enemy_units=4", "SMOKE cmd upgrade_base t=29.27", "SMOKE tick t=30.02 era=2 supplies=5 xp=187.7 units=0 enemy_units=10", "SMOKE tick t=40.02 era=2 supplies=66 xp=187.7 units=0 enemy_units=12", "SMOKE cmd restart verified=true"], "verdict": {"commands": {"advance_era": 2, "advance_era_check": 1, "buy_turret": 1, "cancel_queued": 1, "pan_camera": 2, "restart": 1, "sell_turret": 1, "toggle_pause": 2, "train_unit": 1, "upgrade_base": 1, "use_special": 1}, "difficulty": "veteran", "ended": false, "enemy_era": 0, "failed": [], "metadata": {"copyright": "The Twelfth Age - Copyright (c) 2026 Jens Glasbrenner. All rights reserved.", "name": "The Twelfth Age", "version": "0.4.0"}, "player_era": 2, "result": "", "seconds_limit": 45.0, "seed": 20261209, "simulated_seconds": 45.02, "status": "PASS", "steps": 2701, "suite": "smoke_boot", "units_trained": 1}, "notes": [], "log_artifact": "reports/_smoke_boot/20261216T231450Z/smoke_boot.log", "report_artifact": "reports/_smoke_boot/20261216T231450Z/report.json", "status": "FAIL"}
