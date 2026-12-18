@@ -547,14 +547,25 @@ class SimBattle:
             return 1.0
         return float(self.tier.get("income_scale", 1.0))
 
+    def _experience_multiplier(self, side: int) -> float:
+        if not self.ai_controlled.get(side, False):
+            return 1.0
+        return float(self.tier.get(
+            "experience_scale", self.tier.get("income_scale", 1.0)))
+
     def _tick_economy(self, delta: float) -> None:
         cap = float(self.balance.get("economy", {}).get("supply_cap", 900))
         g_mult = self._gold_multiplier()
+        passive_xp = float(self.balance.get("economy", {}).get(
+            "passive_experience_per_second", 0.0))
         for side in SIDES:
             rate = float(self.era_row(side).get("supply_per_second", 5.0))
             rate *= self._income_multiplier(side) * g_mult
             econ = self.economy[side]
             econ["supplies"] = min(cap, float(econ["supplies"]) + rate * delta)
+            if passive_xp > 0.0:
+                econ["experience"] = float(econ["experience"]) \
+                    + passive_xp * self._experience_multiplier(side) * delta
             econ["special_cooldown"] = max(0.0, float(econ["special_cooldown"]) - delta)
 
     def _tick_queue(self, delta: float) -> None:

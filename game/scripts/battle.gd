@@ -2433,10 +2433,20 @@ func _drag_start_on_hud(pos: Vector2) -> bool:
 func _tick_economy(delta: float) -> void:
 	var cap := float(data.balance.get("economy", {}).get("supply_cap", 900))
 	var gold_multiplier := _gold_multiplier()
+	# Issue #236: passive XP accrues in simulation time for both sides, even
+	# without a kill -- a floor under era advancement, never a shortcut (the
+	# rate in balance.json puts a passive-only first era-up at ~3 minutes).
+	# step() already refuses paused/ended matches and _process scales delta by
+	# the game speed, so this tick inherits both stops and the speed rule.
+	var passive_xp := float(data.balance.get("economy", {}).get(
+		"passive_experience_per_second", 0.0))
 	for side in SIDES:
 		var rate := float(data.era(era_index(side)).get("supply_per_second", 5.0))
 		rate *= _income_multiplier(side) * gold_multiplier
 		economy[side]["supplies"] = min(cap, supplies(side) + rate * delta)
+		if passive_xp > 0.0:
+			economy[side]["experience"] = experience(side) \
+				+ passive_xp * _experience_multiplier(side) * delta
 		economy[side]["special_cooldown"] = maxf(0.0,
 			float(economy[side].get("special_cooldown", 0.0)) - delta)
 
