@@ -895,10 +895,14 @@ class BalanceSimulation:
         state.special_cooldown = float(row["cooldown"])
         state.specials_fired += 1
         positions = self._compute_special_positions(side, row)
-        if side == 1:
-            self.pending_specials.append(PendingSpecial(side, row, positions, 0.65))
-        else:
-            self._resolve_special(side, row, positions)
+        # Issue #237 mirror: both sides queue the cinematic and damage lands at the impact
+        # moment (build-up + descent from balance.json fx.era_special), at the positions
+        # locked here. The aftermath is presentation only, so the pending entry ends at
+        # impact in the sim - no number in it can change a hit.
+        special_fx = self.data["balance"].get("fx", {}).get("era_special", {})
+        impact_at = float(special_fx.get("buildup_seconds", 1.5)) \
+            + float(special_fx.get("descent_seconds", 2.5))
+        self.pending_specials.append(PendingSpecial(side, row, positions, impact_at))
         return True
 
     def _compute_special_positions(self, side: int, row: dict[str, Any]) -> list[float]:

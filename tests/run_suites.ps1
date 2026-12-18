@@ -25,7 +25,7 @@ param(
                   'difficulty', 'mega_balance', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n', 'era_roster',
                   'era_up', 'keyboard_shortcuts', 'hud_crunch', 'issue232_feedback',
                   'issue232_pixel_candidate', 'duplication', 'roster_fourth_unit', 'turret_mounts',
-                  'turret_balance', 'music')]
+                  'turret_balance', 'music', 'special_cinematic')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -123,7 +123,8 @@ try {
         @('balance', 'roster_fourth_unit', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'i18n', 'era_roster',
           'era_up', 'turret_mounts', 'guide_playtest', 'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'mega_balance', 'package',
           'export', 'soak', 'class_names', 'keyboard_shortcuts', 'hud_crunch',
-          'issue232_feedback', 'issue232_pixel_candidate', 'duplication', 'turret_balance', 'music')
+          'issue232_feedback', 'issue232_pixel_candidate', 'duplication', 'turret_balance', 'music',
+          'special_cinematic')
     } else {
         @($Suite)
     }
@@ -459,6 +460,23 @@ try {
                 }
                 else {
                     $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/turret_mounts.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'special_cinematic' {
+                # Issue #237: the era special cinematic (build-up -> descent -> impact ->
+                # aftermath, 5-10 s at 1x, damage at impact only, both sides).
+                $harness = Join-Path $root 'game/tests/special_cinematic.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"special_cinematic","status":"BLOCKED","checks":1,"detail":"game/tests/special_cinematic.gd does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/special_cinematic.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
                     $output = $r.Output; $code = $r.Code
                 }
             }
