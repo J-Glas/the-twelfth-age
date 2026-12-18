@@ -119,6 +119,9 @@ class PendingSpecial:
 class SideState:
     supplies: float
     experience: float = 0.0
+    # Issue #236 gate: experience earned in combat, tracked separately so the era
+    # advance can cap its contribution (see _gated_experience).
+    combat_experience: float = 0.0
     era_index: int = 0
     base_upgrades: int = 0
     turrets_bought: int = 0
@@ -646,7 +649,9 @@ class BalanceSimulation:
         dealt = min(scaled, target.health)
         target.health -= scaled
         state = self.sides[attacker_side]
-        state.experience += dealt * float(self.data["balance"]["economy"]["damage_experience_per_point"])
+        dealt_xp = dealt * float(self.data["balance"]["economy"]["damage_experience_per_point"])
+        state.experience += dealt_xp
+        state.combat_experience += dealt_xp
         state.damage_dealt += dealt
         self.sides[target.side].damage_taken += dealt
         if attacker is not None and attacker.kind == "unit":
@@ -660,9 +665,11 @@ class BalanceSimulation:
                     secondary = scaled * 0.6
                     secondary_dealt = min(secondary, other.health)
                     other.health -= secondary
-                    state.experience += secondary_dealt * float(
+                    secondary_xp = secondary_dealt * float(
                         self.data["balance"]["economy"]["damage_experience_per_point"]
                     )
+                    state.experience += secondary_xp
+                    state.combat_experience += secondary_xp
                     state.damage_dealt += secondary_dealt
                     self.sides[other.side].damage_taken += secondary_dealt
                     if attacker is not None and attacker.kind == "unit":
@@ -686,9 +693,11 @@ class BalanceSimulation:
         bounty = target.bounty * float(self.data["balance"]["economy"]["kill_bounty_multiplier"])
         cap = float(self.data["balance"]["economy"]["supply_cap"])
         state.supplies = min(cap, state.supplies + bounty)
-        state.experience += target.bounty * float(
+        kill_xp = target.bounty * float(
             self.data["balance"]["economy"]["kill_experience_fraction"]
         )
+        state.experience += kill_xp
+        state.combat_experience += kill_xp
         state.kills += 1
         if attacker is not None and attacker.kind == "unit":
             state.kills_by_unit[attacker.unit_id] += 1
@@ -830,12 +839,23 @@ class BalanceSimulation:
     def _next_era_available(self, side: int) -> bool:
         return self.sides[side].era_index + 1 < len(self.data["ages"]["eras"])
 
+    def _gated_experience(self, state: SideState, threshold: float) -> float:
+        # Issue #236 gate (owner fix 2026-12-18): combat XP counts toward the next
+        # era advance only up to `economy.combat_experience_cap_fraction` of its
+        # threshold; the rest must come from passive XP, so fighting alone cannot
+        # rush the first era (a 0.3 cap puts the era-1 floor at (1-0.3)*140/0.8 = 122.5 s).
+        cap_fraction = float(self.data["balance"]["economy"].get(
+            "combat_experience_cap_fraction", 1.0))
+        if cap_fraction >= 1.0:
+            return state.experience
+        return state.experience - max(0.0, state.combat_experience - cap_fraction * threshold)
+
     def _can_advance_era(self, side: int) -> dict[str, Any]:
         if not self._next_era_available(side):
             return {"ok": False, "reason": "final era"}
         state = self.sides[side]
         threshold = float(self.data["ages"]["eras"][state.era_index + 1]["advance_experience"])
-        if state.experience < threshold:
+        if self._gated_experience(state, threshold) < threshold:
             return {"ok": False, "reason": "not enough experience"}
         if self.ended:
             return {"ok": False, "reason": "match over"}
