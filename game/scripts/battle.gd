@@ -817,6 +817,9 @@ func _build_side(side: int) -> void:
 	economy[side] = {
 		"supplies": float(data.balance.get("economy", {}).get("starting_supplies", 150)),
 		"experience": 0.0,
+		# Issue #236 gate: combat-sourced XP, tracked separately so can_advance_era()
+		# can cap its contribution to the next era's threshold.
+		"combat_experience": 0.0,
 		"era_index": era_index,
 		"base_upgrades": 0,
 		"turrets_bought": 0,
@@ -1602,12 +1605,25 @@ func _tick_queue(delta: float) -> void:
 		_notify_queue_changed()
 
 
+func _gated_experience(side: int, threshold: float) -> float:
+	## Issue #236 gate (owner fix 2026-12-18): combat XP counts toward the next era
+	## advance only up to `economy.combat_experience_cap_fraction` of its threshold;
+	## the rest must come from passive XP, so fighting alone cannot rush the first era.
+	var xp := experience(side)
+	var fraction := float(data.balance.get("economy", {}).get(
+		"combat_experience_cap_fraction", 1.0))
+	if fraction < 1.0:
+		xp -= maxf(0.0, float(economy.get(side, {}).get("combat_experience", 0.0))
+			- fraction * threshold)
+	return xp
+
+
 func can_advance_era(side: int) -> Dictionary:
 	## Experience is the whole price (docs/factory/BETA_DECISIONS.md), so the bank is not
 	## consulted: a side that has fought enough climbs, whatever it has spent on the lane.
 	if not _next_era_available(side):
 		return {"ok": false, "reason": "final era"}
-	if experience(side) < era_advance_experience(side):
+	if _gated_experience(side, era_advance_experience(side)) < era_advance_experience(side):
 		return {"ok": false, "reason": "not enough experience"}
 	if ended:
 		return {"ok": false, "reason": "match over"}
@@ -2929,8 +2945,10 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 	var xp_per_point := float(data.balance.get("economy", {}).get(
 		"damage_experience_per_point", 0.5))
 	if economy.has(attacker_side):
-		economy[attacker_side]["experience"] = experience(attacker_side) \
-			+ dealt * xp_per_point * _experience_multiplier(attacker_side)
+		var dealt_xp := dealt * xp_per_point * _experience_multiplier(attacker_side)
+		economy[attacker_side]["experience"] = experience(attacker_side) + dealt_xp
+		economy[attacker_side]["combat_experience"] = float(
+			economy[attacker_side].get("combat_experience", 0.0)) + dealt_xp
 		economy[attacker_side]["damage_dealt"] = float(
 			economy[attacker_side]["damage_dealt"]) + dealt
 	if target.kind == "unit":
@@ -2964,8 +2982,11 @@ func _apply_damage(attacker_side: int, target: Fighter, amount: float,
 				var secondary_dealt: float = min(secondary, e.health)
 				e.health -= secondary
 				if economy.has(attacker_side):
-					economy[attacker_side]["experience"] = experience(attacker_side) \
-						+ secondary_dealt * xp_per_point * _experience_multiplier(attacker_side)
+					var secondary_xp := secondary_dealt * xp_per_point \
+						* _experience_multiplier(attacker_side)
+					economy[attacker_side]["experience"] = experience(attacker_side) + secondary_xp
+					economy[attacker_side]["combat_experience"] = float(
+						economy[attacker_side].get("combat_experience", 0.0)) + secondary_xp
 				if e.health <= 0.0:
 					_kill(e, attacker_side)
 					if ended:
@@ -2995,6 +3016,8 @@ func _kill(target: Fighter, killer_side: int) -> void:
 		var kill_xp: float = float(target.bounty) * fraction \
 			* _experience_multiplier(killer_side)
 		economy[killer_side]["experience"] = experience(killer_side) + kill_xp
+		economy[killer_side]["combat_experience"] = float(
+			economy[killer_side].get("combat_experience", 0.0)) + kill_xp
 		economy[killer_side]["kills"] = int(economy[killer_side]["kills"]) + 1
 		if killer_side == SIDE_PLAYER:
 			_fx.spawn_reward_popup(target, bounty, kill_xp)
