@@ -36,7 +36,10 @@ class PlaytestChecks(unittest.TestCase):
         event = body("hud", "_input")
         self.assertIn("event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]", event)
         self.assertIn("set_input_as_handled()", event)
+        shortcuts = (SCRIPTS / "keyboard_shortcuts.gd").read_text(encoding="utf-8")
+        self.assertIn('"pause": KEY_SPACE', shortcuts)
         self.assertIn('Shortcuts.BINDINGS["pause"]', body("hud", "handle_key_code"))
+        self.assertIn("handle_key_code(code)", body("hud", "_handle_keys"))
 
     def test_turret_repeat_only_after_success(self):
         self.assertRegex(body("hud", "_buy_turret"),
@@ -65,7 +68,7 @@ class PlaytestChecks(unittest.TestCase):
     def test_era_xp_progress_bar_and_card_highlight(self):
         # Issue #17 UX batch: the player status strip carries a visible XP progress bar
         # toward the next era (PR #29's XP-only advance), the hovered/focused unit card is
-        # marked on its face, the pause-sheet key hint matches the exact-era 1-3 roster (issue #170),
+        # marked on its face, the pause-sheet key hint matches the exact-era 1-4 roster (issue #170),
         # and the Sell button says when no turret is mounted.
         hud = (SCRIPTS / "hud.gd").read_text(encoding="utf-8")
         build = body("hud", "_build")
@@ -80,6 +83,7 @@ class PlaytestChecks(unittest.TestCase):
         self.assertIn("func set_active(", card)
         self.assertIn("Pixel.focus_ring", card)
         self.assertIn("1-4 Train", hud)
+        self.assertNotIn("1-3 Train", hud)
         self.assertIn("Q/W/T Turret", hud)
         self.assertNotIn("1-9 Train", hud)
         self.assertIn("No turret is mounted right now.", refresh)

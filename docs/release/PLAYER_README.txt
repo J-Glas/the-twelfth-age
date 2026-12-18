@@ -30,7 +30,7 @@ the larger share of its health wins; nearly equal shares draw.
 Difficulty
 ----------
 The main menu offers Easy, Normal, Harder, Nightmare, and Impossible.
-Harder is the default tier and is preselected for a new match.
+Normal is the default tier and is preselected for a new match.
 
 Current Controls
 ----------------

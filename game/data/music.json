@@ -1,32 +1,155 @@
 {
+ "_about": "Canonical score map and arrangement brief for issue #248. Every playable era resolves to its own original deterministic arrangement; menu, victory and defeat remain separate masters.",
  "eras": {
-  "stone_age": "dawn",
-  "mythic_dawn": "dawn",
-  "iron_empire": "dawn",
-  "arcane_empire": "dawn",
-  "gunpowder_age": "empire",
-  "industrial_age": "empire",
-  "world_war": "empire",
-  "modern_age": "empire",
-  "near_future": "orbit",
-  "cyberpunk": "orbit",
-  "orbital": "orbit",
-  "cosmic_age": "orbit"
+  "stone_age": "stone_age",
+  "mythic_dawn": "mythic_dawn",
+  "iron_empire": "iron_empire",
+  "arcane_empire": "arcane_empire",
+  "gunpowder_age": "gunpowder_age",
+  "industrial_age": "industrial_age",
+  "world_war": "world_war",
+  "modern_age": "modern_age",
+  "near_future": "near_future",
+  "cyberpunk": "cyberpunk",
+  "orbital": "orbital",
+  "cosmic_age": "cosmic_age"
  },
  "progression": [
-  "dawn",
-  "dawn",
-  "dawn",
-  "dawn",
-  "empire",
-  "empire",
-  "empire",
-  "empire",
-  "orbit",
-  "orbit",
-  "orbit",
-  "orbit"
+  "stone_age",
+  "mythic_dawn",
+  "iron_empire",
+  "arcane_empire",
+  "gunpowder_age",
+  "industrial_age",
+  "world_war",
+  "modern_age",
+  "near_future",
+  "cyberpunk",
+  "orbital",
+  "cosmic_age"
  ],
+ "tracks": {
+  "menu": {
+   "bpm": 80,
+   "bars": 16,
+   "level": 0,
+   "lead": "pluck",
+   "character": "Rain-noir pads and a sparse, expressive ember call.",
+   "ending": false
+  },
+  "stone_age": {
+   "bpm": 96,
+   "bars": 16,
+   "level": 0,
+   "lead": "pluck",
+   "character": "Primal skin pulse, breathy lead and open fifths.",
+   "ending": false
+  },
+  "mythic_dawn": {
+   "bpm": 100,
+   "bars": 16,
+   "level": 1,
+   "lead": "reed",
+   "character": "Call-and-response drums with a warm bronze reed.",
+   "ending": false
+  },
+  "iron_empire": {
+   "bpm": 104,
+   "bars": 16,
+   "level": 2,
+   "lead": "horn",
+   "character": "Marching low brass and disciplined martial drums.",
+   "ending": false
+  },
+  "arcane_empire": {
+   "bpm": 108,
+   "bars": 16,
+   "level": 3,
+   "lead": "horn",
+   "character": "Dark horn riff, glass arpeggio and occult minor colour.",
+   "ending": false
+  },
+  "gunpowder_age": {
+   "bpm": 112,
+   "bars": 16,
+   "level": 4,
+   "lead": "horn",
+   "character": "Syncopated field drums and a roughened brass pulse.",
+   "ending": false
+  },
+  "industrial_age": {
+   "bpm": 116,
+   "bars": 16,
+   "level": 5,
+   "lead": "synth",
+   "character": "Steam-driven sequence, distorted bass and iron percussion.",
+   "ending": false
+  },
+  "world_war": {
+   "bpm": 120,
+   "bars": 16,
+   "level": 6,
+   "lead": "horn",
+   "character": "Relentless snare march, low brass and trench-dark harmony.",
+   "ending": false
+  },
+  "modern_age": {
+   "bpm": 124,
+   "bars": 16,
+   "level": 7,
+   "lead": "synth",
+   "character": "Tight electronic kick, bass sequence and cold lead.",
+   "ending": false
+  },
+  "near_future": {
+   "bpm": 128,
+   "bars": 16,
+   "level": 8,
+   "lead": "synth",
+   "character": "Drone-like arpeggio engine under wide detuned pads.",
+   "ending": false
+  },
+  "cyberpunk": {
+   "bpm": 132,
+   "bars": 20,
+   "level": 9,
+   "lead": "synth",
+   "character": "Neon sixteenth-note sequence, sub-bass and noir synth lead.",
+   "ending": false
+  },
+  "orbital": {
+   "bpm": 138,
+   "bars": 20,
+   "level": 10,
+   "lead": "synth",
+   "character": "Wide analog pads, soaring lead and orbital pulse.",
+   "ending": false
+  },
+  "cosmic_age": {
+   "bpm": 144,
+   "bars": 20,
+   "level": 11,
+   "lead": "synth",
+   "character": "The leitmotif at its darkest: dissonant pads, deep sub and relentless arpeggio.",
+   "ending": false
+  },
+  "victory": {
+   "bpm": 112,
+   "bars": 8,
+   "level": 2,
+   "lead": "horn",
+   "character": "The ember call resolves upward over a major chord.",
+   "ending": true
+  },
+  "defeat": {
+   "bpm": 84,
+   "bars": 8,
+   "level": 2,
+   "lead": "horn",
+   "character": "The ember call falls into a low minor cadence.",
+   "ending": true
+  }
+ },
  "menu": "menu",
  "victory": "victory",
  "defeat": "defeat"

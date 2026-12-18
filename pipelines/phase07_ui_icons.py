@@ -73,6 +73,8 @@ def _experience(draw: ImageDraw.ImageDraw, s: int) -> None:
     draw.polygon([(cx, cy - 10), (cx + 3, cy - 3), (cx + 10, cy), (cx + 3, cy + 3),
                   (cx, cy + 10), (cx - 3, cy + 3), (cx - 10, cy), (cx - 3, cy - 3)],
                  fill=PARCHMENT)
+    # Pillow versions disagree about this polygon edge pixel; pin it for reproducible assets.
+    draw.point((cx + 4, cy + 3), fill=PARCHMENT)
 
 
 def _population(draw: ImageDraw.ImageDraw, s: int) -> None:

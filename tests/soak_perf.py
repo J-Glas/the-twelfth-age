@@ -211,7 +211,7 @@ class SimBattle:
     def _resolve_difficulty(self, requested: str) -> None:
         diff_section = self.balance.get("difficulty", {})
         tiers = {t["id"]: t for t in diff_section.get("tiers", [])}
-        chosen = requested if requested in tiers else diff_section.get("default", "veteran")
+        chosen = requested if requested in tiers else diff_section.get("default", "soldier")
         if chosen not in tiers and tiers:
             chosen = next(iter(tiers))
         self.difficulty_id = chosen

@@ -131,6 +131,41 @@ def main() -> int:
     # a fourth body), 3 turret choices and one special per era. Counts derive from the
     # era table so a future ladder change is a data edit plus this one number, not a
     # scatter of magic counts.
+
+    # Issue #240: stable tier ids, owner-ordered resources and an unhandicapped player.
+    difficulty = balance.get("difficulty", {})
+    tiers = difficulty.get("tiers", [])
+    expected = {
+        "initiate": (0.9, 1, "ready", 1.0),
+        "soldier": (1.1, 2, "clustered", 1.0),
+        "veteran": (1.5, 2, "clustered", 1.0),
+        "tactician": (2.0, 2, "clustered", 2.0),
+        "grandmaster": (4.0, 3, "clustered", 4.0),
+    }
+    check(difficulty.get("default") == "soldier", "issue #240 Normal is the default",
+          str(difficulty.get("default")))
+    check([row.get("id") for row in tiers] == list(expected),
+          "issue #240 stable tier ids keep their owner order")
+    for row in tiers:
+        tier_id = row.get("id")
+        income, turrets, special, experience = expected[tier_id]
+        check(float(row.get("income_scale", -1)) == income,
+              f"issue #240 {tier_id} income matches the owner ladder")
+        check(row.get("max_turrets") == turrets,
+              f"issue #240 {tier_id} turret allowance matches the owner ladder")
+        check(row.get("special_policy") == special,
+              f"issue #240 {tier_id} special policy matches the owner ladder")
+        check(float(row.get("experience_scale", 1.0)) == experience,
+              f"issue #240 {tier_id} experience scale matches the owner ladder")
+        check(bool(row.get("blurb")) and bool(row.get("blurb_de")),
+              f"issue #240 {tier_id} has English and German descriptions")
+        if tier_id == "grandmaster":
+            check(row.get("max_era_lead") == 0,
+                  "issue #240 Impossible does not rush eras and clear its army")
+    for row in unit_rows:
+        weight = row.get("population_weight", 1)
+        check(type(weight) is int and weight >= 1,
+              f"{row['id']} has a positive integral population weight", str(weight))
     check(len(eras) == 12, "twelve playable eras", str(len(eras)))
     # Crunch 2026-12-16: four units per era; turret choices remain three.
     check(len(unit_rows) == 4 * len(eras),
@@ -463,6 +498,27 @@ def main() -> int:
 
     roles = {row["role"] for row in unit_rows}
     check({"melee", "ranged"} <= roles, "both melee and ranged units exist", str(roles))
+
+    # --- issue #238: the age 10-12 mega bodies crawl -------------------------------
+    # The current crunch roster has four units per era, so the mega role is the
+    # final-era siege row. Keep the owner IDs here in the test, never in game code.
+    mega_before = {"cyber_brute": 31.0, "orbital_colossus": 30.0, "titan_walker": 29.0}
+    ordinary_speeds = [float(row["move_speed"]) for row in unit_rows
+                       if row["id"] not in mega_before]
+    for unit_id, before in mega_before.items():
+        speed = float(by_id[unit_id]["move_speed"])
+        check(10.0 <= speed <= 13.0,
+              f"{unit_id} stays in the owner's 10-13 mega crawl band", str(speed))
+        check(0.40 <= speed / before <= 0.50,
+              f"{unit_id} moves at 40-50% of its former speed",
+              f"{speed:g} vs {before:g} ({speed / before:.1%})")
+        check(bool(by_id[unit_id].get("heavy_steps", False)),
+              f"{unit_id} declares heavy step feedback")
+        check(float(by_id[unit_id].get("stride_length", 0.0)) > 0.0,
+              f"{unit_id} declares a positive walk stride")
+        check(speed * 1.5 < min(ordinary_speeds),
+              f"{unit_id} remains slower than every ordinary unit by a clear margin",
+              f"{speed:g} vs {min(ordinary_speeds):g}")
 
     # --- structures --------------------------------------------------------------------
     for row in structure_rows:

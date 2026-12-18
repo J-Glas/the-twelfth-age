@@ -22,9 +22,10 @@ param(
     [ValidateSet('all', 'smoke', 'sim', 'balance', 'assets', 'export', 'package', 'duel', 'perf',
                   'soak', 'soak_live', 'probe', 'probe_pause', 'probe_turret', 'probe_xp',
                   'acceptance', 'base_defence', 'controller', 'artq', 'guide', 'guide_playtest',
-                  'difficulty', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n', 'era_roster', 'keyboard_shortcuts',
-                  'hud_crunch', 'issue232_feedback', 'issue232_pixel_candidate', 'duplication', 'roster_fourth_unit',
-                  'turret_mounts', 'special_cinematic')]
+                  'difficulty', 'mega_balance', 'era_feedback', 'sun_archer_role', 'class_names', 'i18n', 'era_roster',
+                  'era_up', 'keyboard_shortcuts', 'hud_crunch', 'issue232_feedback',
+                  'issue232_pixel_candidate', 'duplication', 'roster_fourth_unit', 'turret_mounts',
+                  'turret_balance', 'music', 'special_cinematic')]
     [string]$Suite = 'all',
     # Background by default: no suite may open a window on the owner's desktop. The
     # windowed-render stage of the export check is opt-in through this switch (AGENTS.md).
@@ -78,7 +79,7 @@ try {
     # until Godot has imported it, and a suite that cannot load a frame reads the placeholder
     # instead - which is how a freshly synced roster measured as "no readable face region"
     # until the import ran. The pass is idempotent and cheap when nothing changed.
-    if ((Test-Path $godot) -and ($Suite -eq 'all' -or $Suite -eq 'smoke' -or $Suite -eq 'assets' -or $Suite -eq 'issue232_feedback')) {
+    if ((Test-Path $godot) -and ($Suite -eq 'all' -or $Suite -eq 'smoke' -or $Suite -eq 'assets' -or $Suite -eq 'issue232_feedback' -or $Suite -eq 'music')) {
         Invoke-Native $godot @('--headless', '--path', 'game', '--import') | Out-Null
     }
 
@@ -120,9 +121,10 @@ try {
 
     $suites = if ($Suite -eq 'all') {
         @('balance', 'roster_fourth_unit', 'sun_archer_role', 'assets', 'smoke', 'sim', 'guide', 'i18n', 'era_roster',
-          'turret_mounts', 'guide_playtest', 'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'package',
+          'era_up', 'turret_mounts', 'guide_playtest', 'duel', 'perf', 'probe', 'acceptance', 'difficulty', 'mega_balance', 'package',
           'export', 'soak', 'class_names', 'keyboard_shortcuts', 'hud_crunch',
-          'issue232_feedback', 'issue232_pixel_candidate', 'duplication', 'special_cinematic')
+          'issue232_feedback', 'issue232_pixel_candidate', 'duplication', 'turret_balance', 'music',
+          'special_cinematic')
     } else {
         @($Suite)
     }
@@ -167,7 +169,6 @@ try {
                 $r = Invoke-Native $python @('pipelines/issue232_pixel_grid_candidate.py', '--check')
                 $output = $r.Output; $code = $r.Code
             }
-            }
             'sim' {
                 if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
                 else {
@@ -207,6 +208,10 @@ try {
                 $r = Invoke-Native $python @('tests/balance_check.py')
                 $output = $r.Output; $code = $r.Code
             }
+            'turret_balance' {
+                $r = Invoke-Native $python @('-m', 'unittest', 'tests.test_turret_balance')
+                $output = $r.Output; $code = $r.Code
+            }
             'roster_fourth_unit' {
                 $r = Invoke-Native $python @('tests/roster_fourth_unit_check.py')
                 $output = $r.Output; $code = $r.Code
@@ -242,6 +247,21 @@ try {
                     if ($r.Code -ne 0) { $code = $r.Code }
                 }
             }
+            'music' {
+                $output = @(); $code = 0
+                $r = Invoke-Native $python @('tests/music_check.py')
+                $output += $r.Output
+                if ($r.Code -ne 0) { $code = $r.Code }
+                if (-not (Test-Path $godot)) {
+                    $output += "godot not found: $godot"
+                    if ($code -eq 0) { $code = 127 }
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/music_crossfade.gd')
+                    $output += $r.Output
+                    if ($r.Code -ne 0) { $code = $r.Code }
+                }
+            }
             'duel' {
                 $harness = Join-Path $root 'game/tests/duel.gd'
                 if (-not (Test-Path $harness)) {
@@ -268,7 +288,7 @@ try {
             'difficulty' {
                 # The five-tier ladder (docs/GAME_DESIGN_SPEC.md §3, WP3). Deterministic and
                 # headless: it plays whole scripted matches on every rung and compares the
-                # results, so it is slow by design (four tiers x three seeds x one AI).
+                # results, so it is slow by design (whole matches across five tiers and policies).
                 $harness = Join-Path $root 'game/tests/difficulty.gd'
                 if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
                 elseif (-not (Test-Path $harness)) {
@@ -277,6 +297,18 @@ try {
                 }
                 else {
                     $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/difficulty.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'mega_balance' {
+                $harness = Join-Path $root 'game/tests/mega_balance.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"mega_balance","status":"BLOCKED","checks":1,"detail":"game/tests/mega_balance.gd does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/mega_balance.gd')
                     $output = $r.Output; $code = $r.Code
                 }
             }
@@ -401,6 +433,20 @@ try {
                 }
                 else {
                     $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/era_roster.gd')
+                    $output = $r.Output; $code = $r.Code
+                }
+            }
+            'era_up' {
+                # Issue #235: the era-up celebration banner, enemy warning, persistent
+                # era display and the twelve era symbols (also wired into smoke).
+                $harness = Join-Path $root 'game/tests/era_up_check.gd'
+                if (-not (Test-Path $godot)) { $code = 127; $output += "godot not found: $godot" }
+                elseif (-not (Test-Path $harness)) {
+                    $output = @('{"suite":"era_up","status":"BLOCKED","checks":1,"detail":"game/tests/era_up_check.gd does not exist yet"}')
+                    $code = 3
+                }
+                else {
+                    $r = Invoke-Native $godot @('--headless', '--path', 'game', '--script', 'res://tests/era_up_check.gd')
                     $output = $r.Output; $code = $r.Code
                 }
             }

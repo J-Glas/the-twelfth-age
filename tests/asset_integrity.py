@@ -471,8 +471,10 @@ def main() -> int:
                 check(False, "the generator can derive every portrait from the shipped units",
                       str(exc))
                 faces = {}
-            check(len(faces) == 9,
-                  "the portrait set is exactly the locked 3 eras x 3 roles",
+            declared_units = sum(len(era.get("units", [])) for era in json.loads(
+                (GAME / "data" / "ages.json").read_text(encoding="utf-8")).get("eras", []))
+            check(len(faces) == declared_units,
+                  "the portrait set has one portrait per declared era-roster unit",
                   f"{len(faces)} portrait(s)")
             stale_faces = []
             for relative, payload in sorted(faces.items()):

@@ -10,7 +10,7 @@
   "kill_experience_fraction": 0.6
  },
  "match": {
-  "_about": "Match pacing and endgame rules. Target (docs/factory/BETA_DECISIONS.md, issue #25): default-difficulty (Harder) matches reach Era 1 partway through and resolve on a destroyed base in the 10-15 minute (600-900 s) band. All pacing knobs for this target are centralized in balance.json: time_limit_seconds (1080 s = 18 min hard ceiling), attrition.starts_after_seconds (720 s = 12 min onset), attrition.base_decay_fraction_per_second (0.005), and the default tier's difficulty.tiers[veteran].income_scale (1.18). The XP rates match the golden scenario’s original economy. Attrition alone takes until 920 s to destroy an undamaged base, leaving time for double gold.",
+  "_about": "Match pacing and endgame rules. Target (docs/factory/BETA_DECISIONS.md, issues #25/#240): default-difficulty (Normal) matches reach Era 1 partway through and resolve on a destroyed base in the 10-15 minute (600-900 s) band. All pacing knobs for this target are centralized in balance.json: time_limit_seconds (1080 s = 18 min hard ceiling), attrition.starts_after_seconds (720 s = 12 min onset), attrition.base_decay_fraction_per_second (0.005), and the default tier's difficulty.tiers[soldier].income_scale (1.1). The XP rates match the golden scenario’s original economy. Attrition alone takes until 920 s to destroy an undamaged base, leaving time for double gold.",
   "population_cap": 12,
   "time_limit_seconds": 1080,
   "fixed_timestep_hz": 60,
@@ -50,30 +50,18 @@
   "hud_bottom_panel_height": 128
  },
  "difficulty": {
-  "_about": "The five-tier ladder of docs/GAME_DESIGN_SPEC.md §3, as data. Every tier is the same AI with different *decisions*: no tier multiplies a unit's health or damage, because a harder AI that simply hits harder is a slider and not an opponent. `income_scale` is the one economy knob and it is deliberately small - the honest difference between Easy and Impossible is what they train, when they advance and whether they fire an ability, not that one of them is richer. `counter_aware` makes the policy read the player's composition and answer it through the matrix under `combat`; `special_policy` decides whether an era special is fired at all (`never`), at the first opportunity (`ready`) or only into a cluster worth it (`clustered`); `defensive_turret_seconds` places a turret early when this side's base is being pushed. `hesitation_chance` exists for the reason it always did: two identical policies meeting mid-lane trade units until the time limit, so a small seeded hesitation stops the freeze. The tier names are the spec's, in the spec's order, and tests/difficulty.gd asserts exactly that. `default` is the tier a new match starts on: the owner locked Tier 3 `veteran`, displayed as Harder, in docs/factory/BETA_DECISIONS.md, so it is not the middle rung of a five-rung list that happened to be there. tests/difficulty.gd reads the locked tier out of that file and refuses a default that disagrees with it.",
-  "default": "veteran",
+  "_about": "The five-tier owner ladder (issue #240), as data. Stable ids preserve saved choices; Easy inherits old Normal, Normal inherits old Harder policies at a measured 1.1x resource scale so tactics can win, and Harder requires mixed play. Higher rungs explicitly receive more resources: Nightmare earns 2.0x and Impossible 4.0x the player's income. `experience_scale` is an AI-only XP advantage, never a player penalty. Impossible's `max_era_lead` keeps its rich economy on armies instead of racing eras and clearing its own field. No tier multiplies unit stats. `counter_aware`, `special_policy`, defensive turrets and hesitation shape how that economy is spent.",
+  "default": "soldier",
   "tiers": [
    {
     "id": "initiate",
     "name": "Easy",
-    "blurb": "A patient opponent that trains slowly and never uses an ability.",
-    "think_interval_seconds": 1.3,
-    "hesitation_chance": 0.3,
-    "income_scale": 0.75,
-    "min_army_before_era_up": 5,
-    "turret_after_seconds": 9999.0,
-    "defensive_turret_seconds": 9999.0,
-    "max_turrets": 0,
-    "counter_aware": false,
-    "special_policy": "never"
-   },
-   {
-    "id": "soldier",
-    "name": "Normal",
-    "blurb": "A balanced unit mix and the occasional turret.",
+    "blurb": "A fair fight: 0.9x resources, one turret and an era special when ready.",
+    "blurb_de": "Ein faires Gefecht: 0.9x Ressourcen, ein Turm und ein Spezialangriff, sobald bereit.",
     "think_interval_seconds": 0.95,
     "hesitation_chance": 0.2,
     "income_scale": 0.9,
+    "experience_scale": 1.0,
     "min_army_before_era_up": 4,
     "turret_after_seconds": 150.0,
     "defensive_turret_seconds": 9999.0,
@@ -82,12 +70,30 @@
     "special_policy": "ready"
    },
    {
-    "id": "veteran",
-    "name": "Harder",
-    "blurb": "Builds counters, uses turrets and spends its era special.",
+    "id": "soldier",
+    "name": "Normal",
+    "blurb": "The new default: 1.1x resources, counters, two turrets and a defensive emplacement.",
+    "blurb_de": "Der neue Standard: 1.1x Ressourcen, Konter, zwei Türme und eine Verteidigungsstellung.",
     "think_interval_seconds": 0.75,
     "hesitation_chance": 0.12,
-    "income_scale": 1.18,
+    "income_scale": 1.1,
+    "experience_scale": 1.0,
+    "min_army_before_era_up": 3,
+    "turret_after_seconds": 110.0,
+    "defensive_turret_seconds": 90.0,
+    "max_turrets": 2,
+    "counter_aware": true,
+    "special_policy": "clustered"
+   },
+   {
+    "id": "veteran",
+    "name": "Harder",
+    "blurb": "Tactics required: 1.5x resources, sharp counters and clustered specials punish unit spam.",
+    "blurb_de": "Taktik erforderlich: 1.5x Ressourcen, scharfe Konter und gebündelte Spezialangriffe bestrafen Einheitsspam.",
+    "think_interval_seconds": 0.6,
+    "hesitation_chance": 0.05,
+    "income_scale": 1.5,
+    "experience_scale": 1.0,
     "min_army_before_era_up": 3,
     "turret_after_seconds": 110.0,
     "defensive_turret_seconds": 90.0,
@@ -98,10 +104,12 @@
    {
     "id": "tactician",
     "name": "Nightmare",
-    "blurb": "Reads your composition, saves for the counter-wave and times its advance and its special.",
-    "think_interval_seconds": 0.6,
-    "hesitation_chance": 0.05,
-    "income_scale": 1.5,
+    "blurb": "Overwhelming economy: 2.0x resources plus elite counters and defence.",
+    "blurb_de": "Überlegene Wirtschaft: 2.0x Ressourcen plus Elite-Konter und Verteidigung.",
+    "think_interval_seconds": 0.5,
+    "hesitation_chance": 0.0,
+    "income_scale": 2.0,
+    "experience_scale": 2.0,
     "min_army_before_era_up": 3,
     "turret_after_seconds": 85.0,
     "defensive_turret_seconds": 60.0,
@@ -112,11 +120,14 @@
    {
     "id": "grandmaster",
     "name": "Impossible",
-    "blurb": "Full economy, counter and special discipline: spam one unit and it will answer it.",
-    "think_interval_seconds": 0.5,
+    "blurb": "Almost unwinnable: 4.0x resources with flawless counters, defence and specials.",
+    "blurb_de": "Fast unmöglich: 4.0x Ressourcen mit tadellosen Kontern, Verteidigung und Spezialangriffen.",
+    "think_interval_seconds": 0.4,
     "hesitation_chance": 0.0,
-    "income_scale": 1.6,
+    "income_scale": 4.0,
+    "experience_scale": 4.0,
     "min_army_before_era_up": 2,
+    "max_era_lead": 0,
     "turret_after_seconds": 70.0,
     "defensive_turret_seconds": 45.0,
     "max_turrets": 3,
@@ -136,10 +147,10 @@
   "_about": "AI tuning. The AI uses the same purchase and era rules as the player (D52); only this policy differs. `hesitation_chance` makes two otherwise identical AIs diverge instead of trading units at the exact midpoint until the time limit."
  },
  "animation": {
-  "_about": "Playback speeds for the cycles whose timing is a free choice, as multiples of the manifest's frames_per_second. The attack cycle is deliberately absent: its duration is the unit's own attack_interval, so the swing ends exactly when the unit may strike again (REQ-G05). blend_seconds only fades the outgoing visual frame; it never changes cycle speed or combat timing.",
+  "_about": "Playback speeds for free-timed cycles use multiples of the manifest's frames_per_second. Walk frame rate is derived from move_speed / walk_stride_length so the feet track the ground. The attack cycle is deliberately absent: its duration is the unit's own attack_interval, so the swing ends exactly when the unit may strike again (REQ-G05). blend_seconds only fades the outgoing visual frame; it never changes cycle speed or combat timing.",
   "blend_seconds": 0.12,
   "idle_speed_scale": 0.6,
-  "walk_speed_scale": 1.2,
+  "walk_stride_length": 64,
   "hit_speed_scale": 1.0,
   "death_speed_scale": 0.8
  },
@@ -230,6 +241,24 @@
    "rise": 30.0,
    "pixel": "spark"
   },
+  "era_glitter": {
+   "lifetime_seconds": 0.9,
+   "particles": 6,
+   "radius": 16.0,
+   "spread": 30.0,
+   "rise": 70.0,
+   "brighten": true,
+   "pixel": "spark"
+  },
+  "era_shockwave": {
+   "lifetime_seconds": 0.7,
+   "particles": 1,
+   "radius": 70.0,
+   "spread": 0.0,
+   "rise": 10.0,
+   "brighten": true,
+   "pixel": "ring"
+  },
   "base_upgrade": {
    "lifetime_seconds": 0.65,
    "particles": 1,
@@ -238,9 +267,9 @@
    "rise": 0.0,
    "brighten": true,
    "pixel": "target"
-  }
- },
- "duel": {
+   }
+  },
+  "duel": {
   "_about": "Thresholds the duel matrix is judged against (REQ-G03, REQ-G04, D63). The matrix itself is measured by the `duel` suite; these two numbers are the designer's bar, so they live here and not in the checker.",
   "dominance_ceiling": 0.7,
   "counter_pairs_minimum": 4
@@ -366,13 +395,16 @@
   "upgrade_repair_fraction": 2.0
  },
  "presentation": {
-  "_about": "How long a moment stays on screen (REQ-I04). `era_banner_seconds` is how long the era banner is up before it takes itself away: long enough to read the era's name and blurb, short enough that it is gone before the next fight starts. It is read by the HUD and never by the simulation, so changing it cannot change a match.",
-  "era_banner_seconds": 2.0
+  "_about": "How long a moment stays on screen (REQ-I04, issue #235). `era_banner_seconds` is the standard era-up celebration; `era_banner_late_seconds` is the bigger ages-10-12 spectacle; `era_warning_seconds` is the smaller enemy era-up warning. Read by the HUD only, never by the simulation, so changing one cannot change a match.",
+  "era_banner_seconds": 2.5,
+  "era_banner_late_seconds": 3.2,
+  "era_warning_seconds": 2.0
  },
  "visuals": {
-  "_about": "The visual settings a match starts with. They are options, not rules: the field shakes, flashes and throws dust because these say so, and turning one off changes nothing a hit box, a roll or a health pool depends on (REQ-L04). screen_shake, hit_flash and projectile_trails are on/off; shake_scale and particle_scale multiply, so a player who wants a calmer field can turn the motion down without losing what a hit tells them.",
+  "_about": "The visual settings a match starts with. They are options, not rules: the field shakes, flashes and throws dust because these say so, and turning one off changes nothing a hit box, a roll or a health pool depends on (REQ-L04). screen_shake, hit_flash and projectile_trails are on/off; shake_scale and particle_scale multiply, and heavy_step_shake_px is the subtle mega-footfall impulse, so a player who wants a calmer field can turn the motion down without losing what a hit tells them.",
   "screen_shake": true,
   "shake_scale": 1.0,
+  "heavy_step_shake_px": 0.65,
   "hit_flash": true,
   "projectile_trails": true,
   "particle_scale": 1.0

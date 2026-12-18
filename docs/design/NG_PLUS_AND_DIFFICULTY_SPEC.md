@@ -40,11 +40,11 @@ are listed first because several of them gate the rest of the spec.
   line in `docs/factory/BETA_DECISIONS.md`, and the assertions in
   `game/tests/difficulty.gd`. No AI or balance value changes as part of that rename.
 
-- **OWNER DECISION (D2, resolved by issue #167): Harder is the default grade.**
-  Harder is rung 3 and maps to the stable internal id `veteran`. The locked default therefore
-  stays on Tier 3; only its player-facing name changes. `difficulty.gd` continues to read the
-  locked tier out of `docs/factory/BETA_DECISIONS.md` and compare it with
-  `game/data/balance.json`.
+- **OWNER DECISION (D2, superseded by issue #240): Normal is the default grade.**
+  Normal is rung 2 and maps to the stable internal id `soldier`. Easy inherits the former
+  Normal values; Normal inherits the former Harder values. Nightmare and Impossible receive
+  explicit resource advantages. `difficulty.gd` reads the locked tier out of
+  `docs/factory/BETA_DECISIONS.md` and compares it with `game/data/balance.json`.
 
 - **OWNER DECISION (D3): confirm the NG+ unlock file is consistent with the already-locked
   local-settings persistence.**
@@ -87,15 +87,16 @@ decisions**, never a health or damage multiplier on its units. This is the desig
 already holds (`game/data/balance.json` difficulty `_about`: "a harder AI that simply hits
 harder is a slider and not an opponent"), and this spec keeps it.
 
-The grades map one-to-one onto the five existing tiers so that the rename is a **data edit
-of names only**, not a new system. Any retuning toward the targets below is separate NG+
-scope and is not part of issue #167:
+The grades map one-to-one onto the five existing tiers so saved choices keep their stable
+internal ids. Issue #240 then restaggered their balance: Easy inherits the former Normal,
+Normal inherits the former Harder and is the default, and the upper rungs receive explicit
+resource advantages:
 
 | Grade | Default | Maps to existing tier id | Role |
 | --- | --- | --- | --- |
 | Easy | | `initiate` | A patient floor a new player can beat |
-| Normal | | `soldier` | A balanced opponent |
-| Harder | Standard (default) | `veteran` | The grade a new match starts on (D2) |
+| Normal | Standard (default) | `soldier` | The grade a new match starts on (D2) |
+| Harder | | `veteran` | Tactics required; counters punish unit spam |
 | Nightmare | | `tactician` | Reads composition, punishes overextension |
 | Impossible | | `grandmaster` | Hard to the very end (see below) |
 
@@ -107,24 +108,25 @@ current data is a future balance edit, not part of the rename. **The canonical v
 `game/data/balance.json`; this table is a design target, not a second source of truth**
 (AGENTS.md). The columns are the three axes the issue asks for:
 
-- **AI income** is `income_scale`, the single economy knob, and it moves the **AI side only**
-  (`difficulty.gd` asserts the player's income is untouched across grades).
+- **AI income** is `income_scale`, and **AI experience** is `experience_scale`; both move the
+  **AI side only** (`difficulty.gd` asserts the player's income is untouched across grades).
 - **Reaction time** is `think_interval_seconds` (how often the AI acts) and
   `hesitation_chance` (the seeded chance it holds off).
-- **Unit / composition behaviour** is `min_army_before_era_up`, `counter_aware`,
-  `special_policy`, `max_turrets`, `turret_after_seconds`, and `defensive_turret_seconds`.
+- **Unit / composition behaviour** is `min_army_before_era_up`, `max_era_lead`,
+  `counter_aware`, `special_policy`, `max_turrets`, `turret_after_seconds`, and
+  `defensive_turret_seconds`.
   There is deliberately **no literal unit stat multiplier**: the "unit multiplier" the issue
   asks for is expressed as *what the AI trains, when it advances, and whether it fires an
   ability*, not as a boost to each unit's health or damage. See the note on NG+ below for the
   one place a literal multiplier is even considered, and why it is flagged as new scope.
 
-| Grade (tier id) | `think_interval_seconds` | `hesitation_chance` | `income_scale` | `min_army_before_era_up` | `turret_after_seconds` | `defensive_turret_seconds` | `max_turrets` | `counter_aware` | `special_policy` |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Easy (`initiate`) | 1.3 | 0.30 | 0.75 | 5 | 9999 | 9999 | 0 | false | never |
-| Normal (`soldier`) | 0.95 | 0.20 | 0.90 | 4 | 150 | 9999 | 1 | false | ready |
-| Harder (`veteran`, default) | 0.75 | 0.12 | 1.35 | 3 | 110 | 90 | 2 | true | clustered |
-| Nightmare (`tactician`) | 0.60 | 0.05 | 1.50 | 3 | 85 | 60 | 2 | true | clustered |
-| Impossible (`grandmaster`) | 0.50 | 0.00 | 1.60 | 2 | 70 | 45 | 3 | true | clustered |
+| Grade (tier id) | `think_interval_seconds` | `hesitation_chance` | `income_scale` | `experience_scale` | `min_army_before_era_up` | `max_era_lead` | `turret_after_seconds` | `defensive_turret_seconds` | `max_turrets` | `counter_aware` | `special_policy` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Easy (`initiate`) | 0.95 | 0.20 | 0.90 | 1.00 | 4 | — | 150 | 9999 | 1 | false | ready |
+| Normal (`soldier`, default) | 0.75 | 0.12 | 1.10 | 1.00 | 3 | — | 110 | 90 | 2 | true | clustered |
+| Harder (`veteran`) | 0.60 | 0.05 | 1.50 | 1.00 | 3 | — | 110 | 90 | 2 | true | clustered |
+| Nightmare (`tactician`) | 0.50 | 0.00 | 2.00 | 2.00 | 3 | — | 85 | 60 | 2 | true | clustered |
+| Impossible (`grandmaster`) | 0.40 | 0.00 | 4.00 | 4.00 | 2 | 0 | 70 | 45 | 3 | true | clustered |
 
 **Monotonicity.** Reading Easy to Impossible: `think_interval_seconds` never rises,
 `hesitation_chance` never rises, `income_scale` never falls, `max_turrets` never falls,
@@ -367,7 +369,7 @@ criterion, and a verification method. **The REQ-NG ids below are proposed, not y
 
 | ID (proposed) | Requirement | Acceptance criterion | Verification |
 | --- | --- | --- | --- |
-| REQ-NG01 | Five grades exist, named and ordered as decided | The ladder has exactly five grades in the decided order (D1), with the third as the default (D2) | `difficulty` suite: five tiers, names read from the spec, default is the locked rung |
+| REQ-NG01 | Five grades exist, named and ordered as decided | The ladder has exactly five grades in the decided order (D1), with the second as the default (D2) | `difficulty` suite: five tiers, names read from the spec, default is the locked rung |
 | REQ-NG02 | The ladder is monotone rung by rung | Easy to Impossible: `think_interval_seconds` and `hesitation_chance` non-increasing, `income_scale` and `max_turrets` non-decreasing, `min_army_before_era_up` non-increasing | `difficulty` suite monotonicity check |
 | REQ-NG03 | A grade is a decision, not a health multiplier | The same seed and grade replay to an identical fingerprint; a different grade is a different match; the player's income is identical across grades while the AI's differs | `difficulty` suite determinism and economy checks |
 | REQ-NG04 | Impossible resists weak play to the end | A naive scripted player does not beat Impossible; single-unit spam does not beat Impossible; the match is decided on a base, not the clock | per-grade whole-match sims on seeds 11/23/37 |
@@ -409,7 +411,7 @@ the same family) each scripted player wins.
 | --- | --- | --- |
 | Easy | ~100% | ~100% |
 | Normal | majority (most seeds) | ~100% |
-| Harder (default) | loses (near 0%) | most seeds |
+| Harder | loses (near 0%) | spam loses |
 | Nightmare | loses (0%) | a minority |
 | Impossible | ~0% | a low rate |
 | NG+ AI | ~0% | below the good player's Impossible rate |

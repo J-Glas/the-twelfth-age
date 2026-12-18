@@ -629,7 +629,8 @@
    "turret.starfall_battery.name": "Starfall Battery",
    "turret.starfall_battery.blurb": "Starfall Battery: the Cosmic Age rapid turret choice.",
    "turret.singularity_spire.name": "Singularity Spire",
-   "turret.singularity_spire.blurb": "Singularity Spire: the Cosmic Age heavy turret choice."
+   "turret.singularity_spire.blurb": "Singularity Spire: the Cosmic Age heavy turret choice.",
+   "settings.scroll_speed": "Scroll speed"
   },
   "de": {
    "app.title": "FELDHANDBUCH",
@@ -1255,7 +1256,8 @@
    "turret.starfall_battery.name": "Sternenfallbatterie",
    "turret.starfall_battery.blurb": "Sternenfallbatterie: die rapid-Turmauswahl des Zeitalters Kosmisches Zeitalter.",
    "turret.singularity_spire.name": "Singularitätsspitze",
-   "turret.singularity_spire.blurb": "Singularitätsspitze: die heavy-Turmauswahl des Zeitalters Kosmisches Zeitalter."
+   "turret.singularity_spire.blurb": "Singularitätsspitze: die heavy-Turmauswahl des Zeitalters Kosmisches Zeitalter.",
+   "settings.scroll_speed": "Scroll-Geschwindigkeit"
   }
  }
 }
