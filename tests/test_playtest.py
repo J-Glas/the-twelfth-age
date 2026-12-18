@@ -96,12 +96,13 @@ class PlaytestChecks(unittest.TestCase):
             body("battle", "_resolve_special_strikes"),
         )
         self.assertIn(
-            "_resolve_special_strikes(side, row, positions)\n\tif ended:\n\t\treturn true",
-            body("battle", "use_special"),
+            '_resolve_special_strikes(side, row, entry["positions"])\n'
+            "\tif ended:\n\t\treturn",
+            body("battle", "_impact_special"),
         )
         self.assertIn(
-            '_resolve_special_strikes(side, row, entry["positions"])\n'
-            "\t\t\tif ended:\n\t\t\t\treturn",
+            '_impact_special(entry)\n'
+            "\t\t\t\tif ended:\n\t\t\t\t\treturn",
             body("battle", "_tick_pending_specials"),
         )
         self.assertRegex(body("battle", "_tick_fighters"), r"_turret_think\(f\)\s+if ended:\s+return")

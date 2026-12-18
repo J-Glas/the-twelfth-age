@@ -136,10 +136,10 @@ class BalanceSimulationTest(unittest.TestCase):
             self.data, 7, player_ai=False, enemy_ai=False,
         )
         match.time = 12.0
-        match.sides[0].experience = 90.0
+        match.sides[0].experience = 145.0
         self.assertTrue(match._advance_era(0))
         match.time = 30.0
-        match.sides[0].experience = 320.0
+        match.sides[0].experience = 335.0
         self.assertTrue(match._advance_era(0))
         snapshot = match.snapshot()
         self.assertEqual(snapshot["player_era_one_seconds"], 12.0)

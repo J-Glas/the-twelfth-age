@@ -1308,8 +1308,8 @@ def run_duels(data: dict[str, Any]) -> dict[str, Any]:
             for seed in DUEL_SEEDS:
                 simulation = BalanceSimulation(data, seed, player_ai=False, enemy_ai=False)
                 mid = float(data["balance"]["battlefield"]["width"]) * 0.5
-                mine = simulation.spawn_unit_at(0, a_id, mid - 150.0)
-                theirs = simulation.spawn_unit_at(1, b_id, mid + 150.0)
+                mine = simulation.spawn_unit_at(0, a_id, mid - 100.0)
+                theirs = simulation.spawn_unit_at(1, b_id, mid + 100.0)
                 steps = int(DUEL_SECONDS / DT)
                 for _ in range(steps):
                     simulation.step(DT)
@@ -1377,7 +1377,7 @@ def run_duels(data: dict[str, Any]) -> dict[str, Any]:
             "step_seconds": DT,
             "duel_seconds": DUEL_SECONDS,
             "seeds": list(DUEL_SEEDS),
-            "approach_offset_pixels": 150.0,
+            "approach_offset_pixels": 100.0,
             "note": "One unit per side, both AIs off, no turrets, bases out of reach.",
         },
         "pairings": len(rows),
