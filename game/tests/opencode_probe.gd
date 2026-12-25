@@ -14,7 +14,7 @@ extends SceneTree
 ## failing line is a reproduced defect, not a probe error.
 ##
 ## Run from the clone root:
-##   ..\age-evolution\tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless ^
+##   ..\the-twelfth-age\tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless ^
 ##       --path game --script res://tests/opencode_probe.gd
 ##
 ## This file is a deliverable under research/opencode/acceptance/. The runner copies it

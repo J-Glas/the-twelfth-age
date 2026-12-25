@@ -6,6 +6,10 @@ Canonical balance and tuning numbers live only in `game/data/*.json` and are not
 
 ## [0.1.0-beta] - Unreleased (The Twelfth Age - Open Beta v0.1)
 
+### Changed
+
+- Completed the active-name rebrand cleanup and added an explicit allowance checker for historical records, deterministic seeds, external repositories, and the legacy Windows save directory.
+
 ### Added
 
 - Offline single-player 2D lane-war game built on Godot `4.7.2-stable` (Compatibility renderer) for Windows x64 (`.zip`).

@@ -1,4 +1,4 @@
-# PRODUCT REQUIREMENTS — Age Evolution (prototype)
+# PRODUCT REQUIREMENTS — The Twelfth Age (prototype)
 
 Machine-readable backlog: `docs/BACKLOG.json` (tasks, each mapped to requirements).
 Evidence and current values: `docs/DEV_STATE.json`.

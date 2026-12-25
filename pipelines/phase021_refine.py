@@ -310,7 +310,7 @@ def main():
     sh = sheet(frames)
     sh.save(os.path.join(outdir, f"{a.name}_sheet.png"))
     atlas = {"meta": {"image": f"{a.name}_sheet.png", "size": {"w": sh.width, "h": sh.height},
-                      "app": "age-evolution-phase021", "ground_line": a.cell - GROUND_MARGIN},
+                      "app": "the-twelfth-age-phase021", "ground_line": a.cell - GROUND_MARGIN},
              "frames": {f"frame_{i}": {"frame": {"x": i * a.cell, "y": 0, "w": a.cell, "h": a.cell},
                                        "pivot": {"x": a.cell // 2, "y": a.cell - GROUND_MARGIN}}
                         for i in range(len(frames))},
