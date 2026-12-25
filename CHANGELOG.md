@@ -4,7 +4,24 @@ All notable changes to **The Twelfth Age** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Canonical balance and tuning numbers live only in `game/data/*.json` and are not duplicated here.
 
-## [0.1.0-beta] - Unreleased (The Twelfth Age - Open Beta v0.1)
+## [0.1.0] - Unreleased (The Twelfth Age - Open Beta v0.1)
+
+The SemVer product version is `0.1.0`; `Open Beta v0.1` remains the display and
+packaging label.
+
+### Security and privacy
+
+- Added `SECURITY.md` with private vulnerability reporting and coordinated-disclosure guidance.
+- Removed tracked scratch/probe files, hardened local-state ignores, and redacted workstation-specific paths and internal infrastructure references from active project files.
+- Bounded guide-profile reads to 64 KiB, handled read failures safely, and removed local storage paths from write-error messages.
+- Completed the active-name rebrand cleanup while preserving explicitly allowed historical records and deterministic identifiers.
+
+### CI and release tooling
+
+- Added Linux quality, Godot, test-suite, and Gitleaks gates with pinned actions and a read-only workflow token.
+- Fixed the Gitleaks checkout to include full history so merge-commit ranges can be scanned.
+- Pinned Python development tools and enforced SHA512 verification for Godot and export-template downloads.
+- Aligned Godot project and Windows export metadata with the changelog on version `0.1.0`; final binary verification remains pending.
 
 ### Documentation and repository hygiene
 
@@ -31,9 +48,13 @@ Canonical balance and tuning numbers live only in `game/data/*.json` and are not
 - Player documentation (`docs/PLAYER_GUIDE.md`, `docs/KNOWN_ISSUES.md`, `docs/release/PLAYER_README.txt`) and third-party notices (`game/THIRD_PARTY_NOTICES.txt`).
 - Reproducible release packaging (`scripts/package_release.py`) producing a version-stamped distributable folder, deterministic ZIP archive, `.sha256` checksum, JSON manifest, `.itch.toml`, channel notes, and file inclusion/exclusion log, with Linux `--dry-run` support and `docs/release-checklist.md`.
 
+### Fixed
+
+- Deferred `--selftest` until scene setup completed, isolated headless audio during soak/smoke runs, and made smoke-test teardown more robust.
+- Measured soak memory after warm-up while retaining the existing growth and absolute-memory limits.
+
 ### Known Limits & Unverified Release Items
 
-- Binary version metadata in `game/project.godot` and `game/export_presets.cfg` currently stamps `0.3.0` while the store label is `Open Beta v0.1` (`P1-1` in `docs/release/RELEASE_BLOCKERS.md`).
 - Open beta scope excludes Endless Mode, a fourth era, mid-match save/load, achievements, multiplayer, Steam builds, and non-Windows platforms.
 - Windows release build (`TheTwelfthAge.exe`), fresh-folder verification (`scripts/verify_export.ps1`), 15-minute desktop playtest (`docs/qa/HUMAN_PLAYTEST_SCRIPT.md`), release screenshots, itch.io AI-asset disclosure policy check, and itch.io/butler upload are **NOT VERIFIED** until executed on the Windows release host (see `docs/release-checklist.md`).
 - itch.io publication and the public feedback channel are pending owner decision.

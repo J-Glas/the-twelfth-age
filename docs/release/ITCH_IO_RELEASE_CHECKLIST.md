@@ -9,7 +9,7 @@ Jens completes the upload after all P0 blockers close.
 | Field | Value | Notes |
 | --- | --- | --- |
 | Release Title | `The Twelfth Age - Open Beta v0.1` | Locked beta name in `docs/factory/BETA_DECISIONS.md` |
-| Version Label | `v0.1` (Open Beta) | Binary stamps `0.3.0` (`project.godot` + `export_presets.cfg`); align before upload |
+| Version Label | `v0.1.0` (Open Beta) | Binary stamps `0.1.0` (`project.godot` + `export_presets.cfg`) |
 | Platform | Windows x64 (`.zip`) | No macOS, Linux, Web, or Steam build in beta scope |
 | Price | Free (`0 EUR`) | No paid tiers or microtransactions |
 | Engine | Godot `4.7.2-stable` | Compatibility renderer (`gl_compatibility`) |
