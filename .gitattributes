@@ -1,4 +1,4 @@
-# Line-ending and binary handling for Age Evolution.
+# Line-ending and binary handling for The Twelfth Age.
 #
 # `text=auto` lets Git decide for each file it newly adds; it is deliberately NOT
 # followed by a `git add --renormalize`, so this file does not rewrite the byte
