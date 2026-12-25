@@ -12,12 +12,15 @@ Before any public release:
 - [ ] Review all issues, pull requests, comments, wiki and projects:
       flipping visibility exposes them all. Prefer a fresh public export
       without history/issues over flipping this repository.
-- [ ] Remove or redact internal process files from the export:
-      `.scratch_*.ts`, `.probe_write_test.txt`, `AUDIT.md`,
-      `AUTONOMOUS_RUN_REPORT.md`, `REPOSITORY_SETUP_REPORT.md`,
-      `reports/`, `AGENTS.md`, `.elc.json`.
+- [x] Remove root scratch files (`.scratch_*.ts`, `.probe_write_test.txt`) and
+      ignore local controller state (`.elc.json`).
+- [x] Move root internal process reports into `docs/archive/` and update references.
+- [ ] Decide whether a future public export should omit historical `reports/`,
+      `AGENTS.md`, and archived process records; they are retained for provenance.
 - [ ] Update the repository description (still says "Age Evolution").
 - [ ] Check commit author e-mail addresses that would become public.
 - [ ] Re-verify `THIRD_PARTY_NOTICES.md` against shipped fonts, audio,
       addons and assets; keep Godot's MIT notice in builds.
+- [ ] Verify the Cryptkin Free CC0 source notice and AI-generated art provenance
+      in the final distribution.
 - [ ] Enable GitHub secret scanning and push protection after publishing.

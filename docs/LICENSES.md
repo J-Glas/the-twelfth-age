@@ -36,7 +36,7 @@ the loop boundary. The owner-review copies and the indexed SFX sheet are under
 | Godot 4.7.2 | MIT | yes |
 | ComfyUI v0.47.5 | GPL-3.0 | yes (running it locally; no source distribution) |
 | Sprite Forge @3a398aa | MIT | yes |
-| PyTorch 2.14.1 | BSD-3 | yes |
+| PyTorch 2.9.1+cu128 | BSD-3 | yes |
 | Pillow 13.0.0 | HPND | yes |
 | scipy / numpy | BSD-3 | yes |
 | requests | Apache-2.0 | yes |
@@ -54,8 +54,8 @@ the loop boundary. The owner-review copies and the indexed SFX sheet are under
 ## Deliberately avoided (non-commercial or unclear)
 - FLUX.1 [dev] / FLUX.2 Klein 9B (Black Forest Labs non-commercial license)
 - Qwen-Image 2.1, RMBG-2.0 (per Sprite Forge THIRD_PARTY_NOTICES)
-- Any copyrighted game assets, music or character designs — none used; all art is
-  original AI-generated output from Apache-2.0/MIT models plus human curation.
+- Any asset with unclear or incompatible terms. Cryptkin Free is the one
+  curated external art source and is CC0-1.0; it is not wholly original art.
 
 Note: some storefronts require disclosure of AI-generated assets at publish time;
 that is a store-policy matter, not a license restriction.
@@ -67,8 +67,20 @@ that is a store-policy matter, not a license restriction.
 | **The Twelfth Age source code and design** | `game/`, `pipelines/`, `scripts/`, `tests/`, `units/`, `docs/` | **MIT License** (see `LICENSE` in the repository root), including the project's own assets. |
 | **Third-party code** | Godot (MIT), ComfyUI (GPL-3.0), Sprite Forge (MIT), Python libraries (PSF/BSD/HPND/Apache-2.0) | used as tools, not redistributed with the game; see the table above and `docs/DEPENDENCIES.md` |
 | **AI model weights** | FLUX.2 Klein 4B, Qwen3 4B encoder, FLUX.2 VAE, pixel-art LoRA, BiRefNet | Apache-2.0 / MIT per the pinned catalogue; never committed or redistributed. `docs/MODEL_MANIFEST.md` records each file |
-| **Generated game assets** | every file in `assets/phase02`, `assets/phase03`, `assets/phase04`, `assets/approved` | original output of the models above plus human curation. Treated as project property |
-| **Third-party artwork and audio** | none | no third-party art, music, sound or UI is used. Any future addition must be cleared in writing before it ships. The Phase 07 audio pack is regenerated inside this repository, declares no third-party copyright and is project property, recorded file by file under "Audio (Phase 07)" below |
+| **Generated game assets** | era environment art under `assets/packs/era_*` and project-created art under `assets/phase*` | AI-generated output of the models above plus deterministic project processing and human curation; first-party contributions are MIT-licensed |
+| **Third-party artwork** | unit sprites under `assets/packs/cryptkin/` and synced `game/assets/units/` | derived from Cryptkin Free by callmenath, CC0-1.0; source and licence committed with the pack |
+| **Third-party audio** | none | music and sound effects are regenerated inside this repository from oscillators and seeded noise; no external recordings or samples are used |
+
+## Cryptkin Free unit artwork (CC0-1.0)
+
+The unit animation sheets are **derived third-party artwork**, not wholly
+original or AI-generated sprites. They come from *Cryptkin Free* by callmenath,
+distributed as CC0-1.0. Project scripts clean the source frames, integer-scale
+them, and apply team and era palettes. The upstream source and licence text are
+committed at `assets/packs/cryptkin/source/`; provenance and terms are recorded
+in `assets/packs/LICENSES.json`. CC0 permits commercial use, modification, and
+redistribution without required attribution, but the source is credited here
+for honest provenance.
 
 Two honest limits on this document:
 

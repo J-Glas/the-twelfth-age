@@ -57,7 +57,9 @@ The export preset must therefore point at the `game/` project only and use an
   Sprite Forge MIT, Python libs BSD/HPND/Apache-2.0) and AI model weights
   (Apache-2.0 / MIT only). Godot's MIT notice and the licence texts of any
   redistributed third-party code belong in the package.
-- The Twelfth Age itself is proprietary. No open-source licence is applied to it.
+- The Twelfth Age's first-party source, design, data, and original assets are
+  licensed under the MIT License; keep `LICENSE` and the third-party notices
+  with source and binary distributions.
 - **Generated assets:** all artwork is original output of locally run Apache-2.0 and
   MIT models plus human curation. Storefronts may require disclosure of
   AI-generated content; that is a store-policy obligation, not a licence
@@ -66,8 +68,9 @@ The export preset must therefore point at the `game/` project only and use an
 - Do not state commercial rights that are not backed by a licence text in this
   repository. Open questions (e.g. whether a specific model build's terms changed)
   are escalated to the owner, not decided in this document.
-- No audio is present in the project yet. Any third-party audio added later must be
-  cleared before it ships.
+- The current music and sound effects are original deterministic synthesis from
+  oscillators and seeded noise. Any third-party audio added later must be
+  cleared and recorded before it ships.
 
 ## 5. Do not
 

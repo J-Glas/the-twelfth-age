@@ -1,0 +1,38 @@
+name: Feature request
+description: Propose a gameplay, content, or tooling change.
+title: "feature: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Mechanics, balance, and content changes require an issue before implementation.
+        The owner decides scope and whether a proposal is built.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or opportunity
+      description: What player or contributor problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the smallest useful version.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: textarea
+    id: impact
+    attributes:
+      label: Scope and risks
+      description: Note affected eras, data, art, tests, save compatibility, and release impact.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: How would a reviewer know the change works?

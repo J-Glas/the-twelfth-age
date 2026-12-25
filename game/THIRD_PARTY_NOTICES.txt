@@ -12,9 +12,10 @@ THE TWELFTH AGE
 The Twelfth Age
 Copyright (c) 2026 Jens Glasbrenner. All rights reserved.
 
-The Twelfth Age source code, design, data files and generated art are the property of
-the project owner. No open-source licence is offered for them. The source repository's
-docs/LICENSES.md carries the full inventory of what is used and under which terms.
+The Twelfth Age source code, design, data files, and first-party original assets
+are Copyright (c) 2026 Jens Glasbrenner and licensed under the MIT License. The
+source repository's LICENSE contains the grant and warranty disclaimer;
+docs/LICENSES.md carries the full inventory of third-party materials and terms.
 
 
 --------------------------------------------------------------------------------
@@ -57,11 +58,15 @@ in the engine API; they belong to the engine distribution and are not repeated h
 ART AND AUDIO
 --------------------------------------------------------------------------------
 
-No third-party artwork, music, sound or user-interface assets are used. Every sprite is
-original output of the locally run, Apache-2.0/MIT-licensed models recorded in
-docs/MODEL_MANIFEST.md, curated by hand. See docs/LICENSES.md.
+Unit sprites are derived from "Cryptkin Free" by callmenath, licensed CC0-1.0.
+Project scripts clean, integer-scale, and recolour the source frames. The source
+licence is committed at assets/packs/cryptkin/source/LICENSE.txt.
 
-Nothing in this build is licensed to the player beyond personal use of the build itself.
+Era environment art is AI-generated locally with the pinned Apache-2.0/MIT
+toolchain recorded in docs/MODEL_MANIFEST.md and processed by project scripts.
+Music and sound effects are original deterministic synthesis from oscillators
+and seeded noise; no external recordings or samples are used. See
+docs/LICENSES.md and the repository's THIRD_PARTY_NOTICES.md for provenance.
 
 
 --------------------------------------------------------------------------------
