@@ -1,5 +1,5 @@
 [tool.ruff]
-# The Python side of Age Evolution: the asset pipelines, the deterministic checkers and the
+# The Python side of The Twelfth Age: asset pipelines, deterministic checkers and the
 # controller. The GDScript half is gdlint's (`gdlintrc`).
 #
 # This file exists so the rule set is a decision in the repository instead of a flag somebody

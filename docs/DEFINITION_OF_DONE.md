@@ -41,7 +41,7 @@ normal interactive path (not only headless) in that milestone's shape.
   victory screen and a defeat screen.
 - No asset in the build is described as human-approved unless
   `reports/human_acceptance_phase03.json` says `ACCEPTED` for that unit and cycle.
-- The repository is clean, the remote is private, and `AUTONOMOUS_RUN_REPORT.md` states what
+- The repository is clean, the remote is private, and `docs/archive/AUTONOMOUS_RUN_REPORT.md` states what
   was achieved and what is not verified.
 
 ## Definition of "not verified"
