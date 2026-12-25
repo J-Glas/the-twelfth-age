@@ -2,6 +2,7 @@ extends "res://tests/test_harness.gd"
 
 const MATCH_SEED := 12345
 const FPS := 60
+const PLAYBACK_OBSERVATION_SECONDS := 180
 
 
 func _initialize() -> void:
@@ -11,7 +12,7 @@ func _initialize() -> void:
 func _run_match() -> void:
 	await process_frame
 	var battle := preload("res://scenes/battle.tscn").instantiate() as Battle
-	battle.setup({"seed": MATCH_SEED, "player_ai": true})
+	battle.setup({"seed": MATCH_SEED, "player_ai": true, "audio": false})
 	root.add_child(battle)
 	check(battle.data.ok() and not battle.data_failed, "battle data loaded")
 	if not failures.is_empty():
@@ -31,7 +32,8 @@ func _run_match() -> void:
 	# AnimatedSprite2D needs real tree ticks. Compare successive samples of the same sprite.
 	var previous := {}
 	var advanced := {"walk": false, "attack": false}
-	for tick in range(60 * FPS):
+	var first_frame := {"walk": -1, "attack": -1}
+	for tick in range(PLAYBACK_OBSERVATION_SECONDS * FPS):
 		await process_frame
 		for fighter in battle.entities:
 			if fighter.kind != "unit" or not is_instance_valid(fighter.anim):
@@ -42,6 +44,8 @@ func _run_match() -> void:
 			if advanced.has(cycle) and not last.is_empty() and last[0] == cycle:
 				if sprite.frame != last[1]:
 					advanced[cycle] = true
+					if first_frame[cycle] < 0:
+						first_frame[cycle] = tick
 			previous[fighter.uid] = [cycle, sprite.frame]
 		if battle.ended or (advanced.walk and advanced.attack):
 			break
@@ -59,7 +63,10 @@ func _run_match() -> void:
 	check(era >= 1 or (battle.ended and battle.result != ""), "era reached or match decided")
 	var report := summary("release_smoke")
 	report.merge({"seed": MATCH_SEED, "era": era, "result": battle.result,
-		"seconds": snappedf(battle.match_time, 0.01), "animations": advanced})
-	battle.free()
+		"seconds": snappedf(battle.match_time, 0.01), "animations": advanced,
+		"first_animation_frame": first_frame})
+	battle.queue_free()
+	await process_frame
+	await process_frame
 	print(JSON.stringify(report))
 	quit(0 if failures.is_empty() else 1)

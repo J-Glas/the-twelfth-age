@@ -130,7 +130,7 @@ func _test_dead_turret_is_removed() -> void:
 
 func _test_splash_xp_counts_actual_damage() -> void:
 	var battle = new_battle()
-	var attacker = battle.spawn_unit_at(0, "arcane_alchemist", 400.0)
+	battle.spawn_unit_at(0, "arcane_alchemist", 400.0)
 	var primary = battle.spawn_unit_at(1, "mythic_hoplite", 480.0)
 	var secondary = battle.spawn_unit_at(1, "mythic_hoplite", 500.0)
 	secondary.health = 10.0
