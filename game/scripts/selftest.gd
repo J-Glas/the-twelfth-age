@@ -18,6 +18,7 @@ class_name SelfTest
 
 const DT := 1.0 / 60.0
 const SMOKE_SETTINGS_PATH := "user://smoke_presentation_settings.json"
+const BATTLE_SCENE := preload("res://scenes/battle.tscn")
 
 
 static func requested() -> bool:
@@ -162,7 +163,7 @@ static func _notice_failures() -> PackedStringArray:
 
 static func run(tree: SceneTree) -> int:
 	var failures: PackedStringArray = []
-	var packed: PackedScene = load("res://scenes/battle.tscn")
+	var packed: PackedScene = BATTLE_SCENE
 	if packed == null:
 		print(JSON.stringify({"suite": "selftest", "status": "FAIL",
 			"failed": ["battle.tscn did not load"]}))
@@ -385,7 +386,7 @@ static func run_smoke(tree: SceneTree) -> int:
 			"suite": "smoke_boot", "status": "FAIL", "failed": failures,
 		})
 		return 1
-	var packed: PackedScene = load("res://scenes/battle.tscn")
+	var packed: PackedScene = BATTLE_SCENE
 	if packed == null:
 		failures.append("battle.tscn did not load")
 		_write_smoke_verdict(out_path, {

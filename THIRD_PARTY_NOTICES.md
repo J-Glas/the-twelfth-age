@@ -43,7 +43,7 @@ checked is not in this file because it is not in the project.
 - Holder: callmenath
 - Source: opengameart.org/content/cryptkin-free-animated-16x16-knight-and-slime, cryptkinfree_v1.0.zip, licence text committed at assets/packs/cryptkin/source/LICENSE.txt
 - Terms recorded: commercial use in a released game granted, modification granted, Steam distribution granted, royalties none, obligation to open-source our code not required
-- CC0 1.0 waives copyright: commercial use, modification and redistribution are permitted, credit is appreciated and not required. Normalised by pipelines/import_cryptkin_units.py; no pixel is invented, only scaled and recoloured.
+- CC0 1.0 waives copyright: commercial use, modification and redistribution are permitted, credit is appreciated and not required. These are derived assets, not wholly original art: pipelines/import_cryptkin_units.py cleans, integer-scales and recolours the source frames. The source licence text is committed with the pack.
 
 ### sprite-forge
 

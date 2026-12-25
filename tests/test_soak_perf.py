@@ -12,6 +12,37 @@ import soak_perf as soak
 
 
 class SoakTests(unittest.TestCase):
+    def test_objectdb_class_cache_warning_is_not_a_resource_error(self):
+        warning = "WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details)."
+        self.assertIsNone(soak.GODOT_ERROR_RE.match(warning))
+        self.assertIsNotNone(soak.GODOT_ERROR_RE.match("ERROR: 2 resources still in use at exit."))
+        self.assertIsNotNone(soak.GODOT_ERROR_RE.match("SCRIPT ERROR: invalid call"))
+        self.assertIsNotNone(soak.GODOT_ERROR_RE.match("WARNING: 2 Orphan StringName instances leaked"))
+
+    def test_live_wrapper_keeps_resource_errors_hard_but_allows_class_cache_warning(self):
+        summary = {
+            "suite": "soak", "status": "PASS", "checks": 17, "failed": [],
+            "matches_completed": 1, "matches": [{"ended": True, "result": "defeat"}],
+        }
+        warning = "WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details)."
+        with patch.object(
+            subprocess, "run",
+            return_value=subprocess.CompletedProcess([], 0, json.dumps(summary) + "\n" + warning, ""),
+        ):
+            report = soak.run_godot_soak("godot", 900, 11, "", True)
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["warnings_count"], 1)
+
+        with patch.object(
+            subprocess, "run",
+            return_value=subprocess.CompletedProcess(
+                [], 0, json.dumps(summary) + "\nERROR: 2 resources still in use at exit.", ""
+            ),
+        ):
+            report = soak.run_godot_soak("godot", 900, 11, "", True)
+        self.assertEqual(report["status"], "FAIL")
+        self.assertTrue(report["errors"])
+
     def test_missing_godot_blocks_without_simulation(self):
         for mode in ("auto", "godot"):
             output = io.StringIO()

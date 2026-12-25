@@ -1,6 +1,6 @@
 # Market Gaps — 2D Lane-Defense Release Notes
 
-Date: 2026-12-11. Scope: paid or paid-adjacent 2D lane-defense / tug-of-war games comparable to Age Evolution.
+Date: 2026-12-11. Scope: paid or paid-adjacent 2D lane-defense / tug-of-war games comparable to The Twelfth Age.
 
 ## Evidence base
 
@@ -18,7 +18,7 @@ Total sample: **915 reviews** (500 positive, 415 negative). Counts below are dir
 
 ## Top 10 features players praise
 
-| # | Feature players reward | Evidence pattern in the review sample | Implication for Age Evolution |
+| # | Feature players reward | Evidence pattern in the review sample | Implication for The Twelfth Age |
 |---|---|---|---|
 | 1 | **Campaigns, progression, and unlocks** | The most frequent positive theme. Aeon Command reviewers praised research and upgrades; Warfare players singled out the new Battle of the Bulge campaign. | The beta can be small, but the paid release needs a reason beyond one isolated skirmish. Era advancement is a strength only if players feel it escalating. |
 | 2 | **Honest value and no monetisation pressure** | Players repeatedly call out low prices, sales, "worth every penny", and Warpips' no-microtransaction positioning. Warfare reviewers tolerate a remaster price when they feel it preserves something they loved. | A free beta plus a clearly complete $4.99 offline release is credible. Do not make the paid version feel like a paywall around a demo. |
@@ -26,14 +26,14 @@ Total sample: **915 reviews** (500 positive, 415 negative). Counts below are dir
 | 4 | **Simple exterior, real strategic depth** | Warpips is praised as a "lazy strategy" game with clear counters; Swords and Soldiers is praised for surprising depth beneath cutesy art. | Keep input simple, but make unit counters, era timing, and turret choices legible and consequential. |
 | 5 | **Low-APM accessibility** | Players like controlling production and big-picture timing without box-selecting or micromanaging every soldier. | This validates auto-attacking units. Avoid adding control complexity as the answer to shallow moments; add clearer decisions instead. |
 | 6 | **Replay modes and score chase** | Positive reviews mention Warpips' quick game and especially its endless mode, skirmishes, challenges, random battles, and New Game Plus-style replay. | This is the clearest feature gap for a low-cost paid release: a replay mode is not optional garnish, it is the difference between a demo-sized game and a product. |
-| 7 | **Nostalgia and preservation of browser-game identity** | Warfare's strongest positive reviews are about the flash-game legacy made playable again; Warpips and Swords and Soldiers are compared to classic portal games. | Age Evolution can sell the fantasy honestly: an original successor to the browser-era lane war game, not a copy or remaster. |
+| 7 | **Nostalgia and preservation of browser-game identity** | Warfare's strongest positive reviews are about the flash-game legacy made playable again; Warpips and Swords and Soldiers are compared to classic portal games. | The Twelfth Age can sell the fantasy honestly: an original successor to the browser-era lane war game, not a copy or remaster. |
 | 8 | **Faction/unit variety with recognisable roles** | Reviewers praise distinct factions, unique unit powers, and armies that feel different rather than reskinned. | Even without factions, each era must have a sharp tactical identity: cheap mass, spear reach, armour, ranged dominance, futuristic burst. |
 | 9 | **Spectacle and satisfying destruction** | Positive Warpips reviews repeatedly describe explosions, gunfire, loud chaotic battles, and armies colliding. | Hits need visible and audible consequences: impact flashes, knockback, kill rewards, worn bases, and decisive base destruction. |
 | 10 | **Short, session-friendly battles** | Swords and Soldiers reviewers praise 5-15 minute missions; Warpips players value quick rounds that can be played between other games. | Keep a normal battle in the 10-20 minute band. Endless mode should escalate fast enough that defeat arrives before repetition sets in. |
 
 ## Top 10 problems behind negative reviews
 
-| # | Problem that drives negative reviews | Evidence pattern in the review sample | Required response for Age Evolution |
+| # | Problem that drives negative reviews | Evidence pattern in the review sample | Required response for The Twelfth Age |
 |---|---|---|---|
 | 1 | **Technical or port neglect** | The largest negative cluster: fixed low resolution, blurry fullscreen, mouse-speed problems, flicker, crashes, lag, old-engine issues, and missing support. PvZ's PC port is a repeated warning. | Export must be boringly reliable: fullscreen/windowed modes, current operating systems, readable resolution, no focus-stealing or broken input. |
 | 2 | **Poor price/value perception** | Reviewers reject remasters or very short games at prices they consider steep; Warfare draws direct comparisons to versions still free online. | The free beta must make the core loop visible, while $4.99 buys the polished full game and replay layer — not merely removal of a beta watermark. |
@@ -43,12 +43,12 @@ Total sample: **915 reviews** (500 positive, 415 negative). Counts below are dir
 | 6 | **Too little content for the asking price** | "Not enough content", "finished in a couple of hours", and "now what?" recur across negative reviews. | Do not charge on the strength of the beta slice alone. The paid proposition needs replayable structure even if the content roster stays compact. |
 | 7 | **Repetition and low player agency** | Negative reviews say every battle plays out the same, the player only watches after production choices, or there are too few meaningful decisions. | Era timing, turret investment, unit composition, and active feedback must matter every minute; avoid long passive stalemates. |
 | 8 | **Dead or absent multiplayer** | Older games are criticised for multiplayer that no longer has players, multiplayer prompts in a mostly single-player campaign, or missing versus/co-op modes. | Do not advertise multiplayer. Offline single-player is a feature when stated plainly. |
-| 9 | **Punitive roguelite loss and random unit access** | Warpips players object to saved-run deletion, losing hours to one mistake, and random unit rewards preventing a planned composition. | Age Evolution should avoid permadeath punishment. Endless mode can score a defeat without deleting progress or wasting the player's evening. |
+| 9 | **Punitive roguelite loss and random unit access** | Warpips players object to saved-run deletion, losing hours to one mistake, and random unit rewards preventing a planned composition. | The Twelfth Age should avoid permadeath punishment. Endless mode can score a defeat without deleting progress or wasting the player's evening. |
 | 10 | **Weak custom/skirmish tooling** | Warfare's most detailed negative review criticises inferior custom battles, missing settings memory, non-functional cover, and no user maps. | If a skirmish/endless mode ships, remember the selected setup, expose difficulty clearly, and make repeated retries frictionless. |
 
 ## Market gap synthesis
 
-The opening for Age Evolution is not "another lane battler with more content". It is a compact, honest, offline game that combines:
+The opening for The Twelfth Age is not "another lane battler with more content". It is a compact, honest, offline game that combines:
 
 - the low-APM clarity players praise in Warpips and Swords and Soldiers;
 - era escalation and base destruction rather than a static tower-defense lane;
@@ -64,7 +64,7 @@ The strongest negative signals are all avoidable at small scope: technical negle
 
 ## Product promise
 
-**Hold the line as long as history lets you.** Endless Front turns one Age Evolution battle into a score-chase survival mode: destroy an enemy base, another army takes the field stronger than before, and the run ends only when the player's own base falls.
+**Hold the line as long as history lets you.** Endless Front turns one The Twelfth Age battle into a score-chase survival mode: destroy an enemy base, another army takes the field stronger than before, and the run ends only when the player's own base falls.
 
 This is the recommended low-cost replay mode because it reuses the existing lane, units, economy, era ladder, turret system, AI policy, and battle end conditions. It needs no new units, no new art set, no multiplayer, no campaign map, and no procedural battlefield system.
 
@@ -126,4 +126,4 @@ The main risk is balance, not engineering: if pressure rises too slowly the mode
 
 ## Why this supports a $4.99 release
 
-Steam reviewers repeatedly punish short lane-defense games when the campaign ends and there is "now what?", while praising endless, skirmish, quick-game, challenge, and score-chase modes. Endless Front directly closes that gap with the systems Age Evolution already owns. The free beta proves the core battle feel; the $4.99 release offers the complete polished package: a stable offline battle, five-era escalation, transparent difficulty, and a replayable score mode. The price remains modest because the content is compact, but the purchase is defensible because the game no longer ends after one victory.
+Steam reviewers repeatedly punish short lane-defense games when the campaign ends and there is "now what?", while praising endless, skirmish, quick-game, challenge, and score-chase modes. Endless Front directly closes that gap with the systems The Twelfth Age already owns. The free beta proves the core battle feel; the $4.99 release offers the complete polished package: a stable offline battle, five-era escalation, transparent difficulty, and a replayable score mode. The price remains modest because the content is compact, but the purchase is defensible because the game no longer ends after one victory.

@@ -74,12 +74,31 @@ windowed Windows run below.
 | worst sample FPS | >= 20.0 | no sampled window may sit below 20 FPS |
 | frame-time spikes | <= 5 % of samples with p95 frame time > 50 ms | sustained hitches, not single frames |
 | worst single frame | <= 100 ms | no frame anywhere in the log may exceed 10 FPS |
-| memory growth | <= 25 % of the first sample and <= 512 MB absolute | static memory, first vs last sample |
+| memory growth | <= 25 % of the warm-up baseline and <= 512 MB absolute | static memory, peak after 120 s vs median of samples from 60–120 s |
 | crashes | 0 | a missing `SOAK-END`, a crash signature in the log, or a non-zero runner exit |
 | soak completeness | >= 150 samples and >= 810 s wall time, >= 1 finished match with a result | a full 15-minute default-match window, not a truncated one |
 
 The same numbers live in `THRESHOLDS` in `scripts/soak_test.py`; the check imports them,
 so the script and the check cannot drift apart.
+
+### Memory-growth decision (issue #194)
+
+The first sample is not a stable baseline: a low headless process can start around 49 MB
+and fill engine caches to around 62 MB during the first two minutes. Comparing the final
+sample directly with the first therefore reports a large fraction even when the trace is
+flat for the remaining thirteen minutes.
+
+The gate now uses the median `mem_static_mb` of samples from 60 through 120 seconds as the
+warm-up baseline. It compares the highest sample after 120 seconds with that baseline.
+The existing limits remain unchanged: at most 25 % relative growth and at most 512 MB
+absolute growth. Raw first/end values remain in the report as `mem_start_mb` and
+`mem_end_mb`; the decision values are `mem_baseline_mb`, `mem_peak_after_warmup_mb`,
+`mem_growth_mb`, and `mem_growth_fraction`.
+
+This is a measurement-window correction, not a threshold increase. The regression tests
+in `tests/test_soak_memory_gate.py` prove both sides: a low-baseline warm-up followed by a
+plateau passes, while sustained linear growth after warm-up still fails. The unchanged
+512 MB absolute budget also remains independently enforced.
 
 ## Windows-only manual soak (not blocking CI)
 

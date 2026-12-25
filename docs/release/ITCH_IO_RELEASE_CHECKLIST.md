@@ -81,7 +81,7 @@ Do not publish provisional placeholder screenshots on the live store page.
 
 | Slot | Target Size / Content | Current Placeholder in `reports/screenshots/` | Status |
 | --- | --- | --- | --- |
-| Cover image | `630x500` px clean title/battle shot | `beta_t003_menu.png` (needs crop to `630x500`) | `NOT VERIFIED` (wait for `#3`) |
+| Cover image | `630x500` px clean battle shot | `itch_cover.png` | `READY` (centre crop of current `m4a_mythic_action.png`; owner visual approval pending) |
 | Main menu | Menu, title, difficulty select | `beta_t003_menu.png` | Placeholder only |
 | Era 1 battle | `Mythic Dawn` clash + pixel HUD | `beta_t005_era0.png` | Placeholder only (needs `#3` units) |
 | Era 2 battle | `Arcane Empire` clash + pixel HUD | `beta_t005_era1.png` | Placeholder only (needs `#3` units) |
@@ -89,6 +89,13 @@ Do not publish provisional placeholder screenshots on the live store page.
 | Era Special VFX | Active Era Special pixel effect | `beta_t004_era0_vfx.png` | Placeholder only |
 | Turrets | Mounted turrets firing on base | `beta_t006_turret_era0.png` | Placeholder only (needs `T-006`) |
 | End screen | Victory/Defeat summary panel | None captured yet | `NOT VERIFIED` (needs `T-011`) |
+
+The committed cover crop is reproducible with:
+
+```bash
+python3 scripts/crop_itch_cover.py
+python3 scripts/crop_itch_cover.py --check
+```
 
 Capture commands after `#3` merges:
 

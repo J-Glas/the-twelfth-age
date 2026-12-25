@@ -86,7 +86,7 @@ if ($archiveSize -lt 500MB) {
     exit 1
 }
 
-# Integrity, when the release publishes its sums.
+# Integrity is mandatory: a missing sum or failed verification blocks extraction.
 try {
     if (-not (Test-Path $sumsFile)) {
         Get-Asset "$baseUrl/SHA512-SUMS.txt" $sumsFile
@@ -94,24 +94,23 @@ try {
     $fileName = Split-Path $archive -Leaf
     $expected = (Select-String -Path $sumsFile -Pattern ([regex]::Escape($fileName)) |
         Select-Object -First 1).Line
-    if ($expected) {
-        $expectedHash = $expected.Split(' ')[0].ToUpper()
-        Write-Host "verifying sha512 against $fileName" -ForegroundColor Cyan
-        # Get-FileHash is not available in every PowerShell host; certutil always is.
-        $actual = (& certutil.exe -hashfile $archive SHA512 | Select-Object -Skip 1 |
-            Select-Object -First 1).Trim().Replace(' ', '').ToUpper()
-        if ($actual -ne $expectedHash) {
-            Write-Host "SHA512 mismatch: expected $expectedHash, got $actual" -ForegroundColor Red
-            exit 1
-        }
-        Write-Host "sha512 OK" -ForegroundColor Green
+    if (-not $expected) {
+        throw "no published SHA512 sum for $fileName"
     }
-    else {
-        Write-Host "no published sum for $fileName; size check only" -ForegroundColor Yellow
+    $expectedHash = $expected.Split(' ')[0].ToUpper()
+    Write-Host "verifying sha512 against $fileName" -ForegroundColor Cyan
+    # Get-FileHash is not available in every PowerShell host; certutil always is.
+    $actual = (& certutil.exe -hashfile $archive SHA512 | Select-Object -Skip 1 |
+        Select-Object -First 1).Trim().Replace(' ', '').ToUpper()
+    if ($actual -ne $expectedHash) {
+        Write-Host "SHA512 mismatch: expected $expectedHash, got $actual" -ForegroundColor Red
+        exit 1
     }
+    Write-Host "sha512 OK" -ForegroundColor Green
 }
 catch {
-    Write-Host "checksum step could not complete ($($_.Exception.Message)); size check only" -ForegroundColor Yellow
+    Write-Host "checksum step failed; refusing to extract ($($_.Exception.Message))" -ForegroundColor Red
+    exit 1
 }
 
 New-Item -ItemType Directory -Path $templatesRoot -Force | Out-Null

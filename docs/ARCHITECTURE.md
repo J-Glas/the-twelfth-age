@@ -1,4 +1,4 @@
-# ARCHITECTURE — Age Evolution
+# ARCHITECTURE — The Twelfth Age
 
 ## Engine
 - Godot 4 (pinned: 4.7.2-stable), GDScript only

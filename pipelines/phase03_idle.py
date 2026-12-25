@@ -155,7 +155,7 @@ def main():
         sh.save(os.path.join(outdir, "idle_sheet.png"))
         cell = 256
         atlas = {"meta": {"image": "idle_sheet.png", "size": {"w": sh.width, "h": sh.height},
-                          "app": "age-evolution-phase03-idle", "ground_line": cell - GROUND_MARGIN},
+                          "app": "the-twelfth-age-phase03-idle", "ground_line": cell - GROUND_MARGIN},
                  "frames": {f"frame_{i}": {"frame": {"x": i * cell, "y": 0, "w": cell, "h": cell},
                                            "pivot": {"x": cell // 2, "y": cell - GROUND_MARGIN}}
                             for i in range(len(frames))},

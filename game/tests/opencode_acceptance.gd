@@ -17,7 +17,7 @@ extends SceneTree
 ## here are two independent readings of the same build.
 ##
 ## Run from the clone root:
-##   ..\age-evolution\tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless ^
+##   ..\the-twelfth-age\tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless ^
 ##       --path game --script res://tests/opencode_acceptance.gd
 ##
 ## Copy it into game/tests/ for the run and remove it afterwards (the runner does that).

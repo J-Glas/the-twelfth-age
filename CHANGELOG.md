@@ -6,6 +6,20 @@ Canonical balance and tuning numbers live only in `game/data/*.json` and are not
 
 ## [0.1.0-beta] - Unreleased (The Twelfth Age - Open Beta v0.1)
 
+### Documentation and repository hygiene
+
+- Rewrote the README around the current three-era build with Linux/Windows setup,
+  test, export, licence, AI-provenance, and owner-gated release instructions.
+- Added contributor guidelines, a Contributor Covenant code of conduct, issue
+  forms, a pull-request template, and shared editor settings.
+- Archived historical root audit/run reports and removed scratch/probe files;
+  updated references and ignore rules for local editor/controller state.
+- Reconciled MIT and third-party notices, including the CC0 Cryptkin Free source
+  for derived unit sprites and the original synthesized audio provenance.
+- Documented repository size, largest blobs, and the decision not to migrate to
+  Git LFS in this change.
+- Completed the active-name rebrand cleanup and added an explicit allowance checker for historical records, deterministic seeds, external repositories, and the legacy Windows save directory.
+
 ### Added
 
 - Offline single-player 2D lane-war game built on Godot `4.7.2-stable` (Compatibility renderer) for Windows x64 (`.zip`).

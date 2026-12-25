@@ -37,7 +37,11 @@ DEFAULT_SECONDS = 45.0
 DEFAULT_SEED = 20261209
 DEFAULT_TIMEOUT = 180
 ERROR_PREFIXES = ("ERROR:", "FATAL:")
-ERROR_MARKERS = ("SCRIPT ERROR", "Parse Error")
+ERROR_MARKERS = (
+    "SCRIPT ERROR",
+    "Parse Error",
+    "Parent node is busy setting up children",
+)
 CORE_COMMANDS = (
     "pan_camera",
     "train_unit",
@@ -189,6 +193,12 @@ def check_static_boot_surface(log: SmokeLog) -> dict:
     log.check(
         "SELFTEST.smoke_requested()" in menu_text and "SELFTEST.run_smoke(get_tree())" in menu_text,
         "main_menu.gd dispatches --smoke to SelfTest.run_smoke",
+    )
+    log.check(
+        'call_deferred("_run_selftest")' in menu_text
+        and "func _run_selftest()" in menu_text
+        and "SELFTEST.run(get_tree())" in menu_text,
+        "main_menu.gd defers --selftest until scene setup completes",
     )
 
     selftest_path = SCRIPTS_DIR / "selftest.gd"

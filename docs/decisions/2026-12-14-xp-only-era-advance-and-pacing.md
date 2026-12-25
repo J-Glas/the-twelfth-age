@@ -106,7 +106,7 @@ default tier), the match ends on a destroyed base, and no match ends on the cloc
   on the clock.
 - The golden match was re-recorded, because the enemy side keeps the 220 supplies its step to
   the Arcane Empire used to cost. The closing state is otherwise identical.
-- `AUDIT.md` `A-03` listed four deviations from `docs/factory/BETA_DECISIONS.md`. Three are now
+- `docs/archive/AUDIT.md` `A-03` listed four deviations from `docs/factory/BETA_DECISIONS.md`. Three are now
   closed here (era advance costs gold, no double gold rule, a 600 s match limit); the fourth -
   the 10-15 minute pace - is measured, `NOT VERIFIED`, and named above.
 

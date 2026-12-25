@@ -72,7 +72,8 @@ def main() -> int:
            f"worst_frame_ms {metrics['worst_frame_ms']} <= {t['max_worst_frame_ms']}")
     expect(metrics["mem_growth_fraction"] <= t["max_memory_growth_fraction"]
            and metrics["mem_growth_mb"] <= t["max_memory_growth_mb"],
-           f"memory growth {metrics['mem_growth_mb']} MB / {metrics['mem_growth_fraction']} within budget")
+           f"memory growth after warm-up {metrics['mem_growth_mb']} MB / "
+           f"{metrics['mem_growth_fraction']} within budget")
     expect(metrics["crashes"] <= t["max_crashes"], f"crashes {metrics['crashes']} <= {t['max_crashes']}")
 
     # Structural checks: the log is well-formed and complete, not just metric-shaped.

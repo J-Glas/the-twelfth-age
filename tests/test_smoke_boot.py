@@ -227,8 +227,9 @@ class SmokeBootTests(unittest.TestCase):
             "FATAL: crash",
             "SCRIPT ERROR: script failure",
             "Parse Error: invalid syntax",
+            "ERROR: Parent node is busy setting up children",
         ])
-        self.assertEqual(len(smoke_boot.scan_error_lines(output)), 4)
+        self.assertEqual(len(smoke_boot.scan_error_lines(output)), 5)
 
     def test_invalid_duration_and_mode_are_rejected(self) -> None:
         with self.assertRaises(ValueError):

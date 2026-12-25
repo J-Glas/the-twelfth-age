@@ -126,7 +126,7 @@ def run_job(url: str, job: dict, workflow: dict, force: bool, records: dict) -> 
     graph = graph_for(job, workflow)
 
     started = time.time()
-    queued = http(url + "/prompt", {"prompt": graph, "client_id": "age-evolution"})
+    queued = http(url + "/prompt", {"prompt": graph, "client_id": "the-twelfth-age"})
     prompt_id = queued.get("prompt_id", "")
     if not prompt_id:
         return {"name": name, "status": "error", "error": f"queue refused: {queued}"}

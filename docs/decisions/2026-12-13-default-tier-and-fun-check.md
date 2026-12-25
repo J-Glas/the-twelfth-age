@@ -10,7 +10,7 @@
 
 ## Context
 
-`AUDIT.md` A-03 recorded the deviation: `game/data/balance.json` declared
+`docs/archive/AUDIT.md` A-03 recorded the deviation: `game/data/balance.json` declared
 `difficulty.default = "soldier"`, which is rung 2 of the five-tier ladder, while
 `docs/factory/BETA_DECISIONS.md` locks "default Tier 3 (`Veteran`)". A player who never opens
 the difficulty selector therefore met a colder opponent than the brief describes, and nothing

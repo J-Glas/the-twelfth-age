@@ -1668,7 +1668,6 @@ func _rebuild_roster() -> void:
 		_roster_row.remove_child(child)
 		child.queue_free()
 	_cards.clear()
-	var section: Dictionary = battle.data.recruitment()
 	var roster := battle.data.roster(_roster_era)
 	# One row, always: an era's three cards (issue #170) fit across the bar without
 	# wrapping, without scrolling and without clipping a card at the panel edge

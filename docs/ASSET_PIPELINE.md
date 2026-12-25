@@ -1,4 +1,4 @@
-# ASSET_PIPELINE - Age Evolution
+# ASSET_PIPELINE - The Twelfth Age
 
 Fully local, offline, reproducible. Everything runs inside the project directory.
 Phase 02 replaced the single style string with per-direction style presets and

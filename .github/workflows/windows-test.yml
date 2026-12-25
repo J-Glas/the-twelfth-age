@@ -33,10 +33,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Cache Godot 4.7.2 + export templates
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: tools/godot
           key: godot-4.7.2-windows-${{ hashFiles('scripts/bootstrap.ps1', 'scripts/fetch_export_templates.ps1') }}
@@ -65,7 +65,7 @@ jobs:
 
       - name: Upload build, logs and screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: tta-windows-${{ github.sha }}
           retention-days: 14

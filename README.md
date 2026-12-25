@@ -1,157 +1,203 @@
 # The Twelfth Age
 
-An original spiritual successor to classic early-2000s browser-based 2D strategy
-games, built with Godot 4. Fully offline, single-player, data-driven, with locally
-generated pixel art.
+An original, offline single-player 2D lane-war game built with Godot 4. Command
+units, build turrets, and advance through three eras before the enemy destroys
+your base. The project includes the game source, deterministic asset pipelines,
+tests, and release documentation.
 
-Licensed under the MIT License (see `LICENSE`), including the project's own
-code and assets. Third-party components keep their own licences; see
-`THIRD_PARTY_NOTICES.md` and `docs/LICENSES.md`.
+![Mythic Dawn battlefield](reports/screenshots/m4a_mythic_action.png)
 
-## Upgrade compatibility
+## Status and release boundary
 
-The Twelfth Age keeps the original Windows Godot user directory for
-`presentation_settings.json` and `guide_mastery.json`. Both files load in place
-without conversion. Keep the custom directory in `game/project.godot` when
-changing the display name. Build hosts using environment overrides should set
-`THE_TWELFTH_AGE_GODOT` and `THE_TWELFTH_AGE_EXPORT_TEMPLATES`.
+This repository is **private**. Nothing is published, merged, or made public
+without explicit approval from the owner, Jens. A pull request is a review
+artifact, not permission to release.
 
-Historical reports, archived plans, screenshots and verified build records
-retain the names used when they were produced. Repository identifiers and
-existing backup locations also stay unchanged. A future repository rename
-would require updating Git remotes, AgentOps registration and queue routing,
-checkout paths, hooks, backup and recovery commands, and repository links.
+The current playable roster is Mythic Dawn, Arcane Empire, and Orbital Sci-Fi,
+with three units, three turret choices, and one era special per era. Canonical
+names and tuning values live in `game/data/`; documentation must not duplicate
+balance numbers.
 
-## Art pipeline history
+## Prerequisites
 
-| Phase | What it did | Outcome |
-|---|---|---|
-| 01 | isolated toolchain, first asset | art failed review |
-| 02 | art direction and animation R&D | AE Heavy Ink direction, candidate art |
-| 02.1 | animation refinement | walk/idle/attack pass every automatable gate |
-| 03 | 12 archetypes x 5 cycles from declarative specs | gates green, cost model measured |
-| 03-rev | owner review: two units repaired, era-scaled beard rule | revised candidates pending re-review |
+- **Godot 4.7.2-stable** for running, importing, or exporting the game.
+- **Python 3.12 or newer** for the standard-library checks and release tooling.
+- **pytest 8 or 9** only when running the pytest-based tests.
+- **Windows 10/11 x64 and PowerShell** for the supported Windows release export.
+- Matching **4.7.2-stable export templates** when building an executable.
 
-The art direction is owner-accepted (`reports/human_acceptance.json`), and the
-beta pixel package is integrated in `game/`. Asset review status, provenance and
-remaining provisional material are tracked in `reports/` rather than duplicated
-here.
+No Python packages are required for `controller_check.py`,
+`player_docs_check.py`, the licence-notice generator, or the release packager.
+The asset-generation toolchain is optional and substantially larger; see
+[`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) and
+[`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md).
 
-Reports: `reports/PHASE_01_REPORT.md`, `PHASE_02_REPORT.md`, `PHASE_02_1_REPORT.md`,
-`PHASE_03_REPORT.md`, `PHASE03_REVISION_REPORT.md`, `OVERNIGHT_REPORT.md`.
+## Run the game
 
-Review surfaces: `reports/acceptance_phase03.html` (sign-off form),
-`reports/gallery.html` (everything, with the numbers).
-
-## Layout
-
-    game/       Godot 4 project (data-driven)
-    units/      declarative unit specifications and shared cycle/beard templates
-    pipelines/  asset pipeline: refine, idle, teams, evidence, props, gates
-    scripts/    production drivers, bootstrap, start/stop/cleanup
-    tests/      QA gates, anatomy probe, stress and benchmark harnesses
-    assets/     phase02, phase03, phase04 refined candidates + approved/
-    docs/       design, art bible, architecture, decisions, reproducibility, licences
-    reports/    gate reports, review figures, acceptance records, phase reports
-
-Everything under `tools/` (ComfyUI, Sprite Forge, Godot, uv, CPython, venvs, model
-weights - about 26 GB) and `assets/generated/` (raw candidates) is deliberately not
-in Git. Both are rebuildable; see `docs/REPRODUCIBILITY.md`.
-
-The game is playable now:
-
-```powershell
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --path game
-```
-
-The three eras are Mythic Dawn, Arcane Empire, and Orbital Sci-Fi. Each offers
-exactly three units (Melee, Ranged, Heavy), three turret choices, and a special.
-Advancing clears earlier-era units on both sides, fully refunds their queued
-orders, and immediately unlocks the new roster. Built turrets stay in place.
-
-Choose Easy, Normal, Harder (default), Nightmare, or Impossible. Music and
-sound effects (SFX) are on by default.
-
-Player-facing install,
-controls, objective, known-issue and bug-report documentation lives in
-`docs/PLAYER_GUIDE.md`; the short itch.io announcement copy is in
-`docs/release/BETA_ANNOUNCEMENT.md`. Game art is synced from the pipeline by
-`scripts/sync_game_assets.py`.
-
-## Autonomous development
-
-```powershell
-.\develop.ps1 -Status         # milestone, task, requirements, time, tokens, tests, blockers
-.\develop.ps1 -Hours 4        # run autonomously until the wall-clock deadline
-.\develop.ps1 -Hours 48 -UntilComplete
-.\develop.ps1 -Resume         # continue from docs/DEV_STATE.json
-.\develop.ps1 -Stop
-```
-
-Verification: `powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite all`.
-The player, release and QA documentation drift check is `python3 tests/player_docs_check.py`.
-
-## Headless release smoke
-
-Run `python3 tests/test_release_smoke.py` or `python3 -m pytest -s tests/` from the repository root.
-Set `GODOT` to the Godot 4.7.2 console executable if it is outside `tools/godot` and PATH.
-The test imports assets, lets AI play the default battle on both sides with a fixed seed,
-and checks live walk and attack playback before advancing to player era index 1 or a match result.
-Save the final JSON line with the commit, command and runtime for release evidence.
-For a separate Windows rendering check, run `powershell -File tests/run_suites.ps1 -Suite export -Interactive`
-and inspect the windowed result.
-
-## Quick start
+Clone the repository, then run the Godot project from its `game/` directory.
 
 ```bash
-# what is installed, and what is missing
-powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1 -Step status
-
-# rebuild the toolchain + model weights on a fresh machine (idempotent)
-powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1 -Step all
-
-# Godot editor (pinned 4.7.2, project-local)
-tools/godot/Godot_v4.7.2-stable_win64.exe --path game
-
-# asset generation backend, localhost only
-bash scripts/start_comfyui.sh
-tools/venv/Scripts/python.exe tools/sprite-forge/forge.py doctor
-tools/venv/Scripts/python.exe tests/smoke_gpu.py
-
-# declare a unit, generate it, then select/refine/gate/evidence
-tools/venv/Scripts/python.exe scripts/phase03_produce.py --specs-dir units/specs_ext --only medieval_knight
-bash scripts/run_phase03.sh
-
-# review
-start reports/acceptance_phase03.html
+git clone https://github.com/J-Glas/the-twelfth-age.git
+cd the-twelfth-age
+godot --path game
 ```
 
-Stop/cleanup: `scripts/stop_all.sh`, `scripts/cleanup.sh`.
+On Windows, put Godot on `PATH` or give the executable path explicitly:
+
+```powershell
+& "C:\path\to\Godot_v4.7.2-stable_win64_console.exe" --path game
+```
+
+Opening `game/project.godot` in the Godot editor is equivalent. Godot creates
+the ignored `game/.godot/` import cache on first run.
+
+The game keeps its original custom Windows user-data directory (configured in
+`game/project.godot`) so existing `presentation_settings.json` and
+`guide_mastery.json` files continue to load without conversion. Historical
+reports also retain the names used when they were written.
+
+## Tests and checks
+
+Run these platform-independent checks from the repository root:
+
+```bash
+python3 tests/controller_check.py
+python3 tests/player_docs_check.py
+python3 scripts/generate_third_party_notices.py --check
+python3 scripts/package_release.py --help
+```
+
+Without Godot, run the platform-independent pytest selection in a local virtual
+environment (the two ignored files require the live engine and otherwise fail):
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install 'pytest>=8,<10'
+python -m pytest -s tests/ \
+  --ignore=tests/test_ai_match_smoke.py \
+  --ignore=tests/test_release_smoke.py
+```
+
+With Godot 4.7.2-stable available, run the complete suite instead:
+
+```bash
+python -m pytest -s tests/
+```
+
+Set `GODOT` to its path when it is not on `PATH`; otherwise live-engine checks
+must report `NOT VERIFIED` or `SKIP`, never a false pass. A headless import/check
+is:
+
+```bash
+godot --headless --path game --editor --import
+godot --headless --path game --quit-after 5
+```
+
+On Windows, the full project wrapper is:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite all
+```
+
+On Linux, the same deterministic suites run through the Python runner:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+GODOT=/path/to/Godot_v4.7.2-stable_linux.x86_64 .venv/bin/python tests/run_suites.py --suite all
+```
+
+The Windows export suite is reported as `BLOCKED` on Linux when PowerShell or the
+Windows export artefacts are unavailable; the runner exits 3 in that case and never
+reports the unrun export check as PASS.
+
+See [`tests/README.md`](tests/README.md) for suite coverage and
+[`docs/windows-verification.md`](docs/windows-verification.md) for manual
+Windows rendering checks. Headless runs do not prove windowed rendering.
+
+## Export and package a Windows build
+
+On a Windows host with Godot and the matching export templates installed:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/export_windows.ps1
+python scripts/package_release.py --include-beta-docs --output-dir game/export/release
+```
+
+The packager consumes an already exported `game/export/windows/TheTwelfthAge.exe`;
+it does not build or upload the game. A Linux dry-run validates packaging without
+claiming to produce a shippable Windows executable:
+
+```bash
+python3 scripts/package_release.py --dry-run --include-beta-docs \
+  --output-dir game/export/release
+```
+
+The complete runbook is
+[`docs/release/PACKAGING.md`](docs/release/PACKAGING.md). Uploading to itch.io and
+creating a release remain owner-controlled actions.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `game/` | Godot project, scripts, scenes, canonical data, and synced game assets |
+| `assets/` | Source art/audio packs and the third-party licence registry |
+| `units/` | Declarative unit specifications and shared templates |
+| `pipelines/` | Deterministic asset-generation and validation pipelines |
+| `scripts/` | Production drivers, packaging, and local development helpers |
+| `tests/` | Python checks and Godot test scenes |
+| `docs/` | Player guide, architecture, decisions, QA, and release documentation |
+| `reports/` | Historical generated evidence and review surfaces |
+
+`tools/` and `assets/generated/` are intentionally ignored: installed binaries,
+model weights, virtual environments, and raw candidates are reproducible rather
+than committed. Reports are historical evidence, not the current source of truth.
+
+## Development
+
+- Read [`AGENTS.md`](AGENTS.md) before changing project files.
+- Use a task branch and open a pull request against `master`; do not merge it
+  without the owner's explicit GO.
+- Gameplay, mechanics, and balance changes need an issue first. Put tuning
+  values in `game/data/`, not in documentation or scripts.
+- Run focused checks before opening the pull request and report any checks that
+  could not run.
+- See [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup and review expectations and
+  [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) for community conduct.
+
+## Assets, licences, and AI provenance
+
+First-party source, design, original generated audio, and project-created art
+are offered under the [MIT License](LICENSE). The full inventory is in
+[`docs/LICENSES.md`](docs/LICENSES.md); generated third-party notices come from
+[`assets/packs/LICENSES.json`](assets/packs/LICENSES.json) and must be regenerated
+with `scripts/generate_third_party_notices.py` after registry changes.
+
+Not all art is original or AI-generated:
+
+- Unit sprites are derived from **Cryptkin Free** by callmenath, licensed
+  **CC0-1.0**. The source licence is committed at
+  `assets/packs/cryptkin/source/LICENSE.txt`.
+- Era environment art is AI-generated locally with the pinned FLUX.2 Klein
+  toolchain and then processed by project scripts.
+- The rebuilt music and sound effects are original deterministic synthesis from
+  oscillators and seeded noise, with no external recordings or samples.
+- The Godot engine is MIT-licensed; its notice and other shipped notices are in
+  [`game/THIRD_PARTY_NOTICES.txt`](game/THIRD_PARTY_NOTICES.txt).
 
 ## Documentation
 
-| Document | What it answers |
+| Document | Purpose |
 |---|---|
-| `docs/PLAYER_GUIDE.md` | player install/run steps, controls, objective, eras, known issues, bug reports |
-| `docs/release/BETA_ANNOUNCEMENT.md` | short itch.io open-beta announcement copy |
-| `docs/release/ITCH_BETA_KIT.md` | full itch.io store-page copy: title, blurb, feature bullets, controls, feedback |
-| `docs/release/PLAYER_README.txt` | player readme shipped inside the Windows ZIP as README.txt |
-| `docs/ART_BIBLE.md` | the visual law: direction, proportions, contour, palette, beard rule |
-| `docs/ASSET_PIPELINE.md` | how an asset is produced, stage by stage |
-| `docs/ARCHITECTURE.md` | game architecture and planned systems |
-| `docs/DECISIONS.md` | the decision log, including the measured reasons for each |
-| `docs/REPRODUCIBILITY.md` | how to rebuild this project on another machine |
-| `docs/DEPENDENCIES.md` | pinned versions and revisions of every tool |
-| `docs/MODEL_MANIFEST.md` | every model weight: size, licence, SHA256, used/unused |
-| `docs/LICENSES.md` | ownership split, third-party licences, commercial-use status |
-| `docs/BACKUP_AND_RECOVERY.md` | what is backed up, where, and how to restore |
-| `docs/RELEASE_PROCESS.md` | what a release may contain and how it is produced |
-| `docs/GAME_DESIGN_SPEC.md`, `docs/ROADMAP.md` | product design and phase plan |
-
-## Ground rules
-
-- Strict isolation: everything inside this directory, no admin rights, no global
-  installs, no PATH or registry changes, localhost only, no paid APIs.
-- Docs are the source of truth; a change updates them in the same commit.
-- Conventional Commits, atomic commits at milestones. Never `git add .`.
-- No open-source licence is applied to The Twelfth Age itself.
+| [`docs/PLAYER_GUIDE.md`](docs/PLAYER_GUIDE.md) | Installation, controls, rules, and troubleshooting |
++| [`docs/release/BETA_ANNOUNCEMENT.md`](docs/release/BETA_ANNOUNCEMENT.md) | Short player-facing open-beta announcement |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Runtime and data-flow overview |
+| [`docs/ART_BIBLE.md`](docs/ART_BIBLE.md) | Visual direction and asset rules |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Decision log |
+| [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md) | Rebuildable toolchain and asset workflow |
+| [`docs/LICENSES.md`](docs/LICENSES.md) | Ownership, third-party terms, and AI provenance |
+| [`docs/REPOSITORY_HYGIENE.md`](docs/REPOSITORY_HYGIENE.md) | Repository size and Git LFS decision |
+| [`docs/RELEASE_PROCESS.md`](docs/RELEASE_PROCESS.md) | Owner-gated release process |
+| [`docs/PUBLIC_READINESS.md`](docs/PUBLIC_READINESS.md) | Remaining checks before any public release |
