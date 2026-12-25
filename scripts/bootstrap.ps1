@@ -35,6 +35,7 @@ $Pin = [ordered]@{
     GodotVersion   = '4.7.2-stable'
     GodotZip       = 'Godot_v4.7.2-stable_win64.exe.zip'
     GodotUrl       = 'https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip'
+    GodotSha512    = '83decd58fdf67b9d657958a1ae6bf1929c20785315a81effe245874cdc57acb709bf868e00778a96984338c1b29dafdb453c6847747694621c6ecf5da2259993'
     ComfyTag       = 'v0.47.5'
     ComfyUrl       = 'https://github.com/Comfy-Org/ComfyUI.git'
     ForgeCommit    = '3a398aa2da4fde1982061c9d9b5b5ac1aaf799e2'
@@ -143,6 +144,10 @@ function Install-Godot {
     Write-Step "Godot $($Pin.GodotVersion)"
     $tmp = Join-Path $env:TEMP $Pin.GodotZip
     Invoke-WebRequest -Uri $Pin.GodotUrl -OutFile $tmp
+    $actual = (Get-FileHash -LiteralPath $tmp -Algorithm SHA512).Hash.ToLowerInvariant()
+    if ($actual -ne $Pin.GodotSha512) {
+        throw "Godot SHA512 mismatch; refusing to extract the unverified archive."
+    }
     New-Item -ItemType Directory -Force -Path (Join-Path $Root 'tools\godot') | Out-Null
     Expand-Archive -LiteralPath $tmp -DestinationPath (Join-Path $Root 'tools\godot') -Force
     Remove-Item $tmp -Force
