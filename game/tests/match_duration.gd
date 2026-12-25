@@ -108,7 +108,7 @@ func _report() -> void:
 func _start_match(tier_id: String, seed_value: int) -> Battle:
 	var battle := BATTLE_SCENE.instantiate() as Battle
 	battle.setup({"seed": seed_value, "no_hud": true, "player_ai": false,
-		"enemy_ai": true, "show_effects": false, "difficulty": tier_id})
+		"enemy_ai": true, "show_effects": false, "audio": false, "difficulty": tier_id})
 	root.add_child(battle)
 	return battle
 

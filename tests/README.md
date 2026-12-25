@@ -23,6 +23,19 @@ python tests/controller_check.py
 `run_suites.ps1` wraps the same checks (plus the headless Godot suites) for a Windows host:
 `powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite all`.
 
+`run_suites.py` is the Linux counterpart with the same suite names, order and
+`reports/_suites.json` contract. From a fresh clone:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+GODOT=/path/to/Godot_v4.7.2-stable_linux.x86_64 .venv/bin/python tests/run_suites.py --suite all
+```
+
+Exit 0 means every selected suite passed, 1 means a failure, and 3 means at least
+one prerequisite was unavailable. On Linux the Windows-only `export` suite is
+normally the sole `BLOCKED` entry; it remains visible in the JSON report.
+
 `scripts/balance_sim.py` is the deterministic headless balance measurement added for the
 2026-12-13 beta report. Run `python3 scripts/balance_sim.py` from the repository root; it writes
 `reports/balance_sim_2026-12-13.json` and validates the duel matrix and match summaries. Its focused
