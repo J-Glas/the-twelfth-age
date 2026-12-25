@@ -9,7 +9,7 @@ gate for this task is the `acceptance` suite, which is green.
 ## What was imported
 
 Two committed deliverables, copied byte-for-byte out of the separate read-only checkout
-`C:/Users/jensg/agentic-coding/age-evolution-opencode` at commit `7544bea`
+`<user-home>/agentic-coding/age-evolution-opencode` at commit `7544bea`
 (`research/opencode/acceptance/`). Nothing was reimplemented and nothing in the copied bodies
 was changed: only a header comment naming the source commit and the runner was prepended, so a
 future reader knows the file is not ours to edit.

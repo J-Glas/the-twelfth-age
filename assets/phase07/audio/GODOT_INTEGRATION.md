@@ -32,7 +32,7 @@ nothing is guessed:
 
 ```powershell
 # dry run first: prints what would be copied and where
-.\tools\sync_audio.ps1 -Target "C:\Users\jensg\agentic-coding\age-evolution\game\assets\audio"
+.\tools\sync_audio.ps1 -Target ".\game\assets\audio"
 
 # then actually copy
 .\tools\sync_audio.ps1 -Target "...\game\assets\audio" -Apply

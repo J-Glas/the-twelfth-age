@@ -3,7 +3,7 @@ OVERNIGHT ACCEPTANCE VERDICT — Age Evolution polished prototype
 
 VERDICT: PASS
 Re-verified on: 2026-12-11 (continuation pass, branch `master`, base commit `96b9a77`)
-Repository: C:\Users\jensg\agentic-coding\age-evolution
+Repository: <user-home>\agentic-coding\age-evolution
 Method: every claim below was re-run or re-read in this pass. Nothing is carried over from
 the prose of docs/OVERNIGHT_PLAN.md or reports/OVERNIGHT_MORNING_REPORT.md.
 

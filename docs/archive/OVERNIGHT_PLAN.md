@@ -3,9 +3,9 @@
 Persistent state for the unattended run. **Re-read this after every context compaction.**
 The conversation is not the record; this file is.
 
-- Repository: `C:\Users\jensg\agentic-coding\age-evolution` (`master`)
+- Repository: `<user-home>\agentic-coding\age-evolution` (`master`)
 - Safety tag: `backup/pre-phase3-20261210` → `18e662f` (the commit before this run's changes)
-- Budget: 0 EUR. Private repos only. No paid APIs. `netcup-vps` is out of bounds.
+- Budget: 0 EUR. Private repos only. No paid APIs. private infrastructure is out of bounds.
 - Gate for every WP: **all 11 suites green** (`balance, assets, smoke, sim, guide,
   guide_playtest, duel, perf, probe, acceptance, export`), plus `ruff`, `gdlint`, `jscpd`,
   `gitleaks`, `Godot --check-only`.
@@ -14,7 +14,7 @@ The conversation is not the record; this file is.
 
 The owner resolved the Phase-3 scope conflict: Phase 3 Items 1–3 (`edc0b87`, `597a04b`,
 `0a74a10`, `1f1ade0`) stay as they are, and the rest of this plan runs to WP7 without
-stopping for approval. Guardrails unchanged: 0 EUR, private repos, `netcup-vps` and
+stopping for approval. Guardrails unchanged: 0 EUR, private repos, private infrastructure and
 `~/.agents` out of bounds, static asset files only from downloaded packs (never a
 third-party script or binary), no test weakened to go green, max 3 repair attempts per
 failing check before the blocker is written down and the next WP starts.

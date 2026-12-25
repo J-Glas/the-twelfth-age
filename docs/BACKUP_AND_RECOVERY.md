@@ -7,7 +7,7 @@ disk as the working checkout, and only one of them is off the machine.
 |---|---|---|---|
 | Git remote | `github.com/J-Glas/age-evolution` (private) | full history, 1877 files, 70 MB of content | clone from the remote, HEAD matches local, Godot headless boot, 2026-12-09 |
 | Git bundle | newest file in `D:\AgeEvolution-Backups\bundles\` — one 104 MB file per run, named `age-evolution-<timestamp>-<commit>.bundle` | full history in one file, independent of GitHub | `git bundle verify` + restore clone identical to source, 2026-12-09 |
-| Working checkout | `C:\Users\jensg\agentic-coding\age-evolution` | everything, including what Git excludes | n/a |
+| Working checkout | `<user-home>\agentic-coding\age-evolution` | everything, including what Git excludes | n/a |
 
 `D:` is a second local volume, not a second machine. **The bundle is not off-site
 disaster recovery** — a fire or a stolen PC takes it with the checkout. GitHub is the
@@ -51,7 +51,7 @@ touch the owner's existing repository configuration.
 To add the project (owner action, KopiaUI):
 
 1. KopiaUI → **Snapshot** → **New Snapshot Source**.
-2. Path `C:\Users\jensg\agentic-coding\age-evolution`.
+2. Path `<user-home>\agentic-coding\age-evolution`.
 3. Exclusions — the toolchain is 26 GB and rebuildable, the raw output is 468 MB and
    reconstructible:
    - `tools` (ComfyUI, Sprite Forge, Godot, uv, CPython, venvs, model weights)
