@@ -1,5 +1,5 @@
 #!/bin/bash
-# Verified Git bundle backup for Age Evolution.
+# Verified Git bundle backup for The Twelfth Age.
 #
 # Creates a single-file, self-contained copy of the whole repository history on a
 # destination that is not the working checkout (default: the second local volume
@@ -18,10 +18,11 @@
 set -u
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
+# Keep the existing backup directory so previously created bundles remain discoverable.
 DEST=${1:-/d/AgeEvolution-Backups/bundles}
 STAMP=$(date +%Y%m%d-%H%M)
 SHA=$(git rev-parse --short HEAD)
-NAME="age-evolution-${STAMP}-${SHA}.bundle"
+NAME="the-twelfth-age-${STAMP}-${SHA}.bundle"
 
 mkdir -p "$DEST" || { echo "cannot create $DEST - aborting, nothing was written"; exit 1; }
 BUNDLE="$DEST/$NAME"
@@ -69,8 +70,8 @@ echo "  RESULT: identical ($STATUS)"
 
 echo "== restore instructions =="
 cat <<TXT
-  git clone "$BUNDLE" age-evolution
-  cd age-evolution && git remote set-url origin https://github.com/J-Glas/age-evolution.git
+  git clone "$BUNDLE" the-twelfth-age
+  cd the-twelfth-age && git remote set-url origin https://github.com/J-Glas/the-twelfth-age.git
   powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1 -Step all
 TXT
 exit 0

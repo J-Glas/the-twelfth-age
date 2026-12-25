@@ -16,7 +16,7 @@ Before any public release:
       `.scratch_*.ts`, `.probe_write_test.txt`, `AUDIT.md`,
       `AUTONOMOUS_RUN_REPORT.md`, `REPOSITORY_SETUP_REPORT.md`,
       `reports/`, `AGENTS.md`, `.elc.json`.
-- [ ] Update the repository description (still says "Age Evolution").
+- [ ] Update the repository description to the current game title if it is still stale.
 - [ ] Check commit author e-mail addresses that would become public.
 - [ ] Re-verify `THIRD_PARTY_NOTICES.md` against shipped fonts, audio,
       addons and assets; keep Godot's MIT notice in builds.

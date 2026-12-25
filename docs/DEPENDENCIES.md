@@ -1,4 +1,4 @@
-# DEPENDENCIES — Age Evolution (all pinned, all project-local)
+# DEPENDENCIES — The Twelfth Age (all pinned, all project-local)
 
 Nothing is installed system-wide. No PATH/registry changes. All under `tools/`.
 

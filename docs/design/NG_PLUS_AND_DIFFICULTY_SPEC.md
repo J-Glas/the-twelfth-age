@@ -1,6 +1,6 @@
 # New Game Plus and Five Difficulty Grades Design Spec
 
-A design specification for issue [#70](https://github.com/J-Glas/age-evolution/issues/70)
+A design specification for issue [#70](https://github.com/J-Glas/the-twelfth-age/issues/70)
 ("New Game Plus + 5 Schwierigkeitsgrade"). It defines five player-facing difficulty grades
 with measurable per-grade targets, a New Game Plus (NG+) unlock earned by winning on the
 hardest grade, a persistent unlock store, three new CANDIDATE units, acceptance criteria,
@@ -13,7 +13,7 @@ a simulation-based test strategy, and a small-PR implementation plan.
   are this spec and the task-state JSON under `.agents/`.
 - **Priority.** New Game Plus and the five grades are **low priority** behind release
   blockers. The Beta release on **2026-12-13 18:00 CET** has priority over any work here
-  (issue [#70](https://github.com/J-Glas/age-evolution/issues/70)). Nothing in this spec
+  (issue [#70](https://github.com/J-Glas/the-twelfth-age/issues/70)). Nothing in this spec
   should be scheduled before that release ships.
 - **Owner-locked rules.** The rules this spec must respect or openly challenge live in
   [`docs/factory/BETA_DECISIONS.md`](../factory/BETA_DECISIONS.md). Where this spec would

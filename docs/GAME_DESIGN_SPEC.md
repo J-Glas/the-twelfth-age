@@ -1,7 +1,7 @@
-# Age Evolution — Prototype Game Design & Technical Spec (v1.0)
+# The Twelfth Age — Prototype Game Design & Technical Spec (v1.0)
 
 ## 1. Architecture & Consolidation Rules
-- **Repository:** `C:\Users\jensg\agentic-coding\age-evolution` (`master`).
+- **Repository:** `C:\Users\jensg\agentic-coding\the-twelfth-age` (`master`).
 - **Execution Model:** **Mistral Vibe is the sole code integrator.** OpenCode, Codex, Devin, and background multi-agent loops are stopped/retired for this repo.
 - **Art Pipeline:** Detailed Pixel Art produced in `age-evolution-art` (or Pixel-Art pipeline), verified via frame/alpha/facing checks before import.
 - **Visual Definition of Done:** No task is `DONE` without a real rendered Windows screenshot/frame check verifying layout, sprite facing, and zero HUD-over-lane overlap.
