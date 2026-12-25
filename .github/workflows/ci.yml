@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - uses: astral-sh/setup-uv@e92bafb6253dcd438e0484186d7669ea7a8ca1cc # v6.4.3
+      - name: Install Python quality tools
+        run: uv pip install --system -r requirements-dev.txt
+      - name: Ruff
+        run: ruff check --select E4,E7,E9,F,E722,BLE,S110 pipelines scripts tests
+      - name: GDScript lint
+        run: gdlint game
+      - name: Duplicate detection
+        run: npx --yes jscpd@5.4.4 game scripts tests pipelines --config .jscpd.json
+      - name: Third-party notices
+        run: python3 scripts/generate_third_party_notices.py --check
+
+  godot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@e92bafb6253dcd438e0484186d7669ea7a8ca1cc # v6.4.3
+      - name: Install test dependencies
+        run: uv pip install --system -r requirements-dev.txt
+      - name: Install verified Godot 4.7.2
+        shell: bash
+        run: |
+          curl -fL --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          curl -fL --retry 3 -o /tmp/godot-sha512.txt https://github.com/godotengine/godot/releases/download/4.7.2-stable/SHA512-SUMS.txt
+          expected=$(awk '$2 == "Godot_v4.7.2-stable_linux.x86_64.zip" {print $1}' /tmp/godot-sha512.txt)
+          test -n "$expected"
+          echo "$expected  /tmp/godot.zip" | sha512sum -c -
+          mkdir -p /tmp/godot
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          echo "GODOT=/tmp/godot/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Godot import and script check
+        run: |
+          "$GODOT" --headless --path game --import
+          "$GODOT" --headless --path game --editor --quit --check-only
+      - name: Python tests
+        run: pytest -q tests/
+      - name: Linux verification suites
+        shell: bash
+        run: |
+          set +e
+          python3 tests/run_suites.py --suite all
+          code=$?
+          set -e
+          if [ "$code" -ne 0 ] && [ "$code" -ne 3 ]; then exit "$code"; fi
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("reports/_suites.json").read_text())
+          assert report["status"] != "FAIL", report
+          blocked = [row["suite"] for row in report["suites"] if row["status"] == "BLOCKED"]
+          assert blocked == ["export"], blocked
+          PY
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: gitleaks/gitleaks-action@aa6c132071730e14d28e89080e0adeebc4df4512 # v2.1.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

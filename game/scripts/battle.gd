@@ -1,4 +1,5 @@
 extends Node2D
+# gdlint: disable=max-file-lines
 class_name Battle
 
 const FATAL := preload("res://scripts/fatal_data.gd")
@@ -266,6 +267,7 @@ var _props: BattlefieldProps
 ## The soundscape. Every cue is synthesised in this repository; the director fires them from
 ## events and never from a rule (REQ-L06).
 var _audio: AudioDirector
+var _audio_enabled: bool = true
 ## The camera that scrolls the lane. The field is 2560 px wide and the window is 1280, so the
 ## view is a window onto a lane twice its width: it pans with the arrow keys, with a mouse
 ## held near an edge, and with a click on the HUD's overview strip. Its limits are the field,
@@ -357,6 +359,7 @@ func setup(options: Dictionary = {}) -> void:
 	_unit_height = float(_bounds.get("unit_display_height", 132))
 	_animation_blend_seconds = maxf(0.0, data.balance_number("animation", "blend_seconds", 0.0))
 	_settings_path = String(options.get("settings_path", PresentationSettings.FILE_PATH))
+	_audio_enabled = bool(options.get("audio", true))
 	_loaded_settings = PresentationSettings.read(_settings_path) if options.is_empty() \
 		or bool(options.get("load_preferences", false)) else {}
 	_rng.seed = int(options.get("seed", 1))
@@ -472,20 +475,21 @@ func _build_layers() -> void:
 	_props.name = "Props"
 	_props.z_index = int(data.balance_number("depth", "background_z", -100)) + 1
 	add_child(_props)
-	_audio = AudioDirector.new()
-	_audio.name = "Audio"
-	_audio.set_master_volume(float(_loaded_settings.get("master_volume", _audio.master_volume)))
-	_audio.set_sfx_volume(float(_loaded_settings.get("sfx_volume", _audio.sfx_volume)))
-	_audio.set_ambience_volume(float(_loaded_settings.get("ambience_volume",
-		_audio.ambience_volume)))
-	_audio.set_music_volume(float(_loaded_settings.get("music_volume", _audio.music_volume)))
-	_audio.set_muted(bool(_loaded_settings.get("muted", false)))
-	add_child(_audio)
-	# The bed is the era's own: the pack carries one per age, so the field starts in the right
-	# one instead of switching on the first advance.
-	_audio.set_era(_era_id())
-	_audio.start_ambience()
-	_audio.start_music("battle")
+	if _audio_enabled:
+		_audio = AudioDirector.new()
+		_audio.name = "Audio"
+		_audio.set_master_volume(float(_loaded_settings.get("master_volume", _audio.master_volume)))
+		_audio.set_sfx_volume(float(_loaded_settings.get("sfx_volume", _audio.sfx_volume)))
+		_audio.set_ambience_volume(float(_loaded_settings.get("ambience_volume",
+			_audio.ambience_volume)))
+		_audio.set_music_volume(float(_loaded_settings.get("music_volume", _audio.music_volume)))
+		_audio.set_muted(bool(_loaded_settings.get("muted", false)))
+		add_child(_audio)
+		# The bed is the era's own: the pack carries one per age, so the field starts in the right
+		# one instead of switching on the first advance.
+		_audio.set_era(_era_id())
+		_audio.start_ambience()
+		_audio.start_music("battle")
 	_unit_layer = Node2D.new()
 	_unit_layer.name = "Units"
 	_unit_layer.z_index = 0
@@ -3094,7 +3098,6 @@ func _add_structure_art(node: Node2D, kind: String, side: int, height: float,
 	# picture's proportions and its place on the field.
 	var box := Vector2(width, height)
 	_fit_structure_art(sprite, box, fit)
-	var drawn_height := _art_frame_size(sprite).y * sprite.scale.y
 	sprite.flip_h = side == SIDE_ENEMY
 	sprite.set_meta("team_tint", _team_tint(side))
 	sprite.set_meta("base_modulate", _team_tint(side))

@@ -100,6 +100,18 @@ On Windows, the full project wrapper is:
 powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite all
 ```
 
+On Linux, the same deterministic suites run through the Python runner:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+GODOT=/path/to/Godot_v4.7.2-stable_linux.x86_64 .venv/bin/python tests/run_suites.py --suite all
+```
+
+The Windows export suite is reported as `BLOCKED` on Linux when PowerShell or the
+Windows export artefacts are unavailable; the runner exits 3 in that case and never
+reports the unrun export check as PASS.
+
 See [`tests/README.md`](tests/README.md) for suite coverage and
 [`docs/windows-verification.md`](docs/windows-verification.md) for manual
 Windows rendering checks. Headless runs do not prove windowed rendering.

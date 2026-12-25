@@ -1,4 +1,5 @@
 extends "res://tests/test_harness.gd"
+# gdlint: disable=max-file-lines
 ## Scene and data smoke verification (REQ-A01, A02, A08, A10, A12, B03, C03, C04, D02, D03,
 ## G05, G06, H05, I01, I03, I04).
 ##
@@ -1647,7 +1648,6 @@ func _test_training_queue() -> void:
 
 	# A queued body holds a place in the population, so the cap is decided before it arrives.
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 100000.0
-	var queued := battle.queue_of(Battle.SIDE_PLAYER).size()
 	battle.economy[Battle.SIDE_PLAYER]["queue"] = []
 	var cap := battle.population_cap()
 	while battle.population(Battle.SIDE_PLAYER) + battle.queue_of(Battle.SIDE_PLAYER).size() \
