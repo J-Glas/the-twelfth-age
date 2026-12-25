@@ -239,8 +239,8 @@ try {
         Report 'FAIL' 1 ("the executable's product name is '$productName' but the packed project " +
             "settings say '$($meta.name)' (REQ-H08)")
     }
-    # Windows stores the version as up to four numeric fields, so a packed '0.3.0' may come back
-    # as '0.3.0' or '0.3.0.0'. Compare the three semantic fields and nothing else.
+    # Windows stores the version as up to four numeric fields, so a packed '0.1.0' may come back
+    # as '0.1.0' or '0.1.0.0'. Compare the three semantic fields and nothing else.
     $stamped = ([string]$info.ProductVersion).Split('.')
     $packed = ([string]$meta.version).Split('.')
     $sameVersion = $stamped.Length -ge 2

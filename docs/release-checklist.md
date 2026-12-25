@@ -87,8 +87,7 @@ and Windows export templates).
       powershell -ExecutionPolicy Bypass -File scripts/fetch_export_templates.ps1
       ```
 - [ ] **[Windows-only]** Confirm all P0 blockers in `docs/release/RELEASE_BLOCKERS.md` are closed
-      and resolve or document open P1 metadata items (`P1-1` version stamp `0.3.0` vs `Open Beta v0.1`,
-      `P1-8` Google Form feedback URL).
+      and resolve or document open P1 metadata items (`P1-8` Google Form feedback URL).
 - [ ] **[Windows-only]** Run full release quality gates on the clean release commit:
       ```powershell
       powershell -ExecutionPolicy Bypass -File tests/run_suites.ps1 -Suite all

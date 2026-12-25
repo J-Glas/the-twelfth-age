@@ -87,9 +87,9 @@ in `docs/release/RELEASE_BLOCKERS.md`.
   fully verified across window sizes.
   Source: `QA-08` in `docs/qa/EDGE_CASE_AUDIT.md`; `T-007`.
 
-- **Release metadata:** The project metadata still stamps the executable as version
-  `0.3.0`, while the itch.io release label is `Open Beta v0.1`. Version numbers in
-  file properties or executable metadata may not match the beta label.
+- **Release metadata verification:** Source metadata now uses version `0.1.0`, but
+  the final Windows export has not yet been rebuilt and checked. Earlier `0.3.0`
+  evidence in the release-blocker report is historical, not evidence for the new build.
   Source: `P1-1` in `docs/release/RELEASE_BLOCKERS.md`.
 
 ### Deliberate beta limits, not bugs

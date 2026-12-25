@@ -48,7 +48,7 @@ def sample_verdict(commands: dict | None = None, status: str = "PASS") -> dict:
         "enemy_era": 0,
         "units_trained": 1,
         "commands": SAMPLE_COMMANDS if commands is None else commands,
-        "metadata": {"name": "The Twelfth Age", "version": "0.3.0"},
+        "metadata": {"name": "The Twelfth Age", "version": "0.1.0"},
         "failed": [] if status == "PASS" else ["forced failure"],
     }
 

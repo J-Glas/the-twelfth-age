@@ -64,7 +64,7 @@ Fresh-folder `--headless --selftest` verdict (`verify_export.ps1`):
 
 | ID | Item | Owner / Ref | Current State | Required Action |
 | --- | --- | --- | --- | --- |
-| `P1-1` | Version mismatch: binary stamps `0.3.0` while release target is `Open Beta v0.1` | Owner / `docs/archive/AUDIT.md` A-18 | `OPEN` | Decide whether `project.godot` + `export_presets.cfg` stamp `0.1.0` or keep `0.3.0`; both files must match |
+| `P1-1` | Version mismatch: binary stamps `0.3.0` while release target is `Open Beta v0.1` | Owner / `docs/archive/AUDIT.md` A-18 | `SOURCE ALIGNED; EXPORT NOT VERIFIED` | `project.godot`, `export_presets.cfg`, and changelog now use `0.1.0`; verify the metadata in a fresh Windows export before closing |
 | `P1-2` | Guide-lane scenes ship inside PCK (`game/scenes/guide/*`) | Owner / `docs/archive/AUDIT.md` A-09 | `OPEN` | Decide whether to keep Guide/Practice in Open Beta v0.1 or add `scenes/guide/*,scripts/guide/*` to `exclude_filter` |
 | `P1-3` | Combat juice, settings, and End Screen stats (`T-010`, `T-011`) | `#6` / `docs/archive/AUDIT.md` A-20 | `TODO` | Add Master volume slider, Mute, Fullscreen toggle, and End Screen stats (`Time`, `Era`, `Difficulty`, `Kills`) |
 | `P1-4` | `README.md` and `ITCH_BETA_KIT.md` doc drift | `#9` / `docs/archive/AUDIT.md` A-12 | `OPEN` | Merge `#9` to update eras (`Mythic Dawn`, `Arcane Empire`, `Orbital Sci-Fi`), controls, and remove old 10-question survey |

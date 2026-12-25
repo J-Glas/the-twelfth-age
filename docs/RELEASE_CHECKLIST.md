@@ -15,7 +15,7 @@ Owner legend: **agent** = run by the agent on a host with the repo tooling; **Je
    git branch --show-current   # master
    ```
 2. All P0 items in `docs/release/RELEASE_BLOCKERS.md` (`P0-1` … `P0-7`) are closed/merged on `master`. Do not start the release with an open P0.
-3. Open P1 items are either resolved or explicitly documented as known limits in the store page copy (notably `P1-1` version label vs. binary stamp `0.3.0`, `P1-8` feedback form URL).
+3. Open P1 items are either resolved or explicitly documented as known limits in the store page copy (notably `P1-8` feedback form URL).
 
 Verification: `git status` clean, blocker table shows no open P0, commit hash recorded for the release notes (`CHANGELOG.md`, created if absent per `docs/RELEASE_PROCESS.md` section 2).
 
