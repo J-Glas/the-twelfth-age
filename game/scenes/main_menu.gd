@@ -42,8 +42,9 @@ func _ready() -> void:
 	## The exported build proves itself through the shipped code path, not through a test
 	## harness that is excluded from the pack (see game/scripts/selftest.gd).
 	if SELFTEST.requested():
-		var code: int = SELFTEST.run(get_tree())
-		get_tree().quit(code)
+		# SelfTest inserts a Battle under the scene root. Defer until this menu has
+		# finished _ready so Godot is no longer busy setting up children.
+		call_deferred("_run_selftest")
 		return
 	if SELFTEST.smoke_requested():
 		_smoke_pending = true
@@ -63,6 +64,11 @@ func _ready() -> void:
 	_audio.start_music("menu")
 	_build()
 	PREFS.apply_fullscreen(_fullscreen)
+
+
+func _run_selftest() -> void:
+	var code: int = SELFTEST.run(get_tree())
+	get_tree().quit(code)
 
 
 func _process(_delta: float) -> void:
