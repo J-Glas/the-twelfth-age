@@ -131,6 +131,9 @@ func _configure_match(seed_value: int) -> void:
 		"player_ai": false,
 		"enemy_ai": true,
 		"show_effects": true,
+		# The dummy headless audio driver retains playback resources at exit; audio has
+		# its own deterministic gate, so this performance soak must not create players.
+		"audio": false,
 	}
 	if _requested_tier != "":
 		opts["difficulty"] = _requested_tier
