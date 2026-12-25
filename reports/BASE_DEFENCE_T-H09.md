@@ -3,7 +3,7 @@
 Task T-H09 (milestone H), requirement REQ-H07: *a balance candidate is accepted only after the
 game measures it*. Verification suites: `balance` and `duel`. The candidate is the independent
 simulator's `defense_v7` package, read from the read-only research checkout
-`C:/Users/jensg/agentic-coding/age-evolution-opencode` at commit `7544bea`
+`<user-home>/agentic-coding/age-evolution-opencode` at commit `7544bea`
 (`research/opencode/BALANCING_REPORT.md`, `simulator/age_sim/configs.py`,
 `simulator/age_sim/data.py`). Nothing was written into that checkout.
 

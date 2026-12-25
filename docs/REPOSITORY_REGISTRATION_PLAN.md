@@ -25,8 +25,8 @@ Nothing was staged, committed, registered, unregistered or pushed to produce thi
 |---|---|---|---|---|
 | `age-evolution` | `master` @ `293bc2c` | `github.com/J-Glas/age-evolution` | 1 | clean |
 | `age-evolution-art` | `main` @ `128261d` | none | 1 | clean |
-| `age-evolution-codex` | `codex/ui-overhaul` @ `5b01364`; also `master`, `codex/release-quality` @ `fe6eb91` | none | 2, the second outside this workspace (`C:/Users/jensg/.codex/worktrees/d129/age-evolution-codex`) | **the second worktree has staged and unstaged work** (`research/codex/release_quality/*`) |
-| `age-evolution-opencode` | `master` @ `4275e8f` | **`C:/Users/jensg/agentic-coding/age-evolution`** (a local path, not a hosting service) | 1 | clean |
+| `age-evolution-codex` | `codex/ui-overhaul` @ `5b01364`; also `master`, `codex/release-quality` @ `fe6eb91` | none | 2, the second outside this workspace (`<user-home>/.codex/worktrees/d129/age-evolution-codex`) | **the second worktree has staged and unstaged work** (`research/codex/release_quality/*`) |
+| `age-evolution-opencode` | `master` @ `4275e8f` | **`<user-home>/agentic-coding/age-evolution`** (a local path, not a hosting service) | 1 | clean |
 
 ## 3. Registry state today
 
@@ -38,7 +38,7 @@ Not registered: **`age-evolution`**, **`age-evolution-codex`**, **`age-evolution
 
 The lifecycle's own verdict for the main game repository, from inside it:
 
-    Repository | C:/Users/jensg/agentic-coding/age-evolution
+    Repository | <user-home>/agentic-coding/age-evolution
     Profile    | UNREGISTERED (unregistered)
     Commit     | not allowed
     Push       | not authorized
@@ -52,7 +52,7 @@ game itself and the two research checkouts are the ones missing a profile.
 **F-1 — the production repository has no profile while receiving commits.** `age-evolution`
 carries a hosting remote and is the destination of everything else in the family, yet the
 lifecycle reports `Commit: not allowed`. Commits there have been made by direct `git commit`.
-The deterministic hooks *are* installed (`core.hooksPath = C:/Users/jensg/.agents/git-hooks`;
+The deterministic hooks *are* installed (`core.hooksPath = <user-home>/.agents/git-hooks`;
 `pre-commit`, `pre-push`, `post-commit` all PASS and are identical to the canonical ones),
 and they enforce identity and secret scanning — but a repository with no profile has no
 commit or push rule for them to apply, so the enforcement and the registry disagree. This is
@@ -66,7 +66,7 @@ patch, a reference implementation and its test). It was created by the Codex age
 its live working area. Nothing here touches it.
 
 **F-3 — a research checkout has the production tree as its `origin`, by path.**
-`age-evolution-opencode`'s `origin` is `C:/Users/jensg/agentic-coding/age-evolution`, a local
+`age-evolution-opencode`'s `origin` is `<user-home>/agentic-coding/age-evolution`, a local
 path, and that checkout holds **commits that production does not have** (`4275e8f`,
 `7879ce5`, `dff0a21` — playtesting suites, claim checks and regression tripwires; verified
 absent from production by `git cat-file -t`). Two consequences, both of which the plan has to
@@ -95,7 +95,7 @@ parallel file, no new profile.**
     {
       "name": "age-evolution",
       "enabled": true,
-      "paths": ["C:\\Users\\jensg\\agentic-coding\\age-evolution"],
+      "paths": ["<user-home>\\agentic-coding\\age-evolution"],
       "remote": {
         "identity": "github.com/J-Glas/age-evolution",
         "url": "https://github.com/J-Glas/age-evolution.git",
@@ -134,8 +134,8 @@ the registry expects for `gates.commands`.
       "name": "age-evolution-codex",
       "enabled": true,
       "paths": [
-        "C:\\Users\\jensg\\agentic-coding\\age-evolution-codex",
-        "C:\\Users\\jensg\\.codex\\worktrees\\d129\\age-evolution-codex"
+        "<user-home>\\agentic-coding\\age-evolution-codex",
+        "<user-home>\\.codex\\worktrees\\d129\\age-evolution-codex"
       ],
       "remote": null,
       "profile": "LOCAL_ONLY",
@@ -151,7 +151,7 @@ the registry expects for `gates.commands`.
     {
       "name": "age-evolution-opencode",
       "enabled": true,
-      "paths": ["C:\\Users\\jensg\\agentic-coding\\age-evolution-opencode"],
+      "paths": ["<user-home>\\agentic-coding\\age-evolution-opencode"],
       "remote": null,
       "profile": "LOCAL_ONLY",
       "branches": {"development": ["master"], "protected": [], "allowPushTo": []},

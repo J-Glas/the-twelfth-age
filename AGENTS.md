@@ -21,7 +21,7 @@ Locked scope: 3 eras (`mythic_dawn`, `arcane_empire`, `orbital`) x 3 roles (`Mel
 - Canonical data lives only in `game/data/*.json` and `assets/packs/LICENSES.json`. Never duplicate numbers in Markdown.
 
 ## Non-Negotiable Guardrails
-- Budget: 0 EUR. Private repos only. Never touch `netcup-vps` or `~/.agents/`.
+- Budget: 0 EUR. Private repos only. Never touch private infrastructure or `~/.agents/`.
 - Static assets only (`PNG`, `WAV`, `OGG`, `TTF`, `OTF`, `JSON`, `TXT`, `LICENSE`). Never run third-party scripts or binaries.
 - Every Godot CLI run is `--headless` and windowless (`CreateNoWindow`). Capture interactive screenshots only in `-Interactive` passes.
 - Never weaken or skip tests. Pass `run_suites.ps1 -Suite all`, `controller_check.py`, `ruff`, `gdlint`, `jscpd`, `gitleaks`, `Godot --check-only`, and `generate_third_party_notices.py --check`.

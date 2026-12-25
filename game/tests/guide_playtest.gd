@@ -699,6 +699,15 @@ func _test_mastery_system_and_ui() -> void:
 	check(m_arr.last_error != "" and int(m_arr.state["units_compared"]) == 0,
 		"non-object mastery JSON falls back to safe defaults")
 
+	var f_large := FileAccess.open(tmp_path, FileAccess.WRITE)
+	f_large.store_string(JSON.stringify({"schema_version": 2, "units_compared": 9}))
+	f_large.store_string(" ".repeat(GuideMastery.MAX_PROFILE_BYTES))
+	f_large.close()
+	var m_large := GuideMastery.create(tmp_path, true)
+	check(m_large.last_error == "mastery file exceeds size limit"
+		and int(m_large.state["units_compared"]) == 0,
+		"oversized mastery file falls back to safe defaults without parsing")
+
 	# 5. Schema v1 -> v2 migration
 	var v1 := {
 		"schema_version": 1,

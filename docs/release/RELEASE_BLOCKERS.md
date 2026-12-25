@@ -16,7 +16,7 @@ Per the owner coordination rule on issue `#4`:
 
 | Check / Command | Status | Result / Evidence |
 | --- | --- | --- |
-| `scripts/package_windows_zip.ps1 -GodotPath "C:\Users\jensg\agentic-coding\age-evolution\tools\godot\Godot_v4.7.2-stable_win64_console.exe"` | `PASS` | Exported `AgeEvolution.exe` (`123.6 MB`), staged 3 files, built `AgeEvolution-OpenBeta-v0.1-win64.zip` (`56,645,413` bytes), extracted to temp folder, passed `verify_export.ps1` (`20` checks) |
+| `scripts/package_windows_zip.ps1 -GodotPath ".\tools\godot\Godot_v4.7.2-stable_win64_console.exe"` | `PASS` | Exported `AgeEvolution.exe` (`123.6 MB`), staged 3 files, built `AgeEvolution-OpenBeta-v0.1-win64.zip` (`56,645,413` bytes), extracted to temp folder, passed `verify_export.ps1` (`20` checks) |
 | Reproducibility run (`scripts/package_windows_zip.ps1 -SkipBuild ...`) | `PASS` | Second build produced identical SHA256: `91dc6a3e051dc429f0166ac539544c35550fe2145beaafe31884551d8f829c77` |
 | `python tests/controller_check.py` | `PASS` | `44` checks passed (`status: PASS`) |
 | `python tests/balance_check.py` | `PASS` | `281` checks passed (`status: PASS`) |

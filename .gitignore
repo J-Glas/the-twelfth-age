@@ -41,6 +41,8 @@ reports/comfyui.log
 reports/comfyui.pid
 
 # Temporary and OS files
+/.scratch_*
+/.probe_write_test.txt
 *.tmp
 *.bak.*
 Thumbs.db
@@ -59,6 +61,14 @@ reports/autonomous/
 .env
 .env.*
 !.env.example
+.envrc
+.netrc
+_netrc
+.pypirc
+.npmrc
+id_rsa
+id_ed25519
+*.ppk
 *.key
 *.pem
 *.pfx
