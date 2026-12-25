@@ -17,7 +17,7 @@ Before any public release:
 - [x] Move root internal process reports into `docs/archive/` and update references.
 - [ ] Decide whether a future public export should omit historical `reports/`,
       `AGENTS.md`, and archived process records; they are retained for provenance.
-- [ ] Update the repository description (still says "Age Evolution").
+- [ ] Update the repository description to the current game title if it is still stale.
 - [ ] Check commit author e-mail addresses that would become public.
 - [ ] Re-verify `THIRD_PARTY_NOTICES.md` against shipped fonts, audio,
       addons and assets; keep Godot's MIT notice in builds.

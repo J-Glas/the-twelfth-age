@@ -18,6 +18,7 @@ Canonical balance and tuning numbers live only in `game/data/*.json` and are not
   for derived unit sprites and the original synthesized audio provenance.
 - Documented repository size, largest blobs, and the decision not to migrate to
   Git LFS in this change.
+- Completed the active-name rebrand cleanup and added an explicit allowance checker for historical records, deterministic seeds, external repositories, and the legacy Windows save directory.
 
 ### Added
 

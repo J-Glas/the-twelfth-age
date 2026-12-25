@@ -104,7 +104,7 @@ def main():
     units = sorted(d for d in os.listdir(UNITS) if os.path.isdir(os.path.join(UNITS, d)))
     core = [u for u in units if os.path.isfile(os.path.join(ROOT, "units", "specs", u + ".json"))]
     ext = [u for u in units if u not in core]
-    html = f"""<!doctype html><html><head><meta charset="utf-8"><title>Age Evolution - candidate gallery</title>
+    html = f"""<!doctype html><html><head><meta charset="utf-8"><title>The Twelfth Age - candidate gallery</title>
 <style>
  body {{ background:#15171b; color:#e8e8e8; font:14px/1.55 system-ui,sans-serif; margin:26px 30px; }}
  h1 {{ font-size:21px; margin:0 0 4px; }} h2 {{ font-size:16px; margin:0 0 8px; }}
@@ -125,7 +125,7 @@ def main():
  .grid {{ display:flex; flex-wrap:wrap; }}
  table.gates {{ width:auto; margin-bottom:10px; }}
 </style></head><body>
-<h1>Age Evolution - candidate gallery</h1>
+<h1>The Twelfth Age - candidate gallery</h1>
 <p class="meta">Everything the asset pipeline has produced so far. None of it is approved art:
 sign-off happens in <a href="acceptance_phase03.html">acceptance_phase03.html</a>, and the numbers
 behind it are in <a href="phase03_qa.json">phase03_qa.json</a>. Facing direction has no automated
