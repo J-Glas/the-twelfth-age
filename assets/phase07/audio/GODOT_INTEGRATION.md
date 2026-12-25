@@ -32,10 +32,10 @@ nothing is guessed:
 
 ```powershell
 # dry run first: prints what would be copied and where
-.\tools\sync_audio.ps1 -Target "..\..\game\assets\audio"
+.\tools\sync_audio.ps1 -Target "..\..\..\game\assets\audio"
 
 # then actually copy
-.\tools\sync_audio.ps1 -Target "...\game\assets\audio" -Apply
+.\tools\sync_audio.ps1 -Target "..\..\..\game\assets\audio" -Apply
 ```
 
 The script only creates directories and copies `sfx/`, `ambience/`, `music/` and
