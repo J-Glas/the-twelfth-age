@@ -16,6 +16,7 @@ const SCHEMA_VERSION := 2
 const SELF_PATH := "res://scripts/guide/guide_mastery.gd"
 
 const DEFAULT_PATH := "user://guide_mastery.json"
+const MAX_PROFILE_BYTES := 64 * 1024
 const MILESTONE_IDS := [
 	"briefing",
 	"practice_basics",
@@ -95,7 +96,18 @@ func load_from_disk() -> bool:
 	if not persistence_enabled or storage_path == "" or not FileAccess.file_exists(storage_path):
 		state = default_state()
 		return true
-	var raw := FileAccess.get_file_as_string(storage_path)
+	var file := FileAccess.open(storage_path, FileAccess.READ)
+	if file == null:
+		last_error = "cannot read mastery file"
+		state = default_state()
+		return false
+	var data := file.get_buffer(MAX_PROFILE_BYTES + 1)
+	file.close()
+	if data.size() > MAX_PROFILE_BYTES:
+		last_error = "mastery file exceeds size limit"
+		state = default_state()
+		return false
+	var raw := data.get_string_from_utf8()
 	if raw.strip_edges() == "":
 		last_error = "empty mastery file"
 		state = default_state()
@@ -180,7 +192,7 @@ func save_to_disk() -> bool:
 		return true
 	var file := FileAccess.open(storage_path, FileAccess.WRITE)
 	if file == null:
-		last_error = "cannot write mastery file: %s" % storage_path
+		last_error = "cannot write mastery file"
 		return false
 	file.store_string(JSON.stringify(state, "  ") + "\n")
 	file.close()

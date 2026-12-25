@@ -223,8 +223,8 @@
   "sourceTree": "clean at export time",
   "engine": "4.7.2.stable.official.ed1daf0bf",
   "pckEmbedded": true,
-  "preservedCopy": "C:/Users/jensg/agentic-coding/age-evolution-builds/AgeEvolution_57cdfca_verified.exe (136020632 bytes, sha256 85232fdf..., re-hashed after the copy: identical)",
-  "previousBuild": "C:/Users/jensg/agentic-coding/age-evolution-builds/AgeEvolution_35deb013_verified.exe (136020168 bytes, sha256 01cdf83ed456211bac1cc5b6686b741eb0424374c4451ce022a28cf34c13aa6c), preserved before this export and verified identical",
+  "preservedCopy": "<user-home>/agentic-coding/age-evolution-builds/AgeEvolution_57cdfca_verified.exe (136020632 bytes, sha256 85232fdf..., re-hashed after the copy: identical)",
+  "previousBuild": "<user-home>/agentic-coding/age-evolution-builds/AgeEvolution_35deb013_verified.exe (136020168 bytes, sha256 01cdf83ed456211bac1cc5b6686b741eb0424374c4451ce022a28cf34c13aa6c), preserved before this export and verified identical",
   "icon": "tests/pe_icon_check.py: OK (REQ-K05), checked inside the export suite",
   "packContents": "as the previous build, plus the corrected unit facing (runtime; no art bytes changed)",
   "evidence": "Exported by scripts/export_windows.ps1 from 57cdfca, then verified by the export suite (20 checks PASS): started headless without the editor, played 421.95 s to a victory, both sides reached era 4/4, 59 units trained, restarted cleanly, notices carried, version resource and packed settings name 'Age Evolution' 0.3.0. This is the build that stops the army moonwalking.",
@@ -620,7 +620,7 @@
  "developmentFactory": {
   "_about": "The Development Factory the run was told to reuse when it became available. Reported as measured, not as hoped.",
   "available": false,
-  "path": "C:/Users/jensg/.devfactory",
+  "path": "<user-home>/.devfactory",
   "evidence": "app/ and bin/ exist and are empty; no implementation found in ai-engineering-optimization or ai-engineering-orchestration",
   "action": "reported unavailable (T-M04 blocked, EXTERNAL_CAPABILITY); no global engineering configuration was modified",
   "fallback": "local deterministic tooling: tests/run_suites.ps1, pipelines/phase03_register.py, tests/structure_import_check.py"

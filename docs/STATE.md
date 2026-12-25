@@ -50,7 +50,7 @@ release build.
 
 ## Guardrails active in this phase
 
-- Budget 0 EUR. Private repositories only. Never touch `netcup-vps` or `~/.agents/`.
+- Budget 0 EUR. Private repositories only. Never touch private infrastructure or `~/.agents/`.
 - Static assets only (`PNG`, `WAV`, `OGG`, `TTF`, `OTF`, `JSON`, `TXT`, `LICENSE`).
   Never run a third-party script or binary.
 - Every Godot CLI run is `--headless` and windowless.

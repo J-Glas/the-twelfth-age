@@ -59,7 +59,7 @@ func _run_all() -> void:
 
 	var battle := BATTLE_SCENE.instantiate() as Battle
 	battle.setup({"seed": seed_value, "no_hud": true, "player_ai": true, "enemy_ai": true,
-		"show_effects": false, "difficulty": tier_id})
+		"show_effects": false, "audio": false, "difficulty": tier_id})
 	root.add_child(battle)
 	var limit := float(battle.data.balance.get("match", {}).get("time_limit_seconds", 1080.0))
 	var target := minf(TARGET_GAME_MINUTES * 60.0, limit)
@@ -120,7 +120,9 @@ func _run_all() -> void:
 		"steps": guard,
 		"wall_ms": wall_ms,
 	}
-	battle.free()
+	battle.queue_free()
+	await process_frame
+	await process_frame
 	_report(seed_value, tier_id, evidence)
 
 

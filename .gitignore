@@ -1,10 +1,11 @@
-# Age Evolution - project-local ignores
+# The Twelfth Age - project-local ignores
 #
 # Rule of thumb: what a human judges or what reproduces the judgement is committed;
 # what is downloaded, installed, machine-specific or re-derivable is not.
 
 # Python
 __pycache__/
+.venv/
 *.pyc
 *.pyo
 
@@ -32,7 +33,7 @@ assets/generated/
 .vibe/
 
 # Reports scratch: logs, process ids, per-job manifests, capture frames.
-# Committed on purpose: PHASE_*_REPORT.md, REPOSITORY_SETUP_REPORT.md,
+# Committed on purpose: PHASE_*_REPORT.md and historical evidence under reports/.
 # phase03_qa.json, phase03_anatomy.json, phase02_gates.json, human_acceptance*.json,
 # validate_approved.json, the review figures and the acceptance/gallery pages.
 reports/_*
@@ -41,11 +42,29 @@ reports/comfyui.log
 reports/comfyui.pid
 
 # Temporary and OS files
+/.scratch_*
+/.probe_write_test.txt
 *.tmp
 *.bak.*
+.scratch_*
+.probe_write_test*
 Thumbs.db
 .DS_Store
 desktop.ini
+
+# Editor and local tool state
+.elc.json
+.idea/
+.vscode/
+
+# Python test and analysis caches
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
 
 # Autonomous controller runtime state (lock, stop flag).
 rules/
@@ -59,6 +78,14 @@ reports/autonomous/
 .env
 .env.*
 !.env.example
+.envrc
+.netrc
+_netrc
+.pypirc
+.npmrc
+id_rsa
+id_ed25519
+*.ppk
 *.key
 *.pem
 *.pfx

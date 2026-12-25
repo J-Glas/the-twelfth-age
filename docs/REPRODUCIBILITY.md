@@ -1,4 +1,4 @@
-# REPRODUCIBILITY - Age Evolution
+# REPRODUCIBILITY - The Twelfth Age
 
 How to get from a fresh clone to the same frames, on another Windows machine, with
 no undocumented steps. Everything here is project-local: no admin rights, no PATH
@@ -133,4 +133,4 @@ properties matter for reproducibility and are easy to break:
 | weights are the pinned ones | SHA256 + size in `docs/MODEL_MANIFEST.md`, computed from the local files |
 | the pipeline runs from committed declarations | `tests/phase03_stress.py` (interrupt, resume, cache hit) |
 | gates pass on the committed frames | `reports/phase03_qa.json`, re-derived from the PNGs, not from logs |
-| the repository can be rebuilt from the remote | fresh clone verification in `REPOSITORY_SETUP_REPORT.md` |
+| the repository can be rebuilt from the remote | fresh clone verification in `docs/archive/REPOSITORY_SETUP_REPORT.md` |

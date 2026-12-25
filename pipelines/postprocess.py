@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Age Evolution asset post-processing pipeline.
+"""The Twelfth Age asset post-processing pipeline.
 
 Takes raw generated PNGs (assets/generated) and produces game-ready assets:
   - verifies/ensures transparent background (alpha channel)
@@ -113,7 +113,7 @@ def make_sheet(frames, out_sheet, out_atlas=None, out_gif=None, fps=8):
     if out_atlas:
         atlas = {
             "meta": {"image": os.path.basename(out_sheet), "size": {"w": sheet.width, "h": sheet.height},
-                     "app": "age-evolution-pipeline", "format": "RGBA8888"},
+                     "app": "the-twelfth-age-pipeline", "format": "RGBA8888"},
             "frames": {f"frame_{i}": {"frame": {"x": i * w, "y": 0, "w": w, "h": h},
                                        "rotated": False, "trimmed": False, "sourceSize": {"w": w, "h": h}}
                        for i in range(len(frames))},

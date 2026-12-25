@@ -7,7 +7,7 @@ back each verdict. The decision itself is D69.
 
 ## What was validated, and against what
 
-Source: `C:/Users/jensg/agentic-coding/age-evolution-opencode` at commit `7544bea`, working
+Source: `<user-home>/agentic-coding/age-evolution-opencode` at commit `7544bea`, working
 tree clean. That is the same commit milestone H imported its two suites from, so nothing new
 has arrived since; the work here is the validation of what is present, not a fresh import.
 

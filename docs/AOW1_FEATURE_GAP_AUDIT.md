@@ -1,4 +1,4 @@
-# Age of War 1 parity audit — Age Evolution
+# Age of War 1 parity audit — The Twelfth Age
 
 Date: 2026-12-10. Scope: the production tree only (`game/`), read for facts, not redesigned.
 Statuses: `DONE`, `PARTIAL`, `MISSING`, `INTENTIONALLY_DIFFERENT`. A status is about observable

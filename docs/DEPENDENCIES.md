@@ -1,4 +1,4 @@
-# DEPENDENCIES — Age Evolution (all pinned, all project-local)
+# DEPENDENCIES — The Twelfth Age (all pinned, all project-local)
 
 Nothing is installed system-wide. No PATH/registry changes. All under `tools/`.
 
@@ -10,7 +10,7 @@ Nothing is installed system-wide. No PATH/registry changes. All under `tools/`.
 | Sprite Forge | commit 3a398aa2da4fde1982061c9d9b5b5ac1aaf799e2 (main) | github.com/Noamcelermajer/comfyui-text-to-sprite-mcp | MIT |
 | uv (standalone binary) | 0.13.13 | github.com/astral-sh/uv | Apache-2.0/MIT |
 | CPython (ComfyUI) | 3.12.16 via uv, tools/python312 | python.org builds | PSF |
-| Python (project venv) | 3.15.2 (system, venv only) | python.org | PSF |
+| Python (project venv) | 3.12.16 (project-local via uv) | python.org | PSF |
 | Pillow | 13.0.0 | PyPI | HPND (PIL) |
 | scipy / numpy / requests | pinned in tools/venv | PyPI | BSD / BSD / Apache-2.0 |
 | (Phase 02) no new dependency | - | - | scipy's `ndimage` (already present) covers island labelling and mask erosion in the gates and the rig prep |

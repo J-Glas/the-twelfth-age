@@ -1,0 +1,6 @@
+ruff==0.17.8
+pytest==9.2.0
+gdtoolkit==4.8.0
+numpy==2.5.5
+pillow==13.0.0
+scipy==1.18.1

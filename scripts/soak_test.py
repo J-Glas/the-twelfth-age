@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import statistics
 import subprocess
 import sys
 from pathlib import Path
@@ -45,7 +46,10 @@ THRESHOLDS = {
     "spike_frame_ms": 50.0,
     # No single frame in any sample may exceed 100 ms (10 FPS).
     "max_worst_frame_ms": 100.0,
-    # Static-memory growth from the first to the last sample, relative and absolute.
+    # Static-memory growth after warm-up, relative and absolute. The first two minutes
+    # fill engine caches and are not a leak baseline, especially on low-memory headless runs.
+    "memory_warmup_seconds": 120.0,
+    "memory_baseline_window_seconds": 60.0,
     "max_memory_growth_fraction": 0.25,
     "max_memory_growth_mb": 512.0,
     # A missing SOAK-END, a crash signature, or a non-zero runner exit each count as one crash.
@@ -127,8 +131,23 @@ def summarize(parsed: dict) -> dict:
     mem = [float(s.get("mem_static_mb", 0.0)) for s in samples]
     wall = [float(s.get("wall_s", 0.0)) for s in samples]
     spikes = sum(1 for v in p95_ms if v > THRESHOLDS["spike_frame_ms"])
-    growth_mb = (mem[-1] - mem[0]) if mem else 0.0
-    growth_fraction = (growth_mb / mem[0]) if mem and mem[0] > 0.0 else 0.0
+    warmup_s = THRESHOLDS["memory_warmup_seconds"]
+    baseline_start_s = warmup_s - THRESHOLDS["memory_baseline_window_seconds"]
+    baseline_values = [value for value, second in zip(mem, wall)
+                       if baseline_start_s <= second <= warmup_s]
+    if baseline_values:
+        baseline_mb = statistics.median(baseline_values)
+    elif mem:
+        baseline_mb = mem[0]
+    else:
+        baseline_mb = 0.0
+    post_warmup = [value for value, second in zip(mem, wall) if second > warmup_s]
+    peak_after_warmup_mb = max(post_warmup) if post_warmup else (mem[-1] if mem else baseline_mb)
+    growth_mb = peak_after_warmup_mb - baseline_mb
+    if baseline_mb > 0.0:
+        growth_fraction = growth_mb / baseline_mb
+    else:
+        growth_fraction = 0.0 if growth_mb <= 0.0 else 1.0
     ends = parsed["ends"]
     return {
         "samples": len(samples),
@@ -144,6 +163,8 @@ def summarize(parsed: dict) -> dict:
         "spike_share": round(spikes / len(samples), 4) if samples else 0.0,
         "mem_start_mb": round(mem[0], 1) if mem else 0.0,
         "mem_end_mb": round(mem[-1], 1) if mem else 0.0,
+        "mem_baseline_mb": round(baseline_mb, 1),
+        "mem_peak_after_warmup_mb": round(peak_after_warmup_mb, 1),
         "mem_growth_mb": round(growth_mb, 1),
         "mem_growth_fraction": round(growth_fraction, 4),
         "crashes": parsed["crashes"],
@@ -172,7 +193,8 @@ def evaluate(metrics: dict) -> list[str]:
         failed.append(f"worst frame {metrics['worst_frame_ms']} ms > {t['max_worst_frame_ms']} ms")
     if (metrics["mem_growth_fraction"] > t["max_memory_growth_fraction"]
             or metrics["mem_growth_mb"] > t["max_memory_growth_mb"]):
-        failed.append(f"memory growth {metrics['mem_growth_mb']} MB "
+        failed.append(f"memory growth after {t['memory_warmup_seconds']:.0f}s warm-up "
+                      f"{metrics['mem_growth_mb']} MB "
                       f"({metrics['mem_growth_fraction']:.2%}) exceeds the beta budget")
     if metrics["crashes"] > t["max_crashes"]:
         failed.append(f"crashes: {metrics['crashes']} > {t['max_crashes']}")
