@@ -51,10 +51,10 @@ On Windows, put Godot on `PATH` or give the executable path explicitly:
 Opening `game/project.godot` in the Godot editor is equivalent. Godot creates
 the ignored `game/.godot/` import cache on first run.
 
-The game keeps the original `Age Evolution` custom Windows user-data directory
-so existing `presentation_settings.json` and `guide_mastery.json` files continue
-to load without conversion. Historical reports also retain the names used when
-they were written.
+The game keeps its original custom Windows user-data directory (configured in
+`game/project.godot`) so existing `presentation_settings.json` and
+`guide_mastery.json` files continue to load without conversion. Historical
+reports also retain the names used when they were written.
 
 ## Tests and checks
 
