@@ -2484,14 +2484,12 @@ func _ai_pressure(side: int) -> int:
 
 
 func _ai_cluster(side: int, radius: float) -> int:
-	## The largest number of enemy bodies within `radius` of one another. An era special is
+	## The largest number of enemy units within `radius` of one another. An era special is
 	## worth its cooldown and its supplies when it lands on a group, so that is what the policy
 	## waits for instead of firing at the first body it can see.
 	var foe := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
 	var xs: Array = []
-	for f in entities:
-		if f.side != foe or not f.alive or f.kind == "base":
-			continue
+	for f in units_of(foe):
 		xs.append(f.x)
 	var best := 0
 	for a in xs:
@@ -2510,8 +2508,9 @@ func _ai_wants_special(side: int, cfg: Dictionary) -> bool:
 	if not bool(can_use_special(side)["ok"]):
 		return false
 	if policy == "ready":
-		return true
-	# `clustered`: two bodies, one of them inside the ability's own radius. Never on an empty
+		var foe := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
+		return not units_of(foe).is_empty()
+	# `clustered`: two units, one of them inside the ability's own radius. Never on an empty
 	# lane - an ability fired at nothing is a cooldown thrown away.
 	var radius := float(special_of(side).get("radius", 150.0))
 	return _ai_cluster(side, radius) >= 2

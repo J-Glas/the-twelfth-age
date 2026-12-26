@@ -900,7 +900,7 @@ class SimBattle:
 
     def _ai_cluster(self, side: int, radius: float) -> int:
         foe = SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
-        xs = [f.x for f in self.entities if f.side == foe and f.alive and f.kind != "base"]
+        xs = [f.x for f in self.units_of(foe)]
         best = 0
         for a in xs:
             best = max(best, sum(1 for b in xs if abs(a - b) <= radius))
@@ -981,9 +981,10 @@ class SimBattle:
             return
         policy = str(self.ai_cfg.get("special_policy", "never"))
         if policy != "never" and self.can_use_special(side):
-            if policy == "ready" or self._ai_cluster(
+            foe = SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
+            if (policy == "ready" and self.units_of(foe)) or (policy == "clustered" and self._ai_cluster(
                 side, float(self.special_of(side).get("radius", 150.0))
-            ) >= 2:
+            ) >= 2):
                 self.use_special(side)
                 return
         army = len(self.units_of(side))

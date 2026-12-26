@@ -434,7 +434,7 @@ class BalanceSimulation:
 
     def _ai_cluster(self, side: int, radius: float) -> int:
         xs = [entity.x for entity in self.entities
-              if entity.side != side and entity.alive and entity.kind != "base"]
+              if entity.side != side and entity.alive and entity.kind == "unit"]
         return max((sum(1 for other in xs if abs(x - other) <= radius) for x in xs), default=0)
 
     def _ai_wants_special(self, side: int, cfg: dict[str, Any]) -> bool:
@@ -442,7 +442,8 @@ class BalanceSimulation:
         if policy == "never" or not self._can_use_special(side)["ok"]:
             return False
         if policy == "ready":
-            return True
+            return any(entity.side != side and entity.alive and entity.kind == "unit"
+                       for entity in self.entities)
         return self._ai_cluster(side, float(self._special_row(side).get("radius", 150.0))) >= 2
 
     def _ai_special_pending(self, side: int, cfg: dict[str, Any]) -> bool:

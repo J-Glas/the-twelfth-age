@@ -91,6 +91,7 @@ func _run() -> void:
 	_test_tiers_are_decisions()
 	_test_normal_income_and_reinforcement()
 	_test_special_policy()
+	_test_special_policy_requires_units()
 	_test_progression()
 	_test_default_tier_is_fun()
 	_report()
@@ -334,6 +335,31 @@ func _test_special_policy() -> void:
 		else:
 			check(fired == 0, "REQ-G04 Easy never fires its special, even into a cluster",
 				str(fired))
+		battle.free()
+
+
+func _test_special_policy_requires_units() -> void:
+	for tier_id in ["soldier", "grandmaster"]:
+		var battle := _new_battle(tier_id, 99)
+		var caster := Battle.SIDE_ENEMY
+		var defender := Battle.SIDE_PLAYER
+		var cfg := battle._ai_cfg()
+		battle.economy[caster]["supplies"] = 10000.0
+		battle.economy[defender]["supplies"] = 10000.0
+		var first_turret := battle.buy_turret(defender)
+		var second_turret := battle.buy_turret(defender)
+		var x := battle.base_of(defender).x
+		var defeated := battle.spawn_unit_at(defender, "mythic_hoplite", x)
+		battle.force_damage(defeated, defeated.max_health * 10.0, caster)
+		battle.spawn_unit_at(caster, "mythic_hoplite", x)
+		check(first_turret and second_turret and not battle._ai_wants_special(caster, cfg),
+			"PLAYTEST %s ignores structures, dead enemies, and allies for specials" % tier_id)
+		battle.spawn_unit_at(defender, "mythic_hoplite", x)
+		check(battle._ai_wants_special(caster, cfg) == (tier_id == "soldier"),
+			"PLAYTEST %s special distinguishes one enemy from a cluster" % tier_id)
+		battle.spawn_unit_at(defender, "mythic_hoplite", x + 60.0)
+		check(battle._ai_wants_special(caster, cfg),
+			"PLAYTEST %s special fires at two nearby enemy units" % tier_id)
 		battle.free()
 
 
