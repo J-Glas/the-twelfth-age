@@ -197,6 +197,17 @@ def main() -> int:
           "Sun Archer counters Minotaurs and cloth but bronze resists its arrows")
     check(multipliers.get(guard.get("attack_type"), {}).get("cloth", 0) > 1,
           "Temple Guard punishes an exposed Sun Archer")
+    for heavy_row in unit_rows:
+        if heavy_row.get("role") != "siege":
+            continue
+        armor = heavy_row["armor_class"]
+        counters = [
+            unit["id"] for unit in unit_rows
+            if unit.get("role") != "siege" and unit["era_index"] == heavy_row["era_index"]
+            and 1.2 <= multipliers[unit["attack_type"]][armor] <= 1.3
+        ]
+        check(bool(counters), f"{heavy_row['id']} has a same-era 20–30% soft counter",
+              ", ".join(counters))
     check(archer.get("projectile") is True and archer.get("projectile_speed", 0) > 0
           and archer.get("splash_radius") == 0 and archer.get("damage", 0) > 0
           and archer.get("attack_interval", 0) > 0,

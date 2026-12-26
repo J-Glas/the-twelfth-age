@@ -196,6 +196,11 @@ static func _test_controls_and_drag(suite) -> void:
 	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 10000.0
 	battle.economy[Battle.SIDE_PLAYER]["experience"] = 10000.0
 	var unit := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_hoplite", 400.0)
+	var ranged := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_sun_archer", 450.0)
+	var heavy := battle.spawn_unit_at(Battle.SIDE_PLAYER, "mythic_minotaur", 500.0)
+	suite.check(not unit.node.has_node("RoleBadge") and ranged.node.has_node("RoleBadge")
+		and heavy.node.has_node("RoleBadge"),
+		"UX-CTRL ranged and heavy units have role badges; melee has none")
 	suite.check(unit.anim != null and unit.anim.is_playing(),
 		"UX-CTRL unit animation plays before pause")
 
@@ -233,6 +238,47 @@ static func _test_controls_and_drag(suite) -> void:
 
 	# Space fires Era Special.
 	battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", 2300.0)
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 0.0
+	battle.hud.handle_key_code(KEY_SPACE)
+	suite.check(not battle.hud.is_aiming_special(), "UX-CTRL a broke player cannot enter aim")
+	battle.economy[Battle.SIDE_PLAYER]["supplies"] = 1000.0
+	battle.hud._special_button.pressed.emit()
+	suite.check(battle.hud.is_aiming_special() and battle._special_reticle.visible
+		and battle.hud._notice.text.begins_with("Aim:")
+		and is_equal_approx(battle.supplies(Battle.SIDE_PLAYER), 1000.0),
+		"UX-CTRL clicking the special opens aim without spending gold")
+	battle.hud.handle_key_code(KEY_ESCAPE)
+	suite.check(not battle.hud.is_aiming_special() and not battle.paused
+		and not battle._special_reticle.visible, "UX-CTRL Esc cancels aim instead of pausing")
+	battle.hud.handle_key_code(KEY_SPACE)
+	var aim_click := InputEventMouseButton.new()
+	aim_click.button_index = MOUSE_BUTTON_RIGHT
+	aim_click.pressed = true
+	battle._unhandled_input(aim_click)
+	suite.check(not battle.hud.is_aiming_special(), "UX-CTRL right-click cancels aim")
+	battle.hud.handle_key_code(KEY_SPACE)
+	aim_click.button_index = MOUSE_BUTTON_LEFT
+	aim_click.position = Vector2(550, 0)
+	battle._unhandled_input(aim_click)
+	suite.check(battle.hud.is_aiming_special(), "UX-CTRL a click above the lane does not cast")
+	aim_click.position.y = 450.0
+	var target_x := battle._special_aim_x(aim_click.position)
+	var target := battle.spawn_unit_at(Battle.SIDE_ENEMY, "mythic_hoplite", target_x)
+	var far_target: Battle.Fighter = battle.units_of(Battle.SIDE_ENEMY)[0]
+	var target_health: float = target.health
+	var far_health: float = far_target.health
+	battle._unhandled_input(aim_click)
+	suite.check(target.health < target_health and far_target.health == far_health
+		and not battle.hud.is_aiming_special() and not battle._dragging_camera,
+		"UX-CTRL left-click casts at the target, not at the other unit or as a drag")
+	battle.economy[Battle.SIDE_PLAYER]["special_cooldown"] = 0.0
+	var enemy_base := battle.base_of(Battle.SIDE_ENEMY)
+	var base_health: float = enemy_base.health
+	suite.check(battle.cast_special(Battle.SIDE_PLAYER, enemy_base.x)
+		and enemy_base.health == base_health,
+		"UX-CTRL a manually aimed special cannot damage the enemy base")
+	battle.economy[Battle.SIDE_PLAYER]["special_cooldown"] = 0.0
+	battle.hud.handle_key_code(KEY_SPACE)
 	battle.hud.handle_key_code(KEY_SPACE)
 	suite.check(battle.special_ready(Battle.SIDE_PLAYER) < 0.05,
 		"UX-CTRL Space fires Era Special")
@@ -533,6 +579,11 @@ static func _test_hud_tooltips_and_era_copy(suite) -> void:
 	suite.check(battle.hud._player_info.text.contains("XP 0/%d" % int(needed)),
 		"UX-HUD player info shows XP progress toward the next era",
 		battle.hud._player_info.text)
+	battle.economy[Battle.SIDE_PLAYER]["experience"] = needed - 0.01
+	battle.hud._refresh()
+	suite.check(battle.hud._xp_bar.value <= 99.0 and battle.hud._era_button.disabled
+		and battle.hud._player_info.text.contains("XP %d/%d" % [int(needed) - 1, int(needed)]),
+		"UX-HUD XP just below the threshold does not round up to full")
 	battle.economy[Battle.SIDE_PLAYER]["experience"] = needed
 	battle.hud._refresh()
 	suite.check(not battle.hud._era_button.disabled
@@ -546,6 +597,13 @@ static func _test_hud_tooltips_and_era_copy(suite) -> void:
 	var overview: Control = battle.hud._overview
 	var corner: HBoxContainer = battle.hud._corner
 	if strip != null and overview != null and corner != null:
+		strip.custom_minimum_size.x = 645.0
+		battle.hud._log_event("Era reached: Arcane Empire")
+		battle.hud._refresh()
+		suite.check(not strip.get_rect().intersects(battle.hud._event_log.get_rect())
+			and battle.hud._event_log.get_rect().end.x < corner.position.x
+			and corner.get_rect().end.x <= battle.view_width(),
+			"UX-HUD a widened status strip reflows the event log without clipping controls")
 		suite.check(overview.position.x >= strip.position.x + strip.size.x,
 			"UX-HUD overview starts after the status strip",
 			"overview %.1f strip end %.1f" % [

@@ -283,7 +283,7 @@ class BalanceSimulation:
     def _income_multiplier(self, side: int) -> float:
         if not self.ai_controlled[side]:
             return 1.0
-        return float(self._difficulty_tier().get("income_scale", 1.0))
+        return float(self._difficulty_tier().get("passive_income_mult", 1.0))
 
     def _tick_queue(self, delta: float) -> None:
         for side in (0, 1):
@@ -351,6 +351,8 @@ class BalanceSimulation:
         army = sum(1 for entity in self.entities
                    if entity.kind == "unit" and entity.side == side and entity.alive)
         threatened = self._ai_pressure(side) >= 2
+        if self._try_reinforce(side, cfg):
+            return
         if self._ai_wants_special(side, cfg):
             self._use_special(side)
             return
@@ -392,6 +394,33 @@ class BalanceSimulation:
                 best_id = unit_id
         if best_id:
             self._train_unit(side, best_id)
+
+    def _try_reinforce(self, side: int, cfg: dict[str, Any]) -> bool:
+        base = self.bases[side]
+        threshold = float(cfg.get("reinforce_below_health_fraction", 0.0))
+        attrition = self.data["balance"]["match"].get("attrition", {})
+        if (float(attrition.get("base_decay_fraction_per_second", 0.0)) > 0.0
+                and self.time >= float(attrition.get("starts_after_seconds", math.inf))):
+            threshold = max(threshold, float(cfg.get("reinforce_attrition_below_health_fraction", 0.0)))
+        if not base.alive or base.health >= base.max_health * threshold:
+            return False
+        state = self.sides[side]
+        roster = self._roster(state.era_index)
+        if not roster:
+            return False
+        reserve = float(self._unit(roster[-1])["cost"])
+        rules = self.data["balance"]["base"]
+        price = float(rules["upgrade_cost_base"])
+        cost = math.floor(price * float(rules["upgrade_cost_growth"]) ** state.base_upgrades
+                          + state.era_index * price * 0.5 + 0.5)
+        if state.supplies < cost + reserve:
+            return False
+        state.supplies -= cost
+        state.base_upgrades += 1
+        gained = base.max_health * float(rules["upgrade_health_fraction"])
+        base.max_health += gained
+        base.health = min(base.max_health, base.health + gained * 2.0)
+        return True
 
     def _ai_pressure(self, side: int) -> int:
         battlefield = self.data["balance"]["battlefield"]

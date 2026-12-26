@@ -261,6 +261,7 @@ class SimBattle:
                 "damage_dealt": 0.0,
                 "special_cooldown": 0.0,
                 "specials_fired": 0,
+                "base_upgrades": 0,
             }
             era_row = self.eras[start_era]
             base_hp = float(era_row.get("base_health", 1500))
@@ -545,7 +546,7 @@ class SimBattle:
     def _income_multiplier(self, side: int) -> float:
         if not self.ai_controlled.get(side, False):
             return 1.0
-        return float(self.tier.get("income_scale", 1.0))
+        return float(self.tier.get("passive_income_mult", 1.0))
 
     def _tick_economy(self, delta: float) -> None:
         cap = float(self.balance.get("economy", {}).get("supply_cap", 900))
@@ -942,10 +943,41 @@ class SimBattle:
             score += 0.25
         return score
 
+    def _try_reinforce(self, side: int) -> bool:
+        base = self.bases[side]
+        threshold = float(self.ai_cfg.get("reinforce_below_health_fraction", 0.0))
+        attrition = self.balance["match"].get("attrition", {})
+        if (float(attrition.get("base_decay_fraction_per_second", 0.0)) > 0.0
+                and self.match_time >= float(attrition.get("starts_after_seconds", math.inf))):
+            threshold = max(
+                threshold, float(self.ai_cfg.get("reinforce_attrition_below_health_fraction", 0.0))
+            )
+        if not base.alive or base.health >= base.max_health * threshold:
+            return False
+        roster = self.roster(side)
+        if not roster:
+            return False
+        reserve = min(float(self.units_by_id[uid]["cost"]) for uid in roster)
+        econ = self.economy[side]
+        rules = self.balance["base"]
+        price = float(rules["upgrade_cost_base"])
+        cost = math.floor(price * float(rules["upgrade_cost_growth"]) ** econ["base_upgrades"]
+                          + econ["era"] * price * 0.5 + 0.5)
+        if econ["supplies"] < cost + reserve:
+            return False
+        econ["supplies"] -= cost
+        econ["base_upgrades"] += 1
+        gained = base.max_health * float(rules["upgrade_health_fraction"])
+        base.max_health += gained
+        base.health = min(base.max_health, base.health + gained * 2.0)
+        return True
+
     def _ai_decide(self, side: int) -> None:
         if self.ended:
             return
         if self.rng.random() < float(self.ai_cfg.get("hesitation_chance", 0.0)):
+            return
+        if self._try_reinforce(side):
             return
         policy = str(self.ai_cfg.get("special_policy", "never"))
         if policy != "never" and self.can_use_special(side):

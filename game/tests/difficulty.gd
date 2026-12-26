@@ -89,6 +89,7 @@ func _run() -> void:
 		return
 	_test_ladder_is_the_specs()
 	_test_tiers_are_decisions()
+	_test_normal_income_and_reinforcement()
 	_test_special_policy()
 	_test_progression()
 	_test_default_tier_is_fun()
@@ -232,7 +233,7 @@ func _test_ladder_is_the_specs() -> void:
 		var row := {
 			"hesitation": float(tier.get("hesitation_chance", 0.0)),
 			"think": float(tier.get("think_interval_seconds", 0.0)),
-			"income": float(tier.get("income_scale", 1.0)),
+			"income": float(tier.get("passive_income_mult", 1.0)),
 			"turrets": int(tier.get("max_turrets", 0)),
 			"army": int(tier.get("min_army_before_era_up", 0)),
 		}
@@ -277,6 +278,37 @@ func _new_battle(tier_id: String, seed_value: int) -> Battle:
 		"enemy_ai": true, "show_effects": false, "difficulty": tier_id})
 	root.add_child(battle)
 	return battle
+
+
+func _test_normal_income_and_reinforcement() -> void:
+	var battle := _new_battle("soldier", 34)
+	var side := Battle.SIDE_ENEMY
+	check(is_equal_approx(battle._income_multiplier(side),
+		battle._income_multiplier(Battle.SIDE_PLAYER)),
+		"PLAYTEST Normal and the player have equal passive income")
+	var base: Battle.Fighter = battle.bases[side]
+	var reserve := float(battle.data.unit(battle.data.roster(0).back())["cost"])
+	var cost := battle.base_upgrade_cost(side)
+	battle.economy[side]["supplies"] = cost + reserve
+	check(not battle._ai_should_reinforce(side, battle._ai_cfg()),
+		"PLAYTEST the AI does not reinforce a healthy base")
+	base.health = base.max_health * 0.7
+	check(not battle._ai_should_reinforce(side, battle._ai_cfg()),
+		"PLAYTEST the AI tolerates light damage before attrition")
+	var attrition: Dictionary = battle.data.balance["match"]["attrition"]
+	battle.match_time = float(attrition["starts_after_seconds"])
+	battle.economy[side]["supplies"] = cost
+	check(not battle._ai_should_reinforce(side, battle._ai_cfg()),
+		"PLAYTEST the AI protects its training reserve even during attrition")
+	battle.economy[side]["supplies"] = cost + reserve
+	var before := base.health
+	for index in range(16):
+		battle._ai_decide(side)
+		if int(battle.economy[side]["base_upgrades"]) > 0:
+			break
+	check(base.health > before and is_equal_approx(battle.supplies(side), reserve),
+		"PLAYTEST Normal reinforces during attrition and still has gold to train")
+	battle.free()
 
 
 func _test_special_policy() -> void:
