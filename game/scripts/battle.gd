@@ -250,6 +250,11 @@ var particle_scale: float = 1.0
 var fullscreen: bool = false
 var _dragging_camera: bool = false
 var _drag_last_x: float = 0.0
+var _special_reticle: SpecialReticle
+var hud_panel_box: Vector2:
+	get:
+		return Vector2(float(_bounds.get("hud_bottom_panel_y", 620)),
+			float(_bounds.get("hud_bottom_panel_height", 100)))
 var pending_specials: Array = []
 var _fading_trails: Array = []
 ## How hard the field is currently being kicked, in pixels, and the phase of the wobble.
@@ -457,6 +462,7 @@ func _clear_world() -> void:
 	_background = null
 	_props = null
 	hud = null
+	_special_reticle = null
 
 
 func _build_layers() -> void:
@@ -557,15 +563,6 @@ func ground_y() -> float:
 	## The y of the ground line, in world units. Public because the effect layer places a damage
 	## number relative to it, and the alternative was a second reader of the same balance row.
 	return _ground_y
-
-
-func hud_panel_box() -> Vector2:
-	## The bottom HUD panel as (y, height). The panel is the HUD's, but the numbers are the
-	## battlefield's, so the battlefield answers for them instead of the HUD reaching into the
-	## balance table (the coupling this replaced). One call, because two accessors for one box
-	## is how the two ends of a panel drift apart.
-	return Vector2(float(_bounds.get("hud_bottom_panel_y", 620)),
-		float(_bounds.get("hud_bottom_panel_height", 100)))
 
 
 func view_width() -> float:
@@ -926,10 +923,10 @@ func can_use_special(side: int) -> Dictionary:
 
 
 func use_special(side: int) -> bool:
-	## Fire this side's era special. The damage goes through `_apply_damage`, the same path a
-	## projectile takes, so an ability can never resolve a hit the combat model would not: the
-	## multiplier for the special's attack type against the target's armour class applies, and
-	## the kills it makes are credited to the side that fired it.
+	return cast_special(side)
+
+
+func cast_special(side: int, target_x: float = -1.0) -> bool:
 	var check := can_use_special(side)
 	if not bool(check["ok"]):
 		refused.emit(side, String(check["reason"]))
@@ -938,10 +935,12 @@ func use_special(side: int) -> bool:
 	economy[side]["supplies"] = supplies(side) - float(row.get("cost", 0.0))
 	economy[side]["special_cooldown"] = float(row.get("cooldown", 0.0))
 	economy[side]["specials_fired"] = int(economy[side].get("specials_fired", 0)) + 1
+	var aimed := side == SIDE_PLAYER and target_x >= 0.0
 	if side == SIDE_ENEMY:
 		_queue_special_telegraph(side, row)
 		return true
-	var positions := _compute_special_positions(side, row)
+	var positions := _aimed_special_positions(target_x, row) if aimed \
+		else _compute_special_positions(side, row)
 	_resolve_special_strikes(side, row, positions)
 	if ended:
 		return true
@@ -968,6 +967,56 @@ func _compute_special_positions(side: int, row: Dictionary) -> Array:
 	return positions
 
 
+func _aimed_special_positions(target_x: float, row: Dictionary) -> Array:
+	var center := clampf(target_x, 0.0, lane_width())
+	var count := maxi(1, int(row.get("strikes", 1)))
+	if count == 1:
+		return [center]
+	var spread := float(row.get("radius", 150.0)) * 0.25
+	spread = minf(spread, minf(center, lane_width() - center))
+	var positions: Array = []
+	for index in range(count):
+		positions.append(center + lerpf(-spread, spread, float(index) / float(count - 1)))
+	return positions
+
+
+func _special_aim_x(pointer: Vector2) -> float:
+	if pointer.y >= 110.0 and pointer.y < hud_panel_box.x \
+			and pointer.x >= 0.0 and pointer.x < view_width():
+		return clampf((get_canvas_transform().affine_inverse() * pointer).x, 0.0, lane_width())
+	return -1.0
+
+
+class SpecialReticle extends Node2D:
+	var radius: float = 0.0
+
+	func _draw() -> void:
+		var ink := Color(0.08, 0.08, 0.12, 0.95)
+		var light := Color(1.0, 0.86, 0.52)
+		draw_rect(Rect2(-radius, -2, radius * 2, 4), ink)
+		draw_rect(Rect2(-radius + 1, -1, radius * 2 - 2, 2), light)
+		for x in [-radius, 0.0, radius]:
+			draw_rect(Rect2(x - 3, -9, 6, 18), ink)
+			draw_rect(Rect2(x - 1, -7, 2, 14), light)
+
+
+func _show_special_reticle(target_x: float) -> void:
+	if target_x < 0.0:
+		if is_instance_valid(_special_reticle):
+			_special_reticle.hide()
+		return
+	if not is_instance_valid(_special_reticle):
+		_special_reticle = SpecialReticle.new()
+		_special_reticle.name = "SpecialReticle"
+		_effect_layer.add_child(_special_reticle)
+	var row := special_of(SIDE_PLAYER)
+	var positions := _aimed_special_positions(target_x, row)
+	_special_reticle.radius = float(row.get("radius", 150.0)) + float(positions.back()) - target_x
+	_special_reticle.position = Vector2(roundf(target_x), _ground_y - 28.0)
+	_special_reticle.show()
+	_special_reticle.queue_redraw()
+
+
 func _resolve_special_strikes(side: int, row: Dictionary, positions: Array) -> void:
 	## The strikes are spread across the enemy half of the lane rather than stacked on one body:
 	## an ability that only ever hit the front unit would be a bigger arrow, not a special.
@@ -976,9 +1025,8 @@ func _resolve_special_strikes(side: int, row: Dictionary, positions: Array) -> v
 	var damage := float(row.get("damage", 0.0))
 	for pos in positions:
 		var at := float(pos)
-		# A base is a target too, but it is never the only one: the strike lands on the lane.
 		for f in entities.duplicate():
-			if f.side != enemy or not f.alive:
+			if f.side != enemy or not f.alive or f.kind != "unit":
 				continue
 			if absf(f.x - at) > radius:
 				continue
@@ -1721,6 +1769,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
+		if is_instance_valid(hud) and hud.is_aiming_special() \
+				and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			_dragging_camera = false
+			if mb.pressed:
+				if mb.button_index == MOUSE_BUTTON_LEFT:
+					hud.confirm_special_aim(_special_aim_x(mb.position))
+				else:
+					hud.cancel_special_aim()
+			get_viewport().set_input_as_handled()
+			return
 		if mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_RIGHT]:
 			_dragging_camera = mb.pressed
 			if mb.pressed:
@@ -2389,12 +2447,12 @@ func _resolve_difficulty(requested: String) -> void:
 
 
 func _income_multiplier(side: int) -> float:
-	## The tier's `income_scale`, for a side the tier is playing. A side driven by a script or by
+	## The tier's `passive_income_mult`, for a side the tier is playing. A side driven by a script or by
 	## the player gets 1.0: the ladder is a handicap on the opponent, not on the person using it,
 	## and a recorded match with no AI in it must not move because a tier was retuned.
 	if not bool(ai_controlled.get(side, false)):
 		return 1.0
-	return float(difficulty().get("income_scale", 1.0))
+	return float(difficulty().get("passive_income_mult", 1.0))
 
 
 func difficulty() -> Dictionary:
@@ -2426,14 +2484,12 @@ func _ai_pressure(side: int) -> int:
 
 
 func _ai_cluster(side: int, radius: float) -> int:
-	## The largest number of enemy bodies within `radius` of one another. An era special is
+	## The largest number of enemy units within `radius` of one another. An era special is
 	## worth its cooldown and its supplies when it lands on a group, so that is what the policy
 	## waits for instead of firing at the first body it can see.
 	var foe := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
 	var xs: Array = []
-	for f in entities:
-		if f.side != foe or not f.alive or f.kind == "base":
-			continue
+	for f in units_of(foe):
 		xs.append(f.x)
 	var best := 0
 	for a in xs:
@@ -2452,8 +2508,9 @@ func _ai_wants_special(side: int, cfg: Dictionary) -> bool:
 	if not bool(can_use_special(side)["ok"]):
 		return false
 	if policy == "ready":
-		return true
-	# `clustered`: two bodies, one of them inside the ability's own radius. Never on an empty
+		var foe := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
+		return not units_of(foe).is_empty()
+	# `clustered`: two units, one of them inside the ability's own radius. Never on an empty
 	# lane - an ability fired at nothing is a cooldown thrown away.
 	var radius := float(special_of(side).get("radius", 150.0))
 	return _ai_cluster(side, radius) >= 2
@@ -2550,9 +2607,26 @@ func _ai_unit_score(side: int, unit_id: String) -> float:
 	return score
 
 
+func _ai_should_reinforce(side: int, cfg: Dictionary) -> bool:
+	var base: Fighter = bases.get(side)
+	if base == null or not base.alive or base.max_health <= 0.0:
+		return false
+	var threshold := float(cfg.get("reinforce_below_health_fraction", 0.0))
+	var attrition: Dictionary = data.balance.get("match", {}).get("attrition", {})
+	if float(attrition.get("base_decay_fraction_per_second", 0.0)) > 0.0 \
+			and match_time >= float(attrition.get("starts_after_seconds", INF)):
+		threshold = maxf(threshold, float(cfg.get("reinforce_attrition_below_health_fraction", 0.0)))
+	if base.health >= base.max_health * threshold:
+		return false
+	var roster := data.roster(era_index(side))
+	if roster.is_empty():
+		return false
+	var reserve := float(data.unit(roster.back()).get("cost", 0.0))
+	return supplies(side) >= base_upgrade_cost(side) + reserve
+
+
 func _ai_decide(side: int) -> void:
-	## One policy, four priorities, no cheating: the AI calls exactly the same train / advance /
-	## turret / special calls the player does (D52), so the balance file tunes both sides at once.
+	## The AI uses the same purchases, era advance and special as the player (D52).
 	## What the difficulty tier changes is the *policy* - how patient it is, what it trains, when
 	## it advances, when it spends an ability - never a unit's numbers. A tier that multiplied a
 	## unit's health would be a slider; this is an opponent.
@@ -2576,6 +2650,8 @@ func _ai_decide(side: int) -> void:
 	# for the twenty seconds it takes to arrive, which is exactly the window a push needs. This
 	# is the mistake the probe caught the AI making.
 	var threatened := _ai_pressure(side) >= 2
+	if _ai_should_reinforce(side, cfg) and upgrade_base(side):
+		return
 
 	# 1. The era special, when this tier fires one and the moment is worth it. Before the
 	#    advance, because a special that is ready is strength already paid for.
@@ -2808,12 +2884,34 @@ func _build_unit_view(f: Fighter) -> void:
 	node.add_child(anim)
 	# A slim bar above the head, not over the body, and hidden until the unit is wounded.
 	f.health_fill = _add_health_bar(node, f, -16.0, 46.0, true)
+	var role := data.unit_role(f.unit_id)
+	if role == "ranged" or role == "siege":
+		var badge := UnitRoleBadge.new()
+		badge.name = "RoleBadge"
+		badge.position = Vector2(0, -23)
+		badge.z_index = 3
+		badge.ranged = role == "ranged"
+		badge.colour = TeamBadge.team_colour(f.side).lightened(0.4)
+		node.add_child(badge)
 	node.position = Vector2(f.x, _ground_y - _unit_height)
 	node.z_index = _lane_z(f.x)
 	_unit_layer.add_child(node)
 	f.node = node
 	f.anim = anim
 	anim.play("walk")
+
+
+class UnitRoleBadge extends Node2D:
+	var ranged: bool
+	var colour: Color
+
+	func _draw() -> void:
+		draw_rect(Rect2(-5, -3, 10, 6), Color(0.07, 0.08, 0.12, 0.9))
+		if ranged:
+			draw_rect(Rect2(-3, -1, 6, 2), colour)
+			draw_rect(Rect2(1, -2, 2, 4), colour)
+		else:
+			draw_rect(Rect2(-3, -2, 6, 4), colour)
 
 
 func _silhouette(points: Array, width: float, height: float) -> PackedVector2Array:

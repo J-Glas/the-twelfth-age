@@ -10,7 +10,7 @@
   "kill_experience_fraction": 0.6
  },
  "match": {
-  "_about": "Match pacing and endgame rules. Target (docs/factory/BETA_DECISIONS.md, issue #25): default-difficulty (Harder) matches reach Era 1 partway through and resolve on a destroyed base in the 10-15 minute (600-900 s) band. All pacing knobs for this target are centralized in balance.json: time_limit_seconds (1080 s = 18 min hard ceiling), attrition.starts_after_seconds (720 s = 12 min onset), attrition.base_decay_fraction_per_second (0.005), and the default tier's difficulty.tiers[veteran].income_scale (1.18). The XP rates match the golden scenario’s original economy. Attrition alone takes until 920 s to destroy an undamaged base, leaving time for double gold.",
+  "_about": "Match pacing and endgame rules. Target (docs/factory/BETA_DECISIONS.md, issue #25): default-difficulty (Harder) matches reach Era 1 partway through and resolve on a destroyed base in the 10-15 minute (600-900 s) band. All pacing knobs for this target are centralized in balance.json: time_limit_seconds (1080 s = 18 min hard ceiling), attrition.starts_after_seconds (720 s = 12 min onset), attrition.base_decay_fraction_per_second (0.005), and the default tier's difficulty.tiers[veteran].passive_income_mult (1.18). The XP rates match the golden scenario’s original economy. Attrition alone takes until 920 s to destroy an undamaged base, leaving time for double gold.",
   "population_cap": 12,
   "time_limit_seconds": 1080,
   "fixed_timestep_hz": 60,
@@ -53,7 +53,7 @@
   "hud_bottom_panel_height": 128
  },
  "difficulty": {
-  "_about": "The five-tier ladder of docs/GAME_DESIGN_SPEC.md §3, as data. Every tier is the same AI with different *decisions*: no tier multiplies a unit's health or damage, because a harder AI that simply hits harder is a slider and not an opponent. `income_scale` is the one economy knob and it is deliberately small - the honest difference between Easy and Impossible is what they train, when they advance and whether they fire an ability, not that one of them is richer. `counter_aware` makes the policy read the player's composition and answer it through the matrix under `combat`; `special_policy` decides whether an era special is fired at all (`never`), at the first opportunity (`ready`) or only into a cluster worth it (`clustered`); `defensive_turret_seconds` places a turret early when this side's base is being pushed. `hesitation_chance` exists for the reason it always did: two identical policies meeting mid-lane trade units until the time limit, so a small seeded hesitation stops the freeze. The tier names are the spec's, in the spec's order, and tests/difficulty.gd asserts exactly that. `default` is the tier a new match starts on: the owner locked Tier 3 `veteran`, displayed as Harder, in docs/factory/BETA_DECISIONS.md, so it is not the middle rung of a five-rung list that happened to be there. tests/difficulty.gd reads the locked tier out of that file and refuses a default that disagrees with it.",
+  "_about": "The five-tier ladder of docs/GAME_DESIGN_SPEC.md §3, as data. Every tier is the same AI with different *decisions*: no tier multiplies a unit's health or damage, because a harder AI that simply hits harder is a slider and not an opponent. `passive_income_mult` is the one economy knob and it is deliberately small - the honest difference between Easy and Impossible is what they train, when they advance and whether they fire an ability, not that one of them is richer. `counter_aware` makes the policy read the player's composition and answer it through the matrix under `combat`; `special_policy` decides whether an era special is fired at all (`never`), at the first opportunity (`ready`) or only into a cluster worth it (`clustered`); `defensive_turret_seconds` places a turret early when this side's base is being pushed. `hesitation_chance` exists for the reason it always did: two identical policies meeting mid-lane trade units until the time limit, so a small seeded hesitation stops the freeze. The tier names are the spec's, in the spec's order, and tests/difficulty.gd asserts exactly that. `default` is the tier a new match starts on: the owner locked Tier 3 `veteran`, displayed as Harder, in docs/factory/BETA_DECISIONS.md, so it is not the middle rung of a five-rung list that happened to be there. tests/difficulty.gd reads the locked tier out of that file and refuses a default that disagrees with it.",
   "default": "veteran",
   "tiers": [
    {
@@ -62,7 +62,7 @@
     "blurb": "A patient opponent that trains slowly and never uses an ability.",
     "think_interval_seconds": 1.3,
     "hesitation_chance": 0.3,
-    "income_scale": 0.75,
+    "passive_income_mult": 0.75,
     "min_army_before_era_up": 5,
     "turret_after_seconds": 9999.0,
     "defensive_turret_seconds": 9999.0,
@@ -76,7 +76,7 @@
     "blurb": "A balanced unit mix and the occasional turret.",
     "think_interval_seconds": 0.95,
     "hesitation_chance": 0.2,
-    "income_scale": 0.9,
+    "passive_income_mult": 1.0,
     "min_army_before_era_up": 4,
     "turret_after_seconds": 150.0,
     "defensive_turret_seconds": 9999.0,
@@ -90,7 +90,7 @@
     "blurb": "Builds counters, uses turrets and spends its era special.",
     "think_interval_seconds": 0.75,
     "hesitation_chance": 0.12,
-    "income_scale": 1.18,
+    "passive_income_mult": 1.18,
     "min_army_before_era_up": 3,
     "turret_after_seconds": 110.0,
     "defensive_turret_seconds": 90.0,
@@ -104,7 +104,7 @@
     "blurb": "Reads your composition, saves for the counter-wave and times its advance and its special.",
     "think_interval_seconds": 0.6,
     "hesitation_chance": 0.05,
-    "income_scale": 1.5,
+    "passive_income_mult": 1.5,
     "min_army_before_era_up": 3,
     "turret_after_seconds": 85.0,
     "defensive_turret_seconds": 60.0,
@@ -118,7 +118,7 @@
     "blurb": "Full economy, counter and special discipline: spam one unit and it will answer it.",
     "think_interval_seconds": 0.5,
     "hesitation_chance": 0.0,
-    "income_scale": 1.6,
+    "passive_income_mult": 1.6,
     "min_army_before_era_up": 2,
     "turret_after_seconds": 70.0,
     "defensive_turret_seconds": 45.0,
@@ -136,6 +136,8 @@
   "turret_after_seconds": 120,
   "max_turrets": 2,
   "hesitation_chance": 0.14,
+  "reinforce_below_health_fraction": 0.65,
+  "reinforce_attrition_below_health_fraction": 0.8,
   "_about": "AI tuning. The AI uses the same purchase and era rules as the player (D52); only this policy differs. `hesitation_chance` makes two otherwise identical AIs diverge instead of trading units at the exact midpoint until the time limit."
  },
  "animation": {
@@ -231,7 +233,7 @@
   "counter_pairs_minimum": 4
  },
  "combat": {
-  "_about": "What an attack counts as and what a body counts as when it is struck (REQ-H07). Every unit and structure row declares attack_type and armor_class; the multiplier for one against the other is looked up here by game_data.gd and applied in battle.gd, so a counter is a data edit and not a special case in a script. The matrix is no longer the identity: the three prototype eras wear cloth and hide, then bronze and plate, then plate and shields, and each era's weapons answer the armour in front of it. pierce beats cloth and is wasted on plate; blunt breaks plate and hide; slash cuts unarmoured bodies and glances off shields; fire burns cloth and is answered by plate; energy is the Orbital Age's answer to shields and is resisted by bronze. The neutral row and column stay exactly 1.0 - the baseline a base and a turret fall back on cannot become a tuning knob. `target_preference_bonus` is the score a unit with a declared `preferred_target` in its units.json row subtracts from a candidate wearing that armour class in `_acquire_target`, so a counter preference is a data edit; it only has to exceed any gap inside the weapon's range, which is why it is a large constant rather than a tuned number. Three rules are enforced by tests/balance_check.py: a type or class may not be declared that no row uses, every attack type needs an explicit multiplier against every armour class, and the neutral pair must remain 1.0.",
+  "_about": "What an attack counts as and what a body counts as when it is struck (REQ-H07). Every unit and structure row declares attack_type and armor_class; the multiplier for one against the other is looked up here by game_data.gd and applied in battle.gd, so a counter is a data edit and not a special case in a script. The matrix is no longer the identity: the three prototype eras wear cloth and hide, then bronze and plate, then plate and shields, and each era's weapons answer the armour in front of it. pierce beats cloth and is wasted on plate; blunt breaks plate and hide; slash cuts unarmoured bodies and plate but glances off shields; fire burns cloth and is answered by plate; energy is strong against plate and shields but resisted by bronze. The neutral row and column stay exactly 1.0 - the baseline a base and a turret fall back on cannot become a tuning knob. `target_preference_bonus` is the score a unit with a declared `preferred_target` in its units.json row subtracts from a candidate wearing that armour class in `_acquire_target`, so a counter preference is a data edit; it only has to exceed any gap inside the weapon's range, which is why it is a large constant rather than a tuned number. Three rules are enforced by tests/balance_check.py: a type or class may not be declared that no row uses, every attack type needs an explicit multiplier against every armour class, and the neutral pair must remain 1.0.",
   "attack_types": [
    "neutral",
    "pierce",
@@ -281,13 +283,13 @@
     "cloth": 1.2,
     "hide": 1.35,
     "bronze": 0.9,
-    "plate": 0.8,
+    "plate": 1.25,
     "shielded": 0.6
    },
    "fire": {
     "neutral": 1.0,
     "cloth": 1.35,
-    "hide": 1.2,
+    "hide": 1.25,
     "bronze": 0.95,
     "plate": 0.9,
     "shielded": 0.9
@@ -297,7 +299,7 @@
     "cloth": 1.1,
     "hide": 0.95,
     "bronze": 0.8,
-    "plate": 1.15,
+    "plate": 1.25,
     "shielded": 1.35
    }
   }

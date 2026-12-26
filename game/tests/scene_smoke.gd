@@ -1560,29 +1560,35 @@ func _test_playtest_regressions() -> void:
 		"QA-05 the second projectile cannot damage a base after victory")
 	battle.free()
 
-	battle = BATTLE_SCENE.instantiate() as Battle
-	battle.setup({"seed": 31, "no_hud": true, "player_ai": false, "enemy_ai": false})
-	root.add_child(battle)
-	home = battle.bases[side]
-	home.health = 1.0
-	# Both units follow the base in strike order and would be pushed apart by _separate.
-	var first := battle.spawn_unit_at(side, unit_id, home.x)
-	var second := battle.spawn_unit_at(side, unit_id, home.x)
-	var fired: Array = []
-	battle.special_fired.connect(func(_side: int, id: String): fired.append(id))
-	for index in range(2):
-		battle.pending_specials.append({
-			"side": Battle.SIDE_ENEMY, "row": battle.special_of(Battle.SIDE_ENEMY),
-			"positions": [home.x, home.x], "timer": 0.0, "nodes": [],
-		})
-	battle.step(0.01)
-	check(battle.ended and battle.result == "defeat", "QA-05 pending special destroys the base")
-	check(first.health == first.max_health and second.health == second.max_health,
-		"QA-05 lethal special skips remaining targets")
-	check(battle.effects.is_empty() and fired.is_empty() and battle.pending_specials.is_empty(),
-		"QA-05 defeat clears pending specials without further effects or signals")
-	check(is_equal_approx(first.x, second.x), "QA-05 defeat skips unit separation")
-	battle.free()
+	_test_special_structure_immunity()
+
+func _test_special_structure_immunity() -> void:
+	for mode in ["aimed", "auto", "telegraphed"]:
+		var battle := BATTLE_SCENE.instantiate() as Battle
+		battle.setup({"seed": 31, "no_hud": true, "player_ai": false, "enemy_ai": false})
+		root.add_child(battle)
+		var caster := Battle.SIDE_ENEMY if mode == "telegraphed" else Battle.SIDE_PLAYER
+		var defender := 1 - caster
+		battle.economy[caster]["supplies"] = 10000.0
+		battle.economy[defender]["supplies"] = 10000.0
+		var base := battle.base_of(defender)
+		base.health = 1.0
+		check(battle.buy_turret(defender), "REQ-A02 %s special fixture mounts a turret" % mode)
+		var turret: Battle.Fighter = battle.turrets_of(defender)[0]
+		var target := battle.spawn_unit_at(defender, "mythic_hoplite", base.x)
+		var ally := battle.spawn_unit_at(caster, "mythic_hoplite", base.x)
+		var target_x := base.x if mode == "aimed" else -1.0
+		check(battle.cast_special(caster, target_x), "REQ-A02 %s special casts" % mode)
+		if mode == "telegraphed":
+			check(not battle.pending_specials.is_empty() and target.health == target.max_health,
+				"REQ-A02 enemy special does not hit before its telegraph expires")
+			battle._tick_pending_specials(1.0)
+			check(battle.pending_specials.is_empty(), "REQ-A02 resolved telegraph clears its queue")
+		check(target.health < target.max_health and ally.health == ally.max_health,
+			"REQ-A02 %s special hits enemy units, not allies" % mode)
+		check(not battle.ended and base.health == 1.0 and turret.health == turret.max_health,
+			"REQ-A02 %s special does not damage enemy structures" % mode)
+		battle.free()
 
 func _test_training_queue() -> void:
 	# The training queue is a rule, not a widget (spec §3): five slots, one build at a time in

@@ -42,7 +42,7 @@ def simulate():
         gold[side] += unit["bounty"] * economy["kill_bounty_multiplier"]
 
     for second in range(1, match["time_limit_seconds"] + 1):
-        for side, scale in enumerate((1, tier["income_scale"])):
+        for side, scale in enumerate((1, tier["passive_income_mult"])):
             if age[side] + 1 < len(eras) and xp[side] >= eras[age[side] + 1]["advance_experience"]:
                 age[side] += 1
                 if side == 0 and age[side] == 1:

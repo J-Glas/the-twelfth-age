@@ -92,7 +92,7 @@ class PlaytestChecks(unittest.TestCase):
         )
         self.assertIn(
             "_resolve_special_strikes(side, row, positions)\n\tif ended:\n\t\treturn true",
-            body("battle", "use_special"),
+            body("battle", "cast_special"),
         )
         self.assertIn(
             '_resolve_special_strikes(side, row, entry["positions"])\n'

@@ -183,6 +183,7 @@ var _speed_button: Button
 var _pause_button: Button
 ## The era special, with its charge painted across the button.
 var _special_button: Button
+var _special_aim_era := -1
 ## The five queue slots and the caption above them. The slots are rebuilt with the bar; only
 ## their contents change as orders are placed, built and cancelled.
 var _queue_row: HBoxContainer
@@ -239,6 +240,7 @@ func _build() -> void:
 	_player_badge = _team_badge(player_row, Battle.SIDE_PLAYER, BLUE)
 	_player_accent = _accent_bar(player_row, BLUE)
 	var player_stack := VBoxContainer.new()
+	player_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	player_stack.add_theme_constant_override("separation", 2)
 	player_row.add_child(player_stack)
 	_player_info = _label(player_stack, "", BLUE, 13)
@@ -248,6 +250,7 @@ func _build() -> void:
 	# set on one is invisible until the label is told to pass the pointer through (the guide
 	# does the same for its tooltip labels).
 	_player_info.mouse_filter = Control.MOUSE_FILTER_PASS
+	_player_info.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_player_base_bar = _health_bar(player_stack, BLUE)
 	_xp_bar = _xp_progress_bar(player_stack)
 
@@ -257,6 +260,7 @@ func _build() -> void:
 	_enemy_badge = _team_badge(enemy_row, Battle.SIDE_ENEMY, ORANGE)
 	_enemy_accent = _accent_bar(enemy_row, ORANGE)
 	var enemy_stack := VBoxContainer.new()
+	enemy_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	enemy_stack.add_theme_constant_override("separation", 2)
 	enemy_row.add_child(enemy_stack)
 	_enemy_info = _label(enemy_stack, "", ORANGE, 13)
@@ -276,6 +280,8 @@ func _build() -> void:
 	_difficulty_badge.name = "DifficultyBadge"
 	_difficulty_badge.tooltip_text = "The difficulty this match runs at."
 	_difficulty_badge.mouse_filter = Control.MOUSE_FILTER_PASS
+	_enemy_info.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_difficulty_badge.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_root.add_child(top)
 	top.reset_size()
 	_status_strip = top
@@ -300,7 +306,7 @@ func _build() -> void:
 	_special_button.custom_minimum_size = Vector2(184, 26)
 	_special_button.clip_text = true
 	_special_button.focus_mode = Control.FOCUS_NONE
-	_special_button.pressed.connect(func() -> void: _use_special())
+	_special_button.pressed.connect(_begin_special_aim)
 	var special_fill := ColorRect.new()
 	special_fill.name = "Charge"
 	special_fill.color = Color(0.42, 0.64, 1.0, 0.28)
@@ -347,6 +353,7 @@ func _build() -> void:
 	_end_panel = _build_end_panel()
 	_era_cue = _build_era_cue()
 	_event_log = _build_event_log()
+	_place_corner()
 	_apply_era_theme()
 	_maybe_show_first_run_hint()
 
@@ -423,6 +430,7 @@ func _xp_progress_bar(parent: Node) -> ProgressBar:
 	bar.custom_minimum_size = Vector2(300, 5)
 	bar.show_percentage = false
 	bar.max_value = 100.0
+	bar.step = 0.0
 	bar.value = 0.0
 	bar.mouse_filter = Control.MOUSE_FILTER_PASS
 	var back := Pixel.well(_theme_era)
@@ -436,40 +444,28 @@ func _xp_progress_bar(parent: Node) -> ProgressBar:
 
 
 func _place_corner() -> void:
-	## Right-align the match controls against the screen edge. The right edge is 1272 px, and the
-	## row is placed from its own measured width: pinning it at a fixed x is what drew the Pause
-	## button past the edge (REQ-L05). Called at build time and again on refresh, because the
-	## clock's text changes width as the match runs.
 	if _corner == null or not is_instance_valid(_corner):
 		return
 	_corner.reset_size()
-	# 24 px of margin: a Button reports its minimum width from its text, and the theme's padding
-	# is drawn outside that. Pinning the row at the screen edge put half a letter of "Pause"
-	# past it. The row also grows leftwards now that the era special sits in it: a special with a
-	# long name ("Solar Cataclysm") is wider than the gap that used to be there, and a floor of
-	# 940 px pushed "Pause" off the right edge again (REQ-L05). The floor is the overview strip's
-	# left edge, and the strip is shortened to end where the row begins, so the two can never
-	# overlap however wide the ability's name is.
-	# Era progress ("2/3", "3/3") widens the status strip past OVERVIEW_LEFT, so the
-	# overview starts after the strip's measured width rather than under it. The corner row
-	# also starts after the overview, so neither strip can ever overlap the other.
-	var overview_left := OVERVIEW_LEFT
-	if _status_strip != null and is_instance_valid(_status_strip):
-		# Measure the strip first: the era counter's text is what widens it, and a size left
-		# over from the previous era would put the overview back under the new text.
-		_status_strip.reset_size()
-		overview_left = maxf(OVERVIEW_LEFT,
-			_status_strip.position.x + _status_strip.size.x + 12.0)
-	var x := maxf(overview_left + 80.0, minf(1256.0, 1256.0 - _corner.size.x))
+	var x := maxf(0.0, battle.view_width() - 24.0 - _corner.size.x)
 	_corner.position = Vector2(x, TOP_EDGE_Y)
+	var status_right := 0.0
+	if _status_strip != null and is_instance_valid(_status_strip):
+		_status_strip.reset_size()
+		status_right = _status_strip.position.x + _status_strip.size.x
+	var overview_left := maxf(OVERVIEW_LEFT, status_right + 12.0)
 	if _overview != null and is_instance_valid(_overview):
 		_overview.position = Vector2(overview_left, TOP_EDGE_Y + 4.0)
 		_overview.size = Vector2(maxf(0.0, x - 16.0 - overview_left), 14.0)
+	if _event_log != null:
+		var event_left := status_right + 12.0
+		_event_log.position = Vector2(event_left, TOP_EDGE_Y + 24.0)
+		_event_log.size.x = maxf(0.0, x - 12.0 - event_left)
 
 
 func _bottom_bar() -> void:
 	var panel := PanelContainer.new()
-	var panel_box := battle.hud_panel_box()
+	var panel_box := battle.hud_panel_box
 	var panel_y: float = panel_box.x
 	var panel_h: float = panel_box.y
 	panel.position = Vector2(0, panel_y)
@@ -738,8 +734,46 @@ func _refresh_queue_slots(rows = null) -> void:
 		fill.color = BLUE.lerp(INK, 0.35)
 
 
-func _use_special() -> void:
-	if battle.use_special(Battle.SIDE_PLAYER):
+func is_aiming_special() -> bool:
+	return _special_aim_era >= 0 and not battle.paused and not battle.ended \
+		and _special_aim_era == battle.era_index(Battle.SIDE_PLAYER)
+
+
+func _begin_special_aim() -> void:
+	if is_aiming_special() or not bool(battle.can_use_special(Battle.SIDE_PLAYER)["ok"]):
+		return
+	_special_aim_era = battle.era_index(Battle.SIDE_PLAYER)
+	_notice_timer = 0.0
+	_update_special_aim()
+	_show_focus_hint()
+
+
+func cancel_special_aim() -> void:
+	if _special_aim_era < 0:
+		return
+	_special_aim_era = -1
+	battle._show_special_reticle(-1.0)
+	_notice_timer = 0.0
+	_show_focus_hint()
+
+
+func _special_cursor_x() -> float:
+	var target := battle._special_aim_x(get_viewport().get_mouse_position())
+	return target if target >= 0.0 else battle.camera_x
+
+
+func _update_special_aim() -> void:
+	if is_aiming_special():
+		battle._show_special_reticle(_special_cursor_x())
+	elif _special_aim_era >= 0:
+		cancel_special_aim()
+
+
+func confirm_special_aim(target_x: float) -> void:
+	if not is_aiming_special() or target_x < 0.0:
+		return
+	cancel_special_aim()
+	if battle.cast_special(Battle.SIDE_PLAYER, target_x):
 		var row := battle.special_of(Battle.SIDE_PLAYER)
 		_notice.text = "Fired: %s" % String(row.get("name", "era special"))
 		_notice_timer = 2.0
@@ -762,14 +796,16 @@ func _refresh_special() -> void:
 	var special_name := String(row.get("name", "Special"))
 	var check := battle.can_use_special(Battle.SIDE_PLAYER)
 	var is_ok := bool(check["ok"])
-	if is_ok:
+	if is_aiming_special():
+		_special_button.text = "[Space] Cast %s" % special_name
+	elif is_ok:
 		_special_button.text = "[Space] %s" % special_name
 	elif ready >= 1.0:
 		_special_button.text = "[Space] %s (%dg)" % [special_name, int(row.get("cost", 0))]
 	else:
 		_special_button.text = "[Space] %s %d%%" % [special_name, int(ready * 100.0)]
 	_special_button.disabled = not is_ok
-	_special_button.tooltip_text = ("%s - %d gold, %.0f second cooldown. %s Key Space." % [
+	_special_button.tooltip_text = ("%s - %d gold, %.0f second cooldown. %s Click or press Space to aim." % [
 		special_name, int(row.get("cost", 0)), float(row.get("cooldown", 0.0)),
 		String(row.get("blurb", ""))])
 	var fill: ColorRect = _special_button.get_meta("fill")
@@ -1113,7 +1149,6 @@ func _build_event_log() -> VBoxContainer:
 	box.name = "EventLog"
 	box.add_theme_constant_override("separation", 1)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.position = Vector2(OVERVIEW_LEFT, TOP_EDGE_Y + 24.0)
 	_root.add_child(box)
 	return box
 
@@ -1126,6 +1161,8 @@ func _log_event(text: String) -> void:
 	var stamped := "%d:%02d  %s" % [int(battle.match_time) / 60, int(battle.match_time) % 60, text]
 	var line := _label(_event_log, stamped, DIM, 10)
 	line.name = "EventLine"
+	line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_place_corner()
 	# Newest on top in the container's visual order too, so what is drawn matches
 	# _event_entries and the docstring.
 	_event_log.move_child(line, 0)
@@ -1290,9 +1327,15 @@ func _process(delta: float) -> void:
 		_era_cue.modulate.a = pulse
 	_refresh()
 	_handle_keys()
+	_update_special_aim()
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_RIGHT and is_aiming_special():
+		cancel_special_aim()
+		get_viewport().set_input_as_handled()
+		return
 	# Space is polled below. Keep Godot's ui_accept from also pressing a focused button.
 	if event is InputEventKey and event.keycode == KEY_SPACE and battle != null and not battle.ended:
 		get_viewport().set_input_as_handled()
@@ -1329,7 +1372,9 @@ func handle_key_code(code: int) -> bool:
 		return false
 	_dismiss_first_run_hint()
 	if code == KEY_ESCAPE:
-		if battle.ended:
+		if is_aiming_special():
+			cancel_special_aim()
+		elif battle.ended:
 			_to_menu()
 		else:
 			battle.toggle_pause()
@@ -1339,7 +1384,10 @@ func handle_key_code(code: int) -> bool:
 		_toggle_fullscreen()
 		return true
 	if code == KEY_SPACE:
-		_use_special()
+		if is_aiming_special():
+			confirm_special_aim(_special_cursor_x())
+		else:
+			_begin_special_aim()
 		return true
 	if code == KEY_R:
 		_advance_era()
@@ -1523,8 +1571,8 @@ func _refresh() -> void:
 	# The experience reads as a fraction only while there is a next era to spend it on: at the
 	# final era "1039/max" was a number with a word where a number belonged.
 	var needed := _xp_needed()
-	var xp := "XP %d" % int(player["experience"]) if needed == "" \
-		else "XP %d/%s" % [int(player["experience"]), needed]
+	var xp_now := battle.experience(Battle.SIDE_PLAYER)
+	var xp := "XP %d" % int(xp_now) if needed == "" else "XP %d/%s" % [int(xp_now), needed]
 	var era_label := "%s %d/%d" % [player["era_name"], int(player["era"]) + 1,
 		battle.data.era_count()]
 	_player_info.text = "YOU  %s    GOLD %d    %s    ARMY %d/%d    BASE %d/%d" % [
@@ -1561,12 +1609,12 @@ func _refresh() -> void:
 		# era there is no threshold left, so the bar rests full instead of showing a number
 		# with no meaning behind it.
 		var needed_xp := battle.era_advance_experience(Battle.SIDE_PLAYER)
-		var xp_now := float(player["experience"])
 		if needed_xp < 0.0:
 			_xp_bar.value = 100.0
 			_xp_bar.tooltip_text = "Final era reached - there is no further era to advance to."
 		else:
-			_xp_bar.value = 100.0 * clampf(xp_now / maxf(needed_xp, 0.001), 0.0, 1.0)
+			_xp_bar.value = 100.0 if xp_now >= needed_xp \
+				else clampf(100.0 * xp_now / needed_xp, 0.0, 99.0)
 			var next_era_name := String(battle.data.era(battle.era_index(Battle.SIDE_PLAYER)
 				+ 1).get("name", "the next era"))
 			_xp_bar.tooltip_text = ("Experience toward %s: %d/%d XP. The era advance costs "
@@ -1646,13 +1694,13 @@ func _refresh_era_button() -> void:
 		+ "orders, and raises your base health pool. Built turrets stay standing. "
 		+ "Key R.") % [next_name, int(needed)]
 	var check := battle.can_advance_era(Battle.SIDE_PLAYER)
-	var xp := int(battle.experience(Battle.SIDE_PLAYER))
+	var xp := battle.experience(Battle.SIDE_PLAYER)
 	# The face says how close the experience is; the enabled state follows the battle's
 	# verdict, so a paused or ended match greys a READY button instead of relabelling it.
-	if xp >= int(needed):
+	if xp >= needed:
 		_era_button.text = "Advance [R] READY"
 	else:
-		_era_button.text = "Era [R] %d/%d XP" % [xp, int(needed)]
+		_era_button.text = "Era [R] %d/%d XP" % [int(xp), int(needed)]
 	_era_button.disabled = not bool(check["ok"])
 
 
@@ -1752,7 +1800,12 @@ func _show_focus_hint() -> void:
 	var can_describe := not battle.paused and not _end_panel.visible and is_instance_valid(card)
 	for c in _cards:
 		c.set_active(can_describe and c == card)
-	if _notice == null or _notice_timer > 0.0:
+	if _notice == null:
+		return
+	if is_aiming_special():
+		_notice.text = "Aim: left-click the lane or press Space to cast. Right-click or Esc to cancel."
+		return
+	if _notice_timer > 0.0:
 		return
 	var hint := ""
 	if can_describe:
@@ -1801,6 +1854,7 @@ func _on_era_advanced(side: int, era_index: int) -> void:
 	var era_title := String(era.get("name", "next era")).to_upper()
 	var reached := "YOU HAVE REACHED THE %s" % era_title
 	if side == Battle.SIDE_PLAYER:
+		cancel_special_aim()
 		_accent_flash_timer = 0.6
 		var unlocked := String(battle.special_of(Battle.SIDE_PLAYER).get("name", ""))
 		if unlocked != "":
