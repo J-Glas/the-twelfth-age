@@ -442,7 +442,7 @@ class SimBattle:
             for _ in range(3):
                 self._spawn_fx("era_special", guaranteed=True)
             for target in list(self.entities):
-                if target.side == side or not target.alive or target.kind == "base":
+                if target.side == side or not target.alive or target.kind != "unit":
                     continue
                 if abs(target.x - pos) <= radius + target.radius:
                     self._apply_damage(side, target, dmg, 0.0, "neutral")

@@ -952,7 +952,7 @@ class BalanceSimulation:
         damage = float(row.get("damage", 0.0))
         for position in positions:
             for entity in self.entities.copy():
-                if entity.side != enemy or not entity.alive:
+                if entity.side != enemy or not entity.alive or entity.kind != "unit":
                     continue
                 if abs(entity.x - position) <= radius:
                     self._apply_damage(side, entity, damage)

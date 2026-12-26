@@ -941,7 +941,7 @@ func cast_special(side: int, target_x: float = -1.0) -> bool:
 		return true
 	var positions := _aimed_special_positions(target_x, row) if aimed \
 		else _compute_special_positions(side, row)
-	_resolve_special_strikes(side, row, positions, aimed)
+	_resolve_special_strikes(side, row, positions)
 	if ended:
 		return true
 	_kick(2.2)
@@ -1017,8 +1017,7 @@ func _show_special_reticle(target_x: float) -> void:
 	_special_reticle.queue_redraw()
 
 
-func _resolve_special_strikes(side: int, row: Dictionary, positions: Array,
-		units_only: bool = false) -> void:
+func _resolve_special_strikes(side: int, row: Dictionary, positions: Array) -> void:
 	## The strikes are spread across the enemy half of the lane rather than stacked on one body:
 	## an ability that only ever hit the front unit would be a bigger arrow, not a special.
 	var enemy := SIDE_ENEMY if side == SIDE_PLAYER else SIDE_PLAYER
@@ -1027,7 +1026,7 @@ func _resolve_special_strikes(side: int, row: Dictionary, positions: Array,
 	for pos in positions:
 		var at := float(pos)
 		for f in entities.duplicate():
-			if f.side != enemy or not f.alive or (units_only and f.kind != "unit"):
+			if f.side != enemy or not f.alive or f.kind != "unit":
 				continue
 			if absf(f.x - at) > radius:
 				continue
